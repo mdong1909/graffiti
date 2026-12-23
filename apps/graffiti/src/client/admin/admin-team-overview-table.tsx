@@ -77,7 +77,7 @@ export const AdminTeamOverviewTable = ({
                 className={classes.link}
                 href={`/admin/team-insights/${row.original.id}?dateRange=${dateRange}`}
               >
-                {row.getValue("name")}
+                {row.original.name}
               </Link>
             </div>
           );
@@ -100,7 +100,7 @@ export const AdminTeamOverviewTable = ({
           </div>
         ),
         accessorKey: "signingVolume",
-        cell: ({ row }) => <div>{Number(row.getValue("signingVolume"))}</div>,
+        cell: ({ row }) => <div>{Number(row.original.signingVolume)}</div>,
         size: 160,
       },
       {
@@ -190,7 +190,7 @@ export const AdminTeamOverviewTable = ({
         totalPages={totalPages}
         onPaginationChange={onPaginationChange}
       >
-        {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
+        {(table) => <DataTablePagination table={table} />}
       </DataTable>
 
       {isPending && (

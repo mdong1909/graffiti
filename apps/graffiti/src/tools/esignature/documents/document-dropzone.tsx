@@ -4,19 +4,8 @@ import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
 import { Paper, Text } from "@mantine/core";
 import { PlusIcon, WarningIcon } from "@phosphor-icons/react";
 import { clsx } from "clsx";
-import { motion } from "framer-motion";
 import type { FileRejection } from "react-dropzone";
 import { useDropzone } from "react-dropzone";
-
-import {
-  DocumentDropzoneCardCenterVariants,
-  DocumentDropzoneCardLeftVariants,
-  DocumentDropzoneCardRightVariants,
-  DocumentDropzoneContainerVariants,
-  DocumentDropzoneDisabledCardCenterVariants,
-  DocumentDropzoneDisabledCardLeftVariants,
-  DocumentDropzoneDisabledCardRightVariants,
-} from "./document-dropzone-constants";
 
 import classes from "./document-dropzone.module.css";
 
@@ -62,12 +51,7 @@ export const DocumentDropzone = ({
   };
 
   return (
-    <motion.div
-      variants={DocumentDropzoneContainerVariants}
-      initial="initial"
-      animate="animate"
-      whileHover="hover"
-    >
+    <div>
       <Paper
         withBorder
         radius="lg"
@@ -80,42 +64,21 @@ export const DocumentDropzone = ({
       >
         <div className={classes.content}>
           <div className={classes.sheets}>
-            <motion.div
-              className={clsx(classes.sheet, classes.sideSheet, classes.leftSheet)}
-              variants={
-                disabled
-                  ? DocumentDropzoneDisabledCardLeftVariants
-                  : DocumentDropzoneCardLeftVariants
-              }
-            >
+            <div className={clsx(classes.sheet, classes.sideSheet, classes.leftSheet)}>
               <SheetLines />
-            </motion.div>
+            </div>
 
-            <motion.div
-              className={clsx(classes.sheet, classes.centerSheet)}
-              variants={
-                disabled
-                  ? DocumentDropzoneDisabledCardCenterVariants
-                  : DocumentDropzoneCardCenterVariants
-              }
-            >
+            <div className={clsx(classes.sheet, classes.centerSheet)}>
               {disabled ? (
                 <WarningIcon size={48} weight="duotone" className={classes.mark} />
               ) : (
                 <PlusIcon size={48} weight="duotone" className={classes.mark} />
               )}
-            </motion.div>
+            </div>
 
-            <motion.div
-              className={clsx(classes.sheet, classes.sideSheet, classes.rightSheet)}
-              variants={
-                disabled
-                  ? DocumentDropzoneDisabledCardRightVariants
-                  : DocumentDropzoneCardRightVariants
-              }
-            >
+            <div className={clsx(classes.sheet, classes.sideSheet, classes.rightSheet)}>
               <SheetLines />
-            </motion.div>
+            </div>
           </div>
 
           <input {...getInputProps()} />
@@ -129,7 +92,7 @@ export const DocumentDropzone = ({
           </Text>
         </div>
       </Paper>
-    </motion.div>
+    </div>
   );
 };
 

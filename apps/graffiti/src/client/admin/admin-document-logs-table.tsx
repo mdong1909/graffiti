@@ -160,7 +160,7 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
         ),
       }}
     >
-      {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
+      {(table) => <DataTablePagination table={table} />}
     </DataTable>
   );
 

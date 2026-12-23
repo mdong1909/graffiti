@@ -221,7 +221,7 @@ test("[ADMIN][GLOBAL_SEARCH]: theme can be changed from the prompt", async ({ pa
 
   await page.getByRole("option").filter({ hasText: "Dark Mode" }).first().click();
 
-  await expect(page.locator("html")).toHaveClass(/dark/);
+  await expect(page.locator("html")).toHaveAttribute("data-mantine-color-scheme", "dark");
 
   // The back option returns to the root view.
   await page.getByRole("option").filter({ hasText: "Back" }).first().click();

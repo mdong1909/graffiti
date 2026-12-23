@@ -3,7 +3,6 @@ import { Button } from "@mantine/core";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Link, useRouter } from "@void/react";
 import { clsx } from "clsx";
-import { AnimatePresence, motion } from "framer-motion";
 import type { HTMLAttributes } from "react";
 
 import { useSession } from "~/client/auth/session";
@@ -37,27 +36,20 @@ export const AppNavDesktop = ({
   return (
     <div className={clsx(classes.root, className)} {...props}>
       <div>
-        <AnimatePresence>
-          {tools.length > 0 && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className={classes.links}
-            >
-              {tools.map((tool) => (
-                <Link
-                  key={tool.href}
-                  href={toHref(tool.href)}
-                  className={classes.link}
-                  data-active={tool === activeTool}
-                >
-                  {tool.name}
-                </Link>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {tools.length > 0 && (
+          <div className={classes.links}>
+            {tools.map((tool) => (
+              <Link
+                key={tool.href}
+                href={toHref(tool.href)}
+                className={classes.link}
+                data-active={tool === activeTool}
+              >
+                {tool.name}
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
 
       <Button

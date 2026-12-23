@@ -16,6 +16,10 @@
     align-items: center;
   }
 
+  .content[data-swapped] {
+    animation: var(--graffiti-motion-fade);
+  }
+
   .icon {
     display: flex;
     align-items: center;

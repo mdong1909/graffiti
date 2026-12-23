@@ -81,6 +81,7 @@ Graffiti is a document signing app: upload a PDF, place fields, send it to recip
 | `pnpm run check`          | Check formatting, lint and types                           |
 | `pnpm run check:fix`      | The same, fixing what it can                               |
 | `pnpm test`               | Run the unit tests                                         |
+| `pnpm run clean`          | Delete dependencies, build output and generated files      |
 | `pnpm run knip`           | Find unused files, exports and dependencies                |
 | `pnpm run test:e2e`       | Run the Playwright suite against `vp dev` on port 3000     |
 

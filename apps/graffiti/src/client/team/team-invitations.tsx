@@ -6,7 +6,6 @@ import { FormSection } from "@graffiti/ui/FormSection";
 import { Notice } from "@graffiti/ui/Notice";
 import { Group, Button } from "@mantine/core";
 import { BellIcon, UserPlusIcon } from "@phosphor-icons/react";
-import { AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { useRefetch, useView } from "react-fate";
 import { usePageRequest } from "void-fate/react";
@@ -16,9 +15,9 @@ import { RefreshProvider, useRefresh } from "~/client/fate/refresh-context";
 import { useAsyncAction } from "~/client/fate/use-async-action";
 import { postTeamInviteAction } from "~/client/team/team-invite-action";
 import { TeamInvitationsView, teamInvitationsRequest } from "~/client/team/views";
-import { AnimateGenericFadeInOut } from "~/client/ui/animate-generic-fade-in-out";
 import { AvatarWithText } from "~/client/ui/avatar-with-text";
 import { DialogTrigger } from "~/client/ui/dialog-trigger";
+import { FadeIn } from "~/client/ui/fade-in";
 
 import classes from "./team-invitations.module.css";
 
@@ -35,53 +34,51 @@ export const TeamInvitations = ({ className }: { className?: string }) => {
 
   return (
     <RefreshProvider refresh={refetch}>
-      <AnimatePresence>
-        {data.length > 0 && (
-          <AnimateGenericFadeInOut>
-            <Notice
-              tone="info"
-              icon={BellIcon}
-              className={className}
-              action={
-                <>
-                  <DialogTrigger onOpen={() => setIsOpen(true)}>
-                    <button type="button" className={classes.viewButton}>
-                      View invites
-                    </button>
-                  </DialogTrigger>
-                  <Dialog
-                    opened={isOpen}
-                    onClose={() => setIsOpen(false)}
-                    icon={UserPlusIcon}
-                    title="Pending invitations"
-                    description={
-                      <>
-                        <span>
-                          You have <strong>{data.length}</strong> pending{" "}
-                          {data.length === 1 ? "invitation" : "invitations"}
-                        </span>
-                      </>
-                    }
-                  >
-                    <FormSection>
-                      <ul className={classes.list}>
-                        {data.map((invitation) => (
-                          <InvitationItem key={invitation.id} invitation={invitation} />
-                        ))}
-                      </ul>
-                    </FormSection>
-                  </Dialog>
-                </>
-              }
-            >
-              <span>
-                You have <strong>{data.length}</strong> pending{" "}
-                {data.length === 1 ? "invitation" : "invitations"}
-              </span>
-            </Notice>
-          </AnimateGenericFadeInOut>
-        )}
-      </AnimatePresence>
+      {data.length > 0 && (
+        <FadeIn>
+          <Notice
+            tone="info"
+            icon={BellIcon}
+            className={className}
+            action={
+              <>
+                <DialogTrigger onOpen={() => setIsOpen(true)}>
+                  <button type="button" className={classes.viewButton}>
+                    View invites
+                  </button>
+                </DialogTrigger>
+                <Dialog
+                  opened={isOpen}
+                  onClose={() => setIsOpen(false)}
+                  icon={UserPlusIcon}
+                  title="Pending invitations"
+                  description={
+                    <>
+                      <span>
+                        You have <strong>{data.length}</strong> pending{" "}
+                        {data.length === 1 ? "invitation" : "invitations"}
+                      </span>
+                    </>
+                  }
+                >
+                  <FormSection>
+                    <ul className={classes.list}>
+                      {data.map((invitation) => (
+                        <InvitationItem key={invitation.id} invitation={invitation} />
+                      ))}
+                    </ul>
+                  </FormSection>
+                </Dialog>
+              </>
+            }
+          >
+            <span>
+              You have <strong>{data.length}</strong> pending{" "}
+              {data.length === 1 ? "invitation" : "invitations"}
+            </span>
+          </Notice>
+        </FadeIn>
+      )}
     </RefreshProvider>
   );
 };

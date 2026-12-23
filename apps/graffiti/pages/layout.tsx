@@ -1,12 +1,11 @@
 import "../src/app.css";
 import { DEFAULT_APPEARANCE } from "@graffiti/shared/theme/appearance.ts";
-import type { Appearance } from "@graffiti/shared/theme/appearance.ts";
+import type { Appearance, ColorMode } from "@graffiti/shared/theme/appearance.ts";
 import { AppProvider } from "@graffiti/ui/AppProvider";
 import { useNonce, useRouter, useShared } from "@void/react";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { useFateClient } from "react-fate";
-import { Theme, ThemeProvider, useTheme } from "remix-themes";
 import { VoidFateClient } from "void-fate/react";
 
 import { SessionProvider } from "~/client/auth/session";
@@ -16,7 +15,7 @@ import { applyPublicConfig } from "../src/client/public-config";
 import { loadTeam } from "../src/client/team/load-team";
 
 export default function Layout({ children }: { children: ReactNode }) {
-  const { theme, disableAnimations, session, config } = useShared();
+  const { colorMode, disableAnimations, session, config } = useShared();
 
   applyPublicConfig(config);
 
@@ -30,16 +29,14 @@ export default function Layout({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <ThemeProvider specifiedTheme={theme} themeAction="/api/theme">
-      <ThemeClassSync />
-
+    <>
       {disableAnimations && (
         <style
           nonce={nonce}
         >{`*, *::before, *::after { animation: none !important; transition-duration: 0.001s !important; transition-delay: 0s !important; }`}</style>
       )}
 
-      <LiveAppProvider>
+      <SavedAppProvider initialMode={colorMode}>
         <VoidFateClient
           durableMutations={NO_DURABLE_MUTATIONS}
           userId={session ? String(session.user.id) : null}
@@ -48,8 +45,8 @@ export default function Layout({ children }: { children: ReactNode }) {
             {children}
           </AppSessionProvider>
         </VoidFateClient>
-      </LiveAppProvider>
-    </ThemeProvider>
+      </SavedAppProvider>
+    </>
   );
 }
 
@@ -79,38 +76,51 @@ const AppSessionProvider = ({
   );
 };
 
-// The person's light or dark choice, kept by remix-themes, as the appearance the design language draws. The shared
-// `theme` is the server's snapshot from page load; a switch only updates remix-themes' state.
-const LiveAppProvider = ({ children }: { children: ReactNode }) => {
-  const [theme, setTheme] = useTheme();
+const COLOR_MODE_CHANNEL = "color-mode";
+
+// The person's light or dark choice, kept in a cookie so the server draws it. `initialMode` is the server's snapshot
+// from page load; a change here is saved and sent to the browser's other tabs.
+const SavedAppProvider = ({
+  children,
+  initialMode,
+}: {
+  children: ReactNode;
+  initialMode: ColorMode;
+}) => {
+  const [mode, setMode] = useState(initialMode);
+  // One channel for both sending and listening, because a channel never hears its own messages.
+  const channelRef = useRef<BroadcastChannel | null>(null);
+
+  useEffect(() => {
+    const channel = new BroadcastChannel(COLOR_MODE_CHANNEL);
+    channelRef.current = channel;
+
+    channel.addEventListener("message", (event: MessageEvent<ColorMode>) => setMode(event.data));
+
+    return () => channel.close();
+  }, []);
 
   const appearance = useMemo(
     () => ({
-      value: { ...DEFAULT_APPEARANCE, mode: theme ?? ("auto" as const) },
-      save: ({ mode }: Appearance) =>
-        setTheme(mode === "light" ? Theme.LIGHT : mode === "dark" ? Theme.DARK : null),
+      value: { ...DEFAULT_APPEARANCE, mode },
+      save: async (next: Appearance) => {
+        setMode(next.mode);
+        channelRef.current?.postMessage(next.mode);
+        await saveColorMode(next.mode);
+      },
     }),
-    [theme, setTheme],
+    [mode],
   );
 
   return <AppProvider appearance={appearance}>{children}</AppProvider>;
 };
 
-// remix-themes only keeps the theme in state; Void renders `<html>` itself, so nothing else puts the chosen theme on it after the page loads.
-const ThemeClassSync = () => {
-  const [theme] = useTheme();
-
-  useEffect(() => {
-    if (!theme) {
-      return;
-    }
-
-    const root = document.documentElement;
-
-    root.classList.remove("light", "dark");
-    root.classList.add(theme);
-    root.dataset.theme = theme;
-  }, [theme]);
-
-  return null;
+// A failed save only means the next page load has the old mode. It must not reject, because `AppProvider` runs each
+// save after the one before it.
+const saveColorMode = async (mode: ColorMode) => {
+  await fetch("/api/theme", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ theme: mode === "auto" ? null : mode }),
+  }).catch(() => null);
 };

@@ -12,8 +12,7 @@
   "types": "./index.ts",
   "scripts": {
     "typecheck": "tsrs --noEmit",
-    "test": "vp test run",
-    "clean": "rimraf node_modules"
+    "test": "vp test run"
   },
   "dependencies": {
     "@graffiti/shared": "workspace:*",

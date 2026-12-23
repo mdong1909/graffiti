@@ -27,7 +27,7 @@ import { isDeepEqual } from "remeda";
 import { match } from "ts-pattern";
 
 import { useCurrentTeam } from "~/client/team/team-provider";
-import { AnimateGenericFadeInOut } from "~/client/ui/animate-generic-fade-in-out";
+import { FadeIn } from "~/client/ui/fade-in";
 import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
 
 import { useSearchParams } from "../../../client/url/use-search-params";
@@ -494,7 +494,7 @@ export const EnvelopeEditorFieldsPage = () => {
                   </section>
 
                   {/* Field details section. */}
-                  <AnimateGenericFadeInOut key={editorFields.selectedField?.formId}>
+                  <FadeIn key={editorFields.selectedField?.formId}>
                     {selectedField && (
                       <section>
                         <Divider className={classes.separator} />
@@ -639,7 +639,7 @@ export const EnvelopeEditorFieldsPage = () => {
                         </div>
                       </section>
                     )}
-                  </AnimateGenericFadeInOut>
+                  </FadeIn>
                 </Tabs.Panel>
 
                 {/* Contents tab */}
@@ -654,7 +654,7 @@ export const EnvelopeEditorFieldsPage = () => {
                     </section>
 
                     {/* Content details section. */}
-                    <AnimateGenericFadeInOut key={editorContents.selectedContent?.formId}>
+                    <FadeIn key={editorContents.selectedContent?.formId}>
                       {selectedContent && (
                         <section>
                           <Divider className={classes.separator} />
@@ -681,7 +681,7 @@ export const EnvelopeEditorFieldsPage = () => {
                           </div>
                         </section>
                       )}
-                    </AnimateGenericFadeInOut>
+                    </FadeIn>
                   </Tabs.Panel>
                 )}
               </Tabs>

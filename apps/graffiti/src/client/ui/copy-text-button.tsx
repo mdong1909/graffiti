@@ -1,7 +1,6 @@
 import { useCopyToClipboard } from "@graffiti/client/hooks/use-copy-to-clipboard.ts";
 import { UnstyledButton } from "@mantine/core";
 import { CheckSquareIcon, CopyIcon } from "@phosphor-icons/react";
-import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 
 import classes from "./copy-text-button.module.css";
@@ -21,6 +20,8 @@ export const CopyTextButton = ({
 }: CopyTextButtonProps) => {
   const [, copy] = useCopyToClipboard();
 
+  // Only a swap after a click fades in, not the first icon the page shows.
+  const [hasCopied, setHasCopied] = useState(false);
   const [copiedTimeout, setCopiedTimeout] = useState<NodeJS.Timeout | null>(null);
 
   const onCopy = async () => {
@@ -30,6 +31,7 @@ export const CopyTextButton = ({
       clearTimeout(copiedTimeout);
     }
 
+    setHasCopied(true);
     setCopiedTimeout(
       setTimeout(() => {
         setCopiedTimeout(null);
@@ -39,24 +41,20 @@ export const CopyTextButton = ({
 
   return (
     <UnstyledButton className={classes.button} onClick={async () => onCopy()}>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          className={classes.content}
-          key={copiedTimeout ? "copied" : "copy"}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.1 } }}
-        >
-          {copiedTimeout ? badgeContentCopied : badgeContentUncopied}
+      <div
+        className={classes.content}
+        key={copiedTimeout ? "copied" : "copy"}
+        data-swapped={hasCopied || undefined}
+      >
+        {copiedTimeout ? badgeContentCopied : badgeContentUncopied}
 
-          <div
-            className={classes.icon}
-            data-has-badge={Boolean(badgeContentCopied || badgeContentUncopied) || undefined}
-          >
-            {copiedTimeout ? <CheckSquareIcon size={14} /> : <CopyIcon size={14} />}
-          </div>
-        </motion.div>
-      </AnimatePresence>
+        <div
+          className={classes.icon}
+          data-has-badge={Boolean(badgeContentCopied || badgeContentUncopied) || undefined}
+        >
+          {copiedTimeout ? <CheckSquareIcon size={14} /> : <CopyIcon size={14} />}
+        </div>
+      </div>
     </UnstyledButton>
   );
 };

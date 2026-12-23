@@ -1,0 +1,5 @@
+@layer app {
+  .root {
+    animation: var(--graffiti-motion-fade);
+  }
+}

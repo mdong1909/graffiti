@@ -19,7 +19,7 @@ import { Notice } from "@graffiti/ui/Notice";
 import { Button, Fieldset, Stack, Tabs, Text, TextInput, Textarea } from "@mantine/core";
 import { InfoIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
-import { AnimatePresence, motion } from "framer-motion";
+import { clsx } from "clsx";
 import { useMemo, useState } from "react";
 import { useFateClient } from "react-fate";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -305,106 +305,88 @@ export const EnvelopeDistributeDialog = ({
                 </Tabs>
 
                 <div className={styles.panel}>
-                  <AnimatePresence initial={false} mode="wait">
-                    {isSyncing ? (
-                      <motion.div
-                        key="Flushing"
-                        initial={{ opacity: 0, y: 5 }}
-                        animate={{ opacity: 1, y: 0, transition: { duration: 0.3 } }}
-                        exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                      >
-                        <EmailFormSkeleton />
-                      </motion.div>
-                    ) : distributionMethod === DocumentDistributionMethod.EMAIL ? (
-                      <motion.div
-                        key="Emails"
-                        initial={{ opacity: 0, y: 5 }}
-                        animate={{ opacity: 1, y: 0, transition: { duration: 0.3 } }}
-                        exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                      >
-                        <Stack gap="md">
-                          <Controller
-                            control={form.control}
-                            name="meta.emailReplyTo"
-                            render={({ field, fieldState }) => (
-                              <TextInput
-                                label={
-                                  <>
-                                    Reply To Email <span className={classes.muted}>(Optional)</span>
-                                  </>
-                                }
-                                error={fieldState.error?.message}
-                                {...field}
-                                maxLength={254}
-                              />
-                            )}
-                          />
+                  {isSyncing ? (
+                    <div key="Flushing" className={styles.arriving}>
+                      <EmailFormSkeleton />
+                    </div>
+                  ) : distributionMethod === DocumentDistributionMethod.EMAIL ? (
+                    <div key="Emails" className={styles.arriving}>
+                      <Stack gap="md">
+                        <Controller
+                          control={form.control}
+                          name="meta.emailReplyTo"
+                          render={({ field, fieldState }) => (
+                            <TextInput
+                              label={
+                                <>
+                                  Reply To Email <span className={classes.muted}>(Optional)</span>
+                                </>
+                              }
+                              error={fieldState.error?.message}
+                              {...field}
+                              maxLength={254}
+                            />
+                          )}
+                        />
 
-                          <Controller
-                            control={form.control}
-                            name="meta.subject"
-                            render={({ field, fieldState }) => (
-                              <TextInput
-                                label={
-                                  <>
-                                    Subject <span className={classes.muted}>(Optional)</span>
-                                  </>
-                                }
-                                error={fieldState.error?.message}
-                                {...field}
-                                maxLength={255}
-                              />
-                            )}
-                          />
+                        <Controller
+                          control={form.control}
+                          name="meta.subject"
+                          render={({ field, fieldState }) => (
+                            <TextInput
+                              label={
+                                <>
+                                  Subject <span className={classes.muted}>(Optional)</span>
+                                </>
+                              }
+                              error={fieldState.error?.message}
+                              {...field}
+                              maxLength={255}
+                            />
+                          )}
+                        />
 
-                          <Controller
-                            control={form.control}
-                            name="meta.message"
-                            render={({ field, fieldState }) => (
-                              <Textarea
-                                label={
-                                  <>
-                                    Message <span className={classes.muted}>(Optional)</span>
-                                    <HelpTip
-                                      label="About message variables"
-                                      icon={InfoIcon}
-                                      size={16}
-                                    >
-                                      <div className={styles.helper}>
-                                        <DocumentSendEmailMessageHelper />
-                                      </div>
-                                    </HelpTip>
-                                  </>
-                                }
-                                labelProps={{ className: styles.label }}
-                                error={fieldState.error?.message}
-                                classNames={{ input: styles.message }}
-                                {...field}
-                                maxLength={5000}
-                              />
-                            )}
-                          />
-                        </Stack>
-                      </motion.div>
-                    ) : distributionMethod === DocumentDistributionMethod.NONE ? (
-                      <motion.div
-                        key="Links"
-                        initial={{ opacity: 0, y: 5 }}
-                        animate={{ opacity: 1, y: 0, transition: { duration: 0.3 } }}
-                        exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                        className={styles.links}
-                      >
-                        <Text component="div" size="sm" c="dimmed" ta="center" py={96}>
-                          <Text size="sm">We won't send anything to notify recipients.</Text>
+                        <Controller
+                          control={form.control}
+                          name="meta.message"
+                          render={({ field, fieldState }) => (
+                            <Textarea
+                              label={
+                                <>
+                                  Message <span className={classes.muted}>(Optional)</span>
+                                  <HelpTip
+                                    label="About message variables"
+                                    icon={InfoIcon}
+                                    size={16}
+                                  >
+                                    <div className={styles.helper}>
+                                      <DocumentSendEmailMessageHelper />
+                                    </div>
+                                  </HelpTip>
+                                </>
+                              }
+                              labelProps={{ className: styles.label }}
+                              error={fieldState.error?.message}
+                              classNames={{ input: styles.message }}
+                              {...field}
+                              maxLength={5000}
+                            />
+                          )}
+                        />
+                      </Stack>
+                    </div>
+                  ) : distributionMethod === DocumentDistributionMethod.NONE ? (
+                    <div key="Links" className={clsx(styles.arriving, styles.links)}>
+                      <Text component="div" size="sm" c="dimmed" ta="center" py={96}>
+                        <Text size="sm">We won't send anything to notify recipients.</Text>
 
-                          <Text size="sm" mt="xs">
-                            We will generate signing links for you, which you can send to the
-                            recipients through your method of choice.
-                          </Text>
+                        <Text size="sm" mt="xs">
+                          We will generate signing links for you, which you can send to the
+                          recipients through your method of choice.
                         </Text>
-                      </motion.div>
-                    ) : null}
-                  </AnimatePresence>
+                      </Text>
+                    </div>
+                  ) : null}
                 </div>
               </Stack>
             </Fieldset>

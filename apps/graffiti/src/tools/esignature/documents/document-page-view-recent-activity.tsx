@@ -23,7 +23,7 @@ import { useFateClient, useListView, useView, useViews } from "react-fate";
 import type { ViewRef } from "react-fate";
 import { match } from "ts-pattern";
 
-import { AnimateGenericFadeInOut } from "~/client/ui/animate-generic-fade-in-out";
+import { FadeIn } from "~/client/ui/fade-in";
 
 import { useEnvelopeScreenRefreshCount } from "./envelope-screen-refresh";
 import { toDocumentAuditLog } from "./records";
@@ -159,7 +159,7 @@ export const DocumentPageViewRecentActivity = ({
         </Notice>
       )}
 
-      <AnimateGenericFadeInOut>
+      <FadeIn>
         {data && (
           <ul role="list" className={classes.timeline}>
             {hasNextPage && (
@@ -189,7 +189,7 @@ export const DocumentPageViewRecentActivity = ({
             ))}
           </ul>
         )}
-      </AnimateGenericFadeInOut>
+      </FadeIn>
     </Section>
   );
 };

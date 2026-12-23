@@ -1,23 +1,23 @@
 import type { TSiteSettingsBannerSchema } from "@graffiti/shared/site-settings/schemas/banner.ts";
 import { SITE_SETTINGS_BANNER_ID } from "@graffiti/shared/site-settings/schemas/banner.ts";
 import { appearanceHtmlAttrs, DEFAULT_APPEARANCE } from "@graffiti/shared/theme/appearance.ts";
+import type { ColorMode } from "@graffiti/shared/theme/appearance.ts";
 import type { PublicConfig } from "@graffiti/shared/utils/config.ts";
 import { getConfig, pickPublicConfig } from "@graffiti/shared/utils/config.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import type { Theme } from "remix-themes";
 import { defineMiddleware } from "void";
 
 import { getSiteSettings } from "~/server/site-settings/get-site-settings";
 import { getTeamSession } from "~/server/team/get-active-team";
 
 import type { AppSession } from "../src/client/auth/session";
-import { isAnimationsDisabled, readTheme } from "../src/server/cookies";
+import { isAnimationsDisabled, readColorMode } from "../src/server/cookies";
 import { getOptionalSessionState } from "../src/server/require-session";
 
 declare module "void" {
   interface CloudContextVariables {
     shared: {
-      theme: Theme | null;
+      colorMode: ColorMode;
       disableAnimations: boolean;
       session: AppSession | null;
       banner: TSiteSettingsBannerSchema | null;
@@ -33,7 +33,7 @@ declare module "void" {
 export default defineMiddleware(async (c, next) => {
   const cookieHeader = c.req.header("cookie");
 
-  const theme = readTheme(cookieHeader);
+  const colorMode = readColorMode(cookieHeader);
 
   const isPage = c.isPageRequest();
 
@@ -46,17 +46,13 @@ export default defineMiddleware(async (c, next) => {
 
   c.set("headDefaults", {
     htmlAttrs: {
-      ...appearanceHtmlAttrs({ ...DEFAULT_APPEARANCE, mode: theme ?? "auto" }),
-      ...(theme && {
-        class: theme,
-        "data-theme": theme,
-        "data-mantine-color-scheme": theme,
-      }),
+      ...appearanceHtmlAttrs({ ...DEFAULT_APPEARANCE, mode: colorMode }),
+      ...(colorMode !== "auto" && { "data-mantine-color-scheme": colorMode }),
     },
   });
 
   c.set("shared", {
-    theme,
+    colorMode,
     disableAnimations: isAnimationsDisabled(cookieHeader),
     session: sessionState
       ? {

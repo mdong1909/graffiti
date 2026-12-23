@@ -21,7 +21,6 @@ import { logger } from "@graffiti/shared/utils/logger.ts";
 import { extractFullInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
 import type { SigningItem } from "@graffiti/shared/utils/signing-items.ts";
 import { clsx } from "clsx";
-import { AnimatePresence } from "framer-motion";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -739,22 +738,20 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
         </EnvelopeFieldToolTip>
       )}
 
-      <AnimatePresence>
-        {groupBarField && groupBarNavigation && (
-          <EnvelopeFieldGroupBar
-            key={groupBarField.id}
-            field={groupBarField}
-            position={groupBarNavigation.position}
-            count={groupBarNavigation.fields.length}
-            color={getSigningFieldColor(groupBarField)}
-            onPrevious={() => onGroupBarNavigate("previous")}
-            onNext={() => onGroupBarNavigate("next")}
-            onHoverChange={(isHovering) =>
-              onGroupBarPointer(groupBarField.id, isHovering ? "enter" : "leave")
-            }
-          />
-        )}
-      </AnimatePresence>
+      {groupBarField && groupBarNavigation && (
+        <EnvelopeFieldGroupBar
+          key={groupBarField.id}
+          field={groupBarField}
+          position={groupBarNavigation.position}
+          count={groupBarNavigation.fields.length}
+          color={getSigningFieldColor(groupBarField)}
+          onPrevious={() => onGroupBarNavigate("previous")}
+          onNext={() => onGroupBarNavigate("next")}
+          onHoverChange={(isHovering) =>
+            onGroupBarPointer(groupBarField.id, isHovering ? "enter" : "leave")
+          }
+        />
+      )}
 
       {localPageOtherRecipientFields.map((field) => (
         <EnvelopeRecipientFieldTooltip

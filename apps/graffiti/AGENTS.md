@@ -41,7 +41,7 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 - A `.server.ts` file exports `loader = defineHandler(...)` and, usually, `head = defineHead(...)`; the page imports `type Props = InferProps<typeof loader>` from it. Return data directly: Void keeps `Date`, `bigint`, `Map` and `Set` across SSR and navigation. `export const ssr = false` renders a page only in the browser.
 - **Every loader of a signed-in page calls `requireSession(c)`** (`src/server/require-session.ts`), or `await requirePermission(c, permission)` (`src/server/require-permission.ts`) when the page needs one: the tool's own (`esignature.view`), `estate.manage` for the estate's settings, `site.manage` for the admin pages. `middleware/02.sections.ts` also guards those paths, but a client navigation can ask for a loader's data on its own, so the loader must check too.
 - **No address names a team.** `requirePermission` returns the person's team; elsewhere on the server ask `src/server/team/get-active-team.ts`, and in fate `ctx.getMembership()`. All of them give null, or refuse, once the membership ended. In the browser it is `useCurrentTeam()`. Never take the team from the request, except to check a record in the record's own team.
-- Read shared page data (session, theme, banner, public config) with `useShared()`; `middleware/03.shared.ts` builds it.
+- Read shared page data (session, color mode, banner, public config) with `useShared()`; `middleware/03.shared.ts` builds it.
 - [`docs/page-port-guide.md`](docs/page-port-guide.md) is the recipe the pages were ported with; it has more examples (search params, redirects, head).
 
 ## Data through fate (`/fate`)

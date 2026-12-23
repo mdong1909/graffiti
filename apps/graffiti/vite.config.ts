@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 
 import { copyPlugins, stylePlugins } from "@graffiti/tooling/vite.ts";
 import { voidReact } from "@void/react/plugin";
-import autoprefixer from "autoprefixer";
 import { fate } from "react-fate/vite";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 import { defineConfig, normalizePath } from "vite-plus";
@@ -25,7 +24,7 @@ const FATE_DEPS = ["@nkzw/fate/server", "react-fate"];
 export default defineConfig({
   css: {
     postcss: {
-      plugins: [...stylePlugins(), autoprefixer],
+      plugins: stylePlugins(),
     },
   },
   resolve: {

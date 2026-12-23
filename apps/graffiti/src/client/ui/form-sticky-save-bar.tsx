@@ -1,6 +1,5 @@
-import { Button } from "@mantine/core";
+import { Button, Transition } from "@mantine/core";
 import { WarningIcon } from "@phosphor-icons/react";
-import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
@@ -99,23 +98,19 @@ export const FormStickySaveBar = ({
         data-floating={isFloating}
         className={classes.bar}
       >
-        <AnimatePresence initial={false}>
-          {isFloating && (
-            <motion.div
-              key="notice"
+        <Transition mounted={isFloating} transition="fade" duration={150}>
+          {(style) => (
+            <div
               role="region"
               aria-label="Unsaved changes"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
               className={classes.notice}
+              style={style}
             >
               <WarningIcon size={20} className={classes.noticeIcon} />
               <span className={classes.noticeText}>You have unsaved changes</span>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
+        </Transition>
 
         <div className={classes.actions}>
           {!isFloating && resetToDefaults}

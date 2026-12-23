@@ -2,7 +2,6 @@ import backgroundPattern from "@graffiti/assets/images/background-pattern.png";
 import { Text, Title, Button } from "@mantine/core";
 import { CaretLeftIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
-import { motion } from "framer-motion";
 
 import classes from "./generic-error-layout.module.css";
 
@@ -54,13 +53,9 @@ export const GenericErrorLayout = ({
   return (
     <div className={classes.root}>
       <div className={classes.pattern}>
-        <motion.div
-          className={classes.patternInner}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.8, transition: { duration: 0.5, delay: 0.5 } }}
-        >
+        <div className={classes.patternInner}>
           <img src={backgroundPattern} alt="background pattern" className={classes.patternImage} />
-        </motion.div>
+        </div>
       </div>
 
       <div className={classes.content}>

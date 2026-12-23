@@ -1,15 +1,15 @@
+import { COLOR_MODE_ATTRIBUTE } from "@graffiti/shared/colorScheme.js";
 import { defineConfig } from "void/config";
 
-// Before first paint: the saved theme class if the server drew one, otherwise the system's, so a
-// dark-mode visitor never sees a light flash. P2-A replaces it with the theme cookie remix-themes read.
-const themeScript = `try {
+// Before first paint: the saved mode the server drew on `<html>`, or the device's when there is none, so a
+// dark-mode visitor never sees a light flash.
+const colorSchemeScript = `try {
   var root = document.documentElement;
-  if (!root.classList.contains('light') && !root.classList.contains('dark')) {
-    var theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    root.classList.add(theme);
-    root.setAttribute('data-theme', theme);
+  var mode = root.getAttribute('${COLOR_MODE_ATTRIBUTE}');
+  if (mode !== 'light' && mode !== 'dark') {
+    mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
-  root.setAttribute('data-mantine-color-scheme', root.classList.contains('dark') ? 'dark' : 'light');
+  root.setAttribute('data-mantine-color-scheme', mode);
 } catch (e) {}`;
 
 // Zod decides when a schema is created whether to compile it with `new Function`, which the CSP blocks. Most schemas are
@@ -73,7 +73,7 @@ export default defineConfig({
       { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16x16.png" },
       { rel: "manifest", href: "/site.webmanifest" },
     ],
-    script: [{ innerHTML: themeScript }, { innerHTML: zodScript }],
+    script: [{ innerHTML: colorSchemeScript }, { innerHTML: zodScript }],
   },
   worker: {
     // Matches gravity's APP_COMPATIBILITY_DATE, so both apps move to a new date together (plan X2).

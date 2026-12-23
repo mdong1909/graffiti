@@ -209,7 +209,7 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
         ),
       }}
     >
-      {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
+      {(table) => <DataTablePagination table={table} />}
     </DataTable>
   );
 };

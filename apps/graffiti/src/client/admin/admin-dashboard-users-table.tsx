@@ -197,7 +197,7 @@ const AdminUsersResults = ({
       totalPages={results.totalPages}
       onPaginationChange={onPaginationChange}
     >
-      {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
+      {(table) => <DataTablePagination table={table} />}
     </DataTable>
   );
 };

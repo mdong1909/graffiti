@@ -57,6 +57,7 @@
 
   .progressFill {
     color: var(--mantine-primary-color-filled);
+    transition: stroke-dashoffset var(--graffiti-duration-move) var(--graffiti-ease-settle);
   }
 
   .progressRingLabel {
@@ -109,6 +110,7 @@
     bottom: 0;
     left: 0;
     background-color: var(--mantine-primary-color-filled);
+    transition: width var(--graffiti-duration-move) var(--graffiti-ease-settle);
   }
 
   .steps {

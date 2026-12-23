@@ -2,29 +2,82 @@ import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { SkeletonLine } from "@graffiti/ui/loading/Skeletons";
 import { Anchor, Box, Table } from "@mantine/core";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
-import type {
-  ColumnDef,
-  PaginationState,
-  RowSelectionState,
-  Table as TableInstance,
-  Updater,
-  VisibilityState,
-} from "@tanstack/react-table";
-import { flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { clsx } from "clsx";
-import type React from "react";
-import { useMemo } from "react";
+import type { ReactNode } from "react";
 
 import classes from "./data-table.module.css";
 
-type DataTableChildren<TData> = (_table: TableInstance<TData>) => React.ReactNode;
+export type DataTableRow<TData> = {
+  original: TData;
+  getIsSelected: () => boolean;
+  toggleSelected: (isSelected: boolean) => void;
+};
 
-export type { ColumnDef as DataTableColumnDef, RowSelectionState } from "@tanstack/react-table";
+/** The page of rows a table shows, given to its header cells and to what it draws below itself. */
+export type DataTablePage = {
+  rowCount: number;
+  currentPage: number;
+  perPage: number;
+  totalPages: number;
+  onPaginationChange: (page: number, perPage: number) => void;
+  getIsAllRowsSelected: () => boolean;
+  getIsSomeRowsSelected: () => boolean;
+  toggleAllRowsSelected: (isSelected: boolean) => void;
+};
 
-export type DataTableProps<TData, TValue> = {
+type DataTableCell<TData> = (context: { row: DataTableRow<TData> }) => ReactNode;
+
+export type DataTableColumnDef<TData> = {
+  /** Names the column when neither `accessorKey` nor a text `header` does. */
+  id?: string;
+  header?: string | ((context: { table: DataTablePage }) => ReactNode);
+  /** The cells' width in pixels. */
+  size?: number;
+} & (
+  | { accessorKey?: string; cell: DataTableCell<TData> }
+  /** Without a `cell`, the row's own value is shown. */
+  | { accessorKey: keyof TData & string; cell?: undefined }
+);
+
+/** Which rows are selected, by row id. Rows on other pages stay in it. */
+export type RowSelectionState = Record<string, boolean>;
+
+const DEFAULT_COLUMN_SIZE = 150;
+
+const NO_SELECTION: RowSelectionState = {};
+
+const withSelected = (selection: RowSelectionState, ids: Array<string>, isSelected: boolean) => {
+  const next = { ...selection };
+
+  for (const id of ids) {
+    if (isSelected) {
+      next[id] = true;
+    } else {
+      delete next[id];
+    }
+  }
+
+  return next;
+};
+
+const getColumnKey = <TData,>(column: DataTableColumnDef<TData>, index: number) =>
+  column.id ??
+  column.accessorKey ??
+  (typeof column.header === "string" ? column.header : String(index));
+
+const renderCell = <TData,>(column: DataTableColumnDef<TData>, row: DataTableRow<TData>) => {
+  if (column.cell) {
+    return column.cell({ row });
+  }
+
+  const value = row.original[column.accessorKey];
+
+  return value === null || value === undefined ? null : String(value);
+};
+
+export type DataTableProps<TData> = {
   className?: string;
-  columns: Array<ColumnDef<TData, TValue>>;
-  columnVisibility?: VisibilityState;
+  columns: Array<DataTableColumnDef<TData>>;
   data: Array<TData>;
   onRowClick?: (row: TData) => void;
   rowClassName?: string;
@@ -33,33 +86,32 @@ export type DataTableProps<TData, TValue> = {
   totalPages?: number;
   onPaginationChange?: (_page: number, _perPage: number) => void;
   onClearFilters?: () => void;
-  emptyState?: React.ReactNode;
+  emptyState?: ReactNode;
   hasFilters?: boolean;
-  children?: DataTableChildren<TData>;
+  children?: (table: DataTablePage) => ReactNode;
   skeleton?: {
     enable: boolean;
     rows: number;
-    component?: React.ReactNode;
+    component?: ReactNode;
   };
   error?: {
     enable: boolean;
-    component?: React.ReactNode;
+    component?: ReactNode;
   };
-  enableRowSelection?: boolean;
   rowSelection?: RowSelectionState;
   onRowSelectionChange?: (selection: RowSelectionState) => void;
+  /** Identifies a row in `rowSelection`. Its place on the page otherwise. */
   getRowId?: (row: TData) => string;
 };
 
-export function DataTable<TData, TValue>({
+export function DataTable<TData>({
   className,
   columns,
-  columnVisibility,
   data,
   error,
-  perPage,
-  currentPage,
-  totalPages,
+  perPage = 0,
+  currentPage = 1,
+  totalPages = 1,
   skeleton,
   hasFilters,
   onClearFilters,
@@ -68,61 +120,39 @@ export function DataTable<TData, TValue>({
   rowClassName,
   children,
   emptyState,
-  enableRowSelection,
-  rowSelection,
+  rowSelection = NO_SELECTION,
   onRowSelectionChange,
   getRowId,
-}: DataTableProps<TData, TValue>) {
-  const pagination = useMemo<PaginationState>(() => {
-    if (currentPage !== undefined && perPage !== undefined) {
-      return {
-        pageIndex: currentPage - 1,
-        pageSize: perPage,
-      };
-    }
+}: DataTableProps<TData>) {
+  const rows = data.map((original, index) => {
+    const id = getRowId ? getRowId(original) : String(index);
 
     return {
-      pageIndex: 0,
-      pageSize: 0,
+      id,
+      original,
+      getIsSelected: () => Boolean(rowSelection[id]),
+      toggleSelected: (isSelected: boolean) =>
+        onRowSelectionChange?.(withSelected(rowSelection, [id], isSelected)),
     };
-  }, [currentPage, perPage]);
-
-  const manualPagination = Boolean(currentPage !== undefined && totalPages !== undefined);
-
-  const onTablePaginationChange = (updater: Updater<PaginationState>) => {
-    if (typeof updater === "function") {
-      const newState = updater(pagination);
-
-      onPaginationChange?.(newState.pageIndex + 1, newState.pageSize);
-    } else {
-      onPaginationChange?.(updater.pageIndex + 1, updater.pageSize);
-    }
-  };
-
-  const onTableRowSelectionChange = (updater: Updater<RowSelectionState>) => {
-    if (onRowSelectionChange) {
-      const newSelection = typeof updater === "function" ? updater(rowSelection ?? {}) : updater;
-      onRowSelectionChange(newSelection);
-    }
-  };
-
-  // oxlint-disable-next-line react/incompatible-library -- TanStack Table returns a mutable instance whose methods the compiler cannot memoize, so it skips this component.
-  const table = useReactTable({
-    data,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-    state: {
-      pagination: manualPagination ? pagination : undefined,
-      columnVisibility,
-      rowSelection: rowSelection ?? {},
-    },
-    manualPagination,
-    pageCount: totalPages,
-    onPaginationChange: onTablePaginationChange,
-    enableRowSelection,
-    onRowSelectionChange: onTableRowSelectionChange,
-    getRowId,
   });
+
+  const table: DataTablePage = {
+    rowCount: rows.length,
+    currentPage,
+    perPage,
+    totalPages,
+    onPaginationChange: (page, nextPerPage) => onPaginationChange?.(page, nextPerPage),
+    getIsAllRowsSelected: () => rows.length > 0 && rows.every((row) => row.getIsSelected()),
+    getIsSomeRowsSelected: () => rows.some((row) => row.getIsSelected()),
+    toggleAllRowsSelected: (isSelected) =>
+      onRowSelectionChange?.(
+        withSelected(
+          rowSelection,
+          rows.map((row) => row.id),
+          isSelected,
+        ),
+      ),
+  };
 
   return (
     <>
@@ -135,38 +165,30 @@ export function DataTable<TData, TValue>({
             className={classes.table}
           >
             <Table.Thead>
-              {table.getHeaderGroups().map((headerGroup) => (
-                <Table.Tr key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => {
-                    return (
-                      <Table.Th className={classes.head} key={header.id}>
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(header.column.columnDef.header, header.getContext())}
-                      </Table.Th>
-                    );
-                  })}
-                </Table.Tr>
-              ))}
+              <Table.Tr>
+                {columns.map((column, index) => (
+                  <Table.Th className={classes.head} key={getColumnKey(column, index)}>
+                    {typeof column.header === "function" ? column.header({ table }) : column.header}
+                  </Table.Th>
+                ))}
+              </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {table.getRowModel().rows?.length ? (
-                table.getRowModel().rows.map((row) => (
+              {rows.length > 0 ? (
+                rows.map((row) => (
                   <Table.Tr
                     key={row.id}
                     data-state={row.getIsSelected() && "selected"}
                     className={clsx(classes.row, rowClassName)}
                     onClick={() => onRowClick?.(row.original)}
                   >
-                    {row.getVisibleCells().map((cell) => (
+                    {columns.map((column, index) => (
                       <Table.Td
                         className={classes.cell}
-                        key={cell.id}
-                        style={{
-                          width: `${cell.column.getSize()}px`,
-                        }}
+                        key={getColumnKey(column, index)}
+                        style={{ width: `${column.size ?? DEFAULT_COLUMN_SIZE}px` }}
                       >
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        {renderCell(column, row)}
                       </Table.Td>
                     ))}
                   </Table.Tr>

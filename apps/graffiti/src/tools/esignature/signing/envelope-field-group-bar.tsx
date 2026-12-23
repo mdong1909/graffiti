@@ -3,7 +3,6 @@ import type { Field } from "@graffiti/shared/records/rows.ts";
 import { VisuallyHidden } from "@mantine/core";
 import { CaretDownIcon, CaretUpIcon, LinkIcon } from "@phosphor-icons/react";
 import { clsx } from "clsx";
-import { motion } from "framer-motion";
 
 import { getRecipientColorStyles } from "~/tools/esignature/viewer/recipient-color-classes";
 
@@ -41,8 +40,7 @@ export type EnvelopeFieldGroupBarProps = {
  * A floating bar anchored above a grouped field, showing its position within the
  * group and arrows to move between the group's fields.
  *
- * Render inside the field's page box, and inside an `AnimatePresence` so it fades out
- * when removed.
+ * Render inside the field's page box.
  */
 export const EnvelopeFieldGroupBar = ({
   field,
@@ -66,13 +64,10 @@ export const EnvelopeFieldGroupBar = ({
         height: 0,
       }}
     >
-      <motion.div
+      <div
         data-testid="field-group-bar"
         data-field-id={field.id}
         {...{ [FIELD_GROUP_BAR_DATA_ATTRIBUTE]: "" }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1, transition: { duration: 0 } }}
-        exit={{ opacity: 0, transition: { duration: 0.15 } }}
         className={classes.groupBar}
         style={{ bottom: `${BAR_OFFSET_PX}px` }}
         onMouseEnter={() => onHoverChange?.(true)}
@@ -110,7 +105,7 @@ export const EnvelopeFieldGroupBar = ({
           <CaretDownIcon size={16} />
           <VisuallyHidden>Next field in group</VisuallyHidden>
         </button>
-      </motion.div>
+      </div>
     </div>
   );
 };

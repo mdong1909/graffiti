@@ -1,5 +1,5 @@
 /*
- * Three paper sheets fan out on hover (framer-motion moves and turns them). Hovering an enabled dropzone inks them in
+ * Three paper sheets fan out on hover, one after the other. Hovering an enabled dropzone inks them in
  * the accent; a disabled one in red.
  */
 @layer app {
@@ -45,7 +45,9 @@
     border-radius: var(--mantine-radius-sm);
     background: color-mix(in srgb, var(--mantine-color-body) 80%, transparent);
     backdrop-filter: blur(4px);
+    transform: var(--sheet-rest);
     transition:
+      transform var(--graffiti-duration-move) cubic-bezier(0.34, 1.56, 0.64, 1),
       border-color var(--graffiti-duration-fast) var(--graffiti-ease),
       background-color var(--graffiti-duration-fast) var(--graffiti-ease);
   }
@@ -55,17 +57,38 @@
   }
 
   .leftSheet {
+    --sheet-rest: translate(40px, -10px) rotate(-14deg);
+    --sheet-fanned: translate(-25px, -25px) rotate(-22deg);
     transform-origin: top right;
   }
 
   .rightSheet {
+    --sheet-rest: translate(-40px, -10px) rotate(14deg);
+    --sheet-fanned: translate(25px, -25px) rotate(22deg);
     transform-origin: top left;
   }
 
   .centerSheet {
+    --sheet-rest: none;
+    --sheet-fanned: translateY(-25px);
     z-index: 2;
     align-items: center;
     justify-content: center;
+  }
+
+  .dropzone[data-disabled] .leftSheet {
+    --sheet-rest: translateX(50px) rotate(-14deg);
+    --sheet-fanned: translateX(30px) rotate(-17deg);
+  }
+
+  .dropzone[data-disabled] .rightSheet {
+    --sheet-rest: translateX(-50px) rotate(14deg);
+    --sheet-fanned: translateX(-30px) rotate(17deg);
+  }
+
+  .dropzone[data-disabled] .centerSheet {
+    --sheet-rest: translateX(-10px);
+    --sheet-fanned: translateX(-10px);
   }
 
   .line {
@@ -83,6 +106,34 @@
   .mark {
     color: color-mix(in srgb, var(--mantine-color-dimmed) 20%, transparent);
     transition: color var(--graffiti-duration-fast) var(--graffiti-ease);
+  }
+
+  @media (hover: hover) {
+    .dropzone:hover .sheet {
+      transform: var(--sheet-fanned);
+    }
+
+    .dropzone:hover .centerSheet {
+      transition-delay: 50ms, 0ms, 0ms;
+    }
+
+    .dropzone:hover .rightSheet {
+      transition-delay: 100ms, 0ms, 0ms;
+    }
+
+    .dropzone[data-disabled]:hover .centerSheet {
+      animation: refuse var(--graffiti-duration-move) var(--graffiti-ease);
+    }
+  }
+
+  @keyframes refuse {
+    33% {
+      transform: translateX(-15px);
+    }
+
+    66% {
+      transform: translateX(-5px);
+    }
   }
 
   .dropzone:hover .sheet {

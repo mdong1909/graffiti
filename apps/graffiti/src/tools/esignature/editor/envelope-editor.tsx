@@ -13,7 +13,6 @@ import {
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { Link, useRouter } from "@void/react";
-import { motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { match } from "ts-pattern";
 
@@ -201,7 +200,7 @@ export const EnvelopeEditor = () => {
                     className={classes.progressTrack}
                   />
                   {/* Progress arc */}
-                  <motion.circle
+                  <circle
                     cx="20"
                     cy="20"
                     r="16"
@@ -211,15 +210,12 @@ export const EnvelopeEditor = () => {
                     strokeLinecap="round"
                     className={classes.progressFill}
                     strokeDasharray={2 * Math.PI * 16}
-                    initial={false}
-                    animate={{
-                      strokeDashoffset:
-                        2 *
-                        Math.PI *
-                        16 *
-                        (1 - (currentStepData.order ?? 0) / envelopeEditorSteps.length),
-                    }}
-                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                    strokeDashoffset={
+                      2 *
+                      Math.PI *
+                      16 *
+                      (1 - (currentStepData.order ?? 0) / envelopeEditorSteps.length)
+                    }
                   />
                 </svg>
                 <span className={classes.progressRingLabel}>
@@ -238,9 +234,7 @@ export const EnvelopeEditor = () => {
               </h3>
 
               <div className={classes.progressBar}>
-                <motion.div
-                  layout="size"
-                  layoutId="document-flow-container-step"
+                <div
                   className={classes.progressBarFill}
                   style={{
                     width: `${(100 / envelopeEditorSteps.length) * (currentStepData.order ?? 0)}%`,

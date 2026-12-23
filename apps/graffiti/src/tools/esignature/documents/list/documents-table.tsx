@@ -54,8 +54,7 @@ export const DocumentsTable = ({
 }: DocumentsTableProps) => {
   const team = useCurrentTeam();
 
-  // The session reload hands back a new team object. Keyed on the object, the columns would be rebuilt,
-  // every cell would remount as a new component, and an open row menu would close under the user.
+  // The session reload hands back a new team object, so the columns depend only on the parts they read.
   const teamId = team.id;
   const teamEmail = hasPermission(team.currentTeamRole, "esignature.send")
     ? team.teamEmail?.email
@@ -75,10 +74,10 @@ export const DocumentsTable = ({
         id: "select",
         header: ({ table }) => (
           <Checkbox
-            checked={table.getIsAllPageRowsSelected()}
-            indeterminate={table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()}
-            onChange={(event) => table.toggleAllPageRowsSelected(event.currentTarget.checked)}
-            disabled={table.getRowModel().rows.length === 0}
+            checked={table.getIsAllRowsSelected()}
+            indeterminate={table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()}
+            onChange={(event) => table.toggleAllRowsSelected(event.currentTarget.checked)}
+            disabled={table.rowCount === 0}
             aria-label="Select all"
             onClick={(e) => e.stopPropagation()}
           />
@@ -91,8 +90,6 @@ export const DocumentsTable = ({
             onClick={(e) => e.stopPropagation()}
           />
         ),
-        enableSorting: false,
-        enableHiding: false,
         size: 40,
       });
     }
@@ -173,9 +170,6 @@ export const DocumentsTable = ({
         currentPage={results.currentPage}
         totalPages={results.totalPages}
         onPaginationChange={onPaginationChange}
-        columnVisibility={{
-          sender: team !== undefined,
-        }}
         error={{
           enable: isLoadingError || false,
         }}
@@ -207,12 +201,11 @@ export const DocumentsTable = ({
             </>
           ),
         }}
-        enableRowSelection={enableSelection}
         rowSelection={rowSelection}
         onRowSelectionChange={onRowSelectionChange}
         getRowId={(row) => row.envelopeId}
       >
-        {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
+        {(table) => <DataTablePagination table={table} />}
       </DataTable>
 
       {isPending && (

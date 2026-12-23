@@ -1,4 +1,3 @@
-import type { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import type { DateRange } from "@graffiti/shared/types/search-params.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { Box, Button, Group, Paper, Stack, Text } from "@mantine/core";
@@ -63,7 +62,7 @@ export const TeamInsightsTable = ({
       accessorKey: "name",
       cell: ({ row }) => (
         <Link className={classes.cellLink} href={`/admin/users/${row.original.id}`}>
-          {row.getValue<string>("name") || row.getValue<string>("email")}
+          {row.original.name || row.original.email}
         </Link>
       ),
       size: 220,
@@ -71,25 +70,25 @@ export const TeamInsightsTable = ({
     {
       header: () => <span className={classes.nowrap}>Email</span>,
       accessorKey: "email",
-      cell: ({ row }) => <span className={classes.cellText}>{row.getValue("email")}</span>,
+      cell: ({ row }) => <span className={classes.cellText}>{row.original.email}</span>,
       size: 260,
     },
     {
       header: () => <span className={classes.nowrap}>Documents Created</span>,
       accessorKey: "documentCount",
-      cell: ({ row }) => Number(row.getValue("documentCount")),
+      cell: ({ row }) => Number(row.original.documentCount),
       size: 180,
     },
     {
       header: () => <span className={classes.nowrap}>Documents Completed</span>,
       accessorKey: "signedDocumentCount",
-      cell: ({ row }) => Number(row.getValue("signedDocumentCount")),
+      cell: ({ row }) => Number(row.original.signedDocumentCount),
       size: 180,
     },
     {
       header: () => <span className={classes.nowrap}>Joined</span>,
       accessorKey: "createdAt",
-      cell: ({ row }) => formatDate(new Date(row.getValue("createdAt"))),
+      cell: ({ row }) => formatDate(new Date(row.original.createdAt)),
       size: 160,
     },
   ] satisfies Array<DataTableColumnDef<(typeof insights.users)[number]>>;
@@ -102,9 +101,9 @@ export const TeamInsightsTable = ({
         <Link
           className={clsx(classes.cellLink, classes.maxWidthWide)}
           href={`/admin/documents/${row.original.id}`}
-          title={row.getValue<string>("title")}
+          title={row.original.title}
         >
-          {row.getValue("title")}
+          {row.original.title}
         </Link>
       ),
       size: 200,
@@ -112,33 +111,20 @@ export const TeamInsightsTable = ({
     {
       header: () => <span className={classes.nowrap}>Status</span>,
       accessorKey: "status",
-      cell: ({ row }) => <DocumentStatus status={row.getValue<ExtendedDocumentStatus>("status")} />,
+      cell: ({ row }) => <DocumentStatus status={row.original.status} />,
       size: 120,
-    },
-    {
-      header: () => <span className={classes.nowrap}>Team</span>,
-      accessorKey: "teamName",
-      cell: ({ row }) => (
-        <span
-          className={clsx(classes.cellText, classes.maxWidthNarrow)}
-          title={row.getValue<string>("teamName")}
-        >
-          {row.getValue("teamName")}
-        </span>
-      ),
-      size: 150,
     },
     {
       header: () => <span className={classes.nowrap}>Created</span>,
       accessorKey: "createdAt",
-      cell: ({ row }) => formatDate(new Date(row.getValue("createdAt"))),
+      cell: ({ row }) => formatDate(new Date(row.original.createdAt)),
       size: 140,
     },
     {
       header: () => <span className={classes.nowrap}>Completed</span>,
       accessorKey: "completedAt",
       cell: ({ row }) => {
-        const completedAt = row.getValue<Date | null>("completedAt");
+        const completedAt = row.original.completedAt;
 
         return completedAt ? formatDate(new Date(completedAt)) : "-";
       },
@@ -146,28 +132,11 @@ export const TeamInsightsTable = ({
     },
   ] satisfies Array<DataTableColumnDef<(typeof insights.documents)[number]>>;
 
-  const getCurrentData = (): Array<unknown> => {
-    switch (view) {
-      case "users":
-        return insights.users;
-      case "documents":
-        return insights.documents;
-      default:
-        return [];
-    }
-  };
-
-  const getCurrentColumns = (): Array<DataTableColumnDef<unknown>> => {
-    switch (view) {
-      case "users":
-        // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- TanStack column defs are invariant in their row type; each view's columns match the data it renders.
-        return usersColumns as unknown as Array<DataTableColumnDef<unknown>>;
-      case "documents":
-        // oxlint-disable-next-line quality/no-chained-type-assertions, typescript/no-unsafe-type-assertion -- TanStack column defs are invariant in their row type; each view's columns match the data it renders.
-        return documentsColumns as unknown as Array<DataTableColumnDef<unknown>>;
-      default:
-        return [];
-    }
+  const pagination = {
+    perPage,
+    currentPage: page,
+    totalPages: insights.totalPages,
+    onPaginationChange,
   };
 
   return (
@@ -203,18 +172,17 @@ export const TeamInsightsTable = ({
         <DateRangeFilter currentRange={dateRange} />
       </Group>
 
-      <div className={view === "documents" ? classes.clip : undefined}>
-        <DataTable<unknown, unknown>
-          columns={getCurrentColumns()}
-          data={getCurrentData()}
-          perPage={perPage}
-          currentPage={page}
-          totalPages={insights.totalPages}
-          onPaginationChange={onPaginationChange}
-        >
-          {(table) => <DataTablePagination additionalInformation="VisibleCount" table={table} />}
+      {view === "users" ? (
+        <DataTable columns={usersColumns} data={insights.users} {...pagination}>
+          {(table) => <DataTablePagination table={table} />}
         </DataTable>
-      </div>
+      ) : (
+        <div className={classes.clip}>
+          <DataTable columns={documentsColumns} data={insights.documents} {...pagination}>
+            {(table) => <DataTablePagination table={table} />}
+          </DataTable>
+        </div>
+      )}
 
       {isLoading && (
         <div className={classes.loadingOverlay}>

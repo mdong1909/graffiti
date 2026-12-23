@@ -1,5 +1,5 @@
+import { FloatingIndicator } from "@mantine/core";
 import { clsx } from "clsx";
-import { motion } from "framer-motion";
 import * as React from "react";
 
 import classes from "./signature-pad.module.css";
@@ -14,6 +14,9 @@ interface TabsProps extends React.HTMLAttributes<HTMLDivElement> {
 interface TabsContextValue {
   value: string;
   onValueChange: (value: string) => void;
+  /** The selected tab's button, which the indicator sits under. */
+  selectedTab: HTMLButtonElement | null;
+  setSelectedTab: (tab: HTMLButtonElement | null) => void;
 }
 
 const TabsContext = React.createContext<TabsContextValue | undefined>(undefined);
@@ -35,6 +38,7 @@ export function Tabs({
   ...props
 }: TabsProps) {
   const [tabValue, setTabValue] = React.useState(defaultValue || "");
+  const [selectedTab, setSelectedTab] = React.useState<HTMLButtonElement | null>(null);
 
   const handleValueChange = React.useCallback(
     (newValue: string) => {
@@ -48,8 +52,10 @@ export function Tabs({
     () => ({
       value: value !== undefined ? value : tabValue,
       onValueChange: handleValueChange,
+      selectedTab,
+      setSelectedTab,
     }),
-    [value, tabValue, handleValueChange],
+    [value, tabValue, handleValueChange, selectedTab],
   );
 
   return (
@@ -66,9 +72,18 @@ interface TabsListProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export function TabsList({ children, className, ...props }: TabsListProps) {
+  const { selectedTab } = useTabs();
+  const [list, setList] = React.useState<HTMLDivElement | null>(null);
+
   return (
-    <div className={clsx(classes.tabList, className)} role="tablist" {...props}>
+    <div ref={setList} className={clsx(classes.tabList, className)} role="tablist" {...props}>
       {children}
+      <FloatingIndicator
+        target={selectedTab}
+        parent={list}
+        className={classes.tabIndicator}
+        transitionDuration={200}
+      />
     </div>
   );
 }
@@ -80,11 +95,12 @@ interface TabsTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement>
 }
 
 export function TabsTrigger({ value, icon, children, className, ...props }: TabsTriggerProps) {
-  const { value: selectedValue, onValueChange } = useTabs();
+  const { value: selectedValue, onValueChange, setSelectedTab } = useTabs();
   const isSelected = selectedValue === value;
 
   return (
     <button
+      ref={isSelected ? setSelectedTab : undefined}
       role="tab"
       type="button"
       aria-selected={isSelected}
@@ -95,19 +111,6 @@ export function TabsTrigger({ value, icon, children, className, ...props }: Tabs
     >
       {icon && <span className={classes.tabIconSlot}>{icon}</span>}
       {children}
-      {isSelected && (
-        <motion.div
-          layoutId="activeTabIndicator"
-          className={classes.tabIndicator}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{
-            type: "spring",
-            stiffness: 500,
-            damping: 50,
-          }}
-        />
-      )}
     </button>
   );
 }

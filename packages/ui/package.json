@@ -316,7 +316,6 @@
   },
   "scripts": {
     "typecheck": "tsrs --noEmit",
-    "clean": "rimraf node_modules",
     "test": "vp test run"
   },
   "dependencies": {

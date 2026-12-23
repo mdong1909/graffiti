@@ -13,8 +13,7 @@
     "test": "vp test run",
     "test:dev": "NODE_OPTIONS='--import vite-plus/register' playwright test",
     "test-ui:dev": "NODE_OPTIONS='--import vite-plus/register' playwright test --ui",
-    "test:e2e": "NODE_OPTIONS='--import vite-plus/register' playwright test $E2E_TEST_PATH $E2E_PLAYWRIGHT_ARGS",
-    "clean": "rimraf node_modules"
+    "test:e2e": "NODE_OPTIONS='--import vite-plus/register' playwright test $E2E_TEST_PATH $E2E_PLAYWRIGHT_ARGS"
   },
   "devDependencies": {
     "@better-auth/utils": "0.5.3",

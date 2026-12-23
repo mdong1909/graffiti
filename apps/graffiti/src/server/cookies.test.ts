@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { readTheme } from "./cookies";
+import { readColorMode } from "./cookies";
 
-describe("readTheme", () => {
+describe("readColorMode", () => {
   it("reads a known theme from among other cookies", () => {
-    expect(readTheme("a=1; theme=dark; b=2")).toBe("dark");
+    expect(readColorMode("a=1; theme=dark; b=2")).toBe("dark");
   });
 
   it("ignores an unknown theme value", () => {
-    expect(readTheme("theme=purple")).toBeNull();
+    expect(readColorMode("theme=purple")).toBe("auto");
   });
 
   it("treats a malformed percent-encoded value as absent", () => {
-    expect(readTheme("theme=%")).toBeNull();
+    expect(readColorMode("theme=%")).toBe("auto");
   });
 });

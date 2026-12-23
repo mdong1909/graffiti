@@ -10,7 +10,6 @@ import {
   MagnifyingGlassPlusIcon,
 } from "@phosphor-icons/react";
 import { clsx } from "clsx";
-import { motion } from "framer-motion";
 import type { PointerEvent } from "react";
 import { useRef, useState } from "react";
 import { match } from "ts-pattern";
@@ -441,21 +440,16 @@ export const SignaturePadUpload = ({
       )}
 
       {!hasImage && (
-        <motion.button
+        <button
           type="button"
           className={classes.uploadButton}
-          initial="initial"
-          animate="animate"
-          whileHover="hover"
           onClick={() => $fileInput.current?.click()}
         >
-          <motion.div>
-            <div className={classes.uploadPrompt}>
-              <CloudArrowUpIcon size={24} className={classes.uploadIcon} />
-              <span className={classes.uploadLabel}>Upload Signature</span>
-            </div>
-          </motion.div>
-        </motion.button>
+          <div className={classes.uploadPrompt}>
+            <CloudArrowUpIcon size={24} className={classes.uploadIcon} />
+            <span className={classes.uploadLabel}>Upload Signature</span>
+          </div>
+        </button>
       )}
 
       {uploadError && (

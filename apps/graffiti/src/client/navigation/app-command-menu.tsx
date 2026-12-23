@@ -2,6 +2,7 @@ import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts
 import { SETTINGS_PAGE_SHORTCUT } from "@graffiti/shared/constants/keyboard-shortcuts.ts";
 import { rankBySearch } from "@graffiti/shared/utils/search-match.ts";
 import { SkeletonRows } from "@graffiti/ui/loading/Skeletons";
+import { useAppearance } from "@graffiti/ui/theme/useAppearance";
 import { VisuallyHidden } from "@mantine/core";
 import {
   ArrowBendDownLeftIcon,
@@ -20,7 +21,6 @@ import {
 import { Link, useRouter } from "@void/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
-import { Theme, useTheme } from "remix-themes";
 import { match } from "ts-pattern";
 
 import { useSession } from "~/client/auth/session";
@@ -286,15 +286,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
   const showNoResults =
     hasValidSearch && totalVisibleCount === 0 && !isAnySearchFetching && !hasSearchError;
 
-  const [theme, setTheme, themeMetadata] = useTheme();
-
-  const isThemeChecked = (itemTheme: Theme | null) => {
-    if (itemTheme === null) {
-      return themeMetadata.definedBy === "SYSTEM";
-    }
-
-    return themeMetadata.definedBy === "USER" && theme === itemTheme;
-  };
+  const { appearance, update: updateAppearance } = useAppearance();
 
   const themeItems: Array<PromptItem> = rankBySearch(
     THEMES,
@@ -304,8 +296,8 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
     id: item.id,
     label: item.label,
     icon: item.icon,
-    onAction: () => setTheme(item.theme),
-    isChecked: isThemeChecked(item.theme),
+    onAction: () => updateAppearance({ mode: item.mode }),
+    isChecked: appearance.mode === item.mode,
   }));
 
   const backItem: PromptItem = {
@@ -644,7 +636,7 @@ const PromptOption = ({ item, query }: { item: PromptItem; query: string }) => {
 };
 
 const THEMES = [
-  { id: "theme-light", label: "Light Mode", icon: SunIcon, theme: Theme.LIGHT },
-  { id: "theme-dark", label: "Dark Mode", icon: MoonIcon, theme: Theme.DARK },
-  { id: "theme-system", label: "System Theme", icon: MonitorIcon, theme: null },
+  { id: "theme-light", label: "Light Mode", icon: SunIcon, mode: "light" },
+  { id: "theme-dark", label: "Dark Mode", icon: MoonIcon, mode: "dark" },
+  { id: "theme-system", label: "System Theme", icon: MonitorIcon, mode: "auto" },
 ] as const;

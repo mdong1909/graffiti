@@ -19,6 +19,11 @@
     resize: none;
   }
 
+  /* Each view rises in as it replaces the last. */
+  .arriving {
+    animation: var(--graffiti-motion-enter);
+  }
+
   .links {
     min-height: 15rem;
     border: 1px solid var(--mantine-color-default-border);

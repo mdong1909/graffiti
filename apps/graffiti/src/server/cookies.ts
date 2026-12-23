@@ -1,4 +1,4 @@
-import { Theme } from "remix-themes";
+import type { ColorMode } from "@graffiti/shared/theme/appearance.ts";
 
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
@@ -26,14 +26,11 @@ const readCookie = (cookieHeader: string | null | undefined, name: string) => {
   return null;
 };
 
-export const readTheme = (cookieHeader: string | null | undefined): Theme | null => {
+/** The person's light or dark choice, or `auto`, which follows their device, when they have made none. */
+export const readColorMode = (cookieHeader: string | null | undefined): ColorMode => {
   const value = readCookie(cookieHeader, "theme");
 
-  if (value === Theme.LIGHT || value === Theme.DARK) {
-    return value;
-  }
-
-  return null;
+  return value === "light" || value === "dark" ? value : "auto";
 };
 
 export const isAnimationsDisabled = (cookieHeader: string | null | undefined) =>

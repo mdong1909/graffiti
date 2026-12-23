@@ -46,10 +46,6 @@
     max-width: 200px;
   }
 
-  .maxWidthNarrow {
-    max-width: 150px;
-  }
-
   .titleLink {
     display: block;
     max-width: 10rem;

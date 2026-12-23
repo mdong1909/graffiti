@@ -1,11 +1,10 @@
 import { Section } from "@graffiti/ui/Section";
 import { Sections } from "@graffiti/ui/Sections";
-import { AnimatePresence } from "framer-motion";
 import { useRefetch, useView } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 
-import { AnimateGenericFadeInOut } from "~/client/ui/animate-generic-fade-in-out";
+import { FadeIn } from "~/client/ui/fade-in";
 
 import { AvatarImageForm } from "../../../../src/client/account/avatar-image";
 import { ProfileForm } from "../../../../src/client/account/profile";
@@ -43,14 +42,12 @@ const ViewerTeamEmail = ({ mode }: { mode: FatePageMode }) => {
   const teamEmail = useView(TeamEmailView, viewerTeamEmail);
 
   return (
-    <AnimatePresence>
-      {teamEmail && (
-        <AnimateGenericFadeInOut>
-          <Section title="Team email" card>
-            <TeamEmailUsage teamEmail={teamEmail} onRevoked={() => void refetch()} />
-          </Section>
-        </AnimateGenericFadeInOut>
-      )}
-    </AnimatePresence>
+    teamEmail && (
+      <FadeIn>
+        <Section title="Team email" card>
+          <TeamEmailUsage teamEmail={teamEmail} onRevoked={() => void refetch()} />
+        </Section>
+      </FadeIn>
+    )
   );
 };

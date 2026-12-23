@@ -1,30 +1,18 @@
-import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
+import type { ColorMode } from "@graffiti/shared/theme/appearance.ts";
+import { useAppearance } from "@graffiti/ui/theme/useAppearance";
 import { Center, SegmentedControl, VisuallyHidden } from "@mantine/core";
 import { MonitorIcon, MoonStarsIcon, SunIcon } from "@phosphor-icons/react";
-import { Theme, useTheme } from "remix-themes";
 
 export const ThemeSwitcher = () => {
-  const [theme, setTheme] = useTheme();
-  const isMounted = useIsMounted();
-
-  // The saved theme is only known in the browser, so nothing is marked selected until then.
-  const value = !isMounted
-    ? ""
-    : theme === Theme.LIGHT
-      ? "light"
-      : theme === Theme.DARK
-        ? "dark"
-        : "system";
+  const { appearance, update } = useAppearance();
 
   return (
-    <SegmentedControl
+    <SegmentedControl<ColorMode>
       radius="xl"
-      value={value}
-      onChange={(next) =>
-        setTheme(next === "light" ? Theme.LIGHT : next === "dark" ? Theme.DARK : null)
-      }
-      data={OPTIONS.map(({ value: option, label, Icon }) => ({
-        value: option,
+      value={appearance.mode}
+      onChange={(mode) => update({ mode })}
+      data={OPTIONS.map(({ value, label, Icon }) => ({
+        value,
         label: (
           <Center>
             <Icon size={18} aria-hidden />
@@ -39,5 +27,5 @@ export const ThemeSwitcher = () => {
 const OPTIONS = [
   { value: "light", label: "Light", Icon: SunIcon },
   { value: "dark", label: "Dark", Icon: MoonStarsIcon },
-  { value: "system", label: "System", Icon: MonitorIcon },
-];
+  { value: "auto", label: "System", Icon: MonitorIcon },
+] as const;
