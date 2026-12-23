@@ -2,7 +2,6 @@ import { AppHeader } from "@graffiti/shell/AppHeader.tsx";
 import { useShownUrl } from "@graffiti/shell/navigation.ts";
 import { Sidebar, SidebarLink, useSidebarExpanded } from "@graffiti/shell/Sidebar.tsx";
 import { TabBar, TabBarLink } from "@graffiti/shell/TabBar.tsx";
-import { GraffitiMark } from "@graffiti/ui/GraffitiMark";
 import { PencilRulerIcon, SwatchesIcon } from "@phosphor-icons/react";
 import { useNavigation, useShared } from "@void/react";
 import type { ReactNode } from "react";
@@ -27,12 +26,7 @@ export const DesignShell = ({ children }: { children: ReactNode }) => {
     <div className={classes.frame}>
       <AppHeader
         app={APP}
-        brand={
-          <>
-            <GraffitiMark />
-            <span>Graffiti Design</span>
-          </>
-        }
+        brand={<img src="/favicon.svg" alt="" width={28} height={28} />}
         tool={
           tool ? { ...tool, name: () => tool.name, description: () => tool.description } : undefined
         }
