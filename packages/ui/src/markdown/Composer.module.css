@@ -14,9 +14,9 @@
   transition: border-color var(--graffiti-duration-fast) var(--graffiti-ease);
 }
 
-/* The page's accent, or plum outside a `PageAccent`, the same as a ready Send. */
+/* The page's accent, or the brand's outside a `PageAccent`, the same as a ready Send. */
 :where(.composer:focus-within) {
-  border-color: var(--graffiti-accent-fill, var(--mantine-color-plum-filled));
+  border-color: var(--graffiti-accent-fill, var(--mantine-color-spruce-filled));
 }
 
 :where(.top) {
@@ -87,12 +87,12 @@
 
 /*
  * Once there's something to send, and no turn running for it to steer, Send fills with the page's
- * accent, or with plum outside a `PageAccent`, matching the focus border. The accent's fill
+ * accent, or with the brand's outside a `PageAccent`, matching the focus border. The accent's fill
  * always carries white text at 4.5:1. Mantine reads the primary color from `:root`, so it's
  * restated here, as `.graffiti-accent` does.
  */
 :where(.end[data-ready]) {
-  --mantine-color-accent-filled: var(--graffiti-accent-fill, var(--mantine-color-plum-filled));
+  --mantine-color-accent-filled: var(--graffiti-accent-fill, var(--mantine-color-spruce-filled));
   --mantine-color-accent-filled-hover: oklch(
     from var(--mantine-color-accent-filled) calc(l - 0.05) c h
   );

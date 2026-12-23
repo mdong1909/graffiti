@@ -11,6 +11,7 @@ import {
 } from "./baseColors.ts";
 import { hexToOklch, oklchToHexInGamut } from "./oklch.ts";
 import type { Oklch } from "./oklch.ts";
+import { spruce } from "./palette.ts";
 
 /**
  * One scheme of a base: the neutrals every surface, line, and word is drawn from.
@@ -44,7 +45,7 @@ export interface ThemeBase {
   summary: string;
   light: ThemeBaseNeutrals;
   dark: ThemeBaseNeutrals;
-  /** The accent buttons, links, and selection take, or null for ink (Void's). */
+  /** The accent buttons, links, and selection take, or null for ink. */
   accent: Oklch | null;
   /** The hue Match base highlighting turns from: the accent's, or the neutrals' tint's. */
   hue: number;
@@ -94,10 +95,10 @@ export const VOID_DARK: MantineColorsTuple = [
 ];
 
 /**
- * Void's ink: the near-black (white in dark) its buttons are filled with, so the brand purple is
- * left for selection and focus, as Mantine's ten shades in each scheme. 6 fills a button, 7 is a
+ * Void's ink: near-black (white in dark), for a base with no accent and anything asking for `ink`,
+ * as Mantine's ten shades in each scheme. 6 fills a button, 7 is a
  * step off it, 9 and 0 are a subtle button's words in light and dark, 4 a tinted button's words in
- * dark, and 1 and 2 light washes. The theme's `ink` and `accent` colors read it; other bases have
+ * dark, and 1 and 2 light washes. The theme's `ink` color reads it; other bases have
  * their own (`baseInk`).
  */
 export const VOID_INK = {
@@ -140,9 +141,9 @@ export const VOID_SURFACES = {
 export const VOID_BASE: ThemeBase = {
   id: "void",
   name: "Void",
-  summary: "Violet-gray, ink accent",
-  accent: null,
-  // Void's violet, which Match base highlighting turns from while its accent is ink.
+  summary: "Violet-gray, spruce accent",
+  accent: hexToOklch(spruce[6]),
+  // Void's violet, which Match base highlighting turns from.
   hue: 290,
   light: {
     page: VOID_SURFACES.light.canvas,

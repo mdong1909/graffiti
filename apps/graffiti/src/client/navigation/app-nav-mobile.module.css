@@ -5,8 +5,10 @@
     max-width: 350px;
   }
 
-  [data-mantine-color-scheme="dark"] .logo {
-    filter: invert(1);
+  .logo {
+    display: block;
+    width: auto;
+    height: 1.75rem;
   }
 
   .navItem {

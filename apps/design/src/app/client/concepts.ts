@@ -37,7 +37,7 @@ const GOOGLE_CHAT = serviceLook("google-chat");
 /**
  * Every idea Graffiti names in more than one place, with the one icon and color its marks, lines,
  * and chips draw. A concept a tool or feed source owns reads that definition, so changing a tool's
- * look changes it everywhere. Plum is only for Graffiti itself. Families of kinds keep their own
+ * look changes it everywhere. Spruce is only for Graffiti itself. Families of kinds keep their own
  * tables: issue types (`IssueTypeMark`), change kinds (`KIND_LOOKS`), and news sources
  * (`SOURCE_LOOKS`). The icons skill says how to add one.
  */
@@ -47,18 +47,18 @@ export const CONCEPTS = defineConcepts({
   graffiti: {
     label: "Graffiti",
     icon: SOURCE_LOOKS.graffiti.icon,
-    color: "plum",
+    color: "spruce",
     use: "Log, toggle",
   },
-  home: { label: "Homepage", icon: HouseIcon, color: "plum", use: "Sidebar, rail" },
-  pin: { label: "Pin", icon: PushPinIcon, color: "plum", use: "Pinned panel" },
+  home: { label: "Homepage", icon: HouseIcon, color: "spruce", use: "Sidebar, rail" },
+  pin: { label: "Pin", icon: PushPinIcon, color: "spruce", use: "Pinned panel" },
   customize: {
     label: "Customize",
     icon: SlidersHorizontalIcon,
-    color: "plum",
+    color: "spruce",
     use: "Sidebar, homepage",
   },
-  tour: { label: "Tour", icon: CompassIcon, color: "plum", use: "Tour, hints" },
+  tour: { label: "Tour", icon: CompassIcon, color: "spruce", use: "Tour, hints" },
   admin: { label: "Admin", ...ownedConcept(adminTool, "Admin tool"), use: "Admin, rail" },
 
   person: {

@@ -135,7 +135,7 @@
  * The sweep along the header's bottom edge while a page loads. It leaves from
  * `--graffiti-sweep-from` (under the app's mark) and grows as it crosses. Its own width is 30% of
  * the header's, so `--graffiti-sweep-to` carries it just past the right edge. It's the page's accent
- * on a page that has one (`PageAccent` puts it on <body>), and plum elsewhere, never ink, and so is
+ * on a page that has one (`PageAccent` puts it on <body>), and the brand's elsewhere, and so is
  * its glow (`--graffiti-shadow-glow-accent`).
  */
 :where(.header)::after {
@@ -148,7 +148,7 @@
   background: linear-gradient(
     90deg,
     transparent,
-    var(--graffiti-accent-fill, var(--mantine-color-plum-filled)),
+    var(--graffiti-accent-fill, var(--mantine-color-spruce-filled)),
     transparent
   );
   box-shadow: var(--graffiti-shadow-glow-accent);

@@ -1,5 +1,7 @@
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { Badge } from "@graffiti/ui/Badge";
+import { GraffitiLogo } from "@graffiti/ui/GraffitiLogo";
+import { GraffitiMark } from "@graffiti/ui/GraffitiMark";
 import { Button, Divider, Menu } from "@mantine/core";
 import { CloudArrowDownIcon, ProhibitIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
@@ -7,9 +9,6 @@ import { clsx } from "clsx";
 import { useState } from "react";
 import { match } from "ts-pattern";
 
-import { BrandingLogo } from "~/client/layouts/branding-logo";
-
-import { BrandingLogoIcon } from "../../../client/layouts/branding-logo-icon";
 import { EnvelopeDownloadDialog } from "../documents/envelope-download-dialog";
 import { EnvelopeSignerCompleteDialog } from "./envelope-signing-complete-dialog";
 import { useRequiredEnvelopeSigningContext } from "./envelope-signing-provider";
@@ -26,8 +25,8 @@ export const EnvelopeSignerHeader = () => {
       {/* Left side - Logo and title */}
       <div className={classes.brand}>
         <Link href="/" className={classes.logoLink}>
-          <BrandingLogo className={classes.logoFull} />
-          <BrandingLogoIcon className={classes.logoIcon} />
+          <GraffitiLogo className={classes.logoFull} />
+          <GraffitiMark label="Graffiti" className={classes.logoIcon} />
         </Link>
 
         <h1 title={envelope.title} className={classes.mobileTitle}>

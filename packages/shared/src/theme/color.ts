@@ -19,6 +19,14 @@ export const TOOL_COLORS = [
   "indigo",
 ] as const;
 
+/**
+ * Graffiti's own color, for the brand and whatever has no color of its own. It is kept out of
+ * `TOOL_COLORS`, so no tool can be mistaken for the app.
+ */
+export const BRAND_COLOR = "spruce";
+
+export type BrandColor = typeof BRAND_COLOR;
+
 /** One of `TOOL_COLORS`. */
 export type ToolColor = (typeof TOOL_COLORS)[number];
 
@@ -89,10 +97,10 @@ export type ToolColorStyle = CSSProperties & { "--tool-color": string; "--tool-t
 
 /**
  * CSS variables for a color, drawn the way tools' own colors are: a readable shade for text and
- * icons in each scheme, and a faint tint behind them. Falls back to plum.
+ * icons in each scheme, and a faint tint behind them. Falls back to the brand's.
  */
-export function toolColorVars(color: ToolColor | undefined): ToolColorStyle {
-  const name = color ?? "plum";
+export function toolColorVars(color: ToolColor | BrandColor | undefined): ToolColorStyle {
+  const name = color ?? BRAND_COLOR;
   return { "--tool-color": tintText(name), "--tool-tint": tint(name) };
 }
 
@@ -210,7 +218,7 @@ type AccentWashChroma = {
 /**
  * The washes' chroma for accents whose hue sRGB can't show at the theme's cap (0.036 for the group,
  * 0.06 for the active row) at the wash's lightness: the most that fits, so the browser draws the
- * color meant instead of clipping it and shifting its hue. Plum is Graffiti's mark, drawn like grape.
+ * color meant instead of clipping it and shifting its hue. Plum is drawn like grape.
  */
 const ACCENT_WASH_CHROMA: Partial<Record<IdentityAccent | "plum", AccentWashChroma>> = {
   pink: { groupLight: 0.023, activeLight: 0.051 },
@@ -254,7 +262,7 @@ export function accentStyle(color: string): AccentStyle {
   const own = isIdentityAccent(color) && !isToolColor(color) ? ACCENT_SEEDS[color] : undefined;
   const seed =
     own === undefined
-      ? isPaletteColor(color)
+      ? isPaletteColor(color) || color === BRAND_COLOR
         ? `var(--mantine-color-${color}-6)`
         : color
       : `oklch(${own.l} ${own.c} ${own.h})`;

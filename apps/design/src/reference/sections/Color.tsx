@@ -32,7 +32,8 @@ import { CubeIcon, FolderSimpleIcon } from "@phosphor-icons/react";
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
 
 const SCALES = [
-  ["plum", "Plum, Graffiti’s mark"],
+  ["spruce", "Spruce, Graffiti’s own"],
+  ["plum", "Plum"],
   ["electric", "Electric"],
   ["orange", "Orange"],
   ["gray", "Gray"],
@@ -170,7 +171,7 @@ export function Color() {
       <Entry
         name="Color scales"
         from="@graffiti/ui/theme"
-        purpose="Each palette’s ten shades, 0 to 9. Plum is Graffiti’s own mark: the logo, the tour, and highlights, never a control."
+        purpose="Each palette’s ten shades, 0 to 9. Spruce is Graffiti’s own: the logo, highlights, and every control whose page has no accent of its own. No tool takes it."
         props={[["color", "a palette, or a shade like gray.6"]]}
       >
         {SCALES.map(([name, label]) => (
@@ -195,15 +196,15 @@ export function Color() {
       <Entry
         name="PageAccent"
         from="@graffiti/ui/PageAccent"
-        purpose="A page’s accent, from a person’s or team’s color. Every control without a color takes it, and so do menus and modals opened from the page. Without one it’s ink. Any color works: the theme keeps its hue and clamps it so white on the fill passes 4.5:1 in light and dark."
+        purpose="A page’s accent, from a person’s or team’s color. Every control without a color takes it, and so do menus and modals opened from the page. Without one it’s spruce, the brand’s. Any color works: the theme keeps its hue and clamps it so white on the fill passes 4.5:1 in light and dark."
         props={[["color", "any #rrggbb"]]}
         insteadOf='color="profile" on each control'
       >
-        <Variant label="Ink, the default">
+        <Variant label="Spruce, the default">
           <AccentSample />
         </Variant>
         {/* A page has one PageAccent, which also colors <body>; samples side by side each take
-            theirs from ACCENT_CLASS, so the ink sample stays ink. */}
+            theirs from ACCENT_CLASS, so the default sample stays spruce. */}
         {ACCENT_SAMPLES.map((color) => (
           <Variant key={color} label={color}>
             <div className={ACCENT_CLASS} style={accentStyle(color)}>

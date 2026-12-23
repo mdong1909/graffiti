@@ -192,7 +192,7 @@ body {
 
 /*
  * The page's accent, from one `--graffiti-accent-seed` (`PageAccent` sets both, for a person's or
- * team's color). Outside one it's ink, the `accent` virtual color in `theme.ts`. The hue is kept
+ * team's color). Outside one it's the brand's spruce, the `accent` color in `theme.ts`. The hue is kept
  * and lightness and chroma are clamped, so any pick works: the fill always carries white text at
  * 4.5:1 or more, and text in the color is darker on light and lighter on dark. Shades 0–9 are a
  * lightness ramp at that hue, which Mantine's light and outline variants read.
@@ -282,7 +282,7 @@ body {
  * group (an open project's tree, a tinted section) and `--graffiti-accent-wash-active` the row
  * you're on, in a group or not. Icons on either take `--graffiti-accent-text`. The chroma is capped,
  * and `accentStyle` lowers the cap for an accent whose hue sRGB can't show that strongly at the
- * wash's lightness (`IDENTITY_ACCENTS`). Outside an accent they're ink's, nearly neutral.
+ * wash's lightness (`IDENTITY_ACCENTS`). Outside an accent they're the brand's.
  *
  * `identityAccents.test.ts` reads these numbers to check every accent against the minimums. An app
  * may restate either token in its theme within the bounds the design skill gives.
@@ -316,8 +316,7 @@ body,
  * editor) is ringed in the page's accent: `box-shadow: var(--graffiti-ring-selected)`, 1.5px outside
  * its edge, with a bordered card's own border made transparent so the ring replaces it. Where a
  * ring outside would be clipped (a cell in a scrolling grid, a chip in a rail), draw it inside
- * with `--graffiti-color-selected`, and use that for a check mark beside it. Plum stays Graffiti's
- * own mark, never a selection. Restated on `.graffiti-accent` so they follow its accent, since a
+ * with `--graffiti-color-selected`, and use that for a check mark beside it. Restated on `.graffiti-accent` so they follow its accent, since a
  * custom property set on :root keeps :root's colors all the way down.
  */
 :root,
@@ -326,12 +325,12 @@ body,
   --graffiti-ring-selected: 0 0 0 1.5px var(--graffiti-color-selected);
   /*
    * The light off a line drawn in the accent, like the header's loading sweep: the page's accent
-   * where it has one, and plum elsewhere, never ink. `--graffiti-shadow-glow` is plum always.
+   * where it has one, and the brand's elsewhere. `--graffiti-shadow-glow` is the brand's always.
    */
   --graffiti-shadow-glow-accent: 0 0 6px
     color-mix(
       in srgb,
-      var(--graffiti-accent-fill, var(--mantine-color-plum-filled)) 24%,
+      var(--graffiti-accent-fill, var(--mantine-color-spruce-filled)) 24%,
       transparent
     );
 }

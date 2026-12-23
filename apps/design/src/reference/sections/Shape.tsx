@@ -41,7 +41,7 @@ export function Shape() {
         <Variant label="xs, 4px: bars, cells, swatches, and code">
           <Group gap={6}>
             <Box w={96} h={6} bg="gray.2" style={{ borderRadius: "var(--mantine-radius-xs)" }}>
-              <Box w="60%" h="100%" bg="plum.6" style={{ borderRadius: "inherit" }} />
+              <Box w="60%" h="100%" bg="spruce.6" style={{ borderRadius: "inherit" }} />
             </Box>
             <Code>inline</Code>
           </Group>
@@ -75,14 +75,20 @@ export function Shape() {
           <Paper withBorder radius="lg" w={96} h={56} bg="var(--mantine-color-default-hover)" />
         </Variant>
         <Variant label="Pill, with graffiti-round">
-          <Box className="graffiti-round" w={96} h={28} bg="plum.6" style={{ borderRadius: 999 }} />
+          <Box
+            className="graffiti-round"
+            w={96}
+            h={28}
+            bg="spruce.6"
+            style={{ borderRadius: 999 }}
+          />
         </Variant>
         <Variant label="Circle, with graffiti-round">
           <Box
             className="graffiti-round"
             w={28}
             h={28}
-            bg="plum.6"
+            bg="spruce.6"
             style={{ borderRadius: "50%" }}
           />
         </Variant>
@@ -123,7 +129,7 @@ export function Shape() {
             <Box
               w="60%"
               h="100%"
-              bg="plum.6"
+              bg="spruce.6"
               style={{ borderRadius: "inherit", boxShadow: "var(--graffiti-shadow-sheen)" }}
             />
           </Box>

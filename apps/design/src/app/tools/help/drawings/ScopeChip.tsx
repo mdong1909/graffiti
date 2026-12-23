@@ -13,7 +13,7 @@ export function ScopeChip({
 }: {
   icon: Icon;
   label: string;
-  /** The tool's color; Graffiti's plum for a tool without one. */
+  /** The tool's color; Graffiti's spruce for a tool without one. */
   color?: ToolColor | undefined;
   selected?: boolean | undefined;
 }) {

@@ -40,7 +40,7 @@ export const SECTION_GROUPS = [
       {
         id: "brand",
         label: "Brand",
-        entries: ["GraffitiMark"],
+        entries: ["GraffitiMark", "GraffitiLogo"],
       },
     ],
   },

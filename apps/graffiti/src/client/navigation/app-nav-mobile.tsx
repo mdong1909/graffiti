@@ -1,4 +1,4 @@
-import LogoImage from "@graffiti/assets/logo.png";
+import { GraffitiLogo } from "@graffiti/ui/GraffitiLogo";
 import { Drawer, Stack, Text } from "@mantine/core";
 import { Link } from "@void/react";
 import { useState } from "react";
@@ -44,7 +44,7 @@ export const AppNavMobile = ({ isMenuOpen, onMenuOpenChange }: AppNavMobileProps
       classNames={{ body: classes.sheet }}
     >
       <Link href="/" onClick={handleMenuItemClick}>
-        <img src={LogoImage} alt="Graffiti Logo" className={classes.logo} width={84} height={25} />
+        <GraffitiLogo className={classes.logo} />
       </Link>
 
       <Stack mt="xl" w="100%" align="flex-start" gap="md">

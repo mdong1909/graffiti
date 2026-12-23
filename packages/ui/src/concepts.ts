@@ -1,4 +1,4 @@
-import type { ToolColor } from "@graffiti/shared/theme/color.ts";
+import type { BrandColor, ToolColor } from "@graffiti/shared/theme/color.ts";
 import {
   CalendarBlankIcon,
   CalendarPlusIcon,
@@ -31,7 +31,7 @@ import { LimitIcon, PagerIcon, RemovedSecretIcon, ReviewIcon } from "./conceptIc
 /** What a concept draws: one icon and one palette color, or gray for a fact every row has. */
 export interface ConceptLook {
   icon: Icon;
-  color: ToolColor | "gray";
+  color: ToolColor | BrandColor | "gray";
 }
 
 /**
@@ -74,7 +74,7 @@ export function defineConcepts<const List extends Record<string, Concept>>(list:
 
 /**
  * The concepts every app shares. An app spreads these into its own list beside the concepts its
- * tools and sources own, and the app's own color (plum, in Graffiti) stays out of them.
+ * tools and sources own, and the app's own color (spruce, in Graffiti) stays out of them.
  */
 export const SHARED_CONCEPTS = defineConcepts({
   orgChart: { label: "Org chart", icon: TreeStructureIcon, color: "blue", use: "Your reports" },

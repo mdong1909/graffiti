@@ -29,7 +29,7 @@ export function Guides() {
         purpose="Steps to follow in order, each led by its number in a round tint of the guide’s color. Name keys with KeyCaps and controls with ControlLabel inside a step."
         props={[
           ["steps", "one sentence or two per step"],
-          ["color", "the guide’s tool color, plum by default"],
+          ["color", "the guide’s tool color, spruce by default"],
         ]}
         insteadOf="a paragraph of instructions, or a Markdown list with plain numbers"
       >

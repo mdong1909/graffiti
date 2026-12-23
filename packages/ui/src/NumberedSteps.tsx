@@ -1,5 +1,5 @@
-import { toolColorVars } from "@graffiti/shared/theme/color.ts";
-import type { ToolColor } from "@graffiti/shared/theme/color.ts";
+import { BRAND_COLOR, toolColorVars } from "@graffiti/shared/theme/color.ts";
+import type { BrandColor, ToolColor } from "@graffiti/shared/theme/color.ts";
 import type { ReactNode } from "react";
 
 import classes from "./NumberedSteps.module.css";
@@ -11,10 +11,10 @@ import classes from "./NumberedSteps.module.css";
  * it matches what's on screen. An ordered list, so screen readers count the steps too.
  */
 export function NumberedSteps({
-  color = "plum",
+  color = BRAND_COLOR,
   steps,
 }: {
-  color?: ToolColor | undefined;
+  color?: ToolColor | BrandColor | undefined;
   steps: ReadonlyArray<ReactNode>;
 }) {
   return (

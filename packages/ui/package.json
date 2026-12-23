@@ -104,6 +104,7 @@
     "./git/ui/GitHostMark": "./src/git/ui/GitHostMark.tsx",
     "./git/ui/MergeQueueRow": "./src/git/ui/MergeQueueRow.tsx",
     "./GlyphComparison": "./src/GlyphComparison.tsx",
+    "./GraffitiLogo": "./src/GraffitiLogo.tsx",
     "./GraffitiMark": "./src/GraffitiMark.tsx",
     "./HeaderFact": "./src/HeaderFact.tsx",
     "./HelpTip": "./src/HelpTip.tsx",

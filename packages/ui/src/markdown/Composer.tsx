@@ -91,7 +91,7 @@ export interface ComposerHandle {
  * Where a message is written, in one bordered box that takes the page's accent on focus: `top`
  * holds what goes with the message (a `ComposerLine` for the goal, `AttachmentChip`s, a `Notice`
  * saying why it can't send yet), then the field, then a bar: `add` (the + menu), `settings` as
- * `ComposerChip`s, a `meter` (`UsageMeter`), and Send, filled with the page's accent (plum outside
+ * `ComposerChip`s, a `meter` (`UsageMeter`), and Send, filled with the page's accent (the brand's outside
  * a `PageAccent`) once there's something to send. Where the composer is narrow, `settings` give
  * way to `folded`, one chip that holds them. While a turn runs (`busy`), Stop joins Send, which
  * then steers the turn; `stopping` spins Stop while the interrupt is on its way.

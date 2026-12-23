@@ -1,0 +1,4 @@
+/* In dark the letters' lower edges pick up the tree's green, as though lit from above. */
+:global(:root[data-mantine-color-scheme="dark"]) .letters {
+  filter: var(--graffiti-logo-edge);
+}

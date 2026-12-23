@@ -1,7 +1,7 @@
 /* The choice that's set now. */
-/* Plum's text shade: the filled one is too dark to read over a dark hover highlight. */
+/* The brand's text shade: the filled one is too dark to read over a dark hover highlight. */
 .check {
-  color: var(--mantine-color-plum-text);
+  color: var(--mantine-color-spruce-text);
 }
 
 /* On a phone, the row back from a submenu to the menu, naming the item it came from. */

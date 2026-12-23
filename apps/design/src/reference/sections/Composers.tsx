@@ -306,7 +306,7 @@ export function Composers() {
         name="Composer"
         from="@graffiti/ui/markdown/Composer"
         wide
-        purpose="One bordered box: what goes with the message on top, the field, then a bar of settings as chips and a round Send, filled with the page’s accent (plum outside one) once there’s something to send, and joined by Stop while a turn runs. Narrow, the settings fold into one chip. Offline and no-engine states say why it can’t send, in the composer itself. The field is the Markdown editor: formatting is typed or picked from the selection’s toolbar, and ⌘Enter sends. Given a recipient, it’s a message proposed to the thread’s owner instead of the agent: on the proposal’s tint, under a line naming them and the agent, with Send reading Propose to them."
+        purpose="One bordered box: what goes with the message on top, the field, then a bar of settings as chips and a round Send, filled with the page’s accent (spruce outside one) once there’s something to send, and joined by Stop while a turn runs. Narrow, the settings fold into one chip. Offline and no-engine states say why it can’t send, in the composer itself. The field is the Markdown editor: formatting is typed or picked from the selection’s toolbar, and ⌘Enter sends. Given a recipient, it’s a message proposed to the thread’s owner instead of the agent: on the proposal’s tint, under a line naming them and the agent, with Send reading Propose to them."
       >
         <Variant label="a turn running, with the goal and attachments">
           <DemoComposer

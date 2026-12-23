@@ -1,6 +1,7 @@
 import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { isEnvelopeEditable, removePdfExtension } from "@graffiti/shared/utils/envelope.ts";
 import { Badge } from "@graffiti/ui/Badge";
+import { GraffitiLogo } from "@graffiti/ui/GraffitiLogo";
 import { Button, Divider } from "@mantine/core";
 import {
   ArrowsClockwiseIcon,
@@ -11,8 +12,6 @@ import {
 import { Link } from "@void/react";
 import { useState } from "react";
 import { match } from "ts-pattern";
-
-import { BrandingLogo } from "~/client/layouts/branding-logo";
 
 import { EnvelopeRedistributeDialog } from "../documents/envelope-redistribute-dialog";
 import { DocumentAttachmentsPopover } from "./document-attachments-popover";
@@ -71,7 +70,7 @@ export default function EnvelopeEditorHeader() {
       <div className={classes.bar}>
         <div className={classes.start}>
           <Link href="/">
-            <BrandingLogo className={classes.logo} />
+            <GraffitiLogo className={classes.logo} />
           </Link>
           <Divider orientation="vertical" className={classes.separator} />
 

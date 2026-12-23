@@ -1,4 +1,9 @@
-import { ACCENT_CLASS, accentStyle, toolColorVars } from "@graffiti/shared/theme/color.ts";
+import {
+  ACCENT_CLASS,
+  accentStyle,
+  BRAND_COLOR,
+  toolColorVars,
+} from "@graffiti/shared/theme/color.ts";
 import type { ToolColor } from "@graffiti/shared/theme/color.ts";
 import { Button, Toolbar, Tooltip } from "@mantine/core";
 import type { Icon } from "@phosphor-icons/react";
@@ -63,7 +68,10 @@ export function SourceToggles({
                 <Toolbar.ToggleItem
                   value={option.value}
                   className={ACCENT_CLASS}
-                  style={{ ...toolColorVars(option.color), ...accentStyle(option.color ?? "plum") }}
+                  style={{
+                    ...toolColorVars(option.color),
+                    ...accentStyle(option.color ?? BRAND_COLOR),
+                  }}
                   aria-label={option.label}
                   data-dimmed={
                     picked.length > 0 && !picked.includes(option.value) ? true : undefined

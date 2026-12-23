@@ -4,10 +4,25 @@ import type { MantineColorsTuple } from "@mantine/core";
 // `accentFill` (`color.ts`) can read their shades without importing the theme.
 
 /**
- * Void's plum, matching the dot in the Graffiti logo: the brand's mark (the logo, the tour and
- * hints, customizing, tools whose color it is), never a control's. Controls take the page's
- * accent instead (`accent` in `theme.ts`). 4 and 6 are Void's text-safe dark and light brand colors.
+ * Graffiti's own green: the logo, and the accent every control takes unless its page sets one
+ * (`accent` in `theme.ts`). 6 is the brand color and carries white text at 5.7:1 in both schemes. It
+ * is darker than the palette's teal, green and lime, so it reads as the brand rather than as the
+ * teal of something going well.
  */
+export const spruce: MantineColorsTuple = [
+  "#ebf9f0",
+  "#d1f1dc",
+  "#ade4c0",
+  "#8dd4a7",
+  "#73c694",
+  "#419a68",
+  "#127646",
+  "#096339",
+  "#04502d",
+  "#033b20",
+];
+
+/** Void's plum: a tool's color, a chart's, and the badge for you and yours. 4 and 6 are text-safe. */
 export const plum: MantineColorsTuple = [
   "#fdeeff",
   "#f7ccfd",

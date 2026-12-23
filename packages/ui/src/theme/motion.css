@@ -88,7 +88,7 @@
   /* An idle loop: a slow, small swell, like something asleep. */
   --graffiti-motion-breathe: graffiti-breathe 4.5s ease-in-out infinite;
   /*
-   * Asks to be clicked: the element's border glows in `--graffiti-beckon-color` (plum by default),
+   * Asks to be clicked: the element's border glows in `--graffiti-beckon-color` (the brand's by default),
    * pulses three times, then holds a soft glow. Remove it once it's been answered.
    */
   --graffiti-motion-beckon: graffiti-beckon 1.4s var(--graffiti-ease-sweep) 3 both;
@@ -136,8 +136,8 @@
   --graffiti-motion-hop-shadow: graffiti-hop-shadow 1.2s infinite;
   --graffiti-hop-size: 6px;
 
-  --graffiti-beckon-color: var(--mantine-color-plum-6);
-  --graffiti-highlight-color: color-mix(in srgb, var(--mantine-color-plum-1) 45%, transparent);
+  --graffiti-beckon-color: var(--mantine-color-spruce-6);
+  --graffiti-highlight-color: color-mix(in srgb, var(--mantine-color-spruce-1) 45%, transparent);
   --graffiti-highlight-spread: 6px;
 }
 
@@ -147,8 +147,8 @@
  * attribute is on <html>, the root itself.
  */
 :root[data-mantine-color-scheme="dark"] {
-  --graffiti-beckon-color: var(--mantine-color-plum-4);
-  --graffiti-highlight-color: color-mix(in srgb, var(--mantine-color-plum-5) 16%, transparent);
+  --graffiti-beckon-color: var(--mantine-color-spruce-4);
+  --graffiti-highlight-color: color-mix(in srgb, var(--mantine-color-spruce-5) 16%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

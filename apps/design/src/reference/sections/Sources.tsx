@@ -1,5 +1,5 @@
 import { GRAFFITI_VOID_APP } from "@graffiti/shared/connect/voidApps.js";
-import { tintText } from "@graffiti/shared/theme/color.ts";
+import { GraffitiMark } from "@graffiti/ui/GraffitiMark";
 import { InlineReference } from "@graffiti/ui/InlineReference";
 import { ListRow } from "@graffiti/ui/ListRow";
 import { OpenInButton as OpenInSiteButton } from "@graffiti/ui/OpenInButton";
@@ -8,12 +8,7 @@ import { ReferenceEmbed } from "@graffiti/ui/ReferenceEmbed";
 import { ReferenceHoverCard } from "@graffiti/ui/ReferenceHoverCard";
 import { RowList } from "@graffiti/ui/RowList";
 import { Box, Stack, Text } from "@mantine/core";
-import {
-  ArticleIcon,
-  FileTextIcon,
-  GitPullRequestIcon,
-  SprayBottleIcon,
-} from "@phosphor-icons/react";
+import { ArticleIcon, FileTextIcon, GitPullRequestIcon } from "@phosphor-icons/react";
 
 import { ConnectPrompt } from "../../app/client/ConnectAccess.tsx";
 import { HomeSection } from "../../app/client/home/HomeSection.tsx";
@@ -112,7 +107,7 @@ export function SourcesSection() {
           <OpenInSiteButton
             href={`${GRAFFITI_VOID_APP.origin}/~leelorem`}
             name={GRAFFITI_VOID_APP.name}
-            mark={<SprayBottleIcon size={14} color={tintText(GRAFFITI_VOID_APP.color)} />}
+            mark={<GraffitiMark size="xs" />}
           />
         </Variant>
       </Entry>

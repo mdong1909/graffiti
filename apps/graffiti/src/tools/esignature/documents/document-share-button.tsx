@@ -112,7 +112,7 @@ export const DocumentShareButton = ({
 
     window.open(
       generateTwitterIntent(
-        `I just ${token ? "signed" : "sent"} a document in style with @documenso. Check it out!`,
+        `I just ${token ? "signed" : "sent"} a document in style with Graffiti. Check it out!`,
         `${getAppUrl()}/share/${slug}`,
       ),
       "_blank",
@@ -143,7 +143,7 @@ export const DocumentShareButton = ({
           <div className={classes.body}>
             <div className={classes.preview}>
               I just {token ? "signed" : "sent"} a document in style with{" "}
-              <span className={classes.highlight}>@documenso</span>. Check it out!
+              <span className={classes.highlight}>Graffiti</span>. Check it out!
               <span className={classes.spacer} />
               <span
                 className={clsx(classes.highlight, classes.link)}

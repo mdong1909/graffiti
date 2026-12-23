@@ -1,5 +1,6 @@
 import { VOID_DARK, VOID_GRAY, VOID_INK, VOID_SURFACES } from "@graffiti/shared/theme/bases.ts";
 import {
+  BRAND_COLOR,
   POSITIVE_COLOR,
   readableText,
   readableTextIn,
@@ -8,7 +9,7 @@ import {
   tintTextIn,
   TOOL_COLORS,
 } from "@graffiti/shared/theme/color.ts";
-import { orange, plum } from "@graffiti/shared/theme/palette.ts";
+import { orange, plum, spruce } from "@graffiti/shared/theme/palette.ts";
 import {
   Accordion,
   ActionIcon,
@@ -283,6 +284,7 @@ const NO_ARROW = {
 export const theme = createTheme({
   colors: {
     electric,
+    spruce,
     plum,
     orange,
     gray,
@@ -294,11 +296,10 @@ export const theme = createTheme({
     // Something going well, in teal's shades under a name of its own, so the color-blind safe
     // status colors can redraw it without touching teal (`accessibility.css`).
     [POSITIVE_COLOR]: DEFAULT_THEME.colors.teal,
-    // The page's accent, which every control without a `color` takes: ink, unless the page sets
-    // a seed (`PageAccent`, and `.graffiti-accent` in `theme.css`, which derives these shades from
-    // it). Mantine works its contrast out per scheme, so dark mode's near-white fill gets dark
-    // text.
-    accent: virtualColor({ name: "accent", light: "inkLight", dark: "inkDark" }),
+    // The page's accent, which every control without a `color` takes: the brand's spruce, unless the
+    // page sets a seed (`PageAccent`, and `.graffiti-accent` in `theme.css`, which derives these
+    // shades from it).
+    accent: virtualColor({ name: "accent", light: BRAND_COLOR, dark: BRAND_COLOR }),
   },
   primaryColor: "accent",
   primaryShade: { light: 6, dark: 6 },
@@ -664,9 +665,9 @@ export const MOTION_MS = { fast: 120, base: 240, move: 420 } as const;
  *   into a white panel.
  * - `--graffiti-shadow-groove`: the inset at the top of a track a progress bar or loader runs in.
  * - `--graffiti-shadow-sheen`: the highlight along the top of the fill in that track.
- * - `--graffiti-shadow-glow`: plum light off something lit, like the tour's spotlight.
+ * - `--graffiti-shadow-glow`: the brand's light off something lit, like the tour's spotlight.
  * - `--graffiti-shadow-glow-accent` (in `theme.css`, so it follows a `PageAccent`): the same light
- *   in the page's accent, plum where there's none, off a line like the header's loading sweep.
+ *   in the page's accent, the brand's where there's none, off a line like the header's loading sweep.
  *
  * Something that takes the page over sets it back with a scrim, the darkest shade laid over it,
  * never a black mixed by hand (a repo check holds it):
@@ -680,7 +681,7 @@ export const MOTION_MS = { fast: 120, base: 240, move: 420 } as const;
  */
 function paletteText(scheme: "light" | "dark"): Record<string, string> {
   return Object.fromEntries(
-    [...TOOL_COLORS, POSITIVE_COLOR].flatMap((name) => [
+    [...TOOL_COLORS, BRAND_COLOR, POSITIVE_COLOR].flatMap((name) => [
       [`--mantine-color-${name}-text`, readableTextIn(name, scheme)],
       [`--graffiti-color-${name}-mark`, tintTextIn(name, scheme)],
     ]),
@@ -703,7 +704,7 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
       "inset 0 1px 1px light-dark(rgb(40 0 60 / 0.08), rgb(0 0 0 / 0.35))",
     "--graffiti-shadow-sheen": "inset 0 1px 0 rgb(255 255 255 / 0.16)",
     "--graffiti-shadow-glow":
-      "0 0 24px 2px light-dark(rgb(168 0 194 / 22%), rgb(221 89 240 / 26%))",
+      "0 0 24px 2px light-dark(rgb(18 118 70 / 22%), rgb(117 199 151 / 26%))",
   },
   // Per scheme, since Mantine sets its own anchor color in each.
   light: {

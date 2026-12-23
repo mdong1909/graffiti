@@ -1,9 +1,9 @@
-import type { PositiveColor, ToolColor } from "@graffiti/shared/theme/color.ts";
 import { Group, Paper, Text } from "@mantine/core";
 import type { Icon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
 import { Mark } from "./Mark.tsx";
+import type { MarkColor } from "./Mark.tsx";
 
 import classes from "./EmptyNote.module.css";
 
@@ -28,7 +28,7 @@ export function EmptyNote({
 }: {
   /** What's empty, drawn in a 28px `Mark`. */
   icon?: Icon | undefined;
-  color?: ToolColor | "gray" | PositiveColor | undefined;
+  color?: MarkColor | undefined;
   bordered?: boolean | undefined;
   /** No side inset: the mark sits at the edge of the content around it. */
   flush?: boolean | undefined;

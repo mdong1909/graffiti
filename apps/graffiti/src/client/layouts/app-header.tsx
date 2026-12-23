@@ -1,3 +1,4 @@
+import { GraffitiLogo } from "@graffiti/ui/GraffitiLogo";
 import { ListIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { clsx } from "clsx";
@@ -8,7 +9,6 @@ import { AccountMenu } from "../navigation/account-menu";
 import { AppCommandMenu } from "../navigation/app-command-menu";
 import { AppNavDesktop } from "../navigation/app-nav-desktop";
 import { AppNavMobile } from "../navigation/app-nav-mobile";
-import { BrandingLogo } from "./branding-logo";
 
 import classes from "./app-header.module.css";
 
@@ -44,7 +44,7 @@ export const Header = ({ className, fullWidth = false, ...props }: HeaderProps) 
         data-testid="app-header-container"
       >
         <Link href="/" className={classes.logoLink}>
-          <BrandingLogo className={classes.logo} />
+          <GraffitiLogo className={classes.logo} />
         </Link>
 
         <AppNavDesktop setIsCommandMenuOpen={setIsCommandMenuOpen} />

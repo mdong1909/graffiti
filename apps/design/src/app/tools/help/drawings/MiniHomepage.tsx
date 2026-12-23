@@ -37,7 +37,7 @@ export function MiniHomepage() {
             title={panel.title}
             lines={panel.lines}
             selected={panel.selected}
-            mark={panel.selected ? <GearSixIcon size={11} color={tintText("plum")} /> : undefined}
+            mark={panel.selected ? <GearSixIcon size={11} color={tintText("spruce")} /> : undefined}
           />
         ))}
       </SimpleGrid>

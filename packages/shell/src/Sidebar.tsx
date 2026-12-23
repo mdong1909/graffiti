@@ -1,5 +1,5 @@
 import { linkAttributes } from "@graffiti/shared/links.ts";
-import { ACCENT_CLASS, accentStyle } from "@graffiti/shared/theme/color.ts";
+import { ACCENT_CLASS, accentStyle, BRAND_COLOR } from "@graffiti/shared/theme/color.ts";
 import type { AccentColor } from "@graffiti/shared/theme/color.ts";
 import { InsideLink } from "@graffiti/ui/InsideLink";
 import { RedactedText } from "@graffiti/ui/RedactedSecret";
@@ -288,7 +288,7 @@ export function SidebarLink({
         activeMatch={activeMatch}
         active={active}
         className={active ? `${classes.item} ${ACCENT_CLASS}` : classes.item}
-        style={active ? accentStyle(color ?? "plum") : undefined}
+        style={active ? accentStyle(color ?? BRAND_COLOR) : undefined}
         data-depth={depth > 0 ? depth : undefined}
         data-muted={muted ? "true" : undefined}
         aria-label={expanded ? undefined : name}
