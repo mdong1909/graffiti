@@ -13,9 +13,8 @@ import { ListRow } from "@graffiti/ui/ListRow";
 import { Mark } from "@graffiti/ui/Mark";
 import { NamedIcon } from "@graffiti/ui/NamedIcon";
 import { pierreFileIcon } from "@graffiti/ui/pierreFileIcon";
-import { PIERRE_FILE_ICONS } from "@graffiti/ui/pierreFileIcons";
-import type { PierreFileIconToken } from "@graffiti/ui/pierreFileIcons";
-import { pierreFileIconToken } from "@graffiti/ui/pierreFileIconToken";
+import { FILE_ICONS, pierreFileIconToken } from "@graffiti/ui/pierreFileIconToken";
+import type { FileIconToken } from "@graffiti/ui/pierreFileIconToken";
 import { RowList } from "@graffiti/ui/RowList";
 import { RowStatus } from "@graffiti/ui/RowStatus";
 import { simpleIcon } from "@graffiti/ui/simpleIcon";
@@ -549,17 +548,7 @@ function GlyphChecker() {
 }
 
 /** A label under something drawn, for the size and type cells. */
-const FILE_NAMES = [
-  "app.config.ts",
-  "Button.tsx",
-  "package.json",
-  "Dockerfile",
-  "README.md",
-  "styles.scss",
-  "schema.graphql",
-  "main.rs",
-  "notes",
-];
+const FILE_NAMES = ["contract.pdf", "budget.xlsx", "photo.jpg", "demo.mp4", "archive.zip", "notes"];
 
 /** Each sample file name with its icon, made here once rather than during render. */
 const FILE_NAME_ICONS = FILE_NAMES.map((fileName) => ({
@@ -568,8 +557,8 @@ const FILE_NAME_ICONS = FILE_NAMES.map((fileName) => ({
 }));
 
 /** Every icon in one color and in its own, made here once rather than during render. */
-const FILE_TOKEN_ICONS = Object.keys(PIERRE_FILE_ICONS)
-  .filter((token): token is PierreFileIconToken => token in PIERRE_FILE_ICONS)
+const FILE_TOKEN_ICONS = Object.keys(FILE_ICONS)
+  .filter((token): token is FileIconToken => token in FILE_ICONS)
   .map((token) => ({
     token,
     Glyph: pierreFileIcon(token),
@@ -689,9 +678,9 @@ export function IconsSection() {
       <Entry
         name="pierreFileIcon"
         from="@graffiti/ui/pierreFileIcon"
-        purpose="A file type’s icon from Pierre’s file tree, the one @graffiti/ui/markdown draws, taking Phosphor’s props and the current color. With colored, it takes the color Pierre’s colored set gives it. pierreFileIconToken (@graffiti/ui/pierreFileIconToken) finds a file’s icon from its name or path, as Pierre’s tree does."
+        purpose="A file type’s icon for documents, images, media, mail and archives, in the style of Pierre’s file tree, taking Phosphor’s props and the current color. With colored, it takes its file type’s color. pierreFileIconToken (@graffiti/ui/pierreFileIconToken) finds a file’s icon from its name or path, and gives anything else, code included, the blank page."
         props={[
-          ["token", "the icon’s name in Pierre, like typescript"],
+          ["token", "the icon’s name, like pdf or zip"],
           ["colored", "draws it in its color, unless given a color"],
         ]}
         insteadOf="an icon picked by hand for a file’s extension"

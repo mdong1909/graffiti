@@ -217,7 +217,6 @@
     "./PersonShortName": "./src/PersonShortName.tsx",
     "./PhotoUploadOverlay": "./src/PhotoUploadOverlay.tsx",
     "./pierreFileIcon": "./src/pierreFileIcon.tsx",
-    "./pierreFileIcons": "./src/pierreFileIcons.ts",
     "./pierreFileIconToken": "./src/pierreFileIconToken.ts",
     "./PlatformMark": "./src/PlatformMark.tsx",
     "./Popover": "./src/Popover.tsx",

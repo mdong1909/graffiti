@@ -3,31 +3,32 @@ import type { Icon } from "@phosphor-icons/react";
 import { forwardRef } from "react";
 
 import { brandIcon } from "./brandIcon.tsx";
-import { PIERRE_FILE_ICONS } from "./pierreFileIcons.ts";
-import type { PierreFileIconToken } from "./pierreFileIcons.ts";
-import { pierreFileIconColor } from "./pierreFileIconToken.ts";
+import { FILE_ICONS } from "./pierreFileIconToken.ts";
+import type { FileIconToken } from "./pierreFileIconToken.ts";
 
 /** Each icon, one-color and colored, made once, so asking on every render keeps the same one. */
-const FILE_ICONS = new Map<string, Icon>();
+const MADE_ICONS = new Map<string, Icon>();
 
 /**
- * A file-type icon built into Pierre's file tree (`@pierre/trees`), by its token: Pierre's paths,
- * its back layer faded, fitted to Phosphor's size like every brand glyph. One-color in the current
- * color by default; `colored` draws it in the color Pierre's colored set gives it, as the nearest of
- * Graffiti's, unless given a `color`. Find a file's token with `pierreFileIconToken`.
+ * A file-type icon by its token: one built into Pierre's file tree (`@pierre/trees`), or one of
+ * Graffiti's for the formats Pierre lacks (`fileFormatIcons.ts`). Its back layer is faded, and it's
+ * fitted to Phosphor's size like every brand glyph. One-color in the current color by default;
+ * `colored` draws it in its file type's color, unless given a `color`.
+ * Find a file's token with `pierreFileIconToken`.
  */
 export function pierreFileIcon(
-  token: PierreFileIconToken,
+  token: FileIconToken,
   { colored = false }: { colored?: boolean } = {},
 ): Icon {
   const key = `${token}:${colored}`;
-  const made = FILE_ICONS.get(key);
+  const made = MADE_ICONS.get(key);
   if (made) {
     return made;
   }
   const name = `PierreFile${token.charAt(0).toUpperCase()}${token.slice(1)}`;
-  const Glyph = brandIcon({ name, paths: PIERRE_FILE_ICONS[token].paths });
-  const color = colored ? pierreFileIconColor(token) : undefined;
+  const { color: ownColor, paths } = FILE_ICONS[token];
+  const Glyph = brandIcon({ name, paths });
+  const color = colored ? ownColor : undefined;
   const FileIcon =
     color === undefined
       ? Glyph
@@ -37,6 +38,6 @@ export function pierreFileIcon(
           },
         );
   FileIcon.displayName = `${name}${color === undefined ? "" : "Colored"}Icon`;
-  FILE_ICONS.set(key, FileIcon);
+  MADE_ICONS.set(key, FileIcon);
   return FileIcon;
 }

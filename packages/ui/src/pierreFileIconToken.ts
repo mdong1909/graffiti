@@ -1,70 +1,97 @@
-import type { ToolColor } from "@graffiti/shared/theme/color.ts";
+import { FILE_FORMAT_ICONS } from "./fileFormatIcons.ts";
+import type { FileFormatToken } from "./fileFormatIcons.ts";
+import { PIERRE_FILE_ICONS } from "./pierreFileIcons.ts";
+import type { FileIconDrawing, PierreFileIconToken } from "./pierreFileIcons.ts";
 
-import {
-  PIERRE_COMPLETE_EXTENSION_TOKENS,
-  PIERRE_FILE_EXTENSION_TOKENS,
-  PIERRE_FILE_ICONS,
-  PIERRE_FILE_NAME_TOKENS,
-} from "./pierreFileIcons.ts";
-import type { PierreFileIconToken, PierreIconColor } from "./pierreFileIcons.ts";
+/** An icon's token: one of Pierre's, or a format Graffiti adds. */
+export type FileIconToken = PierreFileIconToken | FileFormatToken;
 
-/** Which of Pierre's icon sets to resolve in: `standard` has the common languages, `complete` all. */
-export type PierreFileIconSet = "standard" | "complete";
-
-/**
- * The icon Pierre's file tree draws for a file: by its whole name (`package.json`), then by each
- * extension from the longest (`config.ts`, then `ts`), and `default` when nothing matches. Takes a
- * name or a path, in any case. Pierre's own resolver, run on its own tables.
- */
-export function pierreFileIconToken(
-  fileName: string,
-  set: PierreFileIconSet = "complete",
-): PierreFileIconToken {
-  const name = (fileName.split("/").at(-1) ?? fileName).toLowerCase();
-  const inSet = (token: PierreFileIconToken | undefined) =>
-    token !== undefined && (set === "complete" || PIERRE_FILE_ICONS[token].set === "standard")
-      ? token
-      : undefined;
-  const byName = inSet(PIERRE_FILE_NAME_TOKENS.get(name));
-  if (byName) {
-    return byName;
-  }
-  const segments = name.split(".");
-  for (let index = 1; index < segments.length; index++) {
-    const extension = segments.slice(index).join(".");
-    const token =
-      (set === "complete" ? PIERRE_COMPLETE_EXTENSION_TOKENS.get(extension) : undefined) ??
-      inSet(PIERRE_FILE_EXTENSION_TOKENS.get(extension));
-    if (token) {
-      return token;
-    }
-  }
-  return "default";
-}
-
-/** Pierre's palette in Graffiti's: the nearest of its colors to each of Pierre's. */
-const GRAFFITI_COLORS: Readonly<Record<PierreIconColor, ToolColor | "gray">> = {
-  blue: "blue",
-  cyan: "cyan",
-  gray: "gray",
-  green: "green",
-  // Pierre's indigo is a purple; Graffiti's is a blue.
-  indigo: "violet",
-  mauve: "gray",
-  orange: "orange",
-  pink: "pink",
-  purple: "grape",
-  red: "red",
-  teal: "teal",
-  vermilion: "red",
-  yellow: "yellow",
+/** Every file icon, by token: Graffiti's formats, then Pierre's. */
+export const FILE_ICONS: Readonly<Record<FileIconToken, FileIconDrawing>> = {
+  ...FILE_FORMAT_ICONS,
+  ...PIERRE_FILE_ICONS,
 };
 
 /**
- * The color an icon takes in Pierre's colored set, as the nearest of Graffiti's, or `undefined` for
- * the few Pierre leaves in the text's color.
+ * The icon for a file by its extension, and `default` when none matches, as for code. Takes a name
+ * or a path, in any case.
  */
-export function pierreFileIconColor(token: PierreFileIconToken): ToolColor | "gray" | undefined {
-  const { color } = PIERRE_FILE_ICONS[token];
-  return color === undefined ? undefined : GRAFFITI_COLORS[color];
+export function pierreFileIconToken(fileName: string): FileIconToken {
+  const extension = /\.([^./]+)$/.exec(fileName)?.[1];
+  return FILE_EXTENSION_TOKENS.get(extension?.toLowerCase() ?? "") ?? "default";
 }
+
+/** Extensions, lowercased and without their dot, and their icon. */
+const FILE_EXTENSION_TOKENS: ReadonlyMap<string, FileIconToken> = new Map<string, FileIconToken>([
+  ["pdf", "pdf"],
+  ["doc", "docx"],
+  ["docm", "docx"],
+  ["docx", "docx"],
+  ["dot", "docx"],
+  ["dotx", "docx"],
+  ["xls", "xlsx"],
+  ["xlsb", "xlsx"],
+  ["xlsm", "xlsx"],
+  ["xlsx", "xlsx"],
+  ["xltx", "xlsx"],
+  ["pot", "pptx"],
+  ["potx", "pptx"],
+  ["pps", "pptx"],
+  ["ppsx", "pptx"],
+  ["ppt", "pptx"],
+  ["pptm", "pptx"],
+  ["pptx", "pptx"],
+  ["csv", "csv"],
+  ["ods", "table"],
+  ["tsv", "table"],
+  ["log", "text"],
+  ["md", "text"],
+  ["odt", "text"],
+  ["rtf", "text"],
+  ["txt", "text"],
+  ["png", "png"],
+  ["jpeg", "jpg"],
+  ["jpg", "jpg"],
+  ["gif", "gif"],
+  ["svg", "svg"],
+  ["avif", "image"],
+  ["bmp", "image"],
+  ["heic", "image"],
+  ["heif", "image"],
+  ["ico", "image"],
+  ["psd", "image"],
+  ["tif", "image"],
+  ["tiff", "image"],
+  ["webp", "image"],
+  ["mp4", "mp4"],
+  ["mov", "mov"],
+  ["avi", "video"],
+  ["m4v", "video"],
+  ["mkv", "video"],
+  ["webm", "video"],
+  ["wmv", "video"],
+  ["mp3", "mp3"],
+  ["wav", "wav"],
+  ["aac", "audio"],
+  ["aiff", "audio"],
+  ["flac", "audio"],
+  ["m4a", "audio"],
+  ["ogg", "audio"],
+  ["opus", "audio"],
+  ["wma", "audio"],
+  ["eml", "email"],
+  ["msg", "email"],
+  ["ics", "calendar"],
+  ["otf", "font"],
+  ["ttf", "font"],
+  ["woff", "font"],
+  ["woff2", "font"],
+  ["7z", "zip"],
+  ["bz2", "zip"],
+  ["gz", "zip"],
+  ["rar", "zip"],
+  ["tar", "zip"],
+  ["tgz", "zip"],
+  ["xz", "zip"],
+  ["zip", "zip"],
+]);
