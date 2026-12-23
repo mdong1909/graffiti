@@ -3,6 +3,8 @@ import { DocumentStatus, ReadStatus } from "@graffiti/shared/records/enums.ts";
 import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import { z } from "zod";
 
+import { DOCUMENT_SORT_KEYS, SORT_DIRECTIONS } from "./document-sort";
+
 /**
  * An envelope is read in the team the viewer has open, as tRPC read it with the `x-team-id` header: the library's
  * access check (the viewer's role) depends on that team. So an `Envelope` record is keyed by both.
@@ -43,6 +45,8 @@ export const ZDocumentsPageFiltersSchema = z.object({
   period: z.enum(["7d", "14d", "30d"]).optional(),
   senderIds: z.array(z.number().int()).optional(),
   folderId: z.string().optional(),
+  sortBy: z.enum(DOCUMENT_SORT_KEYS).optional(),
+  sortDirection: z.enum(SORT_DIRECTIONS).optional(),
 });
 
 /**

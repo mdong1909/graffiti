@@ -5,8 +5,19 @@ import { MoneyCell } from "@graffiti/ui/tables/MoneyCell";
 import { NoValue } from "@graffiti/ui/tables/NoValue";
 import { PersonCell } from "@graffiti/ui/tables/PersonCell";
 import { ProgressCell } from "@graffiti/ui/tables/ProgressCell";
+import { RowActions } from "@graffiti/ui/tables/RowActions";
+import type { RowIconAction, RowMenuAction } from "@graffiti/ui/tables/RowActions";
 import { useNow } from "@graffiti/ui/TimeProvider";
 import { Stack } from "@mantine/core";
+import {
+  CopyIcon,
+  DownloadSimpleIcon,
+  HourglassSimpleLowIcon,
+  PencilSimpleIcon,
+  PenNibIcon,
+  TextboxIcon,
+  TrashIcon,
+} from "@phosphor-icons/react";
 
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
 
@@ -25,6 +36,7 @@ export const TableCells = () => (
         "ProgressCell",
         "ChangeCell",
         "FileCell",
+        "RowActions",
         "NoValue",
       ]}
     />
@@ -111,6 +123,59 @@ export const TableCells = () => (
     </Entry>
 
     <Entry
+      name="RowActions"
+      from="@graffiti/ui/tables/RowActions"
+      purpose="What can be done to a row: icons in one strip, then a ⋯ menu for the rest, in the table’s last column. The menu opens beside the column, never over another row’s icons, and leaves out what the strip already has. A phone keeps the main icon beside the menu, which takes the others."
+      props={[
+        [
+          "actions",
+          "the icons: the main one first, and the ones every row has last, so they line up",
+        ],
+        ["isMain", "on one action: the icon a phone keeps"],
+        ["isYourTurn", "on one action: the row is waiting on the reader"],
+        ["menu", "everything else, with what can’t be undone last and isDestructive"],
+      ]}
+      insteadOf="loose ActionIcons at the end of a row"
+    >
+      <Variant label="Waiting on you">
+        <RowActions
+          name="Lift contract"
+          actions={[
+            { label: "Sign", icon: PenNibIcon, isMain: true, isYourTurn: true },
+            ...EXTRA_ACTIONS,
+          ]}
+          menu={MENU_ACTIONS}
+        />
+      </Variant>
+      <Variant label="Usual">
+        <RowActions
+          name="Pool renewal"
+          actions={[{ label: "Edit", icon: PencilSimpleIcon, isMain: true }, ...EXTRA_ACTIONS]}
+          menu={MENU_ACTIONS}
+        />
+      </Variant>
+      <Variant label="Can’t be used">
+        <RowActions
+          name="Pump repair"
+          actions={[
+            { label: "Expired", icon: HourglassSimpleLowIcon, isMain: true, isDisabled: true },
+            ...EXTRA_ACTIONS,
+          ]}
+          menu={MENU_ACTIONS}
+        />
+      </Variant>
+      <Variant label="One action">
+        <RowActions
+          name="Fire insurance"
+          actions={[{ label: "Download", icon: DownloadSimpleIcon, isMain: true }]}
+        />
+      </Variant>
+      <Variant label="Menu only">
+        <RowActions name="Repainting" actions={[]} menu={MENU_ACTIONS} />
+      </Variant>
+    </Entry>
+
+    <Entry
       name="NoValue"
       from="@graffiti/ui/tables/NoValue"
       purpose="Why a cell has nothing in it."
@@ -122,6 +187,16 @@ export const TableCells = () => (
     </Entry>
   </Stack>
 );
+
+const EXTRA_ACTIONS: ReadonlyArray<RowIconAction> = [
+  { label: "Duplicate", icon: CopyIcon },
+  { label: "Download", icon: DownloadSimpleIcon },
+];
+
+const MENU_ACTIONS: ReadonlyArray<RowMenuAction> = [
+  { label: "Rename", icon: TextboxIcon },
+  { label: "Delete", icon: TrashIcon, isDestructive: true },
+];
 
 const DeadlineStates = () => {
   const now = useNow();

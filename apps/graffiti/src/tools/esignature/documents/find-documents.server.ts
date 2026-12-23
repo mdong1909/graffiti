@@ -8,17 +8,19 @@ import {
   SigningStatus,
 } from "@graffiti/shared/records/enums.ts";
 import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
-import type { Envelope, Team, TeamEmail } from "@graffiti/shared/records/rows.ts";
+import type { Team, TeamEmail } from "@graffiti/shared/records/rows.ts";
 import type { FindResultResponse } from "@graffiti/shared/types/search-params.ts";
 import { maskSigningTokens } from "@graffiti/shared/utils/mask-signing-tokens.ts";
 import type { SQL } from "drizzle-orm";
-import { and, asc, count, desc, eq, gte, ilike, inArray, isNull, ne, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, ilike, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { DateTime } from "luxon";
 import { match } from "ts-pattern";
 
 import { db } from "../../../../db/client";
 import { envelopes, recipients, users } from "../../../../db/schema/index";
 import { getTeamById } from "../../../server/team/get-team";
+import { DEFAULT_DOCUMENT_SORT, DEFAULT_SORT_DIRECTION } from "./document-sort";
+import type { DocumentSortKey, SortDirection } from "./document-sort";
 import { hasExpiredRecipient, recipientExists, senderEmailIs } from "./query-helpers.server";
 
 export type PeriodSelectorValue = "" | "7d" | "14d" | "30d";
@@ -30,10 +32,8 @@ export type FindDocumentsOptions = {
   status?: ExtendedDocumentStatus;
   page?: number;
   perPage?: number;
-  orderBy?: {
-    column: keyof Pick<Envelope, "createdAt">;
-    direction: "asc" | "desc";
-  };
+  sortBy?: DocumentSortKey;
+  sortDirection?: SortDirection;
   period?: PeriodSelectorValue;
   senderIds?: Array<number>;
   query?: string;
@@ -80,7 +80,8 @@ export const findDocuments = async ({
   status = ExtendedDocumentStatus.ALL,
   page = 1,
   perPage = 10,
-  orderBy,
+  sortBy = DEFAULT_DOCUMENT_SORT,
+  sortDirection = DEFAULT_SORT_DIRECTION,
   period,
   senderIds,
   query = "",
@@ -106,8 +107,6 @@ export const findDocuments = async ({
     team = await getTeamById({ userId, teamId });
   }
 
-  const orderByColumn = orderBy?.column ?? "createdAt";
-  const orderByDirection = orderBy?.direction ?? "desc";
   const searchQuery = query.trim();
 
   const hasSearch = searchQuery.length > 0;
@@ -407,14 +406,14 @@ export const findDocuments = async ({
 
   const offset = Math.max(page - 1, 0) * perPage;
 
-  const orderFn = orderByDirection === "asc" ? asc : desc;
+  const orderFn = sortDirection === "asc" ? asc : desc;
 
   // Data query: paginated, keeping the id tie-breaker so pages are stable.
   const dataQuery = db
     .select({ id: envelopes.id })
     .from(envelopes)
     .where(whereClause)
-    .orderBy(orderFn(envelopes[orderByColumn]), orderFn(envelopes.id))
+    .orderBy(orderFn(getSortExpression(sortBy)), orderFn(envelopes.id))
     .limit(perPage)
     .offset(offset);
 
@@ -449,7 +448,6 @@ export const findDocuments = async ({
 
   const data = await db.query.envelopes.findMany({
     where: inArray(envelopes.id, ids),
-    orderBy: orderFn(envelopes[orderByColumn]),
     with: {
       user: { columns: { id: true, name: true, email: true } },
       recipients: true,
@@ -482,3 +480,32 @@ export const findDocuments = async ({
     totalPages: Math.ceil(totalCount / perPage),
   } satisfies FindResultResponse<typeof data>;
 };
+
+/** Matches what each column shows: words ignore capitals, and recipients count how many there are. */
+const getSortExpression = (sortBy: DocumentSortKey): SQL =>
+  match(sortBy)
+    .with("title", () => sql`lower(${envelopes.title})`)
+    // As text: the enum's own order is the order its values were added in.
+    .with("status", () => sql`${envelopes.status}::text`)
+    .with(
+      "recipients",
+      () =>
+        sql`(${db
+          .select({
+            total: count(),
+          })
+          .from(recipients)
+          .where(eq(recipients.envelopeId, envelopes.id))})`,
+    )
+    .with(
+      "sender",
+      () =>
+        sql`(${db
+          .select({
+            name: sql`lower(coalesce(${users.name}, ${users.email}))`,
+          })
+          .from(users)
+          .where(eq(users.id, envelopes.userId))})`,
+    )
+    .with("createdAt", () => sql`${envelopes.createdAt}`)
+    .exhaustive();

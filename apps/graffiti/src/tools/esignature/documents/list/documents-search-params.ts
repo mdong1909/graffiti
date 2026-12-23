@@ -4,6 +4,9 @@ import { useLayoutEffect, useRef } from "react";
 
 import { toHref } from "~/client/url/href";
 
+import { DOCUMENT_SORT_KEYS, SORT_DIRECTIONS } from "../document-sort";
+import type { DocumentSortKey, SortDirection } from "../document-sort";
+
 export const DOCUMENTS_PERIOD_VALUES = ["7d", "14d", "30d"] as const;
 
 type DocumentsPeriod = (typeof DOCUMENTS_PERIOD_VALUES)[number];
@@ -15,6 +18,8 @@ export type DocumentsSearchParams = {
   page: number | null;
   perPage: number | null;
   query: string | null;
+  sortBy: DocumentSortKey | null;
+  sortDirection: SortDirection | null;
 };
 
 const parseInteger = (value: string | null) => {
@@ -35,6 +40,8 @@ export const parseDocumentsSearchParams = (
   const status = searchParams.get("status");
   const period = searchParams.get("period");
   const senderIds = searchParams.get("senderIds");
+  const sortBy = searchParams.get("sortBy");
+  const sortDirection = searchParams.get("sortDirection");
 
   const parsedSenderIds = (senderIds ?? "")
     .split(",")
@@ -48,6 +55,8 @@ export const parseDocumentsSearchParams = (
     page: parseInteger(searchParams.get("page")),
     perPage: parseInteger(searchParams.get("perPage")),
     query: searchParams.get("query") || null,
+    sortBy: DOCUMENT_SORT_KEYS.find((value) => value === sortBy) ?? null,
+    sortDirection: SORT_DIRECTIONS.find((value) => value === sortDirection) ?? null,
   };
 };
 

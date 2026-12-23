@@ -1,0 +1,19 @@
+@layer app {
+  .onHover {
+    display: none;
+    gap: 4px;
+  }
+
+  @media (hover: hover) {
+    .onHover {
+      display: flex;
+      opacity: 0;
+      transition: opacity var(--graffiti-duration-fast) var(--graffiti-ease);
+    }
+
+    tr:hover .onHover,
+    tr:focus-within .onHover {
+      opacity: 1;
+    }
+  }
+}

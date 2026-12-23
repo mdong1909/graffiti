@@ -1,8 +1,4 @@
 @layer app {
-  .notice {
-    margin-top: 1.5rem;
-  }
-
   .list {
     margin: 0.5rem 0 0;
     padding-inline-start: 1.25rem;

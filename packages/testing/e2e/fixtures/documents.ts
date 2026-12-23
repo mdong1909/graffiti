@@ -49,7 +49,7 @@ export const checkDocumentCounts = async (page: Page, counts: DocumentStatusCoun
       return;
     }
 
-    await expect(page.getByTestId("data-table-count")).toContainText(`Showing ${counts.all}`);
+    await expectDocumentTotal(page, counts.all);
   }
 };
 
@@ -124,5 +124,10 @@ export const checkDocumentTabCount = async (page: Page, tabName: string, count: 
     return;
   }
 
-  await expect(page.getByTestId("data-table-count")).toContainText(`Showing ${count}`);
+  await expectDocumentTotal(page, count);
+};
+
+/** Checks the total beside the documents table's page controls ("1–3 of 3"). */
+export const expectDocumentTotal = async (page: Page, count: number) => {
+  await expect(page.getByText(new RegExp(`^\\d+–\\d+ of ${count}$`))).toBeVisible();
 };

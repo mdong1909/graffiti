@@ -42,7 +42,16 @@ type Viewer = { id: number };
 
 const callDocuments = async (
   userId: number | null,
-  filters: { teamId?: number; query?: string; status?: string; senderIds?: Array<number> } = {},
+  filters: {
+    teamId?: number;
+    query?: string;
+    status?: string;
+    senderIds?: Array<number>;
+    sortBy?: string;
+    sortDirection?: string;
+    page?: number;
+    perPage?: number;
+  } = {},
 ) =>
   await callFateAs(userId, {
     kind: "query",
@@ -73,8 +82,11 @@ const readDocuments = async (viewer: Viewer, filters?: Parameters<typeof callDoc
   const { data } = ZDocuments.parse(await callDocuments(viewer.id, filters));
   const stats: unknown = JSON.parse(data.stats);
 
+  const shownTitles = data.rows.items.map(({ node }) => node.title);
+
   return {
-    titles: data.rows.items.map(({ node }) => node.title).sort(),
+    shownTitles,
+    titles: shownTitles.toSorted(),
     stats,
   };
 };
@@ -113,6 +125,23 @@ const rejectEnvelope = async (envelopeId: string) => {
       status: DocumentStatus.REJECTED,
     })
     .where(eq(envelopes.id, envelopeId));
+};
+
+const seedSortable = async () => {
+  const { user: owner, team } = await seedUser({ name: "zoe" });
+  const { user: signer } = await seedUser();
+  const { user: otherSigner } = await seedUser();
+  const agent = await seedTeamMember({
+    teamId: team.id,
+    name: "Adam",
+    role: TeamMemberRole.AGENT,
+  });
+
+  await seedPendingDocument(owner, team.id, [signer, otherSigner], titled("banana"));
+  await seedDraftDocument(agent, team.id, [], titled("Cherry"));
+  await seedCompletedDocument(owner, team.id, [signer], titled("Apple"));
+
+  return owner;
 };
 
 describe("documents", () => {
@@ -374,5 +403,49 @@ describe("documents", () => {
     expect(titles).toEqual(["Expired"]);
     // An expired document is still pending.
     expect(stats).toMatchObject({ EXPIRED: 1, PENDING: 3, REJECTED: 1 });
+  });
+
+  describe("sorted", () => {
+    it("orders by each column in both directions, ignoring capitals", async () => {
+      const owner = await seedSortable();
+
+      const ascending = {
+        title: ["Apple", "banana", "Cherry"],
+        status: ["Apple", "Cherry", "banana"],
+        recipients: ["Cherry", "Apple", "banana"],
+        createdAt: ["banana", "Cherry", "Apple"],
+      };
+
+      for (const [sortBy, titles] of Object.entries(ascending)) {
+        const up = await readDocuments(owner, { sortBy, sortDirection: "asc" });
+        const down = await readDocuments(owner, { sortBy, sortDirection: "desc" });
+
+        expect(up.shownTitles, sortBy).toEqual(titles);
+        expect(down.shownTitles, sortBy).toEqual(titles.toReversed());
+      }
+
+      const bySender = await readDocuments(owner, { sortBy: "sender", sortDirection: "asc" });
+
+      expect(bySender.shownTitles[0]).toBe("Cherry");
+    });
+
+    it("sorts the whole list before cutting it into pages", async () => {
+      const owner = await seedSortable();
+
+      const { shownTitles } = await readDocuments(owner, {
+        sortBy: "title",
+        sortDirection: "asc",
+        page: 2,
+        perPage: 2,
+      });
+
+      expect(shownTitles).toEqual(["Cherry"]);
+    });
+
+    it("shows the newest first when no order is asked for", async () => {
+      const owner = await seedSortable();
+
+      expect((await readDocuments(owner)).shownTitles).toEqual(["Apple", "Cherry", "banana"]);
+    });
   });
 });

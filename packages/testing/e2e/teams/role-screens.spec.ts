@@ -27,8 +27,7 @@ test("[ROLES]: a council member's screens offer reading and nothing else", async
   await expect(row).toBeVisible();
   await expect(page.getByRole("button", { name: "Upload" })).toHaveCount(0);
 
-  await openDropdownMenu(page, row.getByTestId("document-table-action-btn"));
-  await expect(page.getByRole("menuitem")).toHaveText(["Download"]);
+  await expect(row.getByRole("group").getByRole("button")).toHaveAccessibleName("Download");
 
   await page.goto(`/esignature/${document.id}`);
   await expect(page.getByRole("heading", { name: document.title })).toBeVisible();

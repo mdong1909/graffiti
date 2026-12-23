@@ -193,6 +193,7 @@ export const SECTION_GROUPS = [
           "ProgressCell",
           "ChangeCell",
           "FileCell",
+          "RowActions",
           "NoValue",
         ],
       },

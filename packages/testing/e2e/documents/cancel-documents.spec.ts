@@ -41,7 +41,7 @@ const seedCancelDocumentsTestRequirements = async () => {
 const cancelDocumentViaUi = async (page: Page, documentTitle: string, reason?: string) => {
   const documentActionBtn = page
     .locator("tr", { hasText: documentTitle })
-    .getByTestId("document-table-action-btn");
+    .getByRole("button", { name: /^More for / });
 
   await clickDropdownMenuItem(page, documentActionBtn, "Cancel");
 
@@ -142,9 +142,9 @@ test("[DOCUMENTS]: a cancelled document stays on record and cannot be deleted", 
     page,
     page
       .locator("tr", { hasText: "Document 1 - Pending" })
-      .getByTestId("document-table-action-btn"),
+      .getByRole("button", { name: /^More for / }),
   );
-  await expect(page.getByRole("menuitem", { name: "Download" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Signing Links" })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: "Delete" })).toHaveCount(0);
 });
 

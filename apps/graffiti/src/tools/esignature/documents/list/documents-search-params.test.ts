@@ -5,7 +5,9 @@ import { applyDocumentsSearchParams, parseDocumentsSearchParams } from "./docume
 describe("parseDocumentsSearchParams", () => {
   it("reads every documents filter from the URL", () => {
     const params = parseDocumentsSearchParams(
-      new URLSearchParams("status=PENDING&period=14d&senderIds=1,2&page=3&perPage=25&query=nda"),
+      new URLSearchParams(
+        "status=PENDING&period=14d&senderIds=1,2&page=3&perPage=25&query=nda&sortBy=title&sortDirection=asc",
+      ),
     );
 
     expect(params).toEqual({
@@ -15,12 +17,16 @@ describe("parseDocumentsSearchParams", () => {
       page: 3,
       perPage: 25,
       query: "nda",
+      sortBy: "title",
+      sortDirection: "asc",
     });
   });
 
   it("treats unknown or malformed values as absent", () => {
     const params = parseDocumentsSearchParams(
-      new URLSearchParams("status=BOGUS&period=90d&senderIds=a,b&page=two&perPage=&query="),
+      new URLSearchParams(
+        "status=BOGUS&period=90d&senderIds=a,b&page=two&perPage=&query=&sortBy=password&sortDirection=up",
+      ),
     );
 
     expect(params).toEqual({
@@ -30,6 +36,8 @@ describe("parseDocumentsSearchParams", () => {
       page: null,
       perPage: null,
       query: null,
+      sortBy: null,
+      sortDirection: null,
     });
   });
 });

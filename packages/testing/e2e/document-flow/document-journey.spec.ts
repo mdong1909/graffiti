@@ -11,6 +11,7 @@ import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
 import { getDevInboxLink } from "../fixtures/dev-inbox";
+import { expectDocumentTotal } from "../fixtures/documents";
 import {
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
@@ -109,7 +110,7 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
   }
 
   await page.goto("/esignature?status=COMPLETED");
-  await expect(page.getByTestId("data-table-count")).toContainText("Showing 1");
+  await expectDocumentTotal(page, 1);
 });
 
 test("[DOCUMENT_FLOW]: the sender can sign their own document right after sending it", async ({

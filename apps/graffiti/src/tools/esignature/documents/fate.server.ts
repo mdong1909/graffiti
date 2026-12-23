@@ -486,7 +486,18 @@ const documentsPageType = fateType<DocumentsPageRecord>({
           return null;
         }
 
-        const { teamId, query, page, perPage, status, period, senderIds, folderId } = filters;
+        const {
+          teamId,
+          query,
+          page,
+          perPage,
+          status,
+          period,
+          senderIds,
+          folderId,
+          sortBy,
+          sortDirection,
+        } = filters;
         const includeAllFolders = folderId === undefined;
 
         const result = await Promise.all([
@@ -510,6 +521,8 @@ const documentsPageType = fateType<DocumentsPageRecord>({
             senderIds,
             folderId,
             includeAllFolders,
+            sortBy,
+            sortDirection,
           }),
         ]).catch(nullWhenNotFound);
 

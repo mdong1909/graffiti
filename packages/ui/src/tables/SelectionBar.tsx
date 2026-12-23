@@ -23,6 +23,8 @@ export const SelectionBar = ({ count, note, onClear, children }: SelectionBarPro
           {note}
         </Text>
       </Group>
-      <Group gap={6}>{children}</Group>
+      <Group gap={6} role="group" aria-label="Actions for the selected rows">
+        {children}
+      </Group>
     </TableBar>
   );

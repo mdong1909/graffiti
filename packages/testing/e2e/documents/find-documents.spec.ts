@@ -42,12 +42,50 @@ test.describe("Find Documents UI - Personal Context", () => {
 
     await expect(page.getByRole("link", { name: "Quarterly Report 2024" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Go to next page" }).click();
+    await page.getByRole("button", { name: "Next page" }).click();
     await expect(page).toHaveURL(
       (url) =>
         url.searchParams.get("page") === "2" && url.searchParams.get("query") === "Quarterly",
     );
     await expect(page.getByRole("link", { name: "Quarterly Report 2023" })).toBeVisible();
+  });
+});
+
+test.describe("Find Documents UI - Sorting", () => {
+  test("a heading sorts every page, flips on a second click and survives a reload", async ({
+    page,
+  }) => {
+    const { user, team } = await seedUser();
+
+    for (const title of ["Banana", "Apple", "Cherry", ...FILLER_TITLES]) {
+      await seedDraftDocument(user, team.id, [], {
+        createDocumentOptions: {
+          title,
+        },
+      });
+    }
+
+    await apiSignin({
+      page,
+      email: user.email,
+      redirectPath: "/esignature?page=2",
+    });
+
+    const firstRow = page.locator("tbody tr").first();
+    const titleHeading = page.getByRole("columnheader", { name: "Title" });
+
+    await titleHeading.getByRole("button").click();
+    await expect(firstRow).toContainText("Apple");
+    await expect(titleHeading).toHaveAttribute("aria-sort", "ascending");
+    await expect(page).not.toHaveURL(/page=2/);
+
+    await titleHeading.getByRole("button").click();
+    await expect(firstRow).toContainText("Middle 9");
+    await expect(titleHeading).toHaveAttribute("aria-sort", "descending");
+
+    await page.reload();
+    await expect(firstRow).toContainText("Middle 9");
+    await expect(titleHeading).toHaveAttribute("aria-sort", "descending");
   });
 });
 
@@ -224,3 +262,5 @@ test.describe("Find Documents UI - Rejected and Expired Tabs", () => {
     await expect(activeRow.getByRole("link", { name: "Sign", exact: true })).toBeVisible();
   });
 });
+
+const FILLER_TITLES = Array.from({ length: 9 }, (_, index) => `Middle ${index + 1}`);

@@ -1,149 +1,82 @@
 import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import type { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
+import { getPageAfterResize } from "@graffiti/shared/table/rows.ts";
+import type { TableSort } from "@graffiti/shared/table/rows.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { findRecipientByEmail } from "@graffiti/shared/utils/recipients.ts";
-import { SkeletonAvatar, SkeletonLine } from "@graffiti/ui/loading/Skeletons";
-import { Box, Checkbox, Group, Table } from "@mantine/core";
-import { CircleNotchIcon } from "@phosphor-icons/react";
+import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { DataTable } from "@graffiti/ui/tables/DataTable";
+import type { TableColumn } from "@graffiti/ui/tables/DataTable";
+import { TablePages } from "@graffiti/ui/tables/TablePages";
+import { Box } from "@mantine/core";
+import { CircleNotchIcon, MagnifyingGlassIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
-import { DateTime } from "luxon";
-import { useMemo, useTransition } from "react";
+import { useTransition } from "react";
+import type { ReactNode } from "react";
 import { match } from "ts-pattern";
 
 import { useSession } from "~/client/auth/session";
 import { useCurrentTeam } from "~/client/team/team-provider";
-import { DataTable } from "~/client/ui/data-table";
-import type { DataTableColumnDef, RowSelectionState } from "~/client/ui/data-table";
-import { DataTablePagination } from "~/client/ui/data-table-pagination";
 import { toHref } from "~/client/url/href";
 import { formatDocumentPath } from "~/tools/esignature/paths";
 
-import { DocumentStatus } from "../document-status";
+import {
+  DEFAULT_DOCUMENT_SORT,
+  DEFAULT_SORT_DIRECTION,
+  DOCUMENT_SORT_KEYS,
+} from "../document-sort";
+import { DocumentStatusBadge } from "../document-status";
 import type { TDocumentRow } from "../records";
 import { useDocumentsSearchParams } from "./documents-search-params";
-import { DocumentsTableActionButton } from "./documents-table-action-button";
-import { DocumentsTableActionDropdown } from "./documents-table-action-dropdown";
+import { DocumentsTableActions } from "./documents-table-actions";
+import { DocumentsTableEmptyState } from "./documents-table-empty-state";
 import { StackAvatarsWithTooltip } from "./stack-avatars-with-tooltip";
 
 import classes from "../../../../client/ui/tables.module.css";
 
 export type DocumentsTableProps = {
+  /** Undefined when the list couldn't be read. */
   data?: {
     data: Array<TDocumentRow>;
+    count: number;
     perPage: number;
     currentPage: number;
-    totalPages: number;
   };
-  isLoading?: boolean;
-  isLoadingError?: boolean;
-  enableSelection?: boolean;
-  rowSelection?: RowSelectionState;
-  onRowSelectionChange?: (selection: RowSelectionState) => void;
+  /** The status filtered by, for what an empty list says. */
+  status: ExtendedDocumentStatus;
+  selectedIds: ReadonlyArray<string>;
+  onSelectedChange: (envelopeIds: ReadonlyArray<string>) => void;
+  /** Between the rows and the page controls. */
+  selectionBar: ReactNode;
 };
-
-type DocumentsTableRow = TDocumentRow;
 
 export const DocumentsTable = ({
   data,
-  isLoading,
-  isLoadingError,
-  enableSelection,
-  rowSelection,
-  onRowSelectionChange,
+  status,
+  selectedIds,
+  onSelectedChange,
+  selectionBar,
 }: DocumentsTableProps) => {
-  const team = useCurrentTeam();
-
-  // The session reload hands back a new team object, so the columns depend only on the parts they read.
-  const teamId = team.id;
-  const teamEmail = hasPermission(team.currentTeamRole, "esignature.send")
-    ? team.teamEmail?.email
-    : undefined;
   const [isPending, startTransition] = useTransition();
 
-  const [, setSearchParams] = useDocumentsSearchParams();
+  const [{ sortBy, sortDirection }, setSearchParams] = useDocumentsSearchParams();
 
-  // The server renders this table in UTC; the dates wait for the browser's time zone so hydration matches.
-  const isMounted = useIsMounted();
+  const sort: TableSort = {
+    key: sortBy ?? DEFAULT_DOCUMENT_SORT,
+    isDescending: (sortDirection ?? DEFAULT_SORT_DIRECTION) === "desc",
+  };
 
-  const columns = useMemo(() => {
-    const cols: Array<DataTableColumnDef<DocumentsTableRow>> = [];
-
-    if (enableSelection) {
-      cols.push({
-        id: "select",
-        header: ({ table }) => (
-          <Checkbox
-            checked={table.getIsAllRowsSelected()}
-            indeterminate={table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected()}
-            onChange={(event) => table.toggleAllRowsSelected(event.currentTarget.checked)}
-            disabled={table.rowCount === 0}
-            aria-label="Select all"
-            onClick={(e) => e.stopPropagation()}
-          />
-        ),
-        cell: ({ row }) => (
-          <Checkbox
-            checked={row.getIsSelected()}
-            onChange={(event) => row.toggleSelected(event.currentTarget.checked)}
-            aria-label="Select row"
-            onClick={(e) => e.stopPropagation()}
-          />
-        ),
-        size: 40,
+  const onSortChange = ({ key, isDescending }: TableSort) => {
+    startTransition(() => {
+      void setSearchParams({
+        sortBy: DOCUMENT_SORT_KEYS.find((value) => value === key) ?? null,
+        sortDirection: isDescending ? "desc" : "asc",
+        page: null,
       });
-    }
-
-    cols.push(
-      {
-        header: "Created",
-        accessorKey: "createdAt",
-        cell: ({ row }) =>
-          isMounted
-            ? formatDate(row.original.createdAt, { ...DateTime.DATETIME_SHORT, hourCycle: "h12" })
-            : null,
-      },
-      {
-        header: "Title",
-        cell: ({ row }) => (
-          <DataTableTitle row={row.original} teamId={teamId} teamEmail={teamEmail} />
-        ),
-      },
-      {
-        id: "sender",
-        header: "Sender",
-        cell: ({ row }) => row.original.user.name ?? row.original.user.email,
-      },
-      {
-        header: "Recipient",
-        accessorKey: "recipient",
-        cell: ({ row }) => (
-          <StackAvatarsWithTooltip
-            recipients={row.original.recipients}
-            documentStatus={row.original.status}
-          />
-        ),
-      },
-      {
-        header: "Status",
-        accessorKey: "status",
-        cell: ({ row }) => <DocumentStatus status={row.original.status} />,
-        size: 140,
-      },
-      {
-        header: "Actions",
-        cell: ({ row }) =>
-          (!row.original.deletedAt || isDocumentCompleted(row.original.status)) && (
-            <Group gap="md" wrap="nowrap">
-              <DocumentsTableActionButton row={row.original} />
-              <DocumentsTableActionDropdown row={row.original} />
-            </Group>
-          ),
-      },
-    );
-
-    return cols;
-  }, [teamId, teamEmail, enableSelection, isMounted]);
+    });
+  };
 
   const onPaginationChange = (page: number, perPage: number) => {
     startTransition(() => {
@@ -154,59 +87,47 @@ export const DocumentsTable = ({
     });
   };
 
-  const results = data ?? {
-    data: [],
-    perPage: 10,
-    currentPage: 1,
-    totalPages: 1,
-  };
-
   return (
     <Box pos="relative">
       <DataTable
-        columns={columns}
-        data={results.data}
-        perPage={results.perPage}
-        currentPage={results.currentPage}
-        totalPages={results.totalPages}
-        onPaginationChange={onPaginationChange}
-        error={{
-          enable: isLoadingError || false,
-        }}
-        skeleton={{
-          enable: isLoading || false,
-          rows: 5,
-          component: (
-            <>
-              {enableSelection && (
-                <Table.Td>
-                  <SkeletonLine width={16} height={16} />
-                </Table.Td>
-              )}
-              <Table.Td>
-                <SkeletonLine width={160} />
-              </Table.Td>
-              <Table.Td>
-                <SkeletonLine width={80} />
-              </Table.Td>
-              <Table.Td className={classes.skeletonCell}>
-                <SkeletonAvatar size={24} />
-              </Table.Td>
-              <Table.Td>
-                <SkeletonLine width={80} />
-              </Table.Td>
-              <Table.Td>
-                <SkeletonLine width={96} height={36} />
-              </Table.Td>
-            </>
-          ),
-        }}
-        rowSelection={rowSelection}
-        onRowSelectionChange={onRowSelectionChange}
-        getRowId={(row) => row.envelopeId}
-      >
-        {(table) => <DataTablePagination table={table} />}
-      </DataTable>
+        label="Documents"
+        columns={COLUMNS}
+        rows={(data?.data ?? []).map((row) => ({
+          ...row,
+          id: row.envelopeId,
+        }))}
+        getName={(row) => row.title}
+        sort={sort}
+        onSortChange={onSortChange}
+        selectedIds={selectedIds}
+        onSelectedChange={onSelectedChange}
+        footer={
+          <>
+            {!data && <EmptyNote icon={WarningCircleIcon}>Something went wrong.</EmptyNote>}
+            {data?.count === 0 && <DocumentsTableEmptyState status={status} />}
+            {data && data.count > 0 && data.data.length === 0 && (
+              <EmptyNote icon={MagnifyingGlassIcon}>No results found</EmptyNote>
+            )}
+
+            {selectionBar}
+
+            {data && data.count > 0 && (
+              <TablePages
+                page={data.currentPage}
+                perPage={data.perPage}
+                total={data.count}
+                onPageChange={(page) => onPaginationChange(page, data.perPage)}
+                onPerPageChange={(perPage) =>
+                  onPaginationChange(
+                    getPageAfterResize(data.currentPage, data.perPage, perPage),
+                    perPage,
+                  )
+                }
+              />
+            )}
+          </>
+        }
+      />
 
       {isPending && (
         <div className={classes.loadingOverlay}>
@@ -217,24 +138,21 @@ export const DocumentsTable = ({
   );
 };
 
-type DataTableTitleProps = {
-  row: DocumentsTableRow;
-  teamId: number;
-  teamEmail?: string;
-};
-
-const DataTableTitle = ({ row, teamId, teamEmail }: DataTableTitleProps) => {
+const TitleCell = ({ row }: { row: TDocumentRow }) => {
   const { user } = useSession();
+  const team = useCurrentTeam();
 
   const recipient = findRecipientByEmail({
     recipients: row.recipients,
     userEmail: user.email,
-    teamEmail,
+    teamEmail: hasPermission(team.currentTeamRole, "esignature.send")
+      ? team.teamEmail?.email
+      : undefined,
   });
 
   const isOwner = row.user.id === user.id;
   const isRecipient = !!recipient;
-  const isCurrentTeamDocument = row.team.id === teamId;
+  const isCurrentTeamDocument = row.team.id === team.id;
 
   const formatPath = formatDocumentPath(row.envelopeId);
 
@@ -255,3 +173,50 @@ const DataTableTitle = ({ row, teamId, teamEmail }: DataTableTitleProps) => {
     ))
     .otherwise(() => <span className={classes.titleLink}>{row.title}</span>);
 };
+
+// The server renders this table in UTC; the dates wait for the browser's time zone so hydration matches.
+const CreatedCell = ({ createdAt }: { createdAt: Date }) => useIsMounted() && formatDate(createdAt);
+
+const COLUMNS: ReadonlyArray<TableColumn<TDocumentRow & { id: string }>> = [
+  {
+    key: "title",
+    label: "Title",
+    isSortable: true,
+    render: (row) => <TitleCell row={row} />,
+  },
+  {
+    key: "status",
+    label: "Status",
+    isSortable: true,
+    minWidth: 120,
+    render: (row) => <DocumentStatusBadge status={row.status} size="xs" />,
+  },
+  {
+    key: "recipients",
+    label: "Recipients",
+    isSortable: true,
+    render: (row) => (
+      <StackAvatarsWithTooltip recipients={row.recipients} documentStatus={row.status} />
+    ),
+  },
+  {
+    key: "sender",
+    label: "Sender",
+    isSortable: true,
+    render: (row) => row.user.name ?? row.user.email,
+  },
+  {
+    key: "createdAt",
+    label: "Created",
+    isSortable: true,
+    minWidth: 120,
+    render: (row) => <CreatedCell createdAt={row.createdAt} />,
+  },
+  {
+    key: "actions",
+    label: "Actions",
+    isNumber: true,
+    render: (row) =>
+      (!row.deletedAt || isDocumentCompleted(row.status)) && <DocumentsTableActions row={row} />,
+  },
+];

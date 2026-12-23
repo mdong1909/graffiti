@@ -1,0 +1,41 @@
+/* The strip's own color shows through the gaps, so the lines hold whichever icons are hidden. */
+.strip {
+  display: inline-flex;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--graffiti-color-control-border);
+  border-radius: var(--mantine-radius-default);
+  background: var(--graffiti-color-control-border);
+  vertical-align: middle;
+}
+
+.icon {
+  border: 0;
+  border-radius: 0;
+}
+
+.icon:focus-visible {
+  outline-offset: -2px;
+}
+
+.icon[data-your-turn] {
+  background: linear-gradient(var(--ai-bg), var(--ai-bg)), var(--mantine-color-body);
+}
+
+.icon[data-your-turn]:hover {
+  background: linear-gradient(var(--ai-hover), var(--ai-hover)), var(--mantine-color-body);
+}
+
+.icon[data-wide-only] {
+  display: none;
+}
+
+@media (min-width: 641px) {
+  .icon[data-wide-only] {
+    display: inline-flex;
+  }
+
+  .icon[data-phone-only] {
+    display: none;
+  }
+}

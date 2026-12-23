@@ -168,6 +168,8 @@ export const documentsRequest = ({
   page,
   perPage,
   query,
+  sortBy,
+  sortDirection,
 }: DocumentsSearchParams) =>
   ({
     documents: {
@@ -178,6 +180,8 @@ export const documentsRequest = ({
         page: page ?? undefined,
         perPage: perPage ?? undefined,
         query: query ?? undefined,
+        sortBy: sortBy ?? undefined,
+        sortDirection: sortDirection ?? undefined,
       },
       view: DocumentsPageView,
     },

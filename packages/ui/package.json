@@ -310,6 +310,7 @@
     "./tables/NoValue": "./src/tables/NoValue.tsx",
     "./tables/PersonCell": "./src/tables/PersonCell.tsx",
     "./tables/ProgressCell": "./src/tables/ProgressCell.tsx",
+    "./tables/RowActions": "./src/tables/RowActions.tsx",
     "./tables/RowDetails": "./src/tables/RowDetails.tsx",
     "./tables/SaveNote": "./src/tables/SaveNote.tsx",
     "./tables/SelectionBar": "./src/tables/SelectionBar.tsx",

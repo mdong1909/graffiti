@@ -2,7 +2,7 @@ import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
 import { ALLOWED_UPLOAD_MIME_TYPES } from "@graffiti/shared/constants/upload-mime-types.ts";
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
-import { Group, Button } from "@mantine/core";
+import { ActionIcon, Tooltip } from "@mantine/core";
 import { UploadSimpleIcon } from "@phosphor-icons/react";
 import type { DropEvent, FileRejection } from "react-dropzone";
 import { useDropzone } from "react-dropzone";
@@ -41,18 +41,30 @@ export const DocumentUploadButton = ({
     maxSize: megabytesToBytes(getDocumentUploadSizeLimit()),
   });
 
-  const heading = {
-    [EnvelopeType.DOCUMENT]: "Upload Document",
-    [EnvelopeType.TEMPLATE]: "Upload Template",
-  };
+  const label = disabled ? disabledMessage : HEADINGS[type];
 
   return (
-    <Button loading={loading} aria-disabled={disabled} {...getRootProps()} {...props}>
-      <Group gap="xs" wrap="nowrap">
+    <Tooltip label={label}>
+      <ActionIcon
+        variant="filled"
+        color="accent"
+        size={36}
+        loading={loading}
+        aria-disabled={disabled}
+        aria-label={label}
+        className={className}
+        // The dropzone calls its root "presentation", which would hide that this is a button.
+        {...getRootProps({ role: "button" })}
+        {...props}
+      >
         <input data-testid="document-upload-input" {...getInputProps()} />
-        {!loading && <UploadSimpleIcon size={16} />}
-        {disabled ? disabledMessage : heading[type]}
-      </Group>
-    </Button>
+        <UploadSimpleIcon size={18} />
+      </ActionIcon>
+    </Tooltip>
   );
+};
+
+const HEADINGS: Record<EnvelopeType, string> = {
+  [EnvelopeType.DOCUMENT]: "Upload Document",
+  [EnvelopeType.TEMPLATE]: "Upload Template",
 };

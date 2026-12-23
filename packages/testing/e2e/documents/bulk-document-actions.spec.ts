@@ -154,7 +154,10 @@ test("[BULK_ACTIONS]: can bulk download multiple documents as a zip", async ({ p
   await page.locator("tr", { hasText: "Bulk Test Doc 1" }).getByRole("checkbox").click();
   await page.locator("tr", { hasText: "Bulk Test Doc 2" }).getByRole("checkbox").click();
 
-  await page.getByRole("button", { name: "Download", exact: true }).click();
+  await page
+    .getByRole("group", { name: "Actions for the selected rows" })
+    .getByRole("button", { name: "Download" })
+    .click();
 
   const dialog = page.getByRole("dialog");
 

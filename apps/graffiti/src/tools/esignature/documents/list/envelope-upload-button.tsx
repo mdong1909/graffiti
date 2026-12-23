@@ -5,7 +5,6 @@ import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/cre
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { useRouter } from "@void/react";
-import { clsx } from "clsx";
 import { useState } from "react";
 import type { FileRejection } from "react-dropzone";
 
@@ -22,14 +21,11 @@ import { getUploadErrorMessage } from "../error-messages";
 import classes from "./envelope.module.css";
 
 export type EnvelopeUploadButtonProps = {
-  className?: string;
   type: EnvelopeType;
 };
 
-/**
- * Upload an envelope
- */
-export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonProps) => {
+/** The upload button and, when an upload fails, why: two items of the list's toolbar. */
+export const EnvelopeUploadButton = ({ type }: EnvelopeUploadButtonProps) => {
   const { user } = useSession();
   const team = useCurrentTeam();
 
@@ -87,8 +83,9 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
   };
 
   return (
-    <div className={clsx(classes.uploadButton, className)}>
+    <>
       <DocumentUploadButton
+        className={classes.uploadButton}
         loading={isLoading}
         disabled={!user.emailVerified}
         disabledMessage={disabledMessage}
@@ -97,7 +94,11 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
         type={type}
       />
 
-      <ControlNote>{uploadError}</ControlNote>
-    </div>
+      {uploadError && (
+        <div className={classes.uploadNote}>
+          <ControlNote>{uploadError}</ControlNote>
+        </div>
+      )}
+    </>
   );
 };

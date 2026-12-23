@@ -29,7 +29,6 @@ export const LeftSignersNotice = ({ signatures }: LeftSignersNoticeProps) => {
       tone="warning"
       icon={UserMinusIcon}
       title="Waiting on someone whose account is switched off"
-      className={classes.notice}
     >
       <p>Open each document and replace the signer, or it can never be completed.</p>
 

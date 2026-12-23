@@ -17,7 +17,6 @@ import {
   apiTeamId,
 } from "../fixtures/api-seeds";
 import { apiSignin } from "../fixtures/authentication";
-import { clickDropdownMenuItem } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 
 const examplePdf = fs.readFileSync(
@@ -251,10 +250,7 @@ test("[ENVELOPE_EXPIRATION]: resending refreshes expiresAt", async ({ page }) =>
     redirectPath: "/esignature?status=PENDING",
   });
 
-  // Open the document action menu and click Resend.
-  const actionBtn = page.getByTestId("document-table-action-btn").first();
-  await expect(actionBtn).toBeAttached();
-  await clickDropdownMenuItem(page, actionBtn, "Resend");
+  await page.locator("tbody").getByRole("button", { name: "Resend" }).first().click();
 
   // Select the recipient and send.
   await page.getByLabel("test.graffiti.test").first().click();

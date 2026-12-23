@@ -1,0 +1,17 @@
+@layer app {
+  .quiet {
+    color: var(--mantine-color-dimmed);
+  }
+
+  tr:hover .quiet,
+  .quiet:focus-visible {
+    color: var(--mantine-color-text);
+  }
+
+  .quiet[data-disabled],
+  tr:hover .quiet[data-disabled] {
+    background: none;
+    color: var(--mantine-color-dimmed);
+    opacity: 0.45;
+  }
+}

@@ -54,7 +54,7 @@ export const DocumentsTableEmptyState = ({ status }: DocumentsTableEmptyStatePro
     }));
 
   return (
-    <EmptyNote icon={icon} color={color} bordered data-testid="empty-document-state">
+    <EmptyNote icon={icon} color={color} data-testid="empty-document-state">
       {message}
     </EmptyNote>
   );

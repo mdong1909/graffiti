@@ -88,9 +88,16 @@ export const DocumentStatus = ({
   );
 };
 
+type DocumentStatusBadgeProps = {
+  status: DocumentStatusValue;
+  size?: "xs" | "sm";
+};
+
 /** A document's status as a badge, in its status's tone. */
-export const DocumentStatusBadge = ({ status }: { status: DocumentStatusValue }) => (
-  <Badge tone={STATUS_BADGE_TONES[status]}>{FRIENDLY_STATUS_MAP[status].label}</Badge>
+export const DocumentStatusBadge = ({ status, size }: DocumentStatusBadgeProps) => (
+  <Badge tone={STATUS_BADGE_TONES[status]} size={size}>
+    {FRIENDLY_STATUS_MAP[status].label}
+  </Badge>
 );
 
 /** The tint of a document's mark, by its status. */

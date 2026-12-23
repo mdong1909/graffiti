@@ -1,6 +1,19 @@
 @layer app {
+  /* On a phone the button sits beside the search, above the filters. */
   .uploadButton {
-    position: relative;
+    order: 1;
+  }
+
+  .uploadNote {
+    order: 3;
+    flex-basis: 100%;
+    text-align: end;
+  }
+
+  @media (min-width: 768px) {
+    .uploadButton {
+      order: 2;
+    }
   }
 
   .dropZone {

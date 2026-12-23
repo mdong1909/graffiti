@@ -7,26 +7,28 @@ import {
 } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { findRecipientByEmail, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
-import { ActionIcon, Menu } from "@mantine/core";
+import { RowActions } from "@graffiti/ui/tables/RowActions";
+import type { RowIconAction, RowMenuAction } from "@graffiti/ui/tables/RowActions";
 import {
   CheckCircleIcon,
   ClockCounterClockwiseIcon,
   CopyIcon,
-  DotsThreeIcon,
   DownloadSimpleIcon,
   EyeIcon,
+  HourglassSimpleLowIcon,
+  LinkSimpleIcon,
   PencilSimpleIcon,
+  PenNibIcon,
   ShareIcon,
+  TextboxIcon,
   TrashIcon,
   XCircleIcon,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
-import { Link } from "@void/react";
 import { useState } from "react";
 
 import { useSession } from "~/client/auth/session";
 import { useCurrentTeam } from "~/client/team/team-provider";
-import { toHref } from "~/client/url/href";
 import { formatDocumentEditPath } from "~/tools/esignature/paths";
 
 import { DocumentRecipientLinkCopyDialog } from "../document-recipient-link-copy-dialog";
@@ -40,11 +42,11 @@ import { EnvelopeRenameDialog } from "../envelope-rename-dialog";
 import { useEnvelopeScreenRefresh } from "../envelope-screen-refresh";
 import type { TDocumentRow } from "../records";
 
-export type DocumentsTableActionDropdownProps = {
+export type DocumentsTableActionsProps = {
   row: TDocumentRow;
 };
 
-export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdownProps) => {
+export const DocumentsTableActions = ({ row }: DocumentsTableActionsProps) => {
   const { user } = useSession();
   const team = useCurrentTeam();
 
@@ -83,120 +85,118 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
 
   const canShare = canSend || recipient !== undefined;
 
-  const formatPath = formatDocumentEditPath(row.envelopeId);
+  const editPath = formatDocumentEditPath(row.envelopeId);
+
+  const getMainAction = (): RowIconAction | null => {
+    if (canManageDocument && isDraft) {
+      return { label: "Edit", icon: PencilSimpleIcon, href: editPath };
+    }
+
+    if (isPending && recipient && recipientAction) {
+      if (recipient.signingStatus === SigningStatus.SIGNED) {
+        return { label: "View", icon: EyeIcon, isDisabled: true };
+      }
+
+      return isExpired
+        ? { label: "Expired", icon: HourglassSimpleLowIcon, isDisabled: true }
+        : { ...recipientAction, href: `/sign/${recipient.token}`, isYourTurn: true };
+    }
+
+    if (canManageDocument && isPending) {
+      return {
+        label: "Resend",
+        icon: ClockCounterClockwiseIcon,
+        onSelect: () => setOpenDialog("resend"),
+      };
+    }
+
+    return null;
+  };
+
+  const mainAction = getMainAction();
+
+  const actions: Array<RowIconAction> = [
+    ...(mainAction ? [{ ...mainAction, isMain: true }] : []),
+    ...(canSend
+      ? [{ label: "Duplicate", icon: CopyIcon, onSelect: () => setOpenDialog("duplicate") }]
+      : []),
+    {
+      label: "Download",
+      icon: DownloadSimpleIcon,
+      isMain: mainAction === null,
+      onSelect: () => setOpenDialog("download"),
+    },
+  ];
+
+  const menu: Array<RowMenuAction> = [];
+
+  if (!isDraft && recipient && recipientAction) {
+    menu.push({
+      ...recipientAction,
+      href: `/sign/${recipient.token}`,
+      isDisabled: isComplete || isExpired,
+    });
+  }
+
+  if (canManageDocument) {
+    menu.push({
+      label: isPending ? "View setup" : "Edit",
+      icon: isPending ? EyeIcon : PencilSimpleIcon,
+      href: editPath,
+      isDisabled: isComplete,
+    });
+  }
+
+  if (canManageDocument && isDraft) {
+    menu.push({ label: "Rename", icon: TextboxIcon, onSelect: () => setOpenDialog("rename") });
+  }
+
+  if (canManageDocument) {
+    menu.push(
+      {
+        label: "Signing Links",
+        icon: LinkSimpleIcon,
+        isDisabled: !isPending,
+        onSelect: () => setOpenDialog("links"),
+      },
+      {
+        label: "Resend",
+        icon: ClockCounterClockwiseIcon,
+        onSelect: () => setOpenDialog("resend"),
+      },
+    );
+  }
+
+  if (canShare) {
+    menu.push({
+      label: "Share Signing Card",
+      icon: ShareIcon,
+      isDisabled: isDraft,
+      onSelect: () => setOpenDialog("share"),
+    });
+  }
+
+  if (canManageDocument && isPending) {
+    menu.push({
+      label: "Cancel",
+      icon: XCircleIcon,
+      isDestructive: true,
+      onSelect: () => setOpenDialog("cancel"),
+    });
+  }
+
+  if (canDeleteDocument || canHideDocument) {
+    menu.push({
+      label: canManageDocument ? "Delete" : "Hide",
+      icon: TrashIcon,
+      isDestructive: canManageDocument,
+      onSelect: () => setOpenDialog("delete"),
+    });
+  }
 
   return (
     <>
-      <Menu position="bottom-start" width={208}>
-        <Menu.Target>
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            aria-label={`More for ${row.title}`}
-            data-testid="document-table-action-btn"
-          >
-            <DotsThreeIcon size={18} weight="bold" />
-          </ActionIcon>
-        </Menu.Target>
-
-        <Menu.Dropdown>
-          <Menu.Label>Action</Menu.Label>
-
-          {!isDraft && recipient && recipientAction && (
-            <Menu.Item
-              component="a"
-              href={`/sign/${recipient.token}`}
-              disabled={isComplete || isExpired}
-              leftSection={<recipientAction.icon size={14} />}
-            >
-              {recipientAction.label}
-            </Menu.Item>
-          )}
-
-          {canManageDocument && (
-            <Menu.Item
-              component={Link}
-              href={toHref(formatPath)}
-              disabled={isComplete}
-              leftSection={isPending ? <EyeIcon size={14} /> : <PencilSimpleIcon size={14} />}
-            >
-              {isPending ? "View setup" : "Edit"}
-            </Menu.Item>
-          )}
-
-          {canManageDocument && isDraft && (
-            <Menu.Item
-              leftSection={<PencilSimpleIcon size={14} />}
-              onClick={() => setOpenDialog("rename")}
-            >
-              Rename
-            </Menu.Item>
-          )}
-
-          <Menu.Item
-            leftSection={<DownloadSimpleIcon size={14} />}
-            onClick={() => setOpenDialog("download")}
-          >
-            Download
-          </Menu.Item>
-          {canSend && (
-            <Menu.Item
-              leftSection={<CopyIcon size={14} />}
-              onClick={() => setOpenDialog("duplicate")}
-            >
-              Duplicate
-            </Menu.Item>
-          )}
-
-          {canManageDocument && isPending && (
-            <Menu.Item
-              leftSection={<XCircleIcon size={14} />}
-              onClick={() => setOpenDialog("cancel")}
-            >
-              Cancel
-            </Menu.Item>
-          )}
-
-          {(canDeleteDocument || canHideDocument) && (
-            <Menu.Item
-              leftSection={<TrashIcon size={14} />}
-              onClick={() => setOpenDialog("delete")}
-            >
-              {canManageDocument ? "Delete" : "Hide"}
-            </Menu.Item>
-          )}
-
-          {canShare && <Menu.Label>Share</Menu.Label>}
-
-          {canManageDocument && (
-            <>
-              <Menu.Item
-                leftSection={<CopyIcon size={14} />}
-                disabled={!isPending}
-                onClick={() => setOpenDialog("links")}
-              >
-                Signing Links
-              </Menu.Item>
-              <Menu.Item
-                leftSection={<ClockCounterClockwiseIcon size={14} />}
-                onClick={() => setOpenDialog("resend")}
-              >
-                Resend
-              </Menu.Item>
-            </>
-          )}
-
-          {canShare && (
-            <Menu.Item
-              leftSection={<ShareIcon size={14} />}
-              disabled={isDraft}
-              onClick={() => setOpenDialog("share")}
-            >
-              Share Signing Card
-            </Menu.Item>
-          )}
-        </Menu.Dropdown>
-      </Menu>
+      <RowActions name={row.title} actions={actions} menu={menu} />
 
       <EnvelopeRenameDialog
         id={row.envelopeId}
@@ -271,6 +271,7 @@ type OpenDialog =
 
 const RECIPIENT_ACTIONS: Partial<Record<RecipientRole, { icon: Icon; label: string }>> = {
   [RecipientRole.VIEWER]: { icon: EyeIcon, label: "View" },
-  [RecipientRole.SIGNER]: { icon: PencilSimpleIcon, label: "Sign" },
+  [RecipientRole.SIGNER]: { icon: PenNibIcon, label: "Sign" },
   [RecipientRole.APPROVER]: { icon: CheckCircleIcon, label: "Approve" },
+  [RecipientRole.ASSISTANT]: { icon: EyeIcon, label: "View" },
 };

@@ -3,8 +3,7 @@ import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
-import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
-import { Avatar, Box, Button, Group } from "@mantine/core";
+import { Button, Stack, VisuallyHidden } from "@mantine/core";
 import { XIcon } from "@phosphor-icons/react";
 import { useDeferredValue, useEffect, useState } from "react";
 import { useListView, useRefetch, useView, useViews } from "react-fate";
@@ -24,7 +23,6 @@ import {
   useDocumentsSearchParams,
 } from "../../../src/tools/esignature/documents/list/documents-search-params";
 import { DocumentsTable } from "../../../src/tools/esignature/documents/list/documents-table";
-import { DocumentsTableEmptyState } from "../../../src/tools/esignature/documents/list/documents-table-empty-state";
 import { DocumentsTablePeriodFilter } from "../../../src/tools/esignature/documents/list/documents-table-period-filter";
 import { DocumentsTableSenderFilter } from "../../../src/tools/esignature/documents/list/documents-table-sender-filter";
 import { DocumentsTableStatusFilter } from "../../../src/tools/esignature/documents/list/documents-table-status-filter";
@@ -113,7 +111,6 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
         count: documentsPage.count,
         currentPage: documentsPage.currentPage,
         perPage: documentsPage.perPage,
-        totalPages: documentsPage.totalPages,
       }
     : undefined;
 
@@ -180,74 +177,57 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
     <EnvelopeScreenRefreshProvider refresh={refetch}>
       <EnvelopeDropZoneWrapper type={EnvelopeType.DOCUMENT} isDisabled={!canSend}>
         <div className={classes.page}>
-          <Group gap={0} wrap="nowrap">
-            <Avatar
-              className={classes.teamAvatar}
-              src={team.avatarImageId ? formatAvatarUrl(team.avatarImageId) : null}
-            >
-              {team.name.slice(0, 1)}
-            </Avatar>
+          <Stack gap="lg">
+            <VisuallyHidden component="h1">Documents</VisuallyHidden>
 
-            <h1 className={classes.heading}>Documents</h1>
+            <div className={classes.toolbar}>
+              <div className={classes.search}>
+                <DocumentSearch />
+              </div>
 
-            {canSend && (
-              <Box ml="auto">
-                <EnvelopeUploadButton type={EnvelopeType.DOCUMENT} />
-              </Box>
-            )}
-          </Group>
+              <div className={classes.filters}>
+                <DocumentsTableStatusFilter stats={stats} />
 
-          <div className={classes.filters}>
-            <div className={classes.search}>
-              <DocumentSearch />
+                <DocumentsTableSenderFilter />
+
+                <DocumentsTablePeriodFilter />
+
+                {hasActiveFilters && (
+                  <Button
+                    variant="subtle"
+                    color="gray"
+                    className={classes.resetButton}
+                    onClick={onResetFilters}
+                  >
+                    Reset
+                    <XIcon size={24} className={classes.resetIcon} />
+                  </Button>
+                )}
+              </div>
+
+              {canSend && <EnvelopeUploadButton type={EnvelopeType.DOCUMENT} />}
             </div>
 
-            <DocumentsTableStatusFilter stats={stats} />
+            <LeftSignersNotice signatures={leftSignatures} />
 
-            <DocumentsTableSenderFilter />
-
-            <DocumentsTablePeriodFilter />
-
-            {hasActiveFilters && (
-              <Button
-                variant="subtle"
-                color="gray"
-                className={classes.resetButton}
-                onClick={onResetFilters}
-              >
-                Reset
-                <XIcon size={24} className={classes.resetIcon} />
-              </Button>
-            )}
-          </div>
-
-          <LeftSignersNotice signatures={leftSignatures} />
-
-          <Box mt="xl">
-            <div>
-              {data && data.count === 0 ? (
-                <DocumentsTableEmptyState
-                  status={findDocumentSearchParams.status ?? ExtendedDocumentStatus.ALL}
+            <DocumentsTable
+              data={data}
+              status={findDocumentSearchParams.status ?? ExtendedDocumentStatus.ALL}
+              selectedIds={selectedEnvelopeIds}
+              onSelectedChange={(ids) =>
+                setRowSelection(Object.fromEntries(ids.map((id) => [id, true])))
+              }
+              selectionBar={
+                <EnvelopesTableBulkActionBar
+                  selectedCount={selectedEnvelopeIds.length}
+                  onDownloadClick={() => setIsBulkDownloadDialogOpen(true)}
+                  onDeleteClick={canSend ? () => setIsBulkDeleteDialogOpen(true) : undefined}
+                  onCancelClick={canSend ? () => setIsBulkCancelDialogOpen(true) : undefined}
+                  onClearSelection={() => setRowSelection({})}
                 />
-              ) : (
-                <DocumentsTable
-                  data={data}
-                  isLoadingError={!documentsPage}
-                  enableSelection
-                  rowSelection={rowSelection}
-                  onRowSelectionChange={setRowSelection}
-                />
-              )}
-            </div>
-          </Box>
-
-          <EnvelopesTableBulkActionBar
-            selectedCount={selectedEnvelopeIds.length}
-            onDownloadClick={() => setIsBulkDownloadDialogOpen(true)}
-            onDeleteClick={canSend ? () => setIsBulkDeleteDialogOpen(true) : undefined}
-            onCancelClick={canSend ? () => setIsBulkCancelDialogOpen(true) : undefined}
-            onClearSelection={() => setRowSelection({})}
-          />
+              }
+            />
+          </Stack>
 
           <EnvelopesBulkDownloadDialog
             envelopes={selectedEnvelopesForDownload}

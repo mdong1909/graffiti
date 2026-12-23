@@ -42,9 +42,7 @@ test("[TEAMS]: resend pending team document", async ({ page }) => {
     redirectPath: "/esignature?status=PENDING",
   });
 
-  const actionBtn = page.getByTestId("document-table-action-btn").first();
-  await expect(actionBtn).toBeAttached();
-  await clickDropdownMenuItem(page, actionBtn, "Resend");
+  await page.locator("tbody").getByRole("button", { name: "Resend" }).first().click();
 
   await page.getByLabel("test.graffiti.test").first().click();
   await page.getByRole("button", { name: "Send reminder" }).click();
@@ -61,7 +59,7 @@ test("[TEAMS]: delete draft team document", async ({ page }) => {
     redirectPath: "/esignature?status=DRAFT",
   });
 
-  const actionBtn = page.getByTestId("document-table-action-btn").first();
+  const actionBtn = page.getByRole("button", { name: /^More for / }).first();
   await expect(actionBtn).toBeVisible();
   await clickDropdownMenuItem(page, actionBtn, "Delete");
 

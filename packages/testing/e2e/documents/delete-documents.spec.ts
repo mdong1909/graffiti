@@ -53,7 +53,7 @@ test("[DOCUMENTS]: a document that has been sent cannot be deleted, only cancell
   ]) {
     await openDropdownMenu(
       page,
-      page.locator("tr", { hasText: title }).getByTestId("document-table-action-btn"),
+      page.locator("tr", { hasText: title }).getByRole("button", { name: /^More for / }),
     );
     await expect(page.getByRole("menuitem", { name: "Delete" })).toHaveCount(0);
     await expect(page.getByRole("menuitem", { name: "Cancel" })).toHaveCount(canCancel ? 1 : 0);
@@ -74,7 +74,7 @@ test("[DOCUMENTS]: deleting draft documents should permanently remove it", async
   // Open document action menu.
   const documentActionBtn = page
     .locator("tr", { hasText: "Document 1 - Draft" })
-    .getByTestId("document-table-action-btn");
+    .getByRole("button", { name: /^More for / });
   await clickDropdownMenuItem(page, documentActionBtn, "Delete");
 
   await page.getByRole("button", { name: "Delete" }).click();
@@ -103,7 +103,7 @@ test("[DOCUMENTS]: deleting documents as a recipient should only hide it for the
   // Open document action menu.
   const completedDocActionBtn = page
     .locator("tr", { hasText: "Document 1 - Completed" })
-    .getByTestId("document-table-action-btn");
+    .getByRole("button", { name: /^More for / });
   // Delete document.
   await clickDropdownMenuItem(page, completedDocActionBtn, "Hide");
   await page.getByRole("button", { name: "Hide" }).click({ force: true });
@@ -112,7 +112,7 @@ test("[DOCUMENTS]: deleting documents as a recipient should only hide it for the
 
   const pendingDocActionBtn = page
     .locator("tr", { hasText: "Document 1 - Pending" })
-    .getByTestId("document-table-action-btn");
+    .getByRole("button", { name: /^More for / });
   // Delete document.
   await clickDropdownMenuItem(page, pendingDocActionBtn, "Hide");
   await page.getByRole("button", { name: "Hide" }).click({ force: true });
