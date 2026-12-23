@@ -10,6 +10,8 @@ import { SEND_RECIPIENT_SIGNED_EMAIL_JOB_DEFINITION } from "../../tools/esignatu
 import { SEND_SIGNING_REJECTION_EMAILS_JOB_DEFINITION } from "../../tools/esignature/emails/send-rejection-emails.server";
 import { SEND_SIGNING_EMAIL_JOB_DEFINITION } from "../../tools/esignature/emails/send-signing-email.server";
 import { SEND_SIGNING_REMINDERS_SWEEP_JOB_DEFINITION } from "../../tools/esignature/emails/send-signing-reminders-sweep.server";
+import { FILE_COMPLETED_ENVELOPE_JOB_DEFINITION } from "../../tools/esignature/filing/file-completed-envelope.server";
+import { FILE_COMPLETED_ENVELOPES_SWEEP_JOB_DEFINITION } from "../../tools/esignature/filing/file-completed-envelopes-sweep.server";
 import { SEAL_DOCUMENT_SWEEP_JOB_DEFINITION } from "../../tools/esignature/pdf/seal-document-sweep.server";
 import { SEAL_DOCUMENT_JOB_DEFINITION } from "../../tools/esignature/pdf/seal-document.server";
 import { EXPIRE_RECIPIENTS_SWEEP_JOB_DEFINITION } from "../../tools/esignature/signing/expire-recipients-sweep.server";
@@ -29,6 +31,8 @@ export const jobs = new JobClient([
   SEND_TEAM_MEMBER_LEFT_EMAIL_JOB_DEFINITION,
   SEAL_DOCUMENT_JOB_DEFINITION,
   SEAL_DOCUMENT_SWEEP_JOB_DEFINITION,
+  FILE_COMPLETED_ENVELOPE_JOB_DEFINITION,
+  FILE_COMPLETED_ENVELOPES_SWEEP_JOB_DEFINITION,
   SEND_SIGNING_REJECTION_EMAILS_JOB_DEFINITION,
   SEND_RECIPIENT_SIGNED_EMAIL_JOB_DEFINITION,
   SEND_ADMIN_RECIPIENT_REMOVED_EMAILS_JOB_DEFINITION,

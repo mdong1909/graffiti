@@ -7,6 +7,7 @@ export * from "./schema/documents";
 export * from "./schema/envelopes";
 export * from "./schema/feedback";
 export * from "./schema/fields";
+export * from "./schema/files";
 export * from "./schema/identity-confirmations";
 export * from "./schema/misc";
 export * from "./schema/recipients";

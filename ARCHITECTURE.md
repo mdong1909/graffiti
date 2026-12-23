@@ -141,12 +141,13 @@ Then the page or route runs. A page's `.server.ts` loader returns its props; rea
 
 ### Crons
 
-| File                              | Schedule     | Job                                            |
-| --------------------------------- | ------------ | ---------------------------------------------- |
-| `seal-document-sweep.ts`          | every 15 min | Seals finished documents the seal job missed   |
-| `expire-recipients-sweep.ts`      | every 15 min | Expires recipients past their signing deadline |
-| `send-signing-reminders-sweep.ts` | every 15 min | Sends due signing reminders                    |
-| `cleanup-rate-limits.ts`          | every 15 min | Deletes expired rate-limit entries             |
+| File                                | Schedule     | Job                                             |
+| ----------------------------------- | ------------ | ----------------------------------------------- |
+| `seal-document-sweep.ts`            | every 15 min | Seals finished documents the seal job missed    |
+| `expire-recipients-sweep.ts`        | every 15 min | Expires recipients past their signing deadline  |
+| `send-signing-reminders-sweep.ts`   | every 15 min | Sends due signing reminders                     |
+| `file-completed-envelopes-sweep.ts` | every hour   | Files completed contracts the filing job missed |
+| `cleanup-rate-limits.ts`            | every 15 min | Deletes expired rate-limit entries              |
 
 ## Configuration
 

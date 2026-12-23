@@ -149,6 +149,22 @@ export const TeamMemberInviteStatus = {
 export type TeamMemberInviteStatus =
   (typeof TeamMemberInviteStatus)[keyof typeof TeamMemberInviteStatus];
 
+/** An area of work or vendor the app came up with stays SUGGESTED until an agent approves it. */
+export const SuggestionStatus = {
+  SUGGESTED: "SUGGESTED",
+  APPROVED: "APPROVED",
+} as const;
+
+export type SuggestionStatus = (typeof SuggestionStatus)[keyof typeof SuggestionStatus];
+
+/** Who set a value on a filed document. */
+export const FiledValueSetBy = {
+  AI: "AI",
+  PERSON: "PERSON",
+} as const;
+
+export type FiledValueSetBy = (typeof FiledValueSetBy)[keyof typeof FiledValueSetBy];
+
 export const TemplateType = {
   PUBLIC: "PUBLIC",
   PRIVATE: "PRIVATE",

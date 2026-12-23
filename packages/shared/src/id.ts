@@ -24,7 +24,11 @@ type DatabaseIdPrefix =
   | "team_setting"
   | "member"
   | "member_invite"
-  | "admin_tag";
+  | "admin_tag"
+  | "work_area"
+  | "vendor"
+  | "filed_document"
+  | "filed_document_file";
 
 /**
  * Security note: some of these IDs (e.g. `data`) deliberately double as access

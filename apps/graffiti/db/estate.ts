@@ -1,11 +1,26 @@
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { SuggestionStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { generateDefaultTeamSettings } from "@graffiti/shared/utils/teams.ts";
 import { asc, eq, sql } from "drizzle-orm";
 
 import type { Tx } from "./client";
 import { db } from "./client";
-import { teamGlobalSettings, teamMembers, teams, users } from "./schema/index";
+import { teamGlobalSettings, teamMembers, teams, users, workAreas } from "./schema/index";
+
+// The migration that added `WorkArea` gave these to the estates there were then.
+const STARTING_WORK_AREAS = [
+  "Cleaning",
+  "Security",
+  "Lifts",
+  "Landscaping",
+  "Pest control",
+  "Plumbing and electrical",
+  "Fire safety",
+  "Building repairs",
+  "Insurance",
+  "Managing agent",
+  "Other",
+];
 
 type InsertTeamOptions = {
   ownerUserId: number;
@@ -14,7 +29,7 @@ type InsertTeamOptions = {
 };
 
 /**
- * A team with default settings and its owner as an ADMIN member. The app never makes one: the estate comes from
+ * A team with default settings, the areas of work it starts with, and its owner as an ADMIN member. The app never makes one: the estate comes from
  * `setUpEstate`, and tests make their own.
  */
 export const insertTeam = async (tx: Tx, { ownerUserId, name, url }: InsertTeamOptions) => {
@@ -42,6 +57,14 @@ export const insertTeam = async (tx: Tx, { ownerUserId, name, url }: InsertTeamO
     userId: ownerUserId,
     teamId: team.id,
   });
+
+  await tx.insert(workAreas).values(
+    STARTING_WORK_AREAS.map((areaName) => ({
+      teamId: team.id,
+      name: areaName,
+      status: SuggestionStatus.APPROVED,
+    })),
+  );
 
   return team;
 };

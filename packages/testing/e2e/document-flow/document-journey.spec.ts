@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { db } from "@db/client";
-import { envelopes, fields } from "@db/schema/index";
+import { envelopes, fields, filedDocuments } from "@db/schema/index";
 import { seedPendingDocument } from "@db/seed/documents";
 import { seedTestEmail, seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
@@ -36,7 +36,7 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
 }) => {
   test.slow();
 
-  const { user } = await seedUser();
+  const { user, team } = await seedUser();
   const signerEmail = seedTestEmail();
 
   await apiSignin({
@@ -111,6 +111,19 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
 
   await page.goto("/esignature?status=COMPLETED");
   await expectDocumentTotal(page, 1);
+
+  await expect
+    .poll(
+      async () =>
+        await db
+          .select({
+            teamId: filedDocuments.teamId,
+          })
+          .from(filedDocuments)
+          .where(eq(filedDocuments.sourceId, envelopeId)),
+      { timeout: 30_000 },
+    )
+    .toEqual([{ teamId: team.id }]);
 });
 
 test("[DOCUMENT_FLOW]: the sender can sign their own document right after sending it", async ({

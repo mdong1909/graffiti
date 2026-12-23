@@ -238,6 +238,15 @@ export const run = async ({
       },
     });
   }
+
+  if (!isRejected) {
+    await io.triggerJob("file-completed-envelope", {
+      name: "internal.file-completed-envelope",
+      payload: {
+        envelopeId,
+      },
+    });
+  }
 };
 
 const loadSealEnvelope = async (envelopeId: string) => {
