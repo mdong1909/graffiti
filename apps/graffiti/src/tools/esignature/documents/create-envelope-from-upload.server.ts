@@ -1,4 +1,3 @@
-import { extractPdfPlaceholders } from "@graffiti/server/pdf/auto-place-fields.ts";
 import { insertFormValuesInPdf } from "@graffiti/server/pdf/insert-form-values-in-pdf.ts";
 import { normalizePdf } from "@graffiti/server/pdf/normalize-pdf.ts";
 import { readPdfUpload } from "@graffiti/server/pdf/read-pdf-upload.ts";
@@ -34,7 +33,7 @@ type CreateEnvelopeFromUploadOptions = {
 
 /**
  * Creates a document from uploaded PDFs, as tRPC's `envelope.create` did: within the team's
- * envelope item limit, each PDF normalized and its placeholders extracted before it is stored.
+ * envelope item limit, each PDF normalized before it is stored.
  */
 export const createEnvelopeFromUpload = async ({
   userId,
@@ -75,7 +74,7 @@ export const createEnvelopeFromUpload = async ({
     });
   }
 
-  // For each file: validate it is a PDF, normalize, extract & clean placeholders, then upload.
+  // For each file: validate it is a PDF, normalize, then upload.
   const envelopeItems = await Promise.all(
     files.map(async (file) => {
       let pdf = await readPdfUpload(file);
@@ -91,18 +90,15 @@ export const createEnvelopeFromUpload = async ({
         flattenForm: true,
       });
 
-      const { cleanedPdf, placeholders } = await extractPdfPlaceholders(normalized);
-
       const { documentData, filePageCount } = await putPdfFileServerSide({
         name: file.name,
         type: "application/pdf",
-        arrayBuffer: async () => cleanedPdf,
+        arrayBuffer: async () => normalized,
       });
 
       return {
         title: file.name,
         documentDataId: documentData.id,
-        placeholders,
         pageCount: filePageCount,
       };
     }),

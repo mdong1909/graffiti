@@ -1,6 +1,5 @@
 import { getBoundingClientRect } from "@graffiti/client/get-bounding-client-rect.ts";
 import { PDF_VIEWER_PAGE_SELECTOR } from "@graffiti/shared/constants/pdf-viewer.ts";
-import { isTemplateRecipientEmailPlaceholder } from "@graffiti/shared/constants/template.ts";
 import { FieldType, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { Field, Recipient } from "@graffiti/shared/records/rows.ts";
 import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
@@ -193,10 +192,9 @@ export function EnvelopeRecipientFieldTooltip({
                   {field.recipient.name || field.recipient.email}
                 </p>
 
-                {!isTemplateRecipientEmailPlaceholder(field.recipient.email) &&
-                  field.recipient.name && (
-                    <p className={classes.recipientEmail}>{field.recipient.email}</p>
-                  )}
+                {field.recipient.name && (
+                  <p className={classes.recipientEmail}>{field.recipient.email}</p>
+                )}
               </div>
 
               <button

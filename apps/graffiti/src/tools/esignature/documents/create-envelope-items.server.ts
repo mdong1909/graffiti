@@ -1,20 +1,15 @@
 import { toBuffer } from "@graffiti/server/buffer.ts";
-import {
-  convertPlaceholdersToFieldInputs,
-  extractPdfPlaceholders,
-} from "@graffiti/server/pdf/auto-place-fields.ts";
-import { findRecipientByPlaceholder } from "@graffiti/server/pdf/helpers.ts";
 import { insertFormValuesInPdf } from "@graffiti/server/pdf/insert-form-values-in-pdf.ts";
 import { normalizePdf } from "@graffiti/server/pdf/normalize-pdf.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import { prefixedId } from "@graffiti/shared/id.ts";
-import type { Envelope, EnvelopeItem, Recipient } from "@graffiti/shared/records/rows.ts";
+import type { Envelope, EnvelopeItem } from "@graffiti/shared/records/rows.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { inArray } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
-import { documentAuditLogs, envelopeItems, fields } from "../../../../db/schema/index";
+import { documentAuditLogs, envelopeItems } from "../../../../db/schema/index";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
 import { lockDraftEnvelope } from "./lock-draft-envelope.server";
 
@@ -26,7 +21,6 @@ type UnsafeCreateEnvelopeItemsOptions = {
   }>;
   envelope: Envelope & {
     envelopeItems: Array<EnvelopeItem>;
-    recipients: Array<Recipient>;
   };
   user: {
     id: number;
@@ -49,7 +43,7 @@ export const UNSAFE_createEnvelopeItems = async ({
 }: UnsafeCreateEnvelopeItemsOptions) => {
   const currentHighestOrderValue = envelope.envelopeItems.at(-1)?.order ?? 1;
 
-  // For each file: normalize, extract & clean placeholders, then upload.
+  // For each file: normalize, then upload.
   const envelopeItemsToCreate = await Promise.all(
     files.map(async ({ file, orderOverride, clientId }, index) => {
       let buffer: Buffer = toBuffer(await file.arrayBuffer());
@@ -62,12 +56,10 @@ export const UNSAFE_createEnvelopeItems = async ({
         flattenForm: envelope.type !== "TEMPLATE",
       });
 
-      const { cleanedPdf, placeholders } = await extractPdfPlaceholders(normalized);
-
       const { documentData } = await putPdfFileServerSide({
         name: file.name,
         type: "application/pdf",
-        arrayBuffer: async () => cleanedPdf,
+        arrayBuffer: async () => normalized,
       });
 
       return {
@@ -75,7 +67,6 @@ export const UNSAFE_createEnvelopeItems = async ({
         title: file.name,
         clientId,
         documentDataId: documentData.id,
-        placeholders,
         order: orderOverride ?? currentHighestOrderValue + index + 1,
       };
     }),
@@ -121,65 +112,6 @@ export const UNSAFE_createEnvelopeItems = async ({
         }),
       ),
     );
-
-    // Create fields from placeholders if the envelope already has recipients.
-    if (envelope.recipients.length > 0) {
-      const orderedRecipients = [...envelope.recipients].sort((a, b) => {
-        const aOrder = a.signingOrder ?? Number.MAX_SAFE_INTEGER;
-        const bOrder = b.signingOrder ?? Number.MAX_SAFE_INTEGER;
-
-        if (aOrder !== bOrder) {
-          return aOrder - bOrder;
-        }
-
-        return a.id - b.id;
-      });
-
-      for (const uploadedItem of envelopeItemsToCreate) {
-        if (!uploadedItem.placeholders || uploadedItem.placeholders.length === 0) {
-          continue;
-        }
-
-        const createdItem = createdItems.find(
-          (ci) => ci.documentDataId === uploadedItem.documentDataId,
-        );
-
-        if (!createdItem) {
-          continue;
-        }
-
-        const fieldsToCreate = convertPlaceholdersToFieldInputs(
-          uploadedItem.placeholders,
-          (recipientPlaceholder, placeholder) =>
-            findRecipientByPlaceholder(
-              recipientPlaceholder,
-              placeholder,
-              orderedRecipients,
-              orderedRecipients,
-            ),
-          createdItem.id,
-        );
-
-        if (fieldsToCreate.length > 0) {
-          await tx.insert(fields).values(
-            fieldsToCreate.map((field) => ({
-              envelopeId: envelope.id,
-              envelopeItemId: createdItem.id,
-              recipientId: field.recipientId,
-              type: field.type,
-              page: field.page,
-              positionX: String(field.positionX),
-              positionY: String(field.positionY),
-              width: String(field.width),
-              height: String(field.height),
-              customText: "",
-              inserted: false,
-              fieldMeta: field.fieldMeta || undefined,
-            })),
-          );
-        }
-      }
-    }
 
     return createdItems.map((item) => {
       const clientId = envelopeItemsToCreate.find((file) => file.id === item.id)?.clientId;

@@ -1,15 +1,10 @@
 import { toBuffer } from "@graffiti/server/buffer.ts";
-import {
-  convertPlaceholdersToFieldInputs,
-  extractPdfPlaceholders,
-} from "@graffiti/server/pdf/auto-place-fields.ts";
-import { findRecipientByPlaceholder } from "@graffiti/server/pdf/helpers.ts";
 import { insertFormValuesInPdf } from "@graffiti/server/pdf/insert-form-values-in-pdf.ts";
 import { normalizePdf } from "@graffiti/server/pdf/normalize-pdf.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
-import type { Envelope, EnvelopeContent, Field, Recipient } from "@graffiti/shared/records/rows.ts";
+import type { Envelope, EnvelopeContent, Field } from "@graffiti/shared/records/rows.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
@@ -29,13 +24,6 @@ import { lockDraftEnvelope } from "./lock-draft-envelope.server";
 
 type UnsafeReplaceEnvelopeItemPdfOptions = {
   envelope: Pick<Envelope, "id" | "type" | "status" | "formValues">;
-
-  /**
-   * Recipients used to resolve placeholder field assignments.
-   * When provided and placeholders are found in the replacement PDF,
-   * fields will be auto-created for matching recipients.
-   */
-  recipients: Array<Recipient>;
 
   /**
    * The ID of the envelope item which we will be replacing the PDF for.
@@ -76,7 +64,7 @@ type UnsafeReplaceEnvelopeItemPdfResult = {
   /**
    * The full list of fields for the envelope after the replacement.
    *
-   * Only returned when fields were created or deleted during the replacement,
+   * Only returned when fields were deleted during the replacement,
    * otherwise `undefined`.
    */
   fields: Array<Field> | undefined;
@@ -86,7 +74,6 @@ type UnsafeReplaceEnvelopeItemPdfResult = {
 
 export const UNSAFE_replaceEnvelopeItemPdf = async ({
   envelope,
-  recipients,
   envelopeItemId,
   oldDocumentDataId,
   data,
@@ -103,13 +90,11 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
     flattenForm: envelope.type !== "TEMPLATE",
   });
 
-  const { cleanedPdf, placeholders } = await extractPdfPlaceholders(normalized);
-
   // Upload the new PDF and get a new DocumentData record.
   const { documentData: newDocumentData, filePageCount } = await putPdfFileServerSide({
     name: data.file.name,
     type: "application/pdf",
-    arrayBuffer: async () => cleanedPdf,
+    arrayBuffer: async () => normalized,
   });
 
   let didFieldsChange = false;
@@ -196,52 +181,6 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
       }
 
       didContentsChange = true;
-    }
-
-    if (recipients.length > 0 && placeholders.length > 0) {
-      const orderedRecipients = [...recipients].sort((a, b) => {
-        const aOrder = a.signingOrder ?? Number.MAX_SAFE_INTEGER;
-        const bOrder = b.signingOrder ?? Number.MAX_SAFE_INTEGER;
-
-        if (aOrder !== bOrder) {
-          return aOrder - bOrder;
-        }
-
-        return a.id - b.id;
-      });
-
-      const fieldsToCreate = convertPlaceholdersToFieldInputs(
-        placeholders,
-        (recipientPlaceholder, placeholder) =>
-          findRecipientByPlaceholder(
-            recipientPlaceholder,
-            placeholder,
-            orderedRecipients,
-            orderedRecipients,
-          ),
-        updatedItem.id,
-      );
-
-      if (fieldsToCreate.length > 0) {
-        await tx.insert(fields).values(
-          fieldsToCreate.map((field) => ({
-            envelopeId: envelope.id,
-            envelopeItemId: updatedItem.id,
-            recipientId: field.recipientId,
-            type: field.type,
-            page: field.page,
-            positionX: String(field.positionX),
-            positionY: String(field.positionY),
-            width: String(field.width),
-            height: String(field.height),
-            customText: "",
-            inserted: false,
-            fieldMeta: field.fieldMeta || undefined,
-          })),
-        );
-
-        didFieldsChange = true;
-      }
     }
 
     await tx.insert(documentAuditLogs).values(

@@ -4,7 +4,6 @@ Graffiti is a document signing app: upload a PDF, place fields, send it to recip
 
 - [`ARCHITECTURE.md`](ARCHITECTURE.md): how the code fits together
 - [`apps/graffiti/SECURITY.md`](apps/graffiti/SECURITY.md): what the app protects and how
-- [`PDF_PLACEHOLDERS.md`](PDF_PLACEHOLDERS.md): text to type in a PDF so its fields are placed on upload
 - [`AGENTS.md`](AGENTS.md): rules for coding agents (and a good summary of the code style for people)
 
 ## Tech stack

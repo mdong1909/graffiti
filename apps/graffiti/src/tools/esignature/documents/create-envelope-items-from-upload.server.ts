@@ -42,7 +42,6 @@ export const createEnvelopeItemsFromUpload = async ({
   const envelope = await db.query.envelopes.findFirst({
     where: envelopeWhere,
     with: {
-      recipients: true,
       envelopeItems: {
         orderBy: asc(envelopeItems.order),
       },

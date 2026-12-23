@@ -54,7 +54,6 @@ export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (
     const envelope = await db.query.envelopes.findFirst({
       where: envelopeWhere,
       with: {
-        recipients: true,
         envelopeItems: {
           orderBy: asc(envelopeItems.order),
         },
@@ -79,7 +78,6 @@ export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (
 
     const { updatedItem, fields, contents } = await UNSAFE_replaceEnvelopeItemPdf({
       envelope,
-      recipients: envelope.recipients,
       envelopeItemId,
       oldDocumentDataId: envelopeItem.documentDataId,
       data: {
