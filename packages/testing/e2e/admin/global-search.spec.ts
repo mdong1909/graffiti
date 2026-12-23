@@ -195,8 +195,8 @@ test("[ADMIN][GLOBAL_SEARCH]: default view shows the document page links outside
 
   await openCommandMenu(page, ADMIN_PROMPT_PLACEHOLDER);
 
-  await expect(page.getByRole("option").filter({ hasText: "All documents" })).toBeVisible();
-  await expect(page.getByRole("option").filter({ hasText: "Draft documents" })).toBeVisible();
+  await expect(page.getByRole("option").filter({ hasText: "All contracts" })).toBeVisible();
+  await expect(page.getByRole("option").filter({ hasText: "Draft contracts" })).toBeVisible();
 
   // Chips only show for categories with actual results, not for the
   // hardcoded page links.
@@ -341,9 +341,9 @@ test("[ADMIN][GLOBAL_SEARCH]: static items match fuzzy queries", async ({ page }
   // "setg" is a non-contiguous abbreviation of "Settings".
   await page.getByPlaceholder(ADMIN_PROMPT_PLACEHOLDER).first().fill("setg");
 
-  // Wait for the debounced filter to apply first, "Draft documents" can
+  // Wait for the debounced filter to apply first, "Draft contracts" can
   // never match "setg" under either matching strategy.
-  await expect(page.getByRole("option").filter({ hasText: "Draft documents" })).toHaveCount(0);
+  await expect(page.getByRole("option").filter({ hasText: "Draft contracts" })).toHaveCount(0);
 
   await expect(page.getByRole("option").filter({ hasText: "Settings" }).first()).toBeVisible();
 });

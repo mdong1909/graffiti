@@ -105,6 +105,12 @@ export const feedbackFileRateLimit = createRateLimit({
   window: "1m",
 });
 
+export const filedFileRateLimit = createRateLimit({
+  action: "api.filed-file",
+  max: 100,
+  window: "1m",
+});
+
 export const envelopeContentRateLimit = createRateLimit({
   action: "api.envelope-content",
   max: 20,

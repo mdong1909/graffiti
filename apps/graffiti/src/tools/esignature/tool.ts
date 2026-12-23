@@ -14,23 +14,23 @@ export default defineTool({
   shortcut: DOCUMENTS_PAGE_SHORTCUT,
   links: [
     {
-      label: "All documents",
+      label: "All contracts",
       href: `${ESIGNATURE_PATH}?status=ALL`,
     },
     {
-      label: "Draft documents",
+      label: "Draft contracts",
       href: `${ESIGNATURE_PATH}?status=DRAFT`,
     },
     {
-      label: "Completed documents",
+      label: "Completed contracts",
       href: `${ESIGNATURE_PATH}?status=COMPLETED`,
     },
     {
-      label: "Pending documents",
+      label: "Pending contracts",
       href: `${ESIGNATURE_PATH}?status=PENDING`,
     },
     {
-      label: "Inbox documents",
+      label: "Inbox contracts",
       href: `${ESIGNATURE_PATH}?status=INBOX`,
     },
   ],

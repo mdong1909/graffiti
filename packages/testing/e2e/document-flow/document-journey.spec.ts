@@ -26,6 +26,7 @@ import {
   openSigningPage,
   setupTypedSignature,
 } from "../fixtures/envelope-signing";
+import { waitForHydration } from "../fixtures/hydration";
 import { expect, test } from "../fixtures/test";
 
 const EXAMPLE_PDF_PATH = path.join(import.meta.dirname, "../../../../assets/example.pdf");
@@ -124,6 +125,11 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
       { timeout: 30_000 },
     )
     .toEqual([{ teamId: team.id }]);
+
+  await page.goto("/files");
+  await waitForHydration(page, "tbody tr");
+  await page.locator("tbody tr").click();
+  await expect(page.locator("[data-pdf-content] img").first()).toBeVisible({ timeout: 30_000 });
 });
 
 test("[DOCUMENT_FLOW]: the sender can sign their own document right after sending it", async ({

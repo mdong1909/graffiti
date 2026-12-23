@@ -64,7 +64,7 @@ const signInOnPage = async (page: Page, email: string) => {
 
 test("[ACCESS]: each role that opens a page directly gets it, or is sent where it may go", async () => {
   const { team, path } = await seedEstateDocument();
-  const readPages = ["/esignature", path, `${path}/logs`];
+  const readPages = ["/esignature", path, `${path}/logs`, "/files"];
   const editor = `${path}/edit`;
 
   const openAs = async (role: TeamMemberRole) => {
@@ -131,6 +131,7 @@ test("[ACCESS]: a person whose membership ended, or was removed, gets their acco
       path,
       `${path}/edit`,
       `${path}/logs`,
+      "/files",
       ...TEAM_SETTINGS,
       ...ADMIN_PAGES,
     ];

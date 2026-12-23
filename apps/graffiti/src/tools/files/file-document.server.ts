@@ -114,7 +114,7 @@ export const findUnfiledStorageKeys = async (storageKeys: ReadonlyArray<string>)
   return storageKeys.filter((key) => !filedKeys.has(key));
 };
 
-const findOrCreateVendor = async (tx: Tx, teamId: number, name: string) => {
+export const findOrCreateVendor = async (tx: Tx, teamId: number, name: string) => {
   await tx
     .insert(vendors)
     .values({

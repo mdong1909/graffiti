@@ -33,6 +33,9 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   InboxPage: "own",
   InboxCount: "own",
 
+  FiledDocument: "files.view",
+  FilesPage: "files.view",
+
   Team: "estate.view",
   TeamMember: "estate.view",
   TeamMembersPage: "estate.view",
@@ -100,6 +103,11 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   // Someone who was asked to sign may hide their own copy, whatever their role. `deleteDocument` asks for
   // `esignature.send` to do more than that.
   "envelope.delete": "own",
+
+  // `updateFiledDocument` asks for `files.manage` as well when it is given dates.
+  "filedDocument.update": "files.tag",
+  "filedDocument.confirmDates": "files.manage",
+  "filedDocument.end": "files.manage",
 
   "team.update": "estate.manage",
   "team.updateSettings": "estate.manage",

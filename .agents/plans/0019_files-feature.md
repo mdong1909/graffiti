@@ -1,7 +1,7 @@
 ---
 date: 2026-12-23
 title: File signed contracts in a searchable Files tool
-status: approved, steps 1 and 2 are done
+status: approved, steps 1 to 3 are done
 ---
 
 ## Goal
