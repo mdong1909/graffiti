@@ -17,6 +17,7 @@ import { DialogTrigger } from "~/client/ui/dialog-trigger";
 import { useAuthClientData } from "../../../../../src/client/account/use-auth-client-data";
 import { authClient } from "../../../../../src/client/auth/auth-client";
 import { SettingsHeader } from "../../../../../src/client/settings/settings-header";
+import { YourSettingsPage } from "../../../../../src/client/settings/settings-page";
 
 export default function SettingsSecurityLinkedAccounts() {
   const { data, isLoading, isLoadingError, refetch } = useAuthClientData(async () => {
@@ -58,42 +59,44 @@ export default function SettingsSecurityLinkedAccounts() {
   ] satisfies Array<DataTableColumnDef<(typeof results)[number]>>;
 
   return (
-    <div>
-      <SettingsHeader
-        title="Linked Accounts"
-        subtitle="View and manage all login methods linked to your account."
-      />
+    <YourSettingsPage isSubpage>
+      <div>
+        <SettingsHeader
+          title="Linked Accounts"
+          subtitle="View and manage all login methods linked to your account."
+        />
 
-      <Sections>
-        <Section>
-          <DataTable
-            columns={columns}
-            data={results}
-            hasFilters={false}
-            error={{
-              enable: isLoadingError,
-            }}
-            skeleton={{
-              enable: isLoading,
-              rows: 3,
-              component: (
-                <>
-                  <Table.Td>
-                    <SkeletonLine width={160} />
-                  </Table.Td>
-                  <Table.Td>
-                    <SkeletonLine width={96} />
-                  </Table.Td>
-                  <Table.Td>
-                    <SkeletonLine width={64} height={30} />
-                  </Table.Td>
-                </>
-              ),
-            }}
-          />
-        </Section>
-      </Sections>
-    </div>
+        <Sections>
+          <Section>
+            <DataTable
+              columns={columns}
+              data={results}
+              hasFilters={false}
+              error={{
+                enable: isLoadingError,
+              }}
+              skeleton={{
+                enable: isLoading,
+                rows: 3,
+                component: (
+                  <>
+                    <Table.Td>
+                      <SkeletonLine width={160} />
+                    </Table.Td>
+                    <Table.Td>
+                      <SkeletonLine width={96} />
+                    </Table.Td>
+                    <Table.Td>
+                      <SkeletonLine width={64} height={30} />
+                    </Table.Td>
+                  </>
+                ),
+              }}
+            />
+          </Section>
+        </Sections>
+      </div>
+    </YourSettingsPage>
   );
 }
 

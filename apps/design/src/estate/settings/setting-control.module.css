@@ -1,0 +1,6 @@
+@layer app {
+  .select {
+    width: 16rem;
+    max-width: 100%;
+  }
+}

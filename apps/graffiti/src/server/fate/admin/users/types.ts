@@ -56,6 +56,14 @@ export type AdminUserRowRecord = {
   email: string;
   role: TeamMemberRole | null;
   documentCount: number;
+  /**
+   * ISO time.
+   */
+  createdAt: string;
+  /**
+   * ISO time, or null for someone who never has.
+   */
+  lastSignedIn: string | null;
 };
 
 export const adminUserRowDataView = dataView<AdminUserRowRecord>("AdminUserRow")({
@@ -64,6 +72,8 @@ export const adminUserRowDataView = dataView<AdminUserRowRecord>("AdminUserRow")
   email: true,
   role: true,
   documentCount: true,
+  createdAt: true,
+  lastSignedIn: true,
 });
 
 export type AdminUserRow = Entity<typeof adminUserRowDataView, "AdminUserRow">;
@@ -197,7 +207,11 @@ export const adminUsersPageType = fateType<AdminUsersPageRecord>({
 
         return {
           id,
-          users: result.data,
+          users: result.data.map((user): AdminUserRowRecord => ({
+            ...user,
+            createdAt: user.createdAt.toISOString(),
+            lastSignedIn: user.lastSignedIn?.toISOString() ?? null,
+          })),
           count: result.count,
           currentPage: result.currentPage,
           perPage: result.perPage,

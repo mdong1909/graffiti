@@ -401,6 +401,7 @@ export const SECTION_GROUPS = [
           "OverlayFooter",
           "ConfirmModal",
           "SettingsLayout",
+          "SavedSettingsRow",
           "SettingsPanel",
           "SectionSettings",
         ],

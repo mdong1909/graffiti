@@ -49,6 +49,8 @@ export const findUsers = async ({ query, role, page = 1, perPage = 10 }: FindUse
           where "Envelope"."userId" = "user"."id"
             and "Envelope"."type" = ${EnvelopeType.DOCUMENT}
         )`,
+        createdAt: users.createdAt,
+        lastSignedIn: users.lastSignedIn,
       })
       .from(users)
       .where(where)

@@ -21,7 +21,7 @@ export const PasswordSetupRequestButton = () => {
   if (isSuccess) {
     return (
       <Stack gap={4} align="flex-end" className={classes.noShrink}>
-        <Button variant="default" disabled>
+        <Button variant="default" size="xs" disabled>
           <CheckIcon size={16} className={classes.buttonIcon} />
           Link sent
         </Button>
@@ -35,7 +35,7 @@ export const PasswordSetupRequestButton = () => {
 
   return (
     <Stack gap={4} align="flex-end" className={classes.noShrink}>
-      <Button variant="default" loading={isPending} onClick={requestSetupLink}>
+      <Button variant="default" size="xs" loading={isPending} onClick={requestSetupLink}>
         Send setup link
       </Button>
 

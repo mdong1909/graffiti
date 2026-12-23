@@ -1,19 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { getLayoutMode, shouldHideAppFrame, shouldHideRecipientHeader } from "./layout-mode";
-
-describe("getLayoutMode", () => {
-  it("uses the settings layout for account, team and admin settings", () => {
-    expect(getLayoutMode("/settings/profile")).toBe("settings");
-    expect(getLayoutMode("/admin/users/1")).toBe("settings");
-    expect(getLayoutMode("/settings/members")).toBe("settings");
-  });
-
-  it("keeps the default layout for the documents pages and for look-alike paths", () => {
-    expect(getLayoutMode("/esignature")).toBeNull();
-    expect(getLayoutMode("/settingsx")).toBeNull();
-  });
-});
+import { shouldHideAppFrame, shouldHideRecipientHeader } from "./layout-mode";
 
 describe("shouldHideAppFrame", () => {
   it("hides the header on the document editor only", () => {

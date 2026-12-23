@@ -1,18 +1,12 @@
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
-import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { ListRow } from "@graffiti/ui/ListRow";
-import { Placeholder } from "@graffiti/ui/loading/Placeholder";
 import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
-import { ActionIcon, Avatar, Menu, Stack } from "@mantine/core";
-import {
-  ClockCounterClockwiseIcon,
-  DotsThreeIcon,
-  MagnifyingGlassIcon,
-  TrashIcon,
-} from "@phosphor-icons/react";
+import { Section } from "@graffiti/ui/Section";
+import { ActionIcon, Avatar, Menu } from "@mantine/core";
+import { ClockCounterClockwiseIcon, DotsThreeIcon, TrashIcon } from "@phosphor-icons/react";
 import { Suspense, useState } from "react";
 import { useFateClient, useRequest, useView } from "react-fate";
 
@@ -30,8 +24,9 @@ import { useSearchParams } from "../url/use-search-params";
 import { useUpdateSearchParams } from "../url/use-update-search-params";
 import { useCurrentTeam } from "./team-provider";
 
+/** The people invited who haven't joined, or nothing when everyone has. */
 export const TeamMemberInvitesTable = () => (
-  <Suspense fallback={<TeamMemberInvitesTableSkeleton />}>
+  <Suspense fallback={null}>
     <TeamMemberInvitesTableContent />
   </Suspense>
 );
@@ -117,72 +112,66 @@ const TeamMemberInvitesTableContent = () => {
     totalPages: invitesPage?.totalPages ?? 1,
   };
 
+  if (results.data.length === 0) {
+    return null;
+  }
+
   return (
-    <Stack gap="xl">
+    <Section title="Invited">
       {feedback && (
         <Notice tone={feedback.tone} onDismiss={() => setFeedback(null)}>
           {feedback.message}
         </Notice>
       )}
 
-      {results.data.length === 0 ? (
-        <EmptyNote icon={MagnifyingGlassIcon} bordered>
-          No results found
-        </EmptyNote>
-      ) : (
-        <RowList bordered data-testid="team-member-invites-list">
-          {results.data.map((invite) => (
-            <ListRow
-              key={invite.id}
-              mark={<Avatar size={28}>{invite.email.slice(0, 1).toUpperCase()}</Avatar>}
-              title={invite.email}
-              summary={TEAM_MEMBER_ROLE_MAP[invite.role]}
-              time={`Invited ${formatDate(invite.createdAt)}`}
-              end={
-                <Menu position="bottom-end" width={208}>
-                  <Menu.Target>
-                    <ActionIcon
-                      variant="subtle"
-                      color="gray"
-                      aria-label={`More for ${invite.email}`}
-                    >
-                      <DotsThreeIcon size={18} weight="bold" />
-                    </ActionIcon>
-                  </Menu.Target>
+      <RowList bordered data-testid="team-member-invites-list">
+        {results.data.map((invite) => (
+          <ListRow
+            key={invite.id}
+            mark={<Avatar size={28}>{invite.email.slice(0, 1).toUpperCase()}</Avatar>}
+            title={invite.email}
+            summary={TEAM_MEMBER_ROLE_MAP[invite.role]}
+            time={`Invited ${formatDate(invite.createdAt)}`}
+            end={
+              <Menu position="bottom-end" width={208}>
+                <Menu.Target>
+                  <ActionIcon variant="subtle" color="gray" aria-label={`More for ${invite.email}`}>
+                    <DotsThreeIcon size={18} weight="bold" />
+                  </ActionIcon>
+                </Menu.Target>
 
-                  <Menu.Dropdown>
-                    <Menu.Label>Actions</Menu.Label>
+                <Menu.Dropdown>
+                  <Menu.Label>Actions</Menu.Label>
 
-                    <Menu.Item
-                      leftSection={<ClockCounterClockwiseIcon size={14} />}
-                      onClick={async () =>
-                        resendTeamMemberInvite({
-                          teamId: team.id,
-                          invitationId: invite.id,
-                        })
-                      }
-                    >
-                      Resend
-                    </Menu.Item>
+                  <Menu.Item
+                    leftSection={<ClockCounterClockwiseIcon size={14} />}
+                    onClick={async () =>
+                      resendTeamMemberInvite({
+                        teamId: team.id,
+                        invitationId: invite.id,
+                      })
+                    }
+                  >
+                    Resend
+                  </Menu.Item>
 
-                    <Menu.Item
-                      leftSection={<TrashIcon size={14} />}
-                      onClick={async () =>
-                        deleteTeamMemberInvites({
-                          teamId: team.id,
-                          invitationIds: [invite.id],
-                        })
-                      }
-                    >
-                      Remove
-                    </Menu.Item>
-                  </Menu.Dropdown>
-                </Menu>
-              }
-            />
-          ))}
-        </RowList>
-      )}
+                  <Menu.Item
+                    leftSection={<TrashIcon size={14} />}
+                    onClick={async () =>
+                      deleteTeamMemberInvites({
+                        teamId: team.id,
+                        invitationIds: [invite.id],
+                      })
+                    }
+                  >
+                    Remove
+                  </Menu.Item>
+                </Menu.Dropdown>
+              </Menu>
+            }
+          />
+        ))}
+      </RowList>
 
       {results.totalPages > 1 && (
         <ListPagination
@@ -193,12 +182,6 @@ const TeamMemberInvitesTableContent = () => {
           onPaginationChange={onPaginationChange}
         />
       )}
-    </Stack>
+    </Section>
   );
 };
-
-const TeamMemberInvitesTableSkeleton = () => (
-  <Placeholder>
-    <RowList bordered placeholder={{ rows: 3, time: true }} />
-  </Placeholder>
-);

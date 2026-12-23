@@ -26,7 +26,7 @@ test("[ENVELOPE_EXPIRATION]: set custom expiration period for a team", async ({ 
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: "/settings/reminders",
+    redirectPath: "/settings/team",
   });
 
   // Wait for the form to load.
@@ -46,8 +46,8 @@ test("[ENVELOPE_EXPIRATION]: set custom expiration period for a team", async ({ 
   await unitTrigger.click();
   await page.getByRole("option", { name: "Weeks" }).click();
 
-  await page.getByRole("button", { name: "Save changes" }).first().click();
-  await expect(page.getByText("Your reminder preferences have been updated").first()).toBeVisible();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Changes saved")).toBeVisible();
 
   // Verify via database.
   expect(await getTeamExpirationPeriod(team.teamGlobalSettingsId)).toEqual({
@@ -62,7 +62,7 @@ test("[ENVELOPE_EXPIRATION]: disable expiration for a team", async ({ page }) =>
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: "/settings/reminders",
+    redirectPath: "/settings/team",
   });
 
   // Find the mode select (shows "Custom duration") and change to "Never expires".
@@ -72,8 +72,8 @@ test("[ENVELOPE_EXPIRATION]: disable expiration for a team", async ({ page }) =>
   await modeTrigger.click();
   await page.getByRole("option", { name: "Never expires" }).click();
 
-  await page.getByRole("button", { name: "Save changes" }).first().click();
-  await expect(page.getByText("Your reminder preferences have been updated").first()).toBeVisible();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Changes saved")).toBeVisible();
 
   // Verify via database.
   expect(await getTeamExpirationPeriod(team.teamGlobalSettingsId)).toEqual({ disabled: true });

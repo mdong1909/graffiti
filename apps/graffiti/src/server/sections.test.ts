@@ -26,9 +26,16 @@ describe("getSection", () => {
 });
 
 describe("getPageRedirect", () => {
-  it("sends the settings root to its first page and leaves real pages alone", () => {
-    expect(getPageRedirect("/settings")).toBe("/settings/profile");
-    expect(getPageRedirect("/settings/security")).toBeNull();
+  it("sends a page's old address to where it is now", () => {
+    expect(getPageRedirect("/settings/profile")).toBe("/settings");
+    expect(getPageRedirect("/settings/security/")).toBe("/settings#security");
+    expect(getPageRedirect("/settings/members")).toBe("/settings/team#members");
+  });
+
+  it("leaves pages that never moved alone", () => {
+    expect(getPageRedirect("/settings")).toBeNull();
+    expect(getPageRedirect("/settings/team")).toBeNull();
+    expect(getPageRedirect("/settings/security/passkeys")).toBeNull();
     expect(getPageRedirect("/esignature")).toBeNull();
   });
 });

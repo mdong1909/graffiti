@@ -12,5 +12,3 @@ const ZDefaultRecipientSchema = z.object({
 export type TDefaultRecipient = z.infer<typeof ZDefaultRecipientSchema>;
 
 export const ZDefaultRecipientsSchema = z.array(ZDefaultRecipientSchema);
-
-export type TDefaultRecipients = z.infer<typeof ZDefaultRecipientsSchema>;

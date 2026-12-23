@@ -55,11 +55,13 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
   return (
     <SettingsRow
       tone="danger"
-      label="Team Email"
+      label="Team email"
       actions={
         <>
           <DialogTrigger onOpen={() => !isDeletingTeamEmail && setOpen(true)}>
-            <Button color="red">Revoke access</Button>
+            <Button color="red" size="xs">
+              Revoke access
+            </Button>
           </DialogTrigger>
           <Dialog
             opened={open}

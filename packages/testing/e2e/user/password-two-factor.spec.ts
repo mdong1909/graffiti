@@ -7,7 +7,7 @@ import {
   getUserPasswordHash,
   WEBAPP_ORIGIN_HEADERS,
 } from "../fixtures/authentication";
-import { waitForHydration } from "../fixtures/hydration";
+import { openPasswordForm } from "../fixtures/settings";
 import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel", timeout: 60_000 });
@@ -23,15 +23,15 @@ test("[USER] password update requires a 2FA code when 2FA is enabled", async ({ 
     page,
     email: user.email,
     password: oldPassword,
-    redirectPath: "/settings/profile",
+    redirectPath: "/settings",
   });
 
   const { secret } = await apiEnableTwoFactor({ page, password: oldPassword });
 
   const passwordHashBefore = await getUserPasswordHash(user.id);
 
-  await page.goto("/settings/security");
-  await waitForHydration(page, 'input[name="currentPassword"]');
+  await page.goto("/settings");
+  await openPasswordForm(page);
 
   await page.getByLabel("Current password").fill(oldPassword);
   await page.getByLabel("New password").fill(newPassword);
@@ -69,7 +69,7 @@ test("[USER] password update API rejects a missing or wrong 2FA code when 2FA is
 }) => {
   const { user } = await seedUser();
 
-  await apiSignin({ page, email: user.email, redirectPath: "/settings/profile" });
+  await apiSignin({ page, email: user.email, redirectPath: "/settings" });
 
   await apiEnableTwoFactor({ page, password: "password" });
 

@@ -4,7 +4,7 @@ import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Fieldset, Stack, TextInput } from "@mantine/core";
-import { EnvelopeSimpleIcon, PlusIcon } from "@phosphor-icons/react";
+import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { useEffect, useState } from "react";
 import { useFateClient } from "react-fate";
@@ -14,8 +14,6 @@ import type { z } from "zod";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { TeamIdView } from "~/client/team/views";
 import { DialogTrigger } from "~/client/ui/dialog-trigger";
-
-import classes from "../ui/dialogs.module.css";
 
 export type TeamEmailAddDialogProps = {
   teamId: number;
@@ -90,9 +88,8 @@ export const TeamEmailAddDialog = ({ teamId, trigger }: TeamEmailAddDialogProps)
     <>
       <DialogTrigger onOpen={() => !form.formState.isSubmitting && setOpen(true)}>
         {trigger ?? (
-          <Button variant="default" loading={isPending}>
-            <PlusIcon size={20} className={classes.iconLeading} />
-            Add email
+          <Button variant="default" size="xs" loading={isPending}>
+            Add…
           </Button>
         )}
       </DialogTrigger>

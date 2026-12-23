@@ -20,9 +20,9 @@ test("[INVITE]: an invited person creates their account from the emailed link an
   await apiSignin({
     page,
     email: owner.email,
-    redirectPath: "/settings/members",
+    redirectPath: "/settings/team",
   });
-  await page.getByRole("button", { name: "Invite member" }).click();
+  await page.getByRole("button", { name: "Invite…" }).click();
   await page.getByRole("textbox", { name: "Email address" }).fill(email);
   await page.getByRole("button", { name: "Invite", exact: true }).click();
 

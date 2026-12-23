@@ -17,6 +17,7 @@ import { SessionLogoutAllDialog } from "../../../../../src/client/account/sessio
 import { useAuthClientData } from "../../../../../src/client/account/use-auth-client-data";
 import { authClient } from "../../../../../src/client/auth/auth-client";
 import { SettingsHeader } from "../../../../../src/client/settings/settings-header";
+import { YourSettingsPage } from "../../../../../src/client/settings/settings-page";
 
 const parser = new UAParser();
 
@@ -97,25 +98,30 @@ export default function SettingsSecuritySessions() {
   ] satisfies Array<DataTableColumnDef<ActiveSession>>;
 
   return (
-    <div>
-      <SettingsHeader
-        title="Active sessions"
-        subtitle="View and manage all active sessions for your account."
-      >
-        <SessionLogoutAllDialog onSuccess={refetch} disabled={results.length === 1 || isLoading} />
-      </SettingsHeader>
-
-      <Sections>
-        <Section>
-          <SessionsTable
-            columns={columns}
-            data={results}
-            isLoading={isLoading}
-            isLoadingError={isLoadingError}
+    <YourSettingsPage isSubpage>
+      <div>
+        <SettingsHeader
+          title="Active sessions"
+          subtitle="View and manage all active sessions for your account."
+        >
+          <SessionLogoutAllDialog
+            onSuccess={refetch}
+            disabled={results.length === 1 || isLoading}
           />
-        </Section>
-      </Sections>
-    </div>
+        </SettingsHeader>
+
+        <Sections>
+          <Section>
+            <SessionsTable
+              columns={columns}
+              data={results}
+              isLoading={isLoading}
+              isLoadingError={isLoadingError}
+            />
+          </Section>
+        </Sections>
+      </div>
+    </YourSettingsPage>
   );
 }
 

@@ -59,8 +59,8 @@ test("[ROLES]: agents and council members are turned away from the estate's sett
     await apiSignin({ page, email: user.email, redirectPath: null });
 
     for (const path of [
+      "/settings/team",
       "/settings/members",
-      "/settings/document",
       "/admin/users",
       `/admin/teams/${team.id}`,
     ]) {

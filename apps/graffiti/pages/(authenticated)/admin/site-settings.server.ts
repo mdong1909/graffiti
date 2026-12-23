@@ -3,23 +3,22 @@ import { SITE_SETTINGS_EMAIL_BLOCKLIST_ID } from "@graffiti/shared/site-settings
 import type { InferProps } from "void";
 import { defineHandler, defineHead } from "void";
 
-import { getSiteSettings } from "~/server/site-settings/get-site-settings";
-
 import { requirePermission } from "../../../src/server/require-permission";
+import { getSiteSettingChanges } from "../../../src/server/site-settings/get-site-setting-changes";
+import { getSiteSettings } from "../../../src/server/site-settings/get-site-settings";
 
 export type Props = InferProps<typeof loader>;
 
-export const head = defineHead(() => ({ title: "Site Settings" }));
+export const head = defineHead(() => ({ title: "Site settings" }));
 
 export const loader = defineHandler(async (c) => {
   await requirePermission(c, "site.manage");
 
-  const settings = await getSiteSettings();
+  const [settings, changes] = await Promise.all([getSiteSettings(), getSiteSettingChanges()]);
 
-  const banner = settings.find((setting) => setting.id === SITE_SETTINGS_BANNER_ID);
-  const emailBlocklist = settings.find(
-    (setting) => setting.id === SITE_SETTINGS_EMAIL_BLOCKLIST_ID,
-  );
-
-  return { banner, emailBlocklist };
+  return {
+    banner: settings.find((setting) => setting.id === SITE_SETTINGS_BANNER_ID),
+    emailBlocklist: settings.find((setting) => setting.id === SITE_SETTINGS_EMAIL_BLOCKLIST_ID),
+    changes,
+  };
 });

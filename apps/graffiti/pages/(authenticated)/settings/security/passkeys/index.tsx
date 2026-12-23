@@ -8,26 +8,29 @@ import {
 } from "../../../../../src/client/account/settings-security-passkey-table";
 import { useAuthClientData } from "../../../../../src/client/account/use-auth-client-data";
 import { SettingsHeader } from "../../../../../src/client/settings/settings-header";
+import { YourSettingsPage } from "../../../../../src/client/settings/settings-page";
 
 export default function SettingsPasskeys() {
   const { data, isLoading, isLoadingError, refetch } = useAuthClientData(listPasskeys);
 
   return (
-    <div>
-      <SettingsHeader hideDivider title="Passkeys" subtitle="Manage your passkeys.">
-        <PasskeyCreateDialog onSuccess={refetch} />
-      </SettingsHeader>
+    <YourSettingsPage isSubpage>
+      <div>
+        <SettingsHeader hideDivider title="Passkeys" subtitle="Manage your passkeys.">
+          <PasskeyCreateDialog onSuccess={refetch} />
+        </SettingsHeader>
 
-      <Sections>
-        <Section>
-          <SettingsSecurityPasskeyTable
-            passkeys={data}
-            isLoading={isLoading}
-            isLoadingError={isLoadingError}
-            onChange={refetch}
-          />
-        </Section>
-      </Sections>
-    </div>
+        <Sections>
+          <Section>
+            <SettingsSecurityPasskeyTable
+              passkeys={data}
+              isLoading={isLoading}
+              isLoadingError={isLoadingError}
+              onChange={refetch}
+            />
+          </Section>
+        </Sections>
+      </div>
+    </YourSettingsPage>
   );
 }

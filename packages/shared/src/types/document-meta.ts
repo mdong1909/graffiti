@@ -44,8 +44,6 @@ export const ZDocumentMetaDateFormatSchema = z
   .enum(VALID_DATE_FORMAT_VALUES)
   .describe("The date format to use for date fields and signing the document.");
 
-export type TDocumentMetaDateFormat = z.infer<typeof ZDocumentMetaDateFormatSchema>;
-
 const ZDocumentMetaRedirectUrlSchema = z
   .string()
   .describe("The URL to which the recipient should be redirected after signing the document.")

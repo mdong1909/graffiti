@@ -64,6 +64,8 @@ export const AdminUserRowView = view<AdminUserRow>()({
   email: true,
   role: true,
   documentCount: true,
+  createdAt: true,
+  lastSignedIn: true,
 });
 
 export const AdminUserRowListView = {

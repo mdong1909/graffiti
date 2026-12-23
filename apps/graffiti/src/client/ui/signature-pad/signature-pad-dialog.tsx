@@ -3,7 +3,7 @@ import { FormSection } from "@graffiti/ui/FormSection";
 import { Button } from "@mantine/core";
 import { SignatureIcon } from "@phosphor-icons/react";
 import { clsx } from "clsx";
-import type { HTMLAttributes } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { useState } from "react";
 
 import { SignaturePad } from "./signature-pad";
@@ -21,6 +21,8 @@ export type SignaturePadDialogProps = Omit<HTMLAttributes<HTMLCanvasElement>, "o
   typedSignatureEnabled?: boolean;
   uploadSignatureEnabled?: boolean;
   drawSignatureEnabled?: boolean;
+  /** Opens the dialog, in place of the signature drawn as a button. */
+  renderTrigger?: (open: () => void) => ReactNode;
 };
 
 export const SignaturePadDialog = ({
@@ -34,6 +36,7 @@ export const SignaturePadDialog = ({
   uploadSignatureEnabled,
   drawSignatureEnabled,
   dialogConfirmText,
+  renderTrigger,
 }: SignaturePadDialogProps) => {
   const [showSignatureModal, setShowSignatureModal] = useState(false);
   const [signature, setSignature] = useState<string>(value ?? "");
@@ -46,6 +49,55 @@ export const SignaturePadDialog = ({
     setSignature(value ?? "");
     setShowSignatureModal(open);
   };
+
+  const dialog = (
+    <Dialog
+      opened={showSignatureModal}
+      onClose={() => onOpenChange(false)}
+      icon={SignatureIcon}
+      title="Add your signature"
+      footer={
+        <>
+          <Button variant="default" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+
+          <Button
+            disabled={!signature}
+            onClick={() => {
+              onChange(signature);
+              onOpenChange(false);
+            }}
+          >
+            {dialogConfirmText ? dialogConfirmText : <>Next</>}
+          </Button>
+        </>
+      }
+    >
+      <FormSection>
+        <SignaturePad
+          id="signature"
+          fullName={fullName}
+          value={value}
+          className={className}
+          disabled={disabled}
+          onChange={({ value }) => setSignature(value)}
+          typedSignatureEnabled={typedSignatureEnabled}
+          uploadSignatureEnabled={uploadSignatureEnabled}
+          drawSignatureEnabled={drawSignatureEnabled}
+        />
+      </FormSection>
+    </Dialog>
+  );
+
+  if (renderTrigger) {
+    return (
+      <>
+        {renderTrigger(() => onOpenChange(true))}
+        {dialog}
+      </>
+    );
+  }
 
   return (
     <div
@@ -86,43 +138,7 @@ export const SignaturePadDialog = ({
         )}
       </button>
 
-      <Dialog
-        opened={showSignatureModal}
-        onClose={() => onOpenChange(false)}
-        icon={SignatureIcon}
-        title="Add your signature"
-        footer={
-          <>
-            <Button variant="default" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-
-            <Button
-              disabled={!signature}
-              onClick={() => {
-                onChange(signature);
-                onOpenChange(false);
-              }}
-            >
-              {dialogConfirmText ? dialogConfirmText : <>Next</>}
-            </Button>
-          </>
-        }
-      >
-        <FormSection>
-          <SignaturePad
-            id="signature"
-            fullName={fullName}
-            value={value}
-            className={className}
-            disabled={disabled}
-            onChange={({ value }) => setSignature(value)}
-            typedSignatureEnabled={typedSignatureEnabled}
-            uploadSignatureEnabled={uploadSignatureEnabled}
-            drawSignatureEnabled={drawSignatureEnabled}
-          />
-        </FormSection>
-      </Dialog>
+      {dialog}
     </div>
   );
 };

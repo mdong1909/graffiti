@@ -10,6 +10,8 @@
 :where(.columns) {
   /* How far the side column sticks from the top and bottom of what scrolls. */
   --side-column-inset: var(--mantine-spacing-xl);
+  /* Below a header that stays over the page, in an app whose window scrolls. */
+  --side-column-top: calc(var(--side-column-inset) + var(--graffiti-sticky-top, 0px));
   /* A collapsed column's width: its Show button. */
   --side-column-collapsed-width: 28px;
 
@@ -46,8 +48,9 @@
 :where(.side[data-sticky]) {
   position: sticky;
   top: min(
-    var(--side-column-inset),
-    var(--side-column-room, calc(2 * var(--side-column-inset))) - var(--side-column-inset)
+    var(--side-column-top),
+    var(--side-column-room, calc(var(--side-column-top) + var(--side-column-inset))) -
+      var(--side-column-inset)
   );
 }
 
@@ -57,12 +60,12 @@
  * `--side-column-viewport` is the height of what scrolls, measured like the room above.
  */
 :where(.side[data-fill]) {
-  top: var(--side-column-inset);
+  top: var(--side-column-top);
   display: flex;
   flex-direction: column;
   max-height: calc(
-    var(--side-column-viewport, calc(100dvh - var(--graffiti-header-height, 0px))) - 2 *
-      var(--side-column-inset)
+    var(--side-column-viewport, calc(100dvh - var(--graffiti-header-height, 0px))) -
+      var(--side-column-top) - var(--side-column-inset)
   );
 }
 

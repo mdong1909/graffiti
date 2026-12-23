@@ -10,7 +10,6 @@ import { getToolForPath, getVisibleTools } from "~/tools/registry";
 
 import { getAppPlaces, getPlaceForPath } from "../navigation/app-places";
 import { AppBar } from "./app-bar";
-import { getLayoutMode } from "./layout-mode";
 
 import classes from "./app-frame.module.css";
 
@@ -23,7 +22,7 @@ type AppFrameProps = {
 
 /**
  * The shell around every signed-in page: the bar on top and the sidebar of tools on the left, which a phone swaps
- * for tabs along the bottom. The window scrolls, except on settings pages, which scroll inside themselves.
+ * for tabs along the bottom. The window scrolls.
  */
 export const AppFrame = ({ role, banners, children }: AppFrameProps) => {
   const shared = useShared();
@@ -37,7 +36,7 @@ export const AppFrame = ({ role, banners, children }: AppFrameProps) => {
   const tool = getToolForPath(path);
 
   return (
-    <div className={classes.frame} data-layout={getLayoutMode(path) ?? "page"}>
+    <div className={classes.frame}>
       <AppBar
         tool={
           tool

@@ -13,8 +13,6 @@ import { DialogTrigger } from "~/client/ui/dialog-trigger";
 import { authClient } from "../../auth/auth-client";
 import { RecoveryCodeList } from "./recovery-code-list";
 
-import formClasses from "../../ui/form.module.css";
-
 const ZViewRecoveryCodesForm = z.object({
   password: z.string().min(1, { message: "Password is required" }),
 });
@@ -68,7 +66,9 @@ export const ViewRecoveryCodesDialog = () => {
   return (
     <>
       <DialogTrigger onOpen={() => setIsOpen(true)}>
-        <Button className={formClasses.noShrink}>Generate Codes</Button>
+        <Button variant="default" size="xs">
+          Generate…
+        </Button>
       </DialogTrigger>
 
       {recoveryCodes ? (

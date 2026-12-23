@@ -10,7 +10,7 @@ test("[TEAMS]: check that default team signature settings are all enabled", asyn
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: "/settings/document",
+    redirectPath: "/settings/team",
   });
 
   const document = await seedTeamDocumentWithMeta(team);
@@ -30,14 +30,14 @@ test("[TEAMS]: check signature modes can be disabled", async ({ page }) => {
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: "/settings/document",
+    redirectPath: "/settings/team",
   });
 
   const allTabs = ["Type", "Upload", "Draw"];
-  const tabTest = [["Type", "Upload", "Draw"], ["Type", "Upload"], ["Type"]];
+  const tabTest = [["Type", "Upload"], ["Type"], ["Type", "Upload", "Draw"]];
 
   for (const tabs of tabTest) {
-    await page.goto("/settings/document");
+    await page.goto("/settings/team");
 
     // Update combobox to have the correct tabs
     await page.getByTestId("signature-types-trigger").press("ArrowDown");
@@ -63,12 +63,10 @@ test("[TEAMS]: check signature modes can be disabled", async ({ page }) => {
       await item.click();
     }
 
-    await page.getByRole("button", { name: "Save changes" }).first().click();
+    await page.getByRole("button", { name: "Save changes" }).click();
 
     // Wait for the update to complete
-    await expect(
-      page.getByRole("status").getByText("Your document preferences have been updated"),
-    ).toBeVisible();
+    await expect(page.getByText("Changes saved")).toBeVisible();
 
     const document = await seedTeamDocumentWithMeta(team);
 

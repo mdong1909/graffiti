@@ -21,10 +21,6 @@ export const useCurrentTeam = () => {
   return context;
 };
 
-export const useOptionalCurrentTeam = () => {
-  return useContext(TeamContext);
-};
-
 export const TeamProvider = ({ children, team }: TeamProviderProps) => {
   return <TeamContext.Provider value={team}>{children}</TeamContext.Provider>;
 };

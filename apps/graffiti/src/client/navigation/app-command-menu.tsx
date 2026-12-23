@@ -175,12 +175,12 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
       {
         id: "settings-main",
         label: "Settings",
-        path: "/settings/profile",
+        path: "/settings",
         icon: GearIcon,
         shortcut: SETTINGS_PAGE_SHORTCUT.replace("+", ""),
       },
-      { id: "settings-profile", label: "Profile", path: "/settings/profile", icon: UserIcon },
-      { id: "settings-password", label: "Password", path: "/settings/security", icon: KeyIcon },
+      { id: "settings-profile", label: "Profile", path: "/settings", icon: UserIcon },
+      { id: "settings-password", label: "Password", path: "/settings#security", icon: KeyIcon },
       {
         id: "settings-theme",
         label: "Change theme",
@@ -251,7 +251,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
 
   const hasSearchError = isDocumentsSearchError || isAdminSearchError;
 
-  const goToSettings = () => push("/settings/profile");
+  const goToSettings = () => push("/settings");
 
   useHotkeys(["ctrl+k", "meta+k"], toggleOpen, { preventDefault: true });
   useHotkeys(SETTINGS_PAGE_SHORTCUT, goToSettings);

@@ -9,7 +9,7 @@ test("[TEAMS]: update team", async ({ page }) => {
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: "/settings/general",
+    redirectPath: "/settings/team",
   });
 
   const updatedName = `Estate ${Date.now()}`;
@@ -17,7 +17,7 @@ test("[TEAMS]: update team", async ({ page }) => {
   await page.getByLabel("Team Name").fill(updatedName);
   await page.getByRole("button", { name: "Save changes" }).click();
 
-  await expect(page.getByText("Your team has been successfully updated.")).toBeVisible();
+  await expect(page.getByText("Changes saved")).toBeVisible();
 
   await page.reload();
   await expect(page.getByLabel("Team Name")).toHaveValue(updatedName);

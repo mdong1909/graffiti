@@ -26,8 +26,7 @@ const bannerSettings = (content: string): TSiteSettingsSchema => [
     enabled: true,
     data: {
       content,
-      bgColor: "#000000",
-      textColor: "#FFFFFF",
+      tone: "info",
     },
   },
 ];

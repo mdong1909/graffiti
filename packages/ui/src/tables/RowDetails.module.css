@@ -1,7 +1,8 @@
 .panel {
   position: sticky;
   z-index: 2;
-  bottom: 12px;
+  /* Over an app's tab bar, where a phone shows one. */
+  bottom: calc(12px + var(--graffiti-tab-bar-height, 0px));
   display: grid;
   gap: 12px;
   padding: 14px 16px;

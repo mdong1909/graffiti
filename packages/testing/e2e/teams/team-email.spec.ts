@@ -16,10 +16,10 @@ test("[TEAMS]: send team email request", async ({ page }) => {
     page,
     email: user.email,
     password: "password",
-    redirectPath: "/settings/general",
+    redirectPath: "/settings/team",
   });
 
-  await page.getByRole("button", { name: "Add email" }).click();
+  await page.getByRole("button", { name: "Add…" }).click();
   await page.getByPlaceholder("eg. Legal").click();
   await page.getByPlaceholder("eg. Legal").fill("test@test.graffiti.test");
   await page.getByPlaceholder("example@example.com").click();
@@ -27,7 +27,7 @@ test("[TEAMS]: send team email request", async ({ page }) => {
   await page.getByRole("dialog").getByRole("button", { name: "Add" }).click();
 
   await expect(
-    page.getByRole("region", { name: "Team email" }).getByText("Awaiting email confirmation"),
+    page.getByTestId("team-email-status").getByText("Awaiting email confirmation"),
   ).toBeVisible();
 });
 
@@ -84,17 +84,15 @@ test("[TEAMS]: delete team email", async ({ page }) => {
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: "/settings/general",
+    redirectPath: "/settings/team",
   });
 
-  const settingsBtn = page.getByRole("region", { name: "Team email" }).getByRole("button");
+  const settingsBtn = page.getByRole("button", { name: "Team email actions" });
   await clickDropdownMenuItem(page, settingsBtn, "Remove");
 
   await page.getByRole("button", { name: "Remove" }).click();
 
-  await expect(
-    page.getByRole("region", { name: "Team email" }).getByText("No team email"),
-  ).toBeVisible();
+  await expect(page.getByText("No email yet")).toBeVisible();
 });
 
 test("[TEAMS]: team email owner removes access", async ({ page }) => {
@@ -107,7 +105,7 @@ test("[TEAMS]: team email owner removes access", async ({ page }) => {
   await apiSignin({
     page,
     email: teamEmailOwner.user.email,
-    redirectPath: "/settings/profile",
+    redirectPath: "/settings",
   });
 
   await page.getByRole("button", { name: "Revoke access" }).click();

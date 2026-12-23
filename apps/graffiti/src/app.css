@@ -73,6 +73,11 @@
   --graffiti-header-height: 52px;
 }
 
+/* A link to a section stops below the header, which stays over the page. */
+html {
+  scroll-padding-top: var(--graffiti-header-height);
+}
+
 @layer app {
   /*
    * A field's box, which embed CSS restyles by this class. The field renderer probes it and treats

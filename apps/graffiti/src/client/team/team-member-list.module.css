@@ -1,0 +1,12 @@
+@layer app {
+  .role {
+    width: 9.5rem;
+  }
+
+  /* Leaves the person's name room beside it. */
+  @media (max-width: 480px) {
+    .role {
+      width: 7.5rem;
+    }
+  }
+}

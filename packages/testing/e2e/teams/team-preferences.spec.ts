@@ -15,7 +15,7 @@ test("[TEAMS]: manage document preferences", async ({ page }) => {
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: "/settings/document",
+    redirectPath: "/settings/team",
   });
 
   await page.getByTestId("document-timezone-trigger").click();
@@ -29,25 +29,12 @@ test("[TEAMS]: manage document preferences", async ({ page }) => {
   await page.getByRole("option", { name: "Upload" }).click();
   await page.keyboard.press("Escape");
 
-  await page.getByTestId("allow-document-rejection-trigger").click();
-  await page.getByRole("option", { name: "No", exact: true }).click();
+  await page.getByRole("switch", { name: "Rejecting a document" }).press("Space");
+  await page.getByRole("switch", { name: "Sender’s name" }).press("Space");
+  await page.getByRole("switch", { name: "Signing certificate" }).press("Space");
 
-  await page.getByRole("button", { name: "Save changes" }).first().click();
-  await expect(page.getByText("Your document preferences have been updated").first()).toBeVisible();
-
-  await page.goto("/settings/email");
-  await page.getByTestId("include-sender-details-trigger").click();
-  await page.getByRole("option", { name: "No" }).click();
-  await page.getByRole("button", { name: "Save changes" }).first().click();
-  await expect(page.getByText("Your email preferences have been updated").first()).toBeVisible();
-
-  await page.goto("/settings/certificates");
-  await page.getByTestId("include-signing-certificate-trigger").click();
-  await page.getByRole("option", { name: "No" }).click();
-  await page.getByRole("button", { name: "Save changes" }).first().click();
-  await expect(
-    page.getByText("Your certificate preferences have been updated").first(),
-  ).toBeVisible();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Changes saved")).toBeVisible();
 
   const teamSettings = await getTeamSettings(team.id);
 
@@ -83,11 +70,11 @@ test("[TEAMS]: manage email preferences", async ({ page }) => {
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: "/settings/email",
+    redirectPath: "/settings/team",
   });
 
-  await page.getByRole("textbox", { name: "Reply to email" }).click();
-  await page.getByRole("textbox", { name: "Reply to email" }).fill("team@example.com");
+  await page.getByRole("textbox", { name: "Reply-to address" }).click();
+  await page.getByRole("textbox", { name: "Reply-to address" }).fill("team@example.com");
 
   await page.getByRole("checkbox", { name: "Email recipients with a signing request" }).uncheck();
   await page
@@ -97,8 +84,8 @@ test("[TEAMS]: manage email preferences", async ({ page }) => {
     .getByRole("checkbox", { name: "Email the owner when the document is completed" })
     .uncheck();
 
-  await page.getByRole("button", { name: "Save changes" }).first().click();
-  await expect(page.getByText("Your email preferences have been updated").first()).toBeVisible();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Changes saved")).toBeVisible();
 
   const expectedEmailSettings = {
     recipientSigned: true,

@@ -104,7 +104,7 @@ const UserTeamsList = ({
               }
               end={
                 hasPermission(team.currentTeamRole, "estate.manage") && (
-                  <Button variant="default" size="xs" component={Link} href="/settings/general">
+                  <Button variant="default" size="xs" component={Link} href="/settings/team">
                     Manage
                   </Button>
                 )

@@ -14,7 +14,7 @@ A sketch is one file, `src/sketches/<tool>/<name>.tsx`, with two exports: `sketc
 - Check it in light, dark and at a phone's width.
 - Use obviously made-up people and companies ("Namey McFakerson").
 - `status` goes from `draft` to `proposed` to `approved`, and only the owner approves. `approved` marks the selected version.
-- **Never delete a sketch after one is selected**, whether it was picked, built or passed over, so the owner can compare the selected version with its alternatives later. Keep them all under the same `alternativesFor`; the ones not picked keep the status they had.
+- **Never delete the approved version**, even after its page is built. Once the owner picks it, delete its alternatives and whatever only they used, and drop its `alternativesFor`.
 
 `src/estate/` holds the made-up estate: its events follow the events table in `.agents/plans/0018_estate-app-architecture.md`, so a feed drawn from them can be built from the real ones.
 

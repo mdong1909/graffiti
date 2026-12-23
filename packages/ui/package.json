@@ -270,6 +270,7 @@
     "./SectionButton": "./src/SectionButton.tsx",
     "./SectionModeAction": "./src/SectionModeAction.tsx",
     "./Sections": "./src/Sections.tsx",
+    "./SavedSettingsRow": "./src/SavedSettingsRow.tsx",
     "./SectionSettings": "./src/SectionSettings.tsx",
     "./SentenceRow": "./src/SentenceRow.tsx",
     "./SettingsGroup": "./src/SettingsGroup.tsx",

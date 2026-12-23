@@ -15,14 +15,15 @@ test("[USER]: passwordless user can request a setup link from security settings"
     page,
     email: user.email,
     password: SEEDED_PASSWORD,
-    redirectPath: "/settings/profile",
+    redirectPath: "/settings",
   });
 
   await removeUserPassword(user.id);
 
-  await page.goto("/settings/security");
+  await page.goto("/settings");
 
-  await expect(page.getByRole("heading", { name: "Set a password" })).toBeVisible();
+  await expect(page.getByText("Not set")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Change password" })).toHaveCount(0);
   await expect(page.getByLabel("Current password")).not.toBeVisible();
   await expect(page.getByLabel("New password")).not.toBeVisible();
 

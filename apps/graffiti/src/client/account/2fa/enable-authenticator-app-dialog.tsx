@@ -17,7 +17,6 @@ import { DialogTrigger } from "~/client/ui/dialog-trigger";
 import { authClient } from "../../auth/auth-client";
 import { RecoveryCodeList } from "./recovery-code-list";
 
-import formClasses from "../../ui/form.module.css";
 import classes from "./two-factor.module.css";
 
 const ZEnable2FAForm = z.object({
@@ -129,7 +128,9 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
   return (
     <>
       <DialogTrigger onOpen={onOpen}>
-        <Button className={formClasses.noShrink}>Enable 2FA</Button>
+        <Button variant="default" size="xs">
+          Turn on…
+        </Button>
       </DialogTrigger>
 
       <Dialog

@@ -29,22 +29,23 @@ export const passkeyChallengeDataView = dataView<PasskeyChallengeRecord>("Passke
 
 export type PasskeyChallenge = Entity<typeof passkeyChallengeDataView, "PasskeyChallenge">;
 
-export const ZUpdateProfileInputSchema = z.object({
-  name: ZNameSchema,
-  signature: z.string(),
-});
+export const ZUpdateProfileInputSchema = z
+  .object({
+    name: ZNameSchema.optional(),
+    signature: z.string().optional(),
+  })
+  .refine(({ name, signature }) => name !== undefined || signature !== undefined, {
+    message: "Nothing to change",
+  });
 
 export const viewerMutations = {
   "viewer.updateProfile": viewerMutation({
     type: "Viewer",
     input: ZUpdateProfileInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { name, signature } = input;
-
-      await updateProfile({
+      const { name } = await updateProfile({
+        ...input,
         userId: viewer.id,
-        name,
-        signature,
         requestMetadata: ctx.metadata,
       });
 

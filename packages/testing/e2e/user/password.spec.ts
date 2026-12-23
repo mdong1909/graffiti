@@ -4,6 +4,7 @@ import { seedUser } from "@db/seed/users";
 import { getAppUrl } from "../fixtures/app-url";
 import { apiSignin, apiSignout, checkSessionValid } from "../fixtures/authentication";
 import { getDevInboxLink, waitForDevInboxMessage } from "../fixtures/dev-inbox";
+import { openPasswordForm } from "../fixtures/settings";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 
@@ -57,11 +58,11 @@ test("[USER] can reset password via forgot password", async ({ page }: { page: P
     page,
     email: user.email,
     password: newPassword,
-    redirectPath: "/settings/profile",
+    redirectPath: "/settings",
   });
 
-  await page.waitForURL("/settings/profile");
-  await expect(page).toHaveURL("/settings/profile");
+  await page.waitForURL("/settings");
+  await expect(page).toHaveURL("/settings");
 });
 
 test("[USER] can reset password via user settings", async ({ page }: { page: Page }) => {
@@ -76,9 +77,10 @@ test("[USER] can reset password via user settings", async ({ page }: { page: Pag
     page,
     email: user.email,
     password: oldPassword,
-    redirectPath: "/settings/security",
+    redirectPath: "/settings",
   });
 
+  await openPasswordForm(page);
   await page.getByLabel("Current password").fill(oldPassword);
   await page.getByLabel("New password").fill(newPassword);
   await page.getByLabel("Repeat password").fill(newPassword);
@@ -99,11 +101,11 @@ test("[USER] can reset password via user settings", async ({ page }: { page: Pag
     page,
     email: user.email,
     password: newPassword,
-    redirectPath: "/settings/profile",
+    redirectPath: "/settings",
   });
 
-  await page.waitForURL("/settings/profile");
-  await expect(page).toHaveURL("/settings/profile");
+  await page.waitForURL("/settings");
+  await expect(page).toHaveURL("/settings");
 });
 
 test("[USER] password reset invalidates all sessions", async ({ page }: { page: Page }) => {
@@ -118,7 +120,7 @@ test("[USER] password reset invalidates all sessions", async ({ page }: { page: 
     page,
     email: user.email,
     password: oldPassword,
-    redirectPath: "/settings/profile",
+    redirectPath: "/settings",
   });
 
   expect(await checkSessionValid(page)).toBe(true);
@@ -144,7 +146,7 @@ test("[USER] password reset invalidates all sessions", async ({ page }: { page: 
 
   await page.context().addCookies(initialCookies);
 
-  await page.goto(`${WEBAPP_BASE_URL}/settings/profile`);
+  await page.goto(`${WEBAPP_BASE_URL}/settings`);
   await expect(page).toHaveURL(/\/signin\?returnTo=/);
 
   expect(await checkSessionValid(page)).toBe(false);
@@ -153,10 +155,10 @@ test("[USER] password reset invalidates all sessions", async ({ page }: { page: 
     page,
     email: user.email,
     password: newPassword,
-    redirectPath: "/settings/profile",
+    redirectPath: "/settings",
   });
 
-  await page.waitForURL("/settings/profile");
+  await page.waitForURL("/settings");
   expect(await checkSessionValid(page)).toBe(true);
 });
 
@@ -176,7 +178,7 @@ test("[USER] password update invalidates other sessions but keeps current", asyn
     page,
     email: user.email,
     password: oldPassword,
-    redirectPath: "/settings/profile",
+    redirectPath: "/settings",
   });
 
   expect(await checkSessionValid(page)).toBe(true);
@@ -188,12 +190,13 @@ test("[USER] password update invalidates other sessions but keeps current", asyn
     page,
     email: user.email,
     password: oldPassword,
-    redirectPath: "/settings/profile",
+    redirectPath: "/settings",
   });
 
   expect(await checkSessionValid(page)).toBe(true);
 
-  await page.goto(`${WEBAPP_BASE_URL}/settings/security`);
+  await page.goto(`${WEBAPP_BASE_URL}/settings`);
+  await openPasswordForm(page);
   await page.getByLabel("Current password").fill(oldPassword);
   await page.getByLabel("New password").fill(newPassword);
   await page.getByLabel("Repeat password").fill(newPassword);
@@ -204,14 +207,14 @@ test("[USER] password update invalidates other sessions but keeps current", asyn
 
   await page.context().clearCookies();
   await page.context().addCookies(initialCookies);
-  await page.goto(`${WEBAPP_BASE_URL}/settings/profile`);
+  await page.goto(`${WEBAPP_BASE_URL}/settings`);
   await expect(page).toHaveURL(/\/signin\?returnTo=/);
   expect(await checkSessionValid(page)).toBe(false);
 
   await page.context().clearCookies();
   await page.context().addCookies(finalCookies);
-  await page.goto(`${WEBAPP_BASE_URL}/settings/security`);
-  await expect(page).toHaveURL(`${WEBAPP_BASE_URL}/settings/security`);
+  await page.goto(`${WEBAPP_BASE_URL}/settings`);
+  await expect(page).toHaveURL(`${WEBAPP_BASE_URL}/settings`);
   expect(await checkSessionValid(page)).toBe(true);
 });
 

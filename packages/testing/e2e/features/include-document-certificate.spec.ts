@@ -210,16 +210,14 @@ test.describe("Signing Certificate Tests", () => {
     await apiSignin({
       page,
       email: owner.email,
-      redirectPath: "/settings/certificates",
+      redirectPath: "/settings/team",
     });
 
-    await page.getByTestId("include-signing-certificate-trigger").click();
-    await page.getByRole("option", { name: "No" }).click();
+    const certificate = page.getByRole("switch", { name: "Signing certificate" });
 
-    await page.getByRole("button", { name: "Save changes" }).first().click();
-    await expect(
-      page.getByText("Your certificate preferences have been updated").first(),
-    ).toBeVisible();
+    await certificate.press("Space");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText("Changes saved")).toBeVisible();
 
     // Verify the setting was saved
     const updatedTeam = assertFound(
@@ -235,12 +233,9 @@ test.describe("Signing Certificate Tests", () => {
     expect(updatedTeam.teamGlobalSettings?.includeSigningCertificate).toBe(false);
 
     // Toggle the setting back to true
-    await page.getByTestId("include-signing-certificate-trigger").click();
-    await page.getByRole("option", { name: "Yes" }).click();
-    await page.getByRole("button", { name: "Save changes" }).first().click();
+    await certificate.press("Space");
+    await page.getByRole("button", { name: "Save changes" }).click();
 
-    // The toast from the first save may still be visible, so poll the database
-    // for the saved value instead of waiting on UI signals.
     await expect
       .poll(async () => {
         const updatedTeam = assertFound(

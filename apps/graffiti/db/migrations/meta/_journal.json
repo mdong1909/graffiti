@@ -113,6 +113,13 @@
       "when": 1797972886015,
       "tag": "20261222205446_move_open_documents_from_people_who_left",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798016400000,
+      "tag": "20261223090000_plain_text_site_banner",
+      "breakpoints": true
     }
   ]
 }

@@ -9,8 +9,7 @@ export const seedReferenceData = async () => {
       enabled: false,
       data: {
         content: "This is a test banner",
-        bgColor: "#000000",
-        textColor: "#ffffff",
+        tone: "info",
       },
     })
     .onConflictDoNothing();

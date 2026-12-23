@@ -158,7 +158,7 @@ test("[USER] a signed-out caller cannot read or change a profile", async () => {
 test("[USER] uploads and removes an avatar", async ({ page }) => {
   const { user } = await seedUser();
 
-  await apiSignin({ page, email: user.email, redirectPath: "/settings/profile" });
+  await apiSignin({ page, email: user.email, redirectPath: "/settings" });
 
   const uploaded = page.waitForResponse((response) =>
     response.url().endsWith("/api/account/avatar"),

@@ -77,7 +77,7 @@ export const ConfirmTeamEmailTemplate = ({
 
                 <Text className="mt-2 text-sm">
                   You can revoke access at any time in your team settings on Graffiti{" "}
-                  <Link href={`${baseUrl}/settings/teams`}>here</Link>.
+                  <Link href={`${baseUrl}/settings`}>here</Link>.
                 </Text>
               </Section>
 

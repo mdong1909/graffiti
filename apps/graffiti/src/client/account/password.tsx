@@ -1,11 +1,8 @@
-import { useFlash } from "@graffiti/client/hooks/use-flash.ts";
 import { ZCurrentPasswordSchema, ZPasswordSchema } from "@graffiti/shared/types/auth/password.ts";
 import type { SessionState } from "@graffiti/shared/types/session-user.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Fieldset, Group, Button, PasswordInput } from "@mantine/core";
-import { CheckIcon } from "@phosphor-icons/react";
-import { clsx } from "clsx";
 import { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import type { z } from "zod";
@@ -31,13 +28,12 @@ const ZPasswordFormSchema = ZTwoFactorCodeFieldSchema.extend({
 export type TPasswordFormSchema = z.infer<typeof ZPasswordFormSchema>;
 
 export type PasswordFormProps = {
-  className?: string;
   user: SessionState["user"];
+  onSaved: () => void;
+  onCancel: () => void;
 };
 
-export const PasswordForm = ({ className, user }: PasswordFormProps) => {
-  const saved = useFlash();
-
+export const PasswordForm = ({ user, onSaved, onCancel }: PasswordFormProps) => {
   const [isTwoFactorDialogOpen, setIsTwoFactorDialogOpen] = useState(false);
 
   const form = useForm<TPasswordFormSchema>({
@@ -100,17 +96,13 @@ export const PasswordForm = ({ className, user }: PasswordFormProps) => {
 
     form.reset();
     setIsTwoFactorDialogOpen(false);
-    saved.flash();
+    onSaved();
   };
 
   // method="post" so a pre-hydration native submit can't leak passwords into the URL.
   return (
     <>
-      <form
-        method="post"
-        className={clsx(classes.form, className)}
-        onSubmit={form.handleSubmit(onFormSubmit)}
-      >
+      <form method="post" className={classes.form} onSubmit={form.handleSubmit(onFormSubmit)}>
         <Fieldset variant="unstyled" className={classes.stack} disabled={isSubmitting}>
           <Controller
             control={form.control}
@@ -155,15 +147,11 @@ export const PasswordForm = ({ className, user }: PasswordFormProps) => {
         <Group justify="flex-end" gap="sm" wrap="nowrap" mt="md">
           <ControlNote>{form.formState.errors.root?.message}</ControlNote>
 
-          <Button type="submit" loading={isSubmitting}>
-            {saved.isOn && <CheckIcon size={16} className={classes.buttonIcon} />}
-            {isSubmitting ? (
-              <>Updating password...</>
-            ) : saved.isOn ? (
-              <>Password updated</>
-            ) : (
-              <>Update password</>
-            )}
+          <Button variant="default" size="xs" disabled={isSubmitting} onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button type="submit" size="xs" loading={isSubmitting}>
+            Update password
           </Button>
         </Group>
       </form>

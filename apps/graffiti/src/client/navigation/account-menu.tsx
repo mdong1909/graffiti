@@ -42,7 +42,7 @@ export const AccountMenu = () => {
       </Menu.Target>
 
       <Menu.Dropdown>
-        <Menu.Item component={Link} href="/settings/profile" leftSection={<UserIcon size={14} />}>
+        <Menu.Item component={Link} href="/settings" leftSection={<UserIcon size={14} />}>
           Account
         </Menu.Item>
 

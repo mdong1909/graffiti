@@ -61,7 +61,7 @@ The layout follows gravity's: a package for each place code runs, and a folder f
 - **Leave in the app only what needs the app**: a tool's own views in its folder, and components that several tools share but that depend on app code in `apps/graffiti/src/client/ui`.
 - **When a second place needs something, move it to a package**, and move the existing copies onto it in the same PR.
 - **Check who else uses a component before changing it**, and look at those screens too. Add a prop when they should stay as they are.
-- **Keep every sketch.** Once the owner selects one, it stays in `apps/design` beside its alternatives, even after it's built, so they can be compared later ([`apps/design/AGENTS.md`](apps/design/AGENTS.md#adding-a-sketch)).
+- **Keep the approved sketch.** It stays in `apps/design` even after its page is built. The alternatives that weren't picked are deleted ([`apps/design/AGENTS.md`](apps/design/AGENTS.md#adding-a-sketch)).
 - **Keep `/ui` current.** A shared component that's added or changed gets its demo in `apps/design/src/reference/sections` updated in the same PR. A new file in `packages/ui/src` also needs a line in the package's `exports`.
 
 ## Commands
@@ -105,7 +105,8 @@ The layout follows gravity's: a package for each place code runs, and a folder f
 1. Run `pnpm run check:fix` and the tests for what you changed, then push and open the PR.
 2. Turn on Auto-fix for the PR as soon as it's open, without asking, where the client has it (the Claude desktop app does). It's on by default for every PR.
 3. Fix what CI and Codex find, and push. Reply to a finding you don't fix with the reason, and resolve it.
-4. Squash-merge once Codex has finished its reviews with no finding left open and every CI check has passed, both on the latest commit. No need to ask first. Don't use GitHub's auto-merge, which doesn't wait for Codex.
+4. Codex reviews a PR when it opens, not on later pushes. After pushing, comment `@codex review` on the PR, without asking, and repeat steps 3 and 4 until its review of the latest commit finds nothing.
+5. Squash-merge once Codex has finished its reviews with no finding left open and every CI check has passed, both on the latest commit. No need to ask first. Don't use GitHub's auto-merge, which doesn't wait for Codex.
 
 ## Code style
 

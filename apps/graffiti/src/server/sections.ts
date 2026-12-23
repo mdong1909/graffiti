@@ -17,9 +17,18 @@ export const getSection = (path: string): Section => {
   return "public";
 };
 
-/**
- * `/settings` has no page of its own, so a direct visit lands on its first one. In-app links already point at the
- * subpages.
- */
+/** Where a page's old address is now, or null for one that never moved. Emails and bookmarks still use them. */
 export const getPageRedirect = (path: string): string | null =>
-  path === "/settings" || path === "/settings/" ? "/settings/profile" : null;
+  MOVED_PAGES[path.replace(/\/$/, "")] ?? null;
+
+const MOVED_PAGES: Record<string, string | undefined> = {
+  "/settings/profile": "/settings",
+  "/settings/teams": "/settings#teams",
+  "/settings/security": "/settings#security",
+  "/settings/general": "/settings/team",
+  "/settings/document": "/settings/team#documents",
+  "/settings/email": "/settings/team#email",
+  "/settings/reminders": "/settings/team#reminders",
+  "/settings/certificates": "/settings/team#certificates",
+  "/settings/members": "/settings/team#members",
+};

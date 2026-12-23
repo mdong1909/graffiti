@@ -3,7 +3,8 @@ import { seedUser } from "@db/seed/users";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
-import { clickDropdownMenuItem, openDropdownMenu } from "../fixtures/generic";
+import { clickDropdownMenuItem } from "../fixtures/generic";
+import { waitForHydration } from "../fixtures/hydration";
 import { expect, test } from "../fixtures/test";
 
 test("[TEAMS]: can remove a team member", async ({ page }) => {
@@ -18,7 +19,7 @@ test("[TEAMS]: can remove a team member", async ({ page }) => {
   await apiSignin({
     page,
     email: owner.email,
-    redirectPath: "/settings/members",
+    redirectPath: "/settings/team",
   });
 
   const memberRow = page
@@ -28,15 +29,15 @@ test("[TEAMS]: can remove a team member", async ({ page }) => {
 
   await expect(memberRow).toBeVisible();
 
-  await openDropdownMenu(page, memberRow.getByRole("button").last());
+  await waitForHydration(page, '[aria-label="Remove Direct Member"]');
+  await page.getByRole("button", { name: "Remove Direct Member" }).click();
+  await expect(page.getByText("1 unsaved change")).toBeVisible();
 
-  const removeMenuItem = page.getByRole("menuitem", { name: "Remove" });
+  // Nothing is written until the page is saved, and saving asks first.
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Remove and save" }).click();
 
-  await expect(removeMenuItem).toBeEnabled();
-  await removeMenuItem.click();
-
-  await page.getByRole("button", { name: "End membership" }).click();
-
+  await expect(page.getByText("Changes saved")).toBeVisible();
   await expect(memberRow).toHaveCount(0);
 
   await page.reload();
@@ -56,10 +57,10 @@ test("[TEAMS]: member invites", async ({ page }) => {
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: "/settings/members",
+    redirectPath: "/settings/team",
   });
 
-  await page.getByRole("button", { name: "Invite member" }).click();
+  await page.getByRole("button", { name: "Invite…" }).click();
   await page.getByRole("textbox", { name: "Email address" }).click();
   await page.getByRole("textbox", { name: "Email address" }).fill(user2.email);
   await page.getByRole("button", { name: "Add more" }).click();
@@ -67,7 +68,6 @@ test("[TEAMS]: member invites", async ({ page }) => {
   await page.locator(String.raw`input[name="invitations\.1\.email"]`).fill(user3.email);
   await page.getByRole("dialog").getByRole("button", { name: "Invite", exact: true }).click();
 
-  await page.getByRole("tab", { name: "Pending" }).click();
   await expect(page.getByText(user2.email)).toBeVisible();
   await expect(page.getByText(user3.email)).toBeVisible();
 
@@ -81,13 +81,13 @@ test("[TEAMS]: member invites", async ({ page }) => {
   await expect(page.getByText(user3.email)).not.toBeVisible();
 
   await apiSignout({ page });
-  await apiSignin({ page, email: user2.email, redirectPath: "/settings/teams" });
+  await apiSignin({ page, email: user2.email, redirectPath: "/settings" });
   await page.getByRole("button", { name: "View invites" }).click();
   await page.getByRole("button", { name: "Accept" }).click();
   await expect(page.getByRole("heading", { name: "Pending invitations" })).toBeHidden();
 
   await apiSignout({ page });
-  await apiSignin({ page, email: user.email, redirectPath: "/settings/members" });
+  await apiSignin({ page, email: user.email, redirectPath: "/settings/team" });
 
   await expect(page.getByText(user.email)).toBeVisible();
   await expect(page.getByText(user2.email)).toBeVisible();

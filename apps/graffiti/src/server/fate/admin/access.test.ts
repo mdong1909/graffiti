@@ -88,7 +88,7 @@ const adminChanges = ({ user, team, member, document, recipient }: Target) => [
     input: {
       id: "site.banner",
       enabled: true,
-      data: { content: "Taken over", bgColor: "#000000", textColor: "#FFFFFF" },
+      data: { content: "Taken over", tone: "danger" },
     },
   },
 ];

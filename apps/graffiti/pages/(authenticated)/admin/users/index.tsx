@@ -1,19 +1,12 @@
-import { AdminDashboardUsersTable } from "~/client/admin/admin-dashboard-users-table";
+import { AdminPeople } from "~/client/admin/admin-people";
 import { AppFatePage } from "~/client/fate/app-fate-page";
-import { SettingsHeader } from "~/client/settings/settings-header";
 
 import type { Props } from "./index.server";
 
-export default function AdminManageUsersPage(page: Props) {
+export default function AdminPeoplePage(page: Props) {
   return (
     <AppFatePage {...page} record="admin-users">
-      {() => (
-        <div>
-          <SettingsHeader hideDivider title="Manage users" subtitle="Search and manage all users" />
-
-          <AdminDashboardUsersTable />
-        </div>
-      )}
+      {() => <AdminPeople />}
     </AppFatePage>
   );
 }

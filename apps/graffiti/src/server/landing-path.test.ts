@@ -11,6 +11,6 @@ describe("getLandingPath", () => {
   });
 
   it("sends someone with no membership to their invitations", () => {
-    expect(getLandingPath(null)).toBe("/settings/teams");
+    expect(getLandingPath(null)).toBe("/settings");
   });
 });

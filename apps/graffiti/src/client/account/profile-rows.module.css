@@ -1,0 +1,6 @@
+@layer app {
+  .signature {
+    width: 8rem;
+    aspect-ratio: 16 / 7;
+  }
+}

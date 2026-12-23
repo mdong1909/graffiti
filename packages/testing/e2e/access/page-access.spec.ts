@@ -16,16 +16,13 @@ test.describe.configure({ mode: "parallel" });
 const VENDOR = "vendor@test.graffiti.test";
 const TITLE = "Lift maintenance contract";
 
-const TEAM_SETTINGS = [
-  "/settings/general",
-  "/settings/document",
-  "/settings/email",
-  "/settings/reminders",
-  "/settings/certificates",
-  "/settings/members",
-];
+const TEAM_SETTINGS = ["/settings/team", "/settings/general", "/settings/members"];
 
-const ACCOUNT_SETTINGS = ["/settings/profile", "/settings/security", "/settings/teams"];
+const ACCOUNT_SETTINGS = [
+  "/settings",
+  "/settings/security/passkeys",
+  "/settings/security/sessions",
+];
 
 const ADMIN_PAGES = ["/admin/stats", "/admin/users", "/admin/teams", "/admin/documents"];
 
@@ -92,7 +89,8 @@ test("[ACCESS]: each role that opens a page directly gets it, or is sent where i
 
   expect(await openAs(TeamMemberRole.ADMIN)).toEqual({
     ...everyone,
-    ...allStay([editor, ...TEAM_SETTINGS, ...ADMIN_PAGES]),
+    ...allStay([editor, ...ADMIN_PAGES]),
+    ...allLandOn(TEAM_SETTINGS, "/settings/team"),
   });
   expect(await openAs(TeamMemberRole.AGENT)).toEqual({
     ...everyone,
@@ -138,7 +136,7 @@ test("[ACCESS]: a person whose membership ended, or was removed, gets their acco
     ];
 
     expect(await openDirectly(api, [...closed, ...ACCOUNT_SETTINGS])).toEqual({
-      ...allLandOn(closed, "/settings/teams"),
+      ...allLandOn(closed, "/settings"),
       ...allStay(ACCOUNT_SETTINGS),
     });
 
@@ -176,7 +174,7 @@ test("[ACCESS]: signing in from a link the role may not open lands on what it ma
   const { team } = await seedEstateDocument();
   const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
 
-  await page.goto("/settings/members");
+  await page.goto("/settings/team");
   await expect(page).toHaveURL(/\/signin\?/);
   await signInOnPage(page, council.email);
 

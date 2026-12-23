@@ -6,7 +6,7 @@ import { GearIcon, ShieldIcon } from "@phosphor-icons/react";
 /** A part of the app that isn't a tool. */
 export type AppPlace = {
   name: string;
-  /** Every page under it belongs to the place. The address itself redirects to its first page. */
+  /** Every page under it belongs to the place. */
   href: string;
   icon: Icon;
 };

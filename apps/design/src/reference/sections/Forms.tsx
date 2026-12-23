@@ -13,6 +13,7 @@ import { FormRow } from "@graffiti/ui/FormRow";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { Placeholder } from "@graffiti/ui/loading/Placeholder";
 import { OverlayFooter } from "@graffiti/ui/OverlayFooter";
+import { SavedSettingsRow } from "@graffiti/ui/SavedSettingsRow";
 import { Section } from "@graffiti/ui/Section";
 import { SectionSettings } from "@graffiti/ui/SectionSettings";
 import { SettingsLayout } from "@graffiti/ui/SettingsLayout";
@@ -78,6 +79,7 @@ export function Forms() {
           "OverlayFooter",
           "ConfirmModal",
           "SettingsLayout",
+          "SavedSettingsRow",
           "SettingsPanel",
           "SectionSettings",
         ]}
@@ -255,7 +257,7 @@ export function Forms() {
       <Entry
         name="SettingsLayout"
         from="@graffiti/ui/SettingsLayout"
-        purpose="A settings page’s body: Sections with card, with a list of them beside that follows the scroll, and links to settings pages of their own under it, the page shown marked current. Narrow, the list sits above the sections."
+        purpose="A settings page’s body, inside SettingsFrame (@graffiti/shell/layouts/index.ts): Sections with card, with a list of them beside that follows the scroll, and links to settings pages of their own under it, the page shown marked current. Narrow, the list sits above the sections."
         props={[
           [
             "sections",
@@ -269,6 +271,23 @@ export function Forms() {
       >
         <Variant label="Split across pages, this one current">
           <SettingsLayoutDemo />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="SavedSettingsRow"
+        from="@graffiti/ui/SavedSettingsRow"
+        purpose="A SettingsRow changed and saved on its own: its value, who changed it, its default, and Change…, which opens the control under it. For a page of settings saved together, use FormBar."
+        props={[
+          ["value, format", "what it holds, and how the page says it"],
+          ["standard, changed", "its default, which adds Reset, and who changed it"],
+          ["renderControl", "the control that changes it"],
+          ["onSave", "saves it, and answers with a message when it can’t"],
+        ]}
+        wide
+      >
+        <Variant label="Changed from its default">
+          <SavedSettingsRowDemo />
         </Variant>
       </Entry>
 
@@ -590,6 +609,30 @@ const LOADING_SECTIONS = DEMO_SECTIONS.map((section) => ({
   ...section,
   id: `loading-${section.id}`,
 }));
+
+function SavedSettingsRowDemo() {
+  const [value, setValue] = useState("The office is closed December 25 and 26.");
+  return (
+    <Section card>
+      <SavedSettingsRow
+        label="Message"
+        description="One line across the top of every page."
+        value={value}
+        format={(message) => message || "No banner"}
+        standard=""
+        changed="Changed by Namey McFakerson on Dec 21, 2026."
+        renderControl={(control) => (
+          <TextInput
+            aria-label="Message"
+            value={control.value}
+            onChange={(event) => control.onChange(event.currentTarget.value)}
+          />
+        )}
+        onSave={async (next) => setValue(next)}
+      />
+    </Section>
+  );
+}
 
 function SettingsLayoutDemo() {
   return (

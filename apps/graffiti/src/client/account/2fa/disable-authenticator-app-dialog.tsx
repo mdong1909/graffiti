@@ -13,8 +13,6 @@ import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import { authClient } from "../../auth/auth-client";
 
-import formClasses from "../../ui/form.module.css";
-
 const ZDisable2FAForm = z.object({
   password: z.string().min(1, { message: "Password is required" }),
 });
@@ -63,8 +61,8 @@ export const DisableAuthenticatorAppDialog = () => {
   return (
     <>
       <DialogTrigger onOpen={() => setIsOpen(true)}>
-        <Button className={formClasses.noShrink} color="red">
-          Disable 2FA
+        <Button variant="default" size="xs">
+          Turn off…
         </Button>
       </DialogTrigger>
       <Dialog

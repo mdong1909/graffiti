@@ -5,24 +5,28 @@ import { assertFound } from "@db/seed/utils";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
-import { signSignaturePad } from "../fixtures/signature";
+import { waitForHydration } from "../fixtures/hydration";
 import { expect, test } from "../fixtures/test";
 
-test("[USER] update full name", async ({ page }) => {
+test("[USER] update full name, and keep the signature", async ({ page }) => {
   const { user } = await seedUser();
 
-  await apiSignin({ page, email: user.email, redirectPath: "/settings/profile" });
+  await db
+    .update(users)
+    .set({
+      signature: "Jane Doe",
+    })
+    .where(eq(users.id, user.id));
 
-  await page.getByLabel("Full Name").fill("John Doe");
+  await apiSignin({ page, email: user.email, redirectPath: "/settings" });
 
-  await signSignaturePad(page);
+  await waitForHydration(page, '[aria-label="Change Name"]');
+  await page.getByRole("button", { name: "Change Name" }).click();
+  await page.getByRole("textbox", { name: "Name" }).fill("John Doe");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
 
-  await page.getByRole("button", { name: "Update profile" }).click();
-
-  // wait for it to finish
-  await expect(page.getByRole("button", { name: "Saved" })).toBeVisible();
-
-  await page.waitForURL("/settings/profile");
+  await expect(page.getByRole("button", { name: "Change Name" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Profile" }).getByText("John Doe")).toBeVisible();
 
   const updatedUser = assertFound(
     await db.query.users.findFirst({
@@ -32,4 +36,5 @@ test("[USER] update full name", async ({ page }) => {
   );
 
   expect(updatedUser.name).toEqual("John Doe");
+  expect(updatedUser.signature).toEqual("Jane Doe");
 });

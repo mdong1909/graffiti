@@ -3,11 +3,13 @@ import { seedTestEmail, seedUser } from "@db/seed/users";
 
 import { apiEnableTwoFactor, apiSignin } from "../fixtures/authentication";
 import { clickEnvelopeEditorStep } from "../fixtures/envelope-editor";
+import { waitForHydration } from "../fixtures/hydration";
+import { openPasswordForm } from "../fixtures/settings";
 import { expect, test } from "../fixtures/test";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test("[CONTENT_POLICY]: the main screens, a dialog, a colour picker and a code field do nothing the policy would block", async ({
+test("[CONTENT_POLICY]: the main screens, a dialog, the site banner and a code field do nothing the policy would block", async ({
   page,
 }) => {
   const violations: Array<string> = [];
@@ -39,7 +41,7 @@ test("[CONTENT_POLICY]: the main screens, a dialog, a colour picker and a code f
   await clickEnvelopeEditorStep(page, "addFields");
   await expect(page.locator("canvas").first()).toBeVisible();
 
-  await page.goto("/settings/members");
+  await page.goto("/settings/team");
   await page
     .getByRole("button", { name: /invite/i })
     .first()
@@ -47,12 +49,14 @@ test("[CONTENT_POLICY]: the main screens, a dialog, a colour picker and a code f
   await expect(page.getByRole("dialog")).toBeVisible();
 
   await page.goto("/admin/site-settings");
-  await page.getByRole("switch").first().press("Space");
-  await page.getByLabel("Background Color").click();
-  await expect(page.locator(".mantine-ColorInput-saturation")).toHaveCSS("position", "relative");
+  await waitForHydration(page, '[aria-label="Change Tone"]');
+  await page.getByRole("button", { name: "Change Tone" }).click();
+  await page.getByRole("combobox", { name: "Tone" }).click();
+  await expect(page.getByRole("option", { name: "Urgent" })).toBeVisible();
 
   await apiEnableTwoFactor({ page, password: "password" });
-  await page.goto("/settings/security");
+  await page.goto("/settings");
+  await openPasswordForm(page);
   await page.getByLabel("Current password").fill("password");
   await page.getByLabel("New password").fill("Test123!");
   await page.getByLabel("Repeat password").fill("Test123!");

@@ -7,4 +7,4 @@ import { getVisibleTools } from "../tools/registry";
  * open, so they go to the page that shows invitations waiting for them.
  */
 export const getLandingPath = (role: TeamMemberRole | null) =>
-  getVisibleTools(role).at(0)?.href ?? "/settings/teams";
+  getVisibleTools(role).at(0)?.href ?? "/settings";

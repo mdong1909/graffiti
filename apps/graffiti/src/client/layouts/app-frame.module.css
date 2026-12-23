@@ -1,5 +1,6 @@
 @layer app {
   .frame {
+    --graffiti-sticky-top: var(--graffiti-header-height);
     --graffiti-tab-bar-height: calc(71px + env(safe-area-inset-bottom));
 
     display: flex;
@@ -32,9 +33,6 @@
   .main {
     flex: 1;
     min-width: 0;
-  }
-
-  .frame[data-layout="page"] .main {
     padding-block: 2rem;
   }
 
@@ -48,25 +46,6 @@
   @media (min-width: 640.02px) {
     .frame {
       --graffiti-tab-bar-height: 0px;
-    }
-  }
-
-  /* Settings pages have a list of their own beside the page from here up, and each scrolls by itself. */
-  @media (min-width: 1024px) {
-    .frame[data-layout="settings"] {
-      height: 100dvh;
-      overflow: hidden;
-    }
-
-    .frame[data-layout="settings"] .body,
-    .frame[data-layout="settings"] .content {
-      min-height: 0;
-    }
-
-    .frame[data-layout="settings"] .main {
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
     }
   }
 }

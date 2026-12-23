@@ -39,7 +39,7 @@ test("[PRIVATE_FILES]: a member's file does not open again for the next person a
   const item = await findItem(document.id);
   const url = `/api/files/envelope/${document.id}/envelopeItem/${item.id}`;
 
-  await apiSignin({ page, email: user.email, redirectPath: "/settings/profile" });
+  await apiSignin({ page, email: user.email, redirectPath: "/settings" });
   expect(await openFile(page, url, "default")).toBe(200);
 
   await apiSignout({ page });

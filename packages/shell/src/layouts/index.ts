@@ -8,6 +8,7 @@ export { EntityPageActions } from "./EntityPageActions.tsx";
 export type { EntityPageAction } from "./EntityPageActions.tsx";
 export { PageHeadingChip } from "./PageHeadingChip.tsx";
 export { Section } from "./Section.tsx";
+export { SettingsFrame } from "./SettingsFrame.tsx";
 export { ToolHomeEmpty } from "./ToolHomeEmpty.tsx";
 export { ToolHomePage } from "./ToolHomePage.tsx";
 export type { ToolHomePageProps } from "./ToolHomePage.tsx";

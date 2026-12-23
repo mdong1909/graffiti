@@ -12,7 +12,7 @@ import { requirePermission } from "../../../../src/server/require-permission";
 
 export type Props = InferProps<typeof loader>;
 
-export const head = defineHead(() => ({ title: "Manage users" }));
+export const head = defineHead(() => ({ title: "People" }));
 
 export const loader = defineHandler(async (c) => {
   await requirePermission(c, "site.manage");

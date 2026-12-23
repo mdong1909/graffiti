@@ -1,6 +1,0 @@
-@layer app {
-  .tabs {
-    flex-shrink: 0;
-    overflow-x: auto;
-  }
-}

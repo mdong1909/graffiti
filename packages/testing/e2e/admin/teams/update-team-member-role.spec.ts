@@ -273,11 +273,10 @@ test("[ADMIN]: verify team access after ownership change", async ({ page }) => {
   await apiSignin({
     page,
     email: memberUser.email,
-    redirectPath: "/settings/general",
+    redirectPath: "/settings/team",
   });
 
   // Should be able to access team settings
-  await expect(page.getByTestId("unified-settings-sidebar")).toBeVisible();
   await expect(page.getByLabel("Team Name")).toBeVisible();
   await expect(page.getByLabel("Team Name")).toBeEnabled();
 
@@ -285,11 +284,11 @@ test("[ADMIN]: verify team access after ownership change", async ({ page }) => {
   await apiSignin({
     page,
     email: originalOwner.email,
-    redirectPath: "/settings/general",
+    redirectPath: "/settings/team",
   });
 
   // Should still be able to access settings (as they should now be an admin)
-  await expect(page.getByTestId("unified-settings-sidebar")).toBeVisible();
+  await expect(page.getByLabel("Team Name")).toBeVisible();
 });
 
 // The page renders on the server, so its buttons show before React can handle a click on them.

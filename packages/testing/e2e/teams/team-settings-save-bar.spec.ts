@@ -1,83 +1,87 @@
+import { db } from "@db/client";
+import { teamMembers } from "@db/schema/index";
+import { seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { and, eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
+import { waitForHydration } from "../fixtures/hydration";
 import { expect, test } from "../fixtures/test";
 
-test("[TEAMS]: settings save bar docks at the bottom of the form", async ({ page }) => {
+test("[TEAMS]: one bar saves a setting and a member's role together", async ({ page }) => {
   const { user, team } = await seedUser();
-
-  await apiSignin({
-    page,
-    email: user.email,
-    redirectPath: "/settings/general",
+  const member = await seedTeamMember({
+    teamId: team.id,
+    name: "Direct Member",
+    role: TeamMemberRole.COUNCIL,
   });
 
-  await expect(page.getByLabel("Team Name")).toBeVisible();
+  await apiSignin({ page, email: user.email, redirectPath: "/settings/team" });
+  await waitForHydration(page, '[aria-label="Remove Direct Member"]');
 
   const saveButton = page.getByRole("button", { name: "Save changes" });
+  const undoButton = page.getByRole("button", { name: "Undo", exact: true });
 
-  // Pristine: the docked Save button is present but disabled; no Undo, no floating notice.
-  await expect(saveButton).toBeVisible();
-  await expect(saveButton).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0);
-  await expect(page.getByText("You have unsaved changes")).not.toBeVisible();
+  await expect(saveButton).toHaveCount(0);
 
-  // Make a change → Save enables and Undo appears.
   const updatedName = `team-${Date.now()}`;
-  await page.getByLabel("Team Name").clear();
-  await page.getByLabel("Team Name").fill(updatedName);
+  const nameField = page.getByLabel("Team name");
 
-  await expect(saveButton).toBeEnabled();
-  await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
+  await nameField.fill(updatedName);
+  await expect(page.getByText("1 unsaved change")).toBeVisible();
+  await expect(saveButton).toBeInViewport();
 
-  // Undo → value restored, Save disabled again, Undo gone.
-  await page.getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByLabel("Team Name")).toHaveValue(team.name);
-  await expect(saveButton).toBeDisabled();
-  await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0);
+  await undoButton.click();
+  await expect(nameField).toHaveValue(team.name);
+  await expect(saveButton).toHaveCount(0);
 
-  // Change again → Save → success note, returns to a pristine (disabled) state.
-  await page.getByLabel("Team Name").clear();
-  await page.getByLabel("Team Name").fill(updatedName);
-  await expect(saveButton).toBeEnabled();
+  await nameField.fill(updatedName);
+  await page.getByRole("combobox", { name: "Role for Direct Member" }).click();
+  await page.getByRole("option", { name: "Agent" }).click();
+  await expect(page.getByText("2 unsaved changes")).toBeVisible();
+
+  // The members are the last thing on the page, and the bar is still there beside them.
+  await expect(saveButton).toBeInViewport();
   await saveButton.click();
 
-  await expect(page.getByText("Your team has been successfully updated.").first()).toBeVisible();
-  await expect(saveButton).toBeDisabled();
+  await expect(page.getByText("Changes saved")).toBeVisible();
+  await expect(saveButton).toHaveCount(0);
+
+  await page.reload();
+  await expect(nameField).toHaveValue(updatedName);
+  expect(await findRole(team.id, member.id)).toBe(TeamMemberRole.AGENT);
 });
 
-test("[TEAMS]: settings save bar floats when the form footer is off-screen", async ({ page }) => {
-  const { user } = await seedUser();
-
-  // Short (but still md+) viewport so the document preferences form overflows
-  // the internally-scrolling settings content pane.
-  await page.setViewportSize({ width: 1280, height: 720 });
-
-  await apiSignin({
-    page,
-    email: user.email,
-    redirectPath: "/settings/document",
+test("[TEAMS]: a removal can be taken back before saving, and at the question", async ({
+  page,
+}) => {
+  const { user, team } = await seedUser();
+  const member = await seedTeamMember({
+    teamId: team.id,
+    name: "Direct Member",
+    role: TeamMemberRole.COUNCIL,
   });
 
-  // Wait for the long document-preferences form to load.
-  await expect(page.getByTestId("document-date-format-trigger")).toBeVisible();
+  await apiSignin({ page, email: user.email, redirectPath: "/settings/team" });
+  await waitForHydration(page, '[aria-label="Remove Direct Member"]');
 
-  // Pristine: no floating notice even though the footer is below the fold.
-  await expect(page.getByText("You have unsaved changes")).not.toBeVisible();
+  await page.getByRole("button", { name: "Remove Direct Member" }).click();
+  await page.getByRole("button", { name: "Undo removing Direct Member" }).click();
+  await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
 
-  // Edit a field near the top → the footer is off-screen, so the floating pill appears.
-  await page.getByTestId("document-date-format-trigger").click();
-  await page.getByRole("option", { name: "MM/DD/YYYY", exact: true }).click();
+  await page.getByRole("button", { name: "Remove Direct Member" }).click();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
 
-  await expect(page.getByText("You have unsaved changes")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Save changes" })).toBeVisible();
-
-  // Scroll to the footer → the floating pill merges into the docked buttons and the
-  // notice disappears. The settings layout scrolls its content pane internally,
-  // so scroll that pane rather than the window.
-  const contentPane = page.getByTestId("settings-content").locator("..");
-  await contentPane.evaluate((el) => el.scrollTo(0, el.scrollHeight));
-
-  await expect(page.getByText("You have unsaved changes")).not.toBeVisible();
-  await expect(page.getByRole("button", { name: "Save changes" })).toBeVisible();
+  await expect(page.getByText("1 unsaved change")).toBeVisible();
+  expect(await findRole(team.id, member.id)).toBe(TeamMemberRole.COUNCIL);
 });
+
+const findRole = async (teamId: number, userId: number) => {
+  const membership = await db.query.teamMembers.findFirst({
+    where: and(eq(teamMembers.teamId, teamId), eq(teamMembers.userId, userId)),
+  });
+
+  return membership?.role;
+};

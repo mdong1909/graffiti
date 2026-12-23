@@ -5,6 +5,7 @@ import {
   ClockIcon,
   FolderIcon,
   GavelIcon,
+  GearSixIcon,
   PulseIcon,
   SignatureIcon,
 } from "@phosphor-icons/react";
@@ -24,6 +25,7 @@ export type Tool = {
 /**
  * The estate app's tools, from `.agents/plans/0018_estate-app-architecture.md`. All of them are here, built or
  * not, because this app is where they are drawn first; the real app lists only the ones it has.
+ * Settings isn't one of them: it's here so its pages, and the admin's, have a place to be sketched.
  *
  * They sit under `/tools`, not at `/feed` as in the real app: a page at `/[tool]/[sketch]` would also answer
  * for `/pages/layout.tsx`, which is how the dev server hands the browser this app's own code.
@@ -81,6 +83,15 @@ export const TOOLS: ReadonlyArray<Tool> = [
     icon: ClockIcon,
     color: "cyan",
     description: "When the agent’s employees clocked in and out.",
+    isTab: false,
+  },
+  {
+    slug: "settings",
+    name: "Settings",
+    href: "/tools/settings",
+    icon: GearSixIcon,
+    color: "grape",
+    description: "Your account, the team and the site.",
     isTab: false,
   },
 ];
