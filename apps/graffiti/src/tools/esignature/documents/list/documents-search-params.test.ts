@@ -6,7 +6,7 @@ describe("parseDocumentsSearchParams", () => {
   it("reads every documents filter from the URL", () => {
     const params = parseDocumentsSearchParams(
       new URLSearchParams(
-        "status=PENDING&period=14d&senderIds=1,2&page=3&perPage=25&query=nda&sortBy=title&sortDirection=asc",
+        "status=PENDING&period=14d&senderIds=1,2&page=3&perPage=25&sortBy=title&sortDirection=asc",
       ),
     );
 
@@ -16,7 +16,6 @@ describe("parseDocumentsSearchParams", () => {
       senderIds: [1, 2],
       page: 3,
       perPage: 25,
-      query: "nda",
       sortBy: "title",
       sortDirection: "asc",
     });
@@ -25,7 +24,7 @@ describe("parseDocumentsSearchParams", () => {
   it("treats unknown or malformed values as absent", () => {
     const params = parseDocumentsSearchParams(
       new URLSearchParams(
-        "status=BOGUS&period=90d&senderIds=a,b&page=two&perPage=&query=&sortBy=password&sortDirection=up",
+        "status=BOGUS&period=90d&senderIds=a,b&page=two&perPage=&sortBy=password&sortDirection=up",
       ),
     );
 
@@ -35,7 +34,6 @@ describe("parseDocumentsSearchParams", () => {
       senderIds: null,
       page: null,
       perPage: null,
-      query: null,
       sortBy: null,
       sortDirection: null,
     });

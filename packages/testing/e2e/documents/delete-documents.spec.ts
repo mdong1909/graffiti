@@ -2,7 +2,7 @@ import { seedCompletedDocument, seedDraftDocument, seedPendingDocument } from "@
 import { seedUser } from "@db/seed/users";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
-import { checkDocumentCounts } from "../fixtures/documents";
+import { checkDocumentCounts, openDocument } from "../fixtures/documents";
 import { clickDropdownMenuItem, openDropdownMenu } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 
@@ -47,19 +47,13 @@ test("[DOCUMENTS]: a document that has been sent cannot be deleted, only cancell
     redirectPath: "/esignature",
   });
 
-  for (const { title, canCancel } of [
-    { title: "Document 1 - Pending", canCancel: true },
-    { title: "Document 1 - Completed", canCancel: false },
-  ]) {
-    await openDropdownMenu(
-      page,
-      page.locator("tr", { hasText: title }).getByRole("button", { name: /^More for / }),
-    );
-    await expect(page.getByRole("menuitem", { name: "Delete" })).toHaveCount(0);
-    await expect(page.getByRole("menuitem", { name: "Cancel" })).toHaveCount(canCancel ? 1 : 0);
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("menu")).toBeHidden();
-  }
+  await openDropdownMenu(page, await openDocument(page, "Document 1 - Pending"));
+  await expect(page.getByRole("menuitem", { name: "Cancel" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Delete" })).toHaveCount(0);
+
+  await page.goto("/esignature");
+  await openDropdownMenu(page, await openDocument(page, "Document 1 - Completed"));
+  await expect(page.getByRole("menuitem")).toHaveText(["Download", "Audit Logs"]);
 });
 
 test("[DOCUMENTS]: deleting draft documents should permanently remove it", async ({ page }) => {
@@ -71,15 +65,11 @@ test("[DOCUMENTS]: deleting draft documents should permanently remove it", async
     redirectPath: "/esignature",
   });
 
-  // Open document action menu.
-  const documentActionBtn = page
-    .locator("tr", { hasText: "Document 1 - Draft" })
-    .getByRole("button", { name: /^More for / });
-  await clickDropdownMenuItem(page, documentActionBtn, "Delete");
+  await clickDropdownMenuItem(page, await openDocument(page, "Document 1 - Draft"), "Delete");
 
   await page.getByRole("button", { name: "Delete" }).click();
 
-  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await expect(page).toHaveURL("/esignature");
 
   await expect(page.getByRole("row", { name: /Document 1 - Draft/ })).not.toBeVisible();
 
@@ -100,25 +90,15 @@ test("[DOCUMENTS]: deleting documents as a recipient should only hide it for the
     redirectPath: "/esignature",
   });
 
-  // Open document action menu.
-  const completedDocActionBtn = page
-    .locator("tr", { hasText: "Document 1 - Completed" })
-    .getByRole("button", { name: /^More for / });
-  // Delete document.
-  await clickDropdownMenuItem(page, completedDocActionBtn, "Hide");
-  await page.getByRole("button", { name: "Hide" }).click({ force: true });
-  // The dialog closes once the server has answered and the list has refetched.
-  await expect(page.getByRole("dialog")).not.toBeVisible();
-
-  const pendingDocActionBtn = page
-    .locator("tr", { hasText: "Document 1 - Pending" })
-    .getByRole("button", { name: /^More for / });
-  // Delete document.
-  await clickDropdownMenuItem(page, pendingDocActionBtn, "Hide");
-  await page.getByRole("button", { name: "Hide" }).click({ force: true });
-
-  // The dialog closes once the server has answered and the list has refetched.
-  await expect(page.getByRole("dialog")).not.toBeVisible();
+  // Another estate's document has no page here, so it's hidden from the list.
+  for (const title of ["Document 1 - Completed", "Document 1 - Pending"]) {
+    await page.locator("tr", { hasText: title }).getByRole("checkbox").click();
+    await page.getByRole("button", { name: "Hide" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Hide" }).click();
+    // The dialog closes once the server has answered and the list has refetched.
+    await expect(page.getByRole("dialog")).not.toBeVisible();
+    await expect(page.getByText(/\d+\s*selected/)).not.toBeVisible();
+  }
 
   // Check document counts.
   await expect(page.getByRole("row", { name: /Document 1 - Completed/ })).not.toBeVisible();

@@ -37,7 +37,7 @@ The layout follows gravity's: a package for each place code runs, and a folder f
 | Browser code the app or several tools need                       | `apps/graffiti/src/client/<area>`                                       |
 | Worker code or queries the app or several tools need             | `apps/graffiti/src/server/<area>`                                       |
 | App code used on both sides, by the app or several tools         | `apps/graffiti/src/shared`                                              |
-| A sketch of a new screen                                         | `apps/design/src/sketches/<tool>`                                       |
+| A sketch of a new screen, or the design app's copy of one        | `apps/design/src/sketches/<tool>`                                       |
 | A demo of a shared component                                     | `apps/design/src/reference/sections`, shown at `/ui`                    |
 | A unit test                                                      | Beside the code it tests, as `x.test.ts`                                |
 | A Playwright test                                                | `packages/testing/e2e`                                                  |
@@ -61,7 +61,7 @@ The layout follows gravity's: a package for each place code runs, and a folder f
 - **Leave in the app only what needs the app**: a tool's own views in its folder, and components that several tools share but that depend on app code in `apps/graffiti/src/client/ui`.
 - **When a second place needs something, move it to a package**, and move the existing copies onto it in the same PR.
 - **Check who else uses a component before changing it**, and look at those screens too. Add a prop when they should stay as they are.
-- **Keep the approved sketch.** It stays in `apps/design` even after its page is built. The alternatives that weren't picked are deleted ([`apps/design/AGENTS.md`](apps/design/AGENTS.md#adding-a-sketch)).
+- **Design mirrors the app.** Each page in `apps/design` shows by default what the app has now, with new ideas beside it as alternatives the owner picks from, in a separate group for each question. A PR that changes a mirrored screen updates the mirror. Once the picked sketch is built it becomes the mirror and stays, and that question's other alternatives are deleted ([`apps/design/AGENTS.md`](apps/design/AGENTS.md#from-sketch-to-app)).
 - **Keep `/ui` current.** A shared component that's added or changed gets its demo in `apps/design/src/reference/sections` updated in the same PR. A new file in `packages/ui/src` also needs a line in the package's `exports`.
 
 ## Commands

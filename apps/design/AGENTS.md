@@ -4,17 +4,32 @@ Where screens are tried before they're built: Graffiti's shell and components wi
 
 Run it with `pnpm run dev:design` at the root, on port 3001, so it can run beside the app.
 
+## From sketch to app
+
+Each page here shows what the app has now, and sketches are the ways it could change. Every change goes round once:
+
+1. **Start from the mirror.** `/tools/<tool>` always opens on the list of the tool's questions, and each question opens on its mirror: a copy of the app's screen, with the same shared components, layout and states, and made-up data. If it has drifted from the app, fix it before sketching.
+2. **Add alternatives, one group per question.** Each new idea is a sketch beside the mirror, and changes only what its question is about. The mirror is always A and never edited to try something out.
+3. **The owner picks.** Mark the picked sketch `approved`. Don't build one the owner hasn't picked.
+4. **Build it in the app.** What's new in the sketch moves to `packages/*` first, so the app and the mirror draw it with the same component.
+5. **Reset the page, in the same PR.** The picked sketch becomes the mirror, brought in line with what was built, in place of the old one. Delete that question's other alternatives. Git keeps them. The page is back to the mirror alone, ready for the next question.
+
+- **Never mix questions in one group.** A request about avatars, filters and statuses is three groups (`alternativesFor: "Filters"`), each with its own A, B, C toggle and its own mirror as A, so the owner can answer one without the others.
+- Reset only the question that was answered: what was built goes into the page's one mirror, and the rest of its group is deleted. Groups the owner hasn't decided on stay, with their mirrors updated.
+- A PR that changes a mirrored screen without a sketch updates the mirror too.
+- A page the app doesn't have yet has no mirror: its sketches stand alone until one is built, then the page resets to a mirror of it.
+
 ## Adding a sketch
 
 A sketch is one file, `src/sketches/<tool>/<name>.tsx`, with two exports: `sketch`, which says what it is (`src/sketches/sketch.ts`), and `Sketch`, the page. It shows at `/tools/<tool>/<name>` with no list to update, and `?view=phone` or `?view=bare` shows it at a phone's width or without the bar.
 
 - Draw with the shared components in `@graffiti/ui`. Something new starts in the sketch and moves to `packages/ui` when it's built, never into both apps.
 - Draw each sketch as one answer to the question, and say in `tradeOff` what it gives up.
-- Give alternatives for the same thing the same `alternativesFor` ("Long form") and the same made-up data. They take one place in the lists, with an A, B, C toggle between them, in `order`. Include the one they're alternatives to.
+- Give the mirror and its alternatives the same `alternativesFor`, named after the question ("Filters", not "Documents list"), and the same made-up data. They take one place in the lists, with an A, B, C toggle between them, in `order`. The mirror has the lowest `order`, so it's A, and the title "In the app".
 - Check it in light, dark and at a phone's width.
 - Use obviously made-up people and companies ("Namey McFakerson").
-- `status` goes from `draft` to `proposed` to `approved`, and only the owner approves. `approved` marks the selected version.
-- **Never delete the approved version**, even after its page is built. Once the owner picks it, delete its alternatives and whatever only they used, and drop its `alternativesFor`.
+- `status` goes from `draft` to `proposed` to `approved`, and only the owner approves. `approved` marks the one picked. The mirror is `mirror`.
+- **Never delete the approved version**, even after its page is built: it becomes the mirror. Delete its alternatives, whatever only they used, and its `alternativesFor` when the page resets, not before it's built.
 
 `src/estate/` holds the made-up estate: its events follow the events table in `.agents/plans/0018_estate-app-architecture.md`, so a feed drawn from them can be built from the real ones.
 

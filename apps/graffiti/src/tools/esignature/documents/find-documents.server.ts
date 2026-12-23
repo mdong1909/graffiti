@@ -12,7 +12,7 @@ import type { Team, TeamEmail } from "@graffiti/shared/records/rows.ts";
 import type { FindResultResponse } from "@graffiti/shared/types/search-params.ts";
 import { maskSigningTokens } from "@graffiti/shared/utils/mask-signing-tokens.ts";
 import type { SQL } from "drizzle-orm";
-import { and, asc, count, desc, eq, gte, ilike, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { DateTime } from "luxon";
 import { match } from "ts-pattern";
 
@@ -36,7 +36,6 @@ export type FindDocumentsOptions = {
   sortDirection?: SortDirection;
   period?: PeriodSelectorValue;
   senderIds?: Array<number>;
-  query?: string;
   folderId?: string;
   /**
    * Ignore `folderId` and return envelopes from every folder, including the root.
@@ -65,14 +64,6 @@ export type FindDocumentsOptions = {
  */
 const COUNT_WINDOW_SIZE = 100;
 
-/**
- * Cap for the recipient search subquery. When searching by recipient email/name,
- * we pre-compute matching envelope IDs up to this limit. This prevents
- * pathological cases where a broad search (e.g. "gmail") matches millions of
- * recipients and causes a heap scan.
- */
-const RECIPIENT_SEARCH_CAP = 1000;
-
 export const findDocuments = async ({
   userId,
   teamId,
@@ -84,7 +75,6 @@ export const findDocuments = async ({
   sortDirection = DEFAULT_SORT_DIRECTION,
   period,
   senderIds,
-  query = "",
   folderId,
   includeAllFolders = false,
   hasExpiredRecipients,
@@ -107,15 +97,10 @@ export const findDocuments = async ({
     team = await getTeamById({ userId, teamId });
   }
 
-  const searchQuery = query.trim();
-
-  const hasSearch = searchQuery.length > 0;
-  const searchPattern = `%${searchQuery}%`;
-
   // ─── Base conditions common to every path ────────────────────────────
   //
   // Every code path starts from these: Envelope rows filtered by type,
-  // folder, period, sender, source, template, and search.
+  // folder, period, sender, source and template.
 
   const buildBaseConditions = () => {
     const conditions: Array<SQL | undefined> = [eq(envelopes.type, EnvelopeType.DOCUMENT)];
@@ -143,27 +128,6 @@ export const findDocuments = async ({
     // Source filter
     if (source) {
       conditions.push(eq(envelopes.source, source));
-    }
-
-    // Search filter: title, externalId, or recipient match via capped subquery
-    if (hasSearch) {
-      conditions.push(
-        or(
-          ilike(envelopes.title, searchPattern),
-          ilike(envelopes.externalId, searchPattern),
-          // Capped recipient search subquery (uses trigram indexes)
-          inArray(
-            envelopes.id,
-            db
-              .selectDistinct({ envelopeId: recipients.envelopeId })
-              .from(recipients)
-              .where(
-                or(ilike(recipients.email, searchPattern), ilike(recipients.name, searchPattern)),
-              )
-              .limit(RECIPIENT_SEARCH_CAP),
-          ),
-        ),
-      );
     }
 
     // Expired recipient filter (orthogonal to status, additive)

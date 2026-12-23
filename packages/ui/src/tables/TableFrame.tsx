@@ -9,6 +9,8 @@ type TableFrameProps = {
   /** The narrowest it still reads, in px, before it scrolls sideways. */
   minWidth?: number;
   hasHover?: boolean;
+  /** Columns keep the widths their headings set, and a cell cuts what doesn't fit. */
+  isFixed?: boolean;
   /** Under the rows and never scrolled away: an `EmptyNote`, then `TableBar`s. */
   footer?: ReactNode;
   /** `Table.Thead` and `Table.Tbody`. */
@@ -23,6 +25,7 @@ export const TableFrame = ({
   label,
   minWidth,
   hasHover = false,
+  isFixed = false,
   footer,
   children,
 }: TableFrameProps) => (
@@ -32,6 +35,8 @@ export const TableFrame = ({
         aria-label={label}
         className={classes.table}
         miw={minWidth}
+        layout={isFixed ? "fixed" : undefined}
+        data-fixed={isFixed || undefined}
         highlightOnHover={hasHover}
         verticalSpacing={8}
         horizontalSpacing={14}

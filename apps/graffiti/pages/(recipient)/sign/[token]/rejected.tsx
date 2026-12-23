@@ -23,7 +23,7 @@ const RejectedSigning = (props: AllowedProps) => {
   const { sessionData } = useOptionalSession();
   const user = sessionData?.user;
 
-  const { truncatedTitle } = props;
+  const { truncatedTitle, hasRejected } = props;
 
   return (
     <StatusPage
@@ -39,10 +39,16 @@ const RejectedSigning = (props: AllowedProps) => {
         )
       }
     >
-      <p>You have rejected this document. The document owner has been notified of your decision.</p>
+      {hasRejected ? (
+        <p>
+          You have rejected this document. The document owner has been notified of your decision.
+        </p>
+      ) : (
+        <p>Someone else asked to sign this document rejected it, so it can no longer be signed.</p>
+      )}
       <p>
-        They may contact you with further instructions if necessary. No further action is required
-        from you.
+        The document owner may contact you with further instructions if necessary. No further action
+        is required from you.
       </p>
     </StatusPage>
   );

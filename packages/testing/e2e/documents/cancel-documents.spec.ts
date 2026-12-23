@@ -8,8 +8,12 @@ import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.t
 import { eq } from "drizzle-orm";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
-import { checkDocumentCounts, selectDocumentStatusFilter } from "../fixtures/documents";
-import { clickDropdownMenuItem, openDropdownMenu } from "../fixtures/generic";
+import {
+  checkDocumentCounts,
+  openDocument,
+  selectDocumentStatusFilter,
+} from "../fixtures/documents";
+import { clickDropdownMenuItem } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 
@@ -39,11 +43,7 @@ const seedCancelDocumentsTestRequirements = async () => {
 };
 
 const cancelDocumentViaUi = async (page: Page, documentTitle: string, reason?: string) => {
-  const documentActionBtn = page
-    .locator("tr", { hasText: documentTitle })
-    .getByRole("button", { name: /^More for / });
-
-  await clickDropdownMenuItem(page, documentActionBtn, "Cancel");
+  await clickDropdownMenuItem(page, await openDocument(page, documentTitle), "Cancel");
 
   await expect(page.getByRole("heading", { name: "Are you sure?" })).toBeVisible();
 
@@ -52,6 +52,8 @@ const cancelDocumentViaUi = async (page: Page, documentTitle: string, reason?: s
   }
 
   await page.getByRole("button", { name: "Cancel document" }).click();
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await expect(page.getByText("This document has been cancelled")).toBeVisible();
 };
 
 test("[DOCUMENTS]: cancelling a pending document keeps it in the owner dashboard as cancelled", async ({
@@ -68,6 +70,8 @@ test("[DOCUMENTS]: cancelling a pending document keeps it in the owner dashboard
   await cancelDocumentViaUi(page, "Document 1 - Pending", "No longer required");
 
   await expect(page.getByRole("dialog")).not.toBeVisible();
+
+  await page.goto("/esignature");
 
   // The document must remain in the dashboard, unlike deleting a pending document.
   await checkDocumentCounts(page, { inbox: 0, pending: 0, cancelled: 1, all: 1 });
@@ -136,16 +140,8 @@ test("[DOCUMENTS]: a cancelled document stays on record and cannot be deleted", 
 
   await cancelDocumentViaUi(page, "Document 1 - Pending");
   await expect(page.getByRole("dialog")).not.toBeVisible();
-  await selectDocumentStatusFilter(page, "Cancelled");
-
-  await openDropdownMenu(
-    page,
-    page
-      .locator("tr", { hasText: "Document 1 - Pending" })
-      .getByRole("button", { name: /^More for / }),
-  );
-  await expect(page.getByRole("menuitem", { name: "Signing Links" })).toBeVisible();
-  await expect(page.getByRole("menuitem", { name: "Delete" })).toHaveCount(0);
+  await page.getByTestId("document-page-view-action-btn").click();
+  await expect(page.getByRole("menuitem")).toHaveText(["Audit Logs"]);
 });
 
 test("[DOCUMENTS]: an admin sees and can use the Cancel action on a document they do not own", async ({

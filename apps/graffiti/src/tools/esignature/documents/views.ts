@@ -167,7 +167,6 @@ export const documentsRequest = ({
   senderIds,
   page,
   perPage,
-  query,
   sortBy,
   sortDirection,
 }: DocumentsSearchParams) =>
@@ -179,7 +178,6 @@ export const documentsRequest = ({
         senderIds: senderIds ?? undefined,
         page: page ?? undefined,
         perPage: perPage ?? undefined,
-        query: query ?? undefined,
         sortBy: sortBy ?? undefined,
         sortDirection: sortDirection ?? undefined,
       },

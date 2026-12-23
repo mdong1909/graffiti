@@ -41,8 +41,9 @@ export type SketchGroup = {
 
 type SketchStatus = keyof typeof SKETCH_STATUSES;
 
-/** A draft is still being drawn, a proposal is ready for a decision. */
+/** The mirror is what the app has now. A draft is still being drawn, a proposal is ready for a decision. */
 export const SKETCH_STATUSES = {
+  mirror: { label: "In the app", tone: "neutral" },
   draft: { label: "Draft", tone: "neutral" },
   proposed: { label: "Proposed", tone: "info" },
   approved: { label: "Approved", tone: "positive" },

@@ -81,15 +81,6 @@ export const ZAccessAuth2FAEmailResponseSchema = z.object({
   expiresAt: z.coerce.date(),
 });
 
-export const ZShareLinkRequestSchema = z.object({
-  envelopeId: z.string().min(1),
-});
-
-export const ZShareLinkResponseSchema = z.object({
-  slug: z.string(),
-  email: z.string(),
-});
-
 export const ZCscSignEnvelopeRequestSchema = z.object({
   sessionId: z.string().min(1),
 });

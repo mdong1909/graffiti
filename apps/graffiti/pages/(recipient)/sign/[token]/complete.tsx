@@ -10,7 +10,6 @@ import { match } from "ts-pattern";
 import { useOptionalSession } from "~/client/auth/session";
 import { StatusPage } from "~/client/ui/status-page";
 import { toHref } from "~/client/url/href";
-import { DocumentShareButton } from "~/tools/esignature/documents/document-share-button";
 import { EnvelopeDownloadDialog } from "~/tools/esignature/documents/envelope-download-dialog";
 import { DocumentSigningAuthPageView } from "~/tools/esignature/signing/auth/document-signing-auth-page";
 import { fetchSigningStatus } from "~/tools/esignature/signing/sign-routes";
@@ -36,6 +35,8 @@ const CompletedSigning = (props: AllowedProps) => {
   const router = useRouter();
 
   const { document, recipient, returnToHomePath } = props;
+
+  const isCancelled = document.status === DocumentStatus.CANCELLED || document.deletedAt !== null;
 
   const signingStatus = useSigningStatus(
     recipient.token,
@@ -68,9 +69,7 @@ const CompletedSigning = (props: AllowedProps) => {
         .otherwise(() => "Document Signed")}
       actions={
         <>
-          <DocumentShareButton envelopeId={document.envelopeId} token={recipient.token} />
-
-          {isDocumentCompleted(document) && (
+          {document.status === DocumentStatus.COMPLETED && (
             <EnvelopeDownloadDialog
               envelopeId={document.envelopeId}
               envelopeStatus={document.status}
@@ -99,7 +98,7 @@ const CompletedSigning = (props: AllowedProps) => {
         </>
       }
     >
-      {match({ status: signingStatus, deletedAt: document.deletedAt })
+      {match({ status: signingStatus, isCancelled })
         .with({ status: "COMPLETED" }, () => (
           <Notice tone="positive" title="Everyone has signed" className={classes.notice}>
             You will receive an email copy of the signed document.
@@ -111,7 +110,7 @@ const CompletedSigning = (props: AllowedProps) => {
             email copy shortly.
           </Notice>
         ))
-        .with({ deletedAt: null }, () => (
+        .with({ isCancelled: false }, () => (
           <Notice
             tone="info"
             title="Waiting for others to sign"

@@ -139,6 +139,7 @@ export const formatSigningLink = (token: string) => `${getAppUrl()}/sign/${token
 export const canRecipientHaveFields = ({ role }: Pick<Recipient, "role">) =>
   role !== RecipientRole.VIEWER && role !== RecipientRole.CC;
 
+/** The person's own place among the recipients, or their team's when they have none. */
 export const findRecipientByEmail = <T extends { email: string }>({
   recipients,
   userEmail,
@@ -147,7 +148,9 @@ export const findRecipientByEmail = <T extends { email: string }>({
   recipients: Array<T>;
   userEmail: string;
   teamEmail?: string | null;
-}) => recipients.find((r) => r.email === userEmail || (teamEmail && r.email === teamEmail));
+}) =>
+  recipients.find(({ email }) => email === userEmail) ??
+  (teamEmail ? recipients.find(({ email }) => email === teamEmail) : undefined);
 
 export const isRecipientEmailValidForSending = (recipient: Pick<TRecipientLite, "email">) => {
   return zEmail().safeParse(recipient.email).success;

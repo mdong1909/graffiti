@@ -1,12 +1,13 @@
 import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import type { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import { getPageAfterResize } from "@graffiti/shared/table/rows.ts";
 import type { TableSort } from "@graffiti/shared/table/rows.ts";
-import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
-import { findRecipientByEmail } from "@graffiti/shared/utils/recipients.ts";
+import { findRecipientByEmail, formatSigningLink } from "@graffiti/shared/utils/recipients.ts";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { RecipientStack } from "@graffiti/ui/people/RecipientStack";
 import { DataTable } from "@graffiti/ui/tables/DataTable";
 import type { TableColumn } from "@graffiti/ui/tables/DataTable";
 import { TablePages } from "@graffiti/ui/tables/TablePages";
@@ -30,9 +31,7 @@ import {
 import { DocumentStatusBadge } from "../document-status";
 import type { TDocumentRow } from "../records";
 import { useDocumentsSearchParams } from "./documents-search-params";
-import { DocumentsTableActions } from "./documents-table-actions";
 import { DocumentsTableEmptyState } from "./documents-table-empty-state";
-import { StackAvatarsWithTooltip } from "./stack-avatars-with-tooltip";
 
 import classes from "../../../../client/ui/tables.module.css";
 
@@ -97,6 +96,7 @@ export const DocumentsTable = ({
           id: row.envelopeId,
         }))}
         getName={(row) => row.title}
+        isLinked
         sort={sort}
         onSortChange={onSortChange}
         selectedIds={selectedIds}
@@ -174,6 +174,26 @@ const TitleCell = ({ row }: { row: TDocumentRow }) => {
     .otherwise(() => <span className={classes.titleLink}>{row.title}</span>);
 };
 
+const RecipientsCell = ({ row }: { row: TDocumentRow }) => {
+  const tokens = new Map(row.recipients.map(({ id, token }) => [id, token]));
+
+  // The server blanks the tokens someone may not have, which leaves no link to copy.
+  const getSigningLink = ({ id }: { id: number }) => {
+    const token = tokens.get(id);
+
+    return token ? formatSigningLink(token) : null;
+  };
+
+  return (
+    <RecipientStack
+      recipients={row.recipients}
+      getSigningLink={row.status === DocumentStatus.PENDING ? getSigningLink : undefined}
+    />
+  );
+};
+
+const SenderCell = ({ name }: { name: string }) => <span title={name}>{name}</span>;
+
 // The server renders this table in UTC; the dates wait for the browser's time zone so hydration matches.
 const CreatedCell = ({ createdAt }: { createdAt: Date }) => useIsMounted() && formatDate(createdAt);
 
@@ -182,41 +202,35 @@ const COLUMNS: ReadonlyArray<TableColumn<TDocumentRow & { id: string }>> = [
     key: "title",
     label: "Title",
     isSortable: true,
+    minWidth: 200,
     render: (row) => <TitleCell row={row} />,
   },
   {
     key: "status",
     label: "Status",
     isSortable: true,
-    minWidth: 120,
+    width: 110,
     render: (row) => <DocumentStatusBadge status={row.status} size="xs" />,
   },
   {
     key: "recipients",
     label: "Recipients",
     isSortable: true,
-    render: (row) => (
-      <StackAvatarsWithTooltip recipients={row.recipients} documentStatus={row.status} />
-    ),
+    width: 160,
+    render: (row) => <RecipientsCell row={row} />,
   },
   {
     key: "sender",
     label: "Sender",
     isSortable: true,
-    render: (row) => row.user.name ?? row.user.email,
+    width: 170,
+    render: (row) => <SenderCell name={row.user.name ?? row.user.email} />,
   },
   {
     key: "createdAt",
     label: "Created",
     isSortable: true,
-    minWidth: 120,
+    width: 120,
     render: (row) => <CreatedCell createdAt={row.createdAt} />,
-  },
-  {
-    key: "actions",
-    label: "Actions",
-    isNumber: true,
-    render: (row) =>
-      (!row.deletedAt || isDocumentCompleted(row.status)) && <DocumentsTableActions row={row} />,
   },
 ];

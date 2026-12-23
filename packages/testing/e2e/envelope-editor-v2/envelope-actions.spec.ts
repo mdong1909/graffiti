@@ -1,10 +1,8 @@
 import { db } from "@db/client";
 import { documentAuditLogs, envelopes } from "@db/schema/index";
-import { seedDraftDocument } from "@db/seed/documents";
-import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import { DocumentStatus, EnvelopeType, RecipientRole } from "@graffiti/shared/records/enums.ts";
-import { and, desc, eq, ne } from "drizzle-orm";
+import { DocumentStatus, RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { and, desc, eq } from "drizzle-orm";
 
 import { apiSeedPendingDocument } from "../fixtures/api-seeds";
 import { apiSignin } from "../fixtures/authentication";
@@ -168,133 +166,6 @@ test.describe("document editor", () => {
     expect(auditLog).not.toBeUndefined();
     expect((auditLog!.data as Record<string, unknown>).isResending).toBe(true);
     expect((auditLog!.data as Record<string, unknown>).recipientEmail).toBe(recipientEmail);
-  });
-
-  test("duplicate document", async ({ page }) => {
-    const surface = await openDocumentEnvelopeEditor(page);
-
-    // Click the "Duplicate Document" sidebar action.
-    await page.locator('button[title="Duplicate Envelope"]').click();
-
-    // The duplicate dialog should appear.
-    await expect(page.getByRole("heading", { name: "Duplicate Document" })).toBeVisible();
-
-    // Click "Duplicate".
-    await page.getByRole("dialog").getByRole("button", { name: "Duplicate", exact: true }).click();
-
-    // The page should have navigated to the new document's edit page.
-    await expect(page).toHaveURL(
-      (url) => url.pathname.endsWith("/edit") && !url.pathname.includes(surface.envelopeId),
-    );
-
-    // Verify a new envelope was created in the database.
-    const foundEnvelopes = await db.query.envelopes.findMany({
-      where: and(
-        eq(envelopes.userId, surface.userId),
-        eq(envelopes.teamId, surface.teamId),
-        eq(envelopes.type, "DOCUMENT"),
-      ),
-    });
-
-    // Should have original + duplicate.
-    expect(foundEnvelopes.length).toBeGreaterThanOrEqual(2);
-  });
-
-  test("duplicate document without recipients excludes recipients and fields", async ({ page }) => {
-    const { user, team } = await seedUser();
-
-    // Seed a draft document that has a recipient with a field.
-    const document = await seedDraftDocument(user, team.id, ["signer@test.graffiti.test"], {
-      key: `dup-exclude-recipients-${Date.now()}`,
-    });
-
-    await apiSignin({
-      page,
-      email: user.email,
-      redirectPath: `/esignature/${document.id}/edit`,
-    });
-
-    await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
-
-    // Open the duplicate dialog.
-    await page.locator('button[title="Duplicate Envelope"]').click();
-    await expect(page.getByRole("heading", { name: "Duplicate Document" })).toBeVisible();
-
-    // Uncheck "Include Recipients" — this also disables and unchecks "Include Fields".
-    await page.getByLabel("Include Recipients").click();
-    await expect(page.getByLabel("Include Fields")).toBeDisabled();
-
-    // Duplicate.
-    await page.getByRole("dialog").getByRole("button", { name: "Duplicate", exact: true }).click();
-    await expect(page).toHaveURL(
-      (url) => url.pathname.endsWith("/edit") && !url.pathname.includes(document.id),
-    );
-
-    // The duplicate should have neither recipients nor fields.
-    const duplicate = assertFound(
-      await db.query.envelopes.findFirst({
-        where: and(
-          eq(envelopes.teamId, team.id),
-          eq(envelopes.type, EnvelopeType.DOCUMENT),
-          ne(envelopes.id, document.id),
-        ),
-        orderBy: desc(envelopes.createdAt),
-        with: { recipients: true, fields: true },
-      }),
-      "envelope",
-    );
-
-    expect(duplicate.recipients).toHaveLength(0);
-    expect(duplicate.fields).toHaveLength(0);
-  });
-
-  test("duplicate document without fields keeps recipients but excludes fields", async ({
-    page,
-  }) => {
-    const { user, team } = await seedUser();
-
-    // Seed a draft document that has a recipient with a field.
-    const document = await seedDraftDocument(user, team.id, ["signer@test.graffiti.test"], {
-      key: `dup-exclude-fields-${Date.now()}`,
-    });
-
-    await apiSignin({
-      page,
-      email: user.email,
-      redirectPath: `/esignature/${document.id}/edit`,
-    });
-
-    await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
-
-    // Open the duplicate dialog.
-    await page.locator('button[title="Duplicate Envelope"]').click();
-    await expect(page.getByRole("heading", { name: "Duplicate Document" })).toBeVisible();
-
-    // Uncheck only "Include Fields" (recipients stay included).
-    await page.getByLabel("Include Fields").click();
-
-    // Duplicate.
-    await page.getByRole("dialog").getByRole("button", { name: "Duplicate", exact: true }).click();
-    await expect(page).toHaveURL(
-      (url) => url.pathname.endsWith("/edit") && !url.pathname.includes(document.id),
-    );
-
-    // The duplicate should keep the recipient but have no fields.
-    const duplicate = assertFound(
-      await db.query.envelopes.findFirst({
-        where: and(
-          eq(envelopes.teamId, team.id),
-          eq(envelopes.type, EnvelopeType.DOCUMENT),
-          ne(envelopes.id, document.id),
-        ),
-        orderBy: desc(envelopes.createdAt),
-        with: { recipients: true, fields: true },
-      }),
-      "envelope",
-    );
-
-    expect(duplicate.recipients).toHaveLength(1);
-    expect(duplicate.fields).toHaveLength(0);
   });
 
   test("download PDF dialog shows envelope items", async ({ page }) => {

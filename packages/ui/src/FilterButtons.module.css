@@ -1,0 +1,58 @@
+/* On a phone both rows join the toolbar around them, so the filters get its full width, not just what
+   the button beside the dates leaves. */
+.root {
+  display: contents;
+}
+
+.dates {
+  display: flex;
+  flex: 1;
+
+  & > * {
+    flex: 1;
+  }
+}
+
+.filters {
+  display: flex;
+  flex-basis: 100%;
+  order: 1;
+  gap: 8px;
+  min-width: 0;
+}
+
+@media (min-width: 48em) {
+  .root {
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .dates {
+    flex: none;
+    order: 1;
+  }
+
+  .filters {
+    flex-basis: auto;
+    order: 0;
+  }
+}
+
+/* One row however much is picked: a long name is cut short. */
+.button {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.button:not([data-picked]) {
+  border-style: dashed;
+}
+
+.count {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}

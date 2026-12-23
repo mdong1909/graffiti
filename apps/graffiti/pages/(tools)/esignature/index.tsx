@@ -3,29 +3,29 @@ import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
-import { Button, Stack, VisuallyHidden } from "@mantine/core";
-import { XIcon } from "@phosphor-icons/react";
+import { Stack, VisuallyHidden } from "@mantine/core";
 import { useDeferredValue, useEffect, useState } from "react";
 import { useListView, useRefetch, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 
+import { useSession } from "~/client/auth/session";
 import type { RowSelectionState } from "~/client/ui/data-table";
 
 import { AppFatePage } from "../../../src/client/fate/app-fate-page";
 import { useCurrentTeam } from "../../../src/client/team/team-provider";
+import type { DocumentAction } from "../../../src/tools/esignature/documents/document-actions";
+import { getDocumentActions } from "../../../src/tools/esignature/documents/document-actions";
+import { EnvelopeDeleteDialog } from "../../../src/tools/esignature/documents/envelope-delete-dialog";
 import { EnvelopeScreenRefreshProvider } from "../../../src/tools/esignature/documents/envelope-screen-refresh";
 import { LeftSignersNotice } from "../../../src/tools/esignature/documents/left-signers-notice";
-import { DocumentSearch } from "../../../src/tools/esignature/documents/list/document-search";
+import { DocumentsFilters } from "../../../src/tools/esignature/documents/list/documents-filters";
 import {
   applyDocumentsSearchParams,
   parseDocumentsSearchParams,
   useDocumentsSearchParams,
 } from "../../../src/tools/esignature/documents/list/documents-search-params";
 import { DocumentsTable } from "../../../src/tools/esignature/documents/list/documents-table";
-import { DocumentsTablePeriodFilter } from "../../../src/tools/esignature/documents/list/documents-table-period-filter";
-import { DocumentsTableSenderFilter } from "../../../src/tools/esignature/documents/list/documents-table-sender-filter";
-import { DocumentsTableStatusFilter } from "../../../src/tools/esignature/documents/list/documents-table-status-filter";
 import { EnvelopePageDropZone } from "../../../src/tools/esignature/documents/list/envelope-page-drop-zone";
 import { EnvelopeUploadButton } from "../../../src/tools/esignature/documents/list/envelope-upload-button";
 import { EnvelopesBulkCancelDialog } from "../../../src/tools/esignature/documents/list/envelopes-bulk-cancel-dialog";
@@ -67,6 +67,7 @@ export default function DocumentsPage(page: Props) {
 }
 
 const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
+  const { user } = useSession();
   const team = useCurrentTeam();
   const canSend = hasPermission(team.currentTeamRole, "esignature.send");
   const upload = useEnvelopeUpload(EnvelopeType.DOCUMENT);
@@ -83,10 +84,11 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
   const [isBulkDeleteDialogOpen, setIsBulkDeleteDialogOpen] = useState(false);
   const [isBulkDownloadDialogOpen, setIsBulkDownloadDialogOpen] = useState(false);
   const [isBulkCancelDialogOpen, setIsBulkCancelDialogOpen] = useState(false);
+  const [isHideDialogOpen, setIsHideDialogOpen] = useState(false);
 
   const selectedEnvelopeIds = Object.keys(rowSelection).filter((id) => rowSelection[id]);
 
-  const [findDocumentSearchParams, setFindDocumentSearchParams] = useDocumentsSearchParams();
+  const [findDocumentSearchParams] = useDocumentsSearchParams();
 
   // The table keeps showing the last page while the next one loads, as it did with tRPC's placeholder data.
   const deferredQueryString = useDeferredValue(
@@ -143,7 +145,7 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
     });
   }, [data?.data, rowSelection, setEnvelopeMetaCache]);
 
-  const selectedEnvelopesForDownload = selectedEnvelopeIds
+  const selectedEnvelopes = selectedEnvelopeIds
     .map((id): EnvelopeBulkDownloadItem | null => {
       const meta = envelopeMetaCache[id];
 
@@ -159,21 +161,21 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
     })
     .filter((item): item is EnvelopeBulkDownloadItem => item !== null);
 
-  const hasActiveFilters = Boolean(
-    (findDocumentSearchParams.status &&
-      findDocumentSearchParams.status !== ExtendedDocumentStatus.ALL) ||
-    findDocumentSearchParams.senderIds?.length ||
-    findDocumentSearchParams.period,
-  );
+  const canAnySelected = (action: DocumentAction) =>
+    selectedEnvelopes.some(({ status }) => isOffered(status, action, canSend));
 
-  const onResetFilters = () => {
-    void setFindDocumentSearchParams({
-      status: null,
-      senderIds: null,
-      period: null,
-      page: null,
-    });
-  };
+  // Another estate's document has no page here to hide it from, only its signing link. This estate's documents
+  // are in everyone's list, so they can't be hidden.
+  const hideable =
+    selectedEnvelopeIds.length === 1
+      ? data?.data.find(
+          (row) =>
+            row.envelopeId === selectedEnvelopeIds[0] &&
+            row.team.id !== team.id &&
+            row.user.id !== user.id &&
+            row.recipients.some(({ email }) => email === user.email),
+        )
+      : undefined;
 
   return (
     <EnvelopeScreenRefreshProvider refresh={refetch}>
@@ -183,29 +185,7 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
           <VisuallyHidden component="h1">Documents</VisuallyHidden>
 
           <div className={classes.toolbar}>
-            <div className={classes.search}>
-              <DocumentSearch />
-            </div>
-
-            <div className={classes.filters}>
-              <DocumentsTableStatusFilter stats={stats} />
-
-              <DocumentsTableSenderFilter />
-
-              <DocumentsTablePeriodFilter />
-
-              {hasActiveFilters && (
-                <Button
-                  variant="subtle"
-                  color="gray"
-                  className={classes.resetButton}
-                  onClick={onResetFilters}
-                >
-                  Reset
-                  <XIcon size={24} className={classes.resetIcon} />
-                </Button>
-              )}
-            </div>
+            <DocumentsFilters stats={stats} />
 
             {canSend && <EnvelopeUploadButton type={EnvelopeType.DOCUMENT} upload={upload} />}
           </div>
@@ -222,9 +202,18 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
             selectionBar={
               <EnvelopesTableBulkActionBar
                 selectedCount={selectedEnvelopeIds.length}
-                onDownloadClick={() => setIsBulkDownloadDialogOpen(true)}
-                onDeleteClick={canSend ? () => setIsBulkDeleteDialogOpen(true) : undefined}
-                onCancelClick={canSend ? () => setIsBulkCancelDialogOpen(true) : undefined}
+                onDownloadClick={
+                  canAnySelected("download") ? () => setIsBulkDownloadDialogOpen(true) : undefined
+                }
+                onDeleteClick={
+                  canAnySelected("delete") ? () => setIsBulkDeleteDialogOpen(true) : undefined
+                }
+                onCancelClick={
+                  canAnySelected("cancel") && !hideable
+                    ? () => setIsBulkCancelDialogOpen(true)
+                    : undefined
+                }
+                onHideClick={hideable ? () => setIsHideDialogOpen(true) : undefined}
                 onClearSelection={() => setRowSelection({})}
               />
             }
@@ -232,7 +221,9 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
         </Stack>
 
         <EnvelopesBulkDownloadDialog
-          envelopes={selectedEnvelopesForDownload}
+          envelopes={selectedEnvelopes.filter(({ status }) =>
+            isOffered(status, "download", canSend),
+          )}
           open={isBulkDownloadDialogOpen}
           onOpenChange={setIsBulkDownloadDialogOpen}
           onSuccess={(successfulEnvelopeIds) => {
@@ -245,6 +236,22 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
             });
           }}
         />
+
+        {hideable && (
+          <EnvelopeDeleteDialog
+            id={hideable.envelopeId}
+            type={EnvelopeType.DOCUMENT}
+            title={hideable.title}
+            canManageDocument={false}
+            open={isHideDialogOpen}
+            onOpenChange={setIsHideDialogOpen}
+            onDelete={async () => {
+              await refetch();
+              setIsHideDialogOpen(false);
+              setRowSelection({});
+            }}
+          />
+        )}
 
         <EnvelopesBulkDeleteDialog
           envelopeIds={selectedEnvelopeIds}
@@ -264,3 +271,6 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
     </EnvelopeScreenRefreshProvider>
   );
 };
+
+const isOffered = (status: DocumentStatus, action: DocumentAction, canManage: boolean) =>
+  getDocumentActions({ status, canManage }).includes(action);

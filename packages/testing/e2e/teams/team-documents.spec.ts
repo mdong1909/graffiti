@@ -4,6 +4,7 @@ import { apiSignin, apiSignout } from "../fixtures/authentication";
 import {
   checkDocumentCounts,
   checkDocumentTabCount,
+  openDocument,
   toggleDocumentSenderFilter,
 } from "../fixtures/documents";
 import { clickDropdownMenuItem, expectStatusTextToBeVisible } from "../fixtures/generic";
@@ -42,9 +43,9 @@ test("[TEAMS]: resend pending team document", async ({ page }) => {
     redirectPath: "/esignature?status=PENDING",
   });
 
-  await page.locator("tbody").getByRole("button", { name: "Resend" }).first().click();
+  await clickDropdownMenuItem(page, await openDocument(page, "Pending"), "Resend");
 
-  await page.getByLabel("test.graffiti.test").first().click();
+  await page.getByRole("dialog").getByLabel("test.graffiti.test").first().click();
   await page.getByRole("button", { name: "Send reminder" }).click();
 
   await expectStatusTextToBeVisible(page, "Document resent");
@@ -59,11 +60,10 @@ test("[TEAMS]: delete draft team document", async ({ page }) => {
     redirectPath: "/esignature?status=DRAFT",
   });
 
-  const actionBtn = page.getByRole("button", { name: /^More for / }).first();
-  await expect(actionBtn).toBeVisible();
-  await clickDropdownMenuItem(page, actionBtn, "Delete");
+  await clickDropdownMenuItem(page, await openDocument(page, "Draft"), "Delete");
 
   await page.getByRole("button", { name: "Delete" }).click();
+  await expect(page).toHaveURL("/esignature");
 
   await checkDocumentTabCount(page, "Draft", 1);
 
@@ -83,4 +83,23 @@ test("[TEAMS]: delete draft team document", async ({ page }) => {
 
     await apiSignout({ page });
   }
+});
+
+test("[TEAMS]: a filter on a sender who isn't in the team any more can be cleared", async ({
+  page,
+}) => {
+  const { teamOwner } = await seedTeamDocuments();
+
+  await apiSignin({
+    page,
+    email: teamOwner.email,
+    redirectPath: "/esignature?senderIds=999999999",
+  });
+
+  await page.getByRole("button", { name: "Sender: 1 picked" }).click();
+  await page.getByRole("menuitem", { name: "Clear" }).click();
+
+  await expect(page).not.toHaveURL(/senderIds=\d/);
+  await expect(page.getByRole("button", { name: "Sender: 1 picked" })).toHaveCount(0);
+  await checkDocumentTabCount(page, "All", 5);
 });

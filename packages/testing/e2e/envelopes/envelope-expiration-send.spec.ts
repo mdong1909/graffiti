@@ -17,6 +17,8 @@ import {
   apiTeamId,
 } from "../fixtures/api-seeds";
 import { apiSignin } from "../fixtures/authentication";
+import { openDocument } from "../fixtures/documents";
+import { clickDropdownMenuItem } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 
 const examplePdf = fs.readFileSync(
@@ -250,10 +252,10 @@ test("[ENVELOPE_EXPIRATION]: resending refreshes expiresAt", async ({ page }) =>
     redirectPath: "/esignature?status=PENDING",
   });
 
-  await page.locator("tbody").getByRole("button", { name: "Resend" }).first().click();
+  await clickDropdownMenuItem(page, await openDocument(page, "Pending"), "Resend");
 
   // Select the recipient and send.
-  await page.getByLabel("test.graffiti.test").first().click();
+  await page.getByRole("dialog").getByLabel("test.graffiti.test").first().click();
   await page.getByRole("button", { name: "Send reminder" }).click();
 
   await expect(page.getByText("Document resent", { exact: true })).toBeVisible({

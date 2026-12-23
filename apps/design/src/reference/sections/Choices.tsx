@@ -33,6 +33,7 @@ import type { Icon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
+import { FilterButtonsEntry } from "./FilterButtonsEntry.tsx";
 import { ListFiltersEntry } from "./ListFiltersEntry.tsx";
 import { ListHeaderEntry } from "./ListHeaderEntry.tsx";
 import { SettingChoices } from "./SettingChoices.tsx";
@@ -59,6 +60,7 @@ export function Choices() {
           "TimeWindow",
           "FilterMenu",
           "ListFilters",
+          "FilterButtons",
           "ListHeader",
         ]}
       />
@@ -168,6 +170,8 @@ export function Choices() {
       </Entry>
 
       <ListFiltersEntry />
+
+      <FilterButtonsEntry />
 
       <ListHeaderEntry />
     </Stack>

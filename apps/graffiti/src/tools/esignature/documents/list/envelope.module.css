@@ -1,19 +1,7 @@
 @layer app {
-  /* On a phone the button sits beside the search, above the filters. */
-  .uploadButton {
-    order: 1;
-  }
-
   .uploadNote {
     display: flex;
     justify-content: flex-end;
-    order: 3;
     flex-basis: 100%;
-  }
-
-  @media (min-width: 768px) {
-    .uploadButton {
-      order: 2;
-    }
   }
 }

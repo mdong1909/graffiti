@@ -31,7 +31,13 @@ export const SketchList = ({ tool }: { tool: Tool }) => {
         }
 
         const { name, href, sketch } = first;
-        const status = SKETCH_STATUSES[sketch.status];
+        // Where the question stands: the picked one, else an idea rather than the app's own version.
+        const { status: standing } = (
+          alternatives.find((each) => each.sketch.status === "approved") ??
+          alternatives.find((each) => each.sketch.status !== "mirror") ??
+          first
+        ).sketch;
+        const status = SKETCH_STATUSES[standing];
 
         return (
           <ListRow

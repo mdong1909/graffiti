@@ -7,7 +7,11 @@ import { DocumentStatus, SigningStatus } from "@graffiti/shared/records/enums.ts
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
-import { checkDocumentTabCount } from "../fixtures/documents";
+import {
+  checkDocumentTabCount,
+  openDocument,
+  selectDocumentStatusFilter,
+} from "../fixtures/documents";
 import { expect, test } from "../fixtures/test";
 
 test.describe.configure({
@@ -15,39 +19,36 @@ test.describe.configure({
 });
 
 test.describe("Find Documents UI - Personal Context", () => {
-  test("search resets the page and stays active when paginating", async ({ page }) => {
+  test("a filter resets the page and stays active when paginating", async ({ page }) => {
     const { user: owner, team } = await seedUser();
 
     await seedDraftDocument(owner, team.id, [], {
-      createDocumentOptions: { title: "Quarterly Report 2023" },
+      createDocumentOptions: { title: "Draft one" },
     });
     await seedDraftDocument(owner, team.id, [], {
-      createDocumentOptions: { title: "Quarterly Report 2024" },
+      createDocumentOptions: { title: "Draft two" },
     });
-    await seedDraftDocument(owner, team.id, [], {
-      createDocumentOptions: { title: "Annual Budget Plan" },
+    await seedPendingDocument(owner, team.id, ["signer@test.graffiti.test"], {
+      createDocumentOptions: { title: "Sent" },
     });
 
-    // Start on a page that would be empty once the search narrows the results.
+    // Start on a page that would be empty once the filter narrows the results.
     await apiSignin({
       page,
       email: owner.email,
       redirectPath: "/esignature?page=3&perPage=1",
     });
 
-    await page.getByPlaceholder("Search documents...").fill("Quarterly");
-    await page.waitForURL(
-      (url) => url.searchParams.get("query") === "Quarterly" && !url.searchParams.has("page"),
-    );
-
-    await expect(page.getByRole("link", { name: "Quarterly Report 2024" })).toBeVisible();
+    await selectDocumentStatusFilter(page, "Draft");
+    await expect(page).not.toHaveURL(/page=3/);
+    await expect(page.getByRole("button", { name: "Status: Draft" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Draft two" })).toBeVisible();
 
     await page.getByRole("button", { name: "Next page" }).click();
     await expect(page).toHaveURL(
-      (url) =>
-        url.searchParams.get("page") === "2" && url.searchParams.get("query") === "Quarterly",
+      (url) => url.searchParams.get("page") === "2" && url.searchParams.get("status") === "DRAFT",
     );
-    await expect(page.getByRole("link", { name: "Quarterly Report 2023" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Draft one" })).toBeVisible();
   });
 });
 
@@ -86,6 +87,37 @@ test.describe("Find Documents UI - Sorting", () => {
     await page.reload();
     await expect(firstRow).toContainText("Middle 9");
     await expect(titleHeading).toHaveAttribute("aria-sort", "descending");
+  });
+});
+
+test.describe("Find Documents UI - Table", () => {
+  test("keeps every column's width when a title is very long", async ({ page }) => {
+    const { user, team } = await seedUser();
+
+    await seedDraftDocument(user, team.id, [], {
+      createDocumentOptions: { title: "Lift contract" },
+    });
+
+    await apiSignin({
+      page,
+      email: user.email,
+      redirectPath: "/esignature",
+    });
+
+    const headings = page.getByRole("columnheader");
+    const getWidths = () =>
+      headings.evaluateAll((cells) => cells.map((cell) => cell.getBoundingClientRect().width));
+
+    await expect(page.getByRole("link", { name: "Lift contract" })).toBeVisible();
+    const widths = await getWidths();
+
+    await seedDraftDocument(user, team.id, [], {
+      createDocumentOptions: { title: "Maintenance agreement ".repeat(20).trim() },
+    });
+    await page.reload();
+
+    await expect(page.getByRole("link", { name: /^Maintenance agreement/ })).toBeVisible();
+    expect(await getWidths()).toEqual(widths);
   });
 });
 
@@ -231,9 +263,7 @@ test.describe("Find Documents UI - Rejected and Expired Tabs", () => {
     await checkDocumentTabCount(page, "Expired", 0);
   });
 
-  test("expired recipients are not offered a sign action in the documents table", async ({
-    page,
-  }) => {
+  test("expired recipients are not offered a sign action on the document", async ({ page }) => {
     const { user: owner, team } = await seedUser();
 
     const expiredDoc = await seedPendingDocument(owner, team.id, [owner], {
@@ -254,12 +284,12 @@ test.describe("Find Documents UI - Rejected and Expired Tabs", () => {
       redirectPath: "/esignature",
     });
 
-    const expiredRow = page.getByRole("row").filter({ hasText: "Self Expired Doc" });
-    const activeRow = page.getByRole("row").filter({ hasText: "Self Active Doc" });
+    await openDocument(page, "Self Expired Doc");
+    await expect(page.getByRole("link", { name: "Sign", exact: true })).toHaveCount(0);
 
-    await expect(expiredRow.getByRole("button", { name: "Expired", exact: true })).toBeDisabled();
-    await expect(expiredRow.getByRole("link", { name: "Sign", exact: true })).toHaveCount(0);
-    await expect(activeRow.getByRole("link", { name: "Sign", exact: true })).toBeVisible();
+    await page.goto("/esignature");
+    await openDocument(page, "Self Active Doc");
+    await expect(page.getByRole("link", { name: "Sign", exact: true })).toBeVisible();
   });
 });
 

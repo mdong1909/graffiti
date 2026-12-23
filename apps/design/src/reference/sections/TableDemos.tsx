@@ -26,6 +26,7 @@ const NAME: TableColumn<Contract> = {
   key: "title",
   label: "Contract",
   isSortable: true,
+  minWidth: 220,
   render: (contract) => (
     <>
       <Text size="sm" fw={500}>
@@ -50,7 +51,7 @@ const SHORT_NAME: TableColumn<Contract> = {
 const STATUS: TableColumn<Contract> = {
   key: "status",
   label: "Status",
-  minWidth: 140,
+  width: 140,
   render: ({ status }) => (
     <Badge tone={CONTRACT_STATUSES[status].tone} size="xs">
       {CONTRACT_STATUSES[status].label}
@@ -62,6 +63,7 @@ const ENDS: TableColumn<Contract> = {
   key: "endsOn",
   label: "Ends",
   isSortable: true,
+  width: 130,
   render: (contract) => formatDate(contract.endsOn),
 };
 
@@ -70,6 +72,7 @@ const YEARLY: TableColumn<Contract> = {
   label: "A year",
   isNumber: true,
   isSortable: true,
+  width: 130,
   render: (contract) => formatMoney(contract.yearly),
 };
 

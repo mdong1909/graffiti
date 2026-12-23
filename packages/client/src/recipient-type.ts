@@ -17,6 +17,13 @@ export enum RecipientStatusType {
   REJECTED = "rejected",
 }
 
+/**
+ * How far someone's avatar shows them. Someone in CC has nothing to sign and is stored as signed, so
+ * theirs stays plain rather than look like a signature.
+ */
+export const getRecipientAvatarStatus = (recipient: RecipientForType) =>
+  recipient.role === RecipientRole.CC ? RecipientStatusType.UNSIGNED : getRecipientType(recipient);
+
 export const getRecipientType = (
   recipient: RecipientForType,
   distributionMethod: DocumentDistributionMethod = DocumentDistributionMethod.EMAIL,

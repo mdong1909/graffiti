@@ -1,4 +1,3 @@
-import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { Anchor, Button, Text } from "@mantine/core";
 import { FileXIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
@@ -35,6 +34,10 @@ const SigningPageContent = ({ data }: { data: SigningPayload }) => {
     return <DocumentSigningAuthPageView reason={data.reason} />;
   }
 
+  if ("cancelledTitle" in data && data.cancelledTitle !== undefined) {
+    return <CancelledPage title={data.cancelledTitle} />;
+  }
+
   if (data.isPasskeyNeeded) {
     return <PasskeyNeededPage />;
   }
@@ -59,34 +62,8 @@ const SigningPageContent = ({ data }: { data: SigningPayload }) => {
 
   const { envelope, recipient } = data.envelopeForSigning;
 
-  if (envelope.deletedAt || envelope.status === DocumentStatus.REJECTED) {
-    return (
-      <StatusPage
-        icon={FileXIcon}
-        eyebrow={<SigningDocumentName title={envelope.title} />}
-        title="Document Cancelled"
-        actions={
-          user && (
-            <Button size="xs" component={Link} href="/">
-              Go Back Home
-            </Button>
-          )
-        }
-        footer={
-          !user && (
-            <Text size="xs" c="dimmed">
-              Want to send slick signing links like this one?{" "}
-              <Anchor component={Link} href="/" inherit>
-                Check out Graffiti
-              </Anchor>
-              .
-            </Text>
-          )
-        }
-      >
-        This document has been cancelled by the owner and is no longer available to sign.
-      </StatusPage>
-    );
+  if (envelope.deletedAt) {
+    return <CancelledPage title={envelope.title} />;
   }
 
   // Someone who signs with their account is known to be the recipient, whichever email the document was sent to.
@@ -111,5 +88,38 @@ const SigningPageContent = ({ data }: { data: SigningPayload }) => {
         <DocumentSigningPageViewV2 />
       </EnvelopeRenderProvider>
     </EnvelopeSigningProvider>
+  );
+};
+
+const CancelledPage = ({ title }: { title: string }) => {
+  const { sessionData } = useOptionalSession();
+  const user = sessionData?.user;
+
+  return (
+    <StatusPage
+      icon={FileXIcon}
+      eyebrow={<SigningDocumentName title={title} />}
+      title="Document Cancelled"
+      actions={
+        user && (
+          <Button size="xs" component={Link} href="/">
+            Go Back Home
+          </Button>
+        )
+      }
+      footer={
+        !user && (
+          <Text size="xs" c="dimmed">
+            Want to send slick signing links like this one?{" "}
+            <Anchor component={Link} href="/" inherit>
+              Check out Graffiti
+            </Anchor>
+            .
+          </Text>
+        )
+      }
+    >
+      This document has been cancelled by the owner and is no longer available to sign.
+    </StatusPage>
   );
 };

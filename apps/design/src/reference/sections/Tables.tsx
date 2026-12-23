@@ -111,11 +111,12 @@ export function Tables() {
         props={[
           [
             "columns",
-            "each with a label and render; isNumber lines up on the right, isSortable sorts by its heading",
+            "each with a label and render; isNumber lines up on the right, isSortable sorts by its heading; width keeps it that wide whatever it holds, cutting what doesn’t fit, on all but the one that takes the rest",
           ],
           ["sort, onSortChange", "the column it’s sorted by, and which way"],
           ["selectedIds, onSelectedChange", "adds a checkbox to each row"],
           ["openId, onOpen", "a row opens its RowDetails"],
+          ["isLinked", "a click anywhere on a row follows the link in its first column"],
           ["footer", "an EmptyNote, a SelectionBar, then TablePages"],
         ]}
         insteadOf="a Table with sorting and checkboxes of its own"

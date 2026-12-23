@@ -39,6 +39,11 @@
   font-weight: 500;
 }
 
+.table[data-fixed] tr > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .number {
   font-variant-numeric: tabular-nums;
   text-align: right;

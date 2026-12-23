@@ -7,9 +7,9 @@ import { toHref } from "~/client/url/href";
 import { DOCUMENT_SORT_KEYS, SORT_DIRECTIONS } from "../document-sort";
 import type { DocumentSortKey, SortDirection } from "../document-sort";
 
-export const DOCUMENTS_PERIOD_VALUES = ["7d", "14d", "30d"] as const;
+const DOCUMENTS_PERIOD_VALUES = ["7d", "14d", "30d"] as const;
 
-type DocumentsPeriod = (typeof DOCUMENTS_PERIOD_VALUES)[number];
+export type DocumentsPeriod = (typeof DOCUMENTS_PERIOD_VALUES)[number];
 
 export type DocumentsSearchParams = {
   status: ExtendedDocumentStatus | null;
@@ -17,7 +17,6 @@ export type DocumentsSearchParams = {
   senderIds: Array<number> | null;
   page: number | null;
   perPage: number | null;
-  query: string | null;
   sortBy: DocumentSortKey | null;
   sortDirection: SortDirection | null;
 };
@@ -54,7 +53,6 @@ export const parseDocumentsSearchParams = (
     senderIds: parsedSenderIds.length > 0 ? parsedSenderIds : null,
     page: parseInteger(searchParams.get("page")),
     perPage: parseInteger(searchParams.get("perPage")),
-    query: searchParams.get("query") || null,
     sortBy: DOCUMENT_SORT_KEYS.find((value) => value === sortBy) ?? null,
     sortDirection: SORT_DIRECTIONS.find((value) => value === sortDirection) ?? null,
   };

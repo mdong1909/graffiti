@@ -488,7 +488,6 @@ const documentsPageType = fateType<DocumentsPageRecord>({
 
         const {
           teamId,
-          query,
           page,
           perPage,
           status,
@@ -505,7 +504,6 @@ const documentsPageType = fateType<DocumentsPageRecord>({
             userId: viewer.id,
             teamId,
             period,
-            search: query,
             folderId,
             includeAllFolders,
             senderIds,
@@ -513,7 +511,6 @@ const documentsPageType = fateType<DocumentsPageRecord>({
           findDocuments({
             userId: viewer.id,
             teamId,
-            query,
             page,
             perPage,
             status,

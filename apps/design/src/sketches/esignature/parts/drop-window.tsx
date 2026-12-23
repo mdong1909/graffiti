@@ -1,11 +1,10 @@
 import { useWindowFileDrop } from "@graffiti/client/upload/useWindowFileDrop.ts";
-import { ActionIcon, Group, SegmentedControl, Stack, Text } from "@mantine/core";
-import { FolderIcon, SignatureIcon, UploadSimpleIcon } from "@phosphor-icons/react";
+import { Group, SegmentedControl, Stack, Text } from "@mantine/core";
+import { FolderIcon, SignatureIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
-import { DocumentsTable } from "./documents-table";
-import { OutlinedAction } from "./outlined-action";
+import { DocumentsPage } from "./documents-page";
 
 import classes from "./drop-window.module.css";
 
@@ -77,12 +76,7 @@ export const DropWindow = ({ renderOver }: DropWindowProps) => {
             </span>
           </div>
           <div className={classes.content}>
-            <Group justify="flex-end" px={{ base: "md", sm: "xl" }} pt="md">
-              <ActionIcon size={36} color="accent" variant="filled" aria-label="Upload Document">
-                <UploadSimpleIcon size={18} />
-              </ActionIcon>
-            </Group>
-            <DocumentsTable renderActions={(document) => <OutlinedAction document={document} />} />
+            <DocumentsPage />
           </div>
         </div>
         {drop && renderOver(drop)}

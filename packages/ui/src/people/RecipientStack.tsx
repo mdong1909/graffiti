@@ -1,12 +1,11 @@
 import { useCopyToClipboard } from "@graffiti/client/hooks/use-copy-to-clipboard.ts";
-import { getRecipientType, RecipientStatusType } from "@graffiti/client/recipient-type.ts";
-import { getAppUrl } from "@graffiti/shared/constants/app.ts";
+import {
+  getRecipientAvatarStatus,
+  getRecipientType,
+  RecipientStatusType,
+} from "@graffiti/client/recipient-type.ts";
 import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/shared/constants/recipient-roles.ts";
-import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import type { TRecipientLite } from "@graffiti/shared/types/recipient.ts";
-import { OverlapStack } from "@graffiti/ui/OverlapStack";
-import { RecipientAvatar } from "@graffiti/ui/people/RecipientAvatar";
-import { TipPopover } from "@graffiti/ui/TipPopover";
 import { Text, UnstyledButton } from "@mantine/core";
 import {
   CheckCircleIcon,
@@ -18,22 +17,25 @@ import {
   XCircleIcon,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
-import { clsx } from "clsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import classes from "./stack-avatars-with-tooltip.module.css";
+import { OverlapStack } from "../OverlapStack.tsx";
+import { TipPopover } from "../TipPopover.tsx";
+import { RecipientAvatar } from "./RecipientAvatar.tsx";
 
-export type StackAvatarsWithTooltipProps = {
-  documentStatus: DocumentStatus;
-  recipients: Array<TRecipientLite>;
-  children?: React.ReactNode;
+import classes from "./RecipientStack.module.css";
+
+type RecipientStackProps = {
+  recipients: ReadonlyArray<StackRecipient>;
+  /**
+   * Their signing link, which their row in the list copies, or null for someone whose link can't be shown.
+   * Leave it out when nobody can sign any more.
+   */
+  getSigningLink?: (recipient: StackRecipient) => string | null;
 };
 
-export const StackAvatarsWithTooltip = ({
-  documentStatus,
-  recipients,
-  children,
-}: StackAvatarsWithTooltipProps) => {
+/** Who a document was sent to, as overlapping avatars that open a list of everyone under how far they've got. */
+export const RecipientStack = ({ recipients, getSigningLink }: RecipientStackProps) => {
   const sections = useMemo(() => {
     const groups = groupRecipientsByStatus(recipients);
 
@@ -42,8 +44,6 @@ export const StackAvatarsWithTooltip = ({
     );
   }, [recipients]);
 
-  const canCopySigningLink = documentStatus === DocumentStatus.PENDING;
-
   return (
     <TipPopover
       variant="card"
@@ -51,7 +51,7 @@ export const StackAvatarsWithTooltip = ({
         <>
           {sections.map((section) => (
             <div key={section.type} className={classes.section}>
-              <div className={clsx(classes.sectionHeading, section.className)}>
+              <div className={`${classes.sectionHeading} ${section.className}`}>
                 <section.icon size={14} className={classes.sectionIcon} strokeWidth={2} />
                 <span>{section.label}</span>
                 <span>{section.recipients.length}</span>
@@ -62,9 +62,7 @@ export const StackAvatarsWithTooltip = ({
                   <RecipientRow
                     key={recipient.id}
                     recipient={recipient}
-                    signingToken={
-                      canCopySigningLink && section.hasSigningLink ? recipient.token : null
-                    }
+                    signingLink={(section.hasSigningLink && getSigningLink?.(recipient)) || null}
                   />
                 ))}
               </div>
@@ -74,18 +72,23 @@ export const StackAvatarsWithTooltip = ({
       }
     >
       <UnstyledButton aria-label="Recipients">
-        {children || <RecipientAvatarStack recipients={recipients} />}
+        <RecipientAvatarStack recipients={recipients} />
       </UnstyledButton>
     </TipPopover>
   );
 };
 
+export type StackRecipient = Pick<
+  TRecipientLite,
+  "id" | "name" | "email" | "role" | "signingStatus" | "readStatus" | "sendStatus"
+>;
+
 type RecipientRowProps = {
-  recipient: TRecipientLite;
-  signingToken: string | null;
+  recipient: StackRecipient;
+  signingLink: string | null;
 };
 
-const RecipientRow = ({ recipient, signingToken }: RecipientRowProps) => {
+const RecipientRow = ({ recipient, signingLink }: RecipientRowProps) => {
   const [, copy] = useCopyToClipboard();
 
   const [isCopied, setIsCopied] = useState(false);
@@ -94,11 +97,11 @@ const RecipientRow = ({ recipient, signingToken }: RecipientRowProps) => {
   useEffect(() => () => clearTimeout(copiedTimeoutRef.current ?? undefined), []);
 
   const onCopySigningLink = () => {
-    if (!signingToken) {
+    if (!signingLink) {
       return;
     }
 
-    void copy(`${getAppUrl()}/sign/${signingToken}`).then(() => {
+    void copy(signingLink).then(() => {
       setIsCopied(true);
 
       clearTimeout(copiedTimeoutRef.current ?? undefined);
@@ -110,7 +113,7 @@ const RecipientRow = ({ recipient, signingToken }: RecipientRowProps) => {
     <>
       <RecipientAvatar
         recipient={recipient}
-        status={getRecipientType(recipient)}
+        status={getRecipientAvatarStatus(recipient)}
         size={AVATAR_SIZE}
       />
 
@@ -125,14 +128,14 @@ const RecipientRow = ({ recipient, signingToken }: RecipientRowProps) => {
     </>
   );
 
-  if (!signingToken) {
+  if (!signingLink) {
     return <div className={classes.row}>{content}</div>;
   }
 
   return (
     <button
       type="button"
-      className={clsx(classes.row, classes.copyRow)}
+      className={`${classes.row} ${classes.copyRow}`}
       title="Click to copy signing link for sending to recipient"
       onClick={onCopySigningLink}
     >
@@ -147,9 +150,9 @@ const RecipientRow = ({ recipient, signingToken }: RecipientRowProps) => {
   );
 };
 
-const RecipientAvatarStack = ({ recipients }: { recipients: Array<TRecipientLite> }) => {
+const RecipientAvatarStack = ({ recipients }: { recipients: ReadonlyArray<StackRecipient> }) => {
   const sortedRecipients = useMemo(() => {
-    const byId = (a: TRecipientLite, b: TRecipientLite) => a.id - b.id;
+    const byId = (a: StackRecipient, b: StackRecipient) => a.id - b.id;
 
     const rejected = recipients.filter((r) => getRecipientType(r) === RecipientStatusType.REJECTED);
     const others = recipients.filter((r) => getRecipientType(r) !== RecipientStatusType.REJECTED);
@@ -169,7 +172,7 @@ const RecipientAvatarStack = ({ recipients }: { recipients: Array<TRecipientLite
         mark: (
           <RecipientAvatar
             recipient={recipient}
-            status={getRecipientType(recipient)}
+            status={getRecipientAvatarStatus(recipient)}
             size={AVATAR_SIZE}
           />
         ),
@@ -178,8 +181,8 @@ const RecipientAvatarStack = ({ recipients }: { recipients: Array<TRecipientLite
   );
 };
 
-const groupRecipientsByStatus = (recipients: Array<TRecipientLite>) => {
-  const groups: Record<RecipientStatusType, Array<TRecipientLite>> = {
+const groupRecipientsByStatus = (recipients: ReadonlyArray<StackRecipient>) => {
+  const groups: Record<RecipientStatusType, Array<StackRecipient>> = {
     [RecipientStatusType.COMPLETED]: [],
     [RecipientStatusType.REJECTED]: [],
     [RecipientStatusType.WAITING]: [],
@@ -194,9 +197,9 @@ const groupRecipientsByStatus = (recipients: Array<TRecipientLite>) => {
   return groups;
 };
 
-const MAX_VISIBLE_AVATARS = 5;
+const MAX_VISIBLE_AVATARS = 4;
 
-const AVATAR_SIZE = 24;
+const AVATAR_SIZE = 28;
 
 const COPIED_INDICATOR_DURATION_MS = 2000;
 

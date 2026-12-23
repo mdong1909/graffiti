@@ -1,3 +1,4 @@
+import { SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { defineHandler } from "void";
 import type { InferProps } from "void";
 
@@ -47,5 +48,6 @@ export const loader = defineHandler(async (c) => {
   return {
     isDocumentAccessValid: true,
     truncatedTitle,
+    hasRejected: document.recipients[0]?.signingStatus === SigningStatus.REJECTED,
   } as const;
 });

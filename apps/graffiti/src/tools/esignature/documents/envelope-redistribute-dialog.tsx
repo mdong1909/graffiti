@@ -1,4 +1,4 @@
-import { getRecipientType } from "@graffiti/client/recipient-type.ts";
+import { getRecipientAvatarStatus } from "@graffiti/client/recipient-type.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { DocumentStatus, EnvelopeType, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { TEnvelope } from "@graffiti/shared/types/envelope.ts";
@@ -194,7 +194,7 @@ export const EnvelopeRedistributeDialog = ({
                             >
                               <RecipientAvatar
                                 recipient={recipient}
-                                status={getRecipientType(recipient)}
+                                status={getRecipientAvatarStatus(recipient)}
                               />
                               {recipient.email}
                             </span>

@@ -7,7 +7,7 @@ import {
 } from "@graffiti/shared/records/enums.ts";
 import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import type { SQL } from "drizzle-orm";
-import { and, count, eq, gte, ilike, inArray, isNull, ne, or } from "drizzle-orm";
+import { and, count, eq, gte, inArray, isNull, ne, or } from "drizzle-orm";
 import { DateTime } from "luxon";
 
 import { db } from "../../../../db/client";
@@ -20,7 +20,6 @@ export type GetStatsInput = {
   userId: number;
   teamId: number;
   period?: PeriodSelectorValue;
-  search?: string;
   folderId?: string;
   /**
    * Ignore `folderId` and return envelopes from every folder, including the root.
@@ -52,7 +51,6 @@ export const getStats = async ({
   userId,
   teamId,
   period,
-  search = "",
   folderId,
   includeAllFolders = false,
   senderIds,
@@ -60,10 +58,6 @@ export const getStats = async ({
   const team = await getTeamById({ userId, teamId });
 
   const teamEmail = team.teamEmail?.email ?? null;
-
-  const searchQuery = search.trim();
-  const hasSearch = searchQuery.length > 0;
-  const searchPattern = `%${searchQuery}%`;
 
   // ─── Base conditions ─────────────────────────────────────────────────
 
@@ -89,26 +83,6 @@ export const getStats = async ({
     // Sender filter
     if (senderIds && senderIds.length > 0) {
       conditions.push(inArray(envelopes.userId, senderIds));
-    }
-
-    // Search filter
-    if (hasSearch) {
-      conditions.push(
-        or(
-          ilike(envelopes.title, searchPattern),
-          ilike(envelopes.externalId, searchPattern),
-          inArray(
-            envelopes.id,
-            db
-              .selectDistinct({ envelopeId: recipients.envelopeId })
-              .from(recipients)
-              .where(
-                or(ilike(recipients.email, searchPattern), ilike(recipients.name, searchPattern)),
-              )
-              .limit(1000),
-          ),
-        ),
-      );
     }
 
     return conditions;

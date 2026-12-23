@@ -10,7 +10,6 @@ import {
   ZCompleteDocumentWithTokenResponseSchema,
   ZCscSignEnvelopeResponseSchema,
   ZEnvelopeItemsByTokenResponseSchema,
-  ZShareLinkResponseSchema,
   ZSigningStatusResponseSchema,
 } from "@graffiti/shared/types/signing/recipient-signing.ts";
 import type {
@@ -68,9 +67,6 @@ export const requestAccessAuth2FAEmail = async (token: string) =>
 export const reportSender = async (token: string) => {
   await postSignRoute(token, "report", {}, ZOkSchema);
 };
-
-export const createShareLinkByToken = async (token: string, envelopeId: string) =>
-  await postSignRoute(token, "share", { envelopeId }, ZShareLinkResponseSchema);
 
 export const signEnvelopeWithCsc = async (token: string, sessionId: string) =>
   await postSignRoute(token, "csc", { sessionId }, ZCscSignEnvelopeResponseSchema);

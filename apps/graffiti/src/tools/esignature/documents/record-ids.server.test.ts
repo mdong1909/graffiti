@@ -31,10 +31,10 @@ describe("pageRecordId", () => {
     const first = pageRecordId(ZDocumentsPageFiltersSchema, {
       teamId: 1,
       page: 2,
-      query: "contract",
+      status: "PENDING",
     });
     const second = pageRecordId(ZDocumentsPageFiltersSchema, {
-      query: "contract",
+      status: "PENDING",
       page: 2,
       teamId: 1,
       folderId: undefined,
@@ -44,7 +44,7 @@ describe("pageRecordId", () => {
     expect(parsePageRecordId(ZDocumentsPageFiltersSchema, first)).toEqual({
       teamId: 1,
       page: 2,
-      query: "contract",
+      status: "PENDING",
     });
   });
 

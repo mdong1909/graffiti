@@ -1,7 +1,23 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { RecipientRole } from "../records/enums.ts";
-import { sortRecipientsForSigningOrder } from "./recipients.ts";
+import { findRecipientByEmail, sortRecipientsForSigningOrder } from "./recipients.ts";
+
+describe("findRecipientByEmail", () => {
+  const team = { email: "estate@example.com" };
+  const agent = { email: "agent@example.com" };
+
+  it("prefers the person's own address to the team's, whichever comes first", () => {
+    const options = { userEmail: agent.email, teamEmail: team.email };
+
+    expect(findRecipientByEmail({ recipients: [team, agent], ...options })).toBe(agent);
+    expect(findRecipientByEmail({ recipients: [team], ...options })).toBe(team);
+  });
+
+  it("leaves the team's place alone for someone who may not use it", () => {
+    expect(findRecipientByEmail({ recipients: [team], userEmail: agent.email })).toBeUndefined();
+  });
+});
 
 describe("recipient signing order helpers", () => {
   it("sorts CC recipients after ordered active recipients", () => {

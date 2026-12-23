@@ -18,6 +18,9 @@ import classes from "./AvatarBadge.module.css";
  * tool's icon is (`tintText`), so the mark reads as its color in both schemes; never pass a shade
  * of your own.
  *
+ * `isFlush` leaves the notch out, for a badge that reads on the avatar's own tint, like the check on
+ * someone who has signed: among overlapping avatars the gap looks like an outline.
+ *
  * `hidden` keeps the wrapper and drops the badge and notch, so the avatar isn't remounted (and its
  * image refetched) when the badge comes and goes.
  */
@@ -26,6 +29,7 @@ export function AvatarBadge({
   badge,
   kind,
   color,
+  isFlush = false,
   hidden = false,
   children,
 }: {
@@ -36,6 +40,8 @@ export function AvatarBadge({
   kind: AvatarBadgeKind;
   /** The color of a logo drawn in the current color, its brand's own. */
   color?: ToolColor | "gray" | undefined;
+  /** Draws it straight on the avatar, with no gap around it. */
+  isFlush?: boolean | undefined;
   hidden?: boolean | undefined;
   /** The avatar, drawn at `avatar` pixels. */
   children: ReactNode;
@@ -46,7 +52,7 @@ export function AvatarBadge({
   return (
     <span
       className={classes.badged}
-      data-shape={hidden ? undefined : kind === "dot" ? "circle" : "squircle"}
+      data-shape={hidden || isFlush ? undefined : kind === "dot" ? "circle" : "squircle"}
       data-avatar-badge={hidden ? undefined : ""}
       style={style}
     >

@@ -21,10 +21,8 @@ import { readRecord, viewerMutation } from "../../../server/fate/define";
 import type { FateSelection } from "../../../server/fate/define";
 import { cancelDocument } from "./cancel-document.server";
 import { createAttachment } from "./create-attachment.server";
-import { createOrGetShareLink } from "./create-or-get-share-link.server";
 import { deleteAttachment } from "./delete-attachment.server";
 import { deleteDocument } from "./delete-document.server";
-import { duplicateEnvelope } from "./duplicate-envelope.server";
 import {
   envelopeAttachmentDataView,
   envelopeDataView,
@@ -72,26 +70,6 @@ export const envelopeBulkResultDataView = dataView<EnvelopeBulkResultRecord>("En
 
 export type EnvelopeBulkResult = Entity<typeof envelopeBulkResultDataView, "EnvelopeBulkResult">;
 
-type EnvelopeShareLinkRecord = {
-  /**
-   * The link's slug: the path after `/share/`.
-   */
-  id: string;
-  slug: string;
-  email: string;
-};
-
-/**
- * The signed-in user's share link for a document. Not a stored record: never readable by id.
- */
-export const envelopeShareLinkDataView = dataView<EnvelopeShareLinkRecord>("EnvelopeShareLink")({
-  id: true,
-  slug: true,
-  email: true,
-});
-
-export type EnvelopeShareLink = Entity<typeof envelopeShareLinkDataView, "EnvelopeShareLink">;
-
 const ZTeamEnvelopeSchema = z.object({
   teamId: z.number().int(),
   envelopeId: z.string(),
@@ -113,13 +91,6 @@ export const ZReplaceSignerInputSchema = z.object({
 
 const ZCancelEnvelopeInputSchema = ZTeamEnvelopeSchema.extend({
   reason: z.string().optional(),
-});
-
-export const ZDuplicateEnvelopeInputSchema = ZTeamEnvelopeSchema.extend({
-  envelopeId: z.string().min(1),
-  includeRecipients: z.boolean().optional().default(true),
-  includeFields: z.boolean().optional().default(true),
-  includeContents: z.boolean().optional().default(true),
 });
 
 export const ZDistributeEnvelopeInputSchema = ZTeamEnvelopeSchema.extend({
@@ -287,36 +258,6 @@ export const envelopeMutations = {
       });
 
       return await answerWithEnvelope(ctx, viewer, envelopeRecordId(teamId, envelopeId), selection);
-    },
-  }),
-
-  "envelope.duplicate": viewerMutation({
-    type: "Envelope",
-    input: ZDuplicateEnvelopeInputSchema,
-    resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, envelopeId, includeRecipients, includeFields, includeContents } = input;
-
-      const duplicatedEnvelope = await duplicateEnvelope({
-        userId: viewer.id,
-        teamId,
-        id: {
-          type: "envelopeId",
-          id: envelopeId,
-        },
-        requestMetadata: ctx.metadata,
-        overrides: {
-          includeRecipients,
-          includeFields,
-          includeContents,
-        },
-      });
-
-      return await answerWithEnvelope(
-        ctx,
-        viewer,
-        envelopeRecordId(teamId, duplicatedEnvelope.id),
-        selection,
-      );
     },
   }),
 
@@ -496,30 +437,6 @@ export const envelopeMutations = {
       });
 
       return await readRecord(ctx, envelopeBulkResultDataView, result, selection);
-    },
-  }),
-
-  "envelope.createShareLink": viewerMutation({
-    type: "EnvelopeShareLink",
-    input: z.object({
-      envelopeId: z.string(),
-    }),
-    resolve: async ({ ctx, viewer, input, selection }) => {
-      const { slug, email } = await createOrGetShareLink({
-        envelopeId: input.envelopeId,
-        userId: viewer.id,
-      });
-
-      return await readRecord(
-        ctx,
-        envelopeShareLinkDataView,
-        {
-          id: slug,
-          slug,
-          email,
-        },
-        selection,
-      );
     },
   }),
 

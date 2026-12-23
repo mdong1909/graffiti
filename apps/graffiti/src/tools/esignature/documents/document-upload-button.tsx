@@ -8,7 +8,6 @@ import type { DropEvent, FileRejection } from "react-dropzone";
 import { useDropzone } from "react-dropzone";
 
 export type DocumentUploadButtonProps = {
-  className?: string;
   disabled?: boolean;
   loading?: boolean;
   disabledMessage?: string;
@@ -19,7 +18,6 @@ export type DocumentUploadButtonProps = {
 };
 
 export const DocumentUploadButton = ({
-  className,
   loading,
   onDrop,
   onDropRejected,
@@ -55,7 +53,6 @@ export const DocumentUploadButton = ({
         loading={loading}
         aria-disabled={disabled}
         aria-label={label}
-        className={className}
         // The dropzone calls its root "presentation", which would hide that this is a button.
         {...getRootProps({ role: "button" })}
         {...props}

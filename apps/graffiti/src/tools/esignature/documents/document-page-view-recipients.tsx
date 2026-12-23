@@ -34,7 +34,6 @@ import { formatDocumentEditPath } from "~/tools/esignature/paths";
 
 import { useSearchParams } from "../../../client/url/use-search-params";
 import type { TDocumentPageEnvelope } from "./records";
-import { ReplaceSignerDialog } from "./replace-signer-dialog";
 
 import classes from "./document-page-view-recipients.module.css";
 
@@ -116,13 +115,12 @@ export const DocumentPageViewRecipients = ({ envelope }: DocumentPageViewRecipie
                 )
               }
               end={
-                hasLeft(recipient.id) ? (
-                  canSend && <ReplaceSignerDialog envelopeId={envelope.id} recipient={recipient} />
-                ) : recipient.token !== "" &&
-                  envelope.status === DocumentStatus.PENDING &&
-                  recipient.signingStatus === SigningStatus.NOT_SIGNED &&
-                  recipient.role !== RecipientRole.CC &&
-                  !isRecipientExpired(recipient) ? (
+                !hasLeft(recipient.id) &&
+                recipient.token !== "" &&
+                envelope.status === DocumentStatus.PENDING &&
+                recipient.signingStatus === SigningStatus.NOT_SIGNED &&
+                recipient.role !== RecipientRole.CC &&
+                !isRecipientExpired(recipient) ? (
                   <Tooltip
                     label="Copy Signing Links"
                     opened={shouldHighlightCopyButtons && i === 0}

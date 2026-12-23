@@ -48,6 +48,10 @@ export const loader = defineHandler(async (c) => {
     return c.redirect(`/sign/${token}/complete`);
   }
 
+  if (document.status === DocumentStatus.CANCELLED) {
+    return c.redirect(`/sign/${token}`);
+  }
+
   let isOwnerOrTeamMember = false;
 
   if (user) {

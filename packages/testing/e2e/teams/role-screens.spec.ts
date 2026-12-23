@@ -27,9 +27,14 @@ test("[ROLES]: a council member's screens offer reading and nothing else", async
   await expect(row).toBeVisible();
   await expect(page.getByRole("button", { name: "Upload" })).toHaveCount(0);
 
-  await expect(row.getByRole("group").getByRole("button")).toHaveAccessibleName("Download");
+  // Someone else's signing link would let them sign in that person's place.
+  await row.getByRole("button", { name: "Recipients" }).click();
+  await expect(page.getByText(VENDOR)).toBeVisible();
+  await expect(page.getByRole("button", { name: VENDOR })).toHaveCount(0);
+  await page.keyboard.press("Escape");
 
-  await page.goto(`/esignature/${document.id}`);
+  await row.getByRole("link").click();
+  await expect(page).toHaveURL(`/esignature/${document.id}`);
   await expect(page.getByRole("heading", { name: document.title })).toBeVisible();
   await expect(page.getByRole("link", { name: "Edit" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Modify recipients" })).toHaveCount(0);

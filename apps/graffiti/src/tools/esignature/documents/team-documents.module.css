@@ -19,38 +19,8 @@
   .toolbar {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .search {
-    flex: 1 1 10rem;
-  }
-
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    order: 2;
-    flex-basis: 100%;
-  }
-
-  @media (min-width: 768px) {
-    .search {
-      flex: 0 0 14rem;
-    }
-
-    .filters {
-      order: 1;
-      flex: 1;
-    }
-  }
-
-  .resetIcon {
-    width: 1rem;
-    height: 1rem;
-    margin-left: 0.25rem;
+    align-items: flex-start;
+    gap: 0.5rem 0.875rem;
   }
 
   .backLink {
@@ -158,18 +128,5 @@
     padding: 0;
     list-style: disc inside;
     color: var(--mantine-color-dimmed);
-  }
-}
-
-@layer app {
-  .resetButton {
-    padding-inline: 0.5rem;
-    color: var(--mantine-color-dimmed);
-  }
-
-  @media (min-width: 1024px) {
-    .resetButton {
-      padding-inline: 0.75rem;
-    }
   }
 }

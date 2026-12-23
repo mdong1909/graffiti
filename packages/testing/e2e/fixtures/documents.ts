@@ -25,7 +25,7 @@ const STATUS_KEYS = {
 
 /**
  * Check the counts for multiple document statuses in one go via the
- * visually hidden stats rendered alongside the status filter.
+ * visually hidden stats rendered alongside the filters.
  *
  * When `all` is provided the status filter is also cleared and the
  * unfiltered table count (or empty state) is verified.
@@ -53,11 +53,14 @@ export const checkDocumentCounts = async (page: Page, counts: DocumentStatusCoun
   }
 };
 
+const openDocumentFilter = async (page: Page, filter: "Status" | "Sender") => {
+  await page.getByRole("button", { name: new RegExp(`^${filter}(:|$)`), expanded: false }).click();
+};
+
 /**
- * Select a status in the documents status filter pill.
+ * Pick a status in the documents filters.
  *
- * No-op if the status is already selected, since selecting the active
- * option again would clear the filter.
+ * No-op if the status is already picked, since picking it again would take it off.
  */
 export const selectDocumentStatusFilter = async (page: Page, statusName: string) => {
   const currentStatus = new URL(page.url()).searchParams.get("status");
@@ -66,29 +69,25 @@ export const selectDocumentStatusFilter = async (page: Page, statusName: string)
     return;
   }
 
-  await page.getByTestId("documents-table-status-filter").click();
-  await page.getByRole("option", { name: statusName }).click();
+  await openDocumentFilter(page, "Status");
+  await page.getByRole("menuitemcheckbox", { name: new RegExp(`^${statusName}`) }).click();
 
   // The URL changes once the filtered page has loaded. Acting on a row before that acts on the previous list.
   await page.waitForURL((url) => url.searchParams.get("status") === statusName.toUpperCase());
 };
 
-/**
- * Toggle a sender in the documents sender filter pill.
- *
- * The sender filter is a multi select, so the popover stays open after
- * picking and is closed with Escape.
- */
+/** Pick a sender in the documents filters. */
 export const toggleDocumentSenderFilter = async (page: Page, senderName: string) => {
-  await page.getByTestId("documents-table-sender-filter").click();
-  await page.getByRole("option", { name: senderName }).click();
+  await openDocumentFilter(page, "Sender");
+  await page.getByRole("menuitemcheckbox", { name: senderName }).click();
   await page.waitForURL(/senderIds/);
+
+  // The menu stays open while someone picks, so it's closed before acting on the table under it.
   await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toBeHidden();
 };
 
-/**
- * Clear the documents status filter pill, returning to the "All" view.
- */
+/** Take the status off, returning to every document. */
 const clearDocumentStatusFilter = async (page: Page) => {
   const currentStatus = new URL(page.url()).searchParams.get("status");
 
@@ -96,8 +95,8 @@ const clearDocumentStatusFilter = async (page: Page) => {
     return;
   }
 
-  await page.getByTestId("documents-table-status-filter").click();
-  await page.getByRole("option", { name: "Clear" }).click();
+  await openDocumentFilter(page, "Status");
+  await page.getByRole("menuitem", { name: "Clear" }).click();
   await page.waitForURL((url) => !url.searchParams.has("status"));
 };
 
@@ -130,4 +129,12 @@ export const checkDocumentTabCount = async (page: Page, tabName: string, count: 
 /** Checks the total beside the documents table's page controls ("1–3 of 3"). */
 export const expectDocumentTotal = async (page: Page, count: number) => {
   await expect(page.getByText(new RegExp(`^\\d+–\\d+ of ${count}$`))).toBeVisible();
+};
+
+/** Opens a document from the list. Its page has everything that can be done with it. */
+export const openDocument = async (page: Page, title: string) => {
+  await page.locator("tr", { hasText: title }).first().getByRole("link").click();
+  await expect(page.getByTestId("document-page-view-action-btn")).toBeVisible();
+
+  return page.getByTestId("document-page-view-action-btn");
 };

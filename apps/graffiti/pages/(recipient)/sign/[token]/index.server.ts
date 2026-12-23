@@ -8,6 +8,7 @@ import { readCscSadSessionFromRequest } from "@graffiti/server/signing/csc/cooki
 import { readCscServiceSessionFromRequest } from "@graffiti/server/signing/csc/cookies/service-session-cookie.ts";
 import { IS_INSTANCE_CSC_MODE } from "@graffiti/shared/constants/app.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
@@ -60,6 +61,14 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
 
   const { envelope, recipient, isCompleted, isRejected, isExpired, isRecipientsTurn } =
     envelopeForSigning;
+
+  // Shown before anything else: whose turn it is and when their link runs out no longer matter.
+  if (envelope.status === DocumentStatus.CANCELLED) {
+    return {
+      isDocumentAccessValid: true,
+      cancelledTitle: envelope.title,
+    } as const;
+  }
 
   if (!isRecipientsTurn) {
     return c.redirect(`/sign/${token}/waiting`);

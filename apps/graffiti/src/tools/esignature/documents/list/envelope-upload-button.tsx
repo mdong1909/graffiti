@@ -26,7 +26,6 @@ export const EnvelopeUploadButton = ({
   return (
     <>
       <DocumentUploadButton
-        className={classes.uploadButton}
         loading={isUploading}
         disabled={!user.emailVerified}
         disabledMessage={disabledMessage}

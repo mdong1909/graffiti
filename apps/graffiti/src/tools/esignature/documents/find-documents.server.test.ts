@@ -44,7 +44,6 @@ const callDocuments = async (
   userId: number | null,
   filters: {
     teamId?: number;
-    query?: string;
     status?: string;
     senderIds?: Array<number>;
     sortBy?: string;
@@ -266,9 +265,9 @@ describe("documents", () => {
     expect(stats).toMatchObject({ DRAFT: 1, ALL: 1 });
   });
 
-  it("shows every role every document, drafts included, searching or not", async () => {
+  it("shows every role every document, drafts included", async () => {
     const { team, owner, admin, agent, council } = await seedTeamWithRoles();
-    const { user: signer } = await seedUser({ name: "Rosalind Uncommon" });
+    const { user: signer } = await seedUser();
 
     await seedDraftDocument(owner, team.id, [signer], titled("Visible draft"));
     await seedCompletedDocument(owner, team.id, [signer], titled("Visible completed"));
@@ -280,9 +279,6 @@ describe("documents", () => {
 
       expect(listed.titles).toEqual(titles);
       expect(listed.stats).toMatchObject({ DRAFT: 1, COMPLETED: 1, ALL: 2 });
-
-      expect((await readDocuments(viewer, { query: "Visible" })).titles).toEqual(titles);
-      expect((await readDocuments(viewer, { query: "Rosalind" })).titles).toEqual(titles);
     }
   });
 

@@ -30,6 +30,8 @@ import { PersonMention as PlainPersonMention } from "@graffiti/ui/people/PersonM
 import { PersonName as SharedPersonName } from "@graffiti/ui/people/PersonName";
 import { PersonPlace } from "@graffiti/ui/people/PersonPlace";
 import { RecipientAvatar } from "@graffiti/ui/people/RecipientAvatar";
+import type { StackRecipient } from "@graffiti/ui/people/RecipientStack";
+import { RecipientStack } from "@graffiti/ui/people/RecipientStack";
 import { TeamPlaceLine } from "@graffiti/ui/people/TeamPlaceLine";
 import { ZoneTime } from "@graffiti/ui/people/ZoneTime";
 import { usePermalinkTarget } from "@graffiti/ui/permalink";
@@ -292,6 +294,36 @@ const RECIPIENTS = [
   email: `sample${index}@example.com`,
 }));
 
+const STACK_RECIPIENTS: ReadonlyArray<StackRecipient> = [
+  {
+    id: 1,
+    name: "Fakey McFakeface",
+    email: "fakey@example.com",
+    role: "SIGNER",
+    signingStatus: "SIGNED",
+    readStatus: "OPENED",
+    sendStatus: "SENT",
+  },
+  {
+    id: 2,
+    name: "Example Person",
+    email: "example@example.com",
+    role: "SIGNER",
+    signingStatus: "NOT_SIGNED",
+    readStatus: "OPENED",
+    sendStatus: "SENT",
+  },
+  {
+    id: 3,
+    name: "Pretend Colleague",
+    email: "pretend@example.com",
+    role: "VIEWER",
+    signingStatus: "NOT_SIGNED",
+    readStatus: "NOT_OPENED",
+    sendStatus: "SENT",
+  },
+];
+
 const NAMED_FEW: ReadonlyArray<IdentityPerson> = [
   PREVIEW_PEOPLE.sitamet,
   PREVIEW_PEOPLE.nmcfake,
@@ -326,6 +358,7 @@ export function PeopleAndTeams() {
           "FewPeople",
           "AccountAvatar",
           "RecipientAvatar",
+          "RecipientStack",
           "AgentFace",
           "AgentName",
           "AgentLogo",
@@ -470,10 +503,10 @@ export function PeopleAndTeams() {
       <Entry
         name="RecipientAvatar"
         from="@graffiti/ui/people/RecipientAvatar"
-        purpose="Someone a document was sent to: an AccountAvatar tinted by how far they’ve got with it. Several go in an OverlapStack, anyone who rejected it first, inside a button whose popover lists everyone under their status, since the tint alone doesn’t say it."
+        purpose="Someone a document was sent to: an AccountAvatar tinted by how far they’ve got with it, with a check in the corner once they’ve signed. Several go in an OverlapStack, anyone who rejected it first, inside a button whose popover lists everyone under their status, since the tint alone doesn’t say it. Someone in CC never signs, so getRecipientAvatarStatus keeps theirs plain."
         props={[
           ["recipient", "their name and email; the email gives the initials when there’s no name"],
-          ["status", "a RecipientStatusType, from getRecipientType"],
+          ["status", "a RecipientStatusType, from getRecipientAvatarStatus"],
           ["size", "its width in pixels, 24 by default"],
         ]}
         insteadOf="an avatar tinted by hand, or recipients side by side in a table cell"
@@ -506,6 +539,24 @@ export function PeopleAndTeams() {
       </Entry>
 
       <Entry
+        name="RecipientStack"
+        from="@graffiti/ui/people/RecipientStack"
+        purpose="Everyone a document was sent to, as overlapping RecipientAvatars that open a list of them under how far they’ve got."
+        props={[
+          ["recipients", "who it was sent to, with how far each has got"],
+          ["getSigningLink", "someone’s signing link, which their row in the list copies"],
+        ]}
+        insteadOf="a stack of avatars with a popover of its own"
+      >
+        <Variant label="While it’s out for signing">
+          <RecipientStack
+            recipients={STACK_RECIPIENTS}
+            getSigningLink={({ id }) => `https://example.com/sign/${id}`}
+          />
+        </Variant>
+      </Entry>
+
+      <Entry
         name="AvatarBadge"
         from="@graffiti/ui/AvatarBadge"
         imports={`import { AvatarBadge } from "@graffiti/ui/AvatarBadge"`}
@@ -515,6 +566,7 @@ export function PeopleAndTeams() {
           ["badge", "what sits in the corner: an image or icon fills it"],
           ["kind", "dot: round, about a fifth of the avatar; logo: a squircle, about a third"],
           ["color", "a logo’s color, its brand’s own, in the shade a tool’s icon takes"],
+          ["isFlush", "no gap around it, for a badge that reads on the avatar’s own tint"],
           ["hidden", "drops the badge and notch, keeping the avatar mounted"],
         ]}
         insteadOf="a ring or a box painted in the page’s color, which shows on a busy photo and hangs past the avatar’s edge"

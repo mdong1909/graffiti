@@ -1,108 +1,131 @@
-import type { BadgeTone } from "@graffiti/ui/Badge";
+import type { RecipientRole } from "@graffiti/shared/records/enums.ts";
+import type { StackRecipient } from "@graffiti/ui/people/RecipientStack";
 
-/** What a document asks of you, or `null` when its menu is all there is. */
-export type MainAction = "sign" | "approve" | "edit" | "view" | "download" | "expired";
+/** Whoever is looking at the list, who may send documents. */
+export const VIEWER = "Namey McFakerson";
+
+/** Today in the made-up list, so its dates never drift out of the date filter. */
+export const TODAY = new Date("2026-12-23T12:00:00Z");
+
+export type SketchStatus = "DRAFT" | "PENDING" | "COMPLETED" | "REJECTED" | "CANCELLED";
 
 export type SketchDocument = {
   id: string;
   title: string;
-  status: string;
-  tone: BadgeTone;
+  status: SketchStatus;
   sender: string;
-  created: string;
-  mainAction: MainAction | null;
+  createdAt: Date;
+  recipients: ReadonlyArray<StackRecipient>;
+  /** Whose signing link ran out, if anyone's. */
+  expired: "viewer" | "other" | null;
 };
 
-/** One of every action a row can have, with drafts as common as they are in the real list. */
+type Progress = "unsent" | "waiting" | "opened" | "signed" | "rejected";
+
+let lastId = 0;
+
+const person = (
+  name: string,
+  progress: Progress,
+  role: RecipientRole = "SIGNER",
+): StackRecipient => {
+  lastId += 1;
+
+  return {
+    id: lastId,
+    name,
+    email: `${name.split(" ")[0]?.toLowerCase()}@example.com`,
+    role,
+    signingStatus:
+      progress === "signed" ? "SIGNED" : progress === "rejected" ? "REJECTED" : "NOT_SIGNED",
+    readStatus: progress === "unsent" || progress === "waiting" ? "NOT_OPENED" : "OPENED",
+    sendStatus: progress === "unsent" ? "NOT_SENT" : "SENT",
+  };
+};
+
+const document = (
+  title: string,
+  status: SketchStatus,
+  sender: string,
+  day: string,
+  recipients: ReadonlyArray<StackRecipient>,
+  expired: SketchDocument["expired"] = null,
+): SketchDocument => ({
+  id: title,
+  title,
+  status,
+  sender,
+  createdAt: new Date(`${day}T04:00:00Z`),
+  recipients,
+  expired,
+});
+
+/** Every status, every main action, a very long title, and recipients at each step. */
 export const DOCUMENTS: ReadonlyArray<SketchDocument> = [
-  {
-    id: "lift",
-    title: "Lift maintenance contract",
-    status: "Pending",
-    tone: "info",
-    sender: "Namey McFakerson",
-    created: "Dec 22, 2026",
-    mainAction: "sign",
-  },
-  {
-    id: "pool",
-    title: "Pool cleaning renewal",
-    status: "Draft",
-    tone: "neutral",
-    sender: "You",
-    created: "Dec 21, 2026",
-    mainAction: "edit",
-  },
-  {
-    id: "guards",
-    title: "Guardhouse services",
-    status: "Pending",
-    tone: "info",
-    sender: "Lee Lorem",
-    created: "Dec 20, 2026",
-    mainAction: "approve",
-  },
-  {
-    id: "garden",
-    title: "Garden upkeep 2027",
-    status: "Draft",
-    tone: "neutral",
-    sender: "You",
-    created: "Dec 18, 2026",
-    mainAction: "edit",
-  },
-  {
-    id: "paint",
-    title: "Block C repainting",
-    status: "Pending",
-    tone: "info",
-    sender: "You",
-    created: "Dec 17, 2026",
-    mainAction: null,
-  },
-  {
-    id: "insurance",
-    title: "Fire insurance",
-    status: "Completed",
-    tone: "positive",
-    sender: "Namey McFakerson",
-    created: "Dec 15, 2026",
-    mainAction: "download",
-  },
-  {
-    id: "waste",
-    title: "Waste collection",
-    status: "Pending",
-    tone: "info",
-    sender: "Lee Lorem",
-    created: "Dec 14, 2026",
-    mainAction: "view",
-  },
-  {
-    id: "gym",
-    title: "Gym equipment lease",
-    status: "Draft",
-    tone: "neutral",
-    sender: "You",
-    created: "Dec 11, 2026",
-    mainAction: "edit",
-  },
-  {
-    id: "pump",
-    title: "Water pump repair",
-    status: "Pending",
-    tone: "info",
-    sender: "Lee Lorem",
-    created: "Nov 30, 2026",
-    mainAction: "expired",
-  },
-  {
-    id: "audit",
-    title: "Annual audit letter",
-    status: "Completed",
-    tone: "positive",
-    sender: "Namey McFakerson",
-    created: "Nov 24, 2026",
-    mainAction: "download",
-  },
+  document("Lift maintenance contract", "PENDING", "Lee Lorem", "2026-12-22", [
+    person("Fakey McFakeface", "signed"),
+    person(VIEWER, "opened"),
+    person("Example Person", "signed", "CC"),
+  ]),
+  document(
+    "Annual maintenance agreement for the north and south towers, including the car park and every shared corridor",
+    "PENDING",
+    VIEWER,
+    "2026-12-21",
+    [
+      person("Fakey McFakeface", "signed"),
+      person("Example Person", "signed"),
+      person("Pretend Colleague", "signed"),
+      person("Mock Teammate", "opened"),
+      person("Stubby McStubface", "waiting"),
+      person("Dummy Neighbour", "waiting"),
+      person("Lee Lorem", "waiting"),
+    ],
+  ),
+  document("Pool cleaning renewal", "DRAFT", VIEWER, "2026-12-20", [
+    person("Example Person", "unsent"),
+    person("Mock Teammate", "unsent"),
+  ]),
+  document("Guardhouse services", "PENDING", "Lee Lorem", "2026-12-18", [
+    person("Pretend Colleague", "signed"),
+    person(VIEWER, "waiting"),
+  ]),
+  document("Fire insurance", "COMPLETED", VIEWER, "2026-12-15", [
+    person("Fakey McFakeface", "signed"),
+    person("Stubby McStubface", "signed"),
+  ]),
+  document(
+    "Water pump repair",
+    "PENDING",
+    VIEWER,
+    "2026-12-10",
+    [person("Example Person", "signed"), person("Dummy Neighbour", "opened")],
+    "other",
+  ),
+  document(
+    "Generator servicing",
+    "PENDING",
+    "Lee Lorem",
+    "2026-12-09",
+    [person(VIEWER, "opened"), person("Pretend Colleague", "signed")],
+    "viewer",
+  ),
+  document("Waste collection", "PENDING", "Lee Lorem", "2026-12-08", [
+    person(VIEWER, "signed"),
+    person("Mock Teammate", "waiting"),
+  ]),
+  document("Lobby furniture order", "PENDING", VIEWER, "2026-12-04", [
+    person("Fakey McFakeface", "signed"),
+    person("Stubby McStubface", "waiting"),
+  ]),
+  document("Pool heating quote", "REJECTED", VIEWER, "2026-12-01", [
+    person("Pretend Colleague", "rejected"),
+    person("Fakey McFakeface", "signed"),
+  ]),
+  document("Gate access", "CANCELLED", "Lee Lorem", "2026-11-26", [
+    person("Stubby McStubface", "waiting"),
+  ]),
+  document("Annual audit letter", "COMPLETED", "Lee Lorem", "2026-11-12", [
+    person("Example Person", "signed"),
+  ]),
 ];

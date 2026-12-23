@@ -38,7 +38,6 @@ const ZPerPageSchema = z.number().int().min(1).max(100).optional();
 
 export const ZDocumentsPageFiltersSchema = z.object({
   teamId: z.number().int(),
-  query: z.string().optional(),
   page: ZPageSchema,
   perPage: ZPerPageSchema,
   status: z.nativeEnum(ExtendedDocumentStatus).optional(),

@@ -15,7 +15,6 @@ type SignRouteAction =
   | "access-auth-email"
   | "access-auth-external-code"
   | "report"
-  | "share"
   | "csc"
   | "confirm"
   | "confirm/challenge";

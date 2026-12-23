@@ -50,7 +50,6 @@ const documentMutations = ({ team, pending, draft }: Estate) => {
     },
     { name: "envelope.setFields", input: { ...target, envelopeType: "DOCUMENT", fields: [] } },
     { name: "envelope.distribute", input: target },
-    { name: "envelope.duplicate", input: target },
     { name: "envelope.cancel", input: { ...target, envelopeId: pending.id } },
     {
       name: "envelope.redistribute",
@@ -59,7 +58,6 @@ const documentMutations = ({ team, pending, draft }: Estate) => {
     { name: "envelope.delete", input: { teamId: team.id, id: `${team.id}:${draft.id}` } },
     { name: "envelope.bulkDelete", input: { teamId: team.id, envelopeIds: [draft.id] } },
     { name: "envelope.bulkCancel", input: { teamId: team.id, envelopeIds: [pending.id] } },
-    { name: "envelope.createShareLink", input: { envelopeId: pending.id } },
     {
       name: "envelopeAttachment.create",
       input: { ...target, data: { label: "Planted", data: "https://example.com" } },

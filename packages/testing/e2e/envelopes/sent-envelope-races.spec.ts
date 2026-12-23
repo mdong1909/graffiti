@@ -216,14 +216,24 @@ test("[SENT_ENVELOPE]: an agent replaces a signer who left, and only the new lin
 
   await apiSignin({ page, email: agent.email, redirectPath: `/esignature/${document.id}` });
   await expect(page.getByText("Account off")).toBeVisible();
-  await page.getByRole("button", { name: /^Replace/ }).click();
+  await expect(page.getByRole("button", { name: /^Replace/ })).toHaveCount(0);
 
-  const dialog = page.getByRole("dialog");
+  // No screen offers this, but the server still does it.
+  await callFate(await apiSignInAs(agent), {
+    kind: "mutation",
+    name: "envelope.replaceSigner",
+    input: {
+      teamId: team.id,
+      envelopeId: document.id,
+      recipientId: signer.id,
+      name: "New Member",
+      email: successor.email,
+    },
+    select: ["id"],
+  });
 
-  await dialog.getByLabel("Name").fill("New Member");
-  await dialog.getByLabel("Email").fill(successor.email);
-  await dialog.getByRole("button", { name: /^Replace/ }).click();
-  await expect(dialog).toBeHidden();
+  await page.reload();
+  await expect(page.getByText(successor.email).first()).toBeVisible();
   await expect(page.getByText("Account off")).toBeHidden();
 
   const { token } = await findRecipient(signer.id);

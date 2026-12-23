@@ -2,7 +2,7 @@ import type { TableSort } from "@graffiti/shared/table/rows.ts";
 import { toggleSort } from "@graffiti/shared/table/rows.ts";
 import { Checkbox, Table, UnstyledButton } from "@mantine/core";
 import { ArrowUpIcon } from "@phosphor-icons/react";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import { TableFrame } from "./TableFrame.tsx";
 
@@ -19,6 +19,12 @@ export type TableColumn<Row> = {
   isSortable?: boolean;
   /** The narrowest it gets, in px, for a cell that would be cut short. */
   minWidth?: number;
+  /**
+   * Its width in px, whatever its cells hold: what doesn't fit is cut with an ellipsis. Once one column has
+   * it, the table's widths are fixed, so set it on all but the one that takes the rest, and give that one a
+   * `minWidth`.
+   */
+  width?: number;
 };
 
 type DataTableProps<Row extends { id: string }> = {
@@ -38,6 +44,8 @@ type DataTableProps<Row extends { id: string }> = {
   /** The row whose `RowDetails` are open. */
   openId?: string | null;
   onOpen?: (id: string) => void;
+  /** The first column holds a link, and a click anywhere on the row follows it. */
+  isLinked?: boolean;
   footer?: ReactNode;
 };
 
@@ -53,8 +61,10 @@ export const DataTable = <Row extends { id: string }>({
   getName = (row) => row.id,
   openId = null,
   onOpen,
+  isLinked = false,
   footer,
 }: DataTableProps<Row>) => {
+  const isFixed = columns.some((column) => column.width !== undefined);
   const shownIds = rows.map((row) => row.id);
   const selectedCount = shownIds.filter((id) => selectedIds.includes(id)).length;
   const isAllSelected = rows.length > 0 && selectedCount === rows.length;
@@ -71,11 +81,17 @@ export const DataTable = <Row extends { id: string }>({
     );
 
   return (
-    <TableFrame label={label} hasHover footer={footer}>
+    <TableFrame
+      label={label}
+      hasHover
+      isFixed={isFixed}
+      minWidth={isFixed ? getFixedMinWidth(columns, onSelectedChange !== undefined) : undefined}
+      footer={footer}
+    >
       <Table.Thead>
         <Table.Tr>
           {onSelectedChange && (
-            <Table.Th w={44}>
+            <Table.Th w={CHECKBOX_WIDTH}>
               <Checkbox
                 size="xs"
                 aria-label="Select every row shown"
@@ -103,9 +119,15 @@ export const DataTable = <Row extends { id: string }>({
           return (
             <Table.Tr
               key={row.id}
-              className={onOpen ? `${table.row} ${classes.openRow}` : table.row}
+              className={onOpen || isLinked ? `${table.row} ${classes.openRow}` : table.row}
               data-selected={isOpen || selectedIds.includes(row.id) || undefined}
-              onClick={() => onOpen?.(row.id)}
+              onClick={(event) => {
+                onOpen?.(row.id);
+
+                if (isLinked) {
+                  followRowLink(event);
+                }
+              }}
             >
               {onSelectedChange && (
                 <Table.Td onClick={(event) => event.stopPropagation()}>
@@ -148,7 +170,7 @@ const ColumnHeading = <Row,>({ column, isPinned, sort, onSortChange }: ColumnHea
 
   if (!column.isSortable || !sort || !onSortChange) {
     return (
-      <Table.Th className={className} miw={column.minWidth}>
+      <Table.Th className={className} w={column.width} miw={column.minWidth}>
         {column.label}
       </Table.Th>
     );
@@ -158,7 +180,12 @@ const ColumnHeading = <Row,>({ column, isPinned, sort, onSortChange }: ColumnHea
   const direction = sort.isDescending ? "descending" : "ascending";
 
   return (
-    <Table.Th className={className} miw={column.minWidth} aria-sort={isActive ? direction : "none"}>
+    <Table.Th
+      className={className}
+      w={column.width}
+      miw={column.minWidth}
+      aria-sort={isActive ? direction : "none"}
+    >
       <UnstyledButton
         className={classes.sort}
         data-active={isActive || undefined}
@@ -179,3 +206,33 @@ const getCellClass = <Row,>({ isNumber }: TableColumn<Row>, isPinned: boolean) =
 
   return isNumber ? table.number : undefined;
 };
+
+/** Clicks the row's own link, so a held Cmd or Ctrl still opens a new tab and the app's router still handles it. */
+const followRowLink = (event: MouseEvent<HTMLTableRowElement>) => {
+  const { target, currentTarget, ctrlKey, metaKey, shiftKey } = event;
+  const isOnControl = target instanceof Element && target.closest("a, button, input, label");
+  const isSelectingText = window.getSelection()?.type === "Range";
+
+  if (isOnControl || isSelectingText) {
+    return;
+  }
+
+  currentTarget.querySelector("a")?.dispatchEvent(
+    new window.MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      ctrlKey,
+      metaKey,
+      shiftKey,
+    }),
+  );
+};
+
+/** Fixed columns ignore their cells' own minimum, so the table keeps it for them and scrolls below it. */
+const getFixedMinWidth = <Row,>(columns: ReadonlyArray<TableColumn<Row>>, hasCheckbox: boolean) =>
+  columns.reduce(
+    (total, { width, minWidth = 0 }) => total + (width ?? minWidth),
+    hasCheckbox ? CHECKBOX_WIDTH : 0,
+  );
+
+const CHECKBOX_WIDTH = 44;

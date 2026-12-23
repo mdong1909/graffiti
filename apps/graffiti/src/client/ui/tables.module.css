@@ -48,21 +48,10 @@
 
   .titleLink {
     display: block;
-    max-width: 10rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-weight: 500;
-  }
-
-  @media (min-width: 768px) {
-    .titleLink {
-      max-width: 20rem;
-    }
-  }
-
-  .statusLabel > svg {
-    margin-right: 0.375rem;
   }
 
   .sortIcon {
