@@ -25,7 +25,6 @@
     "fbtee": "6.0.2",
     "konva": "^10.0.9",
     "luxon": "^3.7.2",
-    "mailchecker": "^6.0.20",
     "mdast-util-directive": "3.2.1",
     "mdast-util-from-markdown": "2.1.0",
     "mdast-util-gfm": "3.1.0",

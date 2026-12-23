@@ -29,7 +29,7 @@ import { seedTeamMembers } from "./teams";
  * `admin@graffiti.test` (created by `initial-seed.ts`).
  *
  * Run via:
- *   cd apps/graffiti && pnpm exec tsx --env-file=.env db/seed/analytics-seed.ts
+ *   cd apps/graffiti && pnpm exec vpx --env-file=.env db/seed/analytics-seed.ts
  *
  * Produces (idempotent: an existing team with the same URL is deleted and recreated):
  *   - analytics-quiet   "Quiet Team"   2 members, 3 documents

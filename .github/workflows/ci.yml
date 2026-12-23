@@ -19,12 +19,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      # Sets up Node, pnpm and Vite+ at the versions this repo pins, then installs.
+      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:
           node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          cache: true
+          run-install: |
+            - args: ['--frozen-lockfile']
       # The type check and knip read Void's generated types, which are gitignored.
       # Without them knip cannot resolve the app's `~/*` alias.
       - id: typegen
@@ -34,7 +35,8 @@ jobs:
       - if: ${{ !cancelled() && steps.typegen.outcome == 'success' }}
         run: pnpm run knip
       - if: ${{ !cancelled() && steps.typegen.outcome == 'success' }}
-        run: pnpm test
+        # Not `pnpm test`: its cache hides `GITHUB_ACTIONS`, which Vitest needs to annotate failures.
+        run: pnpm exec vp run -r test
       - if: ${{ !cancelled() && steps.typegen.outcome == 'success' }}
         run: pnpm --filter graffiti exec vp build
 
@@ -79,12 +81,13 @@ jobs:
       E2E_PLAYWRIGHT_ARGS: ${{ matrix.args }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      # Sets up Node, pnpm and Vite+ at the versions this repo pins, then installs.
+      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
         with:
           node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          cache: true
+          run-install: |
+            - args: ['--frozen-lockfile']
       - run: pnpm run typegen
       - run: pnpm exec playwright install --with-deps chromium
       # Void reads `.env` from the app's folder (and rejects a `.env.example` beside it), and `void db seed`

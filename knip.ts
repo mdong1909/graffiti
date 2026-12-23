@@ -29,6 +29,9 @@ const config: KnipConfig = {
         "db/{schema,seed}.ts",
         // Seeds the E2E helpers import, and ones run by hand.
         "db/seed/*.ts",
+        // package.json runs these with `vpx`, which knip doesn't follow.
+        "db/setup-{estate,worktree}.ts",
+        "db/testing/test-db-snapshot.ts",
         "db/*.check.ts",
         "db/*.test.ts",
         "src/**/*.test.{ts,tsx}",

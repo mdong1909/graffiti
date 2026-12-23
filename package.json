@@ -11,7 +11,7 @@
     "dev": "vp run --filter graffiti dev",
     "dev:design": "vp run --filter design dev",
     "build": "vp run -r build",
-    "test": "vp run -r test",
+    "test": "vp run -r --cache test",
     "typegen": "vp run -r typegen",
     "typecheck": "vp run -r typecheck",
     "test:e2e": "vp run --filter @graffiti/testing test:e2e",

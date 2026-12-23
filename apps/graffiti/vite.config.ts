@@ -8,6 +8,7 @@ import { viteStaticCopy } from "vite-plugin-static-copy";
 import { defineConfig, normalizePath } from "vite-plus";
 import { voidPlugin } from "void";
 
+import { inlineChunks } from "./vite-plugins/inline-chunks";
 import { lazyPhosphorIcons } from "./vite-plugins/lazy-phosphor-icons";
 import { seedStorage } from "./vite-plugins/seed-storage";
 
@@ -53,6 +54,7 @@ export default defineConfig({
     copyPlugins(),
     voidPlugin(),
     seedStorage(),
+    inlineChunks(),
     voidReact({ react: { compiler: true } }),
     fate({
       module: "./src/server/fate/server.ts",

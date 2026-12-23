@@ -5,7 +5,7 @@ import { seedTeam } from "./teams";
  * One-off seed script: creates a team with a large number of members.
  *
  * Run via:
- *   cd apps/graffiti && pnpm exec tsx --env-file=.env db/seed/large-team-seed.ts
+ *   cd apps/graffiti && pnpm exec vpx --env-file=.env db/seed/large-team-seed.ts
  *
  * Produces 1 owner and TEAM_MEMBER_COUNT members.
  */

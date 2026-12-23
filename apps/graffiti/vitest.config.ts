@@ -7,6 +7,7 @@ export default defineConfig(
       tsconfigPaths: true,
     },
     test: {
+      globalSetup: ["./db/testing/test-db-snapshot.ts"],
       exclude: ["dist/**", ".void/**"],
     },
   }),

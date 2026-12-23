@@ -91,9 +91,10 @@ const readDocuments = async (viewer: Viewer, filters?: Parameters<typeof callDoc
   };
 };
 
-const titled = (title: string) => ({
+const titled = (title: string, createdAt?: Date) => ({
   createDocumentOptions: {
     title,
+    createdAt,
   },
 });
 
@@ -127,6 +128,7 @@ const rejectEnvelope = async (envelopeId: string) => {
     .where(eq(envelopes.id, envelopeId));
 };
 
+// The dates are set, because documents seeded in the same millisecond have no order.
 const seedSortable = async () => {
   const { user: owner, team } = await seedUser({ name: "zoe" });
   const { user: signer } = await seedUser();
@@ -137,9 +139,14 @@ const seedSortable = async () => {
     role: TeamMemberRole.AGENT,
   });
 
-  await seedPendingDocument(owner, team.id, [signer, otherSigner], titled("banana"));
-  await seedDraftDocument(agent, team.id, [], titled("Cherry"));
-  await seedCompletedDocument(owner, team.id, [signer], titled("Apple"));
+  await seedPendingDocument(
+    owner,
+    team.id,
+    [signer, otherSigner],
+    titled("banana", new Date("2026-01-01")),
+  );
+  await seedDraftDocument(agent, team.id, [], titled("Cherry", new Date("2026-01-02")));
+  await seedCompletedDocument(owner, team.id, [signer], titled("Apple", new Date("2026-01-03")));
 
   return owner;
 };

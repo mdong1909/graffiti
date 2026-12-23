@@ -11,6 +11,10 @@ export const testConfig = (): UserConfig => ({
     include: ["**/*.test.ts", "**/*.test.tsx"],
     exclude: ["**/node_modules/**"],
     environment: "node",
+    // Files in a worker share the modules they import, so each is evaluated once rather than once per file. Tests
+    // can't count on fresh module state; `vp test doctor` checks that they don't, in a shuffled order.
+    isolate: false,
+    pool: "threads",
     // Prints only failures and the totals. Naming a reporter drops Vitest's defaults, which annotate
     // failures on GitHub, so that one is added back there.
     reporters: process.env.GITHUB_ACTIONS === "true" ? ["agent", "github-actions"] : ["agent"],

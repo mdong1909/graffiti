@@ -1,4 +1,4 @@
-import { isDisposableEmail } from "@graffiti/shared/constants/auth.ts";
+import { isDisposableEmail } from "@graffiti/server/email/is-disposable-email.ts";
 
 import { getEmailBlocklistDomains } from "../site-settings/get-email-blocklist-domains";
 

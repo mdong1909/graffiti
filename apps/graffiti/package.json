@@ -9,10 +9,10 @@
     "preview": "vp preview",
     "typegen": "void prepare && fate generate",
     "typecheck": "void prepare && fate generate && tsrs --noEmit",
-    "setup:estate": "tsx ./db/setup-estate.ts",
-    "setup:worktree": "tsx ./db/setup-worktree.ts",
+    "setup:estate": "vpx ./db/setup-estate.ts",
+    "setup:worktree": "vpx ./db/setup-worktree.ts",
     "test": "vp test run",
-    "db:seed": "tsx --env-file-if-exists=.env ./db/seed/seed-database.ts"
+    "db:seed": "vpx --env-file-if-exists=.env ./db/seed/seed-database.ts"
   },
   "dependencies": {
     "@better-auth/passkey": "1.7.31",
@@ -85,7 +85,6 @@
     "@types/ua-parser-js": "^0.7.39",
     "oxc-transform-react": "0.156.0",
     "tsrs": "catalog:",
-    "tsx": "^4.23.1",
     "vite": "catalog:",
     "vite-plugin-static-copy": "^3.1.4",
     "vite-plus": "catalog:"

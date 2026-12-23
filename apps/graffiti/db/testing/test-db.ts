@@ -1,14 +1,12 @@
-import { readdir, readFile } from "node:fs/promises";
-import path from "node:path";
+import { readFile } from "node:fs/promises";
 
 import { PGlite } from "@electric-sql/pglite";
-import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import { createPgConfig } from "@electric-sql/pglite/node-postgres";
 import { Pool } from "pg";
+import { inject } from "vite-plus/test";
 
 import { setDbConnectionProvider } from "../client";
-
-const MIGRATIONS_DIR = path.join(import.meta.dirname, "../migrations");
+import { TEST_DB_EXTENSIONS } from "./test-db-extensions";
 
 // Drizzle puts its result parsers in a query's `types`. `pg` ignores them when it prepares the statement, but PGlite's
 // connection expects a list of parameter types there and throws, which leaves every later query waiting.
@@ -23,16 +21,6 @@ const createConnectionConfig = (pglite: PGlite) => {
   return config;
 };
 
-const applyMigrations = async (pglite: PGlite) => {
-  const files = (await readdir(MIGRATIONS_DIR)).filter((file) => file.endsWith(".sql"));
-
-  files.sort();
-
-  for (const file of files) {
-    await pglite.exec(await readFile(path.join(MIGRATIONS_DIR, file), "utf8"));
-  }
-};
-
 /**
  * Points `db` at a new Postgres inside this process (PGlite), with the real migrations applied. Call it once per
  * test file, in `beforeAll`, and give each test its own seeded rows.
@@ -42,12 +30,9 @@ const applyMigrations = async (pglite: PGlite) => {
  */
 export const createTestDb = async () => {
   const pglite = await PGlite.create({
-    extensions: {
-      pg_trgm,
-    },
+    extensions: TEST_DB_EXTENSIONS,
+    loadDataDir: new Blob([await readFile(inject("testDbSnapshotPath"))]),
   });
-
-  await applyMigrations(pglite);
 
   // Every client of this pool would share PGlite's one session, so a second one would run inside the first one's
   // transaction. An idle client must stay, because closing it also closes the connection the next one would get.

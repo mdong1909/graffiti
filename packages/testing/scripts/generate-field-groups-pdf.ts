@@ -1,7 +1,7 @@
 /**
  * Generates `assets/field-groups.pdf`, the document used by the grouped fields E2E tests.
  *
- * Run with: `npx tsx packages/testing/scripts/generate-field-groups-pdf.ts`
+ * Run with: `pnpm exec vpx packages/testing/scripts/generate-field-groups-pdf.ts`
  *
  * The layout is driven by `constants/field-groups-pdf-layout.ts`, which is also used to position
  * the fields, so regenerate the PDF whenever that layout changes.
