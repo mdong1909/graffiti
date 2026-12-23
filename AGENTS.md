@@ -7,20 +7,64 @@
 
 <!--/injected-by-void-->
 
-# Agent Guidelines for Graffiti
+# Agent guidelines for Graffiti
 
-The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti/AGENTS.md) before working there, and [`ARCHITECTURE.md`](ARCHITECTURE.md) for how the pieces fit. New screens are tried in `apps/design` first; read [`apps/design/AGENTS.md`](apps/design/AGENTS.md) to add one.
+Graffiti is a document signing app on Void, and its UI follows gravity's design language. The product is `apps/graffiti`, `apps/design` is where new screens are tried, and both build on the `@graffiti/*` packages in `packages/`.
 
-## Working with Void
+**Read the app's own rules first**, before you read or change its code: [`apps/graffiti/AGENTS.md`](apps/graffiti/AGENTS.md) or [`apps/design/AGENTS.md`](apps/design/AGENTS.md). [`ARCHITECTURE.md`](ARCHITECTURE.md) says how the pieces fit, and [`CODE_STYLE.md`](CODE_STYLE.md) has longer code examples.
 
-- Read the Void docs in `node_modules/void/docs/` before working with Void: the guide for the feature you touch (`guide/database.md`, `guide/auth.md`, `guide/storage.md`, `guide/workflows.md`, ...) and `reference/cli.md` for commands. They match the installed version; what you remember of Void may not.
-- Never deploy, create cloud resources or set secrets without the owner's go-ahead for that specific action. That covers `void deploy`, `void secret put`, `void secret sync`, `void db set-url`, `void db execute --remote`, `void email domain add` and `void domain add`.
-- Packages under `packages/*` never import `void/*` or the app, and server code in the app (`apps/graffiti/src/server` and the `.server.ts` files in `apps/graffiti/src/tools`) imports `void/*` only in the adapters listed in `VOID_ADAPTERS` (`vite.config.ts`). The app hands them the real implementations in `apps/graffiti/src/server/setup.ts`.
-- New code goes in the lowest package it can run in: `packages/shared` if it runs everywhere, `packages/client` for browser code that renders nothing, `packages/server` for Worker code that doesn't touch the tables. Anything that queries the database goes in the app: in its tool's folder (`apps/graffiti/src/tools/<tool>`, in files ending in `.server.ts`) when only that tool needs it, otherwise in `apps/graffiti/src/server/<area>`. Components and other browser code follow the same rule: the tool's folder, otherwise `apps/graffiti/src/client/<area>`. Lint enforces which package may import which, and stops browser code importing a `.server.ts` file for anything but its types.
+## The rules that matter most
+
+1. **Share it.** Before writing a component, hook, helper or type, search `packages/` and both apps for one that does the job, then use it or extend it. UI changes go in `packages/*` wherever they can ([Shared UI first](#shared-ui-first)).
+2. **Put code in the lowest place it can run** ([Where files go](#where-files-go)).
+3. **Never deploy, create cloud resources or set secrets without the owner's go-ahead** for that specific action. That covers `void deploy`, `void secret put`, `void secret sync`, `void db set-url`, `void db execute --remote`, `void email domain add` and `void domain add`.
+4. **See a PR through to the merge** ([Pull requests](#pull-requests)).
+
+## Where files go
+
+The layout follows gravity's: a package for each place code runs, and a folder for each tool in the app. Take the first row that fits:
+
+| What you're adding                                               | Where                                                                   |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| A type, Zod schema, constant or pure function that runs anywhere | `packages/shared/src`                                                   |
+| A hook or browser helper that renders nothing                    | `packages/client/src`                                                   |
+| A component that can take what it needs as props                 | `packages/ui/src`                                                       |
+| A chart                                                          | `packages/charts/src`                                                   |
+| The frame around pages: header, sidebar, tab bar, page layouts   | `packages/shell/src`                                                    |
+| Worker code that doesn't touch the tables                        | `packages/server/src`                                                   |
+| An email template                                                | `packages/email`                                                        |
+| Code only one tool needs, browser and Worker together            | `apps/graffiti/src/tools/<tool>`, Worker-only files ending `.server.ts` |
+| Browser code the app or several tools need                       | `apps/graffiti/src/client/<area>`                                       |
+| Worker code or queries the app or several tools need             | `apps/graffiti/src/server/<area>`                                       |
+| App code used on both sides, by the app or several tools         | `apps/graffiti/src/shared`                                              |
+| A sketch of a new screen                                         | `apps/design/src/sketches/<tool>`                                       |
+| A demo of a shared component                                     | `apps/design/src/reference/sections`, shown at `/ui`                    |
+| A unit test                                                      | Beside the code it tests, as `x.test.ts`                                |
+| A Playwright test                                                | `packages/testing/e2e`                                                  |
+| A plan                                                           | `.agents/plans/0000_name.md`, with the next number                      |
+
+[`apps/graffiti/AGENTS.md`](apps/graffiti/AGENTS.md#where-things-go) has the rest of the app: pages, routes, tables, jobs, crons and environment keys.
+
+**An area can span packages**, with a folder of the same name in each, as in gravity. People, for example, are in `packages/shared/src/people` (types and pure functions), `packages/client/src/people` (hooks and stores) and `packages/ui/src/people` (components). A tool splits the same way: signing's recipient avatars are `OverlapStack` and `people/RecipientAvatar` from `packages/ui`, and the views, queries and actions that put them on a document stay in `apps/graffiti/src/tools/esignature`.
+
+### Import rules
+
+- Each package imports only the ones below it. `PACKAGE_IMPORTS` in `vite.config.ts` is the list, and lint enforces it.
+- Packages never import `void/*` or the app. Server code in the app (`apps/graffiti/src/server` and the `.server.ts` files in `apps/graffiti/src/tools`) imports `void/*` only in the adapters listed in `VOID_ADAPTERS` (`vite.config.ts`); `apps/graffiti/src/server/setup.ts` hands the rest the real implementations.
+- Browser code imports a `.server.ts` file only for its types; lint enforces it.
 - Inside `apps/graffiti/src/server`, `apps/graffiti/db` and a tool's `.server.ts` files, import by relative path, never `~/` or `@db/`: `fate generate` loads that code without the app's aliases.
-- Tag a hack around a missing Void feature with a `// VOID-WORKAROUND(<slug>): <what replaces it>` comment. "Upgrade void" means: upgrade, search the repo for those tags, and remove each one the new version makes unnecessary.
 
-## Build/Test/Lint Commands
+## Shared UI first
+
+- **Change the base component, not the one place you noticed it.** When a screen needs a new look, state or option, add it to the component in `packages/ui` (or `charts` or `shell`) so every section can use it. A change to how a Mantine control looks everywhere goes in the theme (`packages/ui/src/theme/`).
+- **Keep shared components free of the app.** They take data, labels and actions as props, never a query or a tool's types. Name props for what they do (`tone`, `size`), not for the screen that asked.
+- **Leave in the app only what needs the app**: a tool's own views in its folder, and components that several tools share but that depend on app code in `apps/graffiti/src/client/ui`.
+- **When a second place needs something, move it to a package**, and move the existing copies onto it in the same PR.
+- **Check who else uses a component before changing it**, and look at those screens too. Add a prop when they should stay as they are.
+- **Keep every sketch.** Once the owner selects one, it stays in `apps/design` beside its alternatives, even after it's built, so they can be compared later ([`apps/design/AGENTS.md`](apps/design/AGENTS.md#adding-a-sketch)).
+- **Keep `/ui` current.** A shared component that's added or changed gets its demo in `apps/design/src/reference/sections` updated in the same PR. A new file in `packages/ui/src` also needs a line in the package's `exports`.
+
+## Commands
 
 - `pnpm run dx` - Install, start the Docker Postgres (`pnpm run dx:up`, port 54320) and seed it (`pnpm run db:seed`). `pnpm run d` does that and then starts the dev server
 - `pnpm run db:seed` - Reset the local database, apply the migrations and seed it (`void db seed` in `apps/graffiti`)
@@ -44,7 +88,26 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 
 **Important:** Always set `CI=true` when running Playwright. Without it the browser runs headfully.
 
-## Code Style Guidelines
+## Working with Void
+
+- Read the Void docs in `node_modules/void/docs/` before working with Void: the guide for the feature you touch (`guide/database.md`, `guide/auth.md`, `guide/storage.md`, `guide/workflows.md`, ...) and `reference/cli.md` for commands. They match the installed version; what you remember of Void may not.
+- Tag a hack around a missing Void feature with a `// VOID-WORKAROUND(<slug>): <what replaces it>` comment. "Upgrade void" means: upgrade, search the repo for those tags, and remove each one the new version makes unnecessary.
+
+## Commits
+
+- Always use Conventional Commits for commit messages and for PR titles, because PRs are merged with the PR title as the commit subject: `type(scope): imperative summary` (`feat`, `fix`, `chore`, `refactor`, `test`, `docs`, `perf`, `build`, `ci`)
+- Keep the subject under 72 characters, lowercase after the colon, with no trailing period
+- Mark breaking changes with `!` after the type or scope, or a `BREAKING CHANGE:` footer
+- The pre-commit hook (`.vite-hooks/pre-commit`, installed by `pnpm install`) runs `vp staged`, which runs `vp check --fix --continue-on-error` on the staged files, so type errors in them block the commit
+
+## Pull requests
+
+1. Run `pnpm run check:fix` and the tests for what you changed, then push and open the PR.
+2. Turn on Auto-fix for the PR as soon as it's open, without asking, where the client has it (the Claude desktop app does). It's on by default for every PR.
+3. Fix what CI and Codex find, and push. Reply to a finding you don't fix with the reason, and resolve it.
+4. Squash-merge once Codex has finished its reviews with no finding left open and every CI check has passed, both on the latest commit. No need to ask first. Don't use GitHub's auto-merge, which doesn't wait for Codex.
+
+## Code style
 
 - Use TypeScript for all code; prefer `type` over `interface`
 - Use functional components with `const Component = () => {}`
@@ -57,14 +120,7 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 - Apply the same to Zod schemas: spread `z.object()` shapes and `.pick()` / `.omit()` / `.extend()` objects one property per line. Single-key validator options like `.min(1, { message })` and short arrays like `z.enum([...])` can stay inline
 - Structure files: exported component, subcomponents, helpers, static content, types
 
-## Commits & Pull Requests
-
-- Always use Conventional Commits for commit messages and for PR titles, because PRs are merged with the PR title as the commit subject: `type(scope): imperative summary` (`feat`, `fix`, `chore`, `refactor`, `test`, `docs`, `perf`, `build`, `ci`)
-- Keep the subject under 72 characters, lowercase after the colon, with no trailing period
-- Mark breaking changes with `!` after the type or scope, or a `BREAKING CHANGE:` footer
-- The pre-commit hook (`.vite-hooks/pre-commit`, installed by `pnpm install`) runs `vp staged`, which runs `vp check --fix --continue-on-error` on the staged files, so type errors in them block the commit
-
-## Error Handling & Validation
+## Errors and validation
 
 - Use custom AppError class when throwing errors
 - When catching errors on the frontend use `const error = AppError.parse(error)` to get the error code
@@ -72,11 +128,10 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 - Use Zod for form validation and react-hook-form for forms
 - Use error boundaries for unexpected errors
 
-## UI & Styling
+## UI and styling
 
 - The UI is Graffiti's design language: Mantine 9 (`@mantine/core`) under the theme in `packages/ui/src/theme/`, with its components in `packages/ui/src` (`@graffiti/ui/Dialog`) and the app's frame and page layouts in `packages/shell`. There is no Tailwind. The design app (`apps/design`) shows every component at `/ui`: look there before building one
 - Build screens from those components, Mantine's own controls (`Button`, `TextInput`, `Select`, `Menu`, ...) and its layout and type components (`Stack`, `Group`, `Text`, `Title`, ...) with their style props. Anything else goes in a CSS Module beside the component (`x.module.css`), never inline `style` for static styling
-- `packages/ui` holds components only. Charts, the shell, client hooks and shared code are packages of their own, and a component only the product uses lives in `apps/graffiti/src/client/ui`
 - CSS layers, lowest first: `reset, words, mantine, ui, app` (`apps/graffiti/src/app.css`). The app's modules go in `@layer app`, so they beat Mantine's styles. `packages/ui` and `packages/shell` modules have no layer and beat the app's, so change one of those components through its props, not a class
 - Mobile-first: write the base rule for small screens and add `@media (min-width: …)` for larger ones. Dark mode is `[data-mantine-color-scheme='dark']` or `light-dark()`
 - Put on/off states in `data-*` attributes styled by the module, not in conditional class names
@@ -97,7 +152,7 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 - Check a named permission (`packages/shared/src/constants/permissions.ts`), never a role name
 - Mutation input schemas are `Z[Name]InputSchema` in the area's mutations file (`mutations.ts`, or `mutations.server.ts` in a tool); mutation names are `<type>.<verb>` (`team.create`, `team.update`, `team.delete`)
 
-## Text & Pages
+## Text and pages
 
 - The app is English-only: write UI text as plain strings and JSX text, with no translation layer
 - Format dates with `formatDate` from `@graffiti/shared/utils/format-date.ts` (en-US)
