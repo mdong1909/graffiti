@@ -325,6 +325,7 @@ export const SECTION_GROUPS = [
         label: "Buttons",
         entries: [
           "Button",
+          "Button with an icon",
           "Button states",
           "ActionIcon",
           "CopyButton",

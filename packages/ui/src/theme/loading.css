@@ -71,7 +71,7 @@
 /*
  * A loading button keeps its label, a little dimmed, with the orbit before it (`AppProvider`)
  * rather than over it. Mantine centers its loader over a hidden label; here the loader joins the
- * row instead, so the button widens by the loader while it works.
+ * row instead, so a button with no icon widens by the loader while it works.
  */
 .mantine-Button-root[data-loading] {
   display: inline-flex;
@@ -97,6 +97,20 @@
 
 .mantine-Button-root[data-loading] .mantine-Button-label {
   opacity: 0.8;
+}
+
+/*
+ * The orbit takes the place of the icon before the words, in `leftSection` or first in the label, so
+ * there's one mark at a time. A caret in `rightSection` stays.
+ */
+.mantine-Button-root[data-loading] .mantine-Button-section[data-position="left"],
+.mantine-Button-root[data-loading] .mantine-Button-label > svg:first-child {
+  display: none;
+}
+
+/* Spaced as the icon was, so the button hardly changes width. */
+.mantine-Button-root[data-loading][data-with-left-section] {
+  gap: var(--mantine-spacing-xs);
 }
 
 /* Mantine moves it in and out with an inline transform; in the row it only fades. */

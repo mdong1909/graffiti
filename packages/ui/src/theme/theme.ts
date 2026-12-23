@@ -362,7 +362,7 @@ export const theme = createTheme({
     // Hover and press lay the button's own words over it (`buttonStates`). Filled is set rather
     // than left to Mantine's default, so a plain Button gets the theme's hover too.
     Button: Button.extend({
-      classNames: { root: buttonClasses.button },
+      classNames: { root: buttonClasses.button, label: buttonClasses.label },
       defaultProps: { variant: "filled" },
       styles: (mantineTheme, { color, variant }) => ({
         root: { "--button-press": buttonStates(mantineTheme, color, variant).press },

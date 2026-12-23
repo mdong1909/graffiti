@@ -57,6 +57,20 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
     return null;
   }
 
+  const recipientAction = match(role)
+    .with(RecipientRole.SIGNER, () => ({
+      icon: <PencilSimpleIcon size={16} />,
+      label: "Sign",
+    }))
+    .with(RecipientRole.APPROVER, () => ({
+      icon: <CheckCircleIcon size={16} />,
+      label: "Approve",
+    }))
+    .otherwise(() => ({
+      icon: <EyeIcon size={16} />,
+      label: "View",
+    }));
+
   return match({
     canSend,
     isOwner,
@@ -73,44 +87,37 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
         ? { canSend: true, isDraft: true, isOwner: true }
         : { canSend: true, isDraft: true, isCurrentTeamDocument: true },
       () => (
-        <Button className={classes.actionButton} component={Link} href={toHref(formatPath)}>
-          <PencilSimpleIcon size={16} className={classes.buttonIcon} />
+        <Button
+          className={classes.actionButton}
+          component={Link}
+          href={toHref(formatPath)}
+          leftSection={<PencilSimpleIcon size={16} />}
+        >
           Edit
         </Button>
       ),
     )
     .with({ isRecipient: true, isPending: true, isSigned: false, isExpired: true }, () => (
-      <Button className={classes.actionButton} disabled>
-        <HourglassSimpleLowIcon size={16} className={classes.buttonIcon} />
+      <Button
+        className={classes.actionButton}
+        disabled
+        leftSection={<HourglassSimpleLowIcon size={16} />}
+      >
         Expired
       </Button>
     ))
     .with({ isRecipient: true, isPending: true, isSigned: false }, () => (
-      <Button className={classes.actionButton} component="a" href={`/sign/${recipient?.token}`}>
-        {match(role)
-          .with(RecipientRole.SIGNER, () => (
-            <>
-              <PencilSimpleIcon size={16} className={classes.buttonIcon} />
-              Sign
-            </>
-          ))
-          .with(RecipientRole.APPROVER, () => (
-            <>
-              <CheckCircleIcon size={16} className={classes.buttonIcon} />
-              Approve
-            </>
-          ))
-          .otherwise(() => (
-            <>
-              <EyeIcon size={16} className={classes.buttonIcon} />
-              View
-            </>
-          ))}
+      <Button
+        className={classes.actionButton}
+        component="a"
+        href={`/sign/${recipient?.token}`}
+        leftSection={recipientAction.icon}
+      >
+        {recipientAction.label}
       </Button>
     ))
     .with({ isPending: true, isSigned: true }, () => (
-      <Button className={classes.actionButton} disabled>
-        <EyeIcon size={16} className={classes.buttonIcon} />
+      <Button className={classes.actionButton} disabled leftSection={<EyeIcon size={16} />}>
         View
       </Button>
     ))
@@ -120,8 +127,7 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
         envelopeStatus={row.status}
         token={recipient?.token}
         trigger={
-          <Button className={classes.actionButton}>
-            <DownloadSimpleIcon size={16} className={classes.buttonIcon} />
+          <Button className={classes.actionButton} leftSection={<DownloadSimpleIcon size={16} />}>
             Download
           </Button>
         }

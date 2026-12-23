@@ -41,6 +41,20 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
 
   const formatPath = formatDocumentEditPath(envelope.id);
 
+  const recipientAction = match(role)
+    .with(RecipientRole.SIGNER, () => ({
+      icon: <PencilSimpleIcon size={16} />,
+      label: "Sign",
+    }))
+    .with(RecipientRole.APPROVER, () => ({
+      icon: <CheckCircleIcon size={16} />,
+      label: "Approve",
+    }))
+    .otherwise(() => ({
+      icon: <EyeIcon size={16} />,
+      label: "View",
+    }));
+
   return match({
     canSend: hasPermission(team.currentTeamRole, "esignature.send"),
     isRecipient,
@@ -50,26 +64,13 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
     isExpired,
   })
     .with({ isRecipient: true, isPending: true, isSigned: false, isExpired: false }, () => (
-      <Button className={classes.button} component="a" href={`/sign/${recipient?.token}`}>
-        {match(role)
-          .with(RecipientRole.SIGNER, () => (
-            <>
-              <PencilSimpleIcon size={16} className={classes.icon} />
-              Sign
-            </>
-          ))
-          .with(RecipientRole.APPROVER, () => (
-            <>
-              <CheckCircleIcon size={16} className={classes.icon} />
-              Approve
-            </>
-          ))
-          .otherwise(() => (
-            <>
-              <EyeIcon size={16} className={classes.icon} />
-              View
-            </>
-          ))}
+      <Button
+        className={classes.button}
+        component="a"
+        href={`/sign/${recipient?.token}`}
+        leftSection={recipientAction.icon}
+      >
+        {recipientAction.label}
       </Button>
     ))
     .with({ canSend: true, isPending: false, isComplete: false }, () => (
@@ -84,8 +85,7 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
         envelopeItems={envelope.envelopeItems}
         token={recipient?.token}
         trigger={
-          <Button className={classes.button}>
-            <DownloadSimpleIcon size={16} className={classes.icon} />
+          <Button className={classes.button} leftSection={<DownloadSimpleIcon size={16} />}>
             Download
           </Button>
         }

@@ -16,7 +16,9 @@ import {
   Text,
 } from "@mantine/core";
 import {
+  CaretDownIcon,
   DotsThreeIcon,
+  DownloadSimpleIcon,
   FolderSimpleIcon,
   LinkSimpleIcon,
   PencilSimpleIcon,
@@ -47,6 +49,7 @@ export function Buttons() {
         description="Controls that do something on the page."
         entries={[
           "Button",
+          "Button with an icon",
           "Button states",
           "ActionIcon",
           "CopyButton",
@@ -99,6 +102,69 @@ export function Buttons() {
               Cancel
             </Button>
           </Group>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="Button with an icon"
+        from="@mantine/core"
+        purpose="An icon beside the words, when it makes the action quicker to spot. It goes in leftSection, or rightSection for a caret that says more opens, and the button spaces it."
+        props={[
+          ["leftSection", "the icon, 16px, or 14px in a small button"],
+          ["rightSection", "a caret, 14px"],
+        ]}
+        insteadOf="an icon among the button’s children with a margin of its own"
+      >
+        <Variant label="Main action">
+          <Group gap="xs">
+            <Button leftSection={<PencilSimpleIcon size={16} />}>Edit</Button>
+            <Button leftSection={<DownloadSimpleIcon size={16} />}>Download</Button>
+          </Group>
+        </Variant>
+        <Variant label="Beside a main action">
+          <Button variant="default" leftSection={<UploadSimpleIcon size={16} />}>
+            Upload
+          </Button>
+        </Variant>
+        <Variant label="Quiet">
+          <Group gap="xs">
+            <Button variant="subtle" leftSection={<LinkSimpleIcon size={16} />}>
+              Copy link
+            </Button>
+            <Button variant="light" leftSection={<FolderSimpleIcon size={16} />}>
+              Move
+            </Button>
+          </Group>
+        </Variant>
+        <Variant label="Destructive">
+          <Button color="red" leftSection={<TrashIcon size={16} />}>
+            Delete page
+          </Button>
+        </Variant>
+        <Variant label="Small">
+          <Group gap="xs">
+            <Button size="xs" leftSection={<PencilSimpleIcon size={14} />}>
+              Edit
+            </Button>
+            <Button size="compact-sm" variant="light" leftSection={<PencilSimpleIcon size={14} />}>
+              Edit
+            </Button>
+          </Group>
+        </Variant>
+        <Variant label="Opens more">
+          <Button variant="default" rightSection={<CaretDownIcon size={14} />}>
+            Options
+          </Button>
+        </Variant>
+        <Variant label="Pending">
+          <Button loading leftSection={<DownloadSimpleIcon size={16} />}>
+            Download
+          </Button>
+        </Variant>
+        <Variant label="Disabled">
+          <Button disabled leftSection={<DownloadSimpleIcon size={16} />}>
+            Download
+          </Button>
         </Variant>
       </Entry>
 

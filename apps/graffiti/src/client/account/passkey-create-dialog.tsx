@@ -115,8 +115,7 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess }: PasskeyCreateDialogP
     <>
       <DialogTrigger onOpen={() => onOpenChange(true)}>
         {trigger ?? (
-          <Button variant="default">
-            <KeyIcon size={20} className={classes.triggerIcon} />
+          <Button variant="default" leftSection={<KeyIcon size={20} />}>
             Add passkey
           </Button>
         )}

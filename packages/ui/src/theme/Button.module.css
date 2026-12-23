@@ -51,6 +51,15 @@
   outline-offset: calc(0.125rem * var(--mantine-scale));
 }
 
+/*
+ * Mantine's label hides whatever leaves its box, which cuts the side off an icon pulled out by a
+ * negative margin. Icons belong in `leftSection` or `rightSection`; this keeps one left in the label
+ * whole. A label of text alone still clips, so a long one stays off the button's padding.
+ */
+.label:has(> svg) {
+  overflow: visible;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :is(.button, .actionIcon):active:not(:disabled) {
     transform: none;

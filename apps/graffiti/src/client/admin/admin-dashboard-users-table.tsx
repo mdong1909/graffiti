@@ -173,8 +173,8 @@ const AdminUsersResults = ({
             className={classes.editButton}
             component={Link}
             href={`/admin/users/${row.original.id}`}
+            leftSection={<PencilSimpleIcon size={16} />}
           >
-            <PencilSimpleIcon size={16} className={classes.buttonIcon} />
             Edit
           </Button>
         );
