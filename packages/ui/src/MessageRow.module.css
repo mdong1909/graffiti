@@ -1,0 +1,156 @@
+/*
+ * A message: its author's mark in a gutter, then a head (name, meta, state, actions) over the
+ * body. The head is chrome except the name; the body is content and stays selectable.
+ *
+ * A conversation whose messages hold boxes (steps, code, tables) can let them reach past the words:
+ * it sets `--message-words-inset`, how far the words are from each side, which the head and
+ * `TurnFoot` follow and it gives its own text, and `--message-gutter-gap`, the space after the mark.
+ */
+:where(.root) {
+  --message-gutter: 28px;
+  --message-gap: 10px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--message-gutter) minmax(0, 1fr);
+  column-gap: var(--message-gutter-gap, 12px);
+}
+
+:where(.root[data-size="36"]) {
+  --message-gutter: 36px;
+  --message-gap: 0px;
+}
+
+:where(.root[data-self]) {
+  padding: var(--graffiti-row-padding);
+  margin-inline: calc(-1 * var(--graffiti-row-padding-inline));
+  border-radius: var(--mantine-radius-md);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+:where(.gutter) {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+
+/* A continued message's gutter holds its time, on the text's first line, shown on hover like the
+   first message's. */
+:where(.root[data-continued]) {
+  align-items: baseline;
+}
+
+:where(.root[data-continued]) :where(.gutter) {
+  visibility: hidden;
+}
+
+:where(.root[data-continued]:hover) :where(.gutter) {
+  visibility: visible;
+}
+
+:where(.body) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--message-gap);
+  min-width: 0;
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.55;
+}
+
+:where(.body) :where(p) {
+  margin: 0;
+}
+
+/* Wraps where the name and meta don't fit on one line, as on a phone: the meta moves under the
+   name whole, rather than squeezing into a narrow column beside it. */
+:where(.head) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-height: 22px;
+  padding-inline: var(--message-words-inset, 0);
+  line-height: 1.4;
+  user-select: none;
+}
+
+:where(.name) {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 650;
+  user-select: text;
+}
+
+:where(.meta) {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+:where(.actions) {
+  display: inline-flex;
+  gap: 2px;
+  margin-left: auto;
+  opacity: 0;
+  transition: opacity var(--graffiti-duration-fast) ease;
+}
+
+:where(.root:hover) :where(.actions),
+:where(.actions:focus-within) {
+  opacity: 1;
+}
+
+:where(.root[data-replaced]) :where(.body) > :not(.head) {
+  opacity: 0.5;
+}
+
+/* A thread: a message carrying on sits 4px under the one above it. A margin of its own takes the rest
+   of the gap back, since a row in a right-click menu isn't the thread's direct child. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stack [data-continued] {
+  margin-top: -10px;
+}
+
+/* A run of them, like a ticket moved through five statuses, is one quiet block between messages. */
+.stack .event + .event {
+  margin-top: -8px;
+}
+
+/* What happened, its mark before its sentence. Between two messages the mark is in their gutter and
+   the sentence where their text is. */
+:where(.event) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 6px;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+:where(.event[data-size]) {
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 12px;
+}
+
+:where(.event[data-size="36"]) {
+  grid-template-columns: 36px minmax(0, 1fr);
+}
+
+/* Centered on the sentence's first line, when it wraps too. */
+:where(.eventMark) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1lh;
+}
+
+:where(.note) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  white-space: nowrap;
+  user-select: none;
+}

@@ -1,28 +1,17 @@
+import { useFlash } from "@graffiti/client/hooks/use-flash.ts";
 import { ZNameSchema } from "@graffiti/shared/types/name.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import { Label } from "@graffiti/ui/primitives/label";
-import { SignaturePadDialog } from "@graffiti/ui/primitives/signature-pad/signature-pad-dialog";
-import { useFlash } from "@graffiti/ui/primitives/use-flash";
-import { useSession } from "@graffiti/ui/providers/session";
+import { ControlNote } from "@graffiti/ui/ControlNote";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Fieldset, Group, Stack } from "@mantine/core";
+import { Button, Fieldset, Group, Input, TextInput } from "@mantine/core";
 import { CheckIcon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import { useFateClient } from "react-fate";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { useSession } from "~/client/auth/session";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { SignaturePadDialog } from "~/client/ui/signature-pad/signature-pad-dialog";
 
 import { ViewerProfileView } from "./views";
 
@@ -78,59 +67,47 @@ export const ProfileForm = ({ className }: ProfileFormProps) => {
   };
 
   return (
-    <Form {...form}>
-      <form className={cn(classes.form, className)} onSubmit={form.handleSubmit(onFormSubmit)}>
-        <Fieldset variant="unstyled" className={classes.stack} disabled={isSubmitting}>
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Full Name</FormLabel>
-                <FormControl>
-                  <Input type="text" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+    <form className={clsx(classes.form, className)} onSubmit={form.handleSubmit(onFormSubmit)}>
+      <Fieldset variant="unstyled" className={classes.stack} disabled={isSubmitting}>
+        <Controller
+          control={form.control}
+          name="name"
+          render={({ field, fieldState }) => (
+            <TextInput label="Full Name" error={fieldState.error?.message} type="text" {...field} />
+          )}
+        />
 
-          <Stack gap="xs">
-            <Label htmlFor="email" className={classes.dimmed}>
-              Email
-            </Label>
-            <Input id="email" type="email" value={user.email} disabled />
-          </Stack>
+        <TextInput id="email" label="Email" type="email" value={user.email} disabled />
 
-          <FormField
-            control={form.control}
-            name="signature"
-            render={({ field: { onChange, value } }) => (
-              <FormItem>
-                <FormLabel>Signature</FormLabel>
-                <FormControl>
-                  <SignaturePadDialog
-                    disabled={isSubmitting}
-                    fullName={user.name ?? ""}
-                    value={value}
-                    onChange={(v) => onChange(v ?? "")}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </Fieldset>
+        <Controller
+          control={form.control}
+          name="signature"
+          render={({ field: { onChange, value }, fieldState }) => (
+            <Input.Wrapper
+              label="Signature"
+              labelElement="div"
+              error={fieldState.error?.message}
+              errorProps={{ mt: 6 }}
+            >
+              <SignaturePadDialog
+                disabled={isSubmitting}
+                fullName={user.name ?? ""}
+                value={value}
+                onChange={(v) => onChange(v ?? "")}
+              />
+            </Input.Wrapper>
+          )}
+        />
+      </Fieldset>
 
-        <Group gap="sm" justify="flex-end" wrap="nowrap">
-          <ControlNote>{form.formState.errors.root?.message}</ControlNote>
+      <Group gap="sm" justify="flex-end" wrap="nowrap">
+        <ControlNote>{form.formState.errors.root?.message}</ControlNote>
 
-          <Button type="submit" loading={isSubmitting}>
-            {saved.isOn && <CheckIcon size={16} className={classes.buttonIcon} />}
-            {saved.isOn ? "Saved" : "Update profile"}
-          </Button>
-        </Group>
-      </form>
-    </Form>
+        <Button type="submit" loading={isSubmitting}>
+          {saved.isOn && <CheckIcon size={16} className={classes.buttonIcon} />}
+          {saved.isOn ? "Saved" : "Update profile"}
+        </Button>
+      </Group>
+    </form>
   );
 };

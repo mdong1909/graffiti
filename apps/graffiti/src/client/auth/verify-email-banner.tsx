@@ -1,15 +1,9 @@
 import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
 import { ONE_DAY, ONE_SECOND } from "@graffiti/shared/constants/time.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@graffiti/ui/primitives/dialog";
-import { Stack } from "@mantine/core";
-import { WarningIcon } from "@phosphor-icons/react";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Button, Text } from "@mantine/core";
+import { EnvelopeSimpleIcon, WarningIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { auth } from "void/client";
 
@@ -78,11 +72,12 @@ export const VerifyEmailBanner = ({ email }: VerifyEmailBannerProps) => {
 
           <div>
             <Button
-              variant="ghost"
+              variant="subtle"
+              color="gray"
               className={classes.button}
               disabled={isButtonDisabled}
               onClick={() => setIsOpen(true)}
-              size="sm"
+              size="xs"
             >
               {isButtonDisabled ? <>Verification Email Sent</> : <>Verify Now</>}
             </Button>
@@ -90,27 +85,29 @@ export const VerifyEmailBanner = ({ email }: VerifyEmailBannerProps) => {
         </div>
       </div>
 
-      <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent>
-          <DialogTitle>Verify your email address</DialogTitle>
-
-          <DialogDescription>
+      <Dialog
+        opened={isOpen}
+        onClose={() => setIsOpen(false)}
+        size="xs"
+        icon={EnvelopeSimpleIcon}
+        title="Verify your email address"
+        error={sendError}
+        footer={
+          <Button
+            disabled={isButtonDisabled}
+            loading={isPending}
+            onClick={onResendConfirmationEmail}
+          >
+            {isPending ? <>Sending...</> : <>Resend Confirmation Email</>}
+          </Button>
+        }
+      >
+        <FormSection>
+          <Text size="sm">
             We've sent a confirmation email to <strong>{email}</strong>. Please check your inbox and
             click the link in the email to verify your account.
-          </DialogDescription>
-
-          <Stack gap={6} align="flex-start">
-            <Button
-              disabled={isButtonDisabled}
-              loading={isPending}
-              onClick={onResendConfirmationEmail}
-            >
-              {isPending ? <>Sending...</> : <>Resend Confirmation Email</>}
-            </Button>
-
-            <ControlNote>{sendError}</ControlNote>
-          </Stack>
-        </DialogContent>
+          </Text>
+        </FormSection>
       </Dialog>
     </>
   );

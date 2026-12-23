@@ -6,20 +6,21 @@ import { extractFieldInsertionValues } from "@graffiti/shared/utils/envelope-sig
 import { isEnvelopeEditable } from "@graffiti/shared/utils/envelope.ts";
 import { toCheckboxCustomText } from "@graffiti/shared/utils/fields.ts";
 import { extractFullInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
-import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
-import {
-  EnvelopeRenderProvider,
-  useCurrentEnvelopeRender,
-} from "@graffiti/ui/providers/envelope-render-provider";
+import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { Notice } from "@graffiti/ui/Notice";
 import { FileTextIcon, LockSimpleIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { match } from "ts-pattern";
 
+import {
+  EnvelopeRenderProvider,
+  useCurrentEnvelopeRender,
+} from "~/tools/esignature/viewer/envelope-render-provider";
+
 import { EnvelopeRendererFileSelector } from "../viewer/envelope-file-selector";
 import { EnvelopeGenericPageRenderer } from "../viewer/envelope-generic-page-renderer";
 import { EnvelopePdfViewer } from "../viewer/envelope-pdf-viewer";
+import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 
 import classes from "./envelope-editor-preview-page.module.css";
 

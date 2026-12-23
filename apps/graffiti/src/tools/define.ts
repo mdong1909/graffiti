@@ -1,5 +1,5 @@
 import type { Permission } from "@graffiti/shared/constants/permissions.ts";
-import type { ToolColor } from "@graffiti/ui/gravity/base/color";
+import type { ToolColor } from "@graffiti/shared/theme/color.ts";
 import type { Icon } from "@phosphor-icons/react";
 
 /**

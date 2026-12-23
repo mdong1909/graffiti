@@ -1,0 +1,99 @@
+/*
+ * A name with its avatar (or a team's mark) before it, as one piece on the text's line: kept on
+ * one line and cut short rather than wrapped. The name's text sets the piece's baseline and the
+ * piece sits on the sentence's, so the name lines up with the words around it while the avatar
+ * stays centered beside it. Set to the line's bottom instead, the name dropped whenever something
+ * else on the line made it taller. `--name-mark` is the avatar's size, set inline.
+ */
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: baseline;
+}
+
+.avatar {
+  flex: none;
+}
+
+.text {
+  align-self: baseline;
+  /* A name whose line is shorter than its avatar would sit at the avatar's top, since the baseline
+     places it rather than the middle. As tall as the avatar, its words sit level with the face. */
+  padding-block: max(0px, (var(--name-mark) - 1lh) / 2);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Only the name underlines, not the initials in its avatar. */
+a.root:hover .text {
+  text-decoration: underline;
+}
+
+/* The team's mark sits closer to its name than a person's avatar does. */
+.team {
+  gap: 4px;
+}
+
+/* Words before the avatar in a sentence, as far from it as the avatar is from the name. */
+.withBefore {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: baseline;
+}
+
+.before {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* A person's name, then their team. */
+.withTeam {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: baseline;
+}
+
+/* Each part's text sets its baseline, as a name's does, so the words line up across the parts. */
+.withBefore > *,
+.withTeam > * {
+  align-self: baseline;
+}
+
+/* Short of room, the team's name is cut short before the person's. */
+.withTeam > :first-child {
+  flex-shrink: 0;
+}
+
+/*
+ * In a `FactGrid`, a name is a value like the others: its avatar fills the 20px slot every mark
+ * has, and a name too long for the column goes onto a second line, its avatar beside the first. The
+ * avatar's size is set inline, for the name's size elsewhere, so this has to be important.
+ */
+:global([data-fact-grid]) .root {
+  align-items: flex-start;
+  gap: 8px;
+}
+
+:global([data-fact-grid]) .root > :first-child:not(.text) {
+  --avatar-size: 20px !important;
+  margin-block: 4px;
+}
+
+:global([data-fact-grid]) .root > .text {
+  align-self: flex-start;
+  padding-block: 4px;
+  line-height: 20px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

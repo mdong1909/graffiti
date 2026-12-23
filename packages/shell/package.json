@@ -1,0 +1,35 @@
+{
+  "name": "@graffiti/shell",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The frame around every page: header, sidebar and phone tab bar.",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "typecheck": "tsrs --noEmit",
+    "test": "vp test run"
+  },
+  "dependencies": {
+    "@graffiti/charts": "workspace:*",
+    "@graffiti/client": "workspace:*",
+    "@graffiti/shared": "workspace:*",
+    "@graffiti/ui": "workspace:*",
+    "@mantine/core": "9.9.0",
+    "@mantine/hooks": "9.9.0",
+    "@nkzw/fate": "3.2.1",
+    "@phosphor-icons/react": "2.1.10",
+    "@void/react": "1.19.0",
+    "fbtee": "6.0.2",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "react-fate": "3.2.1",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@graffiti/testing": "workspace:*",
+    "@types/react": "^19.2.17",
+    "vite-plus": "catalog:"
+  }
+}

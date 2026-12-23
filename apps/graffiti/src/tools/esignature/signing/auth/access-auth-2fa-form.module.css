@@ -1,8 +1,4 @@
 @layer app {
-  .root {
-    padding: 1rem 0;
-  }
-
   .alert {
     font-size: var(--mantine-font-size-sm);
   }
@@ -34,18 +30,15 @@
   }
 
   .pinField {
-    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
     align-items: center;
     justify-content: center;
   }
 
-  .pinContainer {
-    justify-content: center;
-    height: 3rem;
-  }
-
-  /* Raised over the slot's own size in the pin input module. */
-  .pinGroup .pinSlot {
+  /* Doubled to win over the slot's own size in the code input module. */
+  .pinSlot.pinSlot {
     width: 3rem;
     height: 3rem;
     font-size: var(--mantine-font-size-lg);

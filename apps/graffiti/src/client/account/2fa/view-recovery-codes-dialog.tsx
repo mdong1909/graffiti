@@ -1,30 +1,14 @@
 import { downloadFile } from "@graffiti/client/download-file.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { PasswordInput } from "@graffiti/ui/primitives/password-input";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Fieldset } from "@mantine/core";
+import { Button, Fieldset, PasswordInput } from "@mantine/core";
+import { KeyIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
+
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import { authClient } from "../../auth/auth-client";
 import { RecoveryCodeList } from "./recovery-code-list";
@@ -79,90 +63,79 @@ export const ViewRecoveryCodesDialog = () => {
     }
   };
 
+  const onClose = () => setIsOpen(false);
+
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
+    <>
+      <DialogTrigger onOpen={() => setIsOpen(true)}>
         <Button className={formClasses.noShrink}>Generate Codes</Button>
       </DialogTrigger>
 
-      <DialogContent className={formClasses.wideDialog}>
-        {recoveryCodes ? (
-          <div>
-            <DialogHeader className={formClasses.spaceBelow}>
-              <DialogTitle>Recovery Codes</DialogTitle>
-
-              <DialogDescription>
-                Your new recovery codes are listed below. Please store them in a safe place.
-              </DialogDescription>
-            </DialogHeader>
-
-            <RecoveryCodeList recoveryCodes={recoveryCodes} />
-
-            <DialogFooter className={formClasses.spaceAbove}>
-              <DialogClose asChild>
-                <Button variant="secondary">Close</Button>
-              </DialogClose>
-
+      {recoveryCodes ? (
+        <Dialog
+          opened={isOpen}
+          onClose={onClose}
+          size="md"
+          icon={KeyIcon}
+          title="Recovery Codes"
+          description="Your new recovery codes are listed below. Please store them in a safe place."
+          footer={
+            <>
+              <Button variant="default" onClick={onClose}>
+                Close
+              </Button>
               <Button onClick={downloadRecoveryCodes}>Download</Button>
-            </DialogFooter>
-          </div>
-        ) : (
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onFormSubmit)}>
-              <DialogHeader className={formClasses.spaceBelow}>
-                <DialogTitle>View Recovery Codes</DialogTitle>
-
-                <DialogDescription>
-                  Enter your password to generate a new set of recovery codes. Any codes you have
-                  now will stop working.
-                </DialogDescription>
-              </DialogHeader>
-
-              <Fieldset
-                variant="unstyled"
-                className={formClasses.stack}
-                disabled={form.formState.isSubmitting}
-              >
-                <FormField
-                  name="password"
-                  control={form.control}
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Password</FormLabel>
-                      <FormControl>
-                        <PasswordInput autoComplete="current-password" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                {error && (
-                  <Notice tone="danger">
-                    {error === "INVALID_PASSWORD" ? (
-                      <>Password is incorrect. Please try again.</>
-                    ) : (
-                      <>Something went wrong. Please try again or contact support.</>
-                    )}
-                  </Notice>
+            </>
+          }
+        >
+          <FormSection>
+            <RecoveryCodeList recoveryCodes={recoveryCodes} />
+          </FormSection>
+        </Dialog>
+      ) : (
+        <Dialog
+          opened={isOpen}
+          onClose={onClose}
+          size="md"
+          icon={KeyIcon}
+          title="View Recovery Codes"
+          description="Enter your password to generate a new set of recovery codes. Any codes you have now will stop working."
+          onSubmit={form.handleSubmit(onFormSubmit)}
+          error={error && getErrorMessage(error)}
+          footer={
+            <>
+              <Button variant="default" disabled={form.formState.isSubmitting} onClick={onClose}>
+                Cancel
+              </Button>
+              <Button type="submit" loading={form.formState.isSubmitting}>
+                Generate
+              </Button>
+            </>
+          }
+        >
+          <FormSection>
+            <Fieldset variant="unstyled" disabled={form.formState.isSubmitting}>
+              <Controller
+                name="password"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <PasswordInput
+                    label="Password"
+                    error={fieldState.error?.message}
+                    autoComplete="current-password"
+                    {...field}
+                  />
                 )}
-
-                <DialogFooter>
-                  <DialogClose asChild>
-                    <Button type="button" variant="secondary">
-                      Cancel
-                    </Button>
-                  </DialogClose>
-
-                  <Button type="submit" loading={form.formState.isSubmitting}>
-                    Generate
-                  </Button>
-                </DialogFooter>
-              </Fieldset>
-            </form>
-          </Form>
-        )}
-      </DialogContent>
-    </Dialog>
+              />
+            </Fieldset>
+          </FormSection>
+        </Dialog>
+      )}
+    </>
   );
 };
+
+const getErrorMessage = (code: string) =>
+  code === "INVALID_PASSWORD"
+    ? "Password is incorrect. Please try again."
+    : "Something went wrong. Please try again or contact support.";

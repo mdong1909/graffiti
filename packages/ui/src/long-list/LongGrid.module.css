@@ -1,0 +1,162 @@
+.grid {
+  position: relative;
+  overflow-anchor: none;
+  font-size: var(--mantine-font-size-sm);
+  /* Pinned cells and headings cover what scrolls under them. */
+  --long-grid-surface: var(--mantine-color-body);
+}
+
+/* A grid with a height of its own scrolls both ways inside it. */
+.grid[data-pane] {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: var(--long-grid-head);
+}
+
+/* One that scrolls with the page scrolls only sideways itself. Its headings can't stick to the
+   page from inside a sideways scroller, so they're a strip over it that its scroll moves. */
+.page {
+  timeline-scope: --long-grid-x;
+}
+
+.sideways {
+  overflow: auto hidden;
+  scroll-timeline: --long-grid-x inline;
+}
+
+.strip {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  overflow: clip;
+  container-type: inline-size;
+}
+
+.strip .head {
+  position: static;
+  animation: long-grid-slide linear both;
+}
+
+/* Pinned headings go the other way, to stay where they are. */
+.strip .cell[data-pinned] {
+  position: relative;
+  inset: auto !important;
+  animation: long-grid-slide linear both;
+}
+
+/* A rule of its own, since the build folds a timeline beside `animation` into the shorthand, which
+   no browser reads. */
+.strip :is(.head, .cell[data-pinned]) {
+  animation-timeline: --long-grid-x;
+}
+
+.strip .cell[data-pinned="start"] {
+  --long-grid-to: max(0px, var(--long-grid-width) - 100cqi);
+}
+
+.strip .cell[data-pinned="end"] {
+  --long-grid-from: min(0px, 100cqi - var(--long-grid-width));
+  --long-grid-to: 0px;
+}
+
+@keyframes long-grid-slide {
+  from {
+    transform: translateX(var(--long-grid-from, 0px));
+  }
+
+  to {
+    transform: translateX(var(--long-grid-to, min(0px, 100cqi - var(--long-grid-width))));
+  }
+}
+
+.head,
+.row {
+  display: flex;
+  min-width: var(--long-grid-width);
+}
+
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: var(--long-grid-head);
+  background: var(--long-grid-surface);
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  user-select: none;
+}
+
+.head,
+.row {
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.cell {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 var(--mantine-spacing-xs);
+  background: inherit;
+}
+
+.head .cell {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.row {
+  background: var(--long-grid-surface);
+}
+
+.row:hover {
+  background: color-mix(in srgb, var(--long-grid-surface), var(--mantine-color-text) 3%);
+}
+
+.cell[data-pinned] {
+  position: sticky;
+  z-index: 1;
+}
+
+/* A hairline where the pinned columns end. */
+.cell[data-edge="start"] {
+  border-right: 1px solid var(--mantine-color-default-border);
+}
+
+.cell[data-edge="end"] {
+  border-left: 1px solid var(--mantine-color-default-border);
+}
+
+/* Inside the cell, so neither the next cell nor a pinned one covers the ring. */
+.cell:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+.groupHeading {
+  position: sticky;
+  top: var(--long-grid-head);
+  z-index: 2;
+  background: var(--long-grid-surface);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+/* What it says stays at the start while its row runs the grid's whole width. */
+.groupHeading > * {
+  position: sticky;
+  left: 0;
+  width: fit-content;
+}
+
+.gap {
+  flex: none;
+}
+
+.end {
+  position: sticky;
+  left: 0;
+  width: fit-content;
+  padding: var(--graffiti-row-padding);
+}

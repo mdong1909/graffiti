@@ -1,5 +1,4 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { Box } from "@mantine/core";
+import { Box, Button } from "@mantine/core";
 import { Link } from "@void/react";
 
 import { TeamInsightsTable } from "~/client/admin/team-insights-table";
@@ -23,8 +22,8 @@ export default function TeamInsights({
         title={teamName}
         subtitle="Signing activity for this team's users and documents"
       >
-        <Button variant="outline" asChild>
-          <Link href={`/admin/teams/${teamId}`}>Manage team</Link>
+        <Button variant="default" component={Link} href={`/admin/teams/${teamId}`}>
+          Manage team
         </Button>
       </SettingsHeader>
 

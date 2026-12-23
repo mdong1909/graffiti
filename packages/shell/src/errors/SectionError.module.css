@@ -1,0 +1,19 @@
+/* Labels around the reference; the reference itself stays selectable, to quote. */
+:where(.chrome) {
+  user-select: none;
+}
+
+:where(.reference) {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: inherit;
+  color: var(--mantine-color-text);
+}
+
+/* On a phone the three buttons don't fit side by side, so reporting takes a row of its own, edged
+   so it reads as a button rather than a line of text. */
+@media (max-width: 640px) {
+  .report {
+    flex-basis: 100%;
+    border-color: var(--mantine-color-default-border);
+  }
+}

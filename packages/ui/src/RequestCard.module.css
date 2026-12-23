@@ -1,0 +1,223 @@
+/*
+ * What an agent or a person waits on you for. No ring: the head is washed in the request's tone
+ * (neutral, caution for something that can't be undone, danger for a destructive one), so it
+ * reads at a glance without a colored edge, and the body says what it does. Once answered it
+ * becomes a quiet `StepRow` with the outcome.
+ */
+:where(.card) {
+  overflow: hidden;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  box-shadow: var(--mantine-shadow-sm);
+  background: var(--mantine-color-body);
+}
+
+:where(.head) {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px var(--graffiti-card-padding);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+/* The app's faint wash of a color (`tint` in the theme), the same in light and dark. */
+:where(.card[data-tone="caution"]) :where(.head) {
+  background: color-mix(in srgb, var(--mantine-color-yellow-6) 12%, transparent);
+}
+
+:where(.card[data-tone="danger"]) :where(.head) {
+  background: color-mix(in srgb, var(--mantine-color-red-6) 12%, transparent);
+}
+
+:where(.headText) {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+:where(.titleLine) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+:where(.title) {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+:where(.from) {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+/* The thread's title is the long part: it ends in an ellipsis rather than wrapping the head. */
+:where(.from) > :where(:last-child) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(.waiting) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: var(--mantine-color-yellow-text);
+  user-select: none;
+}
+
+:where(.body) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: var(--graffiti-card-padding);
+}
+
+:where(.reason) {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-dimmed);
+}
+
+:where(.reason) :where(svg) {
+  flex: none;
+  margin-top: 3px;
+}
+
+:where(.facts) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+:where(.fact) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  font-size: var(--mantine-font-size-xs);
+}
+
+:where(.fact) :where(svg) {
+  color: var(--mantine-color-dimmed);
+}
+
+:where(.fact[data-tone="warning"]) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--mantine-color-yellow-6) 12%, transparent);
+}
+
+:where(.fact[data-tone="warning"]) :where(svg) {
+  color: var(--mantine-color-yellow-text);
+}
+
+:where(.factLabel) {
+  color: var(--mantine-color-dimmed);
+  user-select: none;
+}
+
+:where(.undo) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--mantine-font-size-sm);
+}
+
+:where(.undoLead) {
+  font-weight: 600;
+}
+
+:where(.undo[data-possible="false"]) :where(.undoLead) {
+  color: var(--mantine-color-red-text);
+}
+
+:where(.footer) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+:where(.actions) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+:where(.key) {
+  margin-left: 6px;
+  opacity: 0.75;
+}
+
+:where(.choices) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+:where(.choiceInner) {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: var(--graffiti-row-padding);
+  font-size: var(--mantine-font-size-sm);
+}
+
+/* Over Mantine's own `Radio.Card` rules, which would otherwise keep the default border. */
+.choice {
+  border-radius: var(--mantine-radius-md);
+}
+
+/* The theme's selected ring in the page's accent, in place of the border. */
+.choice[data-checked] {
+  border-color: transparent;
+  box-shadow: var(--graffiti-ring-selected);
+}
+
+.choice:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+:where(.choiceText) {
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.hint) {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+:where(.quote) {
+  padding: var(--graffiti-row-padding);
+  border-radius: var(--mantine-radius-md);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.5;
+}
+
+:where(.time) {
+  margin-left: auto;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  white-space: nowrap;
+}

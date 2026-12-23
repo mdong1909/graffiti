@@ -1,0 +1,103 @@
+/*
+ * An agent's face: round, where a person's face is a squircle, so the shape tells an agent from a
+ * person before a picture loads. Its look's tint fills it, or its picture covers it.
+ */
+.face {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  vertical-align: middle;
+}
+
+.fill {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  color: var(--agent-logo);
+  background: var(--agent-tint);
+  border-radius: 50%;
+  corner-shape: round;
+  user-select: none;
+}
+
+.fill > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The corner: the model under a role, or the harness in the header, ringed in the page's color. */
+.corner {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  color: var(--agent-logo);
+  background: var(--mantine-color-body);
+  background-image: linear-gradient(var(--agent-tint), var(--agent-tint));
+  border-radius: 50%;
+  corner-shape: round;
+  box-shadow: 0 0 0 2px var(--mantine-color-body);
+}
+
+/* An agent at work: its face with a state dot notched into its corner, the tooltip's target. */
+.present {
+  display: inline-flex;
+  flex: none;
+}
+
+/*
+ * An agent named with @ in running text: its logo, then "@" and its name, on its own tint. Sized
+ * in em, so it follows the text it sits in, as a person's mention does.
+ */
+.mention {
+  font-weight: 500;
+  padding: 0.12em 0.25em;
+  border-radius: 0.4em;
+  color: var(--agent-text);
+  background: var(--agent-tint);
+  white-space: nowrap;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.mentionLogo {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.22em;
+  vertical-align: -0.14em;
+  line-height: 0;
+  color: var(--agent-logo);
+  user-select: none;
+}
+
+.mentionLogo > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* A model's letter in a mention sits on the text's baseline, in em so it follows the text's size. */
+.mentionLetter {
+  display: inline-block;
+  width: 1em;
+  margin-right: 0.22em;
+  text-align: center;
+  font-size: 0.9em;
+  font-weight: 800;
+  color: var(--agent-logo);
+  user-select: none;
+}
+
+/* A role's picture in a mention: a round 1em face. */
+.mentionLogo > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  corner-shape: round;
+}

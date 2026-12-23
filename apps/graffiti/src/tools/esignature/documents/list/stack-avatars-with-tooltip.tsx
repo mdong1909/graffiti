@@ -9,9 +9,8 @@ import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/shared/constants/recipien
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import type { TRecipientLite } from "@graffiti/shared/types/recipient.ts";
 import { recipientAbbreviation } from "@graffiti/shared/utils/recipient-formatter.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { PopoverHover } from "@graffiti/ui/primitives/popover";
-import { Text } from "@mantine/core";
+import { TipPopover } from "@graffiti/ui/TipPopover";
+import { Text, UnstyledButton } from "@mantine/core";
 import {
   CheckCircleIcon,
   CheckIcon,
@@ -22,6 +21,7 @@ import {
   XCircleIcon,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { StackAvatar } from "../stack-avatar";
@@ -31,14 +31,12 @@ import classes from "./stack-avatars-with-tooltip.module.css";
 export type StackAvatarsWithTooltipProps = {
   documentStatus: DocumentStatus;
   recipients: Array<TRecipientLite>;
-  position?: "top" | "bottom";
   children?: React.ReactNode;
 };
 
 export const StackAvatarsWithTooltip = ({
   documentStatus,
   recipients,
-  position,
   children,
 }: StackAvatarsWithTooltipProps) => {
   const sections = useMemo(() => {
@@ -52,37 +50,38 @@ export const StackAvatarsWithTooltip = ({
   const canCopySigningLink = documentStatus === DocumentStatus.PENDING;
 
   return (
-    <PopoverHover
-      trigger={children || <RecipientAvatarStack recipients={recipients} />}
-      contentProps={{
-        className: classes.content,
-        side: position,
-        // Keep clear of the sticky app header (h-16, z-[60]) which paints above popovers.
-        collisionPadding: { top: 72, bottom: 8, left: 8, right: 8 },
-        // Opened via hover, so don't steal focus from wherever the user was.
-        onOpenAutoFocus: (event) => event.preventDefault(),
-      }}
-    >
-      {sections.map((section) => (
-        <div key={section.type} className={classes.section}>
-          <div className={cn(classes.sectionHeading, section.className)}>
-            <section.icon size={14} className={classes.sectionIcon} strokeWidth={2} />
-            <span>{section.label}</span>
-            <span>{section.recipients.length}</span>
-          </div>
+    <TipPopover
+      variant="card"
+      content={
+        <>
+          {sections.map((section) => (
+            <div key={section.type} className={classes.section}>
+              <div className={clsx(classes.sectionHeading, section.className)}>
+                <section.icon size={14} className={classes.sectionIcon} strokeWidth={2} />
+                <span>{section.label}</span>
+                <span>{section.recipients.length}</span>
+              </div>
 
-          <div className={classes.recipients}>
-            {section.recipients.map((recipient) => (
-              <RecipientRow
-                key={recipient.id}
-                recipient={recipient}
-                signingToken={canCopySigningLink && section.hasSigningLink ? recipient.token : null}
-              />
-            ))}
-          </div>
-        </div>
-      ))}
-    </PopoverHover>
+              <div className={classes.recipients}>
+                {section.recipients.map((recipient) => (
+                  <RecipientRow
+                    key={recipient.id}
+                    recipient={recipient}
+                    signingToken={
+                      canCopySigningLink && section.hasSigningLink ? recipient.token : null
+                    }
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </>
+      }
+    >
+      <UnstyledButton aria-label="Recipients">
+        {children || <RecipientAvatarStack recipients={recipients} />}
+      </UnstyledButton>
+    </TipPopover>
   );
 };
 
@@ -139,7 +138,7 @@ const RecipientRow = ({ recipient, signingToken }: RecipientRowProps) => {
   return (
     <button
       type="button"
-      className={cn(classes.row, classes.copyRow)}
+      className={clsx(classes.row, classes.copyRow)}
       title="Click to copy signing link for sending to recipient"
       onClick={onCopySigningLink}
     >

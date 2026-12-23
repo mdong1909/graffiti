@@ -1,4 +1,4 @@
-// Styled in `packages/ui/styles/theme.css`.
+// Styled in `packages/ui/src/styles/theme.css`.
 const FIELD_ROOT_CONTAINER_SHARED_CLASS_NAME = "field--FieldRootContainer field-card-container";
 
 export const FIELD_ROOT_CONTAINER_PROBE_CLASS_NAME = `field--FieldRootContainerProbe ${FIELD_ROOT_CONTAINER_SHARED_CLASS_NAME}`;

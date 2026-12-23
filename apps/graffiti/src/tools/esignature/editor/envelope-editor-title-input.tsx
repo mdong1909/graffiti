@@ -1,5 +1,5 @@
 import { ZDocumentTitleSchema } from "@graffiti/shared/types/envelope/envelope-schema.ts";
-import { cn } from "@graffiti/ui/lib/utils";
+import { clsx } from "clsx";
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 
@@ -123,7 +123,7 @@ export const EnvelopeItemTitleInput = ({
         disabled={disabled}
         style={{ width: `${inputWidth}px`, maxWidth: "100%" }}
         data-error={isError || undefined}
-        className={cn(classes.input, className)}
+        className={clsx(classes.input, className)}
         placeholder={placeholder}
       />
     </div>

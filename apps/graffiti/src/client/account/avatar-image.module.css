@@ -4,9 +4,7 @@
   }
 
   .avatar {
-    width: 4rem;
-    height: 4rem;
-    min-width: 4rem;
+    flex-shrink: 0;
     border: 2px solid var(--mantine-color-default-border);
   }
 

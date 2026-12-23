@@ -1,0 +1,384 @@
+:where(.sidebar) {
+  position: relative;
+  height: 100%;
+  width: var(--graffiti-rail-collapsed, 52px);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 8px;
+  background: var(--mantine-color-body);
+  border-right: 1px solid var(--mantine-color-default-border);
+  transition:
+    width var(--graffiti-duration-open) var(--graffiti-ease-enter),
+    margin-right var(--graffiti-duration-open) var(--graffiti-ease-enter),
+    box-shadow var(--graffiti-duration-open) var(--graffiti-ease);
+  z-index: 50;
+}
+
+:where(.sidebar[data-expanded="true"]) {
+  width: var(--graffiti-rail-expanded, 212px);
+}
+
+/*
+ * Opened over the page instead of pushing it, by giving back the extra width as a negative
+ * margin so its place in the layout stays collapsed.
+ */
+:where(.sidebar[data-overlay="true"]) {
+  margin-right: calc(var(--graffiti-rail-collapsed, 52px) - var(--graffiti-rail-expanded, 212px));
+  box-shadow: var(--mantine-shadow-lg);
+}
+
+/* Phones get the tab bar along the bottom instead. */
+@media (max-width: 640px) {
+  :where(.sidebar) {
+    display: none;
+  }
+}
+
+/* Entries that always come first, apart from the rest, so they're always in the same place. */
+:where(.top) {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+:where(.bottom) {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* The foot's panel, under the entries at the foot. */
+:where(.foot) {
+  margin-top: 6px;
+}
+
+:where(.divider) {
+  height: 1px;
+  margin: 8px 4px;
+  background: var(--mantine-color-default-border);
+}
+
+/*
+ * Entries are Mantine NavLinks, which the theme already draws as sidebar entries (36px, the
+ * squircle highlight, dimmed until hovered or current, the focus ring). `item` adds what a rail
+ * needs: the icon's column kept whole when the rail is narrower than the entry, labels that fade
+ * on the rail, and the active entry in its tool's tint.
+ */
+
+/* The label keeps the right inset instead, so a count or badge after it sits at the edge. The
+   class is named twice to outrank the theme's padding, whichever loads last. */
+.item.item {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Only `data-active` marks the page shown, not the link's own `aria-current`, which lags a
+   click. */
+.item[aria-current="page"]:not([data-active]) {
+  background-color: transparent;
+  color: var(--mantine-color-dimmed);
+}
+
+/* The active entry fills with its tool's accent wash, hovered or not, and its icon takes the
+   accent's text color, so the open tool shows as its mark. The entry carries the tool's accent
+   (`ACCENT_CLASS` and `accentStyle`); an app's tree around entries uses the group wash. */
+.item[data-active],
+.item[data-active]:hover {
+  --nav-accent: var(--graffiti-accent-text);
+  background-color: var(--graffiti-accent-wash-active);
+}
+
+.item > [data-position="left"] {
+  flex: none;
+}
+
+/*
+ * The entries' size, which an app can change from its own `:root` rule: the row's height, the
+ * icon's column (as wide as the rail's square, so the icon stays put as the sidebar opens), and
+ * the indent per level of a tree. The defaults are the values in the fallbacks.
+ */
+.item.item {
+  min-height: var(--graffiti-sidebar-entry-height, 36px);
+}
+
+.item.item > [data-position="left"] {
+  width: var(--graffiti-sidebar-icon-column, 35px);
+}
+
+/* An element given as an entry's icon (an avatar), in a box the size of the bookmarks' tiles, so
+   it lines up with the 18px icons and never pushes the label. It keeps its own colors on the
+   page shown, where the entry's tint behind it marks it. */
+:where(.mark) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+
+:where(.mark) > :where(*) {
+  max-width: 20px;
+  max-height: 20px;
+}
+
+.item > [data-position="right"] {
+  margin-inline-start: 0;
+}
+
+/* The label, shown inside anything expanded: the open sidebar, or a menu listing the same
+   entries. */
+.item > :not([data-position]) {
+  padding-right: 10px;
+  font-size: var(--mantine-font-size-sm);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+[data-expanded="true"] .item > :not([data-position]) {
+  opacity: 1;
+}
+
+/* An entry nested in a tree, indented `--graffiti-sidebar-indent` a level. The margin moves the
+   highlight with it, so the icon and label keep their place inside it. */
+.item.item[data-depth="1"] {
+  margin-inline-start: var(--graffiti-sidebar-indent, 16px);
+  width: calc(100% - var(--graffiti-sidebar-indent, 16px));
+}
+
+.item.item[data-depth="2"] {
+  margin-inline-start: calc(2 * var(--graffiti-sidebar-indent, 16px));
+  width: calc(100% - 2 * var(--graffiti-sidebar-indent, 16px));
+}
+
+/*
+ * Long names wrap to a second line before they're cut short (`Sidebar`'s `wrap`), only while it's
+ * open, since the rail's hidden labels would wrap a word a line. The icon and what's at the end
+ * keep to the first line, so a one-line entry looks as it does unwrapped.
+ */
+.sidebar[data-wrap="true"][data-expanded="true"] .item.item {
+  align-items: flex-start;
+}
+
+.sidebar[data-wrap="true"][data-expanded="true"] .item > [data-position] {
+  height: var(--graffiti-sidebar-entry-height, 36px);
+}
+
+.sidebar[data-wrap="true"][data-expanded="true"] .item > :not([data-position]) {
+  padding-block: calc((var(--graffiti-sidebar-entry-height, 36px) - 20px) / 2);
+  white-space: normal;
+}
+
+.sidebar[data-wrap="true"][data-expanded="true"] .item :global(.mantine-NavLink-label) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 20px;
+}
+
+/* A row's second line (`SidebarRow`'s `detail`), dimmed and cut short, with room above and
+   below the two lines. */
+.item[data-detail] > :not([data-position]) {
+  padding-block: 6px;
+}
+
+.item :global(.mantine-NavLink-description) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+/* Something idle or finished: a step quieter than the other entries, which rest at the dimmed
+   color, and dimmed rather than full text when hovered or shown. The color changes, not the
+   row's opacity, so the page shown keeps its full tint and icon. */
+.item[data-muted] {
+  color: var(--mantine-color-placeholder);
+}
+
+.item[data-muted]:hover,
+.item[data-muted][data-active] {
+  color: var(--mantine-color-dimmed);
+}
+
+/* A row that shows something rather than opening it: quieter, and nothing happens on hover. */
+.item.row,
+.item.row:hover {
+  background-color: transparent;
+  color: var(--mantine-color-dimmed);
+  cursor: default;
+}
+
+/* A row's glyph before its name (a host's device), on the name's line and cut short with it. */
+:where(.nameIcon) {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-inline-end: 6px;
+}
+
+/* A row that needs the person, like a host gone offline, in a faint warning tint. */
+.item.row[data-tone="warning"] {
+  background-color: color-mix(in srgb, var(--mantine-color-yellow-filled) 8%, transparent);
+}
+
+/* What an entry shows after its name, which truncates first. Only where there's room. */
+:where(.end) {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  margin-right: 12px;
+  opacity: 0;
+  visibility: hidden;
+  transition-property: opacity, visibility;
+  transition-duration: var(--graffiti-duration-fast);
+  transition-timing-function: var(--graffiti-ease);
+}
+
+:where([data-expanded="true"] .end) {
+  opacity: 1;
+  visibility: visible;
+}
+
+:where(.end[data-count="true"]) {
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: var(--mantine-color-dimmed);
+}
+
+/* A group's name over its first entry, spaced inside its own box, so a folding one's whole box is
+   what's clicked. Chrome, not text to copy. */
+:where(.groupLabel) {
+  padding: 14px 10px 4px;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: var(--mantine-color-dimmed);
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* A group's name that folds it: the label as a button, its caret where a plain label's text
+   starts. Both classes, to outrank Mantine's button reset. */
+.groupLabel.groupToggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 14px 10px 4px;
+  border-radius: var(--mantine-radius-md);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  line-height: inherit;
+  color: var(--mantine-color-dimmed);
+  transition: color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.groupLabel.groupToggle:hover {
+  color: var(--mantine-color-text);
+}
+
+.groupCaret {
+  flex: none;
+  transition: transform var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.groupToggle[aria-expanded="false"] .groupCaret {
+  transform: rotate(-90deg);
+}
+
+/*
+ * A stage badge at the end of an entry, shown only where there's room: hidden on the rail from the
+ * keyboard too, since it can be a button. Handed to Mantine's Badge, so it stays outside :where()
+ * to beat Mantine's own styles.
+ */
+.soon {
+  margin-left: auto;
+  margin-right: 10px;
+  flex: none;
+  opacity: 0;
+  visibility: hidden;
+  transition-property: opacity, visibility;
+  transition-duration: var(--graffiti-duration-fast);
+  transition-timing-function: var(--graffiti-ease);
+}
+
+[data-expanded="true"] .soon {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* The right edge: click anywhere along the border to expand or collapse. */
+:where(.edgeToggle) {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -6px;
+  width: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: col-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+:where(.edgeToggle)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 5px;
+  width: 2px;
+  background: var(--mantine-primary-color-filled);
+  opacity: 0;
+  transition: opacity var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+:where(.edgeToggle:hover, .edgeToggle:focus-visible)::before {
+  opacity: 0.7;
+}
+
+:where(.edgeToggle:focus-visible) {
+  outline: none;
+}
+
+:where(.edgePill) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-dimmed);
+  box-shadow: var(--mantine-shadow-xs);
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity var(--graffiti-duration-fast) var(--graffiti-ease),
+    transform var(--graffiti-duration-fast) var(--graffiti-ease),
+    color var(--graffiti-duration-fast) var(--graffiti-ease),
+    border-color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+:where(.edgeToggle:hover .edgePill, .edgeToggle:focus-visible .edgePill) {
+  opacity: 1;
+  transform: scale(1);
+  color: var(--mantine-color-text);
+  border-color: color-mix(
+    in srgb,
+    var(--mantine-primary-color-filled) 50%,
+    var(--mantine-color-default-border)
+  );
+}

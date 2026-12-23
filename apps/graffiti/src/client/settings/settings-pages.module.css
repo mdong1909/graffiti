@@ -1,40 +1,6 @@
 @layer app {
-  .spacedTop {
-    margin-top: 1rem;
-  }
-
-  .narrow {
-    max-width: 36rem;
-  }
-
-  .copyField {
-    position: relative;
-  }
-
-  .copyInput {
-    padding-right: 3rem;
-  }
-
-  .copyButton {
-    position: absolute;
-    top: 0;
-    right: 0.5rem;
-    bottom: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .textarea {
-    min-height: 80px;
-  }
-
   .tabs {
     flex-shrink: 0;
     overflow-x: auto;
-  }
-
-  .tab {
-    min-width: 60px;
   }
 }

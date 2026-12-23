@@ -1,0 +1,39 @@
+/*
+ * A dot going round a ring. The dot turns about the loader's center (`--graffiti-motion-orbit`), so the
+ * browser draws it once and only rotates it after that.
+ */
+.root {
+  --orbit-dot: 32%;
+  --orbit-line: max(1.5px, calc(var(--loader-size) / 13));
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--loader-size);
+  height: var(--loader-size);
+  color: var(--loader-color);
+}
+
+.root::before,
+.root::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  corner-shape: round;
+}
+
+/* The ring, whose line runs through the middle of the dot. */
+.root::before {
+  inset: calc(var(--orbit-dot) / 2 - var(--orbit-line) / 2);
+  border: var(--orbit-line) solid currentColor;
+  opacity: 0.25;
+}
+
+.root::after {
+  top: 0;
+  left: calc(50% - var(--orbit-dot) / 2);
+  width: var(--orbit-dot);
+  height: var(--orbit-dot);
+  background: currentColor;
+  transform-origin: 50% calc(var(--loader-size) / 2);
+  animation: var(--graffiti-motion-orbit);
+}

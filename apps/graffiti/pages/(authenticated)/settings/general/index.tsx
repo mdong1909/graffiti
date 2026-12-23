@@ -1,26 +1,20 @@
-import { cn } from "@graffiti/ui/lib/utils";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@graffiti/ui/primitives/dropdown-menu";
-import { Section, Sections } from "@graffiti/ui/primitives/section";
-import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
-import { Stack } from "@mantine/core";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Section } from "@graffiti/ui/Section";
+import { Sections } from "@graffiti/ui/Sections";
+import { SettingsRow } from "@graffiti/ui/SettingsRow";
+import { ActionIcon, Loader, Menu, Stack } from "@mantine/core";
 import {
   CheckCircleIcon,
-  CircleNotchIcon,
   ClockIcon,
   DotsThreeIcon,
   EnvelopeIcon,
   PencilSimpleIcon,
   XIcon,
 } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
-import { match, P } from "ts-pattern";
+import { P, match } from "ts-pattern";
 
 import { AvatarImageForm } from "~/client/account/avatar-image";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
@@ -34,13 +28,14 @@ import { TeamIdView } from "~/client/team/views";
 
 import type { Props } from "./index.server";
 
-import pageClasses from "~/client/settings/page.module.css";
 import classes from "~/client/team/team-settings.module.css";
 
 export default function TeamsSettingsPage({ teamEmail, emailVerification }: Props) {
   const team = useCurrentTeam();
 
   const fate = useFateClient();
+  const [isEmailUpdateOpen, setIsEmailUpdateOpen] = useState(false);
+  const [isEmailDeleteOpen, setIsEmailDeleteOpen] = useState(false);
   const [isResendingEmailVerification, setIsResendingEmailVerification] = useState(false);
   const [resendResult, setResendResult] = useState<"sent" | "failed" | null>(null);
 
@@ -110,7 +105,7 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
                         <CheckCircleIcon
                           size={24}
                           weight="fill"
-                          className={cn(classes.statusIcon, classes.statusActive)}
+                          className={clsx(classes.statusIcon, classes.statusActive)}
                         />
                         Active
                       </>
@@ -126,7 +121,7 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
                         <>
                           <ClockIcon
                             size={24}
-                            className={cn(classes.statusIcon, classes.statusExpired)}
+                            className={clsx(classes.statusIcon, classes.statusExpired)}
                           />
                           Expired
                         </>
@@ -136,7 +131,7 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
                       <>
                         <ClockIcon
                           size={24}
-                          className={cn(classes.statusIcon, classes.statusPending)}
+                          className={clsx(classes.statusIcon, classes.statusPending)}
                         />
                         Awaiting email confirmation
                       </>
@@ -145,59 +140,45 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
                 </div>
               }
               actions={
-                <DropdownMenu>
-                  <DropdownMenuTrigger>
-                    <DotsThreeIcon size={24} className={classes.moreIcon} />
-                  </DropdownMenuTrigger>
-
-                  <DropdownMenuContent className={classes.emailMenu} align="start" forceMount>
+                <Menu position="bottom-end">
+                  <Menu.Target>
+                    <ActionIcon variant="subtle" color="gray" aria-label="Team email actions">
+                      <DotsThreeIcon size={18} weight="bold" />
+                    </ActionIcon>
+                  </Menu.Target>
+                  <Menu.Dropdown>
                     {!teamEmail && emailVerification && (
-                      <DropdownMenuItem
+                      <Menu.Item
+                        closeMenuOnClick={false}
                         disabled={isResendingEmailVerification}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          void resendEmailVerification({ teamId: team.id });
-                        }}
-                      >
-                        {isResendingEmailVerification ? (
-                          <CircleNotchIcon
-                            size={24}
-                            className={cn(pageClasses.icon, classes.spin)}
-                          />
-                        ) : (
-                          <EnvelopeIcon size={24} className={pageClasses.icon} />
-                        )}
-                        Resend verification
-                      </DropdownMenuItem>
-                    )}
-
-                    {teamEmail && (
-                      <TeamEmailUpdateDialog
-                        teamId={team.id}
-                        teamEmail={teamEmail}
-                        trigger={
-                          <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                            <PencilSimpleIcon size={24} className={pageClasses.icon} />
-                            Edit
-                          </DropdownMenuItem>
+                        leftSection={
+                          isResendingEmailVerification ? (
+                            <Loader size={14} />
+                          ) : (
+                            <EnvelopeIcon size={14} />
+                          )
                         }
-                      />
+                        onClick={() => void resendEmailVerification({ teamId: team.id })}
+                      >
+                        Resend verification
+                      </Menu.Item>
                     )}
-
-                    <TeamEmailDeleteDialog
-                      team={team}
-                      teamEmail={teamEmail}
-                      emailVerification={emailVerification}
-                      teamName={team.name}
-                      trigger={
-                        <DropdownMenuItem onSelect={(e) => e.preventDefault()}>
-                          <XIcon size={24} className={pageClasses.icon} />
-                          Remove
-                        </DropdownMenuItem>
-                      }
-                    />
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                    {teamEmail && (
+                      <Menu.Item
+                        leftSection={<PencilSimpleIcon size={14} />}
+                        onClick={() => setIsEmailUpdateOpen(true)}
+                      >
+                        Edit
+                      </Menu.Item>
+                    )}
+                    <Menu.Item
+                      leftSection={<XIcon size={14} />}
+                      onClick={() => setIsEmailDeleteOpen(true)}
+                    >
+                      Remove
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
               }
             />
           ) : (
@@ -205,6 +186,25 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
               label="No team email"
               description="Add an email to view the documents sent to it."
               actions={<TeamEmailAddDialog teamId={team.id} />}
+            />
+          )}
+
+          {teamEmail && (
+            <TeamEmailUpdateDialog
+              teamId={team.id}
+              teamEmail={teamEmail}
+              open={isEmailUpdateOpen}
+              onOpenChange={setIsEmailUpdateOpen}
+            />
+          )}
+          {(teamEmail || emailVerification) && (
+            <TeamEmailDeleteDialog
+              team={team}
+              teamEmail={teamEmail}
+              emailVerification={emailVerification}
+              teamName={team.name}
+              open={isEmailDeleteOpen}
+              onOpenChange={setIsEmailDeleteOpen}
             />
           )}
         </Section>

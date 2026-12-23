@@ -11,14 +11,13 @@ import {
   ZContentTextMetaSchema,
 } from "@graffiti/shared/types/envelope-content-meta.ts";
 import type { TEnvelopeContentMeta } from "@graffiti/shared/types/envelope-content-meta.ts";
-import { Form } from "@graffiti/ui/primitives/form/form";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import { createContext, useContext, useLayoutEffect, useState } from "react";
-import { useForm, useFormContext } from "react-hook-form";
+import { FormProvider, useForm, useFormContext } from "react-hook-form";
 import type { FieldValues } from "react-hook-form";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
+import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 import { zodFormResolver } from "./zod-form-resolver";
 
 type ContentSettingsFormProviderProps = {
@@ -89,7 +88,7 @@ export const ContentSettingsFormProvider = ({
 
   return (
     <ContentSettingsFormContext.Provider value={{ content, isReady }}>
-      <Form {...form}>{children}</Form>
+      <FormProvider {...form}>{children}</FormProvider>
     </ContentSettingsFormContext.Provider>
   );
 };

@@ -1,0 +1,214 @@
+/*
+ * A settings page: a list of its sections beside them, kept in view (`SideColumnLayout`), each
+ * section a quiet heading over a bordered card of rows, so every tool's settings read the same.
+ */
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  user-select: none;
+}
+
+/* The current entry with a color of its own fills with its accent's wash, hovered or not, and its
+   icon takes the accent's text color, as the sidebar's current tool does. The entry carries the
+   accent (`ACCENT_CLASS` and `accentStyle`). */
+.colored[data-active],
+.colored[data-active]:hover {
+  --nav-accent: var(--graffiti-accent-text);
+  background-color: var(--graffiti-accent-wash-active);
+}
+
+/* The line between the sections and the links to other pages, like the sidebar's. */
+.navGroup {
+  margin: 8px 4px;
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+/* With no sections above, only the label: no line to set the links apart from. */
+.navGroup[data-first] {
+  margin-top: 0;
+  border-top: 0;
+}
+
+.navGroup > * {
+  padding: 8px 8px 0;
+}
+
+.content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--mantine-spacing-xl);
+}
+
+/* Links to other pages, for when the list beside the sections is gone. */
+.narrowLinks {
+  display: none;
+}
+
+/*
+ * Too narrow for a column beside the sections (`SideColumnLayout` hides it): they stand alone,
+ * the links above them.
+ */
+@container side-column (width < 640px) {
+  .narrowLinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--graffiti-card-padding);
+  scroll-margin-top: var(--mantine-spacing-md);
+}
+
+.rowHead {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* A setting that is only its controls: they sit beside its name, or under it on a phone. */
+.rowMain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.rowMain > .rowHead {
+  flex: 1 1 240px;
+}
+
+.rowLabel {
+  display: flex;
+  margin: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  user-select: none;
+}
+
+.rowLabel[data-tone="danger"] {
+  color: var(--mantine-color-red-text);
+}
+
+.rowLabel > svg {
+  color: var(--mantine-color-dimmed);
+}
+
+.rowDescription {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.45;
+}
+
+/*
+ * The value, the thing to see at a glance, in a panel with what changes it beside it. Its tone
+ * says where the value stands: neutral for a default, accent for a change someone made, warning
+ * for one waiting on someone or not applying.
+ */
+.value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px var(--graffiti-card-padding);
+  border-radius: var(--mantine-radius-md);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+/* The app's faint wash of a color (`tint` in the theme), the same in light and dark. */
+.value[data-tone="accent"] {
+  background: color-mix(in srgb, var(--mantine-color-plum-6) 13%, transparent);
+}
+
+.value[data-tone="warning"] {
+  background: color-mix(in srgb, var(--mantine-color-yellow-6) 13%, transparent);
+}
+
+.valueMain {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* No panel: controls line up with the text above them, in the weight they give themselves. */
+.value[data-plain] {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.value[data-plain] .valueMain {
+  font-weight: 400;
+}
+
+.valueCaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+/* Dimmed text loses contrast over a wash, so a tinted panel's caption is a step stronger. */
+.value[data-tone] .valueCaption {
+  color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+}
+
+.valueCaption[data-tone="warning"],
+.value[data-tone] .valueCaption[data-tone="warning"] {
+  color: var(--mantine-color-orange-text);
+}
+
+.valueActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+
+/*
+ * A default button sits on the card's own background, so it stands out from the panel, tinted
+ * or not, instead of matching it.
+ */
+.valueActions :where(.mantine-Button-root[data-variant="default"]) {
+  background-color: var(--mantine-color-body);
+}
+
+/* The editor, opened under the value it changes. */
+.rowDetail {
+  padding: var(--graffiti-card-padding);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  animation: var(--graffiti-motion-appear);
+}
+
+/* A detail that's a card of its own, like a careful setting's `RequestCard`, keeps one frame. */
+.rowDetail:has(> section) {
+  padding: 0;
+  border: 0;
+}

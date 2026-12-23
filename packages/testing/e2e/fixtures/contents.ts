@@ -35,7 +35,7 @@ export const createImageFile = async (
  */
 export const selectEditorTab = async (root: Page, tab: "Fields" | "Contents") => {
   await root.getByRole("tab", { name: tab }).click();
-  await expect(root.getByRole("tab", { name: tab })).toHaveAttribute("data-state", "active");
+  await expect(root.getByRole("tab", { name: tab })).toHaveAttribute("aria-selected", "true");
 };
 
 export const getPageCanvas = (root: Page) => root.locator(".konva-container canvas").first();

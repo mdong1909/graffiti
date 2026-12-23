@@ -1,23 +1,20 @@
 import { PDF_VIEWER_PAGE_CLASSNAME } from "@graffiti/shared/constants/pdf-viewer.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
-import type {
-  ImageLoadingState,
-  PageRenderData,
-} from "@graffiti/ui/providers/envelope-render-provider";
+import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { FileTextIcon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import pMap from "p-map";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
 import pdfjsWorker from "pdfjs-dist/legacy/build/pdf.worker.mjs?url";
-import type React from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type React from "react";
 
+import type { ImageLoadingState, PageRenderData } from "./envelope-render-provider";
 import { PdfViewerPageImage } from "./pdf-viewer-page-image";
 import { PdfViewerErrorState, PdfViewerLoadingState } from "./pdf-viewer-states";
 import { useScrollToPage } from "./use-scroll-to-page";
-import type { ScrollTarget } from "./use-virtual-list";
 import { useVirtualList } from "./use-virtual-list";
+import type { ScrollTarget } from "./use-virtual-list";
 
 import classes from "./pdf-viewer.module.css";
 
@@ -199,7 +196,7 @@ export default function PDFViewer({
 
   if (!data) {
     return (
-      <div ref={$el} className={cn(classes.root, className)} {...props}>
+      <div ref={$el} className={clsx(classes.root, className)} {...props}>
         <EmptyNote icon={FileTextIcon} bordered>
           No document found
         </EmptyNote>
@@ -208,7 +205,7 @@ export default function PDFViewer({
   }
 
   return (
-    <div ref={$el} className={cn(classes.root, className)} {...props}>
+    <div ref={$el} className={clsx(classes.root, className)} {...props}>
       {/* Loading State */}
       {isLoading && <PdfViewerLoadingState />}
 
@@ -377,7 +374,7 @@ const VirtualizedPageList = ({
               customPageRenderer={customPageRenderer}
             />
 
-            <p className={cn(classes.pageLabel, index === numPages - 1 && classes.lastPageLabel)}>
+            <p className={clsx(classes.pageLabel, index === numPages - 1 && classes.lastPageLabel)}>
               Page {pageNumber} of {numPages}
             </p>
           </div>

@@ -5,21 +5,13 @@ import { fetchPDF } from "@graffiti/client/download-pdf.ts";
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import type { ControlNoteTone } from "@graffiti/ui/primitives/control-note";
-import type { DialogProps } from "@graffiti/ui/primitives/dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@graffiti/ui/primitives/dialog";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { RadioGroupSegmented, RadioGroupSegmentedItem } from "@graffiti/ui/primitives/radio-group";
-import { Text } from "@mantine/core";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import type { ControlNoteTone } from "@graffiti/ui/ControlNote";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Notice } from "@graffiti/ui/Notice";
+import { Button, Fieldset, SegmentedControl, Stack, Text } from "@mantine/core";
+import { DownloadSimpleIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 import { useFateClient } from "react-fate";
 import { match } from "ts-pattern";
@@ -55,7 +47,7 @@ export type EnvelopesBulkDownloadDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: (successfulEnvelopeIds: Array<string>) => void;
-} & Omit<DialogProps, "children">;
+};
 
 /**
  * The version options selectable for an envelope, mirroring the gating used
@@ -98,7 +90,6 @@ export const EnvelopesBulkDownloadDialog = ({
   open,
   onOpenChange,
   onSuccess,
-  ...props
 }: EnvelopesBulkDownloadDialogProps) => {
   const [versionMap, setVersionMap] = useState<Record<string, BulkDownloadVersion>>({});
   const [progress, setProgress] = useState(0);
@@ -243,36 +234,56 @@ export const EnvelopesBulkDownloadDialog = ({
 
   return (
     <Dialog
-      {...props}
-      open={open}
-      onOpenChange={(value) => {
-        if (!isDownloading) {
-          onOpenChange(value);
-        }
-      }}
+      opened={open}
+      onClose={() => !isDownloading && onOpenChange(false)}
+      icon={DownloadSimpleIcon}
+      title="Download Documents"
+      description={
+        envelopes.length === 1
+          ? "Select the version to download for the selected document."
+          : `Select the version to download for each of the ${envelopes.length} selected documents.`
+      }
+      error={note?.tone === "error" && note.message}
+      note={note && <ControlNote tone={note.tone}>{note.message}</ControlNote>}
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="default"
+            onClick={() => {
+              if (isDownloading) {
+                abortRef.current = true;
+              } else {
+                onOpenChange(false);
+              }
+            }}
+          >
+            {isDownloading ? <>Stop</> : <>Cancel</>}
+          </Button>
+
+          <Button
+            type="button"
+            onClick={() => void onDownload()}
+            loading={isDownloading}
+            disabled={envelopes.length === 0 || isOverDownloadLimit}
+          >
+            Download
+          </Button>
+        </>
+      }
     >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Download Documents</DialogTitle>
+      <FormSection>
+        <Fieldset variant="unstyled" disabled={isDownloading}>
+          <Stack gap="md">
+            {isOverDownloadLimit && (
+              <Notice tone="warning">
+                <p>
+                  You can download up to {MAX_BULK_DOWNLOAD_ENVELOPES} documents at a time. Deselect
+                  some documents to continue.
+                </p>
+              </Notice>
+            )}
 
-          <DialogDescription>
-            {envelopes.length === 1
-              ? "Select the version to download for the selected document."
-              : `Select the version to download for each of the ${envelopes.length} selected documents.`}
-          </DialogDescription>
-        </DialogHeader>
-
-        {isOverDownloadLimit && (
-          <Notice tone="warning">
-            <p>
-              You can download up to {MAX_BULK_DOWNLOAD_ENVELOPES} documents at a time. Deselect
-              some documents to continue.
-            </p>
-          </Notice>
-        )}
-
-        <fieldset disabled={isDownloading} className={shared.form}>
-          <div className={classes.scroller}>
             <div className={classes.list}>
               {envelopes.map((envelope) => {
                 const versionOptions = getVersionOptions(envelope);
@@ -289,68 +300,33 @@ export const EnvelopesBulkDownloadDialog = ({
                     </div>
 
                     {versionOptions && (
-                      <RadioGroupSegmented
+                      <SegmentedControl
+                        size="xs"
                         className={shared.noShrink}
+                        data={versionOptions}
                         value={getDownloadVersion(envelope)}
-                        onValueChange={(value) =>
+                        onChange={(value) =>
                           setVersionMap((prev) => ({
                             ...prev,
                             [envelope.id]: parseOneOf(BULK_DOWNLOAD_VERSIONS, value),
                           }))
                         }
                         aria-label={`Download version for ${envelope.title}`}
-                      >
-                        {versionOptions.map((option) => (
-                          <RadioGroupSegmentedItem key={option.value} value={option.value}>
-                            {option.label}
-                          </RadioGroupSegmentedItem>
-                        ))}
-                      </RadioGroupSegmented>
+                      />
                     )}
                   </div>
                 );
               })}
             </div>
-          </div>
 
-          {isDownloading && (
-            <Text c="dimmed" size="sm">
-              Downloading {progress} / {envelopes.length}...
-            </Text>
-          )}
-
-          <DialogFooter>
-            {note && (
-              <div className={shared.grow}>
-                <ControlNote tone={note.tone}>{note.message}</ControlNote>
-              </div>
+            {isDownloading && (
+              <Text c="dimmed" size="sm">
+                Downloading {progress} / {envelopes.length}...
+              </Text>
             )}
-
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => {
-                if (isDownloading) {
-                  abortRef.current = true;
-                } else {
-                  onOpenChange(false);
-                }
-              }}
-            >
-              {isDownloading ? <>Stop</> : <>Cancel</>}
-            </Button>
-
-            <Button
-              type="button"
-              onClick={() => void onDownload()}
-              loading={isDownloading}
-              disabled={envelopes.length === 0 || isOverDownloadLimit}
-            >
-              Download
-            </Button>
-          </DialogFooter>
-        </fieldset>
-      </DialogContent>
+          </Stack>
+        </Fieldset>
+      </FormSection>
     </Dialog>
   );
 };

@@ -1,0 +1,55 @@
+/* A proposal: a header on the proposal's tint, then its text, conversation, and decision. */
+.card {
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--mantine-color-teal-6) 45%, transparent);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--mantine-color-body);
+}
+
+/* Inside the card, so it wins over UnstyledButton's own transparent background. */
+.card .head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px var(--graffiti-card-padding);
+  background: var(--mantine-color-teal-light);
+  user-select: none;
+}
+
+.title {
+  min-width: 0;
+}
+
+.time {
+  flex: none;
+}
+
+.counts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  font-size: var(--mantine-font-size-xs);
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.caret {
+  transition: transform var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.caret[data-open] {
+  transform: rotate(180deg);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px var(--graffiti-card-padding);
+}

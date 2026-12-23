@@ -4,10 +4,9 @@ import {
   ZNameFieldMeta,
 } from "@graffiti/shared/types/field-meta.ts";
 import type { TNameFieldMeta as NameFieldMeta } from "@graffiti/shared/types/field-meta.ts";
-import { Form } from "@graffiti/ui/primitives/form/form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch, FormProvider } from "react-hook-form";
 import type { z } from "zod";
 
 import {
@@ -63,7 +62,7 @@ export const EditorFieldNameForm = ({
   }, [formValues]);
 
   return (
-    <Form {...form}>
+    <FormProvider {...form}>
       <form onSubmit={(e) => e.preventDefault()}>
         <fieldset className={classes.fieldset}>
           <EditorGenericFontSizeField formControl={form.control} />
@@ -71,6 +70,6 @@ export const EditorFieldNameForm = ({
           <EditorGenericTextAlignField formControl={form.control} />
         </fieldset>
       </form>
-    </Form>
+    </FormProvider>
   );
 };

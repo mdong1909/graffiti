@@ -1,29 +1,14 @@
 import type { TTextFieldMeta } from "@graffiti/shared/types/field-meta.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@graffiti/ui/primitives/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Textarea } from "@graffiti/ui/primitives/textarea";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Text } from "@mantine/core";
+import { Button, Fieldset, Stack, Text, Textarea } from "@mantine/core";
+import { TextTIcon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import { createCallable } from "react-call";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
-import shared from "../../../../client/ui/dialogs.module.css";
 import classes from "./sign-field-dialogs.module.css";
 
 const createSignFieldTextFormSchema = ({
@@ -98,87 +83,85 @@ export const SignFieldTextDialog = createCallable<
   };
 
   return (
-    <Dialog open={true} onOpenChange={(value) => (!value ? call.end(null) : null)}>
-      <DialogContent
-        onOpenAutoFocus={(event) => {
-          // Radix only selects prefilled <input>s on open, not textareas.
-          event.preventDefault();
-          form.setFocus("text", { shouldSelect: true });
-        }}
-      >
-        <DialogHeader>
-          <DialogTitle>{fieldMeta?.label || <>Enter Text</>}</DialogTitle>
+    <Dialog
+      opened={true}
+      onClose={() => call.end(null)}
+      icon={TextTIcon}
+      title={fieldMeta?.label || <>Enter Text</>}
+      description="Please enter a value"
+      onSubmit={form.handleSubmit(onFormSubmit)}
+      footer={
+        <>
+          <Button type="button" variant="default" onClick={() => call.end(null)}>
+            Cancel
+          </Button>
+          <Button type="submit">{isInserted ? <>Save</> : <>Enter</>}</Button>
+        </>
+      }
+    >
+      <FormSection>
+        <Fieldset variant="unstyled" disabled={form.formState.isSubmitting}>
+          <Stack gap="md">
+            <Controller
+              control={form.control}
+              name="text"
+              render={({ field, fieldState }) => {
+                const isCounterVisible = characterLimit !== undefined && !fieldState.error;
 
-          <DialogDescription className={shared.spaced}>Please enter a value</DialogDescription>
-        </DialogHeader>
+                return (
+                  <Stack gap={6}>
+                    <Textarea
+                      id="custom-text"
+                      data-autofocus
+                      onFocus={(event) => {
+                        // Opening it selects the text already in the field, to type over.
+                        if (!fieldState.isTouched) {
+                          event.currentTarget.select();
+                        }
+                      }}
+                      minRows={3}
+                      placeholder={fieldMeta?.placeholder ?? "Enter your text here"}
+                      classNames={{ input: clsx(classes.field, classes.textArea) }}
+                      error={fieldState.error?.message}
+                      {...field}
+                    />
 
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onFormSubmit)}>
-            <fieldset className={shared.form} disabled={form.formState.isSubmitting}>
-              <FormField
-                control={form.control}
-                name="text"
-                render={({ field, fieldState }) => {
-                  const isCounterVisible = characterLimit !== undefined && !fieldState.error;
+                    {(isCounterVisible || isInserted) && (
+                      <div className={classes.meta}>
+                        {isCounterVisible &&
+                          (field.value.length <= characterLimit ? (
+                            <Text span c="dimmed" size="sm">
+                              {characterLimit - field.value.length === 1
+                                ? `${characterLimit - field.value.length} character remaining`
+                                : `${characterLimit - field.value.length} characters remaining`}
+                            </Text>
+                          ) : (
+                            <Text span c="red" size="sm">
+                              {field.value.length - characterLimit === 1
+                                ? `${field.value.length - characterLimit} character over the limit`
+                                : `${field.value.length - characterLimit} characters over the limit`}
+                            </Text>
+                          ))}
 
-                  return (
-                    <FormItem>
-                      <FormControl>
-                        <Textarea
-                          id="custom-text"
-                          placeholder={fieldMeta?.placeholder ?? "Enter your text here"}
-                          className={cn(classes.field, classes.textArea)}
-                          {...field}
-                        />
-                      </FormControl>
-
-                      {(fieldState.error !== undefined || isCounterVisible || isInserted) && (
-                        <div className={classes.meta}>
-                          <FormMessage />
-
-                          {isCounterVisible &&
-                            (field.value.length <= characterLimit ? (
-                              <Text span c="dimmed" size="sm">
-                                {characterLimit - field.value.length === 1
-                                  ? `${characterLimit - field.value.length} character remaining`
-                                  : `${characterLimit - field.value.length} characters remaining`}
-                              </Text>
-                            ) : (
-                              <Text span c="red" size="sm">
-                                {field.value.length - characterLimit === 1
-                                  ? `${field.value.length - characterLimit} character over the limit`
-                                  : `${field.value.length - characterLimit} characters over the limit`}
-                              </Text>
-                            ))}
-
-                          {isInserted && (
-                            <Button
-                              type="button"
-                              variant="link"
-                              className={classes.remove}
-                              onClick={() => call.end({ action: "remove" })}
-                            >
-                              Remove
-                            </Button>
-                          )}
-                        </div>
-                      )}
-                    </FormItem>
-                  );
-                }}
-              />
-
-              <DialogFooter>
-                <Button type="button" variant="secondary" onClick={() => call.end(null)}>
-                  Cancel
-                </Button>
-
-                <Button type="submit">{isInserted ? <>Save</> : <>Enter</>}</Button>
-              </DialogFooter>
-            </fieldset>
-          </form>
-        </Form>
-      </DialogContent>
+                        {isInserted && (
+                          <Button
+                            type="button"
+                            variant="transparent"
+                            className={classes.remove}
+                            onClick={() => call.end({ action: "remove" })}
+                          >
+                            Remove
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </Stack>
+                );
+              }}
+            />
+          </Stack>
+        </Fieldset>
+      </FormSection>
     </Dialog>
   );
 });

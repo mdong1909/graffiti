@@ -2,43 +2,25 @@ import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
 import { ZDocumentTitleSchema } from "@graffiti/shared/types/envelope/envelope-schema.ts";
 import { formatFileSize, megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { buildDropzoneRejectionDescription } from "@graffiti/ui/lib/handle-dropzone-rejection";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import type { DialogProps } from "@graffiti/ui/primitives/dialog";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Notice } from "@graffiti/ui/Notice";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Text } from "@mantine/core";
-import { FileIcon, UploadSimpleIcon, XIcon } from "@phosphor-icons/react";
+import { Button, Fieldset, Input, Stack, Text, TextInput } from "@mantine/core";
+import { FileIcon, PencilSimpleIcon, UploadSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useDropzone } from "react-dropzone";
 import type { FileRejection } from "react-dropzone";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { useCurrentTeam } from "~/client/team/team-provider";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
+import { buildDropzoneRejectionDescription } from "~/tools/esignature/documents/handle-dropzone-rejection";
 
 import { replaceEnvelopeItemPdf } from "../documents/envelope-files";
+import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 
 import shared from "../../../client/ui/dialogs.module.css";
 import classes from "./envelope-item-edit-dialog.module.css";
@@ -56,13 +38,12 @@ export type EnvelopeItemEditDialogProps = {
   envelopeItem: { id: string; title: string };
   allowConfigureTitle: boolean;
   trigger: React.ReactNode;
-} & Omit<DialogProps, "children">;
+};
 
 export const EnvelopeItemEditDialog = ({
   envelopeItem,
   allowConfigureTitle,
   trigger,
-  ...props
 }: EnvelopeItemEditDialogProps) => {
   const team = useCurrentTeam();
 
@@ -214,41 +195,52 @@ export const EnvelopeItemEditDialog = ({
   };
 
   return (
-    <Dialog {...props} open={isOpen} onOpenChange={onOpenChange}>
-      <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
-        {trigger}
-      </DialogTrigger>
+    <>
+      <DialogTrigger onOpen={() => onOpenChange(true)}>{trigger}</DialogTrigger>
+      <Dialog
+        opened={isOpen}
+        onClose={() => onOpenChange(false)}
+        icon={PencilSimpleIcon}
+        title="Edit Item"
+        description="Update the title or replace the PDF file."
+        onSubmit={form.handleSubmit(onSubmit)}
+        error={form.formState.errors.root?.message}
+        footer={
+          <>
+            <Button onClick={() => onOpenChange(false)} type="button" variant="default">
+              Cancel
+            </Button>
 
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Edit Item</DialogTitle>
-          <DialogDescription>Update the title or replace the PDF file.</DialogDescription>
-        </DialogHeader>
-
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <fieldset disabled={form.formState.isSubmitting} className={shared.form}>
-              <FormField
+            <Button
+              type="submit"
+              loading={form.formState.isSubmitting}
+              disabled={isDropping || !replacementFile}
+              data-testid="envelope-item-edit-update-button"
+            >
+              Update
+            </Button>
+          </>
+        }
+      >
+        <FormSection>
+          <Fieldset variant="unstyled" disabled={form.formState.isSubmitting}>
+            <Stack gap="md">
+              <Controller
                 control={form.control}
                 name="title"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Document Title</FormLabel>
-                    <FormControl>
-                      <Input
-                        data-testid="envelope-item-edit-title-input"
-                        placeholder="Document Title"
-                        disabled={!allowConfigureTitle}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                render={({ field, fieldState }) => (
+                  <TextInput
+                    label="Document Title"
+                    error={fieldState.error?.message}
+                    data-testid="envelope-item-edit-title-input"
+                    placeholder="Document Title"
+                    disabled={!allowConfigureTitle}
+                    {...field}
+                  />
                 )}
               />
-
               <div>
-                <FormLabel>Replace PDF</FormLabel>
+                <Input.Label labelElement="div">Replace PDF</Input.Label>
 
                 {replacementFile ? (
                   <div className={classes.selection}>
@@ -275,8 +267,9 @@ export const EnvelopeItemEditDialog = ({
                       </div>
                       <Button
                         type="button"
-                        variant="ghost"
-                        size="sm"
+                        variant="subtle"
+                        color="gray"
+                        size="xs"
                         data-testid="envelope-item-edit-clear-file"
                         onClick={() => {
                           setReplacementFile(null);
@@ -315,33 +308,10 @@ export const EnvelopeItemEditDialog = ({
                   </div>
                 )}
               </div>
-
-              <DialogFooter>
-                {form.formState.errors.root?.message && (
-                  <div className={shared.grow}>
-                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
-                  </div>
-                )}
-
-                <DialogClose asChild>
-                  <Button type="button" variant="secondary">
-                    Cancel
-                  </Button>
-                </DialogClose>
-
-                <Button
-                  type="submit"
-                  loading={form.formState.isSubmitting}
-                  disabled={isDropping || !replacementFile}
-                  data-testid="envelope-item-edit-update-button"
-                >
-                  Update
-                </Button>
-              </DialogFooter>
-            </fieldset>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+            </Stack>
+          </Fieldset>
+        </FormSection>
+      </Dialog>
+    </>
   );
 };

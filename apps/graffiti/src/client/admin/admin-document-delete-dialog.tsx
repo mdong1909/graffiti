@@ -1,23 +1,16 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import { Input } from "@graffiti/ui/primitives/input";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Notice } from "@graffiti/ui/Notice";
+import { SettingsRow } from "@graffiti/ui/SettingsRow";
+import { Button, Stack, TextInput } from "@mantine/core";
+import { TrashIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
 
 import { AdminResultView } from "~/client/admin/documents-views";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import classes from "../ui/dialogs.module.css";
 
@@ -30,6 +23,7 @@ export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDia
 
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
 
   const fate = useFateClient();
 
@@ -64,6 +58,11 @@ export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDia
     }
   };
 
+  const changeOpen = (value: boolean) => {
+    setIsOpen(value);
+    setError(null);
+  };
+
   return (
     <div>
       <div>
@@ -71,38 +70,47 @@ export const AdminDocumentDeleteDialog = ({ envelopeId }: AdminDocumentDeleteDia
           tone="danger"
           label="Delete Document"
           actions={
-            <Dialog onOpenChange={() => setError(null)}>
-              <DialogTrigger asChild>
-                <Button variant="destructive">Delete Document</Button>
+            <>
+              <DialogTrigger onOpen={() => changeOpen(true)}>
+                <Button color="red">Delete Document</Button>
               </DialogTrigger>
-              <DialogContent>
-                <DialogHeader className={classes.headerLoose}>
-                  <DialogTitle>Delete Document</DialogTitle>
-                  <Notice tone="danger" className={classes.dangerSelection}>
-                    This action is not reversible. Please be certain.
-                  </Notice>
-                </DialogHeader>
-                <div>
-                  <DialogDescription>To confirm, please enter the reason</DialogDescription>
-                  <Input type="text" value={reason} onChange={(e) => setReason(e.target.value)} />
-                </div>
-                <DialogFooter>
-                  {error && (
-                    <div className={classes.grow}>
-                      <ControlNote>{error}</ControlNote>
-                    </div>
-                  )}
-
-                  <Button
-                    onClick={handleDeleteDocument}
-                    loading={isDeletingDocument}
-                    disabled={!reason}
-                  >
-                    Delete document
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+              <Dialog
+                opened={isOpen}
+                onClose={() => changeOpen(false)}
+                icon={TrashIcon}
+                title="Delete Document"
+                error={error}
+                footer={
+                  <>
+                    <Button variant="default" onClick={() => changeOpen(false)}>
+                      Cancel
+                    </Button>
+                    <Button
+                      color="red"
+                      onClick={handleDeleteDocument}
+                      loading={isDeletingDocument}
+                      disabled={!reason}
+                    >
+                      Delete document
+                    </Button>
+                  </>
+                }
+              >
+                <FormSection>
+                  <Stack gap="md">
+                    <Notice tone="danger" className={classes.dangerSelection}>
+                      This action is not reversible. Please be certain.
+                    </Notice>
+                    <TextInput
+                      type="text"
+                      label="To confirm, please enter the reason"
+                      value={reason}
+                      onChange={(event) => setReason(event.target.value)}
+                    />
+                  </Stack>
+                </FormSection>
+              </Dialog>
+            </>
           }
           description={
             <>Delete the document. This action is irreversible so proceed with caution.</>

@@ -1,0 +1,9 @@
+/*
+ * Done sits in a box with no height of its own, centered on the heading's line, so the compact
+ * button, taller than that line, never makes the heading taller.
+ */
+.done {
+  display: flex;
+  align-items: center;
+  height: 0;
+}

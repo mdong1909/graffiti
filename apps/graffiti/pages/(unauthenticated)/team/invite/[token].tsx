@@ -1,13 +1,12 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import { useOptionalSession } from "@graffiti/ui/providers/session";
-import { Group, Text } from "@mantine/core";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Button, Group, Text } from "@mantine/core";
 import { Link } from "@void/react";
 import { useState } from "react";
 
 import { AuthMessage } from "~/client/auth/auth-message";
 import { RegisterFromInvite } from "~/client/auth/register-from-invite";
 import type { InviteProviders } from "~/client/auth/register-from-invite";
+import { useOptionalSession } from "~/client/auth/session";
 import { useAsyncAction } from "~/client/fate/use-async-action";
 import { postTeamInviteAction } from "~/client/team/team-invite-action";
 
@@ -19,8 +18,8 @@ export default function AcceptInvitationPage(data: Props) {
       <AuthMessage
         title="Invalid token"
         action={
-          <Button asChild>
-            <Link href="/">Return</Link>
+          <Button component={Link} href="/">
+            Return
           </Button>
         }
       >
@@ -36,8 +35,8 @@ export default function AcceptInvitationPage(data: Props) {
       <AuthMessage
         title="Invitation already accepted"
         action={
-          <Button asChild>
-            <Link href="/">Continue</Link>
+          <Button component={Link} href="/">
+            Continue
           </Button>
         }
       >
@@ -126,12 +125,12 @@ const PendingInvitation = ({
         title="Invitation accepted!"
         action={
           isSessionUserTheInvitedUser ? (
-            <Button asChild>
-              <Link href="/">Continue</Link>
+            <Button component={Link} href="/">
+              Continue
             </Button>
           ) : (
-            <Button asChild>
-              <Link href={`/signin#email=${encodeURIComponent(email)}`}>Continue to login</Link>
+            <Button component={Link} href={`/signin#email=${encodeURIComponent(email)}`}>
+              Continue to login
             </Button>
           )
         }
@@ -172,7 +171,7 @@ const PendingInvitation = ({
       action={
         <Group gap="md">
           <Button
-            variant="destructive"
+            color="red"
             onClick={async () => {
               setHasDeclineFailed(false);
               await declineInvitation.mutateAsync({ token });

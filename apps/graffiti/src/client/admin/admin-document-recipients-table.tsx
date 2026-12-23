@@ -1,18 +1,11 @@
 import { SigningStatus } from "@graffiti/shared/records/enums.ts";
-import { LocalTime } from "@graffiti/ui/components/common/local-time";
-import { Badge } from "@graffiti/ui/primitives/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@graffiti/ui/primitives/table";
-import { Box } from "@mantine/core";
+import { Badge } from "@graffiti/ui/Badge";
+import { Box, Table } from "@mantine/core";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import { Fragment, useState } from "react";
 import { match } from "ts-pattern";
+
+import { LocalTime } from "~/client/ui/local-time";
 
 import { AdminDocumentRecipientItemTable } from "./admin-document-recipient-item-table";
 import type { RecipientItemProps } from "./admin-document-recipient-item-table";
@@ -41,24 +34,24 @@ export const AdminDocumentRecipientsTable = ({
   return (
     <Box className={classes.bordered}>
       <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Role</TableHead>
-            <TableHead>Completed</TableHead>
-            <TableHead>Completed At</TableHead>
-            <TableHead className={classes.iconColumn} />
-          </TableRow>
-        </TableHeader>
+        <Table.Thead>
+          <Table.Tr>
+            <Table.Th>Name</Table.Th>
+            <Table.Th>Email</Table.Th>
+            <Table.Th>Role</Table.Th>
+            <Table.Th>Completed</Table.Th>
+            <Table.Th>Completed At</Table.Th>
+            <Table.Th className={classes.iconColumn} />
+          </Table.Tr>
+        </Table.Thead>
 
-        <TableBody>
+        <Table.Tbody>
           {recipients.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={6} className={classes.emptyCell}>
+            <Table.Tr>
+              <Table.Td colSpan={6} className={classes.emptyCell}>
                 No recipients
-              </TableCell>
-            </TableRow>
+              </Table.Td>
+            </Table.Tr>
           )}
 
           {recipients.map((recipient) => {
@@ -66,57 +59,57 @@ export const AdminDocumentRecipientsTable = ({
 
             return (
               <Fragment key={recipient.id}>
-                <TableRow
+                <Table.Tr
                   className={classes.clickableRow}
                   data-state={isExpanded ? "open" : "closed"}
                   onClick={() => toggleRecipient(recipient.id)}
                 >
-                  <TableCell className={classes.strong}>{recipient.name || "-"}</TableCell>
-                  <TableCell>{recipient.email}</TableCell>
-                  <TableCell>
-                    <Badge size="small" variant="secondary">
+                  <Table.Td className={classes.strong}>{recipient.name || "-"}</Table.Td>
+                  <Table.Td>{recipient.email}</Table.Td>
+                  <Table.Td>
+                    <Badge size="xs" tone="info">
                       {recipient.role}
                     </Badge>
-                  </TableCell>
-                  <TableCell>
+                  </Table.Td>
+                  <Table.Td>
                     {match(recipient.signingStatus)
                       .with(SigningStatus.SIGNED, () => <>Yes</>)
                       .with(SigningStatus.REJECTED, () => <>Rejected</>)
                       .otherwise(() => (
                         <>No</>
                       ))}
-                  </TableCell>
-                  <TableCell>
+                  </Table.Td>
+                  <Table.Td>
                     {recipient.signingStatus === SigningStatus.SIGNED && recipient.signedAt ? (
                       <LocalTime date={recipient.signedAt} />
                     ) : (
                       "-"
                     )}
-                  </TableCell>
-                  <TableCell>
+                  </Table.Td>
+                  <Table.Td>
                     <CaretDownIcon
                       size={16}
                       className={classes.expandIcon}
                       data-expanded={isExpanded || undefined}
                     />
-                  </TableCell>
-                </TableRow>
+                  </Table.Td>
+                </Table.Tr>
 
                 {isExpanded && (
-                  <TableRow className={classes.detailRow}>
-                    <TableCell colSpan={6} className={classes.detailCell}>
+                  <Table.Tr className={classes.detailRow}>
+                    <Table.Td colSpan={6} className={classes.detailCell}>
                       <AdminDocumentRecipientItemTable
                         envelopeId={envelopeId}
                         isDraft={isDraft}
                         recipient={recipient}
                       />
-                    </TableCell>
-                  </TableRow>
+                    </Table.Td>
+                  </Table.Tr>
                 )}
               </Fragment>
             );
           })}
-        </TableBody>
+        </Table.Tbody>
       </Table>
     </Box>
   );

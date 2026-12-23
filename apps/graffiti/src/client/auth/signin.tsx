@@ -2,42 +2,31 @@ import { formatPath } from "@graffiti/shared/constants/app.ts";
 import { ZCurrentPasswordSchema } from "@graffiti/shared/types/auth/password.ts";
 import { getConfig } from "@graffiti/shared/utils/config.ts";
 import { zEmail } from "@graffiti/shared/utils/zod.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@graffiti/ui/primitives/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { PasswordInput } from "@graffiti/ui/primitives/password-input";
-import { PinInput, PinInputGroup, PinInputSlot } from "@graffiti/ui/primitives/pin-input";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Notice } from "@graffiti/ui/Notice";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Fieldset } from "@mantine/core";
-import type { TurnstileInstance } from "@marsidev/react-turnstile";
+import { Button, Fieldset, Input, PasswordInput, Stack, TextInput } from "@mantine/core";
 import { Turnstile } from "@marsidev/react-turnstile";
-import { GoogleLogoIcon, IdentificationCardIcon, KeyIcon } from "@phosphor-icons/react";
+import type { TurnstileInstance } from "@marsidev/react-turnstile";
+import {
+  GoogleLogoIcon,
+  IdentificationCardIcon,
+  KeyIcon,
+  ShieldCheckIcon,
+} from "@phosphor-icons/react";
 import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
 import { Link, useRouter } from "@void/react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { clsx } from "clsx";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
+import { CodeInput } from "~/client/ui/code-input";
+
 import { authClient } from "./auth-client";
-import { AuthErrorCode, getAuthErrorCode, SIGN_IN_ERROR_MESSAGES } from "./auth-errors";
+import { AuthErrorCode, SIGN_IN_ERROR_MESSAGES, getAuthErrorCode } from "./auth-errors";
 import { AuthDivider, AuthProviderButton } from "./auth-form-parts";
 
 import formClasses from "../ui/form.module.css";
@@ -94,6 +83,7 @@ export const SignInForm = ({
   onUnverifiedEmail,
 }: SignInFormProps) => {
   const router = useRouter();
+  const totpCodeId = useId();
 
   const [isTwoFactorAuthenticationDialogOpen, setIsTwoFactorAuthenticationDialogOpen] =
     useState(false);
@@ -367,10 +357,10 @@ export const SignInForm = ({
   }, [form]);
 
   return (
-    <Form {...form}>
+    <>
       <form
         method="post"
-        className={cn(formClasses.form, className)}
+        className={clsx(formClasses.form, className)}
         onSubmit={(event) => {
           void form.handleSubmit(onFormSubmit)(event);
         }}
@@ -393,34 +383,25 @@ export const SignInForm = ({
           )}
 
           <>
-            <FormField
+            <Controller
               control={form.control}
               name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Email</FormLabel>
-
-                  <FormControl>
-                    <Input type="email" {...field} />
-                  </FormControl>
-
-                  <FormMessage />
-                </FormItem>
+              render={({ field, fieldState }) => (
+                <TextInput
+                  label="Email"
+                  error={fieldState.error?.message}
+                  type="email"
+                  {...field}
+                />
               )}
             />
 
-            <FormField
+            <Controller
               control={form.control}
               name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Password</FormLabel>
-
-                  <FormControl>
-                    <PasswordInput {...field} />
-                  </FormControl>
-
-                  <FormMessage />
+              render={({ field, fieldState }) => (
+                <div>
+                  <PasswordInput label="Password" error={fieldState.error?.message} {...field} />
 
                   {!hideForgotPassword && (
                     <p className={classes.forgotPassword}>
@@ -429,7 +410,7 @@ export const SignInForm = ({
                       </Link>
                     </p>
                   )}
-                </FormItem>
+                </div>
               )}
             />
 
@@ -444,7 +425,7 @@ export const SignInForm = ({
               />
             )}
 
-            <Button type="submit" size="lg" loading={isSubmitting}>
+            <Button type="submit" size="md" loading={isSubmitting}>
               {isSubmitting ? <>Signing in...</> : <>Sign In</>}
             </Button>
           </>
@@ -499,87 +480,78 @@ export const SignInForm = ({
       </form>
 
       <Dialog
-        open={isTwoFactorAuthenticationDialogOpen}
-        onOpenChange={onCloseTwoFactorAuthenticationDialog}
+        opened={isTwoFactorAuthenticationDialogOpen}
+        onClose={onCloseTwoFactorAuthenticationDialog}
+        icon={ShieldCheckIcon}
+        title="Two-Factor Authentication"
+        onSubmit={(event) => {
+          void form.handleSubmit(onFormSubmit)(event);
+        }}
+        error={isTwoFactorAuthenticationDialogOpen && signInError?.description}
+        footer={
+          <>
+            <Button
+              type="button"
+              variant="default"
+              onClick={onToggleTwoFactorAuthenticationMethodClick}
+            >
+              {twoFactorAuthenticationMethod === "totp" ? (
+                <>Use Backup Code</>
+              ) : (
+                <>Use Authenticator</>
+              )}
+            </Button>
+            <Button type="submit" loading={isSubmitting}>
+              {isSubmitting ? <>Signing in...</> : <>Sign In</>}
+            </Button>
+          </>
+        }
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Two-Factor Authentication</DialogTitle>
-          </DialogHeader>
-
-          <form
-            method="post"
-            onSubmit={(event) => {
-              void form.handleSubmit(onFormSubmit)(event);
-            }}
-          >
-            <Fieldset variant="unstyled" disabled={isSubmitting}>
+        <FormSection>
+          <Fieldset variant="unstyled" disabled={isSubmitting}>
+            <Stack gap="md">
               {twoFactorAuthenticationMethod === "totp" && (
-                <FormField
+                <Controller
                   control={form.control}
                   name="totpCode"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Token</FormLabel>
-                      <FormControl>
-                        <PinInput {...field} value={field.value ?? ""} maxLength={6}>
-                          {Array(6)
-                            .fill(null)
-                            .map((_, i) => (
-                              <PinInputGroup key={i}>
-                                <PinInputSlot index={i} />
-                              </PinInputGroup>
-                            ))}
-                        </PinInput>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
+                  render={({ field, fieldState }) => (
+                    <Input.Wrapper
+                      id={totpCodeId}
+                      label="Token"
+                      error={fieldState.error?.message}
+                      errorProps={{ mt: 6 }}
+                    >
+                      <CodeInput
+                        {...field}
+                        id={totpCodeId}
+                        aria-invalid={fieldState.invalid}
+                        aria-describedby={fieldState.error ? `${totpCodeId}-error` : undefined}
+                        value={field.value ?? ""}
+                        length={6}
+                      />
+                    </Input.Wrapper>
                   )}
                 />
               )}
-
               {twoFactorAuthenticationMethod === "backup" && (
-                <FormField
+                <Controller
                   control={form.control}
                   name="backupCode"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Backup Code</FormLabel>
-                      <FormControl>
-                        <Input type="text" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
+                  render={({ field, fieldState }) => (
+                    <TextInput
+                      label="Backup Code"
+                      error={fieldState.error?.message}
+                      type="text"
+                      {...field}
+                    />
                   )}
                 />
               )}
-
-              <ControlNote>
-                {isTwoFactorAuthenticationDialogOpen && signInError?.description}
-              </ControlNote>
-
-              <DialogFooter className={formClasses.spaceAbove}>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={onToggleTwoFactorAuthenticationMethodClick}
-                >
-                  {twoFactorAuthenticationMethod === "totp" ? (
-                    <>Use Backup Code</>
-                  ) : (
-                    <>Use Authenticator</>
-                  )}
-                </Button>
-
-                <Button type="submit" loading={isSubmitting}>
-                  {isSubmitting ? <>Signing in...</> : <>Sign In</>}
-                </Button>
-              </DialogFooter>
-            </Fieldset>
-          </form>
-        </DialogContent>
+            </Stack>
+          </Fieldset>
+        </FormSection>
       </Dialog>
-    </Form>
+    </>
   );
 };
 

@@ -1,0 +1,99 @@
+/* Room for a long name and its progress, narrower on phones, where a panel's tray is about 300px. */
+:where(.chip) {
+  --attachment-chip-width: 320px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: var(--attachment-chip-width);
+  height: 28px;
+  padding: 0 8px 0 4px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  font-size: var(--mantine-font-size-xs);
+  white-space: nowrap;
+}
+
+:where(.chip[data-failed]) {
+  border-color: light-dark(var(--mantine-color-red-3), var(--mantine-color-red-8));
+  background: light-dark(
+    var(--mantine-color-red-0),
+    color-mix(in srgb, var(--mantine-color-red-6) 8%, transparent)
+  );
+}
+
+:where(.thumb) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+/*
+ * The name keeps its width while the size or quote shrinks; flex shares shrinking by size, so even
+ * a small share would cut it. Only a name too long for the chip by itself gets an ellipsis: the
+ * room the chip's widest leaves after its padding, the thumb, and Remove, with their gaps. It's a
+ * length rather than a share of the chip, whose width comes from its contents: a share would cut
+ * a short name in a chip with nothing after it.
+ */
+:where(.name) {
+  flex-shrink: 0;
+  max-width: calc(var(--attachment-chip-width) - 12px - 44px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Less the room Retry takes, which a failed file has before Remove. */
+:where(.chip[data-failed] .name) {
+  max-width: calc(var(--attachment-chip-width) - 12px - 44px - 48px);
+}
+
+:where(.name[data-mono]) {
+  font-family: var(--mantine-font-family-monospace);
+}
+
+:where(.meta) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--mantine-color-dimmed);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+:where(.chip[data-failed] .meta) {
+  color: var(--mantine-color-red-text);
+}
+
+:where(.remove) {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--mantine-color-text);
+}
+
+:where(.remove:hover) {
+  color: var(--mantine-color-dimmed);
+}
+
+:where(.retry) {
+  flex: none;
+  font-size: inherit;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: var(--mantine-radius-sm);
+  color: var(--mantine-color-text);
+  font-weight: 600;
+  user-select: none;
+}
+
+:where(.retry:hover) {
+  background: var(--mantine-color-default-hover);
+}
+
+@media (max-width: 640px) {
+  :where(.chip) {
+    --attachment-chip-width: 260px;
+  }
+}

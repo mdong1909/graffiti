@@ -1,19 +1,18 @@
 import type { TDocumentAccessAuth } from "@graffiti/shared/types/document-auth.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import { Form, FormField, FormItem } from "@graffiti/ui/primitives/form/form";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { PinInput, PinInputGroup, PinInputSlot } from "@graffiti/ui/primitives/pin-input";
-import { useOptionalSession } from "@graffiti/ui/providers/session";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Notice } from "@graffiti/ui/Notice";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Group, Stack, Text } from "@mantine/core";
+import { Button, Group, Stack, Text } from "@mantine/core";
 import { ArrowLeftIcon, EnvelopeIcon, KeyIcon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import { DateTime } from "luxon";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { match } from "ts-pattern";
 import { z } from "zod";
+
+import { useOptionalSession } from "~/client/auth/session";
+import { CodeInput } from "~/client/ui/code-input";
 
 import { requestAccessAuth2FAEmail } from "../sign-routes";
 
@@ -159,7 +158,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
   }, []);
 
   return (
-    <Stack gap="md" className={classes.root}>
+    <Stack gap="md">
       {error && (
         <Notice tone="danger" className={classes.alert}>
           {error}
@@ -180,7 +179,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
           <Stack gap="sm">
             <Button
               type="button"
-              variant="outline"
+              variant="default"
               className={classes.methodButton}
               onClick={async () => onMethodSelect("email")}
               disabled={isRequestingCode}
@@ -199,7 +198,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
             {hasAuthenticatorEnabled && (
               <Button
                 type="button"
-                variant="outline"
+                variant="default"
                 className={classes.methodButton}
                 onClick={async () => onMethodSelect("authenticator")}
                 disabled={isRequestingCode}
@@ -225,7 +224,7 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
         <Stack gap="md">
           <Group gap="xs">
             {hasMethodChoice && (
-              <Button type="button" variant="ghost" size="sm" onClick={onGoBack}>
+              <Button type="button" variant="subtle" color="gray" size="xs" onClick={onGoBack}>
                 <ArrowLeftIcon size={24} className={classes.icon} />
               </Button>
             )}
@@ -250,79 +249,68 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
               ))}
           </Text>
 
-          <Form {...form}>
-            <form id="access-auth-2fa-form" onSubmit={form.handleSubmit(onFormSubmit)}>
-              <fieldset disabled={isRequestingCode || form.formState.isSubmitting}>
-                <FormField
-                  control={form.control}
-                  name="token"
-                  render={({ field }) => (
-                    <FormItem className={classes.pinField}>
-                      <PinInput
-                        {...field}
-                        maxLength={6}
-                        autoFocus
-                        inputMode="numeric"
-                        pattern="^\d+$"
-                        aria-label="2FA code"
-                        containerClassName={classes.pinContainer}
+          <form id="access-auth-2fa-form" onSubmit={form.handleSubmit(onFormSubmit)}>
+            <fieldset disabled={isRequestingCode || form.formState.isSubmitting}>
+              <Controller
+                control={form.control}
+                name="token"
+                render={({ field }) => (
+                  <div className={classes.pinField}>
+                    <CodeInput
+                      {...field}
+                      length={6}
+                      joined
+                      autoFocus
+                      inputMode="numeric"
+                      pattern="^\d+$"
+                      aria-label="2FA code"
+                      slotClassName={classes.pinSlot}
+                    />
+
+                    {expiresAt && millisecondsRemaining !== null && (
+                      <div
+                        className={clsx(
+                          classes.expiry,
+                          millisecondsRemaining <= 0 && classes.expired,
+                        )}
                       >
-                        <PinInputGroup className={classes.pinGroup}>
-                          <PinInputSlot className={classes.pinSlot} index={0} />
-                          <PinInputSlot className={classes.pinSlot} index={1} />
-                          <PinInputSlot className={classes.pinSlot} index={2} />
-                          <PinInputSlot className={classes.pinSlot} index={3} />
-                          <PinInputSlot className={classes.pinSlot} index={4} />
-                          <PinInputSlot className={classes.pinSlot} index={5} />
-                        </PinInputGroup>
-                      </PinInput>
+                        Expires in{" "}
+                        {DateTime.fromMillis(Math.max(millisecondsRemaining, 0)).toFormat("mm:ss")}
+                      </div>
+                    )}
+                  </div>
+                )}
+              />
 
-                      {expiresAt && millisecondsRemaining !== null && (
-                        <div
-                          className={cn(
-                            classes.expiry,
-                            millisecondsRemaining <= 0 && classes.expired,
-                          )}
-                        >
-                          Expires in{" "}
-                          {DateTime.fromMillis(Math.max(millisecondsRemaining, 0)).toFormat(
-                            "mm:ss",
-                          )}
-                        </div>
-                      )}
-                    </FormItem>
-                  )}
-                />
+              <Stack gap="xs" mt="md">
+                <Button
+                  type="submit"
+                  form="access-auth-2fa-form"
+                  className={classes.fullWidth}
+                  disabled={!form.formState.isValid}
+                  loading={isRequestingCode || form.formState.isSubmitting}
+                >
+                  Verify & Complete
+                </Button>
 
-                <Stack gap="xs" mt="md">
+                {selectedMethod === "email" && (
                   <Button
-                    type="submit"
-                    form="access-auth-2fa-form"
+                    type="button"
+                    variant="subtle"
+                    color="gray"
+                    size="xs"
                     className={classes.fullWidth}
-                    disabled={!form.formState.isValid}
-                    loading={isRequestingCode || form.formState.isSubmitting}
+                    onClick={requestEmailCode}
+                    loading={isRequestingCode}
                   >
-                    Verify & Complete
+                    Resend code
                   </Button>
+                )}
 
-                  {selectedMethod === "email" && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className={classes.fullWidth}
-                      onClick={requestEmailCode}
-                      loading={isRequestingCode}
-                    >
-                      Resend code
-                    </Button>
-                  )}
-
-                  <ControlNote>{emailCodeError}</ControlNote>
-                </Stack>
-              </fieldset>
-            </form>
-          </Form>
+                <ControlNote>{emailCodeError}</ControlNote>
+              </Stack>
+            </fieldset>
+          </form>
         </Stack>
       )}
     </Stack>

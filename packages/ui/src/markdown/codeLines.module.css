@@ -1,0 +1,141 @@
+/*
+ * Lines of a file shown out of the file (`CodeLines`): numbered as in the file, in the code
+ * views' type, with a search's matches marked. Inside a `CodeFrame` they take its colors; on
+ * their own (a search result) they sit on the row's background.
+ */
+.lines,
+.framed {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--graffiti-code-font-size);
+}
+
+.lines {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+/* Every line scrolls together, so indentation stays lined up and one thumb says there's more. */
+.framed {
+  padding-block: 8px;
+  overflow-x: auto;
+  /* The numbers' column, as the code views draw it: the header's color with a line beside it. */
+  background: linear-gradient(
+    to right,
+    var(--graffiti-code-header-bg) calc(var(--graffiti-code-lines-gutter, 0px) - 1px),
+    var(--mantine-color-default-border) 0 var(--graffiti-code-lines-gutter, 0px),
+    transparent 0
+  );
+}
+
+/* The thumb the code views have (`CODE_CSS` in `pierre.ts`). */
+.framed::-webkit-scrollbar {
+  height: 10px;
+}
+
+.framed::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.framed::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: var(--mantine-radius-md);
+  background-clip: content-box;
+  background-color: color-mix(in srgb, var(--mantine-color-text) 25%, transparent);
+}
+
+.framed:hover::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--mantine-color-text) 45%, transparent);
+}
+
+@supports (-moz-appearance: none) {
+  .framed {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--mantine-color-text) 25%, transparent) transparent;
+  }
+}
+
+/* As wide as the longest line, so a tint covers all of the row that can be scrolled to. */
+.framed .lines {
+  grid-template-columns: var(--graffiti-code-lines-gutter) minmax(max-content, 1fr);
+  width: max-content;
+  min-width: 100%;
+}
+
+.number {
+  padding-inline: 12px 8px;
+  text-align: right;
+  color: var(--mantine-color-dimmed);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+a.number:hover {
+  color: var(--mantine-color-anchor);
+  text-decoration: underline;
+}
+
+.text {
+  min-width: 0;
+  padding-inline: 12px;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--mantine-color-text);
+}
+
+/* A line that matched, tinted across the row so it reads at a glance among its context. */
+.hit {
+  --code-lines-tint: color-mix(in srgb, var(--mantine-color-yellow-filled) 8%, transparent);
+  background: var(--code-lines-tint);
+}
+
+/* The numbers stay put while the code scrolls under them, so theirs is opaque. */
+.framed .number {
+  position: sticky;
+  left: 0;
+  background:
+    linear-gradient(to left, var(--mantine-color-default-border) 1px, transparent 0),
+    linear-gradient(var(--code-lines-tint, transparent) 0 0), var(--graffiti-code-header-bg);
+}
+
+.token {
+  color: light-dark(var(--code-light, inherit), var(--code-dark, inherit));
+}
+
+.mark {
+  border-radius: var(--mantine-radius-xs);
+  color: inherit;
+  background: color-mix(in srgb, var(--mantine-color-yellow-filled) 35%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mantine-color-yellow-filled) 45%, transparent);
+}
+
+/* Where lines were left out between two runs: a thin row across both columns. */
+.gap {
+  grid-column: 1 / -1;
+  height: 12px;
+  margin-block: 4px;
+  background: var(--graffiti-code-header-bg, var(--mantine-color-default-hover));
+  border-block: 1px solid var(--mantine-color-default-border);
+}
+
+.cut {
+  color: var(--mantine-color-dimmed);
+}
+
+/* One-line glimpses in a result row: smaller, no gutter, numbers dimmed beside the code. */
+.glimpse {
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.5;
+}
+
+.glimpse .number {
+  padding-inline: 0 8px;
+}
+
+.glimpse .text {
+  padding-inline: 0;
+}

@@ -1,9 +1,9 @@
 import type { TEditorRecipientsFormSchema } from "@graffiti/client/hooks/use-editor-recipients.ts";
 import type { RecipientStep } from "@graffiti/shared/utils/recipient-groups.ts";
-import { Badge } from "@graffiti/ui/primitives/badge";
-import { Button } from "@graffiti/ui/primitives/button";
+import { Badge } from "@graffiti/ui/Badge";
 import type { DraggableProvided, DraggableStateSnapshot } from "@hello-pangea/dnd";
 import { Draggable, Droppable } from "@hello-pangea/dnd";
+import { Button } from "@mantine/core";
 import { DotsSixVerticalIcon, UsersIcon } from "@phosphor-icons/react";
 
 import { RecipientRow } from "./recipient-row";
@@ -163,7 +163,7 @@ export const RecipientStepCard = ({
               className={classes.card}
             >
               {isHighlighted && (
-                <Badge variant="default" size="small" className={classes.releaseBadge}>
+                <Badge tone="positive" size="xs" className={classes.releaseBadge}>
                   <UsersIcon size={12} weight="bold" />
                   Release to group
                 </Badge>
@@ -178,7 +178,7 @@ export const RecipientStepCard = ({
                   <DotsSixVerticalIcon className={classes.dragIcon} size={16} />
                 </span>
 
-                <Badge variant={isGroup ? "default" : "neutral"} size="small">
+                <Badge tone={isGroup ? "positive" : "neutral"} size="xs">
                   Group {stepLabel}
                 </Badge>
 
@@ -193,8 +193,8 @@ export const RecipientStepCard = ({
 
                     <Button
                       type="button"
-                      variant="link"
-                      size="sm"
+                      variant="transparent"
+                      size="xs"
                       data-testid="ungroup-step-button"
                       className={classes.ungroup}
                       disabled={isSubmitting}

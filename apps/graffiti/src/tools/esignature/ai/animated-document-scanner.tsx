@@ -1,5 +1,5 @@
-import { cn } from "@graffiti/ui/lib/utils";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import { useEffect, useState } from "react";
 
 import classes from "./animated-document-scanner.module.css";
@@ -28,7 +28,7 @@ export const AnimatedDocumentScanner = ({
   }, [interval]);
 
   return (
-    <div className={cn(classes.root, className)}>
+    <div className={clsx(classes.root, className)}>
       <div
         className={classes.magnifier}
         style={{
@@ -42,7 +42,7 @@ export const AnimatedDocumentScanner = ({
 
       <div className={classes.book}>
         <div className={classes.spread}>
-          <div className={cn(classes.page, classes.leftPage)}>
+          <div className={clsx(classes.page, classes.leftPage)}>
             <div className={classes.lines}>
               {LEFT_PAGE_LINE_WIDTHS.map((width) => (
                 <div key={width} className={classes.line} style={{ width }} />
@@ -51,7 +51,7 @@ export const AnimatedDocumentScanner = ({
             </div>
           </div>
 
-          <div className={cn(classes.page, classes.rightPage)}>
+          <div className={clsx(classes.page, classes.rightPage)}>
             <div className={classes.lines}>
               {RIGHT_PAGE_LINE_WIDTHS.map((width, index) => (
                 <div key={index} className={classes.line} style={{ width }} />

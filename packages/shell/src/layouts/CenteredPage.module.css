@@ -1,0 +1,25 @@
+/*
+ * Fills the space below the header (it grows inside the frame's <main>, a flex column) and
+ * centers what it holds there. Equal spacers do the centering: when the content is taller than
+ * the space, as on a short phone screen, they shrink to nothing and the page scrolls from the
+ * top, so nothing is cut off above.
+ */
+:where(.page) {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 24px;
+}
+
+/* Outside the frame, under a full-screen layout such as a sketch's, it fills the window. */
+:where(.page:not(main *)) {
+  min-height: 100svh;
+}
+
+:where(.page)::before,
+:where(.page)::after {
+  content: "";
+  flex-grow: 1;
+}

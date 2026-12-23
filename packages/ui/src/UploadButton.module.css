@@ -1,0 +1,45 @@
+/*
+ * Mantine's Button with a fill behind its label that grows with the bytes sent, and a sheen
+ * crossing it once they're sent and the server is saving. Both use the label's own color, so
+ * they show on a filled button and on dark mode's.
+ */
+.button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+.button[data-failed] {
+  --button-bg: var(--mantine-color-red-filled);
+  --button-hover: var(--mantine-color-red-filled-hover);
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  background: color-mix(in srgb, currentColor 24%, transparent);
+  transition: width var(--graffiti-duration-move) var(--graffiti-ease-enter);
+}
+
+.sheen {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, currentColor 30%, transparent),
+    transparent
+  );
+  animation: var(--graffiti-motion-sweep);
+}

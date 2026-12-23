@@ -1,0 +1,13 @@
+@layer app {
+  .sun {
+    display: none;
+  }
+
+  [data-mantine-color-scheme="dark"] .sun {
+    display: block;
+  }
+
+  [data-mantine-color-scheme="dark"] .moon {
+    display: none;
+  }
+}

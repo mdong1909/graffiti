@@ -178,7 +178,7 @@ const runAdvancedSectionFlow = async (surface: TEnvelopeEditorSurface): Promise<
   await expect(getFieldSettingsExternalIdInput(root)).toHaveValue(ADVANCED_VALUES.externalId);
 
   await selectFieldOnCanvas(root, POSITIONS.rowThree);
-  await expect(getFieldSettingsHideLabelCheckbox(root)).toHaveAttribute("data-state", "checked");
+  await expect(getFieldSettingsHideLabelCheckbox(root)).toBeChecked();
 
   return { externalId };
 };
@@ -232,7 +232,7 @@ const runGroupAssignmentFlow = async (
   // Field B: join by typing the ID. The suggestion lists the single existing field and
   // B adopts the group's shared settings.
   await selectFieldOnCanvas(root, POSITIONS.rowTwo);
-  await expect(root.getByTestId("field-form-required")).toHaveAttribute("data-state", "unchecked");
+  await expect(root.getByTestId("field-form-required")).not.toBeChecked();
 
   await openFieldSettingsAdvancedSection(root);
   await getFieldSettingsGroupIdInput(root).click();
@@ -241,7 +241,7 @@ const runGroupAssignmentFlow = async (
   );
 
   await setFieldSettingsGroupId(root, groupId);
-  await expect(root.getByTestId("field-form-required")).toHaveAttribute("data-state", "checked");
+  await expect(root.getByTestId("field-form-required")).toBeChecked();
 
   // Field C: escape discards a typed ID instead of joining the group.
   await selectFieldOnCanvas(root, POSITIONS.rowThree);
@@ -249,7 +249,7 @@ const runGroupAssignmentFlow = async (
   await getFieldSettingsGroupIdInput(root).fill(groupId);
   await getFieldSettingsGroupIdInput(root).press("Escape");
   await expect(getFieldSettingsGroupIdInput(root)).toHaveValue("");
-  await expect(root.getByTestId("field-form-required")).toHaveAttribute("data-state", "unchecked");
+  await expect(root.getByTestId("field-form-required")).not.toBeChecked();
 
   // Field C: join from the suggestion list, which now shows two fields.
   await getFieldSettingsGroupIdInput(root).click();
@@ -386,16 +386,13 @@ const runSharedSettingsFlow = async (
   await reloadFieldsStep(root);
 
   await selectFieldOnCanvas(root, POSITIONS.rowTwo);
-  await expect(root.getByTestId("field-form-required")).toHaveAttribute("data-state", "checked");
-  await expect(root.getByTestId("field-form-validationLength")).toContainText(
+  await expect(root.getByTestId("field-form-required")).toBeChecked();
+  await expect(root.getByTestId("field-form-validationLength")).toHaveValue(
     String(SHARED_SETTINGS_VALUES.validationLength),
   );
 
   await selectFieldOnCanvas(root, POSITIONS.rowFour);
-  await expect(root.getByTestId("field-form-values-0-checked")).toHaveAttribute(
-    "data-state",
-    "unchecked",
-  );
+  await expect(root.getByTestId("field-form-values-0-checked")).not.toBeChecked();
 
   return { externalId, checkboxGroupId, radioGroupId };
 };
@@ -490,7 +487,7 @@ const runGroupInvalidationFlow = async (
 
   // The length select falls back to its placeholder once the rule is removed.
   await selectFieldOnCanvas(root, POSITIONS.rowOne);
-  await expect(root.getByTestId("field-form-validationLength")).toContainText("Pick a number");
+  await expect(root.getByTestId("field-form-validationLength")).toHaveValue("");
 
   // Re-apply "at least 3". The group has two options left, so the edited field gains only the
   // one option it is short, then removing it in the sidebar drops the group below the rule again.
@@ -512,7 +509,7 @@ const runGroupInvalidationFlow = async (
     .click();
 
   // The open settings form shows the rule as removed.
-  await expect(root.getByTestId("field-form-validationLength")).toContainText("Pick a number");
+  await expect(root.getByTestId("field-form-validationLength")).toHaveValue("");
 
   // Changing the type of a grouped field removes it from the group.
   await selectFieldOnCanvas(root, POSITIONS.rowTwo);
@@ -534,10 +531,7 @@ const runGroupInvalidationFlow = async (
   // spot, so the selection is cleared first to remove it.
   await getFieldsCanvas(root).click({ position: POSITIONS.rowFive });
   await selectFieldOnCanvas(root, DUPLICATE_RADIO_POSITION);
-  await expect(root.getByTestId("field-form-values-0-checked")).toHaveAttribute(
-    "data-state",
-    "unchecked",
-  );
+  await expect(root.getByTestId("field-form-values-0-checked")).not.toBeChecked();
   await openFieldSettingsAdvancedSection(root);
   await expect(getFieldSettingsGroupIdInput(root)).toHaveValue(radioGroupId);
 

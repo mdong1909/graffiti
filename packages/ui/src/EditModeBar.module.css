@@ -1,0 +1,115 @@
+/*
+ * At rest, the button that starts the mode, centered with no frame. While the mode is on, the
+ * same element becomes a framed bar stuck to the bottom of the screen, so the change happens in
+ * place rather than by something new arriving.
+ */
+.dock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 58px;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: var(--mantine-radius-lg);
+  transition:
+    background-color var(--graffiti-duration-fast) var(--graffiti-ease),
+    border-color var(--graffiti-duration-fast) var(--graffiti-ease),
+    box-shadow var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.dock[data-editing] {
+  /* The window's own note stays above it (`.note`, in `loading/Loading.module.css`). */
+  anchor-name: --graffiti-edit-bar;
+  flex-wrap: wrap;
+  row-gap: 10px;
+  position: sticky;
+  bottom: 16px;
+  z-index: 3;
+  justify-content: flex-start;
+  padding-left: 14px;
+  border-color: var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-md);
+}
+
+/* In a narrow dock the title keeps room to read, and the buttons wrap under it whole. */
+.dock[data-editing] .text {
+  flex: 1 0 180px;
+}
+
+.dock[data-editing] :global(.mantine-Button-root) {
+  flex: none;
+}
+
+/* A bar with nothing at rest arrives when the mode starts. */
+.dock[data-appear] {
+  animation: var(--graffiti-motion-enter);
+}
+
+/* In a narrow column: the title and Done on one row, the rest under it. */
+.stacked {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 12px 8px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.text {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  user-select: none;
+}
+
+.title {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+.hint {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+.hint[data-error] {
+  color: var(--mantine-color-error);
+}
+
+.reset {
+  flex: none;
+}
+
+.following {
+  flex: none;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  user-select: none;
+}
+
+/*
+ * On phones the buttons don't fit beside the title, so the title takes the first row and the
+ * buttons share the rows under it, each at least as wide as its label.
+ */
+@media (max-width: 640px) {
+  .dock[data-editing] .text {
+    flex-basis: 100%;
+  }
+
+  .dock[data-editing] .hint:not([data-error]) {
+    display: none;
+  }
+
+  .dock[data-editing] :global(.mantine-Button-root) {
+    flex: 1 0 auto;
+  }
+}

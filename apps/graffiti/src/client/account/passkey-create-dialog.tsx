@@ -1,43 +1,26 @@
 import { ZNameSchema } from "@graffiti/shared/types/name.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import type { DialogProps } from "@graffiti/ui/primitives/dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import { Notice } from "@graffiti/ui/primitives/notice";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Notice } from "@graffiti/ui/Notice";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { KeyIcon } from "@phosphor-icons/react";
+import { Button, Fieldset, Stack, TextInput } from "@mantine/core";
+import { FingerprintIcon, KeyIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { match } from "ts-pattern";
 import { UAParser } from "ua-parser-js";
 import { z } from "zod";
 
 import { authClient } from "../auth/auth-client";
+import { DialogTrigger } from "../ui/dialog-trigger";
 import { PasskeyProofForm } from "./passkey-proof-form";
 
-import shared from "../ui/dialogs.module.css";
 import classes from "./passkey-create-dialog.module.css";
 
 export type PasskeyCreateDialogProps = {
   trigger?: React.ReactNode;
   onSuccess?: () => Promise<void> | void;
-} & Omit<DialogProps, "children">;
+};
 
 const ZCreatePasskeyFormSchema = z.object({
   passkeyName: ZNameSchema,
@@ -67,7 +50,7 @@ const extractDefaultPasskeyName = () => {
   return passkeyName;
 };
 
-export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCreateDialogProps) => {
+export const PasskeyCreateDialog = ({ trigger, onSuccess }: PasskeyCreateDialogProps) => {
   const [open, setOpen] = useState(false);
   const [isProved, setIsProved] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -129,42 +112,57 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
   };
 
   return (
-    <Dialog {...props} open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
+    <>
+      <DialogTrigger onOpen={() => onOpenChange(true)}>
         {trigger ?? (
-          <Button variant="secondary">
+          <Button variant="default">
             <KeyIcon size={20} className={classes.triggerIcon} />
             Add passkey
           </Button>
         )}
       </DialogTrigger>
 
-      <DialogContent position="center">
-        <DialogHeader>
-          <DialogTitle>{isProved ? "Add passkey" : "Confirm it's you"}</DialogTitle>
+      <Dialog
+        opened={open}
+        onClose={() => onOpenChange(false)}
+        icon={FingerprintIcon}
+        title={isProved ? "Add passkey" : "Confirm it's you"}
+        description={
+          isProved
+            ? "Passkeys allow you to sign in and authenticate using biometrics, password managers, etc."
+            : "Anyone with a passkey for your account can sign in and sign contracts as you, so we check first."
+        }
+        // Proving who you are is a form of its own, so the dialog is one only after it.
+        onSubmit={isProved ? form.handleSubmit(onFormSubmit) : undefined}
+        footer={
+          isProved && (
+            <>
+              <Button type="button" variant="default" onClick={() => onOpenChange(false)}>
+                Cancel
+              </Button>
 
-          <DialogDescription className={shared.spaced}>
-            {isProved
-              ? "Passkeys allow you to sign in and authenticate using biometrics, password managers, etc."
-              : "Anyone with a passkey for your account can sign in and sign contracts as you, so we check first."}
-          </DialogDescription>
-        </DialogHeader>
-
+              <Button type="submit" loading={form.formState.isSubmitting}>
+                Continue
+              </Button>
+            </>
+          )
+        }
+      >
         {isProved ? (
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onFormSubmit)}>
-              <fieldset className={shared.form} disabled={form.formState.isSubmitting}>
-                <FormField
+          <FormSection>
+            <Fieldset variant="unstyled" disabled={form.formState.isSubmitting}>
+              <Stack gap="md">
+                <Controller
                   control={form.control}
                   name="passkeyName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel required>Passkey name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="eg. Mac" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
+                  render={({ field, fieldState }) => (
+                    <TextInput
+                      label="Passkey name"
+                      withAsterisk
+                      error={fieldState.error?.message}
+                      placeholder="eg. Mac"
+                      {...field}
+                    />
                   )}
                 />
 
@@ -205,23 +203,13 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess, ...props }: PasskeyCre
                       ))}
                   </Notice>
                 )}
-
-                <DialogFooter>
-                  <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                    Cancel
-                  </Button>
-
-                  <Button type="submit" loading={form.formState.isSubmitting}>
-                    Continue
-                  </Button>
-                </DialogFooter>
-              </fieldset>
-            </form>
-          </Form>
+              </Stack>
+            </Fieldset>
+          </FormSection>
         ) : (
           <PasskeyProofForm onProved={() => setIsProved(true)} onCancel={() => setOpen(false)} />
         )}
-      </DialogContent>
-    </Dialog>
+      </Dialog>
+    </>
   );
 };

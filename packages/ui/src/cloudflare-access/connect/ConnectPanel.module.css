@@ -1,0 +1,177 @@
+/*
+ * The one panel a page shows for services to connect, on a bordered Paper: their icons
+ * overlapping, what's missing, the button, and when they'll ask again. It spans the column it's
+ * in, like the sections around it; a place that wants it narrower, like the homepage's notice
+ * under the search box, sets the width on its own wrapper.
+ */
+.panel {
+  --panel-tint: color-mix(in srgb, var(--mantine-color-orange-6) 9%, var(--mantine-color-body));
+  container: connect-panel / inline-size;
+  width: 100%;
+  padding: 12px 12px 10px 14px;
+  /* Warm all over, not a quiet card: without these, parts of the page stay empty. */
+  border-color: color-mix(in srgb, var(--mantine-color-orange-6) 45%, transparent);
+  background: var(--panel-tint);
+  text-align: left;
+  scroll-margin: 96px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* In a narrow column (a profile's side, a phone), the button goes under the words. */
+@container connect-panel (max-width: 420px) {
+  .head {
+    flex-wrap: wrap;
+  }
+
+  .action {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
+.icons {
+  flex: none;
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: var(--mantine-radius-md);
+  background: none;
+}
+
+button.icons {
+  cursor: pointer;
+  transition: opacity var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+button.icons:hover {
+  opacity: 0.8;
+}
+
+button.icons:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 3px;
+}
+
+/* Holds a mark for its tooltip. */
+.icon {
+  display: inline-flex;
+}
+
+.text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  color: light-dark(var(--mantine-color-orange-9), var(--mantine-color-orange-2));
+}
+
+.detail {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+.detail[data-error] {
+  color: var(--mantine-color-red-text);
+}
+
+.action {
+  flex: none;
+}
+
+/* Manual connections and their 12-hour expiry last until service accounts are approved. */
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--mantine-color-orange-6) 22%, transparent);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+.noteTag {
+  flex: none;
+  margin-top: 0.5px;
+}
+
+/* A prompt after the panel: what it needs, and the way up to the panel. */
+.line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-dimmed);
+}
+
+.lineIcon {
+  flex: none;
+}
+
+.lineLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  white-space: nowrap;
+  color: var(--mantine-color-anchor);
+  cursor: pointer;
+}
+
+.lineLink:hover {
+  text-decoration: underline;
+}
+
+@keyframes flash {
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--mantine-color-orange-5) 70%, transparent);
+  }
+}
+
+.panel[data-flash] {
+  animation: flash 900ms ease 250ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel[data-flash] {
+    animation: none;
+  }
+}
+
+/* The services a run couldn't connect, each a prompt line with why and Try again. */
+.lines {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* A page's prompt, where its content would be: a mark, what connecting shows, and Connect. */
+.promptLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 12px;
+  border: 1px dashed var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+}
+
+.promptText {
+  flex: 1;
+  min-width: 0;
+}

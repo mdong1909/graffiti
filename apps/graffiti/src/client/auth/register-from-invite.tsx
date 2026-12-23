@@ -1,24 +1,22 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { ZRegisterFromInviteSchema } from "@graffiti/shared/types/auth/register-from-invite.ts";
 import type { TRegisterFromInvite } from "@graffiti/shared/types/auth/register-from-invite.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { PasswordInput } from "@graffiti/ui/primitives/password-input";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Notice } from "@graffiti/ui/Notice";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Box, Divider, Fieldset, Text, Title } from "@mantine/core";
+import {
+  Box,
+  Button,
+  Divider,
+  Fieldset,
+  PasswordInput,
+  Text,
+  TextInput,
+  Title,
+} from "@mantine/core";
 import { GoogleLogoIcon, IdentificationCardIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 
 import { postAppRoute } from "~/client/team/post-app-route";
 
@@ -114,112 +112,101 @@ export const RegisterFromInvite = ({
 
         <Divider className={classes.cardDivider} />
 
-        <Form {...form}>
-          {/* Submitted before React takes over, a form without a method would put the password in the URL. */}
-          <form
-            method="post"
-            className={formClasses.form}
-            onSubmit={(event) => {
-              void form.handleSubmit(onFormSubmit)(event);
-            }}
-          >
-            <Fieldset variant="unstyled" className={formClasses.stack} disabled={isDisabled}>
-              {registerError && <Notice tone="danger">{registerError}</Notice>}
+        {/* Submitted before React takes over, a form without a method would put the password in the URL. */}
+        <form
+          method="post"
+          className={formClasses.form}
+          onSubmit={(event) => {
+            void form.handleSubmit(onFormSubmit)(event);
+          }}
+        >
+          <Fieldset variant="unstyled" className={formClasses.stack} disabled={isDisabled}>
+            {registerError && <Notice tone="danger">{registerError}</Notice>}
 
-              <FormItem>
-                <FormLabel htmlFor="invited-email">Email</FormLabel>
-                <Input
-                  id="invited-email"
-                  type="email"
-                  value={email}
-                  autoComplete="username"
-                  readOnly
+            <TextInput label="Email" type="email" value={email} autoComplete="username" readOnly />
+
+            <Controller
+              control={form.control}
+              name="name"
+              render={({ field, fieldState }) => (
+                <TextInput
+                  label="Full name"
+                  error={fieldState.error?.message}
+                  type="text"
+                  autoComplete="name"
+                  {...field}
                 />
-              </FormItem>
-
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Full name</FormLabel>
-                    <FormControl>
-                      <Input type="text" autoComplete="name" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
-                    <FormControl>
-                      <PasswordInput autoComplete="new-password" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <Button type="submit" size="lg" loading={isSubmitting}>
-                Create account
-              </Button>
-
-              {hasProvider && <AuthDivider label="Or continue with" />}
-
-              {providers.isGoogleEnabled && (
-                <AuthProviderButton
-                  icon={<GoogleLogoIcon size={16} className={authClasses.providerIcon} />}
-                  disabled={isDisabled}
-                  onClick={async () => onContinueWithProvider("google")}
-                >
-                  Google
-                </AuthProviderButton>
               )}
+            />
 
-              {providers.isMicrosoftEnabled && (
-                <AuthProviderButton
-                  icon={
-                    <img
-                      className={authClasses.providerImage}
-                      alt="Microsoft Logo"
-                      src="/static/microsoft.svg"
-                    />
-                  }
-                  disabled={isDisabled}
-                  onClick={async () => onContinueWithProvider("microsoft")}
-                >
-                  Microsoft
-                </AuthProviderButton>
+            <Controller
+              control={form.control}
+              name="password"
+              render={({ field, fieldState }) => (
+                <PasswordInput
+                  label="Password"
+                  error={fieldState.error?.message}
+                  autoComplete="new-password"
+                  {...field}
+                />
               )}
+            />
 
-              {providers.isOidcEnabled && (
-                <AuthProviderButton
-                  icon={<IdentificationCardIcon size={16} className={authClasses.providerIcon} />}
-                  disabled={isDisabled}
-                  onClick={async () => onContinueWithProvider("oidc")}
-                >
-                  {providers.oidcLabel || "OIDC"}
-                </AuthProviderButton>
-              )}
+            <Button type="submit" size="md" loading={isSubmitting}>
+              Create account
+            </Button>
 
-              {hasProvider && (
-                <Text c="dimmed" size="xs" ta="center">
-                  Use the account that has the email {email}.
-                </Text>
-              )}
-            </Fieldset>
-          </form>
-        </Form>
+            {hasProvider && <AuthDivider label="Or continue with" />}
+
+            {providers.isGoogleEnabled && (
+              <AuthProviderButton
+                icon={<GoogleLogoIcon size={16} className={authClasses.providerIcon} />}
+                disabled={isDisabled}
+                onClick={async () => onContinueWithProvider("google")}
+              >
+                Google
+              </AuthProviderButton>
+            )}
+
+            {providers.isMicrosoftEnabled && (
+              <AuthProviderButton
+                icon={
+                  <img
+                    className={authClasses.providerImage}
+                    alt="Microsoft Logo"
+                    src="/static/microsoft.svg"
+                  />
+                }
+                disabled={isDisabled}
+                onClick={async () => onContinueWithProvider("microsoft")}
+              >
+                Microsoft
+              </AuthProviderButton>
+            )}
+
+            {providers.isOidcEnabled && (
+              <AuthProviderButton
+                icon={<IdentificationCardIcon size={16} className={authClasses.providerIcon} />}
+                disabled={isDisabled}
+                onClick={async () => onContinueWithProvider("oidc")}
+              >
+                {providers.oidcLabel || "OIDC"}
+              </AuthProviderButton>
+            )}
+
+            {hasProvider && (
+              <Text c="dimmed" size="xs" ta="center">
+                Use the account that has the email {email}.
+              </Text>
+            )}
+          </Fieldset>
+        </form>
 
         <Box mt="lg" ta="center">
           <Button
-            variant="ghost"
-            size="sm"
+            variant="subtle"
+            color="gray"
+            size="xs"
             loading={isDeclining}
             disabled={isDisabled}
             onClick={onDecline}

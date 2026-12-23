@@ -1,0 +1,832 @@
+/* The global rules the theme needs. Panels sit on a faint canvas; see `cssVariablesResolver`. */
+body {
+  background-color: var(--graffiti-color-canvas);
+}
+
+/*
+ * Text fills its width, and `pretty` keeps its last line from ending on a word or two ("...you have
+ * access / to."). Only short text that stands alone has its lines balanced: headings, centered text,
+ * and the shared empty states and tour cards, which ask for it themselves. Balanced body text stops
+ * well short of its card's edge. Code wraps where it runs out of room, and text being typed doesn't
+ * move the lines above the cursor. Only the style is set, never the `text-wrap` shorthand, which
+ * would also turn wrapping back on inside a `pre`.
+ */
+body {
+  text-wrap-style: pretty;
+}
+
+/* `ta="center"` is an inline style, written with a space in the browser and without on the server. */
+:where(h1, h2, h3, h4, h5, h6, [style*="text-align:center"], [style*="text-align: center"]) {
+  text-wrap-style: balance;
+}
+
+:where(pre, code, kbd, samp, textarea, [contenteditable], diffs-container) {
+  text-wrap-style: auto;
+}
+
+/*
+ * Every rounded corner is a squircle, pseudo-elements included. `:where` keeps this at the lowest
+ * specificity, and takes no pseudo-elements itself, so they're named outside it.
+ */
+:where(*),
+:where(*)::before,
+:where(*)::after {
+  corner-shape: squircle;
+}
+
+/*
+ * Where corner-shape isn't drawn (Firefox, Safari before 27.3), the same radii would be round
+ * arcs: panels twice as round, controls pills, avatars circles. A squircle reads like a round
+ * corner 0.54 times its size, so these round radii keep the look. `:root:root` outranks the
+ * variables Mantine sets on `:root`.
+ */
+@supports not (corner-shape: squircle) {
+  :root:root {
+    --mantine-radius-xs: 2px;
+    --mantine-radius-sm: 5px;
+    --mantine-radius-md: 10px;
+    --mantine-radius-lg: 18px;
+    --mantine-radius-xl: 18px;
+    --mantine-radius-default: 10px;
+  }
+}
+
+/*
+ * Except shapes that mean a circle or a capsule: dots, spinners, the parts of switches, radios
+ * and sliders, bars, swatches, markers, and a notification's accent bar. Elements of our own like
+ * these set `corner-shape: round` beside their pill or circle radius, or take `graffiti-round`.
+ * Anything holding text or a control, like a chip, tag, filter, or button, stays a squircle
+ * whatever its radius, as Badge and Pill do. So do avatars and the marks that stand in for them.
+ */
+.graffiti-round,
+.mantine-Badge-root[data-variant="dot"]::before,
+.mantine-EmptyState-indicator,
+.mantine-Loader-root,
+.mantine-Loader-root *,
+.mantine-Loader-root::after,
+.mantine-ScrollArea-thumb,
+.mantine-Switch-track,
+.mantine-Switch-thumb,
+.mantine-Switch-thumb::before,
+.mantine-Radio-radio,
+.mantine-Slider-track,
+.mantine-Slider-track::before,
+.mantine-Slider-bar,
+.mantine-Slider-thumb,
+.mantine-Slider-mark,
+.mantine-Indicator-indicator,
+.mantine-Indicator-indicator::before,
+.mantine-Notification-root::before,
+.mantine-Progress-root,
+.mantine-Progress-section,
+.mantine-ColorSwatch-root,
+.mantine-ColorSwatch-root *,
+.mantine-ColorPicker-thumb,
+.mantine-ColorWheel-root::before,
+.mantine-ColorPicker-slider,
+.mantine-ColorPicker-slider *,
+.mantine-Stepper-stepIcon,
+.mantine-Timeline-itemBullet {
+  corner-shape: round;
+}
+
+/*
+ * Cards and papers draw their edge with the hairline color, like every other edge. The scheme
+ * attribute matches the specificity of Mantine's per-scheme rule, which this file comes after.
+ */
+[data-mantine-color-scheme] .mantine-Paper-root {
+  --paper-border-color: var(--mantine-color-default-border);
+}
+
+/*
+ * The line just inside a picture's edge, drawn over it: an avatar's, and a flag's
+ * (`CountryFlag.module.css`). On body, since `light-dark()` follows the scheme set there.
+ */
+body {
+  --graffiti-color-picture-edge: light-dark(
+    color-mix(in srgb, var(--mantine-color-black) 10%, transparent),
+    color-mix(in srgb, var(--mantine-color-white) 12%, transparent)
+  );
+}
+
+/*
+ * Every avatar, a person's photo or a team's mark, gets a faint ring just inside its edge, drawn
+ * over the picture. It keeps the shape readable when a photo's background is close to whatever
+ * the avatar sits on, in light and dark. It replaces the placeholder's own border, so initials
+ * get the same edge as photos.
+ */
+.mantine-Avatar-root::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  /* Matches the avatar, which may be round (a status dot, say) rather than a squircle. */
+  corner-shape: inherit;
+  box-shadow: inset 0 0 0 1px var(--graffiti-color-picture-edge);
+  pointer-events: none;
+}
+
+.mantine-Avatar-root .mantine-Avatar-placeholder {
+  border: 0;
+}
+
+/*
+ * Someone here, on the same thing as you (`AccountAvatar`'s `here`): their color, the accent its
+ * `accentStyle` sets, as the avatar's own stroke rather than a ring outside it. Idle fades and
+ * drops the color.
+ */
+.mantine-Avatar-root[data-here] {
+  border: 2px solid var(--mantine-color-accent-filled);
+  transition:
+    opacity var(--graffiti-duration-base) var(--graffiti-ease),
+    border-color var(--graffiti-duration-base) var(--graffiti-ease);
+}
+
+.mantine-Avatar-root[data-here="idle"] {
+  border-color: transparent;
+  opacity: 0.45;
+}
+
+/*
+ * In an `OverlapStack`, the one before covers this avatar's left side by `--avatar-covered`, so its
+ * initials or icon center in the part that shows, where they'd otherwise lose their first letter.
+ */
+.mantine-Avatar-placeholder,
+.mantine-Avatar-image[data-initials]::after {
+  padding-inline-start: var(--avatar-covered, 0px);
+}
+
+/*
+ * While someone's photo loads, their avatar is its plain fill: initials there would show for a
+ * moment and then change to a face, on every page. They're for someone with no photo, or whose
+ * photo failed, which Mantine swaps in once the page has hydrated. One that failed before then
+ * draws its own pseudo-element (a loaded one doesn't), from `AccountAvatar`'s `data-initials`,
+ * over the browser's broken-image icon and alt text.
+ *
+ * The root's `::before` is this fill and its `::after` the ring, so anything drawn over an avatar
+ * (a hover's darkening) colors the ring's background or is an element of its own. Its z-index
+ * keeps the photo over it, whatever else styles it.
+ */
+.mantine-Avatar-image {
+  position: relative;
+}
+
+.mantine-Avatar-root[data-initials]:has(> .mantine-Avatar-image)::before,
+.mantine-Avatar-image[data-initials]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--avatar-bg);
+}
+
+.mantine-Avatar-image[data-initials]::after {
+  content: attr(data-initials);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--avatar-placeholder-fz);
+  font-weight: var(--mantine-font-weight-bold);
+  color: var(--avatar-color);
+}
+
+/*
+ * The page's accent, from one `--graffiti-accent-seed` (`PageAccent` sets both, for a person's or
+ * team's color). Outside one it's ink, the `accent` virtual color in `theme.ts`. The hue is kept
+ * and lightness and chroma are clamped, so any pick works: the fill always carries white text at
+ * 4.5:1 or more, and text in the color is darker on light and lighter on dark. Shades 0–9 are a
+ * lightness ramp at that hue, which Mantine's light and outline variants read.
+ *
+ * Mantine resolves `--mantine-primary-color-*` once, at `:root`, so they're restated here for
+ * everything inside to follow the seed.
+ */
+.graffiti-accent {
+  --graffiti-accent-fill: light-dark(
+    oklch(from var(--graffiti-accent-seed) clamp(0.44, l, 0.54) min(c, 0.2) h),
+    oklch(from var(--graffiti-accent-seed) clamp(0.5, l, 0.54) min(c, 0.17) h)
+  );
+  --graffiti-accent-text: light-dark(
+    oklch(from var(--graffiti-accent-seed) clamp(0.42, l, 0.52) min(c, 0.2) h),
+    oklch(from var(--graffiti-accent-seed) clamp(0.76, l, 0.84) min(c, 0.14) h)
+  );
+  --mantine-color-accent-0: oklch(from var(--graffiti-accent-seed) 0.97 min(c, 0.03) h);
+  --mantine-color-accent-1: oklch(from var(--graffiti-accent-seed) 0.93 min(c, 0.06) h);
+  --mantine-color-accent-2: oklch(from var(--graffiti-accent-seed) 0.87 min(c, 0.1) h);
+  --mantine-color-accent-3: oklch(from var(--graffiti-accent-seed) 0.8 min(c, 0.13) h);
+  --mantine-color-accent-4: oklch(from var(--graffiti-accent-seed) 0.78 min(c, 0.14) h);
+  --mantine-color-accent-5: oklch(from var(--graffiti-accent-seed) 0.64 min(c, 0.18) h);
+  --mantine-color-accent-6: oklch(from var(--graffiti-accent-seed) 0.54 min(c, 0.2) h);
+  --mantine-color-accent-7: oklch(from var(--graffiti-accent-seed) 0.47 min(c, 0.19) h);
+  --mantine-color-accent-8: oklch(from var(--graffiti-accent-seed) 0.4 min(c, 0.16) h);
+  --mantine-color-accent-9: oklch(from var(--graffiti-accent-seed) 0.32 min(c, 0.13) h);
+  --mantine-color-accent-filled: var(--graffiti-accent-fill);
+  --mantine-color-accent-filled-hover: oklch(from var(--graffiti-accent-fill) calc(l - 0.05) c h);
+  --mantine-color-accent-light: color-mix(in srgb, var(--mantine-color-accent-6) 16%, transparent);
+  --mantine-color-accent-light-hover: color-mix(
+    in srgb,
+    var(--mantine-color-accent-6) 24%,
+    transparent
+  );
+  --mantine-color-accent-light-color: var(--graffiti-accent-text);
+  --mantine-color-accent-outline: var(--graffiti-accent-text);
+  --mantine-color-accent-outline-hover: color-mix(
+    in srgb,
+    var(--mantine-color-accent-6) 8%,
+    transparent
+  );
+  --mantine-color-accent-text: var(--graffiti-accent-text);
+  --mantine-color-accent-contrast: var(--mantine-color-white);
+  --mantine-primary-color-0: var(--mantine-color-accent-0);
+  --mantine-primary-color-1: var(--mantine-color-accent-1);
+  --mantine-primary-color-2: var(--mantine-color-accent-2);
+  --mantine-primary-color-3: var(--mantine-color-accent-3);
+  --mantine-primary-color-4: var(--mantine-color-accent-4);
+  --mantine-primary-color-5: var(--mantine-color-accent-5);
+  --mantine-primary-color-6: var(--mantine-color-accent-6);
+  --mantine-primary-color-7: var(--mantine-color-accent-7);
+  --mantine-primary-color-8: var(--mantine-color-accent-8);
+  --mantine-primary-color-9: var(--mantine-color-accent-9);
+  --mantine-primary-color-filled: var(--mantine-color-accent-filled);
+  --mantine-primary-color-filled-hover: var(--mantine-color-accent-filled-hover);
+  --mantine-primary-color-light: var(--mantine-color-accent-light);
+  --mantine-primary-color-light-hover: var(--mantine-color-accent-light-hover);
+  --mantine-primary-color-light-color: var(--mantine-color-accent-light-color);
+  --mantine-primary-color-contrast: var(--mantine-color-accent-contrast);
+
+  /* Deprecated: `color="profile"` and `--graffiti-profile-fill` and `-text` read the accent. */
+  --mantine-color-profile-0: var(--mantine-color-accent-0);
+  --mantine-color-profile-1: var(--mantine-color-accent-1);
+  --mantine-color-profile-2: var(--mantine-color-accent-2);
+  --mantine-color-profile-3: var(--mantine-color-accent-3);
+  --mantine-color-profile-4: var(--mantine-color-accent-4);
+  --mantine-color-profile-5: var(--mantine-color-accent-5);
+  --mantine-color-profile-6: var(--mantine-color-accent-6);
+  --mantine-color-profile-7: var(--mantine-color-accent-7);
+  --mantine-color-profile-8: var(--mantine-color-accent-8);
+  --mantine-color-profile-9: var(--mantine-color-accent-9);
+  --mantine-color-profile-filled: var(--mantine-color-accent-filled);
+  --mantine-color-profile-filled-hover: var(--mantine-color-accent-filled-hover);
+  --mantine-color-profile-light: var(--mantine-color-accent-light);
+  --mantine-color-profile-light-hover: var(--mantine-color-accent-light-hover);
+  --mantine-color-profile-light-color: var(--mantine-color-accent-light-color);
+  --mantine-color-profile-outline: var(--mantine-color-accent-outline);
+  --mantine-color-profile-outline-hover: var(--mantine-color-accent-outline-hover);
+  --mantine-color-profile-text: var(--mantine-color-accent-text);
+  --graffiti-profile-fill: var(--graffiti-accent-fill);
+  --graffiti-profile-text: var(--graffiti-accent-text);
+}
+
+/*
+ * Accent washes: the two backgrounds tinted with an accent, solid colors at a fixed lightness with
+ * the seed's hue, so every hue gives the same contrast. `--graffiti-accent-wash-group` is a tinted
+ * group (an open project's tree, a tinted section) and `--graffiti-accent-wash-active` the row
+ * you're on, in a group or not. Icons on either take `--graffiti-accent-text`. The chroma is capped,
+ * and `accentStyle` lowers the cap for an accent whose hue sRGB can't show that strongly at the
+ * wash's lightness (`IDENTITY_ACCENTS`). Outside an accent they're ink's, nearly neutral.
+ *
+ * `identityAccents.test.ts` reads these numbers to check every accent against the minimums. An app
+ * may restate either token in its theme within the bounds the design skill gives.
+ */
+body,
+.graffiti-accent {
+  --graffiti-accent-wash-group: light-dark(
+    oklch(
+      from var(--graffiti-accent-seed, var(--mantine-primary-color-filled)) 0.955
+        min(c, var(--graffiti-accent-wash-group-chroma-light, 0.036)) h
+    ),
+    oklch(
+      from var(--graffiti-accent-seed, var(--mantine-primary-color-filled)) 0.27
+        min(c, var(--graffiti-accent-wash-group-chroma-dark, 0.036)) h
+    )
+  );
+  --graffiti-accent-wash-active: light-dark(
+    oklch(
+      from var(--graffiti-accent-seed, var(--mantine-primary-color-filled)) 0.905
+        min(c, var(--graffiti-accent-wash-active-chroma-light, 0.06)) h
+    ),
+    oklch(
+      from var(--graffiti-accent-seed, var(--mantine-primary-color-filled)) 0.32
+        min(c, var(--graffiti-accent-wash-active-chroma-dark, 0.06)) h
+    )
+  );
+}
+
+/*
+ * Something picked from a set (a homepage panel, a preset, a choice, an emoji, an island in the
+ * editor) is ringed in the page's accent: `box-shadow: var(--graffiti-ring-selected)`, 1.5px outside
+ * its edge, with a bordered card's own border made transparent so the ring replaces it. Where a
+ * ring outside would be clipped (a cell in a scrolling grid, a chip in a rail), draw it inside
+ * with `--graffiti-color-selected`, and use that for a check mark beside it. Plum stays Graffiti's
+ * own mark, never a selection. Restated on `.graffiti-accent` so they follow its accent, since a
+ * custom property set on :root keeps :root's colors all the way down.
+ */
+:root,
+.graffiti-accent {
+  --graffiti-color-selected: var(--mantine-primary-color-filled);
+  --graffiti-ring-selected: 0 0 0 1.5px var(--graffiti-color-selected);
+  /*
+   * The light off a line drawn in the accent, like the header's loading sweep: the page's accent
+   * where it has one, and plum elsewhere, never ink. `--graffiti-shadow-glow` is plum always.
+   */
+  --graffiti-shadow-glow-accent: 0 0 6px
+    color-mix(
+      in srgb,
+      var(--graffiti-accent-fill, var(--mantine-color-plum-filled)) 24%,
+      transparent
+    );
+}
+
+/* A checked switch's thumb, in the accent's contrast color when the switch has no color (`theme.ts`). */
+.mantine-Switch-input:checked:not(:disabled) + .mantine-Switch-track > .mantine-Switch-thumb {
+  --switch-thumb-bg: var(--graffiti-switch-thumb-checked, var(--mantine-color-white));
+}
+
+/* Off and disabled controls in ink over what they sit on. Mantine's grays for them are a card's own
+ * in dark, so there an off switch was a white dot, and a disabled one was nothing at all. */
+.mantine-Switch-input:not(:checked) + .mantine-Switch-track {
+  --switch-bg: var(--graffiti-color-control-off);
+}
+
+/* The dot in its thumb is the track's color, which over the thumb's white would nearly vanish. */
+.mantine-Switch-input:not(:checked, :disabled)
+  + .mantine-Switch-track
+  > .mantine-Switch-thumb::before {
+  background-color: var(--mantine-color-gray-5);
+}
+
+.mantine-Switch-input:disabled + .mantine-Switch-track {
+  --switch-bg: var(--graffiti-color-control-disabled);
+}
+
+:is(.mantine-Checkbox-input, .mantine-Radio-radio):not(
+  :checked,
+  [data-indeterminate],
+  [data-error]
+) {
+  border-color: var(--graffiti-color-control-off);
+}
+
+:is(.mantine-Checkbox-input, .mantine-Radio-radio):disabled {
+  border-color: var(--graffiti-color-control-disabled);
+}
+
+/* A segmented control's groove in ink too, with the choice made a step above it: white in light,
+ * lighter than the groove in dark. */
+.mantine-SegmentedControl-root {
+  background-color: light-dark(
+    var(--graffiti-color-bone),
+    color-mix(in srgb, var(--mantine-color-text) 8%, transparent)
+  );
+}
+
+.mantine-SegmentedControl-indicator,
+.mantine-SegmentedControl-label[data-active]::before {
+  background-color: var(
+    --sc-color,
+    light-dark(var(--mantine-color-white), var(--mantine-color-dark-4))
+  );
+}
+
+/*
+ * Until the page has hydrated (`data-hydrating`, set by `appHead` and removed by `AppProvider`),
+ * buttons show a progress cursor, since a click does nothing yet. It waits 300ms so quick loads
+ * never show it, and stops after 15s in case the JavaScript never runs.
+ */
+html[data-hydrating] :is(button, [role="button"]) {
+  animation: app-hydrating-cursor 15s step-end 300ms;
+}
+
+@keyframes app-hydrating-cursor {
+  from,
+  to {
+    cursor: progress;
+  }
+}
+
+/* An accordion's caret points right when closed and turns down when open, like Graffiti's other
+ * collapsible rows; Mantine turns its down chevron 180 degrees. */
+.mantine-Accordion-chevron[data-rotate] {
+  transform: rotate(90deg);
+}
+
+/*
+ * A badge that explains itself (`@graffiti/ui/Badge`'s `tip` or `details`) ends in an info
+ * icon, takes focus, and darkens under the pointer, so it reads as something to open.
+ */
+.mantine-Badge-root[data-interactive] {
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.mantine-Badge-root[data-interactive]:hover,
+.mantine-Badge-root[data-interactive][aria-expanded="true"] {
+  background-color: color-mix(in srgb, var(--badge-bg), var(--badge-color) 14%);
+}
+
+.mantine-Badge-root[data-interactive]:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 1px;
+}
+
+.mantine-Badge-root[data-interactive] .mantine-Badge-section[data-position="right"] {
+  margin-inline-start: 3px;
+  opacity: 0.7;
+}
+
+/*
+ * Charts' colors and sizes (`@graffiti/charts`). The quiet parts (the gridlines, the band under the
+ * pointer, and a calendar day with nothing in it) sit a step off the card in each scheme so the
+ * data stays in front. Canvas charts resolve these at draw time and redraw when the theme changes.
+ * Set on body: Mantine's PostCSS writes the dark half of `light-dark()` under
+ * `[data-mantine-color-scheme=dark] <selector>`, which never matches `:root` itself.
+ */
+body {
+  --graffiti-chart-grid: light-dark(
+    color-mix(in srgb, var(--mantine-color-gray-4) 80%, transparent),
+    color-mix(in srgb, var(--mantine-color-dark-3) 60%, transparent)
+  );
+  --graffiti-chart-cursor: light-dark(
+    color-mix(in srgb, var(--mantine-color-gray-4) 20%, transparent),
+    color-mix(in srgb, var(--mantine-color-dark-3) 15%, transparent)
+  );
+  --graffiti-chart-empty: light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+  /* Each palette color in five parts: solid for lines and dots, fill for a bar holding text, ink for
+     the text on a fill, edge for a fill that's hovered or selected, and outline for a row's bar, so
+     its pale fill reads on a white card (none on a dark one, where the fill already reads). Light
+     hues mix toward black on a white card, and plum and grape take a lighter shade on a dark one, to
+     keep their contrast. */
+  --graffiti-chart-plum-solid: light-dark(var(--mantine-color-plum-6), var(--mantine-color-plum-4));
+  --graffiti-chart-plum-fill: light-dark(
+    var(--mantine-color-plum-1),
+    color-mix(in srgb, var(--mantine-color-plum-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-plum-ink: light-dark(var(--mantine-color-plum-9), var(--mantine-color-plum-1));
+  --graffiti-chart-plum-edge: light-dark(var(--mantine-color-plum-5), var(--mantine-color-plum-4));
+  --graffiti-chart-plum-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-plum-solid) 45%, var(--graffiti-chart-plum-fill)),
+    transparent
+  );
+  --graffiti-chart-blue-solid: light-dark(var(--mantine-color-blue-6), var(--mantine-color-blue-6));
+  --graffiti-chart-blue-fill: light-dark(
+    var(--mantine-color-blue-1),
+    color-mix(in srgb, var(--mantine-color-blue-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-blue-ink: light-dark(var(--mantine-color-blue-9), var(--mantine-color-blue-1));
+  --graffiti-chart-blue-edge: light-dark(var(--mantine-color-blue-5), var(--mantine-color-blue-4));
+  --graffiti-chart-blue-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-blue-solid) 45%, var(--graffiti-chart-blue-fill)),
+    transparent
+  );
+  --graffiti-chart-cyan-solid: light-dark(
+    color-mix(in oklab, var(--mantine-color-cyan-6) 82%, var(--mantine-color-black)),
+    var(--mantine-color-cyan-6)
+  );
+  --graffiti-chart-cyan-fill: light-dark(
+    var(--mantine-color-cyan-1),
+    color-mix(in srgb, var(--mantine-color-cyan-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-cyan-ink: light-dark(
+    color-mix(in oklab, var(--mantine-color-cyan-9) 70%, var(--mantine-color-black)),
+    var(--mantine-color-cyan-1)
+  );
+  --graffiti-chart-cyan-edge: light-dark(var(--mantine-color-cyan-5), var(--mantine-color-cyan-4));
+  --graffiti-chart-cyan-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-cyan-solid) 45%, var(--graffiti-chart-cyan-fill)),
+    transparent
+  );
+  --graffiti-chart-teal-solid: light-dark(
+    color-mix(in oklab, var(--mantine-color-teal-6) 78%, var(--mantine-color-black)),
+    var(--mantine-color-teal-6)
+  );
+  --graffiti-chart-teal-fill: light-dark(
+    var(--mantine-color-teal-1),
+    color-mix(in srgb, var(--mantine-color-teal-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-teal-ink: light-dark(
+    color-mix(in oklab, var(--mantine-color-teal-9) 66%, var(--mantine-color-black)),
+    var(--mantine-color-teal-1)
+  );
+  --graffiti-chart-teal-edge: light-dark(var(--mantine-color-teal-5), var(--mantine-color-teal-4));
+  --graffiti-chart-teal-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-teal-solid) 45%, var(--graffiti-chart-teal-fill)),
+    transparent
+  );
+  --graffiti-chart-green-solid: light-dark(
+    color-mix(in oklab, var(--mantine-color-green-6) 72%, var(--mantine-color-black)),
+    var(--mantine-color-green-6)
+  );
+  --graffiti-chart-green-fill: light-dark(
+    var(--mantine-color-green-1),
+    color-mix(in srgb, var(--mantine-color-green-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-green-ink: light-dark(
+    color-mix(in oklab, var(--mantine-color-green-9) 60%, var(--mantine-color-black)),
+    var(--mantine-color-green-1)
+  );
+  --graffiti-chart-green-edge: light-dark(
+    var(--mantine-color-green-5),
+    var(--mantine-color-green-4)
+  );
+  --graffiti-chart-green-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-green-solid) 45%, var(--graffiti-chart-green-fill)),
+    transparent
+  );
+  --graffiti-chart-lime-solid: light-dark(
+    color-mix(in oklab, var(--mantine-color-lime-6) 60%, var(--mantine-color-black)),
+    var(--mantine-color-lime-6)
+  );
+  --graffiti-chart-lime-fill: light-dark(
+    var(--mantine-color-lime-1),
+    color-mix(in srgb, var(--mantine-color-lime-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-lime-ink: light-dark(
+    color-mix(in oklab, var(--mantine-color-lime-9) 48%, var(--mantine-color-black)),
+    var(--mantine-color-lime-1)
+  );
+  --graffiti-chart-lime-edge: light-dark(var(--mantine-color-lime-5), var(--mantine-color-lime-4));
+  --graffiti-chart-lime-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-lime-solid) 45%, var(--graffiti-chart-lime-fill)),
+    transparent
+  );
+  --graffiti-chart-yellow-solid: light-dark(
+    color-mix(in oklab, var(--mantine-color-yellow-7) 62%, var(--mantine-color-black)),
+    var(--mantine-color-yellow-7)
+  );
+  --graffiti-chart-yellow-fill: light-dark(
+    var(--mantine-color-yellow-1),
+    color-mix(in srgb, var(--mantine-color-yellow-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-yellow-ink: light-dark(
+    color-mix(in oklab, var(--mantine-color-yellow-9) 50%, var(--mantine-color-black)),
+    var(--mantine-color-yellow-1)
+  );
+  --graffiti-chart-yellow-edge: light-dark(
+    var(--mantine-color-yellow-5),
+    var(--mantine-color-yellow-4)
+  );
+  --graffiti-chart-yellow-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-yellow-solid) 45%, var(--graffiti-chart-yellow-fill)),
+    transparent
+  );
+  --graffiti-chart-orange-solid: light-dark(
+    var(--mantine-color-orange-7),
+    var(--mantine-color-orange-7)
+  );
+  --graffiti-chart-orange-fill: light-dark(
+    var(--mantine-color-orange-1),
+    color-mix(in srgb, var(--mantine-color-orange-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-orange-ink: light-dark(
+    var(--mantine-color-orange-9),
+    var(--mantine-color-orange-1)
+  );
+  --graffiti-chart-orange-edge: light-dark(
+    var(--mantine-color-orange-5),
+    var(--mantine-color-orange-4)
+  );
+  --graffiti-chart-orange-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-orange-solid) 45%, var(--graffiti-chart-orange-fill)),
+    transparent
+  );
+  --graffiti-chart-red-solid: light-dark(var(--mantine-color-red-6), var(--mantine-color-red-6));
+  --graffiti-chart-red-fill: light-dark(
+    var(--mantine-color-red-1),
+    color-mix(in srgb, var(--mantine-color-red-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-red-ink: light-dark(var(--mantine-color-red-9), var(--mantine-color-red-1));
+  --graffiti-chart-red-edge: light-dark(var(--mantine-color-red-5), var(--mantine-color-red-4));
+  --graffiti-chart-red-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-red-solid) 45%, var(--graffiti-chart-red-fill)),
+    transparent
+  );
+  --graffiti-chart-pink-solid: light-dark(var(--mantine-color-pink-6), var(--mantine-color-pink-6));
+  --graffiti-chart-pink-fill: light-dark(
+    var(--mantine-color-pink-1),
+    color-mix(in srgb, var(--mantine-color-pink-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-pink-ink: light-dark(var(--mantine-color-pink-9), var(--mantine-color-pink-1));
+  --graffiti-chart-pink-edge: light-dark(var(--mantine-color-pink-5), var(--mantine-color-pink-4));
+  --graffiti-chart-pink-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-pink-solid) 45%, var(--graffiti-chart-pink-fill)),
+    transparent
+  );
+  --graffiti-chart-grape-solid: light-dark(
+    var(--mantine-color-grape-6),
+    var(--mantine-color-grape-5)
+  );
+  --graffiti-chart-grape-fill: light-dark(
+    var(--mantine-color-grape-1),
+    color-mix(in srgb, var(--mantine-color-grape-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-grape-ink: light-dark(
+    var(--mantine-color-grape-9),
+    var(--mantine-color-grape-1)
+  );
+  --graffiti-chart-grape-edge: light-dark(
+    var(--mantine-color-grape-5),
+    var(--mantine-color-grape-4)
+  );
+  --graffiti-chart-grape-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-grape-solid) 45%, var(--graffiti-chart-grape-fill)),
+    transparent
+  );
+  --graffiti-chart-violet-solid: light-dark(
+    var(--mantine-color-violet-6),
+    var(--mantine-color-violet-6)
+  );
+  --graffiti-chart-violet-fill: light-dark(
+    var(--mantine-color-violet-1),
+    color-mix(in srgb, var(--mantine-color-violet-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-violet-ink: light-dark(
+    var(--mantine-color-violet-9),
+    var(--mantine-color-violet-1)
+  );
+  --graffiti-chart-violet-edge: light-dark(
+    var(--mantine-color-violet-5),
+    var(--mantine-color-violet-4)
+  );
+  --graffiti-chart-violet-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-violet-solid) 45%, var(--graffiti-chart-violet-fill)),
+    transparent
+  );
+  --graffiti-chart-indigo-solid: light-dark(
+    var(--mantine-color-indigo-6),
+    var(--mantine-color-indigo-6)
+  );
+  --graffiti-chart-indigo-fill: light-dark(
+    var(--mantine-color-indigo-1),
+    color-mix(in srgb, var(--mantine-color-indigo-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-indigo-ink: light-dark(
+    var(--mantine-color-indigo-9),
+    var(--mantine-color-indigo-1)
+  );
+  --graffiti-chart-indigo-edge: light-dark(
+    var(--mantine-color-indigo-5),
+    var(--mantine-color-indigo-4)
+  );
+  --graffiti-chart-indigo-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-indigo-solid) 45%, var(--graffiti-chart-indigo-fill)),
+    transparent
+  );
+  --graffiti-chart-gray-solid: light-dark(var(--mantine-color-gray-6), var(--mantine-color-gray-6));
+  --graffiti-chart-gray-fill: light-dark(
+    var(--mantine-color-gray-1),
+    color-mix(in srgb, var(--mantine-color-gray-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-gray-ink: light-dark(var(--mantine-color-gray-9), var(--mantine-color-gray-1));
+  --graffiti-chart-gray-edge: light-dark(var(--mantine-color-gray-5), var(--mantine-color-gray-4));
+  --graffiti-chart-gray-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-gray-solid) 45%, var(--graffiti-chart-gray-fill)),
+    transparent
+  );
+  /* Series in order: neighbors stay apart for every kind of color blindness. */
+  --graffiti-chart-series-1: var(--graffiti-chart-grape-solid);
+  --graffiti-chart-series-2: var(--graffiti-chart-orange-solid);
+  --graffiti-chart-series-3: var(--graffiti-chart-blue-solid);
+  --graffiti-chart-series-4: var(--graffiti-chart-teal-solid);
+  --graffiti-chart-series-5: var(--graffiti-chart-violet-solid);
+  --graffiti-chart-series-6: var(--graffiti-chart-cyan-solid);
+  --graffiti-chart-series-7: var(--graffiti-chart-indigo-solid);
+  /* Nine steps from nothing to the most, in plum; another hue mixes the same way in code. */
+  --graffiti-chart-heat-0: var(--graffiti-chart-empty);
+  --graffiti-chart-heat-1: color-mix(
+    in oklab,
+    light-dark(var(--mantine-color-plum-8), var(--mantine-color-plum-3)) 21%,
+    var(--graffiti-chart-empty)
+  );
+  --graffiti-chart-heat-2: color-mix(
+    in oklab,
+    light-dark(var(--mantine-color-plum-8), var(--mantine-color-plum-3)) 32%,
+    var(--graffiti-chart-empty)
+  );
+  --graffiti-chart-heat-3: color-mix(
+    in oklab,
+    light-dark(var(--mantine-color-plum-8), var(--mantine-color-plum-3)) 44%,
+    var(--graffiti-chart-empty)
+  );
+  --graffiti-chart-heat-4: color-mix(
+    in oklab,
+    light-dark(var(--mantine-color-plum-8), var(--mantine-color-plum-3)) 55%,
+    var(--graffiti-chart-empty)
+  );
+  --graffiti-chart-heat-5: color-mix(
+    in oklab,
+    light-dark(var(--mantine-color-plum-8), var(--mantine-color-plum-3)) 66%,
+    var(--graffiti-chart-empty)
+  );
+  --graffiti-chart-heat-6: color-mix(
+    in oklab,
+    light-dark(var(--mantine-color-plum-8), var(--mantine-color-plum-3)) 78%,
+    var(--graffiti-chart-empty)
+  );
+  --graffiti-chart-heat-7: color-mix(
+    in oklab,
+    light-dark(var(--mantine-color-plum-8), var(--mantine-color-plum-3)) 89%,
+    var(--graffiti-chart-empty)
+  );
+  --graffiti-chart-heat-8: color-mix(
+    in oklab,
+    light-dark(var(--mantine-color-plum-8), var(--mantine-color-plum-3)) 100%,
+    var(--graffiti-chart-empty)
+  );
+  /* Nine steps of change, blue (better) through gray to red (worse). */
+  --graffiti-chart-diff-0: color-mix(
+    in oklab,
+    var(--mantine-color-blue-6) 100%,
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4))
+  );
+  --graffiti-chart-diff-1: color-mix(
+    in oklab,
+    var(--mantine-color-blue-6) 75%,
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4))
+  );
+  --graffiti-chart-diff-2: color-mix(
+    in oklab,
+    var(--mantine-color-blue-6) 50%,
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4))
+  );
+  --graffiti-chart-diff-3: color-mix(
+    in oklab,
+    var(--mantine-color-blue-6) 25%,
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4))
+  );
+  --graffiti-chart-diff-4: color-mix(
+    in oklab,
+    var(--mantine-color-red-6) 0%,
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4))
+  );
+  --graffiti-chart-diff-5: color-mix(
+    in oklab,
+    var(--mantine-color-red-6) 25%,
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4))
+  );
+  --graffiti-chart-diff-6: color-mix(
+    in oklab,
+    var(--mantine-color-red-6) 50%,
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4))
+  );
+  --graffiti-chart-diff-7: color-mix(
+    in oklab,
+    var(--mantine-color-red-6) 75%,
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4))
+  );
+  --graffiti-chart-diff-8: color-mix(
+    in oklab,
+    var(--mantine-color-red-6) 100%,
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4))
+  );
+  /* States, and the chart's own parts. Healthy follows the color-blind status setting. */
+  --graffiti-chart-ok: var(--mantine-color-positive-6);
+  --graffiti-chart-slow: var(--mantine-color-yellow-6);
+  --graffiti-chart-failing: var(--mantine-color-red-6);
+  --graffiti-chart-idle: light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  --graffiti-chart-error: var(--graffiti-chart-red-solid);
+  --graffiti-chart-panel: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+  --graffiti-chart-axis: var(--mantine-color-dimmed);
+  --graffiti-chart-text: var(--mantine-color-text);
+  --graffiti-chart-cursor-line: light-dark(
+    var(--mantine-color-gray-7),
+    var(--mantine-color-dark-1)
+  );
+  /* See-through, so a row washed on the overlay keeps its marks; over the panel it reads as the default hover. */
+  --graffiti-chart-hover: light-dark(
+    color-mix(in srgb, var(--mantine-color-black) 3%, transparent),
+    color-mix(in srgb, var(--mantine-color-white) 7%, transparent)
+  );
+  --graffiti-chart-selection: color-mix(in srgb, var(--mantine-color-plum-5) 12%, transparent);
+  --graffiti-chart-brush: color-mix(in srgb, var(--mantine-color-plum-5) 22%, transparent);
+  --graffiti-chart-focus: var(--mantine-color-plum-6);
+  --graffiti-chart-cursor-label: light-dark(
+    var(--mantine-color-gray-9),
+    var(--mantine-color-dark-4)
+  );
+  --graffiti-chart-cursor-label-ink: light-dark(
+    var(--mantine-color-white),
+    var(--mantine-color-dark-0)
+  );
+  --graffiti-chart-font-size: 11px;
+  --graffiti-chart-row: 24px;
+  --graffiti-chart-bar: 16px;
+  --graffiti-chart-gap: 1px;
+  --graffiti-chart-radius: var(--mantine-radius-xs);
+  --graffiti-chart-tick-gap: 90px;
+  --graffiti-chart-label-min: 36px;
+}
+
+/*
+ * An iPhone or iPad zooms the whole page in when a field with text under 16px takes focus, and
+ * leaves it zoomed. So there, and only there, what's typed is 16px: `-webkit-touch-callout` is
+ * something only their browsers have. It has to win over each field's own size, which Mantine and
+ * some components set inline. No field here is larger than that.
+ */
+@supports (-webkit-touch-callout: none) {
+  textarea,
+  select,
+  [contenteditable="true"],
+  input:not([type="button"], [type="checkbox"], [type="radio"], [type="range"], [type="submit"]) {
+    font-size: 16px !important;
+  }
+}

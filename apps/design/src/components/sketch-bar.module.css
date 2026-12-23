@@ -1,0 +1,10 @@
+@layer app {
+  .bar {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 14px;
+    border-bottom: 1px dashed var(--mantine-color-default-border);
+  }
+}

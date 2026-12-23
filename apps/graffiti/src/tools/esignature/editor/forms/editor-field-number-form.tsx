@@ -9,25 +9,9 @@ import {
   ZNumberFieldMeta,
 } from "@graffiti/shared/types/field-meta.ts";
 import type { TNumberFieldMeta as NumberFieldMeta } from "@graffiti/shared/types/field-meta.ts";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@graffiti/ui/primitives/select";
-import { Box, Group } from "@mantine/core";
+import { Box, Group, TextInput, Select } from "@mantine/core";
 import { useEffect } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch, Controller, FormProvider } from "react-hook-form";
 import { z } from "zod";
 
 import { zodFormResolver } from "../zod-form-resolver";
@@ -160,7 +144,7 @@ export const EditorFieldNumberForm = ({
   }, [formValues]);
 
   return (
-    <Form {...form}>
+    <FormProvider {...form}>
       <form onSubmit={(e) => e.preventDefault()}>
         <fieldset className={classes.fieldset}>
           <EditorGenericFontSizeField formControl={form.control} />
@@ -173,65 +157,58 @@ export const EditorFieldNumberForm = ({
 
           <EditorGenericLabelField formControl={form.control} />
 
-          <FormField
+          <Controller
             control={form.control}
             name="placeholder"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Placeholder</FormLabel>
-                <FormControl>
-                  <Input
-                    data-testid="field-form-placeholder"
-                    placeholder="Placeholder"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              <TextInput
+                label="Placeholder"
+                error={fieldState.error?.message}
+                data-testid="field-form-placeholder"
+                placeholder="Placeholder"
+                {...field}
+              />
             )}
           />
 
-          <FormField
+          <Controller
             control={form.control}
             name="value"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Value</FormLabel>
-                <FormControl>
-                  <Input data-testid="field-form-value" placeholder="Value" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              <TextInput
+                label="Value"
+                error={fieldState.error?.message}
+                data-testid="field-form-value"
+                placeholder="Value"
+                {...field}
+              />
             )}
           />
 
-          <FormField
+          <Controller
             control={form.control}
             name="numberFormat"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Number format</FormLabel>
-                <FormControl>
-                  <Select
-                    value={field.value === null ? "-1" : field.value}
-                    onValueChange={(value) => field.onChange(value === "-1" ? null : value)}
-                  >
-                    <SelectTrigger data-testid="field-form-numberFormat">
-                      <SelectValue placeholder="Field format" />
-                    </SelectTrigger>
-                    <SelectContent position="popper">
-                      {numberFormatValues.map((item, index) => (
-                        <SelectItem key={index} value={item.value}>
-                          {item.label}
-                        </SelectItem>
-                      ))}
-
-                      <SelectItem value="-1">None</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              <Select
+                label="Number format"
+                error={fieldState.error?.message}
+                allowDeselect={false}
+                data={[
+                  ...numberFormatValues.map((item, index) => ({
+                    value: item.value,
+                    label: item.label,
+                  })),
+                  { value: "-1", label: "None" },
+                ]}
+                value={field.value === null ? "-1" : field.value}
+                onChange={(value) => {
+                  if (value !== null) {
+                    field.onChange(value === "-1" ? null : value);
+                  }
+                }}
+                data-testid="field-form-numberFormat"
+                placeholder="Field format"
+              />
             )}
           />
 
@@ -249,53 +226,41 @@ export const EditorFieldNumberForm = ({
 
           <EditorFormValuesSection title="Validation">
             <Group grow gap="md" wrap="nowrap" align="flex-start">
-              <FormField
+              <Controller
                 control={form.control}
                 name="minValue"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Min</FormLabel>
-                    <FormControl>
-                      <Input
-                        data-testid="field-form-minValue"
-                        placeholder="E.g. 0"
-                        {...field}
-                        value={field.value ?? ""}
-                        onChange={(e) =>
-                          field.onChange(e.target.value === "" ? null : e.target.value)
-                        }
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                render={({ field, fieldState }) => (
+                  <TextInput
+                    label="Min"
+                    error={fieldState.error?.message}
+                    data-testid="field-form-minValue"
+                    placeholder="E.g. 0"
+                    {...field}
+                    value={field.value ?? ""}
+                    onChange={(e) => field.onChange(e.target.value === "" ? null : e.target.value)}
+                  />
                 )}
               />
 
-              <FormField
+              <Controller
                 control={form.control}
                 name="maxValue"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Max</FormLabel>
-                    <FormControl>
-                      <Input
-                        data-testid="field-form-maxValue"
-                        placeholder="E.g. 100"
-                        {...field}
-                        value={field.value ?? ""}
-                        onChange={(e) =>
-                          field.onChange(e.target.value === "" ? null : e.target.value)
-                        }
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                render={({ field, fieldState }) => (
+                  <TextInput
+                    label="Max"
+                    error={fieldState.error?.message}
+                    data-testid="field-form-maxValue"
+                    placeholder="E.g. 100"
+                    {...field}
+                    value={field.value ?? ""}
+                    onChange={(e) => field.onChange(e.target.value === "" ? null : e.target.value)}
+                  />
                 )}
               />
             </Group>
           </EditorFormValuesSection>
         </fieldset>
       </form>
-    </Form>
+    </FormProvider>
   );
 };

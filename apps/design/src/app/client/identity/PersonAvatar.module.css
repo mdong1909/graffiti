@@ -1,0 +1,9 @@
+/* A photo found after the avatar drew its initials fades in over them once it loads. */
+.lookedUp {
+  opacity: 0;
+  transition: opacity var(--graffiti-duration-base) var(--graffiti-ease);
+}
+
+.lookedUp.loaded {
+  opacity: 1;
+}

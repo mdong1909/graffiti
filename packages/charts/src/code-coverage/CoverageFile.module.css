@@ -1,0 +1,80 @@
+/* The totals bar under the header: each state's count, then the file's strip. */
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 8px 12px;
+  background: var(--graffiti-code-header-bg);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  font-size: var(--mantine-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  color: var(--mantine-color-dimmed);
+}
+
+.count strong {
+  font-weight: 600;
+  color: var(--mantine-color-text);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  corner-shape: round;
+}
+
+.strip {
+  flex: 1 1 160px;
+  min-width: 120px;
+}
+
+.share {
+  flex: none;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The code: a scroller of `maxLines`. */
+.code {
+  position: relative;
+}
+
+.scroller {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The picked lines, under the code. */
+.picked {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+  background: var(--graffiti-code-header-bg);
+  border-top: 1px solid var(--mantine-color-default-border);
+  font-size: var(--mantine-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.picked strong {
+  font-weight: 600;
+}
+
+.pickedWords {
+  min-width: 0;
+  flex: 1;
+  color: var(--mantine-color-dimmed);
+}

@@ -1,34 +1,16 @@
 import { ZNameSchema } from "@graffiti/shared/types/name.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Box, Fieldset, Group } from "@mantine/core";
+import { Button, Fieldset, Group, Stack, Text, TextInput } from "@mantine/core";
+import { FingerprintIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { authClient } from "../auth/auth-client";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
-import classes from "../ui/tables.module.css";
+import { authClient } from "../auth/auth-client";
 
 export type SettingsSecurityPasskeyTableActionsProps = {
   className?: string;
@@ -108,120 +90,104 @@ export const SettingsSecurityPasskeyTableActions = ({
     setIsDeleteDialogOpen(false);
   };
 
+  const onDeleteOpenChange = (value: boolean) => {
+    if (isDeletingPasskey) {
+      return;
+    }
+
+    setDeleteError(null);
+    setIsDeleteDialogOpen(value);
+  };
+
+  const onUpdateOpenChange = (value: boolean) => {
+    if (isUpdatingPasskey) {
+      return;
+    }
+
+    setUpdateError(null);
+    setIsUpdateDialogOpen(value);
+  };
+
   return (
     <Group justify="flex-end" gap="xs" wrap="nowrap" className={className}>
+      <DialogTrigger onOpen={() => onUpdateOpenChange(true)}>
+        <Button variant="default" size="xs">
+          Edit
+        </Button>
+      </DialogTrigger>
       <Dialog
-        open={isUpdateDialogOpen}
-        onOpenChange={(value) => {
-          if (isUpdatingPasskey) {
-            return;
-          }
+        opened={isUpdateDialogOpen}
+        error={updateError}
+        onClose={() => onUpdateOpenChange(false)}
+        icon={FingerprintIcon}
+        title="Update passkey"
+        description={
+          <>
+            You are currently updating the <strong>{passkeyName}</strong> passkey.
+          </>
+        }
+        onSubmit={form.handleSubmit(updatePasskey)}
+        footer={
+          <>
+            <Button onClick={() => onUpdateOpenChange(false)} type="button" variant="default">
+              Cancel
+            </Button>
 
-          setUpdateError(null);
-          setIsUpdateDialogOpen(value);
-        }}
+            <Button type="submit" loading={isUpdatingPasskey}>
+              Update
+            </Button>
+          </>
+        }
       >
-        <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
-          <Button variant="outline" size="sm">
-            Edit
-          </Button>
-        </DialogTrigger>
-
-        <DialogContent position="center">
-          <DialogHeader>
-            <DialogTitle>Update passkey</DialogTitle>
-
-            <DialogDescription className={classes.spacedTop}>
-              You are currently updating the <strong>{passkeyName}</strong> passkey.
-            </DialogDescription>
-          </DialogHeader>
-
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(updatePasskey)}>
-              <Fieldset variant="unstyled" disabled={isUpdatingPasskey}>
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel required>Name</FormLabel>
-                      <FormControl>
-                        <Input {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <DialogFooter className={classes.spacedTop}>
-                  {updateError && (
-                    <Box flex={1}>
-                      <ControlNote>{updateError}</ControlNote>
-                    </Box>
-                  )}
-
-                  <DialogClose asChild>
-                    <Button type="button" variant="secondary">
-                      Cancel
-                    </Button>
-                  </DialogClose>
-
-                  <Button type="submit" loading={isUpdatingPasskey}>
-                    Update
-                  </Button>
-                </DialogFooter>
-              </Fieldset>
-            </form>
-          </Form>
-        </DialogContent>
+        <FormSection>
+          <Fieldset variant="unstyled" disabled={isUpdatingPasskey}>
+            <Stack gap="md">
+              <Controller
+                control={form.control}
+                name="name"
+                render={({ field, fieldState }) => (
+                  <TextInput
+                    label="Name"
+                    withAsterisk
+                    error={fieldState.error?.message}
+                    {...field}
+                  />
+                )}
+              />
+            </Stack>
+          </Fieldset>
+        </FormSection>
       </Dialog>
 
+      <DialogTrigger onOpen={() => onDeleteOpenChange(true)}>
+        <Button color="red" size="xs">
+          Delete
+        </Button>
+      </DialogTrigger>
       <Dialog
-        open={isDeleteDialogOpen}
-        onOpenChange={(value) => {
-          if (isDeletingPasskey) {
-            return;
-          }
+        opened={isDeleteDialogOpen}
+        error={deleteError}
+        onClose={() => onDeleteOpenChange(false)}
+        size="xs"
+        icon={FingerprintIcon}
+        title="Delete passkey"
+        footer={
+          <>
+            <Button onClick={() => onDeleteOpenChange(false)} type="button" variant="default">
+              Cancel
+            </Button>
 
-          setDeleteError(null);
-          setIsDeleteDialogOpen(value);
-        }}
+            <Button onClick={deletePasskey} color="red" loading={isDeletingPasskey}>
+              Delete
+            </Button>
+          </>
+        }
       >
-        <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
-          <Button variant="destructive" size="sm">
-            Delete
-          </Button>
-        </DialogTrigger>
-
-        <DialogContent position="center">
-          <DialogHeader>
-            <DialogTitle>Delete passkey</DialogTitle>
-
-            <DialogDescription className={classes.spacedTop}>
-              Are you sure you want to remove the <strong>{passkeyName}</strong> passkey?
-            </DialogDescription>
-          </DialogHeader>
-
-          <fieldset disabled={isDeletingPasskey}>
-            <DialogFooter>
-              {deleteError && (
-                <Box flex={1}>
-                  <ControlNote>{deleteError}</ControlNote>
-                </Box>
-              )}
-
-              <DialogClose asChild>
-                <Button type="button" variant="secondary">
-                  Cancel
-                </Button>
-              </DialogClose>
-
-              <Button onClick={deletePasskey} variant="destructive" loading={isDeletingPasskey}>
-                Delete
-              </Button>
-            </DialogFooter>
-          </fieldset>
-        </DialogContent>
+        <FormSection>
+          <Text size="sm">
+            Are you sure you want to remove the <strong>{passkeyName}</strong> passkey?
+          </Text>
+        </FormSection>
       </Dialog>
     </Group>
   );

@@ -1,13 +1,7 @@
 import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
-import { Avatar, AvatarFallback } from "@graffiti/ui/primitives/avatar";
-import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
-import { DataTable } from "@graffiti/ui/primitives/data-table";
-import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
-import { Input } from "@graffiti/ui/primitives/input";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
-import { Box, Stack } from "@mantine/core";
+import { Avatar, Box, Stack, TextInput, Tooltip } from "@mantine/core";
 import { Link } from "@void/react";
 import { useDeferredValue, useMemo, useState } from "react";
 import { useListView, useView, useViews } from "react-fate";
@@ -16,12 +10,15 @@ import type { FatePageMode } from "void-fate/react";
 
 import {
   AdminDocumentListView,
-  AdminDocumentsPageView,
   AdminDocumentView,
+  AdminDocumentsPageView,
   adminDocumentsRequest,
 } from "~/client/admin/documents-views";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { SettingsHeader } from "~/client/settings/settings-header";
+import { DataTable } from "~/client/ui/data-table";
+import type { DataTableColumnDef } from "~/client/ui/data-table";
+import { DataTablePagination } from "~/client/ui/data-table-pagination";
 import { useSearchParams } from "~/client/url/use-search-params";
 import { useUpdateSearchParams } from "~/client/url/use-update-search-params";
 import { parseAdminDocumentsSearchParams } from "~/shared/admin-documents-search-params";
@@ -113,29 +110,25 @@ const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
             : row.original.ownerEmail.slice(0, 1).toUpperCase();
 
           return (
-            <Tooltip delayDuration={200}>
-              <TooltipTrigger>
-                <Link href={`/admin/users/${row.original.ownerId}`}>
-                  <Avatar className={classes.ownerAvatar}>
-                    <AvatarFallback className={classes.ownerAvatarFallback}>
-                      {avatarFallbackText}
-                    </AvatarFallback>
-                  </Avatar>
-                </Link>
-              </TooltipTrigger>
-
-              <TooltipContent className={classes.ownerTooltip}>
-                <Avatar className={classes.ownerAvatar}>
-                  <AvatarFallback className={classes.ownerAvatarFallback}>
-                    {avatarFallbackText}
-                  </AvatarFallback>
+            <Tooltip
+              openDelay={200}
+              label={
+                <>
+                  <Stack gap={0} c="dimmed" fz="sm">
+                    <span>{row.original.ownerName}</span>
+                    <span>{row.original.ownerEmail}</span>
+                  </Stack>
+                </>
+              }
+            >
+              <Link href={`/admin/users/${row.original.ownerId}`}>
+                <Avatar
+                  className={classes.ownerAvatar}
+                  classNames={{ placeholder: classes.ownerAvatarFallback }}
+                >
+                  {avatarFallbackText}
                 </Avatar>
-
-                <Stack gap={0} c="dimmed" fz="sm">
-                  <span>{row.original.ownerName}</span>
-                  <span>{row.original.ownerEmail}</span>
-                </Stack>
-              </TooltipContent>
+              </Link>
             </Tooltip>
           );
         },
@@ -165,7 +158,7 @@ const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
 
       <Box mt="md">
         <div>
-          <Input
+          <TextInput
             type="search"
             placeholder="Search by document title, recipient:123, team:123 or user:123"
             value={term}

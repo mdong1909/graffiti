@@ -1,47 +1,45 @@
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { Checkbox } from "@graffiti/ui/primitives/checkbox";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import { Label } from "@graffiti/ui/primitives/label";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Button, Checkbox, Stack } from "@mantine/core";
+import { useUncontrolled } from "@mantine/hooks";
+import { CopyIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFateClient } from "react-fate";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { useCurrentTeam } from "~/client/team/team-provider";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 import { toHref } from "~/client/url/href";
 import { formatDocumentEditPath } from "~/tools/esignature/paths";
 
 import { usePendingAction } from "./use-pending-action";
 import { EnvelopeIdView } from "./views";
 
-import classes from "../../../client/ui/dialogs.module.css";
-
 type EnvelopeDuplicateDialogProps = {
   envelopeId: string;
   envelopeType: EnvelopeType;
   trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 export const EnvelopeDuplicateDialog = ({
   envelopeId,
   envelopeType,
   trigger,
+  open,
+  onOpenChange,
 }: EnvelopeDuplicateDialogProps) => {
   const router = useRouter();
 
-  const [open, setOpen] = useState(false);
+  const [isOpen, setIsOpen] = useUncontrolled({
+    value: open,
+    defaultValue: false,
+    onChange: onOpenChange,
+  });
   const [error, setError] = useState<string | null>(null);
 
   const fate = useFateClient();
@@ -82,7 +80,7 @@ export const EnvelopeDuplicateDialog = ({
       );
 
       await router.visit(toHref(formatDocumentEditPath(`${duplicate.envelopeId}`)));
-      setOpen(false);
+      setIsOpen(false);
     } catch {
       setError(
         isDocument
@@ -92,115 +90,110 @@ export const EnvelopeDuplicateDialog = ({
     }
   });
 
+  const [wasOpen, setWasOpen] = useState(isOpen);
+
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    setError(null);
+  }
+
+  useEffect(() => {
+    if (!isOpen) {
+      form.reset();
+    }
+  }, [isOpen, form]);
+
+  const handleOpenChange = (value: boolean) => {
+    if (isDuplicating) {
+      return;
+    }
+
+    setIsOpen(value);
+  };
+
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(value) => {
-        if (isDuplicating) {
-          return;
+    <>
+      {trigger && <DialogTrigger onOpen={() => handleOpenChange(true)}>{trigger}</DialogTrigger>}
+      <Dialog
+        opened={isOpen}
+        onClose={() => handleOpenChange(false)}
+        icon={CopyIcon}
+        title={isDocument ? <>Duplicate Document</> : <>Duplicate Template</>}
+        description={
+          isDocument ? (
+            <>This document will be duplicated.</>
+          ) : (
+            <>This template will be duplicated.</>
+          )
         }
+        error={error}
+        footer={
+          <>
+            <Button
+              onClick={() => handleOpenChange(false)}
+              type="button"
+              variant="default"
+              disabled={isDuplicating}
+            >
+              Cancel
+            </Button>
 
-        setOpen(value);
-
-        if (!value) {
-          form.reset();
-          setError(null);
+            <Button type="button" loading={isDuplicating} onClick={onDuplicate}>
+              Duplicate
+            </Button>
+          </>
         }
-      }}
-    >
-      {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {isDocument ? <>Duplicate Document</> : <>Duplicate Template</>}
-          </DialogTitle>
-          <DialogDescription>
-            {isDocument ? (
-              <>This document will be duplicated.</>
-            ) : (
-              <>This template will be duplicated.</>
-            )}
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className={classes.stack}>
-          <Controller
-            control={form.control}
-            name="includeRecipients"
-            render={({ field }) => (
-              <div className={classes.inline}>
+      >
+        <FormSection>
+          <Stack gap="md">
+            <Controller
+              control={form.control}
+              name="includeRecipients"
+              render={({ field }) => (
                 <Checkbox
                   id="envelopeDuplicateIncludeRecipients"
+                  label="Include Recipients"
                   checked={field.value}
-                  onCheckedChange={(checked) => {
-                    field.onChange(checked === true);
+                  onChange={(event) => {
+                    field.onChange(event.currentTarget.checked);
 
-                    if (!checked) {
+                    if (!event.currentTarget.checked) {
                       form.setValue("includeFields", false);
                     }
                   }}
                 />
-                <Label htmlFor="envelopeDuplicateIncludeRecipients">Include Recipients</Label>
-              </div>
-            )}
-          />
+              )}
+            />
 
-          <Controller
-            control={form.control}
-            name="includeFields"
-            render={({ field }) => (
-              <div className={classes.inline}>
+            <Controller
+              control={form.control}
+              name="includeFields"
+              render={({ field }) => (
                 <Checkbox
                   id="envelopeDuplicateIncludeFields"
+                  label="Include Fields"
                   checked={field.value}
                   disabled={!includeRecipients}
-                  onCheckedChange={(checked) => field.onChange(checked === true)}
+                  onChange={(event) => field.onChange(event.currentTarget.checked)}
                 />
-                <Label
-                  htmlFor="envelopeDuplicateIncludeFields"
-                  className={includeRecipients ? undefined : classes.faded}
-                >
-                  Include Fields
-                </Label>
-              </div>
-            )}
-          />
+              )}
+            />
 
-          <Controller
-            control={form.control}
-            name="includeContents"
-            render={({ field }) => (
-              <div className={classes.inline}>
+            <Controller
+              control={form.control}
+              name="includeContents"
+              render={({ field }) => (
                 <Checkbox
                   id="envelopeDuplicateIncludeContents"
+                  label="Include Contents"
                   checked={field.value}
-                  onCheckedChange={(checked) => field.onChange(checked === true)}
+                  onChange={(event) => field.onChange(event.currentTarget.checked)}
                 />
-                <Label htmlFor="envelopeDuplicateIncludeContents">Include Contents</Label>
-              </div>
-            )}
-          />
-        </div>
-
-        <DialogFooter>
-          {error && (
-            <div className={classes.grow}>
-              <ControlNote>{error}</ControlNote>
-            </div>
-          )}
-
-          <DialogClose asChild>
-            <Button type="button" variant="secondary" disabled={isDuplicating}>
-              Cancel
-            </Button>
-          </DialogClose>
-
-          <Button type="button" loading={isDuplicating} onClick={onDuplicate}>
-            Duplicate
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+              )}
+            />
+          </Stack>
+        </FormSection>
+      </Dialog>
+    </>
   );
 };

@@ -1,0 +1,30 @@
+.calendar {
+  display: block;
+  width: fit-content;
+  /* Its focus ring's corners, as a chart's. */
+  border-radius: var(--mantine-radius-xs);
+}
+
+.day {
+  stroke-width: 1px;
+}
+
+/* A day with nothing: a step off the card. */
+.day[data-empty] {
+  fill: var(--graffiti-chart-empty);
+}
+
+/* Month and weekday names, as the theme's dimmed xs captions, never selected with the page. */
+.label {
+  font-family: var(--mantine-font-family);
+  font-size: var(--mantine-font-size-xs);
+  fill: var(--mantine-color-dimmed);
+  cursor: default;
+  user-select: none;
+}
+
+/* The day the keys are on: ringed in the text color, so it shows on every shade. */
+.day[data-focused] {
+  stroke: var(--mantine-color-text);
+  stroke-width: 2px;
+}

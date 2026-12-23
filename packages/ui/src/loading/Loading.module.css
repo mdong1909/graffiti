@@ -1,0 +1,136 @@
+/* Placeholders wait a moment before showing, so a load that's over quickly never flashes them. */
+.bone {
+  animation: var(--graffiti-motion-appear);
+}
+
+/*
+ * The page's long-wait note: pinned to the bottom of the window, out of the page's flow so it
+ * moves nothing, and above the phone's tab bar and an open Customize bar (`EditModeBar`), wherever that
+ * is. It only says something, so it takes no clicks.
+ */
+.note {
+  --above-window-edge: var(--mantine-spacing-md);
+
+  position: fixed;
+  position-anchor: --graffiti-edit-bar;
+  z-index: var(--mantine-z-index-max);
+  bottom: calc(var(--above-window-edge) + env(safe-area-inset-bottom));
+  bottom: max(
+    var(--above-window-edge) + env(safe-area-inset-bottom),
+    anchor(--graffiti-edit-bar top, 0px) + 8px
+  );
+  left: 50%;
+  max-width: calc(100vw - 2 * var(--mantine-spacing-md));
+  padding: 4px 10px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  translate: -50% 0;
+  animation: var(--graffiti-motion-enter);
+}
+
+@media (max-width: 640px) {
+  .note {
+    --above-window-edge: 72px;
+  }
+}
+
+/* A chart's placeholder: its empty grid, each line with the y-axis' label beside it, then the x-axis'. */
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chartGrid {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.chartLine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 0;
+}
+
+.chartLine > * {
+  flex: none;
+}
+
+.chartLine::after {
+  content: "";
+  flex: 1;
+  border-top: 1px dashed var(--mantine-color-default-border);
+}
+
+.chartLine:last-child::after {
+  border-top-style: solid;
+}
+
+.chartAxis {
+  display: flex;
+  justify-content: space-between;
+  padding-left: 32px;
+}
+
+/* A page's placeholder disables its controls through a fieldset that takes no room of its own. */
+.page {
+  display: contents;
+}
+
+/* Placeholder text: a bar centered in a box one line tall, so the row keeps its height. */
+.line {
+  display: inline-flex;
+  align-items: center;
+  height: 1lh;
+  max-width: 100%;
+  vertical-align: top;
+}
+
+/*
+ * The bar looks like the theme's skeleton bones (`theme/loading.css`): their fill, and the same
+ * light crossing it. A span of its own, since Mantine's `Skeleton` is a
+ * `div` and text placeholders sit inside paragraphs and links.
+ */
+.bar {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 0.7em;
+  max-width: 100%;
+  border-radius: var(--mantine-radius-sm);
+  background-color: var(--graffiti-color-bone);
+  animation: var(--graffiti-motion-appear);
+}
+
+.bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--graffiti-shimmer-width, 50vw);
+  background: linear-gradient(
+    100deg,
+    transparent,
+    light-dark(
+      color-mix(in srgb, var(--mantine-color-white) 65%, transparent),
+      color-mix(in srgb, var(--mantine-color-white) 6%, transparent)
+    ),
+    transparent
+  );
+  transform: translateX(-100%);
+  animation: var(--graffiti-motion-shimmer);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation-duration: 0s;
+  }
+}

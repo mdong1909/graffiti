@@ -1,4 +1,4 @@
-import { Button } from "@graffiti/ui/primitives/button";
+import { Button } from "@mantine/core";
 import { WarningIcon } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
@@ -123,8 +123,8 @@ export const FormStickySaveBar = ({
           {isDirty && (
             <Button
               type="button"
-              variant="secondary"
-              size="sm"
+              variant="default"
+              size="xs"
               onClick={onReset}
               disabled={isSubmitting}
             >
@@ -132,7 +132,7 @@ export const FormStickySaveBar = ({
             </Button>
           )}
 
-          <Button type="submit" size="sm" loading={isSubmitting} disabled={!isDirty}>
+          <Button type="submit" size="xs" loading={isSubmitting} disabled={!isDirty}>
             Save changes
           </Button>
         </div>

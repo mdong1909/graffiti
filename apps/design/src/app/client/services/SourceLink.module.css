@@ -1,0 +1,37 @@
+/* Quiet, like the heading it ends: dimmed until hovered, and never wrapping under it. */
+.source {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin: -2px -4px;
+  padding: 2px 4px;
+  border-radius: var(--mantine-radius-sm);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--mantine-color-dimmed);
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  transition: color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+a.source:hover,
+a.source:focus-visible {
+  color: var(--mantine-color-text);
+}
+
+/* Past the name's end, so at rest the name ends on the section's edge as View all does. */
+.arrow {
+  position: absolute;
+  left: calc(100% - 2px);
+  opacity: 0;
+  transition: opacity var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.source:hover .arrow,
+.source:focus-visible .arrow {
+  opacity: 1;
+}

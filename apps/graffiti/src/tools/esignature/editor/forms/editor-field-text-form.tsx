@@ -7,19 +7,9 @@ import {
   ZTextFieldMeta,
 } from "@graffiti/shared/types/field-meta.ts";
 import type { TTextFieldMeta as TextFieldMeta } from "@graffiti/shared/types/field-meta.ts";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import { Textarea } from "@graffiti/ui/primitives/textarea";
-import { Box, Group } from "@mantine/core";
+import { Box, Group, TextInput, Textarea } from "@mantine/core";
 import { useEffect } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch, Controller, FormProvider } from "react-hook-form";
 import type { z } from "zod";
 
 import { zodFormResolver } from "../zod-form-resolver";
@@ -112,7 +102,7 @@ export const EditorFieldTextForm = ({
   }, [formValues]);
 
   return (
-    <Form {...form}>
+    <FormProvider {...form}>
       <form onSubmit={(e) => e.preventDefault()}>
         <fieldset className={classes.fieldset}>
           <EditorGenericFontSizeField formControl={form.control} />
@@ -123,97 +113,85 @@ export const EditorFieldTextForm = ({
             <EditorGenericVerticalAlignField formControl={form.control} />
           </Group>
 
-          <FormField
+          <Controller
             control={form.control}
             name="label"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Label</FormLabel>
-                <FormControl>
-                  <Input data-testid="field-form-label" placeholder="Field label" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              <TextInput
+                label="Label"
+                error={fieldState.error?.message}
+                data-testid="field-form-label"
+                placeholder="Field label"
+                {...field}
+              />
             )}
           />
 
-          <FormField
+          <Controller
             control={form.control}
             name="placeholder"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Placeholder</FormLabel>
-                <FormControl>
-                  <Input
-                    data-testid="field-form-placeholder"
-                    placeholder="Field placeholder"
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              <TextInput
+                label="Placeholder"
+                error={fieldState.error?.message}
+                data-testid="field-form-placeholder"
+                placeholder="Field placeholder"
+                {...field}
+              />
             )}
           />
 
-          <FormField
+          <Controller
             control={form.control}
             name="text"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Add text</FormLabel>
-                <FormControl>
-                  <Textarea
-                    data-testid="field-form-text"
-                    placeholder="Add text to the field"
-                    {...field}
-                    onChange={(e) => {
-                      const values = form.getValues();
-                      const characterLimit = values.characterLimit || 0;
-                      let textValue = e.target.value;
+            render={({ field, fieldState }) => (
+              <Textarea
+                label="Add text"
+                error={fieldState.error?.message}
+                data-testid="field-form-text"
+                placeholder="Add text to the field"
+                {...field}
+                onChange={(e) => {
+                  const values = form.getValues();
+                  const characterLimit = values.characterLimit || 0;
+                  let textValue = e.target.value;
 
-                      if (characterLimit > 0 && textValue.length > characterLimit) {
-                        textValue = textValue.slice(0, characterLimit);
-                      }
+                  if (characterLimit > 0 && textValue.length > characterLimit) {
+                    textValue = textValue.slice(0, characterLimit);
+                  }
 
-                      e.target.value = textValue;
-                      field.onChange(e);
-                    }}
-                    rows={1}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+                  e.target.value = textValue;
+                  field.onChange(e);
+                }}
+                rows={1}
+              />
             )}
           />
 
-          <FormField
+          <Controller
             control={form.control}
             name="characterLimit"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Character Limit</FormLabel>
-                <FormControl>
-                  <Input
-                    data-testid="field-form-characterLimit"
-                    placeholder="Character limit"
-                    {...field}
-                    value={field.value || ""}
-                    onChange={(e) => {
-                      const values = form.getValues();
-                      const characterLimit = Number.parseInt(e.target.value, 10) || 0;
+            render={({ field, fieldState }) => (
+              <TextInput
+                label="Character Limit"
+                error={fieldState.error?.message}
+                data-testid="field-form-characterLimit"
+                placeholder="Character limit"
+                {...field}
+                value={field.value || ""}
+                onChange={(e) => {
+                  const values = form.getValues();
+                  const characterLimit = Number.parseInt(e.target.value, 10) || 0;
 
-                      field.onChange(characterLimit || "");
+                  field.onChange(characterLimit || "");
 
-                      const textValue = values.text || "";
+                  const textValue = values.text || "";
 
-                      if (characterLimit > 0 && textValue.length > characterLimit) {
-                        form.setValue("text", textValue.slice(0, characterLimit));
-                      }
-                    }}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+                  if (characterLimit > 0 && textValue.length > characterLimit) {
+                    form.setValue("text", textValue.slice(0, characterLimit));
+                  }
+                }}
+              />
             )}
           />
 
@@ -230,6 +208,6 @@ export const EditorFieldTextForm = ({
           <EditorGenericReadOnlyField formControl={form.control} />
         </fieldset>
       </form>
-    </Form>
+    </FormProvider>
   );
 };

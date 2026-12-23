@@ -1,8 +1,9 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { StatusPage } from "@graffiti/ui/primitives/centered-page";
+import { Button } from "@mantine/core";
 import { SignatureIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
+
+import { StatusPage } from "~/client/ui/status-page";
 
 import { signEnvelopeWithCsc } from "../sign-routes";
 
@@ -65,8 +66,8 @@ export const CscRecipientSigningInProgressPage = ({
         role="alert"
         title="Signing failed"
         actions={
-          <Button size="sm" asChild>
-            <a href={retryUrl}>Reauthorise and retry</a>
+          <Button size="xs" component={"a"} href={retryUrl}>
+            Reauthorise and retry
           </Button>
         }
       >

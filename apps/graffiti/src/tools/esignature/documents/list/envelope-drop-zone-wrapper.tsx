@@ -5,11 +5,10 @@ import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/create-envelope.ts";
 import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
-import { buildDropzoneRejectionDescription } from "@graffiti/ui/lib/handle-dropzone-rejection";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Notice } from "@graffiti/ui/primitives/notice";
+import { Notice } from "@graffiti/ui/Notice";
 import { Loader, Text, Title } from "@mantine/core";
 import { useRouter } from "@void/react";
+import { clsx } from "clsx";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useDropzone } from "react-dropzone";
@@ -17,6 +16,7 @@ import type { FileRejection } from "react-dropzone";
 
 import { useCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
+import { buildDropzoneRejectionDescription } from "~/tools/esignature/documents/handle-dropzone-rejection";
 import { formatDocumentEditPath } from "~/tools/esignature/paths";
 
 import { uploadEnvelope } from "../envelope-files";
@@ -97,7 +97,7 @@ export const EnvelopeDropZoneWrapper = ({
   });
 
   return (
-    <div {...getRootProps()} className={cn(classes.dropZone, className)}>
+    <div {...getRootProps()} className={clsx(classes.dropZone, className)}>
       <input {...getInputProps()} />
 
       {uploadError && (

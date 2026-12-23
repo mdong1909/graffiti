@@ -1,25 +1,8 @@
 import { DEFAULT_FIELD_FONT_SIZE, ZRadioFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import type { TRadioFieldMeta as RadioFieldMeta } from "@graffiti/shared/types/field-meta.ts";
-import { Checkbox } from "@graffiti/ui/primitives/checkbox";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@graffiti/ui/primitives/select";
-import { Group } from "@mantine/core";
+import { Checkbox, Group, Select, TextInput } from "@mantine/core";
 import { useEffect } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch, Controller, FormProvider } from "react-hook-form";
 import type { z } from "zod";
 
 import { zodFormResolver } from "../zod-form-resolver";
@@ -126,30 +109,28 @@ export const EditorFieldRadioForm = ({
   }, [formValues]);
 
   return (
-    <Form {...form}>
+    <FormProvider {...form}>
       <form onSubmit={(e) => e.preventDefault()}>
         <fieldset className={classes.fieldset}>
           <EditorGenericFontSizeField formControl={form.control} />
 
-          <FormField
+          <Controller
             control={form.control}
             name="direction"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Direction</FormLabel>
-                <FormControl>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger data-testid="field-form-direction">
-                      <SelectValue placeholder="Select direction" />
-                    </SelectTrigger>
-                    <SelectContent position="popper">
-                      <SelectItem value="vertical">Vertical</SelectItem>
-                      <SelectItem value="horizontal">Horizontal</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              <Select
+                label="Direction"
+                error={fieldState.error?.message}
+                allowDeselect={false}
+                data={[
+                  { value: "vertical", label: "Vertical" },
+                  { value: "horizontal", label: "Horizontal" },
+                ]}
+                value={field.value}
+                onChange={field.onChange}
+                data-testid="field-form-direction"
+                placeholder="Select direction"
+              />
             )}
           />
 
@@ -163,45 +144,43 @@ export const EditorFieldRadioForm = ({
             <EditorFormValueList>
               {(formValues.values || []).map((value, index) => (
                 <Group component="li" key={`radio-value-${index}`} gap={8} wrap="nowrap">
-                  <FormField
+                  <Controller
                     control={form.control}
                     name={`values.${index}.checked`}
                     render={({ field }) => (
-                      <FormItem>
-                        <FormControl>
-                          <Checkbox
-                            data-testid={`field-form-values-${index}-checked`}
-                            checked={field.value}
-                            onCheckedChange={(value) => {
-                              // Uncheck all other values.
-                              const currentValues = form.getValues("values") || [];
+                      <Checkbox
+                        data-testid={`field-form-values-${index}-checked`}
+                        checked={field.value}
+                        onChange={(event) => {
+                          const isChecked = event.currentTarget.checked;
 
-                              if (value) {
-                                const newValues = currentValues.map((val) => ({
-                                  ...val,
-                                  checked: false,
-                                }));
+                          // Uncheck all other values.
+                          const currentValues = form.getValues("values") || [];
 
-                                form.setValue("values", newValues);
-                              }
+                          if (isChecked) {
+                            const newValues = currentValues.map((val) => ({
+                              ...val,
+                              checked: false,
+                            }));
 
-                              field.onChange(value);
-                            }}
-                          />
-                        </FormControl>
-                      </FormItem>
+                            form.setValue("values", newValues);
+                          }
+
+                          field.onChange(isChecked);
+                        }}
+                      />
                     )}
                   />
 
-                  <FormField
+                  <Controller
                     control={form.control}
                     name={`values.${index}.value`}
                     render={({ field }) => (
-                      <FormItem className={classes.grow}>
-                        <FormControl>
-                          <Input data-testid={`field-form-values-${index}-value`} {...field} />
-                        </FormControl>
-                      </FormItem>
+                      <TextInput
+                        className={classes.grow}
+                        data-testid={`field-form-values-${index}-value`}
+                        {...field}
+                      />
                     )}
                   />
 
@@ -212,6 +191,6 @@ export const EditorFieldRadioForm = ({
           </EditorFormValuesSection>
         </fieldset>
       </form>
-    </Form>
+    </FormProvider>
   );
 };

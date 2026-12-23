@@ -1,7 +1,7 @@
 import type { TeamGlobalSettings } from "@graffiti/shared/records/rows.ts";
 import { ZDocumentEmailSettingsSchema } from "@graffiti/shared/types/document-email.ts";
 import type { TDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
-import { FactGrid } from "@graffiti/ui/primitives/fact-grid";
+import { FactGrid } from "@graffiti/ui/FactGrid";
 
 const EMAIL_SETTINGS_LABELS: Record<keyof TDocumentEmailSettings, string> = {
   recipientSigningRequest: "Recipient signing request",

@@ -1,4 +1,5 @@
-import { Section, Sections } from "@graffiti/ui/primitives/section";
+import { Section } from "@graffiti/ui/Section";
+import { Sections } from "@graffiti/ui/Sections";
 
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { SettingsHeader } from "~/client/settings/settings-header";

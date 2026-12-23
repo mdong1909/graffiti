@@ -116,6 +116,9 @@ export const setRecipientName = async (root: Page, index: number, name: string) 
   await getRecipientNameInputs(root).nth(index).fill(name);
 };
 
+const getRecipientRoleButton = (row: Locator) =>
+  row.locator('button[aria-haspopup="listbox"]').first();
+
 export const setRecipientRole = async (
   root: Page,
   index: number,
@@ -128,7 +131,7 @@ export const setRecipientRole = async (
 ) => {
   const row = getRecipientRows(root).nth(index);
 
-  await row.locator('button[role="combobox"]').first().click();
+  await getRecipientRoleButton(row).click();
   await root.getByRole("option", { name: roleLabel }).click();
 };
 
@@ -143,6 +146,7 @@ export const assertRecipientRole = async (
     | "Can prepare",
 ) => {
   const row = getRecipientRows(root).nth(index);
+
   const roleValueByLabel: Record<typeof roleLabel, string> = {
     "Needs to sign": "SIGNER",
     "Needs to approve": "APPROVER",
@@ -151,16 +155,12 @@ export const assertRecipientRole = async (
     "Can prepare": "ASSISTANT",
   };
 
-  await expect(row.locator('button[role="combobox"]').first()).toHaveAttribute(
-    "title",
-    roleValueByLabel[roleLabel],
-  );
+  await expect(getRecipientRoleButton(row)).toHaveAttribute("title", roleValueByLabel[roleLabel]);
 };
 
 export const toggleSigningOrder = async (root: Page, enabled: boolean) => {
   const checkbox = root.locator("#signingOrder");
-  const currentState = await checkbox.getAttribute("aria-checked");
-  const isEnabled = currentState === "true";
+  const isEnabled = await checkbox.isChecked();
 
   if (isEnabled !== enabled) {
     await checkbox.click();
@@ -169,8 +169,7 @@ export const toggleSigningOrder = async (root: Page, enabled: boolean) => {
 
 export const toggleAllowDictateSigners = async (root: Page, enabled: boolean) => {
   const checkbox = root.locator("#allowDictateNextSigner");
-  const currentState = await checkbox.getAttribute("aria-checked");
-  const isEnabled = currentState === "true";
+  const isEnabled = await checkbox.isChecked();
 
   if (isEnabled !== enabled) {
     await checkbox.click();
@@ -621,7 +620,7 @@ export const openFieldSettingsAdvancedSection = async (root: Page) => {
   const trigger = getFieldSettingsAdvancedTrigger(root);
   await expect(trigger).toBeVisible();
 
-  const isOpen = (await trigger.getAttribute("data-state")) === "open";
+  const isOpen = (await trigger.getAttribute("aria-expanded")) === "true";
 
   if (!isOpen) {
     await trigger.click();

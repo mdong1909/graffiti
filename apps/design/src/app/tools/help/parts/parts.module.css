@@ -1,0 +1,70 @@
+/*
+ * The parts every Help topic is made of. A topic's parts and the blocks inside each one are
+ * siblings in a stack that owns the gaps between them (20px between parts, 10px inside one), so
+ * no block sets its own distance from its neighbors with a margin.
+ */
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* A drawing of the UI a topic is about, on the canvas, so it reads as the app rather than text. */
+.figure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: stretch;
+  justify-content: center;
+  padding: var(--graffiti-card-padding);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--graffiti-color-canvas);
+  user-select: none;
+}
+
+.figure[data-stack] {
+  flex-direction: column;
+  align-items: center;
+}
+
+/* A URL to paste somewhere else, as one row with Copy. */
+.url {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-body);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.urlText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A card in a grid of them, like a group of shortcuts. */
+/* A command to run in a terminal. */
+.terminal {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  padding: var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-md);
+  background: light-dark(var(--mantine-color-gray-9), var(--mantine-color-dark-8));
+  color: var(--mantine-color-gray-0);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.terminalPrompt {
+  opacity: 0.55;
+  user-select: none;
+}

@@ -1,0 +1,118 @@
+/*
+ * A catalog: its categories as a rail beside the page (`SideColumnLayout`), or a row of chips
+ * when the layout is narrow, over a search row and a section of cards per category.
+ */
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  user-select: none;
+}
+
+.main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--graffiti-section-gap);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+}
+
+.search {
+  flex: 1 1 200px;
+  max-width: 360px;
+}
+
+/* As narrow as the header drops its own search box, so there's one place to type at any width. */
+@media (max-width: 640px) {
+  .toolbar[data-phone-search="false"] > .search,
+  .toolbar[data-phone-search="false"]:has(> .search:only-child) {
+    display: none;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-sm);
+  margin-inline-start: auto;
+}
+
+/* Shown only when the rail isn't: a row that scrolls sideways, with no bar. */
+.chips {
+  display: none;
+  gap: 6px;
+  margin-block: calc(var(--graffiti-section-gap) / -2) 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  user-select: none;
+}
+
+.chips > * {
+  flex: none;
+}
+
+@container side-column (width < 640px) {
+  .chips {
+    display: flex;
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+}
+
+/*
+ * As many columns as fit cards at least `--catalog-card-width` wide, up to `--catalog-columns`,
+ * and `--catalog-phone-columns` when the layout is narrow.
+ */
+.grid {
+  --catalog-gap: var(--mantine-spacing-sm);
+
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(
+      min(
+        100%,
+        max(
+          var(--catalog-card-width),
+          (100% - (var(--catalog-columns) - 1) * var(--catalog-gap)) / var(--catalog-columns)
+        )
+      ),
+      1fr
+    )
+  );
+  gap: var(--catalog-gap);
+}
+
+@container side-column (width < 640px) {
+  .grid {
+    grid-template-columns: repeat(var(--catalog-phone-columns), minmax(0, 1fr));
+  }
+}
+
+.cell {
+  display: flex;
+  min-width: 0;
+}
+
+.cell > * {
+  flex: 1;
+  min-width: 0;
+}

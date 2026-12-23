@@ -1,0 +1,4 @@
+/* The same order as the real app's `app.css`, so a sketch is styled as it will be there. */
+@layer reset, words, mantine, ui, app;
+
+@import "@graffiti/ui/theme/reset.css";

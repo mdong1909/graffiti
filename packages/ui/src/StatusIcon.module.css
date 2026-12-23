@@ -1,0 +1,30 @@
+/* A bare icon at 16 or 12, sitting in a line like a sidebar entry's icon. */
+.root {
+  display: inline-flex;
+  flex: none;
+}
+
+/* The orbit: a faint track and a turning arc around the glyph, which sits in the middle. */
+.orbit {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.track {
+  position: absolute;
+  inset: 0;
+}
+
+/* Turns slowly and evenly under reduced motion, which the preset handles, since a stop says nothing. */
+.arc {
+  position: absolute;
+  inset: 0;
+  animation: var(--graffiti-motion-orbit);
+}
+
+.arc svg {
+  display: block;
+}

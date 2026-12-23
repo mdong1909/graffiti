@@ -1,0 +1,75 @@
+/*
+ * A popover panel's parts (`@graffiti/ui/PopoverPanel`), drawn like a `Menu`'s so the two
+ * read as one family: 4px around the content, a 12px inset shared by the title, rows, and
+ * footer, and items rounded and lit on hover like `Menu.Item`s.
+ */
+.dropdown {
+  max-width: calc(100vw - 16px);
+  padding: 4px;
+}
+
+/* The panel's name, with an action at its end: the same inset as the rows under it. */
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 2px 4px 2px var(--mantine-spacing-sm);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  user-select: none;
+}
+
+.titleText {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The way on, as the last section: one full-width item, like a `Menu.Item`. */
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: calc(var(--mantine-spacing-xs) / 1.5) var(--mantine-spacing-sm);
+  border-radius: var(--popover-radius, var(--mantine-radius-default));
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-text);
+  text-decoration: none;
+  user-select: none;
+}
+
+.footer:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.footer:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+.footerIcon {
+  display: inline-flex;
+  color: var(--mantine-color-dimmed);
+}
+
+.footerEnd {
+  margin-inline-start: auto;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+/*
+ * On a phone: a sheet from the bottom, as tall as its content up to most of the screen (Mantine's
+ * sizes are fixed heights), rounded where it meets the page. Its content keeps the panel's inset.
+ */
+.sheet {
+  height: auto;
+  max-height: 85dvh;
+  border-radius: var(--mantine-radius-lg) var(--mantine-radius-lg) 0 0;
+  corner-shape: squircle;
+}
+
+.sheetBody {
+  padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+}

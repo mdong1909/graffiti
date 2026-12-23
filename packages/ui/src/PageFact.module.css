@@ -1,0 +1,52 @@
+.fact {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-xs);
+}
+
+/* The icon's 16px slot, wider only for a stack of flags, and one line tall, so it centers on the
+   fact's first line however many it wraps to. */
+.mark {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 1lh;
+}
+
+/* Takes the rest of the line, so a fact holding a row or a chart spans the column. */
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A fact that's a link is in the text's color, so it doesn't read as one more dimmed label. */
+.text > a {
+  color: var(--mantine-color-text);
+}
+
+/*
+ * In a `FactGrid`, where the label is dimmed instead: a 20px slot and the grid's size, 28px tall for
+ * one line and 20px more for each one after it, so a value too long for the column reads as one
+ * fact. The color is set inline elsewhere, so it has to be important here.
+ */
+:global([data-fact-grid]) .fact {
+  gap: 8px;
+  max-width: 100%;
+  padding-block: 4px;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: 20px;
+  color: var(--mantine-color-text) !important;
+}
+
+:global([data-fact-grid]) .mark {
+  min-width: 20px;
+}
+
+/* An outline icon says no more than its label does, so it's the faintest thing in the row. */
+:global([data-fact-grid]) .mark[data-plain] {
+  color: light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-3));
+}

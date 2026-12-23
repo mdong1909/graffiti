@@ -1,0 +1,118 @@
+/* Things overlapping in a row, then +N. Its own stacking context keeps the slots' layers inside. */
+.stack {
+  --stack-gap: 2px;
+  isolation: isolate;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  vertical-align: middle;
+}
+
+/* As many as fit: it takes the space left in its row, and clips the rest until that's measured. */
+.stack[data-fit] {
+  flex: 1 1 0;
+  min-width: var(--stack-size);
+  overflow: clip;
+  overflow-clip-margin: 6px;
+}
+
+/* Each slot's layer is set in `OverlapStack.tsx`, the first highest. */
+.slot {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+/*
+ * The one before is cut out of each after it, grown by the gap, so what's behind the stack shows
+ * between them on a card, a tint, or a wash, where a painted ring would show as a plate. The
+ * second layer keeps everything else, a focus ring outside the box included.
+ */
+.slot + .slot {
+  --stack-hole: calc(var(--stack-size) + 2 * var(--stack-gap));
+  /* A squircle at any size, as the theme's corners are. */
+  --stack-squircle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' rx='.36'/%3E%3C/svg%3E");
+  margin-inline-start: calc(var(--stack-overlap) * -1);
+  mask-image: var(--stack-squircle), linear-gradient(black 0 0);
+  mask-size:
+    var(--stack-hole) calc(var(--stack-height) + 2 * var(--stack-gap)),
+    calc(100% + 12px) calc(100% + 12px);
+  mask-position:
+    calc(var(--stack-overlap) - var(--stack-size) - var(--stack-gap)) 50%,
+    -6px -6px;
+  mask-clip: no-clip;
+  mask-repeat: no-repeat;
+  mask-composite: exclude;
+}
+
+/* A flag's corners, as small on its long side as on its short one. */
+.stack[data-of="flags"] .slot + .slot {
+  --stack-squircle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 15' preserveAspectRatio='none'%3E%3Crect width='20' height='15' rx='5'/%3E%3C/svg%3E");
+}
+
+/*
+ * Initials 12% smaller than alone, the same on every avatar in the stack, and centered in the part
+ * that shows: at 20px a quarter is covered, and full-size ones ran into the gap.
+ */
+.slot :global(.mantine-Avatar-root) {
+  --avatar-placeholder-fz: calc(var(--avatar-size) / 2.5 * 0.88);
+}
+
+.slot + .slot :global(.mantine-Avatar-root) {
+  --avatar-covered: calc(var(--stack-overlap) + var(--stack-gap));
+}
+
+/* How many are left out, as one more of them, centered in the part of its plate that shows. */
+.more {
+  display: inline-grid;
+  place-items: center;
+  min-width: calc(var(--stack-size) + 4px);
+  /* Tall enough to read beside flags. */
+  height: max(var(--stack-height), 16px);
+  padding-inline: calc(var(--stack-overlap) + var(--stack-gap) + 3px) 3px;
+  border-radius: var(--mantine-radius-md);
+  font-size: clamp(10px, calc(var(--stack-size) / 2), 12px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--mantine-color-dimmed);
+  background: color-mix(in srgb, var(--mantine-color-text) 9%, transparent);
+  user-select: none;
+}
+
+button.more:hover,
+button.more[aria-expanded="true"] {
+  color: var(--mantine-color-text);
+}
+
+/* The ones left out, scrolling past a dozen or so. */
+.list {
+  display: grid;
+  gap: 8px;
+  max-height: min(340px, 60dvh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* The inset a sheet's rows share with its title. The sheet scrolls, so the list is whole. */
+.list[data-sheet] {
+  max-height: none;
+  padding: 4px var(--mantine-spacing-sm) 8px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--mantine-font-size-sm);
+}

@@ -3,9 +3,9 @@ import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { Field } from "@graffiti/shared/records/rows.ts";
 import { getSigningItems } from "@graffiti/shared/utils/signing-items.ts";
 import type { SigningItem } from "@graffiti/shared/utils/signing-items.ts";
-import { FIELD_GROUP_BAR_DATA_ATTRIBUTE } from "@graffiti/ui/components/field/envelope-field-group-bar";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
+import { FIELD_GROUP_BAR_DATA_ATTRIBUTE } from "./envelope-field-group-bar";
 import { useRequiredEnvelopeSigningContext } from "./envelope-signing-provider";
 
 /**

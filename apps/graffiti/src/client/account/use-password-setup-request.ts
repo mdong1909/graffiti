@@ -1,7 +1,8 @@
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
-import { useSession } from "@graffiti/ui/providers/session";
 import { useState } from "react";
 import { auth } from "void/client";
+
+import { useSession } from "~/client/auth/session";
 
 export type UsePasswordSetupRequestOptions = {
   onSuccess?: () => void;

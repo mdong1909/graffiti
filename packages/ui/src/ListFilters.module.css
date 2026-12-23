@@ -1,0 +1,196 @@
+.root {
+  display: flex;
+  /* The whole row of a toolbar that has actions at its end. */
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.search {
+  flex: 1 1 200px;
+  max-width: 420px;
+}
+
+.end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.dates {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.button :global(.mantine-Button-label) {
+  gap: 6px;
+}
+
+/* What's applied. It wraps at every width, so each chip and Clear are always in reach. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 26px;
+  padding-inline: 8px 2px;
+  border-radius: var(--mantine-radius-sm);
+  /* Mixed from the text, so it shows on the page as well as on a card. */
+  background: var(--tool-tint, color-mix(in srgb, var(--mantine-color-text) 8%, transparent));
+}
+
+.chipLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.clear {
+  flex: none;
+}
+
+/* The row shows the dates itself wherever it's wide enough. */
+.chips[data-phone],
+.chip[data-phone],
+.button[data-phone] {
+  display: none;
+}
+
+/* A phone, `PHONE_QUERY`: the dates go behind the button, which is only its funnel. */
+@media (max-width: 640px) {
+  .chips[data-phone] {
+    display: flex;
+  }
+
+  .chip[data-phone],
+  .button[data-phone] {
+    display: inline-flex;
+  }
+
+  .row {
+    column-gap: 8px;
+  }
+
+  .search {
+    max-width: none;
+  }
+
+  .dates,
+  .buttonWord {
+    display: none;
+  }
+
+  .button {
+    padding-inline: 10px;
+  }
+
+  .button:not([data-applied]) :global(.mantine-Button-section) {
+    margin-inline: 0;
+  }
+}
+
+/* The panel's groups, on the inset its title has. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: min(560px, 70dvh);
+  overflow-y: auto;
+  padding: 4px var(--mantine-spacing-sm) var(--mantine-spacing-sm);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.groupTitle {
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  color: var(--mantine-color-dimmed);
+  user-select: none;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 30px;
+  padding-inline: 8px 10px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  font-size: var(--mantine-font-size-sm);
+  user-select: none;
+}
+
+.option:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.option[data-picked] {
+  border-color: var(--tool-color, var(--mantine-color-default-border));
+  background: var(--tool-tint, var(--mantine-color-default-hover));
+  font-weight: 600;
+}
+
+.optionLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionCount {
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--mantine-color-dimmed);
+}
+
+.rest {
+  align-self: center;
+  padding: 4px;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+button.rest:hover {
+  color: var(--mantine-color-text);
+}
+
+/* From, to, and Apply on one line, the button level with the fields. */
+.days {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content;
+  align-items: end;
+  gap: 8px;
+}

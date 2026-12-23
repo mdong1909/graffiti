@@ -3,24 +3,21 @@ import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import type { TEditorEnvelope } from "@graffiti/shared/types/envelope-editor.ts";
 import { nodes, toEditorEnvelope } from "@graffiti/shared/utils/editor-envelope-record.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Badge } from "@graffiti/ui/primitives/badge";
-import { Button } from "@graffiti/ui/primitives/button";
-import { Card, CardContent } from "@graffiti/ui/primitives/card";
-import { EntityPage } from "@graffiti/ui/primitives/entity-page";
-import { Mark } from "@graffiti/ui/primitives/mark";
-import { Section } from "@graffiti/ui/primitives/section";
-import { EnvelopeRenderProvider } from "@graffiti/ui/providers/envelope-render-provider";
-import { useSession } from "@graffiti/ui/providers/session";
-import { Anchor } from "@mantine/core";
+import { EntityPage } from "@graffiti/shell/layouts/EntityPage.tsx";
+import { Badge } from "@graffiti/ui/Badge";
+import { Mark } from "@graffiti/ui/Mark";
+import { Section } from "@graffiti/ui/Section";
+import { Anchor, Button, Card, Container, Group } from "@mantine/core";
 import { CaretLeftIcon, FileTextIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
+import { clsx } from "clsx";
 import { useCallback, useMemo } from "react";
 import { useListView, useRefetch, useView, useViews } from "react-fate";
 import { match } from "ts-pattern";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 
+import { useSession } from "~/client/auth/session";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { EnvelopeScreenRefreshProvider } from "~/tools/esignature/documents/envelope-screen-refresh";
 import { toDocumentPageEnvelope } from "~/tools/esignature/documents/records";
@@ -29,12 +26,13 @@ import {
   DocumentPageEnvelopeView,
   EnvelopeItemListView,
   EnvelopeItemView,
-  envelopeRequest,
   RecipientListView,
   RecipientView,
+  envelopeRequest,
 } from "~/tools/esignature/documents/views";
 import { DocumentRendererView, documentRendererRequest } from "~/tools/esignature/editor/views";
 import { ESIGNATURE_PATH } from "~/tools/esignature/paths";
+import { EnvelopeRenderProvider } from "~/tools/esignature/viewer/envelope-render-provider";
 
 import { GenericErrorLayout } from "../../../../src/client/layouts/generic-error-layout";
 import { useCurrentTeam } from "../../../../src/client/team/team-provider";
@@ -123,23 +121,24 @@ const DocumentPageView = ({
   const isMultiEnvelopeItem = envelope.envelopeItems.length > 1;
 
   return (
-    <div className={cn(classes.page, classes.detailPage)}>
+    <div className={clsx(classes.page, classes.detailPage)}>
       {envelope.status === DocumentStatus.PENDING &&
         hasPermission(team.currentTeamRole, "esignature.send") && (
           <DocumentRecipientLinkCopyDialog recipients={envelope.recipients} />
         )}
 
-      <Anchor
-        c="accent"
-        className={classes.backLink}
-        renderRoot={(props) => <Link href={ESIGNATURE_PATH} {...props} />}
-      >
-        <CaretLeftIcon size={24} className={classes.backIcon} />
-        Documents
-      </Anchor>
+      <Container size="lg">
+        <Anchor
+          c="accent"
+          className={classes.backLink}
+          renderRoot={(props) => <Link href={ESIGNATURE_PATH} {...props} />}
+        >
+          <CaretLeftIcon size={24} className={classes.backIcon} />
+          Documents
+        </Anchor>
+      </Container>
 
       <EntityPage
-        className={classes.entityPage}
         mark={
           <Mark
             size="lg"
@@ -152,7 +151,7 @@ const DocumentPageView = ({
           <>
             <DocumentStatusBadge status={envelope.status} />
 
-            {envelope.deletedAt && <Badge variant="destructive">Document deleted</Badge>}
+            {envelope.deletedAt && <Badge tone="danger">Document deleted</Badge>}
           </>
         }
         about={match(envelope.status)
@@ -175,10 +174,10 @@ const DocumentPageView = ({
           .exhaustive()}
         facts={facts}
         actions={
-          <>
+          <Group gap="xs" wrap="nowrap">
             <DocumentPageViewButton envelope={envelope} />
             <DocumentPageViewDropdown envelope={envelope} />
-          </>
+          </Group>
         }
       >
         <Section>
@@ -267,14 +266,14 @@ const DocumentPageRendererContent = ({
       <EnvelopeRendererFileSelector fields={envelope.fields} className={classes.fileSelector} />
     )}
 
-    <Card className={classes.viewerCard} gradient>
-      <CardContent className={classes.viewerCardContent}>
+    <Card withBorder padding={0} className={classes.viewerCard}>
+      <div className={classes.viewerCardContent}>
         <EnvelopePdfViewer
           customPageRenderer={EnvelopeGenericPageRenderer}
           scrollParentRef="window"
           errorMessage={PDF_VIEWER_ERROR_MESSAGES.preview}
         />
-      </CardContent>
+      </div>
     </Card>
   </EnvelopeRenderProvider>
 );
@@ -291,8 +290,8 @@ const DocumentNotFound = () => (
       },
     }}
     primaryButton={
-      <Button asChild>
-        <Link href={ESIGNATURE_PATH}>Go back</Link>
+      <Button component={Link} href={ESIGNATURE_PATH}>
+        Go back
       </Button>
     }
   />

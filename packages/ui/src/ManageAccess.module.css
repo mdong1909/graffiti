@@ -1,0 +1,56 @@
+/* Labels and headings in the dialog aren't selectable; names and emails are. */
+.chrome {
+  user-select: none;
+}
+
+/* Takes the corners of the card or dialog it fills, so the footer's fill stays inside them. */
+.panel {
+  min-width: 0;
+  border-radius: inherit;
+  overflow: clip;
+}
+
+/* The body sits the overlay's inset from its edge, as the header's and footer's content do. */
+.body {
+  padding: 16px var(--graffiti-overlay-padding) var(--graffiti-overlay-padding);
+}
+
+.add {
+  min-width: 0;
+}
+
+.find {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A grant's role before the one staged for it: "Viewer →". */
+.was {
+  flex: none;
+  user-select: none;
+}
+
+.time {
+  flex: none;
+}
+
+/*
+ * On a wide screen the dialog doesn't scroll as a whole; on phones, where the theme fills the
+ * screen with it, it does.
+ */
+.content {
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .content {
+    overflow-y: auto;
+  }
+
+  /* Filling the screen, so the footer sits at the bottom even when the list is short. */
+  .content > .panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+}

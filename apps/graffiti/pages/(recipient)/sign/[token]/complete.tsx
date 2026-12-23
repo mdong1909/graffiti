@@ -1,14 +1,14 @@
 import { DocumentStatus, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { StatusPage } from "@graffiti/ui/primitives/centered-page";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { useOptionalSession } from "@graffiti/ui/providers/session";
-import { CheckCircleIcon, ClockIcon, DownloadSimpleIcon, SparkleIcon } from "@phosphor-icons/react";
+import { Notice } from "@graffiti/ui/Notice";
+import { Button } from "@mantine/core";
+import { CheckCircleIcon, ClockIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
 import { Link, useRouter } from "@void/react";
 import { useEffect, useState } from "react";
 import { match } from "ts-pattern";
 
+import { useOptionalSession } from "~/client/auth/session";
+import { StatusPage } from "~/client/ui/status-page";
 import { toHref } from "~/client/url/href";
 import { DocumentShareButton } from "~/tools/esignature/documents/document-share-button";
 import { EnvelopeDownloadDialog } from "~/tools/esignature/documents/envelope-download-dialog";
@@ -65,22 +65,7 @@ const CompletedSigning = (props: AllowedProps) => {
         .otherwise(() => "Document Signed")}
       actions={
         <>
-          <DocumentShareButton
-            envelopeId={document.envelopeId}
-            token={recipient.token}
-            trigger={({ disabled, loading }) => (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={disabled || !recipient.token}
-                loading={loading}
-              >
-                <SparkleIcon size={14} />
-                Share
-              </Button>
-            )}
-          />
+          <DocumentShareButton envelopeId={document.envelopeId} token={recipient.token} />
 
           {isDocumentCompleted(document) && (
             <EnvelopeDownloadDialog
@@ -89,7 +74,7 @@ const CompletedSigning = (props: AllowedProps) => {
               envelopeItems={document.envelopeItems}
               token={recipient?.token}
               trigger={
-                <Button type="button" size="sm" variant="outline">
+                <Button type="button" size="xs" variant="default">
                   <DownloadSimpleIcon size={14} />
                   Download
                 </Button>
@@ -98,8 +83,14 @@ const CompletedSigning = (props: AllowedProps) => {
           )}
 
           {user && (
-            <Button size="sm" variant="ghost" asChild>
-              <Link href={toHref(returnToHomePath)}>Go Back Home</Link>
+            <Button
+              size="xs"
+              variant="subtle"
+              color="gray"
+              component={Link}
+              href={toHref(returnToHomePath)}
+            >
+              Go Back Home
             </Button>
           )}
         </>
@@ -112,7 +103,7 @@ const CompletedSigning = (props: AllowedProps) => {
           </Notice>
         ))
         .with({ status: "PROCESSING" }, () => (
-          <Notice tone="info" title="Processing document" isRunning className={classes.notice}>
+          <Notice tone="info" title="Processing document" running className={classes.notice}>
             All recipients have signed. The document is being processed and you will receive an
             email copy shortly.
           </Notice>

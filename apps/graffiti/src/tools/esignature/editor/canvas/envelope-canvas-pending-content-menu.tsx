@@ -1,4 +1,4 @@
-import { cn } from "@graffiti/ui/lib/utils";
+import { clsx } from "clsx";
 
 import type { ContentDragDropItem } from "../envelope-editor-content-drag-drop";
 
@@ -15,7 +15,7 @@ export const EnvelopeCanvasPendingContentMenu = ({
   onSelectItem,
 }: EnvelopeCanvasPendingContentMenuProps) => {
   return (
-    <div className={cn(classes.pendingMenu, classes.pendingContentMenu)}>
+    <div className={clsx(classes.pendingMenu, classes.pendingContentMenu)}>
       {items.map((item) => (
         <button
           key={item.key}

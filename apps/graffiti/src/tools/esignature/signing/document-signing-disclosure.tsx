@@ -1,5 +1,5 @@
-import { cn } from "@graffiti/ui/lib/utils";
 import { Link } from "@void/react";
+import { clsx } from "clsx";
 import type { HTMLAttributes } from "react";
 
 import classes from "./document-signing.module.css";
@@ -11,7 +11,7 @@ export const DocumentSigningDisclosure = ({
   ...props
 }: DocumentSigningDisclosureProps) => {
   return (
-    <p className={cn(classes.disclosure, className)} {...props}>
+    <p className={clsx(classes.disclosure, className)} {...props}>
       By proceeding with your electronic signature, you acknowledge and consent that it will be used
       to sign the given document and holds the same legal validity as a handwritten signature. By
       completing the electronic signing process, you affirm your understanding and acceptance of

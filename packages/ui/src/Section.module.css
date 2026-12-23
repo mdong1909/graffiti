@@ -1,0 +1,35 @@
+/*
+ * Section's own parts: a grid column's room, the heading's count, and the card's dividers. The
+ * heading is an `AnchorHeading`, with its type from the theme and the card's edge too.
+ */
+
+.root {
+  min-width: 0;
+  scroll-margin-top: var(--mantine-spacing-md);
+}
+
+.count {
+  margin-left: 6px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.card > * + * {
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+/* A FormRow sits on an overlay's own inset; in a card it needs one, and wraps on a phone. */
+.card > [data-form-row] {
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  row-gap: 8px;
+}
+
+.card > [data-form-row] > :first-child {
+  flex: 1 1 14rem;
+}

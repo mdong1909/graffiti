@@ -1,5 +1,4 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { Divider } from "@mantine/core";
+import { Divider, Button } from "@mantine/core";
 import type { ReactNode } from "react";
 
 import classes from "./auth-form.module.css";
@@ -34,8 +33,8 @@ export const AuthProviderButton = ({
 }: AuthProviderButtonProps) => (
   <Button
     type="button"
-    size="lg"
-    variant="outline"
+    size="md"
+    variant="default"
     disabled={disabled}
     loading={loading}
     onClick={onClick}

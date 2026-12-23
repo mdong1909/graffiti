@@ -1,14 +1,15 @@
 import type { TDropdownFieldMeta } from "@graffiti/shared/types/field-meta.ts";
-import { matchesSearch } from "@graffiti/ui/lib/search-match";
+import { matchesSearch } from "@graffiti/shared/utils/search-match.ts";
+import { useState } from "react";
+import { createCallable } from "react-call";
+
 import {
   SearchDialog,
   SearchEmpty,
   SearchGroup,
   SearchList,
   SearchOption,
-} from "@graffiti/ui/primitives/search-list";
-import { useState } from "react";
-import { createCallable } from "react-call";
+} from "~/client/ui/search-list";
 
 export type SignFieldDropdownDialogProps = {
   fieldMeta: TDropdownFieldMeta;

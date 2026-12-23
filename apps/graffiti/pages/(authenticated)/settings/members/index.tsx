@@ -1,7 +1,6 @@
-import { Input } from "@graffiti/ui/primitives/input";
-import { Section, Sections } from "@graffiti/ui/primitives/section";
-import { Tabs, TabsList, TabsTrigger } from "@graffiti/ui/primitives/tabs";
-import { Box, Group } from "@mantine/core";
+import { Section } from "@graffiti/ui/Section";
+import { Sections } from "@graffiti/ui/Sections";
+import { Box, Group, TextInput, Tabs } from "@mantine/core";
 import { Link, useRouter } from "@void/react";
 
 import { SettingsHeader } from "~/client/settings/settings-header";
@@ -36,7 +35,7 @@ export default function TeamsSettingsMembersPage() {
         <Section>
           <Group justify="space-between" wrap="nowrap" gap="md">
             <Box flex={1}>
-              <Input
+              <TextInput
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search"
@@ -44,15 +43,20 @@ export default function TeamsSettingsMembersPage() {
             </Box>
 
             <Tabs value={currentTab} className={classes.tabs}>
-              <TabsList>
-                <TabsTrigger className={classes.tab} value="members" asChild>
-                  <Link href={toHref(path)}>Active</Link>
-                </TabsTrigger>
-
-                <TabsTrigger className={classes.tab} value="invites" asChild>
-                  <Link href={toHref(`${path}?tab=invites`)}>Pending</Link>
-                </TabsTrigger>
-              </TabsList>
+              <Tabs.List>
+                <Tabs.Tab
+                  value="members"
+                  renderRoot={(props) => <Link href={toHref(path)} {...props} />}
+                >
+                  Active
+                </Tabs.Tab>
+                <Tabs.Tab
+                  value="invites"
+                  renderRoot={(props) => <Link href={toHref(`${path}?tab=invites`)} {...props} />}
+                >
+                  Pending
+                </Tabs.Tab>
+              </Tabs.List>
             </Tabs>
           </Group>
 

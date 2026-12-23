@@ -1,14 +1,11 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@graffiti/ui/primitives/dialog";
-import { SignaturePad } from "@graffiti/ui/primitives/signature-pad";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Button } from "@mantine/core";
+import { SignatureIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { createCallable } from "react-call";
+
+import { SignaturePad } from "~/client/ui/signature-pad";
 
 import { DocumentSigningDisclosure } from "../document-signing-disclosure";
 
@@ -35,40 +32,17 @@ export const SignFieldSignatureDialog = createCallable<
     const [localSignature, setLocalSignature] = useState(initialSignature);
 
     return (
-      <Dialog open={true} onOpenChange={(value) => (!value ? call.end(null) : null)}>
-        <DialogContent
-          position="center"
-          onOpenAutoFocus={(event) => {
-            if (!(event.currentTarget instanceof HTMLElement)) {
-              return;
-            }
-
-            event.preventDefault();
-            event.currentTarget.focus({ preventScroll: true });
-          }}
-        >
-          <div>
-            <DialogHeader>
-              <DialogTitle>Sign Signature Field</DialogTitle>
-            </DialogHeader>
-
-            <SignaturePad
-              fullName={fullName}
-              value={localSignature ?? ""}
-              onChange={({ value }) => setLocalSignature(value)}
-              typedSignatureEnabled={typedSignatureEnabled}
-              uploadSignatureEnabled={uploadSignatureEnabled}
-              drawSignatureEnabled={drawSignatureEnabled}
-            />
-          </div>
-
-          <DocumentSigningDisclosure />
-
-          <DialogFooter>
-            <Button type="button" variant="secondary" onClick={() => call.end(null)}>
+      <Dialog
+        opened={true}
+        onClose={() => call.end(null)}
+        size="md"
+        icon={SignatureIcon}
+        title="Sign Signature Field"
+        footer={
+          <>
+            <Button type="button" variant="default" onClick={() => call.end(null)}>
               Cancel
             </Button>
-
             <Button
               type="button"
               disabled={!localSignature}
@@ -76,8 +50,21 @@ export const SignFieldSignatureDialog = createCallable<
             >
               Sign
             </Button>
-          </DialogFooter>
-        </DialogContent>
+          </>
+        }
+      >
+        <FormSection>
+          <SignaturePad
+            fullName={fullName}
+            value={localSignature ?? ""}
+            onChange={({ value }) => setLocalSignature(value)}
+            typedSignatureEnabled={typedSignatureEnabled}
+            uploadSignatureEnabled={uploadSignatureEnabled}
+            drawSignatureEnabled={drawSignatureEnabled}
+          />
+
+          <DocumentSigningDisclosure />
+        </FormSection>
       </Dialog>
     );
   },

@@ -1,0 +1,11 @@
+.flag {
+  display: inline-block;
+  flex: none;
+  object-fit: cover;
+  border-radius: var(--mantine-radius-xs);
+  /* Drawn over the flag, inside its edge, so it takes no room and a white flag still ends. */
+  outline: 1px solid var(--graffiti-color-picture-edge);
+  outline-offset: -1px;
+  /* Until it loads, the space it will take. */
+  background: var(--mantine-color-default-hover);
+}

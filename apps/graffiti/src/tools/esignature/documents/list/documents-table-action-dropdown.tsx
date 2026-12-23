@@ -7,18 +7,9 @@ import {
 } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { findRecipientByEmail, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@graffiti/ui/primitives/dropdown-menu";
-import { useSession } from "@graffiti/ui/providers/session";
-import { Group } from "@mantine/core";
+import { ActionIcon, Menu } from "@mantine/core";
 import {
   CheckCircleIcon,
-  CircleNotchIcon,
   ClockCounterClockwiseIcon,
   CopyIcon,
   DotsThreeIcon,
@@ -29,9 +20,11 @@ import {
   TrashIcon,
   XCircleIcon,
 } from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { useState } from "react";
 
+import { useSession } from "~/client/auth/session";
 import { useCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
 import { formatDocumentEditPath } from "~/tools/esignature/paths";
@@ -47,8 +40,6 @@ import { EnvelopeRenameDialog } from "../envelope-rename-dialog";
 import { useEnvelopeScreenRefresh } from "../envelope-screen-refresh";
 import type { TDocumentRow } from "../records";
 
-import classes from "../../../../client/ui/tables.module.css";
-
 export type DocumentsTableActionDropdownProps = {
   row: TDocumentRow;
 };
@@ -59,8 +50,13 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
 
   const refresh = useEnvelopeScreenRefresh();
 
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isRenameDialogOpen, setRenameDialogOpen] = useState(false);
+  const [openDialog, setOpenDialog] = useState<OpenDialog | null>(null);
+
+  // The dialogs stand beside the menu rather than in it: what's in a menu goes when it closes.
+  const dialogProps = (dialog: OpenDialog) => ({
+    open: openDialog === dialog,
+    onOpenChange: (open: boolean) => setOpenDialog(open ? dialog : null),
+  });
 
   const canSend = hasPermission(team.currentTeamRole, "esignature.send");
 
@@ -70,14 +66,14 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
     teamEmail: canSend ? team.teamEmail?.email : undefined,
   });
 
+  const recipientAction = recipient && RECIPIENT_ACTIONS[recipient.role];
+
   const isOwner = row.user.id === user.id;
-  // const isRecipient = !!recipient;
   const isDraft = row.status === DocumentStatus.DRAFT;
   const isPending = row.status === DocumentStatus.PENDING;
   const isComplete = isDocumentCompleted(row.status);
   const isExpired =
     recipient?.signingStatus === SigningStatus.NOT_SIGNED && isRecipientExpired(recipient);
-  // const isSigned = recipient?.signingStatus === SigningStatus.SIGNED;
   const isCurrentTeamDocument = team && row.team.id === team.id;
   const canManageDocument = canSend && Boolean(isOwner || isCurrentTeamDocument);
   // Only a draft can be deleted; a sent document is cancelled and stays on record.
@@ -90,147 +86,155 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
   const formatPath = formatDocumentEditPath(row.envelopeId);
 
   return (
-    <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-      <DropdownMenuTrigger data-testid="document-table-action-btn">
-        <DotsThreeIcon size={20} className={classes.dimmedIcon} />
-      </DropdownMenuTrigger>
+    <>
+      <Menu position="bottom-start" width={208}>
+        <Menu.Target>
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            aria-label={`More for ${row.title}`}
+            data-testid="document-table-action-btn"
+          >
+            <DotsThreeIcon size={18} weight="bold" />
+          </ActionIcon>
+        </Menu.Target>
 
-      <DropdownMenuContent className={classes.menu} align="start" forceMount>
-        <DropdownMenuLabel>Action</DropdownMenuLabel>
+        <Menu.Dropdown>
+          <Menu.Label>Action</Menu.Label>
 
-        {!isDraft &&
-          recipient &&
-          recipient?.role !== RecipientRole.CC &&
-          recipient?.role !== RecipientRole.ASSISTANT && (
-            <DropdownMenuItem disabled={!recipient || isComplete || isExpired} asChild>
-              <a href={`/sign/${recipient?.token}`}>
-                {recipient?.role === RecipientRole.VIEWER && (
-                  <>
-                    <EyeIcon size={16} className={classes.itemIcon} />
-                    View
-                  </>
-                )}
-
-                {recipient?.role === RecipientRole.SIGNER && (
-                  <>
-                    <PencilSimpleIcon size={16} className={classes.itemIcon} />
-                    Sign
-                  </>
-                )}
-
-                {recipient?.role === RecipientRole.APPROVER && (
-                  <>
-                    <CheckCircleIcon size={16} className={classes.itemIcon} />
-                    Approve
-                  </>
-                )}
-              </a>
-            </DropdownMenuItem>
+          {!isDraft && recipient && recipientAction && (
+            <Menu.Item
+              component="a"
+              href={`/sign/${recipient.token}`}
+              disabled={isComplete || isExpired}
+              leftSection={<recipientAction.icon size={14} />}
+            >
+              {recipientAction.label}
+            </Menu.Item>
           )}
 
-        {canManageDocument && (
-          <DropdownMenuItem disabled={isComplete} asChild>
-            <Link href={toHref(formatPath)}>
-              {isPending ? (
-                <EyeIcon size={16} className={classes.itemIcon} />
-              ) : (
-                <PencilSimpleIcon size={16} className={classes.itemIcon} />
-              )}
+          {canManageDocument && (
+            <Menu.Item
+              component={Link}
+              href={toHref(formatPath)}
+              disabled={isComplete}
+              leftSection={isPending ? <EyeIcon size={14} /> : <PencilSimpleIcon size={14} />}
+            >
               {isPending ? "View setup" : "Edit"}
-            </Link>
-          </DropdownMenuItem>
-        )}
+            </Menu.Item>
+          )}
 
-        {canManageDocument && isDraft && (
-          <DropdownMenuItem onClick={() => setRenameDialogOpen(true)}>
-            <PencilSimpleIcon size={16} className={classes.itemIcon} />
-            Rename
-          </DropdownMenuItem>
-        )}
+          {canManageDocument && isDraft && (
+            <Menu.Item
+              leftSection={<PencilSimpleIcon size={14} />}
+              onClick={() => setOpenDialog("rename")}
+            >
+              Rename
+            </Menu.Item>
+          )}
 
-        <EnvelopeDownloadDialog
+          <Menu.Item
+            leftSection={<DownloadSimpleIcon size={14} />}
+            onClick={() => setOpenDialog("download")}
+          >
+            Download
+          </Menu.Item>
+          {canSend && (
+            <Menu.Item
+              leftSection={<CopyIcon size={14} />}
+              onClick={() => setOpenDialog("duplicate")}
+            >
+              Duplicate
+            </Menu.Item>
+          )}
+
+          {canManageDocument && isPending && (
+            <Menu.Item
+              leftSection={<XCircleIcon size={14} />}
+              onClick={() => setOpenDialog("cancel")}
+            >
+              Cancel
+            </Menu.Item>
+          )}
+
+          {(canDeleteDocument || canHideDocument) && (
+            <Menu.Item
+              leftSection={<TrashIcon size={14} />}
+              onClick={() => setOpenDialog("delete")}
+            >
+              {canManageDocument ? "Delete" : "Hide"}
+            </Menu.Item>
+          )}
+
+          {canShare && <Menu.Label>Share</Menu.Label>}
+
+          {canManageDocument && (
+            <>
+              <Menu.Item
+                leftSection={<CopyIcon size={14} />}
+                disabled={!isPending}
+                onClick={() => setOpenDialog("links")}
+              >
+                Signing Links
+              </Menu.Item>
+              <Menu.Item
+                leftSection={<ClockCounterClockwiseIcon size={14} />}
+                onClick={() => setOpenDialog("resend")}
+              >
+                Resend
+              </Menu.Item>
+            </>
+          )}
+
+          {canShare && (
+            <Menu.Item
+              leftSection={<ShareIcon size={14} />}
+              disabled={isDraft}
+              onClick={() => setOpenDialog("share")}
+            >
+              Share Signing Card
+            </Menu.Item>
+          )}
+        </Menu.Dropdown>
+      </Menu>
+
+      <EnvelopeRenameDialog
+        id={row.envelopeId}
+        initialTitle={row.title}
+        {...dialogProps("rename")}
+        onSuccess={refresh}
+      />
+
+      <EnvelopeDownloadDialog
+        envelopeId={row.envelopeId}
+        envelopeStatus={row.status}
+        token={isCurrentTeamDocument ? undefined : recipient?.token}
+        {...dialogProps("download")}
+      />
+
+      {canSend && (
+        <EnvelopeDuplicateDialog
           envelopeId={row.envelopeId}
-          envelopeStatus={row.status}
-          token={isCurrentTeamDocument ? undefined : recipient?.token}
-          trigger={
-            <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
-              <div>
-                <DownloadSimpleIcon size={16} className={classes.itemIcon} />
-                Download
-              </div>
-            </DropdownMenuItem>
-          }
+          envelopeType={EnvelopeType.DOCUMENT}
+          {...dialogProps("duplicate")}
         />
+      )}
 
-        {canSend && (
-          <EnvelopeDuplicateDialog
-            envelopeId={row.envelopeId}
-            envelopeType={EnvelopeType.DOCUMENT}
-            trigger={
-              <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
-                <div>
-                  <CopyIcon size={16} className={classes.itemIcon} />
-                  Duplicate
-                </div>
-              </DropdownMenuItem>
-            }
-          />
-        )}
+      <EnvelopeCancelDialog id={row.envelopeId} title={row.title} {...dialogProps("cancel")} />
 
-        {canManageDocument && isPending && (
-          <EnvelopeCancelDialog
-            id={row.envelopeId}
-            title={row.title}
-            onCancel={async () => {
-              // The menu stays open behind the dialog and, being modal, would block the page.
-              setIsMenuOpen(false);
-            }}
-            trigger={
-              <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
-                <div>
-                  <XCircleIcon size={16} className={classes.itemIcon} />
-                  Cancel
-                </div>
-              </DropdownMenuItem>
-            }
-          />
-        )}
+      <EnvelopeDeleteDialog
+        id={row.envelopeId}
+        type={EnvelopeType.DOCUMENT}
+        title={row.title}
+        canManageDocument={canManageDocument}
+        onDelete={refresh}
+        {...dialogProps("delete")}
+      />
 
-        {(canDeleteDocument || canHideDocument) && (
-          <EnvelopeDeleteDialog
-            id={row.envelopeId}
-            type={EnvelopeType.DOCUMENT}
-            title={row.title}
-            canManageDocument={canManageDocument}
-            onDelete={refresh}
-            trigger={
-              <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
-                <div>
-                  <TrashIcon size={16} className={classes.itemIcon} />
-                  {canManageDocument ? "Delete" : "Hide"}
-                </div>
-              </DropdownMenuItem>
-            }
-          />
-        )}
+      {canManageDocument && (
+        <>
+          <DocumentRecipientLinkCopyDialog recipients={row.recipients} {...dialogProps("links")} />
 
-        {canShare && <DropdownMenuLabel>Share</DropdownMenuLabel>}
-
-        {canManageDocument && (
-          <DocumentRecipientLinkCopyDialog
-            recipients={row.recipients}
-            trigger={
-              <DropdownMenuItem disabled={!isPending} asChild onSelect={(e) => e.preventDefault()}>
-                <div>
-                  <CopyIcon size={16} className={classes.itemIcon} />
-                  Signing Links
-                </div>
-              </DropdownMenuItem>
-            }
-          />
-        )}
-
-        {canManageDocument && (
           <EnvelopeRedistributeDialog
             envelope={{
               id: row.envelopeId,
@@ -239,46 +243,34 @@ export const DocumentsTableActionDropdown = ({ row }: DocumentsTableActionDropdo
               recipients: row.recipients,
             }}
             envelopeType={EnvelopeType.DOCUMENT}
-            trigger={
-              <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
-                <div>
-                  <ClockCounterClockwiseIcon size={16} className={classes.itemIcon} />
-                  Resend
-                </div>
-              </DropdownMenuItem>
-            }
+            {...dialogProps("resend")}
           />
-        )}
+        </>
+      )}
 
-        {canShare && (
-          <DocumentShareButton
-            envelopeId={row.envelopeId}
-            token={canSend ? undefined : recipient?.token}
-            trigger={({ loading, disabled }) => (
-              <DropdownMenuItem disabled={disabled || isDraft} onSelect={(e) => e.preventDefault()}>
-                <Group gap={0} wrap="nowrap">
-                  {loading ? (
-                    <CircleNotchIcon size={16} className={classes.itemIcon} />
-                  ) : (
-                    <ShareIcon size={16} className={classes.itemIcon} />
-                  )}
-                  Share Signing Card
-                </Group>
-              </DropdownMenuItem>
-            )}
-          />
-        )}
-      </DropdownMenuContent>
-
-      <EnvelopeRenameDialog
-        id={row.envelopeId}
-        initialTitle={row.title}
-        open={isRenameDialogOpen}
-        onOpenChange={setRenameDialogOpen}
-        onSuccess={async () => {
-          await refresh();
-        }}
-      />
-    </DropdownMenu>
+      {canShare && (
+        <DocumentShareButton
+          envelopeId={row.envelopeId}
+          token={canSend ? undefined : recipient?.token}
+          {...dialogProps("share")}
+        />
+      )}
+    </>
   );
+};
+
+type OpenDialog =
+  | "rename"
+  | "download"
+  | "duplicate"
+  | "cancel"
+  | "delete"
+  | "links"
+  | "resend"
+  | "share";
+
+const RECIPIENT_ACTIONS: Partial<Record<RecipientRole, { icon: Icon; label: string }>> = {
+  [RecipientRole.VIEWER]: { icon: EyeIcon, label: "View" },
+  [RecipientRole.SIGNER]: { icon: PencilSimpleIcon, label: "Sign" },
+  [RecipientRole.APPROVER]: { icon: CheckCircleIcon, label: "Approve" },
 };

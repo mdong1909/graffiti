@@ -1,0 +1,87 @@
+.root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px;
+}
+
+.track {
+  width: min(240px, 100%);
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  corner-shape: round;
+  background: light-dark(var(--mantine-color-gray-2), var(--graffiti-color-bone));
+  box-shadow: var(--graffiti-shadow-groove);
+}
+
+.fill {
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  corner-shape: round;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--mantine-color-white) 8%, transparent),
+      transparent 60%
+    ),
+    var(--tool-color, var(--mantine-primary-color-filled));
+  box-shadow: var(--graffiti-shadow-sheen);
+  transition: width var(--graffiti-duration-fast) linear;
+}
+
+/* Before the browser takes over: quick at first, slowing toward 90% over half a minute. */
+.fill[data-waiting] {
+  animation: fill-waiting 30s cubic-bezier(0.05, 0.6, 0.2, 1) forwards;
+}
+
+@keyframes fill-waiting {
+  from {
+    width: 0;
+  }
+  to {
+    width: 90%;
+  }
+}
+
+/* Whole seconds, counted by an animated custom property, for the same time. */
+@property --fate-loading-seconds {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.counter {
+  animation: count-seconds 3600s steps(3600, end) forwards;
+  counter-reset: seconds var(--fate-loading-seconds);
+}
+
+.counter::after {
+  content: counter(seconds) "s";
+}
+
+@keyframes count-seconds {
+  from {
+    --fate-loading-seconds: 0;
+  }
+  to {
+    --fate-loading-seconds: 3600;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill[data-waiting] {
+    animation-duration: 0s;
+    width: 50%;
+  }
+}
+
+/* Tabular, so the seconds don't jitter as they count. */
+.details {
+  font-variant-numeric: tabular-nums;
+  min-height: 1lh;
+}

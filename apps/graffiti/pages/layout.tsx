@@ -1,13 +1,15 @@
 import "../src/app.css";
-import { TooltipProvider } from "@graffiti/ui/primitives/tooltip";
-import { UiProvider } from "@graffiti/ui/primitives/ui-provider";
-import { SessionProvider } from "@graffiti/ui/providers/session";
+import { DEFAULT_APPEARANCE } from "@graffiti/shared/theme/appearance.ts";
+import type { Appearance } from "@graffiti/shared/theme/appearance.ts";
+import { AppProvider } from "@graffiti/ui/AppProvider";
 import { useNonce, useRouter, useShared } from "@void/react";
+import { useCallback, useEffect, useMemo } from "react";
 import type { ComponentProps, ReactNode } from "react";
-import { useCallback, useEffect } from "react";
 import { useFateClient } from "react-fate";
-import { ThemeProvider, useTheme } from "remix-themes";
+import { Theme, ThemeProvider, useTheme } from "remix-themes";
 import { VoidFateClient } from "void-fate/react";
+
+import { SessionProvider } from "~/client/auth/session";
 
 import { loadSession } from "../src/client/auth/load-session";
 import { applyPublicConfig } from "../src/client/public-config";
@@ -37,16 +39,16 @@ export default function Layout({ children }: { children: ReactNode }) {
         >{`*, *::before, *::after { animation: none !important; transition-duration: 0.001s !important; transition-delay: 0s !important; }`}</style>
       )}
 
-      <LiveUiProvider nonce={nonce}>
+      <LiveAppProvider>
         <VoidFateClient
           durableMutations={NO_DURABLE_MUTATIONS}
           userId={session ? String(session.user.id) : null}
         >
           <AppSessionProvider initialSession={session} pathname={router.path}>
-            <TooltipProvider>{children}</TooltipProvider>
+            {children}
           </AppSessionProvider>
         </VoidFateClient>
-      </LiveUiProvider>
+      </LiveAppProvider>
     </ThemeProvider>
   );
 }
@@ -77,21 +79,21 @@ const AppSessionProvider = ({
   );
 };
 
-// The shared `theme` is the server's snapshot from page load; a switch only updates remix-themes' state.
-const LiveUiProvider = ({
-  nonce,
-  children,
-}: {
-  nonce: string | undefined;
-  children: ReactNode;
-}) => {
-  const [theme] = useTheme();
+// The person's light or dark choice, kept by remix-themes, as the appearance the design language draws. The shared
+// `theme` is the server's snapshot from page load; a switch only updates remix-themes' state.
+const LiveAppProvider = ({ children }: { children: ReactNode }) => {
+  const [theme, setTheme] = useTheme();
 
-  return (
-    <UiProvider colorScheme={theme} nonce={nonce}>
-      {children}
-    </UiProvider>
+  const appearance = useMemo(
+    () => ({
+      value: { ...DEFAULT_APPEARANCE, mode: theme ?? ("auto" as const) },
+      save: ({ mode }: Appearance) =>
+        setTheme(mode === "light" ? Theme.LIGHT : mode === "dark" ? Theme.DARK : null),
+    }),
+    [theme, setTheme],
   );
+
+  return <AppProvider appearance={appearance}>{children}</AppProvider>;
 };
 
 // remix-themes only keeps the theme in state; Void renders `<html>` itself, so nothing else puts the chosen theme on it after the page loads.

@@ -1,15 +1,15 @@
 import { getContentTransformerConfig } from "@graffiti/shared/content-renderer/content-geometry.ts";
 import { DEFAULT_TRANSFORMER_SELECTION_CONFIG } from "@graffiti/shared/konva/transformer.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
-import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
-import type { PageRenderData } from "@graffiti/ui/providers/envelope-render-provider";
-import { usePageRenderer } from "@graffiti/ui/providers/use-page-renderer";
 import { CopySimpleIcon, TrashIcon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect } from "react";
 import { match } from "ts-pattern";
+
+import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
+import type { PageRenderData } from "~/tools/esignature/viewer/envelope-render-provider";
+import { usePageRenderer } from "~/tools/esignature/viewer/use-page-renderer";
 
 import {
   EnvelopeCanvasActionBar,
@@ -20,18 +20,19 @@ import { EnvelopeCanvasContentActions } from "./canvas/envelope-canvas-content-a
 import { EnvelopeCanvasFieldActionButtons } from "./canvas/envelope-canvas-field-action-buttons";
 import { EnvelopeCanvasPendingContentMenu } from "./canvas/envelope-canvas-pending-content-menu";
 import { EnvelopeCanvasPendingFieldMenu } from "./canvas/envelope-canvas-pending-field-menu";
+import { ENVELOPE_CANVAS_GROUP_NAMES } from "./canvas/envelope-canvas-types";
 import type {
   EnvelopeCanvas,
   EnvelopeCanvasSelection,
   EnvelopeCanvasSelectionKind,
 } from "./canvas/envelope-canvas-types";
-import { ENVELOPE_CANVAS_GROUP_NAMES } from "./canvas/envelope-canvas-types";
 import { useEnvelopeCanvasContentsLayer } from "./canvas/use-envelope-canvas-contents-layer";
 import { useEnvelopeCanvasFieldsLayer } from "./canvas/use-envelope-canvas-fields-layer";
 import { useEnvelopeCanvasLineAnchors } from "./canvas/use-envelope-canvas-line-anchors";
 import { useEnvelopeCanvasMarquee } from "./canvas/use-envelope-canvas-marquee";
 import { useEnvelopeCanvasSelection } from "./canvas/use-envelope-canvas-selection";
 import { contentButtonList } from "./envelope-editor-content-drag-drop";
+import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 
 import classes from "../viewer/envelope-page-renderer.module.css";
 
@@ -285,7 +286,7 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
       )}
 
       {/* The element Konva will inject it's canvas into. */}
-      <div className={cn("konva-container", classes.konvaContainer)} ref={konvaContainer}></div>
+      <div className={clsx("konva-container", classes.konvaContainer)} ref={konvaContainer}></div>
     </>
   );
 };

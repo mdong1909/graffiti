@@ -1,9 +1,9 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { StatusPage } from "@graffiti/ui/primitives/centered-page";
-import { Code, Text } from "@mantine/core";
+import { Code, Text, Button } from "@mantine/core";
 import { HouseIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import type { ErrorPageProps } from "@void/react";
 import { Link } from "@void/react";
+
+import { StatusPage } from "~/client/ui/status-page";
 
 export default function RecipientErrorPage({ error }: ErrorPageProps) {
   return (
@@ -18,11 +18,9 @@ export default function RecipientErrorPage({ error }: ErrorPageProps) {
       }
       title="Something went wrong"
       actions={
-        <Button size="sm" variant="ghost" asChild>
-          <Link href="/">
-            <HouseIcon size={14} />
-            Go home
-          </Link>
+        <Button size="xs" variant="subtle" color="gray" component={Link} href="/">
+          <HouseIcon size={14} />
+          Go home
         </Button>
       }
     >

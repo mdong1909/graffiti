@@ -11,16 +11,9 @@ import { validateFieldGroup } from "@graffiti/shared/utils/field-groups.ts";
 import { getFieldMetaForType } from "@graffiti/shared/utils/field-meta-for-type.ts";
 import { getOverlappingFieldPairs } from "@graffiti/shared/utils/fields-overlap.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
-import { AnimateGenericFadeInOut } from "@graffiti/ui/components/animate/animate-generic-fade-in-out";
-import type { FieldGroupAutoCompleteOption } from "@graffiti/ui/components/field/field-group-autocomplete-input";
-import { Button } from "@graffiti/ui/primitives/button";
-import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { Separator } from "@graffiti/ui/primitives/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@graffiti/ui/primitives/tabs";
-import type { EnvelopeEditorTab } from "@graffiti/ui/providers/envelope-editor-provider";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
-import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
+import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { Notice } from "@graffiti/ui/Notice";
+import { Button, Divider, Tabs } from "@mantine/core";
 import {
   CursorIcon,
   FileTextIcon,
@@ -34,6 +27,8 @@ import { isDeepEqual } from "remeda";
 import { match } from "ts-pattern";
 
 import { useCurrentTeam } from "~/client/team/team-provider";
+import { AnimateGenericFadeInOut } from "~/client/ui/animate-generic-fade-in-out";
+import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
 
 import { useSearchParams } from "../../../client/url/use-search-params";
 import { AiFeaturesEnableDialog } from "../ai/ai-features-enable-dialog";
@@ -45,8 +40,11 @@ import { ContentSettingsFormProvider } from "./content-settings-form-provider";
 import { EnvelopeEditorContentDragDrop } from "./envelope-editor-content-drag-drop";
 import { EnvelopeEditorFieldDragDrop } from "./envelope-editor-fields-drag-drop";
 import { EnvelopeEditorFieldsPageRenderer } from "./envelope-editor-fields-page-renderer";
+import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
+import type { EnvelopeEditorTab } from "./envelope-editor-provider";
 import { EnvelopeItemEditDialog } from "./envelope-item-edit-dialog";
 import { EnvelopeRecipientSelector } from "./envelope-recipient-selector";
+import type { FieldGroupAutoCompleteOption } from "./field-group-autocomplete-input";
 import { EditorContentHighlightForm } from "./forms/editor-content-highlight-form";
 import { EditorContentImageSettings } from "./forms/editor-content-image-settings";
 import { EditorContentLineForm } from "./forms/editor-content-line-form";
@@ -372,7 +370,7 @@ export const EnvelopeEditorFieldsPage = () => {
                   title="Missing Recipients"
                   className={classes.missingRecipients}
                   action={
-                    <Button variant="outline" onClick={() => void navigateToStep("upload")}>
+                    <Button variant="default" onClick={() => void navigateToStep("upload")}>
                       Add Recipients
                     </Button>
                   }
@@ -412,26 +410,25 @@ export const EnvelopeEditorFieldsPage = () => {
             <div className={classes.panel}>
               <Tabs
                 value={selectedEditorTab}
-                onValueChange={(value) =>
-                  onEditorTabChange(parseOneOf(["fields", "contents"], value))
+                onChange={(value) =>
+                  value && onEditorTabChange(parseOneOf(["fields", "contents"], value))
                 }
+                keepMounted={false}
               >
                 {allowContents && (
-                  <TabsList className={classes.tabsList}>
-                    <TabsTrigger className={classes.tab} value="fields">
-                      <CursorIcon className={classes.tabIcon} size={14} />
+                  <Tabs.List grow className={classes.tabsList}>
+                    <Tabs.Tab value="fields" leftSection={<CursorIcon size={14} />}>
                       Fields
-                    </TabsTrigger>
+                    </Tabs.Tab>
 
-                    <TabsTrigger className={classes.tab} value="contents">
-                      <SquaresFourIcon className={classes.tabIcon} size={14} />
+                    <Tabs.Tab value="contents" leftSection={<SquaresFourIcon size={14} />}>
                       Contents
-                    </TabsTrigger>
-                  </TabsList>
+                    </Tabs.Tab>
+                  </Tabs.List>
                 )}
 
                 {/* Fields tab */}
-                <TabsContent value="fields">
+                <Tabs.Panel value="fields" pt="xs">
                   {/* Recipient selector section. */}
                   <section className={classes.section}>
                     <h3 className={classes.sectionHeading}>Selected Recipient</h3>
@@ -448,7 +445,7 @@ export const EnvelopeEditorFieldsPage = () => {
                     />
                   </section>
 
-                  <Separator className={classes.separator} />
+                  <Divider className={classes.separator} />
 
                   {/* Add fields section. */}
                   <section className={classes.section}>
@@ -463,8 +460,8 @@ export const EnvelopeEditorFieldsPage = () => {
                       <>
                         <Button
                           type="button"
-                          variant="outline"
-                          size="sm"
+                          variant="default"
+                          size="xs"
                           className={classes.detect}
                           onClick={onDetectClick}
                           disabled={envelope.status !== DocumentStatus.DRAFT}
@@ -500,7 +497,7 @@ export const EnvelopeEditorFieldsPage = () => {
                   <AnimateGenericFadeInOut key={editorFields.selectedField?.formId}>
                     {selectedField && (
                       <section>
-                        <Separator className={classes.separator} />
+                        <Divider className={classes.separator} />
 
                         {searchParams.get("devmode") && (
                           <>
@@ -537,7 +534,7 @@ export const EnvelopeEditorFieldsPage = () => {
                               </div>
                             </div>
 
-                            <Separator className={classes.separator} />
+                            <Divider className={classes.separator} />
                           </>
                         )}
 
@@ -611,7 +608,7 @@ export const EnvelopeEditorFieldsPage = () => {
                               .otherwise(() => null)}
                           </div>
 
-                          <Separator className={classes.bleedSeparator} />
+                          <Divider className={classes.bleedSeparator} />
 
                           <EditorFieldAdvancedForm
                             value={{
@@ -643,11 +640,11 @@ export const EnvelopeEditorFieldsPage = () => {
                       </section>
                     )}
                   </AnimateGenericFadeInOut>
-                </TabsContent>
+                </Tabs.Panel>
 
                 {/* Contents tab */}
                 {allowContents && (
-                  <TabsContent value="contents">
+                  <Tabs.Panel value="contents" pt="xs">
                     <section className={classes.section}>
                       <h3 className={classes.sectionHeading}>Add Content</h3>
 
@@ -660,7 +657,7 @@ export const EnvelopeEditorFieldsPage = () => {
                     <AnimateGenericFadeInOut key={editorContents.selectedContent?.formId}>
                       {selectedContent && (
                         <section>
-                          <Separator className={classes.separator} />
+                          <Divider className={classes.separator} />
 
                           <div className={classes.settings}>
                             <h3 className={classes.settingsHeading}>
@@ -685,7 +682,7 @@ export const EnvelopeEditorFieldsPage = () => {
                         </section>
                       )}
                     </AnimateGenericFadeInOut>
-                  </TabsContent>
+                  </Tabs.Panel>
                 )}
               </Tabs>
             </div>

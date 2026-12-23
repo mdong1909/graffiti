@@ -1,0 +1,26 @@
+.place {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.placeName {
+  display: inline;
+  color: var(--mantine-color-text);
+}
+
+/* A team's countries in its place line's tip: flag, name, and how many people are there. */
+.countries {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 6px;
+  row-gap: 2px;
+}
+
+.people {
+  margin-left: 10px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.65;
+}

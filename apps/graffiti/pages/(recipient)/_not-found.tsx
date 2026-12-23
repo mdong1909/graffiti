@@ -1,7 +1,8 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { StatusPage } from "@graffiti/ui/primitives/centered-page";
+import { Button } from "@mantine/core";
 import { HouseIcon, LinkBreakIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
+
+import { StatusPage } from "~/client/ui/status-page";
 
 export default function RecipientNotFoundPage() {
   return (
@@ -9,11 +10,9 @@ export default function RecipientNotFoundPage() {
       icon={LinkBreakIcon}
       title="Document not found"
       actions={
-        <Button size="sm" variant="ghost" asChild>
-          <Link href="/">
-            <HouseIcon size={14} />
-            Go home
-          </Link>
+        <Button size="xs" variant="subtle" color="gray" component={Link} href="/">
+          <HouseIcon size={14} />
+          Go home
         </Button>
       }
     >

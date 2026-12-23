@@ -1,25 +1,9 @@
 import { DEFAULT_FIELD_FONT_SIZE } from "@graffiti/shared/types/field-meta.ts";
 import type { TDropdownFieldMeta as DropdownFieldMeta } from "@graffiti/shared/types/field-meta.ts";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@graffiti/ui/primitives/select";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Box, Group } from "@mantine/core";
+import { Box, Group, Select, TextInput } from "@mantine/core";
 import { useEffect } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch, Controller, FormProvider } from "react-hook-form";
 import { z } from "zod";
 
 import {
@@ -153,42 +137,36 @@ export const EditorFieldDropdownForm = ({
   }, [formValues]);
 
   return (
-    <Form {...form}>
+    <FormProvider {...form}>
       <form onSubmit={(e) => e.preventDefault()}>
         <fieldset className={classes.fieldset}>
           <EditorGenericFontSizeField formControl={form.control} />
 
           {/* Todo: Envelopes This is buggy. */}
-          <FormField
+          <Controller
             control={form.control}
             name="defaultValue"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Select default option</FormLabel>
-                <FormControl>
-                  <Select
-                    {...field}
-                    value={field.value ?? "-1"}
-                    onValueChange={(value) => field.onChange(value === "-1" ? undefined : value)}
-                  >
-                    <SelectTrigger data-testid="field-form-defaultValue">
-                      <SelectValue placeholder="Default Value" />
-                    </SelectTrigger>
-                    <SelectContent position="popper">
-                      {(formValues.values || [])
-                        .filter((item) => item.value)
-                        .map((item, index) => (
-                          <SelectItem key={index} value={item.value || ""}>
-                            {item.value}
-                          </SelectItem>
-                        ))}
-
-                      <SelectItem value="-1">Default Value</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              <Select
+                label="Select default option"
+                error={fieldState.error?.message}
+                allowDeselect={false}
+                data={[
+                  ...(formValues.values || [])
+                    .filter((item) => item.value)
+                    .map((item, index) => ({ value: item.value || "", label: item.value ?? "" })),
+                  { value: "-1", label: "Default Value" },
+                ]}
+                {...field}
+                value={field.value ?? "-1"}
+                onChange={(value) => {
+                  if (value !== null) {
+                    field.onChange(value === "-1" ? undefined : value);
+                  }
+                }}
+                data-testid="field-form-defaultValue"
+                placeholder="Default Value"
+              />
             )}
           />
 
@@ -208,16 +186,16 @@ export const EditorFieldDropdownForm = ({
                   wrap="nowrap"
                   align="flex-start"
                 >
-                  <FormField
+                  <Controller
                     control={form.control}
                     name={`values.${index}.value`}
-                    render={({ field }) => (
-                      <FormItem className={classes.grow}>
-                        <FormControl>
-                          <Input data-testid={`field-form-values-${index}-value`} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
+                    render={({ field, fieldState }) => (
+                      <TextInput
+                        error={fieldState.error?.message}
+                        className={classes.grow}
+                        data-testid={`field-form-values-${index}-value`}
+                        {...field}
+                      />
                     )}
                   />
 
@@ -228,6 +206,6 @@ export const EditorFieldDropdownForm = ({
           </EditorFormValuesSection>
         </fieldset>
       </form>
-    </Form>
+    </FormProvider>
   );
 };

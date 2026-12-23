@@ -1,0 +1,118 @@
+@layer app {
+  .container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .container:has(:disabled) {
+    opacity: 0.5;
+  }
+
+  .input:disabled {
+    cursor: not-allowed;
+  }
+
+  .slots {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .slots[data-joined] {
+    gap: 0;
+  }
+
+  .slot {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--graffiti-color-control-border);
+    border-radius: var(--mantine-radius-sm);
+    background: var(--graffiti-color-field);
+    font-family: var(--mantine-font-family-monospace);
+    transition: border-color var(--graffiti-duration-fast) var(--graffiti-ease);
+  }
+
+  .slots[data-joined] .slot + .slot {
+    margin-left: -1px;
+  }
+
+  .slots[data-joined] .slot:not(:first-child) {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  .slots[data-joined] .slot:not(:last-child) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .slot[data-active] {
+    z-index: 1;
+    border-color: var(--mantine-primary-color-filled);
+    outline: 1px solid var(--mantine-primary-color-filled);
+  }
+
+  .caretFrame {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .caret {
+    width: 1px;
+    height: 1rem;
+    background: var(--mantine-color-text);
+    animation: caret-blink 1.25s ease-out infinite;
+  }
+
+  @keyframes caret-blink {
+    0%,
+    70%,
+    100% {
+      opacity: 1;
+    }
+
+    20%,
+    50% {
+      opacity: 0;
+    }
+  }
+
+  /* input-otp's own rules: its one real input lies unseen over the digits. */
+  .input::selection {
+    background: transparent !important;
+    color: transparent !important;
+  }
+
+  .input:autofill {
+    background: transparent !important;
+    color: transparent !important;
+    border-color: transparent !important;
+    opacity: 0 !important;
+    box-shadow: none !important;
+    -webkit-text-fill-color: transparent !important;
+  }
+
+  @supports (-webkit-touch-callout: none) {
+    .input {
+      letter-spacing: -0.6em !important;
+      font-weight: 100 !important;
+      font-stretch: ultra-condensed;
+      font-optical-sizing: none !important;
+      left: -1px !important;
+      right: 1px !important;
+    }
+  }
+
+  .input + * {
+    pointer-events: all !important;
+  }
+}

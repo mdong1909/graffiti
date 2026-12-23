@@ -4,19 +4,19 @@ import {
   parseRecipientsSave,
   toEditorEnvelope,
 } from "@graffiti/shared/utils/editor-envelope-record.ts";
-import type { EnvelopeEditorTransport } from "@graffiti/ui/providers/envelope-editor-provider";
 import { useMemo } from "react";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "../../../client/fate/unwrap-mutation";
 import { EnvelopeIdView } from "../documents/views";
+import type { EnvelopeEditorTransport } from "./envelope-editor-provider";
 import { useSaveEnvelope } from "./use-save-envelope";
 import {
   ContentsSaveView,
   EditorEnvelopeView,
-  editorEnvelopeRequest,
   FieldsSaveView,
   RecipientsSaveView,
+  editorEnvelopeRequest,
 } from "./views";
 
 /**

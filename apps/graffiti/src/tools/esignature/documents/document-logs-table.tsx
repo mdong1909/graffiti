@@ -2,25 +2,25 @@ import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-lo
 import { ZUrlSearchParamsSchema } from "@graffiti/shared/types/search-params.ts";
 import { formatDocumentAuditLogAction } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
-import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
-import { DataTable } from "@graffiti/ui/primitives/data-table";
-import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
-import { TableCell } from "@graffiti/ui/primitives/table";
-import { Skeleton, Stack } from "@mantine/core";
-import type { DateTimeFormatOptions } from "luxon";
+import { Skeleton, Stack, Table } from "@mantine/core";
 import { DateTime } from "luxon";
+import type { DateTimeFormatOptions } from "luxon";
 import { useEffect, useMemo, useState } from "react";
 import { useFateClient, useListView, useView, useViews } from "react-fate";
 import type { ViewRef } from "react-fate";
 import { UAParser } from "ua-parser-js";
+
+import { DataTable } from "~/client/ui/data-table";
+import type { DataTableColumnDef } from "~/client/ui/data-table";
+import { DataTablePagination } from "~/client/ui/data-table-pagination";
 
 import { useSearchParams } from "../../../client/url/use-search-params";
 import { useUpdateSearchParams } from "../../../client/url/use-update-search-params";
 import { toDocumentAuditLog } from "./records";
 import {
   DocumentAuditLogListView,
-  DocumentAuditLogsPageView,
   DocumentAuditLogView,
+  DocumentAuditLogsPageView,
   documentAuditLogsRequest,
 } from "./views";
 
@@ -187,24 +187,24 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
         rows: 3,
         component: (
           <>
-            <TableCell>
+            <Table.Td>
               <Skeleton h={16} w={48} radius="xl" />
-            </TableCell>
-            <TableCell className={classes.skeletonCellHalf}>
+            </Table.Td>
+            <Table.Td className={classes.skeletonCellHalf}>
               <Stack gap={0}>
                 <Skeleton h={16} w="33%" maw={128} />
                 <Skeleton mt={4} h={16} w="50%" maw={192} />
               </Stack>
-            </TableCell>
-            <TableCell>
+            </Table.Td>
+            <Table.Td>
               <Skeleton h={16} w={48} radius="xl" />
-            </TableCell>
-            <TableCell>
+            </Table.Td>
+            <Table.Td>
               <Skeleton h={16} w={40} radius="xl" />
-            </TableCell>
-            <TableCell>
+            </Table.Td>
+            <Table.Td>
               <Skeleton h={16} w={40} radius="xl" />
-            </TableCell>
+            </Table.Td>
           </>
         ),
       }}

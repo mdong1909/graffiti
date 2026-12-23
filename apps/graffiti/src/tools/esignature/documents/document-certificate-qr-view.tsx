@@ -2,25 +2,19 @@ import type { DocumentData } from "@db/types";
 import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/shared/constants/pdf-viewer-i18n.ts";
 import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { EnvelopeItem } from "@graffiti/shared/records/rows.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@graffiti/ui/primitives/dialog";
-import {
-  EnvelopeRenderProvider,
-  useCurrentEnvelopeRender,
-} from "@graffiti/ui/providers/envelope-render-provider";
-import { DownloadSimpleIcon } from "@phosphor-icons/react";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Button, Text } from "@mantine/core";
+import { DownloadSimpleIcon, FileTextIcon } from "@phosphor-icons/react";
 import { DateTime } from "luxon";
 import { useEffect, useState } from "react";
 import { useFateClient } from "react-fate";
 
 import { formatDocumentPath } from "~/tools/esignature/paths";
+import {
+  EnvelopeRenderProvider,
+  useCurrentEnvelopeRender,
+} from "~/tools/esignature/viewer/envelope-render-provider";
 
 import { EnvelopeRendererFileSelector } from "../viewer/envelope-file-selector";
 import { EnvelopeGenericPageRenderer } from "../viewer/envelope-generic-page-renderer";
@@ -88,25 +82,29 @@ export const DocumentCertificateQRView = ({
   return (
     <div className={classes.root}>
       {isDocumentInAccount && (
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Document found in your account</DialogTitle>
-
-              <DialogDescription>
-                This document is available in your Graffiti account. You can view more details,
-                recipients, and audit logs there.
-              </DialogDescription>
-            </DialogHeader>
-
-            <DialogFooter className={classes.dialogFooter}>
-              <Button asChild>
-                <a href={formatDocumentPath(envelopeId)} target="_blank" rel="noopener noreferrer">
-                  Go to document
-                </a>
-              </Button>
-            </DialogFooter>
-          </DialogContent>
+        <Dialog
+          opened={isDialogOpen}
+          onClose={() => setIsDialogOpen(false)}
+          size="xs"
+          icon={FileTextIcon}
+          title="Document found in your account"
+          footer={
+            <Button
+              component={"a"}
+              href={formatDocumentPath(envelopeId)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Go to document
+            </Button>
+          }
+        >
+          <FormSection>
+            <Text size="sm">
+              This document is available in your Graffiti account. You can view more details,
+              recipients, and audit logs there.
+            </Text>
+          </FormSection>
         </Dialog>
       )}
 
@@ -164,7 +162,7 @@ const DocumentCertificateQrContent = ({
           envelopeItems={envelopeItems}
           token={token}
           trigger={
-            <Button type="button" variant="outline" className={classes.download}>
+            <Button type="button" variant="default" className={classes.download}>
               <DownloadSimpleIcon size={20} className={classes.downloadIcon} />
               Download
             </Button>

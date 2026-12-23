@@ -1,0 +1,43 @@
+/* The index is a page of its own, read rather than scanned: a title or summary wraps onto another
+   line on a narrow screen instead of being cut off beside the date. */
+.wraps {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+/* What's new or changed for the reader, after the title's last word wherever it wraps. */
+.review {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+
+/* A collection's pages, before its count on the summary's line. */
+.pips {
+  display: inline-flex;
+  gap: 3px;
+  vertical-align: -2px;
+  margin-right: 6px;
+}
+
+.pip {
+  width: 6px;
+  height: 12px;
+  border-radius: var(--mantine-radius-xs);
+  background: var(--mantine-color-default-border);
+}
+
+.pip[data-review="new"] {
+  background: var(--mantine-color-red-6);
+}
+
+.pip[data-review="changed"] {
+  background: var(--mantine-color-blue-5);
+}
+
+/* Where a sketch stands, then the approval it quotes, a line each under its summary. */
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}

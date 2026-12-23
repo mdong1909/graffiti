@@ -5,7 +5,7 @@ import { env } from "void/env";
 
 import { withAppDirectives } from "../src/server/content-policy";
 import { readRequestInfo } from "../src/server/request-metadata";
-import { setRequestInfo } from "../src/server/request-state";
+import { setPageNonce, setRequestInfo } from "../src/server/request-state";
 import { applyWorkerBindings } from "../src/server/runtime-bindings";
 
 // Runs first: everything after it relies on the package setup and the per-request state set here.
@@ -13,6 +13,10 @@ export default defineMiddleware(async (c, next) => {
   applyWorkerBindings(c.env);
 
   setRequestInfo(readRequestInfo(c.req.raw.headers, alphaid));
+
+  const nonce: unknown = c.get("secureHeadersNonce");
+
+  setPageNonce(typeof nonce === "string" ? nonce : undefined);
 
   // Void sends the policy (`csp` in `void.config.ts`) with a nonce on every HTML response.
   const csp = c.get("csp");

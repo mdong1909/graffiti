@@ -1,18 +1,10 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import { Input } from "@graffiti/ui/primitives/input";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Notice } from "@graffiti/ui/Notice";
+import { SettingsRow } from "@graffiti/ui/SettingsRow";
+import { Button, Stack, TextInput } from "@mantine/core";
+import { ShieldSlashIcon } from "@phosphor-icons/react";
 import { useState, useTransition } from "react";
 import { useFateClient } from "react-fate";
 import { match } from "ts-pattern";
@@ -20,6 +12,7 @@ import { match } from "ts-pattern";
 import { AdminUserView } from "~/client/admin/users-views";
 import type { TAdminUser } from "~/client/admin/users-views";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import classes from "../ui/dialogs.module.css";
 
@@ -33,7 +26,7 @@ export const AdminUserResetTwoFactorDialog = ({
   user,
 }: AdminUserResetTwoFactorDialogProps) => {
   const [email, setEmail] = useState("");
-  const [open, setOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fate = useFateClient();
@@ -52,7 +45,7 @@ export const AdminUserResetTwoFactorDialog = ({
         }),
       );
 
-      setOpen(false);
+      setIsOpen(false);
     } catch (error_) {
       const error = AppError.parseError(error_);
 
@@ -71,7 +64,7 @@ export const AdminUserResetTwoFactorDialog = ({
   };
 
   const handleOpenChange = (newOpen: boolean) => {
-    setOpen(newOpen);
+    setIsOpen(newOpen);
 
     if (!newOpen) {
       setEmail("");
@@ -85,41 +78,52 @@ export const AdminUserResetTwoFactorDialog = ({
         tone="danger"
         label="Reset Two Factor Authentication"
         actions={
-          <Dialog open={open} onOpenChange={handleOpenChange}>
-            <DialogTrigger asChild>
-              <Button variant="destructive">Reset 2FA</Button>
+          <>
+            <DialogTrigger onOpen={() => handleOpenChange(true)}>
+              <Button color="red">Reset 2FA</Button>
             </DialogTrigger>
-            <DialogContent>
-              <DialogHeader className={classes.headerLoose}>
-                <DialogTitle>Reset Two Factor Authentication</DialogTitle>
-              </DialogHeader>
-              <Notice tone="danger" className={classes.dangerSelection}>
-                This action is irreversible. Please ensure you have informed the user before
-                proceeding.
-              </Notice>
-              <div>
-                <DialogDescription>
-                  To confirm, please enter the accounts email address <br />({user.email}).
-                </DialogDescription>
-                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-              </div>
-              <DialogFooter>
-                {error && (
-                  <div className={classes.grow}>
-                    <ControlNote>{error}</ControlNote>
-                  </div>
-                )}
-
-                <Button
-                  disabled={email !== user.email}
-                  onClick={() => startTransition(onResetTwoFactor)}
-                  loading={isResettingTwoFactor}
-                >
-                  Reset 2FA
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+            <Dialog
+              opened={isOpen}
+              onClose={() => handleOpenChange(false)}
+              icon={ShieldSlashIcon}
+              title="Reset Two Factor Authentication"
+              error={error}
+              footer={
+                <>
+                  <Button variant="default" onClick={() => handleOpenChange(false)}>
+                    Cancel
+                  </Button>
+                  <Button
+                    color="red"
+                    onClick={() => startTransition(onResetTwoFactor)}
+                    loading={isResettingTwoFactor}
+                    disabled={email !== user.email}
+                  >
+                    Reset 2FA
+                  </Button>
+                </>
+              }
+            >
+              <FormSection>
+                <Stack gap="md">
+                  <Notice tone="danger" className={classes.dangerSelection}>
+                    This action is irreversible. Please ensure you have informed the user before
+                    proceeding.
+                  </Notice>
+                  <TextInput
+                    type="email"
+                    label={
+                      <>
+                        To confirm, please enter the accounts email address <br />({user.email}).
+                      </>
+                    }
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                  />
+                </Stack>
+              </FormSection>
+            </Dialog>
+          </>
         }
         description={
           <>

@@ -3,28 +3,21 @@ import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { ZUrlSearchParamsSchema } from "@graffiti/shared/types/search-params.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
-import { Avatar, AvatarFallback, AvatarImage } from "@graffiti/ui/primitives/avatar";
-import { ListPagination } from "@graffiti/ui/primitives/data-table-pagination";
+import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { ListRow } from "@graffiti/ui/ListRow";
+import { Placeholder } from "@graffiti/ui/loading/Placeholder";
+import { RowList } from "@graffiti/ui/RowList";
+import { ActionIcon, Avatar, Menu, Stack } from "@mantine/core";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@graffiti/ui/primitives/dropdown-menu";
-import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
-import {
-  ListRow,
-  ListRowMenuButton,
-  PlaceholderRows,
-  RowList,
-} from "@graffiti/ui/primitives/row-list";
-import { useSession } from "@graffiti/ui/providers/session";
-import { Stack } from "@mantine/core";
-import { MagnifyingGlassIcon, PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
-import { Suspense } from "react";
+  DotsThreeIcon,
+  MagnifyingGlassIcon,
+  PencilSimpleIcon,
+  TrashIcon,
+} from "@phosphor-icons/react";
+import { Suspense, useState } from "react";
 import { useListView, useRequest, useView, useViews } from "react-fate";
 
+import { useSession } from "~/client/auth/session";
 import { useRefetchOnTeamDataChange } from "~/client/team/team-data-changed";
 import {
   TeamMemberListView,
@@ -32,6 +25,7 @@ import {
   TeamMembersPageView,
   teamMembersRequest,
 } from "~/client/team/views";
+import { ListPagination } from "~/client/ui/data-table-pagination";
 
 import { useSearchParams } from "../url/use-search-params";
 import { useUpdateSearchParams } from "../url/use-update-search-params";
@@ -39,8 +33,6 @@ import { TeamMemberDeleteDialog } from "./team-member-delete-dialog";
 import type { TeamMemberDeleteDisableReason } from "./team-member-delete-dialog";
 import { TeamMemberUpdateDialog } from "./team-member-update-dialog";
 import { useCurrentTeam } from "./team-provider";
-
-import classes from "../ui/tables.module.css";
 
 export const TeamMembersTable = () => {
   return (
@@ -115,15 +107,10 @@ const TeamMembersTableContent = () => {
             <ListRow
               key={member.id}
               mark={
-                <Avatar size={28}>
-                  {member.avatarImageId && (
-                    <AvatarImage src={formatAvatarUrl(member.avatarImageId)} />
-                  )}
-                  <AvatarFallback>
-                    {member.name
-                      ? extractInitials(member.name)
-                      : member.email.slice(0, 1).toUpperCase()}
-                  </AvatarFallback>
+                <Avatar size={28} src={formatAvatarUrl(member.avatarImageId)}>
+                  {member.name
+                    ? extractInitials(member.name)
+                    : member.email.slice(0, 1).toUpperCase()}
                 </Avatar>
               }
               title={member.name || member.email}
@@ -164,56 +151,69 @@ const TeamMemberActions = ({
   isUpdateDisabled,
 }: TeamMemberActionsProps) => {
   const team = useCurrentTeam();
+  const [isUpdateOpen, setIsUpdateOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <ListRowMenuButton label={member.name || member.email} />
-      </DropdownMenuTrigger>
+    <>
+      <Menu position="bottom-end" width={208}>
+        <Menu.Target>
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            aria-label={`More for ${member.name || member.email}`}
+          >
+            <DotsThreeIcon size={18} weight="bold" />
+          </ActionIcon>
+        </Menu.Target>
 
-      <DropdownMenuContent className={classes.menu} align="end" forceMount>
-        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+        <Menu.Dropdown>
+          <Menu.Label>Actions</Menu.Label>
+          <Menu.Item
+            leftSection={<PencilSimpleIcon size={14} />}
+            disabled={isUpdateDisabled}
+            title="Update team member role"
+            onClick={() => setIsUpdateOpen(true)}
+          >
+            Update role
+          </Menu.Item>
+          <Menu.Item
+            leftSection={<TrashIcon size={14} />}
+            title="Remove team member"
+            onClick={() => setIsDeleteOpen(true)}
+          >
+            Remove
+          </Menu.Item>
+        </Menu.Dropdown>
+      </Menu>
 
-        <TeamMemberUpdateDialog
-          teamId={team.id}
-          memberId={member.id}
-          memberName={member.name ?? ""}
-          memberTeamRole={member.teamRole}
-          trigger={
-            <DropdownMenuItem
-              disabled={isUpdateDisabled}
-              onSelect={(e) => e.preventDefault()}
-              title="Update team member role"
-            >
-              <PencilSimpleIcon size={14} className={classes.itemIcon} />
-              Update role
-            </DropdownMenuItem>
-          }
-        />
+      <TeamMemberUpdateDialog
+        teamId={team.id}
+        memberId={member.id}
+        memberName={member.name ?? ""}
+        memberTeamRole={member.teamRole}
+        open={isUpdateOpen}
+        onOpenChange={setIsUpdateOpen}
+      />
 
-        <TeamMemberDeleteDialog
-          teamId={team.id}
-          teamName={team.name}
-          memberId={member.id}
-          memberName={member.name ?? ""}
-          memberEmail={member.email}
-          disableReason={deleteDisableReason}
-          trigger={
-            <DropdownMenuItem onSelect={(e) => e.preventDefault()} title="Remove team member">
-              <TrashIcon size={14} className={classes.itemIcon} />
-              Remove
-            </DropdownMenuItem>
-          }
-        />
-      </DropdownMenuContent>
-    </DropdownMenu>
+      <TeamMemberDeleteDialog
+        teamId={team.id}
+        teamName={team.name}
+        memberId={member.id}
+        memberName={member.name ?? ""}
+        memberEmail={member.email}
+        disableReason={deleteDisableReason}
+        open={isDeleteOpen}
+        onOpenChange={setIsDeleteOpen}
+      />
+    </>
   );
 };
 
 const TeamMembersTableSkeleton = () => (
-  <RowList bordered>
-    <PlaceholderRows rows={3} time />
-  </RowList>
+  <Placeholder>
+    <RowList bordered placeholder={{ rows: 3, time: true }} />
+  </Placeholder>
 );
 
 type TeamMemberRow = {

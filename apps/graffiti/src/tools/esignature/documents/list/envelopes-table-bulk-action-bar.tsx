@@ -1,8 +1,8 @@
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import { Group, VisuallyHidden } from "@mantine/core";
+import { defineShortcut, defineShortcutGroup } from "@graffiti/shared/shortcuts/define.ts";
+import { useShortcut } from "@graffiti/ui/shortcuts";
+import { Button, Group, VisuallyHidden } from "@mantine/core";
 import { DownloadSimpleIcon, TrashIcon, XCircleIcon, XIcon } from "@phosphor-icons/react";
-import { useEffect } from "react";
+import { clsx } from "clsx";
 
 import classes from "../../../../client/ui/tables.module.css";
 
@@ -14,6 +14,19 @@ export type EnvelopesTableBulkActionBarProps = {
   onClearSelection: () => void;
 };
 
+const CLEAR_SELECTION = defineShortcut({
+  id: "documents.clear-selection",
+  keys: "Esc",
+  does: "Clear the selection",
+  group: defineShortcutGroup({
+    id: "selected-documents",
+    label: "With documents selected",
+    icon: XIcon,
+    color: "blue",
+    where: "place",
+  }),
+});
+
 export const EnvelopesTableBulkActionBar = ({
   selectedCount,
   onDownloadClick,
@@ -21,22 +34,8 @@ export const EnvelopesTableBulkActionBar = ({
   onCancelClick,
   onClearSelection,
 }: EnvelopesTableBulkActionBarProps) => {
-  useEffect(() => {
-    if (selectedCount === 0) {
-      return;
-    }
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      // Dialogs and popovers call preventDefault when they close on Escape, so
-      // this only clears the selection when nothing else consumed the key press.
-      if (event.key === "Escape" && !event.defaultPrevented) {
-        onClearSelection();
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedCount, onClearSelection]);
+  // Left alone while a dialog or popover is open: Escape closes that instead.
+  useShortcut(CLEAR_SELECTION, onClearSelection, { when: selectedCount > 0, inText: true });
 
   if (selectedCount === 0) {
     return null;
@@ -61,8 +60,9 @@ export const EnvelopesTableBulkActionBar = ({
       {onDownloadClick && (
         <Button
           type="button"
-          variant="ghost"
-          size="sm"
+          variant="subtle"
+          color="gray"
+          size="xs"
           onClick={onDownloadClick}
           className={classes.bulkButton}
         >
@@ -74,8 +74,9 @@ export const EnvelopesTableBulkActionBar = ({
       {onCancelClick && (
         <Button
           type="button"
-          variant="ghost"
-          size="sm"
+          variant="subtle"
+          color="gray"
+          size="xs"
           onClick={onCancelClick}
           className={classes.bulkButton}
         >
@@ -87,10 +88,11 @@ export const EnvelopesTableBulkActionBar = ({
       {onDeleteClick && (
         <Button
           type="button"
-          variant="ghost"
-          size="sm"
+          variant="subtle"
+          color="gray"
+          size="xs"
           onClick={onDeleteClick}
-          className={cn(classes.bulkButton, classes.bulkDelete)}
+          className={clsx(classes.bulkButton, classes.bulkDelete)}
         >
           <TrashIcon size={16} className={classes.bulkIcon} />
           Delete
@@ -101,8 +103,9 @@ export const EnvelopesTableBulkActionBar = ({
 
       <Button
         type="button"
-        variant="ghost"
-        size="sm"
+        variant="subtle"
+        color="gray"
+        size="xs"
         onClick={onClearSelection}
         aria-label="Clear selection"
         className={classes.bulkClear}

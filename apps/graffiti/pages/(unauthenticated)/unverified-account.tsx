@@ -1,6 +1,6 @@
-import { cn } from "@graffiti/ui/lib/utils";
 import { Box, Flex, Text, Title } from "@mantine/core";
 import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 
 import { SendConfirmationEmailForm } from "~/client/auth/send-confirmation-email";
 
@@ -13,7 +13,7 @@ export default function UnverifiedAccount() {
         <EnvelopeSimpleIcon
           size={24}
           weight="duotone"
-          className={cn(classes.bigIcon, classes.accentIcon)}
+          className={clsx(classes.bigIcon, classes.accentIcon)}
         />
       </div>
 

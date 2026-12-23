@@ -1,0 +1,33 @@
+/* The empty space that stands for the rows that aren't drawn. It's an `li` among rows, so it
+   gives up the hairline a row has over it. */
+.gap {
+  border: 0 !important;
+  /* Its height is the list's to set, to the pixel. */
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* The list's first row has no hairline over it either, though an empty gap comes before it. Only
+   that row: one that lost its hairline while it was the first drawn would grow as others joined. */
+.list .top + li {
+  border-top: 0;
+}
+
+/* The list keeps what's being read in place itself, in every browser alike. */
+.list {
+  overflow-anchor: none;
+}
+
+/* A group's heading stays while its rows do, and the next group pushes it away. */
+.heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--graffiti-color-canvas, var(--mantine-color-body));
+  user-select: none;
+}
+
+.end {
+  padding: var(--graffiti-row-padding);
+}

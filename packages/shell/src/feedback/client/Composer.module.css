@@ -1,0 +1,278 @@
+/* The feedback composer (`FeedbackComposer`) and its parts. */
+
+.body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: 18px 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+  font-size: var(--mantine-font-size-xs);
+}
+
+.details > * + * {
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.detailLabel {
+  color: var(--mantine-color-dimmed);
+  user-select: none;
+}
+
+.detail[data-removed] .detailValue {
+  text-decoration: line-through;
+  color: var(--mantine-color-dimmed);
+}
+
+.detailValue {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deviceToggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: inherit;
+}
+
+.deviceFacts {
+  padding: 2px 10px 8px 36px;
+}
+
+/*
+ * A screenshot in the composer's tray: a thumbnail and its name that open it to mark up, Mark up
+ * and Retake on hover or focus, and Remove.
+ */
+.shotChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  height: 32px;
+  padding: 0 4px 0 2px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  font-size: var(--mantine-font-size-xs);
+  white-space: nowrap;
+}
+
+.shotOpen {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-right: 4px;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.shotThumb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 26px;
+  border-radius: var(--mantine-radius-sm);
+  overflow: hidden;
+  background: var(--mantine-color-default);
+  box-shadow: inset 0 0 0 1px var(--mantine-color-default-border);
+}
+
+.shotThumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.shotName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Nothing on it is covered. */
+.shotBare {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--mantine-color-dimmed);
+}
+
+.shotActions {
+  display: none;
+}
+
+.shotChip:hover .shotActions,
+.shotChip:focus-within .shotActions {
+  display: contents;
+}
+
+/* Point at it: the outline over the section under the pointer, and the bar saying how. */
+.pointOutline {
+  position: fixed;
+  z-index: 250;
+  border: 2px solid var(--mantine-color-blue-6);
+  border-radius: var(--mantine-radius-md);
+  background: color-mix(in srgb, var(--mantine-color-blue-6) 10%, transparent);
+  pointer-events: none;
+  transition-property: top, left, width, height;
+  transition-duration: var(--graffiti-duration-fast);
+  transition-timing-function: var(--graffiti-ease);
+}
+
+.pointTag {
+  position: absolute;
+  top: -26px;
+  left: -2px;
+  padding: 3px 8px;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-blue-6);
+  color: var(--mantine-color-white);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pointBar {
+  position: fixed;
+  z-index: 251;
+  top: calc(var(--app-shell-header-height, 56px) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: var(--graffiti-row-padding);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  border: 1px solid var(--mantine-color-default-border);
+  box-shadow: var(--mantine-shadow-lg);
+  font-size: var(--mantine-font-size-sm);
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* The markup editor. */
+.editorBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.editorRule {
+  width: 1px;
+  height: 20px;
+  margin: 0 6px;
+  background: var(--mantine-color-default-border);
+}
+
+.editorStage {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  min-height: 0;
+  overflow: auto;
+  background: var(--mantine-color-default-hover);
+}
+
+.canvas {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  box-shadow: var(--mantine-shadow-md);
+}
+
+.canvas img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.mark {
+  position: absolute;
+  border-radius: var(--mantine-radius-xs);
+  pointer-events: none;
+}
+
+.mark[data-tool="box"] {
+  border: 3px solid var(--mantine-color-red-6);
+}
+
+.mark[data-tool="highlight"] {
+  background: color-mix(in srgb, var(--mantine-color-yellow-4) 42%, transparent);
+  mix-blend-mode: multiply;
+}
+
+.mark[data-tool="redact"] {
+  /* Square, as `coverInBlack` draws it, so what they see is what's sent. */
+  border-radius: 0;
+}
+
+.crop {
+  position: absolute;
+  border: 2px solid var(--mantine-color-white);
+  box-shadow: 0 0 0 9999px var(--graffiti-color-scrim);
+  pointer-events: none;
+}
+
+.editorFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+/* Where ⌘Enter sends from; it adds no box of its own. */
+
+.about {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: var(--mantine-radius-sm);
+  border: 1px solid var(--mantine-color-default-border);
+  font-size: var(--mantine-font-size-xs);
+  max-width: 100%;
+}
+
+.about[data-removable] {
+  padding-right: 4px;
+}
+
+.factGrid {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 4px 12px;
+  font-size: var(--mantine-font-size-xs);
+}
+
+.factLabel {
+  color: var(--mantine-color-dimmed);
+  user-select: none;
+}

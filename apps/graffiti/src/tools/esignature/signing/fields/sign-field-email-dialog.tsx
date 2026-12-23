@@ -1,27 +1,12 @@
 import { zEmail } from "@graffiti/shared/utils/zod.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@graffiti/ui/primitives/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Button, Fieldset, Stack, TextInput } from "@mantine/core";
+import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
 import { createCallable } from "react-call";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
-
-import shared from "../../../../client/ui/dialogs.module.css";
 
 const ZSignFieldEmailFormSchema = z.object({
   email: zEmail().min(1, { message: "Email is required" }),
@@ -43,43 +28,35 @@ export const SignFieldEmailDialog = createCallable<SignFieldEmailDialogProps, st
     });
 
     return (
-      <Dialog open={true} onOpenChange={(value) => (!value ? call.end(null) : null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Enter Email</DialogTitle>
-
-            <DialogDescription className={shared.spaced}>
-              Please enter your email address
-            </DialogDescription>
-          </DialogHeader>
-
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit((data) => call.end(data.email))}>
-              <fieldset className={shared.form} disabled={form.formState.isSubmitting}>
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormControl>
-                        <Input {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <DialogFooter>
-                  <Button type="button" variant="secondary" onClick={() => call.end(null)}>
-                    Cancel
-                  </Button>
-
-                  <Button type="submit">Enter</Button>
-                </DialogFooter>
-              </fieldset>
-            </form>
-          </Form>
-        </DialogContent>
+      <Dialog
+        opened={true}
+        onClose={() => call.end(null)}
+        icon={EnvelopeSimpleIcon}
+        title="Enter Email"
+        description="Please enter your email address"
+        onSubmit={form.handleSubmit((data) => call.end(data.email))}
+        footer={
+          <>
+            <Button type="button" variant="default" onClick={() => call.end(null)}>
+              Cancel
+            </Button>
+            <Button type="submit">Enter</Button>
+          </>
+        }
+      >
+        <FormSection>
+          <Fieldset variant="unstyled" disabled={form.formState.isSubmitting}>
+            <Stack gap="md">
+              <Controller
+                control={form.control}
+                name="email"
+                render={({ field, fieldState }) => (
+                  <TextInput error={fieldState.error?.message} {...field} />
+                )}
+              />
+            </Stack>
+          </Fieldset>
+        </FormSection>
       </Dialog>
     );
   },

@@ -1,9 +1,11 @@
-import { AnimateGenericFadeInOut } from "@graffiti/ui/components/animate/animate-generic-fade-in-out";
-import { Section, Sections } from "@graffiti/ui/primitives/section";
+import { Section } from "@graffiti/ui/Section";
+import { Sections } from "@graffiti/ui/Sections";
 import { AnimatePresence } from "framer-motion";
 import { useRefetch, useView } from "react-fate";
-import type { FatePageMode } from "void-fate/react";
 import { usePageRequest } from "void-fate/react";
+import type { FatePageMode } from "void-fate/react";
+
+import { AnimateGenericFadeInOut } from "~/client/ui/animate-generic-fade-in-out";
 
 import { AvatarImageForm } from "../../../../src/client/account/avatar-image";
 import { ProfileForm } from "../../../../src/client/account/profile";

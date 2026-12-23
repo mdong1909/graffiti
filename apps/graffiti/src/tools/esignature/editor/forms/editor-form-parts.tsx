@@ -1,5 +1,4 @@
-import { Separator } from "@graffiti/ui/primitives/separator";
-import { ActionIcon, Group, Stack, Text } from "@mantine/core";
+import { ActionIcon, Group, Stack, Text, Divider } from "@mantine/core";
 import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 
 import classes from "./editor-form.module.css";
@@ -18,7 +17,7 @@ export const EditorFormValuesSection = ({
   return (
     <Stack component="section" gap={8}>
       <div className={classes.separator}>
-        <Separator />
+        <Divider />
       </div>
 
       <Group justify="space-between" gap={8}>

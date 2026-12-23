@@ -1,0 +1,91 @@
+/*
+ * The edges fade while there's more that way: 40px, and 64px in dark mode, where light text
+ * fading into a dark background reads as a softer edge and needs the longer run to show.
+ */
+.root {
+  min-height: 0;
+  --scrollarea-fade-size: 40px;
+}
+
+:global([data-mantine-color-scheme="dark"]) .root {
+  --scrollarea-fade-size: 64px;
+}
+
+/*
+ * Each edge's fade grows with how far there is to scroll that way, over the fade's own length, so
+ * a few pixels from the end it's barely there rather than fully on until the very end. Mantine
+ * only switches it on or off (`data-fade-top`, `data-fade-bottom`); where the browser has no
+ * scroll-driven animations, that's what stays.
+ */
+@property --pane-fade-top {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --pane-fade-bottom {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@supports (animation-timeline: scroll()) {
+  .viewport[data-scroll-fade] {
+    animation:
+      pane-fade-top linear both,
+      pane-fade-bottom linear both;
+    animation-timeline: scroll(self y), scroll(self y);
+    animation-range:
+      0 var(--scrollarea-fade-size),
+      calc(100% - var(--scrollarea-fade-size)) 100%;
+  }
+
+  .viewport[data-fade-top] {
+    --fade-top: linear-gradient(
+      to bottom,
+      transparent,
+      black calc(var(--scrollarea-fade-size) * var(--pane-fade-top))
+    );
+  }
+
+  .viewport[data-fade-bottom] {
+    --fade-bottom: linear-gradient(
+      to top,
+      transparent,
+      black calc(var(--scrollarea-fade-size) * var(--pane-fade-bottom))
+    );
+  }
+}
+
+@keyframes pane-fade-top {
+  from {
+    --pane-fade-top: 0;
+  }
+  to {
+    --pane-fade-top: 1;
+  }
+}
+
+@keyframes pane-fade-bottom {
+  from {
+    --pane-fade-bottom: 1;
+  }
+  to {
+    --pane-fade-bottom: 0;
+  }
+}
+
+/* The bar fades out after scrolling, rather than vanishing as Mantine's `display: none` does. */
+.scrollbar {
+  transition: opacity var(--graffiti-duration-base) var(--graffiti-ease);
+}
+
+.scrollbar[data-state="hidden"] {
+  display: flex;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scrollbar:hover {
+  background-color: transparent;
+}

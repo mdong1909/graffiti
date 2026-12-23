@@ -1,15 +1,6 @@
 import { currentMonthlyPeriod } from "@graffiti/shared/monthly-period.ts";
-import { Input } from "@graffiti/ui/primitives/input";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { RadioGroup, RadioGroupItem } from "@graffiti/ui/primitives/radio-group";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@graffiti/ui/primitives/select";
-import { Box, Group, Text } from "@mantine/core";
+import { Notice } from "@graffiti/ui/Notice";
+import { Box, TextInput, Select, Radio } from "@mantine/core";
 import { useMemo, useState } from "react";
 
 import { AdminTeamStatsTable } from "~/client/admin/admin-team-stats-table";
@@ -111,50 +102,44 @@ const TeamStatsContent = () => {
 
       <Box mt="md" className={classes.filterRow}>
         <Box className={classes.filterGrow}>
-          <Input
+          <TextInput
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
             placeholder="Search by team name, URL or ID"
           />
         </Box>
 
-        <Select value={selectedPeriod} onValueChange={onPeriodChange}>
-          <SelectTrigger className={classes.filterSelect}>
-            <SelectValue placeholder="Period" />
-          </SelectTrigger>
-          <SelectContent>
-            {periodOptions.map((period) => (
-              <SelectItem key={period} value={period}>
-                {period}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Select
+          allowDeselect={false}
+          data={periodOptions.map((period) => ({ value: period, label: period }))}
+          value={selectedPeriod}
+          onChange={(next) => {
+            if (next !== null) {
+              onPeriodChange(next);
+            }
+          }}
+          className={classes.filterSelect}
+          placeholder="Period"
+        />
       </Box>
 
       <Box mt="md">
         <AdminTeamStatsTable displayMode={displayMode} />
       </Box>
 
-      <RadioGroup
+      <Radio.Group
+        aria-label="Figures shown"
         value={displayMode}
-        onValueChange={(value) => setDisplayMode(value === "averages" ? "averages" : "usage")}
-        className={classes.radioPanel}
+        onChange={(value) => setDisplayMode(value === "averages" ? "averages" : "usage")}
       >
-        <Group gap="xs" wrap="nowrap">
-          <RadioGroupItem id="display-usage" value="usage" />
-          <Text component="label" htmlFor="display-usage" c="dimmed" size="sm">
-            Show usage
-          </Text>
-        </Group>
-
-        <Group gap="xs" wrap="nowrap">
-          <RadioGroupItem id="display-averages" value="averages" />
-          <Text component="label" htmlFor="display-averages" c="dimmed" size="sm">
-            Show daily averages for documents, emails and API usages
-          </Text>
-        </Group>
-      </RadioGroup>
+        <div className={classes.radioPanel}>
+          <Radio value="usage" label="Show usage" />
+          <Radio
+            value="averages"
+            label="Show daily averages for documents, emails and API usages"
+          />
+        </div>
+      </Radio.Group>
 
       <Notice tone="neutral" className={classes.statsNote}>
         Document and email counts record each time the action was attempted, so they can include

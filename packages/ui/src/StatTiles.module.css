@@ -1,0 +1,42 @@
+/*
+ * A row of stat tiles over grouped lists. Each tile is Mantine's Card, which brings its edge,
+ * corner, and background from the theme. Rules carry an attribute so they win over Card's own
+ * whatever order the CSS loads in.
+ */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--tiles-columns), minmax(0, 1fr));
+  gap: var(--mantine-spacing-sm);
+}
+
+@media (max-width: 640px) {
+  .tiles {
+    grid-template-columns: repeat(var(--tiles-phone-columns), minmax(0, 1fr));
+  }
+}
+
+.tile[type="button"] {
+  min-width: 0;
+  text-align: start;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    border-color var(--graffiti-duration-fast) var(--graffiti-ease),
+    background-color var(--graffiti-duration-fast) var(--graffiti-ease);
+  animation: var(--graffiti-motion-enter);
+}
+
+.tile[type="button"]:hover:not(:disabled) {
+  border-color: light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-3));
+  background: var(--mantine-color-default-hover);
+}
+
+.tile[type="button"]:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+.tile[type="button"]:disabled {
+  cursor: default;
+}

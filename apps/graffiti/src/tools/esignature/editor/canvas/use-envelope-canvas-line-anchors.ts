@@ -6,9 +6,10 @@ import {
 } from "@graffiti/shared/content-renderer/content-renderer.ts";
 import { getRecipientCanvasColors } from "@graffiti/shared/recipient-colors.ts";
 import { EnvelopeContentType } from "@graffiti/shared/types/envelope-content-meta.ts";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import Konva from "konva";
 import { useEffect, useMemo, useState } from "react";
+
+import { useCurrentEnvelopeEditor } from "~/tools/esignature/editor/envelope-editor-provider";
 
 import type { EnvelopeCanvas } from "./envelope-canvas-types";
 import type { EnvelopeCanvasSelectionApi } from "./use-envelope-canvas-selection";

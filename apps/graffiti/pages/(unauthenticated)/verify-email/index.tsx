@@ -1,8 +1,7 @@
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import { Box, Flex, Text, Title } from "@mantine/core";
+import { Box, Flex, Text, Title, Button } from "@mantine/core";
 import { CheckCircleIcon, WarningIcon, XCircleIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
+import { clsx } from "clsx";
 import type { ReactNode } from "react";
 
 import { toHref } from "~/client/url/href";
@@ -19,7 +18,7 @@ export default function VerifyEmailPage({ state }: Props) {
           <CheckCircleIcon
             size={24}
             weight="fill"
-            className={cn(classes.bigIcon, classes.successIcon)}
+            className={clsx(classes.bigIcon, classes.successIcon)}
           />
         }
         title="Email Confirmed!"
@@ -37,7 +36,7 @@ export default function VerifyEmailPage({ state }: Props) {
           <XCircleIcon
             size={24}
             weight="fill"
-            className={cn(classes.bigIcon, classes.dangerIcon)}
+            className={clsx(classes.bigIcon, classes.dangerIcon)}
           />
         }
         title="Your token has expired!"
@@ -55,7 +54,7 @@ export default function VerifyEmailPage({ state }: Props) {
           <WarningIcon
             size={24}
             weight="fill"
-            className={cn(classes.bigIcon, classes.warningIcon)}
+            className={clsx(classes.bigIcon, classes.warningIcon)}
           />
         }
         title="Something went wrong"
@@ -69,7 +68,11 @@ export default function VerifyEmailPage({ state }: Props) {
   return (
     <VerifyEmailMessage
       icon={
-        <XCircleIcon size={24} weight="fill" className={cn(classes.bigIcon, classes.dangerIcon)} />
+        <XCircleIcon
+          size={24}
+          weight="fill"
+          className={clsx(classes.bigIcon, classes.dangerIcon)}
+        />
       }
       title="Uh oh! Looks like you're missing a token"
       description="It seems that there is no token provided, if you are trying to verify your email please follow the link in your email."
@@ -108,8 +111,8 @@ const VerifyEmailMessage = ({
         </Text>
 
         <Box mt="md">
-          <Button asChild>
-            <Link href={toHref(href)}>{action}</Link>
+          <Button component={Link} href={toHref(href)}>
+            {action}
           </Button>
         </Box>
       </Box>

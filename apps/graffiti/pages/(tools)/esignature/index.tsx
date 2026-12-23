@@ -4,15 +4,14 @@ import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
-import { Avatar, AvatarFallback, AvatarImage } from "@graffiti/ui/primitives/avatar";
-import { Button } from "@graffiti/ui/primitives/button";
-import type { RowSelectionState } from "@graffiti/ui/primitives/data-table";
-import { Box, Group } from "@mantine/core";
+import { Avatar, Box, Button, Group } from "@mantine/core";
 import { XIcon } from "@phosphor-icons/react";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useListView, useRefetch, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
+
+import type { RowSelectionState } from "~/client/ui/data-table";
 
 import { AppFatePage } from "../../../src/client/fate/app-fate-page";
 import { useCurrentTeam } from "../../../src/client/team/team-provider";
@@ -199,11 +198,11 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
       <EnvelopeDropZoneWrapper type={EnvelopeType.DOCUMENT} isDisabled={!canSend}>
         <div className={classes.page}>
           <Group gap={0} wrap="nowrap">
-            <Avatar className={classes.teamAvatar}>
-              {team.avatarImageId && <AvatarImage src={formatAvatarUrl(team.avatarImageId)} />}
-              <AvatarFallback className={classes.teamAvatarFallback}>
-                {team.name.slice(0, 1)}
-              </AvatarFallback>
+            <Avatar
+              className={classes.teamAvatar}
+              src={team.avatarImageId ? formatAvatarUrl(team.avatarImageId) : null}
+            >
+              {team.name.slice(0, 1)}
             </Avatar>
 
             <h1 className={classes.heading}>Documents</h1>
@@ -227,7 +226,12 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
             <DocumentsTablePeriodFilter />
 
             {hasActiveFilters && (
-              <Button variant="ghost" className={classes.resetButton} onClick={onResetFilters}>
+              <Button
+                variant="subtle"
+                color="gray"
+                className={classes.resetButton}
+                onClick={onResetFilters}
+              >
                 Reset
                 <XIcon size={24} className={classes.resetIcon} />
               </Button>

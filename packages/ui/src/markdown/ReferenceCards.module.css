@@ -1,0 +1,8 @@
+/* A row of cards spaced like a paragraph, side by side where there's room. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 12px;
+  max-width: 812px;
+  margin: 0 0 1em;
+}

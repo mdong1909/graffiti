@@ -4,25 +4,9 @@ import {
   FIELD_MIN_LETTER_SPACING,
   FIELD_MIN_LINE_HEIGHT,
 } from "@graffiti/shared/types/field-meta.ts";
-import { Checkbox } from "@graffiti/ui/primitives/checkbox";
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@graffiti/ui/primitives/select";
-import { Group, Text } from "@mantine/core";
+import { Checkbox, TextInput, Select } from "@mantine/core";
 import { useEffect } from "react";
-import { useFormContext, useWatch } from "react-hook-form";
+import { useFormContext, useWatch, Controller } from "react-hook-form";
 import type { Control } from "react-hook-form";
 
 // Can't seem to get the non-any type to work with correct types.
@@ -38,27 +22,24 @@ export const EditorGenericFontSizeField = ({
   className?: string;
 }) => {
   return (
-    <FormField
+    <Controller
       control={formControl}
       name="fontSize"
-      render={({ field }) => (
-        <FormItem className={className}>
-          <FormLabel>Font Size</FormLabel>
-          <FormControl>
-            <Input
-              data-testid="field-form-fontSize"
-              type="number"
-              min={8}
-              max={96}
-              placeholder="Field font size"
-              {...field}
-              onChange={(e) => {
-                field.onChange(Number(e.target.value));
-              }}
-            />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
+      render={({ field, fieldState }) => (
+        <TextInput
+          label="Font Size"
+          error={fieldState.error?.message}
+          className={className}
+          data-testid="field-form-fontSize"
+          type="number"
+          min={8}
+          max={96}
+          placeholder="Field font size"
+          {...field}
+          onChange={(e) => {
+            field.onChange(Number(e.target.value));
+          }}
+        />
       )}
     />
   );
@@ -72,26 +53,25 @@ export const EditorGenericTextAlignField = ({
   className?: string;
 }) => {
   return (
-    <FormField
+    <Controller
       control={formControl}
       name="textAlign"
-      render={({ field }) => (
-        <FormItem className={className}>
-          <FormLabel>Text Align</FormLabel>
-          <FormControl>
-            <Select {...field} onValueChange={field.onChange}>
-              <SelectTrigger data-testid="field-form-textAlign">
-                <SelectValue placeholder="Select text align" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="left">Left</SelectItem>
-                <SelectItem value="center">Center</SelectItem>
-                <SelectItem value="right">Right</SelectItem>
-              </SelectContent>
-            </Select>
-          </FormControl>
-          <FormMessage />
-        </FormItem>
+      render={({ field, fieldState }) => (
+        <Select
+          label="Text Align"
+          error={fieldState.error?.message}
+          allowDeselect={false}
+          data={[
+            { value: "left", label: "Left" },
+            { value: "center", label: "Center" },
+            { value: "right", label: "Right" },
+          ]}
+          {...field}
+          onChange={field.onChange}
+          className={className}
+          data-testid="field-form-textAlign"
+          placeholder="Select text align"
+        />
       )}
     />
   );
@@ -105,26 +85,25 @@ export const EditorGenericVerticalAlignField = ({
   className?: string;
 }) => {
   return (
-    <FormField
+    <Controller
       control={formControl}
       name="verticalAlign"
-      render={({ field }) => (
-        <FormItem className={className}>
-          <FormLabel>Vertical Align</FormLabel>
-          <FormControl>
-            <Select {...field} onValueChange={field.onChange}>
-              <SelectTrigger data-testid="field-form-verticalAlign">
-                <SelectValue placeholder="Select vertical align" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="top">Top</SelectItem>
-                <SelectItem value="middle">Middle</SelectItem>
-                <SelectItem value="bottom">Bottom</SelectItem>
-              </SelectContent>
-            </Select>
-          </FormControl>
-          <FormMessage />
-        </FormItem>
+      render={({ field, fieldState }) => (
+        <Select
+          label="Vertical Align"
+          error={fieldState.error?.message}
+          allowDeselect={false}
+          data={[
+            { value: "top", label: "Top" },
+            { value: "middle", label: "Middle" },
+            { value: "bottom", label: "Bottom" },
+          ]}
+          {...field}
+          onChange={field.onChange}
+          className={className}
+          data-testid="field-form-verticalAlign"
+          placeholder="Select vertical align"
+        />
       )}
     />
   );
@@ -138,24 +117,21 @@ export const EditorGenericLineHeightField = ({
   className?: string;
 }) => {
   return (
-    <FormField
+    <Controller
       control={formControl}
       name="lineHeight"
-      render={({ field }) => (
-        <FormItem className={className}>
-          <FormLabel>Line Height</FormLabel>
-          <FormControl>
-            <Input
-              data-testid="field-form-lineHeight"
-              type="number"
-              min={FIELD_MIN_LINE_HEIGHT}
-              max={FIELD_MAX_LINE_HEIGHT}
-              placeholder="Line height"
-              {...field}
-            />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
+      render={({ field, fieldState }) => (
+        <TextInput
+          label="Line Height"
+          error={fieldState.error?.message}
+          className={className}
+          data-testid="field-form-lineHeight"
+          type="number"
+          min={FIELD_MIN_LINE_HEIGHT}
+          max={FIELD_MAX_LINE_HEIGHT}
+          placeholder="Line height"
+          {...field}
+        />
       )}
     />
   );
@@ -169,24 +145,21 @@ export const EditorGenericLetterSpacingField = ({
   className?: string;
 }) => {
   return (
-    <FormField
+    <Controller
       control={formControl}
       name="letterSpacing"
-      render={({ field }) => (
-        <FormItem className={className}>
-          <FormLabel>Letter Spacing</FormLabel>
-          <FormControl>
-            <Input
-              data-testid="field-form-letterSpacing"
-              type="number"
-              min={FIELD_MIN_LETTER_SPACING}
-              max={FIELD_MAX_LETTER_SPACING}
-              placeholder="Letter spacing"
-              {...field}
-            />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
+      render={({ field, fieldState }) => (
+        <TextInput
+          label="Letter Spacing"
+          error={fieldState.error?.message}
+          className={className}
+          data-testid="field-form-letterSpacing"
+          type="number"
+          min={FIELD_MIN_LETTER_SPACING}
+          max={FIELD_MAX_LETTER_SPACING}
+          placeholder="Letter spacing"
+          {...field}
+        />
       )}
     />
   );
@@ -213,27 +186,19 @@ export const EditorGenericRequiredField = ({
   }, [readOnly]);
 
   return (
-    <FormField
+    <Controller
       control={formControl}
       name="required"
-      render={({ field }) => (
-        <FormItem className={className}>
-          <FormControl>
-            <Group gap={8} wrap="nowrap">
-              <Checkbox
-                data-testid="field-form-required"
-                id="field-required"
-                checked={field.value === true}
-                onCheckedChange={field.onChange}
-              />
-
-              <Text component="label" size="sm" c="dimmed" htmlFor="field-required">
-                Required Field
-              </Text>
-            </Group>
-          </FormControl>
-          <FormMessage />
-        </FormItem>
+      render={({ field, fieldState }) => (
+        <Checkbox
+          className={className}
+          data-testid="field-form-required"
+          id="field-required"
+          label="Required Field"
+          error={fieldState.error?.message}
+          checked={field.value === true}
+          onChange={(event) => field.onChange(event.currentTarget.checked)}
+        />
       )}
     />
   );
@@ -260,27 +225,19 @@ export const EditorGenericReadOnlyField = ({
   }, [required]);
 
   return (
-    <FormField
+    <Controller
       control={formControl}
       name="readOnly"
-      render={({ field }) => (
-        <FormItem className={className}>
-          <FormControl>
-            <Group gap={8} wrap="nowrap">
-              <Checkbox
-                data-testid="field-form-readOnly"
-                id="field-read-only"
-                checked={field.value === true}
-                onCheckedChange={field.onChange}
-              />
-
-              <Text component="label" size="sm" c="dimmed" htmlFor="field-read-only">
-                Read Only
-              </Text>
-            </Group>
-          </FormControl>
-          <FormMessage />
-        </FormItem>
+      render={({ field, fieldState }) => (
+        <Checkbox
+          className={className}
+          data-testid="field-form-readOnly"
+          id="field-read-only"
+          label="Read Only"
+          error={fieldState.error?.message}
+          checked={field.value === true}
+          onChange={(event) => field.onChange(event.currentTarget.checked)}
+        />
       )}
     />
   );
@@ -297,27 +254,19 @@ export const EditorGenericHideLabelField = ({
   className?: string;
 }) => {
   return (
-    <FormField
+    <Controller
       control={formControl}
       name="hideLabel"
-      render={({ field }) => (
-        <FormItem className={className}>
-          <FormControl>
-            <Group gap={8} wrap="nowrap">
-              <Checkbox
-                data-testid="field-form-hideLabel"
-                id="field-hide-label"
-                checked={field.value === true}
-                onCheckedChange={field.onChange}
-              />
-
-              <Text component="label" size="sm" c="dimmed" htmlFor="field-hide-label">
-                Hide Option Labels
-              </Text>
-            </Group>
-          </FormControl>
-          <FormMessage />
-        </FormItem>
+      render={({ field, fieldState }) => (
+        <Checkbox
+          className={className}
+          data-testid="field-form-hideLabel"
+          id="field-hide-label"
+          label="Hide Option Labels"
+          error={fieldState.error?.message}
+          checked={field.value === true}
+          onChange={(event) => field.onChange(event.currentTarget.checked)}
+        />
       )}
     />
   );
@@ -331,17 +280,18 @@ export const EditorGenericLabelField = ({
   className?: string;
 }) => {
   return (
-    <FormField
+    <Controller
       control={formControl}
       name="label"
-      render={({ field }) => (
-        <FormItem className={className}>
-          <FormLabel>Label</FormLabel>
-          <FormControl>
-            <Input data-testid="field-form-label" placeholder="Field label" {...field} />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
+      render={({ field, fieldState }) => (
+        <TextInput
+          label="Label"
+          error={fieldState.error?.message}
+          className={className}
+          data-testid="field-form-label"
+          placeholder="Field label"
+          {...field}
+        />
       )}
     />
   );

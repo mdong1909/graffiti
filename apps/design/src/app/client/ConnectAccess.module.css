@@ -1,0 +1,8 @@
+/* The homepage's notice, under the search box. */
+.anchor {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 560px;
+  margin-top: 16px;
+}

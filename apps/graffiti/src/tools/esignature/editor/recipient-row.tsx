@@ -2,17 +2,18 @@ import type { TEditorRecipientsFormSchema } from "@graffiti/client/hooks/use-edi
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
 import { isCcRecipient } from "@graffiti/shared/utils/recipients.ts";
-import { RecipientAutoCompleteInput } from "@graffiti/ui/components/recipient/recipient-autocomplete-input";
-import type { RecipientAutoCompleteOption } from "@graffiti/ui/components/recipient/recipient-autocomplete-input";
-import { RecipientRoleSelect } from "@graffiti/ui/components/recipient/recipient-role-select";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import { FormControl, FormField, FormItem, FormMessage } from "@graffiti/ui/primitives/form/form";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import type { DraggableProvidedDragHandleProps } from "@hello-pangea/dnd";
+import { Button, Input } from "@mantine/core";
 import { DotsSixVerticalIcon, TrashIcon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import { memo } from "react";
-import { useFormContext, useFormState } from "react-hook-form";
+import { Controller, useFormContext, useFormState } from "react-hook-form";
+
+import { RecipientRoleSelect } from "~/client/settings/recipient-role-select";
+
+import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
+import { RecipientAutoCompleteInput } from "./recipient-autocomplete-input";
+import type { RecipientAutoCompleteOption } from "./recipient-autocomplete-input";
 
 import classes from "./recipient-row.module.css";
 
@@ -67,103 +68,89 @@ const RecipientRowInner = ({
             {...(dragHandleProps ?? {})}
             data-testid="recipient-row-drag-handle"
             data-static={!dragHandleProps || undefined}
-            className={cn(classes.dragHandle, rowErrors && classes.errorSpace)}
+            className={clsx(classes.dragHandle, rowErrors && classes.errorSpace)}
           >
             <DotsSixVerticalIcon className={classes.dragIcon} size={20} />
           </span>
         )}
 
-        <FormField
+        <Controller
           control={form.control}
           name={`signers.${signerIndex}.email`}
-          render={({ field }) => (
-            <FormItem
-              className={cn(classes.email, rowErrors && !rowErrors.email && classes.errorSpace)}
-            >
-              <FormControl>
-                <RecipientAutoCompleteInput
-                  type="email"
-                  aria-label="Email"
-                  placeholder="Email"
-                  value={field.value}
-                  disabled={isFieldDisabled}
-                  options={recipientSuggestions}
-                  onSelect={(suggestion) => onAutoCompleteSelect(signerIndex, suggestion)}
-                  onSearchQueryChange={(query) => {
-                    field.onChange(query);
-                    onSearchQueryChange(query);
-                  }}
-                  loading={isLoadingSuggestions}
-                  data-testid="signer-email-input"
-                  maxLength={254}
-                />
-              </FormControl>
-
-              <FormMessage />
-            </FormItem>
+          render={({ field, fieldState }) => (
+            <RecipientAutoCompleteInput
+              className={clsx(classes.email, rowErrors && !rowErrors.email && classes.errorSpace)}
+              error={fieldState.error?.message}
+              type="email"
+              aria-label="Email"
+              placeholder="Email"
+              value={field.value}
+              disabled={isFieldDisabled}
+              options={recipientSuggestions}
+              onSelect={(suggestion) => onAutoCompleteSelect(signerIndex, suggestion)}
+              onSearchQueryChange={(query) => {
+                field.onChange(query);
+                onSearchQueryChange(query);
+              }}
+              loading={isLoadingSuggestions}
+              data-testid="signer-email-input"
+              maxLength={254}
+            />
           )}
         />
 
-        <FormField
+        <Controller
           control={form.control}
           name={`signers.${signerIndex}.name`}
-          render={({ field }) => (
-            <FormItem
-              className={cn(classes.name, rowErrors && !rowErrors.name && classes.errorSpace)}
-            >
-              <FormControl>
-                <RecipientAutoCompleteInput
-                  type="text"
-                  aria-label="Name"
-                  placeholder={`Recipient ${signerIndex + 1}`}
-                  {...field}
-                  disabled={isFieldDisabled}
-                  options={recipientSuggestions}
-                  onSelect={(suggestion) => onAutoCompleteSelect(signerIndex, suggestion)}
-                  onSearchQueryChange={(query) => {
-                    field.onChange(query);
-                    onSearchQueryChange(query);
-                  }}
-                  loading={isLoadingSuggestions}
-                  maxLength={255}
-                />
-              </FormControl>
-
-              <FormMessage />
-            </FormItem>
+          render={({ field, fieldState }) => (
+            <RecipientAutoCompleteInput
+              className={clsx(classes.name, rowErrors && !rowErrors.name && classes.errorSpace)}
+              error={fieldState.error?.message}
+              type="text"
+              aria-label="Name"
+              placeholder={`Recipient ${signerIndex + 1}`}
+              {...field}
+              disabled={isFieldDisabled}
+              options={recipientSuggestions}
+              onSelect={(suggestion) => onAutoCompleteSelect(signerIndex, suggestion)}
+              onSearchQueryChange={(query) => {
+                field.onChange(query);
+                onSearchQueryChange(query);
+              }}
+              loading={isLoadingSuggestions}
+              maxLength={255}
+            />
           )}
         />
 
-        <FormField
+        <Controller
           control={form.control}
           name={`signers.${signerIndex}.role`}
-          render={({ field }) => (
-            <FormItem
-              className={cn(classes.role, rowErrors && !rowErrors.role && classes.errorSpace)}
+          render={({ field, fieldState }) => (
+            <Input.Wrapper
+              className={clsx(classes.role, rowErrors && !rowErrors.role && classes.errorSpace)}
+              error={fieldState.error?.message}
             >
-              <FormControl>
-                <RecipientRoleSelect
-                  {...field}
-                  hideAssistantRole={!editorConfig.recipients?.allowAssistantRole}
-                  hideCCerRole={!editorConfig.recipients?.allowCCerRole}
-                  hideViewerRole={!editorConfig.recipients?.allowViewerRole}
-                  hideApproverRole={!editorConfig.recipients?.allowApproverRole}
-                  isAssistantEnabled={isSequential}
-                  onValueChange={(value) => {
-                    onRoleChange(signerIndex, parseOneOf(Object.values(RecipientRole), value));
-                  }}
-                  disabled={isFieldDisabled}
-                />
-              </FormControl>
-
-              <FormMessage />
-            </FormItem>
+              <RecipientRoleSelect
+                value={field.value}
+                hideAssistantRole={!editorConfig.recipients?.allowAssistantRole}
+                hideCCerRole={!editorConfig.recipients?.allowCCerRole}
+                hideViewerRole={!editorConfig.recipients?.allowViewerRole}
+                hideApproverRole={!editorConfig.recipients?.allowApproverRole}
+                isAssistantEnabled={isSequential}
+                onValueChange={(value) => {
+                  onRoleChange(signerIndex, parseOneOf(Object.values(RecipientRole), value));
+                }}
+                disabled={isFieldDisabled}
+              />
+            </Input.Wrapper>
           )}
         />
 
         <Button
-          variant="ghost"
-          className={cn(classes.remove, rowErrors && classes.errorSpace)}
+          variant="subtle"
+          color="gray"
+          className={clsx(classes.remove, rowErrors && classes.errorSpace)}
           data-testid="remove-signer-button"
           disabled={isFieldDisabled || isRemoveDisabled}
           onClick={() => onRemove(signerIndex)}

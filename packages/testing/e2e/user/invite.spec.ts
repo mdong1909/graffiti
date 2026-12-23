@@ -23,7 +23,7 @@ test("[INVITE]: an invited person creates their account from the emailed link an
     redirectPath: "/settings/members",
   });
   await page.getByRole("button", { name: "Invite member" }).click();
-  await page.getByRole("textbox", { name: "Email address *" }).fill(email);
+  await page.getByRole("textbox", { name: "Email address" }).fill(email);
   await page.getByRole("button", { name: "Invite", exact: true }).click();
 
   const link = await getDevInboxLink({

@@ -92,11 +92,15 @@ test.describe("Find Documents UI - Team with Team Email", () => {
     // Should show received pending and completed docs but not noise
     // Note: Received-via-email docs render as <span> not <a> since they belong to external teams
     await checkDocumentTabCount(page, "All", 2);
-    await expect(page.getByRole("cell", { name: "Email Received Pending" })).toBeVisible();
+    await expect(
+      page.getByRole("cell", { name: "Email Received Pending", exact: true }),
+    ).toBeVisible();
     await expect(page.getByRole("cell", { name: "External Noise Pending" })).not.toBeVisible();
 
     await checkDocumentTabCount(page, "Completed", 1);
-    await expect(page.getByRole("cell", { name: "Email Received Completed" })).toBeVisible();
+    await expect(
+      page.getByRole("cell", { name: "Email Received Completed", exact: true }),
+    ).toBeVisible();
   });
 });
 
@@ -215,7 +219,7 @@ test.describe("Find Documents UI - Rejected and Expired Tabs", () => {
     const expiredRow = page.getByRole("row").filter({ hasText: "Self Expired Doc" });
     const activeRow = page.getByRole("row").filter({ hasText: "Self Active Doc" });
 
-    await expect(expiredRow.getByRole("button", { name: "Expired" })).toBeDisabled();
+    await expect(expiredRow.getByRole("button", { name: "Expired", exact: true })).toBeDisabled();
     await expect(expiredRow.getByRole("link", { name: "Sign", exact: true })).toHaveCount(0);
     await expect(activeRow.getByRole("link", { name: "Sign", exact: true })).toBeVisible();
   });

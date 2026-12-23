@@ -17,10 +17,6 @@
     margin: 1rem -1.5rem;
   }
 
-  .fullWidth {
-    width: 100%;
-  }
-
   .sideIcon {
     display: none;
     flex-shrink: 0;

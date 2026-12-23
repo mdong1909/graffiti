@@ -1,8 +1,9 @@
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { StatusPage } from "@graffiti/ui/primitives/centered-page";
+import { Button } from "@mantine/core";
 import { WarningCircleIcon } from "@phosphor-icons/react";
 import { match } from "ts-pattern";
+
+import { StatusPage } from "~/client/ui/status-page";
 
 export type CscRecipientBlockedPageProps = {
   code: string;
@@ -31,8 +32,8 @@ export const CscRecipientBlockedPage = ({ code, recipientToken }: CscRecipientBl
       role="alert"
       title={title}
       actions={
-        <Button size="sm" asChild>
-          <a href={retryUrl}>Try again</a>
+        <Button size="xs" component={"a"} href={retryUrl}>
+          Try again
         </Button>
       }
     >

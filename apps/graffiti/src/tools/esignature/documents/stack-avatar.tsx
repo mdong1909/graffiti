@@ -1,6 +1,6 @@
 import { RecipientStatusType } from "@graffiti/client/recipient-type.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Avatar, AvatarFallback } from "@graffiti/ui/primitives/avatar";
+import { Avatar } from "@mantine/core";
+import { clsx } from "clsx";
 
 import classes from "./stack-avatar.module.css";
 
@@ -20,10 +20,11 @@ export const StackAvatar = ({
   className,
 }: StackAvatarProps) => (
   <Avatar
-    className={cn(classes.root, !first && classes.stacked, className)}
+    className={clsx(classes.root, !first && classes.stacked, className)}
+    classNames={{ placeholder: STATUS_CLASSES[type] }}
     style={zIndex ? { zIndex: Number(zIndex) } : undefined}
   >
-    <AvatarFallback className={STATUS_CLASSES[type]}>{fallbackText}</AvatarFallback>
+    {fallbackText}
   </Avatar>
 );
 

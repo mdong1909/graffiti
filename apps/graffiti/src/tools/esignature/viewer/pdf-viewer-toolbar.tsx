@@ -1,17 +1,17 @@
-import { cn } from "@graffiti/ui/lib/utils";
-import {
-  ENVELOPE_VIEWER_MAX_ZOOM,
-  ENVELOPE_VIEWER_MIN_ZOOM,
-  useCurrentEnvelopeRender,
-} from "@graffiti/ui/providers/envelope-render-provider";
 import {
   EyeIcon,
   EyeSlashIcon,
   MagnifyingGlassMinusIcon,
   MagnifyingGlassPlusIcon,
 } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import { useLayoutEffect, useState } from "react";
 
+import {
+  ENVELOPE_VIEWER_MAX_ZOOM,
+  ENVELOPE_VIEWER_MIN_ZOOM,
+  useCurrentEnvelopeRender,
+} from "./envelope-render-provider";
 import type { ScrollTarget } from "./use-virtual-list";
 
 import classes from "./pdf-viewer.module.css";
@@ -119,7 +119,7 @@ export const EnvelopePdfViewerToolbar = ({
 
   return (
     <div
-      className={cn(classes.toolbar, className)}
+      className={clsx(classes.toolbar, className)}
       style={{
         left: position.left,
         bottom: position.bottom,
@@ -141,7 +141,7 @@ export const EnvelopePdfViewerToolbar = ({
             type="button"
             title="Reset zoom"
             onClick={() => setZoom(1)}
-            className={cn(classes.toolbarButton, classes.zoomValue)}
+            className={clsx(classes.toolbarButton, classes.zoomValue)}
           >
             {Math.round(zoom * 100)}%
           </button>
@@ -167,7 +167,11 @@ export const EnvelopePdfViewerToolbar = ({
           type="button"
           title={isFieldsHidden ? "Show fields" : "Hide fields"}
           onClick={() => setFieldsVisibility(isFieldsHidden ? "visible" : "hidden")}
-          className={cn(classes.toolbarButton, classes.toggle, isFieldsHidden && classes.toggleOff)}
+          className={clsx(
+            classes.toolbarButton,
+            classes.toggle,
+            isFieldsHidden && classes.toggleOff,
+          )}
         >
           {isFieldsHidden ? (
             <EyeSlashIcon size={24} className={classes.icon} />
@@ -183,7 +187,7 @@ export const EnvelopePdfViewerToolbar = ({
           type="button"
           title={isContentsHidden ? "Show contents" : "Hide contents"}
           onClick={() => setContentsVisibility(isContentsHidden ? "visible" : "hidden")}
-          className={cn(
+          className={clsx(
             classes.toolbarButton,
             classes.toggle,
             isContentsHidden && classes.toggleOff,

@@ -1,0 +1,12 @@
+/* Can't open a direct message here: dashed and quiet, like a tool that isn't built yet, so it reads as not yet rather than broken. */
+.unavailable {
+  border-style: dashed;
+}
+
+.unavailableLabel {
+  color: var(--mantine-color-dimmed);
+}
+
+.unavailable svg {
+  opacity: 0.55;
+}

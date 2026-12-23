@@ -36,6 +36,7 @@ test.describe("V2 envelope text field signing", () => {
 
     await clickField(page, textField);
     await expect(textInput).toHaveValue("First value");
+    await expect(textInput).toBeFocused();
     await page.keyboard.type("!");
     await expect(textInput).toHaveValue("!");
   });
@@ -128,7 +129,7 @@ test.describe("V2 envelope text field signing", () => {
     await expect(textInput).toHaveAccessibleDescription("1 character over the limit");
 
     await textInput.fill("1234567890");
-    await expect(textInput).toHaveAttribute("aria-invalid", "false");
+    await expect(textInput).not.toHaveAttribute("aria-invalid", "true");
 
     await dialog.getByRole("button", { name: "Enter" }).click();
     await expect.poll(() => getKonvaFieldTextForPage(page, 1, textField.id)).toBe("1234567890");

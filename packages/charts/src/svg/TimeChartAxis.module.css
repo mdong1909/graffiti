@@ -1,0 +1,13 @@
+/* Axis labels: the theme's dimmed xs captions, which aren't selected with the page. */
+.axis {
+  font-family: var(--mantine-font-family);
+  font-size: var(--mantine-font-size-xs);
+  fill: var(--mantine-color-dimmed);
+  cursor: default;
+  user-select: none;
+}
+
+.grid {
+  stroke: var(--graffiti-chart-grid);
+  stroke-width: 1;
+}

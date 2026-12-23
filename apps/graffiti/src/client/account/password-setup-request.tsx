@@ -1,8 +1,8 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { useSession } from "@graffiti/ui/providers/session";
-import { Box } from "@mantine/core";
+import { Notice } from "@graffiti/ui/Notice";
+import { Box, Button } from "@mantine/core";
 import { match } from "ts-pattern";
+
+import { useSession } from "~/client/auth/session";
 
 import { usePasswordSetupRequest } from "./use-password-setup-request";
 

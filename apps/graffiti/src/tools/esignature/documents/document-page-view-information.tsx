@@ -1,6 +1,7 @@
 import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
-import type { FactGroup } from "@graffiti/ui/primitives/fact-grid";
-import { SkeletonLine } from "@graffiti/ui/primitives/skeletons";
+import type { FactGroup } from "@graffiti/ui/FactGrid";
+import { SkeletonLine } from "@graffiti/ui/loading/Skeletons";
+import { PageFact } from "@graffiti/ui/PageFact";
 import { CalendarBlankIcon, ClockIcon, UserIcon } from "@phosphor-icons/react";
 import { DateTime } from "luxon";
 
@@ -21,27 +22,36 @@ export const useDocumentPageViewFacts = (
     [
       {
         label: "Uploaded by",
-        icon: UserIcon,
-        value: userId === envelope.userId ? "You" : (envelope.user.name ?? envelope.user.email),
+        value: (
+          <PageFact icon={UserIcon}>
+            {userId === envelope.userId ? "You" : (envelope.user.name ?? envelope.user.email)}
+          </PageFact>
+        ),
       },
     ],
     [
       {
         label: "Created",
-        icon: CalendarBlankIcon,
-        value: isMounted ? (
-          DateTime.fromJSDate(envelope.createdAt).setLocale("en-US").toFormat("MMMM d, yyyy")
-        ) : (
-          <SkeletonLine width={96} />
+        value: (
+          <PageFact icon={CalendarBlankIcon}>
+            {isMounted ? (
+              DateTime.fromJSDate(envelope.createdAt).setLocale("en-US").toFormat("MMMM d, yyyy")
+            ) : (
+              <SkeletonLine width={96} />
+            )}
+          </PageFact>
         ),
       },
       {
         label: "Last modified",
-        icon: ClockIcon,
-        value: isMounted ? (
-          DateTime.fromJSDate(envelope.updatedAt).setLocale("en-US").toRelative()
-        ) : (
-          <SkeletonLine width={96} />
+        value: (
+          <PageFact icon={ClockIcon}>
+            {isMounted ? (
+              DateTime.fromJSDate(envelope.updatedAt).setLocale("en-US").toRelative()
+            ) : (
+              <SkeletonLine width={96} />
+            )}
+          </PageFact>
         ),
       },
     ],

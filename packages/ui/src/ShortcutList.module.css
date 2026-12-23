@@ -1,0 +1,24 @@
+.noteIcon {
+  flex: none;
+  color: var(--mantine-color-dimmed);
+}
+
+/* With a keyboard, keys end each row; on a touch-only device they sit under the line, and a note says they need a keyboard. */
+.keysBelow,
+.touchNote {
+  display: none;
+}
+
+@media (any-pointer: coarse) and (not (any-pointer: fine)) {
+  .keysBelow {
+    display: inline-flex;
+  }
+
+  .touchNote {
+    display: flex;
+  }
+
+  .keysEnd {
+    display: none;
+  }
+}

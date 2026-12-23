@@ -1,16 +1,15 @@
 import type { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import type { DateRange } from "@graffiti/shared/types/search-params.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
-import { DataTable } from "@graffiti/ui/primitives/data-table";
-import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
-import { Box, Group, Paper, Stack, Text } from "@mantine/core";
+import { Box, Button, Group, Paper, Stack, Text } from "@mantine/core";
 import { CircleNotchIcon, TrendUpIcon, UsersIcon } from "@phosphor-icons/react";
 import { Link, useNavigation } from "@void/react";
+import { clsx } from "clsx";
 import { useTransition } from "react";
 
+import { DataTable } from "~/client/ui/data-table";
+import type { DataTableColumnDef } from "~/client/ui/data-table";
+import { DataTablePagination } from "~/client/ui/data-table-pagination";
 import type { TeamDetailedInsights } from "~/server/admin/get-team-detailed-insights";
 import { DocumentStatus } from "~/tools/esignature/documents/document-status";
 
@@ -101,7 +100,7 @@ export const TeamInsightsTable = ({
       accessorKey: "title",
       cell: ({ row }) => (
         <Link
-          className={cn(classes.cellLink, classes.maxWidthWide)}
+          className={clsx(classes.cellLink, classes.maxWidthWide)}
           href={`/admin/documents/${row.original.id}`}
           title={row.getValue<string>("title")}
         >
@@ -121,7 +120,7 @@ export const TeamInsightsTable = ({
       accessorKey: "teamName",
       cell: ({ row }) => (
         <span
-          className={cn(classes.cellText, classes.maxWidthNarrow)}
+          className={clsx(classes.cellText, classes.maxWidthNarrow)}
           title={row.getValue<string>("teamName")}
         >
           {row.getValue("teamName")}
@@ -187,14 +186,14 @@ export const TeamInsightsTable = ({
       <Group justify="space-between" mb="lg">
         <Group gap="xs">
           <Button
-            variant={view === "users" ? "default" : "outline"}
+            variant={view === "users" ? "filled" : "default"}
             onClick={() => handleViewChange("users")}
             disabled={isLoading}
           >
             Users
           </Button>
           <Button
-            variant={view === "documents" ? "default" : "outline"}
+            variant={view === "documents" ? "filled" : "default"}
             onClick={() => handleViewChange("documents")}
             disabled={isLoading}
           >

@@ -1,8 +1,10 @@
-import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
-import { Mark } from "@graffiti/ui/primitives/mark";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { ListRow, PlaceholderRows, RowList } from "@graffiti/ui/primitives/row-list";
-import { SkeletonLine } from "@graffiti/ui/primitives/skeletons";
+import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { ListRow } from "@graffiti/ui/ListRow";
+import { Placeholder } from "@graffiti/ui/loading/Placeholder";
+import { SkeletonLine } from "@graffiti/ui/loading/Skeletons";
+import { Mark } from "@graffiti/ui/Mark";
+import { Notice } from "@graffiti/ui/Notice";
+import { RowList } from "@graffiti/ui/RowList";
 import { KeyIcon } from "@phosphor-icons/react";
 import { DateTime } from "luxon";
 
@@ -30,9 +32,12 @@ export const SettingsSecurityPasskeyTable = ({
 
   if (results.length === 0 && isLoading) {
     return (
-      <RowList bordered>
-        <PlaceholderRows rows={3} end={<SkeletonLine width={120} height={30} />} />
-      </RowList>
+      <Placeholder>
+        <RowList
+          bordered
+          placeholder={{ rows: 3, end: <SkeletonLine width={120} height={30} /> }}
+        />
+      </Placeholder>
     );
   }
 

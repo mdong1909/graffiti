@@ -1,26 +1,16 @@
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Avatar, AvatarFallback, AvatarImage } from "@graffiti/ui/primitives/avatar";
-import { Button } from "@graffiti/ui/primitives/button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { useSession } from "@graffiti/ui/providers/session";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Fieldset, Group } from "@mantine/core";
+import { Avatar, Button, Fieldset, Group, Input } from "@mantine/core";
+import { clsx } from "clsx";
 import { useMemo } from "react";
 import { ErrorCode, useDropzone } from "react-dropzone";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
+import { useSession } from "~/client/auth/session";
 import { AVATAR_MAX_BYTES } from "~/shared/avatar";
 
 import { postAccountRoute } from "./account-route";
@@ -123,63 +113,63 @@ export const AvatarImageForm = ({ className, team }: AvatarImageFormProps) => {
   };
 
   return (
-    <Form {...form}>
-      <form
-        className={cn(formClasses.form, className)}
-        // onSubmit={form.handleSubmit(onFormSubmit)}
+    <form
+      className={clsx(formClasses.form, className)}
+      // onSubmit={form.handleSubmit(onFormSubmit)}
+    >
+      <Fieldset
+        variant="unstyled"
+        className={formClasses.stack}
+        disabled={form.formState.isSubmitting}
       >
-        <Fieldset
-          variant="unstyled"
-          className={formClasses.stack}
-          disabled={form.formState.isSubmitting}
-        >
-          <FormField
-            control={form.control}
-            name="file"
-            render={() => (
-              <FormItem>
-                <FormLabel>Avatar</FormLabel>
+        <Controller
+          control={form.control}
+          name="file"
+          render={({ fieldState }) => (
+            <Input.Wrapper
+              label="Avatar"
+              labelElement="div"
+              error={fieldState.error?.message}
+              errorProps={{ mt: 6 }}
+            >
+              <Group gap="xl">
+                <div className={classes.preview}>
+                  <Avatar
+                    size={64}
+                    src={avatarImageId ? formatAvatarUrl(avatarImageId) : null}
+                    classNames={{ root: classes.avatar, placeholder: classes.fallback }}
+                  >
+                    {initials}
+                  </Avatar>
 
-                <FormControl>
-                  <Group gap="xl">
-                    <div className={classes.preview}>
-                      <Avatar className={classes.avatar}>
-                        {avatarImageId && <AvatarImage src={formatAvatarUrl(avatarImageId)} />}
-                        <AvatarFallback className={classes.fallback}>{initials}</AvatarFallback>
-                      </Avatar>
-
-                      {hasAvatarImage && (
-                        <button
-                          type="button"
-                          className={classes.remove}
-                          disabled={form.formState.isSubmitting}
-                          onClick={() => void onFormSubmit({ file: null })}
-                        >
-                          Remove
-                        </button>
-                      )}
-                    </div>
-
-                    <Button
+                  {hasAvatarImage && (
+                    <button
                       type="button"
-                      variant="secondary"
-                      size="sm"
-                      {...getRootProps()}
-                      loading={form.formState.isSubmitting}
+                      className={classes.remove}
                       disabled={form.formState.isSubmitting}
+                      onClick={() => void onFormSubmit({ file: null })}
                     >
-                      Upload Avatar
-                      <input {...getInputProps()} />
-                    </Button>
-                  </Group>
-                </FormControl>
+                      Remove
+                    </button>
+                  )}
+                </div>
 
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </Fieldset>
-      </form>
-    </Form>
+                <Button
+                  type="button"
+                  variant="default"
+                  size="xs"
+                  {...getRootProps()}
+                  loading={form.formState.isSubmitting}
+                  disabled={form.formState.isSubmitting}
+                >
+                  Upload Avatar
+                  <input {...getInputProps()} />
+                </Button>
+              </Group>
+            </Input.Wrapper>
+          )}
+        />
+      </Fieldset>
+    </form>
   );
 };

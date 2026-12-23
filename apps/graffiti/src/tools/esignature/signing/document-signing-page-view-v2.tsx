@@ -1,11 +1,8 @@
 import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/shared/constants/pdf-viewer-i18n.ts";
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { getRemainingFields } from "@graffiti/shared/utils/signing-items.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import { Section } from "@graffiti/ui/primitives/section";
-import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
-import { Stack } from "@mantine/core";
+import { Section } from "@graffiti/ui/Section";
+import { Button, Stack } from "@mantine/core";
 import {
   ArrowLeftIcon,
   CloudArrowDownIcon,
@@ -14,8 +11,11 @@ import {
   SidebarSimpleIcon,
 } from "@phosphor-icons/react";
 import { Link } from "@void/react";
+import { clsx } from "clsx";
 import { useMemo, useRef, useState } from "react";
 import { match } from "ts-pattern";
+
+import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
 
 import { EnvelopeDownloadDialog } from "../documents/envelope-download-dialog";
 import { EnvelopeRendererFileSelector } from "../viewer/envelope-file-selector";
@@ -84,7 +84,7 @@ export const DocumentSigningPageViewV2 = () => {
       <div className={classes.main}>
         {/* Left Section - Step Navigation */}
         <div
-          className={cn(
+          className={clsx(
             "embed--DocumentWidgetContainer",
             classes.sidebar,
             isSidebarCollapsed && classes.sidebarCollapsed,
@@ -93,7 +93,8 @@ export const DocumentSigningPageViewV2 = () => {
           {isSidebarCollapsed && (
             <div className={classes.expandRow}>
               <Button
-                variant="ghost"
+                variant="subtle"
+                color="gray"
                 className={classes.iconButton}
                 aria-label="Expand sidebar"
                 onClick={() => setIsSidebarCollapsed(false)}
@@ -103,7 +104,9 @@ export const DocumentSigningPageViewV2 = () => {
             </div>
           )}
 
-          <div className={cn(classes.sidebarBody, isSidebarCollapsed && classes.sidebarBodyHidden)}>
+          <div
+            className={clsx(classes.sidebarBody, isSidebarCollapsed && classes.sidebarBodyHidden)}
+          >
             <Section
               title={match(recipient.role)
                 .with(RecipientRole.VIEWER, () => <>View Document</>)
@@ -113,7 +116,8 @@ export const DocumentSigningPageViewV2 = () => {
                 .otherwise(() => null)}
               action={
                 <Button
-                  variant="ghost"
+                  variant="subtle"
+                  color="gray"
                   className={classes.iconButton}
                   aria-label="Collapse sidebar"
                   onClick={() => setIsSidebarCollapsed(true)}
@@ -128,18 +132,23 @@ export const DocumentSigningPageViewV2 = () => {
                 required={requiredRecipientFields.length}
               />
 
-              <div className={cn("embed--DocumentWidgetContent", classes.widgetContent)}>
+              <div className={clsx("embed--DocumentWidgetContent", classes.widgetContent)}>
                 <EnvelopeSignerForm />
               </div>
             </Section>
 
-            <Section title="Actions" className={cn("embed--Actions", classes.actions)}>
+            <Section title="Actions" className={clsx("embed--Actions", classes.actions)}>
               <Stack gap={2}>
                 <DocumentSigningAttachmentsPopover
                   envelopeId={envelope.id}
                   token={recipient.token}
                   trigger={
-                    <Button variant="ghost" size="sm" className={classes.actionButton}>
+                    <Button
+                      variant="subtle"
+                      color="gray"
+                      size="xs"
+                      className={classes.actionButton}
+                    >
                       <PaperclipIcon size={16} />
                       Attachments
                     </Button>
@@ -152,7 +161,12 @@ export const DocumentSigningPageViewV2 = () => {
                   envelopeItems={envelope.envelopeItems}
                   token={recipient.token}
                   trigger={
-                    <Button variant="ghost" size="sm" className={classes.actionButton}>
+                    <Button
+                      variant="subtle"
+                      color="gray"
+                      size="xs"
+                      className={classes.actionButton}
+                    >
                       <CloudArrowDownIcon size={16} />
                       Download PDF
                     </Button>
@@ -161,7 +175,13 @@ export const DocumentSigningPageViewV2 = () => {
 
                 <EnvelopeSignerRejectDialog
                   trigger={
-                    <Button variant="ghost" size="sm" className={classes.actionButton} data-danger>
+                    <Button
+                      variant="subtle"
+                      color="gray"
+                      size="xs"
+                      className={classes.actionButton}
+                      data-danger
+                    >
                       <ProhibitIcon size={16} />
                       Reject Document
                     </Button>
@@ -170,19 +190,24 @@ export const DocumentSigningPageViewV2 = () => {
               </Stack>
             </Section>
 
-            <div className={cn("embed--DocumentWidgetFooter", classes.sidebarFooter)}>
-              <Button asChild variant="ghost" size="sm" className={classes.actionButton}>
-                <Link href="/">
-                  <ArrowLeftIcon size={16} />
-                  Return
-                </Link>
+            <div className={clsx("embed--DocumentWidgetFooter", classes.sidebarFooter)}>
+              <Button
+                component={Link}
+                href="/"
+                variant="subtle"
+                color="gray"
+                size="xs"
+                className={classes.actionButton}
+              >
+                <ArrowLeftIcon size={16} />
+                Return
               </Button>
             </div>
           </div>
         </div>
 
         <div
-          className={cn("embed--DocumentContainer", classes.documentContainer)}
+          className={clsx("embed--DocumentContainer", classes.documentContainer)}
           ref={scrollableContainerRef}
         >
           <div className={classes.documentColumn}>
@@ -195,7 +220,7 @@ export const DocumentSigningPageViewV2 = () => {
             )}
 
             {/* Document View */}
-            <div className={cn("embed--DocumentViewer", classes.viewer)}>
+            <div className={clsx("embed--DocumentViewer", classes.viewer)}>
               {currentEnvelopeItem ? (
                 <EnvelopeSigningFieldGroupProvider>
                   <EnvelopePdfViewer

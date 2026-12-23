@@ -4,7 +4,7 @@ How the Graffiti codebase fits together, for people and agents. Commands are in 
 
 ## Overview
 
-Graffiti is a document signing app: people upload PDFs, place fields, send them to recipients, and get back a signed, sealed PDF with an audit trail. It is a pnpm monorepo with one app, `apps/graffiti`, a [Void](https://void.cloud) app that runs on Cloudflare Workers.
+Graffiti is a document signing app: people upload PDFs, place fields, send them to recipients, and get back a signed, sealed PDF with an audit trail. It is a pnpm monorepo. The product is `apps/graffiti`, a [Void](https://void.cloud) app that runs on Cloudflare Workers; `apps/design`, beside it, is where new screens are tried.
 
 ```
 Browser
@@ -38,10 +38,11 @@ Neither the packages nor that server code imports `void/*`, apart from the few a
 
 ### Applications (`apps/`)
 
-| Folder          | Package           | What it is                                                                               |
-| --------------- | ----------------- | ---------------------------------------------------------------------------------------- |
-| `apps/graffiti` | `graffiti`        | The Void app: pages, API routes, middleware, auth, workflows, crons, migrations and seed |
-| `apps/docs`     | `@documenso/docs` | The documentation site (VitePress), inherited from Documenso and not yet rewritten       |
+| Folder          | Package           | What it is                                                                                                                                                                            |
+| --------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/graffiti` | `graffiti`        | The Void app: pages, API routes, middleware, auth, workflows, crons, migrations and seed                                                                                              |
+| `apps/design`   | `design`          | Where screens are tried before they're built, with the shared shell and components and made-up data. Its `/ui` page shows the design system. No database or sign-in, and not deployed |
+| `apps/docs`     | `@documenso/docs` | The documentation site (VitePress), inherited from Documenso and not yet rewritten                                                                                                    |
 
 ### Packages (`packages/`)
 
@@ -50,7 +51,9 @@ Neither the packages nor that server code imports `void/*`, apart from the few a
 | `shared`     | `@graffiti/shared`     | Code that runs everywhere: types, zod schemas, constants, pure functions, the field and content renderers, and `records/` (enums and the rows packages and browser code read)               |
 | `server`     | `@graffiti/server`     | Worker-only code that knows nothing of the tables: crypto, PDF helpers, the CSC signing client, the storage provider, image handling and the job runner                                     |
 | `client`     | `@graffiti/client`     | Browser code that renders nothing: hooks and helpers                                                                                                                                        |
-| `ui`         | `@graffiti/ui`         | Shared components (gravity's Mantine theme, CSS Modules)                                                                                                                                    |
+| `ui`         | `@graffiti/ui`         | Components, one export for each file in `src`, shown at `/ui` in `apps/design`                                                                                                              |
+| `charts`     | `@graffiti/charts`     | Charts, drawn from the same theme                                                                                                                                                           |
+| `shell`      | `@graffiti/shell`      | The frame around every page: header, sidebar, phone tab bar, page layouts, error pages. `apps/graffiti` uses only its page layouts so far. It imports `@void/react` for links               |
 | `email`      | `@graffiti/email`      | React Email templates and `sendMail`, which renders them and calls the injected sender                                                                                                      |
 | `signing`    | `@graffiti/signing`    | PDF signature transports: a local P12 certificate. CSC remote signing lives in `apps/graffiti/src/tools/esignature/signing/csc` and its database-free half in `packages/server/src/signing` |
 | `pdf-canvas` | `@graffiti/pdf-canvas` | A canvas that Konva draws on in the Worker and that writes PDF, for field overlays, certificates and audit logs                                                                             |
@@ -65,6 +68,8 @@ Each package may import only the ones below it, as in gravity. `PACKAGE_IMPORTS`
 | `client`, `email`, `signing` | `shared`                                   |
 | `server`                     | `shared`, `email`, `signing`, `pdf-canvas` |
 | `ui`                         | `client`, `shared`, `assets`               |
+| `charts`                     | `ui`, `shared`                             |
+| `shell`                      | `charts`, `ui`, `client`, `shared`         |
 
 `shared`, `server` and `client` have no build: import a file by its path in `src`, extension and all (`@graffiti/shared/utils/teams.ts`).
 

@@ -1,0 +1,57 @@
+/* A few people by face and name, in the line around them. */
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* The names give way before "and 2 others" does. */
+.words {
+  display: inline-flex;
+  align-items: baseline;
+  min-width: 0;
+  white-space: pre;
+}
+
+.name {
+  flex: 0 1 auto;
+  min-width: 2ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.others {
+  flex: none;
+  font: inherit;
+  color: inherit;
+}
+
+.others:hover {
+  text-decoration: underline;
+}
+
+/* Read out only where the words aren't drawn. */
+.read {
+  display: none;
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+  max-height: min(340px, 60dvh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+@media (max-width: 640px) {
+  .words {
+    display: none;
+  }
+
+  .read {
+    display: inline;
+  }
+}

@@ -1,0 +1,36 @@
+/*
+ * A Mermaid diagram (`DiagramBlock`).
+ * Pele draws with its own variables; these map them onto the Mantine theme, so a diagram follows
+ * the page's colors and scheme.
+ */
+.diagram {
+  --pele-bg: var(--graffiti-code-bg);
+  --pele-fg: var(--mantine-color-text);
+  --pele-muted: var(--mantine-color-dimmed);
+  --pele-line: light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-3));
+  --pele-surface: light-dark(var(--mantine-color-white), var(--mantine-color-dark-6));
+  --pele-surface-alt: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+  --pele-border: light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-4));
+  --pele-accent: var(--mantine-primary-color-filled);
+  --pele-font: var(--mantine-font-family);
+  --pele-font-mono: var(--mantine-font-family-monospace);
+  --pele-radius: 6px;
+  --pele-series-1: light-dark(var(--mantine-color-blue-6), var(--mantine-color-blue-4));
+  --pele-series-2: light-dark(var(--mantine-color-teal-6), var(--mantine-color-teal-4));
+  --pele-series-3: light-dark(var(--mantine-color-orange-6), var(--mantine-color-orange-4));
+  --pele-series-4: light-dark(var(--mantine-color-grape-6), var(--mantine-color-grape-4));
+  --pele-series-5: light-dark(var(--mantine-color-yellow-6), var(--mantine-color-yellow-4));
+  --pele-series-6: light-dark(var(--mantine-color-cyan-6), var(--mantine-color-cyan-4));
+  --pele-series-7: light-dark(var(--mantine-color-pink-6), var(--mantine-color-pink-4));
+  --pele-series-8: light-dark(var(--mantine-color-lime-6), var(--mantine-color-lime-4));
+}
+
+/* The SVG at its own size, with no line box under it. */
+.svg {
+  flex: none;
+  line-height: 0;
+}
+
+.svg > svg {
+  display: block;
+}

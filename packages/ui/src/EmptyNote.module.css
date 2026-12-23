@@ -1,0 +1,4 @@
+/* As a list with no card around it, level with the heading over it on a page about one thing. */
+:global([data-level-lists]) .note:not(:global(.mantine-Paper-root) *) {
+  --graffiti-row-padding-inline: 0px;
+}

@@ -1,0 +1,15 @@
+.detail {
+  margin-inline-start: 6px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 400;
+  /* So it never makes the value's line taller. */
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--mantine-color-dimmed);
+}
+
+/* Under the value's words, past its mark's 20px slot and gap, and close enough to read as its. */
+.detail[data-below] {
+  margin: -4px 0 4px 28px;
+  line-height: 20px;
+}

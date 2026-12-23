@@ -36,8 +36,4 @@
     letter-spacing: 0.1em;
     text-align: center;
   }
-
-  .dimmedLabel {
-    color: var(--mantine-color-dimmed);
-  }
 }

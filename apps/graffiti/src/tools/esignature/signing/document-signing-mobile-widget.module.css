@@ -30,7 +30,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 12px var(--gravity-overlay-padding);
+    padding: 12px var(--graffiti-overlay-padding);
   }
 
   .toggle {
@@ -42,11 +42,11 @@
   }
 
   .progress {
-    padding: 0 var(--gravity-overlay-padding) 12px;
+    padding: 0 var(--graffiti-overlay-padding) 12px;
   }
 
   .body {
-    padding: 16px var(--gravity-overlay-padding);
+    padding: 16px var(--graffiti-overlay-padding);
     border-top: 1px solid var(--mantine-color-default-border);
     animation: slide-in 200ms ease-out;
   }

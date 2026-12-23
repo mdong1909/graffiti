@@ -1,0 +1,205 @@
+/* No specificity, so the app's `className` (hiding it on phones, say) always wins. */
+:where(.root) {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Holds the avatar and anything that hangs from it, like a hint. */
+:where(.avatarSpot) {
+  position: relative;
+  display: inline-flex;
+}
+
+:where(.avatarLink) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: calc(var(--mantine-radius-md) + 2px);
+  text-decoration: none;
+  color: var(--mantine-color-text);
+  transition: transform var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+:where(.avatarLink:focus-visible),
+:where(.caretButton:focus-visible),
+:where(.trigger:focus-visible) {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+:where(.caretButton),
+:where(.trigger) {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--mantine-color-dimmed);
+  cursor: pointer;
+  transition:
+    border-color var(--graffiti-duration-fast) var(--graffiti-ease),
+    color var(--graffiti-duration-fast) var(--graffiti-ease),
+    background-color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+:where(.caretButton) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 28px;
+  padding: 0;
+  border-radius: var(--mantine-radius-md);
+}
+
+/* Without a profile to link to, the avatar and caret are one button. */
+:where(.trigger) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 2px 7px 2px 2px;
+  border-radius: 999px;
+}
+
+:where(.caretButton:hover),
+:where(.caretButton[data-open="true"]),
+:where(.trigger:hover),
+:where(.trigger[data-open="true"]) {
+  color: var(--mantine-color-text);
+  background: var(--mantine-color-default-hover);
+  border-color: var(--mantine-color-default-border);
+}
+
+:where(.caret) {
+  flex: none;
+  transition: transform var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+:where([data-open="true"] > .caret) {
+  transform: rotate(180deg);
+}
+
+/* Your name and email, with an action like Edit profile at the end of the row. */
+:where(.summaryRow) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 6px;
+}
+
+:where(.summary) {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px 8px;
+  border-radius: var(--mantine-radius-md);
+  text-decoration: none;
+  color: inherit;
+  transition: background-color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+:where(a.summary:hover) {
+  background: var(--mantine-color-default-hover);
+}
+
+:where(a.summary:focus-visible) {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+:where(.name),
+:where(.email) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:where(.name) {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+  color: var(--mantine-color-text);
+}
+
+:where(.email) {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+/* In the sidebar, the last row of its foot, as wide as the entries above it. */
+:where(.sidebarRoot) {
+  position: relative;
+  display: flex;
+}
+
+/*
+ * The whole row opens the menu: on the rail, the avatar in the entries' 36px square; open, the
+ * name and email beside it and a caret saying it opens a menu. Tinted, so it reads as you and not
+ * as one more entry.
+ */
+:where(.row) {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-default-hover);
+  color: var(--mantine-color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+:where(.row[data-expanded="true"]) {
+  padding: 6px 10px;
+}
+
+:where(.row:hover),
+:where(.row[data-open="true"]) {
+  background: var(--mantine-color-default-hover);
+}
+
+:where(.row:focus-visible) {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+:where(.rowAvatar) {
+  flex: none;
+  display: inline-flex;
+}
+
+:where(.rowText) {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.rowName),
+:where(.rowEmail) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:where(.rowName) {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+:where(.rowEmail) {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+:where(.rowCaret) {
+  flex: none;
+  opacity: 0.6;
+}

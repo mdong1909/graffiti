@@ -1,0 +1,27 @@
+/* A box for pointers to move in, the height of a short card. */
+.stage {
+  position: relative;
+  height: 96px;
+  overflow: hidden;
+}
+
+/* A pad that drives Tomás's pointer from yours, so the system cursor hides over it. */
+.pad {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 120px;
+  overflow: hidden;
+  border: 1px dashed var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  cursor: none;
+}
+
+/* Shared text: positioned, so other people's marks are drawn against it. */
+.text {
+  position: relative;
+  max-width: 62ch;
+  font-size: var(--mantine-font-size-md);
+  line-height: 1.8;
+}

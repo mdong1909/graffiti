@@ -1,0 +1,385 @@
+/*
+ * The app's theme for @pierre/diffs and @pierre/trees. Both render into a shadow root and read
+ * these `--*-override` variables from their host, so setting them here, from the Mantine
+ * theme, makes code, diffs and file trees match the rest of the app in light and dark mode.
+ * Syntax colors come from the Pierre light and dark themes (`pierre.ts`).
+ */
+.pierre {
+  /*
+   * Diffs: code views and diffs. `--graffiti-code-bg` is the code's background and
+   * `--graffiti-code-header-bg` its headers', gutter and folds': the app's default surface, one
+   * step off the code, darker in dark mode and lighter in light. Both are read inside Pierre's
+   * shadow root by `CODE_CSS` (`pierre.ts`).
+   */
+  --graffiti-code-bg: var(--mantine-color-default-hover);
+  --graffiti-code-header-bg: var(--mantine-color-default);
+  --diffs-font-family: var(--mantine-font-family-monospace);
+  --diffs-header-font-family: var(--mantine-font-family);
+  --diffs-header-font-fallback: var(--mantine-font-family);
+  --diffs-font-size: var(--graffiti-code-font-size);
+  --diffs-line-height: 1.6;
+  --diffs-tab-size: 2;
+  /* Pierre's spacing unit (8px by default), at the `sm` spacing (`GAP` in `codeChrome.ts`). */
+  --diffs-gap-block: 12px;
+  --diffs-gap-inline: 12px;
+  /* The line between the numbers and the code. */
+  --diffs-gap-style: 1px solid var(--mantine-color-default-border);
+  --diffs-bg-context-override: var(--graffiti-code-bg);
+  --diffs-bg-context-gutter-override: var(--graffiti-code-header-bg);
+  --diffs-bg-buffer-override: var(--graffiti-code-bg);
+  --diffs-bg-separator-override: var(--graffiti-code-header-bg);
+  --diffs-fg-number-override: var(--mantine-color-dimmed);
+  --diffs-light: var(--mantine-color-text);
+  --diffs-dark: var(--mantine-color-text);
+  /* Translucent: Pierre draws it over added and removed lines, whose color must show through
+     (findAccentWashes). */
+  --diffs-bg-hover-override: color-mix(
+    in srgb,
+    var(--mantine-primary-color-filled) 8%,
+    transparent
+  );
+  /* Pierre mixes its selection color into each line (75 to 82%), so it needs an opaque one. */
+  --diffs-bg-selection-override: var(--mantine-primary-color-filled);
+  --diffs-bg-selection-number-override: var(--mantine-primary-color-filled);
+  --diffs-addition-color-override: var(--mantine-color-green-filled);
+  --diffs-deletion-color-override: var(--mantine-color-red-filled);
+  --diffs-modified-color-override: var(--mantine-primary-color-filled);
+  /* Room for a 6px scrollbar thumb (Pierre's is 4px, in a 6px track), inside the code's padding. */
+  --diffs-scrollbar-gutter-override: 10px;
+  /* Where Pierre puts Find's slot, which `CodeFindPanel` fills. */
+  --diffs-search-panel-inset-top: 8px;
+  --diffs-search-panel-inset-right: 8px;
+  --diffs-bg-search-match-override: color-mix(
+    in srgb,
+    var(--mantine-color-yellow-filled) 30%,
+    transparent
+  );
+  --diffs-bg-search-match-current-override: color-mix(
+    in srgb,
+    var(--mantine-color-orange-filled) 55%,
+    transparent
+  );
+
+  /* Trees: file trees. */
+  --trees-font-family-override: var(--mantine-font-family);
+  --trees-font-size-override: var(--mantine-font-size-sm);
+  --trees-fg-override: var(--mantine-color-text);
+  --trees-fg-muted-override: var(--mantine-color-dimmed);
+  --trees-bg-override: transparent;
+  --trees-bg-muted-override: var(--mantine-color-default-hover);
+  --trees-border-color-override: var(--mantine-color-default-border);
+  --trees-border-radius-override: var(--mantine-radius-md);
+  --trees-accent-override: var(--mantine-primary-color-filled);
+  --trees-selected-bg-override: var(--graffiti-accent-wash-active);
+  --trees-selected-fg-override: var(--mantine-color-text);
+  --trees-focus-ring-color-override: var(--mantine-primary-color-filled);
+  --trees-search-bg-override: var(--mantine-color-default);
+  --trees-search-fg-override: var(--mantine-color-text);
+  --trees-input-bg-override: var(--mantine-color-default);
+  --trees-indent-guide-bg-override: var(--mantine-color-default-border);
+  --trees-git-added-color-override: var(--mantine-color-green-filled);
+  --trees-git-deleted-color-override: var(--mantine-color-red-filled);
+  --trees-git-modified-color-override: var(--mantine-color-yellow-filled);
+  --trees-status-added-override: var(--mantine-color-green-filled);
+  --trees-status-deleted-override: var(--mantine-color-red-filled);
+  --trees-status-modified-override: var(--mantine-color-yellow-filled);
+}
+
+/*
+ * A code view or diff sits in a bordered, rounded frame like the app's other code blocks. `clip`
+ * rather than `hidden`, so the header and the Show less bar can stick to the screen's edges:
+ * `hidden` would make the frame a scroll container and pin them inside it.
+ */
+.frame {
+  position: relative;
+  overflow: clip;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--graffiti-code-bg);
+}
+
+/*
+ * Chrome (the header, the corner, buttons, the Show all and Show less bars) can't be selected, so
+ * selecting code never picks it up; the code itself stays selectable.
+ */
+.chrome,
+.chrome * {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+/* File paths are content: people copy them, so they stay selectable with the text cursor. */
+.chrome .path {
+  -webkit-user-select: text;
+  user-select: text;
+  cursor: text;
+}
+
+/* Sticky, so Find, Copy and Collapse all stay in reach while a long block scrolls by. */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding-inline: 12px 6px;
+  background: var(--graffiti-code-header-bg);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--mantine-color-dimmed);
+}
+
+.label.path {
+  font-family: var(--mantine-font-family-monospace);
+  color: var(--mantine-color-text);
+}
+
+/*
+ * The language and Copy in the top right of code with no header: centered on the first line
+ * (12px of padding plus half a 19.2px row, less half the 22px buttons), so the language reads
+ * along it, and inset so the last icon ends where the code's padding does.
+ *
+ * They lie over the code while the first line leaves them room. `.firstLine` is as wide as that
+ * line, and the row wraps upward once the two don't fit, so they take a row above the code instead
+ * of covering it. The code moves up by one row's height either way.
+ */
+.corner {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  padding-top: 10.6px;
+  margin-bottom: -32.6px;
+  pointer-events: none;
+}
+
+.firstLine {
+  max-width: 100%;
+  height: 22px;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--graffiti-code-font-size);
+}
+
+.controls {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding-inline: 8px;
+  pointer-events: auto;
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+/*
+ * The bar under long code: sticky to the bottom of the screen while the block runs past it, where
+ * it fades the code out; flat, in the header's color, once the block ends on screen. Show all's
+ * fade over clipped code is the same bar, laid over it.
+ */
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  padding: 7px 8px 8px;
+  border-top: 1px solid var(--mantine-color-default-border);
+  background: var(--graffiti-code-header-bg);
+}
+
+.bar[data-faded] {
+  border-top-color: transparent;
+  background: var(--graffiti-code-bg);
+}
+
+.bar[data-faded]::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 100%;
+  height: 56px;
+  background: linear-gradient(to bottom, transparent, var(--graffiti-code-bg));
+  pointer-events: none;
+}
+
+.bar[data-overlay] {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+}
+
+/* Find, in Pierre's slot over the top right of the code. */
+.find {
+  width: min(400px, calc(100% - 16px));
+  margin: 8px 8px 0 auto;
+  padding: 4px;
+  background: var(--mantine-color-body);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  box-shadow: var(--mantine-shadow-sm);
+  cursor: default;
+}
+
+/*
+ * A Markdown fence: the server's HTML (`codeFences.ts`) until the browser's `<CodeBlock>` has
+ * drawn, laid in the same place so nothing moves when one replaces the other. The block stays
+ * hidden until then, so its empty frame never covers the code.
+ */
+.fence {
+  display: grid;
+}
+
+.fence > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.fence > [data-fence-live]:not([data-drawn]) {
+  visibility: hidden;
+}
+
+.fence:has(> [data-fence-live][data-drawn]) > [data-fence-static] {
+  display: none;
+}
+
+/* The server's long fence: clipped where `<CodeBlock>` clips it, fading out the same way. */
+.clipped {
+  position: relative;
+  overflow: hidden;
+}
+
+.clipped::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 96px;
+  background: linear-gradient(to bottom, transparent, var(--graffiti-code-bg) 70%);
+}
+
+/* The server's code when Pierre couldn't draw it: the type and padding of Pierre's. */
+.fence .plain {
+  margin: 0;
+  padding: 12px;
+  overflow-x: auto;
+  background: none;
+  border-radius: 0;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--graffiti-code-font-size);
+  line-height: 1.6;
+  tab-size: 2;
+  color: var(--mantine-color-text);
+}
+
+.fence .plain code {
+  padding: 0;
+  font-size: inherit;
+  background: none;
+}
+
+/* A title beside a code view's file name, like "Before". */
+.caption {
+  overflow: hidden;
+  font-size: var(--mantine-font-size-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--mantine-color-dimmed);
+  user-select: none;
+}
+
+/*
+ * Code as plain text until Pierre has drawn it (`PlainCode.tsx`), stacked over Pierre's container
+ * in Pierre's layout: its padding above and below, rows at the code size and 1.6, and the gutter
+ * `CODE_CSS` draws.
+ */
+.drawing {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.drawing > * {
+  grid-area: 1 / 1;
+}
+
+.plainCode {
+  position: relative;
+  margin: 0;
+  padding-block: var(--graffiti-plain-gap);
+  overflow: hidden;
+  background: var(--graffiti-code-bg);
+  border-radius: 0;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--graffiti-code-font-size);
+  line-height: 1.6;
+  white-space: pre;
+  color: var(--mantine-color-text);
+}
+
+.plainCode[data-numbers] {
+  background: linear-gradient(
+    to right,
+    var(--graffiti-code-header-bg) calc(var(--graffiti-code-gutter) - 1px),
+    var(--mantine-color-default-border) 0 var(--graffiti-code-gutter),
+    var(--graffiti-code-bg) 0
+  );
+}
+
+.plainCode[data-wrap] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A fold at the very start or end sits against the header or the frame's edge, as in `CODE_CSS`. */
+.plainCode:has(> .plainFold:first-child) {
+  padding-top: 0;
+}
+
+/* Pierre's scrollbar strip stays under a fold at the end. */
+.plainCode:has(> .plainFold:last-child) {
+  padding-bottom: var(--diffs-scrollbar-gutter-override);
+}
+
+.plainRow {
+  display: flex;
+}
+
+.plainNumber {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--graffiti-code-gutter);
+  padding-inline: var(--graffiti-plain-gap) 8px;
+  text-align: right;
+  color: var(--mantine-color-dimmed);
+  user-select: none;
+}
+
+.plainText {
+  min-width: 0;
+  padding-inline: var(--graffiti-plain-gap);
+}
+
+.plainFold {
+  display: block;
+  box-sizing: border-box;
+  height: var(--graffiti-plain-fold);
+  border-block: 1px solid var(--mantine-color-default-border);
+  background: var(--graffiti-code-header-bg);
+}

@@ -1,8 +1,4 @@
 @layer app {
-  .title {
-    padding-bottom: 0.125rem;
-  }
-
   .list {
     margin: 0;
     padding: 0;

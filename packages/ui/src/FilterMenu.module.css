@@ -1,0 +1,89 @@
+.list {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+/* A group's name, like a menu's label. */
+.group {
+  padding: 6px var(--mantine-spacing-sm) 4px;
+  user-select: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 var(--mantine-spacing-sm);
+  min-height: 32px;
+  border-radius: var(--popover-radius, var(--mantine-radius-default));
+}
+
+.row:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.checkbox {
+  align-items: center;
+}
+
+.labelWrapper {
+  min-width: 0;
+}
+
+.row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  user-select: none;
+}
+
+.unavailable {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+.row[data-unavailable] .label > span:first-of-type {
+  color: var(--mantine-color-dimmed);
+}
+
+.only {
+  flex: none;
+  padding: 2px 6px;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  border-radius: var(--mantine-radius-sm);
+  opacity: 0;
+  user-select: none;
+}
+
+.only:hover {
+  color: var(--mantine-color-text);
+}
+
+.row:hover .only,
+.row:focus-within .only,
+.only:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .only {
+    opacity: 1;
+  }
+}
+
+.chip {
+  user-select: none;
+}
+
+.chipLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

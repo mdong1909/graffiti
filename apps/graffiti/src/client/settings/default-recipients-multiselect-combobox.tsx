@@ -1,9 +1,7 @@
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { TDefaultRecipient } from "@graffiti/shared/types/default-recipients.ts";
 import { isRecipientEmailValidForSending } from "@graffiti/shared/utils/recipients.ts";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import { MultiSelect } from "@graffiti/ui/primitives/multiselect";
-import type { Option } from "@graffiti/ui/primitives/multiselect";
+import { ControlNote } from "@graffiti/ui/ControlNote";
 import { Stack, Text } from "@mantine/core";
 import { Suspense, useState } from "react";
 import { useListView, useRequest, useView, useViews } from "react-fate";
@@ -14,6 +12,9 @@ import {
   TeamMembersPageView,
   teamMembersRequest,
 } from "~/client/team/views";
+
+import { RecipientPillsInput } from "./recipient-pills-input";
+import type { RecipientOption } from "./recipient-pills-input";
 
 type DefaultRecipientsMultiSelectComboboxProps = {
   listValues: Array<TDefaultRecipient>;
@@ -94,7 +95,7 @@ const DefaultRecipientsMultiSelect = ({
     label: recipient.name ? `${recipient.name} (${recipient.email})` : recipient.email,
   }));
 
-  const onSelectionChange = (selected: Array<Option>) => {
+  const onSelectionChange = (selected: Array<RecipientOption>) => {
     const invalidEmails = selected.filter(
       (option) => !isRecipientEmailValidForSending({ email: option.value }),
     );
@@ -125,15 +126,12 @@ const DefaultRecipientsMultiSelect = ({
 
   return (
     <Stack gap={6}>
-      <MultiSelect
+      <RecipientPillsInput
         label="Select or add recipients"
         options={options}
         value={value}
         onChange={onSelectionChange}
         placeholder="Select or enter email address"
-        hideClearAllButton
-        hidePlaceholderWhenSelected
-        creatable
         loadingIndicator={
           isLoading ? (
             <Text ta="center" size="sm">

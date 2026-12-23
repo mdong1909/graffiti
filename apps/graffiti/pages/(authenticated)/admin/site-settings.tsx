@@ -1,4 +1,4 @@
-import { Sections } from "@graffiti/ui/primitives/section";
+import { Sections } from "@graffiti/ui/Sections";
 
 import { AdminEmailBlocklistSection } from "~/client/admin/admin-email-blocklist-section";
 import { AdminSiteBannerSection } from "~/client/admin/admin-site-banner-section";

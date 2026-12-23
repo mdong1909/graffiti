@@ -1,26 +1,4 @@
 @layer app {
-  .trigger {
-    flex: 1;
-    width: 100%;
-    max-width: 32rem;
-    height: 2.75rem;
-  }
-
-  .icon {
-    margin-inline-end: 0.5rem;
-  }
-
-  .title {
-    width: 100%;
-    max-width: 100%;
-    white-space: pre-line;
-    overflow-wrap: break-word;
-  }
-
-  .description {
-    margin-top: 1rem;
-  }
-
   .body {
     display: flex;
     flex-direction: column;

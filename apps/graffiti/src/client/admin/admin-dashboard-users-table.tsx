@@ -1,20 +1,8 @@
 import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
-import { DataTable } from "@graffiti/ui/primitives/data-table";
-import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
-import { Input } from "@graffiti/ui/primitives/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@graffiti/ui/primitives/select";
-import { SkeletonLines } from "@graffiti/ui/primitives/skeletons";
-import { Box } from "@mantine/core";
+import { SkeletonLines } from "@graffiti/ui/loading/Skeletons";
+import { Box, Button, Select, TextInput } from "@mantine/core";
 import { CircleNotchIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { Suspense, useDeferredValue, useMemo } from "react";
@@ -30,6 +18,9 @@ import {
   toAdminUsersFilters,
 } from "~/client/admin/users-views";
 import type { TAdminUsersFilters } from "~/client/admin/users-views";
+import { DataTable } from "~/client/ui/data-table";
+import type { DataTableColumnDef } from "~/client/ui/data-table";
+import { DataTablePagination } from "~/client/ui/data-table-pagination";
 import { useUrlFilters } from "~/client/url/use-url-filters";
 
 import classes from "../ui/tables.module.css";
@@ -87,26 +78,31 @@ export const AdminDashboardUsersTable = () => {
   return (
     <div>
       <div className={classes.filterBar}>
-        <Input
+        <TextInput
           type="text"
           placeholder="Search by name or email"
           value={searchParams.query}
           onChange={(e) => onSearchChange(e.target.value)}
         />
 
-        <Select value={searchParams.role ?? ALL_ROLES_VALUE} onValueChange={onRoleChange}>
-          <SelectTrigger className={classes.filterSelect} aria-label="Filter by role">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL_ROLES_VALUE}>All users</SelectItem>
-            {Object.values(TeamMemberRole).map((role) => (
-              <SelectItem key={role} value={role}>
-                {TEAM_MEMBER_ROLE_MAP[role]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Select
+          allowDeselect={false}
+          data={[
+            { value: ALL_ROLES_VALUE, label: "All users" },
+            ...Object.values(TeamMemberRole).map((role) => ({
+              value: role,
+              label: TEAM_MEMBER_ROLE_MAP[role],
+            })),
+          ]}
+          value={searchParams.role ?? ALL_ROLES_VALUE}
+          onChange={(next) => {
+            if (next !== null) {
+              onRoleChange(next);
+            }
+          }}
+          className={classes.filterSelect}
+          aria-label="Filter by role"
+        />
       </div>
 
       <Box pos="relative">
@@ -178,11 +174,13 @@ const AdminUsersResults = ({
         accessorKey: "edit",
         cell: ({ row }) => {
           return (
-            <Button className={classes.editButton} asChild>
-              <Link href={`/admin/users/${row.original.id}`}>
-                <PencilSimpleIcon size={16} className={classes.buttonIcon} />
-                Edit
-              </Link>
+            <Button
+              className={classes.editButton}
+              component={Link}
+              href={`/admin/users/${row.original.id}`}
+            >
+              <PencilSimpleIcon size={16} className={classes.buttonIcon} />
+              Edit
             </Button>
           );
         },

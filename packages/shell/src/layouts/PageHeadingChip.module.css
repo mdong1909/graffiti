@@ -1,0 +1,25 @@
+/* A mark and a name kept on one line, the name cut short rather than wrapped. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.mark {
+  display: inline-flex;
+  flex: none;
+}
+
+.text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Only the name underlines, not its mark. */
+a.chip:hover .text {
+  text-decoration: underline;
+}

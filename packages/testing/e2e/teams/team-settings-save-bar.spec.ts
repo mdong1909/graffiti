@@ -12,7 +12,7 @@ test("[TEAMS]: settings save bar docks at the bottom of the form", async ({ page
     redirectPath: "/settings/general",
   });
 
-  await expect(page.getByLabel("Team Name*")).toBeVisible();
+  await expect(page.getByLabel("Team Name")).toBeVisible();
 
   const saveButton = page.getByRole("button", { name: "Save changes" });
 
@@ -24,21 +24,21 @@ test("[TEAMS]: settings save bar docks at the bottom of the form", async ({ page
 
   // Make a change → Save enables and Undo appears.
   const updatedName = `team-${Date.now()}`;
-  await page.getByLabel("Team Name*").clear();
-  await page.getByLabel("Team Name*").fill(updatedName);
+  await page.getByLabel("Team Name").clear();
+  await page.getByLabel("Team Name").fill(updatedName);
 
   await expect(saveButton).toBeEnabled();
   await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
 
   // Undo → value restored, Save disabled again, Undo gone.
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByLabel("Team Name*")).toHaveValue(team.name);
+  await expect(page.getByLabel("Team Name")).toHaveValue(team.name);
   await expect(saveButton).toBeDisabled();
   await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0);
 
   // Change again → Save → success note, returns to a pristine (disabled) state.
-  await page.getByLabel("Team Name*").clear();
-  await page.getByLabel("Team Name*").fill(updatedName);
+  await page.getByLabel("Team Name").clear();
+  await page.getByLabel("Team Name").fill(updatedName);
   await expect(saveButton).toBeEnabled();
   await saveButton.click();
 

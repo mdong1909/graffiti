@@ -273,7 +273,7 @@ const runEnvelopeItemCrudFlow = async ({
   // Remove first item.
   await getEnvelopeItemRemoveButtons(root).first().click();
 
-  await root.getByRole("button", { name: "Delete" }).click();
+  await root.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
 
   await expect(getEnvelopeItemTitleInputs(root)).toHaveCount(expectedCountAfterUpload - 1);
 

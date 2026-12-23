@@ -5,11 +5,6 @@
     margin-inline: auto;
   }
 
-  .dialogFooter {
-    flex-direction: row;
-    justify-content: flex-end;
-  }
-
   .content {
     display: flex;
     flex-direction: column;

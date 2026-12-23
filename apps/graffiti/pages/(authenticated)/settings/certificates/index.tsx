@@ -1,5 +1,5 @@
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { useFlash } from "@graffiti/client/hooks/use-flash.ts";
+import { ControlNote } from "@graffiti/ui/ControlNote";
 import { Group } from "@mantine/core";
 import { useState } from "react";
 import type { FatePageMode } from "void-fate/react";

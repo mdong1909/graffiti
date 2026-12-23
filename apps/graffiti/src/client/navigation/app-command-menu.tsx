@@ -1,14 +1,7 @@
 import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
 import { SETTINGS_PAGE_SHORTCUT } from "@graffiti/shared/constants/keyboard-shortcuts.ts";
-import { rankBySearch } from "@graffiti/ui/lib/search-match";
-import {
-  SearchDialog,
-  SearchGroup,
-  SearchList,
-  SearchOption,
-} from "@graffiti/ui/primitives/search-list";
-import { SkeletonRows } from "@graffiti/ui/primitives/skeletons";
-import { useSession } from "@graffiti/ui/providers/session";
+import { rankBySearch } from "@graffiti/shared/utils/search-match.ts";
+import { SkeletonRows } from "@graffiti/ui/loading/Skeletons";
 import { VisuallyHidden } from "@mantine/core";
 import {
   ArrowBendDownLeftIcon,
@@ -30,6 +23,8 @@ import { useHotkeys } from "react-hotkeys-hook";
 import { Theme, useTheme } from "remix-themes";
 import { match } from "ts-pattern";
 
+import { useSession } from "~/client/auth/session";
+import { SearchDialog, SearchGroup, SearchList, SearchOption } from "~/client/ui/search-list";
 import { toHref } from "~/client/url/href";
 import { useDocumentSearch } from "~/tools/esignature/documents/use-document-search";
 import { getVisibleTools } from "~/tools/registry";
@@ -447,7 +442,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
                 // so swapping between them doesn't change the height of the
                 // prompt.
                 <div className={classes.loading}>
-                  <SkeletonRows count={3} avatar={34} lines={[180, 120]} spacing="sm" />
+                  <SkeletonRows columns={1} count={3} avatar={34} lines={[180, 120]} spacing="sm" />
                 </div>
               )}
 

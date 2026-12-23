@@ -1,0 +1,24 @@
+:where(.cobrand) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  /* The mark sits as far past the cross as the header's brand puts the cross past the app's mark. */
+  gap: 8px;
+}
+
+:where(.cross) {
+  font-size: 15px;
+  line-height: 1;
+  color: var(--mantine-color-dimmed);
+  /* Part of the pairing, not text: never selected, and no text cursor over it. */
+  cursor: default;
+  user-select: none;
+}
+
+/* The company's mark in its own colors. 18px tall reads the same size as a 20px app mark, which
+   has more air in it. */
+:where(.mark) {
+  display: block;
+  width: auto;
+  height: 18px;
+}

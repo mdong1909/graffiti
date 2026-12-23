@@ -1,0 +1,55 @@
+/* The sparkline's box: where the pointer and focus land, and what the label is placed in. */
+.spark {
+  position: relative;
+  flex: none;
+  touch-action: pan-y;
+  border-radius: var(--mantine-radius-xs);
+  cursor: crosshair;
+}
+
+/* A line given a CSS width fills what its row leaves beside it, like a total. */
+.fill {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The line, inside the box's inset, so the dot at either end isn't cut off. */
+.plot {
+  position: absolute;
+  inset: 4px;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* The active point's crosshair, the plot's full height. */
+.crosshair {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--mantine-color-dimmed);
+  pointer-events: none;
+}
+
+/* The active point's dot, ringed in the card's color so it lifts off the line. */
+.dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  translate: -50% -50%;
+  border: 2px solid var(--mantine-color-body);
+  border-radius: 50%;
+  corner-shape: round;
+  pointer-events: none;
+}
+
+/* A point the label hangs from, at the active point. */
+.anchor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}

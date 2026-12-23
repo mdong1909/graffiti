@@ -24,7 +24,7 @@ test("[TEAMS]: send team email request", async ({ page }) => {
   await page.getByPlaceholder("eg. Legal").fill("test@test.graffiti.test");
   await page.getByPlaceholder("example@example.com").click();
   await page.getByPlaceholder("example@example.com").fill("test@test.graffiti.test");
-  await page.getByRole("button", { name: "Add" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Add" }).click();
 
   await expect(
     page.getByRole("region", { name: "Team email" }).getByText("Awaiting email confirmation"),
@@ -111,7 +111,7 @@ test("[TEAMS]: team email owner removes access", async ({ page }) => {
   });
 
   await page.getByRole("button", { name: "Revoke access" }).click();
-  await page.getByRole("button", { name: "Revoke" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Revoke" }).click();
 
   await expect(page.getByRole("button", { name: "Revoke access" })).toBeHidden();
 });

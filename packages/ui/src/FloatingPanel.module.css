@@ -1,0 +1,89 @@
+/* Docked at the bottom right over the page, below dialogs (200) so one opened from it covers it. */
+.panel {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 190;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--floating-panel-width), calc(100vw - 40px));
+  max-height: calc(100dvh - var(--app-shell-header-height, 56px) - 40px);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--mantine-color-body);
+  /* Floats over the page: a wide soft shadow, and a tight one where it meets it. */
+  box-shadow: var(--mantine-shadow-xl), var(--mantine-shadow-xs);
+  overflow: hidden;
+  /* The opener's side, set as it opens (see FloatingPanel); its own corner without one. */
+  transform-origin: var(--floating-panel-origin, bottom right);
+  animation: var(--graffiti-motion-pop-in);
+}
+
+/* A shadow barely shows on a dark page, so a faint light edge sets the panel apart. */
+:global(:root[data-mantine-color-scheme="dark"]) .panel {
+  border-color: color-mix(in srgb, var(--mantine-color-white) 10%, transparent);
+}
+
+.panel[data-leaving] {
+  pointer-events: none;
+  animation: var(--graffiti-motion-pop-out);
+}
+
+.panel[data-fill] {
+  height: calc(100dvh - var(--app-shell-header-height, 56px) - 40px);
+}
+
+.panel:focus {
+  outline: none;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+/* A phone gets the whole screen, over the tab bar, and still under a dialog opened from it. */
+@media (max-width: 640px) {
+  .panel,
+  .panel[data-fill] {
+    inset: 0;
+    height: auto;
+    width: auto;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+/* One row the panel's leftover height sizes, so the scroller inside it has a height to fill. */
+.body {
+  display: grid;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.body [data-floating-panel-body] {
+  overscroll-behavior: contain;
+}
+
+/*
+ * The header keeps its space under the title as the body scrolls, and draws a line there once it
+ * has scrolled, so what scrolls never runs up against the title.
+ */
+.panel > :first-child {
+  padding-bottom: 12px;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.panel[data-scrolled] > :first-child {
+  border-bottom-color: var(--mantine-color-default-border);
+}
+
+/* On the overlay's inset, as a dialog's body is, the header's space above it. */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px var(--graffiti-overlay-padding) var(--graffiti-overlay-padding);
+}

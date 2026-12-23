@@ -1,0 +1,59 @@
+/*
+ * A request listed away from its thread, on a bordered Paper, quieter than a `RequestCard`,
+ * since a list holds several.
+ */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px var(--graffiti-card-padding);
+}
+
+:where(.top) {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+:where(.text) {
+  flex: 1;
+  min-width: 0;
+}
+
+:where(.path) {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  user-select: none;
+}
+
+:where(.title) {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+:where(.ask) {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+:where(.ask) :where(code) {
+  font-family: var(--mantine-font-family-monospace);
+}
+
+:where(.time) {
+  flex: none;
+  margin-left: auto;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: var(--mantine-color-yellow-text);
+  white-space: nowrap;
+  user-select: none;
+}
+
+:where(.actions) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

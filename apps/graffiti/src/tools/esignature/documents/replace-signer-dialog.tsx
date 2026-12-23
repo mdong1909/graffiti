@@ -1,19 +1,10 @@
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { zEmail } from "@graffiti/shared/utils/zod.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Fieldset, Stack, TextInput } from "@mantine/core";
+import { Button, Fieldset, Stack, TextInput } from "@mantine/core";
+import { UserSwitchIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
 import { Controller, useForm } from "react-hook-form";
@@ -22,11 +13,10 @@ import { z } from "zod";
 
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { useCurrentTeam } from "~/client/team/team-provider";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import { useEnvelopeScreenRefresh } from "./envelope-screen-refresh";
 import { EnvelopeIdView } from "./views";
-
-import classes from "../../../client/ui/dialogs.module.css";
 
 const ZReplaceSignerFormSchema = z.object({
   name: z.string().trim().min(1, { message: "Name is required" }).max(255),
@@ -102,24 +92,34 @@ export const ReplaceSignerDialog = ({ envelopeId, recipient }: ReplaceSignerDial
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        <Button variant="secondary" size="sm" aria-label={`Replace ${signerName}`}>
+    <>
+      <DialogTrigger onOpen={() => onOpenChange(true)}>
+        <Button variant="default" size="xs" aria-label={`Replace ${signerName}`}>
           Replace
         </Button>
       </DialogTrigger>
 
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Replace {signerName}?</DialogTitle>
+      <Dialog
+        opened={open}
+        onClose={() => onOpenChange(false)}
+        icon={UserSwitchIcon}
+        title={`Replace ${signerName}?`}
+        description="Their account is switched off, so they can no longer sign. Someone else can take their place. Their link stops working, and what they filled in is cleared."
+        error={errors.root?.message}
+        onSubmit={form.handleSubmit(onSubmit)}
+        footer={
+          <>
+            <Button type="button" variant="default" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
 
-          <DialogDescription>
-            Their account is switched off, so they can no longer sign. Someone else can take their
-            place. Their link stops working, and what they filled in is cleared.
-          </DialogDescription>
-        </DialogHeader>
-
-        <form onSubmit={form.handleSubmit(onSubmit)}>
+            <Button type="submit" loading={isSubmitting}>
+              Replace signer
+            </Button>
+          </>
+        }
+      >
+        <FormSection>
           <Fieldset variant="unstyled" disabled={isSubmitting}>
             <Stack gap="md">
               <Controller
@@ -149,29 +149,11 @@ export const ReplaceSignerDialog = ({ envelopeId, recipient }: ReplaceSignerDial
                   />
                 )}
               />
-
-              <DialogFooter>
-                {errors.root?.message && (
-                  <div className={classes.grow}>
-                    <ControlNote>{errors.root.message}</ControlNote>
-                  </div>
-                )}
-
-                <DialogClose asChild>
-                  <Button type="button" variant="secondary">
-                    Cancel
-                  </Button>
-                </DialogClose>
-
-                <Button type="submit" loading={isSubmitting}>
-                  Replace signer
-                </Button>
-              </DialogFooter>
             </Stack>
           </Fieldset>
-        </form>
-      </DialogContent>
-    </Dialog>
+        </FormSection>
+      </Dialog>
+    </>
   );
 };
 

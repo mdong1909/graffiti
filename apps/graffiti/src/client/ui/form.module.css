@@ -1,8 +1,4 @@
 @layer app {
-  .fullWidth {
-    width: 100%;
-  }
-
   .noShrink {
     flex-shrink: 0;
   }
@@ -35,15 +31,6 @@
     flex-direction: column;
     gap: 1.5rem;
   }
-
-  .spaceAbove {
-    margin-top: 1rem;
-  }
-
-  .wideDialog.wideDialog {
-    /* Doubled to beat the dialog primitive's own max-width, which sits in the same layer. */
-    max-width: 36rem;
-  }
 }
 
 @layer app {
@@ -60,9 +47,6 @@
 }
 
 @layer app {
-  .dimmed {
-    color: var(--mantine-color-dimmed);
-  }
 }
 
 @layer app {
@@ -71,21 +55,12 @@
     padding: 0.375rem 0.625rem;
     font-size: var(--mantine-font-size-sm);
   }
-
-  .block {
-    display: block;
-  }
 }
 
 @layer app {
   .grow {
     flex: 1;
     min-width: 0;
-  }
-
-  .inlineCenter {
-    display: inline-flex;
-    align-items: center;
   }
 }
 

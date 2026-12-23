@@ -1,0 +1,11 @@
+/node_modules/
+
+# Void's generated files.
+/.void/*
+/dist/
+.wrangler
+.void-wrangler.jsonc
+
+# Vite
+vite.config.*.timestamp*
+/.cloudflare/

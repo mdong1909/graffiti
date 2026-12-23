@@ -1,19 +1,11 @@
 import type { NormalizedFieldWithContext } from "@graffiti/shared/ai/detect-fields/types.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@graffiti/ui/primitives/dialog";
-import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
-import { Label } from "@graffiti/ui/primitives/label";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { Textarea } from "@graffiti/ui/primitives/textarea";
-import { Box, Stack, Text } from "@mantine/core";
-import { CheckIcon, ShieldCheckIcon, TextboxIcon } from "@phosphor-icons/react";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Notice } from "@graffiti/ui/Notice";
+import { Stack, Text, Button, Textarea } from "@mantine/core";
+import { CheckIcon, ShieldCheckIcon, SparkleIcon, TextboxIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { AnimatedDocumentScanner } from "./animated-document-scanner";
@@ -32,6 +24,21 @@ type AiFieldDetectionDialogProps = {
   envelopeId: string;
   envelopeItems: Array<{ id: string; envelopeId: string }>;
   teamId: number;
+};
+
+const TITLES: Record<DialogState, string> = {
+  PROMPT: "Detect fields",
+  PROCESSING: "Detecting fields",
+  REVIEW: "Detected fields",
+  ERROR: "Detection failed",
+  RATE_LIMITED: "Too many requests",
+};
+
+const DISMISS_LABELS: Record<Exclude<DialogState, "PROCESSING">, string> = {
+  PROMPT: "Skip",
+  REVIEW: "Cancel",
+  ERROR: "Close",
+  RATE_LIMITED: "Close",
 };
 
 const PROCESSING_MESSAGES = [
@@ -160,192 +167,149 @@ export const AiFieldDetectionDialog = ({
   }, [state]);
 
   return (
-    <Dialog open={open}>
-      <DialogContent hideClose={true}>
-        {state === "PROMPT" && (
+    <Dialog
+      opened={open}
+      onClose={() => state !== "PROCESSING" && onClose()}
+      icon={SparkleIcon}
+      title={TITLES[state]}
+      footer={
+        state !== "PROCESSING" && (
           <>
-            <DialogHeader>
-              <DialogTitle>Detect fields</DialogTitle>
-            </DialogHeader>
+            <Button type="button" variant="default" onClick={onClose}>
+              {DISMISS_LABELS[state]}
+            </Button>
 
-            <Stack gap="md">
-              <Text c="dimmed" size="sm">
-                We'll scan your document to find form fields like signature lines, text inputs,
-                checkboxes, and more. Detected fields will be suggested for you to review.
-              </Text>
-
-              <Notice tone="neutral" icon={ShieldCheckIcon}>
-                Your document is processed securely using AI services that don't retain your data.
-              </Notice>
-
-              <Stack gap={6}>
-                <Label htmlFor="context">Context</Label>
-                <Textarea
-                  id="context"
-                  placeholder="David is the Employee, Lucas is the Manager"
-                  value={context}
-                  onChange={(e) => setContext(e.target.value)}
-                  rows={2}
-                  className={classes.noResize}
-                />
-                <Text c="dimmed" size="xs">
-                  Help the AI assign fields to the right recipients.
-                </Text>
-              </Stack>
-            </Stack>
-
-            <DialogFooter>
-              <Button type="button" variant="ghost" onClick={onClose}>
-                Skip
-              </Button>
+            {state === "PROMPT" && (
               <Button type="button" onClick={onDetectClick}>
                 Detect
               </Button>
-            </DialogFooter>
+            )}
+
+            {state === "REVIEW" && detectedFields.length > 0 && (
+              <Button type="button" leftSection={<CheckIcon size={16} />} onClick={onAddFields}>
+                Add fields
+              </Button>
+            )}
+
+            {(state === "ERROR" || state === "RATE_LIMITED") && (
+              <Button type="button" onClick={onDetectClick}>
+                Try again
+              </Button>
+            )}
           </>
+        )
+      }
+    >
+      <FormSection>
+        {state === "PROMPT" && (
+          <Stack gap="md">
+            <Text c="dimmed" size="sm">
+              We'll scan your document to find form fields like signature lines, text inputs,
+              checkboxes, and more. Detected fields will be suggested for you to review.
+            </Text>
+
+            <Notice tone="neutral" icon={ShieldCheckIcon}>
+              Your document is processed securely using AI services that don't retain your data.
+            </Notice>
+
+            <Textarea
+              id="context"
+              label="Context"
+              description="Help the AI assign fields to the right recipients."
+              inputWrapperOrder={["label", "input", "description", "error"]}
+              placeholder="David is the Employee, Lucas is the Manager"
+              value={context}
+              onChange={(e) => setContext(e.target.value)}
+              rows={2}
+              classNames={{ input: classes.noResize }}
+            />
+          </Stack>
         )}
 
         {state === "PROCESSING" && (
-          <>
-            <DialogHeader>
-              <DialogTitle>Detecting fields</DialogTitle>
-            </DialogHeader>
+          <div className={classes.processing}>
+            <AnimatedDocumentScanner />
 
-            <div className={classes.processing}>
-              <AnimatedDocumentScanner />
+            <Text c="dimmed" mt="xl">
+              {PROCESSING_MESSAGES[messageIndex]}
+            </Text>
 
-              <Text c="dimmed" mt="xl">
-                {PROCESSING_MESSAGES[messageIndex]}
+            {progress && (
+              <Text c="dimmed" size="xs" opacity={0.6} mt="xs">
+                Page {progress.pagesProcessed} of {progress.totalPages} - {progress.fieldsDetected}{" "}
+                {progress.fieldsDetected === 1 ? "field" : "fields"} found
               </Text>
+            )}
 
-              {progress && (
-                <Text c="dimmed" size="xs" opacity={0.6} mt="xs">
-                  Page {progress.pagesProcessed} of {progress.totalPages} -{" "}
-                  {progress.fieldsDetected} {progress.fieldsDetected === 1 ? "field" : "fields"}{" "}
-                  found
-                </Text>
-              )}
+            <Text c="dimmed" size="xs" opacity={0.6} mt="xs" ta="center" maw="40ch">
+              This can take a minute or two depending on the size of your document.
+            </Text>
 
-              <Text c="dimmed" size="xs" opacity={0.6} mt="xs" ta="center" maw="40ch">
-                This can take a minute or two depending on the size of your document.
-              </Text>
-
-              <div className={classes.dots}>
-                {PROCESSING_MESSAGES.map((_, index) => (
-                  <div
-                    key={index}
-                    className={classes.dot}
-                    data-active={index === messageIndex || undefined}
-                  />
-                ))}
-              </div>
+            <div className={classes.dots}>
+              {PROCESSING_MESSAGES.map((_, index) => (
+                <div
+                  key={index}
+                  className={classes.dot}
+                  data-active={index === messageIndex || undefined}
+                />
+              ))}
             </div>
-          </>
+          </div>
         )}
 
         {state === "REVIEW" && (
-          <>
-            <DialogHeader>
-              <DialogTitle>Detected fields</DialogTitle>
-            </DialogHeader>
+          <div className={classes.results}>
+            {detectedFields.length === 0 ? (
+              <EmptyNote icon={TextboxIcon} bordered>
+                No fields were detected in your document. You can add fields manually in the editor.
+              </EmptyNote>
+            ) : (
+              <>
+                <Text c="dimmed" size="sm">
+                  {detectedFields.length === 1
+                    ? `We found ${detectedFields.length} field in your document.`
+                    : `We found ${detectedFields.length} fields in your document.`}
+                </Text>
 
-            <div className={classes.results}>
-              {detectedFields.length === 0 ? (
-                <EmptyNote icon={TextboxIcon} bordered>
-                  No fields were detected in your document. You can add fields manually in the
-                  editor.
-                </EmptyNote>
-              ) : (
-                <>
-                  <Text c="dimmed" size="sm">
-                    {detectedFields.length === 1
-                      ? `We found ${detectedFields.length} field in your document.`
-                      : `We found ${detectedFields.length} fields in your document.`}
-                  </Text>
-
-                  <ul className={classes.resultList}>
-                    {fieldCountsByType.map(([type, count]) => (
-                      <li key={type} className={classes.resultItem}>
-                        <Text span size="sm">
-                          {FIELD_TYPE_LABELS[type] || type}
-                        </Text>
-                        <Text span size="sm" fw={500} c="dimmed">
-                          {count}
-                        </Text>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </div>
-
-            <DialogFooter>
-              <Button type="button" variant="ghost" onClick={onClose}>
-                Cancel
-              </Button>
-
-              {detectedFields.length > 0 && (
-                <Button type="button" onClick={onAddFields}>
-                  <CheckIcon size={16} />
-                  Add fields
-                </Button>
-              )}
-            </DialogFooter>
-          </>
+                <ul className={classes.resultList}>
+                  {fieldCountsByType.map(([type, count]) => (
+                    <li key={type} className={classes.resultItem}>
+                      <Text span size="sm">
+                        {FIELD_TYPE_LABELS[type] || type}
+                      </Text>
+                      <Text span size="sm" fw={500} c="dimmed">
+                        {count}
+                      </Text>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
         )}
 
         {state === "ERROR" && (
-          <>
-            <DialogHeader>
-              <DialogTitle>Detection failed</DialogTitle>
-            </DialogHeader>
+          <div>
+            <Text c="dimmed" size="sm">
+              Something went wrong while detecting fields.
+            </Text>
 
-            <Box py="md">
-              <Text c="dimmed" size="sm">
-                Something went wrong while detecting fields.
+            {error && (
+              <Text c="red" size="sm" mt="xs">
+                {error}
               </Text>
-
-              {error && (
-                <Text c="red" size="sm" mt="xs">
-                  {error}
-                </Text>
-              )}
-            </Box>
-
-            <DialogFooter>
-              <Button type="button" variant="ghost" onClick={onClose}>
-                Close
-              </Button>
-              <Button type="button" onClick={onDetectClick}>
-                Try again
-              </Button>
-            </DialogFooter>
-          </>
+            )}
+          </div>
         )}
 
         {state === "RATE_LIMITED" && (
-          <>
-            <DialogHeader>
-              <DialogTitle>Too many requests</DialogTitle>
-            </DialogHeader>
-
-            <Box py="md">
-              <Text c="dimmed" size="sm">
-                You've made too many detection requests. Please wait a minute before trying again.
-              </Text>
-            </Box>
-
-            <DialogFooter>
-              <Button type="button" variant="ghost" onClick={onClose}>
-                Close
-              </Button>
-              <Button type="button" onClick={onDetectClick}>
-                Try again
-              </Button>
-            </DialogFooter>
-          </>
+          <div>
+            <Text c="dimmed" size="sm">
+              You've made too many detection requests. Please wait a minute before trying again.
+            </Text>
+          </div>
         )}
-      </DialogContent>
+      </FormSection>
     </Dialog>
   );
 };

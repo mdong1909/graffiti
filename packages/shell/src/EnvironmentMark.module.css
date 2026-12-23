@@ -1,0 +1,28 @@
+/* On the bottom right corner of the app's mark, which names itself `--graffiti-logomark`, away from
+   the top right, where unread dots go. Clicks go to the mark. */
+.mark {
+  position: absolute;
+  position-anchor: --graffiti-logomark;
+  /* Clear of the divider AppHeader draws after the mark. */
+  right: calc(anchor(right) - 2px);
+  bottom: calc(anchor(bottom) - 4px);
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  corner-shape: round;
+  color: var(--mantine-color-white);
+  /* Keeps it off a mark of its own color, like Bastion's purple tower. */
+  box-shadow: 0 0 0 1.5px var(--mantine-color-body);
+  pointer-events: none;
+}
+
+.mark[data-environment="demo"] {
+  background: var(--mantine-color-plum-filled);
+}
+
+/* Orange, as a development build's menu bar icon and favicon are (docs/desktop.md). */
+.mark[data-environment="development"] {
+  background: var(--mantine-color-orange-6);
+}

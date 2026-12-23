@@ -1,0 +1,35 @@
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* A grid of a set number across, with the same gap across and down. */
+.swatches[data-grid] {
+  display: grid;
+  grid-template-columns: repeat(var(--swatch-columns), var(--swatch-size));
+  gap: 8px;
+}
+
+.swatch {
+  corner-shape: round;
+  cursor: pointer;
+  color: var(--mantine-color-white);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mantine-color-text) 15%, transparent);
+}
+
+/* A choice that isn't a color takes the accent for its check, and an empty one an outline. */
+.swatch[data-default] {
+  color: var(--mantine-primary-color-filled);
+}
+
+.swatch[data-empty] {
+  color: var(--mantine-color-dimmed);
+  border: 1px dashed var(--graffiti-color-control-border);
+  box-shadow: none;
+}
+
+.swatch:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}

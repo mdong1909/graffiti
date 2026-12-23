@@ -1,0 +1,13 @@
+/* "You both report up to Ada Lovelace" is a sentence with a name in it: with no room it takes a
+   second line, since cutting it off would lose the name. */
+.root {
+  height: auto;
+  min-height: var(--badge-height);
+}
+
+.root :global(.mantine-Badge-label) {
+  line-height: calc(var(--badge-height) - 2px);
+  text-align: start;
+  text-wrap: balance;
+  white-space: normal;
+}

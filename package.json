@@ -9,6 +9,7 @@
     "dx:up": "docker compose -f docker/development/compose.yml up -d",
     "dx:down": "docker compose -f docker/development/compose.yml down",
     "dev": "vp run --filter graffiti dev",
+    "dev:design": "vp run --filter design dev",
     "dev:docs": "vp run --filter ./apps/docs dev",
     "build": "vp run -r build",
     "test": "vp run -r test",

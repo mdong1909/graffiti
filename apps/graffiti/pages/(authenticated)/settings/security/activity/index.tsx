@@ -1,4 +1,5 @@
-import { Section, Sections } from "@graffiti/ui/primitives/section";
+import { Section } from "@graffiti/ui/Section";
+import { Sections } from "@graffiti/ui/Sections";
 
 import { SettingsSecurityActivityTable } from "../../../../../src/client/account/settings-security-activity-table";
 import { AppFatePage } from "../../../../../src/client/fate/app-fate-page";

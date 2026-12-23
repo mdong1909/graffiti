@@ -1,7 +1,6 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import { Text } from "@mantine/core";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Text, Button } from "@mantine/core";
 import { Link } from "@void/react";
 import { useState } from "react";
 
@@ -16,8 +15,8 @@ export default function VerifyTeamEmailPage(data: Props) {
       <AuthMessage
         title="Invalid link"
         action={
-          <Button asChild>
-            <Link href="/">Return</Link>
+          <Button component={Link} href="/">
+            Return
           </Button>
         }
       >
@@ -33,8 +32,8 @@ export default function VerifyTeamEmailPage(data: Props) {
       <AuthMessage
         title="Team email already verified!"
         action={
-          <Button asChild>
-            <Link href="/">Continue</Link>
+          <Button component={Link} href="/">
+            Continue
           </Button>
         }
       >
@@ -99,8 +98,8 @@ const PendingTeamEmailVerification = ({
       <AuthMessage
         title="Team email verified!"
         action={
-          <Button asChild>
-            <Link href="/">Continue</Link>
+          <Button component={Link} href="/">
+            Continue
           </Button>
         }
       >

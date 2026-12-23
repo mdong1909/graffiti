@@ -84,7 +84,7 @@ import { db } from "@db/client";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { DocumentStatus, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { Envelope, Recipient } from "@graffiti/shared/records/rows.ts";
-import { Button } from "@graffiti/ui/primitives/button";
+import { Notice } from "@graffiti/ui/Notice";
 // 2. Third-party library imports (alphabetically)
 import { zodResolver } from "@hookform/resolvers/zod";
 // 1. React imports
@@ -102,8 +102,8 @@ import type { FindResultResponse } from "./types";
 // ✅ Destructure specific exports
 // ✅ Use type imports for types
 import type { Envelope } from "@graffiti/shared/records/rows.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { Input } from "@graffiti/ui/primitives/input";
+import { Notice } from "@graffiti/ui/Notice";
+import { Button } from "@mantine/core";
 ```
 
 ---

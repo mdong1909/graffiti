@@ -1,0 +1,13 @@
+/* Each scene of a `SceneSwap`: the incoming arrives just after the outgoing starts to leave. */
+.scene[data-scene="in"] {
+  animation: var(--graffiti-motion-scene-in);
+}
+
+.scene[data-scene="out"] {
+  animation: var(--graffiti-motion-scene-out);
+  pointer-events: none;
+}
+
+.scene[data-following] {
+  animation-delay: var(--graffiti-duration-fast);
+}

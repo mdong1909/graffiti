@@ -6,7 +6,7 @@
  */
 
 import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
-import { cn } from "@graffiti/ui/lib/utils";
+import { clsx } from "clsx";
 import { lazy, Suspense } from "react";
 
 import type { PDFViewerProps } from "./pdf-viewer";
@@ -20,7 +20,7 @@ export default function PDFViewerLazy(props: PDFViewerProps) {
   const isClient = useIsMounted();
 
   const fallback = (
-    <div className={cn(classes.root, props.className)}>
+    <div className={clsx(classes.root, props.className)}>
       <PdfViewerLoadingState />
     </div>
   );

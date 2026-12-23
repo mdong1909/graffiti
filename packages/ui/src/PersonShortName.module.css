@@ -1,0 +1,21 @@
+/* A face and a first name as one piece on the line, cut short rather than wrapped. */
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: bottom;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Inside a link, only the name underlines, not the initials in the face. */
+:where(a):hover .name {
+  text-decoration: underline;
+}

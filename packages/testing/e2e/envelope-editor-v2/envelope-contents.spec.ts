@@ -243,9 +243,7 @@ const ACTION_BAR_VALUES = {
 const setActionBarColor = async (root: Page, title: string, hex: string) => {
   await getContentActionButton(root, title).click();
 
-  const hexInput = root
-    .locator('[role="dialog"] input, [data-radix-popper-content-wrapper] input')
-    .last();
+  const hexInput = root.locator('[role="dialog"] input').last();
 
   await expect(hexInput).toBeVisible();
   await hexInput.fill(hex.replace("#", ""));
@@ -274,8 +272,8 @@ const runActionBarStylesFlow = async (surface: TEnvelopeEditorSurface) => {
   await root.keyboard.press("Escape");
 
   // The sidebar reflects the bar's changes.
-  await expect(root.getByText(ACTION_BAR_VALUES.textColor.toUpperCase())).toBeVisible();
-  await expect(root.getByTestId("field-form-textAlign")).toContainText("Right");
+  await expect(root.getByTestId("content-form-color")).toHaveValue(ACTION_BAR_VALUES.textColor);
+  await expect(root.getByTestId("field-form-textAlign")).toHaveValue("Right");
 
   await placeContentOnPdf(root, "Rectangle", { x: 150, y: 400 });
   await expect(getContentActionButton(root, "Border color")).toBeVisible();

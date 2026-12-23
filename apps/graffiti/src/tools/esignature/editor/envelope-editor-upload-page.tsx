@@ -2,21 +2,10 @@ import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
 import { nanoid } from "@graffiti/shared/id.ts";
 import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { buildDropzoneRejectionDescription } from "@graffiti/ui/lib/handle-dropzone-rejection";
-import { Button } from "@graffiti/ui/primitives/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@graffiti/ui/primitives/card";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import { DocumentDropzone } from "@graffiti/ui/primitives/document-dropzone";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
-import type { DropResult } from "@hello-pangea/dnd";
+import { ControlNote } from "@graffiti/ui/ControlNote";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
-import { Box, Loader, Text } from "@mantine/core";
+import type { DropResult } from "@hello-pangea/dnd";
+import { Box, Button, Loader, Paper, Stack, Text, Title } from "@mantine/core";
 import { DotsSixVerticalIcon, FileXIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { useMemo, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
@@ -24,9 +13,12 @@ import type { FileRejection } from "react-dropzone";
 
 import { useCspNonce } from "~/client/nonce";
 import { useCurrentTeam } from "~/client/team/team-provider";
+import { DocumentDropzone } from "~/tools/esignature/documents/document-dropzone";
+import { buildDropzoneRejectionDescription } from "~/tools/esignature/documents/handle-dropzone-rejection";
 
 import { replaceEnvelopeItemPdf, uploadEnvelopeItems } from "../documents/envelope-files";
 import { usePendingAction } from "../documents/use-pending-action";
+import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 import { EnvelopeEditorRecipientForm } from "./envelope-editor-recipient-form";
 import { EnvelopeItemTitleInput } from "./envelope-editor-title-input";
 import { EnvelopeItemDeleteDialog } from "./envelope-item-delete-dialog";
@@ -271,176 +263,180 @@ export const EnvelopeEditorUploadPage = () => {
     <div className={classes.root}>
       <input {...getReplaceInputProps()} />
 
-      <Card backdropBlur={false} className={classes.card}>
-        <CardHeader className={classes.cardHeader}>
-          <CardTitle>Documents</CardTitle>
-          <CardDescription>Add and configure multiple documents</CardDescription>
-        </CardHeader>
+      <Paper withBorder radius="lg" className={classes.card}>
+        <Stack gap={6} mb="sm">
+          <Title order={3} size="h4">
+            Documents
+          </Title>
+          <Text size="sm" c="dimmed">
+            Add and configure multiple documents
+          </Text>
+        </Stack>
 
-        <CardContent>
-          {uploadConfig?.allowUpload && (
-            <DocumentDropzone
-              data-testid="envelope-item-dropzone"
-              onDrop={onFileDrop}
-              allowMultiple
-              className={classes.dropzone}
-              onDropRejected={onFileDropRejected}
-            />
-          )}
+        {uploadConfig?.allowUpload && (
+          <DocumentDropzone
+            data-testid="envelope-item-dropzone"
+            onDrop={onFileDrop}
+            allowMultiple
+            className={classes.dropzone}
+            onDropRejected={onFileDropRejected}
+          />
+        )}
 
-          {dropError && (
-            <Box mb="sm">
-              <ControlNote>{dropError}</ControlNote>
-            </Box>
-          )}
+        {dropError && (
+          <Box mb="sm">
+            <ControlNote>{dropError}</ControlNote>
+          </Box>
+        )}
 
-          {/* Uploaded Files List */}
-          <div className={classes.files}>
-            <DragDropContext nonce={cspNonce} onDragEnd={onDragEnd}>
-              <Droppable droppableId="files">
-                {(provided) => (
-                  <div
-                    data-testid="envelope-items-list"
-                    {...provided.droppableProps}
-                    ref={provided.innerRef}
-                    className={classes.fileList}
-                  >
-                    {localFiles.map((localFile, index) => (
-                      <Draggable
-                        key={localFile.id}
-                        isDragDisabled={
-                          isCreatingEnvelopeItems ||
-                          localFile.envelopeItemId === null ||
-                          localFile.isReplacing ||
-                          !uploadConfig?.allowConfigureOrder
-                        }
-                        draggableId={localFile.id}
-                        index={index}
-                      >
-                        {(provided, snapshot) => (
-                          <div
-                            data-testid={`envelope-item-row-${localFile.id}`}
-                            ref={provided.innerRef}
-                            {...provided.draggableProps}
-                            style={provided.draggableProps.style}
-                            data-dragging={snapshot.isDragging || undefined}
-                            className={classes.file}
-                          >
-                            <div className={classes.fileStart}>
-                              {uploadConfig?.allowConfigureOrder && (
-                                <div
-                                  {...provided.dragHandleProps}
-                                  data-testid={`envelope-item-drag-handle-${localFile.id}`}
-                                  className={classes.dragHandle}
-                                >
-                                  <DotsSixVerticalIcon className={classes.dragIcon} size={20} />
-                                </div>
-                              )}
-
-                              <div className={classes.fileText}>
-                                {localFile.envelopeItemId !== null ? (
-                                  <EnvelopeItemTitleInput
-                                    disabled={
-                                      !uploadConfig?.allowConfigureTitle || localFile.isReplacing
-                                    }
-                                    value={localFile.title}
-                                    dataTestId={`envelope-item-title-input-${localFile.id}`}
-                                    placeholder="Document Title"
-                                    onChange={(title) => {
-                                      if (!localFile.envelopeItemId) {
-                                        return;
-                                      }
-
-                                      updateEnvelopeItems([
-                                        { envelopeItemId: localFile.envelopeItemId, title },
-                                      ]);
-                                    }}
-                                  />
-                                ) : (
-                                  <Text size="sm" fw={500}>
-                                    {localFile.title}
-                                  </Text>
-                                )}
-
-                                <div className={classes.fileStatus}>
-                                  {localFile.isUploading ? (
-                                    <>Uploading</>
-                                  ) : localFile.isError ? (
-                                    <>Something went wrong while uploading this file</>
-                                  ) : null}
-                                </div>
-
-                                {localFile.envelopeItemId !== null &&
-                                  replaceFailedItemIds.includes(localFile.envelopeItemId) && (
-                                    <ControlNote>
-                                      Something went wrong while replacing the PDF
-                                    </ControlNote>
-                                  )}
+        {/* Uploaded Files List */}
+        <div className={classes.files}>
+          <DragDropContext nonce={cspNonce} onDragEnd={onDragEnd}>
+            <Droppable droppableId="files">
+              {(provided) => (
+                <div
+                  data-testid="envelope-items-list"
+                  {...provided.droppableProps}
+                  ref={provided.innerRef}
+                  className={classes.fileList}
+                >
+                  {localFiles.map((localFile, index) => (
+                    <Draggable
+                      key={localFile.id}
+                      isDragDisabled={
+                        isCreatingEnvelopeItems ||
+                        localFile.envelopeItemId === null ||
+                        localFile.isReplacing ||
+                        !uploadConfig?.allowConfigureOrder
+                      }
+                      draggableId={localFile.id}
+                      index={index}
+                    >
+                      {(provided, snapshot) => (
+                        <div
+                          data-testid={`envelope-item-row-${localFile.id}`}
+                          ref={provided.innerRef}
+                          {...provided.draggableProps}
+                          style={provided.draggableProps.style}
+                          data-dragging={snapshot.isDragging || undefined}
+                          className={classes.file}
+                        >
+                          <div className={classes.fileStart}>
+                            {uploadConfig?.allowConfigureOrder && (
+                              <div
+                                {...provided.dragHandleProps}
+                                data-testid={`envelope-item-drag-handle-${localFile.id}`}
+                                className={classes.dragHandle}
+                              >
+                                <DotsSixVerticalIcon className={classes.dragIcon} size={20} />
                               </div>
-                            </div>
-                            <div className={classes.fileEnd}>
-                              {localFile.isUploading && (
-                                <div className={classes.statusIcon}>
-                                  <Loader size={16} color="gray" />
-                                </div>
-                              )}
+                            )}
 
-                              {localFile.isError && (
-                                <div className={classes.statusIcon}>
-                                  <FileXIcon className={classes.errorIcon} size={16} />
-                                </div>
-                              )}
-
-                              {localFile.envelopeItemId && uploadConfig?.allowReplace && (
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  data-testid={`envelope-item-replace-button-${localFile.id}`}
-                                  disabled={localFile.isReplacing || localFile.isUploading}
-                                  onClick={() => {
-                                    replacingItemIdRef.current = localFile.envelopeItemId;
-                                    openReplaceFilePicker();
-                                  }}
-                                >
-                                  {localFile.isReplacing ? (
-                                    <Loader size={16} color="gray" />
-                                  ) : (
-                                    <PencilSimpleIcon size={16} />
-                                  )}
-                                </Button>
-                              )}
-
-                              {localFile.envelopeItemId && uploadConfig?.allowDelete && (
-                                <EnvelopeItemDeleteDialog
-                                  envelopeId={envelope.id}
-                                  envelopeItemId={localFile.envelopeItemId}
-                                  envelopeItemTitle={localFile.title}
-                                  onDelete={onFileDelete}
-                                  trigger={
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      data-testid={`envelope-item-remove-button-${localFile.id}`}
-                                      disabled={localFile.isReplacing || localFile.isUploading}
-                                    >
-                                      <XIcon size={16} />
-                                    </Button>
+                            <div className={classes.fileText}>
+                              {localFile.envelopeItemId !== null ? (
+                                <EnvelopeItemTitleInput
+                                  disabled={
+                                    !uploadConfig?.allowConfigureTitle || localFile.isReplacing
                                   }
+                                  value={localFile.title}
+                                  dataTestId={`envelope-item-title-input-${localFile.id}`}
+                                  placeholder="Document Title"
+                                  onChange={(title) => {
+                                    if (!localFile.envelopeItemId) {
+                                      return;
+                                    }
+
+                                    updateEnvelopeItems([
+                                      { envelopeItemId: localFile.envelopeItemId, title },
+                                    ]);
+                                  }}
                                 />
+                              ) : (
+                                <Text size="sm" fw={500}>
+                                  {localFile.title}
+                                </Text>
                               )}
+
+                              <div className={classes.fileStatus}>
+                                {localFile.isUploading ? (
+                                  <>Uploading</>
+                                ) : localFile.isError ? (
+                                  <>Something went wrong while uploading this file</>
+                                ) : null}
+                              </div>
+
+                              {localFile.envelopeItemId !== null &&
+                                replaceFailedItemIds.includes(localFile.envelopeItemId) && (
+                                  <ControlNote>
+                                    Something went wrong while replacing the PDF
+                                  </ControlNote>
+                                )}
                             </div>
                           </div>
-                        )}
-                      </Draggable>
-                    ))}
-                    {provided.placeholder}
-                  </div>
-                )}
-              </Droppable>
-            </DragDropContext>
-          </div>
-        </CardContent>
-      </Card>
+                          <div className={classes.fileEnd}>
+                            {localFile.isUploading && (
+                              <div className={classes.statusIcon}>
+                                <Loader size={16} color="gray" />
+                              </div>
+                            )}
+
+                            {localFile.isError && (
+                              <div className={classes.statusIcon}>
+                                <FileXIcon className={classes.errorIcon} size={16} />
+                              </div>
+                            )}
+
+                            {localFile.envelopeItemId && uploadConfig?.allowReplace && (
+                              <Button
+                                variant="subtle"
+                                color="gray"
+                                size="xs"
+                                data-testid={`envelope-item-replace-button-${localFile.id}`}
+                                disabled={localFile.isReplacing || localFile.isUploading}
+                                onClick={() => {
+                                  replacingItemIdRef.current = localFile.envelopeItemId;
+                                  openReplaceFilePicker();
+                                }}
+                              >
+                                {localFile.isReplacing ? (
+                                  <Loader size={16} color="gray" />
+                                ) : (
+                                  <PencilSimpleIcon size={16} />
+                                )}
+                              </Button>
+                            )}
+
+                            {localFile.envelopeItemId && uploadConfig?.allowDelete && (
+                              <EnvelopeItemDeleteDialog
+                                envelopeId={envelope.id}
+                                envelopeItemId={localFile.envelopeItemId}
+                                envelopeItemTitle={localFile.title}
+                                onDelete={onFileDelete}
+                                trigger={
+                                  <Button
+                                    variant="subtle"
+                                    color="gray"
+                                    size="xs"
+                                    data-testid={`envelope-item-remove-button-${localFile.id}`}
+                                    disabled={localFile.isReplacing || localFile.isUploading}
+                                  >
+                                    <XIcon size={16} />
+                                  </Button>
+                                }
+                              />
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </Draggable>
+                  ))}
+                  {provided.placeholder}
+                </div>
+              )}
+            </Droppable>
+          </DragDropContext>
+        </div>
+      </Paper>
 
       {/* Recipients Section */}
       <EnvelopeEditorRecipientForm />

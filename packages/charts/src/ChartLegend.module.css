@@ -1,0 +1,95 @@
+.legend {
+  row-gap: 2px;
+  user-select: none;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+
+/* A hatched bar's swatch: the canvas's stripes, its stroke at a third, rising to the right. */
+.hatched {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--chart-legend-stripe) 35%, transparent) 0 1px,
+    transparent 1px 3.5px
+  );
+}
+
+/* A point's swatch: round like the marks it stands for, with room for an icon. */
+.dot,
+.point {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  corner-shape: round;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+}
+
+.point {
+  width: 14px;
+  height: 14px;
+}
+
+/* A figure beside a name, which people may copy, so it stays selectable in the legend. */
+.value {
+  color: var(--mantine-color-text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+}
+
+.toggle {
+  border-radius: var(--mantine-radius-xs);
+}
+
+/* A line's swatch: as wide as a short stretch of the line it stands for. */
+.line {
+  flex: none;
+}
+
+/* A tile's outline, drawn inside its box like the treemap draws it. */
+.outline {
+  width: 16px;
+  height: 12px;
+  flex: none;
+  outline-offset: -2px;
+  border-radius: var(--mantine-radius-xs);
+}
+
+/* A step of a ramp: wider than tall, so the steps read as one scale. */
+.step {
+  width: 14px;
+  height: 10px;
+  flex: none;
+  border-radius: var(--graffiti-chart-radius);
+}
+
+/* A table legend: names down the left, figures people compare down each column and copy. */
+.table {
+  font-size: var(--mantine-font-size-xs);
+}
+
+.table th {
+  font-weight: 500;
+  color: var(--mantine-color-dimmed);
+  user-select: none;
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.name {
+  min-width: 0;
+}

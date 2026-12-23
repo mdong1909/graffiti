@@ -1,11 +1,11 @@
 import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/shared/constants/pdf-viewer-i18n.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
+import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { Notice } from "@graffiti/ui/Notice";
 import { FileTextIcon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import { useRef } from "react";
 
+import { useCurrentEnvelopeRender } from "./envelope-render-provider";
 import type { PDFViewerProps } from "./pdf-viewer";
 import PDFViewerLazy from "./pdf-viewer-lazy";
 import type { EnvelopePdfViewerToolbarControl } from "./pdf-viewer-toolbar";
@@ -37,7 +37,7 @@ export const EnvelopePdfViewer = ({
 
   if (renderError || !currentEnvelopeItem) {
     return (
-      <div ref={$el} className={cn(classes.viewerFrame, className)} {...props}>
+      <div ref={$el} className={clsx(classes.viewerFrame, className)} {...props}>
         {renderError ? (
           <Notice
             tone="danger"
@@ -60,7 +60,7 @@ export const EnvelopePdfViewer = ({
       <PDFViewerLazy
         key={`${currentEnvelopeItem.envelopeId}-${currentEnvelopeItem.id}`}
         {...props}
-        className={cn(classes.root, className)}
+        className={clsx(classes.root, className)}
         data={currentEnvelopeItem.data}
         zoom={viewerControls.zoom}
         maxPageWidth={800}

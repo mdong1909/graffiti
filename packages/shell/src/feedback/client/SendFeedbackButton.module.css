@@ -1,0 +1,28 @@
+/* The header's Feedback button (`SendFeedbackButton`): as tall as the header's icon buttons. */
+
+.button {
+  height: 32px;
+  padding-inline: 8px 10px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
+
+.icon {
+  margin-inline-end: 6px;
+}
+
+/* Phones: the icon alone, square like the buttons beside it. */
+@media (max-width: 640px) {
+  .button {
+    width: 32px;
+    padding-inline: 0;
+  }
+
+  .icon {
+    margin-inline-end: 0;
+  }
+
+  .label {
+    display: none;
+  }
+}

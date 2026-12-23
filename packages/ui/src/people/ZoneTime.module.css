@@ -1,0 +1,37 @@
+/* The time and its badge stay together on one line, however narrow the column. */
+.zoneTime {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+  color: var(--mantine-color-text);
+}
+
+.zoneTime[data-size="lg"] .time {
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* A quiet detail is text beside text, so the two share a baseline. */
+.zoneTime[data-compare="detail"] {
+  align-items: baseline;
+}
+
+.difference {
+  margin-inline-start: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A time that opens something, such as a converter between their time and yours. It looks like
+   the time beside it; the tip and the pointer say it opens. */
+.compare {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}

@@ -1,0 +1,371 @@
+:where(.header) {
+  position: relative;
+  /* Each header's environment mark finds its own logomark (EnvironmentMark). */
+  anchor-scope: --graffiti-logomark;
+  z-index: 100;
+  flex: none;
+  height: var(--graffiti-header-height, 52px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px 0 0;
+  background: var(--mantine-color-body);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+/*
+ * An accent's wash behind the header's content: the theme's `--graffiti-accent-wash-group` at the
+ * left, fading toward the page's background to a fifth of it at the right. Every stop is solid and
+ * lies between the background and the wash, whose contrast the theme tests, so text reads the same
+ * on every hue. It's a layer of its own, so only it takes the accent's colors; the header's buttons
+ * keep theirs.
+ */
+:where(.wash) {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--graffiti-accent-wash-group) 0%,
+    color-mix(in oklab, var(--graffiti-accent-wash-group) 40%, var(--mantine-color-body)) 55%,
+    color-mix(in oklab, var(--graffiti-accent-wash-group) 20%, var(--mantine-color-body)) 100%
+  );
+}
+
+/*
+ * The app's mark, linking to its homepage. It fills the header's height. No fill, on hover or at
+ * home: the pointer says it's a link, and the shading covered what sits beside a mark.
+ *
+ * The mark (the brand's first child) is centered on the collapsed rail's center line, half of
+ * `--graffiti-rail-collapsed`, at any width up to the rail's, so it lines up with the rail's icons;
+ * what follows it (a name, a cobrand) starts 8px past the mark's own edge. A fixed inset can't do
+ * both for marks of every width, so the grid works out the inset from the mark's width:
+ *
+ *   columns:  1 inset | 2 (0) | 3 mark's left half | 4 mark's right half | 5 gap (8px) | 6 the rest
+ *
+ * The mark spans 3 and 4, which split its width equally. `::before`, half the rail wide, spans 1 to
+ * 3, so it ends on the mark's center. Spanning more columns than the mark, it's laid out after it:
+ * column 3 is already full, so the inset takes the rest (half the rail less half the mark, or none
+ * for a mark wider than the rail). Column 2 is only there to make it span more. The gap is a
+ * column, not a margin, so a name that resets its margins (Mantine's `Text`) still gets it.
+ */
+:where(.brand) {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto 0 auto auto;
+  align-items: center;
+  height: 100%;
+  padding-inline-end: 8px;
+  color: var(--mantine-color-text);
+  text-decoration: none;
+}
+
+:where(.brand)::before {
+  content: "";
+  grid-row: 1;
+  grid-column: 1 / 4;
+  width: calc(var(--graffiti-rail-collapsed, 52px) / 2);
+}
+
+:where(.brand > *) {
+  grid-row: 1;
+}
+
+:where(.brand > :first-child) {
+  anchor-name: --graffiti-logomark;
+  grid-column: 3 / span 2;
+}
+
+:where(.brand:has(> :nth-child(2))) {
+  grid-template-columns: auto 0 auto auto 8px;
+}
+
+:where(.brand > :nth-child(2)) {
+  grid-column-start: 6;
+}
+
+/* After an app's name, the cobrand takes the next column, 8px past the name as the name is past
+   the mark. */
+:where(.brand > .cobrand:nth-child(3)) {
+  grid-column-start: 7;
+  margin-inline-start: 8px;
+}
+
+:where(.brand:focus-visible) {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -3px;
+  border-radius: var(--mantine-radius-md);
+}
+
+/* The title takes what the middle and the right end leave, and the middle moves beside the right
+   end. Before the phone layout below, which keeps its own columns. */
+:where(.header[data-wide-title]) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+/*
+ * A header that blends into the page: no fill or edge while the page is at its top. They fade back
+ * over the first 24px of scrolling, following the page's scroll timeline (`--graffiti-main-scroll`,
+ * named by AppFrame), so the page never scrolls away under an edge that isn't drawn. Browsers
+ * without scroll-driven animations keep it transparent.
+ */
+:where(.header[data-transparent]) {
+  background: transparent;
+  border-bottom-color: transparent;
+  animation: header-fill linear both;
+  animation-timeline: --graffiti-main-scroll;
+  animation-range: 0 24px;
+}
+
+@keyframes header-fill {
+  from {
+    background-color: transparent;
+    border-bottom-color: transparent;
+  }
+
+  to {
+    background-color: var(--mantine-color-body);
+    border-bottom-color: var(--mantine-color-default-border);
+  }
+}
+
+/*
+ * The sweep along the header's bottom edge while a page loads. It leaves from
+ * `--graffiti-sweep-from` (under the app's mark) and grows as it crosses. Its own width is 30% of
+ * the header's, so `--graffiti-sweep-to` carries it just past the right edge. It's the page's accent
+ * on a page that has one (`PageAccent` puts it on <body>), and plum elsewhere, never ink, and so is
+ * its glow (`--graffiti-shadow-glow-accent`).
+ */
+:where(.header)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 30%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--graffiti-accent-fill, var(--mantine-color-plum-filled)),
+    transparent
+  );
+  box-shadow: var(--graffiti-shadow-glow-accent);
+  transform-origin: left;
+  --graffiti-sweep-from: 18px;
+  --graffiti-sweep-to: 334%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--graffiti-duration-fast) ease-out;
+}
+
+/* Waits before showing, so a prefetched or quick page never flickers. */
+:where(.header[data-loading])::after {
+  opacity: 1;
+  transition: opacity var(--graffiti-duration-base) ease-in var(--graffiti-delay-appear);
+  animation: var(--graffiti-motion-sweep-out);
+}
+
+/*
+ * The same sweep while a server-rendered page waits for its JavaScript and its buttons don't work
+ * yet (`data-hydrating` on <html>, which AppProvider removes once the app takes over). It waits
+ * 300ms like the buttons' progress cursor, and stops after 15s in case the JavaScript never runs.
+ */
+:global(html[data-hydrating]) .header:not([data-loading])::after {
+  animation:
+    graffiti-sweep-out 1.2s var(--graffiti-ease-sweep) 300ms 12,
+    header-shown 14.4s linear 300ms;
+}
+
+@keyframes header-shown {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.header)::after {
+    width: 100%;
+    opacity: 0;
+  }
+
+  :where(.header[data-loading])::after {
+    opacity: 0.6;
+    animation: none;
+  }
+
+  :global(html[data-hydrating]) .header:not([data-loading])::after {
+    animation: header-shown-still 14.4s linear 300ms;
+  }
+}
+
+@keyframes header-shown-still {
+  from,
+  to {
+    opacity: 0.6;
+  }
+}
+
+:where(.start) {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+  /* The mark and the page's title are chrome, not text to copy. */
+  user-select: none;
+}
+
+/* The caller's title: one item, which shrinks so a path inside it truncates. */
+:where(.title) {
+  min-width: 0;
+}
+
+:where(.divider) {
+  width: 1px;
+  height: 18px;
+  flex: none;
+  margin-right: 8px;
+  background: var(--mantine-color-default-border);
+}
+
+/* The tool a page is in: its icon in the tool's color, its name, and a stage badge. */
+:where(.toolLink),
+:where(.toolLabel) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  line-height: 1;
+  border-radius: var(--mantine-radius-md);
+  color: var(--mantine-color-text);
+  text-decoration: none;
+  transition: background-color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+:where(.toolLink):hover {
+  background: var(--mantine-color-default-hover);
+}
+
+:where(.toolLink):focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -1px;
+}
+
+/* The way back to the tool's home, on its other pages. */
+:where(.back) {
+  flex: none;
+  margin-inline-end: -2px;
+  color: var(--mantine-color-dimmed);
+}
+
+@media (min-width: 640.02px) {
+  .back[data-phone-only] {
+    display: none;
+  }
+}
+
+:where(.toolName) {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:where(.center) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  width: min(360px, 42vw);
+}
+
+:where(.center[data-wide="true"]) {
+  width: min(760px, 60vw);
+}
+
+:where(.end) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+:where(.spare) {
+  display: flex;
+  align-items: center;
+
+  &:empty {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  :where(.header) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  /* With nothing in the middle, the title takes what it needs and the end gets the rest. */
+  .header:not(:has(> .center[data-wide])) {
+    display: flex;
+
+    & .start {
+      flex: 0 1 auto;
+    }
+
+    & .end {
+      flex: 1 0 auto;
+    }
+
+    /*
+     * It asks for no room, and takes what's left. What doesn't fit there wraps under an empty item
+     * as tall as the line, where it's out of sight.
+     */
+    & .spare {
+      flex: 1 1 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      width: 0;
+      min-width: 0;
+      height: 30px;
+      overflow: hidden;
+
+      &::before {
+        content: "";
+        height: 100%;
+      }
+    }
+  }
+
+  /* Beside the way back there's room for the tool's name or its stage, which its home says. */
+  .stage {
+    display: none;
+  }
+
+  :where(.end) {
+    grid-column: 3;
+  }
+
+  /* Search moves into the phone menu, so the center keeps only what's marked wide. */
+  :where(.center:not([data-wide])) {
+    display: none;
+  }
+
+  :where(.center[data-wide]) {
+    width: auto;
+    min-width: 0;
+  }
+}
+
+/* On the narrowest phones the tool's mark gives way too, since its name says the same. */
+@media (max-width: 374px) {
+  .back + * {
+    display: none;
+  }
+}

@@ -1,43 +1,27 @@
 import {
-  updateEditorSigners,
   ZEditorRecipientsFormSchema,
+  updateEditorSigners,
 } from "@graffiti/client/hooks/use-editor-recipients.ts";
 import type { TDetectedRecipientSchema } from "@graffiti/shared/ai/detect-recipients/schema.ts";
 import { nanoid } from "@graffiti/shared/id.ts";
 import { DocumentSigningOrder, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { normalizeGroupedSigningOrders } from "@graffiti/shared/utils/recipient-groups.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@graffiti/ui/primitives/card";
-import { Checkbox } from "@graffiti/ui/primitives/checkbox";
-import { SigningOrderConfirmation } from "@graffiti/ui/primitives/document-flow/signing-order-confirmation";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-} from "@graffiti/ui/primitives/form/form";
-import { FormErrorMessage } from "@graffiti/ui/primitives/form/form-error-message";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
-import { useOptionalSession } from "@graffiti/ui/providers/session";
-import { PlusIcon, QuestionIcon, SparkleIcon } from "@phosphor-icons/react";
+import { HelpTip } from "@graffiti/ui/HelpTip";
+import { Button, Checkbox, Group, Input, Paper, Text, Title, Tooltip } from "@mantine/core";
+import { PlusIcon, SparkleIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useFieldArray, useFormState, useWatch } from "react-hook-form";
+import { Controller, FormProvider, useFieldArray, useFormState, useWatch } from "react-hook-form";
 
+import { useOptionalSession } from "~/client/auth/session";
 import { useCurrentTeam } from "~/client/team/team-provider";
 
 import { useSearchParams } from "../../../client/url/use-search-params";
 import { AiFeaturesEnableDialog } from "../ai/ai-features-enable-dialog";
 import { AiRecipientDetectionDialog } from "../ai/ai-recipient-detection-dialog";
+import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 import { RecipientStepList } from "./recipient-step-list";
+import { SigningOrderConfirmation } from "./signing-order-confirmation";
 
 import classes from "./envelope-editor-recipient-form.module.css";
 
@@ -108,6 +92,10 @@ export const EnvelopeEditorRecipientForm = () => {
   const { errors, isSubmitting } = useFormState({
     control,
   });
+
+  // Dirty hack to handle errors when .root is populated for an array type
+  const signersErrorMessage =
+    "signers__root" in errors ? getErrorMessage(errors["signers__root"]) : null;
 
   const formValues = useWatch({
     control,
@@ -331,43 +319,45 @@ export const EnvelopeEditorRecipientForm = () => {
   }, [formValues]);
 
   return (
-    <Card backdropBlur={false} className={classes.card}>
-      <CardHeader className={classes.header}>
+    <Paper withBorder radius="lg" className={classes.card}>
+      <div className={classes.header}>
         <div>
-          <CardTitle>Recipients</CardTitle>
-          <CardDescription className={classes.description}>
+          <Title order={3} size="h4">
+            Recipients
+          </Title>
+          <Text size="sm" c="dimmed" mt={6}>
             Add recipients to your document
-          </CardDescription>
+          </Text>
         </div>
 
         <div className={classes.actions}>
           {editorConfig.recipients?.allowAIDetection && (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="outline"
-                  type="button"
-                  size="sm"
-                  disabled={isSubmitting}
-                  onClick={onDetectRecipientsClick}
-                >
-                  <SparkleIcon size={16} />
-                </Button>
-              </TooltipTrigger>
-
-              <TooltipContent>
-                {team.preferences.aiFeaturesEnabled ? (
-                  <>Detect recipients with AI</>
-                ) : (
-                  <>Enable AI detection</>
-                )}
-              </TooltipContent>
+            <Tooltip
+              label={
+                <>
+                  {team.preferences.aiFeaturesEnabled ? (
+                    <>Detect recipients with AI</>
+                  ) : (
+                    <>Enable AI detection</>
+                  )}
+                </>
+              }
+            >
+              <Button
+                variant="default"
+                type="button"
+                size="xs"
+                disabled={isSubmitting}
+                onClick={onDetectRecipientsClick}
+              >
+                <SparkleIcon size={16} />
+              </Button>
             </Tooltip>
           )}
 
           <Button
-            variant="outline"
-            size="sm"
+            variant="default"
+            size="xs"
             disabled={isSubmitting || isUserAlreadyARecipient}
             onClick={() => onAddSelfSigner()}
           >
@@ -375,10 +365,10 @@ export const EnvelopeEditorRecipientForm = () => {
           </Button>
 
           <Button
-            variant="outline"
+            variant="default"
             type="button"
             className={classes.grow}
-            size="sm"
+            size="xs"
             disabled={isSubmitting}
             onClick={() => onAddSigner()}
           >
@@ -386,142 +376,114 @@ export const EnvelopeEditorRecipientForm = () => {
             Add Signer
           </Button>
         </div>
-      </CardHeader>
+      </div>
 
-      <CardContent>
-        <Form {...form}>
-          <div className={classes.options}>
-            {editorConfig.recipients?.allowConfigureSigningOrder && (
-              <FormField
-                control={form.control}
-                name="signingOrder"
-                render={({ field }) => (
-                  <FormItem className={classes.checkRow}>
-                    <FormControl>
-                      <Checkbox
-                        {...field}
-                        id="signingOrder"
-                        checked={field.value === DocumentSigningOrder.SEQUENTIAL}
-                        onCheckedChange={(checked) => {
-                          if (!checked && hasAssistantRole) {
-                            setShowSigningOrderConfirmation(true);
-                            return;
-                          }
+      <FormProvider {...form}>
+        <div className={classes.options}>
+          {editorConfig.recipients?.allowConfigureSigningOrder && (
+            <Controller
+              control={form.control}
+              name="signingOrder"
+              render={({ field }) => (
+                <Group gap={4}>
+                  <Checkbox
+                    {...field}
+                    id="signingOrder"
+                    label="Enable signing order"
+                    checked={field.value === DocumentSigningOrder.SEQUENTIAL}
+                    onChange={(event) => {
+                      const { checked } = event.currentTarget;
 
-                          field.onChange(
-                            checked
-                              ? DocumentSigningOrder.SEQUENTIAL
-                              : DocumentSigningOrder.PARALLEL,
-                          );
+                      if (!checked && hasAssistantRole) {
+                        setShowSigningOrderConfirmation(true);
+                        return;
+                      }
 
-                          // If sequential signing is turned off, disable dictate next signer
-                          if (!checked) {
-                            form.setValue("allowDictateNextSigner", false, {
-                              shouldValidate: true,
-                              shouldDirty: true,
-                            });
-                          }
-                        }}
-                        disabled={isSubmitting}
-                      />
-                    </FormControl>
+                      field.onChange(
+                        checked ? DocumentSigningOrder.SEQUENTIAL : DocumentSigningOrder.PARALLEL,
+                      );
 
-                    <div className={classes.labelGroup}>
-                      <FormLabel htmlFor="signingOrder" className={classes.checkLabel}>
-                        Enable signing order
-                      </FormLabel>
+                      // If sequential signing is turned off, disable dictate next signer
+                      if (!checked) {
+                        form.setValue("allowDictateNextSigner", false, {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        });
+                      }
+                    }}
+                    disabled={isSubmitting}
+                  />
 
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className={classes.help}>
-                            <QuestionIcon size={14} />
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent className={classes.helpTooltip}>
-                          <p>Add 2 or more signers to enable signing order.</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </div>
-                  </FormItem>
-                )}
-              />
-            )}
+                  <HelpTip label="About signing order">
+                    Add 2 or more signers to enable signing order.
+                  </HelpTip>
+                </Group>
+              )}
+            />
+          )}
 
-            {isSigningOrderSequential && (
-              <FormField
-                control={form.control}
-                name="allowDictateNextSigner"
-                render={({ field: { value, ...field } }) => (
-                  <FormItem className={classes.checkRow}>
-                    <FormControl>
-                      <Checkbox
-                        {...field}
-                        id="allowDictateNextSigner"
-                        checked={value}
-                        onCheckedChange={(checked) => {
-                          field.onChange(checked);
-                        }}
-                        disabled={isSubmitting || !isSigningOrderSequential}
-                      />
-                    </FormControl>
+          {isSigningOrderSequential && (
+            <Controller
+              control={form.control}
+              name="allowDictateNextSigner"
+              render={({ field: { value, ...field } }) => (
+                <Group gap={4}>
+                  <Checkbox
+                    {...field}
+                    id="allowDictateNextSigner"
+                    label="Allow signers to dictate next signer"
+                    checked={value}
+                    onChange={(event) => field.onChange(event.currentTarget.checked)}
+                    disabled={isSubmitting || !isSigningOrderSequential}
+                  />
 
-                    <div className={classes.labelGroup}>
-                      <FormLabel htmlFor="allowDictateNextSigner" className={classes.checkLabel}>
-                        Allow signers to dictate next signer
-                      </FormLabel>
+                  <HelpTip label="About choosing the next signer">
+                    When enabled, signers can choose who should sign next in the sequence instead of
+                    following the predefined order.
+                  </HelpTip>
+                </Group>
+              )}
+            />
+          )}
+        </div>
 
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className={classes.help}>
-                            <QuestionIcon size={14} />
-                          </span>
-                        </TooltipTrigger>
-                        <TooltipContent className={classes.helpTooltip}>
-                          <p>
-                            When enabled, signers can choose who should sign next in the sequence
-                            instead of following the predefined order.
-                          </p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </div>
-                  </FormItem>
-                )}
-              />
-            )}
-          </div>
+        <RecipientStepList />
 
-          <RecipientStepList />
-
-          <FormErrorMessage
-            className={classes.error}
-            // Dirty hack to handle errors when .root is populated for an array type
-            error={"signers__root" in errors && errors["signers__root"]}
-          />
-        </Form>
-
-        <SigningOrderConfirmation
-          open={showSigningOrderConfirmation}
-          onOpenChange={setShowSigningOrderConfirmation}
-          onConfirm={handleSigningOrderDisable}
-        />
-
-        {editorConfig.recipients?.allowAIDetection && (
-          <AiRecipientDetectionDialog
-            open={isAiDialogOpen}
-            onOpenChange={onAiDialogOpenChange}
-            onComplete={onAiDetectionComplete}
-            envelopeId={envelope.id}
-            envelopeItems={envelope.envelopeItems}
-            teamId={envelope.teamId}
-          />
+        {signersErrorMessage && (
+          <Input.Error className={classes.error}>{signersErrorMessage}</Input.Error>
         )}
+      </FormProvider>
 
-        <AiFeaturesEnableDialog
-          open={isAiEnableDialogOpen}
-          onOpenChange={setIsAiEnableDialogOpen}
-          onEnabled={onAiFeaturesEnabled}
+      <SigningOrderConfirmation
+        open={showSigningOrderConfirmation}
+        onOpenChange={setShowSigningOrderConfirmation}
+        onConfirm={handleSigningOrderDisable}
+      />
+
+      {editorConfig.recipients?.allowAIDetection && (
+        <AiRecipientDetectionDialog
+          open={isAiDialogOpen}
+          onOpenChange={onAiDialogOpenChange}
+          onComplete={onAiDetectionComplete}
+          envelopeId={envelope.id}
+          envelopeItems={envelope.envelopeItems}
+          teamId={envelope.teamId}
         />
-      </CardContent>
-    </Card>
+      )}
+
+      <AiFeaturesEnableDialog
+        open={isAiEnableDialogOpen}
+        onOpenChange={setIsAiEnableDialogOpen}
+        onEnabled={onAiFeaturesEnabled}
+      />
+    </Paper>
   );
 };
+
+const getErrorMessage = (error: unknown) =>
+  typeof error === "object" &&
+  error !== null &&
+  "message" in error &&
+  typeof error.message === "string"
+    ? error.message
+    : null;

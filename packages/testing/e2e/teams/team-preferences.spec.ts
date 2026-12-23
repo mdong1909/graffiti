@@ -24,7 +24,7 @@ test("[TEAMS]: manage document preferences", async ({ page }) => {
   await page.getByTestId("document-date-format-trigger").click();
   await page.getByRole("option", { name: "MM/DD/YYYY", exact: true }).click();
 
-  await page.getByTestId("signature-types-trigger").click();
+  await page.getByTestId("signature-types-trigger").press("ArrowDown");
   await page.getByRole("option", { name: "Draw" }).click();
   await page.getByRole("option", { name: "Upload" }).click();
   await page.keyboard.press("Escape");

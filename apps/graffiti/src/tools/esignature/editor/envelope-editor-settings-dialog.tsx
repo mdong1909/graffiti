@@ -30,49 +30,21 @@ import {
   extractTeamSignatureSettings,
 } from "@graffiti/shared/utils/teams.ts";
 import { zEmail } from "@graffiti/shared/utils/zod.ts";
-import { DocumentEmailCheckboxes } from "@graffiti/ui/components/document/document-email-checkboxes";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { HelpTip } from "@graffiti/ui/HelpTip";
+import { Notice } from "@graffiti/ui/Notice";
 import {
-  DocumentGlobalAuthAccessSelect,
-  DocumentGlobalAuthAccessTooltip,
-} from "@graffiti/ui/components/document/document-global-auth-access-select";
-import { DocumentSendEmailMessageHelper } from "@graffiti/ui/components/document/document-send-email-message-helper";
-import { DocumentSignatureSettingsTooltip } from "@graffiti/ui/components/document/document-signature-settings-tooltip";
-import { ExpirationPeriodPicker } from "@graffiti/ui/components/document/expiration-period-picker";
-import { ReminderSettingsPicker } from "@graffiti/ui/components/document/reminder-settings-picker";
-import { Button } from "@graffiti/ui/primitives/button";
-import { CardDescription, CardHeader, CardTitle } from "@graffiti/ui/primitives/card";
-import { Combobox } from "@graffiti/ui/primitives/combobox";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import type { DialogProps } from "@graffiti/ui/primitives/dialog";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import { MultiSelectCombobox } from "@graffiti/ui/primitives/multi-select-combobox";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import {
+  Button,
+  Fieldset,
+  Input,
+  MultiSelect,
   Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@graffiti/ui/primitives/select";
-import { Textarea } from "@graffiti/ui/primitives/textarea";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
+  Text,
+  TextInput,
+  Textarea,
+  Title,
+} from "@mantine/core";
 import {
   BellRingingIcon,
   EnvelopeIcon,
@@ -82,10 +54,22 @@ import {
   ShieldIcon,
 } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
+import { DocumentEmailCheckboxes } from "~/client/settings/document-email-checkboxes";
+import { DocumentSignatureSettingsTooltip } from "~/client/settings/document-signature-settings-tooltip";
+import { ExpirationPeriodPicker } from "~/client/settings/expiration-period-picker";
+import { ReminderSettingsPicker } from "~/client/settings/reminder-settings-picker";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
+
+import {
+  DocumentGlobalAuthAccessSelect,
+  DocumentGlobalAuthAccessTooltip,
+} from "./document-global-auth-access-select";
+import { DocumentSendEmailMessageHelper } from "./document-send-email-message-helper";
+import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 import { zodFormResolver } from "./zod-form-resolver";
 
 import classes from "./envelope-editor-settings-dialog.module.css";
@@ -168,12 +152,9 @@ type TAddSettingsFormSchema = z.infer<typeof ZAddSettingsFormSchema>;
 
 type EnvelopeEditorSettingsDialogProps = {
   trigger?: React.ReactNode;
-} & Omit<DialogProps, "children">;
+};
 
-export const EnvelopeEditorSettingsDialog = ({
-  trigger,
-  ...props
-}: EnvelopeEditorSettingsDialogProps) => {
+export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettingsDialogProps) => {
   const { envelope, updateEnvelopeAsync, editorConfig } = useCurrentEnvelopeEditor();
 
   const { settings } = editorConfig;
@@ -344,51 +325,69 @@ export const EnvelopeEditorSettingsDialog = ({
   }
 
   return (
-    <Dialog {...props} open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
+    <>
+      <DialogTrigger onOpen={() => handleOpenChange(true)}>
         {trigger ?? (
-          <Button className={classes.trigger} variant="secondary">
+          <Button className={classes.trigger} variant="default">
             Settings
           </Button>
         )}
       </DialogTrigger>
 
-      <DialogContent className={classes.content}>
-        {/* Sidebar. */}
-        <div className={classes.sidebar}>
-          <DialogHeader
-            className={classes.sidebarHeader}
-            data-testid="envelope-editor-settings-dialog-header"
-          >
-            <DialogTitle>Document Settings</DialogTitle>
-          </DialogHeader>
+      <Dialog
+        opened={open}
+        onClose={() => handleOpenChange(false)}
+        size="lg"
+        icon={GearIcon}
+        title="Document Settings"
+        error={saveError}
+        onSubmit={form.handleSubmit(onFormSubmit)}
+        footer={
+          <>
+            <Button
+              variant="default"
+              disabled={form.formState.isSubmitting}
+              onClick={() => handleOpenChange(false)}
+            >
+              Cancel
+            </Button>
 
-          <nav className={classes.tabs}>
-            {visibleTabs.map((tab) => (
-              <Button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                variant="ghost"
-                data-active={selectedTab.id === tab.id || undefined}
-                className={classes.tab}
-              >
-                <tab.icon className={classes.tabIcon} size={20} />
-                {tab.title}
-              </Button>
-            ))}
-          </nav>
-        </div>
+            <Button type="submit" loading={form.formState.isSubmitting}>
+              Update
+            </Button>
+          </>
+        }
+      >
+        <FormSection>
+          <div className={classes.layout}>
+            <nav className={classes.tabs}>
+              {visibleTabs.map((tab) => (
+                <Button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  variant="subtle"
+                  color="gray"
+                  data-active={selectedTab.id === tab.id || undefined}
+                  className={classes.tab}
+                  leftSection={<tab.icon size={20} />}
+                >
+                  {tab.title}
+                </Button>
+              ))}
+            </nav>
 
-        {/* Content. */}
-        <div className={classes.main}>
-          <CardHeader className={classes.mainHeader}>
-            <CardTitle>{selectedTab ? selectedTab.title : ""}</CardTitle>
-            <CardDescription>{selectedTab ? selectedTab.description : ""}</CardDescription>
-          </CardHeader>
+            <div className={classes.main}>
+              <div data-testid="envelope-editor-settings-dialog-header">
+                <Title order={3} size="h5">
+                  {selectedTab.title}
+                </Title>
+                <Text size="sm" c="dimmed">
+                  {selectedTab.description}
+                </Text>
+              </div>
 
-          <Form {...form}>
-            <form className={classes.form} onSubmit={form.handleSubmit(onFormSubmit)}>
-              <fieldset
+              <Fieldset
+                variant="unstyled"
                 className={classes.fields}
                 disabled={form.formState.isSubmitting}
                 key={selectedTab.id}
@@ -397,275 +396,223 @@ export const EnvelopeEditorSettingsDialog = ({
                   .with({ activeTab: "general" }, () => (
                     <>
                       {settings.allowConfigureSignatureTypes && (
-                        <FormField
+                        <Controller
                           control={form.control}
                           name="meta.signatureTypes"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className={classes.label}>
-                                Allowed Signature Types
-                                <DocumentSignatureSettingsTooltip />
-                              </FormLabel>
-
-                              <FormControl>
-                                <MultiSelectCombobox
-                                  options={Object.values(DOCUMENT_SIGNATURE_TYPES).map(
-                                    (option) => ({
-                                      label: option.label,
-                                      value: option.value,
-                                    }),
-                                  )}
-                                  selectedValues={field.value}
-                                  onChange={field.onChange}
-                                  className={classes.fullWidth}
-                                  emptySelectionPlaceholder="Select signature types"
-                                />
-                              </FormControl>
-
-                              <FormMessage />
-                            </FormItem>
+                          render={({ field, fieldState }) => (
+                            <MultiSelect
+                              label={
+                                <>
+                                  Allowed Signature Types <DocumentSignatureSettingsTooltip />
+                                </>
+                              }
+                              labelProps={{ className: classes.label }}
+                              error={fieldState.error?.message}
+                              data={Object.values(DOCUMENT_SIGNATURE_TYPES).map(
+                                ({ label, value }) => ({ label, value }),
+                              )}
+                              value={field.value}
+                              onChange={field.onChange}
+                              placeholder={
+                                field.value.length > 0 ? undefined : "Select signature types"
+                              }
+                            />
                           )}
                         />
                       )}
 
                       {settings.allowConfigureDocumentRejection && (
-                        <FormField
+                        <Controller
                           control={form.control}
                           name="meta.allowDocumentRejection"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className={classes.label}>
-                                Allow Document Rejection
-                                <Tooltip>
-                                  <TooltipTrigger>
-                                    <InfoIcon className={classes.infoIcon} size={16} />
-                                  </TooltipTrigger>
-
-                                  <TooltipContent className={classes.tooltip}>
+                          render={({ field, fieldState }) => (
+                            <Select
+                              label={
+                                <>
+                                  Allow Document Rejection{" "}
+                                  <HelpTip
+                                    label="About document rejection"
+                                    icon={InfoIcon}
+                                    size={16}
+                                  >
                                     Controls whether recipients can reject the document from the
                                     signing page.
-                                  </TooltipContent>
-                                </Tooltip>
-                              </FormLabel>
-
-                              <FormControl>
-                                <Select
-                                  value={field.value ? "true" : "false"}
-                                  onValueChange={(value) => field.onChange(value === "true")}
-                                >
-                                  <SelectTrigger data-testid="allow-document-rejection-trigger">
-                                    <SelectValue />
-                                  </SelectTrigger>
-
-                                  <SelectContent>
-                                    <SelectItem value="true">Yes</SelectItem>
-
-                                    <SelectItem value="false">No</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </FormControl>
-
-                              <FormMessage />
-                            </FormItem>
+                                  </HelpTip>
+                                </>
+                              }
+                              labelProps={{ className: classes.label }}
+                              error={fieldState.error?.message}
+                              allowDeselect={false}
+                              data={[
+                                { value: "true", label: "Yes" },
+                                { value: "false", label: "No" },
+                              ]}
+                              value={field.value ? "true" : "false"}
+                              onChange={(value) => {
+                                if (value !== null) {
+                                  field.onChange(value === "true");
+                                }
+                              }}
+                              data-testid="allow-document-rejection-trigger"
+                            />
                           )}
                         />
                       )}
 
                       {settings.allowConfigureDateFormat && (
-                        <FormField
+                        <Controller
                           control={form.control}
                           name="meta.dateFormat"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Date Format</FormLabel>
-
-                              <FormControl>
-                                <Select value={field.value} onValueChange={field.onChange}>
-                                  <SelectTrigger>
-                                    <SelectValue />
-                                  </SelectTrigger>
-
-                                  <SelectContent>
-                                    {DATE_FORMATS.map((format) => (
-                                      <SelectItem key={format.key} value={format.value}>
-                                        {format.label}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              </FormControl>
-
-                              <FormMessage />
-                            </FormItem>
+                          render={({ field, fieldState }) => (
+                            <Select
+                              label="Date Format"
+                              error={fieldState.error?.message}
+                              allowDeselect={false}
+                              data={DATE_FORMATS.map((format) => ({
+                                value: format.value,
+                                label: format.label,
+                              }))}
+                              value={field.value}
+                              onChange={field.onChange}
+                            />
                           )}
                         />
                       )}
 
                       {settings.allowConfigureTimezone && (
-                        <FormField
+                        <Controller
                           control={form.control}
                           name="meta.timezone"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Time Zone</FormLabel>
-
-                              <FormControl>
-                                <Combobox
-                                  options={TIME_ZONES}
-                                  value={field.value}
-                                  onChange={(value) => value && field.onChange(value)}
-                                />
-                              </FormControl>
-
-                              <FormMessage />
-                            </FormItem>
+                          render={({ field, fieldState }) => (
+                            <Select
+                              label="Time Zone"
+                              error={fieldState.error?.message}
+                              data={TIME_ZONES}
+                              searchable
+                              allowDeselect={false}
+                              nothingFoundMessage="No time zones found"
+                              value={field.value}
+                              onChange={(value) => value && field.onChange(value)}
+                            />
                           )}
                         />
                       )}
 
-                      <FormField
+                      <Controller
                         control={form.control}
                         name="externalId"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className={classes.label}>
-                              External ID{" "}
-                              <Tooltip>
-                                <TooltipTrigger>
-                                  <InfoIcon className={classes.infoIcon} size={16} />
-                                </TooltipTrigger>
-
-                                <TooltipContent className={classes.tooltip}>
+                        render={({ field, fieldState }) => (
+                          <TextInput
+                            label={
+                              <>
+                                External ID{" "}
+                                <HelpTip label="About external IDs" icon={InfoIcon} size={16}>
                                   Add an external ID to the document. This can be used to identify
                                   the document in external systems.
-                                </TooltipContent>
-                              </Tooltip>
-                            </FormLabel>
-
-                            <FormControl>
-                              <Input {...field} />
-                            </FormControl>
-
-                            <FormMessage />
-                          </FormItem>
+                                </HelpTip>
+                              </>
+                            }
+                            labelProps={{ className: classes.label }}
+                            error={fieldState.error?.message}
+                            {...field}
+                          />
                         )}
                       />
 
-                      <FormField
+                      <Controller
                         control={form.control}
                         name="meta.redirectUrl"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className={classes.label}>
-                              Redirect URL{" "}
-                              <Tooltip>
-                                <TooltipTrigger>
-                                  <InfoIcon className={classes.infoIcon} size={16} />
-                                </TooltipTrigger>
-
-                                <TooltipContent className={classes.tooltip}>
+                        render={({ field, fieldState }) => (
+                          <TextInput
+                            label={
+                              <>
+                                Redirect URL{" "}
+                                <HelpTip label="About the redirect URL" icon={InfoIcon} size={16}>
                                   Add a URL to redirect the user to once the document is signed
-                                </TooltipContent>
-                              </Tooltip>
-                            </FormLabel>
-
-                            <FormControl>
-                              <Input {...field} />
-                            </FormControl>
-
-                            <FormMessage />
-                          </FormItem>
+                                </HelpTip>
+                              </>
+                            }
+                            labelProps={{ className: classes.label }}
+                            error={fieldState.error?.message}
+                            {...field}
+                          />
                         )}
                       />
                       {settings.allowConfigureDistribution && (
-                        <FormField
+                        <Controller
                           control={form.control}
                           name="meta.distributionMethod"
                           render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className={classes.label}>
-                                Document Distribution Method
-                                <Tooltip>
-                                  <TooltipTrigger>
-                                    <InfoIcon className={classes.infoIcon} size={16} />
-                                  </TooltipTrigger>
-
-                                  <TooltipContent className={classes.tooltipWide}>
-                                    <h2>
-                                      <strong>Document Distribution Method</strong>
-                                    </h2>
-                                    <p>
-                                      This is how the document will reach the recipients once the
-                                      document is ready for signing.
-                                    </p>
-                                    <ul className={classes.tooltipList}>
-                                      <li>
-                                        <strong>Email</strong> - The recipient will be emailed the
-                                        document to sign, approve, etc.
-                                      </li>
-                                      <li>
-                                        <strong>None</strong> - We will generate links which you can
-                                        send to the recipients manually.
-                                      </li>
-                                    </ul>
-                                    <strong>Note</strong> - If you use Links in combination with
-                                    direct templates, you will need to manually send the links to
-                                    the remaining recipients.
-                                  </TooltipContent>
-                                </Tooltip>
-                              </FormLabel>
-
-                              <FormControl>
-                                <Select {...field} onValueChange={field.onChange}>
-                                  <SelectTrigger>
-                                    <SelectValue data-testid="documentDistributionMethodSelectValue" />
-                                  </SelectTrigger>
-
-                                  <SelectContent position="popper">
-                                    {Object.values(DOCUMENT_DISTRIBUTION_METHODS).map(
-                                      ({ value, description }) => (
-                                        <SelectItem key={value} value={value}>
-                                          {description}
-                                        </SelectItem>
-                                      ),
-                                    )}
-                                  </SelectContent>
-                                </Select>
-                              </FormControl>
-                            </FormItem>
+                            <Select
+                              label={
+                                <>
+                                  Document Distribution Method{" "}
+                                  <HelpTip
+                                    label="About document Distribution Method"
+                                    icon={InfoIcon}
+                                    size={16}
+                                  >
+                                    <div className={classes.tooltipWide}>
+                                      <h2>
+                                        <strong>Document Distribution Method</strong>
+                                      </h2>
+                                      <p>
+                                        This is how the document will reach the recipients once the
+                                        document is ready for signing.
+                                      </p>
+                                      <ul className={classes.tooltipList}>
+                                        <li>
+                                          <strong>Email</strong> - The recipient will be emailed the
+                                          document to sign, approve, etc.
+                                        </li>
+                                        <li>
+                                          <strong>None</strong> - We will generate links which you
+                                          can send to the recipients manually.
+                                        </li>
+                                      </ul>
+                                      <strong>Note</strong> - If you use Links in combination with
+                                      direct templates, you will need to manually send the links to
+                                      the remaining recipients.
+                                    </div>
+                                  </HelpTip>
+                                </>
+                              }
+                              labelProps={{ className: classes.label }}
+                              allowDeselect={false}
+                              data={Object.values(DOCUMENT_DISTRIBUTION_METHODS).map(
+                                ({ value, description }) => ({ value, label: description }),
+                              )}
+                              {...field}
+                              onChange={field.onChange}
+                              data-testid="documentDistributionMethodSelectValue"
+                            />
                           )}
                         />
                       )}
 
                       {settings.allowConfigureExpirationPeriod && (
-                        <FormField
+                        <Controller
                           control={form.control}
                           name="meta.envelopeExpirationPeriod"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className={classes.label}>
-                                Expiration
-                                <Tooltip>
-                                  <TooltipTrigger>
-                                    <InfoIcon className={classes.infoIcon} size={16} />
-                                  </TooltipTrigger>
-
-                                  <TooltipContent className={classes.tooltip}>
+                          render={({ field, fieldState }) => (
+                            <Input.Wrapper
+                              label={
+                                <>
+                                  Expiration
+                                  <HelpTip label="About expiry" icon={InfoIcon} size={16}>
                                     How long recipients have to complete this document after it is
                                     sent. Uses the team default when set to inherit.
-                                  </TooltipContent>
-                                </Tooltip>
-                              </FormLabel>
-
-                              <FormControl>
-                                <ExpirationPeriodPicker
-                                  value={field.value}
-                                  onChange={field.onChange}
-                                />
-                              </FormControl>
-
-                              <FormMessage />
-                            </FormItem>
+                                  </HelpTip>
+                                </>
+                              }
+                              labelProps={{ className: classes.label }}
+                              error={fieldState.error?.message}
+                            >
+                              <ExpirationPeriodPicker
+                                value={field.value}
+                                onChange={field.onChange}
+                              />
+                            </Input.Wrapper>
                           )}
                         />
                       )}
@@ -674,35 +621,26 @@ export const EnvelopeEditorSettingsDialog = ({
                   .with(
                     { activeTab: "reminders", settings: { allowConfigureReminders: true } },
                     () => (
-                      <FormField
+                      <Controller
                         control={form.control}
                         name="meta.reminderSettings"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className={classes.label}>
-                              Signing Reminders
-                              <Tooltip>
-                                <TooltipTrigger>
-                                  <InfoIcon className={classes.infoIcon} size={16} />
-                                </TooltipTrigger>
-
-                                <TooltipContent className={classes.tooltip}>
+                        render={({ field, fieldState }) => (
+                          <Input.Wrapper
+                            label={
+                              <>
+                                Signing Reminders
+                                <HelpTip label="About reminders" icon={InfoIcon} size={16}>
                                   Configure when and how often reminder emails are sent to
                                   recipients who have not yet completed signing. Uses the team
                                   default when set to inherit.
-                                </TooltipContent>
-                              </Tooltip>
-                            </FormLabel>
-
-                            <FormControl>
-                              <ReminderSettingsPicker
-                                value={field.value}
-                                onChange={field.onChange}
-                              />
-                            </FormControl>
-
-                            <FormMessage />
-                          </FormItem>
+                                </HelpTip>
+                              </>
+                            }
+                            labelProps={{ className: classes.label }}
+                            error={fieldState.error?.message}
+                          >
+                            <ReminderSettingsPicker value={field.value} onChange={field.onChange} />
+                          </Input.Wrapper>
                         )}
                       />
                     ),
@@ -712,71 +650,67 @@ export const EnvelopeEditorSettingsDialog = ({
                     () => (
                       <>
                         {settings.allowConfigureEmailReplyTo && (
-                          <FormField
+                          <Controller
                             control={form.control}
                             name="meta.emailReplyTo"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>
-                                  Reply To Email{" "}
-                                  <span className={classes.optional}>(Optional)</span>
-                                </FormLabel>
-
-                                <FormControl>
-                                  <Input {...field} disabled={!isEmailDistribution} />
-                                </FormControl>
-
-                                <FormMessage />
-                              </FormItem>
+                            render={({ field, fieldState }) => (
+                              <TextInput
+                                label={
+                                  <>
+                                    Reply To Email{" "}
+                                    <span className={classes.optional}>(Optional)</span>
+                                  </>
+                                }
+                                error={fieldState.error?.message}
+                                {...field}
+                                disabled={!isEmailDistribution}
+                              />
                             )}
                           />
                         )}
 
-                        <FormField
+                        <Controller
                           control={form.control}
                           name="meta.subject"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>
-                                Subject <span className={classes.optional}>(Optional)</span>
-                              </FormLabel>
-
-                              <FormControl>
-                                <Input {...field} disabled={!isEmailDistribution} />
-                              </FormControl>
-
-                              <FormMessage />
-                            </FormItem>
+                          render={({ field, fieldState }) => (
+                            <TextInput
+                              label={
+                                <>
+                                  Subject <span className={classes.optional}>(Optional)</span>
+                                </>
+                              }
+                              error={fieldState.error?.message}
+                              {...field}
+                              disabled={!isEmailDistribution}
+                            />
                           )}
                         />
 
-                        <FormField
+                        <Controller
                           control={form.control}
                           name="meta.message"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className={classes.label}>
-                                Message <span className={classes.optional}>(Optional)</span>
-                                <Tooltip>
-                                  <TooltipTrigger>
-                                    <InfoIcon className={classes.infoIcon} size={16} />
-                                  </TooltipTrigger>
-                                  <TooltipContent className={classes.tooltipPadded}>
-                                    <DocumentSendEmailMessageHelper />
-                                  </TooltipContent>
-                                </Tooltip>
-                              </FormLabel>
-
-                              <FormControl>
-                                <Textarea
-                                  className={classes.message}
-                                  {...field}
-                                  disabled={!isEmailDistribution}
-                                />
-                              </FormControl>
-
-                              <FormMessage />
-                            </FormItem>
+                          render={({ field, fieldState }) => (
+                            <Textarea
+                              label={
+                                <>
+                                  Message <span className={classes.optional}>(Optional)</span>
+                                  <HelpTip
+                                    label="About message variables"
+                                    icon={InfoIcon}
+                                    size={16}
+                                  >
+                                    <div className={classes.tooltipPadded}>
+                                      <DocumentSendEmailMessageHelper />
+                                    </div>
+                                  </HelpTip>
+                                </>
+                              }
+                              labelProps={{ className: classes.label }}
+                              error={fieldState.error?.message}
+                              classNames={{ input: classes.message }}
+                              {...field}
+                              disabled={!isEmailDistribution}
+                            />
                           )}
                         />
 
@@ -797,24 +731,26 @@ export const EnvelopeEditorSettingsDialog = ({
                   )
                   .with({ activeTab: "security" }, () => (
                     <>
-                      <FormField
+                      <Controller
                         control={form.control}
                         name="globalAccessAuth"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className={classes.label}>
-                              Document access
-                              <DocumentGlobalAuthAccessTooltip />
-                            </FormLabel>
-
-                            <FormControl>
-                              <DocumentGlobalAuthAccessSelect
-                                value={field.value}
-                                disabled={field.disabled}
-                                onValueChange={field.onChange}
-                              />
-                            </FormControl>
-                          </FormItem>
+                        render={({ field, fieldState }) => (
+                          <Input.Wrapper
+                            label={
+                              <>
+                                Document access
+                                <DocumentGlobalAuthAccessTooltip />
+                              </>
+                            }
+                            labelProps={{ className: classes.label }}
+                            error={fieldState.error?.message}
+                          >
+                            <DocumentGlobalAuthAccessSelect
+                              value={field.value}
+                              disabled={field.disabled}
+                              onValueChange={field.onChange}
+                            />
+                          </Input.Wrapper>
                         )}
                       />
                     </>
@@ -826,29 +762,11 @@ export const EnvelopeEditorSettingsDialog = ({
                     The document has been sent, so only its reminders can still change.
                   </Notice>
                 )}
-              </fieldset>
-
-              <div className={classes.footer}>
-                {saveError && (
-                  <div className={classes.footerNote}>
-                    <ControlNote>{saveError}</ControlNote>
-                  </div>
-                )}
-
-                <DialogClose asChild>
-                  <Button variant="secondary" disabled={form.formState.isSubmitting}>
-                    Cancel
-                  </Button>
-                </DialogClose>
-
-                <Button type="submit" loading={form.formState.isSubmitting}>
-                  Update
-                </Button>
-              </div>
-            </form>
-          </Form>
-        </div>
-      </DialogContent>
-    </Dialog>
+              </Fieldset>
+            </div>
+          </div>
+        </FormSection>
+      </Dialog>
+    </>
   );
 };

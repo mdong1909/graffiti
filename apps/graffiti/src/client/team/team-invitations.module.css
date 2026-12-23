@@ -13,10 +13,6 @@
     color: var(--mantine-color-blue-6);
   }
 
-  .dialogDescription {
-    margin-top: 1rem;
-  }
-
   .list {
     max-height: 80vh;
     margin: 0 -1.5rem -1.5rem;

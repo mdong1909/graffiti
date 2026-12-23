@@ -12,8 +12,8 @@ import type { Recipient } from "@graffiti/shared/records/rows.ts";
 import { assertCompatibleRecipientGrouping } from "@graffiti/shared/signature-level/assert-compatible-recipient-grouping.ts";
 import { assertCompatibleRecipientRole } from "@graffiti/shared/signature-level/assert-compatible-recipient-role.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
-import type { TDocumentAccessAuthTypes } from "@graffiti/shared/types/document-auth.ts";
 import { ZRecipientAuthOptionsSchema } from "@graffiti/shared/types/document-auth.ts";
+import type { TDocumentAccessAuthTypes } from "@graffiti/shared/types/document-auth.ts";
 import {
   createDocumentAuditLogData,
   diffRecipientChanges,

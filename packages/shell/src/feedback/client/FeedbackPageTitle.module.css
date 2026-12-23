@@ -1,0 +1,5 @@
+/* Inline, so a line that truncates with an ellipsis still does. */
+.part + .part {
+  margin-inline-start: 0.4em;
+  color: var(--mantine-color-dimmed);
+}

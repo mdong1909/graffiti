@@ -1,0 +1,136 @@
+/*
+ * A reference in running text: no box, the mark and the weight say it's one, and a tint shows
+ * on hover. Inline (not inline-flex), so a long title wraps with the sentence, and sized in em,
+ * so it follows the text it sits in: a heading, a table cell, a list item.
+ */
+.reference {
+  color: var(--mantine-color-text);
+  font-weight: 500;
+  padding: 0.12em 0.15em;
+  margin: 0 -0.15em;
+  border-radius: 0.4em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color var(--graffiti-duration-fast) ease;
+}
+
+/* Only plain links are underlined; `:any-link` outweighs the prose's `a` rule. */
+.reference:any-link {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.reference:any-link:hover,
+.reference[aria-expanded="true"] {
+  background: var(--graffiti-accent-wash-active);
+}
+
+.reference:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 1px;
+}
+
+/* Missing, or the reader can't open it: dimmed, with a lock for its mark. */
+.reference[data-state="missing"] {
+  color: var(--mantine-color-dimmed);
+}
+
+/*
+ * The mark in front: a state icon, a service's mark or a photo. An inline block, so no
+ * underline from anything around it reaches into it.
+ */
+.mark {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 0.28em;
+  vertical-align: -0.17em;
+  line-height: 0;
+  user-select: none;
+}
+
+.mark > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * A photo is a little larger than an icon. `middle` centers the box on the text whatever its
+ * own baseline is, and the photo sits at the top of the box, so nothing hangs below it. But
+ * `middle` is the baseline plus half an x-height, about 0.08em below the middle of the text's
+ * own box, which left a photo taller than the text hanging below the line (most at the
+ * editor's 13px). Raising it that much centers it on the name beside it.
+ */
+.mark[data-photo] {
+  position: relative;
+  top: -0.08em;
+  width: auto;
+  height: auto;
+  margin-right: 0.3em;
+  vertical-align: middle;
+}
+
+.mark[data-photo] > * {
+  vertical-align: top;
+}
+
+/* While the record loads, the text as written, with figures that don't shift once it lands. */
+.reference[data-state="pending"] .label {
+  font-variant-numeric: tabular-nums;
+}
+
+/* What tells it apart from others like it: `workerd#6123`, a space's name. */
+.qualifier {
+  margin-left: 0.3em;
+  color: var(--mantine-color-dimmed);
+  font-weight: 400;
+}
+
+/*
+ * A mention in a message: `@` and the name in blue on blue's tint, always, the color the "Mentioned
+ * you" status takes, so it reads as part of what was written and never as a name the page draws.
+ * Blue in every app, since an accent can be nearly neutral. Its tint always shows, so its padding
+ * takes room of its own: the space beside it stays a whole one, and at a line's start the tint
+ * begins where the text does.
+ */
+.reference[data-mention] {
+  margin: 0;
+  padding-inline: 0.25em;
+  color: var(--mantine-color-blue-text);
+  background: var(--mantine-color-blue-light);
+}
+
+.reference[data-mention]:any-link:hover,
+.reference[data-mention][aria-expanded="true"] {
+  background: var(--mantine-color-blue-light-hover);
+}
+
+.reference[data-mention][data-state="pending"] {
+  color: var(--mantine-color-dimmed);
+}
+
+.at {
+  margin-right: 0.04em;
+}
+
+/*
+ * A person mentioned in Markdown the server rendered (`<Markdown>`). Words writes an island as its
+ * label alone until the browser draws it, so on a full page load the name reads as plain text and
+ * then turns into a mention. This draws the label as the mention it's about to be, at its size.
+ */
+.undrawnMentions :global([data-words-island="person"]) > :global([data-words-island-fallback]) {
+  padding: 0.12em 0.15em;
+  margin: 0 -0.15em;
+  border-radius: 0.4em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: var(--mantine-color-blue-text);
+  font-weight: 500;
+  background: var(--mantine-color-blue-light);
+
+  &::before {
+    margin-right: 0.04em;
+    content: "@";
+  }
+}

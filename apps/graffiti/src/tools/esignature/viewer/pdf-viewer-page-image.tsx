@@ -1,6 +1,7 @@
-import { cn } from "@graffiti/ui/lib/utils";
-import { SkeletonBlock } from "@graffiti/ui/primitives/skeletons";
-import type { ImageLoadingState } from "@graffiti/ui/providers/envelope-render-provider";
+import { SkeletonBlock } from "@graffiti/ui/loading/Skeletons";
+import { clsx } from "clsx";
+
+import type { ImageLoadingState } from "./envelope-render-provider";
 
 import classes from "./pdf-viewer.module.css";
 
@@ -41,7 +42,7 @@ export const PdfViewerPageImage = ({
       {imageProps.src && (
         <img
           {...imageProps}
-          className={cn(
+          className={clsx(
             imageProps.className,
             classes.pageImage,
             !isPageReady && classes.pageImageHidden,

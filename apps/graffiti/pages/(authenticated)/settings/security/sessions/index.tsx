@@ -1,17 +1,17 @@
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { Badge } from "@graffiti/ui/primitives/badge";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
-import { DataTable } from "@graffiti/ui/primitives/data-table";
-import { Section, Sections } from "@graffiti/ui/primitives/section";
-import { SkeletonLine } from "@graffiti/ui/primitives/skeletons";
-import { TableCell } from "@graffiti/ui/primitives/table";
-import { useSession } from "@graffiti/ui/providers/session";
-import { Group } from "@mantine/core";
+import { Badge } from "@graffiti/ui/Badge";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { SkeletonLine } from "@graffiti/ui/loading/Skeletons";
+import { Section } from "@graffiti/ui/Section";
+import { Sections } from "@graffiti/ui/Sections";
+import { Button, Group, Table } from "@mantine/core";
 import { DateTime } from "luxon";
 import { useMemo, useState } from "react";
 import { UAParser } from "ua-parser-js";
+
+import { useSession } from "~/client/auth/session";
+import { DataTable } from "~/client/ui/data-table";
+import type { DataTableColumnDef } from "~/client/ui/data-table";
 
 import { SessionLogoutAllDialog } from "../../../../../src/client/account/session-logout-all-dialog";
 import { useAuthClientData } from "../../../../../src/client/account/use-auth-client-data";
@@ -65,7 +65,7 @@ export default function SettingsSecuritySessions() {
               <span>
                 {browser} ({os})
               </span>
-              {isCurrentSession && <Badge>Current</Badge>}
+              {isCurrentSession && <Badge tone="positive">Current</Badge>}
             </Group>
           );
         },
@@ -142,21 +142,21 @@ const SessionsTable = ({ columns, data, isLoading, isLoadingError }: SessionsTab
         rows: 3,
         component: (
           <>
-            <TableCell>
+            <Table.Td>
               <SkeletonLine width={160} />
-            </TableCell>
-            <TableCell>
+            </Table.Td>
+            <Table.Td>
               <SkeletonLine width={96} />
-            </TableCell>
-            <TableCell>
+            </Table.Td>
+            <Table.Td>
               <SkeletonLine width={96} />
-            </TableCell>
-            <TableCell>
+            </Table.Td>
+            <Table.Td>
               <SkeletonLine width={96} />
-            </TableCell>
-            <TableCell>
+            </Table.Td>
+            <Table.Td>
               <SkeletonLine width={64} height={30} />
-            </TableCell>
+            </Table.Td>
           </>
         ),
       }}
@@ -212,7 +212,7 @@ const SessionRevokeButton = ({
     <Group gap="sm" justify="flex-end" wrap="nowrap">
       <ControlNote>{hasFailed && "Failed to revoke session"}</ControlNote>
 
-      <Button variant="destructive" size="sm" onClick={handleRevoke} loading={isLoading}>
+      <Button color="red" size="xs" onClick={handleRevoke} loading={isLoading}>
         Revoke
       </Button>
     </Group>

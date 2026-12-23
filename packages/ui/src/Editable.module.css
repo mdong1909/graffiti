@@ -1,0 +1,158 @@
+/*
+ * What edit mode draws around everything you can change. The color is the page's accent
+ * (`PageAccent`) and the depth the theme's. Only the chrome (the well, drawn by
+ * `::before`, and the pencil) fades in as the page goes into edit mode; what it wraps never
+ * moves or animates, so a profile's photo stays exactly where it was.
+ */
+.editable {
+  --editable: var(--mantine-primary-color-filled);
+  --editable-pad: 6px;
+
+  position: relative;
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  padding: var(--editable-pad);
+  margin: calc(var(--editable-pad) * -1);
+  border: 0;
+  border-radius: var(--mantine-radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  user-select: none;
+  isolation: isolate;
+  transition: translate var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+/* The well's fill and hairline, behind what the button wraps. */
+.editable::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
+  animation: var(--graffiti-motion-fade);
+  transition:
+    background-color var(--graffiti-duration-fast) var(--graffiti-ease),
+    box-shadow var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.editable[data-frame] {
+  display: block;
+  align-self: stretch;
+  cursor: auto;
+  user-select: auto;
+}
+
+.editable[data-shape="round"] {
+  --editable-pad: 3px;
+
+  border-radius: 999px;
+  corner-shape: round;
+}
+
+.editable:focus-visible {
+  outline: 2px solid var(--editable);
+  outline-offset: 2px;
+}
+
+/* Well: an inset hairline and a faint fill at rest, the hairline in the accent on hover. */
+.editable[data-look="well"]::before {
+  background: light-dark(
+    color-mix(in srgb, var(--mantine-color-black) 2.5%, transparent),
+    color-mix(in srgb, var(--mantine-color-white) 4%, transparent)
+  );
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--editable) 28%, var(--mantine-color-default-border));
+}
+
+.editable[data-look="well"]:is(:hover, :focus-visible, :focus-within):not([data-frame])::before,
+.editable[data-look="well"][data-frame]:hover::before {
+  background: var(--graffiti-accent-wash-group);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--editable) 60%, transparent);
+}
+
+/* Lift: flat at rest; on hover and focus it rises onto the page's own card. */
+.editable[data-look="lift"]:is(:hover, :focus-visible, :focus-within) {
+  translate: 0 -1px;
+}
+
+.editable[data-look="lift"]:is(:hover, :focus-visible, :focus-within)::before {
+  background: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-sm);
+}
+
+/* Tint: a field in the accent, there at rest. */
+.editable[data-look="tint"]::before {
+  background: var(--graffiti-accent-wash-group);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--editable) 45%, transparent);
+}
+
+.editable[data-look="tint"]:is(:hover, :focus-visible, :focus-within)::before {
+  background: var(--graffiti-accent-wash-active);
+}
+
+/*
+ * Round things (an avatar's emoji corner) get no well: a ring around the emoji crowds the notch
+ * it sits in. Their pencil says they're editable.
+ */
+.editable[data-shape="round"]::before {
+  content: none;
+}
+
+/* The pencil at the end of a row, for a control that sits beside others' corner pencils. */
+.inlinePencil {
+  flex: none;
+  margin-left: 2px;
+  color: var(--editable);
+  animation: var(--graffiti-motion-fade);
+}
+
+/* The pencil on the corner says it's editable even before the pointer gets there. */
+.badge {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--mantine-color-body);
+  color: var(--editable);
+  box-shadow:
+    var(--mantine-shadow-xs),
+    0 0 0 1px color-mix(in srgb, var(--editable) 30%, var(--mantine-color-default-border));
+  animation: var(--graffiti-motion-fade);
+}
+
+/*
+ * A round thing sits on another's corner (an avatar's emoji on its photo), so its pencil goes on
+ * its top right, away from the photo's on the bottom right. It's part of the button, so pressing
+ * the pencil itself opens it.
+ */
+.editable[data-shape="round"] .badge {
+  top: -5px;
+  right: -5px;
+  bottom: auto;
+  width: 16px;
+  height: 16px;
+}
+
+.editable[data-shape="round"] .badge svg {
+  width: 9px;
+  height: 9px;
+}
+
+.editable:hover .badge,
+.editable:focus-visible .badge {
+  background: var(--editable);
+  color: var(--mantine-color-white);
+}

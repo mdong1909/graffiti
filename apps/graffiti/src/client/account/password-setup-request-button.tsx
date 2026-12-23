@@ -1,9 +1,9 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import { useSession } from "@graffiti/ui/providers/session";
-import { Stack } from "@mantine/core";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Button, Stack } from "@mantine/core";
 import { CheckIcon } from "@phosphor-icons/react";
 import { match } from "ts-pattern";
+
+import { useSession } from "~/client/auth/session";
 
 import { usePasswordSetupRequest } from "./use-password-setup-request";
 
@@ -21,7 +21,7 @@ export const PasswordSetupRequestButton = () => {
   if (isSuccess) {
     return (
       <Stack gap={4} align="flex-end" className={classes.noShrink}>
-        <Button variant="outline" disabled>
+        <Button variant="default" disabled>
           <CheckIcon size={16} className={classes.buttonIcon} />
           Link sent
         </Button>
@@ -35,7 +35,7 @@ export const PasswordSetupRequestButton = () => {
 
   return (
     <Stack gap={4} align="flex-end" className={classes.noShrink}>
-      <Button variant="outline" loading={isPending} onClick={requestSetupLink}>
+      <Button variant="default" loading={isPending} onClick={requestSetupLink}>
         Send setup link
       </Button>
 

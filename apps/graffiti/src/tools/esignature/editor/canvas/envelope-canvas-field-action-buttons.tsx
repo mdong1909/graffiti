@@ -1,13 +1,5 @@
 import type { FieldType } from "@graffiti/shared/records/enums.ts";
-import { matchesSearch } from "@graffiti/ui/lib/search-match";
-import { FRIENDLY_FIELD_TYPE } from "@graffiti/ui/primitives/document-flow/types";
-import {
-  SearchDialog,
-  SearchEmpty,
-  SearchList,
-  SearchOption,
-} from "@graffiti/ui/primitives/search-list";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
+import { matchesSearch } from "@graffiti/shared/utils/search-match.ts";
 import {
   CopySimpleIcon,
   ShapesIcon,
@@ -16,6 +8,10 @@ import {
   UserCircleIcon,
 } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
+
+import { SearchDialog, SearchEmpty, SearchList, SearchOption } from "~/client/ui/search-list";
+import { useCurrentEnvelopeEditor } from "~/tools/esignature/editor/envelope-editor-provider";
+import { FRIENDLY_FIELD_TYPE } from "~/tools/esignature/editor/types";
 
 import { fieldButtonList } from "../envelope-editor-fields-drag-drop";
 import { EnvelopeRecipientPicker } from "../envelope-recipient-selector";

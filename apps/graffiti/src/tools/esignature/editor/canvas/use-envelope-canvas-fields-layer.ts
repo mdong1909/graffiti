@@ -15,14 +15,15 @@ import { getOverlappingFieldPairs } from "@graffiti/shared/utils/fields-overlap.
 import { FIELD_TYPE_LABELS } from "@graffiti/shared/utils/fields.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { canRecipientHaveFields } from "@graffiti/shared/utils/recipients.ts";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
-import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useMemo, useState } from "react";
 
-import type { EnvelopeCanvas, EnvelopeCanvasBox } from "./envelope-canvas-types";
+import { useCurrentEnvelopeEditor } from "~/tools/esignature/editor/envelope-editor-provider";
+import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
+
 import { ENVELOPE_CANVAS_GROUP_NAMES } from "./envelope-canvas-types";
+import type { EnvelopeCanvas, EnvelopeCanvasBox } from "./envelope-canvas-types";
 import {
   getLiveEnvelopeCanvasGroups,
   reconcileEnvelopeCanvasGroups,

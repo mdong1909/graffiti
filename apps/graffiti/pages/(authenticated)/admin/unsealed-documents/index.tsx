@@ -1,14 +1,10 @@
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Badge } from "@graffiti/ui/primitives/badge";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
-import { DataTable } from "@graffiti/ui/primitives/data-table";
-import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
-import { Box, Group, Text } from "@mantine/core";
+import { Badge } from "@graffiti/ui/Badge";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Box, Button, Group, Text } from "@mantine/core";
 import { WarningIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
+import { clsx } from "clsx";
 import { DateTime } from "luxon";
 import { useMemo, useState } from "react";
 import { useFateClient, useListView, useRefetch, useView, useViews } from "react-fate";
@@ -18,13 +14,16 @@ import type { FatePageMode } from "void-fate/react";
 import {
   AdminResultView,
   AdminUnsealedDocumentListView,
-  AdminUnsealedDocumentsPageView,
   AdminUnsealedDocumentView,
+  AdminUnsealedDocumentsPageView,
   adminUnsealedDocumentsRequest,
 } from "~/client/admin/documents-views";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { SettingsHeader } from "~/client/settings/settings-header";
+import { DataTable } from "~/client/ui/data-table";
+import type { DataTableColumnDef } from "~/client/ui/data-table";
+import { DataTablePagination } from "~/client/ui/data-table-pagination";
 import { useSearchParams } from "~/client/url/use-search-params";
 import { useUpdateSearchParams } from "~/client/url/use-update-search-params";
 import { parseAdminDocumentsSearchParams } from "~/shared/admin-documents-search-params";
@@ -106,7 +105,7 @@ const AdminUnsealedDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => 
           return (
             <Link
               href={`/admin/documents/${row.original.id}`}
-              className={cn(classes.titleLink, classes.titleLinkWide)}
+              className={clsx(classes.titleLink, classes.titleLinkWide)}
             >
               {row.original.title}
             </Link>
@@ -158,7 +157,7 @@ const AdminUnsealedDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => 
           const isOld = stuckMs > SIX_HOURS_MS;
           const label = signedAt.toRelative() ?? "";
 
-          return <Badge variant={isOld ? "destructive" : "warning"}>{label}</Badge>;
+          return <Badge tone={isOld ? "danger" : "warning"}>{label}</Badge>;
         },
       },
       {
@@ -175,8 +174,8 @@ const AdminUnsealedDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => 
           return (
             <Group gap="sm" wrap="nowrap">
               <Button
-                variant="outline"
-                size="sm"
+                variant="default"
+                size="xs"
                 disabled={isResealing}
                 onClick={() => void resealDocument(row.original.id)}
               >

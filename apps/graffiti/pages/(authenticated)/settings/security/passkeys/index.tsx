@@ -1,4 +1,5 @@
-import { Section, Sections } from "@graffiti/ui/primitives/section";
+import { Section } from "@graffiti/ui/Section";
+import { Sections } from "@graffiti/ui/Sections";
 
 import { PasskeyCreateDialog } from "../../../../../src/client/account/passkey-create-dialog";
 import {

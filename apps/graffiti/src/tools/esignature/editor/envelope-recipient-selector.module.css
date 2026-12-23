@@ -80,14 +80,4 @@
   .check[data-selected] {
     opacity: 1;
   }
-
-  .infoIcon {
-    z-index: 50;
-    margin-left: 0.5rem;
-  }
-
-  .tooltip {
-    max-width: 20rem;
-    color: var(--mantine-color-dimmed);
-  }
 }

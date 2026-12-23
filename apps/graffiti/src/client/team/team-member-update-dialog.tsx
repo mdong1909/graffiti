@@ -1,52 +1,32 @@
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import type { DialogProps } from "@graffiti/ui/primitives/dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@graffiti/ui/primitives/select";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Text } from "@mantine/core";
-import { useEffect, useState } from "react";
+import { Button, Fieldset, Select, Stack, Text } from "@mantine/core";
+import { useUncontrolled } from "@mantine/hooks";
+import { PencilSimpleIcon } from "@phosphor-icons/react";
+import { useEffect } from "react";
 import { useFateClient } from "react-fate";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { notifyTeamDataChanged } from "~/client/team/team-data-changed";
 import { TeamIdView } from "~/client/team/views";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import classes from "../ui/dialogs.module.css";
 
 export type TeamMemberUpdateDialogProps = {
   trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   teamId: number;
   memberId: string;
   memberName: string;
   memberTeamRole: TeamMemberRole;
-} & Omit<DialogProps, "children">;
+};
 
 const ZUpdateTeamMemberFormSchema = z.object({
   role: z.nativeEnum(TeamMemberRole),
@@ -60,9 +40,14 @@ export const TeamMemberUpdateDialog = ({
   memberId,
   memberName,
   memberTeamRole,
-  ...props
+  open,
+  onOpenChange,
 }: TeamMemberUpdateDialogProps) => {
-  const [open, setOpen] = useState(false);
+  const [isOpen, setIsOpen, isControlled] = useUncontrolled({
+    value: open,
+    defaultValue: false,
+    onChange: onOpenChange,
+  });
 
   const form = useForm<ZUpdateTeamMemberSchema>({
     resolver: zodResolver(ZUpdateTeamMemberFormSchema),
@@ -90,7 +75,7 @@ export const TeamMemberUpdateDialog = ({
 
       notifyTeamDataChanged();
 
-      setOpen(false);
+      setIsOpen(false);
     } catch {
       form.setError("root", {
         message:
@@ -100,84 +85,71 @@ export const TeamMemberUpdateDialog = ({
   };
 
   useEffect(() => {
-    if (!open) {
+    if (!isOpen) {
       return;
     }
 
     form.reset();
-  }, [open, form]);
+  }, [isOpen, form]);
 
   return (
-    <Dialog
-      {...props}
-      open={open}
-      onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}
-    >
-      <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
-        {trigger ?? <Button variant="secondary">Update team member</Button>}
+    <>
+      <DialogTrigger onOpen={() => !form.formState.isSubmitting && setIsOpen(true)}>
+        {trigger ?? (isControlled ? null : <Button variant="default">Update team member</Button>)}
       </DialogTrigger>
-
-      <DialogContent position="center">
-        <DialogHeader>
-          <DialogTitle>Update team member</DialogTitle>
-
-          <DialogDescription>
+      <Dialog
+        opened={isOpen}
+        onClose={() => !form.formState.isSubmitting && setIsOpen(false)}
+        icon={PencilSimpleIcon}
+        title="Update team member"
+        description={
+          <>
             You are currently updating{" "}
             <Text span fw={700}>
               {memberName}
             </Text>
             .
-          </DialogDescription>
-        </DialogHeader>
-
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onFormSubmit)}>
-            <fieldset className={classes.form} disabled={form.formState.isSubmitting}>
-              <FormField
+          </>
+        }
+        onSubmit={form.handleSubmit(onFormSubmit)}
+        error={form.formState.errors.root?.message}
+        footer={
+          <>
+            <Button type="button" variant="default" onClick={() => setIsOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={form.formState.isSubmitting}>
+              Update
+            </Button>
+          </>
+        }
+      >
+        <FormSection>
+          <Fieldset variant="unstyled" disabled={form.formState.isSubmitting}>
+            <Stack gap="md">
+              <Controller
                 control={form.control}
                 name="role"
-                render={({ field }) => (
-                  <FormItem className={classes.fullWidth}>
-                    <FormLabel required>Role</FormLabel>
-                    <FormControl>
-                      <Select {...field} onValueChange={field.onChange}>
-                        <SelectTrigger className={classes.muted}>
-                          <SelectValue />
-                        </SelectTrigger>
-
-                        <SelectContent className={classes.fullWidth} position="popper">
-                          {Object.values(TeamMemberRole).map((role) => (
-                            <SelectItem key={role} value={role}>
-                              {TEAM_MEMBER_ROLE_MAP[role]}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                render={({ field, fieldState }) => (
+                  <Select
+                    label="Role"
+                    withAsterisk
+                    error={fieldState.error?.message}
+                    allowDeselect={false}
+                    data={Object.values(TeamMemberRole).map((role) => ({
+                      value: role,
+                      label: TEAM_MEMBER_ROLE_MAP[role],
+                    }))}
+                    {...field}
+                    onChange={field.onChange}
+                    className={classes.muted}
+                  />
                 )}
               />
-
-              <DialogFooter>
-                {form.formState.errors.root?.message && (
-                  <div className={classes.grow}>
-                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
-                  </div>
-                )}
-
-                <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  Cancel
-                </Button>
-
-                <Button type="submit" loading={form.formState.isSubmitting}>
-                  Update
-                </Button>
-              </DialogFooter>
-            </fieldset>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+            </Stack>
+          </Fieldset>
+        </FormSection>
+      </Dialog>
+    </>
   );
 };

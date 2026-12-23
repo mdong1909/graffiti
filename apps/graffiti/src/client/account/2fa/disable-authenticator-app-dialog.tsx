@@ -1,29 +1,15 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { PasswordInput } from "@graffiti/ui/primitives/password-input";
-import { useSession } from "@graffiti/ui/providers/session";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Fieldset } from "@mantine/core";
+import { Button, Fieldset, PasswordInput, Stack } from "@mantine/core";
+import { ShieldCheckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { flushSync } from "react-dom";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
+
+import { useSession } from "~/client/auth/session";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import { authClient } from "../../auth/auth-client";
 
@@ -75,56 +61,49 @@ export const DisableAuthenticatorAppDialog = () => {
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onCloseTwoFactorDisableDialog}>
-      <DialogTrigger asChild={true}>
-        <Button className={formClasses.noShrink} variant="destructive">
+    <>
+      <DialogTrigger onOpen={() => setIsOpen(true)}>
+        <Button className={formClasses.noShrink} color="red">
           Disable 2FA
         </Button>
       </DialogTrigger>
-
-      <DialogContent position="center">
-        <DialogHeader>
-          <DialogTitle>Disable 2FA</DialogTitle>
-
-          <DialogDescription>
-            Please enter your password to disable two-factor authentication.
-          </DialogDescription>
-        </DialogHeader>
-
-        <Form {...disable2FAForm}>
-          <form onSubmit={disable2FAForm.handleSubmit(onDisable2FAFormSubmit)}>
-            <Fieldset
-              variant="unstyled"
-              className={formClasses.stack}
-              disabled={isDisable2FASubmitting}
-            >
-              <FormField
+      <Dialog
+        opened={isOpen}
+        onClose={onCloseTwoFactorDisableDialog}
+        icon={ShieldCheckIcon}
+        title="Disable 2FA"
+        description="Please enter your password to disable two-factor authentication."
+        onSubmit={disable2FAForm.handleSubmit(onDisable2FAFormSubmit)}
+        footer={
+          <>
+            <Button type="button" variant="default" onClick={onCloseTwoFactorDisableDialog}>
+              Cancel
+            </Button>
+            <Button type="submit" color="red" loading={isDisable2FASubmitting}>
+              Disable 2FA
+            </Button>
+          </>
+        }
+      >
+        <FormSection>
+          <Fieldset variant="unstyled" disabled={isDisable2FASubmitting}>
+            <Stack gap="md">
+              <Controller
                 name="password"
                 control={disable2FAForm.control}
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
-                    <FormControl>
-                      <PasswordInput autoComplete="current-password" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                render={({ field, fieldState }) => (
+                  <PasswordInput
+                    label="Password"
+                    error={fieldState.error?.message}
+                    autoComplete="current-password"
+                    {...field}
+                  />
                 )}
               />
-
-              <DialogFooter>
-                <Button type="button" variant="secondary" onClick={onCloseTwoFactorDisableDialog}>
-                  Cancel
-                </Button>
-
-                <Button type="submit" variant="destructive" loading={isDisable2FASubmitting}>
-                  Disable 2FA
-                </Button>
-              </DialogFooter>
-            </Fieldset>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+            </Stack>
+          </Fieldset>
+        </FormSection>
+      </Dialog>
+    </>
   );
 };

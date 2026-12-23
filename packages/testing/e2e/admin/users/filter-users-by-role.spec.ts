@@ -66,7 +66,7 @@ test("[ADMIN][FILTER_USERS]: malformed filter params fall back to defaults inste
     redirectPath: `/admin/users?query=${token}&role=USER&page=0&perPage=500`,
   });
 
-  await expect(page.getByRole("combobox", { name: "Filter by role" })).toHaveText("All users");
+  await expect(page.getByRole("combobox", { name: "Filter by role" })).toHaveValue("All users");
   await expect(page.getByPlaceholder("Search by name or email")).toHaveValue(token);
 
   await expect(page.getByRole("cell", { name: adminUser.email })).toBeVisible();

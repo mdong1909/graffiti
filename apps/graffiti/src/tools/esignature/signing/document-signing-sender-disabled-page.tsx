@@ -1,8 +1,9 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { StatusPage } from "@graffiti/ui/primitives/centered-page";
-import { useOptionalSession } from "@graffiti/ui/providers/session";
+import { Button } from "@mantine/core";
 import { ShieldSlashIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
+
+import { useOptionalSession } from "~/client/auth/session";
+import { StatusPage } from "~/client/ui/status-page";
 
 /**
  * Intentionally shows no title or sender since the content itself may be the abuse.
@@ -18,8 +19,8 @@ export const DocumentSigningSenderDisabledPage = () => {
       title="Sender Account Disabled"
       actions={
         user && (
-          <Button size="sm" asChild>
-            <Link href="/">Return Home</Link>
+          <Button size="xs" component={Link} href="/">
+            Return Home
           </Button>
         )
       }

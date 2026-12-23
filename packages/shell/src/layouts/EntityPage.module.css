@@ -1,0 +1,111 @@
+/* The veil and the column in front of it share the page's stacking order. */
+.page {
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+/* Flex, so a mark that's a button leaves no line's gap under it. */
+.mark {
+  display: flex;
+  flex: none;
+}
+
+/* Centered on its mark, or level with the mark's top once it's taller. */
+.name {
+  align-self: center;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.title {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.about {
+  overflow-wrap: anywhere;
+
+  &[data-clamped] {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+}
+
+/*
+ * The facts under a rule, the block's own top border, so facts that all turn out to be nothing
+ * take the rule and their gap with them.
+ */
+.facts {
+  padding-top: 16px;
+  border-top: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+
+  &:not(:has(dd:not(:empty))) {
+    display: none;
+  }
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.action {
+  padding-inline: 10px;
+}
+
+/* Two are one width, whatever their words. */
+.actions[data-pair] > .action {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Can't be done here: dashed and quiet, like a tool that isn't built yet, so it never reads as broken. */
+.unavailable {
+  border-style: dashed;
+  color: var(--mantine-color-dimmed);
+
+  & svg {
+    opacity: 0.55;
+  }
+}
+
+/* In a frame of its own (`frame`), narrower than the column: the name goes under the mark. */
+.framed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.framed .heading {
+  flex-direction: column;
+}
+
+.framed .name {
+  align-self: stretch;
+}

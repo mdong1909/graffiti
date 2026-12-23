@@ -1,13 +1,6 @@
 import type { TeamMonthlyStat } from "@db/types";
 import { currentMonthlyPeriod } from "@graffiti/shared/monthly-period.ts";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@graffiti/ui/primitives/select";
-import { Group, Stack, Text, Title } from "@mantine/core";
+import { Group, Stack, Text, Title, Select } from "@mantine/core";
 import {
   EnvelopeIcon,
   EnvelopeOpenIcon,
@@ -118,21 +111,18 @@ export const TeamUsagePanel = ({ teamId, monthlyStats, memberCount }: TeamUsageP
           </Title>
 
           {monthlyStats.length > 0 ? (
-            <Select value={selectedStat?.period} onValueChange={setSelectedPeriod}>
-              <SelectTrigger
-                className={classes.periodTrigger}
-                aria-labelledby={monthlyUsagePeriodId}
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {monthlyStats.map((stat) => (
-                  <SelectItem key={stat.period} value={stat.period}>
-                    {stat.period}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Select
+              allowDeselect={false}
+              data={monthlyStats.map((stat) => ({ value: stat.period, label: stat.period }))}
+              value={selectedStat?.period}
+              onChange={(next) => {
+                if (next !== null) {
+                  setSelectedPeriod(next);
+                }
+              }}
+              className={classes.periodTrigger}
+              aria-labelledby={monthlyUsagePeriodId}
+            />
           ) : null}
         </div>
 

@@ -1,0 +1,54 @@
+/*
+ * The picture being replaced, dimmed under a ring or spinner. Only the veil is rounded, with the
+ * avatar's corner (the theme's Avatar radius), so what hangs off the picture (an avatar's emoji
+ * corner) isn't cut off.
+ */
+.photo {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  line-height: 0;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--mantine-radius-md);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  border: 0;
+  background: var(--graffiti-color-scrim);
+  backdrop-filter: blur(3px);
+  color: var(--mantine-color-white);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  animation: var(--graffiti-motion-fade);
+}
+
+.veil[data-failed] {
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--mantine-color-red-9), var(--mantine-color-black) 35%) 72%,
+    transparent
+  );
+  cursor: pointer;
+}
+
+.cancel {
+  position: absolute;
+  inset: auto 0 6px;
+  margin: 0 auto;
+  width: fit-content;
+  opacity: 0;
+  transition: opacity var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.photo:hover .cancel,
+.photo:focus-within .cancel {
+  opacity: 1;
+}

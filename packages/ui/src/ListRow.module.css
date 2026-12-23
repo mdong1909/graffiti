@@ -1,0 +1,356 @@
+/* A bordered list of rows: a mark, a title and summary, and a time column. */
+
+.list {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+
+/* A list that is a card of its own. */
+.list[data-bordered] {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--mantine-color-body);
+}
+
+.list > li + li {
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: var(--graffiti-row-padding);
+  color: var(--mantine-color-text);
+  text-decoration: none;
+}
+
+/* A mark sits a pixel lower, centered on the title's first line. */
+.item > [data-mark] {
+  margin-top: 1px;
+}
+
+/* The whole row, its end control and detail included, not just its link. */
+li[data-tint] {
+  background: color-mix(in srgb, var(--row-tint) 7%, transparent);
+}
+
+/* A tinted row at either end of a list runs over the 4px the list pads its rows with, to the card's
+   edge, so no strip of the card shows above or below its wash. In a list that is its own card, it
+   keeps inside the card's curve: the card's radius, less its border. A menu's list has no padding,
+   and its rows are rounded like the menu's items instead. */
+.list:not([data-variant="menu"]) > li[data-tint]:first-child {
+  margin-top: -4px;
+}
+
+.list:not([data-variant="menu"]) > li[data-tint]:last-child {
+  margin-bottom: -4px;
+}
+
+.list[data-bordered] > li[data-tint]:first-child {
+  border-top-left-radius: calc(var(--mantine-radius-lg) - 1px);
+  border-top-right-radius: calc(var(--mantine-radius-lg) - 1px);
+}
+
+.list[data-bordered] > li[data-tint]:last-child {
+  border-bottom-left-radius: calc(var(--mantine-radius-lg) - 1px);
+  border-bottom-right-radius: calc(var(--mantine-radius-lg) - 1px);
+}
+
+/* A row its link names lights up the same way, without moving: a clear border takes the room the list
+   pads it with. */
+.list:not([data-variant="menu"]) > li[data-permalink-target]:first-child {
+  margin-top: -4px;
+  border-top: 4px solid transparent;
+}
+
+.list:not([data-variant="menu"]) > li[data-permalink-target]:last-child {
+  margin-bottom: -4px;
+  border-bottom: 4px solid transparent;
+}
+
+.list[data-bordered] > li[data-permalink-target]:first-child {
+  border-top-left-radius: calc(var(--mantine-radius-lg) - 1px);
+  border-top-right-radius: calc(var(--mantine-radius-lg) - 1px);
+}
+
+.list[data-bordered] > li[data-permalink-target]:last-child {
+  border-bottom-left-radius: calc(var(--mantine-radius-lg) - 1px);
+  border-bottom-right-radius: calc(var(--mantine-radius-lg) - 1px);
+}
+
+/* A control beside the link, on the row's line rather than inside it. The row may sit inside a
+   right-click menu's area, which takes no room, so these match it at any depth. */
+:is(li[data-start], li[data-end]) {
+  display: flex;
+  align-items: center;
+}
+
+:is(li[data-start], li[data-end]) .item {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A control before the mark, as far from it as the mark is from the title, and centered on the
+   title's line as the mark is. */
+.start {
+  flex: none;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  height: calc(var(--mantine-font-size-sm) * 1.35);
+  margin-top: var(--graffiti-row-padding-block);
+  padding-left: var(--graffiti-card-padding);
+}
+
+li[data-start] .item {
+  padding-left: 12px;
+}
+
+.end {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: var(--graffiti-card-padding);
+}
+
+/* A row's ⋯ (see `ActionsButton`) is centered on the title's line, at the row's end. */
+li[data-actions-host] {
+  --actions-top: calc(
+    var(--graffiti-row-padding-block) + (var(--mantine-font-size-sm) * 1.35 - 22px) / 2
+  );
+  --actions-end: var(--graffiti-card-padding);
+}
+
+/* Where the pointer can right-click, the ⋯ takes no room. When the keyboard brings it up, it
+   takes the place of the time and any control at the row's end, which it's laid over. */
+@media (hover: hover) {
+  .more {
+    display: contents;
+  }
+
+  li:has(.more :is(:focus-visible, [aria-expanded="true"])) :is(.when, .end) {
+    visibility: hidden;
+  }
+}
+
+/* On a touch screen, with no right-click, the ⋯ is always there, after the time. */
+@media (hover: none) {
+  li[data-actions-host] {
+    display: flex;
+    align-items: center;
+  }
+
+  li[data-actions-host] .item {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .more {
+    display: inline-flex;
+    flex: none;
+    align-self: flex-start;
+    padding-top: var(--actions-top);
+    padding-right: var(--graffiti-card-padding);
+  }
+
+  .end:has(+ .more) {
+    padding-right: 4px;
+  }
+}
+
+li[data-dim] .item {
+  opacity: 0.6;
+}
+
+li[data-selected] {
+  background: var(--mantine-primary-color-light);
+}
+
+button.item {
+  width: 100%;
+  text-align: left;
+}
+
+:is(a, button).item:hover .title {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.item {
+  /* The heights of a row's two lines, which its time and status take too. */
+  --row-title-line: calc(var(--mantine-font-size-sm) * 1.35);
+  --row-summary-line: calc(var(--mantine-font-size-xs) * 1.35);
+}
+
+.text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title,
+.summary {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.title {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+  line-height: var(--row-title-line);
+}
+
+.summary {
+  font-size: var(--mantine-font-size-xs);
+  line-height: var(--row-summary-line);
+  color: var(--mantine-color-dimmed);
+}
+
+li[data-unread] .title {
+  font-weight: 600;
+}
+
+li[data-unread] .summary {
+  color: var(--mantine-color-text);
+}
+
+/* The row's end: the time on the title's line and, with a status, the status under it on the
+   summary's. Each is as tall as the line beside it, whatever it holds, so the pair never makes the
+   row taller: a badge overflows its line a little rather than pushing it down. The time is centered
+   in its line at its own height, so it sits level with the title and never touches the status. */
+.time {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.when {
+  display: inline-flex;
+  align-items: center;
+  height: var(--row-title-line);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  height: var(--row-summary-line);
+}
+
+/* What opens under a row, inside its li: it wraps onto a line of its own beside an end control,
+   and lines up with the row's padding. */
+li[data-detail]:is([data-start], [data-end]) {
+  flex-wrap: wrap;
+}
+
+.detail {
+  flex-basis: 100%;
+  min-width: 0;
+  padding: 0 var(--graffiti-card-padding) 12px;
+}
+
+/* A heading over its group, with a line under it as well as over it, so it never reads as part of
+   the first row below. In a list of plain lines with no inset of their own (activity), the list
+   sets `--day-divider-inset: 0` so the label lines up with them. */
+.divider {
+  padding: 8px var(--day-divider-inset, var(--graffiti-card-padding)) 6px;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: var(--mantine-color-dimmed);
+  /* “Today” is chrome, not part of the rows to copy. */
+  user-select: none;
+}
+
+.dividerCount {
+  margin-left: 6px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Further from the rows above it than the ones below, as padding under its hairline rather than a
+   margin over it: a margin leaves a strip of the card between the hairline and a tinted row. */
+.divider:not(:first-child) {
+  padding-top: 12px;
+}
+
+/* A day's heading over its own list: the label alone, lined up with the page's text. */
+.divider[data-heading] {
+  margin: 0;
+  padding: 0;
+  line-height: var(--mantine-line-height-sm);
+}
+
+/* In a dropdown: no hairlines, and each row padded, rounded, and lit on hover like the menu's own
+   items, so rows and items line up. */
+.list[data-variant="menu"] {
+  padding: 0;
+}
+
+.list[data-variant="menu"] > li + li {
+  border-top: 0;
+}
+
+.list[data-variant="menu"] > li {
+  border-radius: var(--popover-radius, var(--mantine-radius-default));
+}
+
+.list[data-variant="menu"] > li:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.list[data-variant="menu"] .item {
+  gap: 10px;
+  padding: calc(var(--mantine-spacing-xs) / 1.5) var(--mantine-spacing-sm);
+}
+
+.list[data-variant="menu"] a.item:hover .title {
+  text-decoration: none;
+}
+
+.list[data-variant="menu"] .end {
+  padding-right: 6px;
+}
+
+/* A menu inside a dropdown is clutter: there, a row's actions open on right-click alone. */
+.list[data-variant="menu"] .more {
+  display: none;
+}
+
+/*
+ * On a page about one thing (`EntityPage`), a list with no card around it has no edge to keep its
+ * rows away from, so they start level with the heading over them and the grids beside them. A tinted
+ * row's wash reaches past its words on both sides instead.
+ */
+:global([data-level-lists])
+  .list:not([data-bordered], [data-variant="menu"], :global(.mantine-Paper-root) *) {
+  --day-divider-inset: 0;
+
+  & > li {
+    --actions-end: 0;
+  }
+
+  & .item {
+    padding-inline: 0;
+  }
+
+  & :is(.end, .more) {
+    padding-right: 0;
+  }
+
+  & .detail {
+    padding-inline: 0;
+  }
+
+  & > li[data-tint] {
+    margin-inline: calc(-1 * var(--mantine-spacing-sm));
+    padding-inline: var(--mantine-spacing-sm);
+    border-radius: var(--mantine-radius-md);
+  }
+}

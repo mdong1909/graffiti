@@ -1,0 +1,5 @@
+@layer app {
+  .strong {
+    font-weight: 500;
+  }
+}

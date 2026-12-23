@@ -1,15 +1,10 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@graffiti/ui/primitives/dialog";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { Stack, Text } from "@mantine/core";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Notice } from "@graffiti/ui/Notice";
+import { Stack, Text, Button } from "@mantine/core";
+import { SparkleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { useCurrentTeam } from "~/client/team/team-provider";
@@ -66,12 +61,25 @@ export const AiFeaturesEnableDialog = ({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Enable AI features</DialogTitle>
-        </DialogHeader>
-
+    <Dialog
+      opened={open}
+      onClose={() => onOpenChange(false)}
+      icon={SparkleIcon}
+      title="Enable AI features"
+      footer={
+        <>
+          <Button type="button" variant="subtle" color="gray" onClick={() => onOpenChange(false)}>
+            Close
+          </Button>
+          {canEnableAiFeatures ? (
+            <Button type="button" onClick={() => void onEnableClick()} loading={isSubmitting}>
+              Enable AI features
+            </Button>
+          ) : null}
+        </>
+      }
+    >
+      <FormSection>
         <Stack gap="md">
           <Text c="dimmed" size="sm">
             Turn on AI detection to automatically find recipients and fields in your documents. AI
@@ -100,19 +108,7 @@ export const AiFeaturesEnableDialog = ({
             </Text>
           ) : null}
         </Stack>
-
-        <DialogFooter>
-          <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-            Close
-          </Button>
-
-          {canEnableAiFeatures ? (
-            <Button type="button" onClick={() => void onEnableClick()} loading={isSubmitting}>
-              Enable AI features
-            </Button>
-          ) : null}
-        </DialogFooter>
-      </DialogContent>
+      </FormSection>
     </Dialog>
   );
 };

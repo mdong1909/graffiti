@@ -1,9 +1,7 @@
 import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { isEnvelopeEditable, removePdfExtension } from "@graffiti/shared/utils/envelope.ts";
-import { Badge } from "@graffiti/ui/primitives/badge";
-import { Button } from "@graffiti/ui/primitives/button";
-import { Separator } from "@graffiti/ui/primitives/separator";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
+import { Badge } from "@graffiti/ui/Badge";
+import { Button, Divider } from "@mantine/core";
 import {
   ArrowsClockwiseIcon,
   GearIcon,
@@ -21,6 +19,7 @@ import { DocumentAttachmentsPopover } from "./document-attachments-popover";
 import { EnvelopeDistributeDialog } from "./envelope-distribute-dialog";
 import { EnvelopeItemMatchTitlePopover } from "./envelope-editor-match-title-popover";
 import type { EnvelopeItemMatchTitlePrompt } from "./envelope-editor-match-title-popover";
+import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 import { EnvelopeEditorSettingsDialog } from "./envelope-editor-settings-dialog";
 import { EnvelopeItemTitleInput } from "./envelope-editor-title-input";
 
@@ -74,7 +73,7 @@ export default function EnvelopeEditorHeader() {
           <Link href="/">
             <BrandingLogo className={classes.logo} />
           </Link>
-          <Separator orientation="vertical" className={classes.separator} />
+          <Divider orientation="vertical" className={classes.separator} />
 
           <div className={classes.title}>
             <EnvelopeItemMatchTitlePopover
@@ -100,27 +99,27 @@ export default function EnvelopeEditorHeader() {
             {envelope.type === EnvelopeType.DOCUMENT &&
               match(envelope.status)
                 .with(DocumentStatus.DRAFT, () => (
-                  <Badge variant="warning" className={classes.badge}>
+                  <Badge tone="warning" className={classes.badge}>
                     Draft
                   </Badge>
                 ))
                 .with(DocumentStatus.PENDING, () => (
-                  <Badge variant="secondary" className={classes.badge}>
+                  <Badge tone="info" className={classes.badge}>
                     Pending
                   </Badge>
                 ))
                 .with(DocumentStatus.COMPLETED, () => (
-                  <Badge variant="default" className={classes.badge}>
+                  <Badge tone="positive" className={classes.badge}>
                     Completed
                   </Badge>
                 ))
                 .with(DocumentStatus.REJECTED, () => (
-                  <Badge variant="destructive" className={classes.badge}>
+                  <Badge tone="danger" className={classes.badge}>
                     Rejected
                   </Badge>
                 ))
                 .with(DocumentStatus.CANCELLED, () => (
-                  <Badge variant="destructive" className={classes.badge}>
+                  <Badge tone="danger" className={classes.badge}>
                     Cancelled
                   </Badge>
                 ))
@@ -128,7 +127,7 @@ export default function EnvelopeEditorHeader() {
 
             {autosaveError && (
               <>
-                <Badge variant="destructive" className={classes.badge}>
+                <Badge tone="danger" className={classes.badge}>
                   <WarningIcon className={classes.icon} size={16} />
                   Sync failed, changes not saved
                 </Badge>
@@ -140,7 +139,7 @@ export default function EnvelopeEditorHeader() {
                     window.location.reload();
                   }}
                 >
-                  <Badge variant="destructive" className={classes.badge}>
+                  <Badge tone="danger" className={classes.badge}>
                     <ArrowsClockwiseIcon className={classes.icon} size={16} />
                     Reload
                   </Badge>
@@ -155,14 +154,14 @@ export default function EnvelopeEditorHeader() {
             <DocumentAttachmentsPopover
               envelopeId={envelope.id}
               isEditable={isEnvelopeEditable(envelope)}
-              buttonSize="sm"
+              buttonSize="xs"
             />
           )}
 
           {editorConfig.settings && (
             <EnvelopeEditorSettingsDialog
               trigger={
-                <Button variant="outline" size="sm">
+                <Button variant="default" size="xs">
                   <GearIcon size={16} />
                 </Button>
               }
@@ -174,7 +173,7 @@ export default function EnvelopeEditorHeader() {
               <>
                 <EnvelopeDistributeDialog
                   trigger={
-                    <Button size="sm">
+                    <Button size="xs">
                       <PaperPlaneTiltIcon className={classes.icon} size={16} />
                       Send Document
                     </Button>
@@ -184,7 +183,7 @@ export default function EnvelopeEditorHeader() {
                 <EnvelopeRedistributeDialog
                   envelope={envelope}
                   trigger={
-                    <Button size="sm">
+                    <Button size="xs">
                       <PaperPlaneTiltIcon className={classes.icon} size={16} />
                       Resend Document
                     </Button>

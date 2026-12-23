@@ -1,9 +1,11 @@
-import { ConfirmDialog } from "@graffiti/ui/primitives/confirm-dialog";
+import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
 import { Text } from "@mantine/core";
+import { useState } from "react";
 import { useFateClient, view } from "react-fate";
 
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { useCurrentTeam } from "~/client/team/team-provider";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import type { EnvelopeItem } from "../../../server/fate/server";
 
@@ -22,6 +24,8 @@ export const EnvelopeItemDeleteDialog = ({
   envelopeItemTitle,
   onDelete,
 }: EnvelopeItemDeleteDialogProps) => {
+  const [isOpen, setIsOpen] = useState(false);
+
   const fate = useFateClient();
   const team = useCurrentTeam();
 
@@ -46,17 +50,21 @@ export const EnvelopeItemDeleteDialog = ({
   };
 
   return (
-    <ConfirmDialog
-      trigger={trigger}
-      title="Delete this document?"
-      action="Delete"
-      onConfirm={deleteEnvelopeItem}
-    >
-      <Text span fw={600}>
-        {envelopeItemTitle}
-      </Text>{" "}
-      and all of its fields will be removed.
-    </ConfirmDialog>
+    <>
+      <DialogTrigger onOpen={() => setIsOpen(true)}>{trigger}</DialogTrigger>
+      <ConfirmModal
+        opened={isOpen}
+        onClose={() => setIsOpen(false)}
+        title="Delete this document?"
+        action="Delete"
+        onConfirm={deleteEnvelopeItem}
+      >
+        <Text span fw={600}>
+          {envelopeItemTitle}
+        </Text>{" "}
+        and all of its fields will be removed.
+      </ConfirmModal>
+    </>
   );
 };
 

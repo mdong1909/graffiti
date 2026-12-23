@@ -9,24 +9,16 @@ import {
 } from "@graffiti/shared/constants/envelope-reminder.ts";
 import type { TEnvelopeReminderSettings } from "@graffiti/shared/constants/envelope-reminder.ts";
 import type { TeamGlobalSettings } from "@graffiti/shared/records/rows.ts";
-import { ExpirationPeriodPicker } from "@graffiti/ui/components/document/expiration-period-picker";
-import { ReminderSettingsPicker } from "@graffiti/ui/components/document/reminder-settings-picker";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Section, Sections } from "@graffiti/ui/primitives/section";
+import { Section } from "@graffiti/ui/Section";
+import { Sections } from "@graffiti/ui/Sections";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Fieldset } from "@mantine/core";
-import { useForm } from "react-hook-form";
+import { Box, Fieldset, Input } from "@mantine/core";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { FormStickySaveBar } from "../ui/form-sticky-save-bar";
+import { ExpirationPeriodPicker } from "./expiration-period-picker";
+import { ReminderSettingsPicker } from "./reminder-settings-picker";
 
 import classes from "../ui/form.module.css";
 
@@ -73,66 +65,58 @@ export const ReminderPreferencesForm = ({
   });
 
   return (
-    <Form {...form}>
-      <form onSubmit={handleFormSubmit}>
-        <Fieldset
-          variant="unstyled"
-          className={classes.stackLg}
-          disabled={form.formState.isSubmitting}
-        >
-          <Sections>
-            <Section title="Expiration">
-              <FormField
-                control={form.control}
-                name="envelopeExpirationPeriod"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Default Envelope Expiration</FormLabel>
-                    <FormControl>
-                      <ExpirationPeriodPicker value={field.value} onChange={field.onChange} />
-                    </FormControl>
+    <form onSubmit={handleFormSubmit}>
+      <Fieldset
+        variant="unstyled"
+        className={classes.stackLg}
+        disabled={form.formState.isSubmitting}
+      >
+        <Sections>
+          <Section title="Expiration">
+            <Controller
+              control={form.control}
+              name="envelopeExpirationPeriod"
+              render={({ field, fieldState }) => (
+                <Input.Wrapper
+                  label="Default Envelope Expiration"
+                  labelElement="div"
+                  description="Controls how long recipients have to complete signing before the document expires. After expiration, recipients can no longer sign the document."
+                  error={fieldState.error?.message}
+                >
+                  <Box mt={6}>
+                    <ExpirationPeriodPicker value={field.value} onChange={field.onChange} />
+                  </Box>
+                </Input.Wrapper>
+              )}
+            />
+          </Section>
 
-                    <FormDescription>
-                      Controls how long recipients have to complete signing before the document
-                      expires. After expiration, recipients can no longer sign the document.
-                    </FormDescription>
+          <Section title="Signing reminders">
+            <Controller
+              control={form.control}
+              name="reminderSettings"
+              render={({ field, fieldState }) => (
+                <Input.Wrapper
+                  label="Default Signing Reminders"
+                  labelElement="div"
+                  description="Controls when and how often reminder emails are sent to recipients who have not yet completed signing."
+                  error={fieldState.error?.message}
+                >
+                  <Box mt={6}>
+                    <ReminderSettingsPicker value={field.value} onChange={field.onChange} />
+                  </Box>
+                </Input.Wrapper>
+              )}
+            />
+          </Section>
+        </Sections>
 
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </Section>
-
-            <Section title="Signing reminders">
-              <FormField
-                control={form.control}
-                name="reminderSettings"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Default Signing Reminders</FormLabel>
-                    <FormControl>
-                      <ReminderSettingsPicker value={field.value} onChange={field.onChange} />
-                    </FormControl>
-
-                    <FormDescription>
-                      Controls when and how often reminder emails are sent to recipients who have
-                      not yet completed signing.
-                    </FormDescription>
-
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </Section>
-          </Sections>
-
-          <FormStickySaveBar
-            isDirty={form.formState.isDirty}
-            isSubmitting={form.formState.isSubmitting}
-            onReset={() => form.reset()}
-          />
-        </Fieldset>
-      </form>
-    </Form>
+        <FormStickySaveBar
+          isDirty={form.formState.isDirty}
+          isSubmitting={form.formState.isSubmitting}
+          onReset={() => form.reset()}
+        />
+      </Fieldset>
+    </form>
   );
 };

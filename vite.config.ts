@@ -2,6 +2,8 @@ import cloudflare from "@cloudflare/oxlint-config/vite-plus";
 import { defineConfig } from "vite-plus";
 import type { OxlintOverride } from "vite-plus/lint";
 
+import { DESIGN_LANGUAGE_PATHS } from "./design-language-paths.ts";
+
 const CHILD_PROCESS_PATHS = [
   { name: "node:child_process", message: "No child processes." },
   { name: "child_process", message: "No child processes." },
@@ -36,16 +38,19 @@ const KONVA_PATHS = [
 ];
 
 // Which packages each package may import, as in gravity: a package imports only the ones listed, and
-// nothing in `packages/` imports the app or Void. The app hands them what they need in
-// `apps/graffiti/src/server/setup.ts`.
+// nothing in `packages/` imports the app or `void`. The app hands them what they need in
+// `apps/graffiti/src/server/setup.ts`. `shell` does use `@void/react`, for its links.
 const PACKAGE_IMPORTS = {
   "pdf-canvas": [],
+  tooling: ["shared"],
   shared: ["pdf-canvas"],
   client: ["shared"],
   email: ["shared"],
   signing: ["shared"],
   server: ["shared", "email", "signing", "pdf-canvas"],
   ui: ["shared", "client", "assets"],
+  charts: ["shared", "ui"],
+  shell: ["shared", "client", "ui", "charts"],
 };
 
 const VOID_PATTERN = {
@@ -106,17 +111,18 @@ export default defineConfig({
   fmt: {
     sortImports: true,
     sortPackageJson: true,
-    ignorePatterns: [
-      "**/.fate/**",
-      "**/db/migrations/meta/**",
-      // A copy of gravity's theme, kept identical so it can be compared and updated.
-      "packages/ui/gravity/**",
-    ],
+    ignorePatterns: ["**/.fate/**", "**/db/migrations/meta/**"],
   },
   lint: {
     extends: [cloudflare],
     env: cloudflare.env,
-    ignorePatterns: [...cloudflare.ignorePatterns],
+    // The design system and its reference came in with their own style. Move a file out of here as it's reworked.
+    ignorePatterns: [
+      ...cloudflare.ignorePatterns,
+      "packages/ui/src/*",
+      ...DESIGN_LANGUAGE_PATHS,
+      "apps/design/src/{app,reference}/**",
+    ],
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: {
       "vite-plus/prefer-vite-plus-imports": "error",
@@ -331,7 +337,7 @@ export default defineConfig({
       },
       {
         // ctx.fill() here is CanvasRenderingContext2D#fill, which the rule mistakes for Array#fill.
-        files: ["packages/ui/primitives/signature-pad/signature-pad-draw.tsx"],
+        files: ["apps/graffiti/src/client/ui/signature-pad/signature-pad-draw.tsx"],
         rules: {
           "unicorn/no-array-fill-with-reference-type": "off",
         },

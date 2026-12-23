@@ -1,6 +1,5 @@
 import backgroundPattern from "@graffiti/assets/images/background-pattern.png";
-import { Button } from "@graffiti/ui/primitives/button";
-import { Text, Title } from "@mantine/core";
+import { Text, Title, Button } from "@mantine/core";
 import { CaretLeftIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { motion } from "framer-motion";
@@ -82,7 +81,8 @@ export const GenericErrorLayout = ({
             {secondaryButton ||
               (secondaryButton !== null && (
                 <Button
-                  variant="ghost"
+                  variant="subtle"
+                  color="gray"
                   className={classes.back}
                   onClick={() => {
                     void window.history.back();
@@ -95,8 +95,8 @@ export const GenericErrorLayout = ({
 
             {primaryButton ||
               (primaryButton !== null && (
-                <Button asChild>
-                  <Link href="/">Home</Link>
+                <Button component={Link} href="/">
+                  Home
                 </Button>
               ))}
 

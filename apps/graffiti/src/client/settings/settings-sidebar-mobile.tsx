@@ -1,15 +1,6 @@
 import { findSettingsNavParent } from "@graffiti/shared/utils/settings-nav.ts";
 import type { SettingsNavGroup, SettingsNavItem } from "@graffiti/shared/utils/settings-nav.ts";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@graffiti/ui/primitives/select";
-import { Box, Stack, Text } from "@mantine/core";
+import { Box, Stack, Text, Select } from "@mantine/core";
 import { useRouter } from "@void/react";
 import type { ReactNode } from "react";
 
@@ -89,6 +80,13 @@ const SettingsNavJumpSelect = ({ groups, activeItem }: SettingsNavJumpSelectProp
   // instead keeps the section a real choice, and the trigger shows its label as children.
   const isOnSubPage = activeItem !== null && activeItem.path !== pathname;
 
+  const sections = groups.map((group) => ({
+    group: group.label ?? "",
+    items: group.items
+      .filter((item) => !item.isSubNavParent)
+      .map((item) => ({ value: item.path, label: getOptionLabel(group.items, item) })),
+  }));
+
   return (
     <>
       <Text mb={4} fz={10} fw={700} c="dimmed" tt="uppercase" className={classes.label}>
@@ -96,39 +94,31 @@ const SettingsNavJumpSelect = ({ groups, activeItem }: SettingsNavJumpSelectProp
       </Text>
 
       <Select
-        value={isOnSubPage ? pathname : activeItem?.path}
-        onValueChange={(value) => {
-          void router.visit(toHref(value));
+        aria-label="Jump to"
+        placeholder="Select a section"
+        data-testid="settings-mobile-section-trigger"
+        allowDeselect={false}
+        value={isOnSubPage ? pathname : (activeItem?.path ?? null)}
+        data={
+          isOnSubPage
+            ? [
+                {
+                  value: pathname,
+                  label: getOptionLabel(
+                    groups.flatMap((group) => group.items),
+                    activeItem,
+                  ),
+                },
+                ...sections,
+              ]
+            : sections
+        }
+        onChange={(value) => {
+          if (value !== null) {
+            void router.visit(toHref(value));
+          }
         }}
-      >
-        <SelectTrigger data-testid="settings-mobile-section-trigger">
-          <SelectValue placeholder="Select a section">
-            {isOnSubPage
-              ? getOptionLabel(
-                  groups.flatMap((group) => group.items),
-                  activeItem,
-                )
-              : undefined}
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent>
-          {groups.map((group, index) => (
-            <SelectGroup key={group.label ?? index}>
-              {group.label && (
-                <SelectLabel className={classes.groupLabel}>{group.label}</SelectLabel>
-              )}
-
-              {group.items
-                .filter((item) => !item.isSubNavParent)
-                .map((item) => (
-                  <SelectItem key={item.path} value={item.path}>
-                    {getOptionLabel(group.items, item)}
-                  </SelectItem>
-                ))}
-            </SelectGroup>
-          ))}
-        </SelectContent>
-      </Select>
+      />
     </>
   );
 };

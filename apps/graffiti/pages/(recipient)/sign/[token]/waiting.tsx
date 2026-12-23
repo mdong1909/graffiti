@@ -1,8 +1,8 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { StatusPage } from "@graffiti/ui/primitives/centered-page";
+import { Button } from "@mantine/core";
 import { HourglassMediumIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 
+import { StatusPage } from "~/client/ui/status-page";
 import { toHref } from "~/client/url/href";
 import { DocumentSigningAuthPageView } from "~/tools/esignature/signing/auth/document-signing-auth-page";
 
@@ -28,14 +28,18 @@ const WaitingForTurnToSign = (props: AllowedProps) => {
       title="Waiting for Your Turn"
       actions={
         documentPathForEditing ? (
-          <Button size="sm" variant="ghost" asChild>
-            <Link href={toHref(documentPathForEditing)}>
-              Were you trying to edit this document instead?
-            </Link>
+          <Button
+            size="xs"
+            variant="subtle"
+            color="gray"
+            component={Link}
+            href={toHref(documentPathForEditing)}
+          >
+            Were you trying to edit this document instead?
           </Button>
         ) : (
-          <Button size="sm" variant="ghost" asChild>
-            <Link href="/">Return Home</Link>
+          <Button size="xs" variant="subtle" color="gray" component={Link} href="/">
+            Return Home
           </Button>
         )
       }

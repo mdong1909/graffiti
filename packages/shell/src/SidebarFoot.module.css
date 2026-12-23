@@ -1,0 +1,173 @@
+/*
+ * The foot's panel: a card at the bottom of the open sidebar holding the app's rows and sections,
+ * who's signed in with the bell, and a row of actions. Beside the rail it floats, as wide as the
+ * open sidebar's panel would be.
+ */
+:where(.panel) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: calc(var(--mantine-radius-sm) * 1.5);
+  background: var(--mantine-color-default);
+}
+
+:where(.panel[data-floating="true"]) {
+  width: calc(var(--graffiti-rail-expanded, 212px) - 16px);
+  box-shadow: var(--mantine-shadow-lg);
+}
+
+/* The flyout's dropdown draws nothing of its own; the panel is the card. */
+.flyout.flyout {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Who's signed in: the face, name, and menu caret as one button, then the app's bell. */
+:where(.identity) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 4px;
+}
+
+:where(.person) {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  user-select: none;
+}
+
+:where(.person:focus-visible) {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+  border-radius: var(--mantine-radius-sm);
+}
+
+:where(.personText) {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.name) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 650;
+}
+
+:where(.status, .email) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+:where(.caret) {
+  flex: none;
+  opacity: 0.5;
+}
+
+/* The identity menu's first row: the face, name, and email. */
+:where(.menuPerson) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+}
+
+/* The actions as one line of icons, with what ends the row at the right. */
+:where(.actions) {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+:where(.actionsEnd) {
+  margin-inline-start: auto;
+  display: inline-flex;
+}
+
+/* A section that folds by its title; folded, only its summary shows beside it. */
+:where(.section) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+:where(.sectionHead) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  user-select: none;
+}
+
+:where(.sectionCaret) {
+  flex: none;
+  opacity: 0.6;
+}
+
+:where(.sectionTitle) {
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: var(--mantine-color-dimmed);
+}
+
+:where(.attention) {
+  flex: none;
+  color: var(--mantine-color-yellow-text);
+}
+
+:where(.summary) {
+  margin-inline-start: auto;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+/* On the rail: `lead` over the face, each in an entry's 36px square. */
+:where(.rail) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+:where(.railFace) {
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  border-radius: calc(var(--mantine-radius-sm) + 2px);
+  background: none;
+  cursor: pointer;
+}
+
+:where(.railFace[data-open="true"]) {
+  outline: 2px solid color-mix(in srgb, var(--mantine-primary-color-filled) 60%, transparent);
+}
+
+:where(.railFace:focus-visible) {
+  outline: 2px solid var(--mantine-primary-color-filled);
+}

@@ -4,10 +4,9 @@ import {
   ZSignatureFieldMeta,
 } from "@graffiti/shared/types/field-meta.ts";
 import type { TSignatureFieldMeta } from "@graffiti/shared/types/field-meta.ts";
-import { Form } from "@graffiti/ui/primitives/form/form";
 import { Text } from "@mantine/core";
 import { useEffect } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch, FormProvider } from "react-hook-form";
 import type { z } from "zod";
 
 import { zodFormResolver } from "../zod-form-resolver";
@@ -61,7 +60,7 @@ export const EditorFieldSignatureForm = ({
   }, [formValues]);
 
   return (
-    <Form {...form}>
+    <FormProvider {...form}>
       <form onSubmit={(e) => e.preventDefault()}>
         <fieldset className={classes.fieldset}>
           <div>
@@ -72,6 +71,6 @@ export const EditorFieldSignatureForm = ({
           </div>
         </fieldset>
       </form>
-    </Form>
+    </FormProvider>
   );
 };

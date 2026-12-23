@@ -1,8 +1,9 @@
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import type { TDocumentAccessAuth } from "@graffiti/shared/types/document-auth.ts";
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
-import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
 import { useState } from "react";
+
+import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
 
 import { DocumentSigningCompleteDialog } from "./document-signing-complete-dialog";
 import type { SigningProof } from "./document-signing-complete-dialog";
@@ -128,8 +129,7 @@ export const EnvelopeSignerCompleteDialog = () => {
       defaultNextSigner={
         nextRecipient ? { name: nextRecipient.name, email: nextRecipient.email } : undefined
       }
-      buttonSize="sm"
-      position="center"
+      buttonSize="xs"
     />
   );
 };

@@ -1,0 +1,18 @@
+@layer app {
+  .tooltip {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 28rem;
+    padding: 1rem;
+    color: var(--mantine-color-text);
+  }
+
+  .list {
+    display: grid;
+    gap: 0.125rem;
+    margin: 0;
+    padding-block: 0.5rem;
+    padding-inline-start: 0.875rem;
+    list-style: disc outside;
+  }
+}

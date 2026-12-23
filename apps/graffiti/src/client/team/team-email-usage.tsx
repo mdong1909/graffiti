@@ -1,21 +1,15 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
-import { Box, Text } from "@mantine/core";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { SettingsRow } from "@graffiti/ui/SettingsRow";
+import { Box, Button, Text } from "@mantine/core";
+import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { TeamEmailIdView } from "~/client/team/views";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import classes from "./teams.module.css";
 
@@ -63,44 +57,48 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
       tone="danger"
       label="Team Email"
       actions={
-        <Dialog open={open} onOpenChange={(value) => !isDeletingTeamEmail && setOpen(value)}>
-          <DialogTrigger asChild>
-            <Button variant="destructive">Revoke access</Button>
+        <>
+          <DialogTrigger onOpen={() => !isDeletingTeamEmail && setOpen(true)}>
+            <Button color="red">Revoke access</Button>
           </DialogTrigger>
-          <DialogContent position="center">
-            <DialogHeader>
-              <DialogTitle>Are you sure?</DialogTitle>
-              <DialogDescription className={classes.dialogDescription}>
-                You are about to revoke access for team{" "}
-                <Text component="span" inherit fw={600}>
-                  {teamEmail.teamName}
-                </Text>{" "}
-                to use your email.
-              </DialogDescription>
-            </DialogHeader>
-            <fieldset disabled={isDeletingTeamEmail}>
-              <DialogFooter>
+          <Dialog
+            opened={open}
+            onClose={() => !isDeletingTeamEmail && setOpen(false)}
+            size="xs"
+            icon={EnvelopeSimpleIcon}
+            title="Are you sure?"
+            footer={
+              <>
                 {revokeError && (
                   <Box flex={1}>
                     <ControlNote>{revokeError}</ControlNote>
                   </Box>
                 )}
-
-                <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
+                <Button type="button" variant="default" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>
                 <Button
                   type="submit"
-                  variant="destructive"
+                  color="red"
                   loading={isDeletingTeamEmail}
                   onClick={deleteTeamEmail}
                 >
                   Revoke
                 </Button>
-              </DialogFooter>
-            </fieldset>
-          </DialogContent>
-        </Dialog>
+              </>
+            }
+          >
+            <FormSection>
+              <Text size="sm">
+                You are about to revoke access for team{" "}
+                <Text component="span" inherit fw={600}>
+                  {teamEmail.teamName}
+                </Text>{" "}
+                to use your email.
+              </Text>
+            </FormSection>
+          </Dialog>
+        </>
       }
       description={
         <>

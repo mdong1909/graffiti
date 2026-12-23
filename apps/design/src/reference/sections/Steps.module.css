@@ -1,0 +1,31 @@
+/* What a step opens to, drawn as the agent's output. */
+.code {
+  margin: 0;
+  padding: 8px 10px;
+  overflow-x: auto;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.dim {
+  color: var(--mantine-color-dimmed);
+}
+
+.bad {
+  color: var(--mantine-color-red-text);
+}
+
+.add {
+  color: var(--mantine-color-teal-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.del {
+  color: var(--mantine-color-red-text);
+  font-variant-numeric: tabular-nums;
+}

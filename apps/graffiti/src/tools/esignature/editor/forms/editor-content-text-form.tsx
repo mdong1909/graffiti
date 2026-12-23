@@ -1,13 +1,6 @@
 import { CONTENT_TEXT_MAX_LENGTH } from "@graffiti/shared/constants/envelope-content.ts";
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Textarea } from "@graffiti/ui/primitives/textarea";
-import { Group } from "@mantine/core";
+import { Group, Textarea } from "@mantine/core";
+import { Controller } from "react-hook-form";
 
 import { useContentSettingsForm } from "../content-settings-form-provider";
 import type { TContentTextFormSchema } from "../content-settings-form-provider";
@@ -32,23 +25,19 @@ export const EditorContentTextForm = () => {
   return (
     <div>
       <fieldset className={classes.fieldset}>
-        <FormField
+        <Controller
           control={form.control}
           name="text"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Text</FormLabel>
-              <FormControl>
-                <Textarea
-                  data-testid="content-form-text"
-                  placeholder="Add text to the document"
-                  rows={3}
-                  maxLength={CONTENT_TEXT_MAX_LENGTH}
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+          render={({ field, fieldState }) => (
+            <Textarea
+              label="Text"
+              error={fieldState.error?.message}
+              data-testid="content-form-text"
+              placeholder="Add text to the document"
+              rows={3}
+              maxLength={CONTENT_TEXT_MAX_LENGTH}
+              {...field}
+            />
           )}
         />
 

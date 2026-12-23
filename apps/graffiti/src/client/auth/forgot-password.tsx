@@ -1,9 +1,8 @@
 import { getConfig } from "@graffiti/shared/utils/config.ts";
 import { zEmail } from "@graffiti/shared/utils/zod.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { Notice } from "@graffiti/ui/primitives/notice";
+import { Notice } from "@graffiti/ui/Notice";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Fieldset, Stack, TextInput } from "@mantine/core";
+import { Fieldset, Stack, TextInput, Button } from "@mantine/core";
 import type { TurnstileInstance } from "@marsidev/react-turnstile";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { useRouter } from "@void/react";
@@ -103,7 +102,7 @@ export const ForgotPasswordForm = () => {
         />
       )}
 
-      <Button size="lg" loading={isSubmitting}>
+      <Button type="submit" size="md" loading={isSubmitting}>
         {isSubmitting ? <>Sending Reset Email...</> : <>Reset Password</>}
       </Button>
     </Stack>

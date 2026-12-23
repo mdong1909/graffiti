@@ -1,14 +1,13 @@
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { ZUrlSearchParamsSchema } from "@graffiti/shared/types/search-params.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
-import { Avatar, AvatarFallback } from "@graffiti/ui/primitives/avatar";
-import { Badge } from "@graffiti/ui/primitives/badge";
-import { ListPagination } from "@graffiti/ui/primitives/data-table-pagination";
-import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
-import { ListRow, PlaceholderRows, RowList } from "@graffiti/ui/primitives/row-list";
-import { Stack } from "@mantine/core";
+import { Badge } from "@graffiti/ui/Badge";
+import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { ListRow } from "@graffiti/ui/ListRow";
+import { Placeholder } from "@graffiti/ui/loading/Placeholder";
+import { RowList } from "@graffiti/ui/RowList";
+import { Stack, Avatar } from "@mantine/core";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
-import { Link } from "@void/react";
 import { useListView, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 
@@ -18,6 +17,7 @@ import {
   AdminUserTeamsPageView,
   adminUserTeamsRequest,
 } from "~/client/admin/users-views";
+import { ListPagination } from "~/client/ui/data-table-pagination";
 
 import { useSearchParams } from "../url/use-search-params";
 import { useUpdateSearchParams } from "../url/use-update-search-params";
@@ -73,17 +73,12 @@ export const AdminUserTeamsTable = ({ userId }: AdminUserTeamsTableProps) => {
             <ListRow
               key={team.id}
               href={`/admin/teams/${team.teamId}`}
-              component={Link}
-              mark={
-                <Avatar size={28}>
-                  <AvatarFallback>{team.name.slice(0, 1).toUpperCase()}</AvatarFallback>
-                </Avatar>
-              }
+              mark={<Avatar size={28}>{team.name.slice(0, 1).toUpperCase()}</Avatar>}
               title={team.name}
               summary={`${team.url} · id ${team.teamId}`}
               time={formatDate(team.createdAt)}
               status={
-                <Badge variant="neutral" size="small">
+                <Badge tone="neutral" size="xs">
                   {TEAM_MEMBER_ROLE_MAP[team.teamRole]}
                 </Badge>
               }
@@ -107,7 +102,7 @@ export const AdminUserTeamsTable = ({ userId }: AdminUserTeamsTableProps) => {
 
 /** What the user's teams draw while they load, inside the page's `Suspense`. */
 export const AdminUserTeamsTableSkeleton = () => (
-  <RowList bordered>
-    <PlaceholderRows rows={3} time />
-  </RowList>
+  <Placeholder>
+    <RowList bordered placeholder={{ rows: 3, time: true }} />
+  </Placeholder>
 );

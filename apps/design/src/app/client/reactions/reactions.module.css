@@ -1,0 +1,13 @@
+.image {
+  display: block;
+  object-fit: contain;
+}
+
+.glyph {
+  line-height: 1;
+}
+
+/* The row before it loads, as tall as the add button it will hold. */
+.reserved {
+  height: 26px;
+}

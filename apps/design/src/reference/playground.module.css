@@ -1,0 +1,194 @@
+.layout {
+  flex: 1 0 auto;
+  display: flex;
+  min-height: 0;
+}
+
+/* The shell's Sidebar, kept in view while the section scrolls beside it. */
+.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: calc(100dvh - 52px);
+}
+
+/* Every section's link, scrolling natively between the header and the color scheme switch. */
+.sections {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.schemes {
+  padding: 4px 2px 0;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  padding: var(--mantine-spacing-xl);
+}
+
+.mobileBar {
+  display: none;
+  padding: 12px 16px;
+  background: var(--mantine-color-body);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+/* Where the shell hides sidebars, the sections are a select instead. */
+@media (max-width: 640px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .mobileBar {
+    display: block;
+  }
+
+  .content {
+    padding: var(--mantine-spacing-md);
+  }
+}
+
+/* The border and background a RowList or panel demo sits in, as homepage panels draw theirs. */
+.card {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--mantine-color-body);
+}
+
+/* NativeMenu's demo: an area under a ContextMenu, with a box where the browser's menu wins. */
+.nativeMenuDemo {
+  padding: var(--graffiti-card-padding);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+}
+
+.nativeMenuBox {
+  padding: 24px;
+  border: 1px dashed var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  text-align: center;
+}
+
+/*
+ * An entry's states: one labeled cell each, hairlines between them. A cell starts as wide as its
+ * demo is with room to spare (at least 260px), wraps to a row of its own when it doesn't fit,
+ * and the cells in a row share what's left. So a demo is only ever narrower than it is in the
+ * app when the card is, and never squeezed into a column the frame chose: a tile keeps its
+ * name, a row its title. A demo that fills whatever it's given, like a field or a composer,
+ * sets the width it gets in the app itself (`w` with `maw="100%"`).
+ */
+.states {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.state,
+.states > :not(.state) {
+  flex: 1 1 auto;
+  min-width: min(260px, 100%);
+  padding: 20px;
+  margin: -1px 0 0 -1px;
+  border-top: 1px solid var(--mantine-color-default-border);
+  border-left: 1px solid var(--mantine-color-default-border);
+}
+
+/* Content that isn't a state of its own, and each state of a wide entry, takes the whole row. */
+.states > :not(.state),
+.states[data-wide] > * {
+  flex-basis: 100%;
+}
+
+/* On a phone the card is the page's width, so a demo keeps as much of it as a page would give. */
+@media (max-width: 640px) {
+  .state,
+  .states > :not(.state) {
+    padding: var(--graffiti-card-padding);
+  }
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stateLabel {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  user-select: none;
+}
+
+.stateBody {
+  min-width: 0;
+}
+
+/* An entry's import line, with its copy button. */
+.origin {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding-left: 8px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+.prop {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.insteadIcon {
+  flex: none;
+  margin-top: 3px;
+  color: var(--mantine-color-dimmed);
+}
+
+/* A section on the index: its mark, name, and first few components. */
+.sectionCard {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+  padding: var(--mantine-spacing-sm);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  color: inherit;
+  text-decoration: none;
+}
+
+.sectionCard:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+/* The logo's tuning bench: room for its moons to fly about in. */
+.orbitSpace {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  height: 380px;
+  overflow: clip;
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+}
+
+.orbitTurning {
+  display: grid;
+}
+
+.orbitTurning > svg {
+  grid-area: 1 / 1;
+}

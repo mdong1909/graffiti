@@ -1,14 +1,4 @@
 @layer app {
-  .moreIcon {
-    width: 1.25rem;
-    height: 1.25rem;
-    color: var(--mantine-color-dimmed);
-  }
-
-  .spin {
-    animation: spin 1s linear infinite;
-  }
-
   @keyframes spin {
     to {
       transform: rotate(360deg);
@@ -62,15 +52,5 @@
 
   .statusPending {
     color: light-dark(var(--mantine-color-blue-7), var(--mantine-color-blue-3));
-  }
-
-  .emailMenu {
-    width: 13rem;
-  }
-
-  .bulletList {
-    margin: 0;
-    padding-left: 1.25rem;
-    list-style: disc;
   }
 }

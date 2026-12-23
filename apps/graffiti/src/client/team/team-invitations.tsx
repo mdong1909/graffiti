@@ -1,34 +1,30 @@
 import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
-import { AnimateGenericFadeInOut } from "@graffiti/ui/components/animate/animate-generic-fade-in-out";
-import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { useSession } from "@graffiti/ui/providers/session";
-import { Group } from "@mantine/core";
-import { BellIcon } from "@phosphor-icons/react";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Notice } from "@graffiti/ui/Notice";
+import { Group, Button } from "@mantine/core";
+import { BellIcon, UserPlusIcon } from "@phosphor-icons/react";
 import { AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { useRefetch, useView } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 
+import { useSession } from "~/client/auth/session";
 import { RefreshProvider, useRefresh } from "~/client/fate/refresh-context";
 import { useAsyncAction } from "~/client/fate/use-async-action";
 import { postTeamInviteAction } from "~/client/team/team-invite-action";
 import { TeamInvitationsView, teamInvitationsRequest } from "~/client/team/views";
+import { AnimateGenericFadeInOut } from "~/client/ui/animate-generic-fade-in-out";
+import { AvatarWithText } from "~/client/ui/avatar-with-text";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import classes from "./team-invitations.module.css";
 
 export const TeamInvitations = ({ className }: { className?: string }) => {
+  const [isOpen, setIsOpen] = useState(false);
+
   const request = teamInvitationsRequest(TeamMemberInviteStatus.PENDING);
 
   const { teamInvitations: invitationsRef } = usePageRequest(request);
@@ -47,32 +43,35 @@ export const TeamInvitations = ({ className }: { className?: string }) => {
               icon={BellIcon}
               className={className}
               action={
-                <Dialog>
-                  <DialogTrigger asChild>
+                <>
+                  <DialogTrigger onOpen={() => setIsOpen(true)}>
                     <button type="button" className={classes.viewButton}>
                       View invites
                     </button>
                   </DialogTrigger>
-
-                  <DialogContent position="center">
-                    <DialogHeader>
-                      <DialogTitle>Pending invitations</DialogTitle>
-
-                      <DialogDescription className={classes.dialogDescription}>
+                  <Dialog
+                    opened={isOpen}
+                    onClose={() => setIsOpen(false)}
+                    icon={UserPlusIcon}
+                    title="Pending invitations"
+                    description={
+                      <>
                         <span>
                           You have <strong>{data.length}</strong> pending{" "}
                           {data.length === 1 ? "invitation" : "invitations"}
                         </span>
-                      </DialogDescription>
-                    </DialogHeader>
-
-                    <ul className={classes.list}>
-                      {data.map((invitation) => (
-                        <InvitationItem key={invitation.id} invitation={invitation} />
-                      ))}
-                    </ul>
-                  </DialogContent>
-                </Dialog>
+                      </>
+                    }
+                  >
+                    <FormSection>
+                      <ul className={classes.list}>
+                        {data.map((invitation) => (
+                          <InvitationItem key={invitation.id} invitation={invitation} />
+                        ))}
+                      </ul>
+                    </FormSection>
+                  </Dialog>
+                </>
               }
             >
               <span>
@@ -191,7 +190,8 @@ const DeclineTeamInvitationButton = ({ token, onError }: InvitationActionButtonP
       }}
       loading={isPending}
       disabled={isPending || isSuccess}
-      variant="ghost"
+      variant="subtle"
+      color="gray"
     >
       Decline
     </Button>

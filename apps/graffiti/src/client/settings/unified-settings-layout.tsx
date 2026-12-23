@@ -5,7 +5,7 @@ import {
   getSettingsNavGroups,
   getSettingsScope,
 } from "@graffiti/shared/utils/settings-nav.ts";
-import { Button } from "@graffiti/ui/primitives/button";
+import { Button } from "@mantine/core";
 import { Link, useRouter } from "@void/react";
 import type { ReactNode } from "react";
 import { match } from "ts-pattern";
@@ -48,8 +48,8 @@ export const UnifiedSettingsLayout = ({ children }: { children: ReactNode }) => 
           },
         }}
         primaryButton={
-          <Button asChild>
-            <Link href="/settings/profile">Go to your settings</Link>
+          <Button component={Link} href="/settings/profile">
+            Go to your settings
           </Button>
         }
         secondaryButton={null}

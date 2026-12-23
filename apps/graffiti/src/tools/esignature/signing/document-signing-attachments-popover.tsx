@@ -1,7 +1,6 @@
 import { toSafeHref } from "@graffiti/shared/utils/is-http-url.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@graffiti/ui/primitives/popover";
-import { Box, Group, Stack, Text } from "@mantine/core";
+import { Popover } from "@graffiti/ui/Popover";
+import { Box, Group, Stack, Text, Button } from "@mantine/core";
 import { ArrowSquareOutIcon, PaperclipIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 
@@ -27,19 +26,19 @@ export const DocumentSigningAttachmentsPopover = ({
   }
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
+    <Popover label="Attachments" position="bottom-start">
+      <Popover.Target>
         {trigger ?? (
-          <Button variant="outline">
+          <Button variant="default">
             <Group gap="xs" wrap="nowrap">
               <PaperclipIcon size={24} className={classes.icon} />
               <span>Attachments ({attachments.length})</span>
             </Group>
           </Button>
         )}
-      </PopoverTrigger>
+      </Popover.Target>
 
-      <PopoverContent className={classes.attachmentsContent} align="start">
+      <Popover.Dropdown className={classes.attachmentsContent}>
         <Stack gap="md">
           <div>
             <Text component="h4" fw={500}>
@@ -73,7 +72,7 @@ export const DocumentSigningAttachmentsPopover = ({
             ))}
           </Stack>
         </Stack>
-      </PopoverContent>
+      </Popover.Dropdown>
     </Popover>
   );
 };

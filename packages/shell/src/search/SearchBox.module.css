@@ -1,0 +1,106 @@
+/*
+ * Handed to Mantine (the input's section, the dropdown, each option), so these stay outside
+ * `:where()` to beat Mantine's own; the rest sit inside it, so an app's classes win.
+ */
+
+/* What the chips' share is taken from. The input's section is as wide as they are. */
+.box {
+  container-type: inline-size;
+}
+
+/* Narrowed: the magnifier, then a chip for each thing search is narrowed to, before the text. */
+.chipsSection {
+  justify-content: flex-start;
+  padding-inline-start: 12px;
+}
+
+.chipsSectionLarge {
+  justify-content: flex-start;
+  padding-inline-start: 16px;
+}
+
+/* Until the chips are measured, the text and placeholder would sit under them. */
+input[data-chips-unmeasured],
+input[data-chips-unmeasured]::placeholder {
+  color: transparent;
+}
+
+/* At most half the box, so there's room left to type. */
+:where(.chips) {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: 50cqi;
+}
+
+:where(.chips svg) {
+  flex: none;
+}
+
+:where(.chip) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 6px 0 7px;
+  border: 0;
+  border-radius: var(--mantine-radius-md);
+  background: var(--tool-tint);
+  color: var(--tool-color);
+  font: inherit;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  /* A chip is a control, not text to copy. */
+  user-select: none;
+}
+
+:where(.chipX) {
+  opacity: 0.6;
+}
+
+:where(.chip:hover .chipX) {
+  opacity: 1;
+}
+
+:where(.chipLabel) {
+  max-width: 14em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A space or site name can be long, so the last chip takes what the ones before it leave. */
+:where(.chip:last-child) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* In a phone menu's box, the ones before it are only their icons. */
+@container (max-width: 360px) {
+  :where(.chip:not(:last-child) > svg:first-child ~ .chipLabel) {
+    display: none;
+  }
+}
+
+/* The popover caps the dropdown at the space left below the input; scroll within that. */
+.dropdown {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Inline, the options sit under the box and scroll within the space they're given. */
+:where(.list) {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+}
+
+/* A quiet highlight instead of Mantine's filled primary, so dimmed descriptions stay readable. */
+.option[data-combobox-selected] {
+  background-color: var(--mantine-color-default-hover);
+  color: inherit;
+}

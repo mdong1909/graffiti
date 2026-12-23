@@ -3,17 +3,17 @@ import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import type { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/create-envelope.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { buildDropzoneRejectionDescription } from "@graffiti/ui/lib/handle-dropzone-rejection";
-import { cn } from "@graffiti/ui/lib/utils";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import { DocumentUploadButton } from "@graffiti/ui/primitives/document-upload-button";
-import { useSession } from "@graffiti/ui/providers/session";
+import { ControlNote } from "@graffiti/ui/ControlNote";
 import { useRouter } from "@void/react";
+import { clsx } from "clsx";
 import { useState } from "react";
 import type { FileRejection } from "react-dropzone";
 
+import { useSession } from "~/client/auth/session";
 import { useCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
+import { DocumentUploadButton } from "~/tools/esignature/documents/document-upload-button";
+import { buildDropzoneRejectionDescription } from "~/tools/esignature/documents/handle-dropzone-rejection";
 import { formatDocumentEditPath } from "~/tools/esignature/paths";
 
 import { uploadEnvelope } from "../envelope-files";
@@ -87,7 +87,7 @@ export const EnvelopeUploadButton = ({ className, type }: EnvelopeUploadButtonPr
   };
 
   return (
-    <div className={cn(classes.uploadButton, className)}>
+    <div className={clsx(classes.uploadButton, className)}>
       <DocumentUploadButton
         loading={isLoading}
         disabled={!user.emailVerified}

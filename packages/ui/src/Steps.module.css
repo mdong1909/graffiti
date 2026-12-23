@@ -1,0 +1,177 @@
+/*
+ * What an agent did between messages: rows of steps, framed in groups. A row's kind mark, name,
+ * and status are chrome; its summary (a command, a path) and what it opens to stay selectable.
+ */
+:where(.group) {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  overflow: hidden;
+}
+
+:where(.head) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 var(--graffiti-row-padding-inline);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  cursor: pointer;
+  user-select: none;
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-7));
+}
+
+:where(.head) {
+  list-style: none;
+}
+
+/* The head draws its own caret, so the browser's disclosure marker goes. */
+.head::-webkit-details-marker {
+  display: none;
+}
+
+:where(.head:focus-visible) {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+:where(.head:hover) {
+  color: var(--mantine-color-text);
+}
+
+:where(details[open] > .head .caret) {
+  rotate: 90deg;
+}
+
+:where(.title) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(.titleIcon) {
+  margin-inline-end: 5px;
+  vertical-align: -2px;
+}
+
+:where(.tallies) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+:where(.tally) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.step + .step),
+:where(.head + .step) {
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+/*
+ * The command keeps room for a few words: when the line is too narrow for it and the note and
+ * status beside it (a phone, a narrow pane), they wrap under it, still at the end.
+ */
+:where(.line) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  min-height: 36px;
+  padding: 4px var(--graffiti-row-padding-inline);
+  font-size: var(--mantine-font-size-sm);
+}
+
+:where(.line[data-opens]) {
+  cursor: pointer;
+  list-style: none;
+}
+
+/* The row draws its own caret, so the browser's disclosure marker goes. */
+.line[data-opens]::-webkit-details-marker {
+  display: none;
+}
+
+:where(.line[data-opens]:focus-visible) {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+:where(.caret) {
+  display: inline-flex;
+  transition: rotate var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+:where(details[open] > .line .caret) {
+  rotate: 90deg;
+}
+
+:where(.line:hover) {
+  background: var(--mantine-color-default-hover);
+}
+
+:where(.name) {
+  flex: none;
+  font-weight: 550;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* Cut short before the name is, and never pushes the status to a line of its own. */
+:where(.from) {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  user-select: none;
+}
+
+:where(.summary) {
+  flex: 1 1 16ch;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+:where(.end) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin-inline-start: auto;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+:where(.waiting) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--mantine-color-yellow-text);
+  white-space: nowrap;
+}
+
+:where(.body) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Under the name, past the mark and its gap. */
+  padding: 2px var(--graffiti-row-padding-inline) 10px
+    calc(var(--graffiti-row-padding-inline) + 32px);
+}

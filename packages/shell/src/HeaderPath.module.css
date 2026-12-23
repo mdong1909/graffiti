@@ -1,0 +1,113 @@
+/* Where the page is, in the header: earlier parts give way before the page's title. */
+:where(.path) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--mantine-font-size-sm);
+}
+
+/*
+ * An earlier part keeps its first letters and its caret, however narrow the header, and its mark
+ * (up to 20px) too. Set as a width, since a part's own smallest width would be its whole name.
+ */
+:where(.part) {
+  display: flex;
+  flex: 0 3 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: calc(3em + 18px);
+}
+
+:where(.part[data-mark]) {
+  min-width: calc(3em + 44px);
+}
+
+/* A name shorter than that keeps its own width, so its caret sits beside it. */
+@supports (width: calc-size(max-content, size)) {
+  :where(.part) {
+    min-width: calc-size(max-content, min(size, 3em + 18px));
+  }
+
+  :where(.part[data-mark]) {
+    min-width: calc-size(max-content, min(size, 3em + 44px));
+  }
+}
+
+/* Whose page it is never gives way. */
+:where(.part[data-keep]) {
+  flex: none;
+  min-width: auto;
+}
+
+:where(.name) {
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(a.name:hover) {
+  text-decoration: underline;
+}
+
+/* The path leads with its first part, in bold. */
+:where(.part:first-child .name) {
+  font-weight: 650;
+}
+
+:where(.caret) {
+  flex: none;
+  opacity: 0.5;
+}
+
+:where(.title) {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(.aside) {
+  display: none;
+  flex: none;
+  align-items: center;
+}
+
+/* Back, to the last part that links: only on phones, where the parts don't fit. */
+:where(.back) {
+  display: none;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  max-width: 40%;
+  color: var(--mantine-color-dimmed);
+  text-decoration: none;
+}
+
+:where(.backName) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 36em) {
+  :where(.aside) {
+    display: flex;
+  }
+}
+
+/* The header's phone layout. */
+@media (max-width: 640px) {
+  :where(.part) {
+    display: none;
+  }
+
+  :where(.back) {
+    display: flex;
+  }
+}

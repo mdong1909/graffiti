@@ -1,5 +1,4 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { Box, Typography } from "@mantine/core";
+import { Box, Typography, Button } from "@mantine/core";
 import { Link } from "@void/react";
 
 import classes from "~/client/auth/auth-page.module.css";
@@ -92,8 +91,8 @@ export default function SignatureDisclosure() {
       </Typography>
 
       <Box mt="xl">
-        <Button asChild>
-          <Link href="/">Back home</Link>
+        <Button component={Link} href="/">
+          Back home
         </Button>
       </Box>
     </div>

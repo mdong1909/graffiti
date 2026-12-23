@@ -1,0 +1,16 @@
+/* Development only: a quiet failure's fallback, outlined so it doesn't pass for empty content. */
+:where(.failed) {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: var(--mantine-radius-sm);
+  outline: 1px dashed var(--mantine-color-red-6);
+  outline-offset: 2px;
+}
+
+/* Beside the outline, not in it, so the fallback reads as it would in production. */
+:where(.label) {
+  margin-inline-start: 8px;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-red-text);
+  user-select: none;
+}

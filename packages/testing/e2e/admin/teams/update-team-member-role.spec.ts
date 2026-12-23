@@ -55,17 +55,17 @@ test("[ADMIN]: promote member to owner", async ({ page }) => {
   await expect(page.getByLabel("Team Name")).toHaveValue(team.name);
 
   // Check that the team members table shows the correct roles
-  const ownerRow = page.getByRole("row", { name: ownerUser.email });
+  const ownerRow = teamMemberRow(page, ownerUser.email);
 
   await expect(ownerRow).toBeVisible();
-  await expect(ownerRow.getByRole("status").filter({ hasText: "Owner" })).toBeVisible();
+  await expect(ownerRow.getByText("Owner", { exact: true })).toBeVisible();
 
-  await expect(page.getByRole("row", { name: memberUser.email })).toBeVisible();
-  await expect(page.getByRole("row", { name: adminMemberUser.email })).toBeVisible();
-  await expect(page.getByRole("row", { name: agentUser.email })).toBeVisible();
+  await expect(teamMemberRow(page, memberUser.email)).toBeVisible();
+  await expect(teamMemberRow(page, adminMemberUser.email)).toBeVisible();
+  await expect(teamMemberRow(page, agentUser.email)).toBeVisible();
 
   // Test promoting a council member to owner
-  const memberRow = page.getByRole("row", { name: memberUser.email });
+  const memberRow = teamMemberRow(page, memberUser.email);
 
   // Find and click the "Update role" button for the member
   const updateRoleButton = memberRow.getByRole("button", {
@@ -79,8 +79,7 @@ test("[ADMIN]: promote member to owner", async ({ page }) => {
   // Wait for dialog to open and select Owner role
   await expect(page.getByRole("dialog")).toBeVisible();
 
-  // Find and click the select trigger - it's a button with role="combobox"
-  await page.getByRole("dialog").locator('button[role="combobox"]').click();
+  await page.getByRole("dialog").getByRole("combobox").click();
 
   // Select "Owner" from the dropdown options
   await page.getByRole("option", { name: "Owner" }).click();
@@ -97,12 +96,12 @@ test("[ADMIN]: promote member to owner", async ({ page }) => {
   await waitForTeamPage(page);
 
   // Verify that the member is now the owner
-  const newOwnerRow = page.getByRole("row", { name: memberUser.email });
-  await expect(newOwnerRow.getByRole("status").filter({ hasText: "Owner" })).toBeVisible();
+  const newOwnerRow = teamMemberRow(page, memberUser.email);
+  await expect(newOwnerRow.getByText("Owner", { exact: true })).toBeVisible();
 
   // Verify that the previous owner is no longer marked as owner
-  const previousOwnerRow = page.getByRole("row", { name: ownerUser.email });
-  await expect(previousOwnerRow.getByRole("status").filter({ hasText: "Owner" })).not.toBeVisible();
+  const previousOwnerRow = teamMemberRow(page, ownerUser.email);
+  await expect(previousOwnerRow.getByText("Owner", { exact: true })).not.toBeVisible();
 
   // Verify that the Update role button exists for the new owner and shows Owner as current role
   const newOwnerUpdateButton = newOwnerRow.getByRole("button", {
@@ -154,7 +153,7 @@ test("[ADMIN]: multiple promotions in sequence", async ({ page }) => {
   await waitForTeamPage(page);
 
   // First promotion: Member 1 becomes owner
-  let member1Row = page.getByRole("row", { name: member1User.email });
+  let member1Row = teamMemberRow(page, member1User.email);
   let updateRoleButton1 = member1Row.getByRole("button", {
     name: "Update role",
   });
@@ -163,8 +162,7 @@ test("[ADMIN]: multiple promotions in sequence", async ({ page }) => {
   // Wait for dialog to open and select Owner role
   await expect(page.getByRole("dialog")).toBeVisible();
 
-  // Find and click the select trigger - it's a button with role="combobox"
-  await page.getByRole("dialog").locator('button[role="combobox"]').click();
+  await page.getByRole("dialog").getByRole("combobox").click();
 
   // Select "Owner" from the dropdown options
   await page.getByRole("option", { name: "Owner" }).click();
@@ -180,13 +178,13 @@ test("[ADMIN]: multiple promotions in sequence", async ({ page }) => {
   await waitForTeamPage(page);
 
   // Verify Member 1 is now owner
-  member1Row = page.getByRole("row", { name: member1User.email });
-  await expect(member1Row.getByRole("status").filter({ hasText: "Owner" })).toBeVisible();
+  member1Row = teamMemberRow(page, member1User.email);
+  await expect(member1Row.getByText("Owner", { exact: true })).toBeVisible();
   updateRoleButton1 = member1Row.getByRole("button", { name: "Update role" });
   await expect(updateRoleButton1).toBeVisible();
 
   // Second promotion: Member 2 becomes the new owner
-  const member2Row = page.getByRole("row", { name: member2User.email });
+  const member2Row = teamMemberRow(page, member2User.email);
   const updateRoleButton2 = member2Row.getByRole("button", {
     name: "Update role",
   });
@@ -196,8 +194,7 @@ test("[ADMIN]: multiple promotions in sequence", async ({ page }) => {
   // Wait for dialog to open and select Owner role
   await expect(page.getByRole("dialog")).toBeVisible();
 
-  // Find and click the select trigger - it's a button with role="combobox"
-  await page.getByRole("dialog").locator('button[role="combobox"]').click();
+  await page.getByRole("dialog").getByRole("combobox").click();
 
   // Select "Owner" from the dropdown options
   await page.getByRole("option", { name: "Owner" }).click();
@@ -213,8 +210,8 @@ test("[ADMIN]: multiple promotions in sequence", async ({ page }) => {
   await waitForTeamPage(page);
 
   // Verify Member 2 is now owner and Member 1 is no longer owner
-  await expect(member2Row.getByRole("status").filter({ hasText: "Owner" })).toBeVisible();
-  await expect(member1Row.getByRole("status").filter({ hasText: "Owner" })).not.toBeVisible();
+  await expect(member2Row.getByText("Owner", { exact: true })).toBeVisible();
+  await expect(member1Row.getByText("Owner", { exact: true })).not.toBeVisible();
 
   // Verify Member 1's Update role button is still visible
   const newUpdateButton1 = member1Row.getByRole("button", {
@@ -252,7 +249,7 @@ test("[ADMIN]: verify team access after ownership change", async ({ page }) => {
 
   await waitForTeamPage(page);
 
-  const memberRow = page.getByRole("row", { name: memberUser.email });
+  const memberRow = teamMemberRow(page, memberUser.email);
   const updateRoleButton = memberRow.getByRole("button", {
     name: "Update role",
   });
@@ -261,8 +258,7 @@ test("[ADMIN]: verify team access after ownership change", async ({ page }) => {
   // Wait for dialog to open and select Owner role
   await expect(page.getByRole("dialog")).toBeVisible();
 
-  // Find and click the select trigger - it's a button with role="combobox"
-  await page.getByRole("dialog").locator('button[role="combobox"]').click();
+  await page.getByRole("dialog").getByRole("combobox").click();
 
   // Select "Owner" from the dropdown options
   await page.getByRole("option", { name: "Owner" }).click();
@@ -282,8 +278,8 @@ test("[ADMIN]: verify team access after ownership change", async ({ page }) => {
 
   // Should be able to access team settings
   await expect(page.getByTestId("unified-settings-sidebar")).toBeVisible();
-  await expect(page.getByLabel("Team Name*")).toBeVisible();
-  await expect(page.getByLabel("Team Name*")).toBeEnabled();
+  await expect(page.getByLabel("Team Name")).toBeVisible();
+  await expect(page.getByLabel("Team Name")).toBeEnabled();
 
   // Test that the original owner no longer has owner-level access
   await apiSignin({
@@ -298,5 +294,8 @@ test("[ADMIN]: verify team access after ownership change", async ({ page }) => {
 
 // The page renders on the server, so its buttons show before React can handle a click on them.
 const waitForTeamPage = async (page: Page) => {
-  await waitForHydration(page, "table button");
+  await waitForHydration(page, "[data-testid=admin-team-members-list] button");
 };
+
+const teamMemberRow = (page: Page, email: string) =>
+  page.getByTestId("admin-team-members-list").getByRole("listitem").filter({ hasText: email });

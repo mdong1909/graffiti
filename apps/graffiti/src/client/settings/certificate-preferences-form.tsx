@@ -1,17 +1,9 @@
 import type { TeamGlobalSettings } from "@graffiti/shared/records/rows.ts";
-import { FormRow } from "@graffiti/ui/primitives/form-row";
-import { Form, FormControl, FormField, FormItem } from "@graffiti/ui/primitives/form/form";
-import { Section } from "@graffiti/ui/primitives/section";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@graffiti/ui/primitives/select";
+import { FormRow } from "@graffiti/ui/FormRow";
+import { Section } from "@graffiti/ui/Section";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Fieldset } from "@mantine/core";
-import { useForm } from "react-hook-form";
+import { Fieldset, Select } from "@mantine/core";
+import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 
 import { FormStickySaveBar } from "../ui/form-sticky-save-bar";
@@ -57,96 +49,82 @@ export const CertificatePreferencesForm = ({
   });
 
   return (
-    <Form {...form}>
-      <form onSubmit={handleFormSubmit}>
-        <Fieldset
-          variant="unstyled"
-          className={classes.stackLg}
-          disabled={form.formState.isSubmitting}
-        >
-          <Section title="Downloads" card>
-            <FormField
-              control={form.control}
-              name="includeSigningCertificate"
-              render={({ field }) => (
-                <FormRow
-                  label="Include the signing certificate in the document"
-                  description="Controls whether the signing certificate will be included in the document when it is downloaded. The signing certificate can still be downloaded from the logs page separately."
-                >
-                  {({ labelId, descriptionId }) => (
-                    <FormItem>
-                      <FormControl>
-                        <Select
-                          {...field}
-                          value={field.value.toString()}
-                          onValueChange={(value) => field.onChange(value === "true")}
-                        >
-                          <SelectTrigger
-                            data-testid="include-signing-certificate-trigger"
-                            aria-labelledby={labelId}
-                            aria-describedby={descriptionId}
-                          >
-                            <SelectValue />
-                          </SelectTrigger>
-
-                          <SelectContent>
-                            <SelectItem value="true">Yes</SelectItem>
-
-                            <SelectItem value="false">No</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                    </FormItem>
-                  )}
-                </FormRow>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="includeAuditLog"
-              render={({ field }) => (
-                <FormRow
-                  label="Include the audit logs in the document"
-                  description="Controls whether the audit logs will be included in the document when it is downloaded. The audit logs can still be downloaded from the logs page separately."
-                >
-                  {({ labelId, descriptionId }) => (
-                    <FormItem>
-                      <FormControl>
-                        <Select
-                          {...field}
-                          value={field.value.toString()}
-                          onValueChange={(value) => field.onChange(value === "true")}
-                        >
-                          <SelectTrigger
-                            data-testid="include-audit-log-trigger"
-                            aria-labelledby={labelId}
-                            aria-describedby={descriptionId}
-                          >
-                            <SelectValue />
-                          </SelectTrigger>
-
-                          <SelectContent>
-                            <SelectItem value="true">Yes</SelectItem>
-
-                            <SelectItem value="false">No</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                    </FormItem>
-                  )}
-                </FormRow>
-              )}
-            />
-          </Section>
-
-          <FormStickySaveBar
-            isDirty={form.formState.isDirty}
-            isSubmitting={form.formState.isSubmitting}
-            onReset={() => form.reset()}
+    <form onSubmit={handleFormSubmit}>
+      <Fieldset
+        variant="unstyled"
+        className={classes.stackLg}
+        disabled={form.formState.isSubmitting}
+      >
+        <Section title="Downloads" card>
+          <Controller
+            control={form.control}
+            name="includeSigningCertificate"
+            render={({ field }) => (
+              <FormRow
+                label="Include the signing certificate in the document"
+                description="Controls whether the signing certificate will be included in the document when it is downloaded. The signing certificate can still be downloaded from the logs page separately."
+              >
+                {({ labelId, descriptionId }) => (
+                  <Select
+                    allowDeselect={false}
+                    data={[
+                      { value: "true", label: "Yes" },
+                      { value: "false", label: "No" },
+                    ]}
+                    {...field}
+                    value={field.value.toString()}
+                    onChange={(value) => {
+                      if (value !== null) {
+                        field.onChange(value === "true");
+                      }
+                    }}
+                    data-testid="include-signing-certificate-trigger"
+                    aria-labelledby={labelId}
+                    aria-describedby={descriptionId}
+                  />
+                )}
+              </FormRow>
+            )}
           />
-        </Fieldset>
-      </form>
-    </Form>
+
+          <Controller
+            control={form.control}
+            name="includeAuditLog"
+            render={({ field }) => (
+              <FormRow
+                label="Include the audit logs in the document"
+                description="Controls whether the audit logs will be included in the document when it is downloaded. The audit logs can still be downloaded from the logs page separately."
+              >
+                {({ labelId, descriptionId }) => (
+                  <Select
+                    allowDeselect={false}
+                    data={[
+                      { value: "true", label: "Yes" },
+                      { value: "false", label: "No" },
+                    ]}
+                    {...field}
+                    value={field.value.toString()}
+                    onChange={(value) => {
+                      if (value !== null) {
+                        field.onChange(value === "true");
+                      }
+                    }}
+                    data-testid="include-audit-log-trigger"
+                    aria-labelledby={labelId}
+                    aria-describedby={descriptionId}
+                  />
+                )}
+              </FormRow>
+            )}
+          />
+        </Section>
+
+        <FormStickySaveBar
+          isDirty={form.formState.isDirty}
+          isSubmitting={form.formState.isSubmitting}
+          onReset={() => form.reset()}
+        />
+      </Fieldset>
+    </form>
   );
 };

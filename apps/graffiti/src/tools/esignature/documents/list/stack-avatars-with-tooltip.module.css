@@ -1,12 +1,4 @@
 @layer app {
-  .content {
-    width: 18rem;
-    max-height: min(28rem, calc(100vh - 80px));
-    padding: 0;
-    overflow-y: auto;
-    font-size: var(--mantine-font-size-sm);
-  }
-
   .section {
     padding: 0.5rem 0.75rem;
   }

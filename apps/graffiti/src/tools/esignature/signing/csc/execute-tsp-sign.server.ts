@@ -3,8 +3,8 @@ import { assertRecipientCanComplete } from "@graffiti/server/document/assert-rec
 import {
   hashOidForDigest,
   policyToLibpdfSignerAlgo,
+  CSC_DIGESTS,
 } from "@graffiti/server/signing/csc/algorithm-resolver.ts";
-import { CSC_DIGESTS } from "@graffiti/server/signing/csc/algorithm-resolver.ts";
 import { decodeCscCertChain } from "@graffiti/server/signing/csc/cert-chain.ts";
 import { decryptCscToken } from "@graffiti/server/signing/csc/ciphers.ts";
 import { cscSignHash } from "@graffiti/server/signing/csc/client/signatures.ts";

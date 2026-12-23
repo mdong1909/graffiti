@@ -1,0 +1,67 @@
+/* A card over the plot listing what's at the point under the pointer, fixed in the window. */
+.tooltip {
+  position: fixed;
+  z-index: var(--mantine-z-index-max);
+  min-width: 12.5rem;
+  max-width: 22rem;
+  font-variant-numeric: tabular-nums;
+  background-color: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-md);
+  border-radius: var(--mantine-radius-default);
+  border: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  pointer-events: none;
+}
+
+.label {
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  font-size: var(--mantine-font-size-md);
+  font-weight: var(--mantine-font-weight-medium);
+  color: var(--mantine-color-bright);
+}
+
+.body {
+  padding: 0 var(--mantine-spacing-md) var(--mantine-spacing-sm);
+}
+
+.item {
+  font-size: var(--mantine-font-size-sm);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.item + .item {
+  margin-top: calc(var(--mantine-spacing-sm) / 2);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  margin-inline-end: var(--mantine-spacing-xl);
+  color: var(--mantine-color-text);
+}
+
+.swatch {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  corner-shape: round;
+}
+
+.icon {
+  flex: none;
+}
+
+.note {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.value {
+  color: var(--mantine-color-bright);
+}

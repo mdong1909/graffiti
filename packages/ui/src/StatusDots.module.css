@@ -1,0 +1,10 @@
+/* The states of several things, one dot each. */
+:where(.dots) {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+:where(.dot) {
+  display: inline-flex;
+}

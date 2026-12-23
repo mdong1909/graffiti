@@ -1,0 +1,56 @@
+/* The header's service marks: quiet until the page is missing one. */
+.target {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 8px 0 6px;
+  border: 0;
+  border-radius: var(--mantine-radius-md);
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  user-select: none;
+}
+
+.target:hover,
+.target[aria-expanded="true"] {
+  background: var(--mantine-color-default-hover);
+}
+
+.mark {
+  display: inline-flex;
+  border-radius: var(--mantine-radius-md);
+}
+
+/* Not connected yet: outlined in the connect color, its mark faded. */
+.mark[data-state="connect"] {
+  outline: 1px dashed var(--graffiti-color-orange-mark);
+  outline-offset: -1px;
+}
+
+.mark[data-state="connect"] > * {
+  opacity: 0.45;
+}
+
+.connect {
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  color: var(--mantine-color-orange-text);
+  white-space: nowrap;
+}
+
+/* Phones keep the first mark and the count to connect. */
+@media (max-width: 640px) {
+  .marks > :not(:first-child) {
+    display: none;
+  }
+}
+
+/* The list fits its rows, between the title's width and the other header panels' 340px. A long
+   name or summary is cut short, and its row's tooltip says it in full. */
+.panel {
+  min-width: 240px;
+  max-width: min(340px, calc(100vw - 16px));
+}

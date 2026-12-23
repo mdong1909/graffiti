@@ -1,33 +1,18 @@
 import { downloadFile } from "@graffiti/client/download-file.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { PasswordInput } from "@graffiti/ui/primitives/password-input";
-import { PinInput, PinInputGroup, PinInputSlot } from "@graffiti/ui/primitives/pin-input";
-import { useSession } from "@graffiti/ui/providers/session";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Box, Fieldset, Text } from "@mantine/core";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Button, Fieldset, Input, PasswordInput, Stack, Text } from "@mantine/core";
+import { ShieldCheckIcon } from "@phosphor-icons/react";
+import { useId, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { match } from "ts-pattern";
 import { renderSVG } from "uqr";
 import { z } from "zod";
+
+import { useSession } from "~/client/auth/session";
+import { CodeInput } from "~/client/ui/code-input";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import { authClient } from "../../auth/auth-client";
 import { RecoveryCodeList } from "./recovery-code-list";
@@ -53,11 +38,12 @@ export type EnableAuthenticatorAppDialogProps = {
 
 export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorAppDialogProps) => {
   const { refreshSession } = useSession();
+  const tokenId = useId();
 
   const [isOpen, setIsOpen] = useState(false);
   const [recoveryCodes, setRecoveryCodes] = useState<Array<string> | null>(null);
   const [pendingRecoveryCodes, setPendingRecoveryCodes] = useState<Array<string>>([]);
-  const [setup2FAData, setSetup2FAData] = useState<{ uri: string; secret: string } | null>(null);
+  const [setup2FAData, setSetup2FAData] = useState<Setup2FAData | null>(null);
 
   const passwordForm = useForm<TEnable2FAPasswordForm>({
     defaultValues: {
@@ -127,112 +113,106 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
     }
   };
 
-  const onOpenChange = (value: boolean) => {
-    if (value) {
-      enable2FAForm.reset();
-      passwordForm.reset();
-      setRecoveryCodes(null);
-      setPendingRecoveryCodes([]);
-      setSetup2FAData(null);
-    }
-
-    setIsOpen(value);
+  const onOpen = () => {
+    enable2FAForm.reset();
+    passwordForm.reset();
+    setRecoveryCodes(null);
+    setPendingRecoveryCodes([]);
+    setSetup2FAData(null);
+    setIsOpen(true);
   };
 
+  const onClose = () => setIsOpen(false);
+
+  const step = getStep({ setup2FAData, recoveryCodes });
+
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild={true}>
+    <>
+      <DialogTrigger onOpen={onOpen}>
         <Button className={formClasses.noShrink}>Enable 2FA</Button>
       </DialogTrigger>
 
-      <DialogContent position="center">
-        {!setup2FAData && (
-          <Form {...passwordForm}>
-            <form onSubmit={passwordForm.handleSubmit(onSetup2FAFormSubmit)}>
-              <DialogHeader>
-                <DialogTitle>Enable Authenticator App</DialogTitle>
-                <DialogDescription>
-                  Please enter your password to start setting up two-factor authentication.
-                </DialogDescription>
-              </DialogHeader>
-
-              <Fieldset
-                variant="unstyled"
-                disabled={isSettingUp2FA}
-                className={cn(formClasses.stack, formClasses.spaceAbove)}
-              >
-                <FormField
+      <Dialog
+        opened={isOpen}
+        onClose={onClose}
+        icon={ShieldCheckIcon}
+        title={step.type === "codes" ? "Backup codes" : "Enable Authenticator App"}
+        description={match(step)
+          .with(
+            { type: "password" },
+            () => "Please enter your password to start setting up two-factor authentication.",
+          )
+          .with(
+            { type: "token" },
+            () =>
+              "To enable two-factor authentication, scan the following QR code using your authenticator app.",
+          )
+          .with(
+            { type: "codes" },
+            () => "Your recovery codes are listed below. Please store them in a safe place.",
+          )
+          .exhaustive()}
+        onSubmit={match(step)
+          .with({ type: "password" }, () => passwordForm.handleSubmit(onSetup2FAFormSubmit))
+          .with({ type: "token" }, () => enable2FAForm.handleSubmit(onEnable2FAFormSubmit))
+          .with({ type: "codes" }, () => undefined)
+          .exhaustive()}
+        footer={match(step)
+          .with({ type: "password" }, () => (
+            <>
+              <Button variant="default" disabled={isSettingUp2FA} onClick={onClose}>
+                Cancel
+              </Button>
+              <Button type="submit" loading={isSettingUp2FA}>
+                Continue
+              </Button>
+            </>
+          ))
+          .with({ type: "token" }, () => (
+            <>
+              <Button variant="default" disabled={isEnabling2FA} onClick={onClose}>
+                Cancel
+              </Button>
+              <Button type="submit" loading={isEnabling2FA}>
+                Enable 2FA
+              </Button>
+            </>
+          ))
+          .with({ type: "codes" }, () => (
+            <>
+              <Button variant="default" onClick={onClose}>
+                Close
+              </Button>
+              <Button onClick={downloadRecoveryCodes}>Download</Button>
+            </>
+          ))
+          .exhaustive()}
+      >
+        <FormSection key={step.type}>
+          {match(step)
+            .with({ type: "password" }, () => (
+              <Fieldset variant="unstyled" disabled={isSettingUp2FA}>
+                <Controller
                   name="password"
                   control={passwordForm.control}
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Password</FormLabel>
-                      <FormControl>
-                        <PasswordInput autoComplete="current-password" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
+                  render={({ field, fieldState }) => (
+                    <PasswordInput
+                      label="Password"
+                      error={fieldState.error?.message}
+                      autoComplete="current-password"
+                      {...field}
+                    />
                   )}
                 />
-
-                <DialogFooter>
-                  <DialogClose asChild>
-                    <Button type="button" variant="secondary">
-                      Cancel
-                    </Button>
-                  </DialogClose>
-
-                  <Button type="submit" loading={isSettingUp2FA}>
-                    Continue
-                  </Button>
-                </DialogFooter>
               </Fieldset>
-            </form>
-          </Form>
-        )}
-
-        {setup2FAData &&
-          (recoveryCodes ? (
-            <div>
-              <DialogHeader>
-                <DialogTitle>Backup codes</DialogTitle>
-                <DialogDescription>
-                  Your recovery codes are listed below. Please store them in a safe place.
-                </DialogDescription>
-              </DialogHeader>
-
-              <Box mt="md">
-                <RecoveryCodeList recoveryCodes={recoveryCodes} />
-              </Box>
-
-              <DialogFooter className={formClasses.spaceAbove}>
-                <DialogClose asChild>
-                  <Button variant="secondary">Close</Button>
-                </DialogClose>
-
-                <Button onClick={downloadRecoveryCodes}>Download</Button>
-              </DialogFooter>
-            </div>
-          ) : (
-            <Form {...enable2FAForm}>
-              <form onSubmit={enable2FAForm.handleSubmit(onEnable2FAFormSubmit)}>
-                <DialogHeader>
-                  <DialogTitle>Enable Authenticator App</DialogTitle>
-                  <DialogDescription>
-                    To enable two-factor authentication, scan the following QR code using your
-                    authenticator app.
-                  </DialogDescription>
-                </DialogHeader>
-
-                <Fieldset
-                  variant="unstyled"
-                  disabled={isEnabling2FA}
-                  className={cn(formClasses.stack, formClasses.spaceAbove)}
-                >
+            ))
+            .with({ type: "token" }, ({ uri, secret }) => (
+              <Fieldset variant="unstyled" disabled={isEnabling2FA}>
+                <Stack gap="md">
                   <div
                     className={classes.qrCode}
                     dangerouslySetInnerHTML={{
-                      __html: renderSVG(setup2FAData?.uri ?? ""),
+                      __html: renderSVG(uri),
                     }}
                   />
 
@@ -241,49 +221,66 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
                     code instead:
                   </Text>
 
-                  <p className={classes.secret}>{setup2FAData?.secret}</p>
+                  <p className={classes.secret}>{secret}</p>
 
                   <Text size="sm" c="dimmed">
                     Once you have scanned the QR code or entered the code manually, enter the code
                     provided by your authenticator app below.
                   </Text>
 
-                  <FormField
+                  <Controller
                     name="token"
                     control={enable2FAForm.control}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className={classes.dimmedLabel}>Token</FormLabel>
-                        <FormControl>
-                          <PinInput {...field} value={field.value ?? ""} maxLength={6}>
-                            {Array(6)
-                              .fill(null)
-                              .map((_, i) => (
-                                <PinInputGroup key={i}>
-                                  <PinInputSlot index={i} />
-                                </PinInputGroup>
-                              ))}
-                          </PinInput>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
+                    render={({ field, fieldState }) => (
+                      <Input.Wrapper
+                        id={tokenId}
+                        label="Token"
+                        error={fieldState.error?.message}
+                        errorProps={{ mt: 6 }}
+                      >
+                        <CodeInput
+                          {...field}
+                          id={tokenId}
+                          aria-invalid={fieldState.invalid}
+                          aria-describedby={fieldState.error ? `${tokenId}-error` : undefined}
+                          value={field.value ?? ""}
+                          length={6}
+                        />
+                      </Input.Wrapper>
                     )}
                   />
-
-                  <DialogFooter>
-                    <DialogClose asChild>
-                      <Button variant="secondary">Cancel</Button>
-                    </DialogClose>
-
-                    <Button type="submit" loading={isEnabling2FA}>
-                      Enable 2FA
-                    </Button>
-                  </DialogFooter>
-                </Fieldset>
-              </form>
-            </Form>
-          ))}
-      </DialogContent>
-    </Dialog>
+                </Stack>
+              </Fieldset>
+            ))
+            .with({ type: "codes" }, ({ codes }) => <RecoveryCodeList recoveryCodes={codes} />)
+            .exhaustive()}
+        </FormSection>
+      </Dialog>
+    </>
   );
+};
+
+type Setup2FAData = { uri: string; secret: string };
+
+type Step =
+  | { type: "password" }
+  | ({ type: "token" } & Setup2FAData)
+  | { type: "codes"; codes: Array<string> };
+
+const getStep = ({
+  setup2FAData,
+  recoveryCodes,
+}: {
+  setup2FAData: Setup2FAData | null;
+  recoveryCodes: Array<string> | null;
+}): Step => {
+  if (!setup2FAData) {
+    return { type: "password" };
+  }
+
+  if (recoveryCodes) {
+    return { type: "codes", codes: recoveryCodes };
+  }
+
+  return { type: "token", ...setup2FAData };
 };

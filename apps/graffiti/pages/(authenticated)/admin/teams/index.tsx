@@ -1,5 +1,4 @@
-import { Input } from "@graffiti/ui/primitives/input";
-import { Stack } from "@mantine/core";
+import { Stack, TextInput } from "@mantine/core";
 
 import { AdminTeamsTable } from "~/client/admin/admin-teams-table";
 import { AppFatePage } from "~/client/fate/app-fate-page";
@@ -19,7 +18,7 @@ export default function Teams(page: Props) {
       <SettingsHeader hideDivider title="Manage teams" subtitle="Search and manage all teams" />
 
       <Stack gap="md" mt="md">
-        <Input
+        <TextInput
           value={searchQuery}
           onChange={(e) =>
             setFilters(

@@ -1,29 +1,22 @@
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
-import { DataTable } from "@graffiti/ui/primitives/data-table";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import { Section, Sections } from "@graffiti/ui/primitives/section";
-import { SkeletonLine } from "@graffiti/ui/primitives/skeletons";
-import { TableCell } from "@graffiti/ui/primitives/table";
-import { Text } from "@mantine/core";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { SkeletonLine } from "@graffiti/ui/loading/Skeletons";
+import { Section } from "@graffiti/ui/Section";
+import { Sections } from "@graffiti/ui/Sections";
+import { Button, Table, Text } from "@mantine/core";
+import { LinkBreakIcon } from "@phosphor-icons/react";
 import { DateTime } from "luxon";
 import { useMemo, useState } from "react";
+
+import { DataTable } from "~/client/ui/data-table";
+import type { DataTableColumnDef } from "~/client/ui/data-table";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import { useAuthClientData } from "../../../../../src/client/account/use-auth-client-data";
 import { authClient } from "../../../../../src/client/auth/auth-client";
 import { SettingsHeader } from "../../../../../src/client/settings/settings-header";
-
-import classes from "../../../../../src/client/settings/settings-pages.module.css";
 
 export default function SettingsSecurityLinkedAccounts() {
   const { data, isLoading, isLoadingError, refetch } = useAuthClientData(async () => {
@@ -87,15 +80,15 @@ export default function SettingsSecurityLinkedAccounts() {
               rows: 3,
               component: (
                 <>
-                  <TableCell>
+                  <Table.Td>
                     <SkeletonLine width={160} />
-                  </TableCell>
-                  <TableCell>
+                  </Table.Td>
+                  <Table.Td>
                     <SkeletonLine width={96} />
-                  </TableCell>
-                  <TableCell>
+                  </Table.Td>
+                  <Table.Td>
                     <SkeletonLine width={64} height={30} />
-                  </TableCell>
+                  </Table.Td>
                 </>
               ),
             }}
@@ -141,38 +134,41 @@ const AccountUnlinkDialog = ({ accountId, onSuccess, provider }: AccountUnlinkDi
   };
 
   return (
-    <Dialog open={open} onOpenChange={(value) => !isLoading && setOpen(value)}>
-      <DialogTrigger asChild>
-        <Button variant="destructive" size="sm">
+    <>
+      <DialogTrigger onOpen={() => !isLoading && setOpen(true)}>
+        <Button color="red" size="xs">
           Unlink
         </Button>
       </DialogTrigger>
-
-      <DialogContent position="center">
-        <DialogHeader>
-          <DialogTitle>Are you sure?</DialogTitle>
-
-          <DialogDescription className={classes.spacedTop}>
+      <Dialog
+        opened={open}
+        onClose={() => !isLoading && setOpen(false)}
+        icon={LinkBreakIcon}
+        title="Are you sure?"
+        description={
+          <>
             You are about to remove the{" "}
             <Text span fw={600}>
               {provider}
             </Text>{" "}
             login method from your account.
-          </DialogDescription>
-        </DialogHeader>
-
-        <ControlNote>{hasFailed && "Failed to unlink account"}</ControlNote>
-
-        <DialogFooter>
-          <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-            Cancel
-          </Button>
-
-          <Button variant="destructive" loading={isLoading} onClick={handleRevoke}>
-            Unlink
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </>
+        }
+        footer={
+          <>
+            <Button type="button" variant="default" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button color="red" loading={isLoading} onClick={handleRevoke}>
+              Unlink
+            </Button>
+          </>
+        }
+      >
+        <FormSection>
+          <ControlNote>{hasFailed && "Failed to unlink account"}</ControlNote>
+        </FormSection>
+      </Dialog>
+    </>
   );
 };

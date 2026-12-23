@@ -1,0 +1,68 @@
+/*
+ * Over everything on a page being edited: the page shows through, washed out in light and
+ * darkened in dark, and its links and controls wait until editing ends. Its color spreads past it
+ * as a shadow, which takes no room, out to the edges of the box that scrolls or clips it, so
+ * whatever the scroller paints around the page (its padding, a page's accent wash) is set back
+ * too, with no band of it left bright.
+ */
+.veil {
+  --edit-veil-color: light-dark(
+    color-mix(in srgb, var(--mantine-color-white) 50%, transparent),
+    var(--graffiti-color-scrim-light)
+  );
+
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--edit-veil-color);
+  box-shadow: 0 0 0 100vmax var(--edit-veil-color);
+  backdrop-filter: saturate(0.5);
+  animation: var(--graffiti-motion-fade);
+}
+
+.surface {
+  --edit-surface-reach: 16px;
+  --edit-surface-ring: 1px;
+  --edit-surface-accent: var(--mantine-primary-color-filled);
+
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  margin: calc(var(--edit-surface-reach) * -1);
+  padding: var(--edit-surface-reach);
+}
+
+/* Phones: a page's gutter is about as wide as the surface's reach, so it reaches less. */
+@media (max-width: 640px) {
+  .surface {
+    --edit-surface-reach: 10px;
+  }
+}
+
+/* Nothing to change here after all: no empty card. */
+.surface:empty {
+  display: none;
+}
+
+/* The surface, behind the contents, fading in alone so nothing inside moves. */
+.surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--mantine-radius-lg);
+  /* A step lighter than the page in dark, where a shadow barely shows. */
+  background: light-dark(var(--mantine-color-body), var(--mantine-color-dark-6));
+  box-shadow:
+    var(--mantine-shadow-md),
+    0 0 0 var(--edit-surface-ring)
+      var(
+        --edit-surface-ring-color,
+        light-dark(
+          color-mix(in srgb, var(--edit-surface-accent) 22%, transparent),
+          color-mix(in srgb, var(--edit-surface-accent) 40%, transparent)
+        )
+      );
+  animation: var(--graffiti-motion-fade);
+  pointer-events: none;
+}

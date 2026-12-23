@@ -1,0 +1,13 @@
+/* Ways to press a shortcut, and the steps of a sequence, joined by a quiet word. */
+.keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.word {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}

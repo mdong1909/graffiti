@@ -137,11 +137,8 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
   await assertRecipientRole(surface.root, 0, "Needs to approve");
   await assertRecipientRole(surface.root, 1, "Needs to sign");
 
-  await expect(surface.root.locator("#signingOrder")).toHaveAttribute("aria-checked", "true");
-  await expect(surface.root.locator("#allowDictateNextSigner")).toHaveAttribute(
-    "aria-checked",
-    "true",
-  );
+  await expect(surface.root.locator("#signingOrder")).toBeChecked();
+  await expect(surface.root.locator("#allowDictateNextSigner")).toBeChecked();
   await expect(surface.root.getByText("Group 1", { exact: true })).toBeVisible();
   await expect(surface.root.getByText("Group 2", { exact: true })).toBeVisible();
 

@@ -1,27 +1,15 @@
+import { useFlash } from "@graffiti/client/hooks/use-flash.ts";
 import { SITE_SETTINGS_EMAIL_BLOCKLIST_ID } from "@graffiti/shared/site-settings/schemas/email-blocklist.ts";
 import type { TSiteSettingsEmailBlocklistSchema } from "@graffiti/shared/site-settings/schemas/email-blocklist.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import { FormRow } from "@graffiti/ui/primitives/form-row";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Section } from "@graffiti/ui/primitives/section";
-import { Switch } from "@graffiti/ui/primitives/switch";
-import { Textarea } from "@graffiti/ui/primitives/textarea";
-import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { FormRow } from "@graffiti/ui/FormRow";
+import { Section } from "@graffiti/ui/Section";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Group } from "@mantine/core";
+import { Button, Group, Switch, Textarea } from "@mantine/core";
 import { CheckIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { useUpdateSiteSetting } from "~/client/admin/use-update-site-setting";
@@ -107,77 +95,66 @@ export const AdminEmailBlocklistSection = ({ emailBlocklist }: AdminEmailBlockli
   };
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onBlocklistUpdate)} className={classes.form}>
-        <Section
-          title="Email blocklist"
-          description='Refuse new accounts from additional email domains on top of the bundled disposable email list. Subdomains are matched automatically (e.g. blocking "bad.com" also blocks "foo.bad.com").'
-          card
-        >
-          <FormField
+    <form onSubmit={form.handleSubmit(onBlocklistUpdate)} className={classes.form}>
+      <Section
+        title="Email blocklist"
+        description='Refuse new accounts from additional email domains on top of the bundled disposable email list. Subdomains are matched automatically (e.g. blocking "bad.com" also blocks "foo.bad.com").'
+        card
+      >
+        <Controller
+          control={form.control}
+          name="enabled"
+          render={({ field }) => (
+            <FormRow
+              label="Enabled"
+              description="Refuse new accounts from the domains below, even with an invitation."
+            >
+              {({ labelId, descriptionId }) => (
+                <Switch
+                  aria-labelledby={labelId}
+                  aria-describedby={descriptionId}
+                  checked={field.value}
+                  onChange={(event) => field.onChange(event.currentTarget.checked)}
+                />
+              )}
+            </FormRow>
+          )}
+        />
+      </Section>
+
+      <Section title="Blocked domains">
+        <fieldset className={classes.fields} disabled={!enabled} aria-disabled={!enabled}>
+          <Controller
             control={form.control}
-            name="enabled"
-            render={({ field }) => (
-              <FormRow
-                label="Enabled"
-                description="Refuse new accounts from the domains below, even with an invitation."
-              >
-                {({ labelId, descriptionId }) => (
-                  <Switch
-                    aria-labelledby={labelId}
-                    aria-describedby={descriptionId}
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                  />
-                )}
-              </FormRow>
+            name="domains"
+            render={({ field, fieldState }) => (
+              <Textarea
+                label="Blocked Domains"
+                description="Comma-separated list of email domains to block from signing up."
+                error={fieldState.error?.message}
+                classNames={{ input: classes.textarea }}
+                placeholder="bad.com, spam.net, throwaway.io"
+                {...field}
+              />
             )}
           />
-        </Section>
+        </fieldset>
 
-        <Section title="Blocked domains">
-          <fieldset className={classes.fields} disabled={!enabled} aria-disabled={!enabled}>
-            <FormField
-              control={form.control}
-              name="domains"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Blocked Domains</FormLabel>
+        <Group gap="sm" justify="flex-end" wrap="nowrap" className={classes.submit}>
+          <ControlNote>{updateError}</ControlNote>
 
-                  <FormControl>
-                    <Textarea
-                      className={classes.textarea}
-                      placeholder="bad.com, spam.net, throwaway.io"
-                      {...field}
-                    />
-                  </FormControl>
-
-                  <FormDescription>
-                    Comma-separated list of email domains to block from signing up.
-                  </FormDescription>
-
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </fieldset>
-
-          <Group gap="sm" justify="flex-end" wrap="nowrap" className={classes.submit}>
-            <ControlNote>{updateError}</ControlNote>
-
-            <Button type="submit" loading={isUpdateSiteSettingLoading}>
-              {updated.isOn ? (
-                <Group component="span" gap={6} wrap="nowrap">
-                  <CheckIcon size={16} />
-                  Blocklist updated
-                </Group>
-              ) : (
-                "Update Blocklist"
-              )}
-            </Button>
-          </Group>
-        </Section>
-      </form>
-    </Form>
+          <Button type="submit" loading={isUpdateSiteSettingLoading}>
+            {updated.isOn ? (
+              <Group component="span" gap={6} wrap="nowrap">
+                <CheckIcon size={16} />
+                Blocklist updated
+              </Group>
+            ) : (
+              "Update Blocklist"
+            )}
+          </Button>
+        </Group>
+      </Section>
+    </form>
   );
 };

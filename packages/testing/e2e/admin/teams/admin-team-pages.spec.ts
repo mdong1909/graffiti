@@ -7,6 +7,7 @@ import { currentMonthlyPeriod } from "@graffiti/shared/monthly-period.ts";
 
 import { apiSignin } from "../../fixtures/authentication";
 import { waitForHydration } from "../../fixtures/hydration";
+import type { Page } from "../../fixtures/test";
 import { expect, test } from "../../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
@@ -26,7 +27,7 @@ test("[ADMIN][TEAM]: the team page lists the team members", async ({ page }) => 
   });
 
   await expect(page.getByRole("heading", { level: 1, name: team.name })).toBeVisible();
-  await expect(page.getByRole("row", { name: member.email })).toBeVisible();
+  await expect(teamMemberRow(page, member.email)).toBeVisible();
 });
 
 test("[ADMIN][TEAM]: removing a member takes them off the table without a reload", async ({
@@ -51,9 +52,9 @@ test("[ADMIN][TEAM]: removing a member takes them off the table without a reload
     redirectPath: `/admin/teams/${team.id}`,
   });
 
-  await waitForHydration(page, "table button");
+  await waitForHydration(page, "[data-testid=admin-team-members-list] button");
 
-  const memberRow = page.getByRole("row", { name: member.email });
+  const memberRow = teamMemberRow(page, member.email);
 
   await memberRow.getByRole("button", { name: "Remove" }).click();
 
@@ -97,3 +98,6 @@ test("[ADMIN][TEAM_STATS]: the stats page finds a team by id", async ({ page }) 
   await expect(page.getByRole("heading", { name: "Team Stats" })).toBeVisible();
   await expect(page.getByRole("row", { name: team.name })).toHaveCount(1);
 });
+
+const teamMemberRow = (page: Page, email: string) =>
+  page.getByTestId("admin-team-members-list").getByRole("listitem").filter({ hasText: email });

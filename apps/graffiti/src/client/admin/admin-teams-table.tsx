@@ -1,16 +1,5 @@
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
-import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
-import { DataTable } from "@graffiti/ui/primitives/data-table";
-import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@graffiti/ui/primitives/dropdown-menu";
-import { TableCell } from "@graffiti/ui/primitives/table";
-import { Group, Skeleton } from "@mantine/core";
+import { ActionIcon, Group, Menu, Skeleton, Table } from "@mantine/core";
 import { DotsThreeIcon, GearIcon, UserIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { Suspense, useMemo } from "react";
@@ -24,6 +13,9 @@ import {
   adminTeamsRequest,
   parsePagingSearchParams,
 } from "~/client/admin/teams-views";
+import { DataTable } from "~/client/ui/data-table";
+import type { DataTableColumnDef } from "~/client/ui/data-table";
+import { DataTablePagination } from "~/client/ui/data-table-pagination";
 
 import { useSearchParams } from "../url/use-search-params";
 import { useUpdateSearchParams } from "../url/use-update-search-params";
@@ -120,29 +112,34 @@ const TeamsDataTable = ({
       {
         id: "actions",
         cell: ({ row }) => (
-          <DropdownMenu>
-            <DropdownMenuTrigger>
-              <DotsThreeIcon size={20} className={classes.dimmedIcon} />
-            </DropdownMenuTrigger>
-
-            <DropdownMenuContent className={classes.menu} align="start" forceMount>
-              <DropdownMenuLabel>Actions</DropdownMenuLabel>
-
-              <DropdownMenuItem asChild>
-                <Link href={`/admin/teams/${row.original.id}`}>
-                  <GearIcon size={16} className={classes.itemIcon} />
-                  Manage
-                </Link>
-              </DropdownMenuItem>
-
-              <DropdownMenuItem asChild>
-                <Link href={`/admin/users/${row.original.ownerId}`}>
-                  <UserIcon size={16} className={classes.itemIcon} />
-                  View owner
-                </Link>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <Menu position="bottom-start" width={208}>
+            <Menu.Target>
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                aria-label={`More for ${row.original.name}`}
+              >
+                <DotsThreeIcon size={18} weight="bold" />
+              </ActionIcon>
+            </Menu.Target>
+            <Menu.Dropdown>
+              <Menu.Label>Actions</Menu.Label>
+              <Menu.Item
+                component={Link}
+                href={`/admin/teams/${row.original.id}`}
+                leftSection={<GearIcon size={14} />}
+              >
+                Manage
+              </Menu.Item>
+              <Menu.Item
+                component={Link}
+                href={`/admin/users/${row.original.ownerId}`}
+                leftSection={<UserIcon size={14} />}
+              >
+                View owner
+              </Menu.Item>
+            </Menu.Dropdown>
+          </Menu>
         ),
       },
     ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
@@ -162,23 +159,23 @@ const TeamsDataTable = ({
           rows: 3,
           component: (
             <>
-              <TableCell className={classes.skeletonCell}>
+              <Table.Td className={classes.skeletonCell}>
                 <Skeleton h={16} w={80} radius="xl" />
-              </TableCell>
-              <TableCell>
+              </Table.Td>
+              <Table.Td>
                 <Skeleton h={16} w={48} radius="xl" />
-              </TableCell>
-              <TableCell>
+              </Table.Td>
+              <Table.Td>
                 <Skeleton h={16} w={48} radius="xl" />
-              </TableCell>
-              <TableCell>
+              </Table.Td>
+              <Table.Td>
                 <Skeleton h={16} w={48} radius="xl" />
-              </TableCell>
-              <TableCell>
+              </Table.Td>
+              <Table.Td>
                 <Group justify="flex-end" gap="xs" wrap="nowrap">
                   <Skeleton h={8} w={24} radius="sm" />
                 </Group>
-              </TableCell>
+              </Table.Td>
             </>
           ),
         }}

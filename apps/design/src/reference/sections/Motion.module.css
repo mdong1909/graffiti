@@ -1,0 +1,4 @@
+/* The scene demo's two scenes, laid over each other in one cell as they swap. */
+.sceneCell {
+  grid-area: 1 / 1;
+}

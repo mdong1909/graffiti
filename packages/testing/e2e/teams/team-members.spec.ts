@@ -60,12 +60,12 @@ test("[TEAMS]: member invites", async ({ page }) => {
   });
 
   await page.getByRole("button", { name: "Invite member" }).click();
-  await page.getByRole("textbox", { name: "Email address *" }).click();
-  await page.getByRole("textbox", { name: "Email address *" }).fill(user2.email);
+  await page.getByRole("textbox", { name: "Email address" }).click();
+  await page.getByRole("textbox", { name: "Email address" }).fill(user2.email);
   await page.getByRole("button", { name: "Add more" }).click();
 
   await page.locator(String.raw`input[name="invitations\.1\.email"]`).fill(user3.email);
-  await page.getByRole("button", { name: "Invite" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Invite", exact: true }).click();
 
   await page.getByRole("tab", { name: "Pending" }).click();
   await expect(page.getByText(user2.email)).toBeVisible();

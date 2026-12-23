@@ -1,9 +1,9 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { StatusPage } from "@graffiti/ui/primitives/centered-page";
-import { useOptionalSession } from "@graffiti/ui/providers/session";
+import { Button } from "@mantine/core";
 import { ProhibitIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 
+import { useOptionalSession } from "~/client/auth/session";
+import { StatusPage } from "~/client/ui/status-page";
 import { DocumentSigningAuthPageView } from "~/tools/esignature/signing/auth/document-signing-auth-page";
 import { SigningDocumentName } from "~/tools/esignature/signing/signing-document-name";
 
@@ -33,8 +33,8 @@ const RejectedSigning = (props: AllowedProps) => {
       title="Document Rejected"
       actions={
         user && (
-          <Button size="sm" asChild>
-            <Link href="/">Return Home</Link>
+          <Button size="xs" component={Link} href="/">
+            Return Home
           </Button>
         )
       }

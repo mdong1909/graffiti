@@ -1,3 +1,4 @@
+import { useFlash } from "@graffiti/client/hooks/use-flash.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { Field, Recipient, Signature } from "@graffiti/shared/records/rows.ts";
@@ -5,50 +6,38 @@ import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-lo
 import { formatDocumentAuditLogAction } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { zEmail } from "@graffiti/shared/utils/zod.ts";
-import { Button } from "@graffiti/ui/primitives/button";
+import { ControlNote } from "@graffiti/ui/ControlNote";
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@graffiti/ui/primitives/collapsible";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
-import { DataTable } from "@graffiti/ui/primitives/data-table";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import {
+  Button,
+  Divider,
+  Fieldset,
+  Group,
   Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@graffiti/ui/primitives/select";
-import { useFlash } from "@graffiti/ui/primitives/use-flash";
-import { Divider, Fieldset, Group, SimpleGrid, Stack, Text, Title } from "@mantine/core";
+  SimpleGrid,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from "@mantine/core";
 import { CheckIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { DateTime } from "luxon";
 import { Suspense, useMemo, useState } from "react";
 import { useFateClient, useListView, useRequest, useView, useViews } from "react-fate";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import {
   AdminDocumentAuditLogListView,
-  AdminDocumentAuditLogsPageView,
   AdminDocumentAuditLogView,
+  AdminDocumentAuditLogsPageView,
   AdminResultView,
   adminDocumentAuditLogsRequest,
   parseAdminAuditLog,
 } from "~/client/admin/documents-views";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { DataTable } from "~/client/ui/data-table";
+import type { DataTableColumnDef } from "~/client/ui/data-table";
 
 import { AdminRecipientDeleteDialog } from "./admin-recipient-delete-dialog";
 
@@ -216,104 +205,80 @@ export const AdminDocumentRecipientItemTable = ({
 
       <Divider mb="md" />
 
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onUpdateRecipientFormSubmit)}>
-          <Fieldset variant="unstyled" maw={576} disabled={!isDraft || form.formState.isSubmitting}>
-            <Stack gap="md">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required>Name</FormLabel>
+      <form onSubmit={form.handleSubmit(onUpdateRecipientFormSubmit)}>
+        <Fieldset variant="unstyled" maw={576} disabled={!isDraft || form.formState.isSubmitting}>
+          <Stack gap="md">
+            <Controller
+              control={form.control}
+              name="name"
+              render={({ field, fieldState }) => (
+                <TextInput label="Name" withAsterisk error={fieldState.error?.message} {...field} />
+              )}
+            />
 
-                    <FormControl>
-                      <Input {...field} />
-                    </FormControl>
+            <Controller
+              control={form.control}
+              name="email"
+              render={({ field, fieldState }) => (
+                <TextInput
+                  label="Email"
+                  withAsterisk
+                  error={fieldState.error?.message}
+                  type="email"
+                  {...field}
+                />
+              )}
+            />
 
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            <Controller
+              control={form.control}
+              name="role"
+              render={({ field, fieldState }) => (
+                <Select
+                  label="Role"
+                  withAsterisk
+                  error={fieldState.error?.message}
+                  allowDeselect={false}
+                  data={Object.values(RecipientRole).map((role) => ({
+                    value: role,
+                    label: RECIPIENT_ROLE_LABELS[role],
+                  }))}
+                  value={field.value}
+                  onChange={field.onChange}
+                  disabled={!isDraft || form.formState.isSubmitting}
+                />
+              )}
+            />
+          </Stack>
+        </Fieldset>
 
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required>Email</FormLabel>
+        {isDraft && (
+          <Group mt="md" gap="md">
+            <Button
+              type="submit"
+              loading={form.formState.isSubmitting}
+              disabled={form.formState.isSubmitting}
+            >
+              {updated.isOn ? (
+                <Group component="span" gap={6} wrap="nowrap">
+                  <CheckIcon size={16} />
+                  Recipient updated
+                </Group>
+              ) : (
+                "Update Recipient"
+              )}
+            </Button>
 
-                    <FormControl>
-                      <Input type="email" {...field} />
-                    </FormControl>
+            <AdminRecipientDeleteDialog
+              recipientId={recipient.id}
+              recipientName={recipient.name}
+              recipientEmail={recipient.email}
+            />
 
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="role"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required>Role</FormLabel>
-
-                    <FormControl>
-                      <Select
-                        value={field.value}
-                        onValueChange={field.onChange}
-                        disabled={!isDraft || form.formState.isSubmitting}
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-
-                        <SelectContent>
-                          {Object.values(RecipientRole).map((role) => (
-                            <SelectItem key={role} value={role}>
-                              {RECIPIENT_ROLE_LABELS[role]}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </Stack>
-          </Fieldset>
-
-          {isDraft && (
-            <Group mt="md" gap="md">
-              <Button
-                type="submit"
-                loading={form.formState.isSubmitting}
-                disabled={form.formState.isSubmitting}
-              >
-                {updated.isOn ? (
-                  <Group component="span" gap={6} wrap="nowrap">
-                    <CheckIcon size={16} />
-                    Recipient updated
-                  </Group>
-                ) : (
-                  "Update Recipient"
-                )}
-              </Button>
-
-              <AdminRecipientDeleteDialog
-                recipientId={recipient.id}
-                recipientName={recipient.name}
-                recipientEmail={recipient.email}
-              />
-
-              <ControlNote>{updateError}</ControlNote>
-            </Group>
-          )}
-        </form>
-      </Form>
+            <ControlNote>{updateError}</ControlNote>
+          </Group>
+        )}
+      </form>
 
       <Divider my="md" />
 
@@ -340,27 +305,28 @@ const RecipientActivity = ({
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+    <>
       <Group justify="space-between" mb="md">
         <Title order={2} size="lg" fw={600}>
           Activity
         </Title>
 
-        <CollapsibleTrigger asChild>
-          <Button variant="outline" size="sm">
-            {isOpen ? <>Hide</> : <>Show</>}
-          </Button>
-        </CollapsibleTrigger>
+        <Button
+          variant="default"
+          size="xs"
+          aria-expanded={isOpen}
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          {isOpen ? <>Hide</> : <>Show</>}
+        </Button>
       </Group>
 
-      <CollapsibleContent>
-        {isOpen && (
-          <Suspense fallback={<RecipientActivityTable auditLogs={[]} isLoading />}>
-            <RecipientActivityLogs envelopeId={envelopeId} recipientId={recipientId} />
-          </Suspense>
-        )}
-      </CollapsibleContent>
-    </Collapsible>
+      {isOpen && (
+        <Suspense fallback={<RecipientActivityTable auditLogs={[]} isLoading />}>
+          <RecipientActivityLogs envelopeId={envelopeId} recipientId={recipientId} />
+        </Suspense>
+      )}
+    </>
   );
 };
 

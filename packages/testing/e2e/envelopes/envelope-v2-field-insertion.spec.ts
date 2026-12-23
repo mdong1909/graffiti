@@ -45,7 +45,7 @@ test.describe("V2 envelope field insertion during signing", () => {
     await page.getByTestId("signature-pad-dialog-button").click();
     await page.getByRole("tab", { name: "Type" }).click();
     await page.getByTestId("signature-pad-type-input").fill("Signature");
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Next" }).click();
 
     await insertSigningFields(
       page,
@@ -57,7 +57,7 @@ test.describe("V2 envelope field insertion during signing", () => {
 
     await page.getByRole("button", { name: "Complete" }).click();
     await expect(page.getByRole("heading", { name: "Are you sure?" })).toBeVisible();
-    await page.getByRole("button", { name: "Sign" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Sign" }).click();
 
     await page.waitForURL(`/sign/${token}/complete`);
     await expect(page.getByText("Document Signed")).toBeVisible();
@@ -142,7 +142,7 @@ test.describe("V2 envelope field insertion during signing", () => {
     await page.getByTestId("signature-pad-dialog-button").click();
     await page.getByRole("tab", { name: "Type" }).click();
     await page.getByTestId("signature-pad-type-input").fill("Signature");
-    await page.getByRole("button", { name: "Next" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Next" }).click();
 
     // Only NAME and SIGNATURE fields need manual interaction (DATE and EMAIL are auto-filled).
     const manualFields = fields.filter(
@@ -156,7 +156,7 @@ test.describe("V2 envelope field insertion during signing", () => {
 
     await page.getByRole("button", { name: "Complete" }).click();
     await expect(page.getByRole("heading", { name: "Are you sure?" })).toBeVisible();
-    await page.getByRole("button", { name: "Sign" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Sign" }).click();
 
     await page.waitForURL(`/sign/${token}/complete`);
     await expect(page.getByText("Document Signed")).toBeVisible();

@@ -1,6 +1,7 @@
-import { cn } from "@graffiti/ui/lib/utils";
-import { ScrollArea } from "@graffiti/ui/primitives/scroll-area";
-import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
+import { ScrollArea } from "@mantine/core";
+import { clsx } from "clsx";
+
+import { useCurrentEnvelopeRender } from "./envelope-render-provider";
 
 import classes from "./envelope-file-selector.module.css";
 
@@ -55,7 +56,7 @@ export const EnvelopeRendererFileSelector = ({
   const { envelopeItems, currentEnvelopeItem, setCurrentEnvelopeItem } = useCurrentEnvelopeRender();
 
   return (
-    <ScrollArea className={cn(classes.scrollArea, className)}>
+    <ScrollArea type="hover" scrollbarSize={8} className={clsx(classes.scrollArea, className)}>
       <div className={classes.list}>
         {envelopeItems.map((doc, i) => (
           <EnvelopeItemSelector

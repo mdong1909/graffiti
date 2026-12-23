@@ -1,0 +1,25 @@
+/* The bar's own row; the page places it, such as sticky over a long page. */
+.bar {
+  min-width: 0;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+}
+
+.count {
+  min-width: 5rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+:global(::highlight(graffiti-find)) {
+  background-color: var(--mantine-color-yellow-light);
+}
+
+:global(::highlight(graffiti-find-current)) {
+  background-color: var(--mantine-color-yellow-filled);
+  color: var(--mantine-color-black);
+}

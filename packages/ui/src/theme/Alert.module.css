@@ -1,0 +1,50 @@
+/*
+ * Every alert is a note in its tone's tint, as `Notice` draws one: a compact block with the
+ * tone's icon beside the words, never a colored edge. The words read as body text and stay
+ * selectable; the icon is chrome.
+ */
+.root {
+  /* 8px 10px 8px 12px with the variant's 1px border. */
+  padding: 7px 9px 7px 11px;
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.45;
+}
+
+/* The icon on the first line, however many lines the words take. */
+.wrapper {
+  align-items: flex-start;
+}
+
+.icon {
+  width: auto;
+  height: auto;
+  margin-top: 2px;
+  margin-inline-end: 8px;
+  user-select: none;
+}
+
+.title {
+  line-height: 1.45;
+  user-select: none;
+}
+
+.body {
+  min-width: 0;
+  gap: 2px;
+}
+
+.message {
+  overflow: visible;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.message:not([data-variant="filled"], [data-variant="white"]) {
+  color: var(--mantine-color-text);
+}
+
+.closeButton {
+  margin-top: 2px;
+  margin-inline-start: 8px;
+  color: var(--alert-color);
+}

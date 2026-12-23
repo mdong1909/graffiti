@@ -1,5 +1,5 @@
-import { cn } from "@graffiti/ui/lib/utils";
 import { Divider, Text, Title } from "@mantine/core";
+import { clsx } from "clsx";
 import type React from "react";
 
 import classes from "./settings-header.module.css";
@@ -34,7 +34,7 @@ export const SettingsHeader = ({
 
   return (
     <>
-      <div className={cn(classes.root, className)}>
+      <div className={clsx(classes.root, className)}>
         <div className={classes.text}>
           {badge ? (
             <div className={classes.titleRow}>

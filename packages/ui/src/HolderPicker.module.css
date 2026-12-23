@@ -1,0 +1,16 @@
+/* A picked holder's face, at half the size the app drew it. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chipMark {
+  display: inline-flex;
+  zoom: 0.5;
+}
+
+/* The line under the options on inviting by email, inset like an option. */
+.hint {
+  padding: 6px var(--combobox-option-padding, 8px);
+}

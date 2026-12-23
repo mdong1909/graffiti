@@ -1,0 +1,9 @@
+/* The count in the bell's pill, small enough that 9+ fits a status dot's height. */
+.count {
+  padding: 0 3px;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}

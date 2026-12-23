@@ -1,0 +1,11 @@
+/*
+ * Sits where the long-wait note does (`Loading.module.css`), which hides itself while this shows.
+ * Unlike that note, it takes clicks, for Reload.
+ */
+.note {
+  composes: note from "../loading/Loading.module.css";
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}

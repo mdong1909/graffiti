@@ -1,0 +1,78 @@
+/* Where the tray points from: the middle of the customize bar's top edge. */
+.anchor {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.button {
+  display: contents;
+}
+
+.tray {
+  display: flex;
+  flex-direction: column;
+  max-height: min(560px, 70vh);
+  padding: 0;
+  overflow: hidden;
+  transition: opacity 150ms ease;
+}
+
+/* While a tile is dragged into a column, the tray steps aside so the columns show. */
+.tray[data-dragging] {
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  user-select: none;
+}
+
+.hint {
+  flex: 1;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px 16px;
+  overflow-y: auto;
+}
+
+.groupLabel {
+  margin: 4px 0 8px;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  color: var(--mantine-color-dimmed);
+  user-select: none;
+}
+
+.groupLabel span {
+  margin-inline-start: 4px;
+  opacity: 0.7;
+}
+
+/* Every tile the same size, three across, so the grid reads as a grid however much a panel holds. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 640px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

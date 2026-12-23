@@ -19,12 +19,6 @@
     min-width: 0;
   }
 
-  .logo {
-    flex-shrink: 0;
-    width: auto;
-    height: 1.5rem;
-  }
-
   .logoLink {
     flex-shrink: 0;
   }
@@ -88,11 +82,6 @@
 
   .mobileActions {
     flex-shrink: 0;
-  }
-
-  .menuIcon {
-    flex: none;
-    margin-right: 8px;
   }
 
   @media (min-width: 768px) {

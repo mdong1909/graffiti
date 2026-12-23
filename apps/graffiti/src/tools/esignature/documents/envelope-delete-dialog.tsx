@@ -1,22 +1,16 @@
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import { Notice } from "@graffiti/ui/primitives/notice";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Notice } from "@graffiti/ui/Notice";
+import { Button, Stack } from "@mantine/core";
+import { useUncontrolled } from "@mantine/hooks";
+import { TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { useCurrentTeam } from "~/client/team/team-provider";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import { usePendingAction } from "./use-pending-action";
 
@@ -26,6 +20,8 @@ type EnvelopeDeleteDialogProps = {
   id: string;
   type: EnvelopeType;
   trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   onDelete?: () => Promise<void> | void;
   title: string;
   canManageDocument: boolean;
@@ -38,11 +34,17 @@ export const EnvelopeDeleteDialog = ({
   onDelete,
   title,
   canManageDocument,
+  open,
+  onOpenChange,
 }: EnvelopeDeleteDialogProps) => {
   const fate = useFateClient();
   const team = useCurrentTeam();
 
-  const [open, setOpen] = useState(false);
+  const [isOpen, setIsOpen] = useUncontrolled({
+    value: open,
+    defaultValue: false,
+    onChange: onOpenChange,
+  });
   const [error, setError] = useState<string | null>(null);
 
   const isDocument = type === EnvelopeType.DOCUMENT;
@@ -72,78 +74,86 @@ export const EnvelopeDeleteDialog = ({
 
     await onDelete?.();
 
-    setOpen(false);
+    setIsOpen(false);
   });
 
-  const onOpenChange = (value: boolean) => {
+  const [wasOpen, setWasOpen] = useState(isOpen);
+
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+
+    if (isOpen) {
+      setError(null);
+    }
+  }
+
+  const changeOpen = (value: boolean) => {
     if (isPending) {
       return;
     }
 
-    if (value) {
-      setError(null);
-    }
-
-    setOpen(value);
+    setIsOpen(value);
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
-
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Are you sure?</DialogTitle>
-
-          <DialogDescription>
-            {canManageDocument ? (
-              <>
-                You are about to delete <strong>"{title}"</strong>
-              </>
-            ) : (
-              <>
-                You are about to hide <strong>"{title}"</strong>
-              </>
-            )}
-          </DialogDescription>
-        </DialogHeader>
-
-        {canManageDocument ? (
-          <Notice tone="warning" className={classes.pullUp}>
-            <p>
-              Please note that this action is <strong>irreversible</strong>. Once confirmed, this{" "}
-              {isDocument ? "document" : "template"} will be permanently deleted.
-            </p>
-          </Notice>
-        ) : (
-          <Notice tone="warning" className={classes.pullUp}>
-            Please contact support if you would like to revert this action.
-          </Notice>
-        )}
-
-        <DialogFooter>
-          {error && (
-            <div className={classes.grow}>
-              <ControlNote>{error}</ControlNote>
-            </div>
-          )}
-
-          <DialogClose asChild>
-            <Button type="button" variant="secondary" disabled={isPending}>
+    <>
+      <DialogTrigger onOpen={() => changeOpen(true)}>{trigger}</DialogTrigger>
+      <Dialog
+        opened={isOpen}
+        onClose={() => changeOpen(false)}
+        icon={TrashIcon}
+        title="Are you sure?"
+        description={
+          canManageDocument ? (
+            <>
+              You are about to delete <strong>"{title}"</strong>
+            </>
+          ) : (
+            <>
+              You are about to hide <strong>"{title}"</strong>
+            </>
+          )
+        }
+        error={error}
+        footer={
+          <>
+            <Button
+              onClick={() => changeOpen(false)}
+              type="button"
+              variant="default"
+              disabled={isPending}
+            >
               Cancel
             </Button>
-          </DialogClose>
 
-          <Button
-            type="button"
-            loading={isPending}
-            onClick={() => void deleteEnvelope()}
-            variant="destructive"
-          >
-            {canManageDocument ? <>Delete</> : <>Hide</>}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+            <Button
+              type="button"
+              loading={isPending}
+              onClick={() => void deleteEnvelope()}
+              color="red"
+            >
+              {canManageDocument ? <>Delete</> : <>Hide</>}
+            </Button>
+          </>
+        }
+      >
+        <FormSection>
+          <Stack gap="md">
+            {canManageDocument ? (
+              <Notice tone="warning" className={classes.pullUp}>
+                <p>
+                  Please note that this action is <strong>irreversible</strong>. Once confirmed,
+                  this {isDocument ? "document" : "template"} will be permanently deleted.
+                </p>
+              </Notice>
+            ) : (
+              <Notice tone="warning" className={classes.pullUp}>
+                Please contact support if you would like to revert this action.
+              </Notice>
+            )}
+          </Stack>
+        </FormSection>
+      </Dialog>
+    </>
   );
 };

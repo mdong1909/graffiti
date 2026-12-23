@@ -1,5 +1,6 @@
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
-import { EnvelopeRenderProvider } from "@graffiti/ui/providers/envelope-render-provider";
+import { EnvelopeRenderProvider } from "~/tools/esignature/viewer/envelope-render-provider";
+
+import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 
 export const EnvelopeEditorRenderProviderWrapper = ({
   children,

@@ -1,6 +1,6 @@
 import type { SettingsNavScope } from "@graffiti/shared/utils/settings-nav.ts";
-import { Badge } from "@graffiti/ui/primitives/badge";
-import type { BadgeProps } from "@graffiti/ui/primitives/badge";
+import { Badge } from "@graffiti/ui/Badge";
+import type { BadgeTone } from "@graffiti/ui/Badge";
 import { CaretRightIcon, ShieldIcon, UserIcon, UsersIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 
@@ -17,7 +17,7 @@ export const SettingsScopeBreadcrumb = ({
   scopeName,
   crumbs,
 }: SettingsScopeBreadcrumbProps) => {
-  const { variant, Icon, label } = SCOPE_BADGE_CONFIG[scope];
+  const { tone, Icon, label } = SCOPE_BADGE_CONFIG[scope];
 
   return (
     <nav
@@ -38,8 +38,8 @@ export const SettingsScopeBreadcrumb = ({
         );
       })}
       <Badge
-        variant={variant}
-        role="presentation"
+        tone={tone}
+
         className={classes.chip}
         data-testid="settings-scope-breadcrumb-chip"
       >
@@ -52,11 +52,9 @@ export const SettingsScopeBreadcrumb = ({
   );
 };
 
-const SCOPE_BADGE_CONFIG: Record<
-  SettingsNavScope,
-  { variant: BadgeProps["variant"]; Icon: Icon; label: string }
-> = {
-  team: { variant: "secondary", Icon: UsersIcon, label: "Team Settings" },
-  account: { variant: "neutral", Icon: UserIcon, label: "Account Settings" },
-  admin: { variant: "orange", Icon: ShieldIcon, label: "Admin Panel" },
-};
+const SCOPE_BADGE_CONFIG: Record<SettingsNavScope, { tone: BadgeTone; Icon: Icon; label: string }> =
+  {
+    team: { tone: "info", Icon: UsersIcon, label: "Team Settings" },
+    account: { tone: "neutral", Icon: UserIcon, label: "Account Settings" },
+    admin: { tone: "accent", Icon: ShieldIcon, label: "Admin Panel" },
+  };

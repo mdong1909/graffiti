@@ -1,0 +1,12 @@
+/* Keys pressed together sit a hairline apart, on the text's line. */
+.keys {
+  display: inline-flex;
+  gap: 0.2em;
+  vertical-align: 0.08em;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.keys[data-size="lg"] {
+  font-size: 1.5em;
+}

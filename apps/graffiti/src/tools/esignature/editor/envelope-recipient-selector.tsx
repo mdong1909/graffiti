@@ -1,27 +1,23 @@
 import {
-  RECIPIENT_ROLES_DESCRIPTION,
   DISPLAYED_SIGNING_ROLES,
+  RECIPIENT_ROLES_DESCRIPTION,
 } from "@graffiti/shared/constants/recipient-roles.ts";
-import type { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { SendStatus } from "@graffiti/shared/records/enums.ts";
+import type { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { Field } from "@graffiti/shared/records/rows.ts";
 import type { TRecipientLite } from "@graffiti/shared/types/recipient.ts";
 import { canRecipientHaveFields } from "@graffiti/shared/utils/recipients.ts";
-import { getRecipientColorStyles } from "@graffiti/ui/lib/recipient-color-classes";
-import { matchesSearch } from "@graffiti/ui/lib/search-match";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@graffiti/ui/primitives/popover";
-import {
-  SearchEmpty,
-  SearchGroup,
-  SearchList,
-  SearchOption,
-} from "@graffiti/ui/primitives/search-list";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
+import { matchesSearch } from "@graffiti/shared/utils/search-match.ts";
+import { HelpTip } from "@graffiti/ui/HelpTip";
+import { Popover } from "@graffiti/ui/Popover";
+import { Button } from "@mantine/core";
 import { CaretUpDownIcon, CheckIcon, InfoIcon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import { useCallback, useState } from "react";
 import { sortBy } from "remeda";
+
+import { SearchEmpty, SearchGroup, SearchList, SearchOption } from "~/client/ui/search-list";
+import { getRecipientColorStyles } from "~/tools/esignature/viewer/recipient-color-classes";
 
 import classes from "./envelope-recipient-selector.module.css";
 
@@ -31,7 +27,7 @@ export interface EnvelopeRecipientSelectorProps {
   onSelectedRecipientChange: (recipient: TRecipientLite) => void;
   recipients: Array<TRecipientLite>;
   fields: Array<Field>;
-  align?: "center" | "end" | "start";
+  align?: "end" | "start";
 }
 
 export const EnvelopeRecipientSelector = ({
@@ -50,13 +46,20 @@ export const EnvelopeRecipientSelector = ({
   );
 
   return (
-    <Popover open={showRecipientsSelector} onOpenChange={setShowRecipientsSelector}>
-      <PopoverTrigger asChild>
+    <Popover
+      label="Select a recipient"
+      position={`bottom-${align}`}
+      width="target"
+      opened={showRecipientsSelector}
+      onChange={setShowRecipientsSelector}
+    >
+      <Popover.Target>
         <Button
+          onClick={() => setShowRecipientsSelector(!showRecipientsSelector)}
           type="button"
-          variant="outline"
+          variant="default"
           role="combobox"
-          className={cn(
+          className={clsx(
             classes.trigger,
             getRecipientColorStyles(recipients.findIndex((r) => r.id === selectedRecipient?.id))
               .comboBoxTrigger,
@@ -69,9 +72,9 @@ export const EnvelopeRecipientSelector = ({
 
           <CaretUpDownIcon className={classes.triggerIcon} size={16} />
         </Button>
-      </PopoverTrigger>
+      </Popover.Target>
 
-      <PopoverContent className={classes.popover} align={align}>
+      <Popover.Dropdown className={classes.popover}>
         <EnvelopeRecipientPicker
           label="Select a recipient"
           onEscape={() => setShowRecipientsSelector(false)}
@@ -83,7 +86,7 @@ export const EnvelopeRecipientSelector = ({
           }}
           recipients={recipients}
         />
-      </PopoverContent>
+      </Popover.Dropdown>
     </Popover>
   );
 };
@@ -203,7 +206,7 @@ export const EnvelopeRecipientPicker = ({
               active={recipient.id === selectedRecipient?.id}
               data-sent={recipient.sendStatus === SendStatus.SENT || undefined}
               data-locked={isRecipientDisabled(recipient.id) || undefined}
-              className={cn(
+              className={clsx(
                 classes.item,
                 getRecipientColorStyles(recipients.findIndex((r) => r.id === recipient.id))
                   .comboBoxItem,
@@ -225,16 +228,10 @@ export const EnvelopeRecipientPicker = ({
                     size={16}
                   />
                 ) : (
-                  <Tooltip>
-                    <TooltipTrigger disabled={false}>
-                      <InfoIcon className={classes.infoIcon} size={16} />
-                    </TooltipTrigger>
-
-                    <TooltipContent className={classes.tooltip}>
-                      This document has already been sent to this recipient. You can no longer edit
-                      this recipient.
-                    </TooltipContent>
-                  </Tooltip>
+                  <HelpTip label="Why this recipient can’t be edited" icon={InfoIcon} size={16}>
+                    This document has already been sent to this recipient. You can no longer edit
+                    this recipient.
+                  </HelpTip>
                 )}
               </div>
             </SearchOption>

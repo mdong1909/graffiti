@@ -2,21 +2,16 @@ import { downloadPDF } from "@graffiti/client/download-pdf.ts";
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import type { EnvelopeItem } from "@graffiti/shared/records/rows.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import { SkeletonAvatar, SkeletonLine, SkeletonLines } from "@graffiti/ui/primitives/skeletons";
-import { Text } from "@mantine/core";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { SkeletonAvatar, SkeletonLine, SkeletonLines } from "@graffiti/ui/loading/Skeletons";
+import { Text, Button } from "@mantine/core";
+import { useUncontrolled } from "@mantine/hooks";
 import { DownloadSimpleIcon, FileTextIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 import { useFateClient } from "react-fate";
+
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import { fetchEnvelopeItemsByToken } from "../signing/sign-routes";
 import { loadEnvelopeItems } from "./envelope-items";
@@ -36,7 +31,9 @@ type EnvelopeDownloadDialogProps = {
    * If not provided, it will be assumed that the current user can access the document.
    */
   token?: string;
-  trigger: React.ReactNode;
+  trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 const generateDownloadKey = (envelopeItemId: string, version: "original" | "signed" | "pending") =>
@@ -48,8 +45,14 @@ export const EnvelopeDownloadDialog = ({
   envelopeItems: initialEnvelopeItems,
   token,
   trigger,
+  open,
+  onOpenChange,
 }: EnvelopeDownloadDialogProps) => {
-  const [open, setOpen] = useState(false);
+  const [isOpen, setIsOpen] = useUncontrolled({
+    value: open,
+    defaultValue: false,
+    onChange: onOpenChange,
+  });
   const [error, setError] = useState<string | null>(null);
 
   const [isDownloadingState, setIsDownloadingState] = useState<{
@@ -84,7 +87,7 @@ export const EnvelopeDownloadDialog = ({
     envelopeId,
     token,
     initialEnvelopeItems,
-    isOpen: open,
+    isOpen,
   });
 
   const onDownload = async (
@@ -127,89 +130,90 @@ export const EnvelopeDownloadDialog = ({
     }
   };
 
+  const [wasOpen, setWasOpen] = useState(isOpen);
+
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    setError(null);
+  }
+
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(value) => {
-        setOpen(value);
-        setError(null);
-      }}
-    >
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+    <>
+      <DialogTrigger onOpen={() => setIsOpen(true)}>{trigger}</DialogTrigger>
+      <Dialog
+        opened={isOpen}
+        onClose={() => setIsOpen(false)}
+        icon={DownloadSimpleIcon}
+        title="Download Files"
+        description="Select the files you would like to download."
+        error={error}
+      >
+        <FormSection>
+          <div className={classes.list}>
+            {isLoadingEnvelopeItems
+              ? Array.from({ length: 1 }).map((_, index) => (
+                  <div key={index} className={classes.item}>
+                    <SkeletonAvatar size={40} />
 
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Download Files</DialogTitle>
-          <DialogDescription>Select the files you would like to download.</DialogDescription>
-        </DialogHeader>
+                    <div className={classes.details}>
+                      <SkeletonLines widths={[112, 80]} />
+                    </div>
 
-        <div className={classes.list}>
-          {isLoadingEnvelopeItems
-            ? Array.from({ length: 1 }).map((_, index) => (
-                <div key={index} className={classes.item}>
-                  <SkeletonAvatar size={40} />
-
-                  <div className={classes.details}>
-                    <SkeletonLines widths={[112, 80]} />
+                    <SkeletonLine width={96} height={36} />
                   </div>
+                ))
+              : envelopeItems.map((item) => (
+                  <div key={item.id} className={classes.item}>
+                    <div className={classes.fileIcon}>
+                      <FileTextIcon size={20} />
+                    </div>
 
-                  <SkeletonLine width={96} height={36} />
-                </div>
-              ))
-            : envelopeItems.map((item) => (
-                <div key={item.id} className={classes.item}>
-                  <div className={classes.fileIcon}>
-                    <FileTextIcon size={20} />
-                  </div>
+                    <div className={classes.details}>
+                      {/* Todo: Envelopes - Fix overflow */}
+                      <Text component="h4" size="sm" fw={500} truncate title={item.title}>
+                        {item.title}
+                      </Text>
+                      <Text c="dimmed" size="xs" mt={2}>
+                        PDF Document
+                      </Text>
+                    </div>
 
-                  <div className={classes.details}>
-                    {/* Todo: Envelopes - Fix overflow */}
-                    <Text component="h4" size="sm" fw={500} truncate title={item.title}>
-                      {item.title}
-                    </Text>
-                    <Text c="dimmed" size="xs" mt={2}>
-                      PDF Document
-                    </Text>
-                  </div>
-
-                  <div className={classes.actions}>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={async () => onDownload(item, "original")}
-                      loading={isDownloadingState[generateDownloadKey(item.id, "original")]}
-                    >
-                      {!isDownloadingState[generateDownloadKey(item.id, "original")] && (
-                        <DownloadSimpleIcon size={16} className={classes.buttonIcon} />
-                      )}
-                      Original
-                    </Button>
-
-                    {secondaryDownload && (
+                    <div className={classes.actions}>
                       <Button
                         variant="default"
-                        size="sm"
-                        onClick={async () => onDownload(item, secondaryDownload.version)}
-                        loading={
-                          isDownloadingState[
-                            generateDownloadKey(item.id, secondaryDownload.version)
-                          ]
-                        }
+                        size="xs"
+                        onClick={async () => onDownload(item, "original")}
+                        loading={isDownloadingState[generateDownloadKey(item.id, "original")]}
                       >
-                        {!isDownloadingState[
-                          generateDownloadKey(item.id, secondaryDownload.version)
-                        ] && <DownloadSimpleIcon size={16} className={classes.buttonIcon} />}
-                        {secondaryDownload.label}
+                        {!isDownloadingState[generateDownloadKey(item.id, "original")] && (
+                          <DownloadSimpleIcon size={16} className={classes.buttonIcon} />
+                        )}
+                        Original
                       </Button>
-                    )}
-                  </div>
-                </div>
-              ))}
-        </div>
 
-        <ControlNote>{error}</ControlNote>
-      </DialogContent>
-    </Dialog>
+                      {secondaryDownload && (
+                        <Button
+                          size="xs"
+                          onClick={async () => onDownload(item, secondaryDownload.version)}
+                          loading={
+                            isDownloadingState[
+                              generateDownloadKey(item.id, secondaryDownload.version)
+                            ]
+                          }
+                        >
+                          {!isDownloadingState[
+                            generateDownloadKey(item.id, secondaryDownload.version)
+                          ] && <DownloadSimpleIcon size={16} className={classes.buttonIcon} />}
+                          {secondaryDownload.label}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+          </div>
+        </FormSection>
+      </Dialog>
+    </>
   );
 };
 

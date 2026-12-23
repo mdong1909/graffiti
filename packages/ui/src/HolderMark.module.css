@@ -1,0 +1,10 @@
+/* A group with no face (everyone, an app role): its icon in a round mark the size of an avatar. */
+.round {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--mantine-color-default-hover);
+}

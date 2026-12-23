@@ -2,19 +2,19 @@ import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
-import { Avatar, AvatarFallback, AvatarImage } from "@graffiti/ui/primitives/avatar";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ListPagination } from "@graffiti/ui/primitives/data-table-pagination";
-import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
-import { ListRow, PlaceholderRows, RowList } from "@graffiti/ui/primitives/row-list";
-import { SkeletonLine } from "@graffiti/ui/primitives/skeletons";
-import { useSession } from "@graffiti/ui/providers/session";
-import { Stack } from "@mantine/core";
+import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { ListRow } from "@graffiti/ui/ListRow";
+import { Placeholder } from "@graffiti/ui/loading/Placeholder";
+import { SkeletonLine } from "@graffiti/ui/loading/Skeletons";
+import { RowList } from "@graffiti/ui/RowList";
+import { Avatar, Button, Stack } from "@mantine/core";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { Suspense } from "react";
 import { useListView, useRequest, useView, useViews } from "react-fate";
 
+import { useSession } from "~/client/auth/session";
+import { ListPagination } from "~/client/ui/data-table-pagination";
 import { useSearchParams } from "~/client/url/use-search-params";
 import { useUpdateSearchParams } from "~/client/url/use-update-search-params";
 import { parseTeamTableSearchParams } from "~/shared/team-table-search-params";
@@ -90,11 +90,12 @@ const UserTeamsList = ({
             <ListRow
               key={team.id}
               href="/"
-              component={Link}
               mark={
-                <Avatar size={28}>
-                  {team.avatarImageId && <AvatarImage src={formatAvatarUrl(team.avatarImageId)} />}
-                  <AvatarFallback>{team.name.slice(0, 1).toUpperCase()}</AvatarFallback>
+                <Avatar
+                  size={28}
+                  src={team.avatarImageId ? formatAvatarUrl(team.avatarImageId) : null}
+                >
+                  {team.name.slice(0, 1).toUpperCase()}
                 </Avatar>
               }
               title={team.name}
@@ -103,8 +104,8 @@ const UserTeamsList = ({
               }
               end={
                 hasPermission(team.currentTeamRole, "estate.manage") && (
-                  <Button variant="outline" size="sm" asChild>
-                    <Link href="/settings/general">Manage</Link>
+                  <Button variant="default" size="xs" component={Link} href="/settings/general">
+                    Manage
                   </Button>
                 )
               }
@@ -127,9 +128,12 @@ const UserTeamsList = ({
 };
 
 const UserTeamsSkeleton = () => (
-  <RowList bordered>
-    <PlaceholderRows rows={3} time end={<SkeletonLine width={120} height={30} />} />
-  </RowList>
+  <Placeholder>
+    <RowList
+      bordered
+      placeholder={{ rows: 3, time: true, end: <SkeletonLine width={120} height={30} /> }}
+    />
+  </Placeholder>
 );
 
 type TTeamRow = {

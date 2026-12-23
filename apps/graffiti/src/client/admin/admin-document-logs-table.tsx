@@ -1,16 +1,12 @@
 import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
 import { formatDocumentAuditLogAction } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
-import { CopyTextButton } from "@graffiti/ui/components/common/copy-text-button";
-import { Button } from "@graffiti/ui/primitives/button";
-import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
-import { DataTable } from "@graffiti/ui/primitives/data-table";
-import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@graffiti/ui/primitives/dialog";
-import { TableCell } from "@graffiti/ui/primitives/table";
-import { Skeleton, Stack } from "@mantine/core";
-import type { DateTimeFormatOptions } from "luxon";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Button, Skeleton, Stack, Table } from "@mantine/core";
+import { ListIcon } from "@phosphor-icons/react";
 import { DateTime } from "luxon";
+import type { DateTimeFormatOptions } from "luxon";
 import { Suspense, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useListView, useRequest, useView, useViews } from "react-fate";
@@ -18,11 +14,15 @@ import { UAParser } from "ua-parser-js";
 
 import {
   AdminDocumentAuditLogListView,
-  AdminDocumentAuditLogsPageView,
   AdminDocumentAuditLogView,
+  AdminDocumentAuditLogsPageView,
   adminDocumentAuditLogsRequest,
   parseAdminAuditLog,
 } from "~/client/admin/documents-views";
+import { CopyTextButton } from "~/client/ui/copy-text-button";
+import { DataTable } from "~/client/ui/data-table";
+import type { DataTableColumnDef } from "~/client/ui/data-table";
+import { DataTablePagination } from "~/client/ui/data-table-pagination";
 import { useSearchParams } from "~/client/url/use-search-params";
 import { useUpdateSearchParams } from "~/client/url/use-update-search-params";
 import { parseAdminDocumentsSearchParams } from "~/shared/admin-documents-search-params";
@@ -114,7 +114,7 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
         header: "",
         id: "actions",
         cell: ({ row }) => (
-          <Button variant="link" size="sm" onClick={() => setSelectedAuditLog(row.original)}>
+          <Button variant="transparent" size="xs" onClick={() => setSelectedAuditLog(row.original)}>
             View JSON
           </Button>
         ),
@@ -135,27 +135,27 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
         rows: 3,
         component: (
           <>
-            <TableCell>
+            <Table.Td>
               <Skeleton h={16} w={48} radius="xl" />
-            </TableCell>
-            <TableCell className={classes.skeletonCellHalf}>
+            </Table.Td>
+            <Table.Td className={classes.skeletonCellHalf}>
               <Stack gap={0}>
                 <Skeleton h={16} w="33%" maw={128} />
                 <Skeleton mt={4} h={16} w="50%" maw={192} />
               </Stack>
-            </TableCell>
-            <TableCell>
+            </Table.Td>
+            <Table.Td>
               <Skeleton h={16} w={48} radius="xl" />
-            </TableCell>
-            <TableCell>
+            </Table.Td>
+            <Table.Td>
               <Skeleton h={16} w={40} radius="xl" />
-            </TableCell>
-            <TableCell>
+            </Table.Td>
+            <Table.Td>
               <Skeleton h={16} w={40} radius="xl" />
-            </TableCell>
-            <TableCell>
+            </Table.Td>
+            <Table.Td>
               <Skeleton h={16} w={32} radius="xl" />
-            </TableCell>
+            </Table.Td>
           </>
         ),
       }}
@@ -170,12 +170,13 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
         <AuditLogsPage request={request}>{(results) => renderTable(results, false)}</AuditLogsPage>
       </Suspense>
 
-      <Dialog open={selectedAuditLog !== null} onOpenChange={() => setSelectedAuditLog(null)}>
-        <DialogContent className={classes.wideDialog}>
-          <DialogHeader>
-            <DialogTitle>Audit Log Details</DialogTitle>
-          </DialogHeader>
-
+      <Dialog
+        opened={selectedAuditLog !== null}
+        onClose={() => setSelectedAuditLog(null)}
+        icon={ListIcon}
+        title="Audit Log Details"
+      >
+        <FormSection>
           {selectedAuditLog && (
             <div className={classes.jsonBox}>
               <div className={classes.jsonCopy}>
@@ -185,7 +186,7 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
               <pre className={classes.json}>{JSON.stringify(selectedAuditLog, null, 2)}</pre>
             </div>
           )}
-        </DialogContent>
+        </FormSection>
       </Dialog>
     </>
   );

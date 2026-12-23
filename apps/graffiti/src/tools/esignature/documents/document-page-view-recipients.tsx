@@ -4,20 +4,12 @@ import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/r
 import { isEnvelopeEditable } from "@graffiti/shared/utils/envelope.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { formatSigningLink, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
-import { CopyTextButton } from "@graffiti/ui/components/common/copy-text-button";
-import { Avatar, AvatarFallback } from "@graffiti/ui/primitives/avatar";
-import { Badge } from "@graffiti/ui/primitives/badge";
-import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
-import { PopoverHover } from "@graffiti/ui/primitives/popover";
-import { ListRow, RowList } from "@graffiti/ui/primitives/row-list";
-import { Section } from "@graffiti/ui/primitives/section";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@graffiti/ui/primitives/tooltip";
-import { ActionIcon } from "@mantine/core";
+import { Badge } from "@graffiti/ui/Badge";
+import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { ListRow } from "@graffiti/ui/ListRow";
+import { RowList } from "@graffiti/ui/RowList";
+import { Section } from "@graffiti/ui/Section";
+import { ActionIcon, Avatar, Tooltip } from "@mantine/core";
 import {
   CheckIcon,
   ClockIcon,
@@ -37,6 +29,7 @@ import { useEffect, useState } from "react";
 import { match } from "ts-pattern";
 
 import { useCurrentTeam } from "~/client/team/team-provider";
+import { CopyTextButton } from "~/client/ui/copy-text-button";
 import { toHref } from "~/client/url/href";
 import { formatDocumentEditPath } from "~/tools/esignature/paths";
 
@@ -111,19 +104,12 @@ export const DocumentPageViewRecipients = ({ envelope }: DocumentPageViewRecipie
           {recipients.map((recipient, i) => (
             <ListRow
               key={recipient.id}
-              mark={
-                <Avatar size={28}>
-                  <AvatarFallback>{recipient.email.slice(0, 1).toUpperCase()}</AvatarFallback>
-                </Avatar>
-              }
+              mark={<Avatar size={28}>{recipient.email.slice(0, 1).toUpperCase()}</Avatar>}
               title={recipient.email}
               summary={RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}
               status={
                 hasLeft(recipient.id) ? (
-                  <Badge
-                    variant="destructive"
-                    leftSection={<UserMinusIcon size={12} weight="bold" />}
-                  >
+                  <Badge tone="danger" icon={<UserMinusIcon size={12} weight="bold" />}>
                     Account off
                   </Badge>
                 ) : (
@@ -138,23 +124,22 @@ export const DocumentPageViewRecipients = ({ envelope }: DocumentPageViewRecipie
                   recipient.signingStatus === SigningStatus.NOT_SIGNED &&
                   recipient.role !== RecipientRole.CC &&
                   !isRecipientExpired(recipient) ? (
-                  <TooltipProvider>
-                    <Tooltip open={shouldHighlightCopyButtons && i === 0}>
-                      <TooltipTrigger asChild>
-                        <div
-                          className={classes.copy}
-                          data-highlight={shouldHighlightCopyButtons || undefined}
-                          onClick={() => setShouldHighlightCopyButtons(false)}
-                        >
-                          <CopyTextButton
-                            value={formatSigningLink(recipient.token)}
-                            onCopySuccess={() => setShouldHighlightCopyButtons(false)}
-                          />
-                        </div>
-                      </TooltipTrigger>
-                      <TooltipContent sideOffset={2}>Copy Signing Links</TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+                  <Tooltip
+                    label="Copy Signing Links"
+                    opened={shouldHighlightCopyButtons && i === 0}
+                    offset={2}
+                  >
+                    <div
+                      className={classes.copy}
+                      data-highlight={shouldHighlightCopyButtons || undefined}
+                      onClick={() => setShouldHighlightCopyButtons(false)}
+                    >
+                      <CopyTextButton
+                        value={formatSigningLink(recipient.token)}
+                        onCopySuccess={() => setShouldHighlightCopyButtons(false)}
+                      />
+                    </div>
+                  </Tooltip>
                 ) : undefined
               }
             />
@@ -189,7 +174,7 @@ const RecipientStatusBadge = ({ envelopeStatus, recipient }: RecipientStatusBadg
       .exhaustive();
 
     return (
-      <Badge variant="default" leftSection={<SignedIcon size={12} weight="bold" />}>
+      <Badge tone="positive" icon={<SignedIcon size={12} weight="bold" />}>
         {label}
       </Badge>
     );
@@ -197,43 +182,37 @@ const RecipientStatusBadge = ({ envelopeStatus, recipient }: RecipientStatusBadg
 
   if (recipient.signingStatus === SigningStatus.REJECTED) {
     return (
-      <PopoverHover
-        trigger={
-          <Badge variant="destructive" leftSection={<WarningIcon size={12} weight="bold" />}>
-            Rejected
-          </Badge>
-        }
+      <Badge
+        tone="danger"
+        icon={<WarningIcon size={12} weight="bold" />}
+        details={{
+          label: "Why it was rejected",
+          title: "Reason for rejection",
+          content: <p className={classes.rejectionReason}>{recipient.rejectionReason}</p>,
+        }}
       >
-        <p className={classes.rejectionTitle}>Reason for rejection:</p>
-
-        <p className={classes.rejectionReason}>{recipient.rejectionReason}</p>
-      </PopoverHover>
+        Rejected
+      </Badge>
     );
   }
 
   if (isRecipientExpired(recipient)) {
     return (
-      <Badge variant="destructive" leftSection={<ClockIcon size={12} weight="bold" />}>
+      <Badge tone="danger" icon={<ClockIcon size={12} weight="bold" />}>
         Expired
       </Badge>
     );
   }
 
-  const pending = (
-    <Badge variant="secondary" leftSection={<ClockIcon size={12} weight="bold" />}>
+  return (
+    <Badge
+      tone="info"
+      icon={<ClockIcon size={12} weight="bold" />}
+      tip={
+        recipient.expiresAt && `Expires ${formatDate(recipient.expiresAt, DateTime.DATETIME_MED)}`
+      }
+    >
       Pending
     </Badge>
-  );
-
-  if (!recipient.expiresAt) {
-    return pending;
-  }
-
-  return (
-    <PopoverHover trigger={pending}>
-      <p className={classes.expires}>
-        Expires {formatDate(recipient.expiresAt, DateTime.DATETIME_MED)}
-      </p>
-    </PopoverHover>
   );
 };

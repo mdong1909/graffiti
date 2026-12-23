@@ -4,43 +4,29 @@ import { DocumentStatus, EnvelopeType, SigningStatus } from "@graffiti/shared/re
 import type { TEnvelope } from "@graffiti/shared/types/envelope.ts";
 import type { TRecipientLite } from "@graffiti/shared/types/recipient.ts";
 import { recipientAbbreviation } from "@graffiti/shared/utils/recipient-formatter.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import { Checkbox } from "@graffiti/ui/primitives/checkbox";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-} from "@graffiti/ui/primitives/form/form";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { Button, Checkbox, Fieldset, Stack } from "@mantine/core";
+import { useUncontrolled } from "@mantine/hooks";
+import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
+import { useEffect, useState } from "react";
 import { useFateClient } from "react-fate";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { match } from "ts-pattern";
 import * as z from "zod";
 
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { useCurrentTeam } from "~/client/team/team-provider";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import { useEnvelopeScreenRefresh } from "./envelope-screen-refresh";
 import { getDistributeErrorMessage } from "./error-messages";
 import { StackAvatar } from "./stack-avatar";
 import { EnvelopeIdView } from "./views";
 
-import classes from "../../../client/ui/dialogs.module.css";
 import styles from "./envelope-redistribute-dialog.module.css";
 
 export type EnvelopeRedistributeDialogProps = {
@@ -49,6 +35,8 @@ export type EnvelopeRedistributeDialogProps = {
   };
   envelopeType?: EnvelopeType;
   trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 const ZEnvelopeRedistributeFormSchema = z.object({
@@ -63,10 +51,16 @@ export const EnvelopeRedistributeDialog = ({
   envelope,
   envelopeType,
   trigger,
+  open,
+  onOpenChange,
 }: EnvelopeRedistributeDialogProps) => {
   const recipients = envelope.recipients;
 
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useUncontrolled({
+    value: open,
+    defaultValue: false,
+    onChange: onOpenChange,
+  });
   const [sentMessage, setSentMessage] = useState<string | null>(null);
 
   const fate = useFateClient();
@@ -117,33 +111,59 @@ export const EnvelopeRedistributeDialog = ({
     }
   };
 
-  const onOpenChange = (value: boolean) => {
-    if (value) {
-      form.reset();
+  const [wasOpen, setWasOpen] = useState(isOpen);
+
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+
+    if (isOpen) {
       setSentMessage(null);
     }
+  }
 
-    setIsOpen(value);
-  };
+  useEffect(() => {
+    if (isOpen) {
+      form.reset();
+    }
+  }, [isOpen, form]);
 
   if (envelope.status !== DocumentStatus.PENDING || envelope.type !== EnvelopeType.DOCUMENT) {
     return null;
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+    <>
+      <DialogTrigger onOpen={() => setIsOpen(true)}>{trigger}</DialogTrigger>
+      <Dialog
+        opened={isOpen}
+        onClose={() => setIsOpen(false)}
+        icon={EnvelopeSimpleIcon}
+        title="Resend Document"
+        description="Send reminders to the following recipients"
+        onSubmit={handleSubmit(onFormSubmit)}
+        error={form.formState.errors.root?.message}
+        note={sentMessage && <ControlNote tone="positive">{sentMessage}</ControlNote>}
+        footer={
+          <>
+            <Button
+              onClick={() => setIsOpen(false)}
+              type="button"
+              variant="default"
+              disabled={isSubmitting}
+            >
+              {sentMessage ? "Close" : "Cancel"}
+            </Button>
 
-      <DialogContent className={classes.narrow} hideClose>
-        <DialogHeader>
-          <DialogTitle>Resend Document</DialogTitle>
-
-          <DialogDescription>Send reminders to the following recipients</DialogDescription>
-        </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={handleSubmit(onFormSubmit)}>
-            <fieldset className={styles.fieldset} disabled={isSubmitting}>
-              <FormField
+            <Button loading={isSubmitting} type="submit">
+              Send reminder
+            </Button>
+          </>
+        }
+      >
+        <FormSection>
+          <Fieldset variant="unstyled" disabled={isSubmitting}>
+            <Stack gap="md">
+              <Controller
                 control={form.control}
                 name="recipients"
                 render={({ field: { value, onChange } }) => (
@@ -151,66 +171,44 @@ export const EnvelopeRedistributeDialog = ({
                     {recipients
                       .filter((recipient) => recipient.signingStatus === SigningStatus.NOT_SIGNED)
                       .map((recipient) => (
-                        <FormItem key={recipient.id} className={styles.recipient}>
-                          <FormLabel
-                            className={cn(
-                              styles.label,
-                              !value.includes(recipient.id) && styles.unselected,
-                            )}
-                          >
-                            <StackAvatar
-                              key={recipient.id}
-                              type={getRecipientType(recipient)}
-                              fallbackText={recipientAbbreviation(recipient)}
-                            />
-                            {recipient.email}
-                          </FormLabel>
-
-                          <FormControl>
-                            <Checkbox
-                              className={styles.checkbox}
-                              value={recipient.id}
-                              checked={value.includes(recipient.id)}
-                              onCheckedChange={(checked: boolean) =>
-                                checked
-                                  ? onChange([...value, recipient.id])
-                                  : onChange(value.filter((v) => v !== recipient.id))
-                              }
-                            />
-                          </FormControl>
-                        </FormItem>
+                        <Checkbox
+                          key={recipient.id}
+                          labelPosition="left"
+                          classNames={{
+                            body: styles.recipient,
+                            labelWrapper: styles.labelWrapper,
+                          }}
+                          radius="xl"
+                          value={recipient.id}
+                          checked={value.includes(recipient.id)}
+                          onChange={(event) =>
+                            event.currentTarget.checked
+                              ? onChange([...value, recipient.id])
+                              : onChange(value.filter((v) => v !== recipient.id))
+                          }
+                          label={
+                            <span
+                              className={clsx(
+                                styles.label,
+                                !value.includes(recipient.id) && styles.unselected,
+                              )}
+                            >
+                              <StackAvatar
+                                type={getRecipientType(recipient)}
+                                fallbackText={recipientAbbreviation(recipient)}
+                              />
+                              {recipient.email}
+                            </span>
+                          }
+                        />
                       ))}
                   </>
                 )}
               />
-
-              <DialogFooter className={classes.spaced}>
-                {sentMessage && (
-                  <div className={classes.grow}>
-                    <ControlNote tone="positive">{sentMessage}</ControlNote>
-                  </div>
-                )}
-
-                {form.formState.errors.root?.message && (
-                  <div className={classes.grow}>
-                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
-                  </div>
-                )}
-
-                <DialogClose asChild>
-                  <Button type="button" variant="secondary" disabled={isSubmitting}>
-                    {sentMessage ? "Close" : "Cancel"}
-                  </Button>
-                </DialogClose>
-
-                <Button loading={isSubmitting} type="submit">
-                  Send reminder
-                </Button>
-              </DialogFooter>
-            </fieldset>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+            </Stack>
+          </Fieldset>
+        </FormSection>
+      </Dialog>
+    </>
   );
 };

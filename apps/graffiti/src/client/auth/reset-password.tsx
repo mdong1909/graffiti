@@ -1,20 +1,10 @@
 import { ZPasswordSchema } from "@graffiti/shared/types/auth/password.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { PasswordInput } from "@graffiti/ui/primitives/password-input";
+import { Notice } from "@graffiti/ui/Notice";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Fieldset } from "@mantine/core";
+import { Button, Fieldset, PasswordInput } from "@mantine/core";
 import { useRouter } from "@void/react";
-import { useForm } from "react-hook-form";
+import { clsx } from "clsx";
+import { Controller, useForm } from "react-hook-form";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
@@ -89,52 +79,34 @@ export const ResetPasswordForm = ({ className, token }: ResetPasswordFormProps) 
   };
 
   return (
-    <Form {...form}>
-      <form
-        method="post"
-        className={cn(classes.form, className)}
-        onSubmit={form.handleSubmit(onFormSubmit)}
-      >
-        <Fieldset variant="unstyled" className={classes.stack} disabled={isSubmitting}>
-          {form.formState.errors.root && (
-            <Notice tone="danger" title="An error occurred">
-              {form.formState.errors.root.message}
-            </Notice>
+    <form className={clsx(classes.form, className)} onSubmit={form.handleSubmit(onFormSubmit)}>
+      <Fieldset variant="unstyled" className={classes.stack} disabled={isSubmitting}>
+        {form.formState.errors.root && (
+          <Notice tone="danger" title="An error occurred">
+            {form.formState.errors.root.message}
+          </Notice>
+        )}
+
+        <Controller
+          control={form.control}
+          name="password"
+          render={({ field, fieldState }) => (
+            <PasswordInput label="Password" error={fieldState.error?.message} {...field} />
           )}
+        />
 
-          <FormField
-            control={form.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Password</FormLabel>
-                <FormControl>
-                  <PasswordInput {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+        <Controller
+          control={form.control}
+          name="repeatedPassword"
+          render={({ field, fieldState }) => (
+            <PasswordInput label="Repeat Password" error={fieldState.error?.message} {...field} />
+          )}
+        />
+      </Fieldset>
 
-          <FormField
-            control={form.control}
-            name="repeatedPassword"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Repeat Password</FormLabel>
-                <FormControl>
-                  <PasswordInput {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </Fieldset>
-
-        <Button type="submit" size="lg" loading={isSubmitting}>
-          {isSubmitting ? <>Resetting Password...</> : <>Reset Password</>}
-        </Button>
-      </form>
-    </Form>
+      <Button type="submit" size="md" loading={isSubmitting}>
+        {isSubmitting ? <>Resetting Password...</> : <>Reset Password</>}
+      </Button>
+    </form>
   );
 };

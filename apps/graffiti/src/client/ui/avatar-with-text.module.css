@@ -1,0 +1,22 @@
+@layer app {
+  .root {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 20rem;
+  }
+
+  .avatar {
+    flex-shrink: 0;
+    border: 2px solid var(--mantine-color-body);
+    font-size: var(--mantine-font-size-xs);
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    text-align: left;
+  }
+}

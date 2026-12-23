@@ -1,0 +1,134 @@
+/* One homepage panel as a tile: Add panel draws it, and anywhere else panels are picked. */
+
+/* The card, its lift, and its selected ring are PickCard's. */
+.tile {
+  gap: 8px;
+}
+
+/* A click anywhere on the tile picks it; dragging it starts from here too. */
+.hit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: grab;
+}
+
+.hit:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  user-select: none;
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.state {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--mantine-color-dimmed);
+}
+
+.tile[data-selected] .state {
+  color: var(--graffiti-color-selected);
+}
+
+/* Two lines at most and always two lines tall, so every tile's body starts at one height. */
+.line {
+  display: -webkit-box;
+  min-height: calc(2 * 1.35em);
+  margin: -4px 0 0;
+  overflow: hidden;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.body {
+  position: relative;
+}
+
+/* The panel's body, drawn at a column's width and zoomed to the tile, fading at its foot. */
+.frame {
+  position: relative;
+  overflow: hidden;
+  height: 112px;
+  border-radius: var(--mantine-radius-md);
+}
+
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 36px;
+  background: linear-gradient(
+    transparent,
+    light-dark(var(--mantine-color-white), var(--mantine-color-dark-6))
+  );
+  pointer-events: none;
+}
+
+.drawing {
+  width: 520px;
+  pointer-events: none;
+}
+
+.tile[data-needs] .frame {
+  opacity: 0.55;
+  filter: saturate(0.6);
+}
+
+/* Needs a service the viewer hasn't connected: the header's dashed mark and orange words. */
+.needs {
+  position: absolute;
+  inset: auto auto 4px 4px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 3px;
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-6));
+  box-shadow: 0 0 0 1px var(--mantine-color-default-border);
+  color: var(--mantine-color-orange-text);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  user-select: none;
+}
+
+.needsMark {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--mantine-radius-xs);
+  outline: 1px dashed var(--graffiti-color-orange-mark);
+  outline-offset: -1px;
+}
+
+.needsMark > svg {
+  opacity: 0.55;
+}
+
+@media (max-width: 640px) {
+  .frame {
+    height: 150px;
+  }
+}

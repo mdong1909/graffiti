@@ -1,0 +1,272 @@
+/*
+ * Panes beside a page: a column of them, each under the same header, and a rail at the edge that
+ * opens and closes each, or on a phone a row of chips above the page. Names and buttons are chrome;
+ * what a pane shows stays selectable.
+ */
+:where(.split) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+
+/* The page, the column of panes, and the rail, side by side. */
+:where(.row) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+:where(.page) {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.panes) {
+  flex: none;
+  width: 400px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--mantine-color-default-border);
+}
+
+/*
+ * At full width, the panes the layout shows. A pane drawn only because it's in front on a phone
+ * stays out, and so does the column when nothing else is shown.
+ */
+:where(.split:not([data-open]) .panes),
+:where(.split:not([data-open]) .row > [role="separator"]),
+:where(.pane:not([data-shown])) {
+  display: none;
+}
+
+:where(.pane) {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* A pane with nothing to show takes its header and one line, leaving the rest to the others. */
+:where(.pane[data-fit]) {
+  flex: none;
+}
+
+:where(.pane + .pane),
+:where([role="separator"] + .pane) {
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+:where(.body) {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+:where(.head) {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 6px 0 12px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  user-select: none;
+}
+
+:where(.name) {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+:where(.name) > :where(svg) {
+  flex: none;
+}
+
+:where(.name[data-tinted]) > :where(svg) {
+  color: var(--tool-color);
+}
+
+:where(.title) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where(.summary) {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+/* Back to the list, only where the pane takes the list's place. */
+:where(.back) {
+  display: none;
+}
+
+@media (max-width: 40em) {
+  :where(.back) {
+    display: contents;
+  }
+}
+
+:where(.rail) {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 48px;
+  padding: 8px 0;
+  border-left: 1px solid var(--mantine-color-default-border);
+}
+
+:where(.railButton) {
+  position: relative;
+}
+
+:where(.railDot) {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  pointer-events: none;
+}
+
+/* A handle to drag, wider than the line it sits on so it's easy to catch. */
+:where(.splitterX),
+:where(.splitterY) {
+  flex: none;
+  position: relative;
+  z-index: 1;
+  touch-action: none;
+}
+
+:where(.splitterX:hover),
+:where(.splitterX:active),
+:where(.splitterY:hover),
+:where(.splitterY:active) {
+  background: var(--mantine-primary-color-filled);
+}
+
+:where(.splitterX) {
+  width: 4px;
+  margin-inline: -2px;
+  cursor: col-resize;
+}
+
+:where(.splitterY) {
+  height: 4px;
+  margin-block: -2px;
+  cursor: row-resize;
+}
+
+/*
+ * A phone's row of chips, one per pane: its icon and name (a phone has no hover for a tip), a dot
+ * for something new, and a tint on the one in front. It scrolls sideways when they don't all fit,
+ * and its chips never widen the page around it.
+ */
+:where(.chips) {
+  flex: none;
+  display: none;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  contain: inline-size;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  mask-image: linear-gradient(to right, var(--mantine-color-black) calc(100% - 24px), transparent);
+  /* Set here for the chips to inherit, since a button's own font comes from the global reset. */
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
+
+:where(.chip) {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--mantine-radius-md);
+  background: none;
+  color: var(--mantine-color-dimmed);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background var(--graffiti-duration-fast) var(--graffiti-ease),
+    color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+:where(.chip:hover) {
+  background: var(--mantine-color-default-hover);
+  color: var(--mantine-color-text);
+}
+
+:where(.chip[aria-pressed="true"]) {
+  background: var(--mantine-primary-color-light);
+  color: var(--mantine-primary-color-light-color);
+}
+
+/*
+ * Too narrow for a page and a column beside it (a phone): the chips in place of the rail, and the
+ * one pane in front in place of the page, with Back in its header instead of Close. Last, so it
+ * wins over the rules above; a flex basis wins over a dragged width.
+ */
+@container (max-width: 704px) {
+  :where(.chips) {
+    display: flex;
+  }
+
+  :where(.row > .rail),
+  :where(.row > [role="separator"]),
+  :where(.split[data-front] .page),
+  :where(.split:not([data-front]) .panes),
+  :where(.panes > [role="separator"]),
+  :where(.pane:not([data-front])) {
+    display: none;
+  }
+
+  /* Outside :where, to win over the button's own display; Back takes its place. */
+  .split .close {
+    display: none;
+  }
+
+  :where(.split[data-front] .panes) {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    border-left: 0;
+  }
+
+  :where(.pane[data-front]) {
+    display: flex;
+    flex: 1 1 0;
+    border-top: 0;
+  }
+
+  :where(.split .back) {
+    display: contents;
+  }
+}

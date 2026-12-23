@@ -1,0 +1,55 @@
+@layer app {
+  .frame {
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-sm);
+    overflow: hidden;
+    background: var(--mantine-color-body);
+  }
+
+  .message {
+    height: 8rem;
+    text-align: center;
+  }
+
+  /* The empty note pads itself like a row. */
+  .empty {
+    padding: 0;
+  }
+
+  .scroller {
+    width: 100%;
+    overflow: auto;
+  }
+
+  .table {
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .table > tbody > tr:last-child {
+    border-bottom: 0;
+  }
+
+  .row[data-state="selected"] {
+    background: var(--mantine-color-default-hover);
+  }
+
+  .head {
+    height: 3rem;
+    vertical-align: middle;
+    color: var(--mantine-color-dimmed);
+    font-weight: 500;
+    text-align: left;
+  }
+
+  .cell {
+    overflow: hidden;
+    vertical-align: middle;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .head:has(input[type="checkbox"]),
+  .cell:has(input[type="checkbox"]) {
+    padding-right: 0;
+  }
+}

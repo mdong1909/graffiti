@@ -1,0 +1,15 @@
+/*
+ * A dot with a tip (`StatusDotOn`'s `tip`): it takes the pointer, which the corner badge otherwise
+ * passes through to the avatar, and shows a ring when focused from the keyboard.
+ */
+.tipped {
+  display: block;
+  pointer-events: auto;
+  border-radius: 50%;
+  corner-shape: round;
+
+  &:focus-visible {
+    outline: 2px solid var(--mantine-primary-color-filled);
+    outline-offset: 2px;
+  }
+}

@@ -1,21 +1,28 @@
 import type { TeamEmailVerification } from "@db/types";
+import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import type { Team, TeamEmail } from "@graffiti/shared/records/rows.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
-import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ConfirmDialog } from "@graffiti/ui/primitives/confirm-dialog";
-import { Paper, Text } from "@mantine/core";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Paper, Text, Button } from "@mantine/core";
+import { useUncontrolled } from "@mantine/hooks";
+import { TrashIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
+import { useEffect } from "react";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { TeamEmailIdView, TeamIdView } from "~/client/team/views";
+import { AvatarWithText } from "~/client/ui/avatar-with-text";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import classes from "../ui/dialogs.module.css";
 
 export type TeamEmailDeleteDialogProps = {
   trigger?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   teamName: string;
   team: Pick<Team, "id" | "avatarImageId" | "name">;
   teamEmail: Pick<TeamEmail, "email" | "name"> | null;
@@ -24,12 +31,20 @@ export type TeamEmailDeleteDialogProps = {
 
 export const TeamEmailDeleteDialog = ({
   trigger,
+  open,
+  onOpenChange,
   teamName,
   team,
   teamEmail,
   emailVerification,
 }: TeamEmailDeleteDialogProps) => {
   const router = useRouter();
+
+  const [isOpen, setIsOpen, isControlled] = useUncontrolled({
+    value: open,
+    defaultValue: false,
+    onChange: onOpenChange,
+  });
 
   const fate = useFateClient();
 
@@ -83,38 +98,75 @@ export const TeamEmailDeleteDialog = ({
     await router.refresh();
   };
 
-  return (
-    <ConfirmDialog
-      trigger={trigger ?? <Button variant="destructive">Remove team email</Button>}
-      title="Remove team email?"
-      action="Remove"
-      onConfirm={onRemove}
-    >
-      <p>
-        This email will be removed from{" "}
-        <Text span fw={600}>
-          {teamName}
-        </Text>
-        .
-      </p>
+  const confirm = usePendingAction(async () => {
+    const message = await onRemove();
 
-      <Paper withBorder radius="lg" p="sm">
-        <AvatarWithText
-          avatarClass={classes.avatarLarge}
-          avatarSrc={formatAvatarUrl(team.avatarImageId)}
-          avatarFallback={extractInitials((teamEmail?.name || emailVerification?.name) ?? "")}
-          primaryText={
-            <Text span fw={600} size="sm">
-              {teamEmail?.name || emailVerification?.name}
+    if (!message) {
+      setIsOpen(false);
+    }
+
+    return message;
+  });
+
+  const { clearError } = confirm;
+
+  useEffect(() => {
+    if (!isOpen) {
+      clearError();
+    }
+  }, [isOpen, clearError]);
+
+  return (
+    <>
+      <DialogTrigger onOpen={() => setIsOpen(true)}>
+        {trigger ?? (isControlled ? null : <Button color="red">Remove team email</Button>)}
+      </DialogTrigger>
+      <Dialog
+        opened={isOpen}
+        onClose={() => !confirm.pending && setIsOpen(false)}
+        size="xs"
+        icon={TrashIcon}
+        title="Remove team email?"
+        error={confirm.error}
+        footer={
+          <>
+            <Button variant="default" disabled={confirm.pending} onClick={() => setIsOpen(false)}>
+              Cancel
+            </Button>
+            <Button color="red" loading={confirm.pending} onClick={() => confirm.run()}>
+              Remove
+            </Button>
+          </>
+        }
+      >
+        <FormSection>
+          <Text size="sm">
+            This email will be removed from{" "}
+            <Text span fw={600}>
+              {teamName}
             </Text>
-          }
-          secondaryText={
-            <Text span size="sm">
-              {teamEmail?.email || emailVerification?.email}
-            </Text>
-          }
-        />
-      </Paper>
-    </ConfirmDialog>
+            .
+          </Text>
+
+          <Paper withBorder radius="lg" p="sm">
+            <AvatarWithText
+              avatarClass={classes.avatarLarge}
+              avatarSrc={formatAvatarUrl(team.avatarImageId)}
+              avatarFallback={extractInitials((teamEmail?.name || emailVerification?.name) ?? "")}
+              primaryText={
+                <Text span fw={600} size="sm">
+                  {teamEmail?.name || emailVerification?.name}
+                </Text>
+              }
+              secondaryText={
+                <Text span size="sm">
+                  {teamEmail?.email || emailVerification?.email}
+                </Text>
+              }
+            />
+          </Paper>
+        </FormSection>
+      </Dialog>
+    </>
   );
 };

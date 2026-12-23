@@ -1,0 +1,44 @@
+.card {
+  padding: var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-md);
+}
+
+/* The theme's selected ring in the page's accent, in place of the border. */
+.card[data-checked] {
+  border-color: transparent;
+  box-shadow: var(--graffiti-ring-selected);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+.inner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mantine-spacing-sm);
+}
+
+.icon {
+  flex: none;
+  margin-top: 1px;
+}
+
+.text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.name {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
+
+.description {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.4;
+}

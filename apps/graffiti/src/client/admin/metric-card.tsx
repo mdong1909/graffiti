@@ -1,6 +1,6 @@
-import { cn } from "@graffiti/ui/lib/utils";
 import { Group } from "@mantine/core";
 import type { Icon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 
 import classes from "./metric-card.module.css";
 
@@ -22,7 +22,7 @@ export const CardMetric = ({
   testId,
 }: CardMetricProps) => {
   return (
-    <div className={cn(classes.root, className)}>
+    <div className={clsx(classes.root, className)}>
       <div className={classes.inner}>
         <Group align="flex-start" gap={0} wrap="nowrap">
           {Icon && <Icon size={16} className={classes.icon} />}

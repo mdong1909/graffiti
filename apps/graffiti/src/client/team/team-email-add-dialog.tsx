@@ -1,43 +1,26 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { ZCreateTeamEmailVerificationMutationSchema } from "@graffiti/shared/types/team/schema.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import type { DialogProps } from "@graffiti/ui/primitives/dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { PlusIcon } from "@phosphor-icons/react";
+import { Button, Fieldset, Stack, TextInput } from "@mantine/core";
+import { EnvelopeSimpleIcon, PlusIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { useEffect, useState } from "react";
 import { useFateClient } from "react-fate";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import type { z } from "zod";
 
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { TeamIdView } from "~/client/team/views";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import classes from "../ui/dialogs.module.css";
 
 export type TeamEmailAddDialogProps = {
   teamId: number;
   trigger?: React.ReactNode;
-} & Omit<DialogProps, "children">;
+};
 
 const ZCreateTeamEmailFormSchema = ZCreateTeamEmailVerificationMutationSchema.pick({
   name: true,
@@ -46,7 +29,7 @@ const ZCreateTeamEmailFormSchema = ZCreateTeamEmailVerificationMutationSchema.pi
 
 type TCreateTeamEmailFormSchema = z.infer<typeof ZCreateTeamEmailFormSchema>;
 
-export const TeamEmailAddDialog = ({ teamId, trigger, ...props }: TeamEmailAddDialogProps) => {
+export const TeamEmailAddDialog = ({ teamId, trigger }: TeamEmailAddDialogProps) => {
   const [open, setOpen] = useState(false);
 
   const router = useRouter();
@@ -104,79 +87,67 @@ export const TeamEmailAddDialog = ({ teamId, trigger, ...props }: TeamEmailAddDi
   }, [open, form]);
 
   return (
-    <Dialog
-      {...props}
-      open={open}
-      onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}
-    >
-      <DialogTrigger onClick={(e) => e.stopPropagation()} asChild={true}>
+    <>
+      <DialogTrigger onOpen={() => !form.formState.isSubmitting && setOpen(true)}>
         {trigger ?? (
-          <Button variant="outline" loading={isPending}>
+          <Button variant="default" loading={isPending}>
             <PlusIcon size={20} className={classes.iconLeading} />
             Add email
           </Button>
         )}
       </DialogTrigger>
-
-      <DialogContent position="center">
-        <DialogHeader>
-          <DialogTitle>Add team email</DialogTitle>
-
-          <DialogDescription className={classes.spaced}>
-            A verification email will be sent to the provided email.
-          </DialogDescription>
-        </DialogHeader>
-
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onFormSubmit)}>
-            <fieldset className={classes.form} disabled={form.formState.isSubmitting}>
-              <FormField
+      <Dialog
+        opened={open}
+        onClose={() => !form.formState.isSubmitting && setOpen(false)}
+        icon={EnvelopeSimpleIcon}
+        title="Add team email"
+        description="A verification email will be sent to the provided email."
+        onSubmit={form.handleSubmit(onFormSubmit)}
+        error={form.formState.errors.root?.message}
+        footer={
+          <>
+            <Button type="button" variant="default" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={form.formState.isSubmitting}>
+              Add
+            </Button>
+          </>
+        }
+      >
+        <FormSection>
+          <Fieldset variant="unstyled" disabled={form.formState.isSubmitting}>
+            <Stack gap="md">
+              <Controller
                 control={form.control}
                 name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required>Name</FormLabel>
-                    <FormControl>
-                      <Input placeholder="eg. Legal" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                render={({ field, fieldState }) => (
+                  <TextInput
+                    label="Name"
+                    withAsterisk
+                    error={fieldState.error?.message}
+                    placeholder="eg. Legal"
+                    {...field}
+                  />
                 )}
               />
-
-              <FormField
+              <Controller
                 control={form.control}
                 name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required>Email</FormLabel>
-                    <FormControl>
-                      <Input placeholder="example@example.com" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                render={({ field, fieldState }) => (
+                  <TextInput
+                    label="Email"
+                    withAsterisk
+                    error={fieldState.error?.message}
+                    placeholder="example@example.com"
+                    {...field}
+                  />
                 )}
               />
-
-              <DialogFooter>
-                {form.formState.errors.root?.message && (
-                  <div className={classes.grow}>
-                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
-                  </div>
-                )}
-
-                <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  Cancel
-                </Button>
-
-                <Button type="submit" loading={form.formState.isSubmitting}>
-                  Add
-                </Button>
-              </DialogFooter>
-            </fieldset>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+            </Stack>
+          </Fieldset>
+        </FormSection>
+      </Dialog>
+    </>
   );
 };

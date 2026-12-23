@@ -1,43 +1,28 @@
 import type { TeamEmail } from "@graffiti/shared/records/rows.ts";
 import { ZUpdateTeamEmailMutationSchema } from "@graffiti/shared/types/team/schema.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import type { DialogProps } from "@graffiti/ui/primitives/dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Button, Fieldset, Stack, TextInput } from "@mantine/core";
+import { useUncontrolled } from "@mantine/hooks";
+import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useFateClient } from "react-fate";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import type { z } from "zod";
 
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { TeamIdView } from "~/client/team/views";
-
-import classes from "../ui/dialogs.module.css";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 export type TeamEmailUpdateDialogProps = {
   teamId: number;
   teamEmail: Pick<TeamEmail, "email" | "name">;
   trigger?: React.ReactNode;
-} & Omit<DialogProps, "children">;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+};
 
 const ZUpdateTeamEmailFormSchema = ZUpdateTeamEmailMutationSchema.pick({
   data: true,
@@ -49,9 +34,14 @@ export const TeamEmailUpdateDialog = ({
   teamId,
   teamEmail,
   trigger,
-  ...props
+  open,
+  onOpenChange,
 }: TeamEmailUpdateDialogProps) => {
-  const [open, setOpen] = useState(false);
+  const [isOpen, setIsOpen, isControlled] = useUncontrolled({
+    value: open,
+    defaultValue: false,
+    onChange: onOpenChange,
+  });
 
   const router = useRouter();
 
@@ -81,7 +71,7 @@ export const TeamEmailUpdateDialog = ({
 
       await router.refresh();
 
-      setOpen(false);
+      setIsOpen(false);
     } catch {
       form.setError("root", {
         message:
@@ -91,73 +81,56 @@ export const TeamEmailUpdateDialog = ({
   };
 
   useEffect(() => {
-    if (!open) {
+    if (!isOpen) {
       form.reset();
     }
-  }, [open, form]);
+  }, [isOpen, form]);
 
   return (
-    <Dialog
-      {...props}
-      open={open}
-      onOpenChange={(value) => !form.formState.isSubmitting && setOpen(value)}
-    >
-      <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
-        {trigger ?? <Button variant="outline">Update team email</Button>}
+    <>
+      <DialogTrigger onOpen={() => !form.formState.isSubmitting && setIsOpen(true)}>
+        {trigger ?? (isControlled ? null : <Button variant="default">Update team email</Button>)}
       </DialogTrigger>
-
-      <DialogContent position="center">
-        <DialogHeader>
-          <DialogTitle>Update team email</DialogTitle>
-
-          <DialogDescription className={classes.spaced}>
-            To change the email you must remove and add a new email address.
-          </DialogDescription>
-        </DialogHeader>
-
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onFormSubmit)}>
-            <fieldset className={classes.form} disabled={form.formState.isSubmitting}>
-              <FormField
+      <Dialog
+        opened={isOpen}
+        onClose={() => !form.formState.isSubmitting && setIsOpen(false)}
+        icon={PencilSimpleIcon}
+        title="Update team email"
+        description="To change the email you must remove and add a new email address."
+        onSubmit={form.handleSubmit(onFormSubmit)}
+        error={form.formState.errors.root?.message}
+        footer={
+          <>
+            <Button type="button" variant="default" onClick={() => setIsOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={form.formState.isSubmitting}>
+              Update
+            </Button>
+          </>
+        }
+      >
+        <FormSection>
+          <Fieldset variant="unstyled" disabled={form.formState.isSubmitting}>
+            <Stack gap="md">
+              <Controller
                 control={form.control}
                 name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required>Name</FormLabel>
-                    <FormControl>
-                      <Input placeholder="eg. Legal" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                render={({ field, fieldState }) => (
+                  <TextInput
+                    label="Name"
+                    withAsterisk
+                    error={fieldState.error?.message}
+                    placeholder="eg. Legal"
+                    {...field}
+                  />
                 )}
               />
-
-              <FormItem>
-                <FormLabel required>Email</FormLabel>
-                <FormControl>
-                  <Input value={teamEmail.email} disabled={true} />
-                </FormControl>
-              </FormItem>
-
-              <DialogFooter>
-                {form.formState.errors.root?.message && (
-                  <div className={classes.grow}>
-                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
-                  </div>
-                )}
-
-                <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
-                  Cancel
-                </Button>
-
-                <Button type="submit" loading={form.formState.isSubmitting}>
-                  Update
-                </Button>
-              </DialogFooter>
-            </fieldset>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+              <TextInput label="Email" withAsterisk value={teamEmail.email} disabled />
+            </Stack>
+          </Fieldset>
+        </FormSection>
+      </Dialog>
+    </>
   );
 };

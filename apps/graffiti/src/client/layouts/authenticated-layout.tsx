@@ -1,12 +1,12 @@
 import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import { useSession } from "@graffiti/ui/providers/session";
+import { Button } from "@mantine/core";
 import { Link, useRouter, useShared } from "@void/react";
+import { clsx } from "clsx";
 import type { ReactNode } from "react";
 
 import { getToolForPath, getVisibleTools } from "~/tools/registry";
 
+import { useSession } from "../auth/session";
 import { VerifyEmailBanner } from "../auth/verify-email-banner";
 import { TeamProvider } from "../team/team-provider";
 import { AppBanner } from "./app-banner";
@@ -37,8 +37,8 @@ export const AuthenticatedLayout = ({ children }: { children: ReactNode }) => {
       <GenericErrorLayout
         errorCode={404}
         primaryButton={
-          <Button asChild>
-            <Link href="/">Go home</Link>
+          <Button component={Link} href="/">
+            Go home
           </Button>
         }
       />
@@ -47,7 +47,7 @@ export const AuthenticatedLayout = ({ children }: { children: ReactNode }) => {
 
   return (
     <TeamProvider team={team}>
-      <div className={cn(layoutMode === "settings" && classes.settingsShell)}>
+      <div className={clsx(layoutMode === "settings" && classes.settingsShell)}>
         {!user.emailVerified && <VerifyEmailBanner email={user.email} />}
 
         {banner && !hideHeader && <AppBanner banner={banner} />}
@@ -55,7 +55,7 @@ export const AuthenticatedLayout = ({ children }: { children: ReactNode }) => {
         {!hideHeader && <Header fullWidth={layoutMode === "settings"} />}
 
         <main
-          className={cn(
+          className={clsx(
             !hideHeader && layoutMode !== "settings" && classes.main,
             layoutMode === "settings" && classes.settingsMain,
           )}

@@ -1,0 +1,215 @@
+/* Reactions: `ReactionChips`, `ReactionChip`, and `ReactionAddButton`. */
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+/* At rest a chip is its emoji and who or how many, with nothing around it. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 7px 0 6px;
+  border: 0;
+  /* A control's squircle, like a button's: md passes half its height, so it's a full squircle. */
+  border-radius: var(--mantine-radius-md);
+  background: none;
+  color: var(--mantine-color-dimmed);
+  font: inherit;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--graffiti-duration-fast),
+    color var(--graffiti-duration-fast);
+  animation: var(--graffiti-motion-enter);
+}
+
+.chip[data-size="xs"] {
+  height: 22px;
+  gap: 4px;
+  padding: 0 6px 0 5px;
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    background: var(--mantine-color-default-hover);
+    color: var(--mantine-color-text);
+  }
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 1px;
+  background: var(--mantine-color-default-hover);
+}
+
+/*
+ * The viewer's own, in the page's accent (a person's or team's color on their page, ink elsewhere)
+ * with a hairline ring, so it's the one colored thing on the line.
+ */
+.chip[data-mine] {
+  background: var(--mantine-primary-color-light);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--mantine-primary-color-filled) 40%, transparent);
+  color: var(--mantine-primary-color-light-color);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .chip[data-mine]:hover {
+    background: var(--mantine-primary-color-light-hover);
+  }
+}
+
+.count {
+  min-width: 1ch;
+}
+
+.glyph {
+  line-height: 1;
+}
+
+/* The tooltip: who reacted, one per line, then what a click does. */
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 2px 0;
+}
+
+.whoRow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tipHint {
+  display: block;
+  padding-top: 3px;
+  opacity: 0.7;
+}
+
+/* The add button, as quiet as a subtle button beside it: no box until hovered. */
+/* The plus sits just after the face, so the button reads as adding one. */
+.add {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  height: 26px;
+  padding: 0 7px 0 6px;
+  border: 1px solid transparent;
+  border-radius: var(--mantine-radius-md);
+  background: none;
+  color: var(--mantine-color-dimmed);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity var(--graffiti-duration-fast),
+    background-color var(--graffiti-duration-fast),
+    color var(--graffiti-duration-fast);
+}
+
+.add[data-size="xs"] {
+  height: 22px;
+  padding: 0 5px 0 4px;
+}
+
+@media (hover: hover) {
+  .add:hover {
+    background: var(--mantine-color-default-hover);
+    color: var(--mantine-color-text);
+  }
+}
+
+.add[data-open] {
+  background: var(--mantine-color-default-hover);
+  color: var(--mantine-color-text);
+}
+
+/* Hidden, it keeps its place, so nothing on the line moves when it shows. */
+:global(.reactions-hover):hover .add,
+:global(.reactions-hover):focus-within .add,
+.add[data-always],
+.add[data-open] {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .add {
+    opacity: 1;
+  }
+}
+
+/*
+ * `add="float"`: the row is only its chips, and the add button floats as a small bordered button
+ * over the end of what's before the row on hover, so nothing on the line moves, and a line nobody
+ * has reacted to looks as it would without reactions.
+ */
+.row[data-add="float"] {
+  position: relative;
+}
+
+.row[data-add="float"][data-empty] {
+  width: 0;
+  height: 0;
+  gap: 0;
+}
+
+.row[data-add="float"] .add {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  translate: 0 -50%;
+  border-color: var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-default);
+  box-shadow: var(--mantine-shadow-xs);
+}
+
+/*
+ * Without hover a floating button would sit over every line's text at once, so a touch screen
+ * leaves it out; the chips still add and remove yours.
+ */
+@media (hover: none) {
+  .row[data-add="float"] .add:not([data-open]) {
+    display: none;
+  }
+}
+
+/*
+ * Collapsed (`add="after"` with nothing reacted yet, unless `always`): the row takes no room,
+ * so a story nobody has reacted to is no taller than it would be without reactions, and the add
+ * button floats over the end of what's above it on hover or focus, as `float` does. A touch
+ * screen leaves it out, as it does `float`'s.
+ */
+.row[data-collapsed] {
+  position: relative;
+  height: 0;
+  gap: 0;
+}
+
+.row[data-collapsed] .add {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  z-index: 1;
+  border-color: var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-default);
+  box-shadow: var(--mantine-shadow-xs);
+}
+
+@media (hover: none) {
+  .row[data-collapsed] .add:not([data-open]) {
+    display: none;
+  }
+}

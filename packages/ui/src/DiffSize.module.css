@@ -1,0 +1,28 @@
+:where(.size) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--mantine-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+:where(.bar) {
+  width: var(--width);
+  height: 6px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: linear-gradient(
+    90deg,
+    var(--mantine-color-teal-6) var(--added),
+    var(--mantine-color-red-6) var(--added)
+  );
+}
+
+:where(.added) {
+  color: var(--mantine-color-teal-text);
+}
+
+:where(.removed) {
+  color: var(--mantine-color-red-text);
+}

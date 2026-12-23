@@ -1,12 +1,10 @@
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { StatusPage } from "@graffiti/ui/primitives/centered-page";
-import { EnvelopeRenderProvider } from "@graffiti/ui/providers/envelope-render-provider";
-import { useOptionalSession } from "@graffiti/ui/providers/session";
-import { Anchor, Text } from "@mantine/core";
+import { Anchor, Button, Text } from "@mantine/core";
 import { FileXIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 
+import { useOptionalSession } from "~/client/auth/session";
+import { StatusPage } from "~/client/ui/status-page";
 import { DocumentSigningAuthPageView } from "~/tools/esignature/signing/auth/document-signing-auth-page";
 import { PasskeyNeededPage } from "~/tools/esignature/signing/auth/passkey-needed-page";
 import { CscRecipientBlockedPage } from "~/tools/esignature/signing/csc/csc-recipient-blocked-page";
@@ -15,6 +13,7 @@ import { DocumentSigningPageViewV2 } from "~/tools/esignature/signing/document-s
 import { DocumentSigningSenderDisabledPage } from "~/tools/esignature/signing/document-signing-sender-disabled-page";
 import { EnvelopeSigningProvider } from "~/tools/esignature/signing/envelope-signing-provider";
 import { SigningDocumentName } from "~/tools/esignature/signing/signing-document-name";
+import { EnvelopeRenderProvider } from "~/tools/esignature/viewer/envelope-render-provider";
 
 import type { Props } from "./index.server";
 
@@ -68,8 +67,8 @@ const SigningPageContent = ({ data }: { data: SigningPayload }) => {
         title="Document Cancelled"
         actions={
           user && (
-            <Button size="sm" asChild>
-              <Link href="/">Go Back Home</Link>
+            <Button size="xs" component={Link} href="/">
+              Go Back Home
             </Button>
           )
         }

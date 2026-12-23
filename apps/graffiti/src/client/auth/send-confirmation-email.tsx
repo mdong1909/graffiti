@@ -1,20 +1,10 @@
 import { zEmail } from "@graffiti/shared/utils/zod.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
+import { ControlNote } from "@graffiti/ui/ControlNote";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Fieldset } from "@mantine/core";
+import { Fieldset, Button, TextInput } from "@mantine/core";
+import { clsx } from "clsx";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 
 import { authClient } from "./auth-client";
@@ -65,39 +55,28 @@ export const SendConfirmationEmailForm = ({ className }: SendConfirmationEmailFo
   };
 
   return (
-    <Form {...form}>
-      <form
-        className={cn(classes.form, classes.spaceAboveLg, className)}
-        onSubmit={form.handleSubmit(onFormSubmit)}
-      >
-        <Fieldset variant="unstyled" className={classes.stack} disabled={isSubmitting}>
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Email address</FormLabel>
-                <FormControl>
-                  <Input type="email" {...field} />
-                </FormControl>
-              </FormItem>
-            )}
-          />
+    <form
+      className={clsx(classes.form, classes.spaceAboveLg, className)}
+      onSubmit={form.handleSubmit(onFormSubmit)}
+    >
+      <Fieldset variant="unstyled" className={classes.stack} disabled={isSubmitting}>
+        <Controller
+          control={form.control}
+          name="email"
+          render={({ field }) => <TextInput label="Email address" type="email" {...field} />}
+        />
 
-          <FormMessage />
+        <Button size="md" type="submit" disabled={isSubmitting} loading={isSubmitting}>
+          Send confirmation email
+        </Button>
 
-          <Button size="lg" type="submit" disabled={isSubmitting} loading={isSubmitting}>
-            Send confirmation email
-          </Button>
+        <ControlNote>{form.formState.errors.root?.message}</ControlNote>
 
-          <ControlNote>{form.formState.errors.root?.message}</ControlNote>
-
-          <ControlNote tone="positive">
-            {isSent &&
-              "A confirmation email has been sent, and it should arrive in your inbox shortly."}
-          </ControlNote>
-        </Fieldset>
-      </form>
-    </Form>
+        <ControlNote tone="positive">
+          {isSent &&
+            "A confirmation email has been sent, and it should arrive in your inbox shortly."}
+        </ControlNote>
+      </Fieldset>
+    </form>
   );
 };

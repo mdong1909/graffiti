@@ -1,5 +1,10 @@
 /* Shared by the admin panel pages: grids, bordered panels, table cells and filter rows. */
 @layer app {
+  /* EntityPage brings its own side padding; this puts its edges in line with the page header. */
+  .entityPage {
+    margin-inline: calc(-1 * var(--mantine-spacing-md));
+  }
+
   .tableLink {
     color: inherit;
     font-weight: 500;
@@ -49,8 +54,7 @@
 
   .metricGrid,
   .twoColGrid,
-  .chartGrid,
-  .formGrid {
+  .chartGrid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
@@ -95,13 +99,6 @@
     border-color: var(--mantine-color-default-border);
   }
 
-  .ownerTooltip {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    max-width: 20rem;
-  }
-
   .titleIcon {
     flex-shrink: 0;
     width: 1.25rem;
@@ -144,7 +141,7 @@
   }
 
   .auditContent {
-    padding: 1rem 1rem 0;
+    padding: 1rem 0 0;
     border-top: 1px solid var(--mantine-color-default-border);
   }
 
@@ -153,10 +150,6 @@
     margin: 0;
     padding: 0;
     border: 0;
-  }
-
-  .noWrap {
-    white-space: nowrap;
   }
 
   .selectable {
@@ -169,15 +162,7 @@
     gap: 1.5rem;
   }
 
-  .urlHint {
-    color: color-mix(in srgb, var(--mantine-color-text) 50%, transparent);
-  }
-
   @media (min-width: 640px) {
-    .formGrid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .filterRow {
       flex-direction: row;
     }

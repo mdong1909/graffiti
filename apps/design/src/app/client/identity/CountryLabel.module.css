@@ -1,0 +1,5 @@
+/* The flag in the middle of the capitals beside it. */
+.label > img {
+  margin-right: 5px;
+  vertical-align: -0.5px;
+}

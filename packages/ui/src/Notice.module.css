@@ -1,0 +1,146 @@
+/*
+ * Notice's layout inside Mantine's `Alert`, which the theme draws as a tinted line (its tint,
+ * ink, corner, padding, and icon): the words, an action and Dismiss at the end of the line, an
+ * element in the icon's place, and the banner form. The words are content and stay selectable;
+ * the icon, action, and close button are chrome.
+ */
+:where(.line) {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* An element in place of the icon (a person's face), centered on the first line. */
+:where(.mark) {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 1.45em;
+  user-select: none;
+}
+
+/* The theme sets an icon 2px down to center it on the first line; a mark fills the line itself. */
+.notice .icon:has(> .mark) {
+  margin-top: 0;
+}
+
+:where(.text) {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font: inherit;
+  font-weight: 600;
+}
+
+:where(.action) {
+  flex: none;
+  color: var(--alert-color);
+  font-weight: 600;
+  white-space: nowrap;
+  user-select: none;
+}
+
+:where(.action) :where(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+:where(.action) :where(a, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/*
+ * The banner form: across the frame under a header, centered, its close button at the edge.
+ * Scoped under `.banner`, so these win over the theme's `Alert` rules whatever order the
+ * stylesheets load in.
+ */
+:where(.banner) {
+  container-type: inline-size;
+  flex: none;
+}
+
+.banner .notice {
+  min-height: 36px;
+  padding: 7px 44px;
+  border: 0;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  border-radius: 0;
+  line-height: 1.4;
+}
+
+.banner .wrapper {
+  justify-content: center;
+  align-items: center;
+}
+
+.banner .icon {
+  margin-top: 0;
+}
+
+.banner .body,
+.banner .text {
+  flex: initial;
+}
+
+.banner .action {
+  margin-left: 10px;
+}
+
+.banner .close {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--alert-color);
+}
+
+/* Narrow, as on phones: the words start at the left edge, beside the icon, and wrap under it. */
+@container (max-width: 640px) {
+  .banner .notice {
+    padding: 8px 40px 8px 12px;
+  }
+
+  .banner .wrapper {
+    justify-content: flex-start;
+    align-items: flex-start;
+  }
+
+  .banner .icon {
+    margin-top: 2px;
+  }
+
+  .banner .close {
+    right: 6px;
+    top: 6px;
+    translate: none;
+  }
+}
+
+:where(.foot) {
+  padding-inline: var(--message-words-inset, 0);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  user-select: none;
+}
+
+:where(.footItem) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}

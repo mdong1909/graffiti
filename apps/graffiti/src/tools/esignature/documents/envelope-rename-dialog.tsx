@@ -1,16 +1,8 @@
 import { DOCUMENT_TITLE_MAX_LENGTH } from "@graffiti/shared/types/envelope/envelope-schema.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@graffiti/ui/primitives/dialog";
-import { Input } from "@graffiti/ui/primitives/input";
-import { Label } from "@graffiti/ui/primitives/label";
-import { VisuallyHidden } from "@mantine/core";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Button, TextInput } from "@mantine/core";
+import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
 
@@ -19,8 +11,6 @@ import { useCurrentTeam } from "~/client/team/team-provider";
 
 import { usePendingAction } from "./use-pending-action";
 import { EnvelopeIdView } from "./views";
-
-import classes from "../../../client/ui/dialogs.module.css";
 
 export type EnvelopeRenameDialogProps = {
   id: string;
@@ -92,39 +82,17 @@ export const EnvelopeRenameDialog = ({
   });
 
   return (
-    <Dialog open={open} onOpenChange={(value) => !isPending && onOpenChange(value)}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{isTemplate ? <>Rename Template</> : <>Rename Document</>}</DialogTitle>
-        </DialogHeader>
-
-        <div className={classes.paddedY}>
-          <VisuallyHidden>
-            <Label htmlFor="title">Title</Label>
-          </VisuallyHidden>
-          <Input
-            id="title"
-            value={title}
-            placeholder="Enter a new title"
-            onChange={(e) => setTitle(e.target.value)}
-            disabled={isPending}
-            maxLength={DOCUMENT_TITLE_MAX_LENGTH}
-            className={classes.fullWidth}
-            autoFocus
-          />
-        </div>
-
-        <DialogFooter>
-          {error && (
-            <div className={classes.grow}>
-              <ControlNote>{error}</ControlNote>
-            </div>
-          )}
-
-          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
+    <Dialog
+      opened={open}
+      onClose={() => !isPending && onOpenChange(false)}
+      icon={PencilSimpleIcon}
+      title={isTemplate ? <>Rename Template</> : <>Rename Document</>}
+      error={error}
+      footer={
+        <>
+          <Button type="button" variant="default" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-
           <Button
             type="button"
             disabled={isPending || !trimmedTitle || trimmedTitle === initialTitle}
@@ -133,8 +101,21 @@ export const EnvelopeRenameDialog = ({
           >
             Rename
           </Button>
-        </DialogFooter>
-      </DialogContent>
+        </>
+      }
+    >
+      <FormSection>
+        <TextInput
+          id="title"
+          aria-label="Title"
+          value={title}
+          placeholder="Enter a new title"
+          onChange={(e) => setTitle(e.target.value)}
+          disabled={isPending}
+          maxLength={DOCUMENT_TITLE_MAX_LENGTH}
+          autoFocus
+        />
+      </FormSection>
     </Dialog>
   );
 };

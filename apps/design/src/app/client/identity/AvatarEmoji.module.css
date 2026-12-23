@@ -1,0 +1,80 @@
+/*
+ * The emoji sits across the avatar's top-right corner in a notch cut out of the avatar, a gap
+ * around it like a corner badge's (`AvatarBadge.module.css` in @graffiti/ui), so it reads on any
+ * photo and the page shows through the gap in light and dark alike. The notch is a mask on the
+ * avatar itself; when the presence dot is showing too, both notches are cut from it here, since
+ * an element has only one mask.
+ *
+ * `.notched` draws a round notch. For a standard emoji, `emojiCutout.ts` adds a rule that follows
+ * the emoji's outline instead, wherever the browser can composite masks, so this circle is the
+ * still fallback there. A company emoji's image gets neither: it sits on the photo.
+ */
+.root {
+  position: relative;
+  /* Inline-block would add the line's descender gap under the avatar. */
+  display: inline-flex;
+  vertical-align: top;
+  flex-shrink: 0;
+  /* Never stretched by a flex or grid parent, so the corners stay the avatar's. */
+  width: fit-content;
+  height: fit-content;
+}
+
+/*
+ * `.root` with no corner to draw. The avatar stays inside it, so it isn't redrawn when an emoji
+ * arrives.
+ */
+.bare {
+  display: contents;
+}
+
+.notched :global(.mantine-Avatar-root) {
+  mask: radial-gradient(
+    circle at calc(100% - var(--emoji-offset)) var(--emoji-offset),
+    transparent var(--emoji-notch),
+    #000 calc(var(--emoji-notch) + 0.5px)
+  );
+}
+
+.notched [data-avatar-badge][data-shape="circle"] > :global(.mantine-Avatar-root) {
+  --dot-notch: calc(var(--avatar-badge-size) / 2 + var(--avatar-badge-gap));
+  --dot-at: calc(100% - var(--avatar-badge-size) / 2);
+  mask:
+    radial-gradient(
+      circle at calc(100% - var(--emoji-offset)) var(--emoji-offset),
+      transparent var(--emoji-notch),
+      #000 calc(var(--emoji-notch) + 0.5px)
+    ),
+    radial-gradient(
+      circle at var(--dot-at) var(--dot-at),
+      transparent var(--dot-notch),
+      #000 calc(var(--dot-notch) + 0.5px)
+    );
+  mask-composite: intersect;
+}
+
+.emoji {
+  position: absolute;
+  top: calc(var(--emoji-offset) - var(--emoji-size) / 2);
+  right: calc(var(--emoji-offset) - var(--emoji-size) / 2);
+  width: var(--emoji-size);
+  height: var(--emoji-size);
+  display: grid;
+  place-items: center;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  /* Emoji glyphs run a little wider than their font size. */
+  font-size: calc(var(--emoji-size) * 0.92);
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* The corner slot on your own avatar while you have no emoji, inviting you to pick one. */
+.slot {
+  pointer-events: auto;
+}
+
+/*
+ * The emoji as a button saying when it clears: it takes the pointer, sits above a row's
+ * stretched link (`LinkedRow.module.css`), and drops a button's own look.
+ */

@@ -3,21 +3,19 @@ import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { findRecipientByEmail } from "@graffiti/shared/utils/recipients.ts";
-import { Checkbox } from "@graffiti/ui/primitives/checkbox";
-import type { DataTableColumnDef, RowSelectionState } from "@graffiti/ui/primitives/data-table";
-import { DataTable } from "@graffiti/ui/primitives/data-table";
-import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
-import { SkeletonAvatar, SkeletonLine } from "@graffiti/ui/primitives/skeletons";
-import { TableCell } from "@graffiti/ui/primitives/table";
-import { useSession } from "@graffiti/ui/providers/session";
-import { Box, Group } from "@mantine/core";
+import { SkeletonAvatar, SkeletonLine } from "@graffiti/ui/loading/Skeletons";
+import { Box, Checkbox, Group, Table } from "@mantine/core";
 import { CircleNotchIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { DateTime } from "luxon";
 import { useMemo, useTransition } from "react";
 import { match } from "ts-pattern";
 
+import { useSession } from "~/client/auth/session";
 import { useCurrentTeam } from "~/client/team/team-provider";
+import { DataTable } from "~/client/ui/data-table";
+import type { DataTableColumnDef, RowSelectionState } from "~/client/ui/data-table";
+import { DataTablePagination } from "~/client/ui/data-table-pagination";
 import { toHref } from "~/client/url/href";
 import { formatDocumentPath } from "~/tools/esignature/paths";
 
@@ -78,7 +76,8 @@ export const DocumentsTable = ({
         header: ({ table }) => (
           <Checkbox
             checked={table.getIsAllPageRowsSelected()}
-            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+            indeterminate={table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected()}
+            onChange={(event) => table.toggleAllPageRowsSelected(event.currentTarget.checked)}
             disabled={table.getRowModel().rows.length === 0}
             aria-label="Select all"
             onClick={(e) => e.stopPropagation()}
@@ -87,7 +86,7 @@ export const DocumentsTable = ({
         cell: ({ row }) => (
           <Checkbox
             checked={row.getIsSelected()}
-            onCheckedChange={(value) => row.toggleSelected(!!value)}
+            onChange={(event) => row.toggleSelected(event.currentTarget.checked)}
             aria-label="Select row"
             onClick={(e) => e.stopPropagation()}
           />
@@ -186,25 +185,25 @@ export const DocumentsTable = ({
           component: (
             <>
               {enableSelection && (
-                <TableCell>
+                <Table.Td>
                   <SkeletonLine width={16} height={16} />
-                </TableCell>
+                </Table.Td>
               )}
-              <TableCell>
+              <Table.Td>
                 <SkeletonLine width={160} />
-              </TableCell>
-              <TableCell>
+              </Table.Td>
+              <Table.Td>
                 <SkeletonLine width={80} />
-              </TableCell>
-              <TableCell className={classes.skeletonCell}>
+              </Table.Td>
+              <Table.Td className={classes.skeletonCell}>
                 <SkeletonAvatar size={40} />
-              </TableCell>
-              <TableCell>
+              </Table.Td>
+              <Table.Td>
                 <SkeletonLine width={80} />
-              </TableCell>
-              <TableCell>
+              </Table.Td>
+              <Table.Td>
                 <SkeletonLine width={96} height={36} />
-              </TableCell>
+              </Table.Td>
             </>
           ),
         }}

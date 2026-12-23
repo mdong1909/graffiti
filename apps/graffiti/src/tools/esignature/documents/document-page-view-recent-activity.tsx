@@ -1,15 +1,13 @@
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { formatDocumentAuditLogAction } from "@graffiti/shared/utils/document-audit-logs.ts";
-import { AnimateGenericFadeInOut } from "@graffiti/ui/components/animate/animate-generic-fade-in-out";
-import { Button } from "@graffiti/ui/primitives/button";
-import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
-import { EventLine } from "@graffiti/ui/primitives/event-line";
-import { Mark } from "@graffiti/ui/primitives/mark";
-import type { MarkColor } from "@graffiti/ui/primitives/mark";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { Section } from "@graffiti/ui/primitives/section";
-import { SkeletonRows } from "@graffiti/ui/primitives/skeletons";
-import { Anchor, Box } from "@mantine/core";
+import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { EventLine } from "@graffiti/ui/EventLine";
+import { SkeletonRows } from "@graffiti/ui/loading/Skeletons";
+import { Mark } from "@graffiti/ui/Mark";
+import type { MarkColor } from "@graffiti/ui/Mark";
+import { Notice } from "@graffiti/ui/Notice";
+import { Section } from "@graffiti/ui/Section";
+import { Anchor, Box, Button } from "@mantine/core";
 import {
   CheckIcon,
   ChecksIcon,
@@ -25,12 +23,14 @@ import { useFateClient, useListView, useView, useViews } from "react-fate";
 import type { ViewRef } from "react-fate";
 import { match } from "ts-pattern";
 
+import { AnimateGenericFadeInOut } from "~/client/ui/animate-generic-fade-in-out";
+
 import { useEnvelopeScreenRefreshCount } from "./envelope-screen-refresh";
 import { toDocumentAuditLog } from "./records";
 import {
   DocumentAuditLogListView,
-  DocumentAuditLogsPageView,
   DocumentAuditLogView,
+  DocumentAuditLogsPageView,
   documentAuditLogsRequest,
 } from "./views";
 
@@ -137,7 +137,7 @@ export const DocumentPageViewRecentActivity = ({
     <Section title="Recent activity">
       {isLoading && (
         <Box aria-busy>
-          <SkeletonRows count={3} avatar={20} lines={["80%"]} />
+          <SkeletonRows columns={1} count={3} avatar={20} lines={["80%"]} />
         </Box>
       )}
 
@@ -146,8 +146,8 @@ export const DocumentPageViewRecentActivity = ({
           tone="danger"
           action={
             <Button
-              variant="outline"
-              size="sm"
+              variant="default"
+              size="xs"
               type="button"
               onClick={() => setRetryCount((count) => count + 1)}
             >

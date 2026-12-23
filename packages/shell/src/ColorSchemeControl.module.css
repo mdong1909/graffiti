@@ -1,0 +1,14 @@
+/* Icons: small segments that fit a menu row beside a label. */
+.icons {
+  padding: 2px;
+}
+
+.iconOption {
+  padding: 3px 7px;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  height: 16px;
+}

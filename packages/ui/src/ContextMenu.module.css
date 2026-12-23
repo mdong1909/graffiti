@@ -1,0 +1,12 @@
+/* Takes no room, so wrapping something in a menu changes nothing about its layout. */
+.area {
+  display: contents;
+}
+
+/* Where the menu opens: a point at the pointer, which the dropdown hangs from. */
+.anchor {
+  position: fixed;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}

@@ -1,0 +1,9 @@
+/* An emoji in a line of text: about the text's height, sitting on its baseline. */
+.image {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 4px;
+  object-fit: contain;
+  vertical-align: -4px;
+}

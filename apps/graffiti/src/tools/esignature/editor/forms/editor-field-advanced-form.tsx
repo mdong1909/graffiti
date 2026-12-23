@@ -3,29 +3,16 @@ import {
   FIELD_GROUP_ID_MAX_LENGTH,
 } from "@graffiti/shared/types/field.ts";
 import { generateFieldGroupId } from "@graffiti/shared/utils/field-groups.ts";
-import { FieldGroupAutoCompleteInput } from "@graffiti/ui/components/field/field-group-autocomplete-input";
-import type { FieldGroupAutoCompleteOption } from "@graffiti/ui/components/field/field-group-autocomplete-input";
-import { cn } from "@graffiti/ui/lib/utils";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@graffiti/ui/primitives/collapsible";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Collapse, TextInput } from "@mantine/core";
 import { CaretDownIcon } from "@phosphor-icons/react";
-import { useEffect, useMemo, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { clsx } from "clsx";
+import { useEffect, useId, useMemo, useState } from "react";
+import { useForm, useWatch, Controller } from "react-hook-form";
 import { z } from "zod";
+
+import { FieldGroupAutoCompleteInput } from "~/tools/esignature/editor/field-group-autocomplete-input";
+import type { FieldGroupAutoCompleteOption } from "~/tools/esignature/editor/field-group-autocomplete-input";
 
 import classes from "./editor-form.module.css";
 
@@ -68,6 +55,8 @@ export const EditorFieldAdvancedForm = ({
   conflictingGroupIds = [],
   allGroupIds = [],
 }: EditorFieldAdvancedFormProps) => {
+  const contentId = useId();
+
   // Open by default if a value is set so the user can see it.
   const [isOpen, setIsOpen] = useState(Boolean(value.externalId || value.groupId));
 
@@ -122,73 +111,64 @@ export const EditorFieldAdvancedForm = ({
   }, [formValues]);
 
   return (
-    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-      <CollapsibleTrigger
+    <div>
+      <button
+        type="button"
+        aria-controls={contentId}
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen(!isOpen)}
         data-testid="field-form-advanced-trigger"
         className={classes.advancedTrigger}
       >
         Advanced
         <CaretDownIcon size={16} className={classes.advancedChevron} />
-      </CollapsibleTrigger>
+      </button>
 
-      <CollapsibleContent>
-        <Form {...form}>
-          <form onSubmit={(e) => e.preventDefault()}>
-            <fieldset className={cn(classes.fieldset, classes.advancedFieldset)}>
-              {isGroupable && (
-                <FormField
-                  control={form.control}
-                  name="groupId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Group ID</FormLabel>
-                      <FormControl>
-                        <FieldGroupAutoCompleteInput
-                          data-testid="field-form-groupId"
-                          value={field.value}
-                          placeholder="Optional group ID"
-                          maxLength={FIELD_GROUP_ID_MAX_LENGTH}
-                          options={groupOptions}
-                          onGroupIdChange={(groupId) => {
-                            field.onChange(groupId);
-                            void form.trigger("groupId");
-                          }}
-                          onCreateGroup={() => generateFieldGroupId(allGroupIds)}
-                        />
-                      </FormControl>
-                      <FormDescription>
-                        Fields with the same group ID act as one field. They are inserted together
-                        and share validation rules.
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              )}
-
-              <FormField
+      <Collapse id={contentId} expanded={isOpen} keepMounted={false}>
+        <form onSubmit={(e) => e.preventDefault()}>
+          <fieldset className={clsx(classes.fieldset, classes.advancedFieldset)}>
+            {isGroupable && (
+              <Controller
                 control={form.control}
-                name="externalId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>External ID</FormLabel>
-                    <FormControl>
-                      <Input
-                        data-testid="field-form-externalId"
-                        placeholder="Optional external ID"
-                        maxLength={FIELD_EXTERNAL_ID_MAX_LENGTH}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormDescription>An identifier for your own systems.</FormDescription>
-                    <FormMessage />
-                  </FormItem>
+                name="groupId"
+                render={({ field, fieldState }) => (
+                  <FieldGroupAutoCompleteInput
+                    label="Group ID"
+                    description="Fields with the same group ID act as one field. They are inserted together and share validation rules."
+                    error={fieldState.error?.message}
+                    data-testid="field-form-groupId"
+                    value={field.value}
+                    placeholder="Optional group ID"
+                    maxLength={FIELD_GROUP_ID_MAX_LENGTH}
+                    options={groupOptions}
+                    onGroupIdChange={(groupId) => {
+                      field.onChange(groupId);
+                      void form.trigger("groupId");
+                    }}
+                    onCreateGroup={() => generateFieldGroupId(allGroupIds)}
+                  />
                 )}
               />
-            </fieldset>
-          </form>
-        </Form>
-      </CollapsibleContent>
-    </Collapsible>
+            )}
+
+            <Controller
+              control={form.control}
+              name="externalId"
+              render={({ field, fieldState }) => (
+                <TextInput
+                  label="External ID"
+                  description="An identifier for your own systems."
+                  error={fieldState.error?.message}
+                  data-testid="field-form-externalId"
+                  placeholder="Optional external ID"
+                  maxLength={FIELD_EXTERNAL_ID_MAX_LENGTH}
+                  {...field}
+                />
+              )}
+            />
+          </fieldset>
+        </form>
+      </Collapse>
+    </div>
   );
 };

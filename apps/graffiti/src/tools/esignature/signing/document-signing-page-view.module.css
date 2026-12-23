@@ -50,7 +50,7 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: var(--gravity-section-gap);
+    gap: var(--graffiti-section-gap);
     padding: 16px 0 12px;
     overflow: hidden auto;
   }

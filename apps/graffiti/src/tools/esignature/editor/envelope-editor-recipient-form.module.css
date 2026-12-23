@@ -1,15 +1,12 @@
 @layer app {
   .card {
-    border: 1px solid var(--mantine-color-default-border);
+    padding: var(--graffiti-card-padding);
   }
 
   .header {
-    flex-direction: row;
+    display: flex;
     justify-content: space-between;
-  }
-
-  .description {
-    margin-top: 0.375rem;
+    margin-bottom: var(--graffiti-card-padding);
   }
 
   .actions {
@@ -28,10 +25,6 @@
     margin-left: -0.25rem;
   }
 
-  .limitAlert {
-    margin-bottom: 1rem;
-  }
-
   .options {
     display: flex;
     flex-direction: column;
@@ -41,41 +34,6 @@
     padding: 1rem;
     border-radius: var(--mantine-radius-md);
     background-color: color-mix(in srgb, var(--mantine-color-default-hover) 50%, transparent);
-  }
-
-  .options[data-hidden] {
-    display: none;
-  }
-
-  .checkRow {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .checkLabel {
-    font-size: var(--mantine-font-size-sm);
-    line-height: 1;
-  }
-
-  .labelGroup {
-    display: flex;
-    align-items: center;
-    font-size: var(--mantine-font-size-sm);
-    line-height: 1;
-  }
-
-  .help {
-    display: inline-flex;
-    margin-left: 0.25rem;
-    color: var(--mantine-color-dimmed);
-    cursor: help;
-  }
-
-  .helpTooltip {
-    max-width: 20rem;
-    padding: 1rem;
   }
 
   .error {

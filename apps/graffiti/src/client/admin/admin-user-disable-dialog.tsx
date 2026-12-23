@@ -1,18 +1,10 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import { Input } from "@graffiti/ui/primitives/input";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Notice } from "@graffiti/ui/Notice";
+import { SettingsRow } from "@graffiti/ui/SettingsRow";
+import { Button, Stack, TextInput } from "@mantine/core";
+import { ProhibitIcon } from "@phosphor-icons/react";
 import { useState, useTransition } from "react";
 import { useFateClient } from "react-fate";
 import { match } from "ts-pattern";
@@ -20,6 +12,7 @@ import { match } from "ts-pattern";
 import { AdminUserView } from "~/client/admin/users-views";
 import type { TAdminUser } from "~/client/admin/users-views";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 import { parsePendingSignatures } from "~/tools/esignature/documents/pending-signatures";
 
 import classes from "../ui/dialogs.module.css";
@@ -35,6 +28,7 @@ export const AdminUserDisableDialog = ({
 }: AdminUserDisableDialogProps) => {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
 
   const pendingSignatures = parsePendingSignatures(userToDisable.pendingSignatures);
 
@@ -69,56 +63,72 @@ export const AdminUserDisableDialog = ({
     }
   };
 
+  const changeOpen = (value: boolean) => {
+    setIsOpen(value);
+    setError(null);
+  };
+
   return (
     <div className={className}>
       <SettingsRow
         tone="danger"
         label="Disable Account"
         actions={
-          <Dialog onOpenChange={() => setError(null)}>
-            <DialogTrigger asChild>
-              <Button variant="destructive">Disable Account</Button>
+          <>
+            <DialogTrigger onOpen={() => changeOpen(true)}>
+              <Button color="red">Disable Account</Button>
             </DialogTrigger>
-            <DialogContent>
-              <DialogHeader className={classes.headerLoose}>
-                <DialogTitle>Disable Account</DialogTitle>
-                <Notice tone="danger" className={classes.dangerSelection}>
-                  Their drafts and documents still out for signing go to the owner, and stay with
-                  the owner if you enable the account again.
-                </Notice>
-                {pendingSignatures.length > 0 && (
-                  <Notice tone="warning">
-                    {pendingSignatures.length === 1
-                      ? "1 document is waiting for their signature"
-                      : `${pendingSignatures.length} documents are waiting for their signature`}
-                    . Once the account is off, open each one and put someone else in their place.
+            <Dialog
+              opened={isOpen}
+              onClose={() => changeOpen(false)}
+              icon={ProhibitIcon}
+              title="Disable Account"
+              error={error}
+              footer={
+                <>
+                  <Button variant="default" onClick={() => changeOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button
+                    color="red"
+                    onClick={() => startTransition(onDisableAccount)}
+                    loading={isDisablingUser}
+                    disabled={email !== userToDisable.email}
+                  >
+                    Disable account
+                  </Button>
+                </>
+              }
+            >
+              <FormSection>
+                <Stack gap="md">
+                  <Notice tone="danger" className={classes.dangerSelection}>
+                    Their drafts and documents still out for signing go to the owner, and stay with
+                    the owner if you enable the account again.
                   </Notice>
-                )}
-              </DialogHeader>
-              <div>
-                <DialogDescription>
-                  To confirm, please enter the accounts email address <br />({userToDisable.email}
-                  ).
-                </DialogDescription>
-                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-              </div>
-              <DialogFooter>
-                {error && (
-                  <div className={classes.grow}>
-                    <ControlNote>{error}</ControlNote>
-                  </div>
-                )}
-
-                <Button
-                  onClick={() => startTransition(onDisableAccount)}
-                  loading={isDisablingUser}
-                  disabled={email !== userToDisable.email}
-                >
-                  Disable account
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+                  {pendingSignatures.length > 0 && (
+                    <Notice tone="warning">
+                      {pendingSignatures.length === 1
+                        ? "1 document is waiting for their signature"
+                        : `${pendingSignatures.length} documents are waiting for their signature`}
+                      . Once the account is off, open each one and put someone else in their place.
+                    </Notice>
+                  )}
+                  <TextInput
+                    type="email"
+                    label={
+                      <>
+                        To confirm, please enter the accounts email address <br />(
+                        {userToDisable.email}).
+                      </>
+                    }
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                  />
+                </Stack>
+              </FormSection>
+            </Dialog>
+          </>
         }
         description={
           <>

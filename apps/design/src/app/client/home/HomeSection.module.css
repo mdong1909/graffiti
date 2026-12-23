@@ -1,0 +1,4 @@
+/* A homepage panel's card, padded: what's in it sits the theme's card padding from its edge. */
+.padded {
+  padding: var(--graffiti-card-padding);
+}

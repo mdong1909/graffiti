@@ -1,12 +1,7 @@
 @layer app {
-  .scroller {
-    max-height: 24rem;
-    margin: 0 -0.75rem;
-    padding: 0 0.75rem;
-    overflow-y: auto;
-  }
-
   .list {
+    max-height: 24rem;
+    overflow-y: auto;
     border: 1px solid var(--mantine-color-default-border);
     border-radius: var(--mantine-radius-lg);
   }

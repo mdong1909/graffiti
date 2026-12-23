@@ -1,0 +1,153 @@
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 100%;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.text strong {
+  font-weight: 500;
+  color: var(--mantine-color-text);
+}
+
+.target {
+  color: var(--mantine-color-text);
+}
+
+.link {
+  text-decoration: none;
+}
+
+/* A line with a folded burst: what it's about is cut short, never its count. */
+.folds {
+  display: flex;
+  gap: 4px;
+}
+
+.clip {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/*
+ * A folded burst's "and 3 more": still the line's meta text, with a caret. Its hit area covers
+ * the whole line, so anywhere off the line's links opens it.
+ */
+.more {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  user-select: none;
+}
+
+.more::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.caret {
+  transition: rotate var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.caret[data-open] {
+  rotate: 180deg;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+/*
+ * Who: their photo and name, one link. It keeps its width while the rest of the line is cut
+ * short, up to a point, and sits a space's width from the verb rather than the line's gap.
+ */
+.line .who {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 45%;
+  margin-inline-end: -4px;
+  text-decoration: none;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.line .who:hover .name {
+  text-decoration: underline;
+}
+
+/*
+ * Reactions sit right after the text, whatever the markup's order, so the count and the time
+ * line up down a list whether or not a line has reactions, and an empty row's add button floats
+ * over the end of the text rather than over them.
+ */
+.reactions {
+  flex-shrink: 0;
+}
+
+.text ~ :not(.reactions) {
+  order: 1;
+}
+
+/* Nobody has reacted yet: no gap for a row that takes no room (its add button shows on hover). */
+.reactions:empty,
+.reactions:has(> [data-empty]) {
+  margin-inline-start: -8px;
+}
+
+/* On one line their photo is a part of the row itself. */
+.face {
+  display: contents;
+}
+
+/*
+ * In a row with room for all of it, the sentence is read whole: who, what, and what to run on as
+ * text, at the row's size, and wrap wherever a line ends, a long name's included.
+ */
+.line[data-sentence-only],
+.line[data-sentence-only] .who {
+  display: inline;
+  font-size: inherit;
+}
+
+.line[data-sentence-only] .who {
+  margin-inline-end: 0.3em;
+}
+
+.line[data-sentence-only] .face {
+  display: inline-block;
+  margin-inline-end: 8px;
+  line-height: 0;
+  vertical-align: middle;
+}
+
+.line[data-sentence-only] :is(.name, .text) {
+  overflow: visible;
+  white-space: normal;
+}

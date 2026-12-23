@@ -1,12 +1,12 @@
 import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import { useSession } from "@graffiti/ui/providers/session";
+import { Button } from "@mantine/core";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Link, useRouter } from "@void/react";
+import { clsx } from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
 import type { HTMLAttributes } from "react";
 
+import { useSession } from "~/client/auth/session";
 import { toHref } from "~/client/url/href";
 import { getToolForPath, getVisibleTools } from "~/tools/registry";
 
@@ -35,7 +35,7 @@ export const AppNavDesktop = ({
   const activeTool = getToolForPath(router.path);
 
   return (
-    <div className={cn(classes.root, className)} {...props}>
+    <div className={clsx(classes.root, className)} {...props}>
       <div>
         <AnimatePresence>
           {tools.length > 0 && (
@@ -61,7 +61,7 @@ export const AppNavDesktop = ({
       </div>
 
       <Button
-        variant="outline"
+        variant="default"
         className={classes.search}
         onClick={() => setIsCommandMenuOpen(true)}
       >

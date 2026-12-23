@@ -5,17 +5,18 @@ import {
   EnvelopeType,
   SigningStatus,
 } from "@graffiti/shared/records/enums.ts";
-import { DocumentMetaSchema } from "@graffiti/shared/records/rows.ts";
-import { EnvelopeItemSchema } from "@graffiti/shared/records/rows.ts";
-import { EnvelopeSchema } from "@graffiti/shared/records/rows.ts";
-import { SignatureSchema } from "@graffiti/shared/records/rows.ts";
-import { TeamSchema } from "@graffiti/shared/records/rows.ts";
-import { UserSchema } from "@graffiti/shared/records/rows.ts";
+import {
+  DocumentMetaSchema,
+  EnvelopeItemSchema,
+  EnvelopeSchema,
+  SignatureSchema,
+  TeamSchema,
+  UserSchema,
+} from "@graffiti/shared/records/rows.ts";
 import { ZEnvelopeContentSchema } from "@graffiti/shared/types/envelope-content.ts";
 import { ZFieldSchema } from "@graffiti/shared/types/field.ts";
 import { ZRecipientLiteSchema } from "@graffiti/shared/types/recipient.ts";
-import { ZSignatureLevelSchema } from "@graffiti/shared/types/signature-level.ts";
-import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
+import { ZSignatureLevelSchema, isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import {
   getNextDictatableRecipient,

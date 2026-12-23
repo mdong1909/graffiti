@@ -1,0 +1,41 @@
+/*
+ * A card picked from a gallery: Add panel's tiles and the starting-homepage presets share it, so
+ * picking looks the same in both. One that can be picked (`data-pickable`) lifts when pointed at,
+ * and the picked one (`data-selected`) takes the theme's selected ring in the page's accent.
+ */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--graffiti-card-padding);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-6));
+  transition:
+    box-shadow var(--graffiti-duration-fast) var(--graffiti-ease),
+    translate var(--graffiti-duration-fast) var(--graffiti-ease-settle);
+}
+
+.card[data-pickable] {
+  cursor: pointer;
+}
+
+.card[data-pickable]:hover {
+  translate: 0 -1px;
+  box-shadow: var(--mantine-shadow-sm);
+}
+
+.card[data-selected] {
+  border-color: transparent;
+  box-shadow: var(--graffiti-ring-selected);
+}
+
+.card[data-pickable][data-selected]:hover {
+  box-shadow: var(--graffiti-ring-selected), var(--mantine-shadow-sm);
+}
+
+/* The check beside a picked card's name. */
+.check {
+  color: var(--graffiti-color-selected);
+}

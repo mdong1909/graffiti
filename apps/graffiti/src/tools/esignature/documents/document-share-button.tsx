@@ -1,38 +1,36 @@
+import { useFlash } from "@graffiti/client/hooks/use-flash.ts";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { generateTwitterIntent } from "@graffiti/shared/generate-twitter-intent.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import { useFlash } from "@graffiti/ui/primitives/use-flash";
-import { Box } from "@mantine/core";
-import { CheckIcon, CopyIcon, SparkleIcon, XLogoIcon } from "@phosphor-icons/react";
-import type React from "react";
-import type { HTMLAttributes } from "react";
-import { useState } from "react";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Box, Button } from "@mantine/core";
+import { useUncontrolled } from "@mantine/hooks";
+import { CheckIcon, CopyIcon, LinkIcon, SparkleIcon, XLogoIcon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
+import { useEffect, useState } from "react";
+
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import { useCopyShareLink, useCreateShareLink } from "./use-copy-share-link";
 
 import classes from "./document-share-button.module.css";
 
-export type DocumentShareButtonProps = HTMLAttributes<HTMLButtonElement> & {
+export type DocumentShareButtonProps = {
   token?: string;
   envelopeId: string;
-  trigger?: (_props: { loading: boolean; disabled: boolean }) => React.ReactNode;
+  /** Opens it from outside, such as a menu, in place of its own button. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
+
+const SHARE_LINK_ERROR = "The sharing link could not be created at this time. Please try again.";
 
 export const DocumentShareButton = ({
   token,
   envelopeId,
-  className,
-  trigger,
+  open,
+  onOpenChange,
 }: DocumentShareButtonProps) => {
   const copied = useFlash();
   const [copyError, setCopyError] = useState<string | null>(null);
@@ -42,45 +40,42 @@ export const DocumentShareButton = ({
       setCopyError(null);
       copied.flash();
     },
-    onError: () =>
-      setCopyError("The sharing link could not be created at this time. Please try again."),
+    onError: () => setCopyError(SHARE_LINK_ERROR),
   });
 
   const createShareLink = useCreateShareLink();
 
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useUncontrolled({
+    value: open,
+    defaultValue: false,
+    onChange: onOpenChange,
+  });
 
   const [shareLink, setShareLink] = useState<{ slug: string } | null>(null);
-  const [isCreatingOrGettingShareLink, setIsCreatingOrGettingShareLink] = useState(false);
 
   const createOrGetShareLink = async (target: { token?: string; envelopeId: string }) => {
-    setIsCreatingOrGettingShareLink(true);
+    const result = await createShareLink(target);
 
-    try {
-      const result = await createShareLink(target);
+    setShareLink(result);
 
-      setShareLink(result);
-
-      return result;
-    } finally {
-      setIsCreatingOrGettingShareLink(false);
-    }
+    return result;
   };
 
-  const isLoading = isCreatingOrGettingShareLink || isCopyingShareLink;
+  const isLoading = isCopyingShareLink || (isOpen && !shareLink && !copyError);
 
-  const onOpenChange = (nextOpen: boolean) => {
-    if (nextOpen) {
-      setCopyError(null);
-
-      void createOrGetShareLink({
-        token,
-        envelopeId,
-      });
-    }
-
-    setIsOpen(nextOpen);
+  const close = () => {
+    setCopyError(null);
+    setIsOpen(false);
   };
+
+  // However it opens, from its button or a menu, it starts from a fresh link.
+  useEffect(() => {
+    if (isOpen) {
+      createShareLink({ token, envelopeId })
+        .then(setShareLink)
+        .catch(() => setCopyError(SHARE_LINK_ERROR));
+    }
+  }, [isOpen]);
 
   const onCopyClick = async () => {
     if (shareLink) {
@@ -119,84 +114,74 @@ export const DocumentShareButton = ({
       "_blank",
     );
 
-    setIsOpen(false);
+    close();
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogTrigger onClick={(e) => e.stopPropagation()} asChild>
-        {trigger?.({
-          disabled: !envelopeId,
-          loading: isLoading,
-        }) || (
-          <Button
-            variant="outline"
-            disabled={!token || !envelopeId}
-            className={cn(classes.trigger, className)}
-            loading={isLoading}
-          >
-            {!isLoading && <SparkleIcon size={20} className={classes.icon} />}
+    <>
+      {open === undefined && (
+        <DialogTrigger onOpen={() => setIsOpen(true)}>
+          <Button size="xs" variant="default" disabled={!token || !envelopeId} loading={isLoading}>
+            <SparkleIcon size={14} />
             Share
           </Button>
-        )}
-      </DialogTrigger>
+        </DialogTrigger>
+      )}
 
-      <DialogContent position="end">
-        <DialogHeader>
-          <DialogTitle className={classes.title}>Share your signing experience!</DialogTitle>
-
-          <DialogDescription className={classes.description}>
-            Rest assured, your document is strictly confidential and will never be shared. Only your
-            signing experience will be highlighted. Share your personalized signing card to showcase
-            your signature!
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className={classes.body}>
-          <div className={classes.preview}>
-            I just {token ? "signed" : "sent"} a document in style with{" "}
-            <span className={classes.highlight}>@documenso</span>. Check it out!
-            <span className={classes.spacer} />
-            <span
-              className={cn(classes.highlight, classes.link)}
-              data-loading={!shareLink?.slug || undefined}
-            >
-              {getAppUrl()}/share/{shareLink?.slug || "..."}
-            </span>
-            <div className={classes.image} data-loading={!shareLink?.slug || undefined}>
-              {shareLink?.slug && (
-                <img
-                  src={`${getAppUrl()}/share/${shareLink.slug}/opengraph`}
-                  alt="sharing link"
-                  className={classes.imageContent}
-                />
-              )}
+      <Dialog
+        opened={isOpen}
+        onClose={close}
+        icon={LinkIcon}
+        title="Share your signing experience!"
+        description="Rest assured, your document is strictly confidential and will never be shared. Only your signing experience will be highlighted. Share your personalized signing card to showcase your signature!"
+      >
+        <FormSection>
+          <div className={classes.body}>
+            <div className={classes.preview}>
+              I just {token ? "signed" : "sent"} a document in style with{" "}
+              <span className={classes.highlight}>@documenso</span>. Check it out!
+              <span className={classes.spacer} />
+              <span
+                className={clsx(classes.highlight, classes.link)}
+                data-loading={!shareLink?.slug || undefined}
+              >
+                {getAppUrl()}/share/{shareLink?.slug || "..."}
+              </span>
+              <div className={classes.image} data-loading={!shareLink?.slug || undefined}>
+                {shareLink?.slug && (
+                  <img
+                    src={`${getAppUrl()}/share/${shareLink.slug}/opengraph`}
+                    alt="sharing link"
+                    className={classes.imageContent}
+                  />
+                )}
+              </div>
             </div>
+
+            <div className={classes.actions}>
+              <Button variant="default" className={classes.action} onClick={onTweetClick}>
+                <XLogoIcon size={16} className={classes.actionIcon} />
+                Tweet
+              </Button>
+
+              <Button variant="default" className={classes.action} onClick={onCopyClick}>
+                {copied.isOn ? (
+                  <CheckIcon size={16} className={classes.actionIcon} />
+                ) : (
+                  <CopyIcon size={16} className={classes.actionIcon} />
+                )}
+                {copied.isOn ? "Copied" : "Copy Link"}
+              </Button>
+            </div>
+
+            {copyError && (
+              <Box mt="xs">
+                <ControlNote>{copyError}</ControlNote>
+              </Box>
+            )}
           </div>
-
-          <div className={classes.actions}>
-            <Button variant="outline" className={classes.action} onClick={onTweetClick}>
-              <XLogoIcon size={16} className={classes.actionIcon} />
-              Tweet
-            </Button>
-
-            <Button variant="outline" className={classes.action} onClick={onCopyClick}>
-              {copied.isOn ? (
-                <CheckIcon size={16} className={classes.actionIcon} />
-              ) : (
-                <CopyIcon size={16} className={classes.actionIcon} />
-              )}
-              {copied.isOn ? "Copied" : "Copy Link"}
-            </Button>
-          </div>
-
-          {copyError && (
-            <Box mt="xs">
-              <ControlNote>{copyError}</ControlNote>
-            </Box>
-          )}
-        </div>
-      </DialogContent>
-    </Dialog>
+        </FormSection>
+      </Dialog>
+    </>
   );
 };

@@ -1,23 +1,14 @@
+import { useFlash } from "@graffiti/client/hooks/use-flash.ts";
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { ZUpdateUserRequestSchema } from "@graffiti/shared/types/admin/user.ts";
-import { Badge } from "@graffiti/ui/primitives/badge";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import { EntityPage } from "@graffiti/ui/primitives/entity-page";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import { Mark } from "@graffiti/ui/primitives/mark";
-import { Section } from "@graffiti/ui/primitives/section";
-import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { EntityPage } from "@graffiti/shell/layouts/EntityPage.tsx";
+import { Badge } from "@graffiti/ui/Badge";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Mark } from "@graffiti/ui/Mark";
+import { PageFact } from "@graffiti/ui/PageFact";
+import { Section } from "@graffiti/ui/Section";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Group, Stack } from "@mantine/core";
+import { Button, Group, Stack, TextInput } from "@mantine/core";
 import {
   CheckIcon,
   EnvelopeSimpleIcon,
@@ -29,7 +20,7 @@ import {
 import { Link } from "@void/react";
 import { Suspense } from "react";
 import { useFateClient, useView } from "react-fate";
-import { useForm } from "react-hook-form";
+import { Controller, FormProvider, useForm } from "react-hook-form";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 import type { z } from "zod";
@@ -82,8 +73,8 @@ const UserPageContent = ({ userId, mode }: { userId: number; mode: FatePageMode 
           },
         }}
         primaryButton={
-          <Button asChild>
-            <Link href={`/admin/users`}>Go back</Link>
+          <Button component={Link} href={`/admin/users`}>
+            Go back
           </Button>
         }
         secondaryButton={null}
@@ -126,101 +117,105 @@ const AdminUserPage = ({ user }: { user: TAdminUser & { emailVerified: boolean }
   };
 
   return (
-    <EntityPage
-      mark={<Mark size="lg" color={user.banned ? "gray" : "blue"} icon={UserIcon} />}
-      title={user.name || user.email}
-      handle={user.name ? user.email : undefined}
-      badge={
-        (user.role || user.banned) && (
-          <>
-            {user.role && <Badge variant="secondary">{TEAM_MEMBER_ROLE_MAP[user.role]}</Badge>}
-            {user.banned && <Badge variant="destructive">Disabled</Badge>}
-          </>
-        )
-      }
-      facts={[
-        [
-          {
-            label: "User ID",
-            icon: HashIcon,
-            value: user.id,
-          },
-          {
-            label: "Role",
-            icon: ShieldIcon,
-            value: user.role ? TEAM_MEMBER_ROLE_MAP[user.role] : "None",
-          },
-        ],
-        [
-          {
-            label: "Email verified",
-            icon: EnvelopeSimpleIcon,
-            value: user.emailVerified ? "Yes" : "No",
-          },
-          {
-            label: "Two-factor",
-            icon: LockKeyIcon,
-            value: user.twoFactorEnabled ? "On" : "Off",
-          },
-        ],
-      ]}
-    >
-      {user.banned && (
-        <LeftSignersNotice signatures={parsePendingSignatures(user.pendingSignatures)} />
-      )}
-
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)}>
-          <Stack
-            component="fieldset"
-            w="100%"
-            gap="var(--gravity-section-gap)"
-            className={classes.fieldset}
-          >
-            <Section title="Details">
-              <Stack gap="md">
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Name</FormLabel>
-                      <FormControl>
-                        <Input type="text" {...field} value={field.value ?? ""} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </Stack>
-            </Section>
-
-            <Group gap="sm" wrap="nowrap">
-              <Button type="submit" loading={form.formState.isSubmitting}>
-                {saved.isOn && <CheckIcon size={16} className={classes.buttonIcon} />}
-                {saved.isOn ? "Saved" : "Update user"}
-              </Button>
-
-              <ControlNote>{form.formState.errors.root?.message}</ControlNote>
-            </Group>
-          </Stack>
-        </form>
-      </Form>
-
-      <Section title="Teams" description="Teams that this user is a member of and their roles.">
-        <Suspense fallback={<AdminUserTeamsTableSkeleton />}>
-          <AdminUserTeamsTable userId={user.id} />
-        </Suspense>
-      </Section>
-
-      <Section title="Account" card>
-        {user.twoFactorEnabled && <AdminUserResetTwoFactorDialog user={user} />}
-        {user.banned ? (
-          <AdminUserEnableDialog userToEnable={user} />
-        ) : (
-          <AdminUserDisableDialog userToDisable={user} />
+    <div className={classes.entityPage}>
+      <EntityPage
+        mark={<Mark size="lg" color={user.banned ? "gray" : "blue"} icon={UserIcon} />}
+        title={user.name || user.email}
+        handle={user.name ? user.email : undefined}
+        badge={
+          (user.role || user.banned) && (
+            <>
+              {user.role && <Badge tone="info">{TEAM_MEMBER_ROLE_MAP[user.role]}</Badge>}
+              {user.banned && <Badge tone="danger">Disabled</Badge>}
+            </>
+          )
+        }
+        facts={[
+          [
+            {
+              label: "User ID",
+              value: <PageFact icon={HashIcon}>{user.id}</PageFact>,
+            },
+            {
+              label: "Role",
+              value: (
+                <PageFact icon={ShieldIcon}>
+                  {user.role ? TEAM_MEMBER_ROLE_MAP[user.role] : "None"}
+                </PageFact>
+              ),
+            },
+          ],
+          [
+            {
+              label: "Email verified",
+              value: (
+                <PageFact icon={EnvelopeSimpleIcon}>{user.emailVerified ? "Yes" : "No"}</PageFact>
+              ),
+            },
+            {
+              label: "Two-factor",
+              value: <PageFact icon={LockKeyIcon}>{user.twoFactorEnabled ? "On" : "Off"}</PageFact>,
+            },
+          ],
+        ]}
+      >
+        {user.banned && (
+          <LeftSignersNotice signatures={parsePendingSignatures(user.pendingSignatures)} />
         )}
-      </Section>
-    </EntityPage>
+
+        <FormProvider {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <Stack
+              component="fieldset"
+              w="100%"
+              gap="var(--graffiti-section-gap)"
+              className={classes.fieldset}
+            >
+              <Section title="Details">
+                <Stack gap="md">
+                  <Controller
+                    control={form.control}
+                    name="name"
+                    render={({ field, fieldState }) => (
+                      <TextInput
+                        label="Name"
+                        error={fieldState.error?.message}
+                        type="text"
+                        {...field}
+                        value={field.value ?? ""}
+                      />
+                    )}
+                  />
+                </Stack>
+              </Section>
+
+              <Group gap="sm" wrap="nowrap">
+                <Button type="submit" loading={form.formState.isSubmitting}>
+                  {saved.isOn && <CheckIcon size={16} className={classes.buttonIcon} />}
+                  {saved.isOn ? "Saved" : "Update user"}
+                </Button>
+
+                <ControlNote>{form.formState.errors.root?.message}</ControlNote>
+              </Group>
+            </Stack>
+          </form>
+        </FormProvider>
+
+        <Section title="Teams" description="Teams that this user is a member of and their roles.">
+          <Suspense fallback={<AdminUserTeamsTableSkeleton />}>
+            <AdminUserTeamsTable userId={user.id} />
+          </Suspense>
+        </Section>
+
+        <Section title="Account" card>
+          {user.twoFactorEnabled && <AdminUserResetTwoFactorDialog user={user} />}
+          {user.banned ? (
+            <AdminUserEnableDialog userToEnable={user} />
+          ) : (
+            <AdminUserDisableDialog userToDisable={user} />
+          )}
+        </Section>
+      </EntityPage>
+    </div>
   );
 };

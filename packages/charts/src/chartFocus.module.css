@@ -1,0 +1,7 @@
+/*
+ * The ring anything in a chart the keys reach draws when focused: the browser's own focus ring,
+ * just off its edge, as a chart draws it, rather than Mantine's thick ring in the primary color.
+ */
+.ring {
+  outline-offset: 2px;
+}

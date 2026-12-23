@@ -13,11 +13,8 @@ import {
   DEFAULT_CONTENT_VERTICAL_ALIGN,
   EnvelopeContentType,
 } from "@graffiti/shared/types/envelope-content-meta.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { ColorPicker } from "@graffiti/ui/primitives/color-picker";
-import { FormField } from "@graffiti/ui/primitives/form/form";
-import { Popover, PopoverContent, PopoverTrigger } from "@graffiti/ui/primitives/popover";
-import { Slider } from "@graffiti/ui/primitives/slider";
+import { Popover } from "@graffiti/ui/Popover";
+import { ColorPicker, Slider, Stack } from "@mantine/core";
 import {
   AlignBottomIcon,
   AlignCenterVerticalIcon,
@@ -29,7 +26,11 @@ import {
   TextAlignRightIcon,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
+import { Controller } from "react-hook-form";
 import { match } from "ts-pattern";
+
+import { ColorField } from "~/client/ui/color-field";
 
 import { ContentImageUploadDialog } from "../content-image-upload-dialog";
 import { useContentSettingsForm } from "../content-settings-form-provider";
@@ -92,7 +93,7 @@ const TextContentActions = () => {
 
   return (
     <>
-      <FormField
+      <Controller
         control={form.control}
         name="color"
         render={({ field }) => (
@@ -104,7 +105,7 @@ const TextContentActions = () => {
         )}
       />
 
-      <FormField
+      <Controller
         control={form.control}
         name="fontSize"
         render={({ field }) => (
@@ -115,7 +116,7 @@ const TextContentActions = () => {
         )}
       />
 
-      <FormField
+      <Controller
         control={form.control}
         name="textAlign"
         render={({ field }) => (
@@ -132,7 +133,7 @@ const TextContentActions = () => {
         )}
       />
 
-      <FormField
+      <Controller
         control={form.control}
         name="verticalAlign"
         render={({ field }) => (
@@ -157,7 +158,7 @@ const LineContentActions = () => {
 
   return (
     <>
-      <FormField
+      <Controller
         control={form.control}
         name="strokeColor"
         render={({ field }) => (
@@ -169,7 +170,7 @@ const LineContentActions = () => {
         )}
       />
 
-      <FormField
+      <Controller
         control={form.control}
         name="strokeWidth"
         render={({ field }) => (
@@ -188,7 +189,7 @@ const ShapeContentActions = () => {
 
   return (
     <>
-      <FormField
+      <Controller
         control={form.control}
         name="strokeColor"
         render={({ field }) => (
@@ -200,7 +201,7 @@ const ShapeContentActions = () => {
         )}
       />
 
-      <FormField
+      <Controller
         control={form.control}
         name="fillColor"
         render={({ field }) => (
@@ -213,7 +214,7 @@ const ShapeContentActions = () => {
         )}
       />
 
-      <FormField
+      <Controller
         control={form.control}
         name="strokeWidth"
         render={({ field }) => (
@@ -231,7 +232,7 @@ const HighlightContentActions = () => {
   const { form } = useContentSettingsForm<TContentHighlightFormSchema>();
 
   return (
-    <FormField
+    <Controller
       control={form.control}
       name="color"
       render={({ field }) => (
@@ -255,22 +256,30 @@ type ColorActionProps = {
   onChange: (color: string) => void;
 };
 
-const ColorAction = ({ title, value, defaultValue, onChange }: ColorActionProps) => {
-  return (
-    <ColorPicker
-      value={value ?? ""}
-      defaultValue={defaultValue}
-      onChange={onChange}
-      trigger={
-        <button type="button" title={title} className={classes.colorButton}>
-          <span className={classes.colorSwatch} style={{ backgroundColor: value ?? "transparent" }}>
-            {!value && <span className={classes.colorSwatchEmpty} />}
-          </span>
-        </button>
-      }
-    />
-  );
-};
+const ColorAction = ({ title, value, defaultValue = "#000000", onChange }: ColorActionProps) => (
+  <Popover label={title}>
+    <Popover.Target>
+      <button type="button" title={title} className={classes.colorButton}>
+        <span className={classes.colorSwatch} style={{ backgroundColor: value ?? "transparent" }}>
+          {!value && <span className={classes.colorSwatchEmpty} />}
+        </span>
+      </button>
+    </Popover.Target>
+
+    <Popover.Dropdown>
+      <Stack gap="sm">
+        <ColorPicker format="hex" value={value ?? defaultValue} onChange={onChange} />
+        <ColorField
+          aria-label={title}
+          withPicker={false}
+          withEyeDropper={false}
+          value={value ?? defaultValue}
+          onChange={onChange}
+        />
+      </Stack>
+    </Popover.Dropdown>
+  </Popover>
+);
 
 type FontSizeActionProps = {
   value: number;
@@ -279,30 +288,29 @@ type FontSizeActionProps = {
 
 const FontSizeAction = ({ value, onChange }: FontSizeActionProps) => {
   return (
-    <Popover>
-      <PopoverTrigger asChild>
+    <Popover label="Font size">
+      <Popover.Target>
         <button type="button" title="Font size" className={classes.actionButton}>
           <TextAaIcon size={14} />
         </button>
-      </PopoverTrigger>
+      </Popover.Target>
 
-      <PopoverContent
-        className={classes.sliderPopover}
-        onOpenAutoFocus={(event) => event.preventDefault()}
-      >
+      <Popover.Dropdown className={classes.sliderPopover}>
         <div className={classes.sliderHeader}>
           <span className={classes.sliderLabel}>Font size</span>
           <span className={classes.tabularNums}>{value}</span>
         </div>
 
         <Slider
-          value={[value]}
+          size="sm"
+          label={null}
+          value={value}
           min={CONTENT_MIN_FONT_SIZE}
           max={CONTENT_MAX_FONT_SIZE}
           step={1}
-          onValueChange={([fontSize]) => onChange(fontSize)}
+          onChange={(fontSize) => onChange(fontSize)}
         />
-      </PopoverContent>
+      </Popover.Dropdown>
     </Popover>
   );
 };
@@ -324,17 +332,14 @@ const ChoiceAction = <T extends string>({
   const CurrentIcon = current.icon;
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
+    <Popover label={title}>
+      <Popover.Target>
         <button type="button" title={title} className={classes.actionButton}>
           <CurrentIcon size={14} />
         </button>
-      </PopoverTrigger>
+      </Popover.Target>
 
-      <PopoverContent
-        className={classes.choicePopover}
-        onOpenAutoFocus={(event) => event.preventDefault()}
-      >
+      <Popover.Dropdown className={classes.choicePopover}>
         {options.map((option) => {
           const OptionIcon = option.icon;
 
@@ -351,7 +356,7 @@ const ChoiceAction = <T extends string>({
             </button>
           );
         })}
-      </PopoverContent>
+      </Popover.Dropdown>
     </Popover>
   );
 };
@@ -363,37 +368,36 @@ type StrokeWidthActionProps = {
 
 const StrokeWidthAction = ({ value, onChange }: StrokeWidthActionProps) => {
   return (
-    <Popover>
-      <PopoverTrigger asChild>
+    <Popover label="Thickness">
+      <Popover.Target>
         <button
           type="button"
           title="Thickness"
-          className={cn(classes.actionButton, classes.strokeButton)}
+          className={clsx(classes.actionButton, classes.strokeButton)}
         >
           <span
             className={classes.strokeSample}
             style={{ height: Math.max(1.5, Math.min(value, 6)) }}
           />
         </button>
-      </PopoverTrigger>
+      </Popover.Target>
 
-      <PopoverContent
-        className={classes.sliderPopover}
-        onOpenAutoFocus={(event) => event.preventDefault()}
-      >
+      <Popover.Dropdown className={classes.sliderPopover}>
         <div className={classes.sliderHeader}>
           <span className={classes.sliderLabel}>Thickness</span>
           <span className={classes.tabularNums}>{value}</span>
         </div>
 
         <Slider
-          value={[value]}
+          size="sm"
+          label={null}
+          value={value}
           min={CONTENT_MIN_STROKE_WIDTH}
           max={CONTENT_MAX_STROKE_WIDTH}
           step={0.5}
-          onValueChange={([width]) => onChange(width)}
+          onChange={(width) => onChange(width)}
         />
-      </PopoverContent>
+      </Popover.Dropdown>
     </Popover>
   );
 };

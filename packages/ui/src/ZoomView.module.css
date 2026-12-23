@@ -1,0 +1,100 @@
+/*
+ * A zoomable, pannable view of something drawn at its own size: a diagram now, code and images
+ * later. Chrome (the controls) isn't selectable; what's in the view is.
+ */
+
+.root {
+  position: relative;
+}
+
+.viewport {
+  position: relative;
+  overflow: hidden;
+  outline: none;
+  /* Inline, a vertical swipe still scrolls the page; sideways drags and pinches are the view's. */
+  touch-action: pan-y;
+}
+
+.viewport[data-fill] {
+  height: 100%;
+  touch-action: none;
+}
+
+.viewport[data-pannable] {
+  cursor: grab;
+}
+
+.viewport[data-dragging] {
+  cursor: grabbing;
+}
+
+.viewport[data-dragging] * {
+  user-select: none;
+}
+
+.viewport:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--mantine-primary-color-filled);
+}
+
+/* Before the view has measured itself (and on the server), the content sits where it will open:
+   centered when it fits, from the top left (inside the padding) when it doesn't. */
+.static {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: safe center;
+  align-items: safe center;
+  height: 100%;
+  overflow: hidden;
+}
+
+.content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.content[data-animate] {
+  transition: transform var(--graffiti-duration-base) var(--graffiti-ease-settle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content[data-animate] {
+    transition: none;
+  }
+}
+
+.controls {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-xs);
+  opacity: 0;
+  transition: opacity var(--graffiti-duration-fast) var(--graffiti-ease);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.root:hover > .controls,
+.root:focus-within > .controls {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .controls {
+    opacity: 1;
+  }
+}
+
+.percent {
+  min-width: 46px;
+  font-variant-numeric: tabular-nums;
+}

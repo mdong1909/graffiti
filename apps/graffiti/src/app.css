@@ -1,8 +1,8 @@
-/* Lowest first: the reset, gravity's words and Mantine, the primitives' modules, then the app's and
+/* Lowest first: the reset, the words and Mantine, a layer for shared modules, then the app's and
    components' modules, so a caller's class always beats the primitive it styles. */
 @layer reset, words, mantine, ui, app;
 
-@import "@graffiti/ui/styles/theme.css";
+@import "@graffiti/ui/theme/reset.css";
 
 /* Inter Variable Fonts */
 @font-face {
@@ -70,5 +70,19 @@
   --font-signature: "Caveat";
   --font-noto: "Noto Sans", "Noto Sans Korean", "Noto Sans Japanese", "Noto Sans Chinese";
   /* The app header's height, which sticky columns keep clear of. */
-  --gravity-header-height: 4rem;
+  --graffiti-header-height: 4rem;
+}
+
+@layer app {
+  /*
+   * A field's box, which embed CSS restyles by this class. The field renderer probes it and treats
+   * this background as "no custom CSS" (`FIELD_ROOT_CONTAINER_DEFAULT_BACKGROUND`), so keep the two
+   * in sync.
+   */
+  .field--FieldRootContainer {
+    border-radius: 2px;
+    background-color: rgb(255 255 255 / 0.9);
+    box-shadow: 0 0 0 2px rgb(229 231 235);
+    transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
 }

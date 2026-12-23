@@ -1,0 +1,47 @@
+.tile {
+  display: block;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.frame {
+  overflow: hidden;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  corner-shape: squircle;
+  aspect-ratio: 16 / 10;
+  background: var(--mantine-color-default-hover);
+
+  .tile[data-device="phone"] & {
+    aspect-ratio: 9 / 16;
+  }
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.caption {
+  user-select: none;
+}
+
+.tile[data-size="sm"][data-device="desktop"] {
+  width: 150px;
+}
+
+.tile[data-size="sm"][data-device="phone"] {
+  width: 64px;
+}
+
+.tile[data-size="lg"][data-device="desktop"] {
+  width: 340px;
+}
+
+.tile[data-size="lg"][data-device="phone"] {
+  width: 130px;
+}

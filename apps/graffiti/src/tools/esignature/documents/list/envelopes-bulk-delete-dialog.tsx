@@ -1,16 +1,10 @@
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import type { DialogProps } from "@graffiti/ui/primitives/dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@graffiti/ui/primitives/dialog";
-import { Notice } from "@graffiti/ui/primitives/notice";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Notice } from "@graffiti/ui/Notice";
+import { Button } from "@mantine/core";
+import { TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
 
@@ -28,7 +22,7 @@ export type EnvelopesBulkDeleteDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
-} & Omit<DialogProps, "children">;
+};
 
 export const EnvelopesBulkDeleteDialog = ({
   envelopeIds,
@@ -36,7 +30,6 @@ export const EnvelopesBulkDeleteDialog = ({
   open,
   onOpenChange,
   onSuccess,
-  ...props
 }: EnvelopesBulkDeleteDialogProps) => {
   const fate = useFateClient();
   const team = useCurrentTeam();
@@ -102,22 +95,60 @@ export const EnvelopesBulkDeleteDialog = ({
   });
 
   return (
-    <Dialog {...props} open={open} onOpenChange={setIsOpen}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{isDocument ? <>Delete Documents</> : <>Delete Templates</>}</DialogTitle>
+    <Dialog
+      opened={open}
+      onClose={() => setIsOpen(false)}
+      icon={TrashIcon}
+      title={isDocument ? <>Delete Documents</> : <>Delete Templates</>}
+      description={
+        isDocument
+          ? envelopeIds.length === 1
+            ? "You are about to delete the selected document."
+            : `You are about to delete ${envelopeIds.length} documents.`
+          : envelopeIds.length === 1
+            ? "You are about to delete the selected template."
+            : `You are about to delete ${envelopeIds.length} templates.`
+      }
+      error={error}
+      footer={
+        <>
+          {partialResult ? (
+            <>
+              <div className={classes.grow}>
+                <ControlNote tone="warning">{partialResult}</ControlNote>
+              </div>
 
-          <DialogDescription>
-            {isDocument
-              ? envelopeIds.length === 1
-                ? "You are about to delete the selected document."
-                : `You are about to delete ${envelopeIds.length} documents.`
-              : envelopeIds.length === 1
-                ? "You are about to delete the selected template."
-                : `You are about to delete ${envelopeIds.length} templates.`}
-          </DialogDescription>
-        </DialogHeader>
+              <Button type="button" variant="default" onClick={() => setIsOpen(false)}>
+                Close
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                type="button"
+                variant="default"
+                onClick={() => setIsOpen(false)}
+                disabled={isPending}
+              >
+                Cancel
+              </Button>
 
+              <Button
+                onClick={(e) => {
+                  e.preventDefault();
+                  void runBulkDelete();
+                }}
+                loading={isPending}
+                color="red"
+              >
+                Delete
+              </Button>
+            </>
+          )}
+        </>
+      }
+    >
+      <FormSection>
         <Notice tone="warning">
           <p>
             Please note that this action is <strong>irreversible</strong>.
@@ -142,49 +173,7 @@ export const EnvelopesBulkDeleteDialog = ({
             )}
           </ul>
         </Notice>
-
-        <DialogFooter>
-          {error && (
-            <div className={classes.grow}>
-              <ControlNote>{error}</ControlNote>
-            </div>
-          )}
-
-          {partialResult ? (
-            <>
-              <div className={classes.grow}>
-                <ControlNote tone="warning">{partialResult}</ControlNote>
-              </div>
-
-              <Button type="button" variant="secondary" onClick={() => setIsOpen(false)}>
-                Close
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => setIsOpen(false)}
-                disabled={isPending}
-              >
-                Cancel
-              </Button>
-
-              <Button
-                onClick={(e) => {
-                  e.preventDefault();
-                  void runBulkDelete();
-                }}
-                loading={isPending}
-                variant="destructive"
-              >
-                Delete
-              </Button>
-            </>
-          )}
-        </DialogFooter>
-      </DialogContent>
+      </FormSection>
     </Dialog>
   );
 };

@@ -7,23 +7,19 @@ import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { EnvelopeContentType } from "@graffiti/shared/types/envelope-content-meta.ts";
 import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
 import type { Size } from "@graffiti/shared/utils/geometry.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-} from "@graffiti/ui/primitives/dialog";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
-import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
-import { Loader } from "@mantine/core";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Button, Loader, Text } from "@mantine/core";
+import { ImageIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { createCallable } from "react-call";
 import { match } from "ts-pattern";
 
 import { useCurrentTeam } from "~/client/team/team-provider";
+import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
 
 import { uploadEnvelopeContentImage } from "../documents/envelope-files";
+import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 
 import classes from "./content-image-upload-dialog.module.css";
 
@@ -222,51 +218,62 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
           onChange={onFilePicked}
         />
 
-        <Dialog open={true} onOpenChange={(open) => !open && !isBusy && call.end()}>
-          <DialogContent
-            data-hidden={status === "picking" || undefined}
-            className={classes.content}
-            hideClose
-            onPointerDownOutside={(event) => isBusy && event.preventDefault()}
-            onEscapeKeyDown={(event) => isBusy && event.preventDefault()}
-          >
-            {match(status)
-              .with("picking", () => null) // Only show the overlay since the actual browser uploader should be shown.
-              .with("uploading", () => (
-                <div className={classes.uploading} data-testid="content-image-uploading">
-                  <Loader size={20} color="gray" />
-                  <DialogDescription>Uploading Image</DialogDescription>
-                </div>
-              ))
-              .with("invalid-image", () => (
-                <DialogDescription className={classes.error}>
-                  This image could not be read. Use a PNG, JPEG or WebP file.
-                </DialogDescription>
-              ))
-              .with("too-large", () => (
-                <DialogDescription className={classes.error}>
-                  This image is larger than {getContentImageUploadSizeLimit()} MB.
-                </DialogDescription>
-              ))
-              .with("failed", () => (
-                <DialogDescription className={classes.error}>
-                  The image could not be uploaded. Please try again.
-                </DialogDescription>
-              ))
-              .exhaustive()}
-
-            {!isBusy && (
-              <DialogFooter>
-                <Button type="button" variant="secondary" onClick={() => call.end()}>
-                  Close
+        <Dialog
+          opened
+          onClose={() => {
+            if (!isBusy) {
+              call.end();
+            }
+          }}
+          size="xs"
+          icon={ImageIcon}
+          title="Upload image"
+          footer={
+            !isBusy && (
+              <>
+                <Button type="button" variant="default" onClick={() => call.end()}>
+                  Cancel
                 </Button>
 
                 <Button type="button" onClick={reopenPicker}>
                   {status === "picking" ? "Choose image" : "Try again"}
                 </Button>
-              </DialogFooter>
-            )}
-          </DialogContent>
+              </>
+            )
+          }
+        >
+          <FormSection>
+            {match(status)
+              .with("picking", () => (
+                <Text size="sm" c="dimmed">
+                  Choose a PNG, JPEG or WebP file.
+                </Text>
+              ))
+              .with("uploading", () => (
+                <div className={classes.uploading} data-testid="content-image-uploading">
+                  <Loader size={20} color="gray" />
+                  <Text size="sm" c="dimmed">
+                    Uploading Image
+                  </Text>
+                </div>
+              ))
+              .with("invalid-image", () => (
+                <Text size="sm" c="red">
+                  This image could not be read. Use a PNG, JPEG or WebP file.
+                </Text>
+              ))
+              .with("too-large", () => (
+                <Text size="sm" c="red">
+                  This image is larger than {getContentImageUploadSizeLimit()} MB.
+                </Text>
+              ))
+              .with("failed", () => (
+                <Text size="sm" c="red">
+                  The image could not be uploaded. Please try again.
+                </Text>
+              ))
+              .exhaustive()}
+          </FormSection>
         </Dialog>
       </>
     );

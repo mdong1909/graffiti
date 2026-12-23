@@ -81,7 +81,7 @@ test.describe("document editor", () => {
     await expect(page.getByRole("heading", { name: "Send Document" })).toBeVisible();
 
     // Click Send.
-    await page.getByRole("button", { name: "Send" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Send", exact: true }).click();
 
     // Sending opens the document's page.
     await expect(page).toHaveURL((url) =>
@@ -121,7 +121,7 @@ test.describe("document editor", () => {
     await expect(page.getByRole("button", { name: "Send", exact: true })).not.toBeVisible();
 
     // Close the dialog.
-    await page.getByRole("button", { name: "Close" }).click();
+    await page.keyboard.press("Escape");
 
     // The dialog should be closed.
     await expect(
@@ -148,7 +148,7 @@ test.describe("document editor", () => {
     await expect(page.getByText(recipientEmail)).toBeVisible();
 
     // Select the recipient checkbox.
-    await page.getByRole("checkbox").first().click();
+    await page.getByRole("dialog").getByRole("checkbox").first().click();
 
     // Click "Send reminder".
     await page.getByRole("button", { name: "Send reminder" }).click();
@@ -180,7 +180,7 @@ test.describe("document editor", () => {
     await expect(page.getByRole("heading", { name: "Duplicate Document" })).toBeVisible();
 
     // Click "Duplicate".
-    await page.getByRole("button", { name: "Duplicate" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Duplicate", exact: true }).click();
 
     // The page should have navigated to the new document's edit page.
     await expect(page).toHaveURL(
@@ -225,7 +225,7 @@ test.describe("document editor", () => {
     await expect(page.getByLabel("Include Fields")).toBeDisabled();
 
     // Duplicate.
-    await page.getByRole("button", { name: "Duplicate" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Duplicate", exact: true }).click();
     await expect(page).toHaveURL(
       (url) => url.pathname.endsWith("/edit") && !url.pathname.includes(document.id),
     );
@@ -274,7 +274,7 @@ test.describe("document editor", () => {
     await page.getByLabel("Include Fields").click();
 
     // Duplicate.
-    await page.getByRole("button", { name: "Duplicate" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Duplicate", exact: true }).click();
     await expect(page).toHaveURL(
       (url) => url.pathname.endsWith("/edit") && !url.pathname.includes(document.id),
     );
@@ -322,7 +322,7 @@ test.describe("document editor", () => {
     await expect(page.getByRole("heading", { name: "Are you sure?" })).toBeVisible();
 
     // For DRAFT documents no confirmation input is needed, just click "Delete".
-    await page.getByRole("button", { name: "Delete" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
 
     // The page should navigate back to the documents list.
     await expect(page).toHaveURL("/esignature");

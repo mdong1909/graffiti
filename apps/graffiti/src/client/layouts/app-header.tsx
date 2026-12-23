@@ -1,6 +1,6 @@
-import { cn } from "@graffiti/ui/lib/utils";
 import { ListIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
+import { clsx } from "clsx";
 import { useEffect, useState } from "react";
 import type { HTMLAttributes } from "react";
 
@@ -34,7 +34,7 @@ export const Header = ({ className, fullWidth = false, ...props }: HeaderProps) 
 
   return (
     <header
-      className={cn(classes.header, className)}
+      className={clsx(classes.header, className)}
       data-bordered={scrollY > 5 || fullWidth}
       {...props}
     >

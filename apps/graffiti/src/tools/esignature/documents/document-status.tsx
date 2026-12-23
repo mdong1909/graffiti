@@ -1,9 +1,8 @@
 import type { DocumentStatus as DocumentStatusValue } from "@graffiti/shared/records/enums.ts";
 import type { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Badge } from "@graffiti/ui/primitives/badge";
-import type { BadgeProps } from "@graffiti/ui/primitives/badge";
-import type { MarkColor } from "@graffiti/ui/primitives/mark";
+import { Badge } from "@graffiti/ui/Badge";
+import type { BadgeTone } from "@graffiti/ui/Badge";
+import type { MarkColor } from "@graffiti/ui/Mark";
 import {
   CheckCircleIcon,
   ClockIcon,
@@ -13,6 +12,7 @@ import {
   XCircleIcon,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import type { HTMLAttributes } from "react";
 
 import classes from "./document-status.module.css";
@@ -79,7 +79,7 @@ export const DocumentStatus = ({
   const { label, icon: Icon } = FRIENDLY_STATUS_MAP[status];
 
   return (
-    <span className={cn(classes.root, className)} {...props}>
+    <span className={clsx(classes.root, className)} {...props}>
       {Icon && (
         <Icon size={16} className={classes.icon} data-status={inheritColor ? undefined : status} />
       )}
@@ -90,7 +90,7 @@ export const DocumentStatus = ({
 
 /** A document's status as a badge, in its status's tone. */
 export const DocumentStatusBadge = ({ status }: { status: DocumentStatusValue }) => (
-  <Badge variant={STATUS_BADGE_VARIANTS[status]}>{FRIENDLY_STATUS_MAP[status].label}</Badge>
+  <Badge tone={STATUS_BADGE_TONES[status]}>{FRIENDLY_STATUS_MAP[status].label}</Badge>
 );
 
 /** The tint of a document's mark, by its status. */
@@ -102,10 +102,10 @@ export const DOCUMENT_STATUS_MARK_COLORS: Record<DocumentStatusValue, MarkColor>
   CANCELLED: "gray",
 };
 
-const STATUS_BADGE_VARIANTS: Record<DocumentStatusValue, BadgeProps["variant"]> = {
+const STATUS_BADGE_TONES: Record<DocumentStatusValue, BadgeTone> = {
   DRAFT: "neutral",
-  PENDING: "secondary",
-  COMPLETED: "default",
-  REJECTED: "destructive",
+  PENDING: "info",
+  COMPLETED: "positive",
+  REJECTED: "danger",
   CANCELLED: "neutral",
 };

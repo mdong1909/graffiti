@@ -1,0 +1,17 @@
+/* Above the header and its menus, appearing as the page does. `Notice` draws the rest. */
+.banner {
+  position: relative;
+  z-index: 101;
+  animation: var(--graffiti-motion-appear);
+}
+
+.inlineLink {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 2px;
+}
+
+.inlineLink:hover {
+  text-decoration-color: currentColor;
+}

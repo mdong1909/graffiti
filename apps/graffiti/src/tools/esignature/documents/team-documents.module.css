@@ -23,11 +23,6 @@
     border: 2px solid light-dark(var(--mantine-color-white), var(--mantine-color-default-border));
   }
 
-  .teamAvatarFallback {
-    font-size: var(--mantine-font-size-xs);
-    color: var(--mantine-color-dimmed);
-  }
-
   .heading {
     margin: 0;
     font-size: 1.5rem;
@@ -104,10 +99,6 @@
 
   .dimmed {
     color: var(--mantine-color-dimmed);
-  }
-
-  .entityPage {
-    margin-top: 1.5rem;
   }
 
   .fileSelector {

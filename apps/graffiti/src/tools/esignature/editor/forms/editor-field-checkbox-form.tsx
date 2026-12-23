@@ -6,29 +6,13 @@ import {
 } from "@graffiti/shared/constants/advanced-field-settings.ts";
 import { DEFAULT_FIELD_FONT_SIZE, ZCheckboxFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import type { TCheckboxFieldMeta as CheckboxFieldMeta } from "@graffiti/shared/types/field-meta.ts";
-import { Checkbox } from "@graffiti/ui/primitives/checkbox";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@graffiti/ui/primitives/select";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
-import { Box, Group } from "@mantine/core";
+import { Notice } from "@graffiti/ui/Notice";
+import { Box, Checkbox, Group, Select, TextInput } from "@mantine/core";
 import { useEffect, useMemo } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
+
+import { useCurrentEnvelopeEditor } from "~/tools/esignature/editor/envelope-editor-provider";
 
 import { zodFormResolver } from "../zod-form-resolver";
 import {
@@ -190,103 +174,92 @@ export const EditorFieldCheckboxForm = ({
   }, [formValues, siblingValues]);
 
   return (
-    <Form {...form}>
+    <FormProvider {...form}>
       <form onSubmit={(e) => e.preventDefault()}>
         <fieldset className={classes.fieldset}>
           <EditorGenericFontSizeField formControl={form.control} />
 
-          <FormField
+          <Controller
             control={form.control}
             name="direction"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Direction</FormLabel>
-                <FormControl>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger data-testid="field-form-direction">
-                      <SelectValue placeholder="Select direction" />
-                    </SelectTrigger>
-                    <SelectContent position="popper">
-                      <SelectItem value="vertical">Vertical</SelectItem>
-                      <SelectItem value="horizontal">Horizontal</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              <Select
+                label="Direction"
+                error={fieldState.error?.message}
+                allowDeselect={false}
+                data={[
+                  { value: "vertical", label: "Vertical" },
+                  { value: "horizontal", label: "Horizontal" },
+                ]}
+                value={field.value}
+                onChange={field.onChange}
+                data-testid="field-form-direction"
+                placeholder="Select direction"
+              />
             )}
           />
 
           <Group gap="md" wrap="nowrap" align="flex-end">
             <Box flex={2} miw={0}>
-              <FormField
+              <Controller
                 control={form.control}
                 name="validationRule"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Validation</FormLabel>
-                    <FormControl>
-                      <Select {...field} onValueChange={field.onChange}>
-                        <SelectTrigger data-testid="field-form-validationRule">
-                          <SelectValue placeholder="Select at least" />
-                        </SelectTrigger>
-                        <SelectContent position="popper">
-                          {checkboxValidationRules.map((item, index) => (
-                            <SelectItem key={index} value={item}>
-                              {item}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                render={({ field, fieldState }) => (
+                  <Select
+                    label="Validation"
+                    error={fieldState.error?.message}
+                    allowDeselect={false}
+                    data={checkboxValidationRules.map((item, index) => ({
+                      value: item,
+                      label: String(item),
+                    }))}
+                    {...field}
+                    onChange={field.onChange}
+                    data-testid="field-form-validationRule"
+                    placeholder="Select at least"
+                  />
                 )}
               />
             </Box>
             <Box flex={1} miw={0}>
-              <FormField
+              <Controller
                 control={form.control}
                 name="validationLength"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormControl>
-                      <Select
-                        value={field.value ? String(field.value) : ""}
-                        onValueChange={(value) => {
-                          const validationNumber = Number(value);
+                render={({ field, fieldState }) => (
+                  <Select
+                    error={fieldState.error?.message}
+                    allowDeselect={false}
+                    data={checkboxValidationLength.map((item, index) => ({
+                      value: String(item),
+                      label: String(item),
+                    }))}
+                    value={field.value ? String(field.value) : ""}
+                    onChange={(value) => {
+                      if (value === null) {
+                        return;
+                      }
 
-                          const currentValues = formValues.values || [];
+                      const validationNumber = Number(value);
 
-                          const minimumNumberOfValuesRequired =
-                            validationNumber - currentValues.length - siblingValues.length;
+                      const currentValues = formValues.values || [];
 
-                          if (!formValues.validationRule) {
-                            form.setValue("validationRule", checkboxValidationRules[0]);
-                          }
+                      const minimumNumberOfValuesRequired =
+                        validationNumber - currentValues.length - siblingValues.length;
 
-                          if (minimumNumberOfValuesRequired > 0) {
-                            addValue(minimumNumberOfValuesRequired);
-                          }
+                      if (!formValues.validationRule) {
+                        form.setValue("validationRule", checkboxValidationRules[0]);
+                      }
 
-                          field.onChange(validationNumber);
-                          void form.trigger();
-                        }}
-                      >
-                        <SelectTrigger data-testid="field-form-validationLength">
-                          <SelectValue placeholder="Pick a number" />
-                        </SelectTrigger>
-                        <SelectContent position="popper">
-                          {checkboxValidationLength.map((item, index) => (
-                            <SelectItem key={index} value={String(item)}>
-                              {item}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                      if (minimumNumberOfValuesRequired > 0) {
+                        addValue(minimumNumberOfValuesRequired);
+                      }
+
+                      field.onChange(validationNumber);
+                      void form.trigger();
+                    }}
+                    data-testid="field-form-validationLength"
+                    placeholder="Pick a number"
+                  />
                 )}
               />
             </Box>
@@ -304,31 +277,27 @@ export const EditorFieldCheckboxForm = ({
             <EditorFormValueList>
               {(formValues.values || []).map((value, index) => (
                 <Group component="li" key={`checkbox-value-${index}`} gap={8} wrap="nowrap">
-                  <FormField
+                  <Controller
                     control={form.control}
                     name={`values.${index}.checked`}
                     render={({ field }) => (
-                      <FormItem>
-                        <FormControl>
-                          <Checkbox
-                            data-testid={`field-form-values-${index}-checked`}
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                          />
-                        </FormControl>
-                      </FormItem>
+                      <Checkbox
+                        data-testid={`field-form-values-${index}-checked`}
+                        checked={field.value}
+                        onChange={(event) => field.onChange(event.currentTarget.checked)}
+                      />
                     )}
                   />
 
-                  <FormField
+                  <Controller
                     control={form.control}
                     name={`values.${index}.value`}
                     render={({ field }) => (
-                      <FormItem className={classes.grow}>
-                        <FormControl>
-                          <Input data-testid={`field-form-values-${index}-value`} {...field} />
-                        </FormControl>
-                      </FormItem>
+                      <TextInput
+                        className={classes.grow}
+                        data-testid={`field-form-values-${index}-value`}
+                        {...field}
+                      />
                     )}
                   />
 
@@ -345,6 +314,6 @@ export const EditorFieldCheckboxForm = ({
           </EditorFormValuesSection>
         </fieldset>
       </form>
-    </Form>
+    </FormProvider>
   );
 };

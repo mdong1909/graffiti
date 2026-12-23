@@ -1,0 +1,94 @@
+.grid {
+  min-width: 0;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 5px;
+  border-radius: calc(var(--mantine-radius-md) + 2px);
+  box-shadow: inset 0 0 0 1px var(--mantine-color-default-border);
+  transition: box-shadow var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.tile[data-selected] {
+  background: var(--mantine-color-default-hover);
+  box-shadow: inset 0 0 0 2px var(--graffiti-color-selected);
+}
+
+/* The picked tile runs down into its detail, so the two read as one shape. */
+.tile[data-joined] {
+  position: relative;
+  z-index: 1;
+  margin-bottom: -10px;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  background: var(--choice-join);
+  /* Ringed on three sides, open at the bottom: a border, since an inset shadow can't leave one out. */
+  padding: 3px 3px 15px;
+  border: 2px solid var(--graffiti-color-selected);
+  border-bottom-width: 0;
+  box-shadow: none;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  user-select: none;
+}
+
+.name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile[data-selected] .name {
+  font-weight: 600;
+}
+
+.detail {
+  grid-column: 1 / -1;
+  padding: var(--graffiti-card-padding);
+  border-radius: calc(var(--mantine-radius-md) + 2px);
+  background: var(--choice-join);
+  box-shadow: inset 0 0 0 2px var(--graffiti-color-selected);
+}
+
+.detail[data-first] {
+  border-top-left-radius: 0;
+}
+
+.detail[data-last] {
+  border-top-right-radius: 0;
+}
+
+@media (min-width: 48em) {
+  .detail {
+    border-top-left-radius: calc(var(--mantine-radius-md) + 2px);
+    border-top-right-radius: calc(var(--mantine-radius-md) + 2px);
+  }
+
+  .detail[data-sm-first] {
+    border-top-left-radius: 0;
+  }
+
+  .detail[data-sm-last] {
+    border-top-right-radius: 0;
+  }
+}
+
+.root {
+  --choice-join: color-mix(
+    in oklab,
+    var(--mantine-primary-color-filled) 9%,
+    var(--mantine-color-body)
+  );
+}

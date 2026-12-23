@@ -20,19 +20,20 @@ import { FIELD_TYPE_LABELS } from "@graffiti/shared/utils/fields.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { extractFullInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
 import type { SigningItem } from "@graffiti/shared/utils/signing-items.ts";
-import { EnvelopeRecipientFieldTooltip } from "@graffiti/ui/components/document/envelope-recipient-field-tooltip";
-import { EnvelopeFieldGroupBar } from "@graffiti/ui/components/field/envelope-field-group-bar";
-import { EnvelopeFieldToolTip } from "@graffiti/ui/components/field/envelope-field-tooltip";
-import { cn } from "@graffiti/ui/lib/utils";
-import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
-import type { PageRenderData } from "@graffiti/ui/providers/envelope-render-provider";
-import { usePageRenderer } from "@graffiti/ui/providers/use-page-renderer";
+import { clsx } from "clsx";
 import { AnimatePresence } from "framer-motion";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { match } from "ts-pattern";
 
+import { EnvelopeRecipientFieldTooltip } from "~/tools/esignature/viewer/envelope-recipient-field-tooltip";
+import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
+import type { PageRenderData } from "~/tools/esignature/viewer/envelope-render-provider";
+import { usePageRenderer } from "~/tools/esignature/viewer/use-page-renderer";
+
+import { EnvelopeFieldGroupBar } from "./envelope-field-group-bar";
+import { EnvelopeFieldToolTip } from "./envelope-field-tooltip";
 import { useEnvelopeSigningFieldGroups } from "./envelope-signing-field-group-provider";
 import { useRequiredEnvelopeSigningContext } from "./envelope-signing-provider";
 import { handleCheckboxFieldClick } from "./fields/checkbox-field";
@@ -765,7 +766,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
       ))}
 
       {/* The element Konva will inject it's canvas into. */}
-      <div className={cn("konva-container", classes.konvaContainer)} ref={konvaContainer}></div>
+      <div className={clsx("konva-container", classes.konvaContainer)} ref={konvaContainer}></div>
     </>
   );
 };

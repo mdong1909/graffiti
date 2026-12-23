@@ -6,6 +6,8 @@
 
 import type { KnipConfig } from "knip";
 
+import { DESIGN_LANGUAGE_PATHS } from "./design-language-paths.ts";
+
 // The exports map serves every file (`"./*": "./src/*"`), which makes each one an entry, and knip leaves
 // an entry's exports alone unless told to check them.
 const SOURCE_PACKAGE = {
@@ -49,12 +51,38 @@ const config: KnipConfig = {
       entry: ["**/*.test.{ts,tsx}"],
       project: ["**/*.{ts,tsx,css}"],
     },
+    "apps/design": {
+      // The reference keeps its made-up data beside each demo, and exports a little more than it uses.
+      ignoreIssues: { "src/{app,reference}/**": ["exports", "types", "enumMembers", "duplicates"] },
+      entry: [
+        "pages/**/*.{ts,tsx}",
+        "middleware/*.ts",
+        // Found by `src/sketches/index.ts` with a glob.
+        "src/sketches/*/*.tsx",
+        "src/**/*.test.ts",
+        "vitest.config.ts",
+        "void.config.ts",
+      ],
+      // Loading `vite.config.ts` would start Void in the repo's root and leave a `.void` folder there.
+      vite: false,
+      vitest: false,
+      project: ["{src,pages,middleware}/**/*.{ts,tsx,css}", "*.ts"],
+    },
     "packages/shared": SOURCE_PACKAGE,
     "packages/server": SOURCE_PACKAGE,
     "packages/client": SOURCE_PACKAGE,
     "packages/signing": {
       entry: ["**/*.test.{ts,tsx}"],
       project: ["**/*.{ts,tsx,css}"],
+    },
+    // Many of its exports are for pages still to be built, so ones nothing uses yet are fine.
+    "packages/ui": {
+      project: ["**/*.{ts,tsx,css}"],
+      ignoreIssues: { "src/**": ["exports", "types", "enumMembers", "duplicates"] },
+    },
+    // `@nkzw/vite-plugin-fbtee` loads its compiler at run time.
+    "packages/tooling": {
+      ignoreDependencies: ["@nkzw/fbtee-compiler"],
     },
     "packages/*": {
       project: ["**/*.{ts,tsx,css}"],
@@ -71,11 +99,12 @@ const config: KnipConfig = {
   // `tsrs` ships inside vite-plus, so no package.json lists it. CI runs `pnpm exec playwright` at the
   // root, where it is hoisted from `@playwright/test` in packages/testing.
   ignoreBinaries: ["tsrs", "playwright"],
-  // A copy of the gravity repo's theme, kept as it is there so it can be compared and updated; graffiti uses only
-  // part of it (`primitives/ui-provider.tsx` stands in for `provider.tsx`).
-  ignoreIssues: {
-    "packages/ui/gravity/**": ["files", "exports", "types", "duplicates"],
-  },
+  ignoreIssues: Object.fromEntries(
+    DESIGN_LANGUAGE_PATHS.map((path) => [
+      path,
+      ["exports", "types", "enumMembers", "namespaceMembers", "duplicates"],
+    ]),
+  ),
 };
 
 export default config;

@@ -47,9 +47,9 @@ test("[CONTENT_POLICY]: the main screens, a dialog, a colour picker and a code f
   await expect(page.getByRole("dialog")).toBeVisible();
 
   await page.goto("/admin/site-settings");
-  await page.getByRole("switch").first().click();
-  await page.getByText("Background Color").locator("..").getByRole("button").click();
-  await expect(page.locator(".react-colorful")).toHaveCSS("position", "relative");
+  await page.getByRole("switch").first().press("Space");
+  await page.getByLabel("Background Color").click();
+  await expect(page.locator(".mantine-ColorInput-saturation")).toHaveCSS("position", "relative");
 
   await apiEnableTwoFactor({ page, password: "password" });
   await page.goto("/settings/security");

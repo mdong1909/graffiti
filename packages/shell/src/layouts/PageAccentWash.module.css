@@ -1,0 +1,30 @@
+/*
+ * A scroller that paints a page's accent wash: from the top of what it shows down to nothing 320px
+ * down, by the end of a page's heading. A scroller's background stays where it is while its
+ * content scrolls, so the wash stays fixed at the top, at full strength, however far the page
+ * scrolls. It reaches under a scrollbar's gutter to the edge, behind everything in the page.
+ *
+ * The color is `--page-accent-wash-seed`, which `PageAccentWash` sets for the page,
+ * taken to the accent's shade 6 as the theme does (`--mantine-color-accent-6`). Without one the
+ * image is invalid, so a page with no wash paints nothing.
+ */
+.scroller {
+  background-image: linear-gradient(
+    to bottom,
+    light-dark(
+      color-mix(
+        in srgb,
+        oklch(from var(--page-accent-wash-seed) 0.54 min(c, 0.2) h) 10%,
+        transparent
+      ),
+      color-mix(
+        in srgb,
+        oklch(from var(--page-accent-wash-seed) 0.54 min(c, 0.2) h) 16%,
+        transparent
+      )
+    ),
+    transparent
+  );
+  background-size: 100% 320px;
+  background-repeat: no-repeat;
+}

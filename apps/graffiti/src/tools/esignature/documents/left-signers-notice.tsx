@@ -1,4 +1,4 @@
-import { Notice } from "@graffiti/ui/primitives/notice";
+import { Notice } from "@graffiti/ui/Notice";
 import { Anchor } from "@mantine/core";
 import { UserMinusIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";

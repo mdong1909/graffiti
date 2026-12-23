@@ -1,5 +1,5 @@
 import type { FieldType } from "@graffiti/shared/records/enums.ts";
-import { cn } from "@graffiti/ui/lib/utils";
+import { clsx } from "clsx";
 
 import { fieldButtonList } from "../envelope-editor-fields-drag-drop";
 
@@ -13,7 +13,7 @@ export const EnvelopeCanvasPendingFieldMenu = ({
   onSelectType,
 }: EnvelopeCanvasPendingFieldMenuProps) => {
   return (
-    <div className={cn(classes.pendingMenu, classes.pendingFieldMenu)}>
+    <div className={clsx(classes.pendingMenu, classes.pendingFieldMenu)}>
       {fieldButtonList.map((field) => (
         <button
           key={field.type}

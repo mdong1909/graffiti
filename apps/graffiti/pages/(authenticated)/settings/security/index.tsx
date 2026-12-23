@@ -1,9 +1,11 @@
-import { Badge } from "@graffiti/ui/primitives/badge";
-import { Button } from "@graffiti/ui/primitives/button";
-import { Section, Sections } from "@graffiti/ui/primitives/section";
-import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
-import { useSession } from "@graffiti/ui/providers/session";
+import { Badge } from "@graffiti/ui/Badge";
+import { Section } from "@graffiti/ui/Section";
+import { Sections } from "@graffiti/ui/Sections";
+import { SettingsRow } from "@graffiti/ui/SettingsRow";
+import { Button } from "@mantine/core";
 import { Link } from "@void/react";
+
+import { useSession } from "~/client/auth/session";
 
 import { DisableAuthenticatorAppDialog } from "../../../../src/client/account/2fa/disable-authenticator-app-dialog";
 import { EnableAuthenticatorAppDialog } from "../../../../src/client/account/2fa/enable-authenticator-app-dialog";
@@ -41,7 +43,7 @@ export default function SettingsSecurity({ hasEmailPasswordAccount }: Props) {
         <Section title="Verification" card>
           <SettingsRow
             label="Two factor authentication"
-            badge={user.twoFactorEnabled && <Badge variant="default">Enabled</Badge>}
+            badges={user.twoFactorEnabled && <Badge tone="positive">Enabled</Badge>}
             description={
               hasEmailPasswordAccount
                 ? "Add an authenticator to serve as a secondary authentication method when signing in, or when signing documents."
@@ -68,8 +70,13 @@ export default function SettingsSecurity({ hasEmailPasswordAccount }: Props) {
             label="Passkeys"
             description="Allows authenticating using biometrics, password managers, hardware keys, etc."
             actions={
-              <Button asChild variant="outline" size="sm">
-                <Link href="/settings/security/passkeys">Manage passkeys</Link>
+              <Button
+                component={Link}
+                href="/settings/security/passkeys"
+                variant="default"
+                size="xs"
+              >
+                Manage passkeys
               </Button>
             }
           />
@@ -80,8 +87,13 @@ export default function SettingsSecurity({ hasEmailPasswordAccount }: Props) {
             label="Recent activity"
             description="View all recent security activity related to your account."
             actions={
-              <Button asChild variant="outline" size="sm">
-                <Link href="/settings/security/activity">View activity</Link>
+              <Button
+                component={Link}
+                href="/settings/security/activity"
+                variant="default"
+                size="xs"
+              >
+                View activity
               </Button>
             }
           />
@@ -90,8 +102,13 @@ export default function SettingsSecurity({ hasEmailPasswordAccount }: Props) {
             label="Active sessions"
             description="View and manage all active sessions for your account."
             actions={
-              <Button asChild variant="outline" size="sm">
-                <Link href="/settings/security/sessions">Manage sessions</Link>
+              <Button
+                component={Link}
+                href="/settings/security/sessions"
+                variant="default"
+                size="xs"
+              >
+                Manage sessions
               </Button>
             }
           />
@@ -100,8 +117,13 @@ export default function SettingsSecurity({ hasEmailPasswordAccount }: Props) {
             label="Linked accounts"
             description="View and manage all login methods linked to your account."
             actions={
-              <Button asChild variant="outline" size="sm">
-                <Link href="/settings/security/linked-accounts">Manage linked accounts</Link>
+              <Button
+                component={Link}
+                href="/settings/security/linked-accounts"
+                variant="default"
+                size="xs"
+              >
+                Manage linked accounts
               </Button>
             }
           />

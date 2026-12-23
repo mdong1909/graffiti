@@ -14,9 +14,6 @@ import {
   EnvelopeContentType,
 } from "@graffiti/shared/types/envelope-content-meta.ts";
 import type { TEnvelopeContentMeta } from "@graffiti/shared/types/envelope-content-meta.ts";
-import { getRecipientColorStyles } from "@graffiti/ui/lib/recipient-color-classes";
-import { cn } from "@graffiti/ui/lib/utils";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import {
   HighlighterIcon,
   ImageIcon,
@@ -25,8 +22,13 @@ import {
   TextAlignLeftIcon,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import { useCallback, useEffect, useState } from "react";
 import { match } from "ts-pattern";
+
+import { getRecipientColorStyles } from "~/tools/esignature/viewer/recipient-color-classes";
+
+import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 
 import classes from "./envelope-editor-drag-drop.module.css";
 
@@ -260,7 +262,7 @@ export const EnvelopeEditorContentDragDrop = ({
       {selectedContent && (
         <div
           data-outside={!isContentWithinBounds || undefined}
-          className={cn(classes.ghost, getRecipientColorStyles("green").base)}
+          className={clsx(classes.ghost, getRecipientColorStyles("green").base)}
           style={{
             top: coords.y,
             left: coords.x,

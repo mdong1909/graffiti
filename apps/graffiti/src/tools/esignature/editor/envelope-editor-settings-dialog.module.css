@@ -3,45 +3,16 @@
     flex-shrink: 0;
   }
 
-  /*
-   * A fixed height the fields area shares out, capped at what the modal leaves of the screen, so
-   * the footer stays inside the dialog however short the window is.
-   */
-  .content {
-    display: flex;
-    flex-direction: row;
-    gap: 0;
-    width: 100%;
-    max-width: 64rem;
-    height: min(57.5rem, calc(100dvh - 2 * var(--modal-y-offset, 5dvh)));
-    padding: 0;
-    overflow: hidden;
-  }
-
-  .sidebar {
+  .layout {
     display: flex;
     flex-direction: column;
-    width: 20rem;
-    border-right: 1px solid var(--mantine-color-default-border);
-    background-color: color-mix(in srgb, var(--mantine-color-default-hover) 20%, transparent);
-  }
-
-  .sidebarHeader {
-    padding: 1.5rem 1.5rem 1rem;
+    gap: 1.25rem;
   }
 
   .tabs {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 1rem 0.5rem;
-    margin-bottom: 2rem;
-    padding-inline: 1rem;
-  }
-
-  .tab {
-    width: 100%;
+    gap: 0.25rem;
   }
 
   .tab :global(.mantine-Button-inner) {
@@ -52,40 +23,18 @@
     background-color: var(--mantine-color-default-hover);
   }
 
-  .tabIcon {
-    margin-right: 0.5rem;
-  }
-
   .main {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    width: 100%;
-    min-height: 0;
-  }
-
-  .form {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .mainHeader {
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--mantine-color-default-border);
+    gap: 1.25rem;
+    min-width: 0;
   }
 
   .fields {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
-    width: 100%;
-    flex: 1 1 auto;
-    min-height: 0;
-    margin: 0;
-    padding: 1.5rem;
-    overflow-y: auto;
-    border: 0;
+    gap: 1.25rem;
     min-width: 0;
   }
 
@@ -93,19 +42,6 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-  }
-
-  .infoIcon {
-    margin-inline: 0.5rem;
-  }
-
-  .fullWidth {
-    width: 100%;
-  }
-
-  .tooltip {
-    max-width: 20rem;
-    color: var(--mantine-color-dimmed);
   }
 
   .tooltipWide {
@@ -140,26 +76,20 @@
     resize: none;
   }
 
-  .footer {
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-end;
-    gap: 1rem;
-    padding: 1.5rem;
-  }
-
-  .footerNote {
-    flex: 1;
-    align-self: center;
-    min-width: 0;
-  }
-
   @media (min-width: 768px) {
+    /* Tall enough that the dialog keeps its height from one tab to the next, mostly. */
+    .layout {
+      flex-direction: row;
+      min-height: min(34rem, 60dvh);
+    }
+
     .tabs {
+      position: sticky;
+      top: 1rem;
+      flex: none;
       flex-direction: column;
-      align-items: flex-start;
-      gap: 0.5rem;
-      width: 100%;
+      align-self: flex-start;
+      width: 11rem;
     }
   }
 }

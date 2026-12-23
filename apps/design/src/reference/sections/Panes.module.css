@@ -1,0 +1,153 @@
+/* Demo content for the panes: a page beside them, changed files, and a terminal. */
+.frame {
+  display: flex;
+  height: 460px;
+  overflow: hidden;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--mantine-color-body);
+}
+
+.card {
+  overflow: hidden;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+}
+
+.pageBody {
+  padding: 20px 24px;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  font-size: var(--mantine-font-size-xs);
+  cursor: pointer;
+}
+
+.fileRow:hover,
+.fileRow[data-active] {
+  background: var(--mantine-color-default-hover);
+}
+
+.fileRow[data-active] {
+  font-weight: 600;
+}
+
+.filePath {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--mantine-font-family-monospace);
+}
+
+.fileDir {
+  color: var(--mantine-color-dimmed);
+}
+
+.add {
+  color: var(--mantine-color-teal-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.del {
+  color: var(--mantine-color-red-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.churn {
+  display: flex;
+  gap: 1px;
+}
+
+.churn span {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--mantine-color-red-6);
+}
+
+.churn span[data-added] {
+  background: var(--mantine-color-teal-6);
+}
+
+.term {
+  min-height: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  background: light-dark(#1d1b20, #121114);
+  color: #e6e3ea;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.termDim {
+  color: #8e8896;
+}
+
+.termOk {
+  color: #63e6be;
+}
+
+.code {
+  margin: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+/* PaneScroll's demo: a sidebar column at its real width, shorter than its list. */
+.scrollColumn {
+  display: flex;
+  flex-direction: column;
+  width: 280px;
+  height: 300px;
+  padding: 8px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--mantine-color-body);
+}
+
+.scrollList {
+  flex: 1;
+}
+
+.scrollGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px 4px;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  user-select: none;
+}
+
+.scrollRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--mantine-radius-sm);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.scrollRow:hover {
+  background: var(--mantine-color-default-hover);
+}

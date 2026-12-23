@@ -1,7 +1,10 @@
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ConfirmDialog } from "@graffiti/ui/primitives/confirm-dialog";
+import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
+import { Button } from "@mantine/core";
 import { SignOutIcon } from "@phosphor-icons/react";
+import { useState } from "react";
+
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import { authClient } from "../auth/auth-client";
 
@@ -11,6 +14,8 @@ type SessionLogoutAllDialogProps = {
 };
 
 export const SessionLogoutAllDialog = ({ onSuccess, disabled }: SessionLogoutAllDialogProps) => {
+  const [isOpen, setIsOpen] = useState(false);
+
   const revokeOtherSessions = async () => {
     try {
       const { error } = await authClient.revokeOtherSessions();
@@ -30,19 +35,23 @@ export const SessionLogoutAllDialog = ({ onSuccess, disabled }: SessionLogoutAll
   };
 
   return (
-    <ConfirmDialog
-      trigger={
-        <Button variant="secondary" disabled={disabled}>
+    <>
+      <DialogTrigger onOpen={() => setIsOpen(true)}>
+        <Button variant="default" disabled={disabled}>
           Revoke all sessions
         </Button>
-      }
-      icon={SignOutIcon}
-      title="Revoke all other sessions?"
-      action="Revoke"
-      onConfirm={revokeOtherSessions}
-    >
-      This will sign you out of all other devices. You will need to sign in again on those devices
-      to continue using your account.
-    </ConfirmDialog>
+      </DialogTrigger>
+      <ConfirmModal
+        opened={isOpen}
+        onClose={() => setIsOpen(false)}
+        icon={SignOutIcon}
+        title="Revoke all other sessions?"
+        action="Revoke"
+        onConfirm={revokeOtherSessions}
+      >
+        This will sign you out of all other devices. You will need to sign in again on those devices
+        to continue using your account.
+      </ConfirmModal>
+    </>
   );
 };

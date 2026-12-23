@@ -1,6 +1,7 @@
-import { useOptionalSession } from "@graffiti/ui/providers/session";
 import { useHead, useRouter } from "@void/react";
 import type { ReactNode } from "react";
+
+import { useOptionalSession } from "~/client/auth/session";
 
 import { Header as AuthenticatedHeader } from "../../src/client/layouts/app-header";
 import { shouldHideRecipientHeader } from "../../src/client/layouts/layout-mode";

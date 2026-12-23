@@ -1,0 +1,81 @@
+/* Sized by the space it's given, not the window: a profile's column on a phone is narrow. */
+.timeline {
+  container-type: inline-size;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(190px, 250px) minmax(0, 1fr);
+  column-gap: var(--mantine-spacing-md);
+}
+
+/* A zone's bar, as tall as its clock, so the lines and shading across the bars meet. */
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  cursor: crosshair;
+}
+
+/* When the most zones are working at once, rounded at the top and bottom of the whole column. */
+.band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--mantine-color-text) 6%, transparent);
+}
+
+.band[data-first] {
+  border-start-start-radius: var(--mantine-radius-md);
+  border-start-end-radius: var(--mantine-radius-md);
+}
+
+.band[data-last] {
+  border-end-start-radius: var(--mantine-radius-md);
+  border-end-end-radius: var(--mantine-radius-md);
+}
+
+.tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--mantine-color-text) 7%, transparent);
+}
+
+/* Why a bar is empty, under it. */
+.dayOff {
+  position: absolute;
+  inset-block-start: calc(50% + 7px);
+  inset-inline-start: 0;
+  color: var(--mantine-color-dimmed);
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/*
+ * Too narrow for the clocks beside the bars: each bar goes under its own clock, at full width.
+ */
+@container (max-width: 480px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bar {
+    height: 40px;
+    margin-bottom: var(--mantine-spacing-xs);
+  }
+
+  .band {
+    border-radius: var(--mantine-radius-sm);
+  }
+}
+
+/* Room for the day change and noon only. */
+@container (max-width: 240px) {
+  .minorTick {
+    display: none;
+  }
+}

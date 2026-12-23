@@ -1,9 +1,5 @@
 import { currentMonthlyPeriod } from "@graffiti/shared/monthly-period.ts";
-import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
-import { DataTable } from "@graffiti/ui/primitives/data-table";
-import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
-import { TableCell } from "@graffiti/ui/primitives/table";
-import { Skeleton, Text } from "@mantine/core";
+import { Skeleton, Text, Table } from "@mantine/core";
 import { CaretDownIcon, CaretUpDownIcon, CaretUpIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { Suspense, useMemo } from "react";
@@ -18,6 +14,9 @@ import {
   parseTeamStatsSearchParams,
 } from "~/client/admin/teams-views";
 import type { TTeamStatsOrderByColumn } from "~/client/admin/teams-views";
+import type { DataTableColumnDef } from "~/client/ui/data-table";
+import { DataTable } from "~/client/ui/data-table";
+import { DataTablePagination } from "~/client/ui/data-table-pagination";
 
 import { useSearchParams } from "../url/use-search-params";
 import { useUpdateSearchParams } from "../url/use-update-search-params";
@@ -250,27 +249,27 @@ const StatsDataTable = ({
           rows: 5,
           component: (
             <>
-              <TableCell className={classes.skeletonCell}>
+              <Table.Td className={classes.skeletonCell}>
                 <Skeleton h={16} w={128} radius="xl" />
-              </TableCell>
-              <TableCell>
+              </Table.Td>
+              <Table.Td>
                 <Skeleton h={16} w={40} radius="xl" />
-              </TableCell>
-              <TableCell>
+              </Table.Td>
+              <Table.Td>
                 <Skeleton h={16} w={64} radius="xl" />
-              </TableCell>
-              <TableCell>
+              </Table.Td>
+              <Table.Td>
                 <Skeleton h={16} w={40} radius="xl" />
-              </TableCell>
-              <TableCell>
+              </Table.Td>
+              <Table.Td>
                 <Skeleton h={16} w={40} radius="xl" />
-              </TableCell>
-              <TableCell>
+              </Table.Td>
+              <Table.Td>
                 <Skeleton h={16} w={40} radius="xl" />
-              </TableCell>
-              <TableCell>
+              </Table.Td>
+              <Table.Td>
                 <Skeleton h={16} w={40} radius="xl" />
-              </TableCell>
+              </Table.Td>
             </>
           ),
         }}

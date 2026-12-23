@@ -1,0 +1,506 @@
+/*
+ * The app's prose: Markdown rendered by @pierre/words and HTML articles the app renders itself
+ * share it, so every kind of document reads the same. Everything comes from the Mantine theme,
+ * so it follows light and dark mode and the user's theme color.
+ *
+ * Words marks its elements with `data-markdown` and ships plain defaults in its styles.css,
+ * which `words.css` puts in a cascade layer, so every rule here beats it.
+ */
+.prose {
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  color: var(--mantine-color-text);
+  /* Prose wraps as body text does, in a container that balances its own text too (theme.css). */
+  text-wrap-style: pretty;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+  font-family: var(--mantine-font-family-headings);
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1.3;
+  margin: 1.8em 0 0.5em;
+  scroll-margin-top: 72px;
+}
+
+.prose h1 {
+  font-size: var(--mantine-h2-font-size);
+  line-height: 1.25;
+  margin: 0 0 var(--mantine-spacing-md);
+}
+
+.prose h2 {
+  font-size: var(--mantine-h4-font-size);
+}
+
+.prose h3 {
+  font-size: var(--mantine-h5-font-size);
+}
+
+.prose h4,
+.prose h5,
+.prose h6 {
+  font-size: var(--mantine-h6-font-size);
+}
+
+/*
+ * A conversation's note folded under its paragraph (`CommentMarginText`) sits inside the text, but
+ * what's in it is the page's, not the document's: its names and times are no paragraphs or links
+ * to space and underline. Markdown inside a note is a document of its own again.
+ */
+.prose p:where(:not([data-comment-fold] *), [data-comment-fold] .prose *),
+.prose [data-comment-fold],
+.prose ul,
+.prose ol,
+.prose dl,
+.prose pre,
+.prose table,
+.prose blockquote,
+.prose details,
+.prose figure,
+.prose [data-markdown="code-block"],
+.prose [data-graffiti-code] {
+  margin: 0 0 1em;
+}
+
+.prose ul,
+.prose ol {
+  padding-inline-start: 1.5em;
+}
+
+.prose li + li {
+  margin-top: 0.25em;
+}
+
+/* Task lists (`- [x] done`): the box takes the bullet's place, drawn like the theme's checkbox.
+   It stays read-only; nothing writes a tick back to the text. */
+.prose li:has(> input[type="checkbox"]:first-child) {
+  list-style: none;
+}
+
+.prose li > input[type="checkbox"]:first-child {
+  appearance: none;
+  box-sizing: border-box;
+  width: 1em;
+  height: 1em;
+  margin: 0 0.45em 0 -1.4em;
+  vertical-align: -0.14em;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-xs);
+  background: var(--mantine-color-body);
+  pointer-events: none;
+}
+
+.prose li > input[type="checkbox"]:first-child:checked {
+  border-color: var(--mantine-primary-color-filled);
+  background: var(--mantine-primary-color-filled)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 100% no-repeat;
+}
+
+.prose a:where(:not([data-comment-fold] *), [data-comment-fold] .prose *) {
+  /* The body text's color, with a soft underline that's always there, so people reading can
+     spot links without color telling them; it goes solid on hover. */
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.prose a:where(:not([data-comment-fold] *), [data-comment-fold] .prose *):hover {
+  text-decoration-color: currentColor;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--mantine-radius-md);
+}
+
+.prose code {
+  font-family: var(--mantine-font-family-monospace);
+  /* A little under the text around it, never under the 12px floor. */
+  font-size: max(var(--mantine-font-size-xs), 0.9em);
+  /* Ink over whatever it sits on, so it shows on a gray page as on a white card. */
+  background: var(--graffiti-color-bone);
+  border-radius: var(--mantine-radius-xs);
+  padding: 0.1em 0.25em;
+}
+
+.prose pre {
+  font-family: var(--mantine-font-family-monospace);
+  background: var(--mantine-color-default-hover);
+  border-radius: var(--mantine-radius-md);
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  overflow-x: auto;
+  line-height: 1.5;
+}
+
+.prose pre code {
+  background: none;
+  padding: 0;
+  font-size: var(--graffiti-code-font-size);
+}
+
+/* Words' code blocks: a header with the language and copy/download, then the code. */
+.prose [data-markdown="code-block"] {
+  background: var(--mantine-color-default-hover);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+}
+
+.prose [data-markdown="code-header"] {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  padding: 6px var(--mantine-spacing-md);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  /* The language and buttons aren’t part of the code, so selecting across a block skips them. */
+  user-select: none;
+}
+
+/* Code with no language is labeled "text", which says nothing; the buttons beside it stay. */
+.prose [data-language="text"] [data-markdown="code-header"] > span:first-child {
+  visibility: hidden;
+}
+
+.prose [data-markdown="code-header"] button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+}
+
+.prose [data-markdown="code-header"] button:hover:not(:disabled) {
+  color: var(--mantine-color-text);
+}
+
+.prose [data-markdown="code-block"] pre {
+  background: transparent;
+  border-radius: 0;
+  margin: 0;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--graffiti-code-font-size);
+  line-height: 1.6;
+}
+
+.prose [data-markdown="line-numbers"] {
+  color: var(--mantine-color-dimmed);
+  opacity: 0.6;
+}
+
+/*
+ * A table wider than the column scrolls on its own. Paint containment keeps that scroller cheap:
+ * without it, a table wider than its box inside a transformed ancestor (a modal after its
+ * transition) makes Chromium re-layerize the page on every frame anything animates, hundreds
+ * of milliseconds each on a long document (`proseTables.test.ts`).
+ */
+.prose table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+  contain: paint;
+  max-width: 100%;
+  font-size: inherit;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid var(--mantine-color-default-border);
+  padding: 0.4em 0.7em;
+  text-align: start;
+  vertical-align: top;
+  /* Long words break only when nothing else fits, so a column of short labels stays readable. */
+  overflow-wrap: break-word;
+}
+
+.prose th {
+  background: var(--mantine-color-default-hover);
+  font-weight: 600;
+}
+
+/* A quote is set apart by tone, not a colored rule down one side. */
+.prose blockquote {
+  border: 0;
+  color: var(--mantine-color-dimmed);
+  font-style: italic;
+  opacity: 1;
+  padding-inline-start: 1em;
+  margin-inline-start: 0;
+}
+
+/* GitHub-style alerts (`> [!NOTE]`): a tinted box, upright text, the title in the kind's color. */
+.prose blockquote.callout {
+  --callout-color: var(--mantine-color-blue-text);
+  --callout-bg: color-mix(in srgb, var(--mantine-color-blue-filled) 9%, transparent);
+  color: var(--mantine-color-text);
+  font-style: normal;
+  background: var(--callout-bg);
+  border-radius: var(--mantine-radius-md);
+  padding: 0.75em 1em;
+}
+
+.prose blockquote.callout[data-callout="tip"] {
+  --callout-color: var(--mantine-color-green-text);
+  --callout-bg: color-mix(in srgb, var(--mantine-color-green-filled) 9%, transparent);
+}
+
+.prose blockquote.callout[data-callout="important"] {
+  --callout-color: var(--mantine-color-violet-text);
+  --callout-bg: color-mix(in srgb, var(--mantine-color-violet-filled) 9%, transparent);
+}
+
+.prose blockquote.callout[data-callout="warning"] {
+  --callout-color: var(--mantine-color-yellow-text);
+  --callout-bg: color-mix(in srgb, var(--mantine-color-yellow-filled) 9%, transparent);
+}
+
+.prose blockquote.callout[data-callout="caution"] {
+  --callout-color: var(--mantine-color-red-text);
+  --callout-bg: color-mix(in srgb, var(--mantine-color-red-filled) 9%, transparent);
+}
+
+.calloutTitle {
+  color: var(--callout-color);
+  font-weight: 600;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--mantine-color-default-border);
+  margin: 2em 0;
+}
+
+.prose details {
+  border: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-default-hover);
+  border-radius: var(--mantine-radius-md);
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+}
+
+.prose summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin: 0.25em 0 0.5em;
+}
+
+/* Short descriptions under a field or in a table cell: same look, less space. */
+.compact {
+  line-height: 1.5;
+}
+
+.compact
+  :is(p, ul, ol, pre, table, blockquote, [data-markdown="code-block"], [data-graffiti-code]):where(
+    :not([data-comment-fold] *),
+    [data-comment-fold] .prose *
+  ) {
+  margin-block: 0.4em;
+}
+
+/* Compact text has no copy or download buttons, so its code header would only name the language. */
+.compact [data-markdown="code-header"] {
+  display: none;
+}
+
+.compact :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0.9em 0 0.3em;
+}
+
+/*
+ * Long-form reading, for a page that is the article: a step larger than the person's text size, at
+ * a measure of about 70 characters, and headings far enough apart in size to scan by.
+ */
+/* `--prose-reading-width` widens the measure where wide content (code, tables) needs it. */
+.prose.reading {
+  font-size: calc(var(--mantine-font-size-md) + 1px);
+  line-height: 1.7;
+  max-width: var(--prose-reading-width, 68ch);
+}
+
+.prose.reading :is(h1, h2, h3, h4, h5, h6) {
+  letter-spacing: -0.011em;
+  margin: 2em 0 0.6em;
+}
+
+.prose.reading h1 {
+  font-size: 1.9em;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+  margin: 0 0 0.75em;
+}
+
+.prose.reading h2 {
+  font-size: 1.45em;
+  line-height: 1.25;
+  letter-spacing: -0.017em;
+  margin-top: 2.1em;
+}
+
+.prose.reading h3 {
+  font-size: 1.18em;
+  line-height: 1.35;
+  margin-top: 1.9em;
+}
+
+.prose.reading h4 {
+  font-size: 1em;
+  margin-top: 1.7em;
+}
+
+.prose.reading :is(h5, h6) {
+  font-size: 0.87em;
+  color: var(--mantine-color-dimmed);
+  margin-top: 1.6em;
+}
+
+.prose.reading
+  :is(p, ul, ol, dl, pre, table, blockquote, details, figure):where(
+    :not([data-comment-fold] *),
+    [data-comment-fold] .prose *
+  ) {
+  margin-bottom: 1.15em;
+}
+
+.prose.reading [data-markdown="code-block"],
+.prose.reading [data-graffiti-code] {
+  margin-bottom: 1.4em;
+}
+
+.prose.reading li + li {
+  margin-top: 0.4em;
+}
+
+.prose.reading li::marker {
+  color: var(--mantine-color-dimmed);
+}
+
+.prose.reading strong {
+  font-weight: 600;
+}
+
+.prose.reading code {
+  font-size: max(var(--mantine-font-size-xs), 0.86em);
+}
+
+.prose.reading pre,
+.prose.reading pre code,
+.prose.reading [data-markdown="code-block"] pre {
+  font-size: var(--graffiti-code-font-size);
+  line-height: 1.6;
+}
+
+.prose.reading table {
+  font-size: 0.92em;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose.reading img {
+  border-radius: var(--mantine-radius-md);
+}
+
+.prose.reading hr {
+  margin: 2.5em 0;
+}
+
+/*
+ * A heading's link to itself (`headingAnchor`): the same link mark as `AnchorHeading`'s, after its
+ * text, shown while the heading is hovered or the link focused, and always faintly where nothing
+ * hovers. HTML from the renderer can't hold the React heading, so the mark is Phosphor's bold
+ * LinkSimple as a mask.
+ */
+.prose a:global(.heading-anchor) {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-inline-start: 0.35em;
+  vertical-align: -0.05em;
+  background: currentColor;
+  color: var(--mantine-color-dimmed);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M87.5,151.52l64-64a12,12,0,0,1,17,17l-64,64a12,12,0,0,1-17-17Zm131-114a60.08,60.08,0,0,0-84.87,0L103.51,67.61a12,12,0,0,0,17,17l30.07-30.06a36,36,0,0,1,50.93,50.92L171.4,135.52a12,12,0,1,0,17,17l30.08-30.06A60.09,60.09,0,0,0,218.45,37.55ZM135.52,171.4l-30.07,30.08a36,36,0,0,1-50.92-50.93l30.06-30.07a12,12,0,0,0-17-17L37.55,133.58a60,60,0,0,0,84.88,84.87l30.06-30.07a12,12,0,0,0-17-17Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  opacity: 0;
+  transition: opacity var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.prose :is(h1, h2, h3, h4, h5, h6):hover :global(.heading-anchor),
+.prose :global(.heading-anchor):focus-visible {
+  opacity: 1;
+}
+
+.prose :global(.heading-anchor):hover {
+  color: var(--mantine-color-text);
+}
+
+@media (hover: none) {
+  .prose :global(.heading-anchor) {
+    opacity: 0.5;
+  }
+}
+
+/*
+ * A link to a picture the page doesn't load (`linkedImageUrl`), led by Phosphor's Image mark so it
+ * reads as a picture that's elsewhere. The mark sits in the link's own space, so a line never ends
+ * between it and the first word.
+ */
+.prose a[data-linked-image] {
+  position: relative;
+  padding-inline-start: 1.3em;
+}
+
+.prose a[data-linked-image]::before {
+  position: absolute;
+  inset-block-start: 0.1em;
+  inset-inline-start: 0;
+  width: 1.05em;
+  height: 1.05em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,16V158.75l-26.07-26.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L40,149.37V56ZM40,172l52-52,80,80H40Zm176,28H194.63l-36-36,20-20L216,181.38V200ZM144,100a12,12,0,1,1,12,12A12,12,0,0,1,144,100Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  content: "";
+}
+
+/*
+ * Structure, which spacing by element never overrides, so it comes last and a class deeper than
+ * anything above (`.prose.reading p`, `.prose.reading h2`).
+ *
+ * A heading straight after another needs less room above it, in any prose.
+ */
+.prose.prose :is(h1, h2, h3, h4, h5, h6) + :is(h2, h3, h4, h5, h6) {
+  margin-top: 0.9em;
+}
+
+/* A list item's paragraphs and nested lists stay close, not a paragraph's distance apart. */
+.prose.prose li > :is(ul, ol, p) {
+  margin-block: 0.35em;
+}
+
+/* A callout's title sits close to what it introduces. */
+.prose.prose .calloutTitle {
+  margin-bottom: 0.35em;
+}
+
+/*
+ * Blocks don't open or close what holds them on a gap: the prose itself, a table cell (layout
+ * tables from imported documents put headings and paragraphs in them), a quote or callout, a
+ * disclosure. Its padding is the space.
+ */
+.prose.prose > :first-child,
+.prose.prose :is(th, td, blockquote, details) > :first-child {
+  margin-top: 0;
+}
+
+.prose.prose > :last-child,
+.prose.prose :is(th, td, blockquote, details) > :last-child {
+  margin-bottom: 0;
+}

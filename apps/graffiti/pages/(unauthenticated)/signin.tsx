@@ -1,4 +1,4 @@
-import { Notice } from "@graffiti/ui/primitives/notice";
+import { Notice } from "@graffiti/ui/Notice";
 import { Box, Divider, Text, Title } from "@mantine/core";
 
 import { SIGN_IN_ERROR_MESSAGES } from "~/client/auth/auth-errors";

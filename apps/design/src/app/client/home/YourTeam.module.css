@@ -1,0 +1,73 @@
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: var(--graffiti-card-padding);
+  color: var(--mantine-color-text);
+  text-decoration: none;
+  border-radius: var(--mantine-radius-lg) var(--mantine-radius-lg) 0 0;
+}
+
+.identity:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.name,
+.meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.name {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+.meta {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+.summary {
+  padding: var(--graffiti-card-padding);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.activity {
+  padding: 10px var(--graffiti-card-padding) 8px;
+}
+
+.activityHeader {
+  margin: 0 0 2px;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  color: var(--mantine-color-dimmed);
+}
+
+.events {
+  --day-divider-inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eventRow {
+  height: 30px;
+}
+
+.activityLoading {
+  padding: 10px 0;
+}
+
+.activityPrompt {
+  padding: 6px 0 8px;
+  font-size: var(--mantine-font-size-sm);
+}

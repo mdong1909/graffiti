@@ -1,0 +1,27 @@
+/*
+ * A card in the text, on a bordered Paper with no shadow (shadows are for floating layers), as
+ * wide as a hover card so it reads as the same thing.
+ */
+.embed {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 400px;
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.45;
+  white-space: normal;
+  text-align: start;
+  transition: border-color var(--graffiti-duration-fast) ease;
+}
+
+.embed:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--mantine-primary-color-filled) 45%,
+    var(--mantine-color-default-border)
+  );
+}
+
+.embed[data-selected] {
+  border-color: transparent;
+  box-shadow: var(--graffiti-ring-selected);
+}

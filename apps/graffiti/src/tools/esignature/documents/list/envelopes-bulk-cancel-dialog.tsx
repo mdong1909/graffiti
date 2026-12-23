@@ -1,17 +1,9 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import type { DialogProps } from "@graffiti/ui/primitives/dialog";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@graffiti/ui/primitives/dialog";
-import { Label } from "@graffiti/ui/primitives/label";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { Textarea } from "@graffiti/ui/primitives/textarea";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Notice } from "@graffiti/ui/Notice";
+import { Button, Textarea, Stack } from "@mantine/core";
+import { ProhibitIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
 
@@ -28,14 +20,13 @@ export type EnvelopesBulkCancelDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
-} & Omit<DialogProps, "children">;
+};
 
 export const EnvelopesBulkCancelDialog = ({
   envelopeIds,
   open,
   onOpenChange,
   onSuccess,
-  ...props
 }: EnvelopesBulkCancelDialogProps) => {
   const fate = useFateClient();
   const team = useCurrentTeam();
@@ -102,63 +93,29 @@ export const EnvelopesBulkCancelDialog = ({
   });
 
   return (
-    <Dialog {...props} open={open} onOpenChange={setIsOpen}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Cancel Documents</DialogTitle>
-
-          <DialogDescription>
-            {envelopeIds.length === 1
-              ? "You are about to cancel the selected document."
-              : `You are about to cancel ${envelopeIds.length} documents.`}
-          </DialogDescription>
-        </DialogHeader>
-
-        <Notice tone="warning">
-          <p>Only pending documents you have permission to manage will be cancelled.</p>
-
-          <p className={classes.spacedXs}>Once confirmed, the following will occur:</p>
-
-          <ul className={classes.list}>
-            <li>The document signing process will be stopped</li>
-            <li>Recipients will be notified that the document was cancelled</li>
-            <li>The documents will remain in your dashboard marked as Cancelled</li>
-          </ul>
-        </Notice>
-
-        <div className={classes.stackSm}>
-          <Label htmlFor="bulk-cancel-reason">Reason (optional)</Label>
-
-          <Textarea
-            id="bulk-cancel-reason"
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-            placeholder="Add an optional reason for cancelling these documents"
-          />
-        </div>
-
-        <DialogFooter>
-          {error && (
-            <div className={classes.grow}>
-              <ControlNote>{error}</ControlNote>
-            </div>
-          )}
-
+    <Dialog
+      opened={open}
+      onClose={() => setIsOpen(false)}
+      icon={ProhibitIcon}
+      title="Cancel Documents"
+      description={
+        envelopeIds.length === 1
+          ? "You are about to cancel the selected document."
+          : `You are about to cancel ${envelopeIds.length} documents.`
+      }
+      error={error}
+      note={partialResult && <ControlNote tone="warning">{partialResult}</ControlNote>}
+      footer={
+        <>
           {partialResult ? (
-            <>
-              <div className={classes.grow}>
-                <ControlNote tone="warning">{partialResult}</ControlNote>
-              </div>
-
-              <Button type="button" variant="secondary" onClick={() => setIsOpen(false)}>
-                Close
-              </Button>
-            </>
+            <Button type="button" variant="default" onClick={() => setIsOpen(false)}>
+              Close
+            </Button>
           ) : (
             <>
               <Button
                 type="button"
-                variant="secondary"
+                variant="default"
                 onClick={() => setIsOpen(false)}
                 disabled={isPending}
               >
@@ -171,14 +128,37 @@ export const EnvelopesBulkCancelDialog = ({
                   void runBulkCancel();
                 }}
                 loading={isPending}
-                variant="destructive"
+                color="red"
               >
                 Cancel documents
               </Button>
             </>
           )}
-        </DialogFooter>
-      </DialogContent>
+        </>
+      }
+    >
+      <FormSection>
+        <Stack gap="md">
+          <Notice tone="warning">
+            <p>Only pending documents you have permission to manage will be cancelled.</p>
+
+            <p className={classes.spacedXs}>Once confirmed, the following will occur:</p>
+
+            <ul className={classes.list}>
+              <li>The document signing process will be stopped</li>
+              <li>Recipients will be notified that the document was cancelled</li>
+              <li>The documents will remain in your dashboard marked as Cancelled</li>
+            </ul>
+          </Notice>
+          <Textarea
+            id="bulk-cancel-reason"
+            label="Reason (optional)"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            placeholder="Add an optional reason for cancelling these documents"
+          />
+        </Stack>
+      </FormSection>
     </Dialog>
   );
 };

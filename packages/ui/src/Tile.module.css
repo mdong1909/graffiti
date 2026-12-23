@@ -1,0 +1,182 @@
+/* A tile: a mark, a name, and a line under it, as a row or stacked. */
+
+/*
+ * The tile is Mantine's Card, which brings its edge, corner, and background from the theme.
+ * Rules here carry an attribute so they win over Card's own whatever order the CSS loads in.
+ */
+.tile[data-layout] {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 52px;
+  padding: var(--graffiti-row-padding);
+  text-decoration: none;
+  transition:
+    border-color var(--graffiti-duration-fast) var(--graffiti-ease),
+    background-color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+a.tile[data-layout]:hover,
+button.tile[data-layout]:hover,
+.tile[data-footer]:has(> .link):hover {
+  /* The lead's ring on a team's mark follows the background, so it stays a clean cut. */
+  --team-mark-ring: var(--mantine-color-default-hover);
+  border-color: light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-3));
+  background: var(--mantine-color-default-hover);
+}
+
+a.tile[data-layout]:focus-visible,
+button.tile[data-layout]:focus-visible,
+.tile[data-footer]:has(> .link:focus-visible) {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+/* Inside a dropdown or a list that draws its own frame. */
+.tile[data-plain] {
+  min-height: 44px;
+  background: transparent;
+}
+
+/* Not built yet: dashed, with its mark in full color, so it never reads as disabled. */
+.tile[data-soon] {
+  border-style: dashed;
+  background: transparent;
+}
+
+.tile[data-layout="stacked"] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: var(--graffiti-card-padding);
+}
+
+/* With a footer, the mark and name are a row of their own (the face), with the footer under them. */
+.tile[data-footer] {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.face {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
+.tile[data-layout="stacked"] > .face {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* The face's link covers the whole tile, so all of it opens. */
+.link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+/*
+ * Above the link, so what's in it answers hover, taps, and focus. At the tile's foot, so a row of
+ * tiles stretched to the tallest keeps their footers in line.
+ */
+.footer {
+  position: relative;
+  margin-top: auto;
+  z-index: 1;
+  min-width: 0;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.3;
+}
+
+/* A badge with no room beside the name goes under it, so the name is never what gives way. */
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  min-width: 0;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+  user-select: none;
+}
+
+.nameText,
+.meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+/* A tile that opens a dialog is a button, drawn like the links; Card brings its edge and fill. */
+button.tile[data-layout] {
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+button.face {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  background: none;
+  cursor: pointer;
+}
+
+.tile[data-lines="2"] .nameText {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.tile[data-lines="2"] .meta {
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.badge {
+  display: inline-flex;
+  flex: none;
+}
+
+.badge:empty {
+  display: none;
+}
+
+.trail {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-left: auto;
+}
+
+.end {
+  flex: none;
+  margin-left: auto;
+  color: var(--mantine-color-dimmed);
+}

@@ -1,20 +1,15 @@
 import type { TDetectedRecipientSchema } from "@graffiti/shared/ai/detect-recipients/schema.ts";
 import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/shared/constants/recipient-roles.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
-import { Button } from "@graffiti/ui/primitives/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@graffiti/ui/primitives/dialog";
-import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { Box, Text, VisuallyHidden } from "@mantine/core";
-import { CheckIcon, ShieldCheckIcon, UserIcon, XIcon } from "@phosphor-icons/react";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Notice } from "@graffiti/ui/Notice";
+import { Button, Text, VisuallyHidden } from "@mantine/core";
+import { CheckIcon, ShieldCheckIcon, SparkleIcon, UserIcon, XIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useState } from "react";
+
+import { AvatarWithText } from "~/client/ui/avatar-with-text";
 
 import { AnimatedDocumentScanner } from "./animated-document-scanner";
 import { AiApiError, detectRecipients } from "./detect-recipients.client";
@@ -33,6 +28,21 @@ type AiRecipientDetectionDialogProps = {
   envelopeId: string;
   envelopeItems: Array<{ id: string; envelopeId: string }>;
   teamId: number;
+};
+
+const TITLES: Record<DialogState, string> = {
+  PROMPT: "Detect recipients",
+  PROCESSING: "Detecting recipients",
+  REVIEW: "Detected recipients",
+  ERROR: "Detection failed",
+  RATE_LIMITED: "Too many requests",
+};
+
+const DISMISS_LABELS: Record<Exclude<DialogState, "PROCESSING">, string> = {
+  PROMPT: "Skip",
+  REVIEW: "Cancel",
+  ERROR: "Close",
+  RATE_LIMITED: "Close",
 };
 
 const PROCESSING_MESSAGES = [
@@ -137,206 +147,167 @@ export const AiRecipientDetectionDialog = ({
   }, [state]);
 
   return (
-    <Dialog open={open}>
-      <DialogContent hideClose={true}>
-        {state === "PROMPT" && (
+    <Dialog
+      opened={open}
+      onClose={() => state !== "PROCESSING" && onClose()}
+      icon={SparkleIcon}
+      title={TITLES[state]}
+      footer={
+        state !== "PROCESSING" && (
           <>
-            <DialogHeader>
-              <DialogTitle>Detect recipients</DialogTitle>
-            </DialogHeader>
+            <Button type="button" variant="default" onClick={onClose}>
+              {DISMISS_LABELS[state]}
+            </Button>
 
-            <div>
-              <Text c="dimmed" size="sm">
-                We'll scan your document to find signature fields and identify who needs to sign.
-                Detected recipients will be suggested for you to review.
-              </Text>
-
-              <Notice tone="neutral" icon={ShieldCheckIcon} className={dialogs.spaced}>
-                Your document is processed securely using AI services that don't retain your data.
-              </Notice>
-            </div>
-
-            <DialogFooter>
-              <Button type="button" variant="ghost" onClick={onClose}>
-                Skip
-              </Button>
+            {state === "PROMPT" && (
               <Button type="button" onClick={onDetectClick}>
                 Detect
               </Button>
-            </DialogFooter>
+            )}
+
+            {state === "REVIEW" && detectedRecipients.length > 0 && (
+              <Button type="button" leftSection={<CheckIcon size={16} />} onClick={onAddRecipients}>
+                Add recipients
+              </Button>
+            )}
+
+            {(state === "ERROR" || state === "RATE_LIMITED") && (
+              <Button type="button" onClick={onDetectClick}>
+                Try again
+              </Button>
+            )}
           </>
+        )
+      }
+    >
+      <FormSection>
+        {state === "PROMPT" && (
+          <div>
+            <Text c="dimmed" size="sm">
+              We'll scan your document to find signature fields and identify who needs to sign.
+              Detected recipients will be suggested for you to review.
+            </Text>
+
+            <Notice tone="neutral" icon={ShieldCheckIcon} className={dialogs.spaced}>
+              Your document is processed securely using AI services that don't retain your data.
+            </Notice>
+          </div>
         )}
 
         {state === "PROCESSING" && (
-          <>
-            <DialogHeader>
-              <DialogTitle>Detecting recipients</DialogTitle>
-            </DialogHeader>
+          <div className={classes.processing}>
+            <AnimatedDocumentScanner />
 
-            <div className={classes.processing}>
-              <AnimatedDocumentScanner />
+            <Text c="dimmed" mt="xl">
+              {PROCESSING_MESSAGES[messageIndex]}
+            </Text>
 
-              <Text c="dimmed" mt="xl">
-                {PROCESSING_MESSAGES[messageIndex]}
+            {progress && (
+              <Text c="dimmed" size="xs" opacity={0.6} mt="xs">
+                Page {progress.pagesProcessed} of {progress.totalPages} -{" "}
+                {progress.recipientsDetected}{" "}
+                {progress.recipientsDetected === 1 ? "recipient" : "recipients"} found
               </Text>
+            )}
 
-              {progress && (
-                <Text c="dimmed" size="xs" opacity={0.6} mt="xs">
-                  Page {progress.pagesProcessed} of {progress.totalPages} -{" "}
-                  {progress.recipientsDetected}{" "}
-                  {progress.recipientsDetected === 1 ? "recipient" : "recipients"} found
-                </Text>
-              )}
+            <Text c="dimmed" size="xs" opacity={0.6} mt="xs" ta="center" maw="40ch">
+              This can take a minute or two depending on the size of your document.
+            </Text>
 
-              <Text c="dimmed" size="xs" opacity={0.6} mt="xs" ta="center" maw="40ch">
-                This can take a minute or two depending on the size of your document.
-              </Text>
-
-              <div className={classes.dots}>
-                {PROCESSING_MESSAGES.map((_, index) => (
-                  <div
-                    key={index}
-                    className={classes.dot}
-                    data-active={index === messageIndex || undefined}
-                  />
-                ))}
-              </div>
+            <div className={classes.dots}>
+              {PROCESSING_MESSAGES.map((_, index) => (
+                <div
+                  key={index}
+                  className={classes.dot}
+                  data-active={index === messageIndex || undefined}
+                />
+              ))}
             </div>
-          </>
+          </div>
         )}
 
         {state === "REVIEW" && (
-          <>
-            <DialogHeader>
-              <DialogTitle>Detected recipients</DialogTitle>
-            </DialogHeader>
+          <div className={classes.results}>
+            {detectedRecipients.length === 0 ? (
+              <EmptyNote icon={UserIcon} bordered>
+                No recipients were detected in your document. You can add recipients manually in the
+                editor.
+              </EmptyNote>
+            ) : (
+              <>
+                <Text c="dimmed" size="sm">
+                  {detectedRecipients.length === 1
+                    ? `We found ${detectedRecipients.length} recipient in your document.`
+                    : `We found ${detectedRecipients.length} recipients in your document.`}
+                </Text>
 
-            <div className={classes.results}>
-              {detectedRecipients.length === 0 ? (
-                <EmptyNote icon={UserIcon} bordered>
-                  No recipients were detected in your document. You can add recipients manually in
-                  the editor.
-                </EmptyNote>
-              ) : (
-                <>
-                  <Text c="dimmed" size="sm">
-                    {detectedRecipients.length === 1
-                      ? `We found ${detectedRecipients.length} recipient in your document.`
-                      : `We found ${detectedRecipients.length} recipients in your document.`}
-                  </Text>
-
-                  <ul className={classes.resultList}>
-                    {detectedRecipients.map((recipient, index) => (
-                      <li key={index} className={classes.resultItem}>
-                        <AvatarWithText
-                          avatarFallback={
-                            recipient.name
-                              ? recipient.name.slice(0, 1).toUpperCase()
-                              : recipient.email
-                                ? recipient.email.slice(0, 1).toUpperCase()
-                                : "?"
-                          }
-                          primaryText={
-                            <Text size="sm" fw={500}>
-                              {recipient.name || "Unknown name"}
+                <ul className={classes.resultList}>
+                  {detectedRecipients.map((recipient, index) => (
+                    <li key={index} className={classes.resultItem}>
+                      <AvatarWithText
+                        avatarFallback={
+                          recipient.name
+                            ? recipient.name.slice(0, 1).toUpperCase()
+                            : recipient.email
+                              ? recipient.email.slice(0, 1).toUpperCase()
+                              : "?"
+                        }
+                        primaryText={
+                          <Text size="sm" fw={500}>
+                            {recipient.name || "Unknown name"}
+                          </Text>
+                        }
+                        secondaryText={
+                          <Text component="div" c="dimmed" size="xs">
+                            <Text size="xs" fs="italic" opacity={0.7}>
+                              {recipient.email || "No email detected"}
                             </Text>
-                          }
-                          secondaryText={
-                            <Text component="div" c="dimmed" size="xs">
-                              <Text size="xs" fs="italic" opacity={0.7}>
-                                {recipient.email || "No email detected"}
-                              </Text>
-                              <Text size="xs">
-                                {RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}
-                              </Text>
+                            <Text size="xs">
+                              {RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}
                             </Text>
-                          }
-                        />
+                          </Text>
+                        }
+                      />
 
-                        <button
-                          type="button"
-                          className={classes.remove}
-                          onClick={() => handleRemoveRecipient(index)}
-                        >
-                          <VisuallyHidden component="span">Remove recipient</VisuallyHidden>
+                      <button
+                        type="button"
+                        className={classes.remove}
+                        onClick={() => handleRemoveRecipient(index)}
+                      >
+                        <VisuallyHidden component="span">Remove recipient</VisuallyHidden>
 
-                          <XIcon size={16} aria-hidden="true" />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </div>
-
-            <DialogFooter>
-              <Button type="button" variant="ghost" onClick={onClose}>
-                Cancel
-              </Button>
-
-              {detectedRecipients.length > 0 && (
-                <Button type="button" onClick={onAddRecipients}>
-                  <CheckIcon size={16} />
-                  Add recipients
-                </Button>
-              )}
-            </DialogFooter>
-          </>
+                        <XIcon size={16} aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
         )}
 
         {state === "ERROR" && (
-          <>
-            <DialogHeader>
-              <DialogTitle>Detection failed</DialogTitle>
-            </DialogHeader>
+          <div>
+            <Text c="dimmed" size="sm">
+              Something went wrong while detecting recipients.
+            </Text>
 
-            <Box py="md">
-              <Text c="dimmed" size="sm">
-                Something went wrong while detecting recipients.
+            {error && (
+              <Text c="red" size="sm" mt="xs">
+                {error}
               </Text>
-
-              {error && (
-                <Text c="red" size="sm" mt="xs">
-                  {error}
-                </Text>
-              )}
-            </Box>
-
-            <DialogFooter>
-              <Button type="button" variant="ghost" onClick={onClose}>
-                Close
-              </Button>
-
-              <Button type="button" onClick={onDetectClick}>
-                Try again
-              </Button>
-            </DialogFooter>
-          </>
+            )}
+          </div>
         )}
 
         {state === "RATE_LIMITED" && (
-          <>
-            <DialogHeader>
-              <DialogTitle>Too many requests</DialogTitle>
-            </DialogHeader>
-
-            <Box py="md">
-              <Text c="dimmed" size="sm">
-                You've made too many detection requests. Please wait a minute before trying again.
-              </Text>
-            </Box>
-
-            <DialogFooter>
-              <Button type="button" variant="ghost" onClick={onClose}>
-                Close
-              </Button>
-              <Button type="button" onClick={onDetectClick}>
-                Try again
-              </Button>
-            </DialogFooter>
-          </>
+          <div>
+            <Text c="dimmed" size="sm">
+              You've made too many detection requests. Please wait a minute before trying again.
+            </Text>
+          </div>
         )}
-      </DialogContent>
+      </FormSection>
     </Dialog>
   );
 };

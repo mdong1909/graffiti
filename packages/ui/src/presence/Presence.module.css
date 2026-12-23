@@ -1,0 +1,442 @@
+/*
+ * Presence: who's here, the people list every presence mark opens, and is typing. People's colors
+ * come from `AccountAvatar`'s `here`; motion comes from the presets in `motion.css`.
+ */
+
+/* A presence mark that opens the people list: the stack, a composer's watchers, is typing. */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  padding: 2px 4px;
+  border-radius: var(--mantine-radius-sm);
+  transition: background-color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.trigger:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+/* Up to `max` people, each a face and first name. */
+.names {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.names > * {
+  animation: var(--graffiti-motion-enter);
+  --graffiti-enter-distance: 4px;
+}
+
+/* The people list. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 260px;
+  max-width: 100%;
+}
+
+.listHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: var(--mantine-color-dimmed);
+  user-select: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+}
+
+.rowName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
+
+.row[data-idle] .rowName {
+  color: var(--mantine-color-dimmed);
+}
+
+/* The eye on someone who sees drafts as they're written: a mark, so it takes the mark shade. */
+.live {
+  flex: none;
+  fill: var(--graffiti-color-blue-mark);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+/* Is typing: faces, +N, and one bubble of hops, always the height of a face. */
+.typing {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 6px;
+  min-height: var(--typing-face);
+}
+
+.bubble {
+  display: inline-flex;
+  align-items: center;
+  padding: calc(var(--typing-face) * 0.28) calc(var(--typing-face) * 0.45);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: calc(var(--typing-face) * 0.7) calc(var(--typing-face) * 0.7)
+    calc(var(--typing-face) * 0.7) 4px;
+  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-6));
+}
+
+/* The hops: three balls, each landing, hopping its own height, and resting, in turn. */
+.hops {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: calc(var(--graffiti-hop-size) * 0.55);
+  height: calc(var(--graffiti-hop-size) * 2.6);
+  padding-bottom: calc(var(--graffiti-hop-size) * 0.35);
+}
+
+.hop {
+  position: relative;
+  width: var(--graffiti-hop-size);
+  height: var(--graffiti-hop-size);
+}
+
+.hopBall {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  corner-shape: round;
+  background:
+    radial-gradient(
+      circle at 34% 28%,
+      color-mix(in srgb, var(--mantine-color-white) 30%, transparent),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      transparent 55%,
+      color-mix(in srgb, var(--mantine-color-black) 14%, transparent) 100%
+    ),
+    light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-2));
+  animation: var(--graffiti-motion-hop);
+  animation-delay: var(--hop-delay);
+}
+
+.hopShadow {
+  position: absolute;
+  inset-inline: 10%;
+  bottom: calc(var(--graffiti-hop-size) * -0.32);
+  height: calc(var(--graffiti-hop-size) * 0.3);
+  border-radius: 50%;
+  corner-shape: round;
+  background: radial-gradient(
+    closest-side,
+    light-dark(
+      color-mix(in srgb, var(--mantine-color-plum-9) 18%, transparent),
+      color-mix(in srgb, var(--mantine-color-black) 50%, transparent)
+    ),
+    transparent
+  );
+  animation: var(--graffiti-motion-hop-shadow);
+  animation-delay: var(--hop-delay);
+}
+
+/* Someone else's pointer: the dart in their color with a thin white edge, gliding between updates. */
+.cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  pointer-events: none;
+  transition: transform var(--graffiti-duration-glide) linear;
+}
+
+.arrow {
+  display: block;
+  overflow: visible;
+  transform-origin: 3px 2px;
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--mantine-color-black) 25%, transparent));
+}
+
+.arrow path {
+  fill: var(--mantine-color-accent-filled);
+  stroke: var(--mantine-color-white);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.arrow[data-press] {
+  animation: var(--graffiti-motion-press);
+}
+
+.cursorTag {
+  position: absolute;
+  left: 12px;
+  top: 17px;
+  animation: var(--graffiti-motion-enter);
+  --graffiti-enter-distance: 3px;
+}
+
+/* The tag: their face and first name on their color, flat; idle folds it to the face. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px 0 2px;
+  border-radius: var(--mantine-radius-sm);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--mantine-color-white);
+  background: var(--mantine-color-accent-filled);
+  box-shadow: var(--mantine-shadow-xs);
+  user-select: none;
+  transition:
+    padding var(--graffiti-duration-fold) var(--graffiti-ease-settle),
+    gap var(--graffiti-duration-fold) var(--graffiti-ease-settle);
+}
+
+.tagName {
+  display: inline-block;
+  max-width: 160px;
+  overflow: hidden;
+  transition:
+    max-width var(--graffiti-duration-fold) var(--graffiti-ease-settle),
+    opacity var(--graffiti-duration-fast) ease;
+}
+
+.tag[data-idle] {
+  gap: 0;
+  padding-right: 2px;
+}
+
+.tag[data-idle] .tagName {
+  max-width: 0;
+  opacity: 0;
+}
+
+/* A click: one ripple where it landed, and a ring around what it pressed. */
+.ripple {
+  position: absolute;
+  z-index: 4;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border: 1.5px solid var(--mantine-color-accent-filled);
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--mantine-color-accent-light);
+  pointer-events: none;
+  animation: var(--graffiti-motion-ripple);
+}
+
+.pressRing {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 2px var(--mantine-color-body),
+    0 0 0 3.5px var(--mantine-color-accent-filled);
+  /* Held while the press lands, then gone by the time the ripple is. */
+  animation: press-ring var(--graffiti-duration-move) var(--graffiti-ease) both;
+}
+
+@keyframes press-ring {
+  0%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Someone else's caret: a line in their color that never blinks, gliding as they type. */
+.caret {
+  position: absolute;
+  z-index: 3;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--mantine-color-accent-filled);
+  pointer-events: none;
+  transition:
+    left var(--graffiti-duration-glide) linear,
+    top var(--graffiti-duration-glide) linear;
+}
+
+/* The tag above the caret, its face centered on the line. */
+.caretTag {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 2px);
+  translate: -10px 0;
+  animation: var(--graffiti-motion-enter);
+  --graffiti-enter-distance: 3px;
+}
+
+/* Someone else's selection, blended so overlapping ones mix and the text stays readable. */
+.selection {
+  position: absolute;
+  z-index: 0;
+  border-radius: var(--mantine-radius-xs);
+  background: var(--graffiti-accent-wash-active);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+:global(:root[data-mantine-color-scheme="dark"]) .selection {
+  mix-blend-mode: screen;
+}
+
+.tagPencil {
+  margin-left: 4px;
+  vertical-align: -1px;
+}
+
+/* A field someone else is editing: ringed in their color, their tag at its corner, never locked. */
+.field {
+  position: relative;
+}
+
+.field :global(.mantine-Input-input) {
+  transition:
+    border-color var(--graffiti-duration-fast) ease,
+    box-shadow var(--graffiti-duration-fast) ease;
+}
+
+.field[data-editing] :global(.mantine-Input-input),
+.draft {
+  border-color: var(--mantine-color-accent-filled);
+  box-shadow:
+    0 0 0 1px var(--mantine-color-accent-filled),
+    0 0 0 4px var(--mantine-color-accent-light);
+}
+
+.fieldTag {
+  position: absolute;
+  top: -3px;
+  right: 0;
+  animation: var(--graffiti-motion-enter);
+  --graffiti-enter-distance: 3px;
+}
+
+/* Someone else's draft, in the composer's place and shape, ringed like a field they're editing. One
+   line of it is no taller than `ComposerViewOnly`, which it takes the place of. */
+.draft {
+  position: relative;
+  padding: 12px var(--graffiti-card-padding);
+  border: 1px solid var(--mantine-color-accent-filled);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+}
+
+.draftText {
+  position: relative;
+  min-height: 1.55em;
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.draftTag {
+  position: absolute;
+  top: -10px;
+  right: 14px;
+  animation: var(--graffiti-motion-enter);
+  --graffiti-enter-distance: 3px;
+}
+
+/* Who has seen a message, hung under its end in the space before the next, so it moves nothing. */
+.seenUnder {
+  position: relative;
+}
+
+.seenPlace {
+  position: absolute;
+  top: calc(100% + 1px);
+  right: 0;
+  max-width: 100%;
+  height: 16px;
+  display: flex;
+  align-items: center;
+}
+
+/* Who has seen something: the blue double check, then names or faces. */
+.seen {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+
+.seenCheck {
+  flex: none;
+  color: var(--mantine-color-blue-text);
+}
+
+.seenText {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+/* Where what's new begins: a hairline each side of New and its count, red like every unread mark. */
+.unread {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mantine-color-red-text);
+  user-select: none;
+}
+
+.unread::before,
+.unread::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.unreadLabel {
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+}
+
+.unreadCount {
+  margin-left: 6px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}

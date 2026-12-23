@@ -3,9 +3,8 @@ import {
   EnvelopeContentShapeType,
   EnvelopeContentType,
 } from "@graffiti/shared/types/envelope-content-meta.ts";
-import { FormControl, FormItem, FormLabel } from "@graffiti/ui/primitives/form/form";
-import { Switch } from "@graffiti/ui/primitives/switch";
-import { Group } from "@mantine/core";
+import { Group, Input, Switch } from "@mantine/core";
+import { useId } from "react";
 import { useWatch } from "react-hook-form";
 import { match } from "ts-pattern";
 
@@ -29,6 +28,8 @@ export const DEFAULT_ENABLED_FILL_COLOR = "#e5e7eb";
 
 export const EditorContentShapeForm = () => {
   const { form, content, isReady } = useContentSettingsForm<TContentShapeFormSchema>();
+
+  const fillSwitchId = useId();
 
   const fillColor = useWatch({ control: form.control, name: "fillColor" });
 
@@ -63,18 +64,16 @@ export const EditorContentShapeForm = () => {
               defaultColor={DEFAULT_CONTENT_STROKE_COLOR}
             />
 
-            <FormItem>
-              <Group mt={4} justify="space-between">
-                <FormLabel>Fill</FormLabel>
-                <FormControl>
-                  <Switch
-                    data-testid="content-form-fill"
-                    checked={hasFill}
-                    onCheckedChange={onFillToggle}
-                  />
-                </FormControl>
-              </Group>
-            </FormItem>
+            <Group mt={4} justify="space-between">
+              <Input.Label htmlFor={fillSwitchId}>Fill</Input.Label>
+              <Switch
+                id={fillSwitchId}
+                // Mantine draws the track over the input, so the test id goes where a click lands.
+                wrapperProps={{ "data-testid": "content-form-fill" }}
+                checked={hasFill}
+                onChange={(event) => onFillToggle(event.currentTarget.checked)}
+              />
+            </Group>
 
             {hasFill && (
               <>

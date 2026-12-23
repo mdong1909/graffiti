@@ -1,3 +1,4 @@
+import { setServerNonceReader } from "@graffiti/shared/csp/requestNonce.ts";
 import { requestLocal } from "void";
 
 import type { RequestInfo } from "./request-metadata";
@@ -19,4 +20,13 @@ export const getRequestInfo = (): RequestInfo => {
   }
 
   return info;
+};
+
+const pageNonce = requestLocal<string | undefined>(() => undefined);
+
+// Mantine and the shared components draw `<style>` tags while the page renders, and read its nonce here.
+setServerNonceReader(() => pageNonce.get());
+
+export const setPageNonce = (nonce: string | undefined) => {
+  pageNonce.set(nonce);
 };

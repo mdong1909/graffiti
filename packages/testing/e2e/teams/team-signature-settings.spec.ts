@@ -40,7 +40,7 @@ test("[TEAMS]: check signature modes can be disabled", async ({ page }) => {
     await page.goto("/settings/document");
 
     // Update combobox to have the correct tabs
-    await page.getByTestId("signature-types-trigger").click();
+    await page.getByTestId("signature-types-trigger").press("ArrowDown");
 
     await expect(page.getByRole("option", { name: "Type" })).toBeVisible();
     await expect(page.getByRole("option", { name: "Upload" })).toBeVisible();

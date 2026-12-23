@@ -1,37 +1,18 @@
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Textarea } from "@graffiti/ui/primitives/textarea";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Text } from "@mantine/core";
+import { Button, Fieldset, Stack, Text, Textarea } from "@mantine/core";
+import { TrashIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { AdminResultView } from "~/client/admin/documents-views";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
-
-import classes from "../ui/dialogs.module.css";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 const ZAdminRecipientDeleteFormSchema = z.object({
   reason: z.string().trim().min(1, { message: "A reason is required" }).max(500),
@@ -102,78 +83,65 @@ export const AdminRecipientDeleteDialog = ({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        <Button type="button" variant="ghost" color="red">
+    <>
+      <DialogTrigger onOpen={() => onOpenChange(true)}>
+        <Button type="button" variant="subtle" color="red">
           Remove Recipient
         </Button>
       </DialogTrigger>
-
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Remove Recipient</DialogTitle>
-
-          <DialogDescription>
+      <Dialog
+        opened={isOpen}
+        onClose={() => onOpenChange(false)}
+        icon={TrashIcon}
+        title="Remove Recipient"
+        description={
+          <>
             <Text span fw={500}>
               {recipientLabel}
             </Text>{" "}
             and their fields will be removed from this document. The document owner will be emailed.
-          </DialogDescription>
-        </DialogHeader>
+          </>
+        }
+        onSubmit={(event) => {
+          // The trigger may live inside another form, React bubbles submit events through portals.
+          event.stopPropagation();
 
-        <Form {...form}>
-          <form
-            onSubmit={(event) => {
-              // The trigger may live inside another form, React bubbles submit events through portals.
-              event.stopPropagation();
-
-              void form.handleSubmit(onFormSubmit)(event);
-            }}
-          >
-            <fieldset className={classes.form} disabled={form.formState.isSubmitting}>
-              <FormField
+          void form.handleSubmit(onFormSubmit)(event);
+        }}
+        error={form.formState.errors.root?.message}
+        footer={
+          <>
+            <Button type="button" variant="default" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" color="red" loading={form.formState.isSubmitting}>
+              Remove
+            </Button>
+          </>
+        }
+      >
+        <FormSection>
+          <Fieldset variant="unstyled" disabled={form.formState.isSubmitting}>
+            <Stack gap="md">
+              <Controller
                 control={form.control}
                 name="reason"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel required>Reason</FormLabel>
-
-                    <FormControl>
-                      <Textarea
-                        {...field}
-                        rows={3}
-                        placeholder={`e.g. Removed at the sender's request`}
-                      />
-                    </FormControl>
-
-                    <FormDescription>
-                      Visible to the document owner in the audit log.
-                    </FormDescription>
-
-                    <FormMessage />
-                  </FormItem>
+                render={({ field, fieldState }) => (
+                  <Textarea
+                    label="Reason"
+                    withAsterisk
+                    description="Visible to the document owner in the audit log."
+                    error={fieldState.error?.message}
+                    {...field}
+                    rows={3}
+                    placeholder={`e.g. Removed at the sender's request`}
+                  />
                 )}
               />
-
-              <DialogFooter>
-                {form.formState.errors.root?.message && (
-                  <div className={classes.grow}>
-                    <ControlNote>{form.formState.errors.root.message}</ControlNote>
-                  </div>
-                )}
-
-                <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
-                  Cancel
-                </Button>
-
-                <Button type="submit" variant="destructive" loading={form.formState.isSubmitting}>
-                  Remove
-                </Button>
-              </DialogFooter>
-            </fieldset>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+            </Stack>
+          </Fieldset>
+        </FormSection>
+      </Dialog>
+    </>
   );
 };

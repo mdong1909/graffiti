@@ -1,5 +1,4 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { Box, Stack, Text, Title } from "@mantine/core";
+import { Box, Stack, Text, Title, Button } from "@mantine/core";
 import { Link } from "@void/react";
 
 export default function CheckEmailPage() {
@@ -15,8 +14,8 @@ export default function CheckEmailPage() {
       </Stack>
 
       <Box>
-        <Button asChild>
-          <Link href="/signin">Return to sign in</Link>
+        <Button component={Link} href="/signin">
+          Return to sign in
         </Button>
       </Box>
     </Stack>

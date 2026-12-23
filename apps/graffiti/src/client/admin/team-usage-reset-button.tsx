@@ -1,6 +1,5 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import { Group } from "@mantine/core";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Group, Button } from "@mantine/core";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
@@ -46,7 +45,7 @@ export const TeamUsageResetButton = ({ teamId, counter }: TeamUsageResetButtonPr
     <Group gap="xs" wrap="nowrap">
       <ControlNote>{resetError}</ControlNote>
 
-      <Button type="button" variant="outline" size="sm" loading={isPending} onClick={reset}>
+      <Button type="button" variant="default" size="xs" loading={isPending} onClick={reset}>
         <ArrowCounterClockwiseIcon size={14} className={classes.icon} />
         Reset
       </Button>

@@ -1,0 +1,376 @@
+/*
+ * Pinned tools and bookmarks take the free height and scroll in a PaneScroll if the list grows past
+ * it, with no bar until it scrolls and edges that fade while there's more that way.
+ */
+.pinnedScroll {
+  flex: 0 1 auto;
+}
+
+.pinned {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.recent {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/*
+ * The heading keeps one height either way so items don't jump when the sidebar opens:
+ * a hairline while collapsed, the label once expanded.
+ */
+.heading {
+  position: relative;
+  height: 26px;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 10px 4px;
+  /* Section labels are chrome, not text to copy. */
+  user-select: none;
+}
+
+.heading::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 50%;
+  height: 1px;
+  background: var(--mantine-color-default-border);
+  transition: opacity var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.headingLabel {
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  color: var(--mantine-color-dimmed);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+:global([data-expanded="true"]) .heading::before {
+  opacity: 0;
+}
+
+:global([data-expanded="true"]) .headingLabel {
+  opacity: 1;
+}
+
+/*
+ * While customizing, Recent is its own section of suggestions: a real heading with the
+ * same inset as the customize title, and even space above and below it.
+ */
+.recent[data-customizing="true"] .heading {
+  height: auto;
+  margin-top: 12px;
+  padding: 0 6px 2px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+
+.recent[data-customizing="true"] .heading::before {
+  display: none;
+}
+
+.recent[data-customizing="true"] .headingLabel {
+  opacity: 1;
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-text);
+}
+
+.headingHint {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  white-space: nowrap;
+}
+
+/* Under an app's own heading (`heading`), lined up with the entries' names. */
+div.headingHint {
+  padding: 0 12px 4px;
+}
+
+.row {
+  position: relative;
+  flex: none;
+  /* Pinned items are links to open or drag, not text to copy. */
+  user-select: none;
+}
+
+/* Holds the row's tooltip; the entry inside it is what's styled. */
+.link {
+  min-width: 0;
+}
+
+.row[data-dragging="true"] {
+  opacity: 0.4;
+}
+
+/* Where a dragged item will land. */
+.row[data-drop]::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  height: 2px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--mantine-primary-color-filled);
+  pointer-events: none;
+}
+
+.row[data-drop="before"]::after {
+  top: -2px;
+}
+
+.row[data-drop="after"]::after {
+  bottom: -2px;
+}
+
+/*
+ * Customize mode: each entry becomes a card you can pick up, with its buttons at the end.
+ * Entries take the open sidebar's width from the start, so while it widens they are revealed
+ * rather than squeezed, and no text rewraps or re-truncates on every frame. That width is the
+ * open sidebar's less its padding (16px) and its right border (1px), so no card's edge is cut off.
+ */
+.pinned[data-customizing="true"],
+.recent[data-customizing="true"] {
+  overflow-x: hidden;
+}
+
+.pinned[data-customizing="true"] > *,
+.recent[data-customizing="true"] > * {
+  flex: none;
+  width: calc(var(--graffiti-rail-expanded) - 17px);
+}
+
+.pinned[data-customizing="true"],
+.recent[data-customizing="true"] {
+  gap: 4px;
+}
+
+.row[data-customizing="true"] > .link > :first-child {
+  border: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+  padding-right: 66px;
+}
+
+/* A bookmark or a folder has a pencil too. */
+.row[data-customizing="true"]:has(> .actions > :nth-child(3)) > .link > :first-child {
+  padding-right: 92px;
+}
+
+/* On the row, since the entry in it is inert. */
+.row[data-customizing="true"] {
+  cursor: grab;
+}
+
+/* The label truncates before the buttons rather than running under them. */
+.row[data-customizing="true"] > .link > :first-child > :last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row[data-customizing="true"]:active {
+  cursor: grabbing;
+}
+
+.row[data-customizing="true"]:hover > .link > :first-child {
+  border-color: light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-3));
+}
+
+.actions {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: inline-flex;
+  gap: 4px;
+  transform: translateY(-50%);
+}
+
+/* The ⋯ is the shared one (`ActionsButton`), as quiet as the buttons beside it. */
+.actions > button:not(.action) {
+  color: var(--mantine-color-dimmed);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--mantine-radius-md);
+  background: transparent;
+  color: var(--mantine-color-dimmed);
+  cursor: pointer;
+  transition:
+    background-color var(--graffiti-duration-fast) var(--graffiti-ease),
+    color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.action:hover {
+  color: var(--mantine-color-text);
+  background: var(--graffiti-color-nav-hover);
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+/* Customize controls fade in once the sidebar has finished opening, so they never show clipped. */
+.addButton,
+.actions {
+  animation: var(--graffiti-motion-appear-after-open);
+}
+
+.emptyHint {
+  margin: 0;
+  padding: 10px 8px;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  white-space: normal;
+}
+
+/* Dashed, so it reads as an action rather than another place to go. */
+.addButton {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px dashed light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-3));
+  border-radius: var(--mantine-radius-md);
+  background: transparent;
+  color: var(--mantine-color-dimmed);
+  font: inherit;
+  font-size: var(--mantine-font-size-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color var(--graffiti-duration-fast) var(--graffiti-ease),
+    color var(--graffiti-duration-fast) var(--graffiti-ease),
+    background-color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.addButton:hover {
+  color: var(--mantine-color-text);
+  border-color: var(--mantine-color-dimmed);
+  background: var(--mantine-color-default-hover);
+}
+
+.addButton:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+/* Folders: a row that opens and closes, with what's in it indented below. */
+.folderGroup {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+
+/* Inside a folder, entries step in under the folder's name; the collapsed rail never shows them. */
+.row[data-child="true"] > .link {
+  padding-left: 14px;
+}
+
+.pinned[data-customizing="true"] .row[data-child="true"] {
+  width: calc(var(--graffiti-rail-expanded) - 17px - 14px);
+  margin-left: 14px;
+}
+
+.pinned[data-customizing="true"] .row[data-child="true"] > .link {
+  padding-left: 0;
+}
+
+.row[data-child="true"][data-drop]::after {
+  left: 18px;
+}
+
+/* A tool or bookmark held over the middle of a folder goes into it. */
+.row[data-drop="into"]::after {
+  display: none;
+}
+
+.row[data-drop="into"] > .link > :first-child {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+  background: var(--mantine-primary-color-light);
+}
+
+/*
+ * A tool or bookmark held over another for a moment makes a folder of the two when dropped:
+ * the target lifts like a folder about to form, and says so where there's room.
+ */
+.row[data-drop="group"] > .link > :first-child {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+  background: var(--mantine-primary-color-light);
+}
+
+.row[data-drop="group"] > .link > :first-child > :first-child {
+  transform: scale(1.15);
+  transition: transform var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.row[data-drop="group"]::after {
+  display: none;
+}
+
+/* The label takes the place of customize mode's buttons. */
+.row[data-drop="group"] .actions {
+  visibility: hidden;
+}
+
+:global([data-expanded="true"]) .row[data-drop="group"]::after,
+.pinned[data-customizing="true"] .row[data-drop="group"]::after {
+  content: "New folder";
+  display: block;
+  top: 50%;
+  left: auto;
+  right: 10px;
+  height: auto;
+  transform: translateY(-50%);
+  padding: 1px 6px;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--mantine-primary-color-contrast);
+  white-space: nowrap;
+}
+
+/* While a drop would put something in a folder, the whole folder lights up. */
+.folderGroup[data-drop-target="true"] {
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-primary-color-light);
+}
+
+.folderEmpty {
+  margin: 0 0 0 14px;
+  padding: 6px 10px;
+  border: 1px dashed var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  white-space: nowrap;
+  width: calc(var(--graffiti-rail-expanded) - 17px - 14px);
+}
+
+/* The mark on what couldn't be read (`SidebarFailure`). */
+.failure {
+  color: var(--mantine-color-yellow-text);
+}

@@ -1,4 +1,4 @@
-import { SpinnerBox } from "@graffiti/ui/primitives/spinner";
+import { Center, Loader } from "@mantine/core";
 import type { ReactNode } from "react";
 import { FatePage } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
@@ -33,7 +33,11 @@ export const AppFatePage = ({
   missing,
   children,
 }: AppFatePageProps) => {
-  const loading = preview ?? <SpinnerBox className={classes.loading} />;
+  const loading = preview ?? (
+    <Center className={classes.loading}>
+      <Loader />
+    </Center>
+  );
   const notFound = missing ?? <GenericErrorLayout errorCode={404} />;
 
   if (status === "found") {

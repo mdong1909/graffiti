@@ -1,35 +1,30 @@
+import { useFlash } from "@graffiti/client/hooks/use-flash.ts";
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { ZAdminTeamDataSchema } from "@graffiti/shared/types/admin/team.ts";
 import type { TAdminTeamData } from "@graffiti/shared/types/admin/team.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
+import { EntityPage } from "@graffiti/shell/layouts/EntityPage.tsx";
+import { Badge } from "@graffiti/ui/Badge";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { ListRow } from "@graffiti/ui/ListRow";
+import { Mark } from "@graffiti/ui/Mark";
+import { PageFact } from "@graffiti/ui/PageFact";
+import { RowList } from "@graffiti/ui/RowList";
+import { Section } from "@graffiti/ui/Section";
+import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@graffiti/ui/primitives/accordion";
-import { Badge } from "@graffiti/ui/primitives/badge";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import { DataTable } from "@graffiti/ui/primitives/data-table";
-import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
-import { EntityPage } from "@graffiti/ui/primitives/entity-page";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import { Mark } from "@graffiti/ui/primitives/mark";
-import { Section } from "@graffiti/ui/primitives/section";
-import { useFlash } from "@graffiti/ui/primitives/use-flash";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { ActionIcon, Box, Group, Stack, Text } from "@mantine/core";
+  ActionIcon,
+  Avatar,
+  Box,
+  Button,
+  Group,
+  Stack,
+  Text,
+  TextInput,
+} from "@mantine/core";
 import {
   CalendarBlankIcon,
   CheckIcon,
@@ -42,7 +37,7 @@ import {
 import { Link } from "@void/react";
 import { useMemo } from "react";
 import { useFateClient, useListView, useView, useViews } from "react-fate";
-import { useForm } from "react-hook-form";
+import { Controller, FormProvider, useForm } from "react-hook-form";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 import type { z } from "zod";
@@ -63,6 +58,8 @@ import {
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { GenericErrorLayout } from "~/client/layouts/generic-error-layout";
+import { DataTable } from "~/client/ui/data-table";
+import type { DataTableColumnDef } from "~/client/ui/data-table";
 
 import type { Props } from "./[id].server";
 
@@ -119,87 +116,6 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
     copied.flash();
   };
 
-  const membersColumns = useMemo(() => {
-    if (!team) {
-      return [];
-    }
-
-    return [
-      {
-        header: "Member",
-        cell: ({ row }) => (
-          <Stack gap={4}>
-            <Link className={classes.tableLink} href={`/admin/users/${row.original.userId}`}>
-              {row.original.userName ?? row.original.userEmail}
-            </Link>
-            {row.original.userName && (
-              <Text c="dimmed" size="xs" ff="monospace">
-                {row.original.userEmail}
-              </Text>
-            )}
-          </Stack>
-        ),
-      },
-      {
-        header: "User ID",
-        accessorKey: "userId",
-        cell: ({ row }) => (
-          <Text span c="dimmed" size="xs" ff="monospace">
-            {row.original.userId}
-          </Text>
-        ),
-      },
-      {
-        header: "Role",
-        cell: ({ row }) => {
-          if (row.original.userId === team.ownerUserId) {
-            return <Badge>Owner</Badge>;
-          }
-
-          return <Badge variant="secondary">{TEAM_MEMBER_ROLE_MAP[row.original.teamRole]}</Badge>;
-        },
-      },
-      {
-        header: "Joined",
-        accessorKey: "createdAt",
-        cell: ({ row }) => (
-          <Text span c="dimmed" size="xs" ff="monospace" className={classes.noWrap}>
-            {formatDate(row.original.createdAt)}
-          </Text>
-        ),
-      },
-      {
-        header: "Actions",
-        cell: ({ row }) => {
-          const isOwner = row.original.userId === team.ownerUserId;
-
-          const memberName = row.original.userName ?? row.original.userEmail;
-
-          return (
-            <Group justify="flex-end" gap="xs">
-              <AdminTeamMemberUpdateDialog
-                trigger={<Button variant="outline">Update role</Button>}
-                teamId={team.id}
-                teamMember={row.original}
-                isOwner={isOwner}
-              />
-
-              {!isOwner && (
-                <AdminTeamMemberDeleteDialog
-                  teamId={team.id}
-                  teamName={team.name}
-                  memberId={row.original.id}
-                  memberName={memberName}
-                  memberEmail={row.original.userEmail}
-                />
-              )}
-            </Group>
-          );
-        },
-      },
-    ] satisfies Array<DataTableColumnDef<(typeof members)[number]>>;
-  }, [team]);
-
   const pendingInvitesColumns = useMemo(() => {
     return [
       {
@@ -224,98 +140,155 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
   }
 
   return (
-    <EntityPage
-      mark={<Mark size="lg" color="blue" icon={UsersThreeIcon} />}
-      title={team.name}
-      handle={team.url}
-      facts={[
-        [
-          {
-            label: "Team ID",
-            icon: HashIcon,
-            value: (
-              <>
-                <span className={classes.selectable}>{team.id}</span>
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  size="sm"
-                  aria-label={copied.isOn ? "Team ID copied" : "Copy team ID"}
-                  title={copied.isOn ? "Team ID copied" : "Copy team ID"}
-                  onClick={() => void onCopyToClipboard(String(team.id))}
-                >
-                  {copied.isOn ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
-                </ActionIcon>
-              </>
-            ),
-          },
-          {
-            label: "Created",
-            icon: CalendarBlankIcon,
-            value: formatDate(team.createdAt),
-          },
-        ],
-        [
-          team.teamEmail && {
-            label: "Team email",
-            icon: EnvelopeSimpleIcon,
-            value: <span className={classes.selectable}>{team.teamEmail}</span>,
-          },
-          team.teamEmail && {
-            label: "Team email name",
-            icon: IdentificationCardIcon,
-            value: team.teamEmailName,
-          },
-        ],
-      ]}
-      actions={
-        <Button variant="outline" size="sm" asChild>
-          <Link href={`/admin/team-insights/${team.id}`}>View insights</Link>
-        </Button>
-      }
-    >
-      <Section title="Name">
-        <GenericTeamAdminForm team={team} />
-      </Section>
-
-      <Section title="Usage" description="What this team has used.">
-        <TeamUsagePanel
-          teamId={team.id}
-          monthlyStats={team.monthlyStats}
-          memberCount={members.length}
-        />
-      </Section>
-
-      <Section title="Global settings" description="Default settings applied to this team.">
-        <Box className={classes.panel}>
-          <Accordion type="single" collapsible>
-            <AccordionItem value="global-settings" className={classes.accordionItem}>
-              <AccordionTrigger className={classes.accordionControl}>
-                <Text component="span" fw={500} size="sm">
-                  Show settings
-                </Text>
-              </AccordionTrigger>
-              <AccordionContent>
-                <Box mt="md">
-                  <AdminGlobalSettingsSection settings={team.teamGlobalSettings} />
-                </Box>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </Box>
-      </Section>
-
-      <Section title="Members" description="People with access to this team.">
-        <DataTable columns={membersColumns} data={[...members]} />
-      </Section>
-
-      <Section
-        title="Pending invites"
-        description="Invites to this team that have not been answered yet."
+    <div className={classes.entityPage}>
+      <EntityPage
+        mark={<Mark size="lg" color="blue" icon={UsersThreeIcon} />}
+        title={team.name}
+        handle={team.url}
+        facts={[
+          [
+            {
+              label: "Team ID",
+              value: (
+                <PageFact icon={HashIcon}>
+                  <>
+                    <span className={classes.selectable}>{team.id}</span>
+                    <ActionIcon
+                      variant="subtle"
+                      color="gray"
+                      size="sm"
+                      aria-label={copied.isOn ? "Team ID copied" : "Copy team ID"}
+                      title={copied.isOn ? "Team ID copied" : "Copy team ID"}
+                      onClick={() => void onCopyToClipboard(String(team.id))}
+                    >
+                      {copied.isOn ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+                    </ActionIcon>
+                  </>
+                </PageFact>
+              ),
+            },
+            {
+              label: "Created",
+              value: <PageFact icon={CalendarBlankIcon}>{formatDate(team.createdAt)}</PageFact>,
+            },
+          ],
+          [
+            team.teamEmail && {
+              label: "Team email",
+              value: (
+                <PageFact icon={EnvelopeSimpleIcon}>
+                  {<span className={classes.selectable}>{team.teamEmail}</span>}
+                </PageFact>
+              ),
+            },
+            team.teamEmail && {
+              label: "Team email name",
+              value: <PageFact icon={IdentificationCardIcon}>{team.teamEmailName}</PageFact>,
+            },
+          ],
+        ]}
+        actions={
+          <Group gap="xs" wrap="nowrap">
+            <Button
+              variant="default"
+              size="xs"
+              component={Link}
+              href={`/admin/team-insights/${team.id}`}
+            >
+              View insights
+            </Button>
+          </Group>
+        }
       >
-        <DataTable columns={pendingInvitesColumns} data={[...pendingInvites]} />
-      </Section>
-    </EntityPage>
+        <Section title="Name">
+          <GenericTeamAdminForm team={team} />
+        </Section>
+
+        <Section title="Usage" description="What this team has used.">
+          <TeamUsagePanel
+            teamId={team.id}
+            monthlyStats={team.monthlyStats}
+            memberCount={members.length}
+          />
+        </Section>
+
+        <Section title="Global settings" description="Default settings applied to this team.">
+          <Box className={classes.panel}>
+            <Accordion>
+              <Accordion.Item value="global-settings" className={classes.accordionItem}>
+                <Accordion.Control className={classes.accordionControl}>
+                  <Text component="span" fw={500} size="sm">
+                    Show settings
+                  </Text>
+                </Accordion.Control>
+                <Accordion.Panel>
+                  <Box mt="md">
+                    <AdminGlobalSettingsSection settings={team.teamGlobalSettings} />
+                  </Box>
+                </Accordion.Panel>
+              </Accordion.Item>
+            </Accordion>
+          </Box>
+        </Section>
+
+        <Section title="Members" description="People with access to this team.">
+          <RowList bordered data-testid="admin-team-members-list">
+            {members.map((member) => {
+              const isOwner = member.userId === team.ownerUserId;
+              const memberName = member.userName ?? member.userEmail;
+
+              return (
+                <ListRow
+                  key={member.id}
+                  href={`/admin/users/${member.userId}`}
+                  mark={<Avatar size={28}>{memberName.slice(0, 1).toUpperCase()}</Avatar>}
+                  title={memberName}
+                  summary={member.userName ? member.userEmail : undefined}
+                  extra={`User ID ${member.userId}`}
+                  time={formatDate(member.createdAt)}
+                  status={
+                    <Badge tone={isOwner ? "positive" : "info"} size="xs">
+                      {isOwner ? "Owner" : TEAM_MEMBER_ROLE_MAP[member.teamRole]}
+                    </Badge>
+                  }
+                  end={
+                    <Stack gap={6}>
+                      <AdminTeamMemberUpdateDialog
+                        trigger={
+                          <Button variant="default" size="xs">
+                            Update role
+                          </Button>
+                        }
+                        teamId={team.id}
+                        teamMember={member}
+                        isOwner={isOwner}
+                      />
+
+                      {!isOwner && (
+                        <AdminTeamMemberDeleteDialog
+                          teamId={team.id}
+                          teamName={team.name}
+                          memberId={member.id}
+                          memberName={memberName}
+                          memberEmail={member.userEmail}
+                        />
+                      )}
+                    </Stack>
+                  }
+                />
+              );
+            })}
+          </RowList>
+        </Section>
+
+        <Section
+          title="Pending invites"
+          description="Invites to this team that have not been answered yet."
+        >
+          <DataTable columns={pendingInvitesColumns} data={[...pendingInvites]} />
+        </Section>
+      </EntityPage>
+    </div>
   );
 };
 
@@ -331,8 +304,8 @@ const TeamNotFound = () => (
       },
     }}
     primaryButton={
-      <Button asChild>
-        <Link href="/admin/teams">Go back</Link>
+      <Button component={Link} href="/admin/teams">
+        Go back
       </Button>
     }
     secondaryButton={null}
@@ -390,19 +363,18 @@ const GenericTeamAdminForm = ({ team }: TeamAdminFormOptions) => {
   };
 
   return (
-    <Form {...form}>
+    <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className={classes.form}>
-        <FormField
+        <Controller
           control={form.control}
           name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel required>Team Name</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+          render={({ field, fieldState }) => (
+            <TextInput
+              label="Team Name"
+              withAsterisk
+              error={fieldState.error?.message}
+              {...field}
+            />
           )}
         />
 
@@ -415,6 +387,6 @@ const GenericTeamAdminForm = ({ team }: TeamAdminFormOptions) => {
           </Button>
         </Group>
       </form>
-    </Form>
+    </FormProvider>
   );
 };

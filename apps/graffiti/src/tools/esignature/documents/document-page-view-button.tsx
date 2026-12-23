@@ -2,8 +2,7 @@ import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { useSession } from "@graffiti/ui/providers/session";
+import { Button } from "@mantine/core";
 import {
   CheckCircleIcon,
   DownloadSimpleIcon,
@@ -13,6 +12,7 @@ import {
 import { Link } from "@void/react";
 import { match } from "ts-pattern";
 
+import { useSession } from "~/client/auth/session";
 import { useCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
 import { formatDocumentEditPath } from "~/tools/esignature/paths";
@@ -50,33 +50,31 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
     isExpired,
   })
     .with({ isRecipient: true, isPending: true, isSigned: false, isExpired: false }, () => (
-      <Button className={classes.button} asChild>
-        <a href={`/sign/${recipient?.token}`}>
-          {match(role)
-            .with(RecipientRole.SIGNER, () => (
-              <>
-                <PencilSimpleIcon size={16} className={classes.icon} />
-                Sign
-              </>
-            ))
-            .with(RecipientRole.APPROVER, () => (
-              <>
-                <CheckCircleIcon size={16} className={classes.icon} />
-                Approve
-              </>
-            ))
-            .otherwise(() => (
-              <>
-                <EyeIcon size={16} className={classes.icon} />
-                View
-              </>
-            ))}
-        </a>
+      <Button className={classes.button} component={"a"} href={`/sign/${recipient?.token}`}>
+        {match(role)
+          .with(RecipientRole.SIGNER, () => (
+            <>
+              <PencilSimpleIcon size={16} className={classes.icon} />
+              Sign
+            </>
+          ))
+          .with(RecipientRole.APPROVER, () => (
+            <>
+              <CheckCircleIcon size={16} className={classes.icon} />
+              Approve
+            </>
+          ))
+          .otherwise(() => (
+            <>
+              <EyeIcon size={16} className={classes.icon} />
+              View
+            </>
+          ))}
       </Button>
     ))
     .with({ canSend: true, isPending: false, isComplete: false }, () => (
-      <Button className={classes.button} asChild>
-        <Link href={toHref(formatPath)}>Edit</Link>
+      <Button className={classes.button} component={Link} href={toHref(formatPath)}>
+        Edit
       </Button>
     ))
     .with({ isComplete: true }, () => (

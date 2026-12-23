@@ -1,23 +1,13 @@
+import { useFlash } from "@graffiti/client/hooks/use-flash.ts";
 import { ZCurrentPasswordSchema, ZPasswordSchema } from "@graffiti/shared/types/auth/password.ts";
 import type { SessionState } from "@graffiti/shared/types/session-user.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { PasswordInput } from "@graffiti/ui/primitives/password-input";
-import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { ControlNote } from "@graffiti/ui/ControlNote";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Fieldset, Group } from "@mantine/core";
+import { Fieldset, Group, Button, PasswordInput } from "@mantine/core";
 import { CheckIcon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import type { z } from "zod";
 
 import { authClient } from "../auth/auth-client";
@@ -113,54 +103,51 @@ export const PasswordForm = ({ className, user }: PasswordFormProps) => {
     saved.flash();
   };
 
+  // method="post" so a pre-hydration native submit can't leak passwords into the URL.
   return (
-    <Form {...form}>
-      {/* method="post" so a pre-hydration native submit can't leak passwords into the URL. */}
+    <>
       <form
         method="post"
-        className={cn(classes.form, className)}
+        className={clsx(classes.form, className)}
         onSubmit={form.handleSubmit(onFormSubmit)}
       >
         <Fieldset variant="unstyled" className={classes.stack} disabled={isSubmitting}>
-          <FormField
+          <Controller
             control={form.control}
             name="currentPassword"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Current Password</FormLabel>
-                <FormControl>
-                  <PasswordInput autoComplete="current-password" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              <PasswordInput
+                label="Current Password"
+                error={fieldState.error?.message}
+                autoComplete="current-password"
+                {...field}
+              />
             )}
           />
 
-          <FormField
+          <Controller
             control={form.control}
             name="password"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>New Password</FormLabel>
-                <FormControl>
-                  <PasswordInput autoComplete="new-password" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              <PasswordInput
+                label="New Password"
+                error={fieldState.error?.message}
+                autoComplete="new-password"
+                {...field}
+              />
             )}
           />
 
-          <FormField
+          <Controller
             control={form.control}
             name="repeatedPassword"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Repeat Password</FormLabel>
-                <FormControl>
-                  <PasswordInput autoComplete="new-password" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
+            render={({ field, fieldState }) => (
+              <PasswordInput
+                label="Repeat Password"
+                error={fieldState.error?.message}
+                autoComplete="new-password"
+                {...field}
+              />
             )}
           />
         </Fieldset>
@@ -181,14 +168,15 @@ export const PasswordForm = ({ className, user }: PasswordFormProps) => {
         </Group>
       </form>
 
-      <TwoFactorCodeDialog<TPasswordFormSchema>
+      <TwoFactorCodeDialog
+        form={form}
         open={isTwoFactorDialogOpen}
         onOpenChange={setIsTwoFactorDialogOpen}
         isSubmitting={isSubmitting}
         submitLabel="Update password"
         onSubmit={form.handleSubmit(onFormSubmit)}
       />
-    </Form>
+    </>
   );
 };
 

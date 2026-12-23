@@ -1,0 +1,281 @@
+/*
+ * One frame for dialogs and floating panels: the header, the body, and the footer, all on one
+ * inset from the edge, `--graffiti-overlay-padding` (20px). Dialog, FloatingPanel, ConfirmModal, and
+ * ManageAccessModal draw from it, and so do the parts of a form inside them.
+ */
+
+/* The icon, the title and an optional line under it, then icon actions and close. */
+.header {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 38px;
+  padding: 16px 14px 0 var(--graffiti-overlay-padding);
+  user-select: none;
+}
+
+/* Room for an icon button, which is taller than the title's line and the close button. */
+.header[data-actions] {
+  min-height: 44px;
+}
+
+/* Bare, in the text's color, centered on the title's first line. */
+.icon {
+  flex: none;
+  margin-block: 2px;
+  color: var(--mantine-color-text);
+}
+
+/* In place of the icon: a back button, say, and the icon of what it went back from. */
+.leading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+}
+
+.heading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.header .title {
+  margin: 0;
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.description {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  line-height: 18px;
+  user-select: text;
+}
+
+/* As tall as the title's first line and centered on it, however tall its buttons are. */
+.headerActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+}
+
+/*
+ * The body lays out its sections a section gap apart, and rows in it start on the inset too. A
+ * component holding a form's state renders a <form> here with the sections and the footer.
+ */
+.body {
+  --graffiti-row-padding-inline: var(--graffiti-overlay-padding);
+  --graffiti-row-padding: var(--graffiti-row-padding-block) var(--graffiti-overlay-padding);
+  display: flex;
+  flex-direction: column;
+  gap: var(--graffiti-section-gap);
+  padding: 16px 0 var(--graffiti-overlay-padding);
+}
+
+.body > form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--graffiti-section-gap);
+}
+
+/* A footer rendered inside the body reaches the bottom edge, past the body's padding. */
+.body .footer {
+  margin-bottom: calc(-1 * var(--graffiti-overlay-padding));
+}
+
+/*
+ * Stays in view while the body scrolls, above switch thumbs and input icons (z-index 1). It runs
+ * edge to edge as the overlay's last child, so it's never put inside anything padded.
+ */
+.footer {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px var(--graffiti-overlay-padding);
+  border-top: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+}
+
+.message {
+  min-width: 0;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.message[data-error] {
+  color: var(--mantine-color-error);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+/*
+ * A dialog that fills the screen on phones (Modal.module.css) is a column; the footer sits at the
+ * bottom even when the body is short.
+ */
+@media (max-width: 640px) {
+  .body[data-fills] {
+    flex: 1;
+  }
+
+  .body[data-fills] > form {
+    flex: 1;
+  }
+
+  .body[data-fills] .footer {
+    margin-top: auto;
+  }
+
+  .form[data-fills] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .form[data-fills] > .footer {
+    margin-top: auto;
+  }
+}
+
+/* A dialog the size of the window: its body takes what's left, for content that fills it. */
+.content[data-full] {
+  display: flex;
+  flex-direction: column;
+}
+
+.body[data-full] {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+  padding-inline: var(--graffiti-overlay-padding);
+}
+
+.section[data-divider] {
+  padding-top: var(--graffiti-section-gap);
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mantine-spacing-md);
+}
+
+.rowText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rowLabel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+  /* A setting’s name is chrome; its description stays selectable. */
+  user-select: none;
+}
+
+.rowDescription {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.rowDescription[data-error] {
+  color: var(--mantine-color-error);
+}
+
+.rowControl {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+/*
+ * OverlaySections: headings that open and close their sections, a line between them. A heading's
+ * hover reaches a little past the inset, so its words stay on the overlay's edge.
+ */
+.sectionsItem {
+  border: 0;
+}
+
+.sectionsItem + .sectionsItem {
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.sectionsControl {
+  width: calc(100% + 16px);
+  margin-inline: -8px;
+  padding: 18px 8px;
+  border-radius: var(--mantine-radius-md);
+  color: var(--mantine-color-text);
+  background: transparent;
+}
+
+/* The first heading sits closer under the overlay's header, which has its own space below. */
+.sectionsItem:first-child .sectionsControl {
+  padding-top: 10px;
+}
+
+/* An open heading sits a heading's gap above its settings. */
+.sectionsControl[data-active] {
+  padding-bottom: var(--graffiti-section-heading-gap);
+}
+
+.sectionsControl:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.sectionsLabel {
+  padding: 0;
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+  line-height: 20px;
+  user-select: none;
+}
+
+.sectionsIcon {
+  margin-inline-end: 8px;
+  color: var(--mantine-color-dimmed);
+}
+
+.sectionsChevron {
+  color: var(--mantine-color-dimmed);
+}
+
+/* An open section's settings: a heading's gap under it, and a section's gap before the line. */
+.sectionsContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--graffiti-section-heading-gap);
+  padding: 0 0 var(--graffiti-section-gap);
+}

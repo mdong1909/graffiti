@@ -1,11 +1,10 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { StatusPage } from "@graffiti/ui/primitives/centered-page";
-import { Stack, Text } from "@mantine/core";
+import { Button, Stack, Text } from "@mantine/core";
 import { FingerprintIcon, KeyIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 
 import { PasskeyCreateDialog } from "~/client/account/passkey-create-dialog";
 import { PasswordSetupRequest } from "~/client/account/password-setup-request";
+import { StatusPage } from "~/client/ui/status-page";
 
 /**
  * Before a contract, for a signer with an account who has nothing to confirm with yet: they have only signed in with
@@ -22,7 +21,7 @@ export const PasskeyNeededPage = () => {
       actions={
         <PasskeyCreateDialog
           trigger={
-            <Button size="sm">
+            <Button size="xs">
               <KeyIcon size={14} />
               Set up a passkey
             </Button>

@@ -1,19 +1,13 @@
-import { matchesSearch } from "@graffiti/ui/lib/search-match";
-import { Badge } from "@graffiti/ui/primitives/badge";
-import { Button } from "@graffiti/ui/primitives/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@graffiti/ui/primitives/popover";
-import {
-  SearchEmpty,
-  SearchGroup,
-  SearchList,
-  SearchOption,
-} from "@graffiti/ui/primitives/search-list";
-import { Separator } from "@graffiti/ui/primitives/separator";
-import { Group } from "@mantine/core";
+import { matchesSearch } from "@graffiti/shared/utils/search-match.ts";
+import { Badge } from "@graffiti/ui/Badge";
+import { Popover } from "@graffiti/ui/Popover";
+import { Group, Button, Divider } from "@mantine/core";
 import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { useState } from "react";
+
+import { SearchEmpty, SearchGroup, SearchList, SearchOption } from "~/client/ui/search-list";
 
 import classes from "./filter-pill.module.css";
 
@@ -27,7 +21,7 @@ export type FilterPillOption = {
 
 type FilterPillCommonProps = {
   icon: Icon;
-  label: ReactNode;
+  label: string;
   options: Array<FilterPillOption>;
   enableSearch?: boolean;
   searchPlaceholder?: string;
@@ -132,10 +126,11 @@ export const FilterPill = (props: FilterPillProps) => {
   };
 
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
-      <PopoverTrigger asChild>
+    <Popover label={label} position="bottom-start" opened={open} onChange={onOpenChange}>
+      <Popover.Target>
         <Button
-          variant="outline"
+          onClick={() => onOpenChange(!open)}
+          variant="default"
           disabled={loading}
           className={classes.trigger}
           data-has-selection={hasSelection || undefined}
@@ -146,18 +141,18 @@ export const FilterPill = (props: FilterPillProps) => {
 
           {hasSelection && (
             <>
-              <Separator orientation="vertical" className={classes.divider} />
+              <Divider orientation="vertical" className={classes.divider} />
 
               {props.multiple ? (
                 <Group component="span" gap={4} wrap="nowrap">
                   {selectedOptions.slice(0, 2).map((option) => (
-                    <Badge key={option.value} variant="neutral" size="small">
+                    <Badge key={option.value} tone="neutral" size="xs">
                       {option.label}
                     </Badge>
                   ))}
 
                   {extraCount > 0 && (
-                    <Badge variant="neutral" size="small">
+                    <Badge tone="neutral" size="xs">
                       +{extraCount} more
                     </Badge>
                   )}
@@ -172,9 +167,9 @@ export const FilterPill = (props: FilterPillProps) => {
 
           <CaretDownIcon size={16} className={classes.chevron} />
         </Button>
-      </PopoverTrigger>
+      </Popover.Target>
 
-      <PopoverContent className={classes.content} align="start">
+      <Popover.Dropdown className={classes.content}>
         <SearchList
           label={searchPlaceholder ?? "Search options"}
           placeholder={searchPlaceholder}
@@ -211,7 +206,7 @@ export const FilterPill = (props: FilterPillProps) => {
             </SearchGroup>
           )}
         </SearchList>
-      </PopoverContent>
+      </Popover.Dropdown>
     </Popover>
   );
 };

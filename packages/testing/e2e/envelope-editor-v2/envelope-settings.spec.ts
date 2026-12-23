@@ -3,6 +3,7 @@ import { envelopes } from "@db/schema/index";
 import { assertFound } from "@db/seed/utils";
 import { nanoid } from "@graffiti/shared/id.ts";
 import { DocumentDistributionMethod } from "@graffiti/shared/records/enums.ts";
+import type { Locator, Page } from "@playwright/test";
 import { and, desc, eq } from "drizzle-orm";
 
 import {
@@ -11,7 +12,6 @@ import {
 } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 type SettingsFlowData = {
   externalId: string;
@@ -76,6 +76,10 @@ const getComboboxByLabel = (root: Page, label: string) =>
     .locator('[role="combobox"]')
     .first();
 
+/** What a multi-select shows as chosen: pills beside its text input. */
+const getChosenPills = (select: Locator) =>
+  select.locator("xpath=ancestor::*[contains(@class, 'mantine-MultiSelect-pillsList')]");
+
 const selectMultiSelectOption = async (
   root: Page,
   dataTestId: "documentAccessSelectValue" | "documentActionSelectValue",
@@ -83,7 +87,7 @@ const selectMultiSelectOption = async (
 ) => {
   const select = root.locator(`[data-testid="${dataTestId}"]`);
 
-  await select.click();
+  await select.press("ArrowDown");
   await root.getByRole("option", { name: optionLabel }).first().click();
   await clickSettingsDialogHeader(root);
 };
@@ -96,7 +100,7 @@ const runSettingsFlow = async (
 
   const signatureTypesCombobox = getComboboxByLabel(root, "Allowed Signature Types");
 
-  await signatureTypesCombobox.click();
+  await signatureTypesCombobox.press("ArrowDown");
   await root.getByRole("option", { name: "Upload" }).click();
   await clickSettingsDialogHeader(root);
 
@@ -110,8 +114,7 @@ const runSettingsFlow = async (
   await root.getByRole("option", { name: TEST_SETTINGS_VALUES.dateFormat, exact: true }).click();
   await clickSettingsDialogHeader(root);
 
-  await getComboboxByLabel(root, "Time Zone").click();
-  await root.getByRole("textbox", { name: "Select an option" }).fill(TEST_SETTINGS_VALUES.timezone);
+  await getComboboxByLabel(root, "Time Zone").fill(TEST_SETTINGS_VALUES.timezone);
   await root.getByRole("option", { name: TEST_SETTINGS_VALUES.timezone }).click();
   await clickSettingsDialogHeader(root);
 
@@ -140,11 +143,7 @@ const runSettingsFlow = async (
   await root.getByRole("option", { name: TEST_SETTINGS_VALUES.expirationMode }).click();
   await root.getByRole("spinbutton").clear();
   await root.getByRole("spinbutton").fill(String(TEST_SETTINGS_VALUES.expirationAmount));
-  const expirationUnitTrigger = root
-    .locator('button[role="combobox"]')
-    .filter({ hasText: /Months|Days|Weeks|Years/ })
-    .first();
-  await expirationUnitTrigger.click();
+  await root.getByTestId("envelope-expiration-unit").click();
   await root.getByRole("option", { name: TEST_SETTINGS_VALUES.expirationUnit }).click();
   await clickSettingsDialogHeader(root);
 
@@ -181,30 +180,18 @@ const runSettingsFlow = async (
   await spinbuttons.first().clear();
   await spinbuttons.first().fill(String(TEST_SETTINGS_VALUES.reminderSendAfterAmount));
 
-  const sendAfterUnitTrigger = root
-    .locator('button[role="combobox"]')
-    .filter({ hasText: /Days|Weeks|Months/ })
-    .first();
-  await sendAfterUnitTrigger.click();
+  await root.getByTestId("reminder-send-after-unit").click();
   await root.getByRole("option", { name: TEST_SETTINGS_VALUES.reminderSendAfterUnit }).click();
   await clickSettingsDialogHeader(root);
 
-  const repeatModeSelect = root
-    .locator('button[role="combobox"]')
-    .filter({ hasText: /Custom interval|Don't repeat/ })
-    .first();
-  await repeatModeSelect.click();
+  await root.getByTestId("reminder-repeat-mode-select").click();
   await root.getByRole("option", { name: TEST_SETTINGS_VALUES.reminderRepeatMode }).click();
   await clickSettingsDialogHeader(root);
 
   await spinbuttons.last().clear();
   await spinbuttons.last().fill(String(TEST_SETTINGS_VALUES.reminderRepeatAmount));
 
-  const repeatUnitTrigger = root
-    .locator('button[role="combobox"]')
-    .filter({ hasText: /Days|Weeks|Months/ })
-    .last();
-  await repeatUnitTrigger.click();
+  await root.getByTestId("reminder-repeat-unit").click();
   await root.getByRole("option", { name: TEST_SETTINGS_VALUES.reminderRepeatUnit }).click();
   await clickSettingsDialogHeader(root);
 
@@ -243,48 +230,47 @@ const runSettingsFlow = async (
   await expect(root.locator('input[name="meta.redirectUrl"]')).toHaveValue(
     TEST_SETTINGS_VALUES.redirectUrl,
   );
-  await expect(getComboboxByLabel(root, "Allowed Signature Types")).not.toContainText("Upload");
-  await expect(getComboboxByLabel(root, "Allow Document Rejection")).toContainText(
+  await expect(
+    getChosenPills(getComboboxByLabel(root, "Allowed Signature Types")),
+  ).not.toContainText("Upload");
+  await expect(getComboboxByLabel(root, "Allow Document Rejection")).toHaveValue(
     TEST_SETTINGS_VALUES.allowDocumentRejection,
   );
-  await expect(getComboboxByLabel(root, "Date Format")).toContainText(
+  await expect(getComboboxByLabel(root, "Date Format")).toHaveValue(
     TEST_SETTINGS_VALUES.dateFormat,
   );
-  await expect(getComboboxByLabel(root, "Time Zone")).toContainText(TEST_SETTINGS_VALUES.timezone);
-  await expect(root.locator('[data-testid="documentDistributionMethodSelectValue"]')).toContainText(
+  await expect(getComboboxByLabel(root, "Time Zone")).toHaveValue(TEST_SETTINGS_VALUES.timezone);
+  await expect(root.locator('[data-testid="documentDistributionMethodSelectValue"]')).toHaveValue(
     TEST_SETTINGS_VALUES.distributionMethod,
   );
-  await expect(getComboboxByLabel(root, "Expiration")).toContainText(
+  await expect(getComboboxByLabel(root, "Expiration")).toHaveValue(
     TEST_SETTINGS_VALUES.expirationMode,
   );
   await expect(root.getByRole("spinbutton")).toHaveValue(
     String(TEST_SETTINGS_VALUES.expirationAmount),
   );
-  await expect(
-    root
-      .locator('button[role="combobox"]')
-      .filter({ hasText: TEST_SETTINGS_VALUES.expirationUnit })
-      .first(),
-  ).toBeVisible();
+  await expect(root.getByTestId("envelope-expiration-unit")).toHaveValue(
+    TEST_SETTINGS_VALUES.expirationUnit,
+  );
 
   // Verify reminder settings persisted in UI.
   await root.getByRole("button", { name: "Reminders" }).click();
-  await expect(root.locator('[data-testid="reminder-mode-select"]')).toContainText(
+  await expect(root.locator('[data-testid="reminder-mode-select"]')).toHaveValue(
     TEST_SETTINGS_VALUES.reminderMode,
   );
   await expect(root.locator('[data-testid="reminder-send-after-amount"]')).toHaveValue(
     String(TEST_SETTINGS_VALUES.reminderSendAfterAmount),
   );
-  await expect(root.locator('[data-testid="reminder-send-after-unit"]')).toContainText(
+  await expect(root.locator('[data-testid="reminder-send-after-unit"]')).toHaveValue(
     TEST_SETTINGS_VALUES.reminderSendAfterUnit,
   );
-  await expect(root.locator('[data-testid="reminder-repeat-mode-select"]')).toContainText(
+  await expect(root.locator('[data-testid="reminder-repeat-mode-select"]')).toHaveValue(
     TEST_SETTINGS_VALUES.reminderRepeatMode,
   );
   await expect(root.locator('[data-testid="reminder-repeat-amount"]')).toHaveValue(
     String(TEST_SETTINGS_VALUES.reminderRepeatAmount),
   );
-  await expect(root.locator('[data-testid="reminder-repeat-unit"]')).toContainText(
+  await expect(root.locator('[data-testid="reminder-repeat-unit"]')).toHaveValue(
     TEST_SETTINGS_VALUES.reminderRepeatUnit,
   );
 
@@ -298,9 +284,9 @@ const runSettingsFlow = async (
   await expect(root.locator("#documentCompleted")).toHaveCount(0);
   await expect(root.locator("#documentDeleted")).toHaveCount(0);
   await expect(root.getByText(/Email distribution needs to be enabled/)).toBeVisible();
-  await expect(root.locator("#ownerDocumentCompleted")).toHaveAttribute("aria-checked", "false");
-  await expect(root.locator("#ownerRecipientExpired")).toHaveAttribute("aria-checked", "false");
-  await expect(root.locator("#ownerDocumentCreated")).toHaveAttribute("aria-checked", "false");
+  await expect(root.locator("#ownerDocumentCompleted")).not.toBeChecked();
+  await expect(root.locator("#ownerRecipientExpired")).not.toBeChecked();
+  await expect(root.locator("#ownerDocumentCreated")).not.toBeChecked();
   await expect(root.locator('input[name="meta.emailReplyTo"]')).toHaveValue(
     TEST_SETTINGS_VALUES.replyTo,
   );
@@ -312,9 +298,9 @@ const runSettingsFlow = async (
   );
 
   await root.getByRole("button", { name: "Security" }).click();
-  await expect(root.locator('[data-testid="documentAccessSelectValue"]')).toContainText(
-    TEST_SETTINGS_VALUES.accessAuth,
-  );
+  await expect(
+    getChosenPills(root.locator('[data-testid="documentAccessSelectValue"]')),
+  ).toContainText(TEST_SETTINGS_VALUES.accessAuth);
 
   await root.getByRole("button", { name: "Update" }).click();
 

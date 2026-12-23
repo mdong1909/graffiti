@@ -1,15 +1,16 @@
 import type { TSiteSettingsBannerSchema } from "@graffiti/shared/site-settings/schemas/banner.ts";
 import { SITE_SETTINGS_BANNER_ID } from "@graffiti/shared/site-settings/schemas/banner.ts";
+import { appearanceHtmlAttrs, DEFAULT_APPEARANCE } from "@graffiti/shared/theme/appearance.ts";
 import type { PublicConfig } from "@graffiti/shared/utils/config.ts";
 import { getConfig, pickPublicConfig } from "@graffiti/shared/utils/config.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import type { AppSession } from "@graffiti/ui/providers/session";
 import type { Theme } from "remix-themes";
 import { defineMiddleware } from "void";
 
 import { getSiteSettings } from "~/server/site-settings/get-site-settings";
 import { getTeamSession } from "~/server/team/get-active-team";
 
+import type { AppSession } from "../src/client/auth/session";
 import { isAnimationsDisabled, readTheme } from "../src/server/cookies";
 import { getOptionalSessionState } from "../src/server/require-session";
 
@@ -44,13 +45,14 @@ export default defineMiddleware(async (c, next) => {
   ]);
 
   c.set("headDefaults", {
-    ...(theme && {
-      htmlAttrs: {
+    htmlAttrs: {
+      ...appearanceHtmlAttrs({ ...DEFAULT_APPEARANCE, mode: theme ?? "auto" }),
+      ...(theme && {
         class: theme,
         "data-theme": theme,
         "data-mantine-color-scheme": theme,
-      },
-    }),
+      }),
+    },
   });
 
   c.set("shared", {

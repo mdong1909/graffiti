@@ -1,0 +1,48 @@
+.rows {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  outline: none;
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--graffiti-chart-focus);
+  outline-offset: -2px;
+  border-radius: var(--mantine-radius-xs);
+}
+
+.cell {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.picks {
+  cursor: pointer;
+}
+
+.caret {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 100%;
+  flex: none;
+  color: var(--graffiti-chart-axis);
+  cursor: pointer;
+}
+
+.wash {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}

@@ -1,29 +1,14 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@graffiti/ui/primitives/dialog";
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import { PinInput, PinInputGroup, PinInputSlot } from "@graffiti/ui/primitives/pin-input";
-import { Fieldset } from "@mantine/core";
-import type React from "react";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { Button, Fieldset, Input, TextInput } from "@mantine/core";
+import { ShieldCheckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { useFormContext } from "react-hook-form";
-import type { FieldValues, Path } from "react-hook-form";
+import type React from "react";
+import { Controller } from "react-hook-form";
+import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
 import { z } from "zod";
 
-import formClasses from "../../ui/form.module.css";
+import { CodeInput } from "~/client/ui/code-input";
 
 /**
  * Schema for forms that accept a two factor code. Compose with `.extend()` or `.merge()`.
@@ -40,7 +25,9 @@ export const hasTwoFactorCode = (data: TTwoFactorCodeFieldSchema) =>
 
 type TwoFactorMethod = "totp" | "backup";
 
-export type TwoFactorCodeDialogProps = {
+export type TwoFactorCodeDialogProps<T extends FieldValues> = {
+  /** The form the code is for: its values include `totpCode` and `backupCode`. */
+  form: UseFormReturn<T>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   isSubmitting?: boolean;
@@ -55,18 +42,15 @@ export type TwoFactorCodeDialogProps = {
 /**
  * Collects a TOTP or backup code on top of an existing form, mirroring the
  * sign in and disable 2FA dialogs.
- *
- * Must be rendered inside a `<Form>` whose values include `totpCode` and `backupCode`.
  */
 export const TwoFactorCodeDialog = <T extends FieldValues & TTwoFactorCodeFieldSchema>({
+  form,
   open,
   onOpenChange,
   isSubmitting,
   submitLabel,
   onSubmit,
-}: TwoFactorCodeDialogProps) => {
-  const form = useFormContext<T>();
-
+}: TwoFactorCodeDialogProps<T>) => {
   const [method, setMethod] = useState<TwoFactorMethod>("totp");
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- T is constrained to include the two-factor fields; react-hook-form cannot resolve paths through a generic.
@@ -81,92 +65,79 @@ export const TwoFactorCodeDialog = <T extends FieldValues & TTwoFactorCodeFieldS
     setMethod((current) => (current === "totp" ? "backup" : "totp"));
   };
 
-  const handleOpenChange = (value: boolean) => {
+  const onClose = () => {
     if (isSubmitting) {
       return;
     }
 
-    if (!value) {
-      form.resetField(totpCodeName);
-      form.resetField(backupCodeName);
-      setMethod("totp");
-    }
-
-    onOpenChange(value);
+    form.resetField(totpCodeName);
+    form.resetField(backupCodeName);
+    setMethod("totp");
+    onOpenChange(false);
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Two-Factor Authentication</DialogTitle>
+    <Dialog
+      opened={open}
+      onClose={onClose}
+      icon={ShieldCheckIcon}
+      title="Two-Factor Authentication"
+      description={
+        method === "totp"
+          ? "Enter the code from your authenticator app to continue."
+          : "Enter one of your backup codes to continue."
+      }
+      footer={
+        <>
+          <Button variant="default" disabled={isSubmitting} onClick={onToggleMethod}>
+            {method === "totp" ? "Use Backup Code" : "Use Authenticator"}
+          </Button>
 
-          <DialogDescription>
-            {method === "totp" ? (
-              <>Enter the code from your authenticator app to continue.</>
-            ) : (
-              <>Enter one of your backup codes to continue.</>
-            )}
-          </DialogDescription>
-        </DialogHeader>
-
+          <Button loading={isSubmitting} onClick={onSubmit}>
+            {submitLabel}
+          </Button>
+        </>
+      }
+    >
+      <FormSection>
         <Fieldset variant="unstyled" disabled={isSubmitting}>
           {method === "totp" && (
-            <FormField
+            <Controller
               control={form.control}
               name={totpCodeName}
-              render={({ field }) => (
-                <FormItem>
-                  <FormControl>
-                    <PinInput {...field} value={field.value ?? ""} maxLength={6} autoFocus>
-                      {Array(6)
-                        .fill(null)
-                        .map((_, i) => (
-                          <PinInputGroup key={i}>
-                            <PinInputSlot index={i} />
-                          </PinInputGroup>
-                        ))}
-                    </PinInput>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+              render={({ field, fieldState }) => (
+                <Input.Wrapper error={fieldState.error?.message}>
+                  <CodeInput
+                    {...field}
+                    value={field.value ?? ""}
+                    length={6}
+                    autoFocus
+                    aria-label="Authenticator code"
+                  />
+                </Input.Wrapper>
               )}
             />
           )}
 
           {method === "backup" && (
-            <FormField
+            <Controller
               control={form.control}
               name={backupCodeName}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Backup Code</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="text"
-                      autoComplete="off"
-                      autoFocus
-                      {...field}
-                      value={field.value ?? ""}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+              render={({ field, fieldState }) => (
+                <TextInput
+                  label="Backup Code"
+                  error={fieldState.error?.message}
+                  type="text"
+                  autoComplete="off"
+                  autoFocus
+                  {...field}
+                  value={field.value ?? ""}
+                />
               )}
             />
           )}
-
-          <DialogFooter className={formClasses.spaceAbove}>
-            <Button type="button" variant="secondary" onClick={onToggleMethod}>
-              {method === "totp" ? <>Use Backup Code</> : <>Use Authenticator</>}
-            </Button>
-
-            <Button type="button" loading={isSubmitting} onClick={onSubmit}>
-              {submitLabel}
-            </Button>
-          </DialogFooter>
         </Fieldset>
-      </DialogContent>
+      </FormSection>
     </Dialog>
   );
 };

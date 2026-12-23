@@ -6,13 +6,14 @@ import type { TEnvelope } from "@graffiti/shared/types/envelope.ts";
 import { areContentsImprinted } from "@graffiti/shared/utils/envelope.ts";
 import { FIELD_TYPE_LABELS } from "@graffiti/shared/utils/fields.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { EnvelopeRecipientFieldTooltip } from "@graffiti/ui/components/document/envelope-recipient-field-tooltip";
-import { cn } from "@graffiti/ui/lib/utils";
-import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
-import type { PageRenderData } from "@graffiti/ui/providers/envelope-render-provider";
-import { usePageRenderer } from "@graffiti/ui/providers/use-page-renderer";
+import { clsx } from "clsx";
 import type Konva from "konva";
 import { useEffect, useMemo } from "react";
+
+import { EnvelopeRecipientFieldTooltip } from "./envelope-recipient-field-tooltip";
+import { useCurrentEnvelopeRender } from "./envelope-render-provider";
+import type { PageRenderData } from "./envelope-render-provider";
+import { usePageRenderer } from "./use-page-renderer";
 
 import classes from "./envelope-page-renderer.module.css";
 
@@ -230,7 +231,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
         ))}
 
       {/* The element Konva will inject it's canvas into. */}
-      <div className={cn("konva-container", classes.konvaContainer)} ref={konvaContainer}></div>
+      <div className={clsx("konva-container", classes.konvaContainer)} ref={konvaContainer}></div>
     </>
   );
 };

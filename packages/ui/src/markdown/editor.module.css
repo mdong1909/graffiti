@@ -1,0 +1,246 @@
+/* The editor's own pieces. Text inside it is styled by prose.module.css, as in <Markdown>. */
+
+/* The editing area: an input's border and background, ringed while focused. */
+.frame {
+  position: relative;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  transition: border-color var(--graffiti-duration-fast) ease;
+}
+
+.frame:focus-within {
+  border-color: var(--mantine-primary-color-filled);
+}
+
+.content {
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  outline: none;
+}
+
+/* Inside something that draws the border and padding, like `Composer`. */
+.frame[data-bare] {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.frame[data-bare] .content {
+  padding: 0;
+}
+
+.content > :last-child {
+  margin-bottom: 0;
+}
+
+/* The placeholder, on the empty first line. */
+.content :global(p.is-editor-empty:first-child)::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--mantine-color-placeholder);
+}
+
+/* To-do lists: a checkbox beside each item's text. */
+.content :global(ul[data-type="taskList"]) {
+  list-style: none;
+  padding-inline-start: 0.25em;
+}
+
+.content :global(ul[data-type="taskList"] li) {
+  display: flex;
+  gap: 0.5em;
+  align-items: flex-start;
+}
+
+.content :global(ul[data-type="taskList"] li > label) {
+  flex: none;
+  margin-top: 0.2em;
+}
+
+.content :global(ul[data-type="taskList"] li > div) {
+  flex: 1;
+  min-width: 0;
+}
+
+.content :global(ul[data-type="taskList"] li[data-checked="true"] > div) {
+  color: var(--mantine-color-dimmed);
+  text-decoration: line-through;
+}
+
+/* Tables: every cell outlined, so empty ones can be clicked into. */
+.content table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.content th,
+.content td {
+  border: 1px solid var(--mantine-color-default-border);
+  padding: 0.35em 0.6em;
+  vertical-align: top;
+  min-width: 4em;
+}
+
+.content th {
+  font-weight: 600;
+  background: var(--mantine-color-default-hover);
+}
+
+.content th > p,
+.content td > p {
+  margin: 0;
+}
+
+.content :global(.selectedCell) {
+  background: var(--graffiti-accent-wash-active);
+}
+
+/* Markdown the editor has no node for, shown as written, with a dashed edge. */
+.content [data-markdown-source] {
+  border: 1px dashed var(--mantine-color-default-border);
+  color: var(--mantine-color-dimmed);
+}
+
+/*
+ * A selected block (a divider, an image, kept Markdown) gets the same ring as an island. An
+ * island draws its own, so its node view's wrapper doesn't add a second.
+ */
+.content :global(.ProseMirror-selectednode:not(.react-renderer)) {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+  border-radius: var(--mantine-radius-md);
+}
+
+.content hr {
+  border: 0;
+  border-top: 1px solid var(--mantine-color-default-border);
+  margin: 1.25em 0;
+}
+
+/* An island selected as a whole (clicked, or arrowed onto) shows a ring around it. */
+.island[data-selected] {
+  border-radius: var(--mantine-radius-md);
+  box-shadow: var(--graffiti-ring-selected);
+}
+
+/*
+ * A paragraph of references standing alone: a row of cards, side by side where there's room
+ * (`editorCards.ts`). Spaces between them collapse, so they don't take a cell of their own.
+ */
+.content .cardRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 12px;
+  max-width: 812px;
+  white-space: normal;
+}
+
+.cardRow > :global(.ProseMirror-separator),
+.cardRow > :global(.ProseMirror-trailingBreak) {
+  display: none;
+}
+
+.cardIsland {
+  display: block;
+}
+
+/* The formatting toolbar over a selection. */
+.toolbar {
+  padding: 4px;
+  border-radius: var(--mantine-radius-md);
+  animation: var(--graffiti-motion-appear);
+}
+
+/* What a floating toolbar is on, before its buttons: dimmed, and not a button. */
+.toolbarLabel {
+  max-width: 180px;
+  padding-inline: 8px 4px;
+  overflow: hidden;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.linkInput {
+  width: 240px;
+  padding-inline-start: 8px;
+}
+
+/* The `/` and `@` menus, there the moment the trigger is typed: a fade would trail the typing. */
+.menu {
+  width: 300px;
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border-radius: var(--mantine-radius-md);
+}
+
+/* Spaced like the search box's options, with its subtle highlight. */
+.menuRow {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: var(--mantine-radius-md);
+}
+
+.menuRow[data-selected] {
+  background: var(--mantine-color-default-hover);
+}
+
+/* A group's heading, lined up with its rows' text. */
+.menuGroup {
+  padding: 6px 8px 2px;
+  user-select: none;
+}
+
+/* The menu's help link: under the rows, and kept in view while they scroll. */
+.menuHelp {
+  position: sticky;
+  bottom: -4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px -4px -4px;
+  padding: 7px 12px;
+  border-top: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+  user-select: none;
+}
+
+/* The Markdown that makes a block, so people learn to type it. */
+.menuHint {
+  flex: none;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+/* Read-only: the document without the field around it. */
+.frame[data-readonly] {
+  border-color: transparent;
+  background: none;
+}
+
+.frame[data-readonly] .content {
+  padding: 0;
+}
+
+/* An image whose address the app doesn't allow, shown as its description instead of loading. */
+.content :global([data-blocked-image]) {
+  display: inline-block;
+  padding: 0 4px;
+  border: 1px dashed var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+}
+
+/* An image upload that failed, under the text. */
+.imageError {
+  padding: 0 var(--mantine-spacing-sm) var(--mantine-spacing-xs);
+}

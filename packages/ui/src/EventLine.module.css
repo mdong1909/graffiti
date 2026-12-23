@@ -1,0 +1,72 @@
+:where(.line) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--mantine-font-size-sm);
+}
+
+:where(.mark),
+:where(.face) {
+  display: inline-flex;
+  flex: none;
+}
+
+:where(.inline) {
+  display: none;
+}
+
+:where(.sentence) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Wide enough for "59m", so the sentences above and below end on one edge. */
+:where(.time) {
+  flex: none;
+  min-width: 36px;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+/*
+ * On a phone a line has room for a few words, so the sentence wraps to a second line rather than
+ * cutting off at the first, and the face moves into it (`LineFace`). The mark and the time line up
+ * with its first line.
+ */
+@media (max-width: 640px) {
+  :where(.line) {
+    align-items: flex-start;
+  }
+
+  :where(.sentence) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+  }
+
+  :where(.face) {
+    display: none;
+  }
+
+  /* As tall as the line it's in, so the name after it stays on the sentence's baseline. */
+  :where(.inline) {
+    display: inline-flex;
+    align-items: center;
+    height: 1lh;
+    margin-inline-end: 4px;
+    vertical-align: top;
+  }
+
+  :where(.time) {
+    line-height: var(--mantine-line-height-sm);
+  }
+}

@@ -1,7 +1,9 @@
 import { toBuffer } from "@graffiti/server/buffer.ts";
 import { assertRecipientCanComplete } from "@graffiti/server/document/assert-recipient-can-complete.ts";
-import { policyToLibpdfSignerAlgo } from "@graffiti/server/signing/csc/algorithm-resolver.ts";
-import { CSC_DIGESTS } from "@graffiti/server/signing/csc/algorithm-resolver.ts";
+import {
+  CSC_DIGESTS,
+  policyToLibpdfSignerAlgo,
+} from "@graffiti/server/signing/csc/algorithm-resolver.ts";
 import { decodeCscCertChain } from "@graffiti/server/signing/csc/cert-chain.ts";
 import { buildTspAnchorName, buildTspStampName } from "@graffiti/server/signing/csc/pdf-names.ts";
 import { CscCaptureSigner } from "@graffiti/server/signing/csc/signers/capture-signer.ts";

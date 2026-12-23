@@ -1,0 +1,30 @@
+@layer app {
+  /* Only the role's icon shows, so the field is narrow, with a tighter chevron section. */
+  .trigger {
+    width: 4rem;
+    --input-padding: 0.625rem;
+    --input-right-section-width: 1.75rem;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .check {
+    flex: none;
+    visibility: hidden;
+  }
+
+  .check[data-checked] {
+    visibility: visible;
+  }
+
+  .optionLabel {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 150px;
+  }
+}

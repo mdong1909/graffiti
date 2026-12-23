@@ -1,0 +1,61 @@
+/* One line that wraps out of sight: a fact without room for a readable part of it moves to the
+   hidden second line, so a phone never shows a stub of it ("Ite…") while a name is cut short. The
+   3px is for an avatar, which hangs a little below the words' line, and the row gap is wider than
+   that so none of the hidden line shows. */
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 8px;
+  min-width: 0;
+  max-height: calc(1lh + 3px);
+  overflow: hidden;
+}
+
+/* Marks have no text to sit on the line with, so they center on it instead. */
+.mark {
+  flex: none;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Monospace runs wide, so it's set a little smaller to match the words beside it. */
+.id {
+  flex: none;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 0.95em;
+}
+
+/* A name and the words after it each start from the least that's worth reading and grow to their
+   own width, the name first. */
+.who {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: 1000 1 7em;
+  min-width: 0;
+  max-width: max-content;
+}
+
+.counts {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+/* What counts them may find none. */
+.counts:empty {
+  display: none;
+}
+
+.text {
+  flex: 1 1 8em;
+  min-width: 0;
+  max-width: max-content;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

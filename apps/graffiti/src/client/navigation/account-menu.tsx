@@ -2,18 +2,13 @@ import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
-import { AvatarWithText } from "@graffiti/ui/primitives/avatar";
-import { Button } from "@graffiti/ui/primitives/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@graffiti/ui/primitives/dropdown-menu";
-import { useSession } from "@graffiti/ui/providers/session";
+import { Menu, UnstyledButton } from "@mantine/core";
 import { CaretUpDownIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { auth } from "void/client";
+
+import { useSession } from "../auth/session";
+import { AvatarWithText } from "../ui/avatar-with-text";
 
 import classes from "./account-menu.module.css";
 
@@ -24,9 +19,9 @@ export const AccountMenu = () => {
   const canManageTeam = team !== null && hasPermission(team.currentTeamRole, "estate.manage");
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button data-testid="account-menu" variant="none" className={classes.trigger}>
+    <Menu position="bottom-end">
+      <Menu.Target>
+        <UnstyledButton data-testid="account-menu" className={classes.trigger}>
           <AvatarWithText
             avatarSrc={formatAvatarUrl(user.avatarImageId)}
             avatarFallback={extractInitials(user.name || user.email)}
@@ -35,28 +30,28 @@ export const AccountMenu = () => {
             rightSideComponent={<CaretUpDownIcon size={16} className={classes.triggerChevron} />}
             textSectionClassName={classes.triggerText}
           />
-        </Button>
-      </DropdownMenuTrigger>
+        </UnstyledButton>
+      </Menu.Target>
 
-      <DropdownMenuContent align="end">
+      <Menu.Dropdown>
         {canManageSite && (
-          <DropdownMenuItem asChild>
-            <Link href="/admin">Admin panel</Link>
-          </DropdownMenuItem>
+          <Menu.Item component={Link} href="/admin">
+            Admin panel
+          </Menu.Item>
         )}
 
         {canManageTeam && (
-          <DropdownMenuItem asChild>
-            <Link href="/settings/general">Settings</Link>
-          </DropdownMenuItem>
+          <Menu.Item component={Link} href="/settings/general">
+            Settings
+          </Menu.Item>
         )}
 
-        <DropdownMenuItem asChild>
-          <Link href="/settings/profile">Account</Link>
-        </DropdownMenuItem>
+        <Menu.Item component={Link} href="/settings/profile">
+          Account
+        </Menu.Item>
 
-        <DropdownMenuItem onSelect={async () => auth.signOut()}>Sign Out</DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        <Menu.Item onClick={async () => auth.signOut()}>Sign Out</Menu.Item>
+      </Menu.Dropdown>
+    </Menu>
   );
 };

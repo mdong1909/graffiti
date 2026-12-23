@@ -1,0 +1,156 @@
+/*
+ * Where a message is written: what goes with it on top, the field, then a bar of settings and
+ * Send, all in one bordered box that takes the page's accent on focus. Narrow, the settings fold
+ * into one chip. `:where()` keeps each rule at no weight, so an app's class wins.
+ */
+:where(.composer) {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-xs);
+  transition: border-color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+/* The page's accent, or plum outside a `PageAccent`, the same as a ready Send. */
+:where(.composer:focus-within) {
+  border-color: var(--graffiti-accent-fill, var(--mantine-color-plum-filled));
+}
+
+:where(.top) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 10px 0;
+}
+
+/* Lines (a goal, a notice) take the whole row; chips sit side by side. */
+:where(.top) > :where(div) {
+  flex-basis: 100%;
+}
+
+/* The field grows with what's written, to about ten lines, then scrolls. */
+:where(.field) {
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 10px 14px 4px;
+  font-size: var(--mantine-font-size-sm);
+}
+
+:where(.fieldPlaceholder) {
+  color: var(--mantine-color-placeholder);
+}
+
+:where(.bar) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px 8px;
+}
+
+:where(.settings) {
+  display: contents;
+}
+
+:where(.folded) {
+  display: none;
+}
+
+:where(.note) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 6px;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+:where(.end) {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+/* Why nothing can be sent now, beside the Send it turns off. */
+:where(.note[data-disabled]) {
+  margin-inline-start: auto;
+}
+
+:where(.note[data-disabled] + .end) {
+  margin-inline-start: 0;
+}
+
+/*
+ * Once there's something to send, and no turn running for it to steer, Send fills with the page's
+ * accent, or with plum outside a `PageAccent`, matching the focus border. The accent's fill
+ * always carries white text at 4.5:1. Mantine reads the primary color from `:root`, so it's
+ * restated here, as `.graffiti-accent` does.
+ */
+:where(.end[data-ready]) {
+  --mantine-color-accent-filled: var(--graffiti-accent-fill, var(--mantine-color-plum-filled));
+  --mantine-color-accent-filled-hover: oklch(
+    from var(--mantine-color-accent-filled) calc(l - 0.05) c h
+  );
+  --mantine-color-accent-contrast: var(--mantine-color-white);
+  --mantine-primary-color-filled: var(--mantine-color-accent-filled);
+  --mantine-primary-color-filled-hover: var(--mantine-color-accent-filled-hover);
+  --mantine-primary-color-contrast: var(--mantine-color-accent-contrast);
+}
+
+/*
+ * A message proposed to the thread's owner rather than sent to the agent: the composer on the
+ * proposal's tint, under a line naming who reads it first.
+ */
+:where(.recipientFrame) {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--mantine-color-teal-6) 45%, transparent);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--mantine-color-teal-light);
+}
+
+:where(.recipient) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px 6px 8px;
+  user-select: none;
+}
+
+:where(.recipientName) {
+  flex: none;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+}
+
+:where(.recipientNote) {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Focused, the box takes the proposal's color rather than the page's accent. */
+:where(.recipientFrame .composer:focus-within) {
+  border-color: var(--mantine-color-teal-6);
+}
+
+@container (max-width: 560px) {
+  :where(.settings) {
+    display: none;
+  }
+
+  :where(.folded) {
+    display: contents;
+  }
+}

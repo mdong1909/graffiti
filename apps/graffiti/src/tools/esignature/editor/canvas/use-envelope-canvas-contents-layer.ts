@@ -24,11 +24,12 @@ import {
 import { areContentsImprinted } from "@graffiti/shared/utils/envelope.ts";
 import type { PercentageBox } from "@graffiti/shared/utils/geometry.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
-import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useMemo } from "react";
+
+import { useCurrentEnvelopeEditor } from "~/tools/esignature/editor/envelope-editor-provider";
+import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
 
 import type { ContentDragDropItem } from "../envelope-editor-content-drag-drop";
 import type { EnvelopeCanvas, EnvelopeCanvasBox } from "./envelope-canvas-types";

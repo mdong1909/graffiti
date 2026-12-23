@@ -1,0 +1,513 @@
+/*
+ * Graffiti's UI drawn small, from the real tokens and icons, for Help's figures and anywhere else a
+ * picture of a control says more than a sentence. Never a screenshot: these follow the app.
+ */
+
+.window {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--mantine-radius-sm);
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  white-space: nowrap;
+}
+
+.row[data-state="current"] {
+  color: var(--mantine-color-text);
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+}
+
+/* Picked up mid-drag: raised off the list and nudged aside. */
+.row[data-state="lifted"] {
+  color: var(--mantine-color-text);
+  background: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-sm);
+  transform: translateX(6px);
+}
+
+.row[data-state="current"] svg,
+.row[data-state="lifted"] svg {
+  color: var(--tool-color, currentColor);
+}
+
+.rowLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Where a dragged row lands. */
+.dropLine {
+  height: 2px;
+  margin: 1px 8px;
+  border-radius: 2px;
+  background: var(--mantine-primary-color-filled);
+}
+
+.card {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-body);
+  font-size: 11px;
+}
+
+.card[data-selected] {
+  box-shadow: 0 0 0 2px var(--mantine-primary-color-filled);
+}
+
+.cardTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 6px;
+  color: var(--mantine-color-dimmed);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* A line of text too small to read, standing in for a row of content. */
+.line {
+  height: 4px;
+  border-radius: 4px;
+  background: light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4));
+}
+
+.searchBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.scopeChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--mantine-radius-sm);
+  color: var(--tool-color);
+  background: var(--tool-tint);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.scopeChip[data-selected] {
+  outline: 1.5px solid var(--tool-color);
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 8px;
+  color: var(--mantine-color-text);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.result[data-selected] {
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+}
+
+.result mark {
+  background: none;
+  color: inherit;
+  font-weight: 600;
+}
+
+.browser {
+  width: 100%;
+  max-width: 420px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  overflow: hidden;
+  box-shadow: var(--mantine-shadow-xs);
+}
+
+.browserTabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 30px;
+  padding: 0 8px;
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
+}
+
+.browserTab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--mantine-radius-sm) var(--mantine-radius-sm) 0 0;
+  background: var(--mantine-color-body);
+  font-size: 11px;
+}
+
+.browserNewTab {
+  margin-bottom: 6px;
+  opacity: 0.6;
+}
+
+.browserAddress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  margin: 6px 8px;
+  padding: 0 10px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
+  color: var(--mantine-color-dimmed);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.browserPage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 16px 18px;
+  background: var(--graffiti-color-canvas);
+}
+
+/* Twelve hours as a line: connected most of the way, the last stretch the next ask coming. */
+.timeline {
+  position: relative;
+  height: 6px;
+  border-radius: 6px;
+  corner-shape: round;
+  background: linear-gradient(
+    90deg,
+    var(--mantine-color-teal-6) 0%,
+    var(--mantine-color-teal-6) 70%,
+    var(--mantine-color-yellow-6) 100%
+  );
+}
+
+.timelineNow {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--mantine-color-text);
+}
+
+.servicesSummary {
+  padding: var(--mantine-spacing-md);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: color-mix(in srgb, var(--mantine-color-yellow-6) 10%, transparent);
+}
+
+.servicesSummary[data-complete] {
+  background: color-mix(in srgb, var(--mantine-color-teal-6) 8%, transparent);
+}
+
+.serviceOff {
+  opacity: 0.45;
+}
+
+/* A numbered marker on a drawing, matching the step it goes with, in the topic's color. */
+.marker {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--tool-color);
+  color: var(--mantine-color-white);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--graffiti-color-canvas, var(--mantine-color-body));
+}
+
+.shellHeader {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  color: var(--mantine-color-dimmed);
+}
+
+.shellBody {
+  display: flex;
+  min-height: 170px;
+}
+
+.shellSidebar {
+  position: relative;
+  flex: none;
+  width: 120px;
+  padding: 6px;
+  border-right: 1px solid var(--mantine-color-default-border);
+}
+
+.shellMain {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  background: var(--graffiti-color-canvas, transparent);
+}
+
+/* An editor drawn small: a box of text at a readable size, with the caret where typing is. */
+.editor {
+  position: relative;
+  padding: 10px 12px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 24px;
+}
+
+.caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 14px;
+  margin-left: 1px;
+  vertical-align: -3px;
+  background: var(--mantine-color-text);
+}
+
+.selection {
+  border-radius: 2px;
+  background: light-dark(var(--mantine-color-blue-1), var(--mantine-color-blue-9));
+}
+
+/* A menu or toolbar floating over the editor. */
+.menu {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-md);
+  padding: 4px;
+}
+
+.menuRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: var(--mantine-radius-sm);
+  font-size: var(--mantine-font-size-xs);
+  white-space: nowrap;
+}
+
+.menuRow[data-selected] {
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+}
+
+.menuRow code {
+  margin-left: auto;
+  color: var(--mantine-color-dimmed);
+  font-size: 11px;
+}
+
+.toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.toolbarButton {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--mantine-radius-sm);
+  color: var(--mantine-color-dimmed);
+}
+
+.toolbarButton[data-selected] {
+  color: var(--mantine-primary-color-filled);
+  background: var(--mantine-primary-color-light);
+}
+
+/* A reference in running text: its mark and what it names, as the editor shows it. */
+.reference {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px 0 3px;
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.reference[data-state="link"] {
+  padding: 0;
+  background: none;
+  color: var(--mantine-color-anchor);
+  text-decoration: underline;
+}
+
+.reference[data-state="locked"],
+.reference[data-state="id"] {
+  color: var(--mantine-color-dimmed);
+}
+
+.referenceStatus {
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--tool-tint);
+  color: var(--tool-color);
+  font-size: 10px;
+}
+
+/* A reference alone on its line, shown as a card. */
+.referenceCard {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 300px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  line-height: 1.3;
+}
+
+/* A choice of a few values drawn small, one of them picked, like Rows. */
+.segments {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--mantine-radius-sm);
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
+  font-size: 11px;
+}
+
+.segment {
+  min-width: 20px;
+  padding: 2px 5px;
+  border-radius: calc(var(--mantine-radius-sm) - 2px);
+  color: var(--mantine-color-dimmed);
+  text-align: center;
+}
+
+.segment[data-selected] {
+  background: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-xs);
+  color: var(--mantine-color-text);
+  font-weight: 500;
+}
+
+/* The tour drawn: its first stop beside the list of every stop. */
+.tour {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 28px;
+  align-items: center;
+  justify-content: center;
+}
+
+.tourStop {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 280px;
+}
+
+/* What the tour points at, ringed as its spotlight rings it. */
+.spotlight {
+  border-radius: var(--mantine-radius-sm);
+  box-shadow:
+    0 0 0 3px var(--graffiti-color-canvas, var(--mantine-color-body)),
+    0 0 0 5px var(--mantine-primary-color-filled);
+}
+
+.tourCard {
+  box-shadow: var(--mantine-shadow-md);
+}
+
+.tourCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -2px -6px 6px 0;
+}
+
+.tourStops {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+.tourStops li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tourStops li[data-current] {
+  color: var(--mantine-color-text);
+  font-weight: 500;
+}
+
+.tourNumber {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--tool-tint);
+  color: var(--tool-color);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tourStops li[data-current] .tourNumber {
+  background: var(--tool-color);
+  color: var(--mantine-color-white);
+}

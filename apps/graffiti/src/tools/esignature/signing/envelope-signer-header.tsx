@@ -1,16 +1,10 @@
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Badge } from "@graffiti/ui/primitives/badge";
-import { Button } from "@graffiti/ui/primitives/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@graffiti/ui/primitives/dropdown-menu";
-import { Separator } from "@graffiti/ui/primitives/separator";
+import { Badge } from "@graffiti/ui/Badge";
+import { Button, Divider, Menu } from "@mantine/core";
 import { CloudArrowDownIcon, ProhibitIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
+import { clsx } from "clsx";
+import { useState } from "react";
 import { match } from "ts-pattern";
 
 import { BrandingLogo } from "~/client/layouts/branding-logo";
@@ -28,7 +22,7 @@ export const EnvelopeSignerHeader = () => {
   const { envelope, recipientFieldsRemaining, recipient } = useRequiredEnvelopeSigningContext();
 
   return (
-    <nav className={cn("embed--DocumentWidgetHeader", classes.header)}>
+    <nav className={clsx("embed--DocumentWidgetHeader", classes.header)}>
       {/* Left side - Logo and title */}
       <div className={classes.brand}>
         <Link href="/" className={classes.logoLink}>
@@ -40,12 +34,12 @@ export const EnvelopeSignerHeader = () => {
           {envelope.title}
         </h1>
 
-        <Separator orientation="vertical" className={classes.divider} />
+        <Divider orientation="vertical" className={classes.divider} />
 
         <div className={classes.titleGroup}>
           <h1 className={classes.title}>{envelope.title}</h1>
 
-          <Badge variant="neutral">
+          <Badge tone="neutral">
             {match(recipient.role)
               .with(RecipientRole.VIEWER, () => <>Viewer</>)
               .with(RecipientRole.SIGNER, () => <>Signer</>)
@@ -76,41 +70,50 @@ export const EnvelopeSignerHeader = () => {
 const MobileDropdownMenu = () => {
   const { envelope, recipient } = useRequiredEnvelopeSigningContext();
 
+  const [openDialog, setOpenDialog] = useState<"download" | "reject" | null>(null);
+
+  // The dialogs stand beside the menu rather than in it: what's in a menu goes when it closes.
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm">
-          Actions
-        </Button>
-      </DropdownMenuTrigger>
+    <>
+      <Menu position="bottom-end">
+        <Menu.Target>
+          <Button variant="default" size="xs">
+            Actions
+          </Button>
+        </Menu.Target>
 
-      <DropdownMenuContent align="end">
-        <EnvelopeDownloadDialog
-          envelopeId={envelope.id}
-          envelopeStatus={envelope.status}
-          envelopeItems={envelope.envelopeItems}
-          token={recipient.token}
-          trigger={
-            <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
-              <div>
-                <CloudArrowDownIcon size={14} className={classes.menuIcon} />
-                Download PDF
-              </div>
-            </DropdownMenuItem>
-          }
-        />
+        <Menu.Dropdown>
+          <Menu.Item
+            leftSection={<CloudArrowDownIcon size={14} />}
+            onClick={() => setOpenDialog("download")}
+          >
+            Download PDF
+          </Menu.Item>
 
-        <EnvelopeSignerRejectDialog
-          trigger={
-            <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
-              <div>
-                <ProhibitIcon size={14} className={classes.menuIcon} />
-                Reject
-              </div>
-            </DropdownMenuItem>
-          }
-        />
-      </DropdownMenuContent>
-    </DropdownMenu>
+          {envelope.documentMeta.allowDocumentRejection && (
+            <Menu.Item
+              leftSection={<ProhibitIcon size={14} />}
+              onClick={() => setOpenDialog("reject")}
+            >
+              Reject
+            </Menu.Item>
+          )}
+        </Menu.Dropdown>
+      </Menu>
+
+      <EnvelopeDownloadDialog
+        envelopeId={envelope.id}
+        envelopeStatus={envelope.status}
+        envelopeItems={envelope.envelopeItems}
+        token={recipient.token}
+        open={openDialog === "download"}
+        onOpenChange={(open) => setOpenDialog(open ? "download" : null)}
+      />
+
+      <EnvelopeSignerRejectDialog
+        open={openDialog === "reject"}
+        onOpenChange={(open) => setOpenDialog(open ? "reject" : null)}
+      />
+    </>
   );
 };

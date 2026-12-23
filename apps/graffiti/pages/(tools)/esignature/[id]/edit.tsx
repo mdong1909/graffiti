@@ -1,7 +1,6 @@
 import type { TEditorEnvelope } from "@graffiti/shared/types/envelope-editor.ts";
 import { toEditorEnvelope } from "@graffiti/shared/utils/editor-envelope-record.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { EnvelopeEditorProvider } from "@graffiti/ui/providers/envelope-editor-provider";
+import { Button } from "@mantine/core";
 import { Link } from "@void/react";
 import { useState } from "react";
 import { useView } from "react-fate";
@@ -9,6 +8,7 @@ import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 
 import { AppFatePage } from "~/client/fate/app-fate-page";
+import { EnvelopeEditorProvider } from "~/tools/esignature/editor/envelope-editor-provider";
 import { useEnvelopeEditorTransport } from "~/tools/esignature/editor/use-envelope-editor-transport";
 import { EditorEnvelopeView, editorEnvelopeRequest } from "~/tools/esignature/editor/views";
 import { ESIGNATURE_PATH } from "~/tools/esignature/paths";
@@ -96,8 +96,8 @@ const EnvelopeNotFound = () => (
       },
     }}
     primaryButton={
-      <Button asChild>
-        <Link href={ESIGNATURE_PATH}>Go home</Link>
+      <Button component={Link} href={ESIGNATURE_PATH}>
+        Go home
       </Button>
     }
   />

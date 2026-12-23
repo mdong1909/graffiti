@@ -1,14 +1,7 @@
 @layer app {
-  .expires,
-  .rejectionTitle,
   .rejectionReason {
     margin: 0;
     font-size: var(--mantine-font-size-sm);
-  }
-
-  .expires {
-    color: var(--mantine-color-dimmed);
-    font-size: var(--mantine-font-size-xs);
   }
 
   .rejectionReason {

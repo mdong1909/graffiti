@@ -1,0 +1,63 @@
+/* Labels in 72px, or as wide as the grid's longest, then the values. */
+:where(.grid) {
+  display: grid;
+  grid-template-columns: minmax(72px, max-content) minmax(0, 1fr);
+  gap: 10px 8px;
+  font-size: var(--mantine-font-size-md);
+  font-weight: 500;
+}
+
+:where(.group) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  margin: 0;
+}
+
+/* A row that's 28px for one line and grows for a value of several, its label beside the first. */
+:where(.row) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: start;
+}
+
+/* The line is the value's own size, so the smaller label on it shares the value's baseline. */
+:where(.row) > dt {
+  line-height: 28px;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.label {
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--mantine-color-dimmed);
+}
+
+:where(.row) > dd {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+  min-height: 28px;
+  margin: 0;
+}
+
+:where(.row) > dd > * {
+  max-width: 100%;
+}
+
+/* So the first of a value's lines is level with its label. */
+:where(.row) > dd > :first-child {
+  min-height: 28px;
+}
+
+/* What a value loads can turn out to be nothing, which only the page knows. */
+.row:has(> dd:empty),
+.group:not(:has(> .row > dd:not(:empty))),
+.grid:not(:has(dd:not(:empty))) {
+  display: none;
+}

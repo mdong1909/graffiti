@@ -1,9 +1,9 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { StatusPage } from "@graffiti/ui/primitives/centered-page";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Button } from "@mantine/core";
 import { CheckCircleIcon, FlagIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
+import { StatusPage } from "~/client/ui/status-page";
 import { reportSender } from "~/tools/esignature/signing/sign-routes";
 
 import type { Props } from "./index.server";
@@ -44,7 +44,7 @@ export default function ReportSenderPage({ token }: Props) {
       color="red"
       title="Report this sender?"
       actions={
-        <Button type="button" size="sm" loading={isPending} onClick={() => void onReportClick()}>
+        <Button type="button" size="xs" loading={isPending} onClick={() => void onReportClick()}>
           Report sender
         </Button>
       }

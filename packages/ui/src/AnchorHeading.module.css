@@ -1,0 +1,85 @@
+/*
+ * A heading's anchor: the heading as a link to its own hash, its link mark, the mark beside a
+ * heading that links elsewhere, and that link's caret. The heading's type comes from the theme
+ * and the caller's `Title` props.
+ */
+
+.heading {
+  scroll-margin-top: var(--mantine-spacing-md);
+  user-select: none;
+}
+
+.heading[data-icon] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: -2px -6px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: var(--mantine-radius-sm);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.link:hover,
+.link:focus-visible {
+  color: var(--mantine-color-text);
+}
+
+.caret {
+  opacity: 0.6;
+  transition:
+    opacity var(--graffiti-duration-fast) var(--graffiti-ease),
+    transform var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.link:hover .caret,
+.link:focus-visible .caret {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+/*
+ * The link mark: hidden until the heading is hovered or the link has keyboard focus, so a heading
+ * reads as linkable without a mark on every one.
+ */
+.mark {
+  opacity: 0;
+  transition: opacity var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.heading:hover .mark {
+  opacity: 0.6;
+}
+
+.link:focus-visible .mark,
+.anchor:focus-visible .mark,
+.anchor:hover .mark {
+  opacity: 1;
+}
+
+/* Beside a heading that's a link of its own, the mark is a link to the anchor. */
+.anchor {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-left: 4px;
+  padding: 2px;
+  border-radius: var(--mantine-radius-sm);
+  color: inherit;
+}
+
+.anchor:hover,
+.anchor:focus-visible {
+  color: var(--mantine-color-text);
+}

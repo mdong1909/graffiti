@@ -1,9 +1,9 @@
-import { Button } from "@graffiti/ui/primitives/button";
-import { Popover, PopoverAnchor, PopoverContent } from "@graffiti/ui/primitives/popover";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
-import { Group, Text } from "@mantine/core";
+import { Popover } from "@graffiti/ui/Popover";
+import { Group, Text, Button } from "@mantine/core";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { useEffect, useId, useRef, useState } from "react";
+
+import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 
 import classes from "./envelope-editor-match-title-popover.module.css";
 
@@ -31,7 +31,6 @@ export const EnvelopeItemMatchTitlePopover = ({
   const { updateEnvelopeItemsAsync } = useCurrentEnvelopeEditor();
 
   const titleId = useId();
-  const anchorRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
   const isPointerHeld = useIsPointerHeld();
@@ -45,6 +44,22 @@ export const EnvelopeItemMatchTitlePopover = ({
   }
 
   const isOpen = prompt !== null && (isRevealed || !isPointerHeld);
+
+  // The prompt opens while focus is still moving to whatever was clicked or tabbed to, so only take focus once
+  // nothing else has it (e.g. after pressing Enter).
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const frame = requestAnimationFrame(() => {
+      if (!document.activeElement || document.activeElement === document.body) {
+        contentRef.current?.focus();
+      }
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [isOpen]);
 
   const onRename = () => {
     if (!prompt) {
@@ -61,43 +76,27 @@ export const EnvelopeItemMatchTitlePopover = ({
 
   return (
     <Popover
-      open={isOpen}
-      onOpenChange={(open) => {
+      label="Rename the file"
+      position="bottom-start"
+      offset={8}
+      // Under a dialog opened while it shows, so Escape closes that dialog and leaves this.
+      withinPortal={false}
+      zIndex={100}
+      trapFocus={false}
+      closeOnClickOutside={false}
+      opened={isOpen}
+      onChange={(open) => {
         if (!open) {
           onClose();
         }
       }}
     >
-      <PopoverAnchor asChild>
-        <div ref={anchorRef} className={classes.anchor}>
-          {children}
-        </div>
-      </PopoverAnchor>
+      <Popover.Target>
+        <div className={classes.anchor}>{children}</div>
+      </Popover.Target>
 
       {prompt && isOpen && (
-        <PopoverContent
-          ref={contentRef}
-          align="start"
-          sideOffset={8}
-          className={classes.content}
-          aria-labelledby={titleId}
-          onOpenAutoFocus={(event) => {
-            event.preventDefault();
-
-            // The prompt opens while focus is still moving to whatever was clicked or tabbed to,
-            // so only take focus once nothing else has it (e.g. after pressing Enter).
-            requestAnimationFrame(() => {
-              if (!document.activeElement || document.activeElement === document.body) {
-                contentRef.current?.focus();
-              }
-            });
-          }}
-          onInteractOutside={(event) => {
-            if (!(event.target instanceof Node) || !anchorRef.current?.contains(event.target)) {
-              event.preventDefault();
-            }
-          }}
-        >
+        <Popover.Dropdown ref={contentRef} className={classes.content} aria-labelledby={titleId}>
           <Text id={titleId} size="sm" fw={500}>
             Rename the file too?
           </Text>
@@ -113,15 +112,15 @@ export const EnvelopeItemMatchTitlePopover = ({
           </div>
 
           <Group mt="sm" justify="flex-end" gap="xs">
-            <Button type="button" size="sm" variant="secondary" onClick={onClose}>
+            <Button type="button" size="xs" variant="default" onClick={onClose}>
               Keep file name
             </Button>
 
-            <Button type="button" size="sm" onClick={onRename}>
+            <Button type="button" size="xs" onClick={onRename}>
               Rename file
             </Button>
           </Group>
-        </PopoverContent>
+        </Popover.Dropdown>
       )}
     </Popover>
   );

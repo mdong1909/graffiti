@@ -1,0 +1,24 @@
+/*
+ * A row that is one link: an avatar or mark beside a name, with captions under it. The name's
+ * link stretches over the whole row, so pointing anywhere on it underlines the name and a click
+ * anywhere opens it, while keyboards and screen readers meet a single link. Other links inside
+ * the row (a team in a caption, say) sit above the stretched one and stay clickable.
+ */
+.row {
+  position: relative;
+}
+
+.name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.row:hover .name {
+  text-decoration: underline;
+}
+
+.row a:not(.name) {
+  position: relative;
+  z-index: 1;
+}

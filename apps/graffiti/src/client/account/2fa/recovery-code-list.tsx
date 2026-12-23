@@ -1,6 +1,6 @@
 import { useCopyToClipboard } from "@graffiti/client/hooks/use-copy-to-clipboard.ts";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { useFlash } from "@graffiti/client/hooks/use-flash.ts";
+import { ControlNote } from "@graffiti/ui/ControlNote";
 import { ActionIcon, SimpleGrid, Stack } from "@mantine/core";
 import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
 import { useState } from "react";

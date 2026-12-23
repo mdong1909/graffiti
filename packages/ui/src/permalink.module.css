@@ -1,0 +1,25 @@
+/*
+ * What a permalink names (`usePermalinkTarget`): lit as the address opens it. Nothing here changes
+ * how an item looks until then. Its corners and scroll margin are defaults, under the item's own
+ * (`:where` has no weight).
+ */
+:where(.target) {
+  scroll-margin-top: var(--mantine-spacing-xl);
+}
+
+:where(.target[data-permalink-target]) {
+  border-radius: var(--mantine-radius-md);
+}
+
+.target[data-permalink-target] {
+  animation: var(--graffiti-motion-highlight);
+}
+
+/*
+ * A row in a frame (`rowTarget`) lights up to the frame's edges and no further, square, so the
+ * lines between rows stay straight. The frame rounds the first and last.
+ */
+.row[data-permalink-target] {
+  --graffiti-highlight-spread: 0px;
+  border-radius: 0;
+}

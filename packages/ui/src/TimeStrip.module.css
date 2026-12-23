@@ -1,0 +1,70 @@
+/* `TimeStrip`, `TimeTrack`, and `TimeAxis`: a window of time drawn left (oldest) to right (now). */
+
+.strip {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.groove {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--strip-bar);
+  border-radius: var(--strip-bar);
+  background: light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+}
+
+.span {
+  position: absolute;
+  bottom: 0;
+  min-width: 2px;
+  height: var(--strip-bar);
+  border-radius: var(--strip-bar);
+  background: var(--strip-fill);
+}
+
+/* Silenced or paused time: striped gray, the row's full height, so it reads apart from a bar. */
+.hatched .span {
+  top: 0;
+  height: auto;
+  border-radius: var(--mantine-radius-xs);
+  background: repeating-linear-gradient(135deg, var(--strip-muted) 0 1.5px, transparent 1.5px 4px);
+}
+
+.now {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--strip-bar) / 2);
+  width: 6px;
+  height: 6px;
+  margin: 0 -3px -3px 0;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--strip-fill);
+  box-shadow: 0 0 0 2px var(--mantine-color-body);
+}
+
+.hatched .now {
+  background: var(--strip-muted);
+}
+
+.track {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--mantine-radius-xs);
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
+}
+
+.cell {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  border-radius: var(--mantine-radius-xs);
+  background: var(--strip-fill);
+}
+
+.hatched .cell {
+  background: repeating-linear-gradient(-45deg, var(--strip-muted) 0 2px, transparent 2px 5px);
+}

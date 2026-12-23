@@ -12,12 +12,10 @@ import {
   ungroupStep,
 } from "@graffiti/shared/utils/recipient-groups.ts";
 import { isAssistantLastSigner } from "@graffiti/shared/utils/recipients.ts";
-import type { RecipientAutoCompleteOption } from "@graffiti/ui/components/recipient/recipient-autocomplete-input";
-import { Badge } from "@graffiti/ui/primitives/badge";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
-import type { BeforeCapture, DropResult } from "@hello-pangea/dnd";
+import { Badge } from "@graffiti/ui/Badge";
+import { ControlNote } from "@graffiti/ui/ControlNote";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
+import type { BeforeCapture, DropResult } from "@hello-pangea/dnd";
 import { Stack } from "@mantine/core";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useFateClient } from "react-fate";
@@ -31,6 +29,8 @@ import {
 } from "~/client/team/views";
 import type { TRecipientSuggestion } from "~/client/team/views";
 
+import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
+import type { RecipientAutoCompleteOption } from "./recipient-autocomplete-input";
 import { RecipientRow } from "./recipient-row";
 import { RecipientStepCard } from "./recipient-step-card";
 import type { DraggingType } from "./recipient-step-card";
@@ -333,7 +333,7 @@ export const RecipientStepList = () => {
 
           {ccRecipients.length > 0 && (
             <div className={classes.ccCard}>
-              <Badge variant="neutral" size="small">
+              <Badge tone="neutral" size="xs">
                 Receives Copy
               </Badge>
 

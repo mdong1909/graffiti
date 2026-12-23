@@ -1,0 +1,15 @@
+/* A result on a page of results: the row is the link, padded and lit on hover like a menu's item. */
+.link {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  border-radius: var(--mantine-radius-md);
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.link:hover,
+.link:focus-visible {
+  background-color: var(--mantine-color-default-hover);
+}

@@ -2,26 +2,26 @@ import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
 import { USER_SECURITY_AUDIT_LOG_MAP } from "@graffiti/shared/constants/auth.ts";
 import { ZUrlSearchParamsSchema } from "@graffiti/shared/types/search-params.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
-import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
-import { DataTable } from "@graffiti/ui/primitives/data-table";
-import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
 import { useRouter } from "@void/react";
-import type { DateTimeFormatOptions } from "luxon";
 import { DateTime } from "luxon";
+import type { DateTimeFormatOptions } from "luxon";
 import { useMemo } from "react";
 import { useListView, useView, useViews } from "react-fate";
 import { UAParser } from "ua-parser-js";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 
+import { DataTable } from "~/client/ui/data-table";
+import type { DataTableColumnDef } from "~/client/ui/data-table";
+import { DataTablePagination } from "~/client/ui/data-table-pagination";
 import { toHref } from "~/client/url/href";
 
 import { useSearchParams } from "../url/use-search-params";
 import { useUpdateSearchParams } from "../url/use-update-search-params";
 import {
   SecurityAuditLogListView,
-  SecurityAuditLogsPageView,
   SecurityAuditLogView,
+  SecurityAuditLogsPageView,
   securityAuditLogsRequest,
 } from "./views";
 

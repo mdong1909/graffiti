@@ -1,0 +1,80 @@
+/* Over the control, which stays clickable under it: the border that asks to be clicked. */
+.ring {
+  position: absolute;
+  inset: var(--hint-ring-inset, 0);
+  border-radius: var(--hint-radius, var(--mantine-radius-md));
+  pointer-events: none;
+  animation: var(--graffiti-motion-beckon-loop);
+}
+
+/* Hangs from the control on a short line, over the page. */
+.hanger {
+  position: absolute;
+  z-index: 1;
+  pointer-events: auto;
+  /* Once the control's first pulse has drawn the eye. */
+  animation: var(--graffiti-motion-enter);
+  animation-delay: var(--graffiti-duration-move);
+}
+
+/* Below, right-aligned under the control. */
+.hanger[data-placement="below"] {
+  top: 100%;
+  right: 0;
+  display: grid;
+  justify-items: end;
+}
+
+/* To the right, centered on the control. */
+.hanger[data-placement="right"] {
+  top: 50%;
+  left: 100%;
+  translate: 0 -50%;
+  display: flex;
+  align-items: center;
+}
+
+.line {
+  background: var(--graffiti-beckon-color);
+}
+
+.hanger[data-placement="below"] .line {
+  width: 1.5px;
+  height: 12px;
+  margin-right: var(--hint-line-inset, 15px);
+}
+
+.hanger[data-placement="right"] .line {
+  width: 14px;
+  height: 1.5px;
+  margin-left: 6px;
+}
+
+.knot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--graffiti-beckon-color);
+}
+
+.hanger[data-placement="below"] .knot {
+  margin: -2px calc(var(--hint-line-inset, 15px) - 2.25px) 0 0;
+}
+
+.hanger[data-placement="right"] .knot {
+  margin-left: -2px;
+}
+
+.card {
+  width: max-content;
+  max-width: calc(100vw - 24px);
+}
+
+.hanger[data-placement="below"] .card {
+  margin-top: 2px;
+}
+
+.hanger[data-placement="right"] .card {
+  margin-left: 2px;
+}

@@ -1,0 +1,49 @@
+.legend {
+  margin-top: 4px;
+}
+
+.chart {
+  position: relative;
+}
+
+/* While dragging across a chart, the page's text shouldn't select. */
+.chart[data-dragging] {
+  user-select: none;
+}
+
+.surface {
+  display: block;
+  overflow: visible;
+  cursor: crosshair;
+  outline: 0;
+}
+
+.surface:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+/* The slot under the pointer: a faint band behind its column. */
+.cursor {
+  fill: var(--graffiti-chart-cursor);
+  stroke: var(--graffiti-chart-grid);
+  stroke-width: 1;
+}
+
+/* A marker's name, over its line, as an axis label reads. */
+.markerLabel {
+  font-family: var(--mantine-font-family);
+  font-size: var(--mantine-font-size-xs);
+  fill: var(--mantine-color-dimmed);
+  user-select: none;
+}
+
+/* The selection: a translucent band over the slots it covers. */
+.band {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  /* Translucent, so the slots show through (findAccentWashes). */
+  background: color-mix(in srgb, var(--mantine-primary-color-filled) 16%, transparent);
+  border-inline: 1px solid color-mix(in srgb, var(--mantine-primary-color-filled) 60%, transparent);
+}

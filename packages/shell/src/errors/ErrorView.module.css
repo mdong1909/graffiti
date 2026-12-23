@@ -1,0 +1,30 @@
+/* Labels around the status line; the reference itself stays selectable, to quote. */
+:where(.chrome) {
+  user-select: none;
+}
+
+:where(.reference) {
+  font-family: var(--mantine-font-family-monospace);
+  font-size: inherit;
+  color: var(--mantine-color-text);
+}
+
+/* The thrown message and stack, development only: quiet, wrapping, and scrolling past a screenful. */
+:where(.detail) {
+  max-height: 40vh;
+  overflow: auto;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-default);
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.5;
+  color: var(--mantine-color-text);
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

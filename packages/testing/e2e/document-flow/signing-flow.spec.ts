@@ -109,6 +109,7 @@ test("[DOCUMENT_FLOW]: should be able to approve a document", async ({ page }) =
       .first()
       .click();
     await page
+      .getByRole("dialog")
       .getByRole("button", { name: role === RecipientRole.SIGNER ? "Sign" : "Approve" })
       .click();
     await page.waitForURL(`${signUrl}/complete`);

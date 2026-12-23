@@ -1,9 +1,8 @@
 import type { Recipient } from "@graffiti/shared/records/rows.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Card } from "@graffiti/ui/primitives/card";
-import { Anchor, Box, Group, Text, Title } from "@mantine/core";
+import { Anchor, Box, Group, Text, Title, Card } from "@mantine/core";
 import { CaretLeftIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
+import { clsx } from "clsx";
 import { DateTime } from "luxon";
 
 import { toHref } from "~/client/url/href";
@@ -69,7 +68,7 @@ export default function DocumentsLogsPage({ document, recipients, userId }: Prop
   ];
 
   return (
-    <div className={cn(classes.page, classes.detailPage)}>
+    <div className={clsx(classes.page, classes.detailPage)}>
       <Anchor
         c="accent"
         className={classes.backLink}
@@ -83,7 +82,7 @@ export default function DocumentsLogsPage({ document, recipients, userId }: Prop
 
       <div>
         <div>
-          <h1 className={cn(classes.title, classes.logsTitle)} title={document.title}>
+          <h1 className={clsx(classes.title, classes.logsTitle)} title={document.title}>
             {document.title}
           </h1>
         </div>
@@ -107,7 +106,7 @@ export default function DocumentsLogsPage({ document, recipients, userId }: Prop
       </div>
 
       <Box component="section" mt="lg">
-        <Card className={classes.infoCard} degrees={45} gradient>
+        <Card className={classes.infoCard} withBorder>
           {documentInformation.map((info, i) => (
             <Box fz="sm" key={i}>
               <Title order={3} fz="sm" fw={600}>

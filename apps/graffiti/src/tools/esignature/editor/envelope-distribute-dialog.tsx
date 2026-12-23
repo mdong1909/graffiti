@@ -11,52 +11,31 @@ import { logger } from "@graffiti/shared/utils/logger.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
 import { getRecipientsWithMissingFields } from "@graffiti/shared/utils/recipients.ts";
 import { zEmail } from "@graffiti/shared/utils/zod.ts";
-import { DocumentSendEmailMessageHelper } from "@graffiti/ui/components/document/document-send-email-message-helper";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import { SkeletonBlock, SkeletonLine } from "@graffiti/ui/primitives/skeletons";
-import { Tabs, TabsList, TabsTrigger } from "@graffiti/ui/primitives/tabs";
-import { Textarea } from "@graffiti/ui/primitives/textarea";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@graffiti/ui/primitives/tooltip";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
-import { Stack, Text } from "@mantine/core";
-import { InfoIcon } from "@phosphor-icons/react";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { HelpTip } from "@graffiti/ui/HelpTip";
+import { SkeletonBlock, SkeletonLine } from "@graffiti/ui/loading/Skeletons";
+import { Notice } from "@graffiti/ui/Notice";
+import { Button, Fieldset, Stack, Tabs, Text, TextInput, Textarea } from "@mantine/core";
+import { InfoIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMemo, useState } from "react";
 import { useFateClient } from "react-fate";
-import { useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { match } from "ts-pattern";
 import * as z from "zod";
 
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { useCurrentTeam } from "~/client/team/team-provider";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 import { toHref } from "~/client/url/href";
 import { formatDocumentPath } from "~/tools/esignature/paths";
 
 import { getDistributeErrorMessage } from "../documents/error-messages";
 import { EnvelopeIdView } from "../documents/views";
+import { DocumentSendEmailMessageHelper } from "./document-send-email-message-helper";
+import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 import { zodFormResolver } from "./zod-form-resolver";
 
 import classes from "../../../client/ui/dialogs.module.css";
@@ -258,23 +237,50 @@ export const EnvelopeDistributeDialog = ({
     return null;
   }
 
+  const canSend = !invalidEnvelopeCode || isSyncing;
+
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+    <>
+      <DialogTrigger onOpen={() => onOpenChange(true)}>{trigger}</DialogTrigger>
+      <Dialog
+        opened={isOpen}
+        onClose={() => !isSubmitting && onOpenChange(false)}
+        icon={PaperPlaneTiltIcon}
+        title="Send Document"
+        description="Recipients will be able to sign the document once sent"
+        onSubmit={canSend ? handleSubmit(onFormSubmit) : undefined}
+        error={canSend && form.formState.errors.root?.message}
+        footer={
+          canSend ? (
+            <>
+              <Button
+                type="button"
+                variant="default"
+                disabled={isSubmitting}
+                onClick={() => onOpenChange(false)}
+              >
+                Cancel
+              </Button>
 
-      <DialogContent className={classes.narrow} hideClose>
-        <DialogHeader>
-          <DialogTitle>Send Document</DialogTitle>
-
-          <DialogDescription>
-            Recipients will be able to sign the document once sent
-          </DialogDescription>
-        </DialogHeader>
-
-        {!invalidEnvelopeCode || isSyncing ? (
-          <Form {...form}>
-            <form onSubmit={handleSubmit(onFormSubmit)}>
-              <fieldset className={classes.form} disabled={isSubmitting}>
+              <Button loading={isSubmitting} disabled={isSyncing} type="submit">
+                {distributionMethod === DocumentDistributionMethod.EMAIL ? (
+                  <>Send</>
+                ) : (
+                  <>Generate Links</>
+                )}
+              </Button>
+            </>
+          ) : (
+            <Button type="button" variant="default" onClick={() => onOpenChange(false)}>
+              Close
+            </Button>
+          )
+        }
+      >
+        <FormSection>
+          {canSend ? (
+            <Fieldset variant="unstyled" disabled={isSubmitting}>
+              <Stack gap="md">
                 {hasOverlappingEnvelopeFields && (
                   <Notice tone="warning" title="Overlapping fields detected">
                     Some fields are placed on top of each other. This may complicate the signing
@@ -283,28 +289,19 @@ export const EnvelopeDistributeDialog = ({
                 )}
 
                 <Tabs
-                  onValueChange={(value) =>
+                  value={distributionMethod}
+                  onChange={(value) =>
+                    value &&
                     setValue(
                       "meta.distributionMethod",
                       parseOneOf(Object.values(DocumentDistributionMethod), value),
                     )
                   }
-                  value={distributionMethod}
                 >
-                  <TabsList className={classes.fullWidth}>
-                    <TabsTrigger
-                      className={classes.fullWidth}
-                      value={DocumentDistributionMethod.EMAIL}
-                    >
-                      Email
-                    </TabsTrigger>
-                    <TabsTrigger
-                      className={classes.fullWidth}
-                      value={DocumentDistributionMethod.NONE}
-                    >
-                      None
-                    </TabsTrigger>
-                  </TabsList>
+                  <Tabs.List grow>
+                    <Tabs.Tab value={DocumentDistributionMethod.EMAIL}>Email</Tabs.Tab>
+                    <Tabs.Tab value={DocumentDistributionMethod.NONE}>None</Tabs.Tab>
+                  </Tabs.List>
                 </Tabs>
 
                 <div className={styles.panel}>
@@ -325,76 +322,69 @@ export const EnvelopeDistributeDialog = ({
                         animate={{ opacity: 1, y: 0, transition: { duration: 0.3 } }}
                         exit={{ opacity: 0, transition: { duration: 0.15 } }}
                       >
-                        <Form {...form}>
-                          <fieldset
-                            className={cn(classes.form, classes.spacedSm)}
-                            disabled={form.formState.isSubmitting}
-                          >
-                            <FormField
-                              control={form.control}
-                              name="meta.emailReplyTo"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>
+                        <Stack gap="md">
+                          <Controller
+                            control={form.control}
+                            name="meta.emailReplyTo"
+                            render={({ field, fieldState }) => (
+                              <TextInput
+                                label={
+                                  <>
                                     Reply To Email <span className={classes.muted}>(Optional)</span>
-                                  </FormLabel>
+                                  </>
+                                }
+                                error={fieldState.error?.message}
+                                {...field}
+                                maxLength={254}
+                              />
+                            )}
+                          />
 
-                                  <FormControl>
-                                    <Input {...field} maxLength={254} />
-                                  </FormControl>
-
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-
-                            <FormField
-                              control={form.control}
-                              name="meta.subject"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>
+                          <Controller
+                            control={form.control}
+                            name="meta.subject"
+                            render={({ field, fieldState }) => (
+                              <TextInput
+                                label={
+                                  <>
                                     Subject <span className={classes.muted}>(Optional)</span>
-                                  </FormLabel>
+                                  </>
+                                }
+                                error={fieldState.error?.message}
+                                {...field}
+                                maxLength={255}
+                              />
+                            )}
+                          />
 
-                                  <FormControl>
-                                    <Input {...field} maxLength={255} />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-
-                            <FormField
-                              control={form.control}
-                              name="meta.message"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel className={styles.label}>
+                          <Controller
+                            control={form.control}
+                            name="meta.message"
+                            render={({ field, fieldState }) => (
+                              <Textarea
+                                label={
+                                  <>
                                     Message <span className={classes.muted}>(Optional)</span>
-                                    <Tooltip>
-                                      <TooltipTrigger type="button">
-                                        <InfoIcon size={16} className={styles.info} />
-                                      </TooltipTrigger>
-                                      <TooltipContent className={styles.helper}>
+                                    <HelpTip
+                                      label="About message variables"
+                                      icon={InfoIcon}
+                                      size={16}
+                                    >
+                                      <div className={styles.helper}>
                                         <DocumentSendEmailMessageHelper />
-                                      </TooltipContent>
-                                    </Tooltip>
-                                  </FormLabel>
-
-                                  <FormControl>
-                                    <Textarea
-                                      className={styles.message}
-                                      {...field}
-                                      maxLength={5000}
-                                    />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                          </fieldset>
-                        </Form>
+                                      </div>
+                                    </HelpTip>
+                                  </>
+                                }
+                                labelProps={{ className: styles.label }}
+                                error={fieldState.error?.message}
+                                classNames={{ input: styles.message }}
+                                {...field}
+                                maxLength={5000}
+                              />
+                            )}
+                          />
+                        </Stack>
                       </motion.div>
                     ) : distributionMethod === DocumentDistributionMethod.NONE ? (
                       <motion.div
@@ -416,33 +406,9 @@ export const EnvelopeDistributeDialog = ({
                     ) : null}
                   </AnimatePresence>
                 </div>
-
-                <DialogFooter>
-                  {form.formState.errors.root?.message && (
-                    <div className={classes.grow}>
-                      <ControlNote>{form.formState.errors.root.message}</ControlNote>
-                    </div>
-                  )}
-
-                  <DialogClose asChild>
-                    <Button type="button" variant="secondary" disabled={isSubmitting}>
-                      Cancel
-                    </Button>
-                  </DialogClose>
-
-                  <Button loading={isSubmitting} disabled={isSyncing} type="submit">
-                    {distributionMethod === DocumentDistributionMethod.EMAIL ? (
-                      <>Send</>
-                    ) : (
-                      <>Generate Links</>
-                    )}
-                  </Button>
-                </DialogFooter>
-              </fieldset>
-            </form>
-          </Form>
-        ) : (
-          <>
+              </Stack>
+            </Fieldset>
+          ) : (
             <Notice tone="warning">
               {match(invalidEnvelopeCode)
                 .with("MISSING_RECIPIENTS", () => (
@@ -481,18 +447,10 @@ export const EnvelopeDistributeDialog = ({
                 ))
                 .exhaustive()}
             </Notice>
-
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button type="button" variant="secondary">
-                  Close
-                </Button>
-              </DialogClose>
-            </DialogFooter>
-          </>
-        )}
-      </DialogContent>
-    </Dialog>
+          )}
+        </FormSection>
+      </Dialog>
+    </>
   );
 };
 

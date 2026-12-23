@@ -1,6 +1,6 @@
 import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
-import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
-import type { MarkColor } from "@graffiti/ui/primitives/mark";
+import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import type { MarkColor } from "@graffiti/ui/Mark";
 import {
   CheckCircleIcon,
   FileTextIcon,

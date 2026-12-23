@@ -1,6 +1,0 @@
-@layer ui {
-  /* Placeholders wait a moment before showing, so a load that's over quickly never flashes them. */
-  .bone {
-    animation: var(--gravity-motion-appear);
-  }
-}

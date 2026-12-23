@@ -1,0 +1,1007 @@
+import { usePartRetry } from "@graffiti/client/errors/usePartRetry.ts";
+import { ROW_STATUS_KINDS, ROW_STATUS_LOOKS } from "@graffiti/shared/rowStatuses.ts";
+import type { Action } from "@graffiti/ui/actions";
+import { Badge } from "@graffiti/ui/Badge";
+import { DayDivider } from "@graffiti/ui/DayDivider";
+import { DayGroup } from "@graffiti/ui/DayGroup";
+import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { EventLine, LineFace } from "@graffiti/ui/EventLine";
+import { ListRow } from "@graffiti/ui/ListRow";
+import { Mark } from "@graffiti/ui/Mark";
+import { PriorityMark } from "@graffiti/ui/PriorityMark";
+import { ProgressLabel } from "@graffiti/ui/ProgressLabel";
+import { RelativeTime } from "@graffiti/ui/RelativeTime";
+import { RowList } from "@graffiti/ui/RowList";
+import { RowStatus } from "@graffiti/ui/RowStatus";
+import { RowSummary } from "@graffiti/ui/RowSummary";
+import { RowSwatch } from "@graffiti/ui/RowSwatch";
+import { Section } from "@graffiti/ui/Section";
+import { SentenceRow } from "@graffiti/ui/SentenceRow";
+import { SplitView } from "@graffiti/ui/SplitView";
+import { StoryByline } from "@graffiti/ui/StoryByline";
+import { useNow } from "@graffiti/ui/TimeProvider";
+import { UnreachableServiceRow } from "@graffiti/ui/UnreachableServiceRow";
+import {
+  Anchor,
+  Box,
+  Button,
+  Checkbox,
+  Group,
+  Highlight,
+  NavLink,
+  Paper,
+  Stack,
+  Text,
+} from "@mantine/core";
+import {
+  ArrowUpRightIcon,
+  BookOpenTextIcon,
+  BugIcon,
+  ChatCircleTextIcon,
+  CheckCircleIcon,
+  FolderSimpleIcon,
+  GitMergeIcon,
+  GearSixIcon,
+  KanbanIcon,
+  NewspaperIcon,
+  PlugsConnectedIcon,
+  PushPinIcon,
+  QuotesIcon,
+  RocketLaunchIcon,
+  ShieldStarIcon,
+  SirenIcon,
+} from "@phosphor-icons/react";
+import { useState } from "react";
+
+import { PersonAvatar } from "../../app/client/identity/PersonAvatar.tsx";
+import { PersonName } from "../../app/client/identity/PersonName.tsx";
+import { UnreachableService } from "../../app/client/services/UnreachableService.tsx";
+import { NEWS_SOURCE_LABELS } from "../../app/tools/news/item.ts";
+import { SOURCE_LOOKS } from "../../app/tools/news/looks.ts";
+import { Entry, SectionHeader, Variant } from "../Reference.tsx";
+
+/** A retry that takes a moment, so the demo shows Retrying… while it waits. */
+/** The shared row for deploys that never load, however often they're asked for. */
+function UnreachableDeploys(what: { service: string } | { missing: string }) {
+  return (
+    <UnreachableServiceRow {...what} mark={DEPLOY_MARK} retry={usePartRetry(() => wait(1500))} />
+  );
+}
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+const TICKET_MARK = (
+  <Mark color="violet" label="Ticket">
+    <KanbanIcon size={16} />
+  </Mark>
+);
+
+const DEPLOY_MARK = (
+  <Mark color="orange" label="Deploy">
+    <RocketLaunchIcon size={16} />
+  </Mark>
+);
+
+const WIKI_MARK = (
+  <Mark color="blue" label="Wiki page">
+    <BookOpenTextIcon size={16} />
+  </Mark>
+);
+
+/** Bordered lists of things, each row a link: ListRow in a RowList, and the parts around it. */
+export function Rows() {
+  // Times are offsets from the page's own clock, so the server and the browser agree.
+  const now = useNow();
+  return (
+    <Stack gap={48}>
+      <SectionHeader
+        title="Rows"
+        description="Bordered lists of things, each row a link."
+        entries={[
+          "ListRow",
+          "RowStatus",
+          "RowList",
+          "EmptyNote",
+          "RowSummary",
+          "StoryByline",
+          "DayDivider",
+          "DayGroup",
+          "EventLine",
+          "SentenceRow",
+          "RowList in a menu",
+          "Highlight",
+          "SplitView",
+        ]}
+      />
+
+      {now !== null && (
+        <>
+          <Entry
+            name="ListRow"
+            from="@graffiti/ui/ListRow"
+            purpose="A mark, a title, a line or two under it, and a time. The whole row is the link."
+            props={[
+              ["mark", "Mark, RowSwatch, or an avatar"],
+              ["start", "a control before the mark, outside the link: a Checkbox"],
+              ["end", "a control beside the link"],
+              ["detail", "what opens under the row"],
+              ["actions", "its right-click menu, and a ⋯ for the keyboard and touch screens"],
+              ["dim", "past or less relevant"],
+              ["selected", "the one you’re on, among its siblings"],
+              ["onClick", "a button instead of a link, for rows that open beside the list"],
+              ["unread", "not seen yet: the title bold"],
+              ["status", "why it’s listed, as a RowStatus kind, or unread for a dot"],
+            ]}
+            insteadOf="a hover-highlight row with CSS of its own"
+          >
+            <Variant label="Default">
+              <RowList bordered>
+                <ListRow
+                  href="#"
+                  mark={WIKI_MARK}
+                  title="Example wiki page"
+                  summary="Edited by Namey McFakerson"
+                  time={<RelativeTime at={now - 12 * MINUTE} verb="Edited" />}
+                />
+              </RowList>
+            </Variant>
+            <Variant label="Title too long for its line">
+              <RowList bordered>
+                <ListRow
+                  href="#"
+                  mark={
+                    <Mark color="green" label="Bug">
+                      <BugIcon size={16} />
+                    </Mark>
+                  }
+                  title="Example bug with a title long enough to be cut off at the end"
+                  hint="Example bug with a title long enough to be cut off at the end"
+                  summary="FAKE-1234"
+                  time={<RelativeTime at={now - 3 * HOUR} verb="Opened" />}
+                />
+              </RowList>
+            </Variant>
+            <Variant label="With a control">
+              <RowList bordered>
+                <ListRow
+                  href="#"
+                  mark={
+                    <Mark color="indigo" label="Service">
+                      <PlugsConnectedIcon size={16} />
+                    </Mark>
+                  }
+                  title="Example service"
+                  summary="Not connected"
+                  end={
+                    <Button variant="light" size="compact-sm">
+                      Connect
+                    </Button>
+                  }
+                />
+              </RowList>
+            </Variant>
+            <Variant label="With actions">
+              <RowList bordered>
+                <ListRow
+                  href="#"
+                  mark={
+                    <Mark color="teal" label="Project">
+                      <FolderSimpleIcon size={16} />
+                    </Mark>
+                  }
+                  title="Example project"
+                  summary="3 pages"
+                  time={<RelativeTime at={now - 2 * DAY} verb="Edited" />}
+                  label="Example project"
+                  actions={exampleRowActions}
+                />
+              </RowList>
+            </Variant>
+            <Variant label="Dimmed">
+              <RowList bordered>
+                <ListRow
+                  href="#"
+                  dim
+                  mark={
+                    <Mark color="orange" label="News">
+                      <NewspaperIcon size={16} />
+                    </Mark>
+                  }
+                  title="Example story"
+                  summary="Company news"
+                  time={<RelativeTime at={now - 9 * DAY} verb="Posted" />}
+                />
+              </RowList>
+            </Variant>
+            <Variant label="Selected">
+              <RowList bordered>
+                <ListRow
+                  href="#"
+                  mark={WIKI_MARK}
+                  title="Example wiki page"
+                  summary="Edited by Namey McFakerson"
+                />
+                <ListRow
+                  href="#"
+                  selected
+                  mark={WIKI_MARK}
+                  title="Another example page"
+                  summary="Edited by Fakey McFakeface"
+                />
+                <ListRow
+                  href="#"
+                  mark={WIKI_MARK}
+                  title="A third example page"
+                  summary="Edited by Namey McFakerson"
+                />
+              </RowList>
+            </Variant>
+            <Variant label="Opening beside the list, unread">
+              <RowList bordered>
+                <ListRow
+                  onClick={() => {}}
+                  unread
+                  mark={
+                    <Mark color="green" label="Bug">
+                      <BugIcon size={16} />
+                    </Mark>
+                  }
+                  title="Example bug assigned to you"
+                  summary="Namey McFakerson assigned it to you"
+                  time={<RelativeTime at={now - 12 * MINUTE} />}
+                />
+                <ListRow
+                  onClick={() => {}}
+                  mark={WIKI_MARK}
+                  title="Example wiki page"
+                  summary="Fakey McFakeface commented"
+                  time={<RelativeTime at={now - 3 * HOUR} />}
+                />
+              </RowList>
+            </Variant>
+            <Variant label="With a status under the time: no taller than a row without">
+              <RowList bordered>
+                <ListRow
+                  onClick={() => {}}
+                  mark={WIKI_MARK}
+                  title="Example wiki page"
+                  summary="Namey McFakerson asked for your review"
+                  time={<RelativeTime at={now - 40 * MINUTE} />}
+                  status="review"
+                />
+                <ListRow
+                  onClick={() => {}}
+                  unread
+                  mark={WIKI_MARK}
+                  title="Another example page"
+                  summary="Fakey McFakeface commented"
+                  time={<RelativeTime at={now - 2 * HOUR} />}
+                  status="unread"
+                />
+                <ListRow
+                  onClick={() => {}}
+                  mark={WIKI_MARK}
+                  title="A third example page"
+                  summary="Edited by Namey McFakerson"
+                  time={<RelativeTime at={now - 5 * HOUR} />}
+                />
+              </RowList>
+            </Variant>
+            <Variant label="A long title and name with a time and a status, a badge in the title, and one line: the time stays level with the title">
+              <RowList bordered>
+                <ListRow
+                  href="#"
+                  mark={WIKI_MARK}
+                  title="Example page with a title long enough to be cut off before its time"
+                  summary={
+                    <PersonName
+                      person={{
+                        name: "Namey Middlename McFakerson-McFakeface the Second of Exampleton",
+                        email: null,
+                        hasPhoto: false,
+                      }}
+                      size="xs"
+                    />
+                  }
+                  time={<RelativeTime at={now - 40 * MINUTE} />}
+                  status="review"
+                />
+                <ListRow
+                  href="#"
+                  mark={DEPLOY_MARK}
+                  title={
+                    <>
+                      example-worker{" "}
+                      <Badge tone="warning" size="xs">
+                        Canary
+                      </Badge>
+                    </>
+                  }
+                  summary="Rolling out to 2 regions"
+                  time={<RelativeTime at={now - 3 * HOUR} />}
+                />
+                <ListRow
+                  href="#"
+                  title="Example row with only a title"
+                  time={<RelativeTime at={now - 2 * DAY} />}
+                />
+              </RowList>
+            </Variant>
+            <Variant label="With a swatch">
+              <RowList bordered>
+                <ListRow
+                  href="#"
+                  mark={<RowSwatch color="grape" />}
+                  title="Example account"
+                  summary="2 of 5 seats"
+                />
+              </RowList>
+            </Variant>
+            <Variant label="With a checkbox, in a list to pick from">
+              <RowList bordered>
+                <ListRow
+                  href="#"
+                  start={<Checkbox aria-label="Select Example wiki page" defaultChecked />}
+                  mark={<BookOpenTextIcon size={18} />}
+                  title="Example wiki page"
+                  summary="Edited by Namey McFakerson"
+                  time={<RelativeTime at={now - 2 * HOUR} />}
+                />
+                <ListRow
+                  href="#"
+                  start={<Checkbox aria-label="Select Another example page" />}
+                  mark={<BookOpenTextIcon size={18} />}
+                  title="Another example page"
+                  summary="Edited by Namey McFakerson"
+                  time={<RelativeTime at={now - 5 * HOUR} />}
+                />
+              </RowList>
+            </Variant>
+            <Variant label="With its detail open">
+              <RowList bordered>
+                <ListRow
+                  href="#"
+                  mark={<RowSwatch color="orange" />}
+                  title="Example quota"
+                  summary="Resets monthly"
+                  detail={<ProgressLabel label="Requests" value={72} />}
+                />
+              </RowList>
+            </Variant>
+          </Entry>
+
+          <Entry
+            name="UnreachableServiceRow"
+            from="@graffiti/ui/UnreachableServiceRow"
+            wide
+            purpose="Where a section’s rows go when the service they come from didn’t answer: the service’s mark with a warning badge, “{Service} is down”, Offline, when it last tried, and Retry, washed in the warning color. It asks again by itself while the tab is in view, once a minute at first, and Retry asks at once, for that section alone. At either end of a list it runs to the card’s edges. Where no heading says what’s missing, the row does: “Silences didn’t load”. Graffiti’s UnreachableService takes a service id. PagePart draws the row when reading a part throws."
+            props={[
+              ["mark", "the service’s own mark at 28px; a warning when left out"],
+              ["service", "its name: “Changelog”; left out when the service isn’t what failed"],
+              ["missing", "what didn’t load, a plural, where no heading says: “Silences”"],
+              ["retry", "asks again, by itself too: usePartRetry(refetch), with fate’s useRefetch"],
+              ["triedAt", "when the failed answer was asked for; when it first showed by default"],
+            ]}
+            insteadOf="a Notice tone=“warning” saying “Couldn’t reach …”"
+          >
+            <Variant label="Instead of a section’s rows">
+              <RowList bordered>
+                <UnreachableService service="changelog" onRetry={() => wait(1500)} />
+              </RowList>
+            </Variant>
+            <Variant label="First in a list, above the rows from services that answered">
+              <RowList bordered>
+                <UnreachableService service="jira" onRetry={() => wait(1500)} />
+                <ListRow
+                  onClick={() => {}}
+                  mark={DEPLOY_MARK}
+                  title="example-worker to production"
+                  summary="Health checks didn’t pass in 2 regions"
+                  time={<RelativeTime at={now - 3 * HOUR} />}
+                  status="failed"
+                />
+              </RowList>
+            </Variant>
+            <Variant label="Where no heading says what’s missing">
+              <RowList bordered>
+                <UnreachableService service="karma" missing="Silences" onRetry={() => wait(1500)} />
+              </RowList>
+            </Variant>
+            <Variant label="When the service answered and the app failed">
+              <RowList bordered>
+                <UnreachableDeploys missing="Deploys" />
+              </RowList>
+            </Variant>
+            <Variant label="The shared row, given any mark and name">
+              <RowList bordered>
+                <UnreachableDeploys service="Deploys" />
+              </RowList>
+            </Variant>
+          </Entry>
+
+          <Entry
+            name="RowStatus"
+            from="@graffiti/ui/RowStatus"
+            wide
+            purpose="Why a row is listed, from one vocabulary every app shares: an icon, its words, and a tone."
+            props={[
+              [
+                "kind",
+                "one of ROW_STATUS_KINDS, each with its meaning; pass it to ListRow’s or RequestCard’s status",
+              ],
+              ["size", "xs in a row; sm beside a heading"],
+            ]}
+            insteadOf="a Badge of free text in a row, or a time drawn as a badge"
+          >
+            <Variant label="Every kind, with when to use it">
+              <Stack gap={8}>
+                {ROW_STATUS_KINDS.map((kind) => (
+                  <Group key={kind} gap="sm" wrap="nowrap" align="center">
+                    <Box w={128}>
+                      <RowStatus kind={kind} />
+                    </Box>
+                    <Text size="sm" c="dimmed">
+                      {ROW_STATUS_LOOKS[kind].meaning}
+                    </Text>
+                  </Group>
+                ))}
+              </Stack>
+            </Variant>
+            <Variant label="In a row, one at most, with its time at the end">
+              <RowList bordered>
+                <ListRow
+                  onClick={() => {}}
+                  mark={TICKET_MARK}
+                  title="EXAMPLE-3920 Retry uploads when storage is busy"
+                  summary="Fakey McFakeface handed it over"
+                  time={<RelativeTime at={now - HOUR} />}
+                  status="handed"
+                />
+                <ListRow
+                  onClick={() => {}}
+                  mark={DEPLOY_MARK}
+                  title="example-worker to production"
+                  summary="Health checks didn’t pass in 2 regions"
+                  time={<RelativeTime at={now - 3 * HOUR} />}
+                  status="failed"
+                />
+              </RowList>
+            </Variant>
+          </Entry>
+
+          <Entry
+            name="RowList"
+            from="@graffiti/ui/RowList"
+            purpose="The list ListRows and DayDividers go in, its rows divided by hairlines. On a page, bordered draws it as a card of its own; leave it off inside a Paper that already draws one. A list that has more ends in a View all row."
+            props={[
+              ["bordered", "a card of its own, on a page"],
+              ["variant", "card or menu"],
+            ]}
+            insteadOf="a plain ul, or a list borrowing the homepage’s card CSS"
+          >
+            <Variant label="With View all">
+              <RowList bordered>
+                <ListRow
+                  href="#"
+                  mark={WIKI_MARK}
+                  title="Example wiki page"
+                  summary="Edited by Namey McFakerson"
+                  time={<RelativeTime at={now - 2 * HOUR} verb="Edited" />}
+                />
+                <ListRow
+                  href="#"
+                  mark={WIKI_MARK}
+                  title="Another example page"
+                  summary="Edited by Fakey McFakeface"
+                  time={<RelativeTime at={now - 5 * HOUR} verb="Edited" />}
+                />
+                <ListRow href="#" summary="View all" />
+              </RowList>
+            </Variant>
+          </Entry>
+
+          <Entry
+            name="EmptyNote"
+            from="@graffiti/ui/EmptyNote"
+            wide
+            purpose="What a section or list says in its place when it has nothing: a row with a mark saying what’s empty, the line dimmed, and a link to the next step at its end, as tall as a one-line row. Gray by default; teal with a check when empty is good news."
+            props={[
+              ["icon", "what’s empty, in a row’s mark"],
+              ["color", "tints the mark; gray by default, teal for good news"],
+              ["action", "the next step, as an Anchor"],
+              ["bordered", "in the list’s card, on a page"],
+              [
+                "flush",
+                "no side inset, so the mark lines up with the headings and cards around it",
+              ],
+            ]}
+            insteadOf="a dimmed Text of your own"
+          >
+            <Variant label="In a section, with the next step">
+              <EmptyNote
+                icon={ChatCircleTextIcon}
+                action={
+                  <Anchor href="#" size="sm" style={{ whiteSpace: "nowrap" }}>
+                    Comment in Jira <ArrowUpRightIcon size={12} />
+                  </Anchor>
+                }
+              >
+                No comments yet.
+              </EmptyNote>
+            </Variant>
+            <Variant label="Instead of a list, when empty is good news">
+              <EmptyNote bordered icon={CheckCircleIcon} color="teal">
+                Nothing waiting on you.
+              </EmptyNote>
+            </Variant>
+            <Variant label="On the page, lined up with what’s around it">
+              <EmptyNote flush icon={CheckCircleIcon} color="teal">
+                Nothing is firing right now.
+              </EmptyNote>
+            </Variant>
+          </Entry>
+
+          <Entry
+            name="RowSummary"
+            from="@graffiti/ui/RowSummary"
+            purpose="A row’s second line when it says more than one thing. Each slot holds one kind of fact, always in this order, and each looks like what it is, so nothing separates them. There’s one slot for words. A row that says one thing passes it to summary as it is."
+            props={[
+              ["mark", "what needs someone, drawn small: a PriorityMark, a state’s icon"],
+              ["id", "the ID people paste, in monospace"],
+              ["who", "a PersonName or a TeamName with its mark, at size xs"],
+              ["text", "the one fact in words; last, and cut short first"],
+            ]}
+            insteadOf="two gray phrases side by side, or facts joined with a middle dot or a pipe"
+          >
+            <Variant label="A ticket, a change, and an incident line up">
+              <RowList bordered>
+                <ListRow
+                  href="#"
+                  mark={<Mark color="grape" icon={BugIcon} />}
+                  title="Checkout retries a declined card twice"
+                  summary={
+                    <RowSummary
+                      mark={<PriorityMark priority={2} size={13} />}
+                      id="EXAMPLE-412"
+                      who={<NewsAuthorDemo />}
+                    />
+                  }
+                  time={<RelativeTime at={now - 40 * MINUTE} verb="Updated" />}
+                />
+                <ListRow
+                  href="#"
+                  mark={<Mark color="violet" icon={GitMergeIcon} />}
+                  title="invoices 4.18.0"
+                  summary={
+                    <RowSummary
+                      id="CHG-1202"
+                      who={<NewsAuthorDemo />}
+                      text="Itemize usage by product on invoices"
+                    />
+                  }
+                  time={<RelativeTime at={now - 4 * 60 * MINUTE} verb="Deployed" />}
+                />
+              </RowList>
+            </Variant>
+          </Entry>
+
+          <Entry
+            name="StoryByline"
+            from="@graffiti/ui/StoryByline"
+            purpose="The line under a news story’s title and summary: where it was posted, who wrote it, and when. Each part looks different, so nothing separates them, and the source is a mark named only on hover."
+            props={[
+              [
+                "source",
+                "the source’s look and name; left out where the row’s mark already says it",
+              ],
+              ["place", "the space, product, or section it was posted in"],
+              ["authors", "the app’s PersonName at size xs, dimmed"],
+              ["outlet", "the site a link to someone else’s page is on, with an arrow"],
+              ["time", "when it was published: a RelativeTime, or a CalendarDate for a day alone"],
+            ]}
+            insteadOf="the source’s name, the author’s team, and the space written out in a row"
+          >
+            <Variant label="Under a story on /news">
+              <Stack gap={4} maw={520}>
+                <Text fw={600}>Weighted failover is live in every region</Text>
+                <Text size="sm" c="dimmed">
+                  Origin pools can now shift traffic by weight when an origin fails, instead of all
+                  at once.
+                </Text>
+                <StoryByline
+                  source={{ ...SOURCE_LOOKS.wiki, label: NEWS_SOURCE_LABELS.wiki }}
+                  place="Traffic Flow"
+                  authors={<NewsAuthorDemo />}
+                  time={<RelativeTime at={now - 9 * HOUR} verb="Published" />}
+                />
+              </Stack>
+            </Variant>
+            <Variant label="A homepage row, whose mark names the source">
+              <RowList bordered>
+                <ListRow
+                  href="#"
+                  mark={
+                    <Mark
+                      color={SOURCE_LOOKS.wiki.color}
+                      icon={SOURCE_LOOKS.wiki.icon}
+                      label={NEWS_SOURCE_LABELS.wiki}
+                    />
+                  }
+                  title="Weighted failover is live in every region"
+                  summary={<StoryByline place="Traffic Flow" authors={<NewsAuthorDemo />} />}
+                  time={<RelativeTime at={now - 9 * HOUR} verb="Published" />}
+                />
+                <ListRow
+                  href="#"
+                  mark={
+                    <Mark
+                      color={SOURCE_LOOKS.announcement.color}
+                      icon={SOURCE_LOOKS.announcement.icon}
+                      label={NEWS_SOURCE_LABELS.announcement}
+                    />
+                  }
+                  title="Open enrollment closes December 19"
+                  summary={<StoryByline outlet="Benefits portal" />}
+                  time={<RelativeTime at={now - 120 * HOUR} verb="Published" />}
+                />
+              </RowList>
+            </Variant>
+          </Entry>
+
+          <Entry
+            name="DayDivider"
+            from="@graffiti/ui/DayDivider"
+            purpose="A label between groups in a long list. For groups that are days, use DayGroup, which draws this and has the times under it leave out the day. heading makes it a heading over a card of its own, outside the list, in the same look."
+            props={[
+              ["heading", "2 or 3: the heading over a day’s own card, outside a list"],
+              ["count", "how many are under it, only when that’s news, as a Section’s count"],
+            ]}
+            insteadOf="a Title or a dimmed heading of your own over each day"
+            wide
+          >
+            <Variant label="Between groups">
+              <RowList bordered>
+                <DayDivider>Ongoing</DayDivider>
+                <ListRow
+                  href="#"
+                  tint="red"
+                  mark={
+                    <Mark color="red" label="P1">
+                      P1
+                    </Mark>
+                  }
+                  title="Example incident"
+                  summary="INCIDENT-0000"
+                  time={<RelativeTime at={now - 42 * MINUTE} verb="Opened" />}
+                />
+                <DayDivider>Resolved in the last day</DayDivider>
+                <ListRow
+                  href="#"
+                  mark={
+                    <Mark color="gray" label="P2">
+                      P2
+                    </Mark>
+                  }
+                  title="Another example incident"
+                  summary="INCIDENT-0001"
+                  time={<RelativeTime at={now - 5 * HOUR} verb="Resolved" />}
+                />
+              </RowList>
+            </Variant>
+            <Variant label="count, when how many is news">
+              <RowList bordered>
+                <DayDivider count={1}>Your turn</DayDivider>
+                <ListRow
+                  href="#"
+                  mark={WIKI_MARK}
+                  title="Example wiki page"
+                  summary="Namey McFakerson asked for your review"
+                  time={<RelativeTime at={now - 40 * MINUTE} />}
+                  status="review"
+                />
+              </RowList>
+            </Variant>
+          </Entry>
+
+          <Entry
+            name="DayGroup"
+            from="@graffiti/ui/DayGroup"
+            purpose="One day of a list grouped by day: its heading, then its rows. Rows under an earlier day say the time of day, since the heading has the day; Today keeps 6m and 3h. Only for a list that spans more than one day: splitByDay in @graffiti/shared/time/time.ts gives the days."
+            props={[
+              ["at", "any moment in the day, or null for rows with no time"],
+              ["heading", "2 or 3: a heading over the day’s own card, outside a list"],
+              ["undated", "what rows with no time go under, when not “Earlier”"],
+            ]}
+            insteadOf="a DayDivider over rows that each say the day again"
+            wide
+          >
+            <Variant label="In a list">
+              <RowList bordered>
+                <DayGroup at={now}>
+                  <ListRow
+                    href="#"
+                    mark={WIKI_MARK}
+                    title="Example wiki page"
+                    summary="Edited by Namey McFakerson"
+                    time={<RelativeTime at={now - 6 * MINUTE} verb="Edited" />}
+                  />
+                </DayGroup>
+                <DayGroup at={now - DAY}>
+                  <ListRow
+                    href="#"
+                    mark={WIKI_MARK}
+                    title="Another example page"
+                    summary="Edited by Namey McFakerson"
+                    time={<RelativeTime at={now - DAY} verb="Edited" />}
+                  />
+                </DayGroup>
+              </RowList>
+            </Variant>
+            <Variant label="heading, over a day’s own card">
+              <Stack gap="xs">
+                <DayGroup heading={2} at={now - 2 * DAY}>
+                  <RowList bordered>
+                    <ListRow
+                      href="#"
+                      mark={WIKI_MARK}
+                      title="Example wiki page"
+                      summary="Edited by Namey McFakerson"
+                      time={<RelativeTime at={now - 2 * DAY} verb="Edited" />}
+                    />
+                  </RowList>
+                </DayGroup>
+              </Stack>
+            </Variant>
+          </Entry>
+
+          <Entry
+            name="EventLine"
+            from="@graffiti/ui/EventLine"
+            purpose="One thing that happened, as a sentence: a catch-up list or activity, rather than titled rows. On a phone the sentence wraps to two lines and the face moves into it, as a LineFace."
+            props={[
+              ["mark", "what kind of thing happened, a Mark at xs"],
+              ["face", "who did it, an avatar at 20px"],
+              ["time", "how long ago, short"],
+            ]}
+            insteadOf="a Group with a truncated Text that cuts the sentence off on a phone"
+          >
+            <Variant label="Default">
+              <Stack gap={8}>
+                <EventLine
+                  mark={<Mark color="grape" size="xs" icon={GitMergeIcon} />}
+                  face={
+                    <PersonAvatar
+                      person={{ name: "Namey McFakerson", email: null, hasPhoto: false }}
+                      size={20}
+                    />
+                  }
+                  time="18m"
+                >
+                  <b>Landed:</b> namey/retry-uploads-when-storage-is-busy into main
+                </EventLine>
+                <EventLine
+                  mark={<Mark color="teal" size="xs" icon={CheckCircleIcon} />}
+                  face={
+                    <PersonAvatar
+                      person={{ name: "Fakey McFakeface", email: null, hasPhoto: false }}
+                      size={20}
+                    />
+                  }
+                  time="2h"
+                >
+                  <b>Decided:</b>{" "}
+                  <LineFace>
+                    <PersonAvatar
+                      person={{ name: "Fakey McFakeface", email: null, hasPhoto: false }}
+                      size={16}
+                    />
+                  </LineFace>
+                  Fakey chose “Allow once” for Run git push origin example-branch
+                </EventLine>
+              </Stack>
+            </Variant>
+          </Entry>
+
+          <Entry
+            name="SentenceRow"
+            from="@graffiti/ui/SentenceRow"
+            purpose="One thing that happened, as a sentence that wraps, with lines under it saying why: a note, the rule and who set it. In a Section card, which divides its rows."
+            props={[
+              ["mark", "what kind of thing it is, a Mark"],
+              ["lines", "small icon and text lines under the sentence"],
+              ["end", "small marks before the time, such as who can read it"],
+              ["actions", "its ⋯ and right-click menu"],
+            ]}
+            insteadOf="a ListRow whose summary cuts off the sentence and its note"
+          >
+            <Variant label="In a Section card">
+              <Section title="Today" card>
+                <SentenceRow
+                  mark={<Mark color="green" icon={GitMergeIcon} />}
+                  sentence="Namey McFakerson landed fix-uploads-when-storage-is-busy into main on example-project"
+                  lines={
+                    <Group gap={6} wrap="nowrap" align="flex-start">
+                      <QuotesIcon size={12} style={{ flex: "none", marginTop: 3 }} />
+                      <Text size="xs">Checked the retries by hand.</Text>
+                    </Group>
+                  }
+                  end={
+                    <Group gap={2} c="dimmed" aria-label="Who can read it">
+                      <ShieldStarIcon size={13} />
+                    </Group>
+                  }
+                  time={<RelativeTime at={now - 80 * MINUTE} />}
+                  actions={exampleRowActions}
+                />
+                <SentenceRow
+                  mark={<Mark color="grape" icon={GearSixIcon} />}
+                  sentence="Fakey McFakeface changed the example setting"
+                  time={<RelativeTime at={now - 5 * HOUR} />}
+                  actions={exampleRowActions}
+                />
+              </Section>
+            </Variant>
+          </Entry>
+
+          <Entry
+            name="RowList in a menu"
+            from="@graffiti/ui/RowList"
+            imports={`<RowList variant="menu">`}
+            purpose="Rows with a summary line inside a menu, lined up with the menu’s own items. A row’s actions open on right-click alone here, with no ⋯ button."
+          >
+            <Variant label="In a Menu.Dropdown">
+              <Paper withBorder radius="md" shadow="md" p={4} w={300} maw="100%">
+                <RowList variant="menu">
+                  <ListRow
+                    href="#"
+                    mark={
+                      <Mark color="blue" label="Wiki">
+                        <BookOpenTextIcon size={16} />
+                      </Mark>
+                    }
+                    title="Wiki"
+                    summary="Pages and comments"
+                  />
+                  <ListRow
+                    href="#"
+                    mark={
+                      <Mark color="red" label="Alerts">
+                        <SirenIcon size={16} />
+                      </Mark>
+                    }
+                    title="Alerts"
+                    summary="Firing alerts"
+                  />
+                </RowList>
+              </Paper>
+            </Variant>
+          </Entry>
+        </>
+      )}
+
+      <Entry
+        name="Highlight"
+        from="@mantine/core"
+        purpose="Marks the words a search matched in a result’s title and summary. Search results get it from ResultRow under a SearchHighlight, which matches each word on its own. The theme keeps Mantine’s yellow with inline code’s corner."
+        props={[
+          ["highlight", "the search’s words"],
+          ["truncate", "on a row’s single line"],
+        ]}
+        insteadOf="splitting the string and wrapping matches in a mark yourself"
+      >
+        <Variant label="Matching a search">
+          <Stack gap={2}>
+            <Highlight highlight={["example"]} size="sm" fw={500}>
+              Example wiki page
+            </Highlight>
+            <Highlight highlight={["example"]} size="xs" c="dimmed">
+              Notes on the example service
+            </Highlight>
+          </Stack>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="SplitView"
+        from="@graffiti/ui/SplitView"
+        purpose="A list at full height beside the item open from it, for a page that fills the space under the header, like Inbox. With nothing open the space beside the list stays empty, with no prompt. On a phone only one shows, so the open item needs a Back of its own. What an app puts in SplitViewListLead around a page leads its list, like what’s new from the tool."
+        props={[
+          ["open", "whether a phone shows the pane instead of the list"],
+          ["pane", "what fills the space beside the list; left out, it stays empty"],
+          ["listWidth", "the list’s width beside the item"],
+          ["listTop", "what sits above the list"],
+        ]}
+        insteadOf="a grid of two panes built by hand"
+        wide
+      >
+        <Variant label="An item open beside its list">
+          <SplitViewDemo initial="a" />
+        </Variant>
+        <Variant label="Nothing open">
+          <SplitViewDemo initial={null} />
+        </Variant>
+      </Entry>
+    </Stack>
+  );
+}
+
+/** The demo row's actions, in its ⋯ menu and its right-click menu alike. */
+/** A story’s author as News names them in a byline. */
+function NewsAuthorDemo() {
+  return (
+    <PersonName
+      person={{ name: "Namey McFakerson", email: null, hasPhoto: false }}
+      size="xs"
+      c="dimmed"
+      truncate
+    />
+  );
+}
+
+function exampleRowActions(): ReadonlyArray<Action> {
+  return [
+    { label: "Pin", icon: PushPinIcon, group: "other", onSelect: () => undefined },
+    { label: "Settings", icon: GearSixIcon, group: "other", asks: true, onSelect: () => undefined },
+  ];
+}
+
+const SPLIT_ITEMS = [
+  { id: "a", title: "Example wiki page", body: "Namey McFakerson mentioned you on it." },
+  { id: "b", title: "FAKE-1234 Example bug", body: "Fakey McFakeface assigned it to you." },
+  { id: "c", title: "Example app", body: "Waiting for your review." },
+];
+
+function SplitViewDemo({ initial }: { initial: string | null }) {
+  const [open, setOpen] = useState<string | null>(initial);
+  const item = SPLIT_ITEMS.find((entry) => entry.id === open) ?? null;
+  return (
+    <Paper withBorder radius="lg" h={260} style={{ display: "flex", overflow: "hidden" }}>
+      <SplitView
+        open={item !== null}
+        listWidth={240}
+        listLabel="Example list"
+        listTop={
+          <Text size="xs" fw={600} c="dimmed" p="sm">
+            Example list
+          </Text>
+        }
+        list={
+          <Stack gap={2} px={6}>
+            {SPLIT_ITEMS.map((entry) => (
+              <NavLink
+                key={entry.id}
+                component="button"
+                label={entry.title}
+                active={entry.id === open}
+                onClick={() => setOpen(entry.id)}
+              />
+            ))}
+          </Stack>
+        }
+        pane={
+          item && (
+            <Box p="md">
+              <Group hiddenFrom="xs" mb="xs">
+                <Button size="compact-sm" variant="subtle" onClick={() => setOpen(null)}>
+                  Back
+                </Button>
+              </Group>
+              <Text fw={600}>{item.title}</Text>
+              <Text size="sm" c="dimmed">
+                {item.body}
+              </Text>
+            </Box>
+          )
+        }
+      />
+    </Paper>
+  );
+}

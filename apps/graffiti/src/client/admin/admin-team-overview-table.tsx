@@ -1,11 +1,7 @@
 import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
 import type { DateRange } from "@graffiti/shared/types/search-params.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
-import type { DataTableColumnDef } from "@graffiti/ui/primitives/data-table";
-import { DataTable } from "@graffiti/ui/primitives/data-table";
-import { DataTablePagination } from "@graffiti/ui/primitives/data-table-pagination";
-import { Input } from "@graffiti/ui/primitives/input";
-import { Box } from "@mantine/core";
+import { Box, TextInput } from "@mantine/core";
 import {
   CaretDownIcon,
   CaretUpDownIcon,
@@ -14,6 +10,10 @@ import {
 } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { useEffect, useMemo, useState, useTransition } from "react";
+
+import { DataTable } from "~/client/ui/data-table";
+import type { DataTableColumnDef } from "~/client/ui/data-table";
+import { DataTablePagination } from "~/client/ui/data-table-pagination";
 
 import { useUpdateSearchParams } from "../url/use-update-search-params";
 
@@ -175,7 +175,7 @@ export const AdminTeamOverviewTable = ({
   return (
     <Box pos="relative">
       <Box my="lg">
-        <Input
+        <TextInput
           type="text"
           placeholder="Search by team name"
           value={searchString}

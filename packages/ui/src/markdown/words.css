@@ -1,0 +1,6 @@
+/*
+ * Words' defaults, in a layer of their own so any rule in `prose.module.css` beats them, however
+ * specific and in whatever order the two load. Unlayered, its heading and cell rules tie with
+ * ours and won whenever it loaded later.
+ */
+@import "@pierre/words/styles.css" layer(words);

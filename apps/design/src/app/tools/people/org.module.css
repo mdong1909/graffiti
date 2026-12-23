@@ -1,0 +1,177 @@
+.chart {
+  --org-line: var(--mantine-color-default-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: var(--graffiti-motion-enter);
+}
+
+/* The managers above: a narrow column joined by a line, the top of the company first. */
+.chain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chainStep {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 16px;
+}
+
+.chainStep::after,
+.level[data-has-above="true"]::before {
+  content: "";
+  width: 1px;
+  height: 16px;
+  background: var(--org-line);
+}
+
+.chainStep::after {
+  position: absolute;
+  bottom: 0;
+}
+
+.level {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+/* The focused person among their peers, hanging from the manager like reports do, in rows
+   that wrap and stay centered so a handful and a crowd both sit under the line above. */
+.peers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 4px 4px;
+}
+
+.level[data-has-above="true"] .peers {
+  padding-top: 14px;
+  border-top: 1px solid var(--org-line);
+}
+
+.peers[data-compact="true"] {
+  gap: 8px;
+}
+
+.peer {
+  display: flex;
+  max-width: 100%;
+}
+
+/* Cards in a row share its height, whether or not they show a report count. */
+.peer .card {
+  display: flex;
+}
+
+.peer .card > :global(.mantine-Card-root) {
+  flex: 1;
+}
+
+/* Direct reports below, hanging from a line under the focused person. */
+.reports {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.reports::before {
+  content: "";
+  width: 1px;
+  height: 20px;
+  background: var(--org-line);
+}
+
+.reportsLabel {
+  padding: 4px 0 8px;
+}
+
+.reportGrid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--org-line);
+}
+
+.card {
+  position: relative;
+  width: 240px;
+  max-width: 100%;
+}
+
+.reportGrid .card {
+  width: auto;
+}
+
+/* A Tile's padding at the sides, so its text fits as many characters as the larger cards'. */
+.card[data-size="sm"] {
+  width: 228px;
+}
+
+/* Room for the profile button over the tile's end. */
+.card > :global(.mantine-Card-root) {
+  padding-inline-end: 30px;
+}
+
+/* The focused person: their tile is the page, lit in the primary color. */
+.card[data-focused="true"] > :global(.mantine-Card-root) {
+  border-color: var(--mantine-primary-color-filled);
+  background: var(--mantine-primary-color-light);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mantine-primary-color-filled) 18%, transparent);
+}
+
+/* Lines under the name: the title, then how many report to them. */
+.cardTitle {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardReports {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.profileLink {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--mantine-radius-sm);
+  color: var(--mantine-color-dimmed);
+  opacity: 0;
+  transition:
+    opacity var(--graffiti-duration-fast) var(--graffiti-ease),
+    background-color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.card:hover .profileLink,
+.profileLink:focus-visible {
+  opacity: 1;
+}
+
+.profileLink:hover {
+  color: var(--mantine-color-text);
+  background: var(--mantine-color-default-hover);
+}

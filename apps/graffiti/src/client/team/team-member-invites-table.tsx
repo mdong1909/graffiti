@@ -1,25 +1,18 @@
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
-import { Avatar, AvatarFallback } from "@graffiti/ui/primitives/avatar";
-import { ListPagination } from "@graffiti/ui/primitives/data-table-pagination";
+import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { ListRow } from "@graffiti/ui/ListRow";
+import { Placeholder } from "@graffiti/ui/loading/Placeholder";
+import { Notice } from "@graffiti/ui/Notice";
+import { RowList } from "@graffiti/ui/RowList";
+import { ActionIcon, Avatar, Menu, Stack } from "@mantine/core";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@graffiti/ui/primitives/dropdown-menu";
-import { EmptyNote } from "@graffiti/ui/primitives/empty-note";
-import { Notice } from "@graffiti/ui/primitives/notice";
-import {
-  ListRow,
-  ListRowMenuButton,
-  PlaceholderRows,
-  RowList,
-} from "@graffiti/ui/primitives/row-list";
-import { Stack } from "@mantine/core";
-import { ClockCounterClockwiseIcon, MagnifyingGlassIcon, TrashIcon } from "@phosphor-icons/react";
+  ClockCounterClockwiseIcon,
+  DotsThreeIcon,
+  MagnifyingGlassIcon,
+  TrashIcon,
+} from "@phosphor-icons/react";
 import { Suspense, useState } from "react";
 import { useFateClient, useRequest, useView } from "react-fate";
 
@@ -30,13 +23,12 @@ import {
   TeamMemberInvitesPageView,
   teamMemberInvitesRequest,
 } from "~/client/team/views";
+import { ListPagination } from "~/client/ui/data-table-pagination";
 import { parseTeamTableSearchParams } from "~/shared/team-table-search-params";
 
 import { useSearchParams } from "../url/use-search-params";
 import { useUpdateSearchParams } from "../url/use-update-search-params";
 import { useCurrentTeam } from "./team-provider";
-
-import classes from "../ui/tables.module.css";
 
 export const TeamMemberInvitesTable = () => (
   <Suspense fallback={<TeamMemberInvitesTableSkeleton />}>
@@ -142,24 +134,27 @@ const TeamMemberInvitesTableContent = () => {
           {results.data.map((invite) => (
             <ListRow
               key={invite.id}
-              mark={
-                <Avatar size={28}>
-                  <AvatarFallback>{invite.email.slice(0, 1).toUpperCase()}</AvatarFallback>
-                </Avatar>
-              }
+              mark={<Avatar size={28}>{invite.email.slice(0, 1).toUpperCase()}</Avatar>}
               title={invite.email}
               summary={TEAM_MEMBER_ROLE_MAP[invite.role]}
               time={`Invited ${formatDate(invite.createdAt)}`}
               end={
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <ListRowMenuButton label={invite.email} />
-                  </DropdownMenuTrigger>
+                <Menu position="bottom-end" width={208}>
+                  <Menu.Target>
+                    <ActionIcon
+                      variant="subtle"
+                      color="gray"
+                      aria-label={`More for ${invite.email}`}
+                    >
+                      <DotsThreeIcon size={18} weight="bold" />
+                    </ActionIcon>
+                  </Menu.Target>
 
-                  <DropdownMenuContent className={classes.menu} align="end" forceMount>
-                    <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                  <Menu.Dropdown>
+                    <Menu.Label>Actions</Menu.Label>
 
-                    <DropdownMenuItem
+                    <Menu.Item
+                      leftSection={<ClockCounterClockwiseIcon size={14} />}
                       onClick={async () =>
                         resendTeamMemberInvite({
                           teamId: team.id,
@@ -167,11 +162,11 @@ const TeamMemberInvitesTableContent = () => {
                         })
                       }
                     >
-                      <ClockCounterClockwiseIcon size={14} className={classes.itemIcon} />
                       Resend
-                    </DropdownMenuItem>
+                    </Menu.Item>
 
-                    <DropdownMenuItem
+                    <Menu.Item
+                      leftSection={<TrashIcon size={14} />}
                       onClick={async () =>
                         deleteTeamMemberInvites({
                           teamId: team.id,
@@ -179,11 +174,10 @@ const TeamMemberInvitesTableContent = () => {
                         })
                       }
                     >
-                      <TrashIcon size={14} className={classes.itemIcon} />
                       Remove
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
               }
             />
           ))}
@@ -204,7 +198,7 @@ const TeamMemberInvitesTableContent = () => {
 };
 
 const TeamMemberInvitesTableSkeleton = () => (
-  <RowList bordered>
-    <PlaceholderRows rows={3} time />
-  </RowList>
+  <Placeholder>
+    <RowList bordered placeholder={{ rows: 3, time: true }} />
+  </Placeholder>
 );

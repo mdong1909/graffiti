@@ -1,5 +1,5 @@
 import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
-import { Input } from "@graffiti/ui/primitives/input";
+import { TextInput } from "@mantine/core";
 import { useEffect, useState } from "react";
 
 import { useDocumentsSearchParams } from "./documents-search-params";
@@ -21,7 +21,7 @@ export const DocumentSearch = () => {
   }, [debouncedSearchTerm, query, setSearchParams]);
 
   return (
-    <Input
+    <TextInput
       type="search"
       placeholder="Search documents..."
       value={searchTerm}

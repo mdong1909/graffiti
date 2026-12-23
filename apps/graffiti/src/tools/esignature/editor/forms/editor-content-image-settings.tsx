@@ -3,8 +3,6 @@ import {
   getContentImageUploadSizeLimit,
 } from "@graffiti/shared/constants/envelope-content.ts";
 import { formatFileSize, megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
-import { useCurrentEnvelopeRender } from "@graffiti/ui/providers/envelope-render-provider";
 import { ActionIcon, Box, Group, Text } from "@mantine/core";
 import {
   ArrowsClockwiseIcon,
@@ -13,6 +11,9 @@ import {
   TrashIcon,
 } from "@phosphor-icons/react";
 import { useDropzone } from "react-dropzone";
+
+import { useCurrentEnvelopeEditor } from "~/tools/esignature/editor/envelope-editor-provider";
+import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
 
 import { ContentImageUploadDialog } from "../content-image-upload-dialog";
 

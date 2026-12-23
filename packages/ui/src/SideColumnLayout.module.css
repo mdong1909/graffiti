@@ -1,0 +1,163 @@
+/*
+ * A main column with a side column beside it that stays in view. The layout is a container, so
+ * the columns stack (or the side hides) when the layout itself is narrow, whatever the window and
+ * the app's sidebar leave it.
+ */
+:where(.layout) {
+  container: side-column / inline-size;
+}
+
+:where(.columns) {
+  /* How far the side column sticks from the top and bottom of what scrolls. */
+  --side-column-inset: var(--mantine-spacing-xl);
+  /* A collapsed column's width: its Show button. */
+  --side-column-collapsed-width: 28px;
+
+  display: grid;
+  grid-template-columns: var(--side-column-width) minmax(0, 1fr);
+  column-gap: var(--side-column-gap);
+  /* A side column as tall as the row couldn't stick. */
+  align-items: start;
+  transition:
+    grid-template-columns var(--graffiti-duration-move) var(--graffiti-ease-settle),
+    column-gap var(--graffiti-duration-move) var(--graffiti-ease-settle);
+}
+
+:where(.columns[data-placement="end"]) {
+  grid-template-columns: minmax(0, 1fr) var(--side-column-width);
+}
+
+/* Collapsed, the column is only its Show button, and the main column takes the rest. */
+:where(.columns[data-collapsed]) {
+  grid-template-columns: var(--side-column-collapsed-width) minmax(0, 1fr);
+  column-gap: var(--mantine-spacing-md);
+}
+
+:where(.columns[data-collapsed][data-placement="end"]) {
+  grid-template-columns: minmax(0, 1fr) var(--side-column-collapsed-width);
+}
+
+/*
+ * A column that fits sticks one inset under the top. A taller one scrolls with the page until its
+ * bottom is one inset above the bottom, then holds there, so all of it can be reached and nothing
+ * scrolls inside a box. `--side-column-room` is the height left once the column is in view,
+ * measured in the browser; until then (the server's render) the column sticks under the top.
+ */
+:where(.side[data-sticky]) {
+  position: sticky;
+  top: min(
+    var(--side-column-inset),
+    var(--side-column-room, calc(2 * var(--side-column-inset))) - var(--side-column-inset)
+  );
+}
+
+/*
+ * A column that fills the window's height under the header, for a list that scrolls inside
+ * itself, like a long page tree: the content is a column whose own list takes the space left.
+ * `--side-column-viewport` is the height of what scrolls, measured like the room above.
+ */
+:where(.side[data-fill]) {
+  top: var(--side-column-inset);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(
+    var(--side-column-viewport, calc(100dvh - var(--graffiti-header-height, 0px))) - 2 *
+      var(--side-column-inset)
+  );
+}
+
+:where(.side[data-fill]) :where(.content) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Collapsed, the column's content goes (after the rules that lay it out). */
+:where(.columns[data-collapsed]) :where(.content) {
+  display: none;
+}
+
+/*
+ * The column's top line: its heading, then its actions and the collapse button at the end, so
+ * they take no line of their own. Collapsed, only the button stays, where the heading was.
+ */
+:where(.head) {
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: var(--mantine-spacing-lg);
+}
+
+:where(.heading) {
+  flex: 1;
+  min-width: 0;
+}
+
+:where(.actions) {
+  display: flex;
+  gap: 2px;
+}
+
+/*
+ * Every action is a compact icon button, the collapse button's size, whatever size it asks for,
+ * so a column's top line stays one quiet row. Outside `:where()`, and through the class Mantine
+ * gives every ActionIcon, to beat the size Mantine sets on the button itself.
+ */
+.actions :global(.mantine-ActionIcon-root) {
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+}
+
+/* Clear of the heading's text, and nudged out by its padding to line up with the column's edge. */
+/* Outside `:where()`, to beat Mantine's own styles for the button. */
+.head > .toggle {
+  margin-inline: auto -4px;
+}
+
+:where(.columns[data-collapsed]) :where(.heading, .actions) {
+  display: none;
+}
+
+.columns[data-collapsed] .head > .toggle {
+  margin-inline: -4px 0;
+}
+
+:where(.main) {
+  min-width: 0;
+}
+
+/*
+ * Narrow (every phone), the columns stack, a section gap apart, and nothing sticks or collapses.
+ * The side column's parts join the stack themselves, so a page can move one after the main
+ * column with `order`, as the wiki does with its long page tree.
+ */
+@container side-column (width < 640px) {
+  :where(.columns),
+  :where(.columns[data-collapsed]) {
+    display: flex;
+    flex-direction: column;
+    /* Each part spans the phone, not just its content, as the wide grid's columns do. */
+    align-items: stretch;
+    gap: var(--graffiti-section-gap);
+  }
+
+  :where(.side),
+  :where(.content) {
+    display: contents;
+  }
+
+  :where(.head) {
+    margin-bottom: 0;
+  }
+
+  /* Stacked, nothing collapses, but the actions stay: they're the column's links out. */
+  .head > .toggle {
+    display: none;
+  }
+
+  :where(.columns[data-narrow="hide"]) > :where(.side) {
+    display: none;
+  }
+}

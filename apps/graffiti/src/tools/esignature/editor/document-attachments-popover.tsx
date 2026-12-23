@@ -1,22 +1,14 @@
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { isHttpUrl, toSafeHref } from "@graffiti/shared/utils/is-http-url.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@graffiti/ui/primitives/popover";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Popover } from "@graffiti/ui/Popover";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Button, TextInput } from "@mantine/core";
 import { PaperclipIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
@@ -31,7 +23,7 @@ export type DocumentAttachmentsPopoverProps = {
   envelopeId: string;
   isEditable: boolean;
   buttonClassName?: string;
-  buttonSize?: "sm" | "default";
+  buttonSize?: "xs" | "sm";
 };
 
 const ZAttachmentFormSchema = z.object({
@@ -116,11 +108,12 @@ export const DocumentAttachmentsPopover = ({
   };
 
   return (
-    <Popover open={isOpen} onOpenChange={setIsOpen}>
-      <PopoverTrigger asChild>
+    <Popover label="Attachments" position="bottom-end" opened={isOpen} onChange={setIsOpen}>
+      <Popover.Target>
         <Button
-          variant="outline"
-          className={cn(classes.trigger, buttonClassName)}
+          onClick={() => setIsOpen(!isOpen)}
+          variant="default"
+          className={clsx(classes.trigger, buttonClassName)}
           size={buttonSize}
         >
           <PaperclipIcon size={16} />
@@ -132,9 +125,9 @@ export const DocumentAttachmentsPopover = ({
             )}
           </span>
         </Button>
-      </PopoverTrigger>
+      </Popover.Target>
 
-      <PopoverContent className={classes.content} align="end">
+      <Popover.Dropdown className={classes.content}>
         <div className={classes.body}>
           <div>
             <h4 className={classes.title}>Attachments</h4>
@@ -167,8 +160,9 @@ export const DocumentAttachmentsPopover = ({
 
                   {isEditable && (
                     <Button
-                      variant="ghost"
-                      size="sm"
+                      variant="subtle"
+                      color="gray"
+                      size="xs"
                       onClick={() => void onDeleteAttachment(attachment.id)}
                       className={classes.remove}
                     >
@@ -182,8 +176,8 @@ export const DocumentAttachmentsPopover = ({
 
           {isEditable && !isAdding && (
             <Button
-              variant="outline"
-              size="sm"
+              variant="default"
+              size="xs"
               className={classes.add}
               onClick={() => setIsAdding(true)}
             >
@@ -193,58 +187,51 @@ export const DocumentAttachmentsPopover = ({
           )}
 
           {isAdding && (
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className={classes.form}>
-                <FormField
-                  control={form.control}
-                  name="label"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormControl>
-                        <Input placeholder="Label" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+            <form onSubmit={form.handleSubmit(onSubmit)} className={classes.form}>
+              <Controller
+                control={form.control}
+                name="label"
+                render={({ field, fieldState }) => (
+                  <TextInput error={fieldState.error?.message} placeholder="Label" {...field} />
+                )}
+              />
 
-                <FormField
-                  control={form.control}
-                  name="url"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormControl>
-                        <Input type="url" placeholder="URL" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+              <Controller
+                control={form.control}
+                name="url"
+                render={({ field, fieldState }) => (
+                  <TextInput
+                    error={fieldState.error?.message}
+                    type="url"
+                    placeholder="URL"
+                    {...field}
+                  />
+                )}
+              />
 
-                <div className={classes.actions}>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className={classes.action}
-                    onClick={() => {
-                      setIsAdding(false);
-                      form.reset();
-                    }}
-                  >
-                    Cancel
-                  </Button>
-                  <Button type="submit" size="sm" className={classes.action} loading={isCreating}>
-                    Add
-                  </Button>
-                </div>
-              </form>
-            </Form>
+              <div className={classes.actions}>
+                <Button
+                  type="button"
+                  variant="default"
+                  size="xs"
+                  className={classes.action}
+                  onClick={() => {
+                    setIsAdding(false);
+                    form.reset();
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" size="xs" className={classes.action} loading={isCreating}>
+                  Add
+                </Button>
+              </div>
+            </form>
           )}
 
           <ControlNote>{error}</ControlNote>
         </div>
-      </PopoverContent>
+      </Popover.Dropdown>
     </Popover>
   );
 };

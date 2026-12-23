@@ -1,0 +1,23 @@
+{
+  "name": "@graffiti/tooling",
+  "version": "0.0.0",
+  "private": true,
+  "description": "What an app's vite.config.ts needs to build the design language.",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "typecheck": "tsrs --noEmit"
+  },
+  "dependencies": {
+    "@graffiti/shared": "workspace:*",
+    "@nkzw/vite-plugin-fbtee": "6.0.2",
+    "postcss-preset-mantine": "^1.18.0"
+  },
+  "devDependencies": {
+    "@nkzw/fbtee-compiler": "6.0.2",
+    "@types/node": "^20",
+    "vite-plus": "catalog:"
+  }
+}

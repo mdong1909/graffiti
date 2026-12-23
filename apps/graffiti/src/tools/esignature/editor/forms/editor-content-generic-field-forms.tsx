@@ -3,25 +3,11 @@ import {
   CONTENT_MIN_STROKE_WIDTH,
   DEFAULT_CONTENT_TEXT_COLOR,
 } from "@graffiti/shared/types/envelope-content-meta.ts";
-import { ColorPicker } from "@graffiti/ui/primitives/color-picker";
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@graffiti/ui/primitives/select";
-import { Slider } from "@graffiti/ui/primitives/slider";
-import { Group, Text } from "@mantine/core";
+import { Group, Input, Stack, Text, TextInput, Select, Slider } from "@mantine/core";
 import type { Control } from "react-hook-form";
+import { Controller } from "react-hook-form";
+
+import { ColorField } from "~/client/ui/color-field";
 
 import classes from "./editor-form.module.css";
 
@@ -47,28 +33,18 @@ export const EditorContentColorField = ({
   defaultColor?: string;
 }) => {
   return (
-    <FormField
+    <Controller
       control={formControl}
       name={name}
-      render={({ field }) => (
-        <FormItem className={className}>
-          <FormLabel>{label ?? <>Color</>}</FormLabel>
-          <FormControl>
-            <Group gap={12} wrap="nowrap">
-              <ColorPicker
-                data-testid={`content-form-${name}`}
-                value={typeof field.value === "string" ? field.value : ""}
-                defaultValue={defaultColor}
-                onChange={(color) => field.onChange(color)}
-              />
-
-              <Text component="span" ff="monospace" size="xs" c="dimmed" tt="uppercase">
-                {field.value ?? defaultColor}
-              </Text>
-            </Group>
-          </FormControl>
-          <FormMessage />
-        </FormItem>
+      render={({ field, fieldState }) => (
+        <ColorField
+          className={className}
+          label={label ?? "Color"}
+          error={fieldState.error?.message}
+          data-testid={`content-form-${name}`}
+          value={typeof field.value === "string" ? field.value : defaultColor}
+          onChange={field.onChange}
+        />
       )}
     />
   );
@@ -79,28 +55,25 @@ export const EditorContentStrokeWidthField = ({
   className,
 }: GenericContentFieldProps) => {
   return (
-    <FormField
+    <Controller
       control={formControl}
       name="strokeWidth"
-      render={({ field }) => (
-        <FormItem className={className}>
-          <FormLabel>Thickness</FormLabel>
-          <FormControl>
-            <Input
-              data-testid="content-form-strokeWidth"
-              type="number"
-              min={CONTENT_MIN_STROKE_WIDTH}
-              max={CONTENT_MAX_STROKE_WIDTH}
-              step={0.5}
-              placeholder="Thickness"
-              {...field}
-              onChange={(e) => {
-                field.onChange(Number(e.target.value));
-              }}
-            />
-          </FormControl>
-          <FormMessage />
-        </FormItem>
+      render={({ field, fieldState }) => (
+        <TextInput
+          label="Thickness"
+          error={fieldState.error?.message}
+          className={className}
+          data-testid="content-form-strokeWidth"
+          type="number"
+          min={CONTENT_MIN_STROKE_WIDTH}
+          max={CONTENT_MAX_STROKE_WIDTH}
+          step={0.5}
+          placeholder="Thickness"
+          {...field}
+          onChange={(e) => {
+            field.onChange(Number(e.target.value));
+          }}
+        />
       )}
     />
   );
@@ -111,26 +84,25 @@ export const EditorContentStrokeStyleField = ({
   className,
 }: GenericContentFieldProps) => {
   return (
-    <FormField
+    <Controller
       control={formControl}
       name="strokeStyle"
-      render={({ field }) => (
-        <FormItem className={className}>
-          <FormLabel>Style</FormLabel>
-          <FormControl>
-            <Select {...field} onValueChange={field.onChange}>
-              <SelectTrigger data-testid="content-form-strokeStyle">
-                <SelectValue placeholder="Select style" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="solid">Solid</SelectItem>
-                <SelectItem value="dashed">Dashed</SelectItem>
-                <SelectItem value="dotted">Dotted</SelectItem>
-              </SelectContent>
-            </Select>
-          </FormControl>
-          <FormMessage />
-        </FormItem>
+      render={({ field, fieldState }) => (
+        <Select
+          label="Style"
+          error={fieldState.error?.message}
+          allowDeselect={false}
+          data={[
+            { value: "solid", label: "Solid" },
+            { value: "dashed", label: "Dashed" },
+            { value: "dotted", label: "Dotted" },
+          ]}
+          {...field}
+          onChange={field.onChange}
+          className={className}
+          data-testid="content-form-strokeStyle"
+          placeholder="Select style"
+        />
       )}
     />
   );
@@ -146,33 +118,33 @@ export const EditorContentOpacityField = ({
   label?: React.ReactNode;
 }) => {
   return (
-    <FormField
+    <Controller
       control={formControl}
       name={name}
-      render={({ field }) => {
+      render={({ field, fieldState }) => {
         const percentage = Math.round((field.value ?? 1) * 100);
 
         return (
-          <FormItem className={className}>
+          <Stack gap={6} className={className}>
             <Group justify="space-between">
-              <FormLabel>{label ?? <>Opacity</>}</FormLabel>
+              <Input.Label labelElement="div">{label ?? "Opacity"}</Input.Label>
               <Text component="span" ff="monospace" size="sm" c="dimmed">
                 {percentage}%
               </Text>
             </Group>
-            <FormControl>
-              <Slider
-                data-testid={`content-form-${name}`}
-                className={classes.sliderSpacing}
-                min={0}
-                max={100}
-                step={1}
-                value={[percentage]}
-                onValueChange={([value]) => field.onChange(value / 100)}
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
+            <Slider
+              size="sm"
+              label={null}
+              data-testid={`content-form-${name}`}
+              className={classes.sliderSpacing}
+              min={0}
+              max={100}
+              step={1}
+              value={percentage}
+              onChange={(value) => field.onChange(value / 100)}
+            />
+            {fieldState.error?.message && <Input.Error>{fieldState.error.message}</Input.Error>}
+          </Stack>
         );
       }}
     />

@@ -1,9 +1,5 @@
 import { isOneOf } from "@graffiti/shared/utils/one-of.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { Separator } from "@graffiti/ui/primitives/separator";
-import { SpinnerBox } from "@graffiti/ui/primitives/spinner";
-import type { EnvelopeEditorStep } from "@graffiti/ui/providers/envelope-editor-provider";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
+import { Button, Center, Divider, Loader } from "@mantine/core";
 import {
   ArrowLeftIcon,
   CloudArrowDownIcon,
@@ -32,6 +28,8 @@ import { EnvelopeDistributeDialog } from "./envelope-distribute-dialog";
 import { EnvelopeEditorFieldsPage } from "./envelope-editor-fields-page";
 import EnvelopeEditorHeader from "./envelope-editor-header";
 import { EnvelopeEditorPreviewPage } from "./envelope-editor-preview-page";
+import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
+import type { EnvelopeEditorStep } from "./envelope-editor-provider";
 import { EnvelopeEditorSettingsDialog } from "./envelope-editor-settings-dialog";
 import { EnvelopeEditorUploadPage } from "./envelope-editor-upload-page";
 
@@ -283,7 +281,7 @@ export const EnvelopeEditor = () => {
             })}
           </div>
 
-          <Separator className={classes.separator} />
+          <Divider className={classes.separator} />
 
           {/* Quick Actions. */}
           <div className={classes.actions}>
@@ -292,7 +290,13 @@ export const EnvelopeEditor = () => {
             {editorConfig.settings && (
               <EnvelopeEditorSettingsDialog
                 trigger={
-                  <Button variant="ghost" size="sm" className={classes.action} title="Settings">
+                  <Button
+                    variant="subtle"
+                    color="gray"
+                    size="xs"
+                    className={classes.action}
+                    title="Settings"
+                  >
                     <GearIcon size={16} />
 
                     {!minimizeLeftSidebar && (
@@ -310,8 +314,9 @@ export const EnvelopeEditor = () => {
                 <EnvelopeDistributeDialog
                   trigger={
                     <Button
-                      variant="ghost"
-                      size="sm"
+                      variant="subtle"
+                      color="gray"
+                      size="xs"
                       className={classes.action}
                       title="Send Envelope"
                     >
@@ -328,8 +333,9 @@ export const EnvelopeEditor = () => {
                   envelope={envelope}
                   trigger={
                     <Button
-                      variant="ghost"
-                      size="sm"
+                      variant="subtle"
+                      color="gray"
+                      size="xs"
                       className={classes.action}
                       title="Resend Envelope"
                     >
@@ -350,8 +356,9 @@ export const EnvelopeEditor = () => {
                 envelopeType={envelope.type}
                 trigger={
                   <Button
-                    variant="ghost"
-                    size="sm"
+                    variant="subtle"
+                    color="gray"
+                    size="xs"
                     className={classes.action}
                     title="Duplicate Envelope"
                   >
@@ -373,7 +380,13 @@ export const EnvelopeEditor = () => {
                 envelopeStatus={envelope.status}
                 envelopeItems={envelope.envelopeItems}
                 trigger={
-                  <Button variant="ghost" size="sm" className={classes.action} title="Download PDF">
+                  <Button
+                    variant="subtle"
+                    color="gray"
+                    size="xs"
+                    className={classes.action}
+                    title="Download PDF"
+                  >
                     <CloudArrowDownIcon size={16} />
 
                     {!minimizeLeftSidebar && (
@@ -393,8 +406,9 @@ export const EnvelopeEditor = () => {
                 trigger={
                   <Button
                     type="button"
-                    variant="ghost"
-                    size="sm"
+                    variant="subtle"
+                    color="gray"
+                    size="xs"
                     className={classes.action}
                     title="Delete Envelope"
                   >
@@ -416,16 +430,20 @@ export const EnvelopeEditor = () => {
 
           {/* Footer of left sidebar. */}
           <div className={classes.footer}>
-            <Button variant="ghost" className={classes.action} asChild>
-              <Link href={ESIGNATURE_PATH}>
-                <ArrowLeftIcon className={classes.actionIcon} size={16} />
+            <Button
+              variant="subtle"
+              color="gray"
+              className={classes.action}
+              component={Link}
+              href={ESIGNATURE_PATH}
+            >
+              <ArrowLeftIcon className={classes.actionIcon} size={16} />
 
-                {!minimizeLeftSidebar && (
-                  <span className={classes.actionLabel}>
-                    {isDocument ? <>Return to documents</> : <>Return to templates</>}
-                  </span>
-                )}
-              </Link>
+              {!minimizeLeftSidebar && (
+                <span className={classes.actionLabel}>
+                  {isDocument ? <>Return to documents</> : <>Return to templates</>}
+                </span>
+              )}
             </Button>
           </div>
         </div>
@@ -438,7 +456,11 @@ export const EnvelopeEditor = () => {
             allowAddFieldsStep,
             allowPreviewStep,
           })
-            .with({ pageToRender: "loading" }, () => <SpinnerBox className={classes.loading} />)
+            .with({ pageToRender: "loading" }, () => (
+              <Center className={classes.loading}>
+                <Loader size={24} color="dimmed" />
+              </Center>
+            ))
             .with({ pageToRender: "upload", allowUploadAndRecipientStep: true }, () => (
               <EnvelopeEditorUploadPage />
             ))

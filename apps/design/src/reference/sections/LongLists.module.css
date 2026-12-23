@@ -1,0 +1,81 @@
+.pane {
+  height: 420px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.value {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 28px;
+  padding: 0 var(--graffiti-card-padding);
+  overflow: hidden;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: var(--mantine-font-size-xs);
+  white-space: nowrap;
+}
+
+.line[data-tall] {
+  height: 52px;
+}
+
+.at {
+  flex: none;
+  width: 88px;
+  color: var(--mantine-color-dimmed);
+  text-align: right;
+}
+
+.source {
+  flex: none;
+  width: 52px;
+  color: var(--mantine-color-dimmed);
+}
+
+.text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.live {
+  position: relative;
+}
+
+.newest {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px var(--graffiti-card-padding);
+  border: 0;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Where a heat map's cell sits in its row, with a gap on every side. */
+.load {
+  flex: 1;
+  height: 22px;
+  border-radius: var(--mantine-radius-xs);
+}

@@ -1,0 +1,23 @@
+/*
+ * In a row (`data-actions-host`), where the pointer can right-click, the ⋯ takes no room: the
+ * row's right-click menu is how a mouse opens it, so the row ends on the same edge as one without
+ * actions. It shows only from the keyboard (tabbed to, or while its menu is open), laid over the
+ * row's end at `--actions-top` and `--actions-end`. On a touch screen, with no right-click, it's
+ * always shown in its place, and the row makes room for it.
+ */
+@media (hover: hover) {
+  :where([data-actions-host]) {
+    position: relative;
+  }
+
+  :where([data-actions-host]) .button {
+    position: absolute;
+    top: var(--actions-top, 0);
+    right: var(--actions-end, 0);
+  }
+
+  :where([data-actions-host]) .button:not(:focus-visible, [aria-expanded="true"]) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}

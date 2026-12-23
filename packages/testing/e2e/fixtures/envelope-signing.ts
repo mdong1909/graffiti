@@ -89,7 +89,7 @@ export const setupTypedSignature = async (page: Page, signature = "Signature") =
   await page.getByTestId("signature-pad-dialog-button").click();
   await page.getByRole("tab", { name: "Type" }).click();
   await page.getByTestId("signature-pad-type-input").fill(signature);
-  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Next" }).click();
 };
 
 /**
@@ -184,5 +184,5 @@ export const completeSigning = async (
     await page.getByRole("textbox", { name: "Your Email" }).fill(recipientDetails.email);
   }
 
-  await page.getByRole("button", { name: "Sign" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Sign" }).click();
 };

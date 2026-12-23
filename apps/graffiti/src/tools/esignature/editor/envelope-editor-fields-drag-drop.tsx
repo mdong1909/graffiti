@@ -5,10 +5,6 @@ import { nanoid } from "@graffiti/shared/id.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { FIELD_META_DEFAULT_VALUES } from "@graffiti/shared/types/field-meta.ts";
 import { canRecipientHaveFields } from "@graffiti/shared/utils/recipients.ts";
-import { getRecipientColorStyles } from "@graffiti/ui/lib/recipient-color-classes";
-import { cn } from "@graffiti/ui/lib/utils";
-import { FRIENDLY_FIELD_TYPE } from "@graffiti/ui/primitives/document-flow/types";
-import { useCurrentEnvelopeEditor } from "@graffiti/ui/providers/envelope-editor-provider";
 import {
   AddressBookIcon,
   CalendarIcon,
@@ -21,7 +17,13 @@ import {
   TextAlignLeftIcon,
   UserIcon,
 } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
+
+import { FRIENDLY_FIELD_TYPE } from "~/tools/esignature/editor/types";
+import { getRecipientColorStyles } from "~/tools/esignature/viewer/recipient-color-classes";
+
+import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 
 import classes from "./envelope-editor-drag-drop.module.css";
 
@@ -251,10 +253,10 @@ export const EnvelopeEditorFieldDragDrop = ({
             onClick={() => setSelectedField(field.type)}
             onMouseDown={() => setSelectedField(field.type)}
             data-selected={selectedField === field.type ? true : undefined}
-            className={cn(classes.button, selectedRecipientStyles.fieldButton)}
+            className={clsx(classes.button, selectedRecipientStyles.fieldButton)}
           >
             <p
-              className={cn(
+              className={clsx(
                 classes.buttonLabel,
                 field.className,
                 selectedRecipientStyles.fieldButtonText,
@@ -270,7 +272,7 @@ export const EnvelopeEditorFieldDragDrop = ({
       {selectedField && (
         <div
           data-outside={!isFieldWithinBounds || undefined}
-          className={cn(
+          className={clsx(
             classes.ghost,
             selectedRecipientStyles.base,
             selectedField === FieldType.SIGNATURE && classes.ghostSignature,

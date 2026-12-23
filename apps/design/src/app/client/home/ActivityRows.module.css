@@ -1,0 +1,26 @@
+/*
+ * A line whose burst folded more under it: its "and 3 more" opens them from anywhere on the line
+ * (the button's hit area covers it), so the line's own links and reactions sit above that, and
+ * hovering lights it as quietly as a menu item.
+ */
+.foldable {
+  position: relative;
+  margin-inline: -6px;
+  padding-inline: 6px;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.foldable :is(a, button:not([data-fold-toggle])) {
+  position: relative;
+  z-index: 1;
+}
+
+.foldable:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+/* What a folded line holds, once opened: under it, set in past its photo. */
+.folded {
+  padding-inline-start: 28px;
+  animation: var(--graffiti-motion-enter);
+}

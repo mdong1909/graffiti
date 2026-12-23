@@ -1,17 +1,9 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@graffiti/ui/primitives/dialog";
-import { Input } from "@graffiti/ui/primitives/input";
-import { SettingsRow } from "@graffiti/ui/primitives/settings-row";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { FormSection } from "@graffiti/ui/FormSection";
+import { SettingsRow } from "@graffiti/ui/SettingsRow";
+import { Button, Stack, TextInput } from "@mantine/core";
+import { UserCheckIcon } from "@phosphor-icons/react";
 import { useState, useTransition } from "react";
 import { useFateClient } from "react-fate";
 import { match } from "ts-pattern";
@@ -19,8 +11,7 @@ import { match } from "ts-pattern";
 import { AdminUserView } from "~/client/admin/users-views";
 import type { TAdminUser } from "~/client/admin/users-views";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
-
-import classes from "../ui/dialogs.module.css";
+import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 export type AdminUserEnableDialogProps = {
   className?: string;
@@ -30,6 +21,7 @@ export type AdminUserEnableDialogProps = {
 export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnableDialogProps) => {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
 
   const fate = useFateClient();
   const [isEnablingUser, startTransition] = useTransition();
@@ -58,43 +50,58 @@ export const AdminUserEnableDialog = ({ className, userToEnable }: AdminUserEnab
     }
   };
 
+  const changeOpen = (value: boolean) => {
+    setIsOpen(value);
+    setError(null);
+  };
+
   return (
     <div className={className}>
       <SettingsRow
         label="Enable Account"
         actions={
-          <Dialog onOpenChange={() => setError(null)}>
-            <DialogTrigger asChild>
+          <>
+            <DialogTrigger onOpen={() => changeOpen(true)}>
               <Button>Enable Account</Button>
             </DialogTrigger>
-            <DialogContent>
-              <DialogHeader className={classes.headerLoose}>
-                <DialogTitle>Enable Account</DialogTitle>
-              </DialogHeader>
-              <div>
-                <DialogDescription>
-                  To confirm, please enter the accounts email address <br />({userToEnable.email}
-                  ).
-                </DialogDescription>
-                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-              </div>
-              <DialogFooter>
-                {error && (
-                  <div className={classes.grow}>
-                    <ControlNote>{error}</ControlNote>
-                  </div>
-                )}
-
-                <Button
-                  onClick={() => startTransition(onEnableAccount)}
-                  loading={isEnablingUser}
-                  disabled={email !== userToEnable.email}
-                >
-                  Enable account
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+            <Dialog
+              opened={isOpen}
+              onClose={() => changeOpen(false)}
+              icon={UserCheckIcon}
+              title="Enable Account"
+              error={error}
+              footer={
+                <>
+                  <Button variant="default" onClick={() => changeOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={() => startTransition(onEnableAccount)}
+                    loading={isEnablingUser}
+                    disabled={email !== userToEnable.email}
+                  >
+                    Enable account
+                  </Button>
+                </>
+              }
+            >
+              <FormSection>
+                <Stack gap="md">
+                  <TextInput
+                    type="email"
+                    label={
+                      <>
+                        To confirm, please enter the accounts email address <br />(
+                        {userToEnable.email}).
+                      </>
+                    }
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                  />
+                </Stack>
+              </FormSection>
+            </Dialog>
+          </>
         }
         description={<>Lets them sign in again, as a member with the role they had.</>}
       />

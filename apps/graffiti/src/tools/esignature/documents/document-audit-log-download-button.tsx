@@ -1,10 +1,9 @@
 import { downloadFile } from "@graffiti/client/download-file.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { cn } from "@graffiti/ui/lib/utils";
-import { Button } from "@graffiti/ui/primitives/button";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import { Stack } from "@mantine/core";
+import { ControlNote } from "@graffiti/ui/ControlNote";
+import { Stack, Button } from "@mantine/core";
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
+import { clsx } from "clsx";
 import { useState } from "react";
 
 import { useCurrentTeam } from "~/client/team/team-provider";
@@ -49,7 +48,7 @@ export const DocumentAuditLogDownloadButton = ({
   });
 
   return (
-    <Stack gap={6} className={cn(classes.root, className)}>
+    <Stack gap={6} className={clsx(classes.root, className)}>
       <Button
         className={classes.button}
         loading={isPending}

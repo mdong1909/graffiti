@@ -1,0 +1,57 @@
+/*
+ * Mantine's Toolbar without its frame: marks in a row, a hairline between groups. Rules carry an
+ * attribute so they win over Toolbar's own whatever order the CSS loads in.
+ */
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.toolbar[role="toolbar"] {
+  gap: 4px 0;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.group[role="group"] {
+  gap: 2px;
+  background: transparent;
+}
+
+.group + .group {
+  margin-inline-start: 6px;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--mantine-color-default-border);
+}
+
+/* Each mark in its source's color, tinted when picked and faded when others are. */
+.toggle[data-toolbar-toggle] {
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--tool-color);
+  transition:
+    opacity var(--graffiti-duration-fast) var(--graffiti-ease),
+    background-color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+/* Every mark keeps its own corners; a toggle group joins its buttons into one bar. */
+.group[role="group"] > .toggle[data-toolbar-toggle] {
+  border-radius: var(--mantine-radius-default);
+}
+
+.toggle[data-toolbar-toggle]:hover {
+  background: var(--graffiti-accent-wash-group);
+}
+
+.toggle[data-toolbar-toggle][data-active] {
+  background: var(--graffiti-accent-wash-active);
+}
+
+.toggle[data-toolbar-toggle][data-dimmed] {
+  opacity: 0.35;
+}

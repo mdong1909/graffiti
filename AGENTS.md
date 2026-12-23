@@ -9,7 +9,7 @@
 
 # Agent Guidelines for Graffiti
 
-The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti/AGENTS.md) before working there, and [`ARCHITECTURE.md`](ARCHITECTURE.md) for how the pieces fit.
+The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti/AGENTS.md) before working there, and [`ARCHITECTURE.md`](ARCHITECTURE.md) for how the pieces fit. New screens are tried in `apps/design` first; read [`apps/design/AGENTS.md`](apps/design/AGENTS.md) to add one.
 
 ## Working with Void
 
@@ -28,6 +28,7 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 - `pnpm run setup:estate` - Create the estate and its first admin in an empty database (`README.md` has the options). The seed already does it
 - `pnpm run dev` (or `vp dev` inside `apps/graffiti`) - Start the Void dev server
 - `pnpm run check:fix` (or `vp check --fix --continue-on-error`) - Format, auto-fix lint issues and type-check the app and every package. Use this to verify changes locally: it reports every remaining format, lint and type error in one run
+- `pnpm run dev:design` - Start the design app on port 3001; it needs no database
 - `pnpm run check` (or `vp check --continue-on-error`) - The same check without fixing anything (what CI runs)
 - `pnpm run typegen` - Generate the Void and fate types the check reads. Run it on a fresh checkout and after changing routes, pages, the schema or fate types
 - `pnpm run format` - Format code with Oxfmt (`vp fmt`)
@@ -73,15 +74,16 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 
 ## UI & Styling
 
-- The UI is gravity's system: Mantine 9 (`@mantine/core`) under the theme copied into `packages/ui/gravity/` (keep that folder identical to gravity's; don't edit it here). There is no Tailwind
-- Build screens from the wrappers in `packages/ui/primitives/*` and Mantine's layout and type components (`Stack`, `Group`, `Text`, `Title`, ...) with their style props. Anything else goes in a CSS Module beside the component (`x.module.css`), never inline `style` for static styling
-- CSS layers, lowest first: `reset, words, mantine, ui, app` (`apps/graffiti/src/app.css`). Primitives' modules go in `@layer ui`; every other module goes in `@layer app`, so a caller's class beats the primitive it styles
+- The UI is Graffiti's design language: Mantine 9 (`@mantine/core`) under the theme in `packages/ui/src/theme/`, with its components in `packages/ui/src` (`@graffiti/ui/Dialog`) and the app's frame and page layouts in `packages/shell`. There is no Tailwind. The design app (`apps/design`) shows every component at `/ui`: look there before building one
+- Build screens from those components, Mantine's own controls (`Button`, `TextInput`, `Select`, `Menu`, ...) and its layout and type components (`Stack`, `Group`, `Text`, `Title`, ...) with their style props. Anything else goes in a CSS Module beside the component (`x.module.css`), never inline `style` for static styling
+- `packages/ui` holds components only. Charts, the shell, client hooks and shared code are packages of their own, and a component only the product uses lives in `apps/graffiti/src/client/ui`
+- CSS layers, lowest first: `reset, words, mantine, ui, app` (`apps/graffiti/src/app.css`). The app's modules go in `@layer app`, so they beat Mantine's styles. `packages/ui` and `packages/shell` modules have no layer and beat the app's, so change one of those components through its props, not a class
 - Mobile-first: write the base rule for small screens and add `@media (min-width: …)` for larger ones. Dark mode is `[data-mantine-color-scheme='dark']` or `light-dark()`
 - Put on/off states in `data-*` attributes styled by the module, not in conditional class names
-- Gravity's foundations: `Notice` for a note in a page or dialog (tone `info`, `warning`, `danger`, `positive`, `neutral`), `EmptyNote` when a list or section has nothing, the `Skeletons` set for content still loading (drawn at its real size), and `Mark` for a tinted icon that says what something is. Keep spinners for an action running (a submit, an upload), never for content loading
-- Settings and admin pages follow gravity's sections: `SettingsHeader` for the page title, then `<Sections>` of `<Section title="…">` (a quiet sentence-case heading). Rows that offer an action are `SettingsRow`s in a `<Section card>`; a switch, checkbox or short select in a form is a `FormRow` (label left, control right) in a `<Section card>`; text fields keep their label above them
-- Use `<Form>` `<FormItem>` elements, with `<Fieldset variant="unstyled" disabled={isSubmitting}>` while loading
-- Icons come from Phosphor (`@phosphor-icons/react`), imported by their `…Icon` names (`HouseIcon`, not `House`), following gravity's rules:
+- Foundations: `Notice` for a note in a page or dialog (tone `info`, `warning`, `danger`, `positive`, `neutral`), `EmptyNote` when a list or section has nothing, the `Skeletons` set for content still loading (drawn at its real size), and `Mark` for a tinted icon that says what something is. Keep spinners for an action running (a submit, an upload), never for content loading
+- Settings and admin pages are made of sections: `SettingsHeader` for the page title, then `<Sections>` of `<Section title="…">` (a quiet sentence-case heading). Rows that offer an action are `SettingsRow`s in a `<Section card>`; a switch, checkbox or short select in a form is a `FormRow` (label left, control right) in a `<Section card>`; text fields keep their label above them
+- Forms are react-hook-form `Controller`s around Mantine inputs (`error={fieldState.error?.message}`), with `<Fieldset variant="unstyled" disabled={isSubmitting}>` while loading
+- Icons come from Phosphor (`@phosphor-icons/react`), imported by their `…Icon` names (`HouseIcon`, not `House`), with these rules:
   - Sizes: 16px in rows and buttons, 14px in menus and small buttons, 18px for icon-only buttons
   - Weights: regular by default; `bold` at 12px; `fill` for a state that's on (a picked choice, a toggle that's on, a status glyph in its colour); `duotone` only for large empty or error icons and the active entry in a list of places. Never `thin` or `light`
 

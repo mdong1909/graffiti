@@ -1,19 +1,10 @@
+import { useFlash } from "@graffiti/client/hooks/use-flash.ts";
 import { ZUpdateTeamRequestSchema } from "@graffiti/shared/types/team/update-team.types.ts";
-import { ControlNote } from "@graffiti/ui/primitives/control-note";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@graffiti/ui/primitives/form/form";
-import { Input } from "@graffiti/ui/primitives/input";
-import { useFlash } from "@graffiti/ui/primitives/use-flash";
+import { ControlNote } from "@graffiti/ui/ControlNote";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Fieldset, Group } from "@mantine/core";
+import { Fieldset, Group, TextInput } from "@mantine/core";
 import { useFateClient } from "react-fate";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import type { z } from "zod";
 
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
@@ -74,44 +65,37 @@ export const TeamUpdateForm = ({ teamId, teamName }: UpdateTeamDialogProps) => {
   };
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onFormSubmit)}>
-        <Fieldset
-          variant="unstyled"
-          className={classes.stack}
-          disabled={form.formState.isSubmitting}
-        >
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel required>Team Name</FormLabel>
-                <FormControl>
-                  <Input {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+    <form onSubmit={form.handleSubmit(onFormSubmit)}>
+      <Fieldset variant="unstyled" className={classes.stack} disabled={form.formState.isSubmitting}>
+        <Controller
+          control={form.control}
+          name="name"
+          render={({ field, fieldState }) => (
+            <TextInput
+              label="Team Name"
+              withAsterisk
+              error={fieldState.error?.message}
+              {...field}
+            />
+          )}
+        />
 
-          <FormStickySaveBar
-            isDirty={form.formState.isDirty}
-            isSubmitting={form.formState.isSubmitting}
-            onReset={() => form.reset()}
-          />
+        <FormStickySaveBar
+          isDirty={form.formState.isDirty}
+          isSubmitting={form.formState.isSubmitting}
+          onReset={() => form.reset()}
+        />
 
-          <Group justify="flex-end">
-            {form.formState.errors.root ? (
-              <ControlNote>{form.formState.errors.root.message}</ControlNote>
-            ) : (
-              <ControlNote tone="positive">
-                {saved.isOn && "Your team has been successfully updated."}
-              </ControlNote>
-            )}
-          </Group>
-        </Fieldset>
-      </form>
-    </Form>
+        <Group justify="flex-end">
+          {form.formState.errors.root ? (
+            <ControlNote>{form.formState.errors.root.message}</ControlNote>
+          ) : (
+            <ControlNote tone="positive">
+              {saved.isOn && "Your team has been successfully updated."}
+            </ControlNote>
+          )}
+        </Group>
+      </Fieldset>
+    </form>
   );
 };

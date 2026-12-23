@@ -1,6 +1,5 @@
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
-import { Button } from "@graffiti/ui/primitives/button";
-import { Group, Stack, Text } from "@mantine/core";
+import { Group, Stack, Text, Button } from "@mantine/core";
 import { CaretDownIcon, CaretUpIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { match } from "ts-pattern";
@@ -28,7 +27,8 @@ export const DocumentSigningMobileWidget = () => {
             <Group gap="sm" wrap="nowrap" flex={1} miw={0}>
               {recipient.role !== RecipientRole.VIEWER && (
                 <Button
-                  variant="ghost"
+                  variant="subtle"
+                  color="gray"
                   onClick={() => setIsExpanded(!isExpanded)}
                   className={classes.toggle}
                   aria-label={isExpanded ? "Collapse" : "Expand"}

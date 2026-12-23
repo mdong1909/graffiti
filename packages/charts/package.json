@@ -1,0 +1,27 @@
+{
+  "name": "@graffiti/charts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Charts, drawn from the design language.",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "typecheck": "tsrs --noEmit"
+  },
+  "dependencies": {
+    "@graffiti/shared": "workspace:*",
+    "@graffiti/ui": "workspace:*",
+    "@mantine/core": "9.9.0",
+    "@mantine/hooks": "9.9.0",
+    "@phosphor-icons/react": "2.1.10",
+    "@pierre/diffs": "1.7.3",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3"
+  }
+}

@@ -1,0 +1,124 @@
+/* A passage with a note: tinted while open, underlined in yellow while its note is pointed at, in teal once resolved. */
+.anchor {
+  padding: 1px 0;
+  border-radius: var(--mantine-radius-xs);
+  background: var(--mantine-color-yellow-light);
+  color: inherit;
+  transition: background var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.anchor[data-state="active"],
+.anchor[data-active] {
+  background: var(--mantine-color-yellow-light);
+  text-decoration: underline;
+  text-decoration-color: var(--mantine-color-yellow-5);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.anchor[data-state="resolved"]:not([data-active]) {
+  background: none;
+  text-decoration: underline;
+  text-decoration-color: var(--mantine-color-teal-5);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* A footnote number in the highlight's color, inline so it never wraps away from its passage. */
+.marker {
+  margin-left: 2px;
+  color: var(--mantine-color-yellow-text);
+  font-size: calc(var(--mantine-font-size-xs) - 2px);
+  font-weight: 700;
+  line-height: 0;
+  vertical-align: super;
+  user-select: none;
+}
+
+.marker[data-state="resolved"] {
+  color: var(--mantine-color-teal-text);
+}
+
+/* The text and its margin side by side, or one column once the notes fold under their paragraphs. */
+.root {
+  --comment-margin-width: 320px;
+  --comment-margin-gap: 28px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.root:not([data-folded]) {
+  grid-template-columns: minmax(0, 1fr) var(--comment-margin-width);
+  column-gap: var(--comment-margin-gap);
+}
+
+/* Before it's measured, a phone gets the folded layout, so the server's page doesn't jump there. */
+@media (max-width: 640px) {
+  .root[data-measuring] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .root[data-measuring] .column {
+    display: none;
+  }
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.root[data-folded] .column {
+  display: none;
+}
+
+/* The margin itself lets the pointer through, to a note above that runs down beside this text. */
+.column {
+  position: relative;
+  pointer-events: none;
+}
+
+.note {
+  pointer-events: auto;
+  position: absolute;
+  inset-inline: 0;
+  transition: top var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+/* A note folded under its paragraph, waiting for the margin on a wide screen until it's measured. */
+.folded {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 641px) {
+  .root[data-measuring] .folded {
+    display: none;
+  }
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The note whose passage is pointed at, ringed as the page marks what's selected. */
+[data-active] > .card {
+  box-shadow: var(--graffiti-ring-selected);
+}
+
+/* Rendered text with notes on its passages, which the selection's bar sits over. */
+.passages {
+  position: relative;
+}
+
+.selectionBar {
+  position: absolute;
+  z-index: 2;
+  width: max-content;
+}
