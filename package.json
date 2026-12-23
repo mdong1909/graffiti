@@ -10,7 +10,6 @@
     "dx:down": "docker compose -f docker/development/compose.yml down",
     "dev": "vp run --filter graffiti dev",
     "dev:design": "vp run --filter design dev",
-    "dev:docs": "vp run --filter ./apps/docs dev",
     "build": "vp run -r build",
     "test": "vp run -r test",
     "typegen": "vp run -r typegen",
@@ -24,7 +23,7 @@
     "setup:worktree": "pnpm --filter graffiti run setup:worktree",
     "db:studio": "pnpm --filter graffiti exec void db studio",
     "prepare": "vp config --no-agent",
-    "clean": "rimraf --glob \"{apps,packages}/*/{node_modules,dist,build,out,coverage,tmp,.fate,.cloudflare,.wrangler,.vitest,.react-email,test-results,playwright-report}\" \"{apps,packages}/*/{.vitepress/{cache,dist},playwright/.cache}\" \"apps/*/.void/!(v3|project.json)\" \"{node_modules,coverage,tmp,.vitest}\"",
+    "clean": "rimraf --glob \"{apps,packages}/*/{node_modules,dist,build,out,coverage,tmp,.fate,.cloudflare,.wrangler,.vitest,.react-email,test-results,playwright-report}\" \"{apps,packages}/*/playwright/.cache\" \"apps/*/.void/!(v3|project.json)\" \"{node_modules,coverage,tmp,.vitest}\"",
     "knip": "knip --no-progress"
   },
   "devDependencies": {

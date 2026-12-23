@@ -5,7 +5,7 @@ description: Recording a feature's concept and its significant decisions in the 
 
 # Concepts
 
-`.concepts/` at the repo root records feature concepts: a short description of each feature, and the significant decisions made about it, mostly what we chose not to do. It's for future contributors and agents who need to know where a feature's limits are and why. It isn't user documentation (that's `apps/docs`) or a spec.
+`.concepts/` at the repo root records feature concepts: a short description of each feature, and the significant decisions made about it, mostly what we chose not to do. It's for future contributors and agents who need to know where a feature's limits are and why. It isn't user documentation or a spec.
 
 See `.concepts/admin-rule-engine.md` for an example.
 

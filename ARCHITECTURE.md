@@ -38,11 +38,10 @@ Neither the packages nor that server code imports `void/*`, apart from the few a
 
 ### Applications (`apps/`)
 
-| Folder          | Package           | What it is                                                                                                                                                                            |
-| --------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/graffiti` | `graffiti`        | The Void app: pages, API routes, middleware, auth, workflows, crons, migrations and seed                                                                                              |
-| `apps/design`   | `design`          | Where screens are tried before they're built, with the shared shell and components and made-up data. Its `/ui` page shows the design system. No database or sign-in, and not deployed |
-| `apps/docs`     | `@documenso/docs` | The documentation site (VitePress), inherited from Documenso and not yet rewritten                                                                                                    |
+| Folder          | Package    | What it is                                                                                                                                                                            |
+| --------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/graffiti` | `graffiti` | The Void app: pages, API routes, middleware, auth, workflows, crons, migrations and seed                                                                                              |
+| `apps/design`   | `design`   | Where screens are tried before they're built, with the shared shell and components and made-up data. Its `/ui` page shows the design system. No database or sign-in, and not deployed |
 
 ### Packages (`packages/`)
 
