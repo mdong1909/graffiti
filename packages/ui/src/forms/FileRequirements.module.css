@@ -1,0 +1,37 @@
+.list > * + * {
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.needed {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+}
+
+.needed > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.unsorted {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 10px;
+  align-items: center;
+  padding: 8px 12px;
+}
+
+.unsorted > :first-child {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 640px) {
+  .unsorted {
+    grid-template-columns: minmax(0, 1fr) 190px auto;
+  }
+
+  .unsorted > :first-child {
+    grid-column: auto;
+  }
+}

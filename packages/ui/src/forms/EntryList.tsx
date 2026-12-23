@@ -1,0 +1,104 @@
+import { ActionIcon, Button, Group, Text } from "@mantine/core";
+import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
+
+import { Section } from "../Section.tsx";
+
+import classes from "./EntryList.module.css";
+
+type EntryListProps<Entry extends { id: string | number }> = {
+  /** What one entry is, "person", for the buttons' names. */
+  noun: string;
+  entries: ReadonlyArray<Entry>;
+  /** They were put in another order, or one was removed. */
+  onChange: (entries: ReadonlyArray<Entry>) => void;
+  onAdd: () => void;
+  /** The fewest it can hold. */
+  min?: number;
+  /** The fields' widths side by side, as `grid-template-columns`. They stack on a phone. */
+  columns: string;
+  /** After the button that adds one, "2 to sign". */
+  note?: ReactNode;
+  /** One entry's fields, each with an `aria-label`. */
+  children: (entry: Entry, index: number) => ReactNode;
+};
+
+/** Things asked for more than once, like who signs, each in a row of open fields that can be moved or removed. */
+export const EntryList = <Entry extends { id: string | number }>({
+  noun,
+  entries,
+  onChange,
+  onAdd,
+  min = 1,
+  columns,
+  note,
+  children,
+}: EntryListProps<Entry>) => (
+  <Section card>
+    {entries.map((entry, index) => (
+      <div
+        key={entry.id}
+        className={classes.entry}
+        role="group"
+        aria-label={`${noun} ${index + 1}`}
+      >
+        <span className={classes.number}>{index + 1}</span>
+        <div className={classes.fields} style={{ "--entry-columns": columns }}>
+          {children(entry, index)}
+        </div>
+        <Group gap={0} wrap="nowrap" mt={4}>
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            aria-label={`Move ${noun} ${index + 1} up`}
+            disabled={index === 0}
+            onClick={() => onChange(moveEntry(entries, index, -1))}
+          >
+            <ArrowUpIcon size={16} />
+          </ActionIcon>
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            aria-label={`Move ${noun} ${index + 1} down`}
+            disabled={index === entries.length - 1}
+            onClick={() => onChange(moveEntry(entries, index, 1))}
+          >
+            <ArrowDownIcon size={16} />
+          </ActionIcon>
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            aria-label={`Remove ${noun} ${index + 1}`}
+            disabled={entries.length <= min}
+            onClick={() => onChange(entries.filter((each) => each.id !== entry.id))}
+          >
+            <TrashIcon size={16} />
+          </ActionIcon>
+        </Group>
+      </div>
+    ))}
+    <Group className={classes.add} justify="space-between">
+      <Button
+        size="compact-sm"
+        variant="subtle"
+        leftSection={<PlusIcon size={14} />}
+        onClick={onAdd}
+      >
+        Add {noun}
+      </Button>
+      {note && (
+        <Text size="xs" c="dimmed">
+          {note}
+        </Text>
+      )}
+    </Group>
+  </Section>
+);
+
+const moveEntry = <Entry,>(entries: ReadonlyArray<Entry>, index: number, step: number) => {
+  const next = [...entries];
+
+  next.splice(index + step, 0, ...next.splice(index, 1));
+
+  return next;
+};

@@ -1,0 +1,15 @@
+.progress {
+  display: flex;
+  gap: 4px;
+}
+
+.progress > * {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--mantine-color-default-border);
+}
+
+.progress > [data-reached] {
+  background: var(--graffiti-color-selected);
+}

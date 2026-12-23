@@ -1,0 +1,71 @@
+/* Edge to edge on a phone, past the page's own padding. */
+.frame {
+  margin-inline: calc(var(--mantine-spacing-md) * -1);
+  border-inline-width: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+@media (min-width: 48em) {
+  .frame {
+    margin-inline: 0;
+    border-inline-width: 1px;
+    border-radius: var(--paper-radius);
+  }
+}
+
+.scroller {
+  overflow-x: auto;
+}
+
+/* A pinned cell paints over collapsed borders, so each cell draws its own line. */
+.table {
+  border-collapse: separate;
+  border-spacing: 0;
+  white-space: nowrap;
+}
+
+.table tr > * {
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.table > :last-child > tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table thead th {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Stays put while the columns scroll under it. */
+.pinned {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  background: var(--mantine-color-body);
+}
+
+.row[data-selected] {
+  background: var(--graffiti-accent-wash-group);
+}
+
+.row[data-selected] > .pinned {
+  background:
+    linear-gradient(var(--graffiti-accent-wash-group), var(--graffiti-accent-wash-group)),
+    var(--mantine-color-body);
+}
+
+/* Nothing scrolls on a wide screen, where the row's own hover should show through. */
+@media (min-width: 48em) {
+  .row > .pinned,
+  .row[data-selected] > .pinned {
+    background: none;
+  }
+}

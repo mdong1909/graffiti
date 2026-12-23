@@ -87,7 +87,8 @@
 .states {
   display: flex;
   flex-wrap: wrap;
-  overflow: hidden;
+  /* Not hidden, which would keep a sticky bar in a demo from following the page. */
+  overflow: clip;
   border-radius: inherit;
 }
 

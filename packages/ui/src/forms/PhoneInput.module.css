@@ -1,0 +1,11 @@
+.phone {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 8px;
+  margin-block: 6px;
+}
+
+/* Mantine spaces the box from its own hint and error, which would push it out of line with the picker. */
+.phone > :last-child > * {
+  margin-block: 0;
+}

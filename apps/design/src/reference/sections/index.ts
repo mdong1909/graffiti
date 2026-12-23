@@ -20,6 +20,8 @@ import { DistributionCharts } from "./DistributionCharts.tsx";
 import { Editor } from "./Editor.tsx";
 import { EngineeringCharts } from "./EngineeringCharts.tsx";
 import { Feedback } from "./Feedback.tsx";
+import { FormFields } from "./FormFields.tsx";
+import { FormParts } from "./FormParts.tsx";
 import { Forms } from "./Forms.tsx";
 import { GitSection } from "./Git.tsx";
 import { GraffitiCardsSection } from "./GraffitiCards.tsx";
@@ -54,6 +56,7 @@ import { StatisticsCharts } from "./StatisticsCharts.tsx";
 import { StatsAndProgress } from "./StatsAndProgress.tsx";
 import { StatusSection } from "./Status.tsx";
 import { Steps } from "./Steps.tsx";
+import { TableCells } from "./TableCells.tsx";
 import { Tables } from "./Tables.tsx";
 import { TextInputs } from "./TextInputs.tsx";
 import { Time } from "./Time.tsx";
@@ -97,6 +100,8 @@ export const SECTION_COMPONENTS: Record<SectionId, ComponentType> = {
   loading: Loading,
   uploads: Uploads,
   forms: Forms,
+  "form-fields": FormFields,
+  "form-parts": FormParts,
   pages: Pages,
   catalog: Catalogs,
   people: PeopleAndTeams,
@@ -122,6 +127,7 @@ export const SECTION_COMPONENTS: Record<SectionId, ComponentType> = {
   choices: Choices,
   "long-lists": LongLists,
   tables: Tables,
+  "table-cells": TableCells,
   stats: StatsAndProgress,
   feedback: Feedback,
   overlays: Overlays,

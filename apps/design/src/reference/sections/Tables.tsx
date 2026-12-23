@@ -1,6 +1,14 @@
-import { Paper, Stack, Table } from "@mantine/core";
+import { DayGrid } from "@graffiti/ui/tables/DayGrid";
+import { SaveNote } from "@graffiti/ui/tables/SaveNote";
+import { SelectionBar } from "@graffiti/ui/tables/SelectionBar";
+import { TableFrame } from "@graffiti/ui/tables/TableFrame";
+import { TablePages } from "@graffiti/ui/tables/TablePages";
+import { useTablePages } from "@graffiti/ui/tables/useTablePages";
+import { Button, Paper, Stack, Table } from "@mantine/core";
 
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
+import { ATTENDANCE, DAYS } from "./tableData.ts";
+import { EntryGridDemo, GroupedDemo, RegisterDemo, RowDetailsDemo } from "./TableDemos.tsx";
 
 const BINDINGS = [
   ["DB", "D1", "184,204", "38 ms"],
@@ -15,14 +23,25 @@ const FACTS = [
   ["Repository", "example.com/example/example-service"],
 ] as const;
 
-/** Mantine's Table, for rows of facts and dense comparisons. */
+/** Tables to compare, act on and fill in, from Mantine's own to the ones made for a job. */
 export function Tables() {
   return (
     <Stack gap={48}>
       <SectionHeader
         title="Tables"
-        description="Rows of facts and dense comparisons, as Mantine draws them."
-        entries={["Table"]}
+        description="Lists to compare, act on and fill in. DataTable suits most; Mantine’s own Table is for a few plain facts."
+        entries={[
+          "Table",
+          "DataTable",
+          "SelectionBar",
+          "TablePages",
+          "GroupedTable",
+          "RowDetails",
+          "EntryGrid",
+          "SaveNote",
+          "DayGrid",
+          "TableFrame",
+        ]}
       />
 
       <Entry
@@ -84,6 +103,163 @@ export function Tables() {
           </Table>
         </Variant>
       </Entry>
+
+      <Entry
+        name="DataTable"
+        from="@graffiti/ui/tables/DataTable"
+        purpose="A list to search, sort, page through and act on. The first column names the row and stays put while a phone scrolls the rest. The caller sorts (sortRows) and pages (useTablePages) the rows, or asks the server for them."
+        props={[
+          [
+            "columns",
+            "each with a label and render; isNumber lines up on the right, isSortable sorts by its heading",
+          ],
+          ["sort, onSortChange", "the column it’s sorted by, and which way"],
+          ["selectedIds, onSelectedChange", "adds a checkbox to each row"],
+          ["openId, onOpen", "a row opens its RowDetails"],
+          ["footer", "an EmptyNote, a SelectionBar, then TablePages"],
+        ]}
+        insteadOf="a Table with sorting and checkboxes of its own"
+        wide
+      >
+        <Variant label="With search, picked rows and pages">
+          <RegisterDemo />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="SelectionBar"
+        from="@graffiti/ui/tables/SelectionBar"
+        purpose="What the picked rows add up to and what can be done with them, in a DataTable’s footer. It draws nothing while none are picked."
+        wide
+      >
+        <Variant label="Two rows picked">
+          <SelectionBar count={2} note="$82,800 a year" onClear={() => {}}>
+            <Button size="compact-sm" variant="default">
+              Reassign
+            </Button>
+            <Button size="compact-sm" variant="default">
+              Export
+            </Button>
+          </SelectionBar>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="TablePages"
+        from="@graffiti/ui/tables/TablePages"
+        purpose="How many rows show at once and which page of them, last in a DataTable’s footer. useTablePages holds both for a list that’s all in the browser."
+        wide
+      >
+        <Variant label="On its own">
+          <PagesDemo />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="GroupedTable"
+        from="@graffiti/ui/tables/GroupedTable"
+        purpose="Rows folded under what they share, each group with its count and total, to show where the money or the work sits. It takes a DataTable’s columns, but doesn’t sort."
+        props={[["groups", "each with a name, its rows and what they add up to"]]}
+        wide
+      >
+        <Variant label="Grouped by a choice above it">
+          <GroupedDemo />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="RowDetails"
+        from="@graffiti/ui/tables/RowDetails"
+        purpose="What’s known about the row that’s open: a drawer over the page’s right edge, or a panel along the bottom on a phone. The table keeps its width and still works behind it. Put it right after the table."
+        props={[
+          ["facts", "in groups, the main ones first"],
+          ["action", "the way to the row’s own page"],
+          ["onPrevious, onNext", "the rows above and below; leave one out where there’s none"],
+        ]}
+        insteadOf="a dialog, or a side panel that squeezes the table"
+        wide
+      >
+        <Variant label="Open a row">
+          <RowDetailsDemo />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="EntryGrid"
+        from="@graffiti/ui/tables/EntryGrid"
+        purpose="Many numbers typed in one go, like a price schedule. Arrows and Enter move between lines, and cells copied from a spreadsheet paste in. It saves as you type and leaves out cells that aren’t numbers."
+        props={[
+          ["columns", "isNumber marks what isn’t one"],
+          ["lines, onChange", "cells as typed; read them with parseAmount"],
+          ["result", "what each line comes to"],
+          ["totals", "what they all come to"],
+          ["saveState", "saved, saving or failed"],
+        ]}
+        insteadOf="an EntryList for more than a few lines of numbers"
+        wide
+      >
+        <Variant label="With a cell to fix and one still empty">
+          <EntryGridDemo />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="SaveNote"
+        from="@graffiti/ui/tables/SaveNote"
+        purpose="Whether what’s being typed has been saved, on a page that saves as you go."
+      >
+        <Variant label="Saved">
+          <SaveNote state="saved" />
+        </Variant>
+        <Variant label="Saving">
+          <SaveNote state="saving" />
+        </Variant>
+        <Variant label="Failed">
+          <SaveNote state="failed" />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="DayGrid"
+        from="@graffiti/ui/tables/DayGrid"
+        purpose="Who came in on which day. A normal day is only a dot, so late, absent and leave stand out. The times show on hover and tap."
+        props={[
+          ["days", "each as YYYY-MM-DD; weekends are shaded"],
+          ["people", "each with one mark a day, null for a day off"],
+        ]}
+        wide
+      >
+        <Variant label="Two weeks">
+          <DayGrid label="Attendance" days={DAYS} people={ATTENDANCE} />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="TableFrame"
+        from="@graffiti/ui/tables/TableFrame"
+        purpose="The card and lines every table here has, for one none of them fit. A wide table scrolls inside it, and on a phone it runs edge to edge. TableBar is a line along its bottom."
+        props={[
+          ["minWidth", "the narrowest it still reads"],
+          ["footer", "under the rows, never scrolled away"],
+        ]}
+        wide
+      >
+        <Variant label="Around plain rows">
+          <TableFrame label="Bindings">
+            <Table.Tbody>
+              {BINDINGS.map(([name, type, requests]) => (
+                <Table.Tr key={name}>
+                  <Table.Td>{name}</Table.Td>
+                  <Table.Td>{type}</Table.Td>
+                  <Table.Td ta="right">{requests}</Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </TableFrame>
+        </Variant>
+      </Entry>
     </Stack>
   );
 }
+
+const PagesDemo = () => <TablePages {...useTablePages(64)} />;

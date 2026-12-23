@@ -10,6 +10,7 @@ A sketch is one file, `src/sketches/<tool>/<name>.tsx`, with two exports: `sketc
 
 - Draw with the shared components in `@graffiti/ui`. Something new starts in the sketch and moves to `packages/ui` when it's built, never into both apps.
 - Draw each sketch as one answer to the question, and say in `tradeOff` what it gives up.
+- Give alternatives for the same thing the same `alternativesFor` ("Long form") and the same made-up data. They take one place in the lists, with an A, B, C toggle between them, in `order`. Include the one they're alternatives to.
 - Check it in light, dark and at a phone's width.
 - Use obviously made-up people and companies ("Namey McFakerson").
 - `status` goes from `draft` to `proposed` to `approved`, and only the owner approves. Delete a sketch once its page is built, or once it's turned down.

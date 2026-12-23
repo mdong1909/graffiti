@@ -526,7 +526,15 @@ export const theme = createTheme({
       vars: (_theme, props) => ({ indicator: accentMarkVars("checkbox", props) }),
     }),
     Kbd: Kbd.extend({ classNames: kbdClasses, styles: { root: UNSELECTABLE } }),
-    Pagination: Pagination.extend({ styles: { control: UNSELECTABLE } }),
+    // The current page's number takes the accent's contrast color, so it shows on ink's near-white in dark mode.
+    Pagination: Pagination.extend({
+      styles: { control: UNSELECTABLE },
+      vars: (_theme, props) => ({
+        root: props.color
+          ? {}
+          : { "--pagination-active-color": "var(--mantine-primary-color-contrast)" },
+      }),
+    }),
     Radio: Radio.extend({
       styles: { label: UNSELECTABLE },
       vars: (_theme, props) => ({ root: accentMarkVars("radio", props) }),

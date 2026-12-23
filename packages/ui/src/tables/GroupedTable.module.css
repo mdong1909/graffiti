@@ -1,0 +1,38 @@
+.head th {
+  padding: 0;
+  background: var(--graffiti-color-canvas);
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 14px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
+
+/* In view while a phone scrolls the columns. */
+.name {
+  position: sticky;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name > svg {
+  flex: none;
+  color: var(--mantine-color-dimmed);
+  transition: transform var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.toggle[aria-expanded="true"] > .name > svg {
+  transform: rotate(90deg);
+}
+
+.total {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}

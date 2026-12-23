@@ -1,0 +1,47 @@
+.day {
+  min-width: 46px;
+  height: 45px;
+  padding: 6px 4px;
+  text-align: center;
+}
+
+.day[data-weekend] {
+  background: var(--graffiti-color-canvas);
+}
+
+.dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--mantine-color-positive-filled);
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 32px;
+  padding-inline: 4px;
+  border-radius: var(--mantine-radius-sm);
+  font-size: var(--mantine-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.mark[data-state="late"] {
+  background: var(--mantine-color-yellow-light);
+  color: var(--mantine-color-yellow-text);
+}
+
+.mark[data-state="absent"] {
+  background: var(--mantine-color-red-light);
+  color: var(--mantine-color-red-text);
+}
+
+.mark[data-state="leave"] {
+  background: var(--mantine-color-blue-light);
+  color: var(--mantine-color-blue-text);
+}

@@ -1,0 +1,40 @@
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  font: inherit;
+}
+
+.sort:hover,
+.sort[data-active] {
+  color: var(--mantine-color-text);
+}
+
+.sort svg {
+  opacity: 0;
+  transition: transform var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.sort:hover svg,
+.sort:focus-visible svg {
+  opacity: 0.5;
+}
+
+.sort[data-active] svg {
+  opacity: 1;
+}
+
+.sort[data-direction="desc"] svg {
+  transform: rotate(180deg);
+}
+
+.openRow {
+  cursor: pointer;
+}
+
+.open {
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
