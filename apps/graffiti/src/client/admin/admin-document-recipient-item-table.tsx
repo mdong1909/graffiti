@@ -22,7 +22,7 @@ import {
 import { CheckIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { DateTime } from "luxon";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useState } from "react";
 import { useFateClient, useListView, useRequest, useView, useViews } from "react-fate";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -91,49 +91,47 @@ export const AdminDocumentRecipientItemTable = ({
 
   const fate = useFateClient();
 
-  const columns = useMemo(() => {
-    return [
-      {
-        header: "ID",
-        accessorKey: "id",
-        cell: ({ row }) => <div>{row.original.id}</div>,
-      },
-      {
-        header: "Type",
-        accessorKey: "type",
-        cell: ({ row }) => <div>{row.original.type}</div>,
-      },
-      {
-        header: "Inserted",
-        accessorKey: "inserted",
-        cell: ({ row }) => <div>{row.original.inserted ? "True" : "False"}</div>,
-      },
-      {
-        header: "Value",
-        accessorKey: "customText",
-        cell: ({ row }) => <div>{row.original.customText}</div>,
-      },
-      {
-        header: "Signature",
-        accessorKey: "signature",
-        cell: ({ row }) => (
-          <div>
-            {row.original.signature?.typedSignature && (
-              <span>{row.original.signature.typedSignature}</span>
-            )}
+  const columns = [
+    {
+      header: "ID",
+      accessorKey: "id",
+      cell: ({ row }) => <div>{row.original.id}</div>,
+    },
+    {
+      header: "Type",
+      accessorKey: "type",
+      cell: ({ row }) => <div>{row.original.type}</div>,
+    },
+    {
+      header: "Inserted",
+      accessorKey: "inserted",
+      cell: ({ row }) => <div>{row.original.inserted ? "True" : "False"}</div>,
+    },
+    {
+      header: "Value",
+      accessorKey: "customText",
+      cell: ({ row }) => <div>{row.original.customText}</div>,
+    },
+    {
+      header: "Signature",
+      accessorKey: "signature",
+      cell: ({ row }) => (
+        <div>
+          {row.original.signature?.typedSignature && (
+            <span>{row.original.signature.typedSignature}</span>
+          )}
 
-            {row.original.signature?.signatureImageAsBase64 && (
-              <img
-                src={row.original.signature.signatureImageAsBase64}
-                alt="Signature"
-                className={classes.signatureImage}
-              />
-            )}
-          </div>
-        ),
-      },
-    ] satisfies Array<DataTableColumnDef<(typeof recipient)["fields"][number]>>;
-  }, []);
+          {row.original.signature?.signatureImageAsBase64 && (
+            <img
+              src={row.original.signature.signatureImageAsBase64}
+              alt="Signature"
+              className={classes.signatureImage}
+            />
+          )}
+        </div>
+      ),
+    },
+  ] satisfies Array<DataTableColumnDef<(typeof recipient)["fields"][number]>>;
 
   const onUpdateRecipientFormSubmit = async ({
     name,
@@ -367,25 +365,23 @@ const RecipientActivityTable = ({
   auditLogs: Array<TDocumentAuditLog>;
   isLoading: boolean;
 }) => {
-  const columns = useMemo(() => {
-    return [
-      {
-        header: "Date",
-        accessorKey: "createdAt",
-        cell: ({ row }) => formatDate(row.original.createdAt, DateTime.DATETIME_MED),
-      },
-      {
-        header: "Action",
-        accessorKey: "type",
-        cell: ({ row }) => formatDocumentAuditLogAction(row.original).description,
-      },
-      {
-        header: "IP Address",
-        accessorKey: "ipAddress",
-        cell: ({ row }) => row.original.ipAddress ?? "-",
-      },
-    ] satisfies Array<DataTableColumnDef<TDocumentAuditLog>>;
-  }, []);
+  const columns = [
+    {
+      header: "Date",
+      accessorKey: "createdAt",
+      cell: ({ row }) => formatDate(row.original.createdAt, DateTime.DATETIME_MED),
+    },
+    {
+      header: "Action",
+      accessorKey: "type",
+      cell: ({ row }) => formatDocumentAuditLogAction(row.original).description,
+    },
+    {
+      header: "IP Address",
+      accessorKey: "ipAddress",
+      cell: ({ row }) => row.original.ipAddress ?? "-",
+    },
+  ] satisfies Array<DataTableColumnDef<TDocumentAuditLog>>;
 
   return (
     <DataTable

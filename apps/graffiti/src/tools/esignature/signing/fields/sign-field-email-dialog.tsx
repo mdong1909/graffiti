@@ -29,7 +29,7 @@ export const SignFieldEmailDialog = createCallable<SignFieldEmailDialogProps, st
 
     return (
       <Dialog
-        opened={true}
+        opened
         onClose={() => call.end(null)}
         icon={EnvelopeSimpleIcon}
         title="Enter Email"

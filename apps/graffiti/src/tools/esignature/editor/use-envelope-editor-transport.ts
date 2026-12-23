@@ -4,7 +4,6 @@ import {
   parseRecipientsSave,
   toEditorEnvelope,
 } from "@graffiti/shared/utils/editor-envelope-record.ts";
-import { useMemo } from "react";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "../../../client/fate/unwrap-mutation";
@@ -27,73 +26,70 @@ export const useEnvelopeEditorTransport = (teamId: number): EnvelopeEditorTransp
   const fate = useFateClient();
   const saveEnvelope = useSaveEnvelope(teamId);
 
-  return useMemo(
-    () => ({
-      saveEnvelope,
-      setRecipients: async (request) => {
-        const saved = await unwrapMutation(
-          fate.mutations.envelope.setRecipients({
-            input: {
-              ...request,
-              teamId,
-            },
-            view: RecipientsSaveView,
-          }),
-        );
+  return {
+    saveEnvelope,
+    setRecipients: async (request) => {
+      const saved = await unwrapMutation(
+        fate.mutations.envelope.setRecipients({
+          input: {
+            ...request,
+            teamId,
+          },
+          view: RecipientsSaveView,
+        }),
+      );
 
-        return parseRecipientsSave(saved);
-      },
-      setFields: async (request) => {
-        const saved = await unwrapMutation(
-          fate.mutations.envelope.setFields({
-            input: {
-              ...request,
-              teamId,
-            },
-            view: FieldsSaveView,
-          }),
-        );
+      return parseRecipientsSave(saved);
+    },
+    setFields: async (request) => {
+      const saved = await unwrapMutation(
+        fate.mutations.envelope.setFields({
+          input: {
+            ...request,
+            teamId,
+          },
+          view: FieldsSaveView,
+        }),
+      );
 
-        return parseFieldsSave(saved);
-      },
-      setContents: async (request) => {
-        const saved = await unwrapMutation(
-          fate.mutations.envelope.setContents({
-            input: {
-              ...request,
-              teamId,
-            },
-            view: ContentsSaveView,
-          }),
-        );
+      return parseFieldsSave(saved);
+    },
+    setContents: async (request) => {
+      const saved = await unwrapMutation(
+        fate.mutations.envelope.setContents({
+          input: {
+            ...request,
+            teamId,
+          },
+          view: ContentsSaveView,
+        }),
+      );
 
-        return parseContentsSave(saved);
-      },
-      updateEnvelopeItems: async (request) => {
-        await unwrapMutation(
-          fate.mutations.envelope.updateItems({
-            input: {
-              ...request,
-              teamId,
-            },
-            view: EnvelopeIdView,
-          }),
-        );
-      },
-      loadEnvelope: async (envelopeId) => {
-        const { envelope } = await fate.request(editorEnvelopeRequest(envelopeId), {
-          mode: "network-only",
-        });
+      return parseContentsSave(saved);
+    },
+    updateEnvelopeItems: async (request) => {
+      await unwrapMutation(
+        fate.mutations.envelope.updateItems({
+          input: {
+            ...request,
+            teamId,
+          },
+          view: EnvelopeIdView,
+        }),
+      );
+    },
+    loadEnvelope: async (envelopeId) => {
+      const { envelope } = await fate.request(editorEnvelopeRequest(envelopeId), {
+        mode: "network-only",
+      });
 
-        if (!envelope) {
-          return null;
-        }
+      if (!envelope) {
+        return null;
+      }
 
-        const { data } = await fate.readView(EditorEnvelopeView, envelope);
+      const { data } = await fate.readView(EditorEnvelopeView, envelope);
 
-        return toEditorEnvelope(data);
-      },
-    }),
-    [fate, saveEnvelope, teamId],
-  );
+      return toEditorEnvelope(data);
+    },
+  };
 };

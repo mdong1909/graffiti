@@ -54,7 +54,7 @@ export const CscRecipientSigningInProgressPage = ({
     };
 
     void run();
-  }, []);
+  }, [recipientToken, sessionId]);
 
   const retryUrl = `/api/csc/oauth/authorize?scope=credential&session=${encodeURIComponent(sessionId)}`;
 
@@ -66,7 +66,7 @@ export const CscRecipientSigningInProgressPage = ({
         role="alert"
         title="Signing failed"
         actions={
-          <Button size="xs" component={"a"} href={retryUrl}>
+          <Button size="xs" component="a" href={retryUrl}>
             Reauthorise and retry
           </Button>
         }

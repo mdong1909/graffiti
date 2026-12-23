@@ -8,7 +8,7 @@ import { Sections } from "@graffiti/ui/Sections";
 import { Button, Table, Text } from "@mantine/core";
 import { LinkBreakIcon } from "@phosphor-icons/react";
 import { DateTime } from "luxon";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import { DataTable } from "~/client/ui/data-table";
 import type { DataTableColumnDef } from "~/client/ui/data-table";
@@ -31,33 +31,31 @@ export default function SettingsSecurityLinkedAccounts() {
 
   const results = data ?? [];
 
-  const columns = useMemo(() => {
-    return [
-      {
-        header: "Provider",
-        accessorKey: "providerId",
-        cell: ({ row }) => row.original.providerId,
-      },
-      {
-        header: "Linked At",
-        accessorKey: "createdAt",
-        cell: ({ row }) =>
-          row.original.createdAt
-            ? DateTime.fromJSDate(new Date(row.original.createdAt)).toRelative()
-            : "Unknown",
-      },
-      {
-        id: "actions",
-        cell: ({ row }) => (
-          <AccountUnlinkDialog
-            accountId={row.original.id}
-            provider={row.original.providerId}
-            onSuccess={refetch}
-          />
-        ),
-      },
-    ] satisfies Array<DataTableColumnDef<(typeof results)[number]>>;
-  }, []);
+  const columns = [
+    {
+      header: "Provider",
+      accessorKey: "providerId",
+      cell: ({ row }) => row.original.providerId,
+    },
+    {
+      header: "Linked At",
+      accessorKey: "createdAt",
+      cell: ({ row }) =>
+        row.original.createdAt
+          ? DateTime.fromJSDate(new Date(row.original.createdAt)).toRelative()
+          : "Unknown",
+    },
+    {
+      id: "actions",
+      cell: ({ row }) => (
+        <AccountUnlinkDialog
+          accountId={row.original.id}
+          provider={row.original.providerId}
+          onSuccess={refetch}
+        />
+      ),
+    },
+  ] satisfies Array<DataTableColumnDef<(typeof results)[number]>>;
 
   return (
     <div>

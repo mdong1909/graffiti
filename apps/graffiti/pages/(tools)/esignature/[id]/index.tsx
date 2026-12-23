@@ -11,7 +11,7 @@ import { Anchor, Button, Card, Container, Group } from "@mantine/core";
 import { CaretLeftIcon, FileTextIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { clsx } from "clsx";
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import { useListView, useRefetch, useView, useViews } from "react-fate";
 import { match } from "ts-pattern";
 import { usePageRequest } from "void-fate/react";
@@ -70,10 +70,7 @@ const DocumentPageContent = ({ envelopeId, mode }: { envelopeId: string; mode: F
   const refetchEnvelope = useRefetch(request);
   const refetchRenderer = useRefetch(documentRendererRequest(envelopeId));
 
-  const refetch = useCallback(
-    async () => await Promise.all([refetchEnvelope(), refetchRenderer()]),
-    [refetchEnvelope, refetchRenderer],
-  );
+  const refetch = async () => await Promise.all([refetchEnvelope(), refetchRenderer()]);
 
   const envelopeRecord = useView(DocumentPageEnvelopeView, envelopeRef);
   const [recipientItems = []] = useListView(RecipientListView, envelopeRecord?.recipients);
@@ -87,13 +84,9 @@ const DocumentPageContent = ({ envelopeId, mode }: { envelopeId: string; mode: F
     envelopeItemItems.map(({ node }) => node),
   );
 
-  const envelope = useMemo(
-    () =>
-      envelopeRecord
-        ? toDocumentPageEnvelope(envelopeRecord, recipients, [...envelopeItems])
-        : null,
-    [envelopeRecord, recipients, envelopeItems],
-  );
+  const envelope = envelopeRecord
+    ? toDocumentPageEnvelope(envelopeRecord, recipients, [...envelopeItems])
+    : null;
 
   if (!envelope) {
     return <DocumentNotFound />;

@@ -225,7 +225,7 @@ export const EnvelopeEditorContentDragDrop = ({
     return () => {
       observer.disconnect();
     };
-  }, [measureContentBounds]);
+  }, [measureContentBounds, selectedContentRef]);
 
   useEffect(() => {
     if (selectedContent) {

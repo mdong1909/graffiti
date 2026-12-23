@@ -2,7 +2,7 @@ import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { ActionIcon, Group, Menu, Skeleton, Table } from "@mantine/core";
 import { DotsThreeIcon, GearIcon, UserIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
-import { Suspense, useMemo } from "react";
+import { Suspense } from "react";
 import { useListView, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 
@@ -88,62 +88,54 @@ const TeamsDataTable = ({
     });
   };
 
-  const columns = useMemo(() => {
-    return [
-      {
-        header: "Team",
-        accessorKey: "name",
-        cell: ({ row }) => (
-          <Link href={`/admin/teams/${row.original.id}`}>{row.original.name}</Link>
-        ),
-      },
-      {
-        header: "Created At",
-        accessorKey: "createdAt",
-        cell: ({ row }) => formatDate(row.original.createdAt),
-      },
-      {
-        header: "Owner",
-        accessorKey: "ownerName",
-        cell: ({ row }) => (
-          <Link href={`/admin/users/${row.original.ownerId}`}>{row.original.ownerName}</Link>
-        ),
-      },
-      {
-        id: "actions",
-        cell: ({ row }) => (
-          <Menu position="bottom-start" width={208}>
-            <Menu.Target>
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                aria-label={`More for ${row.original.name}`}
-              >
-                <DotsThreeIcon size={18} weight="bold" />
-              </ActionIcon>
-            </Menu.Target>
-            <Menu.Dropdown>
-              <Menu.Label>Actions</Menu.Label>
-              <Menu.Item
-                component={Link}
-                href={`/admin/teams/${row.original.id}`}
-                leftSection={<GearIcon size={14} />}
-              >
-                Manage
-              </Menu.Item>
-              <Menu.Item
-                component={Link}
-                href={`/admin/users/${row.original.ownerId}`}
-                leftSection={<UserIcon size={14} />}
-              >
-                View owner
-              </Menu.Item>
-            </Menu.Dropdown>
-          </Menu>
-        ),
-      },
-    ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
-  }, []);
+  const columns = [
+    {
+      header: "Team",
+      accessorKey: "name",
+      cell: ({ row }) => <Link href={`/admin/teams/${row.original.id}`}>{row.original.name}</Link>,
+    },
+    {
+      header: "Created At",
+      accessorKey: "createdAt",
+      cell: ({ row }) => formatDate(row.original.createdAt),
+    },
+    {
+      header: "Owner",
+      accessorKey: "ownerName",
+      cell: ({ row }) => (
+        <Link href={`/admin/users/${row.original.ownerId}`}>{row.original.ownerName}</Link>
+      ),
+    },
+    {
+      id: "actions",
+      cell: ({ row }) => (
+        <Menu position="bottom-start" width={208}>
+          <Menu.Target>
+            <ActionIcon variant="subtle" color="gray" aria-label={`More for ${row.original.name}`}>
+              <DotsThreeIcon size={18} weight="bold" />
+            </ActionIcon>
+          </Menu.Target>
+          <Menu.Dropdown>
+            <Menu.Label>Actions</Menu.Label>
+            <Menu.Item
+              component={Link}
+              href={`/admin/teams/${row.original.id}`}
+              leftSection={<GearIcon size={14} />}
+            >
+              Manage
+            </Menu.Item>
+            <Menu.Item
+              component={Link}
+              href={`/admin/users/${row.original.ownerId}`}
+              leftSection={<UserIcon size={14} />}
+            >
+              View owner
+            </Menu.Item>
+          </Menu.Dropdown>
+        </Menu>
+      ),
+    },
+  ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
 
   return (
     <div>

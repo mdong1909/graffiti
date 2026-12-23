@@ -35,7 +35,9 @@ export const useEnvelopeCanvasLineAnchors = ({
   isEditable,
   localPageContents,
 }: UseEnvelopeCanvasLineAnchorsOptions) => {
-  const { editorContents } = useCurrentEnvelopeEditor();
+  const {
+    editorContents: { updateContentByFormId },
+  } = useCurrentEnvelopeEditor();
 
   const { pageLayer, scale, unscaledViewport, scaledViewport } = canvas;
   const { contentGroups: selectedGroups, isTransforming } = selection;
@@ -52,12 +54,11 @@ export const useEnvelopeCanvasLineAnchors = ({
       return null;
     }
 
-    const content = editorContents.getContentByFormId(selectedGroups[0].id());
+    const selectedFormId = selectedGroups[0].id();
+    const content = localPageContents.find(({ formId }) => formId === selectedFormId);
 
     return content?.contentMeta.type === EnvelopeContentType.LINE ? content : null;
-    // Depends on the contents themselves rather than the getter, which is
-    // stable, so the anchors follow the line as its coordinates change.
-  }, [selectedGroups, localPageContents, editorContents.getContentByFormId]);
+  }, [selectedGroups, localPageContents]);
 
   useEffect(() => {
     const layer = pageLayer.current;
@@ -162,7 +163,7 @@ export const useEnvelopeCanvasLineAnchors = ({
           return;
         }
 
-        editorContents.updateContentByFormId(selectedLineContent.formId, {
+        updateContentByFormId(selectedLineContent.formId, {
           contentMeta: resolveLineMetaFromPoints(
             contentMeta,
             lineNodes.lineGroup.x(),
@@ -183,7 +184,18 @@ export const useEnvelopeCanvasLineAnchors = ({
     return () => {
       destroyAnchors();
     };
-  }, [selectedLineContent, isEditable, isTransforming, localPageContents, scale, scaledViewport]);
+  }, [
+    selectedLineContent,
+    isEditable,
+    isTransforming,
+    localPageContents,
+    scale,
+    scaledViewport,
+    unscaledViewport.width,
+    unscaledViewport.height,
+    pageLayer,
+    updateContentByFormId,
+  ]);
 
   return { isDragging };
 };

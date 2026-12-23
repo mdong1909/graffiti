@@ -128,8 +128,21 @@ export default defineConfig({
       "vite-plus/prefer-vite-plus-imports": "error",
       // Apostrophes and quotes render fine in JSX text; escaping hundreds of them would only hurt readability.
       "react/no-unescaped-entities": "off",
-      // Adding dependencies changes when effects run; these were never enforced and need case-by-case review.
-      "react/exhaustive-deps": "off",
+      // Cloudflare's config has the rest of React's rules. An effect that must not re-run for a value it reads
+      // reads it through `useEffectEvent`, rather than leaving it out of the dependencies.
+      "react/exhaustive-deps": "error",
+      "react/capitalized-calls": "error",
+      "react/hooks": "error",
+      "react/iframe-missing-sandbox": "error",
+      "react/jsx-boolean-value": "error",
+      "react/jsx-curly-brace-presence": "error",
+      "react/jsx-no-useless-fragment": ["error", { allowExpressions: true }],
+      "react/no-deriving-state-in-effects": "error",
+      // React Compiler skips a component that suppresses the hook rules.
+      "react/rule-suppression": "error",
+      "react/self-closing-comp": "error",
+      "react/style-prop-object": "error",
+      "react/void-use-memo": "error",
       // React, pdf.js and the Drizzle schema are imported as namespaces.
       "import-x/no-namespace": "off",
       // Database errors, DOM nodes and Konva nodes are narrowed with instanceof; there is no better check.

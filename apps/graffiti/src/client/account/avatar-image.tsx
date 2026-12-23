@@ -4,7 +4,6 @@ import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Avatar, Button, Fieldset, Group, Input } from "@mantine/core";
 import { clsx } from "clsx";
-import { useMemo } from "react";
 import { ErrorCode, useDropzone } from "react-dropzone";
 import { Controller, useForm } from "react-hook-form";
 import { match } from "ts-pattern";
@@ -42,15 +41,8 @@ export const AvatarImageForm = ({ className, team }: AvatarImageFormProps) => {
 
   const initials = extractInitials(team?.name || user.name || "");
 
-  const hasAvatarImage = useMemo(() => {
-    if (team) {
-      return team.avatarImageId !== null;
-    }
-
-    return user.avatarImageId !== null;
-  }, [team, user.avatarImageId]);
-
   const avatarImageId = team ? team.avatarImageId : user.avatarImageId;
+  const hasAvatarImage = avatarImageId !== null;
 
   const form = useForm<TAvatarImageFormSchema>({
     values: {

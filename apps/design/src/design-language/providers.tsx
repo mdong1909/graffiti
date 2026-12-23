@@ -8,7 +8,6 @@ import { TimeProvider } from "@graffiti/ui/TimeProvider";
 import { useMantineColorScheme } from "@mantine/core";
 import { useShared } from "@void/react";
 import type { ReactNode } from "react";
-import { useMemo } from "react";
 import { FateClient } from "react-fate";
 
 import { app } from "../app/client/app.ts";
@@ -25,13 +24,10 @@ export const DesignLanguageProviders = ({ children }: { children: ReactNode }) =
   const { renderedAt } = useShared();
   const { colorScheme, setColorScheme } = useMantineColorScheme();
 
-  const appearance = useMemo(
-    () => ({
-      value: { ...DEFAULT_APPEARANCE, mode: colorScheme },
-      save: (next: typeof DEFAULT_APPEARANCE) => setColorScheme(next.mode),
-    }),
-    [colorScheme, setColorScheme],
-  );
+  const appearance = {
+    value: { ...DEFAULT_APPEARANCE, mode: colorScheme },
+    save: (next: typeof DEFAULT_APPEARANCE) => setColorScheme(next.mode),
+  };
 
   return (
     <FateClient client={demoFate}>

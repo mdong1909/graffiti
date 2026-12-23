@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useSearchParams } from "./use-search-params";
 
@@ -105,7 +105,7 @@ export const useUrlFilters = <TParsers extends UrlParsers>(parsers: TParsers) =>
   const pendingUpdates = useRef<Partial<UrlFilterValues<TParsers>>>({});
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
+  const readUrl = useEffectEvent(() => {
     if (lastPushedQuery.current === urlQuery) {
       lastPushedQuery.current = null;
 
@@ -113,6 +113,10 @@ export const useUrlFilters = <TParsers extends UrlParsers>(parsers: TParsers) =>
     }
 
     setValues(parseUrlFilters(parsers, new URLSearchParams(urlQuery)));
+  });
+
+  useEffect(() => {
+    readUrl();
   }, [urlQuery]);
 
   useEffect(() => {

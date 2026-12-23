@@ -53,12 +53,10 @@ export const TeamInvitations = ({ className }: { className?: string }) => {
                   icon={UserPlusIcon}
                   title="Pending invitations"
                   description={
-                    <>
-                      <span>
-                        You have <strong>{data.length}</strong> pending{" "}
-                        {data.length === 1 ? "invitation" : "invitations"}
-                      </span>
-                    </>
+                    <span>
+                      You have <strong>{data.length}</strong> pending{" "}
+                      {data.length === 1 ? "invitation" : "invitations"}
+                    </span>
                   }
                 >
                   <FormSection>

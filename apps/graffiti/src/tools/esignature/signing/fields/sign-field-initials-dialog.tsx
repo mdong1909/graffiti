@@ -26,7 +26,7 @@ export const SignFieldInitialsDialog = createCallable<SignFieldInitialsDialogPro
 
     return (
       <Dialog
-        opened={true}
+        opened
         onClose={() => call.end(null)}
         icon={TextAaIcon}
         title="Enter Initials"

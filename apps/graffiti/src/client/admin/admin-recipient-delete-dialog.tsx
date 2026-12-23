@@ -134,7 +134,7 @@ export const AdminRecipientDeleteDialog = ({
                     error={fieldState.error?.message}
                     {...field}
                     rows={3}
-                    placeholder={`e.g. Removed at the sender's request`}
+                    placeholder="e.g. Removed at the sender's request"
                   />
                 )}
               />

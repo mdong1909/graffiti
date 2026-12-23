@@ -8,7 +8,7 @@ import {
 import { getRecipientCanvasColors } from "@graffiti/shared/recipient-colors.ts";
 import Konva from "konva";
 import type { Transformer } from "konva/lib/shapes/Transformer";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import type { EnvelopeCanvasSelection, EnvelopeCanvasSelectionKind } from "./envelope-canvas-types";
 import { ENVELOPE_CANVAS_GROUP_NAMES } from "./envelope-canvas-types";
@@ -44,19 +44,19 @@ export const useEnvelopeCanvasSelection = ({
   const getTransformerConfigRef = useLatestRef(getTransformerConfig);
   const onChangeRef = useLatestRef(onChange);
 
-  const applyTransformerConfig = useCallback(
-    (transformer: Transformer, currentSelection: EnvelopeCanvasSelection) => {
-      const config = currentSelection
-        ? getTransformerConfigRef.current(currentSelection.kind, currentSelection.groups)
-        : DEFAULT_TRANSFORMER_SELECTION_CONFIG;
+  const applyTransformerConfig = (
+    transformer: Transformer,
+    currentSelection: EnvelopeCanvasSelection,
+  ) => {
+    const config = currentSelection
+      ? getTransformerConfigRef.current(currentSelection.kind, currentSelection.groups)
+      : DEFAULT_TRANSFORMER_SELECTION_CONFIG;
 
-      transformer.enabledAnchors(config.enabledAnchors);
-      transformer.rotateEnabled(config.rotateEnabled);
-      transformer.keepRatio(config.keepRatio);
-      transformer.borderEnabled(config.borderEnabled);
-    },
-    [],
-  );
+    transformer.enabledAnchors(config.enabledAnchors);
+    transformer.rotateEnabled(config.rotateEnabled);
+    transformer.keepRatio(config.keepRatio);
+    transformer.borderEnabled(config.borderEnabled);
+  };
 
   const selectionRef = useLatestRef(selection);
 
@@ -69,7 +69,7 @@ export const useEnvelopeCanvasSelection = ({
    * appends new items on top and the contents stacking raises every content,
    * so each reconcile calls this afterwards.
    */
-  const refreshTransformer = useCallback(() => {
+  const refreshTransformer = () => {
     const transformer = transformerRef.current;
 
     if (!transformer) {
@@ -79,9 +79,9 @@ export const useEnvelopeCanvasSelection = ({
     applyTransformerConfig(transformer, selectionRef.current);
     transformer.moveToTop();
     transformer.forceUpdate();
-  }, [applyTransformerConfig]);
+  };
 
-  const applySelection = useCallback((nextSelection: EnvelopeCanvasSelection) => {
+  const applySelection = (nextSelection: EnvelopeCanvasSelection) => {
     const transformer = transformerRef.current;
 
     if (transformer) {
@@ -100,47 +100,41 @@ export const useEnvelopeCanvasSelection = ({
 
     setSelectionState(nextSelection);
     onChangeRef.current(nextSelection);
-  }, []);
+  };
 
-  const select = useCallback(
-    (kind: EnvelopeCanvasSelectionKind, nodes: Array<Konva.Node>) => {
-      const groupName = ENVELOPE_CANVAS_GROUP_NAMES[kind];
+  const select = (kind: EnvelopeCanvasSelectionKind, nodes: Array<Konva.Node>) => {
+    const groupName = ENVELOPE_CANVAS_GROUP_NAMES[kind];
 
-      const groups = nodes.filter(
-        (node): node is Konva.Group =>
-          node instanceof Konva.Group &&
-          node.hasName(groupName) &&
-          Boolean(node.getStage()) &&
-          Boolean(node.getParent()),
-      );
+    const groups = nodes.filter(
+      (node): node is Konva.Group =>
+        node instanceof Konva.Group &&
+        node.hasName(groupName) &&
+        Boolean(node.getStage()) &&
+        Boolean(node.getParent()),
+    );
 
-      applySelection(groups.length > 0 ? { kind, groups } : null);
-    },
-    [applySelection],
-  );
+    applySelection(groups.length > 0 ? { kind, groups } : null);
+  };
 
-  const toggle = useCallback(
-    (kind: EnvelopeCanvasSelectionKind, node: Konva.Node) => {
-      const currentNodes = transformerRef.current?.nodes() ?? [];
-      const isAlreadySelected = currentNodes.includes(node);
+  const toggle = (kind: EnvelopeCanvasSelectionKind, node: Konva.Node) => {
+    const currentNodes = transformerRef.current?.nodes() ?? [];
+    const isAlreadySelected = currentNodes.includes(node);
 
-      select(
-        kind,
-        isAlreadySelected
-          ? currentNodes.filter((current) => current !== node)
-          : [...currentNodes, node],
-      );
-    },
-    [select],
-  );
+    select(
+      kind,
+      isAlreadySelected
+        ? currentNodes.filter((current) => current !== node)
+        : [...currentNodes, node],
+    );
+  };
 
-  const clear = useCallback(() => {
+  const clear = () => {
     applySelection(null);
-  }, [applySelection]);
+  };
 
-  const isSelected = useCallback((node: Konva.Node) => {
+  const isSelected = (node: Konva.Node) => {
     return (transformerRef.current?.nodes() ?? []).includes(node);
-  }, []);
+  };
 
   /**
    * The stage is destroyed and rebuilt whenever the page is rescaled (e.g.
@@ -149,26 +143,23 @@ export const useEnvelopeCanvasSelection = ({
    * next reconcile drops the selection altogether. Groups keep their render
    * ID across the rebuild, so the equivalent new groups are selected instead.
    */
-  const reattachSelection = useCallback(
-    (layer: Konva.Layer) => {
-      const currentSelection = selectionRef.current;
+  const reattachSelection = (layer: Konva.Layer) => {
+    const currentSelection = selectionRef.current;
 
-      if (!currentSelection) {
-        return;
-      }
+    if (!currentSelection) {
+      return;
+    }
 
-      const selectedIds = new Set(currentSelection.groups.map((group) => group.id()));
+    const selectedIds = new Set(currentSelection.groups.map((group) => group.id()));
 
-      const groups = layer
-        .find(`.${ENVELOPE_CANVAS_GROUP_NAMES[currentSelection.kind]}`)
-        .filter((group) => selectedIds.has(group.id()));
+    const groups = layer
+      .find(`.${ENVELOPE_CANVAS_GROUP_NAMES[currentSelection.kind]}`)
+      .filter((group) => selectedIds.has(group.id()));
 
-      select(currentSelection.kind, groups);
-    },
-    [select],
-  );
+    select(currentSelection.kind, groups);
+  };
 
-  const attach = useCallback((layer: Konva.Layer) => {
+  const attach = (layer: Konva.Layer) => {
     const selectionColor = getRecipientCanvasColors("green").baseRing;
 
     const transformer = new Konva.Transformer({
@@ -223,17 +214,11 @@ export const useEnvelopeCanvasSelection = ({
     transformerRef.current = transformer;
 
     return transformer;
-  }, []);
+  };
 
-  const fieldGroups = useMemo(
-    () => (selection?.kind === "field" ? selection.groups : EMPTY_GROUPS),
-    [selection],
-  );
+  const fieldGroups = selection?.kind === "field" ? selection.groups : EMPTY_GROUPS;
 
-  const contentGroups = useMemo(
-    () => (selection?.kind === "content" ? selection.groups : EMPTY_GROUPS),
-    [selection],
-  );
+  const contentGroups = selection?.kind === "content" ? selection.groups : EMPTY_GROUPS;
 
   return {
     selection,

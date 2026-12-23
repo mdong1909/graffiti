@@ -1,5 +1,3 @@
-import { useCallback } from "react";
-
 import { getBoundingClientRect } from "../get-bounding-client-rect.ts";
 
 /**
@@ -58,31 +56,33 @@ export const useDocumentElement = () => {
    * @param mouseWidth The artifical width of the mouse.
    * @param mouseHeight The artifical height of the mouse.
    */
-  const isWithinPageBounds = useCallback(
-    (event: MouseEvent, pageSelector: string, mouseWidth = 0, mouseHeight = 0) => {
-      const $page = getPage(event, pageSelector);
+  const isWithinPageBounds = (
+    event: MouseEvent,
+    pageSelector: string,
+    mouseWidth = 0,
+    mouseHeight = 0,
+  ) => {
+    const $page = getPage(event, pageSelector);
 
-      if (!$page) {
-        return false;
-      }
+    if (!$page) {
+      return false;
+    }
 
-      const { top, left, height, width } = $page.getBoundingClientRect();
+    const { top, left, height, width } = $page.getBoundingClientRect();
 
-      const halfMouseWidth = mouseWidth / 2;
-      const halfMouseHeight = mouseHeight / 2;
+    const halfMouseWidth = mouseWidth / 2;
+    const halfMouseHeight = mouseHeight / 2;
 
-      if (event.clientY > top + height - halfMouseHeight || event.clientY < top + halfMouseHeight) {
-        return false;
-      }
+    if (event.clientY > top + height - halfMouseHeight || event.clientY < top + halfMouseHeight) {
+      return false;
+    }
 
-      if (event.clientX > left + width - halfMouseWidth || event.clientX < left + halfMouseWidth) {
-        return false;
-      }
+    if (event.clientX > left + width - halfMouseWidth || event.clientX < left + halfMouseWidth) {
+      return false;
+    }
 
-      return true;
-    },
-    [],
-  );
+    return true;
+  };
 
   return {
     getPage,

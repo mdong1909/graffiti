@@ -11,7 +11,7 @@ import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { Button, Loader, Text } from "@mantine/core";
 import { ImageIcon } from "@phosphor-icons/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { createCallable } from "react-call";
 import { match } from "ts-pattern";
 
@@ -162,7 +162,7 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
 
     const hasStartedRef = useRef(false);
 
-    useEffect(() => {
+    const start = useEffectEvent(() => {
       if (hasStartedRef.current) {
         return;
       }
@@ -177,6 +177,10 @@ export const ContentImageUploadDialog = createCallable<ContentImageUploadDialogP
       if (!getRejectionReason(droppedFile)) {
         void upload(droppedFile);
       }
+    });
+
+    useEffect(() => {
+      start();
     }, []);
 
     const onFilePicked = (event: React.ChangeEvent<HTMLInputElement>) => {

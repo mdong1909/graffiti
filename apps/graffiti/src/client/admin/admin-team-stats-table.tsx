@@ -2,7 +2,7 @@ import { currentMonthlyPeriod } from "@graffiti/shared/monthly-period.ts";
 import { Skeleton, Text, Table } from "@mantine/core";
 import { CaretDownIcon, CaretUpDownIcon, CaretUpIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
-import { Suspense, useMemo } from "react";
+import { Suspense } from "react";
 import { useListView, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 
@@ -135,7 +135,7 @@ const StatsDataTable = ({
 
     // Use the functional updater so we merge onto the latest params. Reading the
     // captured `searchParams` here would drop filters (e.g. period) that changed
-    // after this handler was memoised into the column definitions.
+    // after this handler was created.
     void setSearchParams((previous) => {
       const next = new URLSearchParams(previous);
 
@@ -147,93 +147,87 @@ const StatsDataTable = ({
     });
   };
 
-  const columns = useMemo(() => {
-    const divisor = getPeriodDivisor(period);
+  const divisor = getPeriodDivisor(period);
 
-    const formatPerDay = (used: number) => {
-      const perDay = divisor > 0 ? used / divisor : 0;
-      const rounded = Math.round(perDay * 10) / 10;
+  const formatPerDay = (used: number) => {
+    const perDay = divisor > 0 ? used / divisor : 0;
+    const rounded = Math.round(perDay * 10) / 10;
 
-      return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
-    };
+    return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+  };
 
-    const renderUsageCell = (used: number) => {
-      if (displayMode === "averages") {
-        return formatPerDay(used);
-      }
+  const renderUsageCell = (used: number) => {
+    if (displayMode === "averages") {
+      return formatPerDay(used);
+    }
 
-      return <span>{used}</span>;
-    };
+    return <span>{used}</span>;
+  };
 
-    const sortableHeader = (label: string, column: OrderByColumn) => (
-      <button type="button" className={classes.sortHeader} onClick={() => handleColumnSort(column)}>
-        {label}
-        {orderByColumn === column ? (
-          orderByDirection === "asc" ? (
-            <CaretUpIcon size={16} className={classes.sortIcon} />
-          ) : (
-            <CaretDownIcon size={16} className={classes.sortIcon} />
-          )
+  const sortableHeader = (label: string, column: OrderByColumn) => (
+    <button type="button" className={classes.sortHeader} onClick={() => handleColumnSort(column)}>
+      {label}
+      {orderByColumn === column ? (
+        orderByDirection === "asc" ? (
+          <CaretUpIcon size={16} className={classes.sortIcon} />
         ) : (
-          <CaretUpDownIcon size={16} className={classes.sortIcon} />
-        )}
-      </button>
-    );
+          <CaretDownIcon size={16} className={classes.sortIcon} />
+        )
+      ) : (
+        <CaretUpDownIcon size={16} className={classes.sortIcon} />
+      )}
+    </button>
+  );
 
-    return [
-      {
-        header: "Team",
-        accessorKey: "teamName",
-        cell: ({ row }) => (
-          <Link href={`/admin/teams/${row.original.teamId}`} className={classes.link}>
-            {row.original.teamName}
-          </Link>
-        ),
-      },
-      {
-        header: "Period",
-        accessorKey: "period",
-        cell: ({ row }) => (
-          <Text span size="sm">
-            {row.original.period}
-          </Text>
-        ),
-      },
-      {
-        header: () => sortableHeader("Documents", "documentCount"),
-        accessorKey: "documentCount",
-        cell: ({ row }) => renderUsageCell(row.original.documentCount),
-      },
-      {
-        header: () => sortableHeader("Emails", "emailCount"),
-        accessorKey: "emailCount",
-        cell: ({ row }) => renderUsageCell(row.original.emailCount),
-      },
-      {
-        header: () => sortableHeader("API", "apiCount"),
-        accessorKey: "apiCount",
-        cell: ({ row }) => renderUsageCell(row.original.apiCount),
-      },
-      {
-        header: () => sortableHeader("Reports", "emailReports"),
-        accessorKey: "emailReports",
-        cell: ({ row }) => row.original.emailReports,
-      },
-      {
-        header: () => sortableHeader("Total", "totalCount"),
-        accessorKey: "totalCount",
-        cell: ({ row }) => (
-          <Text span fw={500} inherit>
-            {row.original.totalCount}
-          </Text>
-        ),
-      },
-    ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
-    // `searchParams` must be a dependency: `handleColumnSort` closes over `setSearchParams`,
-    // whose functional updater is bound to the `searchParams` captured at creation time.
-    // Without this, changing a filter (e.g. query) wouldn't refresh the memoised handler,
-    // and sorting would merge onto stale params and drop the active filter.
-  }, [orderByColumn, orderByDirection, period, displayMode, searchParams]);
+  const columns = [
+    {
+      header: "Team",
+      accessorKey: "teamName",
+      cell: ({ row }) => (
+        <Link href={`/admin/teams/${row.original.teamId}`} className={classes.link}>
+          {row.original.teamName}
+        </Link>
+      ),
+    },
+    {
+      header: "Period",
+      accessorKey: "period",
+      cell: ({ row }) => (
+        <Text span size="sm">
+          {row.original.period}
+        </Text>
+      ),
+    },
+    {
+      header: () => sortableHeader("Documents", "documentCount"),
+      accessorKey: "documentCount",
+      cell: ({ row }) => renderUsageCell(row.original.documentCount),
+    },
+    {
+      header: () => sortableHeader("Emails", "emailCount"),
+      accessorKey: "emailCount",
+      cell: ({ row }) => renderUsageCell(row.original.emailCount),
+    },
+    {
+      header: () => sortableHeader("API", "apiCount"),
+      accessorKey: "apiCount",
+      cell: ({ row }) => renderUsageCell(row.original.apiCount),
+    },
+    {
+      header: () => sortableHeader("Reports", "emailReports"),
+      accessorKey: "emailReports",
+      cell: ({ row }) => row.original.emailReports,
+    },
+    {
+      header: () => sortableHeader("Total", "totalCount"),
+      accessorKey: "totalCount",
+      cell: ({ row }) => (
+        <Text span fw={500} inherit>
+          {row.original.totalCount}
+        </Text>
+      ),
+    },
+  ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
 
   return (
     <div>

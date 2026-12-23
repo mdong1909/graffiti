@@ -22,15 +22,7 @@ import type { TSetEnvelopeRecipientsRequest } from "@graffiti/shared/types/envel
 import type { TUpdateEnvelopeItemsRequest } from "@graffiti/shared/types/envelope/update-envelope-items.ts";
 import type { TUpdateEnvelopeRequest } from "@graffiti/shared/types/envelope/update-envelope.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { createContext, useContext, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type React from "react";
 
 export type EnvelopeEditorStep = "upload" | "addFields" | "preview";
@@ -196,17 +188,17 @@ export const EnvelopeEditorProvider = ({
   const envelopeStoreRef = useRef(initialEnvelope);
   const envelopeStoreSubscribersRef = useRef(new Set<() => void>());
 
-  const subscribeToEnvelopeStore = useCallback((onStoreChange: () => void) => {
+  const subscribeToEnvelopeStore = (onStoreChange: () => void) => {
     envelopeStoreSubscribersRef.current.add(onStoreChange);
 
     return () => {
       envelopeStoreSubscribersRef.current.delete(onStoreChange);
     };
-  }, []);
+  };
 
-  const getEnvelope = useCallback(() => envelopeStoreRef.current, []);
+  const getEnvelope = () => envelopeStoreRef.current;
 
-  const setEnvelope = useCallback((action: React.SetStateAction<TEditorEnvelope>) => {
+  const setEnvelope = (action: React.SetStateAction<TEditorEnvelope>) => {
     const next = typeof action === "function" ? action(envelopeStoreRef.current) : action;
 
     envelopeStoreRef.current = next;
@@ -214,7 +206,7 @@ export const EnvelopeEditorProvider = ({
     for (const onStoreChange of envelopeStoreSubscribersRef.current) {
       onStoreChange();
     }
-  }, []);
+  };
 
   const envelope = useSyncExternalStore(subscribeToEnvelopeStore, getEnvelope, getEnvelope);
 
@@ -290,13 +282,13 @@ export const EnvelopeEditorProvider = ({
     }
   };
 
-  const registerPendingMutation = useCallback((promise: Promise<unknown>) => {
+  const registerPendingMutation = (promise: Promise<unknown>) => {
     pendingMutationsRef.current.add(promise);
 
     void promise.finally(() => {
       pendingMutationsRef.current.delete(promise);
     });
-  }, []);
+  };
 
   const editorFields = useEditorFields({
     envelope,
@@ -554,11 +546,8 @@ export const EnvelopeEditorProvider = ({
     updateEnvelopeDebounced(envelopeUpdates);
   };
 
-  const getRecipientColorKey = useCallback(
-    (recipientId: number) =>
-      getRecipientColor(envelope.recipients.findIndex((r) => r.id === recipientId)),
-    [envelope.recipients],
-  );
+  const getRecipientColorKey = (recipientId: number) =>
+    getRecipientColor(envelope.recipients.findIndex((r) => r.id === recipientId));
 
   /**
    * Fetch and sync the envelope back into the editor.
@@ -587,21 +576,12 @@ export const EnvelopeEditorProvider = ({
     setEnvelope((prev) => ({ ...prev, ...localEnvelope }));
   };
 
-  const isAutosaving = useMemo(() => {
-    return (
-      isFieldsMutationPending ||
-      isContentsMutationPending ||
-      isRecipientsMutationPending ||
-      isEnvelopeMutationPending ||
-      isEnvelopeItemsMutationPending
-    );
-  }, [
-    isFieldsMutationPending,
-    isContentsMutationPending,
-    isRecipientsMutationPending,
-    isEnvelopeMutationPending,
-    isEnvelopeItemsMutationPending,
-  ]);
+  const isAutosaving =
+    isFieldsMutationPending ||
+    isContentsMutationPending ||
+    isRecipientsMutationPending ||
+    isEnvelopeMutationPending ||
+    isEnvelopeItemsMutationPending;
 
   const navigateToStep = (step: EnvelopeEditorStep) => {
     onStepChange(step === "upload" ? null : step);

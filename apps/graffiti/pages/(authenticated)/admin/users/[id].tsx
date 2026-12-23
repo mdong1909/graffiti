@@ -73,7 +73,7 @@ const UserPageContent = ({ userId, mode }: { userId: number; mode: FatePageMode 
           },
         }}
         primaryButton={
-          <Button component={Link} href={`/admin/users`}>
+          <Button component={Link} href="/admin/users">
             Go back
           </Button>
         }

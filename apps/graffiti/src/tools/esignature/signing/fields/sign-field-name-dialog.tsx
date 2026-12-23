@@ -26,7 +26,7 @@ export const SignFieldNameDialog = createCallable<SignFieldNameDialogProps, stri
 
     return (
       <Dialog
-        opened={true}
+        opened
         onClose={() => call.end(null)}
         icon={UserIcon}
         title="Enter Name"

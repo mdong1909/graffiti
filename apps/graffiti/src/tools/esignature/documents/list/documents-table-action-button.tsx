@@ -80,13 +80,13 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
       ),
     )
     .with({ isRecipient: true, isPending: true, isSigned: false, isExpired: true }, () => (
-      <Button className={classes.actionButton} disabled={true}>
+      <Button className={classes.actionButton} disabled>
         <HourglassSimpleLowIcon size={16} className={classes.buttonIcon} />
         Expired
       </Button>
     ))
     .with({ isRecipient: true, isPending: true, isSigned: false }, () => (
-      <Button className={classes.actionButton} component={"a"} href={`/sign/${recipient?.token}`}>
+      <Button className={classes.actionButton} component="a" href={`/sign/${recipient?.token}`}>
         {match(role)
           .with(RecipientRole.SIGNER, () => (
             <>
@@ -109,7 +109,7 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
       </Button>
     ))
     .with({ isPending: true, isSigned: true }, () => (
-      <Button className={classes.actionButton} disabled={true}>
+      <Button className={classes.actionButton} disabled>
         <EyeIcon size={16} className={classes.buttonIcon} />
         View
       </Button>
@@ -127,5 +127,5 @@ export const DocumentsTableActionButton = ({ row }: DocumentsTableActionButtonPr
         }
       />
     ))
-    .otherwise(() => <div></div>);
+    .otherwise(() => <div />);
 };

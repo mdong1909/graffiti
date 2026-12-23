@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Collapse, TextInput } from "@mantine/core";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import { clsx } from "clsx";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useId, useState } from "react";
 import { useForm, useWatch, Controller } from "react-hook-form";
 import { z } from "zod";
 
@@ -60,19 +60,15 @@ export const EditorFieldAdvancedForm = ({
   // Open by default if a value is set so the user can see it.
   const [isOpen, setIsOpen] = useState(Boolean(value.externalId || value.groupId));
 
-  const ZEditorFieldAdvancedFormSchema = useMemo(
-    () =>
-      z.object({
-        groupId: z
-          .string()
-          .max(FIELD_GROUP_ID_MAX_LENGTH)
-          .refine((groupId) => !conflictingGroupIds.includes(groupId), {
-            message: "This group ID is used by fields of a different type or recipient",
-          }),
-        externalId: z.string().max(FIELD_EXTERNAL_ID_MAX_LENGTH),
+  const ZEditorFieldAdvancedFormSchema = z.object({
+    groupId: z
+      .string()
+      .max(FIELD_GROUP_ID_MAX_LENGTH)
+      .refine((groupId) => !conflictingGroupIds.includes(groupId), {
+        message: "This group ID is used by fields of a different type or recipient",
       }),
-    [conflictingGroupIds],
-  );
+    externalId: z.string().max(FIELD_EXTERNAL_ID_MAX_LENGTH),
+  });
 
   type TEditorFieldAdvancedFormSchema = z.infer<typeof ZEditorFieldAdvancedFormSchema>;
 
@@ -95,9 +91,9 @@ export const EditorFieldAdvancedForm = ({
     if (form.getValues("groupId") !== (value.groupId ?? "")) {
       form.setValue("groupId", value.groupId ?? "");
     }
-  }, [value.groupId]);
+  }, [form, value.groupId]);
 
-  useEffect(() => {
+  const emitChange = useEffectEvent(() => {
     const validatedFormValues = ZEditorFieldAdvancedFormSchema.safeParse(formValues);
 
     if (!validatedFormValues.success) {
@@ -108,6 +104,10 @@ export const EditorFieldAdvancedForm = ({
       groupId: validatedFormValues.data.groupId.trim() || null,
       externalId: validatedFormValues.data.externalId.trim() || null,
     });
+  });
+
+  useEffect(() => {
+    emitChange();
   }, [formValues]);
 
   return (

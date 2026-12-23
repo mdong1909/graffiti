@@ -23,7 +23,7 @@ import type { SigningItem } from "@graffiti/shared/utils/signing-items.ts";
 import { clsx } from "clsx";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { match } from "ts-pattern";
 
 import { EnvelopeRecipientFieldTooltip } from "~/tools/esignature/viewer/envelope-recipient-field-tooltip";
@@ -655,7 +655,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
   /**
    * Render fields when they are changed or inserted.
    */
-  useEffect(() => {
+  const drawFields = useEffectEvent(() => {
     if (!pageLayer.current || !stage.current) {
       return;
     }
@@ -663,6 +663,10 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     renderFields();
 
     pageLayer.current.batchDraw();
+  });
+
+  useEffect(() => {
+    drawFields();
   }, [localPageFields, showPendingFieldTooltip, pendingFieldIds]);
 
   /**
@@ -684,12 +688,12 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     }
 
     pageLayer.current.batchDraw();
-  }, [signingFieldIds, groupHighlightLevels, localPageFields]);
+  }, [signingFieldIds, groupHighlightLevels, localPageFields, pageLayer]);
 
   /**
    * Rerender the whole page if the selected assistant recipient changes.
    */
-  useEffect(() => {
+  const redrawPage = useEffectEvent(() => {
     if (!pageLayer.current || !stage.current) {
       return;
     }
@@ -702,6 +706,10 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     renderFields();
 
     pageLayer.current.batchDraw();
+  });
+
+  useEffect(() => {
+    redrawPage();
   }, [selectedAssistantRecipient]);
 
   if (!currentEnvelopeItem) {
@@ -719,7 +727,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
             key={nextPendingSigningItem.primaryField.id}
             field={nextPendingSigningItem.primaryField}
             color="warning"
-            open={true}
+            open
             // A grouped field shows its group bar above it, so the tooltip goes below.
             side={nextPendingSigningItem.groupId ? "bottom" : "top"}
           >
@@ -732,7 +740,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
           key={`failed-${failedField.id}`}
           field={failedField}
           color="warning"
-          open={true}
+          open
         >
           <span role="alert">An error occurred while signing the field.</span>
         </EnvelopeFieldToolTip>
@@ -757,13 +765,13 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
         <EnvelopeRecipientFieldTooltip
           key={field.id}
           field={field}
-          showFieldStatus={true}
-          showRecipientTooltip={true}
+          showFieldStatus
+          showRecipientTooltip
         />
       ))}
 
       {/* The element Konva will inject it's canvas into. */}
-      <div className={clsx("konva-container", classes.konvaContainer)} ref={konvaContainer}></div>
+      <div className={clsx("konva-container", classes.konvaContainer)} ref={konvaContainer} />
     </>
   );
 };

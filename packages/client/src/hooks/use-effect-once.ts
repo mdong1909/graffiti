@@ -1,5 +1,5 @@
 import type { EffectCallback } from "react";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 
 /**
  * Dangerously runs an effect "once" by ignoring the depedencies of a given effect.
@@ -10,5 +10,7 @@ import { useEffect } from "react";
  * call in a memo guard, which fails with "Rendered fewer hooks than expected".
  */
 export const useEffectOnce = (callback: EffectCallback) => {
-  return useEffect(callback, []);
+  const run = useEffectEvent(callback);
+
+  useEffect(() => run(), []);
 };

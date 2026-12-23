@@ -26,7 +26,7 @@ import type { PercentageBox } from "@graffiti/shared/utils/geometry.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
-import { useEffect, useMemo } from "react";
+import { useEffect, useEffectEvent, useMemo } from "react";
 
 import { useCurrentEnvelopeEditor } from "~/tools/esignature/editor/envelope-editor-provider";
 import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
@@ -272,7 +272,7 @@ export const useEnvelopeCanvasContentsLayer = ({
   };
 
   // A failed image keeps its placeholder so the author can re-upload.
-  useEffect(() => {
+  const reconcile = useEffectEvent(() => {
     const layer = pageLayer.current;
 
     if (!layer || !stage.current) {
@@ -314,6 +314,10 @@ export const useEnvelopeCanvasContentsLayer = ({
     selection.refreshTransformer();
 
     layer.batchDraw();
+  });
+
+  useEffect(() => {
+    reconcile();
   }, [
     localPageContents,
     selectedGroups,
@@ -323,19 +327,25 @@ export const useEnvelopeCanvasContentsLayer = ({
     contentImages.images,
   ]);
 
+  const { bringContentToFront } = editorContents;
+
   // So the content being worked on is never hidden behind another.
   useEffect(() => {
     if (isEditable && selectedGroups.length === 1) {
-      editorContents.bringContentToFront(selectedGroups[0].id());
+      bringContentToFront(selectedGroups[0].id());
     }
-  }, [isEditable, selectedGroups]);
+  }, [isEditable, selectedGroups, bringContentToFront]);
 
-  useEffect(() => {
+  const clearWhenInert = useEffectEvent(() => {
     if (!isEditable && (selectedGroups.length > 0 || pending.pendingCreation)) {
       pending.clearPending();
       selection.clear();
       pageLayer.current?.batchDraw();
     }
+  });
+
+  useEffect(() => {
+    clearWhenInert();
   }, [isEditable, selectedGroups, pending.pendingCreation]);
 
   const getSelectedContents = () =>

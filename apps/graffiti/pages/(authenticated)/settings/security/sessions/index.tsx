@@ -6,7 +6,7 @@ import { Section } from "@graffiti/ui/Section";
 import { Sections } from "@graffiti/ui/Sections";
 import { Button, Group, Table } from "@mantine/core";
 import { DateTime } from "luxon";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { UAParser } from "ua-parser-js";
 
 import { useSession } from "~/client/auth/session";
@@ -46,57 +46,55 @@ export default function SettingsSecuritySessions() {
 
   const results = data ?? [];
 
-  const columns = useMemo(() => {
-    return [
-      {
-        header: "Device",
-        accessorKey: "userAgent",
-        cell: ({ row }) => {
-          const userAgent = row.original.userAgent || "";
-          parser.setUA(userAgent);
+  const columns = [
+    {
+      header: "Device",
+      accessorKey: "userAgent",
+      cell: ({ row }) => {
+        const userAgent = row.original.userAgent || "";
+        parser.setUA(userAgent);
 
-          const result = parser.getResult();
-          const browser = result.browser.name || "Unknown";
-          const os = result.os.name || "Unknown";
-          const isCurrentSession = row.original.id === String(session?.id);
+        const result = parser.getResult();
+        const browser = result.browser.name || "Unknown";
+        const os = result.os.name || "Unknown";
+        const isCurrentSession = row.original.id === String(session?.id);
 
-          return (
-            <Group gap="xs">
-              <span>
-                {browser} ({os})
-              </span>
-              {isCurrentSession && <Badge tone="positive">Current</Badge>}
-            </Group>
-          );
-        },
+        return (
+          <Group gap="xs">
+            <span>
+              {browser} ({os})
+            </span>
+            {isCurrentSession && <Badge tone="positive">Current</Badge>}
+          </Group>
+        );
       },
-      {
-        header: "IP Address",
-        accessorKey: "ipAddress",
-        cell: ({ row }) => row.original.ipAddress || "Unknown",
-      },
-      {
-        header: "Last Active",
-        accessorKey: "updatedAt",
-        cell: ({ row }) => DateTime.fromJSDate(new Date(row.original.updatedAt)).toRelative(),
-      },
-      {
-        header: "Created",
-        accessorKey: "createdAt",
-        cell: ({ row }) => DateTime.fromJSDate(new Date(row.original.createdAt)).toRelative(),
-      },
-      {
-        id: "actions",
-        cell: ({ row }) => (
-          <SessionRevokeButton
-            sessionToken={row.original.token}
-            isCurrentSession={row.original.id === String(session?.id)}
-            onSuccess={refetch}
-          />
-        ),
-      },
-    ] satisfies Array<DataTableColumnDef<ActiveSession>>;
-  }, []);
+    },
+    {
+      header: "IP Address",
+      accessorKey: "ipAddress",
+      cell: ({ row }) => row.original.ipAddress || "Unknown",
+    },
+    {
+      header: "Last Active",
+      accessorKey: "updatedAt",
+      cell: ({ row }) => DateTime.fromJSDate(new Date(row.original.updatedAt)).toRelative(),
+    },
+    {
+      header: "Created",
+      accessorKey: "createdAt",
+      cell: ({ row }) => DateTime.fromJSDate(new Date(row.original.createdAt)).toRelative(),
+    },
+    {
+      id: "actions",
+      cell: ({ row }) => (
+        <SessionRevokeButton
+          sessionToken={row.original.token}
+          isCurrentSession={row.original.id === String(session?.id)}
+          onSuccess={refetch}
+        />
+      ),
+    },
+  ] satisfies Array<DataTableColumnDef<ActiveSession>>;
 
   return (
     <div>

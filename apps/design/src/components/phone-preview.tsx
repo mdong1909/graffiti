@@ -6,6 +6,7 @@ import classes from "./phone-preview.module.css";
  */
 export const PhonePreview = ({ href, title }: { href: string; title: string }) => (
   <div className={classes.stage}>
+    {/* oxlint-disable-next-line react/iframe-missing-sandbox -- The frame shows this app's own page, which needs its scripts and origin. */}
     <iframe className={classes.phone} src={`${href}?view=bare`} title={`${title} on a phone`} />
   </div>
 );

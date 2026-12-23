@@ -5,7 +5,6 @@ import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { useRouter } from "@void/react";
 import { DateTime } from "luxon";
 import type { DateTimeFormatOptions } from "luxon";
-import { useMemo } from "react";
 import { useListView, useView, useViews } from "react-fate";
 import { UAParser } from "ua-parser-js";
 import { usePageRequest } from "void-fate/react";
@@ -72,66 +71,64 @@ export const SettingsSecurityActivityTable = ({ mode }: SettingsSecurityActivity
     totalPages: logsPage?.totalPages ?? 1,
   };
 
-  const columns = useMemo(() => {
-    const parser = new UAParser();
+  const parser = new UAParser();
 
-    return [
-      {
-        header: "Date",
-        accessorKey: "createdAt",
-        // The server does not know the browser's time zone, so the date waits for hydration.
-        cell: ({ row }) => (isMounted ? formatDate(row.original.createdAt, dateFormat) : null),
+  const columns = [
+    {
+      header: "Date",
+      accessorKey: "createdAt",
+      // The server does not know the browser's time zone, so the date waits for hydration.
+      cell: ({ row }) => (isMounted ? formatDate(row.original.createdAt, dateFormat) : null),
+    },
+    {
+      header: "Device",
+      cell: ({ row }) => {
+        if (!row.original.userAgent) {
+          return "N/A";
+        }
+
+        parser.setUA(row.original.userAgent);
+
+        const result = parser.getResult();
+
+        let output = result.os.name;
+
+        if (!output) {
+          return "N/A";
+        }
+
+        if (result.os.version) {
+          output += ` (${result.os.version})`;
+        }
+
+        return output;
       },
-      {
-        header: "Device",
-        cell: ({ row }) => {
-          if (!row.original.userAgent) {
-            return "N/A";
-          }
+    },
+    {
+      header: "Browser",
+      cell: ({ row }) => {
+        if (!row.original.userAgent) {
+          return "N/A";
+        }
 
-          parser.setUA(row.original.userAgent);
+        parser.setUA(row.original.userAgent);
 
-          const result = parser.getResult();
+        const result = parser.getResult();
 
-          let output = result.os.name;
-
-          if (!output) {
-            return "N/A";
-          }
-
-          if (result.os.version) {
-            output += ` (${result.os.version})`;
-          }
-
-          return output;
-        },
+        return result.browser.name ?? "N/A";
       },
-      {
-        header: "Browser",
-        cell: ({ row }) => {
-          if (!row.original.userAgent) {
-            return "N/A";
-          }
-
-          parser.setUA(row.original.userAgent);
-
-          const result = parser.getResult();
-
-          return result.browser.name ?? "N/A";
-        },
-      },
-      {
-        header: "IP Address",
-        accessorKey: "ipAddress",
-        cell: ({ row }) => row.original.ipAddress ?? "N/A",
-      },
-      {
-        header: "Action",
-        accessorKey: "type",
-        cell: ({ row }) => USER_SECURITY_AUDIT_LOG_MAP[row.original.type],
-      },
-    ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
-  }, [isMounted]);
+    },
+    {
+      header: "IP Address",
+      accessorKey: "ipAddress",
+      cell: ({ row }) => row.original.ipAddress ?? "N/A",
+    },
+    {
+      header: "Action",
+      accessorKey: "type",
+      cell: ({ row }) => USER_SECURITY_AUDIT_LOG_MAP[row.original.type],
+    },
+  ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
 
   return (
     <DataTable

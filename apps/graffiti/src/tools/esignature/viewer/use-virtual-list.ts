@@ -304,47 +304,44 @@ export const useVirtualList = (options: VirtualListOptions): VirtualListResult =
    * Imperatively scroll the scroll container so that the item at the given
    * index is at the top of the viewport.
    */
-  const scrollToItem = useCallback(
-    (index: number) => {
-      if (index < 0 || index >= itemCount) {
+  const scrollToItem = (index: number) => {
+    if (index < 0 || index >= itemCount) {
+      return;
+    }
+
+    const itemOffset = offsets[index] ?? 0;
+
+    if (scrollRef === "window") {
+      const contentEl = contentRef?.current;
+      const contentTop = contentEl ? contentEl.getBoundingClientRect().top + window.scrollY : 0;
+
+      window.scrollTo({
+        top: contentTop + itemOffset,
+        behavior: "smooth",
+      });
+    } else {
+      const scrollEl = scrollRef.current;
+
+      if (!scrollEl) {
         return;
       }
 
-      const itemOffset = offsets[index] ?? 0;
+      // Recalculate content offset to get the most up-to-date value.
+      const contentEl = contentRef?.current;
+      let contentOffset = 0;
 
-      if (scrollRef === "window") {
-        const contentEl = contentRef?.current;
-        const contentTop = contentEl ? contentEl.getBoundingClientRect().top + window.scrollY : 0;
-
-        window.scrollTo({
-          top: contentTop + itemOffset,
-          behavior: "smooth",
-        });
-      } else {
-        const scrollEl = scrollRef.current;
-
-        if (!scrollEl) {
-          return;
-        }
-
-        // Recalculate content offset to get the most up-to-date value.
-        const contentEl = contentRef?.current;
-        let contentOffset = 0;
-
-        if (contentEl) {
-          const scrollRect = scrollEl.getBoundingClientRect();
-          const contentRect = contentEl.getBoundingClientRect();
-          contentOffset = contentRect.top - scrollRect.top + scrollEl.scrollTop;
-        }
-
-        scrollEl.scrollTo({
-          top: contentOffset + itemOffset,
-          behavior: "smooth",
-        });
+      if (contentEl) {
+        const scrollRect = scrollEl.getBoundingClientRect();
+        const contentRect = contentEl.getBoundingClientRect();
+        contentOffset = contentRect.top - scrollRect.top + scrollEl.scrollTop;
       }
-    },
-    [scrollRef, contentRef, offsets, itemCount],
-  );
+
+      scrollEl.scrollTo({
+        top: contentOffset + itemOffset,
+        behavior: "smooth",
+      });
+    }
+  };
 
   return {
     virtualItems,

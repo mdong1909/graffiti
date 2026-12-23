@@ -5,7 +5,7 @@ import {
 } from "@graffiti/shared/types/field-meta.ts";
 import type { TNameFieldMeta as NameFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { useForm, useWatch, FormProvider } from "react-hook-form";
 import type { z } from "zod";
 
@@ -49,12 +49,14 @@ export const EditorFieldNameForm = ({
     control,
   });
 
+  const emitChange = useEffectEvent(onValueChange);
+
   // Dupecode/Inefficient: Done because native isValid won't work for our usecase.
   useEffect(() => {
     const validatedFormValues = ZNameFieldFormSchema.safeParse(formValues);
 
     if (validatedFormValues.success) {
-      onValueChange({
+      emitChange({
         type: "name",
         ...validatedFormValues.data,
       });

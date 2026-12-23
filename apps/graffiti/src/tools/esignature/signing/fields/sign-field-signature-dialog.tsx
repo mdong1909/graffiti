@@ -33,7 +33,7 @@ export const SignFieldSignatureDialog = createCallable<
 
     return (
       <Dialog
-        opened={true}
+        opened
         onClose={() => call.end(null)}
         size="md"
         icon={SignatureIcon}

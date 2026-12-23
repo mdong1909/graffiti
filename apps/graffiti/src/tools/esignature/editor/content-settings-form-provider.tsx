@@ -11,7 +11,7 @@ import {
   ZContentTextMetaSchema,
 } from "@graffiti/shared/types/envelope-content-meta.ts";
 import type { TEnvelopeContentMeta } from "@graffiti/shared/types/envelope-content-meta.ts";
-import { createContext, useContext, useLayoutEffect, useState } from "react";
+import { createContext, useContext, useEffectEvent, useLayoutEffect, useState } from "react";
 import { FormProvider, useForm, useFormContext } from "react-hook-form";
 import type { FieldValues } from "react-hook-form";
 import { match } from "ts-pattern";
@@ -59,10 +59,20 @@ export const ContentSettingsFormProvider = ({
   // hidden native select has no options yet), surfacing as a spurious validation error.
   const [readyFormId, setReadyFormId] = useState<string | null>(null);
 
+  const resetToContent = useEffectEvent(() => form.reset(config.defaultValues));
+
+  const patchContent = useEffectEvent((contentFormId: string, values: FieldValues) => {
+    const parsed = config.schema.safeParse(values);
+
+    if (parsed.success) {
+      editorContents.patchContentMeta(contentFormId, parsed.data);
+    }
+  });
+
   // Reset before subscribing so the reset is not observed as an edit. A layout
   // effect so the fields beneath never paint the previous content's values.
   useLayoutEffect(() => {
-    form.reset(config.defaultValues);
+    resetToContent();
     setReadyFormId(formId);
 
     if (!formId) {
@@ -70,19 +80,10 @@ export const ContentSettingsFormProvider = ({
     }
 
     // oxlint-disable-next-line react/incompatible-library -- react-hook-form's watch callback is a plain subscription; nothing it returns is read during render.
-    const subscription = form.watch((values) => {
-      const parsed = config.schema.safeParse(values);
-
-      if (!parsed.success) {
-        return;
-      }
-
-      editorContents.patchContentMeta(formId, parsed.data);
-    });
+    const subscription = form.watch((values) => patchContent(formId, values));
 
     return () => subscription.unsubscribe();
-    // Only the selected content matters; its config is derived from it.
-  }, [form, formId, editorContents.patchContentMeta]);
+  }, [form, formId]);
 
   const isReady = formId !== null && formId === readyFormId;
 

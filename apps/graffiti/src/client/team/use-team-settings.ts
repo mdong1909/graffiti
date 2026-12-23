@@ -1,5 +1,4 @@
 import type { TUpdateTeamSettingsRequest } from "@graffiti/shared/types/team/update-team-settings.types.ts";
-import { useMemo } from "react";
 import { useFateClient, useView } from "react-fate";
 import type { FatePageMode } from "void-fate/react";
 import { usePageRequest } from "void-fate/react";
@@ -16,10 +15,7 @@ export const useTeamSettings = (mode: FatePageMode) => {
   const team = useView(TeamSettingsView, teamRef);
   const teamSettings = team?.teamSettings;
 
-  return useMemo(
-    () => (teamSettings === undefined ? null : readTeamSettings(teamSettings)),
-    [teamSettings],
-  );
+  return teamSettings === undefined ? null : readTeamSettings(teamSettings);
 };
 
 /**

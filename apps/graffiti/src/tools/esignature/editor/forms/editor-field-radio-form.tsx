@@ -1,7 +1,7 @@
 import { DEFAULT_FIELD_FONT_SIZE, ZRadioFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import type { TRadioFieldMeta as RadioFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import { Checkbox, Group, Select, TextInput } from "@mantine/core";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { useForm, useWatch, Controller, FormProvider } from "react-hook-form";
 import type { z } from "zod";
 
@@ -97,11 +97,13 @@ export const EditorFieldRadioForm = ({
     form.setValue("values", newValues);
   };
 
+  const emitChange = useEffectEvent(onValueChange);
+
   useEffect(() => {
     const validatedFormValues = ZRadioFieldFormSchema.safeParse(formValues);
 
     if (validatedFormValues.success) {
-      onValueChange({
+      emitChange({
         type: "radio",
         ...validatedFormValues.data,
       });

@@ -1,6 +1,6 @@
 import { isBase64Image, SIGNATURE_CANVAS_DPI } from "@graffiti/shared/constants/signatures.ts";
 import { clsx } from "clsx";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
 import classes from "./signature-pad.module.css";
 
@@ -18,7 +18,7 @@ export const SignatureRender = ({ className, value }: SignatureRenderProps) => {
   const $el = useRef<HTMLCanvasElement>(null);
   const $imageData = useRef<ImageData | null>(null);
 
-  const renderTypedSignature = () => {
+  const renderTypedSignature = useEffectEvent(() => {
     if (!$el.current) {
       return;
     }
@@ -65,9 +65,9 @@ export const SignatureRender = ({ className, value }: SignatureRenderProps) => {
     // Set final font and render text
     ctx.font = `${fontSize}px ${SIGNATURE_FONT_FAMILY}`;
     ctx.fillText(value, canvasWidth / 2, canvasHeight / 2);
-  };
+  });
 
-  const renderImageSignature = () => {
+  const renderImageSignature = useEffectEvent(() => {
     if (!$el.current || typeof value !== "string") {
       return;
     }
@@ -102,7 +102,7 @@ export const SignatureRender = ({ className, value }: SignatureRenderProps) => {
     };
 
     img.src = value;
-  };
+  });
 
   useEffect(() => {
     if ($el.current) {

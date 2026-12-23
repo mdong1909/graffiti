@@ -183,7 +183,7 @@ export const EditorGenericRequiredField = ({
     if (readOnly) {
       setValue("required", false);
     }
-  }, [readOnly]);
+  }, [readOnly, setValue]);
 
   return (
     <Controller
@@ -222,7 +222,7 @@ export const EditorGenericReadOnlyField = ({
     if (required) {
       setValue("readOnly", false);
     }
-  }, [required]);
+  }, [required, setValue]);
 
   return (
     <Controller

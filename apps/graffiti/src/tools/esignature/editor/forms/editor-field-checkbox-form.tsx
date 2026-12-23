@@ -8,7 +8,7 @@ import { DEFAULT_FIELD_FONT_SIZE, ZCheckboxFieldMeta } from "@graffiti/shared/ty
 import type { TCheckboxFieldMeta as CheckboxFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import { Notice } from "@graffiti/ui/Notice";
 import { Box, Checkbox, Group, Select, TextInput } from "@mantine/core";
-import { useEffect, useMemo } from "react";
+import { useEffect, useEffectEvent, useMemo } from "react";
 import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
@@ -77,18 +77,22 @@ export const EditorFieldCheckboxForm = ({
   const { editorFields } = useCurrentEnvelopeEditor();
   const { selectedField, localFields } = editorFields;
 
-  const siblingValues = selectedField?.groupId
-    ? localFields.flatMap((field) => {
-        const isSibling =
-          field.formId !== selectedField.formId &&
-          field.groupId === selectedField.groupId &&
-          field.recipientId === selectedField.recipientId;
+  const siblingValues = useMemo(() => {
+    if (!selectedField?.groupId) {
+      return [];
+    }
 
-        return isSibling && field.fieldMeta?.type === "checkbox"
-          ? (field.fieldMeta.values ?? [])
-          : [];
-      })
-    : [];
+    return localFields.flatMap((field) => {
+      const isSibling =
+        field.formId !== selectedField.formId &&
+        field.groupId === selectedField.groupId &&
+        field.recipientId === selectedField.recipientId;
+
+      return isSibling && field.fieldMeta?.type === "checkbox"
+        ? (field.fieldMeta.values ?? [])
+        : [];
+    });
+  }, [localFields, selectedField]);
 
   const form = useForm<TCheckboxFieldFormSchema>({
     resolver: zodFormResolver<TCheckboxFieldFormSchema>(ZCheckboxFieldFormSchema),
@@ -138,14 +142,18 @@ export const EditorFieldCheckboxForm = ({
     form.setValue("values", newValues);
   };
 
+  const emitChange = useEffectEvent((values: TCheckboxFieldFormSchema) =>
+    onValueChange({
+      ...value,
+      ...values,
+    }),
+  );
+
   useEffect(() => {
     const validatedFormValues = ZCheckboxFieldFormSchema.safeParse(formValues);
 
     if (validatedFormValues.success) {
-      onValueChange({
-        ...value,
-        ...validatedFormValues.data,
-      });
+      emitChange(validatedFormValues.data);
     }
   }, [formValues]);
 

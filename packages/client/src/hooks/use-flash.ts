@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * A state that turns on for a moment, for a button that says how its action went ("Saved",
@@ -17,14 +17,14 @@ export const useFlash = (duration = 2000) => {
     [],
   );
 
-  const flash = useCallback(() => {
+  const flash = () => {
     if (timer.current) {
       clearTimeout(timer.current);
     }
 
     setIsOn(true);
     timer.current = setTimeout(() => setIsOn(false), duration);
-  }, [duration]);
+  };
 
   return { isOn, flash };
 };

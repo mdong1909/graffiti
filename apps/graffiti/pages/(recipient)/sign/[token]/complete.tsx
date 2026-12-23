@@ -4,7 +4,7 @@ import { Notice } from "@graffiti/ui/Notice";
 import { Button } from "@mantine/core";
 import { CheckCircleIcon, ClockIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
 import { Link, useRouter } from "@void/react";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { match } from "ts-pattern";
 
 import { useOptionalSession } from "~/client/auth/session";
@@ -48,10 +48,14 @@ const CompletedSigning = (props: AllowedProps) => {
   const isSealedSinceLoad = signingStatus === "COMPLETED" && !isDocumentCompleted(document);
 
   // The download is offered from the loaded document, which was still pending.
-  useEffect(() => {
+  const refreshOnceSealed = useEffectEvent(() => {
     if (isSealedSinceLoad) {
       void router.refresh();
     }
+  });
+
+  useEffect(() => {
+    refreshOnceSealed();
   }, [isSealedSinceLoad]);
 
   return (

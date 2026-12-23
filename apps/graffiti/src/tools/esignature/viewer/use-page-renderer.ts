@@ -6,7 +6,7 @@ import { createPageItemsVisibilityApplier } from "@graffiti/shared/konva/page-it
 import type { EnvelopePageItemsVisibility } from "@graffiti/shared/types/envelope-page-items-visibility.ts";
 import { resolvePageItemsVisibility } from "@graffiti/shared/types/envelope-page-items-visibility.ts";
 import Konva from "konva";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 
 import type { PageRenderData } from "./envelope-render-provider";
 import { useCurrentEnvelopeRender } from "./envelope-render-provider";
@@ -31,21 +31,23 @@ export const usePageRenderer = (
 
   const konvaContainer = useRef<HTMLDivElement>(null);
 
+  const envelopeItemId = currentEnvelopeItem?.id;
+
   useEffect(() => {
-    if (currentEnvelopeItem) {
-      pageSizes.register(currentEnvelopeItem.id, pageNumber, {
+    if (envelopeItemId) {
+      pageSizes.register(envelopeItemId, pageNumber, {
         width: pageWidth,
         height: pageHeight,
       });
     }
-  }, [currentEnvelopeItem?.id, pageNumber, pageWidth, pageHeight]);
+  }, [envelopeItemId, pageNumber, pageWidth, pageHeight, pageSizes]);
 
   const pageContentImagesOptions = {
     contents,
     loadingStatuses: contentImages.loadingStatuses,
     requestedDataContentIds: contentImages.requestedDataContentIds,
     pageNumber,
-    envelopeItemId: currentEnvelopeItem?.id ?? "",
+    envelopeItemId: envelopeItemId ?? "",
   };
 
   const hasFailedImage = hasFailedContentImage(pageContentImagesOptions);
@@ -101,19 +103,16 @@ export const usePageRenderer = (
     applyContentsVisibility(layer.find(".content-group"), contentsVisibility);
 
     layer.batchDraw();
-  }, [fieldsVisibility, contentsVisibility]);
+  }, [applyFieldsVisibility, applyContentsVisibility, fieldsVisibility, contentsVisibility]);
 
   /**
    * The raw viewport with no scaling. Basically the actual PDF size.
    */
-  const unscaledViewport = useMemo(
-    () => ({
-      scale: 1,
-      width: pageWidth,
-      height: pageHeight,
-    }),
-    [pageWidth, pageHeight],
-  );
+  const unscaledViewport = {
+    scale: 1,
+    width: pageWidth,
+    height: pageHeight,
+  };
 
   /**
    * The viewport scaled according to page width.
@@ -127,13 +126,7 @@ export const usePageRenderer = (
     [pageWidth, pageHeight, scale],
   );
 
-  useEffect(() => {
-    const { current: container } = konvaContainer;
-
-    if (!container || !isReady) {
-      return;
-    }
-
+  const createStage = useEffectEvent((container: HTMLDivElement) => {
     stage.current = new Konva.Stage({
       container,
       id: `page-${pageNumber}`,
@@ -160,6 +153,16 @@ export const usePageRenderer = (
     void document.fonts.ready.then(() => {
       pageLayer.current?.batchDraw();
     });
+  });
+
+  useEffect(() => {
+    const { current: container } = konvaContainer;
+
+    if (!container || !isReady) {
+      return;
+    }
+
+    createStage(container);
 
     return () => {
       stage.current?.destroy();

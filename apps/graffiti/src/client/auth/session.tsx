@@ -1,6 +1,14 @@
 import type { SessionState } from "@graffiti/shared/types/session-user.ts";
 import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import type React from "react";
 
 export type AppSession = SessionState & {
@@ -102,13 +110,17 @@ export const SessionProvider = ({
   /**
    * Refresh session in background on navigation.
    */
-  useEffect(() => {
+  const refreshAfterNavigation = useEffectEvent(() => {
     if (freshPathnameRef.current === pathname) {
       return;
     }
 
     freshPathnameRef.current = null;
     void refreshSession();
+  });
+
+  useEffect(() => {
+    refreshAfterNavigation();
   }, [pathname]);
 
   return (

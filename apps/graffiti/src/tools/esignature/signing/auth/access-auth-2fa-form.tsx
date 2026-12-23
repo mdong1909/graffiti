@@ -6,7 +6,7 @@ import { Button, Group, Stack, Text } from "@mantine/core";
 import { ArrowLeftIcon, EnvelopeIcon, KeyIcon } from "@phosphor-icons/react";
 import { clsx } from "clsx";
 import { DateTime } from "luxon";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { match } from "ts-pattern";
 import { z } from "zod";
@@ -145,14 +145,16 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
     return () => clearInterval(interval);
   }, [expiresAt]);
 
+  const requestFirstCode = useEffectEvent(() => {
+    if (!hasMethodChoice) {
+      void requestEmailCode();
+    }
+  });
+
   // Deferred so StrictMode's dev-only effect re-run cancels the first call. Calling it
   // directly sends two codes, and a ref guard leaves isPending stuck on true.
   useEffect(() => {
-    if (hasMethodChoice) {
-      return;
-    }
-
-    const timeout = setTimeout(() => void requestEmailCode(), 0);
+    const timeout = setTimeout(() => requestFirstCode(), 0);
 
     return () => clearTimeout(timeout);
   }, []);

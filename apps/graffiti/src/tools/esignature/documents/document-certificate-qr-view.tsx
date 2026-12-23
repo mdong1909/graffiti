@@ -90,7 +90,7 @@ export const DocumentCertificateQRView = ({
           title="Document found in your account"
           footer={
             <Button
-              component={"a"}
+              component="a"
               href={formatDocumentPath(envelopeId)}
               target="_blank"
               rel="noopener noreferrer"
@@ -174,7 +174,7 @@ const DocumentCertificateQrContent = ({
         <EnvelopeRendererFileSelector
           className={classes.fileSelector}
           fields={[]}
-          secondaryOverride={""}
+          secondaryOverride=""
         />
 
         <EnvelopePdfViewer

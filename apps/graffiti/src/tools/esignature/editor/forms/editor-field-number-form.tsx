@@ -10,7 +10,7 @@ import {
 } from "@graffiti/shared/types/field-meta.ts";
 import type { TNumberFieldMeta as NumberFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import { Box, Group, TextInput, Select } from "@mantine/core";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { useForm, useWatch, Controller, FormProvider } from "react-hook-form";
 import { z } from "zod";
 
@@ -121,6 +121,8 @@ export const EditorFieldNumberForm = ({
     control,
   });
 
+  const emitChange = useEffectEvent(onValueChange);
+
   // Dupecode/Inefficient: Done because native isValid won't work for our usecase.
   useEffect(() => {
     const validatedFormValues = ZNumberFieldFormSchema.safeParse(formValues);
@@ -136,12 +138,12 @@ export const EditorFieldNumberForm = ({
     }
 
     if (validatedFormValues.success) {
-      onValueChange({
+      emitChange({
         type: "number",
         ...validatedFormValues.data,
       });
     }
-  }, [formValues]);
+  }, [form, formValues]);
 
   return (
     <FormProvider {...form}>

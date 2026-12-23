@@ -1,6 +1,5 @@
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { ZDocumentAuthOptionsSchema } from "@graffiti/shared/types/document-auth.ts";
-import { useCallback } from "react";
 import { useFateClient, view } from "react-fate";
 import { z } from "zod";
 
@@ -32,24 +31,21 @@ const ZSavedEnvelopeSchema = z.object({
 export const useSaveEnvelope = (teamId: number): SaveEnvelope => {
   const fate = useFateClient();
 
-  return useCallback(
-    async (request) => {
-      const saved = await unwrapMutation(
-        fate.mutations.envelope.update({
-          input: {
-            teamId,
-            envelopeId: request.envelopeId,
-            data: request.data,
-            meta: request.meta,
-          },
-          view: SavedEnvelopeView,
-        }),
-      );
+  return async (request) => {
+    const saved = await unwrapMutation(
+      fate.mutations.envelope.update({
+        input: {
+          teamId,
+          envelopeId: request.envelopeId,
+          data: request.data,
+          meta: request.meta,
+        },
+        view: SavedEnvelopeView,
+      }),
+    );
 
-      return toSavedEnvelope(saved);
-    },
-    [fate, teamId],
-  );
+    return toSavedEnvelope(saved);
+  };
 };
 
 /**

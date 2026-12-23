@@ -5,7 +5,7 @@ import {
   ZDateFieldMeta,
 } from "@graffiti/shared/types/field-meta.ts";
 import type { TDateFieldMeta as DateFieldMeta } from "@graffiti/shared/types/field-meta.ts";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { useForm, useWatch, FormProvider } from "react-hook-form";
 import type { z } from "zod";
 
@@ -52,12 +52,14 @@ export const EditorFieldDateForm = ({
     control,
   });
 
+  const emitChange = useEffectEvent(onValueChange);
+
   // Dupecode/Inefficient: Done because native isValid won't work for our usecase.
   useEffect(() => {
     const validatedFormValues = ZDateFieldFormSchema.safeParse(formValues);
 
     if (validatedFormValues.success) {
-      onValueChange({
+      emitChange({
         type: "date",
         ...validatedFormValues.data,
       });

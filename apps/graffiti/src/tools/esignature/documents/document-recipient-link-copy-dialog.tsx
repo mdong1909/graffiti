@@ -10,7 +10,7 @@ import { FormSection } from "@graffiti/ui/FormSection";
 import { Group, Button } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
 import { CheckIcon, LinkIcon } from "@phosphor-icons/react";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 
 import { AvatarWithText } from "~/client/ui/avatar-with-text";
 import { CopyTextButton } from "~/client/ui/copy-text-button";
@@ -57,11 +57,15 @@ export const DocumentRecipientLinkCopyDialog = ({
 
   const isViewSigningLinksRequested = actionSearchParam === "view-signing-links";
 
-  useEffect(() => {
+  const openWhenRequested = useEffectEvent(() => {
     if (isViewSigningLinksRequested && openProp === undefined) {
       setOpen(true);
       updateSearchParams({ action: null });
     }
+  });
+
+  useEffect(() => {
+    openWhenRequested();
   }, [isViewSigningLinksRequested]);
 
   return (

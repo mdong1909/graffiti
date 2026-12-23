@@ -84,7 +84,7 @@ export const SignFieldTextDialog = createCallable<
 
   return (
     <Dialog
-      opened={true}
+      opened
       onClose={() => call.end(null)}
       icon={TextTIcon}
       title={fieldMeta?.label || <>Enter Text</>}

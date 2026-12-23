@@ -32,7 +32,7 @@ export const CscRecipientBlockedPage = ({ code, recipientToken }: CscRecipientBl
       role="alert"
       title={title}
       actions={
-        <Button size="xs" component={"a"} href={retryUrl}>
+        <Button size="xs" component="a" href={retryUrl}>
           Try again
         </Button>
       }

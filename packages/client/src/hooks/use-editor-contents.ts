@@ -14,7 +14,6 @@ import {
 } from "@graffiti/shared/utils/envelope-content.ts";
 import type { PercentageBox } from "@graffiti/shared/utils/geometry.ts";
 import { clampPercentage, FIVE_DECIMAL_PLACES, roundTo } from "@graffiti/shared/utils/geometry.ts";
-import { useCallback } from "react";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
@@ -84,18 +83,18 @@ export const useEditorContents = ({
     onChange: handleContentsUpdate,
   });
 
+  const { getItems, findItem, appendItems, updateByFormId, setSelected } = contentsArray;
+
   const getPageSiblings = (
     content: Pick<TLocalContent, "envelopeItemId" | "contentMeta">,
     excludeFormId?: string,
   ) =>
-    contentsArray
-      .getItems()
-      .filter(
-        (candidate) =>
-          candidate.formId !== excludeFormId &&
-          candidate.envelopeItemId === content.envelopeItemId &&
-          candidate.contentMeta.page === content.contentMeta.page,
-      );
+    getItems().filter(
+      (candidate) =>
+        candidate.formId !== excludeFormId &&
+        candidate.envelopeItemId === content.envelopeItemId &&
+        candidate.contentMeta.page === content.contentMeta.page,
+    );
 
   const getTopZIndex = (
     content: Pick<TLocalContent, "envelopeItemId" | "contentMeta">,
@@ -105,25 +104,24 @@ export const useEditorContents = ({
       getPageSiblings(content, excludeFormId).map((sibling) => sibling.contentMeta.zIndex),
     );
 
-  const addContent = useCallback(
-    (contentData: Omit<TLocalContent, "formId" | "dataContentId">): TLocalContent => {
-      const content: TLocalContent = {
-        ...contentData,
-        formId: createLocalFormId(),
-        dataContentId: null,
-        contentMeta: {
-          ...restrictContentMetaPosValues(contentData.contentMeta),
-          zIndex: getTopZIndex(contentData),
-        },
-      };
+  const addContent = (
+    contentData: Omit<TLocalContent, "formId" | "dataContentId">,
+  ): TLocalContent => {
+    const content: TLocalContent = {
+      ...contentData,
+      formId: createLocalFormId(),
+      dataContentId: null,
+      contentMeta: {
+        ...restrictContentMetaPosValues(contentData.contentMeta),
+        zIndex: getTopZIndex(contentData),
+      },
+    };
 
-      contentsArray.appendItems([content]);
-      contentsArray.setSelected(content.formId, true);
+    appendItems([content]);
+    setSelected(content.formId, true);
 
-      return content;
-    },
-    [contentsArray.appendItems, contentsArray.setSelected],
-  );
+    return content;
+  };
 
   /**
    * The content ID is always taken from the response, since the server owns
@@ -140,7 +138,7 @@ export const useEditorContents = ({
     persisted: { id: string; dataContentId: string | null },
     sentDataContentId: string | null,
   ) => {
-    contentsArray.updateByFormId(
+    updateByFormId(
       formId,
       (current) => {
         const currentDataContentId = current.dataContentId;
@@ -160,79 +158,67 @@ export const useEditorContents = ({
     );
   };
 
-  const updateContentByFormId = useCallback(
-    (formId: string, updates: Partial<TLocalContent>) => {
-      contentsArray.updateByFormId(formId, (content) => {
-        const updated = { ...content, ...updates };
+  const updateContentByFormId = (formId: string, updates: Partial<TLocalContent>) => {
+    updateByFormId(formId, (content) => {
+      const updated = { ...content, ...updates };
 
-        return { ...updated, contentMeta: restrictContentMetaPosValues(updated.contentMeta) };
-      });
-    },
-    [contentsArray.updateByFormId],
-  );
+      return { ...updated, contentMeta: restrictContentMetaPosValues(updated.contentMeta) };
+    });
+  };
 
-  const patchContentMeta = useCallback(
-    (formId: string, patch: Partial<TEnvelopeContentMeta>) => {
-      const content = contentsArray.findItem(formId);
+  const patchContentMeta = (formId: string, patch: Partial<TEnvelopeContentMeta>) => {
+    const content = findItem(formId);
 
-      if (!content) {
-        return;
+    if (!content) {
+      return;
+    }
+
+    // The patch only ever carries keys valid for the content's own type, so
+    // the cast is safe.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- See above.
+    const contentMeta = { ...content.contentMeta, ...patch } as TEnvelopeContentMeta;
+
+    updateContentByFormId(formId, { contentMeta });
+  };
+
+  const duplicateContent = (content: TLocalContent): TLocalContent => {
+    const newContent: TLocalContent = {
+      ...structuredClone(content),
+      id: undefined,
+      formId: createLocalFormId(),
+      contentMeta: {
+        ...restrictContentMetaPosValues(offsetContentMetaPosValues(content.contentMeta)),
+        zIndex: getTopZIndex(content),
+      },
+    };
+
+    appendItems([newContent]);
+
+    return newContent;
+  };
+
+  const bringContentToFront = (formId: string) => {
+    updateByFormId(formId, (content) => {
+      const page = getPageSiblings(content);
+
+      const isAlreadyOnTop = isContentOnTop(
+        page.map((candidate) => ({
+          id: getLocalContentOrderId(candidate),
+          zIndex: candidate.contentMeta.zIndex,
+        })),
+        getLocalContentOrderId(content),
+      );
+
+      if (isAlreadyOnTop) {
+        return content;
       }
 
-      // The patch only ever carries keys valid for the content's own type, so
-      // the cast is safe.
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- See above.
-      const contentMeta = { ...content.contentMeta, ...patch } as TEnvelopeContentMeta;
-
-      updateContentByFormId(formId, { contentMeta });
-    },
-    [contentsArray.findItem, updateContentByFormId],
-  );
-
-  const duplicateContent = useCallback(
-    (content: TLocalContent): TLocalContent => {
-      const newContent: TLocalContent = {
-        ...structuredClone(content),
-        id: undefined,
-        formId: createLocalFormId(),
-        contentMeta: {
-          ...restrictContentMetaPosValues(offsetContentMetaPosValues(content.contentMeta)),
-          zIndex: getTopZIndex(content),
-        },
+      return {
+        ...content,
+        contentMeta: { ...content.contentMeta, zIndex: getTopZIndex(content, formId) },
       };
-
-      contentsArray.appendItems([newContent]);
-
-      return newContent;
-    },
-    [contentsArray.appendItems],
-  );
-
-  const bringContentToFront = useCallback(
-    (formId: string) => {
-      contentsArray.updateByFormId(formId, (content) => {
-        const page = getPageSiblings(content);
-
-        const isAlreadyOnTop = isContentOnTop(
-          page.map((candidate) => ({
-            id: getLocalContentOrderId(candidate),
-            zIndex: candidate.contentMeta.zIndex,
-          })),
-          getLocalContentOrderId(content),
-        );
-
-        if (isAlreadyOnTop) {
-          return content;
-        }
-
-        return {
-          ...content,
-          contentMeta: { ...content.contentMeta, zIndex: getTopZIndex(content, formId) },
-        };
-      });
-    },
-    [contentsArray.updateByFormId],
-  );
+    });
+  };
 
   return {
     localContents: contentsArray.items,
@@ -244,11 +230,11 @@ export const useEditorContents = ({
     patchContentMeta,
     duplicateContent,
 
-    getContentByFormId: contentsArray.findItem,
+    getContentByFormId: findItem,
     bringContentToFront,
 
     selectedContent: contentsArray.selectedItem,
-    setSelectedContent: contentsArray.setSelected,
+    setSelectedContent: setSelected,
 
     resetForm: contentsArray.resetForm,
   };

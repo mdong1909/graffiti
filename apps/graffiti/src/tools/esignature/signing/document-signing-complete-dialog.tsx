@@ -343,7 +343,7 @@ export const DocumentSigningCompleteDialog = ({
                             error={fieldState.error?.message}
                             className={classes.grow}
                             {...field}
-                            placeholder={`Enter the next signer's name`}
+                            placeholder="Enter the next signer's name"
                           />
                         )}
                       />
@@ -358,7 +358,7 @@ export const DocumentSigningCompleteDialog = ({
                             className={classes.grow}
                             {...field}
                             type="email"
-                            placeholder={`Enter the next signer's email`}
+                            placeholder="Enter the next signer's email"
                           />
                         )}
                       />

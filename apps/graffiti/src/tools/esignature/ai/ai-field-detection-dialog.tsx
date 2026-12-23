@@ -6,7 +6,7 @@ import { FormSection } from "@graffiti/ui/FormSection";
 import { Notice } from "@graffiti/ui/Notice";
 import { Stack, Text, Button, Textarea } from "@mantine/core";
 import { CheckIcon, ShieldCheckIcon, SparkleIcon, TextboxIcon } from "@phosphor-icons/react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { AnimatedDocumentScanner } from "./animated-document-scanner";
 import { AiApiError, detectFields } from "./detect-fields.client";
@@ -78,7 +78,7 @@ export const AiFieldDetectionDialog = ({
   const [context, setContext] = useState("");
   const [progress, setProgress] = useState<DetectFieldsProgressEvent | null>(null);
 
-  const onDetectClick = useCallback(async () => {
+  const onDetectClick = async () => {
     setState("PROCESSING");
     setMessageIndex(0);
     setError(null);
@@ -124,7 +124,7 @@ export const AiFieldDetectionDialog = ({
       setError(error_ instanceof Error ? error_.message : "Failed to detect fields");
       setState("ERROR");
     }
-  }, [envelopeId, envelopeItems, teamId, context]);
+  };
 
   const onAddFields = () => {
     onComplete(detectedFields);

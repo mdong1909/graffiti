@@ -2,7 +2,6 @@ import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { isSignatureFieldType } from "@graffiti/shared/records/is-signature-field.ts";
 import { Group, Input, Radio, Stack, Text, TextInput } from "@mantine/core";
 import { clsx } from "clsx";
-import { useMemo } from "react";
 
 import { SignaturePadDialog } from "~/client/ui/signature-pad/signature-pad-dialog";
 
@@ -25,9 +24,7 @@ export default function EnvelopeSignerForm() {
     setSelectedAssistantRecipientId,
   } = useRequiredEnvelopeSigningContext();
 
-  const hasSignatureField = useMemo(() => {
-    return recipientFields.some((field) => isSignatureFieldType(field.type));
-  }, [recipientFields]);
+  const hasSignatureField = recipientFields.some((field) => isSignatureFieldType(field.type));
 
   const isSubmitting = false;
 

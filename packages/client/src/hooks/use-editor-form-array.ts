@@ -1,7 +1,7 @@
 import { getPdfPagesCount } from "@graffiti/shared/constants/pdf-viewer.ts";
 import { nanoid } from "@graffiti/shared/id.ts";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useCallback, useMemo, useState } from "react";
+import { useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import type { Resolver } from "react-hook-form";
 import { z } from "zod";
@@ -58,10 +58,7 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
   const mapSourceRef = useLatestRef(mapSource);
   const onChangeRef = useLatestRef(onChange);
 
-  const toDefaultValues = useCallback(
-    (items: Array<TSource>) => toFormValues(items, mapSourceRef.current),
-    [],
-  );
+  const toDefaultValues = (items: Array<TSource>) => toFormValues(items, mapSourceRef.current);
 
   const [initialValues] = useState(() => toFormValues(sources, mapSource));
 
@@ -85,98 +82,82 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
    * only and replace rather than mutate them.
    */
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- See the note on `items`.
-  const getItems = useCallback(() => form.getValues().items as Array<TItem>, [form]);
+  const getItems = () => form.getValues().items as Array<TItem>;
 
-  const findIndex = useCallback(
-    (formId: string) => getItems().findIndex((item) => item.formId === formId),
-    [getItems],
-  );
+  const findIndex = (formId: string) => getItems().findIndex((item) => item.formId === formId);
 
-  const findItem = useCallback(
-    (formId: string): TItem | undefined => getItems().find((item) => item.formId === formId),
-    [getItems],
-  );
+  const findItem = (formId: string): TItem | undefined =>
+    getItems().find((item) => item.formId === formId);
 
-  const triggerChange = useCallback(() => {
+  const triggerChange = () => {
     void onChangeRef.current(getItems);
-  }, [getItems]);
+  };
 
-  const setSelected = useCallback(
-    (formId: string | null, bypassCheck = false) => {
-      if (!formId || bypassCheck) {
-        setSelectedFormId(formId);
-        return;
-      }
+  const setSelected = (formId: string | null, bypassCheck = false) => {
+    if (!formId || bypassCheck) {
+      setSelectedFormId(formId);
+      return;
+    }
 
-      setSelectedFormId(findItem(formId)?.formId ?? null);
-    },
-    [findItem],
-  );
+    setSelectedFormId(findItem(formId)?.formId ?? null);
+  };
 
-  const appendItems = useCallback(
-    (newItems: Array<TItem>, { shouldTriggerChange = true } = {}) => {
-      if (newItems.length === 0) {
-        return;
-      }
+  const appendItems = (newItems: Array<TItem>, { shouldTriggerChange = true } = {}) => {
+    if (newItems.length === 0) {
+      return;
+    }
 
-      append(newItems);
+    append(newItems);
 
-      if (shouldTriggerChange) {
-        triggerChange();
-      }
-    },
-    [append, triggerChange],
-  );
+    if (shouldTriggerChange) {
+      triggerChange();
+    }
+  };
 
-  const removeByFormId = useCallback(
-    (formIds: Array<string>, { shouldTriggerChange = true } = {}) => {
-      const indexes = formIds.flatMap((formId) => {
-        const index = findIndex(formId);
-
-        return index === -1 ? [] : [index];
-      });
-
-      if (indexes.length === 0) {
-        return;
-      }
-
-      remove(indexes);
-
-      if (shouldTriggerChange) {
-        triggerChange();
-      }
-    },
-    [findIndex, remove, triggerChange],
-  );
-
-  const updateByFormId = useCallback(
-    (formId: string, updater: (current: TItem) => TItem, { shouldTriggerChange = true } = {}) => {
+  const removeByFormId = (formIds: Array<string>, { shouldTriggerChange = true } = {}) => {
+    const indexes = formIds.flatMap((formId) => {
       const index = findIndex(formId);
 
-      if (index === -1) {
-        return;
-      }
+      return index === -1 ? [] : [index];
+    });
 
-      const current = getItems()[index];
-      const next = updater(current);
+    if (indexes.length === 0) {
+      return;
+    }
 
-      if (next === current) {
-        return;
-      }
+    remove(indexes);
 
-      update(index, next);
+    if (shouldTriggerChange) {
+      triggerChange();
+    }
+  };
 
-      if (shouldTriggerChange) {
-        triggerChange();
-      }
-    },
-    [findIndex, getItems, update, triggerChange],
-  );
+  const updateByFormId = (
+    formId: string,
+    updater: (current: TItem) => TItem,
+    { shouldTriggerChange = true } = {},
+  ) => {
+    const index = findIndex(formId);
 
-  const selectedItem = useMemo(
-    () => items.find((item) => item.formId === selectedFormId),
-    [items, selectedFormId],
-  );
+    if (index === -1) {
+      return;
+    }
+
+    const current = getItems()[index];
+    const next = updater(current);
+
+    if (next === current) {
+      return;
+    }
+
+    update(index, next);
+
+    if (shouldTriggerChange) {
+      triggerChange();
+    }
+  };
+
+  const selectedItem = items.find((item) => item.formId === selectedFormId);
 
   if (selectedFormId && !items.some((item) => item.formId === selectedFormId)) {
     setSelectedFormId(null);
@@ -184,12 +165,9 @@ export const useEditorFormArray = <TItem extends EditorItem, TSource>({
 
   const sourcesRef = useLatestRef(sources);
 
-  const resetForm = useCallback(
-    (nextSources?: Array<TSource>) => {
-      form.reset(toDefaultValues(nextSources ?? sourcesRef.current));
-    },
-    [form, toDefaultValues],
-  );
+  const resetForm = (nextSources?: Array<TSource>) => {
+    form.reset(toDefaultValues(nextSources ?? sourcesRef.current));
+  };
 
   return {
     items,

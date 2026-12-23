@@ -106,14 +106,13 @@ export const EnvelopeDistributeDialog = ({
     [envelope.recipients],
   );
 
-  const recipientsMissingSignatureFields = useMemo(
-    () => getRecipientsWithMissingFields(recipientsWithIndex, envelope.fields),
-    [recipientsWithIndex, envelope.fields],
+  const recipientsMissingSignatureFields = getRecipientsWithMissingFields(
+    recipientsWithIndex,
+    envelope.fields,
   );
 
-  const recipientsMissingRequiredEmail = useMemo(
-    () => recipientsWithIndex.filter(({ role, email }) => role !== RecipientRole.CC && !email),
-    [recipientsWithIndex],
+  const recipientsMissingRequiredEmail = recipientsWithIndex.filter(
+    ({ role, email }) => role !== RecipientRole.CC && !email,
   );
 
   /**
@@ -121,26 +120,19 @@ export const EnvelopeDistributeDialog = ({
    * non-blocking warning since overlapping fields still allow sending, but can
    * complicate the signing process or cause fields to behave unexpectedly.
    */
-  const hasOverlappingEnvelopeFields = useMemo(
-    () =>
-      hasOverlappingFields(
-        envelope.fields.map((field) => ({
-          id: field.id,
-          envelopeItemId: field.envelopeItemId,
-          page: field.page,
-          positionX: Number(field.positionX),
-          positionY: Number(field.positionY),
-          width: Number(field.width),
-          height: Number(field.height),
-        })),
-      ),
-    [envelope.fields],
+  const hasOverlappingEnvelopeFields = hasOverlappingFields(
+    envelope.fields.map((field) => ({
+      id: field.id,
+      envelopeItemId: field.envelopeItemId,
+      page: field.page,
+      positionX: Number(field.positionX),
+      positionY: Number(field.positionY),
+      width: Number(field.width),
+      height: Number(field.height),
+    })),
   );
 
-  const contentsMissingImages = useMemo(
-    () => getContentsMissingImages(envelope.contents),
-    [envelope.contents],
-  );
+  const contentsMissingImages = getContentsMissingImages(envelope.contents);
 
   const invalidEnvelopeCode = useMemo(() => {
     if (recipientsMissingSignatureFields.length > 0) {

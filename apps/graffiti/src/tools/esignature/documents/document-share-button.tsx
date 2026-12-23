@@ -8,7 +8,7 @@ import { Box, Button } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
 import { CheckIcon, CopyIcon, LinkIcon, SparkleIcon, XLogoIcon } from "@phosphor-icons/react";
 import { clsx } from "clsx";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
@@ -69,12 +69,16 @@ export const DocumentShareButton = ({
   };
 
   // However it opens, from its button or a menu, it starts from a fresh link.
-  useEffect(() => {
+  const loadShareLink = useEffectEvent(() => {
     if (isOpen) {
       createShareLink({ token, envelopeId })
         .then(setShareLink)
         .catch(() => setCopyError(SHARE_LINK_ERROR));
     }
+  });
+
+  useEffect(() => {
+    loadShareLink();
   }, [isOpen]);
 
   const onCopyClick = async () => {

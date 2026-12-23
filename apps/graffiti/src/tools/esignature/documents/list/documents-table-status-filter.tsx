@@ -2,7 +2,6 @@ import { STATS_COUNT_CAP } from "@graffiti/shared/constants/document.ts";
 import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import { VisuallyHidden } from "@mantine/core";
 import { FunnelSimpleIcon } from "@phosphor-icons/react";
-import { useMemo } from "react";
 
 import { DocumentStatus, FRIENDLY_STATUS_MAP } from "../document-status";
 import type { TDocumentStats } from "../records";
@@ -31,10 +30,7 @@ export const DocumentsTableStatusFilter = ({
 }: DocumentsTableStatusFilterProps) => {
   const [{ status }, setSearchParams] = useDocumentsSearchParams();
 
-  const selectedStatus = useMemo(
-    () => statuses.find((value) => value === status) ?? null,
-    [statuses, status],
-  );
+  const selectedStatus = statuses.find((value) => value === status) ?? null;
 
   const onChange = (newStatus: string | null) => {
     void setSearchParams({

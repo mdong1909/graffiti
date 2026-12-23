@@ -9,7 +9,7 @@ import { extractFullInitials } from "@graffiti/shared/utils/recipient-formatter.
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { Notice } from "@graffiti/ui/Notice";
 import { FileTextIcon, LockSimpleIcon } from "@phosphor-icons/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { match } from "ts-pattern";
 
 import {
@@ -195,13 +195,17 @@ export const EnvelopeEditorPreviewPage = () => {
           .exhaustive(),
       };
     });
-  }, [fields, envelope, envelope.recipients, envelope.documentMeta, fakerInstance]);
+  }, [fields, envelope, fakerInstance]);
 
   /**
    * Set the selected recipient to the first recipient in the envelope.
    */
-  useEffect(() => {
+  const selectFirstRecipient = useEffectEvent(() => {
     editorFields.setSelectedRecipient(envelope.recipients[0]?.id ?? null);
+  });
+
+  useEffect(() => {
+    selectFirstRecipient();
   }, []);
 
   // Override the parent renderer provider so we can inject custom fields.

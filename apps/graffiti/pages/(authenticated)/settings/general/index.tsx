@@ -63,10 +63,7 @@ export default function TeamsSettingsPage({ teamEmail, emailVerification }: Prop
 
   return (
     <div>
-      <SettingsHeader
-        title="General settings"
-        subtitle={`Here you can edit your team's details.`}
-      />
+      <SettingsHeader title="General settings" subtitle="Here you can edit your team's details." />
 
       <Sections>
         <Section title="Details">

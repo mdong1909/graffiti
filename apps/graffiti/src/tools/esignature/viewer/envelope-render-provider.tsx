@@ -6,7 +6,7 @@ import type { TEnvelope } from "@graffiti/shared/types/envelope.ts";
 import { getDocumentDataUrl } from "@graffiti/shared/utils/envelope-download.ts";
 import { areContentsImprinted } from "@graffiti/shared/utils/envelope.ts";
 import type React from "react";
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useMemo, useRef, useState } from "react";
 import { clamp } from "remeda";
 
 type EnvelopeRenderContent = Pick<
@@ -23,7 +23,7 @@ export const ENVELOPE_VIEWER_MIN_ZOOM = 0.5;
 export const ENVELOPE_VIEWER_MAX_ZOOM = 2;
 const ENVELOPE_VIEWER_ZOOM_STEP = 0.25;
 
-export type EnvelopeViewerControls = {
+type EnvelopeViewerControls = {
   zoom: number;
   setZoom: (zoom: number) => void;
   zoomIn: () => void;
@@ -74,7 +74,7 @@ export type PageSize = {
 /**
  * Sizes are unscaled.
  */
-export type PageSizeRegistry = {
+type PageSizeRegistry = {
   register: (envelopeItemId: string, pageNumber: number, size: PageSize) => void;
   get: (envelopeItemId: string, pageNumber: number) => PageSize | null;
 };
@@ -221,31 +221,28 @@ export const EnvelopeRenderProvider = ({
   const [contentsVisibility, setContentsVisibility] =
     useState<EnvelopePageItemsVisibility>("visible");
 
-  const setZoom = useCallback((value: number) => {
+  const setZoom = (value: number) => {
     setZoomInternal(clamp(value, { min: ENVELOPE_VIEWER_MIN_ZOOM, max: ENVELOPE_VIEWER_MAX_ZOOM }));
-  }, []);
+  };
 
-  const zoomIn = useCallback(() => {
+  const zoomIn = () => {
     setZoomInternal((prev) => Math.min(ENVELOPE_VIEWER_MAX_ZOOM, prev + ENVELOPE_VIEWER_ZOOM_STEP));
-  }, []);
+  };
 
-  const zoomOut = useCallback(() => {
+  const zoomOut = () => {
     setZoomInternal((prev) => Math.max(ENVELOPE_VIEWER_MIN_ZOOM, prev - ENVELOPE_VIEWER_ZOOM_STEP));
-  }, []);
+  };
 
-  const viewerControls = useMemo(
-    (): EnvelopeViewerControls => ({
-      zoom,
-      setZoom,
-      zoomIn,
-      zoomOut,
-      fieldsVisibility,
-      setFieldsVisibility,
-      contentsVisibility,
-      setContentsVisibility,
-    }),
-    [zoom, setZoom, zoomIn, zoomOut, fieldsVisibility, contentsVisibility],
-  );
+  const viewerControls: EnvelopeViewerControls = {
+    zoom,
+    setZoom,
+    zoomIn,
+    zoomOut,
+    fieldsVisibility,
+    setFieldsVisibility,
+    contentsVisibility,
+    setContentsVisibility,
+  };
 
   const envelopeItems = useMemo(
     () =>
@@ -272,9 +269,8 @@ export const EnvelopeRenderProvider = ({
 
   const [currentItemId, setCurrentItemId] = useState<string | null>(envelopeItems[0]?.id ?? null);
 
-  const currentItem = useMemo((): EnvelopeRenderItem | null => {
-    return envelopeItems.find((item) => item.id === currentItemId) ?? null;
-  }, [currentItemId, envelopeItems]);
+  const currentItem: EnvelopeRenderItem | null =
+    envelopeItems.find((item) => item.id === currentItemId) ?? null;
 
   const setCurrentEnvelopeItem = (envelopeItemId: string) => {
     const foundItem = envelopeItems.find((item) => item.id === envelopeItemId);
@@ -300,27 +296,19 @@ export const EnvelopeRenderProvider = ({
   // pages register themselves.
   const pageSizesRef = useRef(new Map<string, PageSize>());
 
-  const pageSizes = useMemo(
-    (): PageSizeRegistry => ({
-      register: (envelopeItemId, pageNumber, size) => {
-        pageSizesRef.current.set(`${envelopeItemId}:${pageNumber}`, size);
-      },
-      get: (envelopeItemId, pageNumber) => {
-        return pageSizesRef.current.get(`${envelopeItemId}:${pageNumber}`) ?? null;
-      },
-    }),
-    [],
-  );
+  const pageSizes: PageSizeRegistry = {
+    register: (envelopeItemId, pageNumber, size) => {
+      pageSizesRef.current.set(`${envelopeItemId}:${pageNumber}`, size);
+    },
+    get: (envelopeItemId, pageNumber) => {
+      return pageSizesRef.current.get(`${envelopeItemId}:${pageNumber}`) ?? null;
+    },
+  };
 
-  const recipientIds = useMemo(
-    () => recipients.map((recipient) => recipient.id).sort((a, b) => a - b),
-    [recipients],
-  );
+  const recipientIds = recipients.map((recipient) => recipient.id).sort((a, b) => a - b);
 
-  const getRecipientColorKey = useCallback(
-    (recipientId: number) => getRecipientColor(recipientIds.indexOf(recipientId)),
-    [recipientIds],
-  );
+  const getRecipientColorKey = (recipientId: number) =>
+    getRecipientColor(recipientIds.indexOf(recipientId));
 
   return (
     <EnvelopeRenderContext.Provider

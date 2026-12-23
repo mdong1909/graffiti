@@ -62,7 +62,7 @@ export function useEnvelopeAutosave<T>(saveFn: (data: T) => Promise<void>, delay
     commitPromiseRef.current = pump;
 
     return pump;
-  }, []);
+  }, [saveFnRef]);
 
   const triggerSave = useCallback(
     (data: T | (() => T)) => {

@@ -50,7 +50,7 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
     isExpired,
   })
     .with({ isRecipient: true, isPending: true, isSigned: false, isExpired: false }, () => (
-      <Button className={classes.button} component={"a"} href={`/sign/${recipient?.token}`}>
+      <Button className={classes.button} component="a" href={`/sign/${recipient?.token}`}>
         {match(role)
           .with(RecipientRole.SIGNER, () => (
             <>

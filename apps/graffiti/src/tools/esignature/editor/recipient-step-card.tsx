@@ -226,7 +226,7 @@ export const RecipientStepCard = ({
                         <RecipientRow
                           signerIndex={signerIndex}
                           signer={member}
-                          isSequential={true}
+                          isSequential
                           isInputDisabled={
                             memberSnapshot.isDragging || draggableSnapshot.isDragging
                           }

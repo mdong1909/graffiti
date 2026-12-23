@@ -730,30 +730,28 @@ export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettings
                     ),
                   )
                   .with({ activeTab: "security" }, () => (
-                    <>
-                      <Controller
-                        control={form.control}
-                        name="globalAccessAuth"
-                        render={({ field, fieldState }) => (
-                          <Input.Wrapper
-                            label={
-                              <>
-                                Document access
-                                <DocumentGlobalAuthAccessTooltip />
-                              </>
-                            }
-                            labelProps={{ className: classes.label }}
-                            error={fieldState.error?.message}
-                          >
-                            <DocumentGlobalAuthAccessSelect
-                              value={field.value}
-                              disabled={field.disabled}
-                              onValueChange={field.onChange}
-                            />
-                          </Input.Wrapper>
-                        )}
-                      />
-                    </>
+                    <Controller
+                      control={form.control}
+                      name="globalAccessAuth"
+                      render={({ field, fieldState }) => (
+                        <Input.Wrapper
+                          label={
+                            <>
+                              Document access
+                              <DocumentGlobalAuthAccessTooltip />
+                            </>
+                          }
+                          labelProps={{ className: classes.label }}
+                          error={fieldState.error?.message}
+                        >
+                          <DocumentGlobalAuthAccessSelect
+                            value={field.value}
+                            disabled={field.disabled}
+                            onValueChange={field.onChange}
+                          />
+                        </Input.Wrapper>
+                      )}
+                    />
                   ))
                   .otherwise(() => null)}
 

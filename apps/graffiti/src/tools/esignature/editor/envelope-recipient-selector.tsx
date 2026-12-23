@@ -40,10 +40,8 @@ export const EnvelopeRecipientSelector = ({
 }: EnvelopeRecipientSelectorProps) => {
   const [showRecipientsSelector, setShowRecipientsSelector] = useState(false);
 
-  const getRecipientLabel = useCallback(
-    (recipient: TRecipientLite) => extractRecipientLabel(recipient, recipients),
-    [recipients],
-  );
+  const getRecipientLabel = (recipient: TRecipientLite) =>
+    extractRecipientLabel(recipient, recipients);
 
   return (
     <Popover
@@ -132,7 +130,7 @@ export const EnvelopeRecipientPicker = ({
     return recipientsByRole;
   }, [recipients]);
 
-  const recipientsByRoleToDisplay = useCallback(() => {
+  const recipientsByRoleToDisplay = () => {
     const roles = recipientsByRole();
 
     return DISPLAYED_SIGNING_ROLES.map((role): [RecipientRole, Array<TRecipientLite>] => [
@@ -143,21 +141,16 @@ export const EnvelopeRecipientPicker = ({
         [(r) => r.id, "asc"],
       ),
     ]);
-  }, [recipientsByRole]);
+  };
 
-  const isRecipientDisabled = useCallback(
-    (recipientId: number) => {
-      const recipient = recipients.find((r) => r.id === recipientId);
+  const isRecipientDisabled = (recipientId: number) => {
+    const recipient = recipients.find((r) => r.id === recipientId);
 
-      return !recipient || !canRecipientHaveFields(recipient);
-    },
-    [recipients],
-  );
+    return !recipient || !canRecipientHaveFields(recipient);
+  };
 
-  const getRecipientLabel = useCallback(
-    (recipient: TRecipientLite) => extractRecipientLabel(recipient, recipients),
-    [recipients],
-  );
+  const getRecipientLabel = (recipient: TRecipientLite) =>
+    extractRecipientLabel(recipient, recipients);
 
   const isSearching = query.trim() !== "";
 

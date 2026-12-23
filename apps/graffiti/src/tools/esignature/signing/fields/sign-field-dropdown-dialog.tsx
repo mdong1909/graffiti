@@ -25,7 +25,7 @@ export const SignFieldDropdownDialog = createCallable<SignFieldDropdownDialogPro
     return (
       <SearchDialog
         label="Select an option"
-        open={true}
+        open
         onOpenChange={(open) => (!open ? call.end(null) : null)}
       >
         <SearchList

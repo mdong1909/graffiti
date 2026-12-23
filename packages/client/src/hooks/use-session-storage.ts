@@ -21,7 +21,7 @@ const getSessionStorageItem = (key: string) => {
   return window.sessionStorage.getItem(key);
 };
 
-const useSessionStorageSubscribe = (callback: (event: StorageEvent) => void) => {
+const subscribeToSessionStorage = (callback: (event: StorageEvent) => void) => {
   window.addEventListener("storage", callback);
   return () => window.removeEventListener("storage", callback);
 };
@@ -36,29 +36,26 @@ export function useSessionStorage<T>(
   const getServerSnapshot = () => serializedInitialValue;
 
   const store = React.useSyncExternalStore(
-    useSessionStorageSubscribe,
+    subscribeToSessionStorage,
     getSnapshot,
     getServerSnapshot,
   );
 
-  const setState: Dispatch<SetStateAction<T>> = React.useCallback(
-    (v) => {
-      try {
-        // oxlint-disable-next-line typescript/no-unsafe-assignment -- Only this hook writes the key, always as JSON of T.
-        const prevValue: T = store ? JSON.parse(store) : initialValue;
-        const nextState = v instanceof Function ? v(prevValue) : v;
+  const setState: Dispatch<SetStateAction<T>> = (v) => {
+    try {
+      // oxlint-disable-next-line typescript/no-unsafe-assignment -- Only this hook writes the key, always as JSON of T.
+      const prevValue: T = store ? JSON.parse(store) : initialValue;
+      const nextState = v instanceof Function ? v(prevValue) : v;
 
-        if (nextState === undefined || nextState === null) {
-          removeSessionStorageItem(key);
-        } else {
-          setSessionStorageItem(key, nextState);
-        }
-      } catch (error) {
-        logger.warn(error);
+      if (nextState === undefined || nextState === null) {
+        removeSessionStorageItem(key);
+      } else {
+        setSessionStorageItem(key, nextState);
       }
-    },
-    [key, store, initialValue],
-  );
+    } catch (error) {
+      logger.warn(error);
+    }
+  };
 
   React.useEffect(() => {
     if (getSessionStorageItem(key) === null && initialValue !== undefined) {

@@ -114,7 +114,7 @@ const RecipientRow = ({ recipient, signingToken }: RecipientRowProps) => {
   const content = (
     <>
       <StackAvatar
-        first={true}
+        first
         type={getRecipientType(recipient)}
         fallbackText={recipientAbbreviation(recipient)}
         className={classes.avatar}

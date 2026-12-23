@@ -7,7 +7,7 @@ import { Button, Skeleton, Stack, Table } from "@mantine/core";
 import { ListIcon } from "@phosphor-icons/react";
 import { DateTime } from "luxon";
 import type { DateTimeFormatOptions } from "luxon";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useState } from "react";
 import type { ReactNode } from "react";
 import { useListView, useRequest, useView, useViews } from "react-fate";
 import { UAParser } from "ua-parser-js";
@@ -56,71 +56,69 @@ export const AdminDocumentLogsTable = ({ envelopeId }: AdminDocumentLogsTablePro
     });
   };
 
-  const columns = useMemo(() => {
-    const parser = new UAParser();
+  const parser = new UAParser();
 
-    return [
-      {
-        header: "Time",
-        accessorKey: "createdAt",
-        cell: ({ row }) => formatDate(row.original.createdAt, dateFormat),
-      },
-      {
-        header: "User",
-        accessorKey: "name",
-        cell: ({ row }) =>
-          row.original.name || row.original.email ? (
-            <div>
-              {row.original.name && (
-                <p className={classes.truncate} title={row.original.name}>
-                  {row.original.name}
-                </p>
-              )}
+  const columns = [
+    {
+      header: "Time",
+      accessorKey: "createdAt",
+      cell: ({ row }) => formatDate(row.original.createdAt, dateFormat),
+    },
+    {
+      header: "User",
+      accessorKey: "name",
+      cell: ({ row }) =>
+        row.original.name || row.original.email ? (
+          <div>
+            {row.original.name && (
+              <p className={classes.truncate} title={row.original.name}>
+                {row.original.name}
+              </p>
+            )}
 
-              {row.original.email && (
-                <p className={classes.truncate} title={row.original.email}>
-                  {row.original.email}
-                </p>
-              )}
-            </div>
-          ) : (
-            <p>N/A</p>
-          ),
-      },
-      {
-        header: "Action",
-        accessorKey: "type",
-        cell: ({ row }) => <span>{formatDocumentAuditLogAction(row.original).description}</span>,
-      },
-      {
-        header: "IP Address",
-        accessorKey: "ipAddress",
-      },
-      {
-        header: "Browser",
-        cell: ({ row }) => {
-          if (!row.original.userAgent) {
-            return "N/A";
-          }
-
-          parser.setUA(row.original.userAgent);
-
-          const result = parser.getResult();
-
-          return result.browser.name ?? "N/A";
-        },
-      },
-      {
-        header: "",
-        id: "actions",
-        cell: ({ row }) => (
-          <Button variant="transparent" size="xs" onClick={() => setSelectedAuditLog(row.original)}>
-            View JSON
-          </Button>
+            {row.original.email && (
+              <p className={classes.truncate} title={row.original.email}>
+                {row.original.email}
+              </p>
+            )}
+          </div>
+        ) : (
+          <p>N/A</p>
         ),
+    },
+    {
+      header: "Action",
+      accessorKey: "type",
+      cell: ({ row }) => <span>{formatDocumentAuditLogAction(row.original).description}</span>,
+    },
+    {
+      header: "IP Address",
+      accessorKey: "ipAddress",
+    },
+    {
+      header: "Browser",
+      cell: ({ row }) => {
+        if (!row.original.userAgent) {
+          return "N/A";
+        }
+
+        parser.setUA(row.original.userAgent);
+
+        const result = parser.getResult();
+
+        return result.browser.name ?? "N/A";
       },
-    ] satisfies Array<DataTableColumnDef<TDocumentAuditLog>>;
-  }, []);
+    },
+    {
+      header: "",
+      id: "actions",
+      cell: ({ row }) => (
+        <Button variant="transparent" size="xs" onClick={() => setSelectedAuditLog(row.original)}>
+          View JSON
+        </Button>
+      ),
+    },
+  ] satisfies Array<DataTableColumnDef<TDocumentAuditLog>>;
 
   const renderTable = (results: AuditLogResults, isLoading: boolean) => (
     <DataTable

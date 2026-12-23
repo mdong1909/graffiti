@@ -22,7 +22,7 @@ import {
   SquaresFourIcon,
 } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { isDeepEqual } from "remeda";
 import { match } from "ts-pattern";
 
@@ -117,10 +117,7 @@ export const EnvelopeEditorFieldsPage = () => {
   const [isAiEnableDialogOpen, setIsAiEnableDialogOpen] = useState(false);
   const router = useRouter();
 
-  const selectedField = useMemo(
-    () => structuredClone(editorFields.selectedField),
-    [editorFields.selectedField],
-  );
+  const selectedField = structuredClone(editorFields.selectedField);
 
   const selectedContent = useMemo(
     () => structuredClone(editorContents.selectedContent),
@@ -138,20 +135,16 @@ export const EnvelopeEditorFieldsPage = () => {
    * Fields that significantly overlap each other. Overlapping fields render poorly in
    * the editor and can behave unexpectedly during signing, so we warn the author here.
    */
-  const overlappingFieldPairs = useMemo(
-    () =>
-      getOverlappingFieldPairs(
-        debouncedLocalFields.map((field) => ({
-          id: field.formId,
-          envelopeItemId: field.envelopeItemId,
-          page: field.page,
-          positionX: field.positionX,
-          positionY: field.positionY,
-          width: field.width,
-          height: field.height,
-        })),
-      ),
-    [debouncedLocalFields],
+  const overlappingFieldPairs = getOverlappingFieldPairs(
+    debouncedLocalFields.map((field) => ({
+      id: field.formId,
+      envelopeItemId: field.envelopeItemId,
+      page: field.page,
+      positionX: field.positionX,
+      positionY: field.positionY,
+      width: field.width,
+      height: field.height,
+    })),
   );
 
   const updateSelectedFieldMeta = (fieldMeta: TFieldMetaSchema) => {
@@ -236,13 +229,7 @@ export const EnvelopeEditorFieldsPage = () => {
       ),
       errors,
     };
-  }, [
-    selectedField?.formId,
-    selectedField?.groupId,
-    selectedField?.recipientId,
-    selectedField?.type,
-    editorFields.localFields,
-  ]);
+  }, [selectedField, editorFields.localFields]);
 
   const onFieldDetectionComplete = (fields: Array<NormalizedFieldWithContext>) => {
     for (const field of fields) {
@@ -265,16 +252,20 @@ export const EnvelopeEditorFieldsPage = () => {
   /**
    * Set the selected recipient to the first recipient in the envelope.
    */
-  useEffect(() => {
+  const selectFirstRecipient = useEffectEvent(() => {
     const firstSelectableRecipient = envelope.recipients.find(
       (recipient) =>
         recipient.role === RecipientRole.SIGNER || recipient.role === RecipientRole.APPROVER,
     );
 
     editorFields.setSelectedRecipient(firstSelectableRecipient?.id ?? null);
-  }, []);
+  });
 
   useEffect(() => {
+    selectFirstRecipient();
+  }, []);
+
+  const clearSelectionOnOtherItems = useEffectEvent(() => {
     if (
       editorFields.selectedField &&
       editorFields.selectedField.envelopeItemId !== currentEnvelopeItem?.id
@@ -288,6 +279,10 @@ export const EnvelopeEditorFieldsPage = () => {
     ) {
       editorContents.setSelectedContent(null);
     }
+  });
+
+  useEffect(() => {
+    clearSelectionOnOtherItems();
   }, [currentEnvelopeItem?.id]);
 
   const onDetectClick = () => {

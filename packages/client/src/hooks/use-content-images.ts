@@ -10,7 +10,7 @@ import type { EnvelopeContent } from "@graffiti/shared/records/rows.ts";
 import { getDataContentIds } from "@graffiti/shared/utils/envelope-content.ts";
 import { getDataContentImageUrl } from "@graffiti/shared/utils/envelope-download.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { loadContentImage } from "../load-content-image.ts";
 import type { ContentImageDetails } from "../load-content-image.ts";
@@ -78,13 +78,17 @@ export const useContentImages = ({
   // result rather than writing into state which has since been cleared.
   const mountIdRef = useRef(0);
 
-  const requestedDataContentIds = useMemo(() => {
-    const itemContents = contents.filter((content) => content.envelopeItemId === envelopeItemId);
+  const requestedDataContentIdsKey = getDataContentIds(
+    contents.filter((content) => content.envelopeItemId === envelopeItemId),
+  )
+    .sort()
+    .join(",");
 
-    return getDataContentIds(itemContents).sort();
-  }, [contents, envelopeItemId]);
-
-  const requestedDataContentIdsKey = requestedDataContentIds.join(",");
+  // Built from the key so an edit that leaves the images alone keeps the same array.
+  const requestedDataContentIds = useMemo(
+    () => (requestedDataContentIdsKey ? requestedDataContentIdsKey.split(",") : []),
+    [requestedDataContentIdsKey],
+  );
 
   useEffect(() => {
     const unrequestedDataContentIds = requestedDataContentIds.filter(
@@ -141,7 +145,7 @@ export const useContentImages = ({
           }));
         });
     }
-  }, [envelopeId, requestedDataContentIdsKey, token]);
+  }, [envelopeId, requestedDataContentIds, token, loadingStatusesRef]);
 
   useEffect(() => {
     return () => {
@@ -158,30 +162,28 @@ export const useContentImages = ({
 
       setState(createEmptyState());
     };
-  }, []);
+  }, [imagesRef, loadingStatusesRef]);
 
-  const setImage = useCallback(
-    (dataContentId: string, image: ContentImageSource, details: ContentImageDetails) => {
-      setState((prev) => ({
-        images: new Map(prev.images).set(dataContentId, image),
-        details: new Map(prev.details).set(dataContentId, details),
-        loadingStatuses: setDataContentStatuses(prev.loadingStatuses, [dataContentId], "loaded"),
-      }));
-    },
-    [],
-  );
+  const setImage = (
+    dataContentId: string,
+    image: ContentImageSource,
+    details: ContentImageDetails,
+  ) => {
+    setState((prev) => ({
+      images: new Map(prev.images).set(dataContentId, image),
+      details: new Map(prev.details).set(dataContentId, details),
+      loadingStatuses: setDataContentStatuses(prev.loadingStatuses, [dataContentId], "loaded"),
+    }));
+  };
 
-  return useMemo(
-    () => ({
-      images: state.images,
-      details: state.details,
-      loadingStatuses: state.loadingStatuses,
+  return {
+    images: state.images,
+    details: state.details,
+    loadingStatuses: state.loadingStatuses,
 
-      requestedDataContentIds: new Set(requestedDataContentIds),
-      setImage,
-    }),
-    [state, setImage, requestedDataContentIdsKey],
-  );
+    requestedDataContentIds: new Set(requestedDataContentIds),
+    setImage,
+  };
 };
 
 const setDataContentStatuses = (

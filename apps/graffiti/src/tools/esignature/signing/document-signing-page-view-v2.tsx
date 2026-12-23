@@ -12,7 +12,7 @@ import {
 } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { clsx } from "clsx";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { match } from "ts-pattern";
 
 import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
@@ -59,14 +59,10 @@ export const DocumentSigningPageViewV2 = () => {
    * The fields still to be filled in for the current recipient or selected assistant
    * recipient. Includes both optional and required fields.
    */
-  const remainingFields = useMemo(() => {
-    const fields =
-      recipient.role === RecipientRole.ASSISTANT
-        ? selectedAssistantRecipientFields
-        : recipientFields;
+  const fields =
+    recipient.role === RecipientRole.ASSISTANT ? selectedAssistantRecipientFields : recipientFields;
 
-    return getRemainingFields(fields);
-  }, [recipient.role, recipientFields, selectedAssistantRecipientFields]);
+  const remainingFields = getRemainingFields(fields);
 
   return (
     <div className={classes.root}>

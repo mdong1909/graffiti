@@ -93,7 +93,7 @@ export const SignFieldNumberDialog = createCallable<SignFieldNumberDialogProps, 
 
     return (
       <Dialog
-        opened={true}
+        opened
         onClose={() => call.end(null)}
         icon={HashIcon}
         title={fieldMeta?.label || <>Enter Number</>}

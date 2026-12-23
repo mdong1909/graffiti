@@ -44,9 +44,8 @@ export const EnvelopeCanvasFieldActionButtons = ({
 
   const { editorFields, envelope } = useCurrentEnvelopeEditor();
 
-  const selectedFields = useMemo(
-    () => editorFields.localFields.filter((field) => selectedFieldFormIds.includes(field.formId)),
-    [editorFields.localFields, selectedFieldFormIds],
+  const selectedFields = editorFields.localFields.filter((field) =>
+    selectedFieldFormIds.includes(field.formId),
   );
 
   const preselectedFieldType = useMemo(() => {

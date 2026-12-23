@@ -133,7 +133,7 @@ export const EnvelopeEditorFieldDragDrop = ({
     }
 
     return !canRecipientHaveFields(selectedSigner);
-  }, [selectedRecipientId, envelope.recipients]);
+  }, [selectedRecipientId, envelope.recipients, isTemplate]);
 
   const [isFieldWithinBounds, setIsFieldWithinBounds] = useState(false);
   const [coords, setCoords] = useState({

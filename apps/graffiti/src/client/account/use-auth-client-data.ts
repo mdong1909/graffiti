@@ -65,14 +65,14 @@ export const useAuthClientData = <T>(
     }
   }, []);
 
-  const refetch = useCallback(async () => {
+  const refetch = async () => {
     setState((previous) => ({
       ...previous,
       isFetching: true,
     }));
 
     await runLoad();
-  }, [runLoad]);
+  };
 
   useEffect(() => {
     if (enabled) {

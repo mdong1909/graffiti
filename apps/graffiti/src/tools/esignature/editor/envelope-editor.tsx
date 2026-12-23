@@ -13,7 +13,7 @@ import {
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { Link, useRouter } from "@void/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { match } from "ts-pattern";
 
 import { ESIGNATURE_PATH } from "~/tools/esignature/paths";
@@ -87,35 +87,32 @@ export const EnvelopeEditor = () => {
     actions: { allowDistributing, allowDuplication, allowDownloadPDF, allowDeletion },
   } = editorConfig;
 
-  const envelopeEditorSteps = useMemo(() => {
-    const steps: Array<EnvelopeEditorStepData> = [];
+  const steps: Array<EnvelopeEditorStepData> = [];
 
-    if (allowUploadAndRecipientStep) {
-      steps.push(UPLOAD_STEP);
-    }
+  if (allowUploadAndRecipientStep) {
+    steps.push(UPLOAD_STEP);
+  }
 
-    if (allowAddFieldsStep) {
-      steps.push(ADD_FIELDS_STEP);
-    }
+  if (allowAddFieldsStep) {
+    steps.push(ADD_FIELDS_STEP);
+  }
 
-    if (allowPreviewStep) {
-      steps.push(PREVIEW_STEP);
-    }
+  if (allowPreviewStep) {
+    steps.push(PREVIEW_STEP);
+  }
 
-    return steps.map((step, index) => ({
-      ...step,
-      order: index + 1,
-    }));
-  }, [editorConfig]);
+  const envelopeEditorSteps = steps.map((step, index) => ({
+    ...step,
+    order: index + 1,
+  }));
 
-  const searchParamsStep = useMemo(() => {
-    const searchParamStep = searchParams.get("step");
+  const searchParamStep = searchParams.get("step");
 
-    const validSteps: Array<EnvelopeEditorStep> = ["upload", "addFields", "preview"];
+  const validSteps: Array<EnvelopeEditorStep> = ["upload", "addFields", "preview"];
 
-    // Empty or unknown URL param equals upload.
-    return isOneOf(validSteps, searchParamStep) ? searchParamStep : "upload";
-  }, [searchParams]);
+  // Empty or unknown URL param equals upload.
+
+  const searchParamsStep = isOneOf(validSteps, searchParamStep) ? searchParamStep : "upload";
 
   const [requestedPage, setRequestedPage] = useState<EnvelopeEditorStep | "loading">(
     searchParamsStep,
@@ -146,6 +143,13 @@ export const EnvelopeEditor = () => {
     }
   }
 
+  const saveEdits = useEffectEvent(() => flushAutosave());
+
+  const showStep = useEffectEvent((step: EnvelopeEditorStep) => {
+    resetForms();
+    setRequestedPage(step);
+  });
+
   useEffect(() => {
     if (!stepRequest) {
       return;
@@ -154,13 +158,12 @@ export const EnvelopeEditor = () => {
     // A newer step request supersedes this one while its save is still running.
     let isSuperseded = false;
 
-    void flushAutosave().then(() => {
+    void saveEdits().then(() => {
       if (isSuperseded) {
         return;
       }
 
-      resetForms();
-      setRequestedPage(stepRequest.step);
+      showStep(stepRequest.step);
     });
 
     return () => {
@@ -396,7 +399,7 @@ export const EnvelopeEditor = () => {
                 id={envelope.id}
                 type={envelope.type}
                 title={envelope.title}
-                canManageDocument={true}
+                canManageDocument
                 trigger={
                   <Button
                     type="button"

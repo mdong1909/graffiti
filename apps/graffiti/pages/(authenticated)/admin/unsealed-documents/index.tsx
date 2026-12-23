@@ -6,7 +6,7 @@ import { WarningIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { clsx } from "clsx";
 import { DateTime } from "luxon";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useFateClient, useListView, useRefetch, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
@@ -96,103 +96,101 @@ const AdminUnsealedDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => 
     totalPages: documentsPage?.totalPages ?? 1,
   };
 
-  const columns = useMemo(() => {
-    return [
-      {
-        header: "Title",
-        accessorKey: "title",
-        cell: ({ row }) => {
+  const columns = [
+    {
+      header: "Title",
+      accessorKey: "title",
+      cell: ({ row }) => {
+        return (
+          <Link
+            href={`/admin/documents/${row.original.id}`}
+            className={clsx(classes.titleLink, classes.titleLinkWide)}
+          >
+            {row.original.title}
+          </Link>
+        );
+      },
+    },
+    {
+      header: "Owner",
+      accessorKey: "ownerEmail",
+      cell: ({ row }) => (
+        <Text component="div" c="dimmed" size="sm">
+          <div>{row.original.ownerName}</div>
+          <div>{row.original.ownerEmail}</div>
+        </Text>
+      ),
+    },
+    {
+      header: "Last Signed",
+      accessorKey: "lastSignedAt",
+      cell: ({ row }) => {
+        if (!row.original.lastSignedAt) {
           return (
-            <Link
-              href={`/admin/documents/${row.original.id}`}
-              className={clsx(classes.titleLink, classes.titleLinkWide)}
+            <Text span c="dimmed" inherit>
+              -
+            </Text>
+          );
+        }
+
+        return formatDate(row.original.lastSignedAt, {
+          dateStyle: "medium",
+          timeStyle: "short",
+        });
+      },
+    },
+    {
+      header: "Stuck For",
+      accessorKey: "stuckDuration",
+      cell: ({ row }) => {
+        if (!row.original.lastSignedAt) {
+          return (
+            <Text span c="dimmed" inherit>
+              -
+            </Text>
+          );
+        }
+
+        const signedAt = DateTime.fromJSDate(new Date(row.original.lastSignedAt));
+        const stuckMs = Date.now() - signedAt.toMillis();
+        const isOld = stuckMs > SIX_HOURS_MS;
+        const label = signedAt.toRelative() ?? "";
+
+        return <Badge tone={isOld ? "danger" : "warning"}>{label}</Badge>;
+      },
+    },
+    {
+      header: "Created",
+      accessorKey: "createdAt",
+      cell: ({ row }) => formatDate(row.original.createdAt),
+    },
+    {
+      header: "Actions",
+      accessorKey: "actions",
+      cell: ({ row }) => {
+        const result = resealResult?.id === row.original.id ? resealResult : null;
+
+        return (
+          <Group gap="sm" wrap="nowrap">
+            <Button
+              variant="default"
+              size="xs"
+              disabled={isResealing}
+              onClick={() => void resealDocument(row.original.id)}
             >
-              {row.original.title}
-            </Link>
-          );
-        },
-      },
-      {
-        header: "Owner",
-        accessorKey: "ownerEmail",
-        cell: ({ row }) => (
-          <Text component="div" c="dimmed" size="sm">
-            <div>{row.original.ownerName}</div>
-            <div>{row.original.ownerEmail}</div>
-          </Text>
-        ),
-      },
-      {
-        header: "Last Signed",
-        accessorKey: "lastSignedAt",
-        cell: ({ row }) => {
-          if (!row.original.lastSignedAt) {
-            return (
-              <Text span c="dimmed" inherit>
-                -
-              </Text>
-            );
-          }
+              Reseal
+            </Button>
 
-          return formatDate(row.original.lastSignedAt, {
-            dateStyle: "medium",
-            timeStyle: "short",
-          });
-        },
+            {result && (
+              <ControlNote tone={result.isTriggered ? "positive" : "error"}>
+                {result.isTriggered ? "Seal job triggered" : "Failed to trigger seal"}
+              </ControlNote>
+            )}
+          </Group>
+        );
       },
-      {
-        header: "Stuck For",
-        accessorKey: "stuckDuration",
-        cell: ({ row }) => {
-          if (!row.original.lastSignedAt) {
-            return (
-              <Text span c="dimmed" inherit>
-                -
-              </Text>
-            );
-          }
-
-          const signedAt = DateTime.fromJSDate(new Date(row.original.lastSignedAt));
-          const stuckMs = Date.now() - signedAt.toMillis();
-          const isOld = stuckMs > SIX_HOURS_MS;
-          const label = signedAt.toRelative() ?? "";
-
-          return <Badge tone={isOld ? "danger" : "warning"}>{label}</Badge>;
-        },
-      },
-      {
-        header: "Created",
-        accessorKey: "createdAt",
-        cell: ({ row }) => formatDate(row.original.createdAt),
-      },
-      {
-        header: "Actions",
-        accessorKey: "actions",
-        cell: ({ row }) => {
-          const result = resealResult?.id === row.original.id ? resealResult : null;
-
-          return (
-            <Group gap="sm" wrap="nowrap">
-              <Button
-                variant="default"
-                size="xs"
-                disabled={isResealing}
-                onClick={() => void resealDocument(row.original.id)}
-              >
-                Reseal
-              </Button>
-
-              {result && (
-                <ControlNote tone={result.isTriggered ? "positive" : "error"}>
-                  {result.isTriggered ? "Seal job triggered" : "Failed to trigger seal"}
-                </ControlNote>
-              )}
-            </Group>
-          );
-        },
-      },
-    ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
-  }, [isResealing, resealResult]);
+    },
+  ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
 
   const onPaginationChange = (newPage: number, newPerPage: number) => {
     updateSearchParams({

@@ -3,7 +3,7 @@ import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
 import { Avatar, Box, Stack, TextInput, Tooltip } from "@mantine/core";
 import { Link } from "@void/react";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { useListView, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
@@ -78,68 +78,64 @@ const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
     totalPages: documentsPage?.totalPages ?? 1,
   };
 
-  const columns = useMemo(() => {
-    return [
-      {
-        header: "Created",
-        accessorKey: "createdAt",
-        cell: ({ row }) => formatDate(row.original.createdAt),
+  const columns = [
+    {
+      header: "Created",
+      accessorKey: "createdAt",
+      cell: ({ row }) => formatDate(row.original.createdAt),
+    },
+    {
+      header: "Title",
+      accessorKey: "title",
+      cell: ({ row }) => {
+        return (
+          <Link href={`/admin/documents/${row.original.id}`} className={classes.titleLink}>
+            {row.original.title}
+          </Link>
+        );
       },
-      {
-        header: "Title",
-        accessorKey: "title",
-        cell: ({ row }) => {
-          return (
-            <Link href={`/admin/documents/${row.original.id}`} className={classes.titleLink}>
-              {row.original.title}
-            </Link>
-          );
-        },
-      },
-      {
-        header: "Status",
-        accessorKey: "status",
-        cell: ({ row }) => <DocumentStatus status={row.original.status} />,
-      },
-      {
-        header: "Owner",
-        accessorKey: "owner",
-        cell: ({ row }) => {
-          const avatarFallbackText = row.original.ownerName
-            ? extractInitials(row.original.ownerName)
-            : row.original.ownerEmail.slice(0, 1).toUpperCase();
+    },
+    {
+      header: "Status",
+      accessorKey: "status",
+      cell: ({ row }) => <DocumentStatus status={row.original.status} />,
+    },
+    {
+      header: "Owner",
+      accessorKey: "owner",
+      cell: ({ row }) => {
+        const avatarFallbackText = row.original.ownerName
+          ? extractInitials(row.original.ownerName)
+          : row.original.ownerEmail.slice(0, 1).toUpperCase();
 
-          return (
-            <Tooltip
-              openDelay={200}
-              label={
-                <>
-                  <Stack gap={0} c="dimmed" fz="sm">
-                    <span>{row.original.ownerName}</span>
-                    <span>{row.original.ownerEmail}</span>
-                  </Stack>
-                </>
-              }
-            >
-              <Link href={`/admin/users/${row.original.ownerId}`}>
-                <Avatar
-                  className={classes.ownerAvatar}
-                  classNames={{ placeholder: classes.ownerAvatarFallback }}
-                >
-                  {avatarFallbackText}
-                </Avatar>
-              </Link>
-            </Tooltip>
-          );
-        },
+        return (
+          <Tooltip
+            openDelay={200}
+            label={
+              <Stack gap={0} c="dimmed" fz="sm">
+                <span>{row.original.ownerName}</span>
+                <span>{row.original.ownerEmail}</span>
+              </Stack>
+            }
+          >
+            <Link href={`/admin/users/${row.original.ownerId}`}>
+              <Avatar
+                className={classes.ownerAvatar}
+                classNames={{ placeholder: classes.ownerAvatarFallback }}
+              >
+                {avatarFallbackText}
+              </Avatar>
+            </Link>
+          </Tooltip>
+        );
       },
-      {
-        header: "Last updated",
-        accessorKey: "updatedAt",
-        cell: ({ row }) => formatDate(row.original.updatedAt),
-      },
-    ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
-  }, []);
+    },
+    {
+      header: "Last updated",
+      accessorKey: "updatedAt",
+      cell: ({ row }) => formatDate(row.original.updatedAt),
+    },
+  ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
 
   const onPaginationChange = (newPage: number, newPerPage: number) => {
     updateSearchParams({

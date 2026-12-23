@@ -2,7 +2,7 @@ import { DEFAULT_FIELD_FONT_SIZE } from "@graffiti/shared/types/field-meta.ts";
 import type { TDropdownFieldMeta as DropdownFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Group, Select, TextInput } from "@mantine/core";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { useForm, useWatch, Controller, FormProvider } from "react-hook-form";
 import { z } from "zod";
 
@@ -125,11 +125,13 @@ export const EditorFieldDropdownForm = ({
     }
   };
 
+  const emitChange = useEffectEvent(onValueChange);
+
   useEffect(() => {
     const validatedFormValues = ZDropdownFieldFormSchema.safeParse(formValues);
 
     if (validatedFormValues.success) {
-      onValueChange({
+      emitChange({
         type: "dropdown",
         ...validatedFormValues.data,
       });

@@ -111,31 +111,25 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
     };
   }, [isPromptOpen]);
 
-  const setOpen = useCallback(
-    (nextOpen: boolean) => {
-      setIsOpen(nextOpen);
-      onOpenChange?.(nextOpen);
+  const setOpen = (nextOpen: boolean) => {
+    setIsOpen(nextOpen);
+    onOpenChange?.(nextOpen);
 
-      if (!nextOpen) {
-        setActivePage(null);
-        setActiveChip("all");
-        setSearch("");
-      }
-    },
-    [onOpenChange],
-  );
+    if (!nextOpen) {
+      setActivePage(null);
+      setActiveChip("all");
+      setSearch("");
+    }
+  };
 
   const toggleOpen = () => {
     setOpen(!isPromptOpen);
   };
 
-  const push = useCallback(
-    (path: string) => {
-      void router.visit(toHref(path));
-      setOpen(false);
-    },
-    [router, setOpen],
-  );
+  const push = (path: string) => {
+    void router.visit(toHref(path));
+    setOpen(false);
+  };
 
   const goToPage = useCallback((page: "theme") => {
     setActivePage(page);
@@ -257,7 +251,7 @@ export const AppCommandMenu = ({ open, onOpenChange }: AppCommandMenuProps) => {
 
   const hasSearchError = isDocumentsSearchError || isAdminSearchError;
 
-  const goToSettings = useCallback(() => push("/settings/profile"), [push]);
+  const goToSettings = () => push("/settings/profile");
 
   useHotkeys(["ctrl+k", "meta+k"], toggleOpen, { preventDefault: true });
   useHotkeys(SETTINGS_PAGE_SHORTCUT, goToSettings);

@@ -16,5 +16,5 @@ export default function SharePage({ document, token }: Props) {
     );
   }
 
-  return <div></div>;
+  return <div />;
 }

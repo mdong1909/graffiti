@@ -3,7 +3,7 @@ import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { Field } from "@graffiti/shared/records/rows.ts";
 import { getSigningItems } from "@graffiti/shared/utils/signing-items.ts";
 import type { SigningItem } from "@graffiti/shared/utils/signing-items.ts";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 import { FIELD_GROUP_BAR_DATA_ATTRIBUTE } from "./envelope-field-group-bar";
 import { useRequiredEnvelopeSigningContext } from "./envelope-signing-provider";
@@ -152,26 +152,23 @@ export const EnvelopeSigningFieldGroupProvider = ({ children }: { children: Reac
     return map;
   }, [navigableSigningItems]);
 
-  const getFieldGroupNavigation = useCallback(
-    (fieldId: string): TFieldGroupNavigation | null => {
-      const item = groupItemByFieldId.get(fieldId);
+  const getFieldGroupNavigation = (fieldId: string): TFieldGroupNavigation | null => {
+    const item = groupItemByFieldId.get(fieldId);
 
-      if (!item) {
-        return null;
-      }
+    if (!item) {
+      return null;
+    }
 
-      const index = item.fields.findIndex((field) => field.id === fieldId);
-      const count = item.fields.length;
+    const index = item.fields.findIndex((field) => field.id === fieldId);
+    const count = item.fields.length;
 
-      return {
-        fields: item.fields,
-        position: index + 1,
-        previousField: item.fields[(index - 1 + count) % count],
-        nextField: item.fields[(index + 1) % count],
-      };
-    },
-    [groupItemByFieldId],
-  );
+    return {
+      fields: item.fields,
+      position: index + 1,
+      previousField: item.fields[(index - 1 + count) % count],
+      nextField: item.fields[(index + 1) % count],
+    };
+  };
 
   const onCanvasPointer = (target: TCanvasPointerTarget | null) => {
     if (target?.isGrouped) {

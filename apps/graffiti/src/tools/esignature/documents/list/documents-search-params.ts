@@ -1,6 +1,6 @@
 import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import { useRouter } from "@void/react";
-import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 import { toHref } from "~/client/url/href";
 
@@ -86,19 +86,16 @@ export const useDocumentsSearchParams = () => {
 
   const queryString = router.query.toString();
 
-  const params = useMemo(
-    () => parseDocumentsSearchParams(new URLSearchParams(queryString)),
-    [queryString],
-  );
+  const params = parseDocumentsSearchParams(new URLSearchParams(queryString));
 
-  const setParams = useCallback((update: Partial<DocumentsSearchParams>) => {
+  const setParams = (update: Partial<DocumentsSearchParams>) => {
     const next = applyDocumentsSearchParams(
       new URLSearchParams(window.location.search),
       update,
     ).toString();
 
     return routerRef.current.visit(toHref(`${routerRef.current.path}${next ? `?${next}` : ""}`));
-  }, []);
+  };
 
   return [params, setParams] as const;
 };

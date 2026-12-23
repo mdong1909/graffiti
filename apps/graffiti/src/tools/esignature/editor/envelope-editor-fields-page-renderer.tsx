@@ -4,7 +4,7 @@ import { CopySimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import { clsx } from "clsx";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { match } from "ts-pattern";
 
 import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
@@ -131,7 +131,7 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
   // The action bar and pending menus are DOM elements above the canvas, so a
   // placement click landing on one would press its button as well as placing the
   // item, and by then the button acts on the item just placed (e.g. removing it).
-  useEffect(() => {
+  const clearForPlacement = useEffectEvent(() => {
     if (!isPlacingItem) {
       return;
     }
@@ -141,6 +141,10 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
     selection.clear();
 
     pageLayer.current?.batchDraw();
+  });
+
+  useEffect(() => {
+    clearForPlacement();
   }, [isPlacingItem]);
 
   function createPageCanvas(currentStage: Konva.Stage, currentPageLayer: Konva.Layer) {
@@ -286,7 +290,7 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
       )}
 
       {/* The element Konva will inject it's canvas into. */}
-      <div className={clsx("konva-container", classes.konvaContainer)} ref={konvaContainer}></div>
+      <div className={clsx("konva-container", classes.konvaContainer)} ref={konvaContainer} />
     </>
   );
 };

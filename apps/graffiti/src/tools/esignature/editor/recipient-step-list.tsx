@@ -17,7 +17,7 @@ import { ControlNote } from "@graffiti/ui/ControlNote";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import type { BeforeCapture, DropResult } from "@hello-pangea/dnd";
 import { Stack } from "@mantine/core";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useFateClient } from "react-fate";
 import { useFormState, useWatch } from "react-hook-form";
 
@@ -75,183 +75,162 @@ export const RecipientStepList = () => {
     control: form.control,
   });
 
-  const { steps, ccRecipients } = useMemo(
-    () => groupRecipientsBySigningOrder(watchedSigners),
-    [watchedSigners],
-  );
+  const { steps, ccRecipients } = groupRecipientsBySigningOrder(watchedSigners);
 
   const isRemoveDisabled = watchedSigners.length === 1;
 
-  const flatIndexByFormId = useMemo(
-    () => new Map(watchedSigners.map((signer, index) => [signer.formId, index])),
-    [watchedSigners],
-  );
+  const flatIndexByFormId = new Map(watchedSigners.map((signer, index) => [signer.formId, index]));
 
-  const applySigners = useCallback(
-    (updatedSigners: Array<TEditorSigner>) => {
-      setListError(null);
+  const applySigners = (updatedSigners: Array<TEditorSigner>) => {
+    setListError(null);
 
-      updateEditorSigners(form, updatedSigners);
+    updateEditorSigners(form, updatedSigners);
 
-      void form.trigger("signers");
-    },
-    [form],
-  );
+    void form.trigger("signers");
+  };
 
-  const handleRoleChange = useCallback(
-    (signerIndex: number, role: RecipientRole) => {
-      const currentSigners = form.getValues("signers");
-      const signingOrder = form.getValues("signingOrder");
+  const handleRoleChange = (signerIndex: number, role: RecipientRole) => {
+    const currentSigners = form.getValues("signers");
+    const signingOrder = form.getValues("signingOrder");
 
-      if (role === RecipientRole.ASSISTANT && signingOrder === DocumentSigningOrder.PARALLEL) {
-        form.setValue("signingOrder", DocumentSigningOrder.SEQUENTIAL, {
-          shouldValidate: true,
-          shouldDirty: true,
-        });
+    if (role === RecipientRole.ASSISTANT && signingOrder === DocumentSigningOrder.PARALLEL) {
+      form.setValue("signingOrder", DocumentSigningOrder.SEQUENTIAL, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
 
-        setListError(
-          "Signing order is enabled. You cannot add assistants when signing order is disabled.",
+      setListError(
+        "Signing order is enabled. You cannot add assistants when signing order is disabled.",
+      );
+
+      return;
+    }
+
+    const updatedSigners = normalizeGroupedSigningOrders(
+      currentSigners.map((signer, index) => ({
+        ...signer,
+        role: index === signerIndex ? role : signer.role,
+      })),
+    );
+
+    applySigners(updatedSigners);
+  };
+
+  const handleRemove = (signerIndex: number) => {
+    const signer = form.getValues("signers")[signerIndex];
+
+    if (!signer) {
+      return;
+    }
+
+    const updatedSigners = normalizeGroupedSigningOrders(
+      form.getValues("signers").filter((s) => s.formId !== signer.formId),
+    );
+
+    applySigners(updatedSigners);
+  };
+
+  const handleUngroup = (stepIndex: number) => {
+    applySigners(ungroupStep(form.getValues("signers"), stepIndex));
+  };
+
+  const handleAutoCompleteSelect = (
+    signerIndex: number,
+    suggestion: RecipientAutoCompleteOption,
+  ) => {
+    form.setValue(`signers.${signerIndex}.email`, suggestion.email, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+    form.setValue(`signers.${signerIndex}.name`, suggestion.name || "", {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+  };
+
+  const onBeforeCapture = (before: BeforeCapture) => {
+    setDraggingType(before.draggableId.startsWith("step-") ? "STEP" : "RECIPIENT");
+  };
+
+  const onDragEnd = (result: DropResult) => {
+    setDraggingType(null);
+
+    const currentSigners = form.getValues("signers");
+
+    // Drag-and-drop ids are anchored to the first member's formId so they
+    // stay stable across reorders; resolve them back to step indexes here.
+    const { steps: currentSteps } = groupRecipientsBySigningOrder(currentSigners);
+
+    const findStepIndexByAnchor = (anchorFormId: string) =>
+      currentSteps.findIndex((step) => step.members[0]?.formId === anchorFormId);
+
+    if (result.type === "STEP") {
+      if (result.combine) {
+        // Unreachable while combining is disabled, but kept as a guard so a
+        // stray combine result can never form a group on a CSC envelope.
+        if (!isGroupingEnabled) {
+          return;
+        }
+
+        const targetStepIndex = findStepIndexByAnchor(
+          result.combine.draggableId.slice("step-".length),
         );
 
-        return;
-      }
-
-      const updatedSigners = normalizeGroupedSigningOrders(
-        currentSigners.map((signer, index) => ({
-          ...signer,
-          role: index === signerIndex ? role : signer.role,
-        })),
-      );
-
-      applySigners(updatedSigners);
-    },
-    [form, applySigners],
-  );
-
-  const handleRemove = useCallback(
-    (signerIndex: number) => {
-      const signer = form.getValues("signers")[signerIndex];
-
-      if (!signer) {
-        return;
-      }
-
-      const updatedSigners = normalizeGroupedSigningOrders(
-        form.getValues("signers").filter((s) => s.formId !== signer.formId),
-      );
-
-      applySigners(updatedSigners);
-    },
-    [form, applySigners],
-  );
-
-  const handleUngroup = useCallback(
-    (stepIndex: number) => {
-      applySigners(ungroupStep(form.getValues("signers"), stepIndex));
-    },
-    [form, applySigners],
-  );
-
-  const handleAutoCompleteSelect = useCallback(
-    (signerIndex: number, suggestion: RecipientAutoCompleteOption) => {
-      form.setValue(`signers.${signerIndex}.email`, suggestion.email, {
-        shouldValidate: true,
-        shouldDirty: true,
-      });
-      form.setValue(`signers.${signerIndex}.name`, suggestion.name || "", {
-        shouldValidate: true,
-        shouldDirty: true,
-      });
-    },
-    [form],
-  );
-
-  const onBeforeCapture = useCallback((before: BeforeCapture) => {
-    setDraggingType(before.draggableId.startsWith("step-") ? "STEP" : "RECIPIENT");
-  }, []);
-
-  const onDragEnd = useCallback(
-    (result: DropResult) => {
-      setDraggingType(null);
-
-      const currentSigners = form.getValues("signers");
-
-      // Drag-and-drop ids are anchored to the first member's formId so they
-      // stay stable across reorders; resolve them back to step indexes here.
-      const { steps: currentSteps } = groupRecipientsBySigningOrder(currentSigners);
-
-      const findStepIndexByAnchor = (anchorFormId: string) =>
-        currentSteps.findIndex((step) => step.members[0]?.formId === anchorFormId);
-
-      if (result.type === "STEP") {
-        if (result.combine) {
-          // Unreachable while combining is disabled, but kept as a guard so a
-          // stray combine result can never form a group on a CSC envelope.
-          if (!isGroupingEnabled) {
-            return;
-          }
-
-          const targetStepIndex = findStepIndexByAnchor(
-            result.combine.draggableId.slice("step-".length),
-          );
-
-          if (targetStepIndex === -1) {
-            return;
-          }
-
-          applySigners(mergeSteps(currentSigners, result.source.index, targetStepIndex));
-
+        if (targetStepIndex === -1) {
           return;
         }
 
-        if (result.destination) {
-          applySigners(reorderStep(currentSigners, result.source.index, result.destination.index));
-        }
+        applySigners(mergeSteps(currentSigners, result.source.index, targetStepIndex));
 
         return;
       }
 
-      if (result.type === "RECIPIENT" && result.destination) {
-        const formId = result.draggableId.slice("recipient-".length);
-        const { droppableId } = result.destination;
-
-        if (droppableId === "gap-end") {
-          applySigners(extractRecipientToNewStep(currentSigners, formId, currentSteps.length));
-
-          return;
-        }
-
-        if (droppableId.startsWith("gap-")) {
-          const insertStepIndex = findStepIndexByAnchor(droppableId.slice("gap-".length));
-
-          if (insertStepIndex === -1) {
-            return;
-          }
-
-          applySigners(extractRecipientToNewStep(currentSigners, formId, insertStepIndex));
-
-          return;
-        }
-
-        if (droppableId.startsWith("step-members-")) {
-          // Unreachable while the card drop-zones are disabled, but kept as a
-          // guard so a stray drop can never form a group on a CSC envelope.
-          if (!isGroupingEnabled) {
-            return;
-          }
-
-          const targetStepIndex = findStepIndexByAnchor(droppableId.slice("step-members-".length));
-
-          if (targetStepIndex === -1) {
-            return;
-          }
-
-          applySigners(moveRecipientToStep(currentSigners, formId, targetStepIndex));
-        }
+      if (result.destination) {
+        applySigners(reorderStep(currentSigners, result.source.index, result.destination.index));
       }
-    },
-    [form, applySigners, isGroupingEnabled],
-  );
+
+      return;
+    }
+
+    if (result.type === "RECIPIENT" && result.destination) {
+      const formId = result.draggableId.slice("recipient-".length);
+      const { droppableId } = result.destination;
+
+      if (droppableId === "gap-end") {
+        applySigners(extractRecipientToNewStep(currentSigners, formId, currentSteps.length));
+
+        return;
+      }
+
+      if (droppableId.startsWith("gap-")) {
+        const insertStepIndex = findStepIndexByAnchor(droppableId.slice("gap-".length));
+
+        if (insertStepIndex === -1) {
+          return;
+        }
+
+        applySigners(extractRecipientToNewStep(currentSigners, formId, insertStepIndex));
+
+        return;
+      }
+
+      if (droppableId.startsWith("step-members-")) {
+        // Unreachable while the card drop-zones are disabled, but kept as a
+        // guard so a stray drop can never form a group on a CSC envelope.
+        if (!isGroupingEnabled) {
+          return;
+        }
+
+        const targetStepIndex = findStepIndexByAnchor(droppableId.slice("step-members-".length));
+
+        if (targetStepIndex === -1) {
+          return;
+        }
+
+        applySigners(moveRecipientToStep(currentSigners, formId, targetStepIndex));
+      }
+    }
+  };
 
   const sharedRowProps = {
     recipientSuggestions,
@@ -342,7 +321,7 @@ export const RecipientStepList = () => {
                   <RecipientRow
                     signerIndex={flatIndexByFormId.get(signer.formId) ?? -1}
                     signer={signer}
-                    isSequential={true}
+                    isSequential
                     isInputDisabled={false}
                     isRemoveDisabled={isRemoveDisabled}
                     dragHandleProps={null}

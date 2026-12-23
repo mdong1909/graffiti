@@ -6,7 +6,7 @@ import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-docume
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { Avatar, Box, Button, Group } from "@mantine/core";
 import { XIcon } from "@phosphor-icons/react";
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useState } from "react";
 import { useListView, useRefetch, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
@@ -84,9 +84,7 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
   const [isBulkDownloadDialogOpen, setIsBulkDownloadDialogOpen] = useState(false);
   const [isBulkCancelDialogOpen, setIsBulkCancelDialogOpen] = useState(false);
 
-  const selectedEnvelopeIds = useMemo(() => {
-    return Object.keys(rowSelection).filter((id) => rowSelection[id]);
-  }, [rowSelection]);
+  const selectedEnvelopeIds = Object.keys(rowSelection).filter((id) => rowSelection[id]);
 
   const [findDocumentSearchParams, setFindDocumentSearchParams] = useDocumentsSearchParams();
 
@@ -95,9 +93,8 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
     applyDocumentsSearchParams(new URLSearchParams(), findDocumentSearchParams).toString(),
   );
 
-  const request = useMemo(
-    () => documentsRequest(parseDocumentsSearchParams(new URLSearchParams(deferredQueryString))),
-    [deferredQueryString],
+  const request = documentsRequest(
+    parseDocumentsSearchParams(new URLSearchParams(deferredQueryString)),
   );
 
   const { documents: documentsPageRef } = usePageRequest(request, { mode });
@@ -110,29 +107,19 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
     items.map(({ node }) => node),
   );
 
-  const data = useMemo(
-    () =>
-      documentsPage
-        ? {
-            data: rows.map(toDocumentRow),
-            count: documentsPage.count,
-            currentPage: documentsPage.currentPage,
-            perPage: documentsPage.perPage,
-            totalPages: documentsPage.totalPages,
-          }
-        : undefined,
-    [documentsPage, rows],
-  );
+  const data = documentsPage
+    ? {
+        data: rows.map(toDocumentRow),
+        count: documentsPage.count,
+        currentPage: documentsPage.currentPage,
+        perPage: documentsPage.perPage,
+        totalPages: documentsPage.totalPages,
+      }
+    : undefined;
 
-  const stats = useMemo(
-    () => (documentsPage ? parseDocumentStats(documentsPage.stats) : EMPTY_DOCUMENT_STATS),
-    [documentsPage],
-  );
+  const stats = documentsPage ? parseDocumentStats(documentsPage.stats) : EMPTY_DOCUMENT_STATS;
 
-  const leftSignatures = useMemo(
-    () => (documentsPage ? parsePendingSignatures(documentsPage.leftSignatures) : []),
-    [documentsPage],
-  );
+  const leftSignatures = documentsPage ? parsePendingSignatures(documentsPage.leftSignatures) : [];
 
   useEffect(() => {
     setEnvelopeMetaCache((prev) => {
@@ -157,32 +144,28 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
     });
   }, [data?.data, rowSelection, setEnvelopeMetaCache]);
 
-  const selectedEnvelopesForDownload = useMemo(() => {
-    return selectedEnvelopeIds
-      .map((id): EnvelopeBulkDownloadItem | null => {
-        const meta = envelopeMetaCache[id];
+  const selectedEnvelopesForDownload = selectedEnvelopeIds
+    .map((id): EnvelopeBulkDownloadItem | null => {
+      const meta = envelopeMetaCache[id];
 
-        if (!meta) {
-          return null;
-        }
+      if (!meta) {
+        return null;
+      }
 
-        return {
-          id,
-          title: meta.title,
-          status: meta.status,
-        };
-      })
-      .filter((item): item is EnvelopeBulkDownloadItem => item !== null);
-  }, [selectedEnvelopeIds, envelopeMetaCache]);
+      return {
+        id,
+        title: meta.title,
+        status: meta.status,
+      };
+    })
+    .filter((item): item is EnvelopeBulkDownloadItem => item !== null);
 
-  const hasActiveFilters = useMemo(() => {
-    return Boolean(
-      (findDocumentSearchParams.status &&
-        findDocumentSearchParams.status !== ExtendedDocumentStatus.ALL) ||
-      findDocumentSearchParams.senderIds?.length ||
-      findDocumentSearchParams.period,
-    );
-  }, [findDocumentSearchParams]);
+  const hasActiveFilters = Boolean(
+    (findDocumentSearchParams.status &&
+      findDocumentSearchParams.status !== ExtendedDocumentStatus.ALL) ||
+    findDocumentSearchParams.senderIds?.length ||
+    findDocumentSearchParams.period,
+  );
 
   const onResetFilters = () => {
     void setFindDocumentSearchParams({

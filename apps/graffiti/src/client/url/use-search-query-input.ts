@@ -1,5 +1,5 @@
 import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 import { useSearchParams } from "./use-search-params";
 import { useUpdateSearchParams } from "./use-update-search-params";
@@ -15,7 +15,7 @@ export const useSearchQueryInput = () => {
   const [value, setValue] = useState(() => searchParams.get("query") ?? "");
   const debouncedValue = useDebouncedValue(value, 500);
 
-  useEffect(() => {
+  const pushQuery = useEffectEvent(() => {
     if (debouncedValue === (new URLSearchParams(window.location.search).get("query") ?? "")) {
       return;
     }
@@ -24,6 +24,10 @@ export const useSearchQueryInput = () => {
       query: debouncedValue || null,
       page: null,
     });
+  });
+
+  useEffect(() => {
+    pushQuery();
   }, [debouncedValue]);
 
   return [value, setValue] as const;

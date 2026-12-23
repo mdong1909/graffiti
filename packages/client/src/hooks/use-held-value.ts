@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Returns the value, or the last non-null value for a short while after it becomes null,
@@ -41,10 +41,10 @@ export const useHeldValue = <T>(value: T | null, holdMs: number): [T | null, () 
     return clearHoldTimeout;
   }, [value, holdMs]);
 
-  const dropHeldValue = useCallback(() => {
+  const dropHeldValue = () => {
     clearHoldTimeout();
     setLingeringValue(null);
-  }, []);
+  };
 
   return [value ?? lingeringValue, dropHeldValue];
 };

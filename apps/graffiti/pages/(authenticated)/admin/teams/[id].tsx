@@ -35,7 +35,6 @@ import {
   UsersThreeIcon,
 } from "@phosphor-icons/react";
 import { Link } from "@void/react";
-import { useMemo } from "react";
 import { useFateClient, useListView, useView, useViews } from "react-fate";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import { usePageRequest } from "void-fate/react";
@@ -95,20 +94,16 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
     inviteItems.map(({ node }) => node),
   );
 
-  const team = useMemo(
-    () =>
-      teamView && {
-        id: teamView.id,
-        name: teamView.name,
-        url: teamView.url,
-        ownerUserId: teamView.ownerUserId,
-        createdAt: teamView.createdAt,
-        teamEmail: teamView.teamEmail,
-        teamEmailName: teamView.teamEmailName,
-        ...parseAdminTeamJson(teamView),
-      },
-    [teamView],
-  );
+  const team = teamView && {
+    id: teamView.id,
+    name: teamView.name,
+    url: teamView.url,
+    ownerUserId: teamView.ownerUserId,
+    createdAt: teamView.createdAt,
+    teamEmail: teamView.teamEmail,
+    teamEmailName: teamView.teamEmailName,
+    ...parseAdminTeamJson(teamView),
+  };
 
   const onCopyToClipboard = async (text: string) => {
     await navigator.clipboard.writeText(text);
@@ -116,24 +111,22 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
     copied.flash();
   };
 
-  const pendingInvitesColumns = useMemo(() => {
-    return [
-      {
-        header: "Email",
-        accessorKey: "email",
-      },
-      {
-        header: "Role",
-        accessorKey: "role",
-        cell: ({ row }) => TEAM_MEMBER_ROLE_MAP[row.original.role],
-      },
-      {
-        header: "Invited",
-        accessorKey: "createdAt",
-        cell: ({ row }) => formatDate(row.original.createdAt),
-      },
-    ] satisfies Array<DataTableColumnDef<(typeof pendingInvites)[number]>>;
-  }, []);
+  const pendingInvitesColumns = [
+    {
+      header: "Email",
+      accessorKey: "email",
+    },
+    {
+      header: "Role",
+      accessorKey: "role",
+      cell: ({ row }) => TEAM_MEMBER_ROLE_MAP[row.original.role],
+    },
+    {
+      header: "Invited",
+      accessorKey: "createdAt",
+      cell: ({ row }) => formatDate(row.original.createdAt),
+    },
+  ] satisfies Array<DataTableColumnDef<(typeof pendingInvites)[number]>>;
 
   if (!team) {
     return <TeamNotFound />;
@@ -177,7 +170,7 @@ const AdminTeamContent = ({ teamId, mode }: { teamId: number; mode: FatePageMode
               label: "Team email",
               value: (
                 <PageFact icon={EnvelopeSimpleIcon}>
-                  {<span className={classes.selectable}>{team.teamEmail}</span>}
+                  <span className={classes.selectable}>{team.teamEmail}</span>
                 </PageFact>
               ),
             },

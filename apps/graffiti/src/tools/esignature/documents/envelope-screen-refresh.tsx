@@ -1,5 +1,5 @@
 import { useLatestRef } from "@graffiti/client/hooks/use-latest-ref.ts";
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
 
 const EnvelopeScreenRefreshContext = createContext<() => Promise<void>>(async () => undefined);
@@ -23,11 +23,11 @@ export const EnvelopeScreenRefreshProvider = <Result,>({
   // not a filter or page the user has left since.
   const refreshRef = useLatestRef(refresh);
 
-  const refreshScreen = useCallback(async () => {
+  const refreshScreen = async () => {
     await refreshRef.current();
 
     setRefreshCount((count) => count + 1);
-  }, [refreshRef]);
+  };
 
   return (
     <EnvelopeScreenRefreshContext.Provider value={refreshScreen}>

@@ -8,7 +8,7 @@ import { FIELD_TYPE_LABELS } from "@graffiti/shared/utils/fields.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { clsx } from "clsx";
 import type Konva from "konva";
-import { useEffect, useMemo } from "react";
+import { useEffect, useEffectEvent, useMemo } from "react";
 
 import { EnvelopeRecipientFieldTooltip } from "./envelope-recipient-field-tooltip";
 import { useCurrentEnvelopeRender } from "./envelope-render-provider";
@@ -62,7 +62,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
     if (shouldRenderContents && hasFailedImage) {
       setRenderError(true);
     }
-  }, [shouldRenderContents, hasFailedImage]);
+  }, [shouldRenderContents, hasFailedImage, setRenderError]);
 
   const localPageFields = useMemo((): Array<GenericLocalField> => {
     if (envelopeStatus === DocumentStatus.COMPLETED) {
@@ -187,7 +187,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
   /**
    * Render fields when they are added or removed
    */
-  useEffect(() => {
+  const reconcileFields = useEffectEvent(() => {
     if (!pageLayer.current || !stage.current) {
       return;
     }
@@ -210,6 +210,10 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
     applyPageItemsVisibility();
 
     pageLayer.current.batchDraw();
+  });
+
+  useEffect(() => {
+    reconcileFields();
   }, [localPageFields, signaturesByFieldId, fieldsVisibility]);
 
   if (!currentEnvelopeItem) {
@@ -231,7 +235,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
         ))}
 
       {/* The element Konva will inject it's canvas into. */}
-      <div className={clsx("konva-container", classes.konvaContainer)} ref={konvaContainer}></div>
+      <div className={clsx("konva-container", classes.konvaContainer)} ref={konvaContainer} />
     </>
   );
 };

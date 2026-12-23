@@ -40,23 +40,17 @@ export function Tabs({
   const [tabValue, setTabValue] = React.useState(defaultValue || "");
   const [selectedTab, setSelectedTab] = React.useState<HTMLButtonElement | null>(null);
 
-  const handleValueChange = React.useCallback(
-    (newValue: string) => {
-      setTabValue(newValue);
-      onValueChange?.(newValue);
-    },
-    [onValueChange],
-  );
+  const handleValueChange = (newValue: string) => {
+    setTabValue(newValue);
+    onValueChange?.(newValue);
+  };
 
-  const contextValue = React.useMemo(
-    () => ({
-      value: value !== undefined ? value : tabValue,
-      onValueChange: handleValueChange,
-      selectedTab,
-      setSelectedTab,
-    }),
-    [value, tabValue, handleValueChange, selectedTab],
-  );
+  const contextValue = {
+    value: value !== undefined ? value : tabValue,
+    onValueChange: handleValueChange,
+    selectedTab,
+    setSelectedTab,
+  };
 
   return (
     <TabsContext.Provider value={contextValue}>

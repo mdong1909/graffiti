@@ -10,7 +10,7 @@ import {
   reconcileFieldGroupsAfterRemoval,
 } from "@graffiti/shared/utils/field-group-reconciliation.ts";
 import { clampPercentageBox } from "@graffiti/shared/utils/geometry.ts";
-import { useCallback, useMemo, useState } from "react";
+import { useState } from "react";
 import { isDeepEqual } from "remeda";
 import { z } from "zod";
 
@@ -125,31 +125,36 @@ export const useEditorFields = ({
     onChange: handleFieldsUpdate,
   });
 
-  const setSelectedRecipient = useCallback(
-    (recipientId: number | null) => {
-      const foundRecipient = envelope.recipients.find((recipient) => recipient.id === recipientId);
+  const {
+    getItems,
+    findItem,
+    appendItems,
+    removeByFormId,
+    updateByFormId,
+    triggerChange,
+    setSelected,
+    resetForm: resetItems,
+  } = fieldsArray;
 
-      setSelectedRecipientId(foundRecipient?.id ?? null);
-    },
-    [envelope.recipients],
-  );
+  const setSelectedRecipient = (recipientId: number | null) => {
+    const foundRecipient = envelope.recipients.find((recipient) => recipient.id === recipientId);
 
-  const setSelectedField = useCallback(
-    (formId: string | null, bypassCheck = false) => {
-      const foundField = formId ? fieldsArray.findItem(formId) : undefined;
+    setSelectedRecipientId(foundRecipient?.id ?? null);
+  };
 
-      if (foundField) {
-        setSelectedRecipient(foundField.recipientId);
-      }
+  const setSelectedField = (formId: string | null, bypassCheck = false) => {
+    const foundField = formId ? findItem(formId) : undefined;
 
-      fieldsArray.setSelected(formId, bypassCheck);
-    },
-    [fieldsArray.findItem, fieldsArray.setSelected, setSelectedRecipient],
-  );
+    if (foundField) {
+      setSelectedRecipient(foundField.recipientId);
+    }
+
+    setSelected(formId, bypassCheck);
+  };
 
   // A group's validation rule is removed rather than blocking the change which made it
   // invalid, so the user is told why it disappeared.
-  const notifyGroupValidationRemoved = useCallback((groupIds: Array<string>) => {
+  const notifyGroupValidationRemoved = (groupIds: Array<string>) => {
     if (groupIds.length === 0) {
       return;
     }
@@ -161,7 +166,7 @@ export const useEditorFields = ({
           ? `Group "${groupIds[0]}" no longer satisfies its validation rule, so the rule has been removed from its fields.`
           : `${groupIds.length} groups no longer satisfy their validation rules, so the rules have been removed from their fields.`,
     });
-  }, []);
+  };
 
   /**
    * Applies a set of changes to the local fields while keeping every affected group
@@ -171,296 +176,253 @@ export const useEditorFields = ({
    *
    * Returns the fields as they are after the change.
    */
-  const applyFieldChanges = useCallback(
-    ({
-      fieldUpdates = [],
-      newFields = [],
-      removedFormIds = [],
-    }: EditorFieldChanges): Array<TLocalField> => {
-      const previousFields = fieldsArray.getItems();
+  const applyFieldChanges = ({
+    fieldUpdates = [],
+    newFields = [],
+    removedFormIds = [],
+  }: EditorFieldChanges): Array<TLocalField> => {
+    const previousFields = getItems();
 
-      const previousFieldsByFormId = new Map(previousFields.map((field) => [field.formId, field]));
+    const previousFieldsByFormId = new Map(previousFields.map((field) => [field.formId, field]));
 
-      const fieldUpdatesByFormId = new Map<string, EditorFieldUpdates>();
+    const fieldUpdatesByFormId = new Map<string, EditorFieldUpdates>();
 
-      for (const { formId, updates } of fieldUpdates) {
-        if (previousFieldsByFormId.has(formId)) {
-          fieldUpdatesByFormId.set(formId, { ...fieldUpdatesByFormId.get(formId), ...updates });
-        }
+    for (const { formId, updates } of fieldUpdates) {
+      if (previousFieldsByFormId.has(formId)) {
+        fieldUpdatesByFormId.set(formId, { ...fieldUpdatesByFormId.get(formId), ...updates });
       }
+    }
 
-      const removedFormIdSet = new Set(
-        removedFormIds.filter((formId) => previousFieldsByFormId.has(formId)),
-      );
+    const removedFormIdSet = new Set(
+      removedFormIds.filter((formId) => previousFieldsByFormId.has(formId)),
+    );
 
-      const hasChanges =
-        fieldUpdatesByFormId.size > 0 || newFields.length > 0 || removedFormIdSet.size > 0;
+    const hasChanges =
+      fieldUpdatesByFormId.size > 0 || newFields.length > 0 || removedFormIdSet.size > 0;
 
-      if (!hasChanges) {
-        return previousFields;
-      }
+    if (!hasChanges) {
+      return previousFields;
+    }
 
-      const changedFormIds = new Set([
-        ...fieldUpdatesByFormId.keys(),
-        ...newFields.map(({ formId }) => formId),
-      ]);
+    const changedFormIds = new Set([
+      ...fieldUpdatesByFormId.keys(),
+      ...newFields.map(({ formId }) => formId),
+    ]);
 
-      const nextFields = previousFields
-        .filter((field) => !removedFormIdSet.has(field.formId))
-        .map((field) => {
-          const updates = fieldUpdatesByFormId.get(field.formId);
+    const nextFields = previousFields
+      .filter((field) => !removedFormIdSet.has(field.formId))
+      .map((field) => {
+        const updates = fieldUpdatesByFormId.get(field.formId);
 
-          if (!updates) {
-            return field;
-          }
-
-          const updatedField = {
-            ...field,
-            ...updates,
-          };
-
-          const hasTypeChanged = updates.type !== undefined && updates.type !== field.type;
-          const hasRecipientChanged =
-            updates.recipientId !== undefined && updates.recipientId !== field.recipientId;
-
-          // Fields must be removed from groups if their type or recipient has changed.
-          if (Boolean(updatedField.groupId) && (hasTypeChanged || hasRecipientChanged)) {
-            updatedField.groupId = null;
-          }
-
-          return clampPercentageBox(updatedField);
-        })
-        .concat(newFields)
-        .map((field) => (field.id ? field : { ...field, id: generateDatabaseId("field") }));
-
-      const {
-        reconciledFields,
-        rewrittenFormIds,
-        validationRemovedGroupIds,
-        validationRemovedLeavingFields,
-      } = resolveEditorFieldGroupChanges({
-        previousFields,
-        nextFields,
-        changedFormIds,
-      });
-
-      if (rewrittenFormIds.length > 0) {
-        setFieldMetaRewriteCounts((counts) => ({
-          ...counts,
-          ...Object.fromEntries(
-            rewrittenFormIds.map((formId) => [formId, (counts[formId] ?? 0) + 1]),
-          ),
-        }));
-      }
-
-      const appendedFields: Array<TLocalField> = [];
-      const updatedFields: Array<TLocalField> = [];
-
-      // Only touch the form entries which actually changed.
-      for (const reconciledField of reconciledFields) {
-        const previousField = previousFieldsByFormId.get(reconciledField.formId);
-
-        if (!previousField) {
-          appendedFields.push(reconciledField);
-        } else if (!isDeepEqual(previousField, reconciledField)) {
-          updatedFields.push(reconciledField);
-        }
-      }
-
-      for (const updatedField of updatedFields) {
-        fieldsArray.updateByFormId(updatedField.formId, () => updatedField, {
-          shouldTriggerChange: false,
-        });
-      }
-
-      fieldsArray.removeByFormId([...removedFormIdSet], { shouldTriggerChange: false });
-      fieldsArray.appendItems(appendedFields, { shouldTriggerChange: false });
-
-      if (updatedFields.length > 0 || removedFormIdSet.size > 0 || appendedFields.length > 0) {
-        fieldsArray.triggerChange();
-      }
-
-      notifyGroupValidationRemoved(validationRemovedGroupIds);
-
-      // A field which leaves a group is validated on its own, so a rule it cannot meet alone
-      // is removed from that field only. If the group lost its rule as well, the group's
-      // message already covers it.
-      const leavingFields = validationRemovedLeavingFields.filter(
-        ({ groupId }) => !validationRemovedGroupIds.includes(groupId),
-      );
-
-      if (leavingFields.length > 0) {
-        setValidationNotice({
-          title: "Field validation removed",
-          description:
-            leavingFields.length === 1
-              ? `The field left group "${leavingFields[0].groupId}" and cannot satisfy its validation rule on its own, so the rule has been removed from the field.`
-              : `${leavingFields.length} fields left their groups and cannot satisfy the validation rules on their own, so the rules have been removed from those fields.`,
-        });
-      }
-
-      return reconciledFields;
-    },
-    [
-      fieldsArray.getItems,
-      fieldsArray.updateByFormId,
-      fieldsArray.removeByFormId,
-      fieldsArray.appendItems,
-      fieldsArray.triggerChange,
-      notifyGroupValidationRemoved,
-    ],
-  );
-
-  const resetForm = useCallback(
-    <T extends Field>(remainingFields: Array<T>): Array<T> => {
-      const previousFields = fieldsArray.getItems();
-
-      const remainingFieldIds = new Set(remainingFields.map((field) => field.id));
-
-      // A field which was never saved has no ID and is not counted. Dropping it cannot
-      // make a saved group invalid, and counting it would report a rule as removed when
-      // the reset only discarded an edit which failed to save.
-      const removedGroupIds = new Set(
-        previousFields.flatMap((field) => {
-          const isRemoved = field.id !== undefined && !remainingFieldIds.has(field.id);
-
-          return field.groupId && isRemoved ? [field.groupId] : [];
-        }),
-      );
-
-      const fieldMetaByFieldId = reconcileFieldGroupsAfterRemoval({
-        remainingFields,
-        groupIds: removedGroupIds,
-      });
-
-      const reconciledFields = remainingFields.map((field) => {
-        // Only fields of the affected groups can have changed, so nothing else is touched
-        // even if it were to share an ID with one of them.
-        if (!field.groupId || !removedGroupIds.has(field.groupId)) {
+        if (!updates) {
           return field;
         }
 
-        const fieldMeta = fieldMetaByFieldId.get(field.id);
+        const updatedField = {
+          ...field,
+          ...updates,
+        };
 
-        return fieldMeta ? { ...field, fieldMeta } : field;
-      });
+        const hasTypeChanged = updates.type !== undefined && updates.type !== field.type;
+        const hasRecipientChanged =
+          updates.recipientId !== undefined && updates.recipientId !== field.recipientId;
 
-      const hasGroupValidation = (
-        fields: Array<{ groupId?: string | null; fieldMeta?: TFieldMetaSchema | null }>,
-        groupId: string,
-      ) =>
-        fields.some(
-          (field) => field.groupId === groupId && hasFieldGroupValidation(field.fieldMeta),
-        );
+        // Fields must be removed from groups if their type or recipient has changed.
+        if (Boolean(updatedField.groupId) && (hasTypeChanged || hasRecipientChanged)) {
+          updatedField.groupId = null;
+        }
 
-      // The server reconciles the same way when it is the one removing the fields, so they
-      // can arrive here with the rule already gone. Comparing the rule before and after
-      // covers that as well as a rule removed just now.
-      const validationRemovedGroupIds = Array.from(removedGroupIds).filter(
-        (groupId) =>
-          hasGroupValidation(previousFields, groupId) &&
-          !hasGroupValidation(reconciledFields, groupId),
-      );
+        return clampPercentageBox(updatedField);
+      })
+      .concat(newFields)
+      .map((field) => (field.id ? field : { ...field, id: generateDatabaseId("field") }));
 
-      fieldsArray.resetForm(reconciledFields);
+    const {
+      reconciledFields,
+      rewrittenFormIds,
+      validationRemovedGroupIds,
+      validationRemovedLeavingFields,
+    } = resolveEditorFieldGroupChanges({
+      previousFields,
+      nextFields,
+      changedFormIds,
+    });
 
-      // A group which lost every field has nothing left to explain.
-      notifyGroupValidationRemoved(
-        validationRemovedGroupIds.filter((groupId) =>
-          reconciledFields.some((field) => field.groupId === groupId),
+    if (rewrittenFormIds.length > 0) {
+      setFieldMetaRewriteCounts((counts) => ({
+        ...counts,
+        ...Object.fromEntries(
+          rewrittenFormIds.map((formId) => [formId, (counts[formId] ?? 0) + 1]),
         ),
-      );
-
-      return reconciledFields;
-    },
-    [fieldsArray.getItems, fieldsArray.resetForm, notifyGroupValidationRemoved],
-  );
-
-  const removeFieldsByFormId = useCallback(
-    (formIds: Array<string>) => {
-      applyFieldChanges({ removedFormIds: formIds });
-    },
-    [applyFieldChanges],
-  );
-
-  const addField = useCallback(
-    (fieldData: Omit<TLocalField, "formId">): TLocalField => {
-      const field: TLocalField = clampPercentageBox({
-        ...fieldData,
-        formId: createLocalFormId(),
-      });
-
-      const reconciledFields = applyFieldChanges({ newFields: [field] });
-
-      setSelectedField(field.formId, true);
-
-      return (
-        reconciledFields.find((reconciledField) => reconciledField.formId === field.formId) ?? field
-      );
-    },
-    [applyFieldChanges, setSelectedField],
-  );
-
-  const updateFieldsByFormId = useCallback(
-    (fieldUpdates: Array<EditorFieldUpdate>) => {
-      applyFieldChanges({ fieldUpdates });
-    },
-    [applyFieldChanges],
-  );
-
-  const updateFieldByFormId = useCallback(
-    (formId: string, updates: EditorFieldUpdates) => {
-      updateFieldsByFormId([{ formId, updates }]);
-    },
-    [updateFieldsByFormId],
-  );
-
-  const duplicateField = useCallback(
-    (field: TLocalField): TLocalField => {
-      const newField: TLocalField = {
-        ...structuredClone(field),
-        id: undefined,
-        formId: createLocalFormId(),
-        positionX: field.positionX + EDITOR_DUPLICATE_ITEM_OFFSET,
-        positionY: field.positionY + EDITOR_DUPLICATE_ITEM_OFFSET,
-      };
-
-      const reconciledFields = applyFieldChanges({ newFields: [newField] });
-
-      return (
-        reconciledFields.find((reconciledField) => reconciledField.formId === newField.formId) ??
-        newField
-      );
-    },
-    [applyFieldChanges],
-  );
-
-  const duplicateFieldToAllPages = useCallback(
-    (field: TLocalField): Array<TLocalField> => {
-      const newFields = getOtherPageNumbers(field.page).map((page): TLocalField => ({
-        ...structuredClone(field),
-        id: undefined,
-        formId: createLocalFormId(),
-        page,
       }));
+    }
 
-      const newFormIds = new Set(newFields.map((newField) => newField.formId));
+    const appendedFields: Array<TLocalField> = [];
+    const updatedFields: Array<TLocalField> = [];
 
-      const reconciledFields = applyFieldChanges({ newFields });
+    // Only touch the form entries which actually changed.
+    for (const reconciledField of reconciledFields) {
+      const previousField = previousFieldsByFormId.get(reconciledField.formId);
 
-      return reconciledFields.filter((reconciledField) => newFormIds.has(reconciledField.formId));
-    },
-    [applyFieldChanges],
-  );
+      if (!previousField) {
+        appendedFields.push(reconciledField);
+      } else if (!isDeepEqual(previousField, reconciledField)) {
+        updatedFields.push(reconciledField);
+      }
+    }
 
-  const getFieldMetaRewriteCount = useCallback(
-    (formId: string) => fieldMetaRewriteCounts[formId] ?? 0,
-    [fieldMetaRewriteCounts],
-  );
+    for (const updatedField of updatedFields) {
+      updateByFormId(updatedField.formId, () => updatedField, {
+        shouldTriggerChange: false,
+      });
+    }
 
-  const selectedRecipient = useMemo(() => {
-    return envelope.recipients.find((recipient) => recipient.id === selectedRecipientId) || null;
-  }, [selectedRecipientId, envelope.recipients]);
+    removeByFormId([...removedFormIdSet], { shouldTriggerChange: false });
+    appendItems(appendedFields, { shouldTriggerChange: false });
+
+    if (updatedFields.length > 0 || removedFormIdSet.size > 0 || appendedFields.length > 0) {
+      triggerChange();
+    }
+
+    notifyGroupValidationRemoved(validationRemovedGroupIds);
+
+    // A field which leaves a group is validated on its own, so a rule it cannot meet alone
+    // is removed from that field only. If the group lost its rule as well, the group's
+    // message already covers it.
+    const leavingFields = validationRemovedLeavingFields.filter(
+      ({ groupId }) => !validationRemovedGroupIds.includes(groupId),
+    );
+
+    if (leavingFields.length > 0) {
+      setValidationNotice({
+        title: "Field validation removed",
+        description:
+          leavingFields.length === 1
+            ? `The field left group "${leavingFields[0].groupId}" and cannot satisfy its validation rule on its own, so the rule has been removed from the field.`
+            : `${leavingFields.length} fields left their groups and cannot satisfy the validation rules on their own, so the rules have been removed from those fields.`,
+      });
+    }
+
+    return reconciledFields;
+  };
+
+  const resetForm = <T extends Field>(remainingFields: Array<T>): Array<T> => {
+    const previousFields = getItems();
+
+    const remainingFieldIds = new Set(remainingFields.map((field) => field.id));
+
+    // A field which was never saved has no ID and is not counted. Dropping it cannot
+    // make a saved group invalid, and counting it would report a rule as removed when
+    // the reset only discarded an edit which failed to save.
+    const removedGroupIds = new Set(
+      previousFields.flatMap((field) => {
+        const isRemoved = field.id !== undefined && !remainingFieldIds.has(field.id);
+
+        return field.groupId && isRemoved ? [field.groupId] : [];
+      }),
+    );
+
+    const fieldMetaByFieldId = reconcileFieldGroupsAfterRemoval({
+      remainingFields,
+      groupIds: removedGroupIds,
+    });
+
+    const reconciledFields = remainingFields.map((field) => {
+      // Only fields of the affected groups can have changed, so nothing else is touched
+      // even if it were to share an ID with one of them.
+      if (!field.groupId || !removedGroupIds.has(field.groupId)) {
+        return field;
+      }
+
+      const fieldMeta = fieldMetaByFieldId.get(field.id);
+
+      return fieldMeta ? { ...field, fieldMeta } : field;
+    });
+
+    // The server reconciles the same way when it is the one removing the fields, so they
+    // can arrive here with the rule already gone. Comparing the rule before and after
+    // covers that as well as a rule removed just now.
+    const validationRemovedGroupIds = Array.from(removedGroupIds).filter(
+      (groupId) =>
+        hasGroupValidation(previousFields, groupId) &&
+        !hasGroupValidation(reconciledFields, groupId),
+    );
+
+    resetItems(reconciledFields);
+
+    // A group which lost every field has nothing left to explain.
+    notifyGroupValidationRemoved(
+      validationRemovedGroupIds.filter((groupId) =>
+        reconciledFields.some((field) => field.groupId === groupId),
+      ),
+    );
+
+    return reconciledFields;
+  };
+
+  const removeFieldsByFormId = (formIds: Array<string>) => {
+    applyFieldChanges({ removedFormIds: formIds });
+  };
+
+  const addField = (fieldData: Omit<TLocalField, "formId">): TLocalField => {
+    const field: TLocalField = clampPercentageBox({
+      ...fieldData,
+      formId: createLocalFormId(),
+    });
+
+    const reconciledFields = applyFieldChanges({ newFields: [field] });
+
+    setSelectedField(field.formId, true);
+
+    return (
+      reconciledFields.find((reconciledField) => reconciledField.formId === field.formId) ?? field
+    );
+  };
+
+  const updateFieldsByFormId = (fieldUpdates: Array<EditorFieldUpdate>) => {
+    applyFieldChanges({ fieldUpdates });
+  };
+
+  const updateFieldByFormId = (formId: string, updates: EditorFieldUpdates) => {
+    updateFieldsByFormId([{ formId, updates }]);
+  };
+
+  const duplicateField = (field: TLocalField): TLocalField => {
+    const newField: TLocalField = {
+      ...structuredClone(field),
+      id: undefined,
+      formId: createLocalFormId(),
+      positionX: field.positionX + EDITOR_DUPLICATE_ITEM_OFFSET,
+      positionY: field.positionY + EDITOR_DUPLICATE_ITEM_OFFSET,
+    };
+
+    const reconciledFields = applyFieldChanges({ newFields: [newField] });
+
+    return (
+      reconciledFields.find((reconciledField) => reconciledField.formId === newField.formId) ??
+      newField
+    );
+  };
+
+  const duplicateFieldToAllPages = (field: TLocalField): Array<TLocalField> => {
+    const newFields = getOtherPageNumbers(field.page).map((page): TLocalField => ({
+      ...structuredClone(field),
+      id: undefined,
+      formId: createLocalFormId(),
+      page,
+    }));
+
+    const newFormIds = new Set(newFields.map((newField) => newField.formId));
+
+    const reconciledFields = applyFieldChanges({ newFields });
+
+    return reconciledFields.filter((reconciledField) => newFormIds.has(reconciledField.formId));
+  };
+
+  const getFieldMetaRewriteCount = (formId: string) => fieldMetaRewriteCounts[formId] ?? 0;
+
+  const selectedRecipient =
+    envelope.recipients.find((recipient) => recipient.id === selectedRecipientId) || null;
 
   return {
     // Core state
@@ -475,7 +437,7 @@ export const useEditorFields = ({
     duplicateFieldToAllPages,
 
     // Field utilities
-    getFieldByFormId: fieldsArray.findItem,
+    getFieldByFormId: findItem,
     getFieldMetaRewriteCount,
 
     // Selected field
@@ -492,3 +454,8 @@ export const useEditorFields = ({
     dismissValidationNotice: () => setValidationNotice(null),
   };
 };
+
+const hasGroupValidation = (
+  fields: Array<{ groupId?: string | null; fieldMeta?: TFieldMetaSchema | null }>,
+  groupId: string,
+) => fields.some((field) => field.groupId === groupId && hasFieldGroupValidation(field.fieldMeta));

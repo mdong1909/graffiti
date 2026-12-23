@@ -17,7 +17,7 @@ import { logger } from "@graffiti/shared/utils/logger.ts";
 import { canRecipientHaveFields } from "@graffiti/shared/utils/recipients.ts";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 
 import { useCurrentEnvelopeEditor } from "~/tools/esignature/editor/envelope-editor-provider";
 import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
@@ -56,14 +56,12 @@ export const useEnvelopeCanvasFieldsLayer = ({
   const { stage, pageLayer, scale, pageNumber, unscaledViewport, scaledViewport } = canvas;
   const { fieldGroups: selectedGroups, isTransforming } = selection;
 
+  const { selectedField } = editorFields;
+
   const pending = useEnvelopeCanvasPendingCreation({ canvas, nodeName: PENDING_FIELD_NODE_NAME });
 
-  const localPageFields = useMemo(
-    () =>
-      editorFields.localFields.filter(
-        (field) => field.page === pageNumber && field.envelopeItemId === currentEnvelopeItem?.id,
-      ),
-    [editorFields.localFields, pageNumber, currentEnvelopeItem?.id],
+  const localPageFields = editorFields.localFields.filter(
+    (field) => field.page === pageNumber && field.envelopeItemId === currentEnvelopeItem?.id,
   );
 
   const isOnPage = (formId: string) => localPageFields.some((field) => field.formId === formId);
@@ -103,8 +101,6 @@ export const useEnvelopeCanvasFieldsLayer = ({
   const groupHighlightLevels = useMemo(() => {
     const levels = new Map<string, FieldGroupHighlightLevel>();
 
-    const { selectedField } = editorFields;
-
     const hoveredGroupId = localPageFields.find(
       (field) => field.formId === hoveredGroupedFieldFormId,
     )?.groupId;
@@ -125,7 +121,7 @@ export const useEnvelopeCanvasFieldsLayer = ({
     }
 
     return levels;
-  }, [hoveredGroupedFieldFormId, editorFields.selectedField, localPageFields]);
+  }, [hoveredGroupedFieldFormId, selectedField, localPageFields]);
 
   // Read through a ref so the render path, which may run from a stale closure when the
   // stage is created, always paints the current highlight.
@@ -364,7 +360,7 @@ export const useEnvelopeCanvasFieldsLayer = ({
     });
   };
 
-  useEffect(() => {
+  const reconcile = useEffectEvent(() => {
     const layer = pageLayer.current;
 
     if (!layer || !stage.current) {
@@ -400,12 +396,16 @@ export const useEnvelopeCanvasFieldsLayer = ({
     selection.refreshTransformer();
 
     layer.batchDraw();
+  });
+
+  useEffect(() => {
+    reconcile();
   }, [
     localPageFields,
     selectedGroups,
     overlappingFieldFormIds,
     isTransforming,
-    editorFields.selectedField?.formId,
+    selectedField?.formId,
     fieldsVisibility,
   ]);
 
@@ -429,15 +429,19 @@ export const useEnvelopeCanvasFieldsLayer = ({
     }
 
     layer.batchDraw();
-  }, [groupHighlightLevels, localPageFields]);
+  }, [groupHighlightLevels, localPageFields, pageLayer]);
 
   // Otherwise the transformer and floating toolbars would remain anchored to hidden fields.
-  useEffect(() => {
+  const clearWhenHidden = useEffectEvent(() => {
     if (fieldsVisibility !== "visible" && (selectedGroups.length > 0 || pending.pendingCreation)) {
       pending.clearPending();
       selection.clear();
       pageLayer.current?.batchDraw();
     }
+  });
+
+  useEffect(() => {
+    clearWhenHidden();
   }, [fieldsVisibility, selectedGroups, pending.pendingCreation]);
 
   const getSelectedFields = () =>

@@ -10,7 +10,7 @@ import { HelpTip } from "@graffiti/ui/HelpTip";
 import { Button, Checkbox, Group, Input, Paper, Text, Title, Tooltip } from "@mantine/core";
 import { PlusIcon, SparkleIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Controller, FormProvider, useFieldArray, useFormState, useWatch } from "react-hook-form";
 
 import { useOptionalSession } from "~/client/auth/session";
@@ -111,9 +111,7 @@ export const EnvelopeEditorRecipientForm = () => {
   });
   const isSigningOrderSequential = signingOrder === DocumentSigningOrder.SEQUENTIAL;
 
-  const hasAssistantRole = useMemo(() => {
-    return watchedSigners.some((signer) => signer.role === RecipientRole.ASSISTANT);
-  }, [watchedSigners]);
+  const hasAssistantRole = watchedSigners.some((signer) => signer.role === RecipientRole.ASSISTANT);
 
   // Keep a mounted field array for `signers` so react-hook-form reconciles
   // whole-array `setValue` calls atomically. Without it, reordering the array
@@ -241,7 +239,7 @@ export const EnvelopeEditorRecipientForm = () => {
     }
   };
 
-  const handleSigningOrderDisable = useCallback(() => {
+  const handleSigningOrderDisable = () => {
     setShowSigningOrderConfirmation(false);
 
     const currentSigners = form.getValues("signers");
@@ -264,10 +262,10 @@ export const EnvelopeEditorRecipientForm = () => {
     });
 
     void form.trigger();
-  }, [form]);
+  };
 
   // Dupecode/Inefficient: Done because native isValid won't work for our usecase.
-  useEffect(() => {
+  const saveChanges = useEffectEvent(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
@@ -316,6 +314,10 @@ export const EnvelopeEditorRecipientForm = () => {
         },
       });
     }
+  });
+
+  useEffect(() => {
+    saveChanges();
   }, [formValues]);
 
   return (

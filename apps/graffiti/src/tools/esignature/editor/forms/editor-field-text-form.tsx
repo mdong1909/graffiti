@@ -8,7 +8,7 @@ import {
 } from "@graffiti/shared/types/field-meta.ts";
 import type { TTextFieldMeta as TextFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import { Box, Group, TextInput, Textarea } from "@mantine/core";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { useForm, useWatch, Controller, FormProvider } from "react-hook-form";
 import type { z } from "zod";
 
@@ -85,6 +85,8 @@ export const EditorFieldTextForm = ({
     control,
   });
 
+  const emitChange = useEffectEvent(onValueChange);
+
   // Dupecode/Inefficient: Done because native isValid won't work for our usecase.
   useEffect(() => {
     const validatedFormValues = ZTextFieldFormSchema.safeParse(formValues);
@@ -94,12 +96,12 @@ export const EditorFieldTextForm = ({
     }
 
     if (validatedFormValues.success) {
-      onValueChange({
+      emitChange({
         type: "text",
         ...validatedFormValues.data,
       });
     }
-  }, [formValues]);
+  }, [form, formValues]);
 
   return (
     <FormProvider {...form}>

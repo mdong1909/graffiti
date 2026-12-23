@@ -5,7 +5,7 @@ import { SkeletonLines } from "@graffiti/ui/loading/Skeletons";
 import { Box, Button, Select, TextInput } from "@mantine/core";
 import { CircleNotchIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
-import { Suspense, useDeferredValue, useMemo } from "react";
+import { Suspense, useDeferredValue } from "react";
 import { useListView, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 
@@ -32,16 +32,12 @@ export const AdminDashboardUsersTable = () => {
 
   const { role, page, perPage } = searchParams;
 
-  const filters = useMemo(
-    () =>
-      toAdminUsersFilters({
-        query: debouncedQuery,
-        role,
-        page,
-        perPage,
-      }),
-    [debouncedQuery, role, page, perPage],
-  );
+  const filters = toAdminUsersFilters({
+    query: debouncedQuery,
+    role,
+    page,
+    perPage,
+  });
 
   // While the next page loads, the deferred filters keep the last one on screen instead of suspending the table.
   const shownFilters = useDeferredValue(filters);
@@ -143,50 +139,48 @@ const AdminUsersResults = ({
     totalPages: usersPage?.totalPages ?? 1,
   };
 
-  const columns = useMemo(() => {
-    return [
-      {
-        header: "ID",
-        accessorKey: "id",
-        cell: ({ row }) => <div>{row.original.id}</div>,
+  const columns = [
+    {
+      header: "ID",
+      accessorKey: "id",
+      cell: ({ row }) => <div>{row.original.id}</div>,
+    },
+    {
+      header: "Name",
+      accessorKey: "name",
+      cell: ({ row }) => <div>{row.original.name}</div>,
+    },
+    {
+      header: "Email",
+      accessorKey: "email",
+      cell: ({ row }) => <div>{row.original.email}</div>,
+    },
+    {
+      header: "Role",
+      accessorKey: "role",
+      cell: ({ row }) => (row.original.role ? TEAM_MEMBER_ROLE_MAP[row.original.role] : "None"),
+    },
+    {
+      header: "Documents",
+      accessorKey: "documentCount",
+    },
+    {
+      header: "",
+      accessorKey: "edit",
+      cell: ({ row }) => {
+        return (
+          <Button
+            className={classes.editButton}
+            component={Link}
+            href={`/admin/users/${row.original.id}`}
+          >
+            <PencilSimpleIcon size={16} className={classes.buttonIcon} />
+            Edit
+          </Button>
+        );
       },
-      {
-        header: "Name",
-        accessorKey: "name",
-        cell: ({ row }) => <div>{row.original.name}</div>,
-      },
-      {
-        header: "Email",
-        accessorKey: "email",
-        cell: ({ row }) => <div>{row.original.email}</div>,
-      },
-      {
-        header: "Role",
-        accessorKey: "role",
-        cell: ({ row }) => (row.original.role ? TEAM_MEMBER_ROLE_MAP[row.original.role] : "None"),
-      },
-      {
-        header: "Documents",
-        accessorKey: "documentCount",
-      },
-      {
-        header: "",
-        accessorKey: "edit",
-        cell: ({ row }) => {
-          return (
-            <Button
-              className={classes.editButton}
-              component={Link}
-              href={`/admin/users/${row.original.id}`}
-            >
-              <PencilSimpleIcon size={16} className={classes.buttonIcon} />
-              Edit
-            </Button>
-          );
-        },
-      },
-    ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
-  }, []);
+    },
+  ] satisfies Array<DataTableColumnDef<(typeof results)["data"][number]>>;
 
   return (
     <DataTable

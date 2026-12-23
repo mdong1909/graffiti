@@ -3,7 +3,7 @@ import { DEFAULT_APPEARANCE } from "@graffiti/shared/theme/appearance.ts";
 import type { Appearance, ColorMode } from "@graffiti/shared/theme/appearance.ts";
 import { AppProvider } from "@graffiti/ui/AppProvider";
 import { useNonce, useRouter, useShared } from "@void/react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { useFateClient } from "react-fate";
 import { VoidFateClient } from "void-fate/react";
@@ -62,7 +62,7 @@ const AppSessionProvider = ({
 }: Omit<ComponentProps<typeof SessionProvider>, "loadSession" | "loadTeam">) => {
   const fate = useFateClient();
 
-  const loadSessionTeam = useCallback(async () => await loadTeam(fate), [fate]);
+  const loadSessionTeam = async () => await loadTeam(fate);
 
   return (
     <SessionProvider
@@ -100,17 +100,14 @@ const SavedAppProvider = ({
     return () => channel.close();
   }, []);
 
-  const appearance = useMemo(
-    () => ({
-      value: { ...DEFAULT_APPEARANCE, mode },
-      save: async (next: Appearance) => {
-        setMode(next.mode);
-        channelRef.current?.postMessage(next.mode);
-        await saveColorMode(next.mode);
-      },
-    }),
-    [mode],
-  );
+  const appearance = {
+    value: { ...DEFAULT_APPEARANCE, mode },
+    save: async (next: Appearance) => {
+      setMode(next.mode);
+      channelRef.current?.postMessage(next.mode);
+      await saveColorMode(next.mode);
+    },
+  };
 
   return <AppProvider appearance={appearance}>{children}</AppProvider>;
 };

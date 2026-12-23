@@ -5,7 +5,7 @@ import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { Skeleton, Stack, Table } from "@mantine/core";
 import { DateTime } from "luxon";
 import type { DateTimeFormatOptions } from "luxon";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useFateClient, useListView, useView, useViews } from "react-fate";
 import type { ViewRef } from "react-fate";
 import { UAParser } from "ua-parser-js";
@@ -112,64 +112,62 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
         totalPages: 1,
       };
 
-  const columns = useMemo(() => {
-    const parser = new UAParser();
+  const parser = new UAParser();
 
-    return [
-      {
-        header: "Time",
-        accessorKey: "createdAt",
-        cell: ({ row }) => formatDate(row.original.createdAt, dateFormat),
-      },
-      {
-        header: "User",
-        accessorKey: "name",
-        cell: ({ row }) =>
-          row.original.name || row.original.email ? (
-            <div>
-              {row.original.name && (
-                <p className={classes.truncate} title={row.original.name}>
-                  {row.original.name}
-                </p>
-              )}
+  const columns = [
+    {
+      header: "Time",
+      accessorKey: "createdAt",
+      cell: ({ row }) => formatDate(row.original.createdAt, dateFormat),
+    },
+    {
+      header: "User",
+      accessorKey: "name",
+      cell: ({ row }) =>
+        row.original.name || row.original.email ? (
+          <div>
+            {row.original.name && (
+              <p className={classes.truncate} title={row.original.name}>
+                {row.original.name}
+              </p>
+            )}
 
-              {row.original.email && (
-                <p className={classes.truncate} title={row.original.email}>
-                  {row.original.email}
-                </p>
-              )}
-            </div>
-          ) : (
-            <p>N/A</p>
-          ),
-      },
-      {
-        header: "Action",
-        accessorKey: "type",
-        cell: ({ row }) => (
-          <span>{formatDocumentAuditLogAction(row.original, userId).description}</span>
+            {row.original.email && (
+              <p className={classes.truncate} title={row.original.email}>
+                {row.original.email}
+              </p>
+            )}
+          </div>
+        ) : (
+          <p>N/A</p>
         ),
-      },
-      {
-        header: "IP Address",
-        accessorKey: "ipAddress",
-      },
-      {
-        header: "Browser",
-        cell: ({ row }) => {
-          if (!row.original.userAgent) {
-            return "N/A";
-          }
+    },
+    {
+      header: "Action",
+      accessorKey: "type",
+      cell: ({ row }) => (
+        <span>{formatDocumentAuditLogAction(row.original, userId).description}</span>
+      ),
+    },
+    {
+      header: "IP Address",
+      accessorKey: "ipAddress",
+    },
+    {
+      header: "Browser",
+      cell: ({ row }) => {
+        if (!row.original.userAgent) {
+          return "N/A";
+        }
 
-          parser.setUA(row.original.userAgent);
+        parser.setUA(row.original.userAgent);
 
-          const result = parser.getResult();
+        const result = parser.getResult();
 
-          return result.browser.name ?? "N/A";
-        },
+        return result.browser.name ?? "N/A";
       },
-    ] satisfies Array<DataTableColumnDef<TDocumentAuditLog>>;
-  }, []);
+    },
+  ] satisfies Array<DataTableColumnDef<TDocumentAuditLog>>;
 
   return (
     <DataTable

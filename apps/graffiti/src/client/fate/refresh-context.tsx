@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
 
 type Refresh = () => Promise<void>;
@@ -18,12 +18,9 @@ export const RefreshProvider = <Result,>({
 }) => {
   const outer = useContext(RefreshContext);
 
-  const value = useMemo<Refresh>(
-    () => async () => {
-      await Promise.all([outer(), refresh()]);
-    },
-    [outer, refresh],
-  );
+  const value: Refresh = async () => {
+    await Promise.all([outer(), refresh()]);
+  };
 
   return <RefreshContext.Provider value={value}>{children}</RefreshContext.Provider>;
 };

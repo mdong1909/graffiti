@@ -7,7 +7,7 @@ import { FormSection } from "@graffiti/ui/FormSection";
 import { Notice } from "@graffiti/ui/Notice";
 import { Button, Text, VisuallyHidden } from "@mantine/core";
 import { CheckIcon, ShieldCheckIcon, SparkleIcon, UserIcon, XIcon } from "@phosphor-icons/react";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { AvatarWithText } from "~/client/ui/avatar-with-text";
 
@@ -68,7 +68,7 @@ export const AiRecipientDetectionDialog = ({
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<DetectRecipientsProgressEvent | null>(null);
 
-  const onDetectClick = useCallback(async () => {
+  const onDetectClick = async () => {
     setState("PROCESSING");
     setMessageIndex(0);
     setError(null);
@@ -113,7 +113,7 @@ export const AiRecipientDetectionDialog = ({
       setError(error_ instanceof Error ? error_.message : "Failed to detect recipients");
       setState("ERROR");
     }
-  }, [envelopeId, envelopeItems, teamId]);
+  };
 
   const handleRemoveRecipient = (index: number) => {
     setDetectedRecipients((prev) => prev.filter((_, i) => i !== index));
