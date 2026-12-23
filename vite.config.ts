@@ -349,6 +349,7 @@ export default defineConfig({
         files: [
           "apps/graffiti/db/seed/**",
           "apps/graffiti/db/setup-estate.ts",
+          "apps/graffiti/db/setup-worktree.ts",
           ...TEST_SUITE_FILES,
           "**/*.test.ts",
         ],

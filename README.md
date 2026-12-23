@@ -71,16 +71,17 @@ Graffiti is a document signing app: upload a PDF, place fields, send it to recip
 
 ### Common commands
 
-| Command              | What it does                                               |
-| -------------------- | ---------------------------------------------------------- |
-| `pnpm run dev`       | Start the Void dev server (`vp dev` in `apps/graffiti`)    |
-| `pnpm run db:seed`   | Reset the local database, apply the migrations and seed it |
-| `pnpm run dx:down`   | Stop the local Postgres                                    |
-| `pnpm run check`     | Check formatting, lint and types                           |
-| `pnpm run check:fix` | The same, fixing what it can                               |
-| `pnpm test`          | Run the unit tests                                         |
-| `pnpm run knip`      | Find unused files, exports and dependencies                |
-| `pnpm run test:e2e`  | Run the Playwright suite against `vp dev` on port 3000     |
+| Command                   | What it does                                               |
+| ------------------------- | ---------------------------------------------------------- |
+| `pnpm run dev`            | Start the Void dev server (`vp dev` in `apps/graffiti`)    |
+| `pnpm run db:seed`        | Reset the local database, apply the migrations and seed it |
+| `pnpm run setup:worktree` | Give a git worktree its own database, port and `.env`      |
+| `pnpm run dx:down`        | Stop the local Postgres                                    |
+| `pnpm run check`          | Check formatting, lint and types                           |
+| `pnpm run check:fix`      | The same, fixing what it can                               |
+| `pnpm test`               | Run the unit tests                                         |
+| `pnpm run knip`           | Find unused files, exports and dependencies                |
+| `pnpm run test:e2e`       | Run the Playwright suite against `vp dev` on port 3000     |
 
 [`AGENTS.md`](AGENTS.md) has the rest, including running a single E2E spec.
 

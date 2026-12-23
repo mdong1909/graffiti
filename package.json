@@ -18,8 +18,9 @@
     "check": "vp check --continue-on-error",
     "check:fix": "vp check --fix --continue-on-error",
     "format": "vp fmt",
-    "db:seed": "pnpm --filter graffiti exec void db seed",
+    "db:seed": "pnpm --filter graffiti run setup:worktree --check && pnpm --filter graffiti exec void db seed",
     "setup:estate": "pnpm --filter graffiti run setup:estate",
+    "setup:worktree": "pnpm --filter graffiti run setup:worktree",
     "db:studio": "pnpm --filter graffiti exec void db studio",
     "prepare": "vp config --no-agent",
     "knip": "knip --no-progress"

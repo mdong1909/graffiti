@@ -24,6 +24,7 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 
 - `pnpm run dx` - Install, start the Docker Postgres (`pnpm run dx:up`, port 54320) and seed it (`pnpm run db:seed`). `pnpm run d` does that and then starts the dev server
 - `pnpm run db:seed` - Reset the local database, apply the migrations and seed it (`void db seed` in `apps/graffiti`)
+- `pnpm run setup:worktree` - Run once in a new git worktree, after `pnpm install`: creates its own local database and writes `apps/graffiti/.env` with it, a free port and test values. Never copy the main checkout's `.env` or point a worktree at its database: `void db seed` wipes whatever `.env` names. `pnpm run db:seed` and the E2E suite refuse to run when it does, but `void db seed` run directly does not check
 - `pnpm run setup:estate` - Create the estate and its first admin in an empty database (`README.md` has the options). The seed already does it
 - `pnpm run dev` (or `vp dev` inside `apps/graffiti`) - Start the Void dev server
 - `pnpm run check:fix` (or `vp check --fix --continue-on-error`) - Format, auto-fix lint issues and type-check the app and every package. Use this to verify changes locally: it reports every remaining format, lint and type error in one run
@@ -34,7 +35,7 @@ The app lives in `apps/graffiti`; read [`apps/graffiti/AGENTS.md`](apps/graffiti
 - `pnpm test` - Run every package's unit tests (Vitest). Inside one package or app, `vp test run` runs only its tests. Vitest's `agent` reporter prints only failures and the totals
 - `pnpm run typecheck` - Type-check only, regenerating the app's types first. `pnpm run check:fix` already covers it
 - `pnpm run build` - Build all packages (`vp build` in the app)
-- `pnpm run test:e2e` - Run all E2E tests with Playwright. With the Docker Postgres up (`pnpm run dx:up`), it resets and seeds the database with `void db seed`, then starts `vp dev` on port 3000. A dev server already running on port 3000 is reused as it is
+- `pnpm run test:e2e` - Run all E2E tests with Playwright. With the Docker Postgres up (`pnpm run dx:up`), it resets and seeds the database with `void db seed`, then starts `vp dev` on port 3000 (`E2E_PORT` in a worktree's `.env`). A dev server already running on that port is reused as it is
 - `CI=true pnpm --filter @graffiti/testing run test:dev e2e/path/to/file.spec.ts` - Run a single E2E spec
 - `pnpm --filter @graffiti/testing run test-ui:dev` - Run E2E tests with the Playwright UI
 

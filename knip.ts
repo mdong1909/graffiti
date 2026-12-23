@@ -28,6 +28,7 @@ const config: KnipConfig = {
         // Seeds the E2E helpers import, and ones run by hand.
         "db/seed/*.ts",
         "db/*.check.ts",
+        "db/*.test.ts",
         "src/**/*.test.{ts,tsx}",
         // `vitest: false` below turns the vitest plugin off, so nothing else reaches this file.
         "vitest.config.ts",

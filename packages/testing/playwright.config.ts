@@ -1,15 +1,14 @@
-import { existsSync } from "node:fs";
 import os from "node:os";
-import path from "node:path";
 
+import { checkCheckoutDatabase, LOCAL_DATABASE_URL } from "@db/worktree-database";
 import { defineConfig, devices } from "@playwright/test";
 
 import {
   APP_DIR,
   E2E_BASE_URL,
-  E2E_DEFAULT_DATABASE_URL,
   E2E_PORT,
   OIDC_PROVIDER_URL,
+  REPO_DIR,
 } from "./e2e/fixtures/dev-server";
 
 function calculateWorkers() {
@@ -30,16 +29,15 @@ function calculateWorkers() {
   return Math.min(workers, 6);
 }
 
-// The app's own `.env`, the one Void reads, so the helpers and the dev server see the same values. A
-// value already in the shell wins: `loadEnvFile` overwrites nothing.
-const envFile = path.join(APP_DIR, ".env");
+// The suite resets the database before it starts, so stop here if that would wipe someone else's.
+const databaseProblem = checkCheckoutDatabase(REPO_DIR, process.env.DATABASE_URL);
 
-if (existsSync(envFile)) {
-  process.loadEnvFile(envFile);
+if (databaseProblem) {
+  throw new Error(databaseProblem);
 }
 
 // The test helpers write through `@db/client`, `void db seed` and the dev server read this one URL.
-process.env.DATABASE_URL ??= E2E_DEFAULT_DATABASE_URL;
+process.env.DATABASE_URL ??= LOCAL_DATABASE_URL;
 
 // Each worker seeds through its own pool beside the server's. A pool defaults to ten connections, so ten
 // uncapped workers exceed Postgres's 100 connections and seeds fail.
