@@ -8,6 +8,7 @@ import type {
   Signature,
 } from "@graffiti/shared/records/rows.ts";
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
+import { describeRecordedRole } from "@graffiti/shared/utils/recorded-recipient-role.ts";
 import { PDF } from "@libpdf/core";
 import { prop, sortBy } from "remeda";
 import { match } from "ts-pattern";
@@ -97,7 +98,10 @@ export const generateCertificatePdf = async (options: GenerateCertificatePdfOpti
         id: recipient.id,
         name: recipient.name,
         email: recipient.email,
-        role: recipient.role,
+        ...describeRecordedRole(recipient, [
+          ...auditLogs.DOCUMENT_RECIPIENT_COMPLETED,
+          ...auditLogs.DOCUMENT_RECIPIENT_REJECTED,
+        ]),
         signingStatus: recipient.signingStatus,
         signatureField,
         rejectionReason: recipient.rejectionReason,

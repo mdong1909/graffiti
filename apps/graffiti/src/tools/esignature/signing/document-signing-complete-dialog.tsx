@@ -19,13 +19,7 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
-import {
-  CheckCircleIcon,
-  EyeIcon,
-  FileTextIcon,
-  SealCheckIcon,
-  SignatureIcon,
-} from "@phosphor-icons/react";
+import { CheckCircleIcon, EyeIcon, FileTextIcon, SignatureIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -252,7 +246,6 @@ export const DocumentSigningCompleteDialog = ({
         >
           {match({ isComplete, role: recipient.role })
             .with({ isComplete: false }, () => <>Next Field</>)
-            .with({ isComplete: true, role: RecipientRole.APPROVER }, () => <>Approve</>)
             .with({ isComplete: true, role: RecipientRole.VIEWER }, () => <>Mark as viewed</>)
             .with({ isComplete: true }, () => <>Complete</>)
             .exhaustive()}
@@ -270,12 +263,6 @@ export const DocumentSigningCompleteDialog = ({
           ))
           .with(RecipientRole.SIGNER, () => (
             <>You are about to complete signing the following document</>
-          ))
-          .with(RecipientRole.APPROVER, () => (
-            <>You are about to complete approving the following document</>
-          ))
-          .with(RecipientRole.ASSISTANT, () => (
-            <>You are about to complete assisting the following document</>
           ))
           .with(RecipientRole.CC, () => null)
           .exhaustive()}
@@ -298,9 +285,7 @@ export const DocumentSigningCompleteDialog = ({
                 {match(recipient.role)
                   .with(RecipientRole.VIEWER, () => <>Mark as Viewed</>)
                   .with(RecipientRole.SIGNER, () => <>Sign</>)
-                  .with(RecipientRole.APPROVER, () => <>Approve</>)
                   .with(RecipientRole.CC, () => <>Mark as Viewed</>)
-                  .with(RecipientRole.ASSISTANT, () => <>Complete</>)
                   .exhaustive()}
               </Button>
             </>
@@ -418,8 +403,6 @@ const PASSKEY_NOT_USED_ERROR =
 
 const ROLE_ICONS: Record<RecipientRole, Icon> = {
   [RecipientRole.SIGNER]: SignatureIcon,
-  [RecipientRole.APPROVER]: SealCheckIcon,
   [RecipientRole.VIEWER]: EyeIcon,
-  [RecipientRole.ASSISTANT]: CheckCircleIcon,
   [RecipientRole.CC]: CheckCircleIcon,
 };

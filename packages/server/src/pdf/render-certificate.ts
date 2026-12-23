@@ -8,11 +8,6 @@ import {
 } from "@graffiti/pdf-canvas/index";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { getSignatureFontFamily } from "@graffiti/shared/constants/pdf.ts";
-import {
-  RECIPIENT_ROLE_SIGNING_REASONS,
-  RECIPIENT_ROLES_DESCRIPTION,
-} from "@graffiti/shared/constants/recipient-roles.ts";
-import type { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { Field, Signature } from "@graffiti/shared/records/rows.ts";
 import type { TDocumentAuditLogBaseSchema } from "@graffiti/shared/types/document-audit-logs.ts";
@@ -32,7 +27,8 @@ type CertificateRecipient = {
   id: number;
   name: string;
   email: string;
-  role: RecipientRole;
+  roleName: string;
+  signingReason: string;
   rejectionReason: string | null;
   signingStatus: SigningStatus;
   signatureField?: Pick<Field, "id" | "recipientId"> & {
@@ -238,7 +234,7 @@ const renderColumnOne = (options: RenderColumnOptions) => {
 
   const roleText = new Konva.Text({
     y: columnGroup.getClientRect().height + textSectionPadding,
-    text: RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName,
+    text: recipient.roleName,
     fontSize: textSm,
     ...textFontStyling,
   });
@@ -468,7 +464,7 @@ const renderColumnThree = (options: RenderColumnOptions) => {
         ? recipient.rejectionReason || ""
         : isOwner
           ? "I am the owner of this document"
-          : RECIPIENT_ROLE_SIGNING_REASONS[recipient.role],
+          : recipient.signingReason,
   });
 
   for (const [index, item] of itemsToRender.entries()) {

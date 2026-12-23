@@ -40,9 +40,7 @@ export const TemplateDocumentReminder = ({
           {match(role)
             .with(RecipientRole.SIGNER, () => <>Continue by signing the document.</>)
             .with(RecipientRole.VIEWER, () => <>Continue by viewing the document.</>)
-            .with(RecipientRole.APPROVER, () => <>Continue by approving the document.</>)
             .with(RecipientRole.CC, () => "")
-            .with(RecipientRole.ASSISTANT, () => <>Continue by assisting with the document.</>)
             .exhaustive()}
         </Text>
 
@@ -54,9 +52,7 @@ export const TemplateDocumentReminder = ({
             {match(role)
               .with(RecipientRole.SIGNER, () => <>Sign Document</>)
               .with(RecipientRole.VIEWER, () => <>View Document</>)
-              .with(RecipientRole.APPROVER, () => <>Approve Document</>)
               .with(RecipientRole.CC, () => "")
-              .with(RecipientRole.ASSISTANT, () => <>Assist Document</>)
               .exhaustive()}
           </Button>
         </Section>

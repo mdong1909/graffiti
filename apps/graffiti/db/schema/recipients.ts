@@ -75,8 +75,7 @@ export const recipients = pgTable(
     index("Recipient_nextReminderAt_idx").on(t.nextReminderAt),
     index("Recipient_email_trgm_idx").using("gin", t.email.op("gin_trgm_ops")),
     index("Recipient_name_trgm_idx").using("gin", t.name.op("gin_trgm_ops")),
-    // Sequencing, signing groups and assistant scoping all position a recipient by its
-    // order. A CC never takes a turn, so only CCs may go without one.
+    // Sequencing and signing groups position a recipient by its order. A CC never takes a turn, so only CCs may go without one.
     check(
       "Recipient_signingOrder_required_check",
       sql`${t.role} = 'CC' OR ${t.signingOrder} IS NOT NULL`,

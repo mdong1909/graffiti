@@ -1,7 +1,5 @@
 import { useHeldValue } from "@graffiti/client/hooks/use-held-value.ts";
-import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { Field } from "@graffiti/shared/records/rows.ts";
-import { getSigningItems } from "@graffiti/shared/utils/signing-items.ts";
 import type { SigningItem } from "@graffiti/shared/utils/signing-items.ts";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
@@ -106,14 +104,8 @@ export const useEnvelopeSigningFieldGroups = () => {
  * Hover, highlight and navigation state for grouped fields on the signing page.
  */
 export const EnvelopeSigningFieldGroupProvider = ({ children }: { children: React.ReactNode }) => {
-  const {
-    envelope,
-    recipient,
-    recipientSigningItems,
-    pendingRecipientSigningItems,
-    assistantFields,
-    showPendingFieldTooltip,
-  } = useRequiredEnvelopeSigningContext();
+  const { recipientSigningItems, pendingRecipientSigningItems, showPendingFieldTooltip } =
+    useRequiredEnvelopeSigningContext();
 
   const [groupPointerTarget, setGroupPointerTarget] = useState<TGroupPointerTarget | null>(null);
   const [pinnedGroupFieldId, setPinnedGroupFieldId] = useState<string | null>(null);
@@ -124,22 +116,10 @@ export const EnvelopeSigningFieldGroupProvider = ({ children }: { children: Reac
     GROUP_BAR_HOLD_MS,
   );
 
-  /**
-   * Signing items for every recipient the current recipient may act for, so assistants
-   * can navigate the groups of the recipient they are prefilling for.
-   */
-  const navigableSigningItems = useMemo(() => {
-    if (recipient.role !== RecipientRole.ASSISTANT) {
-      return recipientSigningItems;
-    }
-
-    return getSigningItems(assistantFields, envelope.envelopeItems);
-  }, [recipient.role, recipientSigningItems, assistantFields, envelope.envelopeItems]);
-
   const groupItemByFieldId = useMemo(() => {
     const map = new Map<string, SigningItem>();
 
-    for (const item of navigableSigningItems) {
+    for (const item of recipientSigningItems) {
       if (!item.groupId) {
         continue;
       }
@@ -150,7 +130,7 @@ export const EnvelopeSigningFieldGroupProvider = ({ children }: { children: Reac
     }
 
     return map;
-  }, [navigableSigningItems]);
+  }, [recipientSigningItems]);
 
   const getFieldGroupNavigation = (fieldId: string): TFieldGroupNavigation | null => {
     const item = groupItemByFieldId.get(fieldId);

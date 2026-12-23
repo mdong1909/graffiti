@@ -1,7 +1,7 @@
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from "@graffiti/shared/constants/date-formats.ts";
 import { isBase64Image } from "@graffiti/shared/constants/signatures.ts";
 import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
-import { FieldType, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { FieldType, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { Field, Recipient } from "@graffiti/shared/records/rows.ts";
 import type { TConfirmationMethods } from "@graffiti/shared/types/identity-confirmation.ts";
 import type {
@@ -9,7 +9,6 @@ import type {
   TSignEnvelopeFieldValue,
 } from "@graffiti/shared/types/signing/sign-envelope-field.ts";
 import { getNextDictatableRecipient } from "@graffiti/shared/utils/recipient-groups.ts";
-import { isRecipientBefore } from "@graffiti/shared/utils/recipients.ts";
 import {
   getSigningItemPendingFields,
   getSigningItems,
@@ -67,17 +66,12 @@ type EnvelopeSigningContextValue = {
    * items, plus optional items which have been filled in but break their rule.
    */
   requiredRecipientFields: Array<Field>;
-  selectedAssistantRecipientFields: Array<Field>;
   nextRecipient: EnvelopeForSigningResponse["envelope"]["recipients"][number] | null;
   otherRecipientCompletedFields: Array<
     Field & {
       recipient: Pick<Recipient, "name" | "email" | "signingStatus" | "role">;
     }
   >;
-  assistantRecipients: EnvelopeForSigningResponse["envelope"]["recipients"];
-  assistantFields: Array<Field>;
-  setSelectedAssistantRecipientId: (_value: number | null) => void;
-  selectedAssistantRecipient: EnvelopeForSigningResponse["envelope"]["recipients"][number] | null;
 
   /**
    * Signs a field. The rest of its group is updated with it, so every affected field is
@@ -306,45 +300,6 @@ export const EnvelopeSigningProvider = ({
   }, [envelopeData.recipient.fields]);
 
   /**
-   * Assistant recipients are those positioned strictly after the assistant —
-   * never their own group peers.
-   */
-  const assistantRecipients = useMemo(() => {
-    if (recipient.role !== RecipientRole.ASSISTANT) {
-      return [];
-    }
-
-    return envelope.recipients.filter((r) => isRecipientBefore(recipient, r));
-  }, [envelope.recipients, recipient]);
-
-  /**
-   * Assistant fields are those fulfill all of the following:
-   * - From recipients that have not signed
-   * - After the assistant signing order
-   * - Are not signature fields
-   */
-  const assistantFields = useMemo(() => {
-    return assistantRecipients
-      .filter((r) => r.signingStatus !== SigningStatus.SIGNED)
-      .flatMap((r) => r.fields.filter((field) => field.type !== FieldType.SIGNATURE));
-  }, [assistantRecipients]);
-
-  /**
-   * The recipient that the assistant has currently selected to sign on behalf of.
-   */
-  const [selectedAssistantRecipientId, setSelectedAssistantRecipientId] = useState<number | null>(
-    assistantRecipients[0]?.id || null,
-  );
-
-  const selectedAssistantRecipient = useMemo(() => {
-    return envelope.recipients.find((r) => r.id === selectedAssistantRecipientId) || null;
-  }, [envelope.recipients, selectedAssistantRecipientId]);
-
-  const selectedAssistantRecipientFields = useMemo(() => {
-    return assistantFields.filter((field) => field.recipientId === selectedAssistantRecipient?.id);
-  }, [assistantFields, selectedAssistantRecipient]);
-
-  /**
    * Fields that have been completed by other recipients.
    */
   const otherRecipientCompletedFields = envelope.recipients
@@ -443,11 +398,6 @@ export const EnvelopeSigningProvider = ({
         nextRecipient,
 
         otherRecipientCompletedFields,
-        assistantRecipients,
-        assistantFields,
-        setSelectedAssistantRecipientId,
-        selectedAssistantRecipient,
-        selectedAssistantRecipientFields,
 
         signingFieldIds,
         signField,

@@ -133,11 +133,8 @@ const RecipientRowInner = ({
             >
               <RecipientRoleSelect
                 value={field.value}
-                hideAssistantRole={!editorConfig.recipients?.allowAssistantRole}
                 hideCCerRole={!editorConfig.recipients?.allowCCerRole}
                 hideViewerRole={!editorConfig.recipients?.allowViewerRole}
-                hideApproverRole={!editorConfig.recipients?.allowApproverRole}
-                isAssistantEnabled={isSequential}
                 onValueChange={(value) => {
                   onRoleChange(signerIndex, parseOneOf(Object.values(RecipientRole), value));
                 }}

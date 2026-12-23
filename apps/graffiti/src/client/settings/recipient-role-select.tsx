@@ -14,12 +14,8 @@ export type RecipientRoleSelectProps = {
   onValueChange?(this: void, value: string): void;
   disabled?: boolean;
 
-  hideAssistantRole?: boolean;
   hideCCerRole?: boolean;
   hideViewerRole?: boolean;
-  hideApproverRole?: boolean;
-
-  isAssistantEnabled?: boolean;
 };
 
 /** A button rather than Mantine's `Select`, which is a text input and can't show just the role's icon. */
@@ -27,11 +23,8 @@ export const RecipientRoleSelect = ({
   value,
   onValueChange,
   disabled,
-  hideAssistantRole,
   hideCCerRole,
   hideViewerRole,
-  hideApproverRole,
-  isAssistantEnabled = true,
 }: RecipientRoleSelectProps) => {
   const combobox = useCombobox({
     onDropdownClose: () => combobox.resetSelectedOption(),
@@ -45,12 +38,6 @@ export const RecipientRoleSelect = ({
       help: "The recipient is required to sign the document for it to be completed.",
     },
     {
-      role: RecipientRole.APPROVER,
-      label: "Needs to approve",
-      help: "The recipient is required to approve the document for it to be completed.",
-      hidden: hideApproverRole,
-    },
-    {
       role: RecipientRole.VIEWER,
       label: "Needs to view",
       help: "The recipient is required to view the document for it to be completed.",
@@ -61,15 +48,6 @@ export const RecipientRoleSelect = ({
       label: "Receives copy",
       help: "The recipient is not required to take any action and receives a copy of the document after it is completed.",
       hidden: hideCCerRole,
-    },
-    {
-      role: RecipientRole.ASSISTANT,
-      label: "Can prepare",
-      help: isAssistantEnabled
-        ? "The recipient can prepare the document for later signers by pre-filling suggest values."
-        : "Assistant role is only available when the document is in sequential signing mode.",
-      hidden: hideAssistantRole,
-      disabled: !isAssistantEnabled,
     },
   ];
 
@@ -111,7 +89,6 @@ export const RecipientRoleSelect = ({
               <Combobox.Option
                 key={option.role}
                 value={option.role}
-                disabled={option.disabled}
                 active={option.role === value}
                 aria-selected={option.role === value}
                 className={classes.option}

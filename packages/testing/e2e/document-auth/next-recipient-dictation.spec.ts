@@ -15,7 +15,6 @@ import { eq } from "drizzle-orm";
 import {
   getCompleteButton,
   insertSigningFields,
-  openSigningPage,
   waitForSigningCanvas,
 } from "../fixtures/envelope-signing";
 import { signSignaturePad } from "../fixtures/signature";
@@ -239,96 +238,6 @@ test("[NEXT_RECIPIENT_DICTATION]: should work with parallel signing flow", async
     for (const recipient of updatedDocument.recipients) {
       expect(recipient.signingStatus).toBe(SigningStatus.SIGNED);
     }
-  }).toPass();
-});
-
-test("[NEXT_RECIPIENT_DICTATION]: should allow assistant to dictate next signer", async ({
-  page,
-}) => {
-  const { user, team } = await seedUser();
-  const { user: assistant } = await seedUser();
-  const { user: signer } = await seedUser();
-  const { user: thirdSigner } = await seedUser();
-
-  const { recipients, document } = await seedPendingDocumentWithFullFields({
-    owner: user,
-    teamId: team.id,
-    recipients: [assistant, signer, thirdSigner],
-    recipientsCreateOptions: [
-      { signingOrder: 1, role: RecipientRole.ASSISTANT },
-      { signingOrder: 2, role: RecipientRole.SIGNER },
-      { signingOrder: 3, role: RecipientRole.SIGNER },
-    ],
-  });
-
-  await db
-    .update(documentMetas)
-    .set({
-      allowDictateNextSigner: true,
-      signingOrder: DocumentSigningOrder.SEQUENTIAL,
-    })
-    .where(eq(documentMetas.id, document.documentMetaId));
-
-  const assistantRecipient = recipients[0];
-  const { token } = assistantRecipient;
-
-  // An assistant only fills in fields for later recipients.
-  await db.delete(fieldsTable).where(eq(fieldsTable.recipientId, assistantRecipient.id));
-
-  const signUrl = `/sign/${token}`;
-
-  await openSigningPage(page, signUrl);
-  await expect(page.getByRole("heading", { name: "Assist Document" })).toBeVisible();
-
-  await getCompleteButton(page).click();
-
-  // Verify next recipient info is shown
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText("Next Recipient Name")).toBeVisible();
-
-  await dialog.getByLabel("Next Recipient Name").fill("New Recipient");
-  await dialog.getByLabel("Next Recipient Email").fill("new.recipient@example.com");
-
-  // Submit and verify completion
-  await dialog.getByRole("button", { name: "Complete" }).click();
-  await page.waitForURL(`${signUrl}/complete`);
-
-  // Verify document and recipient states
-  await expect(async () => {
-    const updatedDocument = assertFound(
-      await db.query.envelopes.findFirst({
-        where: eq(envelopes.id, document.id),
-        with: {
-          recipients: {
-            orderBy: (recipient, { asc }) => [asc(recipient.signingOrder)],
-          },
-        },
-      }),
-      "envelope",
-    );
-
-    // Document should still be pending as there are more recipients
-    expect(updatedDocument.status).toBe(DocumentStatus.PENDING);
-
-    // Assistant should be completed
-    const updatedAssistant = updatedDocument.recipients[0];
-    expect(updatedAssistant.signingStatus).toBe(SigningStatus.SIGNED);
-    expect(updatedAssistant.role).toBe(RecipientRole.ASSISTANT);
-
-    // Second recipient should be the new signer
-    const updatedSigner = updatedDocument.recipients[1];
-    expect(updatedSigner.name).toBe("New Recipient");
-    expect(updatedSigner.email).toBe("new.recipient@example.com");
-    expect(updatedSigner.signingOrder).toBe(2);
-    expect(updatedSigner.signingStatus).toBe(SigningStatus.NOT_SIGNED);
-    expect(updatedSigner.role).toBe(RecipientRole.SIGNER);
-
-    // Third recipient should remain unchanged
-    const thirdRecipient = updatedDocument.recipients[2];
-    expect(thirdRecipient.email).toBe(thirdSigner.email);
-    expect(thirdRecipient.signingOrder).toBe(3);
-    expect(thirdRecipient.signingStatus).toBe(SigningStatus.NOT_SIGNED);
-    expect(thirdRecipient.role).toBe(RecipientRole.SIGNER);
   }).toPass();
 });
 

@@ -119,8 +119,6 @@ export const EnvelopeRecipientPicker = ({
       CC: [],
       VIEWER: [],
       SIGNER: [],
-      APPROVER: [],
-      ASSISTANT: [],
     };
 
     recipients.forEach((recipient) => {

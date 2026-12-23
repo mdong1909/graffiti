@@ -54,16 +54,6 @@ export const ZEditorRecipientsFormSchema = z
       });
     }
 
-    data.signers.forEach((signer, index) => {
-      if (signer.role === RecipientRole.ASSISTANT) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "CSC envelopes do not support the assistant role.",
-          path: ["signers", index, "role"],
-        });
-      }
-    });
-
     const seenSigningOrders = new Set<number>();
 
     data.signers.forEach((signer, index) => {

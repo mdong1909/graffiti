@@ -10,7 +10,7 @@ import {
 import type { FieldGroupHighlightLevel } from "@graffiti/shared/field-renderer/field-generic-items.ts";
 import { renderField } from "@graffiti/shared/field-renderer/render-field.ts";
 import type { TRecipientColor } from "@graffiti/shared/recipient-colors.ts";
-import { FieldType, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { FieldType, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { Field, Recipient, Signature } from "@graffiti/shared/records/rows.ts";
 import type { TEnvelope } from "@graffiti/shared/types/envelope.ts";
 import { ZFieldMetaSchema } from "@graffiti/shared/types/field-meta.ts";
@@ -66,7 +66,6 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
 
   const {
     envelopeData,
-    recipient,
     recipientFields,
     pendingRecipientSigningItems,
     signingFieldIds,
@@ -78,8 +77,6 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     setFullName,
     signature: signatureState,
     setSignature,
-    selectedAssistantRecipientFields,
-    selectedAssistantRecipient,
   } = useRequiredEnvelopeSigningContext();
 
   const {
@@ -114,22 +111,11 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
 
   const { envelope } = envelopeData;
 
-  /**
-   * Every field belonging to the recipient currently being signed for, across all pages.
-   */
-  const signableFields = useMemo(() => {
-    if (recipient.role === RecipientRole.ASSISTANT) {
-      return selectedAssistantRecipientFields;
-    }
-
-    return recipientFields;
-  }, [recipient.role, recipientFields, selectedAssistantRecipientFields]);
-
   const localPageFields = useMemo(() => {
-    return signableFields.filter(
+    return recipientFields.filter(
       (field) => field.page === pageNumber && field.envelopeItemId === currentEnvelopeItem?.id,
     );
-  }, [signableFields, pageNumber, currentEnvelopeItem?.id]);
+  }, [recipientFields, pageNumber, currentEnvelopeItem?.id]);
 
   /**
    * IDs of every field belonging to a pending signing item, so each field of a pending
@@ -327,13 +313,8 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
         return;
       }
 
-      let localEmail: string | null = email.current;
-      let localFullName: string | null = fullName.current;
-
-      if (recipient.role === RecipientRole.ASSISTANT) {
-        localEmail = selectedAssistantRecipient?.email || null;
-        localFullName = selectedAssistantRecipient?.name || null;
-      }
+      const localEmail = email.current;
+      const localFullName = fullName.current;
 
       const parsedFoundField = ZFullFieldSchema.parse(foundField);
 
@@ -689,28 +670,6 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
 
     pageLayer.current.batchDraw();
   }, [signingFieldIds, groupHighlightLevels, localPageFields, pageLayer]);
-
-  /**
-   * Rerender the whole page if the selected assistant recipient changes.
-   */
-  const redrawPage = useEffectEvent(() => {
-    if (!pageLayer.current || !stage.current) {
-      return;
-    }
-
-    // Rerender the whole page.
-    pageLayer.current.destroyChildren();
-    cachedRenderFields.current.clear();
-
-    renderContents();
-    renderFields();
-
-    pageLayer.current.batchDraw();
-  });
-
-  useEffect(() => {
-    redrawPage();
-  }, [selectedAssistantRecipient]);
 
   if (!currentEnvelopeItem) {
     return null;

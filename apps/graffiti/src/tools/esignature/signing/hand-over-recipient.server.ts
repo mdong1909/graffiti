@@ -1,15 +1,12 @@
-import { FieldType, ReadStatus, SendStatus } from "@graffiti/shared/records/enums.ts";
-import type { Field, Recipient } from "@graffiti/shared/records/rows.ts";
-import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
-import { parseDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { ReadStatus, SendStatus } from "@graffiti/shared/records/enums.ts";
+import type { Recipient } from "@graffiti/shared/records/rows.ts";
+import { eq, inArray } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 import type { Tx } from "../../../../db/client";
 import {
   cscCredentials,
   cscSessions,
-  documentAuditLogs,
   fields as fieldsTable,
   identityConfirmations,
   recipients,
@@ -77,23 +74,15 @@ export const handOverRecipient = async (
 };
 
 /**
- * Puts the recipient's fields back to how they were when the contract was sent, except for what an assistant filled in
- * for them.
+ * Puts the recipient's fields back to how they were when the contract was sent.
  */
 const resetFieldValues = async (
   tx: Tx,
   { recipient, email }: { recipient: Recipient; email: string },
 ) => {
-  const recipientFields = await tx.query.fields.findMany({
+  const fieldsToReset = await tx.query.fields.findMany({
     where: eq(fieldsTable.recipientId, recipient.id),
   });
-
-  const prefilledGroups = await findGroupsPrefilledByAssistant(tx, {
-    envelopeId: recipient.envelopeId,
-    recipientFields,
-  });
-
-  const fieldsToReset = recipientFields.filter((field) => !prefilledGroups.has(toGroupKey(field)));
 
   if (fieldsToReset.length === 0) {
     return;
@@ -126,62 +115,3 @@ const resetFieldValues = async (
       .where(eq(fieldsTable.id, fieldId));
   }
 };
-
-// These say who the signer is, so they never carry over, whoever filled them in.
-const IDENTITY_FIELD_TYPES: ReadonlySet<string> = new Set([
-  FieldType.SIGNATURE,
-  FieldType.FREE_SIGNATURE,
-  FieldType.INITIALS,
-  FieldType.NAME,
-  FieldType.EMAIL,
-]);
-
-const findGroupsPrefilledByAssistant = async (
-  tx: Tx,
-  { envelopeId, recipientFields }: { envelopeId: string; recipientFields: Array<Field> },
-) => {
-  const rows = await tx.query.documentAuditLogs.findMany({
-    where: and(
-      eq(documentAuditLogs.envelopeId, envelopeId),
-      inArray(documentAuditLogs.type, [
-        DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_PREFILLED,
-        DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED,
-        DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED,
-      ]),
-    ),
-    orderBy: desc(documentAuditLogs.createdAt),
-  });
-
-  const lastChangeByGroup = new Map<string, string>();
-
-  for (const row of rows) {
-    const log = parseDocumentAuditLogData(row);
-
-    const fieldId =
-      log.type === DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_PREFILLED ||
-      log.type === DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED
-        ? log.data.fieldId
-        : log.type === DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED
-          ? log.data.fieldId
-          : null;
-
-    const field = recipientFields.find(({ id }) => id === fieldId);
-
-    if (field && !lastChangeByGroup.has(toGroupKey(field))) {
-      lastChangeByGroup.set(toGroupKey(field), log.type);
-    }
-  }
-
-  return new Set(
-    recipientFields
-      .filter(
-        (field) =>
-          !IDENTITY_FIELD_TYPES.has(field.type) &&
-          lastChangeByGroup.get(toGroupKey(field)) ===
-            DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_PREFILLED,
-      )
-      .map(toGroupKey),
-  );
-};
-
-const toGroupKey = (field: Pick<Field, "id" | "groupId">) => field.groupId ?? field.id;

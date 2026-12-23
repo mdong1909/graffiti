@@ -523,32 +523,35 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
 
       const yourConfirmation = confirmation.replace("their", "your");
 
-      return match(data.recipientRole)
-        .with(RecipientRole.SIGNER, () => ({
-          anonymous: `Recipient signed the document${confirmation}`,
-          you: `You signed the document${yourConfirmation}`,
-          user: `${user} signed the document${confirmation}`,
-        }))
-        .with(RecipientRole.VIEWER, () => ({
-          anonymous: `Recipient viewed the document${confirmation}`,
-          you: `You viewed the document${yourConfirmation}`,
-          user: `${user} viewed the document${confirmation}`,
-        }))
-        .with(RecipientRole.APPROVER, () => ({
-          anonymous: `Recipient approved the document${confirmation}`,
-          you: `You approved the document${yourConfirmation}`,
-          user: `${user} approved the document${confirmation}`,
-        }))
-        .with(RecipientRole.CC, () => ({
-          anonymous: `Recipient CC'd the document`,
-          you: `You CC'd the document`,
-          user: `${user} CC'd the document`,
-        }))
-        .otherwise(() => ({
-          anonymous: `Recipient completed their task${confirmation}`,
-          you: `You completed your task${yourConfirmation}`,
-          user: `${user} completed their task${confirmation}`,
-        }));
+      return (
+        match(data.recipientRole)
+          .with(RecipientRole.SIGNER, () => ({
+            anonymous: `Recipient signed the document${confirmation}`,
+            you: `You signed the document${yourConfirmation}`,
+            user: `${user} signed the document${confirmation}`,
+          }))
+          .with(RecipientRole.VIEWER, () => ({
+            anonymous: `Recipient viewed the document${confirmation}`,
+            you: `You viewed the document${yourConfirmation}`,
+            user: `${user} viewed the document${confirmation}`,
+          }))
+          // The role is gone, but what past approvers did must still read as approving.
+          .with("APPROVER", () => ({
+            anonymous: `Recipient approved the document${confirmation}`,
+            you: `You approved the document${yourConfirmation}`,
+            user: `${user} approved the document${confirmation}`,
+          }))
+          .with(RecipientRole.CC, () => ({
+            anonymous: `Recipient CC'd the document`,
+            you: `You CC'd the document`,
+            user: `${user} CC'd the document`,
+          }))
+          .otherwise(() => ({
+            anonymous: `Recipient completed their task${confirmation}`,
+            you: `You completed your task${yourConfirmation}`,
+            user: `${user} completed their task${confirmation}`,
+          }))
+      );
     })
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED }, ({ data }) => {
       if (data.isExternal) {

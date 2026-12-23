@@ -96,27 +96,6 @@ export const isRecipientBefore = (
   return hasPersistedId(recipient) && hasPersistedId(other) && recipient.id < other.id;
 };
 
-/**
- * Whether an assistant sits in the last signing step (nobody after them to assist).
- */
-export const isAssistantLastSigner = (recipients: Array<RecipientWithSigningOrder>) => {
-  const nonCcRecipients = sortRecipientsBySigningPosition(
-    recipients.filter((recipient) => !isCcRecipient(recipient)),
-  );
-
-  const lastRecipient = nonCcRecipients.at(-1);
-
-  if (!lastRecipient) {
-    return false;
-  }
-
-  return nonCcRecipients.some(
-    (recipient) =>
-      recipient.role === RecipientRole.ASSISTANT &&
-      (recipient === lastRecipient || isSameSigningStep(recipient, lastRecipient)),
-  );
-};
-
 export const sortRecipientsForSigningOrder = <T extends RecipientWithSigningOrder>(
   recipients: Array<T>,
 ): Array<T> => {

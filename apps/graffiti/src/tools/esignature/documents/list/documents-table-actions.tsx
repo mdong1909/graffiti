@@ -10,7 +10,6 @@ import { findRecipientByEmail, isRecipientExpired } from "@graffiti/shared/utils
 import { RowActions } from "@graffiti/ui/tables/RowActions";
 import type { RowIconAction, RowMenuAction } from "@graffiti/ui/tables/RowActions";
 import {
-  CheckCircleIcon,
   ClockCounterClockwiseIcon,
   CopyIcon,
   DownloadSimpleIcon,
@@ -272,6 +271,4 @@ type OpenDialog =
 const RECIPIENT_ACTIONS: Partial<Record<RecipientRole, { icon: Icon; label: string }>> = {
   [RecipientRole.VIEWER]: { icon: EyeIcon, label: "View" },
   [RecipientRole.SIGNER]: { icon: PenNibIcon, label: "Sign" },
-  [RecipientRole.APPROVER]: { icon: CheckCircleIcon, label: "Approve" },
-  [RecipientRole.ASSISTANT]: { icon: EyeIcon, label: "View" },
 };

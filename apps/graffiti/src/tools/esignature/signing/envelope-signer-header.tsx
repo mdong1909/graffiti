@@ -42,8 +42,6 @@ export const EnvelopeSignerHeader = () => {
             {match(recipient.role)
               .with(RecipientRole.VIEWER, () => <>Viewer</>)
               .with(RecipientRole.SIGNER, () => <>Signer</>)
-              .with(RecipientRole.APPROVER, () => <>Approver</>)
-              .with(RecipientRole.ASSISTANT, () => <>Assistant</>)
               .otherwise(() => null)}
           </Badge>
         </div>

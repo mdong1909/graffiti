@@ -10,7 +10,6 @@ import {
 } from "@graffiti/shared/records/enums.ts";
 import type { Recipient } from "@graffiti/shared/records/rows.ts";
 import { assertCompatibleRecipientGrouping } from "@graffiti/shared/signature-level/assert-compatible-recipient-grouping.ts";
-import { assertCompatibleRecipientRole } from "@graffiti/shared/signature-level/assert-compatible-recipient-role.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { ZRecipientAuthOptionsSchema } from "@graffiti/shared/types/document-auth.ts";
 import type { TDocumentAccessAuthTypes } from "@graffiti/shared/types/document-auth.ts";
@@ -71,13 +70,6 @@ export const setDocumentRecipients = async ({
   }
 
   assertEnvelopeIsDraft(envelope);
-
-  for (const recipient of recipients) {
-    assertCompatibleRecipientRole({
-      signatureLevel: envelope.signatureLevel,
-      role: recipient.role,
-    });
-  }
 
   const { existingRecipients, removedRecipients, persistedRecipients } = await db.transaction(
     async (tx) => {

@@ -9,7 +9,6 @@ import {
   SigningStatus,
 } from "@graffiti/shared/records/enums.ts";
 import { assertCompatibleRecipientGrouping } from "@graffiti/shared/signature-level/assert-compatible-recipient-grouping.ts";
-import { assertCompatibleRecipientRole } from "@graffiti/shared/signature-level/assert-compatible-recipient-role.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import type { TDocumentAccessAuthTypes } from "@graffiti/shared/types/document-auth.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
@@ -64,13 +63,6 @@ export const createEnvelopeRecipients = async ({
   }
 
   assertEnvelopeIsDraft(envelope);
-
-  for (const recipient of recipientsToCreate) {
-    assertCompatibleRecipientRole({
-      signatureLevel: envelope.signatureLevel,
-      role: recipient.role,
-    });
-  }
 
   const createdRecipients = await db.transaction(async (tx) => {
     // Lock the envelope so concurrent additions allocate distinct signing orders.

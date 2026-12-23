@@ -168,17 +168,16 @@ describe("completing as someone with an account", () => {
     });
   });
 
-  it.each([RecipientRole.APPROVER, RecipientRole.VIEWER, RecipientRole.ASSISTANT])(
-    "needs a confirmation from a member who is the %s",
-    async (role) => {
-      const estate = await seedEstate();
-      const contract = await sendContract(estate, estate.council.email, { role });
+  it("needs a confirmation from a member who is the viewer", async () => {
+    const estate = await seedEstate();
+    const contract = await sendContract(estate, estate.council.email, {
+      role: RecipientRole.VIEWER,
+    });
 
-      await expect(contract.complete(await signIn(estate.council.id))).rejects.toMatchObject(
-        CONFIRMATION_REQUIRED,
-      );
-    },
-  );
+    await expect(contract.complete(await signIn(estate.council.id))).rejects.toMatchObject(
+      CONFIRMATION_REQUIRED,
+    );
+  });
 
   it("asks an admin for the same", async () => {
     const estate = await seedEstate();

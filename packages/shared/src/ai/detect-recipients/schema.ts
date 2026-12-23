@@ -10,7 +10,7 @@ export const ZDetectedRecipientSchema = z.object({
     .optional()
     .default(RecipientRole.SIGNER)
     .describe(
-      "The detected recipient role. Use SIGNER for people who need to sign, APPROVER for approvers, CC for people who should receive a copy, VIEWER for view-only recipients",
+      "The detected recipient role. Use SIGNER for people who need to sign, CC for people who should receive a copy, VIEWER for view-only recipients",
     ),
 });
 

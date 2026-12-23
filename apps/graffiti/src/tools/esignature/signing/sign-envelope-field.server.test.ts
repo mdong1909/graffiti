@@ -1,4 +1,4 @@
-import { FieldType, RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
@@ -56,13 +56,6 @@ const seedDocument = async (
   });
 };
 
-const seedAssistedDocument = async () =>
-  await seedDocument([
-    { role: RecipientRole.ASSISTANT, signingOrder: 1 },
-    { signingOrder: 1 },
-    { signingOrder: 2 },
-  ]);
-
 const fillText = async (token: string, fieldId: string) =>
   await signField(token, fieldId, { type: FieldType.TEXT, value: "Acme Inc" });
 
@@ -94,44 +87,19 @@ describe("signEnvelopeField", () => {
     expect(await findField(inTime.textId)).toMatchObject(FILLED);
   });
 
-  describe("as an assistant", () => {
-    it("fills their own fields and those of later steps, but not of their own step", async () => {
-      const [assistant, peer, later] = await seedAssistedDocument();
+  it("refuses a field of someone else, whatever their step or document", async () => {
+    const steps = [{ signingOrder: 1 }, { signingOrder: 1 }, { signingOrder: 2 }];
+    const [signer, peer, later] = await seedDocument(steps);
+    const [stranger] = await seedDocument(steps);
 
-      await fillText(assistant.token, assistant.textId);
-      await fillText(assistant.token, later.textId);
-      await expect(fillText(assistant.token, peer.textId)).rejects.toMatchObject({
+    for (const fieldId of [peer.textId, later.textId, stranger.textId]) {
+      await expect(fillText(signer.token, fieldId)).rejects.toMatchObject({
         code: "NOT_FOUND",
       });
+      expect(await findField(fieldId)).toMatchObject({ inserted: false });
+    }
 
-      expect(await findField(assistant.textId)).toMatchObject(FILLED);
-      expect(await findField(later.textId)).toMatchObject(FILLED);
-      expect(await findField(peer.textId)).toMatchObject({ inserted: false });
-    });
-
-    it("never signs for someone else", async () => {
-      const [assistant, , later] = await seedAssistedDocument();
-
-      await expect(
-        signField(assistant.token, later.signatureId, {
-          type: FieldType.SIGNATURE,
-          value: "Signature",
-        }),
-      ).rejects.toMatchObject({ code: "INVALID_REQUEST" });
-      expect(await findField(later.signatureId)).toMatchObject({
-        inserted: false,
-        signature: null,
-      });
-    });
-
-    it("can't fill a field of another document", async () => {
-      const [assistant] = await seedAssistedDocument();
-      const [, , otherLater] = await seedAssistedDocument();
-
-      await expect(fillText(assistant.token, otherLater.textId)).rejects.toMatchObject({
-        code: "NOT_FOUND",
-      });
-      expect(await findField(otherLater.textId)).toMatchObject({ inserted: false });
-    });
+    await fillText(signer.token, signer.textId);
+    expect(await findField(signer.textId)).toMatchObject(FILLED);
   });
 });

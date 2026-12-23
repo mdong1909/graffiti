@@ -3,12 +3,7 @@ import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/r
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
 import { Button } from "@mantine/core";
-import {
-  CheckCircleIcon,
-  DownloadSimpleIcon,
-  EyeIcon,
-  PencilSimpleIcon,
-} from "@phosphor-icons/react";
+import { DownloadSimpleIcon, EyeIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { match } from "ts-pattern";
 
@@ -45,10 +40,6 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
     .with(RecipientRole.SIGNER, () => ({
       icon: <PencilSimpleIcon size={16} />,
       label: "Sign",
-    }))
-    .with(RecipientRole.APPROVER, () => ({
-      icon: <CheckCircleIcon size={16} />,
-      label: "Approve",
     }))
     .otherwise(() => ({
       icon: <EyeIcon size={16} />,

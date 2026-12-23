@@ -50,19 +50,11 @@ export const DocumentSigningPageViewV2 = () => {
     recipientFields,
     recipientFieldsRemaining,
     requiredRecipientFields,
-    selectedAssistantRecipientFields,
   } = useRequiredEnvelopeSigningContext();
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
-  /**
-   * The fields still to be filled in for the current recipient or selected assistant
-   * recipient. Includes both optional and required fields.
-   */
-  const fields =
-    recipient.role === RecipientRole.ASSISTANT ? selectedAssistantRecipientFields : recipientFields;
-
-  const remainingFields = getRemainingFields(fields);
+  const remainingFields = getRemainingFields(recipientFields);
 
   return (
     <div className={classes.root}>
@@ -107,8 +99,6 @@ export const DocumentSigningPageViewV2 = () => {
               title={match(recipient.role)
                 .with(RecipientRole.VIEWER, () => <>View Document</>)
                 .with(RecipientRole.SIGNER, () => <>Sign Document</>)
-                .with(RecipientRole.APPROVER, () => <>Approve Document</>)
-                .with(RecipientRole.ASSISTANT, () => <>Assist Document</>)
                 .otherwise(() => null)}
               action={
                 <Button

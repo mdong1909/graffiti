@@ -95,13 +95,13 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
   await setRecipientEmail(surface.root, 2, TEST_RECIPIENT_VALUES.thirdRecipient.email);
   await setRecipientName(surface.root, 2, TEST_RECIPIENT_VALUES.thirdRecipient.name);
 
-  await setRecipientRole(surface.root, 1, "Needs to approve");
+  await setRecipientRole(surface.root, 1, "Needs to view");
   await setRecipientRole(surface.root, 2, "Receives copy");
 
   // The role selects must reflect the change immediately, without requiring a
   // navigation or reload (regression: leaf controllers going stale after a
   // root-level signers array update).
-  await assertRecipientRole(surface.root, 1, "Needs to approve");
+  await assertRecipientRole(surface.root, 1, "Needs to view");
   await assertRecipientRole(surface.root, 2, "Receives copy");
 
   await getRecipientRemoveButtons(surface.root).nth(2).click();
@@ -134,7 +134,7 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
   await expect(getRecipientNameInputs(surface.root).nth(0)).toHaveValue(firstRecipient.name);
   await expect(getRecipientNameInputs(surface.root).nth(1)).toHaveValue(secondRecipient.name);
 
-  await assertRecipientRole(surface.root, 0, "Needs to approve");
+  await assertRecipientRole(surface.root, 0, "Needs to view");
   await assertRecipientRole(surface.root, 1, "Needs to sign");
 
   await expect(surface.root.locator("#signingOrder")).toBeChecked();
@@ -149,7 +149,7 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
       {
         email: firstRecipient.email,
         name: firstRecipient.name,
-        role: RecipientRole.APPROVER,
+        role: RecipientRole.VIEWER,
         signingOrder: 1,
       },
       {

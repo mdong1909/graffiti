@@ -134,6 +134,13 @@
       "when": 1798035549854,
       "tag": "20261223141909_filed_documents",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798039414104,
+      "tag": "20261223152334_remove_approver_and_assistant_roles",
+      "breakpoints": true
     }
   ]
 }

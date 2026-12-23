@@ -2,13 +2,8 @@ import { isFieldGroupValueShared } from "@graffiti/shared/constants/field-groups
 import { isBase64Image } from "@graffiti/shared/constants/signatures.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { RequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import {
-  DocumentStatus,
-  FieldType,
-  RecipientRole,
-  SigningStatus,
-} from "@graffiti/shared/records/enums.ts";
-import type { Field, Recipient } from "@graffiti/shared/records/rows.ts";
+import { DocumentStatus, FieldType, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import type { Field } from "@graffiti/shared/records/rows.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import type {
   TSignEnvelopeFieldRequest,
@@ -25,13 +20,12 @@ import type {
   FieldInsertionValues,
 } from "@graffiti/shared/utils/envelope-signing.ts";
 import { assertRecipientNotExpired } from "@graffiti/shared/utils/recipients.ts";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { match } from "ts-pattern";
 
 import { db } from "../../../../db/client";
 import { documentAuditLogs, fields, recipients, signatures } from "../../../../db/schema/index";
 import { assertSenderNotDisabled } from "../../../server/user/assert-user-not-disabled";
-import { getRecipientFieldsCondition } from "../documents/recipient-conditions.server";
 import { lockFieldForSigning } from "./lock-field-for-signing.server";
 
 export type SignEnvelopeFieldOptions = TSignEnvelopeFieldRequest & {
@@ -43,8 +37,8 @@ export type SignEnvelopeFieldOptions = TSignEnvelopeFieldRequest & {
 };
 
 /**
- * Inserts or clears a field's value as the recipient holding `token`. An assistant may fill another recipient's
- * fields, but not their signatures. Answers every field the request changed, the field's group included.
+ * Inserts or clears a field's value as the recipient holding `token`, who can only change their own fields. Answers
+ * every field the request changed, the field's group included.
  */
 export const signEnvelopeField = async ({
   token,
@@ -64,27 +58,14 @@ export const signEnvelopeField = async ({
     where: and(
       eq(fields.id, fieldId),
       eq(fields.envelopeId, recipient.envelopeId),
-      inArray(
-        fields.recipientId,
-        db
-          .select({ id: recipients.id })
-          .from(recipients)
-          .where(
-            getRecipientFieldsCondition({
-              recipient,
-              allowAssistantAccessToOtherRecipients: true,
-            }),
-          ),
-      ),
+      eq(fields.recipientId, recipient.id),
     ),
     with: {
       envelope: {
         with: {
-          recipients: true,
           documentMeta: true,
         },
       },
-      recipient: true,
     },
   });
 
@@ -99,7 +80,7 @@ export const signEnvelopeField = async ({
 
   await assertSenderNotDisabled({ envelopeId: envelope.id });
 
-  assertFieldAcceptsValue({ recipient, field, fieldValue });
+  assertFieldAcceptsValue({ field, fieldValue });
 
   if (envelope.deletedAt) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
@@ -113,16 +94,9 @@ export const signEnvelopeField = async ({
     });
   }
 
-  // Both are checked because an assistant may insert values into a field belonging to
-  // another recipient, and neither signing window may have closed. For every other
-  // role these reference the same recipient.
   assertRecipientNotExpired(recipient);
-  assertRecipientNotExpired(field.recipient);
 
-  if (
-    recipient.signingStatus === SigningStatus.SIGNED ||
-    field.recipient.signingStatus === SigningStatus.SIGNED
-  ) {
+  if (recipient.signingStatus === SigningStatus.SIGNED) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: `Recipient ${recipient.id} has already signed`,
     });
@@ -146,10 +120,7 @@ export const signEnvelopeField = async ({
       token,
     });
 
-    assertFieldAcceptsValue({ recipient: lockedRecipient, field: lockedField, fieldValue });
-
-    const assistant =
-      lockedRecipient.role === RecipientRole.ASSISTANT ? lockedRecipient : undefined;
+    assertFieldAcceptsValue({ field: lockedField, fieldValue });
 
     let groupFields: Array<Field> = [lockedField];
 
@@ -221,7 +192,7 @@ export const signEnvelopeField = async ({
         fieldIdsToLog.has(updatedField.id),
       );
 
-      if (!assistant && uninsertedFields.length > 0) {
+      if (uninsertedFields.length > 0) {
         await tx.insert(documentAuditLogs).values(
           uninsertedFields.map((uninsertedField) =>
             createDocumentAuditLogData({
@@ -327,14 +298,11 @@ export const signEnvelopeField = async ({
       await tx.insert(documentAuditLogs).values(
         insertedFields.map((insertedField) =>
           createDocumentAuditLogData({
-            type:
-              assistant && lockedField.recipientId !== assistant.id
-                ? DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_PREFILLED
-                : DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED,
+            type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED,
             envelopeId: envelope.id,
             user: {
-              email: assistant?.email ?? lockedRecipient.email,
-              name: assistant?.name ?? lockedRecipient.name,
+              email: lockedRecipient.email,
+              name: lockedRecipient.name,
             },
             requestMetadata,
             data: {
@@ -376,9 +344,7 @@ export const signEnvelopeField = async ({
       );
     }
 
-    // Clearing a field is not logged for assistants. Not sure why, just basing this off
-    // how it was previously done.
-    if (!assistant && clearedFields.length > 0) {
+    if (clearedFields.length > 0) {
       await tx.insert(documentAuditLogs).values(
         clearedFields.map((clearedField) =>
           createDocumentAuditLogData({
@@ -405,26 +371,11 @@ export const signEnvelopeField = async ({
 };
 
 type AssertFieldAcceptsValueOptions = {
-  recipient: Pick<Recipient, "id" | "role">;
-  field: Pick<Field, "id" | "type" | "recipientId" | "fieldMeta">;
+  field: Pick<Field, "id" | "type" | "fieldMeta">;
   fieldValue: TSignEnvelopeFieldValue;
 };
 
-const assertFieldAcceptsValue = ({
-  recipient,
-  field,
-  fieldValue,
-}: AssertFieldAcceptsValueOptions) => {
-  if (
-    field.type === FieldType.SIGNATURE &&
-    recipient.id !== field.recipientId &&
-    recipient.role === RecipientRole.ASSISTANT
-  ) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: `Assistant recipients cannot sign signature fields`,
-    });
-  }
-
+const assertFieldAcceptsValue = ({ field, fieldValue }: AssertFieldAcceptsValueOptions) => {
   if (fieldValue.type !== field.type) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
       message: "Selected values do not match the field values",

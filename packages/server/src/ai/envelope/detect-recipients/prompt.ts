@@ -1,11 +1,10 @@
-export const SYSTEM_PROMPT = `You are analyzing a document to identify recipients who need to sign, approve, or receive copies.
+export const SYSTEM_PROMPT = `You are analyzing a document to identify recipients who need to sign, view, or receive copies.
 
 TASK: Extract recipient information from this document.
 
 RECIPIENT TYPES:
-- SIGNER: People who must sign the document (look for signature lines, "Signed by:", "Signature:", "X____")
-- APPROVER: People who must review/approve before signing (look for "Approved by:", "Reviewed by:", "Approval:")
-- VIEWER: People who need to view the document (look for "Viewed by:", "View:", "Viewer:")
+- SIGNER: People who must sign the document (look for signature lines, "Signed by:", "Approved by:", "Signature:", "X____")
+- VIEWER: People who need to view the document (look for "Reviewed by:", "Viewed by:", "View:", "Viewer:")
 - CC: People who receive a copy for information only (look for "CC:", "Copy to:", "For information:")
 
 EXTRACTION RULES:
@@ -31,7 +30,7 @@ IMPORTANT:
 EXAMPLES:
 Good:
 - "Signed: _________ John Doe" → { name: "John Doe", role: "SIGNER", signingOrder: 1 }
-- "Approved by: Jane Smith (jane@example.com)" → { name: "Jane Smith", email: "jane@example.com", role: "APPROVER" }
+- "Approved by: Jane Smith (jane@example.com)" → { name: "Jane Smith", email: "jane@example.com", role: "SIGNER" }
 - "CC: Legal Team" → { name: "Legal Team", role: "CC" }
 
 Bad:

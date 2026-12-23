@@ -375,12 +375,11 @@ describe("envelope.replaceSigner", () => {
     expect(contract.emailsTo(email)).toEqual([]);
   });
 
-  it("clears what the previous person filled in, but not what an assistant did for them", async () => {
+  it("clears what the previous person filled in", async () => {
     const contract = await seedContract();
-    const [previous, assistant] = await findRecipients(contract);
+    const [previous] = await findRecipients(contract);
     const stored = await findFields(contract.envelopeId);
     const ownNote = fieldNamed(stored, "note");
-    const assistedNote = fieldNamed(stored, "kept");
     const signature = assertFound(
       stored.find((field) => field.recipientId === previous.id && field.type === "SIGNATURE"),
       "signature field",
@@ -388,19 +387,6 @@ describe("envelope.replaceSigner", () => {
 
     await signField(previous.token, signature.id, { type: FieldType.SIGNATURE, value: "Old" });
     await signField(previous.token, ownNote.id, { type: FieldType.TEXT, value: "Old words" });
-
-    // An assistant fills in fields of the signers after them.
-    await db
-      .update(recipients)
-      .set({
-        role: RecipientRole.ASSISTANT,
-        signingOrder: 0,
-      })
-      .where(eq(recipients.id, assistant.id));
-    await signField(assistant.token, assistedNote.id, {
-      type: FieldType.TEXT,
-      value: "Unit 12-34",
-    });
 
     await switchOff(contract.council.id);
     assertAccepted(await replace(contract));
@@ -413,7 +399,6 @@ describe("envelope.replaceSigner", () => {
     expect(fieldNamed(after, "note")).toMatchObject({ inserted: false, customText: "" });
     expect(after.find(({ id }) => id === signature.id)).toMatchObject({ inserted: false });
     expect(await db.$count(signatures, eq(signatures.recipientId, previous.id))).toBe(0);
-    expect(fieldNamed(after, "kept")).toMatchObject({ inserted: true, customText: "Unit 12-34" });
   });
 
   it("stops the old link and everything the previous person had proved", async () => {

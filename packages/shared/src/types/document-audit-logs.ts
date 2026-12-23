@@ -59,7 +59,7 @@ const ZDocumentAuditLogTypeSchema = z.enum([
   "DOCUMENT_FIELDS_AUTO_INSERTED", // When a field is auto inserted during send due to default values (radio/dropdown/checkbox).
   "DOCUMENT_FIELD_INSERTED", // When a field is inserted (signed/approved/etc) by a recipient.
   "DOCUMENT_FIELD_UNINSERTED", // When a field is uninserted by a recipient.
-  "DOCUMENT_FIELD_PREFILLED", // When a field is prefilled by an assistant.
+  "DOCUMENT_FIELD_PREFILLED", // Only in old logs: an assistant filled in a field for a later signer.
   "DOCUMENT_VISIBILITY_UPDATED", // When the document visibility scope is updated
   "DOCUMENT_GLOBAL_AUTH_ACCESS_UPDATED", // When the global access authentication is updated.
   "DOCUMENT_GLOBAL_AUTH_ACTION_UPDATED", // When the global action authentication is updated.
@@ -92,8 +92,8 @@ const ZDocumentAuditLogTypeSchema = z.enum([
 const ZDocumentAuditLogEmailTypeSchema = z.enum([
   "SIGNING_REQUEST",
   "VIEW_REQUEST",
-  "APPROVE_REQUEST",
-  "ASSISTING_REQUEST",
+  "APPROVE_REQUEST", // Not sent since the approver role was removed, but old logs have it.
+  "ASSISTING_REQUEST", // The same, for the assistant role.
   "CC",
   "DOCUMENT_COMPLETED",
   "REMINDER",
@@ -456,7 +456,7 @@ const ZDocumentAuditLogEventDocumentFieldUninsertedSchema = z.object({
 });
 
 /**
- * Event: Document field prefilled by assistant.
+ * Event: Document field prefilled by assistant, a role that is gone. Old logs still have it.
  */
 const ZDocumentAuditLogEventDocumentFieldPrefilledSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_PREFILLED),

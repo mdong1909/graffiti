@@ -7,12 +7,12 @@ import {
   toPdfBytes,
 } from "@graffiti/pdf-canvas/index";
 import { DOCUMENT_STATUS } from "@graffiti/shared/constants/document.ts";
-import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/shared/constants/recipient-roles.ts";
 import type { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { DocumentMeta, Envelope } from "@graffiti/shared/records/rows.ts";
 import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { formatDocumentAuditLogAction } from "@graffiti/shared/utils/document-audit-logs.ts";
+import { describeRecordedRole } from "@graffiti/shared/utils/recorded-recipient-role.ts";
 import Konva from "konva";
 import type { DateTimeFormatOptions } from "luxon";
 import { DateTime } from "luxon";
@@ -174,11 +174,12 @@ type RenderOverviewCardOptions = {
     name: string;
   };
   recipients: Array<AuditLogRecipient>;
+  auditLogs: Array<TDocumentAuditLog>;
   width: number;
 };
 
 const renderOverviewCard = (options: RenderOverviewCardOptions) => {
-  const { envelope, envelopeItems, envelopeOwner, recipients, width } = options;
+  const { envelope, envelopeItems, envelopeOwner, recipients, auditLogs, width } = options;
   const cardPadding = 16;
 
   const overviewCard = new Konva.Group();
@@ -271,7 +272,7 @@ const renderOverviewCard = (options: RenderOverviewCardOptions) => {
     label: "Recipients",
     text: recipients.map(
       (recipient) =>
-        `[${RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}] ${recipient.name} (${recipient.email})`,
+        `[${describeRecordedRole(recipient, auditLogs).roleName}] ${recipient.name} (${recipient.email})`,
     ),
     width: columnWidth,
     groupX: columnWidth + columnSpacing,
@@ -577,6 +578,7 @@ const drawAuditLogs = async ({
       envelopeOwner,
       envelopeItems,
       recipients,
+      auditLogs,
       width: contentWidth,
     });
 

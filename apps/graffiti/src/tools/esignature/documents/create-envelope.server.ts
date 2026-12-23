@@ -16,7 +16,6 @@ import {
 } from "@graffiti/shared/records/enums.ts";
 import type { DocumentMeta } from "@graffiti/shared/records/rows.ts";
 import { assertCompatibleRecipientGrouping } from "@graffiti/shared/signature-level/assert-compatible-recipient-grouping.ts";
-import { assertCompatibleRecipientRole } from "@graffiti/shared/signature-level/assert-compatible-recipient-role.ts";
 import { resolveSignatureLevel } from "@graffiti/shared/signature-level/resolve-signature-level.ts";
 import { ZDefaultRecipientsSchema } from "@graffiti/shared/types/default-recipients.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
@@ -257,10 +256,6 @@ export const createEnvelope = async ({
   const authOptions = createDocumentAuthOptions({
     globalAccessAuth: globalAccessAuth || [],
   });
-
-  for (const recipient of data.recipients ?? []) {
-    assertCompatibleRecipientRole({ signatureLevel, role: recipient.role });
-  }
 
   const parsedDefaultRecipients = settings.defaultRecipients
     ? ZDefaultRecipientsSchema.parse(settings.defaultRecipients)

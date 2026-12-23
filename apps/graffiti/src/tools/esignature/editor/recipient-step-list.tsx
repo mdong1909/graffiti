@@ -1,7 +1,8 @@
 import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
 import { updateEditorSigners } from "@graffiti/client/hooks/use-editor-recipients.ts";
 import type { TEditorRecipientsFormSchema } from "@graffiti/client/hooks/use-editor-recipients.ts";
-import { DocumentSigningOrder, RecipientRole } from "@graffiti/shared/records/enums.ts";
+import type { RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentSigningOrder } from "@graffiti/shared/records/enums.ts";
 import {
   extractRecipientToNewStep,
   groupRecipientsBySigningOrder,
@@ -11,12 +12,9 @@ import {
   reorderStep,
   ungroupStep,
 } from "@graffiti/shared/utils/recipient-groups.ts";
-import { isAssistantLastSigner } from "@graffiti/shared/utils/recipients.ts";
 import { Badge } from "@graffiti/ui/Badge";
-import { ControlNote } from "@graffiti/ui/ControlNote";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import type { BeforeCapture, DropResult } from "@hello-pangea/dnd";
-import { Stack } from "@mantine/core";
 import { useEffect, useState } from "react";
 import { useFateClient } from "react-fate";
 import { useFormState, useWatch } from "react-hook-form";
@@ -53,7 +51,6 @@ export const RecipientStepList = () => {
 
   const [draggingType, setDraggingType] = useState<DraggingType>(null);
   const [recipientSearchQuery, setRecipientSearchQuery] = useState("");
-  const [listError, setListError] = useState<string | null>(null);
 
   const debouncedRecipientSearchQuery = useDebouncedValue(recipientSearchQuery, 500);
 
@@ -82,8 +79,6 @@ export const RecipientStepList = () => {
   const flatIndexByFormId = new Map(watchedSigners.map((signer, index) => [signer.formId, index]));
 
   const applySigners = (updatedSigners: Array<TEditorSigner>) => {
-    setListError(null);
-
     updateEditorSigners(form, updatedSigners);
 
     void form.trigger("signers");
@@ -91,20 +86,6 @@ export const RecipientStepList = () => {
 
   const handleRoleChange = (signerIndex: number, role: RecipientRole) => {
     const currentSigners = form.getValues("signers");
-    const signingOrder = form.getValues("signingOrder");
-
-    if (role === RecipientRole.ASSISTANT && signingOrder === DocumentSigningOrder.PARALLEL) {
-      form.setValue("signingOrder", DocumentSigningOrder.SEQUENTIAL, {
-        shouldValidate: true,
-        shouldDirty: true,
-      });
-
-      setListError(
-        "Signing order is enabled. You cannot add assistants when signing order is disabled.",
-      );
-
-      return;
-    }
 
     const updatedSigners = normalizeGroupedSigningOrders(
       currentSigners.map((signer, index) => ({
@@ -332,19 +313,6 @@ export const RecipientStepList = () => {
             </div>
           )}
         </>
-      )}
-
-      {(listError || isAssistantLastSigner(watchedSigners)) && (
-        <Stack gap={4} mt="sm">
-          <ControlNote>{listError}</ControlNote>
-
-          {isAssistantLastSigner(watchedSigners) && (
-            <ControlNote tone="warning">
-              Having an assistant as the last signer means they will be unable to take any action as
-              there are no subsequent signers to assist.
-            </ControlNote>
-          )}
-        </Stack>
       )}
     </div>
   );

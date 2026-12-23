@@ -78,10 +78,8 @@ const ZEnvelopeEditorSettingsSchema = z.object({
       allowAIDetection: z.boolean(),
       allowConfigureSigningOrder: z.boolean(),
       allowConfigureDictateNextSigner: z.boolean(),
-      allowApproverRole: z.boolean(),
       allowViewerRole: z.boolean(),
       allowCCerRole: z.boolean(),
-      allowAssistantRole: z.boolean(),
     })
     .nullable(),
 
@@ -137,10 +135,8 @@ export const DEFAULT_EDITOR_CONFIG: EnvelopeEditorConfig = {
     allowConfigureSigningOrder: true,
     allowConfigureDictateNextSigner: true,
 
-    allowApproverRole: true,
     allowViewerRole: true,
     allowCCerRole: true,
-    allowAssistantRole: true,
   },
   fields: {
     allowAIDetection: true,

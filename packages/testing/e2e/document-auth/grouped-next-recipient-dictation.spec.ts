@@ -15,35 +15,28 @@ import {
 } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
-import { getCompleteButton, openSigningPage } from "../fixtures/envelope-signing";
+import { openSigningPage } from "../fixtures/envelope-signing";
 import { expect, test } from "../fixtures/test";
 
 /**
- * An assistant sharing a signing step with an unsigned peer cannot dictate
- * the next signer: the flow does not advance until the whole step completes,
- * so the server ignores any dictated identity. The signing page must
- * therefore not OFFER dictation in that state — historically it did, because
- * the assistant's recipient list excludes their own group peers, and the
- * client derived dictation eligibility from that truncated list while the
- * server decided from the full one.
+ * A recipient sharing a signing step with an unsigned peer cannot dictate the next signer: the flow does not advance
+ * until the whole step completes, so the server ignores any dictated identity and the signing page must not offer it.
  */
-test("[NEXT_RECIPIENT_DICTATION]: assistant with an unsigned group peer is not offered dictation", async ({
+test("[NEXT_RECIPIENT_DICTATION]: viewer with an unsigned group peer is not offered dictation", async ({
   page,
 }) => {
   const { user, team } = await seedUser();
-  const { user: assistant } = await seedUser();
+  const { user: viewer } = await seedUser();
   const { user: peerSigner } = await seedUser();
   const { user: lastSigner } = await seedUser();
 
   const { recipients, document } = await seedPendingDocumentWithFullFields({
     owner: user,
     teamId: team.id,
-    recipients: [assistant, peerSigner, lastSigner],
+    recipients: [viewer, peerSigner, lastSigner],
     recipientsCreateOptions: [
-      // The assistant shares step 1 with an unsigned peer; step 2 holds a
-      // single recipient — the exact shape where dictation looks available
-      // from the assistant's truncated recipient list.
-      { signingOrder: 1, role: RecipientRole.ASSISTANT },
+      // The viewer shares step 1 with an unsigned peer, and step 2 holds one recipient, so dictation looks available.
+      { signingOrder: 1, role: RecipientRole.VIEWER },
       { signingOrder: 1, role: RecipientRole.SIGNER },
       { signingOrder: 2, role: RecipientRole.SIGNER },
     ],
@@ -57,18 +50,18 @@ test("[NEXT_RECIPIENT_DICTATION]: assistant with an unsigned group peer is not o
     })
     .where(eq(documentMetas.id, document.documentMetaId));
 
-  const assistantRecipient = recipients[0];
+  const viewerRecipient = recipients[0];
   const lastRecipient = recipients[2];
 
-  // An assistant only fills in fields for later recipients.
-  await db.delete(fieldsTable).where(eq(fieldsTable.recipientId, assistantRecipient.id));
+  // A viewer has no fields.
+  await db.delete(fieldsTable).where(eq(fieldsTable.recipientId, viewerRecipient.id));
 
-  const signUrl = `/sign/${assistantRecipient.token}`;
+  const signUrl = `/sign/${viewerRecipient.token}`;
 
   await openSigningPage(page, signUrl);
-  await expect(page.getByRole("heading", { name: "Assist Document" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "View Document" })).toBeVisible();
 
-  await getCompleteButton(page).click();
+  await page.getByRole("button", { name: "Mark as viewed" }).first().click();
 
   const dialog = page.getByRole("dialog");
 
@@ -77,21 +70,21 @@ test("[NEXT_RECIPIENT_DICTATION]: assistant with an unsigned group peer is not o
   // The unsigned peer blocks advancement, so dictation must not be offered.
   await expect(dialog.getByText("Next Recipient Name")).not.toBeVisible();
 
-  await dialog.getByRole("button", { name: "Complete" }).click();
+  await dialog.getByRole("button", { name: "Mark as Viewed" }).click();
   await page.waitForURL(`${signUrl}/complete`);
 
-  // The assistant completed; nobody was renamed and the flow did not advance
+  // The viewer completed; nobody was renamed and the flow did not advance
   // past the unsigned peer.
   await expect
     .poll(async () => {
-      const assistantAfter = assertFound(
+      const viewerAfter = assertFound(
         await db.query.recipients.findFirst({
-          where: eq(recipientsTable.id, assistantRecipient.id),
+          where: eq(recipientsTable.id, viewerRecipient.id),
         }),
         "recipient",
       );
 
-      return assistantAfter.signingStatus;
+      return viewerAfter.signingStatus;
     })
     .toBe(SigningStatus.SIGNED);
 

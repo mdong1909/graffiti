@@ -93,8 +93,6 @@ export const RecipientRole = {
   CC: "CC",
   SIGNER: "SIGNER",
   VIEWER: "VIEWER",
-  APPROVER: "APPROVER",
-  ASSISTANT: "ASSISTANT",
 } as const;
 
 export type RecipientRole = (typeof RecipientRole)[keyof typeof RecipientRole];

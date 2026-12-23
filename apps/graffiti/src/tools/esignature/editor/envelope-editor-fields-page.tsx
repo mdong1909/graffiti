@@ -254,8 +254,7 @@ export const EnvelopeEditorFieldsPage = () => {
    */
   const selectFirstRecipient = useEffectEvent(() => {
     const firstSelectableRecipient = envelope.recipients.find(
-      (recipient) =>
-        recipient.role === RecipientRole.SIGNER || recipient.role === RecipientRole.APPROVER,
+      (recipient) => recipient.role === RecipientRole.SIGNER,
     );
 
     editorFields.setSelectedRecipient(firstSelectableRecipient?.id ?? null);

@@ -122,12 +122,7 @@ const getRecipientRoleButton = (row: Locator) =>
 export const setRecipientRole = async (
   root: Page,
   index: number,
-  roleLabel:
-    | "Needs to sign"
-    | "Needs to approve"
-    | "Needs to view"
-    | "Receives copy"
-    | "Can prepare",
+  roleLabel: "Needs to sign" | "Needs to view" | "Receives copy",
 ) => {
   const row = getRecipientRows(root).nth(index);
 
@@ -138,21 +133,14 @@ export const setRecipientRole = async (
 export const assertRecipientRole = async (
   root: Page,
   index: number,
-  roleLabel:
-    | "Needs to sign"
-    | "Needs to approve"
-    | "Needs to view"
-    | "Receives copy"
-    | "Can prepare",
+  roleLabel: "Needs to sign" | "Needs to view" | "Receives copy",
 ) => {
   const row = getRecipientRows(root).nth(index);
 
   const roleValueByLabel: Record<typeof roleLabel, string> = {
     "Needs to sign": "SIGNER",
-    "Needs to approve": "APPROVER",
     "Needs to view": "VIEWER",
     "Receives copy": "CC",
-    "Can prepare": "ASSISTANT",
   };
 
   await expect(getRecipientRoleButton(row)).toHaveAttribute("title", roleValueByLabel[roleLabel]);

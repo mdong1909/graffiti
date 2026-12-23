@@ -71,7 +71,7 @@ export type TDistributeEnvelopeResponse = {
 export type ApiRecipient = {
   email: string;
   name?: string;
-  role?: "SIGNER" | "APPROVER" | "VIEWER" | "CC" | "ASSISTANT";
+  role?: "SIGNER" | "VIEWER" | "CC";
   signingOrder?: number;
   accessAuth?: Array<string>;
 };
@@ -674,7 +674,7 @@ export type ApiSeedPendingDocumentOptions = ApiSeedDocumentOptions & {
  *
  * Every SIGNER recipient must have at least one SIGNATURE field for
  * distribution to succeed. If you don't provide `fieldsPerRecipient`,
- * a default SIGNATURE field is added for each SIGNER/APPROVER recipient.
+ * a default SIGNATURE field is added for each SIGNER recipient.
  *
  * @example
  * ```ts
@@ -743,13 +743,13 @@ export const apiSeedPendingDocument = async (
       );
     }
   } else {
-    // Auto-add a SIGNATURE field for each SIGNER/APPROVER recipient
+    // Auto-add a SIGNATURE field for each SIGNER recipient
     const signerFields: Array<ApiField> = [];
 
     for (const [index, r] of recipientsRes.data.entries()) {
       const role = recipients[index].role ?? "SIGNER";
 
-      if (role === "SIGNER" || role === "APPROVER") {
+      if (role === "SIGNER") {
         signerFields.push({
           recipientId: r.id,
           envelopeItemId: firstItemId,

@@ -21,7 +21,6 @@ import { AiFeaturesEnableDialog } from "../ai/ai-features-enable-dialog";
 import { AiRecipientDetectionDialog } from "../ai/ai-recipient-detection-dialog";
 import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 import { RecipientStepList } from "./recipient-step-list";
-import { SigningOrderConfirmation } from "./signing-order-confirmation";
 
 import classes from "./envelope-editor-recipient-form.module.css";
 
@@ -86,8 +85,6 @@ export const EnvelopeEditorRecipientForm = () => {
 
   const { form } = editorRecipients;
 
-  const [showSigningOrderConfirmation, setShowSigningOrderConfirmation] = useState(false);
-
   const { setValue, control } = form;
   const { errors, isSubmitting } = useFormState({
     control,
@@ -110,8 +107,6 @@ export const EnvelopeEditorRecipientForm = () => {
     name: "signingOrder",
   });
   const isSigningOrderSequential = signingOrder === DocumentSigningOrder.SEQUENTIAL;
-
-  const hasAssistantRole = watchedSigners.some((signer) => signer.role === RecipientRole.ASSISTANT);
 
   // Keep a mounted field array for `signers` so react-hook-form reconciles
   // whole-array `setValue` calls atomically. Without it, reordering the array
@@ -237,31 +232,6 @@ export const EnvelopeEditorRecipientForm = () => {
 
       void form.trigger("signers");
     }
-  };
-
-  const handleSigningOrderDisable = () => {
-    setShowSigningOrderConfirmation(false);
-
-    const currentSigners = form.getValues("signers");
-    const updatedSigners = normalizeGroupedSigningOrders(
-      currentSigners.map((signer) => ({
-        ...signer,
-        role: signer.role === RecipientRole.ASSISTANT ? RecipientRole.SIGNER : signer.role,
-      })),
-    );
-
-    updateEditorSigners(form, updatedSigners);
-
-    form.setValue("signingOrder", DocumentSigningOrder.PARALLEL, {
-      shouldValidate: true,
-      shouldDirty: true,
-    });
-    form.setValue("allowDictateNextSigner", false, {
-      shouldValidate: true,
-      shouldDirty: true,
-    });
-
-    void form.trigger();
   };
 
   // Dupecode/Inefficient: Done because native isValid won't work for our usecase.
@@ -396,11 +366,6 @@ export const EnvelopeEditorRecipientForm = () => {
                     onChange={(event) => {
                       const { checked } = event.currentTarget;
 
-                      if (!checked && hasAssistantRole) {
-                        setShowSigningOrderConfirmation(true);
-                        return;
-                      }
-
                       field.onChange(
                         checked ? DocumentSigningOrder.SEQUENTIAL : DocumentSigningOrder.PARALLEL,
                       );
@@ -455,12 +420,6 @@ export const EnvelopeEditorRecipientForm = () => {
           <Input.Error className={classes.error}>{signersErrorMessage}</Input.Error>
         )}
       </FormProvider>
-
-      <SigningOrderConfirmation
-        open={showSigningOrderConfirmation}
-        onOpenChange={setShowSigningOrderConfirmation}
-        onConfirm={handleSigningOrderDisable}
-      />
 
       {editorConfig.recipients?.allowAIDetection && (
         <AiRecipientDetectionDialog

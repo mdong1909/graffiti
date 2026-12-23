@@ -19,7 +19,7 @@ describe("groupRecipientsBySigningOrder", () => {
     const recipients = [
       { formId: "a", role: RecipientRole.SIGNER, signingOrder: 1 },
       { formId: "b", role: RecipientRole.SIGNER, signingOrder: 2 },
-      { formId: "c", role: RecipientRole.APPROVER, signingOrder: 2 },
+      { formId: "c", role: RecipientRole.VIEWER, signingOrder: 2 },
       { formId: "d", role: RecipientRole.SIGNER, signingOrder: 3 },
     ];
 

@@ -65,7 +65,6 @@ const CompletedSigning = (props: AllowedProps) => {
       eyebrow={<SigningDocumentName title={document.title} />}
       title={match(recipient.role)
         .with(RecipientRole.VIEWER, () => "Document Viewed")
-        .with(RecipientRole.APPROVER, () => "Document Approved")
         .otherwise(() => "Document Signed")}
       actions={
         <>

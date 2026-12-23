@@ -66,56 +66,6 @@ test("[DOCUMENT_FLOW]: should be able to upload a PDF document", async ({ page }
   await page.waitForURL(new RegExp("/esignature/envelope_.*"));
 });
 
-test("[DOCUMENT_FLOW]: should be able to approve a document", async ({ page }) => {
-  const { user, team } = await seedUser();
-
-  const { recipients } = await seedPendingDocumentWithFullFields({
-    owner: user,
-    teamId: team.id,
-    recipients: ["user@graffiti.test", "approver@graffiti.test"],
-    recipientsCreateOptions: [
-      {
-        email: "user@graffiti.test",
-        role: RecipientRole.SIGNER,
-      },
-      {
-        email: "approver@graffiti.test",
-        role: RecipientRole.APPROVER,
-      },
-    ],
-    fields: [FieldType.SIGNATURE],
-  });
-
-  for (const recipient of recipients) {
-    const { token, fields, role } = recipient;
-
-    const signUrl = `/sign/${token}`;
-
-    const canvas = await openSigningPage(page, signUrl);
-    await expect(
-      page.getByRole("heading", {
-        name: role === RecipientRole.SIGNER ? "Sign Document" : "Approve Document",
-      }),
-    ).toBeVisible();
-
-    await setupTypedSignature(page);
-    await insertSigningFields(page, canvas, fields);
-
-    await page
-      .getByRole("button", {
-        name: role === RecipientRole.SIGNER ? "Complete" : "Approve",
-        exact: true,
-      })
-      .first()
-      .click();
-    await page
-      .getByRole("dialog")
-      .getByRole("button", { name: role === RecipientRole.SIGNER ? "Sign" : "Approve" })
-      .click();
-    await page.waitForURL(`${signUrl}/complete`);
-  }
-});
-
 test("[DOCUMENT_FLOW]: should be able to sign a document with custom date", async ({ page }) => {
   const { user, team } = await seedUser();
 

@@ -16,8 +16,7 @@ export const DocumentSigningMobileWidget = () => {
   const { recipientFieldsRemaining, recipient, requiredRecipientFields } =
     useRequiredEnvelopeSigningContext();
 
-  // Assistants start with the widget open so they know it's there.
-  const [isExpanded, setIsExpanded] = useState(() => recipient.role === RecipientRole.ASSISTANT);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   return (
     <div className={classes.dock}>
@@ -42,8 +41,6 @@ export const DocumentSigningMobileWidget = () => {
                   {match(recipient.role)
                     .with(RecipientRole.VIEWER, () => <>View Document</>)
                     .with(RecipientRole.SIGNER, () => <>Sign Document</>)
-                    .with(RecipientRole.APPROVER, () => <>Approve Document</>)
-                    .with(RecipientRole.ASSISTANT, () => <>Assist Document</>)
                     .otherwise(() => null)}
                 </Text>
 
@@ -52,12 +49,6 @@ export const DocumentSigningMobileWidget = () => {
                     ? match(recipient.role)
                         .with(RecipientRole.VIEWER, () => <>Please mark as viewed to complete</>)
                         .with(RecipientRole.SIGNER, () => (
-                          <>Please complete the document once reviewed</>
-                        ))
-                        .with(RecipientRole.APPROVER, () => (
-                          <>Please complete the document once reviewed</>
-                        ))
-                        .with(RecipientRole.ASSISTANT, () => (
                           <>Please complete the document once reviewed</>
                         ))
                         .otherwise(() => null)
@@ -71,16 +62,15 @@ export const DocumentSigningMobileWidget = () => {
             </div>
           </div>
 
-          {recipient.role !== RecipientRole.VIEWER &&
-            recipient.role !== RecipientRole.ASSISTANT && (
-              <div className={classes.progress}>
-                <SigningProgress
-                  remaining={recipientFieldsRemaining.length}
-                  required={requiredRecipientFields.length}
-                  hideCount
-                />
-              </div>
-            )}
+          {recipient.role !== RecipientRole.VIEWER && (
+            <div className={classes.progress}>
+              <SigningProgress
+                remaining={recipientFieldsRemaining.length}
+                required={requiredRecipientFields.length}
+                hideCount
+              />
+            </div>
+          )}
 
           {isExpanded && (
             <div className={classes.body}>

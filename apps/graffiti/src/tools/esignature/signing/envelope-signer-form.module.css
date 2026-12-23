@@ -1,37 +1,4 @@
 @layer app {
-  .assistantFieldset {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: var(--mantine-radius-lg);
-  }
-
-  .assistantGroup {
-    display: grid;
-    gap: 0.5rem;
-  }
-
-  .assistant {
-    padding: 1rem;
-    background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
-  }
-
-  /* The theme gives a `Radio` the accent's contrast color for its dot, but not a bare indicator. */
-  .assistantRadio {
-    --radio-icon-color: var(--mantine-primary-color-contrast);
-  }
-
-  .you {
-    margin-left: 0.5rem;
-    color: var(--mantine-color-dimmed);
-  }
-
-  .fieldCount {
-    color: var(--mantine-color-dimmed);
-    font-size: var(--mantine-font-size-xs);
-    line-height: inherit;
-  }
-
   .form {
     display: flex;
     flex: 1;
@@ -40,20 +7,5 @@
     margin: 0;
     padding: 0;
     border: 0;
-  }
-
-  @media (min-width: 640px) {
-    .assistantFieldset {
-      padding: 0.75rem;
-      border: 1px solid var(--mantine-color-default-border);
-    }
-
-    .assistantGroup {
-      gap: 0.75rem;
-    }
-  }
-
-  [data-mantine-color-scheme="dark"] .assistantFieldset {
-    background-color: var(--mantine-color-body);
   }
 }

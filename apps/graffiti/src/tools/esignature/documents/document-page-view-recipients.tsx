@@ -18,7 +18,6 @@ import {
   PencilSimpleIcon,
   PlusIcon,
   SignatureIcon,
-  UserIcon,
   UserMinusIcon,
   UsersIcon,
   WarningIcon,
@@ -162,7 +161,6 @@ const RecipientStatusBadge = ({ envelopeStatus, recipient }: RecipientStatusBadg
 
   if (recipient.signingStatus === SigningStatus.SIGNED) {
     const { icon: SignedIcon, label } = match(recipient.role)
-      .with(RecipientRole.APPROVER, () => ({ icon: CheckIcon, label: "Approved" }))
       .with(RecipientRole.CC, () =>
         envelopeStatus === DocumentStatus.COMPLETED
           ? { icon: EnvelopeIcon, label: "Sent" }
@@ -170,7 +168,6 @@ const RecipientStatusBadge = ({ envelopeStatus, recipient }: RecipientStatusBadg
       )
       .with(RecipientRole.SIGNER, () => ({ icon: SignatureIcon, label: "Signed" }))
       .with(RecipientRole.VIEWER, () => ({ icon: EnvelopeOpenIcon, label: "Viewed" }))
-      .with(RecipientRole.ASSISTANT, () => ({ icon: UserIcon, label: "Assisted" }))
       .exhaustive();
 
     return (

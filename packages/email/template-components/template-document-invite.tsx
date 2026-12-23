@@ -73,9 +73,7 @@ export const TemplateDocumentInvite = ({
           {match(role)
             .with(RecipientRole.SIGNER, () => <>Continue by signing the document.</>)
             .with(RecipientRole.VIEWER, () => <>Continue by viewing the document.</>)
-            .with(RecipientRole.APPROVER, () => <>Continue by approving the document.</>)
             .with(RecipientRole.CC, () => "")
-            .with(RecipientRole.ASSISTANT, () => <>Continue by assisting with the document.</>)
             .exhaustive()}
         </Text>
 
@@ -87,9 +85,7 @@ export const TemplateDocumentInvite = ({
             {match(role)
               .with(RecipientRole.SIGNER, () => <>View Document to sign</>)
               .with(RecipientRole.VIEWER, () => <>View Document</>)
-              .with(RecipientRole.APPROVER, () => <>View Document to approve</>)
               .with(RecipientRole.CC, () => "")
-              .with(RecipientRole.ASSISTANT, () => <>View Document to assist</>)
               .exhaustive()}
           </Button>
         </Section>
