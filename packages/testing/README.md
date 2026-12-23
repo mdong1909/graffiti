@@ -32,5 +32,6 @@ It picks up `*.test.ts` and `*.test.tsx` beside the code they test, runs them in
 ## Where things go
 
 - A unit test sits beside its code as `x.test.ts`, never in a `__tests__` folder and never in this package. That includes tests that rasterize a PDF with pdf.js and `@napi-rs/canvas`.
+- A component test sits beside its component as `X.test.tsx`. Check markup with `renderToStaticMarkup` when that's enough. For focus, events or updates, start the file with `// @vitest-environment happy-dom` and import `render`, `screen` and `fireEvent` from `testing-library.ts` in `packages/ui/src`, which draws inside the app's theme. `StatusDot.test.tsx` is the example. Test what a component does, not its exact styles.
 - A helper that fakes or drives code sits beside that code as a plain export. Keep it in the test file until a second file needs it.
 - Flows that need the real database, server or browser are Playwright tests in `e2e/`.

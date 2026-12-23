@@ -319,6 +319,7 @@
     "./tables/TableFrame": "./src/tables/TableFrame.tsx",
     "./tables/TablePages": "./src/tables/TablePages.tsx",
     "./tables/useTablePages": "./src/tables/useTablePages.ts",
+    "./testing-library": "./src/testing-library.ts",
     "./theme": "./src/theme/theme.ts",
     "./theme/accentFill": "./src/theme/accentFill.ts",
     "./theme/AccountAppProvider": "./src/theme/AccountAppProvider.tsx",
@@ -385,9 +386,13 @@
   },
   "devDependencies": {
     "@graffiti/testing": "workspace:*",
+    "@graffiti/tooling": "workspace:*",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
     "@types/mdast": "4.0.4",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "happy-dom": "21.0.4",
     "tsrs": "catalog:",
     "vite-plus": "catalog:"
   }

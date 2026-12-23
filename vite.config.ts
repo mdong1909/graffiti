@@ -194,6 +194,22 @@ export default defineConfig({
         },
       })),
       {
+        // Its component tests compile the text and styles as the apps do.
+        files: ["packages/ui/vitest.config.ts"],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              paths: CHILD_PROCESS_PATHS,
+              patterns: [
+                ...PDFJS_LEGACY_PATTERNS,
+                ...packageBoundary("ui", [...PACKAGE_IMPORTS.ui, "tooling"]),
+              ],
+            },
+          ],
+        },
+      },
+      {
         files: ["packages/server/src/konva/**", "packages/server/src/pdf/**"],
         rules: {
           "no-restricted-imports": [
