@@ -6,8 +6,8 @@ const MORE_EXTRA = 10;
 
 /**
  * How far each item in a stack covers the next, in pixels. A face loses a quarter. A mark loses
- * only the edge of its tile: with the 2px gap after it, never its glyph. A flag loses an eighth,
- * since it's known by its whole pattern.
+ * only the edge of its tile, never its glyph. A flag loses an eighth, since it's known by its whole
+ * pattern.
  */
 export function overlapOf(kind: OverlapStackKind, size: number): number {
   switch (kind) {

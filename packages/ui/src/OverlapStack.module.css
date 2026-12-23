@@ -1,6 +1,5 @@
 /* Things overlapping in a row, then +N. Its own stacking context keeps the slots' layers inside. */
 .stack {
-  --stack-gap: 2px;
   isolation: isolate;
   display: inline-flex;
   flex: none;
@@ -24,21 +23,20 @@
 }
 
 /*
- * The one before is cut out of each after it, grown by the gap, so what's behind the stack shows
- * between them on a card, a tint, or a wash, where a painted ring would show as a plate. The
- * second layer keeps everything else, a focus ring outside the box included.
+ * The one before is cut out of each after it, at its exact size, so they touch with no ring between
+ * them and nothing shows through a see-through tint. The second layer keeps everything else, a
+ * focus ring outside the box included.
  */
 .slot + .slot {
-  --stack-hole: calc(var(--stack-size) + 2 * var(--stack-gap));
   /* A squircle at any size, as the theme's corners are. */
   --stack-squircle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' rx='.36'/%3E%3C/svg%3E");
   margin-inline-start: calc(var(--stack-overlap) * -1);
   mask-image: var(--stack-squircle), linear-gradient(black 0 0);
   mask-size:
-    var(--stack-hole) calc(var(--stack-height) + 2 * var(--stack-gap)),
+    var(--stack-size) var(--stack-height),
     calc(100% + 12px) calc(100% + 12px);
   mask-position:
-    calc(var(--stack-overlap) - var(--stack-size) - var(--stack-gap)) 50%,
+    calc(var(--stack-overlap) - var(--stack-size)) 50%,
     -6px -6px;
   mask-clip: no-clip;
   mask-repeat: no-repeat;
@@ -52,14 +50,24 @@
 
 /*
  * Initials 12% smaller than alone, the same on every avatar in the stack, and centered in the part
- * that shows: at 20px a quarter is covered, and full-size ones ran into the gap.
+ * that shows: at 20px a quarter is covered, and full-size ones ran into the one before.
  */
 .slot :global(.mantine-Avatar-root) {
   --avatar-placeholder-fz: calc(var(--avatar-size) / 2.5 * 0.88);
 }
 
+/* The text's own line height rounds to most of a pixel above the middle at these sizes. */
+.slot :global(.mantine-Avatar-placeholder) {
+  line-height: 1;
+}
+
+/*
+ * 2px less than what's covered, which moves the initials 1px left of the middle of what shows. The
+ * avatar's own outline takes a pixel on the right and the curve of the one before opens up the left,
+ * so the exact middle looks pushed to the right.
+ */
 .slot + .slot :global(.mantine-Avatar-root) {
-  --avatar-covered: calc(var(--stack-overlap) + var(--stack-gap));
+  --avatar-covered: calc(var(--stack-overlap) - 2px);
 }
 
 /* How many are left out, as one more of them, centered in the part of its plate that shows. */
@@ -69,7 +77,7 @@
   min-width: calc(var(--stack-size) + 4px);
   /* Tall enough to read beside flags. */
   height: max(var(--stack-height), 16px);
-  padding-inline: calc(var(--stack-overlap) + var(--stack-gap) + 3px) 3px;
+  padding-inline: calc(var(--stack-overlap) + 3px) 3px;
   border-radius: var(--mantine-radius-md);
   font-size: clamp(10px, calc(var(--stack-size) / 2), 12px);
   font-weight: 600;

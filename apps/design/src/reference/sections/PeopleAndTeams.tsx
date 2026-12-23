@@ -1,3 +1,4 @@
+import { RecipientStatusType } from "@graffiti/client/recipient-type.ts";
 import { UNKNOWN_AGENT } from "@graffiti/shared/agentLook.ts";
 import type { AgentLook } from "@graffiti/shared/agentLook.ts";
 import { LINE_ACTOR, LINE_TARGET } from "@graffiti/shared/lines/lineSentence.ts";
@@ -10,6 +11,7 @@ import { AvatarBadge } from "@graffiti/ui/AvatarBadge";
 import { ListRow } from "@graffiti/ui/ListRow";
 import { Placeholder } from "@graffiti/ui/loading/Placeholder";
 import { Mark } from "@graffiti/ui/Mark";
+import { OverlapStack } from "@graffiti/ui/OverlapStack";
 import { AgentCardBody } from "@graffiti/ui/people/AgentCardBody";
 import { AgentFace } from "@graffiti/ui/people/AgentFace";
 import { AgentLine } from "@graffiti/ui/people/AgentLine";
@@ -27,6 +29,7 @@ import { PersonAvatar as SharedPersonAvatar } from "@graffiti/ui/people/PersonAv
 import { PersonMention as PlainPersonMention } from "@graffiti/ui/people/PersonMention";
 import { PersonName as SharedPersonName } from "@graffiti/ui/people/PersonName";
 import { PersonPlace } from "@graffiti/ui/people/PersonPlace";
+import { RecipientAvatar } from "@graffiti/ui/people/RecipientAvatar";
 import { TeamPlaceLine } from "@graffiti/ui/people/TeamPlaceLine";
 import { ZoneTime } from "@graffiti/ui/people/ZoneTime";
 import { usePermalinkTarget } from "@graffiti/ui/permalink";
@@ -276,6 +279,19 @@ function DemoFate({ children }: { children: ReactNode }) {
   return <FateClient client={demoFate}>{children}</FateClient>;
 }
 
+const RECIPIENTS = [
+  { name: "Namey McFakerson", status: RecipientStatusType.REJECTED, label: "Rejected" },
+  { name: "Fakey McFakeface", status: RecipientStatusType.COMPLETED, label: "Completed" },
+  { name: "Example Person", status: RecipientStatusType.OPENED, label: "Opened" },
+  { name: "Pretend Colleague", status: RecipientStatusType.WAITING, label: "Waiting" },
+  { name: "", status: RecipientStatusType.UNSIGNED, label: "Uncompleted" },
+  { name: "Mock Teammate", status: RecipientStatusType.UNSIGNED, label: "Uncompleted" },
+  { name: "Stubby McStubface", status: RecipientStatusType.UNSIGNED, label: "Uncompleted" },
+].map((recipient, index) => ({
+  ...recipient,
+  email: `sample${index}@example.com`,
+}));
+
 const NAMED_FEW: ReadonlyArray<IdentityPerson> = [
   PREVIEW_PEOPLE.sitamet,
   PREVIEW_PEOPLE.nmcfake,
@@ -309,6 +325,7 @@ export function PeopleAndTeams() {
           "PersonAvatar",
           "FewPeople",
           "AccountAvatar",
+          "RecipientAvatar",
           "AgentFace",
           "AgentName",
           "AgentLogo",
@@ -444,6 +461,44 @@ export function PeopleAndTeams() {
                 name="Fakey McFakeface"
                 size={size}
                 here={{ color: "orange", idle: true }}
+              />
+            ))}
+          </Group>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="RecipientAvatar"
+        from="@graffiti/ui/people/RecipientAvatar"
+        purpose="Someone a document was sent to: an AccountAvatar tinted by how far they’ve got with it. Several go in an OverlapStack, anyone who rejected it first, inside a button whose popover lists everyone under their status, since the tint alone doesn’t say it."
+        props={[
+          ["recipient", "their name and email; the email gives the initials when there’s no name"],
+          ["status", "a RecipientStatusType, from getRecipientType"],
+          ["size", "its width in pixels, 24 by default"],
+        ]}
+        insteadOf="an avatar tinted by hand, or recipients side by side in a table cell"
+      >
+        <Variant label="Each status">
+          <Group gap="lg">
+            {RECIPIENTS.slice(0, 5).map((recipient) => (
+              <Group key={recipient.email} gap={6}>
+                <RecipientAvatar recipient={recipient} status={recipient.status} />
+                <Text size="sm">{recipient.label}</Text>
+              </Group>
+            ))}
+          </Group>
+        </Variant>
+        <Variant label="Stacked, as in the documents list: one, two, three, five and seven">
+          <Group gap="xl">
+            {[1, 2, 3, 5, 7].map((count) => (
+              <OverlapStack
+                key={count}
+                size={24}
+                items={RECIPIENTS.slice(0, count).map((recipient) => ({
+                  key: recipient.email,
+                  name: recipient.name || recipient.email,
+                  mark: <RecipientAvatar recipient={recipient} status={recipient.status} />,
+                }))}
               />
             ))}
           </Group>

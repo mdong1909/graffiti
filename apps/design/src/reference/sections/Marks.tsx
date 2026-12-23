@@ -162,7 +162,7 @@ export function MarksSection() {
       <Entry
         name="OverlapStack"
         from="@graffiti/ui/OverlapStack"
-        purpose="A few things overlapping in a row, then +N: people, teams, services, flags. The most important comes first and sits on top. A thin gap between them shows whatever the stack is on, and one alone has nothing around it. +N lists the ones left out, each with its mark and name, on hover, focus, or a click, and in a sheet on a phone. Who’s online isn’t shown in a stack; an item with a state of its own keeps its dot."
+        purpose="A few things overlapping in a row, then +N: people, teams, services, flags. The most important comes first and sits on top. Each touches the one before, with no gap or ring between them. +N lists the ones left out, each with its mark and name, on hover, focus, or a click, and in a sheet on a phone. Who’s online isn’t shown in a stack; an item with a state of its own keeps its dot."
         props={[
           [
             "items",

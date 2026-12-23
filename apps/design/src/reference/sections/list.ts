@@ -126,6 +126,7 @@ export const SECTION_GROUPS = [
         entries: [
           "PersonAvatar",
           "AccountAvatar",
+          "RecipientAvatar",
           "AvatarBadge",
           "AgentFace",
           "AgentName",

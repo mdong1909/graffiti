@@ -205,6 +205,7 @@
     "./people/PersonPlace": "./src/people/PersonPlace.tsx",
     "./people/PersonPlaceLine": "./src/people/PersonPlaceLine.tsx",
     "./people/PersonTimeLine": "./src/people/PersonTimeLine.tsx",
+    "./people/RecipientAvatar": "./src/people/RecipientAvatar.tsx",
     "./people/RelationshipBadge": "./src/people/RelationshipBadge.tsx",
     "./people/TeamCardBody": "./src/people/TeamCardBody.tsx",
     "./people/TeamMark": "./src/people/TeamMark.tsx",

@@ -1,14 +1,11 @@
 import { useCopyToClipboard } from "@graffiti/client/hooks/use-copy-to-clipboard.ts";
-import {
-  getExtraRecipientsType,
-  getRecipientType,
-  RecipientStatusType,
-} from "@graffiti/client/recipient-type.ts";
+import { getRecipientType, RecipientStatusType } from "@graffiti/client/recipient-type.ts";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/shared/constants/recipient-roles.ts";
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import type { TRecipientLite } from "@graffiti/shared/types/recipient.ts";
-import { recipientAbbreviation } from "@graffiti/shared/utils/recipient-formatter.ts";
+import { OverlapStack } from "@graffiti/ui/OverlapStack";
+import { RecipientAvatar } from "@graffiti/ui/people/RecipientAvatar";
 import { TipPopover } from "@graffiti/ui/TipPopover";
 import { Text, UnstyledButton } from "@mantine/core";
 import {
@@ -23,8 +20,6 @@ import {
 import type { Icon } from "@phosphor-icons/react";
 import { clsx } from "clsx";
 import { useEffect, useMemo, useRef, useState } from "react";
-
-import { StackAvatar } from "../stack-avatar";
 
 import classes from "./stack-avatars-with-tooltip.module.css";
 
@@ -113,11 +108,10 @@ const RecipientRow = ({ recipient, signingToken }: RecipientRowProps) => {
 
   const content = (
     <>
-      <StackAvatar
-        first
-        type={getRecipientType(recipient)}
-        fallbackText={recipientAbbreviation(recipient)}
-        className={classes.avatar}
+      <RecipientAvatar
+        recipient={recipient}
+        status={getRecipientType(recipient)}
+        size={AVATAR_SIZE}
       />
 
       <div className={classes.details}>
@@ -163,38 +157,24 @@ const RecipientAvatarStack = ({ recipients }: { recipients: Array<TRecipientLite
     return [...rejected.sort(byId), ...others.sort(byId)];
   }, [recipients]);
 
-  const visibleRecipients = sortedRecipients.slice(0, MAX_VISIBLE_AVATARS);
-  const hiddenRecipients = sortedRecipients.slice(MAX_VISIBLE_AVATARS);
-
   return (
-    <>
-      {visibleRecipients.map((recipient, index) => {
-        const isOverflowSlot = index === MAX_VISIBLE_AVATARS - 1 && hiddenRecipients.length > 0;
-        const zIndex = String(50 - index * 10);
-
-        if (isOverflowSlot) {
-          return (
-            <StackAvatar
-              key="extra-recipients"
-              first={index === 0}
-              zIndex={zIndex}
-              type={getExtraRecipientsType(sortedRecipients.slice(index))}
-              fallbackText={`+${hiddenRecipients.length + 1}`}
-            />
-          );
-        }
-
-        return (
-          <StackAvatar
-            key={recipient.id}
-            first={index === 0}
-            zIndex={zIndex}
-            type={getRecipientType(recipient)}
-            fallbackText={recipientAbbreviation(recipient)}
+    <OverlapStack
+      size={AVATAR_SIZE}
+      max={MAX_VISIBLE_AVATARS}
+      // The button around it is named, and its popover lists everyone.
+      aria-hidden
+      items={sortedRecipients.map((recipient) => ({
+        key: String(recipient.id),
+        name: recipient.name || recipient.email,
+        mark: (
+          <RecipientAvatar
+            recipient={recipient}
+            status={getRecipientType(recipient)}
+            size={AVATAR_SIZE}
           />
-        );
-      })}
-    </>
+        ),
+      }))}
+    />
   );
 };
 
@@ -215,6 +195,8 @@ const groupRecipientsByStatus = (recipients: Array<TRecipientLite>) => {
 };
 
 const MAX_VISIBLE_AVATARS = 5;
+
+const AVATAR_SIZE = 24;
 
 const COPIED_INDICATOR_DURATION_MS = 2000;
 

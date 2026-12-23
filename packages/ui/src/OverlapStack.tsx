@@ -30,8 +30,8 @@ type StackVars = CSSProperties &
 
 /**
  * A few things overlapping in a row, then "+N" for the rest: people, teams, services, flags. The
- * first is the most important and sits on top, and each after it tucks under the one before, with
- * a 2px gap that shows whatever the stack sits on. One alone is drawn as it is anywhere.
+ * first is the most important and sits on top, and each after it tucks under the one before,
+ * touching it with no gap or ring between them. One alone is drawn as it is anywhere.
  *
  * "+N" opens a list of the ones left out, each with its mark and name: on hover, focus, or a
  * click, and as a sheet on a phone. With `aria-hidden`, or inside a link, it's only a count, since

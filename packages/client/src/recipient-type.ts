@@ -46,21 +46,3 @@ export const getRecipientType = (
 
   return RecipientStatusType.UNSIGNED;
 };
-
-export const getExtraRecipientsType = (extraRecipients: Array<RecipientForType>) => {
-  const types = new Set(extraRecipients.map((r) => getRecipientType(r)));
-
-  if (types.has(RecipientStatusType.UNSIGNED)) {
-    return RecipientStatusType.UNSIGNED;
-  }
-
-  if (types.has(RecipientStatusType.OPENED)) {
-    return RecipientStatusType.OPENED;
-  }
-
-  if (types.has(RecipientStatusType.WAITING)) {
-    return RecipientStatusType.WAITING;
-  }
-
-  return RecipientStatusType.COMPLETED;
-};

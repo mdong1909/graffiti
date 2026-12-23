@@ -190,7 +190,7 @@ export const DocumentsTable = ({
                 <SkeletonLine width={80} />
               </Table.Td>
               <Table.Td className={classes.skeletonCell}>
-                <SkeletonAvatar size={40} />
+                <SkeletonAvatar size={24} />
               </Table.Td>
               <Table.Td>
                 <SkeletonLine width={80} />

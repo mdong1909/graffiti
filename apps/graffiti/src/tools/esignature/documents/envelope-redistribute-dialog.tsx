@@ -3,10 +3,10 @@ import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { DocumentStatus, EnvelopeType, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { TEnvelope } from "@graffiti/shared/types/envelope.ts";
 import type { TRecipientLite } from "@graffiti/shared/types/recipient.ts";
-import { recipientAbbreviation } from "@graffiti/shared/utils/recipient-formatter.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { RecipientAvatar } from "@graffiti/ui/people/RecipientAvatar";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Checkbox, Fieldset, Stack } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
@@ -24,7 +24,6 @@ import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import { useEnvelopeScreenRefresh } from "./envelope-screen-refresh";
 import { getDistributeErrorMessage } from "./error-messages";
-import { StackAvatar } from "./stack-avatar";
 import { EnvelopeIdView } from "./views";
 
 import styles from "./envelope-redistribute-dialog.module.css";
@@ -193,9 +192,9 @@ export const EnvelopeRedistributeDialog = ({
                                 !value.includes(recipient.id) && styles.unselected,
                               )}
                             >
-                              <StackAvatar
-                                type={getRecipientType(recipient)}
-                                fallbackText={recipientAbbreviation(recipient)}
+                              <RecipientAvatar
+                                recipient={recipient}
+                                status={getRecipientType(recipient)}
                               />
                               {recipient.email}
                             </span>
