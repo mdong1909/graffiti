@@ -33,7 +33,7 @@ export const AppBar = ({ tool, title }: AppBarProps) => {
     <div className={classes.bar} data-testid="app-bar">
       <AppHeader
         app={APP}
-        brand={<GraffitiMark />}
+        brand={<GraffitiMark swayOnHover />}
         tool={tool}
         title={title && <span className={classes.title}>{title}</span>}
         center={<SearchButton onClick={openCommandMenu} />}

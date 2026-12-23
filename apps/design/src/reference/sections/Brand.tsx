@@ -23,6 +23,10 @@ export function BrandSection() {
         props={[
           ["size", "xs 20px, sm 28px, md 40px, or lg 56px"],
           ["label", "read out in its place, where its name isn’t beside it"],
+          [
+            "swayOnHover",
+            "sways the tree once when a mouse comes over the mark or the link it’s in, as in the app’s header",
+          ],
         ]}
       >
         {(["xs", "sm", "md", "lg"] as const).map((size) => (
@@ -30,6 +34,9 @@ export function BrandSection() {
             <GraffitiMark size={size} />
           </Variant>
         ))}
+        <Variant label="swayOnHover: point at it">
+          <GraffitiMark size="lg" swayOnHover />
+        </Variant>
       </Entry>
 
       <Entry

@@ -1,29 +1,62 @@
-import { useId } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import type { MarkSize } from "./Mark.tsx";
+import { prefersReducedMotion } from "./theme/reducedMotion.ts";
+
+import classes from "./GraffitiMark.module.css";
 
 /**
  * Graffiti's own mark: a tree in a building's archway. The tree is filled with moving spruce, and the
  * arch and trunk take the color of the text around them, so they turn white in dark. Beside its name
- * it's decorative; alone, give it a `label`.
+ * it's decorative; alone, give it a `label`. With `swayOnHover`, a mouse over it, or over the link it's
+ * in, sways the tree once, as if in a breeze.
  */
 export function GraffitiMark({
   size = "sm",
   label,
+  swayOnHover = false,
   className,
 }: {
   size?: MarkSize | undefined;
   label?: string | undefined;
+  swayOnHover?: boolean | undefined;
   className?: string | undefined;
 }) {
+  const mark = useRef<SVGSVGElement>(null);
+  const [isSwaying, setIsSwaying] = useState(false);
+
+  useEffect(() => {
+    const trigger = mark.current?.closest("a") ?? mark.current;
+
+    if (!swayOnHover || !trigger) {
+      return undefined;
+    }
+
+    const onPointerEnter = (event: Event) => {
+      const isTouch = "pointerType" in event && event.pointerType === "touch";
+
+      // Without motion there's no animation, so nothing would end the sway.
+      if (!isTouch && !prefersReducedMotion()) {
+        setIsSwaying(true);
+      }
+    };
+
+    trigger.addEventListener("pointerenter", onPointerEnter);
+
+    return () => trigger.removeEventListener("pointerenter", onPointerEnter);
+  }, [swayOnHover]);
+
   return (
     <svg
+      ref={mark}
       viewBox="0 0 64 64"
       width={SIZES[size]}
       height={SIZES[size]}
       fill="none"
       className={className}
       data-mark
+      data-swaying={isSwaying || undefined}
+      onAnimationEnd={() => setIsSwaying(false)}
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
@@ -47,26 +80,32 @@ export function GraffitiMarkDrawing() {
           <feGaussianBlur stdDeviation="3" />
         </filter>
       </defs>
-      <g clipPath={`url(#${id}-crown)`}>
-        <rect width="64" height="64" fill="#12834b" />
-        <g filter={`url(#${id}-blur)`}>
-          <ellipse cx="17" cy="24" rx="6" ry="24" fill="#04502d" transform="rotate(35 17 24)" />
-          <ellipse cx="28" cy="58" rx="5" ry="16" fill="#04502d" transform="rotate(35 28 58)" />
-          <ellipse cx="45" cy="30" rx="5" ry="20" fill="#a5d64c" transform="rotate(35 45 30)" />
-          <ellipse cx="36" cy="10" rx="3" ry="10" fill="#d9f08a" transform="rotate(35 36 10)" />
-          <ellipse cx="50" cy="52" rx="4" ry="10" fill="#5fbf5a" transform="rotate(35 50 52)" />
+      <g className={classes.tree}>
+        <path d="M32 47V59" {...LINE} />
+        <g className={classes.crown}>
+          <g clipPath={`url(#${id}-crown)`}>
+            <rect width="64" height="64" fill="#12834b" />
+            <g filter={`url(#${id}-blur)`}>
+              <ellipse cx="17" cy="24" rx="6" ry="24" fill="#04502d" transform="rotate(35 17 24)" />
+              <ellipse cx="28" cy="58" rx="5" ry="16" fill="#04502d" transform="rotate(35 28 58)" />
+              <ellipse cx="45" cy="30" rx="5" ry="20" fill="#a5d64c" transform="rotate(35 45 30)" />
+              <ellipse cx="36" cy="10" rx="3" ry="10" fill="#d9f08a" transform="rotate(35 36 10)" />
+              <ellipse cx="50" cy="52" rx="4" ry="10" fill="#5fbf5a" transform="rotate(35 50 52)" />
+            </g>
+          </g>
         </g>
       </g>
-      <path
-        d="M8 59V28a24 24 0 0 1 48 0V59M32 47V59M22 59H42"
-        stroke="currentColor"
-        strokeWidth="4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <path d="M8 59V28a24 24 0 0 1 48 0V59M22 59H42" {...LINE} />
     </>
   );
 }
+
+const LINE = {
+  stroke: "currentColor",
+  strokeWidth: 4,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
 
 /** `Mark`'s boxes, so it lines up with one. */
 const SIZES = {

@@ -1,0 +1,49 @@
+.tree {
+  transform-origin: 32px 59px;
+}
+
+.crown {
+  transform-origin: 32px 46px;
+}
+
+/* Both take the same time, so the sway is over when either ends. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-swaying] .tree {
+    animation: tree-sway 1300ms ease-in-out;
+  }
+
+  [data-swaying] .crown {
+    animation: crown-sway 1300ms ease-in-out;
+  }
+}
+
+@keyframes tree-sway {
+  18% {
+    transform: rotate(-7deg);
+  }
+  42% {
+    transform: rotate(5deg);
+  }
+  64% {
+    transform: rotate(-3deg);
+  }
+  83% {
+    transform: rotate(1.5deg);
+  }
+}
+
+/* The crown follows the trunk a little late, so the tree bends rather than tips. */
+@keyframes crown-sway {
+  24% {
+    transform: rotate(-6deg);
+  }
+  48% {
+    transform: rotate(5deg);
+  }
+  70% {
+    transform: rotate(-3deg);
+  }
+  88% {
+    transform: rotate(1deg);
+  }
+}
