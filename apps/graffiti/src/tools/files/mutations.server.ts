@@ -3,53 +3,45 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { FateContext } from "../../server/fate/context";
 import { readRecord, viewerMutation } from "../../server/fate/define";
 import type { FateSelection } from "../../server/fate/define";
-import {
-  confirmFiledDocumentDates,
-  endFiledDocument,
-  updateFiledDocument,
-} from "./change-filed-document.server";
-import { filedDocumentDataView, findFiledDocumentRecords } from "./fate.server";
-import {
-  ZConfirmFiledDocumentDatesSchema,
-  ZEndFiledDocumentSchema,
-  ZUpdateFiledDocumentSchema,
-} from "./schema";
+import { confirmFileDates, endFile, updateFile } from "./change-file.server";
+import { fileDataView, findFileRecords } from "./fate.server";
+import { ZConfirmFileDatesSchema, ZEndFileSchema, ZUpdateFileSchema } from "./schema";
 
 export const filesMutations = {
-  "filedDocument.update": viewerMutation({
-    type: "FiledDocument",
-    input: ZUpdateFiledDocumentSchema,
+  "file.update": viewerMutation({
+    type: "File",
+    input: ZUpdateFileSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      await updateFiledDocument(viewer.id, input);
+      await updateFile(viewer.id, input);
 
-      return await readFiledDocument(ctx, input.id, selection);
+      return await readFileRecord(ctx, input.id, selection);
     },
   }),
 
-  "filedDocument.confirmDates": viewerMutation({
-    type: "FiledDocument",
-    input: ZConfirmFiledDocumentDatesSchema,
+  "file.confirmDates": viewerMutation({
+    type: "File",
+    input: ZConfirmFileDatesSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      await confirmFiledDocumentDates(viewer.id, input);
+      await confirmFileDates(viewer.id, input);
 
-      return await readFiledDocument(ctx, input.id, selection);
+      return await readFileRecord(ctx, input.id, selection);
     },
   }),
 
-  "filedDocument.end": viewerMutation({
-    type: "FiledDocument",
-    input: ZEndFiledDocumentSchema,
+  "file.end": viewerMutation({
+    type: "File",
+    input: ZEndFileSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      await endFiledDocument(viewer.id, input.id);
+      await endFile(viewer.id, input.id);
 
-      return await readFiledDocument(ctx, input.id, selection);
+      return await readFileRecord(ctx, input.id, selection);
     },
   }),
 };
 
-const readFiledDocument = async (ctx: FateContext, id: string, selection: FateSelection) => {
+const readFileRecord = async (ctx: FateContext, id: string, selection: FateSelection) => {
   const membership = await ctx.getMembership();
-  const [record] = membership ? await findFiledDocumentRecords(membership.teamId, [id]) : [];
+  const [record] = membership ? await findFileRecords(membership.teamId, [id]) : [];
 
   if (!record) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
@@ -57,5 +49,5 @@ const readFiledDocument = async (ctx: FateContext, id: string, selection: FateSe
     });
   }
 
-  return await readRecord(ctx, filedDocumentDataView, record, selection);
+  return await readRecord(ctx, fileDataView, record, selection);
 };

@@ -24,6 +24,7 @@ import {
   folderTypeEnum,
   templateTypeEnum,
 } from "./enums";
+import { files } from "./files";
 import { teams } from "./teams";
 
 export const folders = pgTable(
@@ -117,9 +118,12 @@ export const envelopeItems = pgTable(
     envelopeId: text()
       .notNull()
       .references(() => envelopes.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    // The file it is about. Null until the contract is completed and filed.
+    fileId: text().references(() => files.id, { onDelete: "restrict", onUpdate: "cascade" }),
   },
   (t) => [
     unique("EnvelopeItem_documentDataId_key").on(t.documentDataId),
+    index("EnvelopeItem_fileId_idx").on(t.fileId),
     index("EnvelopeItem_envelopeId_idx").on(t.envelopeId),
   ],
 );

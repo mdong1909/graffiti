@@ -1,26 +1,31 @@
-import { createFileDownloadToken } from "@graffiti/server/storage/file-download-token.ts";
 import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
+import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
 import { defineHandler } from "void";
 import { requireAuth } from "void/auth";
 
 import { hasActivePermission } from "~/server/team/get-active-team";
-import { putFileServerSide } from "~/server/upload/put-file";
+import { addUploadedPdf } from "~/tools/files/add-file.server";
 
 const PDF_MAGIC = "%PDF-";
 
+// What a multipart body holds besides the file.
+const FORM_OVERHEAD_BYTES = megabytesToBytes(1);
+
+/** Adds one PDF to the files of the uploader's estate. */
 export const POST = defineHandler(async (c) => {
   const user = requireAuth(c);
+  const userId = Number(user.id);
 
-  if (!(await hasActivePermission(Number(user.id), "esignature.send"))) {
+  // Before the body is read. `addUploadedPdf` asks again.
+  if (!(await hasActivePermission(userId, "files.upload"))) {
     return c.json({ error: "Not authorized to perform this action." }, 403);
   }
 
-  const maxBytes = getDocumentUploadSizeLimit() * 1024 * 1024;
+  const maxBytes = megabytesToBytes(getDocumentUploadSizeLimit());
+  const tooLarge = `Files can be up to ${getDocumentUploadSizeLimit()} MB`;
 
-  const contentLength = Number(c.req.header("content-length") ?? 0);
-
-  if (contentLength > maxBytes + 1024 * 1024) {
-    return c.json({ error: "File too large" }, 413);
+  if (Number(c.req.header("content-length") ?? 0) > maxBytes + FORM_OVERHEAD_BYTES) {
+    return c.json({ error: tooLarge }, 413);
   }
 
   const body = await c.req.parseBody().catch(() => null);
@@ -31,29 +36,19 @@ export const POST = defineHandler(async (c) => {
   }
 
   if (file.size > maxBytes) {
-    return c.json({ error: "File too large" }, 413);
+    return c.json({ error: tooLarge }, 413);
   }
 
   const bytes = new Uint8Array(await file.arrayBuffer());
 
   if (new TextDecoder().decode(bytes.subarray(0, PDF_MAGIC.length)) !== PDF_MAGIC) {
-    return c.json({ error: "Only PDF files can be uploaded" }, 415);
+    return c.json({ error: "Only PDFs can be uploaded" }, 415);
   }
 
-  const { data: key } = await putFileServerSide(
-    new File([bytes], file.name, {
-      type: "application/pdf",
+  return c.json(
+    await addUploadedPdf(userId, {
+      name: file.name,
+      bytes,
     }),
   );
-
-  const token = createFileDownloadToken({
-    key,
-    isInline: true,
-    now: Date.now(),
-  });
-
-  return c.json({
-    key,
-    url: `/api/files/${token}`,
-  });
 });

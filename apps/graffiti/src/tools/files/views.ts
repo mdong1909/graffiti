@@ -1,14 +1,15 @@
 import { view } from "react-fate";
-import { z } from "zod";
 
-import type { FiledDocument, FilesPage } from "../../server/fate/server";
+import type { FileRecord, FilesPage } from "../../server/fate/server";
 
-export const FiledDocumentView = view<FiledDocument>()({
+export const FileView = view<FileRecord>()({
   id: true,
   name: true,
   description: true,
   vendor: true,
   area: true,
+  addedOn: true,
+  addedBy: true,
   signedOn: true,
   startsOn: true,
   endsOn: true,
@@ -17,23 +18,23 @@ export const FiledDocumentView = view<FiledDocument>()({
   datesConfirmedBy: true,
   endedOn: true,
   endedBy: true,
-  sourceId: true,
-  files: true,
+  pdfId: true,
+  envelopeId: true,
 });
 
-export const FiledDocumentListView = {
+export const FileListView = {
   items: {
-    node: FiledDocumentView,
+    node: FileView,
   },
 } as const;
 
 export const FilesPageView = view<FilesPage>()({
   id: true,
-  documents: FiledDocumentListView,
+  files: FileListView,
   areas: true,
 });
 
-/** Every filed document of the viewer's team. */
+/** Every file of the viewer's team. */
 export const filesRequest = () =>
   ({
     files: {
@@ -41,39 +42,5 @@ export const filesRequest = () =>
     },
   }) as const;
 
-const ZFiledFilesSchema = z.array(
-  z.object({
-    id: z.string(),
-    title: z.string(),
-  }),
-);
-
-export type FiledFile = z.infer<typeof ZFiledFilesSchema>[number];
-
-/** A filed document as the page uses it. Days are `YYYY-MM-DD`. */
-export type FiledContract = Pick<
-  FiledDocument,
-  | "id"
-  | "name"
-  | "description"
-  | "vendor"
-  | "area"
-  | "signedOn"
-  | "startsOn"
-  | "endsOn"
-  | "status"
-  | "areDatesConfirmed"
-  | "datesConfirmedBy"
-  | "endedOn"
-  | "endedBy"
-  | "sourceId"
-> & {
-  files: ReadonlyArray<FiledFile>;
-};
-
-export const toFiledContract = <Record extends Omit<FiledContract, "files"> & { files: string }>(
-  record: Record,
-): FiledContract => ({
-  ...record,
-  files: ZFiledFilesSchema.parse(JSON.parse(record.files)),
-});
+/** A file as the page uses it. Days are `YYYY-MM-DD`. */
+export type FileRow = Pick<FileRecord, Exclude<keyof FileRecord, "__typename">>;

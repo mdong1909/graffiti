@@ -3,13 +3,13 @@ import type { TableColumn } from "@graffiti/ui/tables/DataTable";
 import { NoValue } from "@graffiti/ui/tables/NoValue";
 import { Text } from "@mantine/core";
 
-import { CONTRACT_STATUSES } from "./contract-status";
+import { FILE_STATUSES } from "./file-status";
 import { formatDay } from "./format-day";
-import type { FiledContract } from "./views";
+import type { FileRow } from "./views";
 
-import classes from "./contract-columns.module.css";
+import classes from "./file-columns.module.css";
 
-const NAME: TableColumn<FiledContract> = {
+const NAME: TableColumn<FileRow> = {
   key: "name",
   label: "Name",
   isSortable: true,
@@ -20,58 +20,63 @@ const NAME: TableColumn<FiledContract> = {
   ),
 };
 
-const NAME_AND_VENDOR: TableColumn<FiledContract> = {
+const NAME_AND_VENDOR: TableColumn<FileRow> = {
   ...NAME,
-  render: ({ name, vendor }) => (
+  render: ({ name, vendor, addedOn }) => (
     <div className={classes.name}>
       <Text size="sm" fw={500} truncate>
         {name}
       </Text>
       <Text size="xs" c="dimmed" truncate>
-        {vendor ?? "Vendor not known"}
+        {vendor ?? `Added ${formatDay(addedOn)}`}
       </Text>
     </div>
   ),
 };
 
-const STATUS: TableColumn<FiledContract> = {
+const STATUS: TableColumn<FileRow> = {
   key: "status",
   label: "Status",
   isSortable: true,
   minWidth: 104,
-  render: ({ status }) => (
-    <Badge tone={CONTRACT_STATUSES[status].tone} size="xs">
-      {CONTRACT_STATUSES[status].label}
-    </Badge>
-  ),
+  render: ({ status }) =>
+    status && (
+      <Badge tone={FILE_STATUSES[status].tone} size="xs">
+        {FILE_STATUSES[status].label}
+      </Badge>
+    ),
 };
 
-const VENDOR: TableColumn<FiledContract> = {
+const VENDOR: TableColumn<FileRow> = {
   key: "vendor",
   label: "Vendor",
   isSortable: true,
-  render: ({ vendor }) => vendor ?? <NoValue>Not known</NoValue>,
+  render: ({ status, vendor }) => vendor ?? (status && <NoValue>Not known</NoValue>),
 };
 
-const AREA: TableColumn<FiledContract> = {
+const AREA: TableColumn<FileRow> = {
   key: "area",
   label: "Area of work",
   isSortable: true,
-  render: ({ area }) => area ?? <NoValue>Not known</NoValue>,
+  render: ({ status, area }) => area ?? (status && <NoValue>Not known</NoValue>),
 };
 
-const SIGNED: TableColumn<FiledContract> = {
-  key: "signedOn",
-  label: "Signed",
+const ADDED: TableColumn<FileRow> = {
+  key: "addedOn",
+  label: "Added",
   isSortable: true,
-  render: ({ signedOn }) => formatDay(signedOn),
+  render: ({ addedOn }) => formatDay(addedOn),
 };
 
-const ENDS: TableColumn<FiledContract> = {
+const ENDS: TableColumn<FileRow> = {
   key: "endsOn",
   label: "Ends",
   isSortable: true,
-  render: ({ startsOn, endsOn, areDatesConfirmed }) => {
+  render: ({ status, startsOn, endsOn, areDatesConfirmed }) => {
+    if (status === null) {
+      return null;
+    }
+
     if (startsOn === null && endsOn === null && !areDatesConfirmed) {
       return <NoValue>Not known</NoValue>;
     }
@@ -89,25 +94,25 @@ const ENDS: TableColumn<FiledContract> = {
   },
 };
 
-export const COLUMNS = [NAME, STATUS, VENDOR, AREA, SIGNED, ENDS];
+export const COLUMNS = [NAME, STATUS, VENDOR, AREA, ADDED, ENDS];
 export const PHONE_COLUMNS = [NAME_AND_VENDOR, STATUS];
 
 export const getSortBy =
   (key: string) =>
-  (contract: FiledContract): string => {
+  (file: FileRow): string => {
     switch (key) {
       case "vendor":
-        return contract.vendor ?? "";
+        return file.vendor ?? "";
       case "area":
-        return contract.area ?? "";
-      case "signedOn":
-        return contract.signedOn;
-      // Nothing ends after a contract with no end date.
+        return file.area ?? "";
+      case "addedOn":
+        return file.addedOn;
+      // Nothing ends after a file with no end date.
       case "endsOn":
-        return contract.endsOn ?? "9999";
+        return file.endsOn ?? "9999";
       case "status":
-        return contract.status;
+        return file.status ?? "";
       default:
-        return contract.name;
+        return file.name;
     }
   };

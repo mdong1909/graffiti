@@ -4,15 +4,15 @@ import { and, eq, isNull } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
-import { filedDocuments, workAreas } from "../../../db/schema/index";
-import { findOrCreateVendor } from "./file-document.server";
+import { files, workAreas } from "../../../db/schema/index";
+import { findOrCreateVendor } from "./add-file.server";
 import { requireFilesTeam } from "./require-files-team.server";
-import type { ConfirmFiledDocumentDatesInput, UpdateFiledDocumentInput } from "./schema";
+import type { ConfirmFileDatesInput, UpdateFileInput } from "./schema";
 
 /** Changes what a person gave a value for. Giving dates confirms them, so it takes `files.manage`. */
-export const updateFiledDocument = async (
+export const updateFile = async (
   userId: number,
-  { id, name, description, vendor, area, dates }: UpdateFiledDocumentInput,
+  { id, name, description, vendor, area, dates }: UpdateFileInput,
 ) => {
   const teamId = await requireFilesTeam(userId, "files.tag");
 
@@ -22,7 +22,7 @@ export const updateFiledDocument = async (
 
   await db.transaction(async (tx) => {
     const [updated] = await tx
-      .update(filedDocuments)
+      .update(files)
       .set({
         // Drizzle refuses an update that sets nothing.
         updatedAt: new Date(),
@@ -43,7 +43,7 @@ export const updateFiledDocument = async (
       })
       .where(isTeamDocument(teamId, id))
       .returning({
-        id: filedDocuments.id,
+        id: files.id,
       });
 
     if (!updated) {
@@ -52,18 +52,15 @@ export const updateFiledDocument = async (
   });
 };
 
-export const confirmFiledDocumentDates = async (
-  userId: number,
-  { id, dates }: ConfirmFiledDocumentDatesInput,
-) => {
+export const confirmFileDates = async (userId: number, { id, dates }: ConfirmFileDatesInput) => {
   const teamId = await requireFilesTeam(userId, "files.manage");
 
   const [updated] = await db
-    .update(filedDocuments)
+    .update(files)
     .set(confirmedDates(userId, dates))
     .where(isTeamDocument(teamId, id))
     .returning({
-      id: filedDocuments.id,
+      id: files.id,
     });
 
   if (!updated) {
@@ -72,19 +69,19 @@ export const confirmFiledDocumentDates = async (
 };
 
 /** Marks a contract ended from now. Whoever did it first stays on record. */
-export const endFiledDocument = async (userId: number, id: string) => {
+export const endFile = async (userId: number, id: string) => {
   const teamId = await requireFilesTeam(userId, "files.manage");
 
   await db
-    .update(filedDocuments)
+    .update(files)
     .set({
       endedAt: new Date(),
       endedById: userId,
     })
-    .where(and(isTeamDocument(teamId, id), isNull(filedDocuments.endedAt)));
+    .where(and(isTeamDocument(teamId, id), isNull(files.endedAt)));
 };
 
-const confirmedDates = (userId: number, dates: ConfirmFiledDocumentDatesInput["dates"]) => ({
+const confirmedDates = (userId: number, dates: ConfirmFileDatesInput["dates"]) => ({
   ...dates,
   datesSetBy: FiledValueSetBy.PERSON,
   datesConfirmedAt: new Date(),
@@ -92,7 +89,7 @@ const confirmedDates = (userId: number, dates: ConfirmFiledDocumentDatesInput["d
 });
 
 const isTeamDocument = (teamId: number, id: string) =>
-  and(eq(filedDocuments.id, id), eq(filedDocuments.teamId, teamId));
+  and(eq(files.id, id), eq(files.teamId, teamId));
 
 const findAreaId = async (tx: Tx, teamId: number, name: string) => {
   const [area] = await tx

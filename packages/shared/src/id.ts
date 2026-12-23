@@ -27,8 +27,8 @@ type DatabaseIdPrefix =
   | "admin_tag"
   | "work_area"
   | "vendor"
-  | "filed_document"
-  | "filed_document_file";
+  | "file"
+  | "file_version";
 
 /**
  * Security note: some of these IDs (e.g. `data`) deliberately double as access

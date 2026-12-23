@@ -7,6 +7,6 @@ export default defineTool({
   href: "/files",
   icon: FolderIcon,
   color: "orange",
-  description: "The estate’s signed contracts.",
+  description: "The estate’s files and contracts.",
   permission: "files.view",
 });

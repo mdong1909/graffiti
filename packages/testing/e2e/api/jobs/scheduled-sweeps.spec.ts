@@ -1,5 +1,5 @@
 import { db } from "@db/client";
-import { envelopes, fields, filedDocuments, recipients } from "@db/schema/index";
+import { envelopeItems, envelopes, fields, files, recipients } from "@db/schema/index";
 import { seedCompletedDocument, seedPendingDocument } from "@db/seed/documents";
 import { seedTestEmail, seedUser } from "@db/seed/users";
 import { DocumentStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
@@ -94,10 +94,11 @@ test("[SWEEPS]: the hourly cron files a completed contract that was missed", asy
       async () =>
         await db
           .select({
-            teamId: filedDocuments.teamId,
+            teamId: files.teamId,
           })
-          .from(filedDocuments)
-          .where(eq(filedDocuments.sourceId, id)),
+          .from(files)
+          .innerJoin(envelopeItems, eq(envelopeItems.fileId, files.id))
+          .where(eq(envelopeItems.envelopeId, id)),
       { timeout: 30_000 },
     )
     .toEqual([{ teamId: team.id }]);

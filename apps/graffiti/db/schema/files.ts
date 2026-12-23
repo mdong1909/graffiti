@@ -8,12 +8,11 @@ import {
   pgTable,
   text,
   timestamp,
-  unique,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 import { users } from "./auth-tables";
-import { filedValueSetByEnum, suggestionStatusEnum } from "./enums";
+import { filedValueSetByEnum, fileVersionKindEnum, suggestionStatusEnum } from "./enums";
 import { teams } from "./teams";
 
 export const workAreas = pgTable(
@@ -48,18 +47,20 @@ export const vendors = pgTable(
   (t) => [uniqueIndex("Vendor_teamId_name_key").on(t.teamId, sql`lower(${t.name})`)],
 );
 
-export const filedDocuments = pgTable(
-  "FiledDocument",
+/** One file of the estate, from its upload. What it holds is in its versions. */
+export const files = pgTable(
+  "File",
   {
     id: text()
       .primaryKey()
-      .$defaultFn(() => generateDatabaseId("filed_document")),
+      .$defaultFn(() => generateDatabaseId("file")),
     teamId: integer()
       .notNull()
       .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    // The tool it came from and that tool's id for it. Not a foreign key, so it outlives the original.
-    sourceTool: text().notNull(),
-    sourceId: text().notNull(),
+    uploadedById: integer()
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
+    contentType: text().notNull(),
     name: text().notNull(),
     description: text().notNull().default(""),
     descriptionSetBy: filedValueSetByEnum(),
@@ -68,7 +69,8 @@ export const filedDocuments = pgTable(
     vendorSetBy: filedValueSetByEnum(),
     areaId: text().references(() => workAreas.id, { onUpdate: "cascade" }),
     areaSetBy: filedValueSetByEnum(),
-    signedAt: timestamp({ precision: 3, mode: "date" }).notNull(),
+    // When the last person signed it here. Null for a file that wasn't.
+    signedAt: timestamp({ precision: 3, mode: "date" }),
     startsOn: date({ mode: "string" }),
     // The last day it covers. Null when the contract runs until someone ends it.
     endsOn: date({ mode: "string" }),
@@ -90,34 +92,40 @@ export const filedDocuments = pgTable(
       .$onUpdate(() => new Date()),
   },
   (t) => [
-    unique("FiledDocument_sourceTool_sourceId_key").on(t.sourceTool, t.sourceId),
-    index("FiledDocument_teamId_signedAt_idx").on(t.teamId, t.signedAt),
-    index("FiledDocument_vendorId_idx").on(t.vendorId),
-    index("FiledDocument_areaId_idx").on(t.areaId),
-    check("FiledDocument_dates_check", sql`${t.endsOn} >= ${t.startsOn}`),
+    index("File_teamId_createdAt_idx").on(t.teamId, t.createdAt),
+    index("File_vendorId_idx").on(t.vendorId),
+    index("File_areaId_idx").on(t.areaId),
+    check("File_dates_check", sql`${t.endsOn} >= ${t.startsOn}`),
     check(
-      "FiledDocument_datesConfirmed_check",
+      "File_datesConfirmed_check",
       sql`(${t.datesConfirmedAt} IS NULL) = (${t.datesConfirmedById} IS NULL)`,
     ),
-    check("FiledDocument_ended_check", sql`(${t.endedAt} IS NULL) = (${t.endedById} IS NULL)`),
+    check("File_ended_check", sql`(${t.endedAt} IS NULL) = (${t.endedById} IS NULL)`),
   ],
 );
 
-export const filedDocumentFiles = pgTable(
-  "FiledDocumentFile",
+/** One stored object of a file, which never changes. The newest signed one is what people see, else the newest upload. */
+export const fileVersions = pgTable(
+  "FileVersion",
   {
     id: text()
       .primaryKey()
-      .$defaultFn(() => generateDatabaseId("filed_document_file")),
-    filedDocumentId: text()
+      .$defaultFn(() => generateDatabaseId("file_version")),
+    fileId: text()
       .notNull()
-      .references(() => filedDocuments.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    // The R2 object key of the document's own copy.
+      .references(() => files.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    kind: fileVersionKindEnum().notNull(),
+    // The R2 object key.
     storageKey: text().notNull().unique(),
-    title: text().notNull(),
-    order: integer().notNull(),
-    // How many pages come before the certificate and history that sealing adds.
-    contentPageCount: integer().notNull(),
+    // How many pages come before the certificate and history that sealing adds. Null for an upload, which has none.
+    contentPageCount: integer(),
+    createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("FiledDocumentFile_filedDocumentId_idx").on(t.filedDocumentId)],
+  (t) => [
+    index("FileVersion_fileId_idx").on(t.fileId),
+    check(
+      "FileVersion_contentPageCount_check",
+      sql`(${t.kind} = 'SIGNED') = (${t.contentPageCount} IS NOT NULL)`,
+    ),
+  ],
 );

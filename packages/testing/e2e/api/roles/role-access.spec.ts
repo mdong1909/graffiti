@@ -161,11 +161,6 @@ const callDocumentRoutes = async (api: APIRequestContext, { team, draft }: Estat
       },
     },
   );
-  const upload = await api.post("/api/files/upload", {
-    multipart: {
-      file,
-    },
-  });
   const auditLog = await api.get(`/api/files/envelope/${draft.id}/audit-log.pdf?teamId=${team.id}`);
   const download = await api.get(
     `/api/files/envelope/${draft.id}/envelopeItem/${item.id}/download`,
@@ -174,7 +169,7 @@ const callDocumentRoutes = async (api: APIRequestContext, { team, draft }: Estat
   const adminAuditLog = await api.get(`/api/admin/envelopes/${draft.id}/audit-log.pdf`);
 
   return {
-    writes: [create, addItem, replace, upload].map((response) => response.status()),
+    writes: [create, addItem, replace].map((response) => response.status()),
     reads: [auditLog, download].map((response) => response.status()),
     admin: [adminSearch, adminAuditLog].map((response) => response.status()),
   };
@@ -193,7 +188,7 @@ test("[ROLES]: a council member reads every document and changes none of them", 
 
   const routes = await callDocumentRoutes(api, estate);
 
-  expect(routes.writes).toEqual([404, 401, 401, 403]);
+  expect(routes.writes).toEqual([404, 401, 401]);
   expect(routes.reads).toEqual([200, 200]);
   expect(routes.admin).toEqual([401, 401]);
 

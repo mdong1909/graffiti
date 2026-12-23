@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { db } from "@db/client";
-import { envelopes, fields, filedDocuments } from "@db/schema/index";
+import { envelopeItems, envelopes, fields, files } from "@db/schema/index";
 import { seedPendingDocument } from "@db/seed/documents";
 import { seedTestEmail, seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
@@ -118,10 +118,11 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
       async () =>
         await db
           .select({
-            teamId: filedDocuments.teamId,
+            teamId: files.teamId,
           })
-          .from(filedDocuments)
-          .where(eq(filedDocuments.sourceId, envelopeId)),
+          .from(files)
+          .innerJoin(envelopeItems, eq(envelopeItems.fileId, files.id))
+          .where(eq(envelopeItems.envelopeId, envelopeId)),
       { timeout: 30_000 },
     )
     .toEqual([{ teamId: team.id }]);

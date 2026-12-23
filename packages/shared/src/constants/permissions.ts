@@ -8,9 +8,11 @@ export type Permission =
   | "esignature.view"
   /** Create, edit, send, cancel and delete documents, and read the signing links of the people asked to sign. */
   | "esignature.send"
-  /** See and open every filed document. */
+  /** See and open every file. */
   | "files.view"
-  /** Fix a filed document's name, description, vendor or area of work. */
+  /** Upload files. */
+  | "files.upload"
+  /** Fix a file's name, description, vendor or area of work. */
   | "files.tag"
   /** Confirm a contract's dates, mark it ended, and approve suggested areas and vendors. */
   | "files.manage"
@@ -30,6 +32,7 @@ const ROLE_PERMISSIONS = {
     "esignature.view",
     "esignature.send",
     "files.view",
+    "files.upload",
     "files.tag",
     "files.manage",
     "estate.view",
@@ -42,11 +45,18 @@ const ROLE_PERMISSIONS = {
     "esignature.view",
     "esignature.send",
     "files.view",
+    "files.upload",
     "files.tag",
     "files.manage",
     "estate.view",
   ],
-  [TeamMemberRole.COUNCIL]: ["esignature.view", "files.view", "files.tag", "estate.view"],
+  [TeamMemberRole.COUNCIL]: [
+    "esignature.view",
+    "files.view",
+    "files.upload",
+    "files.tag",
+    "estate.view",
+  ],
 } satisfies Record<TeamMemberRole, Array<Permission>>;
 
 export const hasPermission = (role: TeamMemberRole, permission: Permission) => {

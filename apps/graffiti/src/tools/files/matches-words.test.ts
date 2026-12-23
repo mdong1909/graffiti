@@ -3,11 +3,13 @@ import { describe, expect, it } from "vite-plus/test";
 import { matchesWords } from "./matches-words";
 
 const LIFTS = {
-  id: "filed_document_1",
+  id: "file_1",
   name: "Maintenance contract",
   description: "Monthly servicing, with a two-hour call-out.",
   vendor: "Up and Down Example",
   area: "Lifts",
+  addedOn: "2025-01-06",
+  addedBy: "Lorem Agent",
   signedOn: "2025-01-06",
   startsOn: "2025-01-10",
   endsOn: "2027-01-09",
@@ -16,8 +18,8 @@ const LIFTS = {
   datesConfirmedBy: "Namey McFakerson",
   endedOn: null,
   endedBy: null,
-  sourceId: "envelope_1",
-  files: [{ id: "filed_document_file_1", title: "Spare parts.pdf" }],
+  pdfId: "file_version_1",
+  envelopeId: "envelope_1",
 } as const;
 
 describe("matchesWords", () => {
@@ -26,7 +28,7 @@ describe("matchesWords", () => {
     ["the vendor", "up and down"],
     ["the area and status, in any order", "ONGOING lifts"],
     ["a day as it is shown", "Jan 9, 2027"],
-    ["one of its files", "spare"],
+    ["who added it", "lorem"],
     ["words from different places", "call-out namey 2025"],
   ])("finds a contract by %s", (_, words) => {
     expect(matchesWords(LIFTS, words)).toBe(true);

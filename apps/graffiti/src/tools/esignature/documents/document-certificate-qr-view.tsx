@@ -27,7 +27,7 @@ import classes from "./document-certificate-qr-view.module.css";
 export type DocumentCertificateQRViewProps = {
   envelopeId: string;
   title: string;
-  envelopeItems: Array<EnvelopeItem & { documentData: DocumentData }>;
+  envelopeItems: Array<Omit<EnvelopeItem, "fileId"> & { documentData: DocumentData }>;
   recipientCount?: number;
   completedDate?: Date;
   token: string;

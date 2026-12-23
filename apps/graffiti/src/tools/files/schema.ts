@@ -13,7 +13,7 @@ const ZContractDatesSchema = z
   });
 
 /** Only what the person changed, since each value sent counts as theirs and the AI then leaves it alone. */
-export const ZUpdateFiledDocumentSchema = z.object({
+export const ZUpdateFileSchema = z.object({
   id: z.string(),
   name: z.string().trim().min(1).max(255).optional(),
   description: z.string().trim().max(2000).optional(),
@@ -25,14 +25,14 @@ export const ZUpdateFiledDocumentSchema = z.object({
 });
 
 /** The dates the person was shown, so they never confirm ones they didn't see. */
-export const ZConfirmFiledDocumentDatesSchema = z.object({
+export const ZConfirmFileDatesSchema = z.object({
   id: z.string(),
   dates: ZContractDatesSchema,
 });
 
-export const ZEndFiledDocumentSchema = z.object({
+export const ZEndFileSchema = z.object({
   id: z.string(),
 });
 
-export type UpdateFiledDocumentInput = z.infer<typeof ZUpdateFiledDocumentSchema>;
-export type ConfirmFiledDocumentDatesInput = z.infer<typeof ZConfirmFiledDocumentDatesSchema>;
+export type UpdateFileInput = z.infer<typeof ZUpdateFileSchema>;
+export type ConfirmFileDatesInput = z.infer<typeof ZConfirmFileDatesSchema>;

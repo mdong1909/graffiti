@@ -1,23 +1,18 @@
 import type { JobRunIO } from "@graffiti/server/jobs/_internal/job.ts";
 import { getFileServerSide } from "@graffiti/server/upload/get-file.ts";
-import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { DocumentStatus, EnvelopeType, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { Recipient } from "@graffiti/shared/records/rows.ts";
-import { logger } from "@graffiti/shared/utils/logger.ts";
+import { removePdfExtension } from "@graffiti/shared/utils/envelope.ts";
 import { PDF } from "@libpdf/core";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { envelopeItems, envelopes } from "../../../../db/schema/index";
 import { putFileServerSide } from "../../../server/upload/put-file";
-import {
-  fileDocument,
-  findUnfiledSourceIds,
-  findUnfiledStorageKeys,
-} from "../../files/file-document.server";
+import { addSignedPdf, deleteUnusedObjects } from "../../files/add-file.server";
 import type { TFileCompletedEnvelopeJobDefinition } from "./file-completed-envelope.server";
 
-/** Copies a completed contract's sealed PDFs and files them, as one document. */
+/** Copies a completed contract's sealed PDFs and adds each to the estate's files. */
 export const run = async ({
   payload: { envelopeId },
   io,
@@ -27,19 +22,20 @@ export const run = async ({
 }) => {
   const itemIds = await io.runTask("find-files", async () => {
     const envelope = await loadCompletedEnvelope(envelopeId);
-    const [unfiledId] = await findUnfiledSourceIds("esignature", [envelopeId]);
 
-    return envelope && unfiledId ? envelope.envelopeItems.map(({ id }) => id) : [];
+    return (envelope?.envelopeItems ?? [])
+      .filter(({ fileId }) => fileId === null)
+      .map(({ id }) => id);
   });
 
   if (itemIds.length === 0) {
     return;
   }
 
-  const files: Array<{ storageKey: string; title: string; contentPageCount: number }> = [];
+  const copies: Array<SealedCopy> = [];
 
   for (const itemId of itemIds) {
-    files.push(await io.runTask(`copy-${itemId}`, async () => await copySealedPdf(itemId)));
+    copies.push(await io.runTask(`copy-${itemId}`, async () => await copySealedPdf(itemId)));
   }
 
   await io.runTask("file", async () => {
@@ -47,23 +43,57 @@ export const run = async ({
 
     // Without one, it was erased since the copies were made.
     if (envelope) {
-      await fileDocument({
-        teamId: envelope.teamId,
-        source: {
-          tool: "esignature",
-          id: envelope.id,
-        },
-        name: envelope.title,
-        signedAt: envelope.completedAt ?? envelope.updatedAt,
-        vendorName: getVendorName(envelope.recipients),
-        files,
-      });
+      for (const copy of copies) {
+        await fileCopy(envelope, copy);
+      }
     }
 
-    // This step can run again after it has filed them, so only what no entry uses may go.
-    await deleteCopies(await findUnfiledStorageKeys(files.map(({ storageKey }) => storageKey)));
+    // This step can run again after it has filed them, so only what no file uses may go.
+    await deleteUnusedObjects(copies.map(({ storageKey }) => storageKey));
   });
 };
+
+type SealedCopy = {
+  itemId: string;
+  storageKey: string;
+  contentPageCount: number;
+};
+
+/** Files one PDF, unless another run already has. */
+const fileCopy = async (
+  envelope: NonNullable<Awaited<ReturnType<typeof loadCompletedEnvelope>>>,
+  { itemId, storageKey, contentPageCount }: SealedCopy,
+) =>
+  await db.transaction(async (tx) => {
+    const [item] = await tx
+      .select({
+        title: envelopeItems.title,
+      })
+      .from(envelopeItems)
+      .where(and(eq(envelopeItems.id, itemId), isNull(envelopeItems.fileId)))
+      .for("update");
+
+    if (!item) {
+      return;
+    }
+
+    const fileId = await addSignedPdf(tx, {
+      teamId: envelope.teamId,
+      uploadedById: envelope.userId,
+      name: envelope.envelopeItems.length === 1 ? envelope.title : removePdfExtension(item.title),
+      signedAt: envelope.completedAt ?? envelope.updatedAt,
+      vendorName: getVendorName(envelope.recipients),
+      storageKey,
+      contentPageCount,
+    });
+
+    await tx
+      .update(envelopeItems)
+      .set({
+        fileId,
+      })
+      .where(eq(envelopeItems.id, itemId));
+  });
 
 /**
  * The one signer from outside the estate. With none or several it isn't clear who the vendor is, so a person says.
@@ -117,18 +147,8 @@ const copySealedPdf = async (itemId: string) => {
   });
 
   return {
+    itemId,
     storageKey,
-    title: item.title,
     contentPageCount: original.getPageCount(),
   };
-};
-
-const deleteCopies = async (storageKeys: ReadonlyArray<string>) => {
-  for (const storageKey of storageKeys) {
-    await getStorageProvider()
-      .deleteFile(storageKey)
-      .catch((error: unknown) => {
-        logger.warn({ err: error, storageKey }, "Failed to delete an unused copy of a sealed PDF");
-      });
-  }
 };

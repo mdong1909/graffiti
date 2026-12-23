@@ -3,15 +3,15 @@ import { FlagCheckeredIcon } from "@phosphor-icons/react";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
-import type { FiledContract } from "./views";
-import { FiledDocumentView } from "./views";
+import type { FileRow } from "./views";
+import { FileView } from "./views";
 
 type EndContractDialogProps = {
-  contract: FiledContract;
+  file: FileRow;
   onClose: () => void;
 };
 
-export const EndContractDialog = ({ contract, onClose }: EndContractDialogProps) => {
+export const EndContractDialog = ({ file, onClose }: EndContractDialogProps) => {
   const fate = useFateClient();
 
   return (
@@ -23,16 +23,16 @@ export const EndContractDialog = ({ contract, onClose }: EndContractDialogProps)
       action="Mark ended"
       onConfirm={async () => {
         await unwrapMutation(
-          fate.mutations.filedDocument.end({
+          fate.mutations.file.end({
             input: {
-              id: contract.id,
+              id: file.id,
             },
-            view: FiledDocumentView,
+            view: FileView,
           }),
         );
       }}
     >
-      {contract.name} moves to Ended from today. Its file stays here.
+      {file.name} moves to Ended from today. Its file stays here.
     </ConfirmModal>
   );
 };

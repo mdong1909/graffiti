@@ -10,29 +10,24 @@ import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
 import { useCurrentTeam } from "../../client/team/team-provider";
-import type { UpdateFiledDocumentInput } from "./schema";
-import type { FiledContract } from "./views";
-import { FiledDocumentView } from "./views";
+import type { UpdateFileInput } from "./schema";
+import type { FileRow } from "./views";
+import { FileView } from "./views";
 
-type EditContractDialogProps = {
-  contract: FiledContract;
+type EditFileDialogProps = {
+  file: FileRow;
   areas: ReadonlyArray<string>;
   vendors: ReadonlyArray<string>;
   onClose: () => void;
 };
 
-export const EditContractDialog = ({
-  contract,
-  areas,
-  vendors,
-  onClose,
-}: EditContractDialogProps) => {
+export const EditFileDialog = ({ file, areas, vendors, onClose }: EditFileDialogProps) => {
   const fate = useFateClient();
   const team = useCurrentTeam();
   const canManage = hasPermission(team.currentTeamRole, "files.manage");
 
   // What the form opened with, so only what the person changed is sent.
-  const [initial] = useState(() => toForm(contract));
+  const [initial] = useState(() => toForm(file));
   const [form, setForm] = useState(initial);
   const hasNewDates = form.start !== initial.start || form.end !== initial.end;
   const isBackwards = form.start !== "" && form.end !== "" && form.end < form.start;
@@ -42,12 +37,12 @@ export const EditContractDialog = ({
 
     if (Object.keys(changes).length > 0) {
       await unwrapMutation(
-        fate.mutations.filedDocument.update({
+        fate.mutations.file.update({
           input: {
-            id: contract.id,
+            id: file.id,
             ...changes,
           },
-          view: FiledDocumentView,
+          view: FileView,
         }),
       );
     }
@@ -60,7 +55,7 @@ export const EditContractDialog = ({
       opened
       onClose={onClose}
       icon={PencilSimpleIcon}
-      title="Edit contract"
+      title="Edit file"
       note={hasNewDates && "Saving also confirms the dates"}
       error={save.error}
       footer={
@@ -107,7 +102,7 @@ export const EditContractDialog = ({
           />
           <Select
             label="Area of work"
-            placeholder="Not known"
+            placeholder="None"
             allowDeselect={false}
             data={[...areas]}
             value={form.area}
@@ -127,21 +122,21 @@ export const EditContractDialog = ({
   );
 };
 
-const toForm = (contract: FiledContract) => ({
-  name: contract.name,
-  description: contract.description,
-  vendor: contract.vendor ?? "",
-  area: contract.area,
-  start: contract.startsOn ?? "",
-  end: contract.endsOn ?? "",
+const toForm = (file: FileRow) => ({
+  name: file.name,
+  description: file.description,
+  vendor: file.vendor ?? "",
+  area: file.area,
+  start: file.startsOn ?? "",
+  end: file.endsOn ?? "",
 });
 
-type ContractForm = ReturnType<typeof toForm>;
+type FileForm = ReturnType<typeof toForm>;
 
 const getChanges = (
-  initial: ContractForm,
-  { name, description, vendor, area, start, end }: ContractForm,
-): Omit<UpdateFiledDocumentInput, "id"> => ({
+  initial: FileForm,
+  { name, description, vendor, area, start, end }: FileForm,
+): Omit<UpdateFileInput, "id"> => ({
   ...(name !== initial.name && { name }),
   ...(description !== initial.description && { description }),
   ...(vendor !== initial.vendor && { vendor: vendor.trim() || null }),

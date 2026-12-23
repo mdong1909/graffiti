@@ -13,67 +13,67 @@ import { useCurrentTeam } from "../../client/team/team-provider";
 import { formatDocumentPath } from "../esignature/paths";
 import { formatDay } from "./format-day";
 import { getMissing } from "./get-missing";
-import type { FiledContract } from "./views";
-import { FiledDocumentView } from "./views";
+import type { FileRow } from "./views";
+import { FileView } from "./views";
 
-type ContractDetailsProps = {
-  contract: FiledContract;
+type FileDetailsProps = {
+  file: FileRow;
   onEdit: () => void;
   onEnd: () => void;
 };
 
-/** What's known about one contract, and what the viewer may do with it. */
-export const ContractDetails = ({ contract, onEdit, onEnd }: ContractDetailsProps) => {
+/** What's known about one file, and what the viewer may do with it. */
+export const FileDetails = ({ file, onEdit, onEnd }: FileDetailsProps) => {
   const team = useCurrentTeam();
   const canTag = hasPermission(team.currentTeamRole, "files.tag");
   const canManage = hasPermission(team.currentTeamRole, "files.manage");
-  const missing = getMissing(contract);
+  const missing = getMissing(file);
 
   return (
     <Stack gap="lg">
-      {contract.description !== "" && <Text size="sm">{contract.description}</Text>}
-      <FactGrid groups={getFacts(contract)} />
+      {file.description !== "" && <Text size="sm">{file.description}</Text>}
+      <FactGrid groups={getFacts(file)} />
       <Stack gap="sm">
         {missing.length > 0 && (
           <Notice tone="warning">Still missing: {WORDS.format(missing)}</Notice>
         )}
-        {canManage && !contract.areDatesConfirmed && !missing.includes("dates") && (
-          <ConfirmDates contract={contract} />
-        )}
+        {canManage && hasUncheckedDates(file) && <ConfirmDates file={file} />}
         <Group grow gap="sm">
           {canTag && (
             <Button variant="default" onClick={onEdit}>
               Edit
             </Button>
           )}
-          {canManage && contract.status === "ongoing" && (
+          {canManage && file.status === "ongoing" && (
             <Button variant="default" onClick={onEnd}>
               Mark ended
             </Button>
           )}
         </Group>
-        <Anchor component={AppLink} href={formatDocumentPath(contract.sourceId)} size="sm">
-          Signing history
-        </Anchor>
+        {file.envelopeId && (
+          <Anchor component={AppLink} href={formatDocumentPath(file.envelopeId)} size="sm">
+            Signing history
+          </Anchor>
+        )}
       </Stack>
     </Stack>
   );
 };
 
-const ConfirmDates = ({ contract }: Pick<ContractDetailsProps, "contract">) => {
+const ConfirmDates = ({ file }: Pick<FileDetailsProps, "file">) => {
   const fate = useFateClient();
 
   const confirm = usePendingAction(async () => {
     await unwrapMutation(
-      fate.mutations.filedDocument.confirmDates({
+      fate.mutations.file.confirmDates({
         input: {
-          id: contract.id,
+          id: file.id,
           dates: {
-            startsOn: contract.startsOn,
-            endsOn: contract.endsOn,
+            startsOn: file.startsOn,
+            endsOn: file.endsOn,
           },
         },
-        view: FiledDocumentView,
+        view: FileView,
       }),
     );
   });
@@ -97,29 +97,34 @@ const ConfirmDates = ({ contract }: Pick<ContractDetailsProps, "contract">) => {
   );
 };
 
-const getFacts = (contract: FiledContract) => [
+/** It has dates that nobody has confirmed. */
+export const hasUncheckedDates = ({ startsOn, endsOn, areDatesConfirmed }: FileRow) =>
+  !areDatesConfirmed && (startsOn !== null || endsOn !== null);
+
+const getFacts = (file: FileRow) => [
   [
-    { label: "Starts", value: <ContractDay day={contract.startsOn} /> },
-    { label: "Ends", value: <ContractDay day={contract.endsOn} /> },
+    { label: "Starts", value: <ContractDay day={file.startsOn} /> },
+    { label: "Ends", value: <ContractDay day={file.endsOn} /> },
     {
       label: "Dates",
-      value: !getMissing(contract).includes("dates") && <DatesCheck contract={contract} />,
+      value: (hasUncheckedDates(file) || file.areDatesConfirmed) && <DatesCheck file={file} />,
     },
   ],
   [
-    { label: "Vendor", value: contract.vendor ?? <NoValue>Not known</NoValue> },
-    { label: "Area", value: contract.area ?? <NoValue>Not known</NoValue> },
-    { label: "Signed", value: formatDay(contract.signedOn) },
+    { label: "Vendor", value: file.vendor ?? <NoValue>Not known</NoValue> },
+    { label: "Area", value: file.area ?? <NoValue>Not known</NoValue> },
+    { label: "Added", value: `${formatDay(file.addedOn)} by ${file.addedBy ?? "someone"}` },
+    { label: "Signed", value: file.signedOn && formatDay(file.signedOn) },
     {
       label: "Ended by",
-      value: contract.endedOn && `${contract.endedBy ?? "Someone"}, ${formatDay(contract.endedOn)}`,
+      value: file.endedOn && `${file.endedBy ?? "Someone"}, ${formatDay(file.endedOn)}`,
     },
   ],
 ];
 
-const DatesCheck = ({ contract }: Pick<ContractDetailsProps, "contract">) =>
-  contract.areDatesConfirmed ? (
-    <>Confirmed by {contract.datesConfirmedBy ?? "someone"}</>
+const DatesCheck = ({ file }: Pick<FileDetailsProps, "file">) =>
+  file.areDatesConfirmed ? (
+    <>Confirmed by {file.datesConfirmedBy ?? "someone"}</>
   ) : (
     <Badge tone="warning" size="xs">
       Not confirmed

@@ -33,7 +33,7 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   InboxPage: "own",
   InboxCount: "own",
 
-  FiledDocument: "files.view",
+  File: "files.view",
   FilesPage: "files.view",
 
   Team: "estate.view",
@@ -104,10 +104,10 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   // `esignature.send` to do more than that.
   "envelope.delete": "own",
 
-  // `updateFiledDocument` asks for `files.manage` as well when it is given dates.
-  "filedDocument.update": "files.tag",
-  "filedDocument.confirmDates": "files.manage",
-  "filedDocument.end": "files.manage",
+  // `updateFile` asks for `files.manage` as well when it is given dates.
+  "file.update": "files.tag",
+  "file.confirmDates": "files.manage",
+  "file.end": "files.manage",
 
   "team.update": "estate.manage",
   "team.updateSettings": "estate.manage",

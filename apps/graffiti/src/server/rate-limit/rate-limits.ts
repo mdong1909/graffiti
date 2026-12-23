@@ -105,8 +105,8 @@ export const feedbackFileRateLimit = createRateLimit({
   window: "1m",
 });
 
-export const filedFileRateLimit = createRateLimit({
-  action: "api.filed-file",
+export const filePdfRateLimit = createRateLimit({
+  action: "api.file-pdf",
   max: 100,
   window: "1m",
 });

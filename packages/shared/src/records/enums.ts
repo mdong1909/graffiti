@@ -155,7 +155,15 @@ export const SuggestionStatus = {
 
 export type SuggestionStatus = (typeof SuggestionStatus)[keyof typeof SuggestionStatus];
 
-/** Who set a value on a filed document. */
+/** What a stored version of a file is: what someone uploaded, or what sealing made of it. */
+export const FileVersionKind = {
+  UPLOADED: "UPLOADED",
+  SIGNED: "SIGNED",
+} as const;
+
+export type FileVersionKind = (typeof FileVersionKind)[keyof typeof FileVersionKind];
+
+/** Who set a value on a file. */
 export const FiledValueSetBy = {
   AI: "AI",
   PERSON: "PERSON",

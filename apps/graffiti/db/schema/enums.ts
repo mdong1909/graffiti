@@ -42,4 +42,5 @@ export const teamMemberInviteStatusEnum = pgEnum(
 );
 export const suggestionStatusEnum = pgEnum("SuggestionStatus", toTuple(enums.SuggestionStatus));
 export const filedValueSetByEnum = pgEnum("FiledValueSetBy", toTuple(enums.FiledValueSetBy));
+export const fileVersionKindEnum = pgEnum("FileVersionKind", toTuple(enums.FileVersionKind));
 export const templateTypeEnum = pgEnum("TemplateType", toTuple(enums.TemplateType));

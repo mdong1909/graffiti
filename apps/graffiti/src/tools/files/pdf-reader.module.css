@@ -22,11 +22,6 @@
   padding: 20px;
 }
 
-.files {
-  min-width: 0;
-  overflow-x: auto;
-}
-
 @media (max-width: 640px) {
   .scroller {
     padding: 10px;

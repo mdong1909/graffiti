@@ -9,8 +9,8 @@ import {
   documentDatas,
   envelopeItems,
   envelopes,
-  filedDocumentFiles,
-  filedDocuments,
+  files,
+  fileVersions,
   recipients,
   vendors,
   workAreas,
@@ -117,18 +117,20 @@ const fileEnvelope = async (envelopeId: string) => {
 const findFiled = async (envelopeId: string) =>
   await db
     .select({
-      name: filedDocuments.name,
-      signedAt: filedDocuments.signedAt,
+      id: files.id,
+      name: files.name,
+      signedAt: files.signedAt,
       vendor: vendors.name,
-      storageKey: filedDocumentFiles.storageKey,
-      order: filedDocumentFiles.order,
-      contentPageCount: filedDocumentFiles.contentPageCount,
+      kind: fileVersions.kind,
+      storageKey: fileVersions.storageKey,
+      contentPageCount: fileVersions.contentPageCount,
     })
-    .from(filedDocuments)
-    .innerJoin(filedDocumentFiles, eq(filedDocumentFiles.filedDocumentId, filedDocuments.id))
-    .leftJoin(vendors, eq(vendors.id, filedDocuments.vendorId))
-    .where(eq(filedDocuments.sourceId, envelopeId))
-    .orderBy(filedDocumentFiles.order);
+    .from(envelopeItems)
+    .innerJoin(files, eq(files.id, envelopeItems.fileId))
+    .innerJoin(fileVersions, eq(fileVersions.fileId, files.id))
+    .leftJoin(vendors, eq(vendors.id, files.vendorId))
+    .where(eq(envelopeItems.envelopeId, envelopeId))
+    .orderBy(envelopeItems.order);
 
 describe("filing a completed contract", () => {
   it("keeps its own copy of the sealed PDF, under the one signer without an account", async () => {
@@ -146,8 +148,9 @@ describe("filing a completed contract", () => {
         name: "Lift contract",
         signedAt: new Date("2026-12-23T04:00:00Z"),
         vendor: "Up and Down Lifts Example",
+        id: expect.any(String),
+        kind: "SIGNED",
         storageKey: expect.stringMatching(/^copy-/),
-        order: 1,
         contentPageCount: 2,
       },
     ]);
@@ -194,7 +197,7 @@ describe("filing a completed contract", () => {
     expect(stored.has(filed.storageKey)).toBe(true);
   });
 
-  it("puts every PDF of one contract in one entry, in order", async () => {
+  it("makes a file of each PDF, named after it when there are several", async () => {
     const { id } = await seedSealedContract([{ name: "Lee Lorem" }]);
     const [data] = await db
       .insert(documentDatas)
@@ -211,10 +214,10 @@ describe("filing a completed contract", () => {
 
     await fileEnvelope(id);
 
-    const entries = await db.select().from(filedDocuments).where(eq(filedDocuments.sourceId, id));
+    const filed = await findFiled(id);
 
-    expect(entries).toHaveLength(1);
-    expect((await findFiled(id)).map(({ order }) => order)).toEqual([1, 2]);
+    expect(filed).toHaveLength(2);
+    expect(filed[1].name).toBe("Price schedule");
   });
 
   it("doesn't guess the vendor between two signers without accounts", async () => {
@@ -240,20 +243,22 @@ describe("filing a completed contract", () => {
     expect(await findFiled(id)).toEqual([]);
   });
 
-  it("keeps the entry and its PDF after the original is erased", async () => {
+  it("keeps the file and its PDF after the original is erased", async () => {
     const { id } = await seedSealedContract([{ name: "Lee Lorem" }]);
 
     await fileEnvelope(id);
-    await db.delete(envelopes).where(eq(envelopes.id, id));
 
     const [filed] = await findFiled(id);
 
+    await db.delete(envelopes).where(eq(envelopes.id, id));
+
+    expect(await db.select().from(files).where(eq(files.id, filed.id))).toHaveLength(1);
     expect(stored.has(filed.storageKey)).toBe(true);
   });
 });
 
 describe("the filing sweep", () => {
-  it("files what has no entry, even a hidden contract, and skips the rest", async () => {
+  it("files what has no file, even a hidden contract, and skips the rest", async () => {
     const filed = await seedSealedContract([{ name: "Lee Lorem" }]);
     const hidden = await seedSealedContract([{ name: "Sam Sample" }]);
     const refused = await seedSealedContract([{ name: "Pat Placeholder" }]);

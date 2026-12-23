@@ -10,15 +10,15 @@ import {
 } from "@phosphor-icons/react";
 import { useState } from "react";
 
-import { ContractDetails } from "./contract-details";
+import { FileDetails, hasUncheckedDates } from "./file-details";
 import { getMissing } from "./get-missing";
 import { PdfReader } from "./pdf-reader";
-import type { FiledContract } from "./views";
+import type { FileRow } from "./views";
 
-import classes from "./contract-panel.module.css";
+import classes from "./file-panel.module.css";
 
-type ContractPanelProps = {
-  contract: FiledContract;
+type FilePanelProps = {
+  file: FileRow;
   /** One of its dialogs is open, so a click or Esc there isn't meant for the panel. */
   isBehindDialog: boolean;
   onEdit: () => void;
@@ -29,21 +29,21 @@ type ContractPanelProps = {
   onClose: () => void;
 };
 
-/** A contract's PDF beside the table, or over the whole window. A click outside closes it, except on another row. */
-export const ContractPanel = ({
-  contract,
+/** A file's PDF beside the table, or over the whole window. A click outside closes it, except on another row. */
+export const FilePanel = ({
+  file,
   isBehindDialog,
   onEdit,
   onEnd,
   onPrevious,
   onNext,
   onClose,
-}: ContractPanelProps) => {
+}: FilePanelProps) => {
   const isPhone = usePhone() === true;
   const [tab, setTab] = useState<"pdf" | "details">("pdf");
   const [isExpanded, setIsExpanded] = useState(false);
   const fillsWindow = isPhone || isExpanded;
-  const isUnchecked = getMissing(contract).length > 0 || !contract.areDatesConfirmed;
+  const isUnchecked = getMissing(file).length > 0 || hasUncheckedDates(file);
 
   const panel = useClickOutside<HTMLDivElement>(
     ({ target }) => {
@@ -74,15 +74,15 @@ export const ContractPanel = ({
     >
       <Drawer.Content
         ref={panel}
-        aria-label={contract.name}
+        aria-label={file.name}
         className={classes.panel}
         data-fills-window={fillsWindow || undefined}
       >
         <Drawer.Header>
           <Stack gap={0} miw={0}>
-            <Drawer.Title fw={600}>{contract.name}</Drawer.Title>
+            <Drawer.Title fw={600}>{file.name}</Drawer.Title>
             <Text size="sm" c="dimmed" truncate>
-              {contract.vendor ?? "Vendor not known"}
+              {file.vendor ?? `Added by ${file.addedBy ?? "someone"}`}
             </Text>
           </Stack>
           <Group gap={2} wrap="nowrap" ml="auto">
@@ -113,7 +113,7 @@ export const ContractPanel = ({
             mb="sm"
             aria-label="What to show"
             data={[
-              { value: "pdf", label: contract.files.length === 1 ? "PDF" : "PDFs" },
+              { value: "pdf", label: "PDF" },
               {
                 value: "details",
                 label: (
@@ -128,10 +128,10 @@ export const ContractPanel = ({
             onChange={setTab}
           />
           {tab === "pdf" ? (
-            <PdfReader key={contract.id} files={contract.files} />
+            <PdfReader key={file.pdfId} pdfId={file.pdfId} />
           ) : (
             <div className={classes.details}>
-              <ContractDetails contract={contract} onEdit={onEdit} onEnd={onEnd} />
+              <FileDetails file={file} onEdit={onEdit} onEnd={onEnd} />
             </div>
           )}
         </Drawer.Body>
@@ -140,7 +140,7 @@ export const ContractPanel = ({
   );
 };
 
-const Stepper = ({ onPrevious, onNext }: Pick<ContractPanelProps, "onPrevious" | "onNext">) => {
+const Stepper = ({ onPrevious, onNext }: Pick<FilePanelProps, "onPrevious" | "onNext">) => {
   useHotkeys([
     ["ArrowLeft", () => onPrevious?.()],
     ["ArrowRight", () => onNext?.()],
@@ -152,7 +152,7 @@ const Stepper = ({ onPrevious, onNext }: Pick<ContractPanelProps, "onPrevious" |
         <ActionIcon
           variant="subtle"
           color="gray"
-          aria-label="Previous contract"
+          aria-label="Previous file"
           disabled={!onPrevious}
           onClick={onPrevious}
         >
@@ -163,7 +163,7 @@ const Stepper = ({ onPrevious, onNext }: Pick<ContractPanelProps, "onPrevious" |
         <ActionIcon
           variant="subtle"
           color="gray"
-          aria-label="Next contract"
+          aria-label="Next file"
           disabled={!onNext}
           onClick={onNext}
         >
