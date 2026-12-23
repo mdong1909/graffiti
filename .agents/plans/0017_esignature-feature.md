@@ -4,6 +4,8 @@ title: Make signing the first feature, "esignature", of an estate app
 status: approved, steps 1 to 10 done, step 11 waits for the owner
 ---
 
+> Signing stops being its own tool: it becomes something you do to a PDF in Files. [`0021_merge-files-and-esignature.md`](0021_merge-files-and-esignature.md) replaces decision 14's tool and URL. Every signing rule below still holds.
+
 ## Goal
 
 Graffiti is a document signing app today. It becomes an app that a managing agent uses to run one estate with its management council, and signing becomes its first feature, `esignature`. The whole app's design is in [`0018_estate-app-architecture.md`](0018_estate-app-architecture.md). This plan covers the feature-based repo structure, accounts and roles, and signing that is safe enough for a real contract. Later features get their own plans.
@@ -165,7 +167,7 @@ Includes external 2FA (`src/server/external-2fa`, `src/server/fate/external-2fa`
 The order is now in [`0018_estate-app-architecture.md`](0018_estate-app-architecture.md): files comes before tasks and notifications. Each has its own plan, and each is a tool in `src/tools/`:
 
 1. **Tasks and notifications**, both shared by every feature. Tasks are what you must do: one person responsible, a history of changes, and closed by the real action (signing) rather than ticked off. Notifications are what happened, whether or not you're involved: a contract sent, signed, refused or completed. Email only when you must act, or when a contract is refused or completed. Gravity already splits it this way: a tool lists what is `waiting` on you beside the events it reports (its `gravity-tools` skill, "Notifications and the Inbox"), so start from that design. Until this lands, people rely on emails.
-2. **Files.** Finished contracts are filed there automatically. Planned in [`0019_files-feature.md`](0019_files-feature.md).
+2. **Files.** Every file of the estate, with signing as something you do to a PDF. Planned in [`0019_files-feature.md`](0019_files-feature.md) and [`0021_merge-files-and-esignature.md`](0021_merge-files-and-esignature.md).
 3. **Attendance:** the agent's employees clocking in. How to check they were on site is still open.
 4. **Tenders:** vendors submit bids, the council votes, and the winner's contract goes to `esignature`.
 5. **Feed**, built from the same activity record as notifications.

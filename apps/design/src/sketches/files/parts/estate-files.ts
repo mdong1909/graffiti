@@ -1,0 +1,318 @@
+import type { BadgeTone } from "@graffiti/ui/Badge";
+
+import {
+  CONTRACT_STATUSES,
+  FILED_CONTRACTS,
+  formatDay,
+  getContractStatus,
+  TODAY,
+} from "./filed-contracts";
+import type { FiledContract } from "./filed-contracts";
+
+export type Signer = {
+  name: string;
+  email: string;
+  state: "signed" | "asked" | "later" | "refused";
+  /** The day they signed or refused, or empty. */
+  on: string;
+  isYou?: boolean;
+};
+
+export type Signing = {
+  status: "draft" | "sent" | "refused" | "cancelled" | "signed";
+  signers: ReadonlyArray<Signer>;
+  /** Why someone refused. */
+  reason?: string;
+  /** The other files in the same request, by id. */
+  togetherWith: ReadonlyArray<string>;
+};
+
+/** One PDF, from the day it's uploaded. A plain upload has no signing, and empty days and area. */
+export type EstateFile = FiledContract & {
+  /** Which sample PDF is drawn for it. */
+  sample: string;
+  addedOn: string;
+  addedBy: string;
+  signing: Signing | null;
+};
+
+export type MainAction = "request" | "continue" | "sign" | "resend";
+
+export const isWaitingForYou = ({ signing }: Pick<EstateFile, "signing">) =>
+  signing?.status === "sent" &&
+  signing.signers.some(({ isYou, state }) => isYou === true && state === "asked");
+
+/** What the status column says, or null for a plain upload. */
+export const getFileStatus = (file: EstateFile): { label: string; tone: BadgeTone } | null => {
+  const { signing, signedOn, startsOn, endsOn } = file;
+
+  switch (signing?.status) {
+    case "draft":
+      return { label: "Draft", tone: "neutral" };
+    case "sent": {
+      const signed = signing.signers.filter(({ state }) => state === "signed").length;
+
+      return isWaitingForYou(file)
+        ? { label: "Waiting for you", tone: "warning" }
+        : { label: `${signed} of ${signing.signers.length} signed`, tone: "info" };
+    }
+    case "refused":
+      return { label: "Refused", tone: "danger" };
+    case "cancelled":
+      return { label: "Cancelled", tone: "neutral" };
+    default:
+      return signedOn === "" && startsOn === "" && endsOn === ""
+        ? null
+        : CONTRACT_STATUSES[getContractStatus(file, TODAY)];
+  }
+};
+
+/** The one thing to do next with a file's signatures, for the admin. Null once it's signed. */
+export const getMainAction = (file: EstateFile): MainAction | null => {
+  switch (file.signing?.status) {
+    case "draft":
+      return "continue";
+    case "sent":
+      return isWaitingForYou(file) ? "sign" : "resend";
+    case "signed":
+      return null;
+    default:
+      return "request";
+  }
+};
+
+/** Every word typed is somewhere in what the app shows about the file, or in its PDF. */
+export const matchesFile = (file: EstateFile, pdfText: string, words: string) => {
+  const days = [file.addedOn, file.signedOn, file.startsOn, file.endsOn].filter(
+    (day) => day !== "",
+  );
+
+  const text = [
+    file.name,
+    file.description,
+    file.vendor ?? "",
+    file.area,
+    file.addedBy,
+    getFileStatus(file)?.label ?? "",
+    ...(file.signing?.signers.map(({ name }) => name) ?? []),
+    ...days,
+    ...days.map(formatDay),
+    pdfText,
+  ]
+    .join(" ")
+    .toLowerCase();
+
+  return words
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => text.includes(word));
+};
+
+/** Your signature, which passes the turn to whoever is next. The last one makes it a signed contract. */
+export const signAsYou = (signing: Signing): Pick<EstateFile, "signing" | "signedOn"> => {
+  const next = signing.signers.findIndex(({ state }) => state === "later");
+
+  const signers = signing.signers.map((signer, index): Signer => {
+    if (signer.isYou) {
+      return { ...signer, state: "signed", on: TODAY };
+    }
+
+    return index === next ? { ...signer, state: "asked" } : signer;
+  });
+
+  const isComplete = signers.every(({ state }) => state === "signed");
+
+  return {
+    signing: {
+      ...signing,
+      signers,
+      status: isComplete ? "signed" : "sent",
+    },
+    signedOn: isComplete ? TODAY : "",
+  };
+};
+
+const AGENT = "Namey McFakerson";
+
+const YOU: Signer = {
+  name: "You",
+  email: "you@example.com",
+  state: "asked",
+  on: "",
+  isYou: true,
+};
+
+const COUNCIL: Signer = {
+  name: "Testy Placeholder",
+  email: "testy@example.com",
+  state: "later",
+  on: "",
+};
+
+const makeVendor = (name: string, email: string): Signer => ({
+  name,
+  email,
+  state: "asked",
+  on: "",
+});
+
+export const makeUpload = (id: string, name: string, sample = "scan"): EstateFile => ({
+  id,
+  name,
+  sample,
+  description: "",
+  vendor: null,
+  area: "",
+  signedOn: "",
+  startsOn: "",
+  endsOn: "",
+  confirmedBy: null,
+  endedBy: null,
+  toCheck: null,
+  files: ["PDF"],
+  addedOn: TODAY,
+  addedBy: "You",
+  signing: null,
+});
+
+const SIGNED_FILES = FILED_CONTRACTS.map((contract): EstateFile => ({
+  ...contract,
+  sample: contract.id,
+  files: ["PDF"],
+  addedOn: contract.signedOn,
+  addedBy: AGENT,
+  signing: {
+    status: "signed",
+    signers: [
+      {
+        ...makeVendor(contract.vendor ?? "Two companies", "vendor@example.com"),
+        state: "signed",
+        on: contract.signedOn,
+      },
+      {
+        ...COUNCIL,
+        state: "signed",
+        on: contract.signedOn,
+      },
+    ],
+    togetherWith: contract.id === "housekeeping" ? ["housekeeping-prices"] : [],
+  },
+}));
+
+export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
+  {
+    ...makeUpload("pool", "Pool maintenance contract", "scan"),
+    description: "Weekly cleaning of the pool and a monthly check of the pumps.",
+    vendor: "Splash Sample Services",
+    area: "Other",
+    addedOn: "2026-12-22",
+    addedBy: AGENT,
+    signing: {
+      status: "sent",
+      signers: [
+        {
+          ...makeVendor("Splashy Sampleton", "splashy@example.com"),
+          state: "signed",
+          on: "2026-12-22",
+        },
+        YOU,
+        COUNCIL,
+      ],
+      togetherWith: [],
+    },
+  },
+  {
+    ...makeUpload("cctv", "Camera upgrade, Block A", "guards"),
+    vendor: "Watchful Placeholder Security",
+    area: "Security",
+    addedOn: "2026-12-20",
+    addedBy: AGENT,
+    signing: {
+      status: "sent",
+      signers: [
+        {
+          ...makeVendor("Watchy Demoson", "watchy@example.com"),
+          state: "signed",
+          on: "2026-12-21",
+        },
+        YOU,
+      ],
+      togetherWith: [],
+    },
+  },
+  {
+    ...makeUpload("water", "Water tank cleaning", "cleaning-old"),
+    vendor: "Dusty Sample Cleaners",
+    area: "Cleaning",
+    addedOn: "2026-12-21",
+    addedBy: AGENT,
+    signing: {
+      status: "sent",
+      signers: [
+        makeVendor("Dusty Fakename", "dusty@example.com"),
+        {
+          ...YOU,
+          state: "later",
+        },
+      ],
+      togetherWith: [],
+    },
+  },
+  {
+    ...makeUpload("gate", "Gate repair", "lifts"),
+    addedOn: "2026-12-23",
+    signing: {
+      status: "draft",
+      signers: [],
+      togetherWith: [],
+    },
+  },
+  {
+    ...makeUpload("minutes", "Council minutes, November", "agent"),
+    description: "Minutes of the council meeting on 26 November.",
+    addedOn: "2026-12-01",
+    addedBy: COUNCIL.name,
+  },
+  {
+    ...makeUpload("quote", "Quotation, lobby lights", "fire"),
+    vendor: "Extinguish Example Engineering",
+    addedOn: "2026-12-18",
+    addedBy: AGENT,
+  },
+  {
+    ...makeUpload("paint", "Repainting, Blocks A and B", "roof"),
+    vendor: "Drippy Demo Painters",
+    area: "Building repairs",
+    addedOn: "2026-12-11",
+    addedBy: AGENT,
+    signing: {
+      status: "refused",
+      signers: [
+        {
+          ...makeVendor("Drippy Mockman", "drippy@example.com"),
+          state: "refused",
+          on: "2026-12-14",
+        },
+        COUNCIL,
+      ],
+      reason: "The price leaves out Block B’s stairwells.",
+      togetherWith: [],
+    },
+  },
+  ...SIGNED_FILES,
+  {
+    ...makeUpload("housekeeping-prices", "Housekeeping price schedule 2027", "housekeeping"),
+    vendor: "Spotless Example Cleaning",
+    area: "Cleaning",
+    addedOn: "2026-12-23",
+    addedBy: AGENT,
+    signedOn: "2026-12-23",
+    startsOn: "2027-01-01",
+    endsOn: "2027-12-31",
+    signing: {
+      status: "signed",
+      signers: SIGNED_FILES.find(({ id }) => id === "housekeeping")?.signing?.signers ?? [],
+      togetherWith: ["housekeeping"],
+    },
+  },
+];

@@ -13,7 +13,7 @@ import { PdfPage, usePageCount } from "./pdf-page";
 import classes from "./pdf-reader.module.css";
 
 type PdfReaderProps = {
-  contract: FiledContract;
+  contract: Pick<FiledContract, "id" | "name" | "files">;
 };
 
 /** A contract's PDFs, to read: every page down the middle, under a bar to zoom, download and change file. */

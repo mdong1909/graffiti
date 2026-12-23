@@ -15,10 +15,10 @@ The whole-app plan: what every feature shares, how features connect, and what or
 One installation serves one estate. People sign in once and see one app, made of tools.
 
 ```
-             Tenders ──────▶ eSignature ──────▶ Files            Attendance
-          bids and votes      contracts        filed records      clock-ins
-                │                  │                 │                │
-                └──────────────────┴────────┬────────┴────────────────┘
+             Tenders ───────────────▶ Files                      Attendance
+          bids and votes       uploads, signing,                  clock-ins
+                │                  contracts                          │
+                └───────────────────────────┬─────────────────────────┘
                                             ▼
                        what happened (events)  +  what is waiting on whom
                                             ▼
@@ -106,9 +106,9 @@ A stored "sign this" task would be a second copy of the contract's state, and th
 
 Files stay in R2, reached only through app routes that check access, as today. Keys are chosen by the server.
 
-- **While a tool is working on a file, the tool owns it.** `DocumentData` keeps the drafts and signed copies of contracts.
-- **A finished file is filed by copying it into Files.** A sealed PDF never changes, so the copy can't go stale, and the estate's record doesn't depend on another tool keeping its own.
-- A filed document remembers where it came from, such as contract X.
+- **Files owns every file, from its upload.** A file's versions never change: signing adds the signed PDF as the newest one, and the upload stays as the first.
+- **Signing works on its own copy.** `DocumentData` holds the PDF while it's prepared, signed and sealed.
+- [`0021_merge-files-and-esignature.md`](0021_merge-files-and-esignature.md) has the details.
 
 ### Jobs and email
 
@@ -116,14 +116,13 @@ Unchanged: one Workflow runs every job, and each job lives with its tool. Emails
 
 ## The tools
 
-| Tool         | Owns                                         | Reads or calls                                                     |
-| ------------ | -------------------------------------------- | ------------------------------------------------------------------ |
-| `esignature` | Contracts, signers, fields, signing evidence | Files, to file a completed contract                                |
-| `tasks`      | Nothing at first                             | Every tool's waiting list                                          |
-| `files`      | Filed documents, areas of work and vendors   | Nothing                                                            |
-| `attendance` | Clock-ins, clock-outs and corrections        | Nothing                                                            |
-| `tenders`    | Tenders, bids, votes and the award           | Files, for bid files; `esignature`, to draft the winner's contract |
-| `feed`       | Nothing                                      | Events                                                             |
+| Tool         | Owns                                                                                    | Reads or calls                                          |
+| ------------ | --------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `tasks`      | Nothing at first                                                                        | Every tool's waiting list                               |
+| `files`      | Every file, areas of work and vendors; signing's requests, signers, fields and evidence | Nothing                                                 |
+| `attendance` | Clock-ins, clock-outs and corrections                                                   | Nothing                                                 |
+| `tenders`    | Tenders, bids, votes and the award                                                      | Files, for bid files and to draft the winner's contract |
+| `feed`       | Nothing                                                                                 | Events                                                  |
 
 Notifications aren't a tool: they're a bell on every page, in `src/client` and `src/server`. Calls between tools only go in the direction shown, so there are no loops.
 
@@ -134,16 +133,16 @@ Notifications aren't a tool: they're a bell on every page, in `src/client` and `
 2. Vendors submit bids from an emailed link    event for each bid
 3. Voting opens                                waiting: each council member, "Vote"
 4. The council picks a vendor                  event: awarded
-5. The app drafts the contract in esignature   waiting: the agent, "Send the contract"
+5. The app drafts the contract in Files        waiting: the agent, "Send the contract"
 6. The vendor signs, then the council          waiting: each signer, in turn
-7. The PDF is sealed and filed in Files        event: completed
+7. The PDF is sealed as the file's new version event: completed
 ```
 
 Steps 5 to 7 work without tenders. Until that tool exists, the agent starts at step 5 by uploading the contract.
 
 ### Notes for each later plan
 
-- **Files** has no folders: people find things by search and filters. Signing keeps its own `Folder`. Files also needs a way to export everything, since the estate owns its data.
+- **Files** has no folders: people find things by search. Signing's own `Folder` is removed. Files also needs a way to export everything, since the estate owns its data.
 - **Attendance** records are never edited. A correction is a new entry with a reason and who made it. Location is personal data: take it only at the moment of clocking in, and say so on the screen.
 - **Tenders** gives outsiders a link that can submit, so it needs the protections signing links have: hard to guess, limited to one tender, expiring and rate-limited. Bids stay sealed until the tender closes, for the agent too.
 - **Feed** is one page over events. If it needs its own table, something has gone wrong.
@@ -153,7 +152,7 @@ Steps 5 to 7 work without tenders. Until that tool exists, the agent starts at s
 |     | What                            | Why here                                                                    |
 | --- | ------------------------------- | --------------------------------------------------------------------------- |
 | 1   | `esignature`, all 11 steps      | The first real use. Also delivers the estate, people, roles and permissions |
-| 2   | `files`                         | Contracts are being completed and need a home                               |
+| 2   | `files`, with signing inside it | Contracts are being completed and need a home                               |
 | 3   | Events, notifications and tasks | Every later tool plugs into them. Signing and files report first            |
 | 4   | `attendance`                    | Depends on nothing but people, so it can move earlier                       |
 | 5   | `tenders`                       | Needs files, tasks and signing                                              |

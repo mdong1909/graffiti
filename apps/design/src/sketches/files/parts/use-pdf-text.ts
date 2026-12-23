@@ -5,7 +5,7 @@ import type { FiledContract } from "./filed-contracts";
 import { loadPdfText } from "./load-pdf";
 
 /** The words inside each contract's PDFs, by contract, for the search. Empty until they are read. */
-export const usePdfText = (contracts: ReadonlyArray<FiledContract>) => {
+export const usePdfText = (contracts: ReadonlyArray<Pick<FiledContract, "id" | "files">>) => {
   const [texts, setTexts] = useState<ReadonlyMap<string, string>>(new Map());
 
   useEffect(() => {

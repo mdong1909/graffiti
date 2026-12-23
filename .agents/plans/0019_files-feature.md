@@ -4,6 +4,8 @@ title: File signed contracts in a searchable Files tool
 status: approved, steps 1 to 3 are done
 ---
 
+> [`0021_merge-files-and-esignature.md`](0021_merge-files-and-esignature.md) merges signing into Files. It replaces decisions 1 and 2, widens decision 3 to anything ever sent, and replaces "Filing" and "Records" below. Steps 4 to 6 still stand and come after it, covering uploads too.
+
 ## Goal
 
 Signed contracts need a home where they are easy to find. When the last person signs, the contract files itself in a new tool, `files`, which sorts it, reads its dates and lets anyone search for it. The estate has no shared document storage today, so there is nothing to import.
