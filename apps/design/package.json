@@ -22,6 +22,7 @@
     "@void/react": "1.19.0",
     "emojibase-data": "18.0.0",
     "fbtee": "6.0.2",
+    "pdfjs-dist": "5.4.296",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-fate": "3.2.1",

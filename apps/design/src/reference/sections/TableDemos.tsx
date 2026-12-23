@@ -38,6 +38,15 @@ const NAME: TableColumn<Contract> = {
   ),
 };
 
+const SHORT_NAME: TableColumn<Contract> = {
+  ...NAME,
+  render: ({ title }) => (
+    <Text size="sm" fw={500} maw={140} truncate>
+      {title}
+    </Text>
+  ),
+};
+
 const STATUS: TableColumn<Contract> = {
   key: "status",
   label: "Status",
@@ -226,7 +235,7 @@ export const RowDetailsDemo = () => {
     <Stack gap="md">
       <DataTable
         label="Contracts"
-        columns={[NAME, STATUS, ENDS, YEARLY]}
+        columns={[SHORT_NAME, STATUS, ENDS, YEARLY]}
         rows={rows}
         openId={openId}
         onOpen={setOpenId}

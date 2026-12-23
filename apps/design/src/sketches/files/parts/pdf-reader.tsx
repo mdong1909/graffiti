@@ -1,0 +1,95 @@
+import { ActionIcon, Group, SegmentedControl, Text, Tooltip } from "@mantine/core";
+import {
+  DownloadSimpleIcon,
+  MagnifyingGlassMinusIcon,
+  MagnifyingGlassPlusIcon,
+} from "@phosphor-icons/react";
+import { useState } from "react";
+
+import { getPdfPath } from "./filed-contracts";
+import type { FiledContract } from "./filed-contracts";
+import { PdfPage, usePageCount } from "./pdf-page";
+
+import classes from "./pdf-reader.module.css";
+
+type PdfReaderProps = {
+  contract: FiledContract;
+};
+
+/** A contract's PDFs, to read: every page down the middle, under a bar to zoom, download and change file. */
+export const PdfReader = ({ contract }: PdfReaderProps) => {
+  const [fileIndex, setFileIndex] = useState(0);
+  const [zoom, setZoom] = useState(1);
+  const path = getPdfPath(contract, fileIndex);
+  const pageCount = usePageCount(path);
+
+  return (
+    <div className={classes.reader}>
+      <Group className={classes.bar} gap="xs" justify="space-between">
+        {contract.files.length > 1 ? (
+          <SegmentedControl
+            size="xs"
+            aria-label="Which PDF"
+            data={contract.files.map((name, index) => ({ value: String(index), label: name }))}
+            value={String(fileIndex)}
+            onChange={(index) => setFileIndex(Number(index))}
+          />
+        ) : (
+          <Text size="xs" c="dimmed">
+            {pageCount !== null && `${pageCount} pages`}
+          </Text>
+        )}
+        <Group gap={2} wrap="nowrap">
+          <Tooltip label="Zoom out">
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              aria-label="Zoom out"
+              disabled={zoom <= ZOOM.min}
+              onClick={() => setZoom(zoom - ZOOM.step)}
+            >
+              <MagnifyingGlassMinusIcon size={16} />
+            </ActionIcon>
+          </Tooltip>
+          <Text size="xs" c="dimmed" w={36} ta="center">
+            {Math.round(zoom * 100)}%
+          </Text>
+          <Tooltip label="Zoom in">
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              aria-label="Zoom in"
+              disabled={zoom >= ZOOM.max}
+              onClick={() => setZoom(zoom + ZOOM.step)}
+            >
+              <MagnifyingGlassPlusIcon size={16} />
+            </ActionIcon>
+          </Tooltip>
+          <Tooltip label="Download">
+            <ActionIcon
+              component="a"
+              href={path}
+              download={`${contract.name.replace(/\.pdf$/, "")}.pdf`}
+              variant="subtle"
+              color="gray"
+              aria-label="Download"
+            >
+              <DownloadSimpleIcon size={16} />
+            </ActionIcon>
+          </Tooltip>
+        </Group>
+      </Group>
+
+      {/* A new file starts at its top. */}
+      <div key={path} className={classes.scroller}>
+        <div className={classes.pages} style={{ width: `calc(min(100%, 780px) * ${zoom})` }}>
+          {Array.from({ length: pageCount ?? 1 }, (_, index) => (
+            <PdfPage key={`${path}-${index}`} path={path} pageNumber={index + 1} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ZOOM = { min: 0.5, max: 2, step: 0.25 };

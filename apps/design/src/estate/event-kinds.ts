@@ -92,14 +92,14 @@ const EVENT_KINDS = {
     brief: "The council chose {detail}",
     state: { label: "Awarded", tone: "positive" },
   },
-  "documents.filed": {
-    tool: "documents",
+  "files.filed": {
+    tool: "files",
     icon: FolderIcon,
     color: "orange",
     sentence: "{thing} was filed in {detail}",
     brief: "Filed in {detail}",
     state: { label: "Filed", tone: "neutral" },
-    routine: { one: "document filed", many: "documents filed" },
+    routine: { one: "file added", many: "files added" },
   },
   "attendance.in": {
     tool: "attendance",

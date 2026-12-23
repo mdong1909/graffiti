@@ -179,7 +179,7 @@ export function Tables() {
         insteadOf="a dialog, or a side panel that squeezes the table"
         wide
       >
-        <Variant label="Open a row">
+        <Variant label="Open a row, with long names cut short">
           <RowDetailsDemo />
         </Variant>
       </Entry>

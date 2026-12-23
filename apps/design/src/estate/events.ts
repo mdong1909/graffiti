@@ -105,7 +105,7 @@ const UNSORTED: ReadonlyArray<EstateEvent> = [
   ...clocked("attendance.out", MONDAY, ["21T18:01", "21T18:03", "21T18:10"]),
   {
     id: "e9",
-    kind: "documents.filed",
+    kind: "files.filed",
     actorName: null,
     thing: PEST_CONTROL,
     detail: "Contracts",

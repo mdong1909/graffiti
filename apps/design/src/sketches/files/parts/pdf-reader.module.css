@@ -1,0 +1,35 @@
+.reader {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--mantine-color-default-hover);
+}
+
+.bar {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+}
+
+.scroller {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+}
+
+.pages {
+  display: grid;
+  gap: 16px;
+  margin-inline: auto;
+}
+
+@media (max-width: 640px) {
+  .scroller {
+    padding: 10px;
+  }
+}

@@ -162,10 +162,10 @@ Includes external 2FA (`src/server/external-2fa`, `src/server/fate/external-2fa`
 
 ## Decided for later, not in this plan
 
-The order is now in [`0018_estate-app-architecture.md`](0018_estate-app-architecture.md): documents comes before tasks and notifications. Each has its own plan, and each is a tool in `src/tools/`:
+The order is now in [`0018_estate-app-architecture.md`](0018_estate-app-architecture.md): files comes before tasks and notifications. Each has its own plan, and each is a tool in `src/tools/`:
 
 1. **Tasks and notifications**, both shared by every feature. Tasks are what you must do: one person responsible, a history of changes, and closed by the real action (signing) rather than ticked off. Notifications are what happened, whether or not you're involved: a contract sent, signed, refused or completed. Email only when you must act, or when a contract is refused or completed. Gravity already splits it this way: a tool lists what is `waiting` on you beside the events it reports (its `gravity-tools` skill, "Notifications and the Inbox"), so start from that design. Until this lands, people rely on emails.
-2. **Document management.** Finished contracts are filed there automatically. Planned in [`0019_documents-feature.md`](0019_documents-feature.md).
+2. **Files.** Finished contracts are filed there automatically. Planned in [`0019_files-feature.md`](0019_files-feature.md).
 3. **Attendance:** the agent's employees clocking in. How to check they were on site is still open.
 4. **Tenders:** vendors submit bids, the council votes, and the winner's contract goes to `esignature`.
 5. **Feed**, built from the same activity record as notifications.

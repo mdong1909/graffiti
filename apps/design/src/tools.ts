@@ -59,9 +59,9 @@ export const TOOLS: ReadonlyArray<Tool> = [
     isTab: true,
   },
   {
-    slug: "documents",
-    name: "Documents",
-    href: "/tools/documents",
+    slug: "files",
+    name: "Files",
+    href: "/tools/files",
     icon: FolderIcon,
     color: "orange",
     description: "The estate’s filed records.",

@@ -34,6 +34,7 @@
 }
 
 .open {
+  vertical-align: middle;
   color: inherit;
   font: inherit;
   text-align: start;
