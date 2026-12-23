@@ -1,9 +1,9 @@
 /**
  * The layout treatment a page wants from the authenticated layout.
  *
- * - `'settings'`: the full-height unified settings layout, with a full-width app header and a
- *   viewport-height flex column so the settings shell fills the space and scrolls inside.
- * - `null`: the default, a centred page container in normal flow.
+ * - `'settings'`: the unified settings layout, in a frame as tall as the window, so its pages fill the space and
+ *   scroll inside it.
+ * - `null`: the default, a centred page that scrolls the window.
  */
 export type LayoutMode = "settings" | null;
 
@@ -11,18 +11,14 @@ const SETTINGS_PATHS = [/^\/settings(\/|$)/, /^\/admin(\/|$)/];
 
 const EDITOR_PATH = /^\/esignature\/[^/]+\/edit\/?$/;
 
-/**
- * Replaces React Router's route `handle` flags (`layoutMode`, `hideAppHeader`): every page under
- * these prefixes used to set `layoutMode: 'settings'`.
- */
 export const getLayoutMode = (path: string): LayoutMode => {
   return SETTINGS_PATHS.some((pattern) => pattern.test(path)) ? "settings" : null;
 };
 
 /**
- * The document editor draws its own header.
+ * The document editor fills the window and draws its own header and sidebar.
  */
-export const shouldHideAppHeader = (path: string) => EDITOR_PATH.test(path);
+export const shouldHideAppFrame = (path: string) => EDITOR_PATH.test(path);
 
 const RECIPIENT_SIGNING_PATH = /^\/(sign|d)\/[^/]+\/?$/;
 

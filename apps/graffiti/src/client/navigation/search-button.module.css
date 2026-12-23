@@ -1,0 +1,31 @@
+@layer app {
+  .search {
+    width: 100%;
+    color: var(--mantine-color-dimmed);
+  }
+
+  .search :global(.mantine-Button-label) {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .search :global(.mantine-Button-inner) {
+    justify-content: stretch;
+  }
+
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .shortcut {
+    padding: 0.125rem 0.375rem;
+    border-radius: var(--mantine-radius-sm);
+    background-color: var(--mantine-color-default-hover);
+    font-family: inherit;
+    font-size: var(--mantine-font-size-xs);
+    letter-spacing: 0.05em;
+    color: var(--mantine-color-dimmed);
+  }
+}

@@ -249,7 +249,7 @@
 
   .bulkBar {
     position: fixed;
-    bottom: 1.5rem;
+    bottom: calc(1.5rem + var(--graffiti-tab-bar-height, 0px));
     left: 50%;
     z-index: 50;
     display: flex;

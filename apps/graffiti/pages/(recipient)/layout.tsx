@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { useOptionalSession } from "~/client/auth/session";
 
-import { Header as AuthenticatedHeader } from "../../src/client/layouts/app-header";
+import { AppBar } from "../../src/client/layouts/app-bar";
 import { shouldHideRecipientHeader } from "../../src/client/layouts/layout-mode";
 
 import classes from "../../src/tools/esignature/signing/recipient-layout.module.css";
@@ -26,7 +26,7 @@ export default function RecipientLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className={classes.root}>
-      {!hideHeader && sessionData?.user && <AuthenticatedHeader />}
+      {!hideHeader && sessionData?.user && <AppBar />}
 
       <main className={classes.main} data-padded={!hideHeader || undefined}>
         {children}

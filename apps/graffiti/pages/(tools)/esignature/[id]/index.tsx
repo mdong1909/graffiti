@@ -7,10 +7,9 @@ import { EntityPage } from "@graffiti/shell/layouts/EntityPage.tsx";
 import { Badge } from "@graffiti/ui/Badge";
 import { Mark } from "@graffiti/ui/Mark";
 import { Section } from "@graffiti/ui/Section";
-import { Anchor, Button, Card, Container, Group } from "@mantine/core";
-import { CaretLeftIcon, FileTextIcon } from "@phosphor-icons/react";
+import { Button, Card, Group } from "@mantine/core";
+import { FileTextIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
-import { clsx } from "clsx";
 import { useMemo } from "react";
 import { useListView, useRefetch, useView, useViews } from "react-fate";
 import { match } from "ts-pattern";
@@ -114,22 +113,11 @@ const DocumentPageView = ({
   const isMultiEnvelopeItem = envelope.envelopeItems.length > 1;
 
   return (
-    <div className={clsx(classes.page, classes.detailPage)}>
+    <div className={classes.page}>
       {envelope.status === DocumentStatus.PENDING &&
         hasPermission(team.currentTeamRole, "esignature.send") && (
           <DocumentRecipientLinkCopyDialog recipients={envelope.recipients} />
         )}
-
-      <Container size="lg">
-        <Anchor
-          c="accent"
-          className={classes.backLink}
-          renderRoot={(props) => <Link href={ESIGNATURE_PATH} {...props} />}
-        >
-          <CaretLeftIcon size={24} className={classes.backIcon} />
-          Documents
-        </Anchor>
-      </Container>
 
       <EntityPage
         mark={

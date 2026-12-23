@@ -1,33 +1,30 @@
 @layer app {
   .trigger {
-    position: relative;
     display: flex;
     align-items: center;
-    height: 3rem;
-    padding: 0.5rem 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-    outline: none;
+    gap: 0.5rem;
+    padding: 0.25rem;
+    border-radius: var(--mantine-radius-md);
   }
 
-  .triggerChevron {
-    margin-left: auto;
+  .trigger:hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  .text {
+    display: none;
+    flex-direction: column;
+    min-width: 0;
+    max-width: 12rem;
+  }
+
+  .caret {
+    flex: none;
     color: var(--mantine-color-dimmed);
   }
 
-  .triggerText {
-    display: none;
-  }
-
-  @media (min-width: 768px) {
-    .trigger {
-      padding-inline: 0.5rem;
-    }
-  }
-
   @media (min-width: 1024px) {
-    .triggerText {
+    .text {
       display: flex;
     }
   }

@@ -70,7 +70,7 @@
   --font-signature: "Caveat";
   --font-noto: "Noto Sans", "Noto Sans Korean", "Noto Sans Japanese", "Noto Sans Chinese";
   /* The app header's height, which sticky columns keep clear of. */
-  --graffiti-header-height: 4rem;
+  --graffiti-header-height: 52px;
 }
 
 @layer app {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { getLayoutMode, shouldHideAppHeader, shouldHideRecipientHeader } from "./layout-mode";
+import { getLayoutMode, shouldHideAppFrame, shouldHideRecipientHeader } from "./layout-mode";
 
 describe("getLayoutMode", () => {
   it("uses the settings layout for account, team and admin settings", () => {
@@ -15,11 +15,11 @@ describe("getLayoutMode", () => {
   });
 });
 
-describe("shouldHideAppHeader", () => {
+describe("shouldHideAppFrame", () => {
   it("hides the header on the document editor only", () => {
-    expect(shouldHideAppHeader("/esignature/envelope_12/edit")).toBe(true);
-    expect(shouldHideAppHeader("/esignature/envelope_12")).toBe(false);
-    expect(shouldHideAppHeader("/esignature/envelope_12/logs")).toBe(false);
+    expect(shouldHideAppFrame("/esignature/envelope_12/edit")).toBe(true);
+    expect(shouldHideAppFrame("/esignature/envelope_12")).toBe(false);
+    expect(shouldHideAppFrame("/esignature/envelope_12/logs")).toBe(false);
   });
 });
 

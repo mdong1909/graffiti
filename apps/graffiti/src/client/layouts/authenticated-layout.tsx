@@ -1,7 +1,6 @@
 import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { Button } from "@mantine/core";
 import { Link, useRouter, useShared } from "@void/react";
-import { clsx } from "clsx";
 import type { ReactNode } from "react";
 
 import { getToolForPath, getVisibleTools } from "~/tools/registry";
@@ -10,14 +9,12 @@ import { useSession } from "../auth/session";
 import { VerifyEmailBanner } from "../auth/verify-email-banner";
 import { TeamProvider } from "../team/team-provider";
 import { AppBanner } from "./app-banner";
-import { Header } from "./app-header";
+import { AppFrame } from "./app-frame";
 import { GenericErrorLayout } from "./generic-error-layout";
-import { getLayoutMode, shouldHideAppHeader } from "./layout-mode";
-
-import classes from "./authenticated-layout.module.css";
+import { shouldHideAppFrame } from "./layout-mode";
 
 /**
- * The frame of every signed-in page: the pages in `(authenticated)` and the tools in `(tools)`.
+ * Around every signed-in page: the pages in `(authenticated)` and the tools in `(tools)`.
  */
 export const AuthenticatedLayout = ({ children }: { children: ReactNode }) => {
   const { banner } = useShared();
@@ -26,13 +23,11 @@ export const AuthenticatedLayout = ({ children }: { children: ReactNode }) => {
 
   const { path } = useRouter();
 
-  const layoutMode = getLayoutMode(path);
-
-  const hideHeader = shouldHideAppHeader(path);
+  const role = team?.currentTeamRole ?? null;
 
   // The page's loader already sent anyone else away. This is for a membership that ended, or a role that changed, while
   // the page was open.
-  if (!canSeePath(path, team?.currentTeamRole ?? null)) {
+  if (!canSeePath(path, role)) {
     return (
       <GenericErrorLayout
         errorCode={404}
@@ -45,24 +40,32 @@ export const AuthenticatedLayout = ({ children }: { children: ReactNode }) => {
     );
   }
 
+  const verifyEmailBanner = !user.emailVerified && <VerifyEmailBanner email={user.email} />;
+
+  if (shouldHideAppFrame(path)) {
+    return (
+      <TeamProvider team={team}>
+        {verifyEmailBanner}
+
+        <main>{children}</main>
+      </TeamProvider>
+    );
+  }
+
   return (
     <TeamProvider team={team}>
-      <div className={clsx(layoutMode === "settings" && classes.settingsShell)}>
-        {!user.emailVerified && <VerifyEmailBanner email={user.email} />}
+      <AppFrame
+        role={role}
+        banners={
+          <>
+            {verifyEmailBanner}
 
-        {banner && !hideHeader && <AppBanner banner={banner} />}
-
-        {!hideHeader && <Header fullWidth={layoutMode === "settings"} />}
-
-        <main
-          className={clsx(
-            !hideHeader && layoutMode !== "settings" && classes.main,
-            layoutMode === "settings" && classes.settingsMain,
-          )}
-        >
-          {children}
-        </main>
-      </div>
+            {banner && <AppBanner banner={banner} />}
+          </>
+        }
+      >
+        {children}
+      </AppFrame>
     </TeamProvider>
   );
 };

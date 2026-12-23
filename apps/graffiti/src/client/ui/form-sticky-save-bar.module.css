@@ -16,7 +16,7 @@
 
   .bar[data-dirty="true"] {
     position: sticky;
-    bottom: 1.5rem;
+    bottom: calc(1.5rem + var(--graffiti-tab-bar-height, 0px));
   }
 
   .bar[data-floating="true"] {

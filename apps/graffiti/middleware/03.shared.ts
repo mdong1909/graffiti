@@ -11,7 +11,7 @@ import { getSiteSettings } from "~/server/site-settings/get-site-settings";
 import { getTeamSession } from "~/server/team/get-active-team";
 
 import type { AppSession } from "../src/client/auth/session";
-import { isAnimationsDisabled, readColorMode } from "../src/server/cookies";
+import { isAnimationsDisabled, isSidebarExpanded, readColorMode } from "../src/server/cookies";
 import { getOptionalSessionState } from "../src/server/require-session";
 
 declare module "void" {
@@ -19,6 +19,7 @@ declare module "void" {
     shared: {
       colorMode: ColorMode;
       disableAnimations: boolean;
+      isSidebarExpanded: boolean;
       session: AppSession | null;
       banner: TSiteSettingsBannerSchema | null;
       config: PublicConfig;
@@ -54,6 +55,7 @@ export default defineMiddleware(async (c, next) => {
   c.set("shared", {
     colorMode,
     disableAnimations: isAnimationsDisabled(cookieHeader),
+    isSidebarExpanded: isSidebarExpanded(cookieHeader),
     session: sessionState
       ? {
           ...sessionState,

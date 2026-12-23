@@ -1,0 +1,26 @@
+@layer app {
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex: none;
+  }
+
+  .name,
+  .title {
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .title {
+    padding-inline: 8px;
+  }
+
+  /* The shell hides the middle of its header at this width, and search with it. */
+  @media (min-width: 640.02px) {
+    .phoneSearch {
+      display: none;
+    }
+  }
+}

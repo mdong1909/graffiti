@@ -19,7 +19,7 @@ export type SettingsLayoutProps = {
   groups: Array<SettingsLayoutGroup>;
   /** The item for the current page, from `findActiveSettingsNav`. May belong to any group. */
   activeItem: SettingsNavItem | null;
-  /** Replaces the sidebar under 768px. */
+  /** Replaces the sidebar under 1024px, where the app's own sidebar leaves no room for a second one. */
   mobileSidebar: ReactNode;
   "data-testid"?: string;
   children: ReactNode;
@@ -42,8 +42,8 @@ export type SettingsLayoutProps = {
  * area's pages, drawn as gravity's settings list (the current page washed, its icon duotone),
  * beside an internally scrolling content pane.
  *
- * Only fills the viewport when its route sets `layoutMode: 'settings'` in its `handle`, which is
- * what makes the parent layouts render a full-height flex column for it to grow into.
+ * It fills the window only on the paths `getLayoutMode` calls `settings`, where `AppFrame` is a full-height
+ * column for it to grow into.
  */
 export const SettingsLayout = ({
   groups,

@@ -28,12 +28,10 @@ test.describe("Unified Settings", () => {
     await expect(sidebar.getByTestId("settings-nav-account-profile")).toContainText("Profile");
   });
 
-  test("sidebar is flush with the left viewport edge", async ({ page }) => {
+  test("sidebar sits right beside the app's own", async ({ page }) => {
     const { owner } = await seedTeam();
 
-    // Wide viewport — a centered max-w-screen-xl container would offset the
-    // sidebar by (1600 - 1280) / 2 = 160px+, while flush-left is ~16px (the
-    // aside's own internal padding).
+    // Wide viewport, where a centered 1280px container would leave a gap before it.
     await page.setViewportSize({ width: 1600, height: 900 });
 
     await apiSignin({ page, email: owner.email, redirectPath: null });
@@ -43,23 +41,49 @@ test.describe("Unified Settings", () => {
     await expect(sidebar).toBeVisible();
 
     const box = await sidebar.boundingBox();
+    const appSidebarBox = await page.getByTestId("app-sidebar").boundingBox();
 
-    expect(box?.x ?? Number.MAX_SAFE_INTEGER).toBeLessThan(100);
+    expect(appSidebarBox?.x).toBe(0);
+    expect(Math.abs((box?.x ?? 0) - (appSidebarBox?.width ?? 0))).toBeLessThan(2);
+  });
 
-    // The app header stretches to the full viewport width on settings pages.
-    const headerContainer = page.getByTestId("app-header-container");
-    const headerBox = await headerContainer.boundingBox();
+  test("the app sidebar opens tools and settings, and stays collapsed once collapsed", async ({
+    page,
+  }) => {
+    const { owner } = await seedTeam();
 
-    expect(headerBox?.x ?? Number.MAX_SAFE_INTEGER).toBeLessThan(50);
-    expect((headerBox?.x ?? 0) + (headerBox?.width ?? 0)).toBeGreaterThan(1550);
+    await apiSignin({ page, email: owner.email, redirectPath: "/esignature" });
 
-    // Outside of settings the header keeps its centered max-w-screen-xl container.
-    await page.goto("/esignature");
-    await expect(headerContainer).toBeVisible();
+    const sidebar = page.getByTestId("app-sidebar");
 
-    const centeredHeaderBox = await headerContainer.boundingBox();
+    await sidebar.getByRole("button", { name: "Collapse sidebar" }).click();
+    await expect(sidebar.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
 
-    expect(centeredHeaderBox?.x ?? 0).toBeGreaterThan(100);
+    await sidebar.getByRole("link", { name: "Settings" }).click();
+    await expect(page).toHaveURL("/settings/profile");
+    await expect(sidebar.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
+
+    await page.reload();
+    await expect(sidebar.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
+
+    await sidebar.getByRole("link", { name: "eSignature" }).click();
+    await expect(page).toHaveURL("/esignature");
+  });
+
+  test("a phone gets tabs instead of the app sidebar", async ({ page }) => {
+    const { owner } = await seedTeam();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+
+    await apiSignin({ page, email: owner.email, redirectPath: "/esignature" });
+
+    await expect(page.getByTestId("app-sidebar")).toBeHidden();
+
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Settings" })
+      .click();
+    await expect(page).toHaveURL("/settings/profile");
   });
 
   test("content is centered within the pane beside the sidebar", async ({ page }) => {
@@ -75,9 +99,10 @@ test.describe("Unified Settings", () => {
 
     const contentBox = await content.boundingBox();
 
-    // The pane spans from the sidebar's right edge (fixed 256px aside) to the
-    // viewport edge. The content container should be centered within it.
-    const paneCenter = (256 + 1600) / 2;
+    // The pane spans from the right edge of both sidebars (the app's, then settings' fixed 256px)
+    // to the viewport edge. The content container should be centered within it.
+    const appSidebarBox = await page.getByTestId("app-sidebar").boundingBox();
+    const paneCenter = ((appSidebarBox?.width ?? 0) + 256 + 1600) / 2;
     const contentCenter = (contentBox?.x ?? 0) + (contentBox?.width ?? 0) / 2;
 
     expect(Math.abs(contentCenter - paneCenter)).toBeLessThan(24);

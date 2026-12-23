@@ -8,14 +8,14 @@ export const ThemeSwitcher = () => {
 
   return (
     <SegmentedControl<ColorMode>
-      radius="xl"
+      size="xs"
       value={appearance.mode}
       onChange={(mode) => update({ mode })}
       data={OPTIONS.map(({ value, label, Icon }) => ({
         value,
         label: (
           <Center>
-            <Icon size={18} aria-hidden />
+            <Icon size={14} aria-hidden />
             <VisuallyHidden>{label}</VisuallyHidden>
           </Center>
         ),

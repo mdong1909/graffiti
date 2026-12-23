@@ -12,8 +12,6 @@ type AvatarWithTextProps = {
   primaryText: ReactNode;
   secondaryText?: ReactNode;
   rightSideComponent?: ReactNode;
-  /** On the text beside the avatar, to hide it where there's no room. */
-  textSectionClassName?: string;
 };
 
 /** Someone or something with a picture: its avatar, then a name over a line about it. */
@@ -25,14 +23,13 @@ export const AvatarWithText = ({
   primaryText,
   secondaryText,
   rightSideComponent,
-  textSectionClassName,
 }: AvatarWithTextProps) => (
   <div className={clsx(classes.root, className)}>
     <Avatar size={40} src={avatarSrc} className={clsx(classes.avatar, avatarClass)}>
       {avatarFallback}
     </Avatar>
 
-    <div className={clsx(classes.text, textSectionClassName)}>
+    <div className={classes.text}>
       <Text span size="sm" truncate>
         {primaryText}
       </Text>

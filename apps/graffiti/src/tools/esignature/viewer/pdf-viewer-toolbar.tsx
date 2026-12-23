@@ -5,7 +5,7 @@ import {
   MagnifyingGlassPlusIcon,
 } from "@phosphor-icons/react";
 import { clsx } from "clsx";
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import {
   ENVELOPE_VIEWER_MAX_ZOOM,
@@ -48,6 +48,9 @@ export const EnvelopePdfViewerToolbar = ({
 
   const [position, setPosition] = useState<{ left: number; bottom: number } | null>(null);
 
+  // Marks the column the viewer is in, for when the window scrolls: a sidebar can be beside it.
+  const columnRef = useRef<HTMLDivElement>(null);
+
   useLayoutEffect(() => {
     // The toolbar renders inside the scroll container, so its ref is not attached
     // yet on the first run. It is observed once measuring finds it.
@@ -55,8 +58,10 @@ export const EnvelopePdfViewerToolbar = ({
 
     function measure() {
       if (scrollParentRef === "window") {
+        const column = columnRef.current?.getBoundingClientRect();
+
         setPosition({
-          left: window.innerWidth / 2,
+          left: column ? column.left + column.width / 2 : window.innerWidth / 2,
           bottom: TOOLBAR_BOTTOM_OFFSET,
         });
 
@@ -100,6 +105,10 @@ export const EnvelopePdfViewerToolbar = ({
     // The initial notification picks up the scroll container once it is attached.
     resizeObserver.observe(document.body);
 
+    if (columnRef.current) {
+      resizeObserver.observe(columnRef.current);
+    }
+
     return () => {
       window.removeEventListener("resize", measure);
       resizeObserver.disconnect();
@@ -113,11 +122,7 @@ export const EnvelopePdfViewerToolbar = ({
   const isFieldsHidden = fieldsVisibility === "hidden";
   const isContentsHidden = contentsVisibility === "hidden";
 
-  if (!position) {
-    return null;
-  }
-
-  return (
+  const toolbar = position && (
     <div
       className={clsx(classes.toolbar, className)}
       style={{
@@ -203,4 +208,6 @@ export const EnvelopePdfViewerToolbar = ({
       )}
     </div>
   );
+
+  return scrollParentRef === "window" ? <div ref={columnRef}>{toolbar}</div> : toolbar;
 };

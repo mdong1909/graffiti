@@ -1,5 +1,7 @@
 import type { ColorMode } from "@graffiti/shared/theme/appearance.ts";
 
+import { SIDEBAR_COOKIE } from "../shared/sidebar-cookie";
+
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
 
 const readCookie = (cookieHeader: string | null | undefined, name: string) => {
@@ -35,6 +37,10 @@ export const readColorMode = (cookieHeader: string | null | undefined): ColorMod
 
 export const isAnimationsDisabled = (cookieHeader: string | null | undefined) =>
   readCookie(cookieHeader, "__disable_animations") === "true";
+
+/** Whether the sidebar shows names beside its icons. Open until the person collapses it. */
+export const isSidebarExpanded = (cookieHeader: string | null | undefined) =>
+  readCookie(cookieHeader, SIDEBAR_COOKIE) !== "0";
 
 type CookieOptions = {
   isSecure: boolean;
