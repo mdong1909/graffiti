@@ -9,7 +9,7 @@ import { waitForDevInboxMessage } from "../../fixtures/dev-inbox";
 import { triggerScheduled } from "../../fixtures/scheduled";
 import { expect, test } from "../../fixtures/test";
 
-// Every file in `apps/graffiti/crons` has this schedule, so one trigger runs all the sweeps.
+// Every sweep in `apps/graffiti/crons` that sends or seals has this schedule, so one trigger runs them all.
 const SWEEP_CRON = "*/15 * * * *";
 
 const HOUR_MS = 60 * 60 * 1000;

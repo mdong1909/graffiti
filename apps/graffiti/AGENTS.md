@@ -32,6 +32,7 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 - A tool's pages are in `pages/(tools)/<tool>/`, at `/<tool>`. `esignature` builds its links with `src/tools/esignature/paths.ts`.
 - **A file that only runs in the Worker ends in `.server.ts`**, its test in `.server.test.ts` and a job's handler in `.handler.server.ts`. Lint stops browser code importing one, except for its types.
 - `esignature` has a folder for each large part, browser and Worker code side by side: `documents/` (envelopes, recipients, folders, sending; the documents list is in `list/`), `editor/` (fields and page content, with the Konva `canvas/` and the settings `forms/`), `signing/` (what a recipient's token reaches, with `auth/`, `fields/` and `csc/` remote signing), `viewer/` (a PDF's pages on screen, for all three), `pdf/` (drawing and sealing), `emails/`, `files/` (serving and uploading PDFs) and `ai/`.
+- `feedback` is the header's Feedback form and what it sends. It has no `tool.ts`, so the navigation doesn't list it; admins read what's sent at `/admin/feedback`.
 - `src/client` keeps the browser code the app itself or more than one tool needs, in a folder per area: `account/`, `admin/`, `auth/` (sign-in and registering from an invite), `fate/`, `layouts/` (`AppFrame`, the shell around signed-in pages; the banner and error screens), `navigation/` (account menu, command menu, and the sidebar's places that aren't tools), `settings/`, `team/`, `ui/` (form, dialog and table styles) and `url/` (links and search params).
 - `src/server` keeps what the app itself or more than one tool needs. Its registries (`fate/areas.ts`, `jobs/client.ts`) and the admin pages' code call into the tool.
 
@@ -59,7 +60,7 @@ Pages read and write data through [fate](https://fate.technology) at `/fate` (`r
 ## API routes (`routes/api`)
 
 - **Each handler checks its own caller.** `02.sections.ts` treats `/api/*` as public. Call `requireAuth(c)` from `void/auth` and check a permission (`hasActivePermission`, or the library function the route calls), or check the token the route takes (a recipient token, a file token), before anything else.
-- A new cookie-authenticated route that changes state under a prefix other than `/fate`, `/api/account`, `/api/files`, `/api/ai`, `/api/csc`, `/api/invite` or `/api/sign` needs its prefix added to `GUARDED_PREFIXES` in `src/server/same-site.ts`.
+- A new cookie-authenticated route that changes state under a prefix other than `/fate`, `/api/account`, `/api/feedback`, `/api/files`, `/api/ai`, `/api/csc`, `/api/invite` or `/api/sign` needs its prefix added to `GUARDED_PREFIXES` in `src/server/same-site.ts`.
 - Rate-limit with `defineHandler(rateLimitMiddleware(limit), handler)` (`src/server/rate-limit.ts`), using a limit from `src/server/rate-limit/rate-limits.ts`.
 - Serve stored files with `X-Content-Type-Options: nosniff`, and `Content-Disposition: attachment` for anything that is not a PDF the viewer asked for (see `routes/api/files/[token].ts`).
 

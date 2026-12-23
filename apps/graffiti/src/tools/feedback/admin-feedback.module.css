@@ -1,0 +1,36 @@
+@layer app {
+  /* EntityPage brings its own side padding; this puts its edges in line with the page header. */
+  .page {
+    margin-inline: calc(-1 * var(--mantine-spacing-md));
+  }
+
+  .message {
+    display: -webkit-box;
+    max-width: 28rem;
+    overflow: hidden;
+    color: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .message:hover {
+    text-decoration: underline;
+  }
+
+  .image {
+    display: block;
+    max-width: 100%;
+    max-height: 28rem;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-md);
+  }
+
+  .error {
+    font-family: var(--mantine-font-family-monospace);
+    font-size: var(--mantine-font-size-xs);
+    overflow-wrap: anywhere;
+  }
+}

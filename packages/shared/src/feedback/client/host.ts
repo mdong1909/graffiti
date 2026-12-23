@@ -13,6 +13,10 @@ export interface FeedbackHost {
   app: string;
   /** Who can read what's sent: "Anyone at Banana Inc can read it and reply." */
   company: string;
+  /** Who reads what's sent, for an app without a board everyone can read. Replaces the line about `company`. */
+  audience?: string | undefined;
+  /** What happens once it's sent. The line about replies and the bell when left out. */
+  sentNote?: string | undefined;
   /**
    * Sends the report: where it went, or why it wasn't sent, in words to show the sender. A
    * throw reads as "Couldn’t send it."

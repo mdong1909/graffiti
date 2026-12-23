@@ -6,6 +6,8 @@ import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useNavigation } from "@void/react";
 import { useState } from "react";
 
+import { SendFeedback } from "~/tools/feedback/send-feedback";
+
 import { AccountMenu } from "../navigation/account-menu";
 import { AppCommandMenu } from "../navigation/app-command-menu";
 import { SearchButton } from "../navigation/search-button";
@@ -47,6 +49,8 @@ export const AppBar = ({ tool, title }: AppBarProps) => {
             >
               <MagnifyingGlassIcon size={18} />
             </ActionIcon>
+
+            <SendFeedback />
 
             <AccountMenu />
           </>

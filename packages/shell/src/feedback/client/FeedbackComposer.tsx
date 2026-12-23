@@ -265,7 +265,7 @@ export function FeedbackComposer({
         hidden={pointing || capturing}
       >
         {sent ? (
-          <Sent receipt={sent} onClose={close} />
+          <Sent receipt={sent} note={host.sentNote} onClose={close} />
         ) : (
           <ComposerBody
             draft={draft}
@@ -479,8 +479,8 @@ function ComposerBody({
       <Group gap={6} wrap="nowrap" align="flex-start" c="dimmed" px={4}>
         <GlobeHemisphereWestIcon size={12} aria-hidden style={{ flexShrink: 0, marginTop: 3 }} />
         <Text size="xs">
-          Anyone at {host.company} can read it and reply. Screenshots, files, and what’s sent with
-          it stay with the {host.app} team.
+          {host.audience ??
+            `Anyone at ${host.company} can read it and reply. Screenshots, files, and what’s sent with it stay with the ${host.app} team.`}
         </Text>
       </Group>
       <input
@@ -697,7 +697,15 @@ function ChipButton({
 }
 
 /** After sending: where to find it. */
-function Sent({ receipt, onClose }: { receipt: FeedbackReceipt; onClose: () => void }) {
+function Sent({
+  receipt,
+  note = "The bell tells you when someone replies or the team changes its status.",
+  onClose,
+}: {
+  receipt: FeedbackReceipt;
+  note?: string | undefined;
+  onClose: () => void;
+}) {
   return (
     <Stack gap={12} align="flex-start">
       <Group gap={8} wrap="nowrap">
@@ -712,18 +720,20 @@ function Sent({ receipt, onClose }: { receipt: FeedbackReceipt; onClose: () => v
         </Text>
       </Group>
       <Text size="sm" c="dimmed">
-        The bell tells you when someone replies or the team changes its status.
+        {note}
       </Text>
       <Group gap={8}>
-        <Button
-          size="compact-sm"
-          variant="light"
-          component="a"
-          href={receipt.url}
-          onClick={onClose}
-        >
-          Open it
-        </Button>
+        {receipt.url !== null && (
+          <Button
+            size="compact-sm"
+            variant="light"
+            component="a"
+            href={receipt.url}
+            onClick={onClose}
+          >
+            Open it
+          </Button>
+        )}
         <Anchor size="sm" component="button" type="button" onClick={onClose}>
           Close
         </Anchor>

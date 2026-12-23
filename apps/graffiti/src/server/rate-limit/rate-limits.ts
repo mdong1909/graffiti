@@ -92,6 +92,19 @@ export const aiRateLimit = createRateLimit({
   window: "1m",
 });
 
+// Counted per person.
+export const feedbackRateLimit = createRateLimit({
+  action: "feedback.send",
+  max: 30,
+  window: "1d",
+});
+
+export const feedbackFileRateLimit = createRateLimit({
+  action: "api.feedback-file",
+  max: 100,
+  window: "1m",
+});
+
 export const envelopeContentRateLimit = createRateLimit({
   action: "api.envelope-content",
   max: 20,

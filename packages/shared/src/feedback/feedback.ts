@@ -149,9 +149,13 @@ export type FeedbackReport = z.infer<typeof feedbackReportSchema>;
 /** Where a sent feedback went: its id, for its files, and its page on the board. */
 export interface FeedbackReceipt {
   id: string;
-  /** Its page, as an absolute URL or a path in the app the composer runs in. */
-  url: string;
+  /** Its page, as an absolute URL or a path in the app; null when the sender has no page to open. */
+  url: string | null;
 }
 
 /** A `FeedbackReceipt` from Graffiti's board, read by the app relaying it and by its page. */
-export const feedbackReceiptSchema = z.object({ id: z.string().max(40), url: z.url() });
+export const feedbackReceiptSchema = z.object({
+  id: z.string().max(40),
+  // `//host` would leave the app.
+  url: z.union([z.url(), z.string().regex(/^\/(?![/\\])/)]).nullable(),
+});

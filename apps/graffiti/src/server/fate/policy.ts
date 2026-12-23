@@ -67,6 +67,9 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   AdminUnsealedDocumentsPage: "site.manage",
   AdminDocumentAuditLog: "site.manage",
   AdminDocumentAuditLogsPage: "site.manage",
+  AdminFeedback: "site.manage",
+  AdminFeedbackFile: "site.manage",
+  AdminFeedbackPage: "site.manage",
   TeamStat: "site.manage",
   TeamStatsPage: "site.manage",
 };
@@ -116,6 +119,9 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "passkeyProof.createChallenge": "own",
   "passkeyProof.sendCode": "own",
   "passkeyProof.confirm": "own",
+
+  // Anyone signed in may send it; only admins read it.
+  "feedback.send": "own",
 
   "adminUser.update": "people.manage",
   "adminUser.enable": "people.manage",

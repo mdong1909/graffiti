@@ -5,6 +5,7 @@ import type { SettingsNavLink } from "@graffiti/ui/SettingsLayout";
 import {
   ChartBarIcon,
   ChartLineIcon,
+  ChatCenteredTextIcon,
   FilesIcon,
   GearSixIcon,
   TrophyIcon,
@@ -35,6 +36,12 @@ const PAGES: ReadonlyArray<SettingsNavLink> = [
   },
   { label: "Teams", href: "/admin/teams", icon: UsersThreeIcon, activeMatch: "prefix" },
   { label: "People", href: "/admin/users", icon: UsersIcon, activeMatch: "prefix" },
+  {
+    label: "Feedback",
+    href: "/admin/feedback",
+    icon: ChatCenteredTextIcon,
+    activeMatch: "prefix",
+  },
   { label: "Stats", href: "/admin/stats", icon: ChartBarIcon, activeMatch: "prefix" },
   { label: "Team insights", href: "/admin/team-insights", icon: TrophyIcon, activeMatch: "prefix" },
   { label: "Team stats", href: "/admin/team-stats", icon: ChartLineIcon, activeMatch: "prefix" },

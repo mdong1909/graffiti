@@ -261,3 +261,18 @@ export const avatarImagesRelations = relations(schema.avatarImages, ({ many }) =
   team: many(schema.teams),
   user: many(schema.users),
 }));
+
+export const feedbackRelations = relations(schema.feedback, ({ many, one }) => ({
+  sender: one(schema.users, {
+    fields: [schema.feedback.senderId],
+    references: [schema.users.id],
+  }),
+  files: many(schema.feedbackFiles),
+}));
+
+export const feedbackFilesRelations = relations(schema.feedbackFiles, ({ one }) => ({
+  feedback: one(schema.feedback, {
+    fields: [schema.feedbackFiles.feedbackId],
+    references: [schema.feedback.id],
+  }),
+}));

@@ -7,4 +7,5 @@ export const CRON_JOB_NAMES = {
   sealDocumentSweep: "internal.seal-document-sweep",
   sendSigningRemindersSweep: "internal.send-signing-reminders-sweep",
   cleanupRateLimits: "internal.cleanup-rate-limits",
+  deleteFeedbackFiles: "internal.delete-feedback-files",
 } as const;

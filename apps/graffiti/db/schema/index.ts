@@ -2,6 +2,7 @@ export * from "./enums";
 export * from "./auth-tables";
 export * from "./documents";
 export * from "./envelopes";
+export * from "./feedback";
 export * from "./fields";
 export * from "./identity-confirmations";
 export * from "./misc";
