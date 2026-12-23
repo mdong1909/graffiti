@@ -1,18 +1,18 @@
-import { listSeedStorageObjects } from "@db/seed/storage-objects";
+import { uploadSeedStorageObjects } from "@db/seed/storage-objects";
 import type { Page } from "@playwright/test";
 import { chromium } from "@playwright/test";
 
 import { apiSignin } from "./authentication";
 import { E2E_BASE_URL } from "./dev-server";
 
-// Seeded rows point at `seed/*` keys that Node cannot write, so the files go through the dev server.
-// Playwright starts `webServer` before global setup, so the route is up.
 const globalSetup = async () => {
-  await uploadSeedStorageObjects();
+  await uploadSeedFiles();
   await warmUpDevServer();
 };
 
-const uploadSeedStorageObjects = async () => {
+// The dev server uploads these as it starts, but does not wait for them before it answers. Specs need them
+// there, so upload them again and wait.
+const uploadSeedFiles = async () => {
   const trustedKey = process.env.AUTH_TRUSTED_KEY;
 
   if (!trustedKey) {
@@ -21,25 +21,10 @@ const uploadSeedStorageObjects = async () => {
     );
   }
 
-  for (const object of listSeedStorageObjects()) {
-    const response = await fetch(
-      `${E2E_BASE_URL}/api/dev/storage?key=${encodeURIComponent(object.key)}`,
-      {
-        method: "PUT",
-        headers: {
-          "content-type": object.contentType,
-          "x-auth-trusted-key": trustedKey,
-        },
-        body: new Uint8Array(object.body),
-      },
-    );
-
-    if (!response.ok) {
-      throw new Error(
-        `Uploading ${object.key} failed with ${response.status}: ${await response.text()}`,
-      );
-    }
-  }
+  await uploadSeedStorageObjects({
+    baseUrl: E2E_BASE_URL,
+    trustedKey,
+  });
 };
 
 // `vp dev` transforms each module on its first request. On a CI runner, a cold page took 30s to load

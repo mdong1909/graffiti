@@ -6,8 +6,9 @@ import { hasTrustedKey } from "../../../src/server/trusted-key";
 
 /**
  * VOID-WORKAROUND(seed-storage): seeds run in Node, which cannot write to the dev server's local R2,
- * so E2E global setup uploads the seeded files here. Replace with a Void API for writing local
- * storage from a seed. Only `vp dev` serves it, and only to a caller holding `AUTH_TRUSTED_KEY`.
+ * so the dev server uploads the seeded files here when it starts (`vite-plugins/seed-storage.ts`).
+ * Replace with a Void API for writing local storage from a seed. Only `vp dev` serves it, and only to
+ * a caller holding `AUTH_TRUSTED_KEY`.
  * `GET` reads any key back, because a spec in Node cannot read local R2 either.
  */
 export const GET = defineHandler(async (c) => {

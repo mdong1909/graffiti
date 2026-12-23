@@ -10,7 +10,8 @@ export default defineEnv({
   EMAIL_FROM: string().optional(),
   // Void's sign-in secret; set on the first deploy. Local dev needs none.
   BETTER_AUTH_SECRET: string().optional(),
-  // E2E only: requests that send it in `x-auth-trusted-key` skip the auth rate limits. A build ignores it.
+  // Dev and E2E only: requests that send it in `x-auth-trusted-key` skip the auth rate limits and may write the
+  // seeded files, which the dev server does as it starts. A build ignores it.
   AUTH_TRUSTED_KEY: string().optional(),
 
   // Encrypts 2FA secrets, backup codes and CSC tokens at rest.

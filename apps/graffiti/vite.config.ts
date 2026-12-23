@@ -9,6 +9,7 @@ import { defineConfig, normalizePath } from "vite-plus";
 import { voidPlugin } from "void";
 
 import { lazyPhosphorIcons } from "./vite-plugins/lazy-phosphor-icons";
+import { seedStorage } from "./vite-plugins/seed-storage";
 
 const pdfjsDistPath = path.dirname(fileURLToPath(import.meta.resolve("pdfjs-dist/package.json")));
 const cMapsDir = normalizePath(path.join(pdfjsDistPath, "cmaps"));
@@ -51,6 +52,7 @@ export default defineConfig({
   plugins: [
     copyPlugins(),
     voidPlugin(),
+    seedStorage(),
     voidReact({ react: { compiler: true } }),
     fate({
       module: "./src/server/fate/server.ts",
