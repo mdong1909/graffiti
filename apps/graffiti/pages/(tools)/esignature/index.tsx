@@ -26,13 +26,14 @@ import { DocumentsTable } from "../../../src/tools/esignature/documents/list/doc
 import { DocumentsTablePeriodFilter } from "../../../src/tools/esignature/documents/list/documents-table-period-filter";
 import { DocumentsTableSenderFilter } from "../../../src/tools/esignature/documents/list/documents-table-sender-filter";
 import { DocumentsTableStatusFilter } from "../../../src/tools/esignature/documents/list/documents-table-status-filter";
-import { EnvelopeDropZoneWrapper } from "../../../src/tools/esignature/documents/list/envelope-drop-zone-wrapper";
+import { EnvelopePageDropZone } from "../../../src/tools/esignature/documents/list/envelope-page-drop-zone";
 import { EnvelopeUploadButton } from "../../../src/tools/esignature/documents/list/envelope-upload-button";
 import { EnvelopesBulkCancelDialog } from "../../../src/tools/esignature/documents/list/envelopes-bulk-cancel-dialog";
 import { EnvelopesBulkDeleteDialog } from "../../../src/tools/esignature/documents/list/envelopes-bulk-delete-dialog";
 import { EnvelopesBulkDownloadDialog } from "../../../src/tools/esignature/documents/list/envelopes-bulk-download-dialog";
 import type { EnvelopeBulkDownloadItem } from "../../../src/tools/esignature/documents/list/envelopes-bulk-download-dialog";
 import { EnvelopesTableBulkActionBar } from "../../../src/tools/esignature/documents/list/envelopes-table-bulk-action-bar";
+import { useEnvelopeUpload } from "../../../src/tools/esignature/documents/list/use-envelope-upload";
 import { parsePendingSignatures } from "../../../src/tools/esignature/documents/pending-signatures";
 import {
   EMPTY_DOCUMENT_STATS,
@@ -68,6 +69,7 @@ export default function DocumentsPage(page: Props) {
 const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
   const team = useCurrentTeam();
   const canSend = hasPermission(team.currentTeamRole, "esignature.send");
+  const upload = useEnvelopeUpload(EnvelopeType.DOCUMENT);
 
   // Scoped by team so selections made in one team never leak into another.
   const [rowSelection, setRowSelection] = useSessionStorage<RowSelectionState>(
@@ -175,91 +177,90 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
 
   return (
     <EnvelopeScreenRefreshProvider refresh={refetch}>
-      <EnvelopeDropZoneWrapper type={EnvelopeType.DOCUMENT} isDisabled={!canSend}>
-        <div className={classes.page}>
-          <Stack gap="lg">
-            <VisuallyHidden component="h1">Documents</VisuallyHidden>
+      {canSend && <EnvelopePageDropZone upload={upload} />}
+      <div className={classes.page}>
+        <Stack gap="lg">
+          <VisuallyHidden component="h1">Documents</VisuallyHidden>
 
-            <div className={classes.toolbar}>
-              <div className={classes.search}>
-                <DocumentSearch />
-              </div>
-
-              <div className={classes.filters}>
-                <DocumentsTableStatusFilter stats={stats} />
-
-                <DocumentsTableSenderFilter />
-
-                <DocumentsTablePeriodFilter />
-
-                {hasActiveFilters && (
-                  <Button
-                    variant="subtle"
-                    color="gray"
-                    className={classes.resetButton}
-                    onClick={onResetFilters}
-                  >
-                    Reset
-                    <XIcon size={24} className={classes.resetIcon} />
-                  </Button>
-                )}
-              </div>
-
-              {canSend && <EnvelopeUploadButton type={EnvelopeType.DOCUMENT} />}
+          <div className={classes.toolbar}>
+            <div className={classes.search}>
+              <DocumentSearch />
             </div>
 
-            <LeftSignersNotice signatures={leftSignatures} />
+            <div className={classes.filters}>
+              <DocumentsTableStatusFilter stats={stats} />
 
-            <DocumentsTable
-              data={data}
-              status={findDocumentSearchParams.status ?? ExtendedDocumentStatus.ALL}
-              selectedIds={selectedEnvelopeIds}
-              onSelectedChange={(ids) =>
-                setRowSelection(Object.fromEntries(ids.map((id) => [id, true])))
+              <DocumentsTableSenderFilter />
+
+              <DocumentsTablePeriodFilter />
+
+              {hasActiveFilters && (
+                <Button
+                  variant="subtle"
+                  color="gray"
+                  className={classes.resetButton}
+                  onClick={onResetFilters}
+                >
+                  Reset
+                  <XIcon size={24} className={classes.resetIcon} />
+                </Button>
+              )}
+            </div>
+
+            {canSend && <EnvelopeUploadButton type={EnvelopeType.DOCUMENT} upload={upload} />}
+          </div>
+
+          <LeftSignersNotice signatures={leftSignatures} />
+
+          <DocumentsTable
+            data={data}
+            status={findDocumentSearchParams.status ?? ExtendedDocumentStatus.ALL}
+            selectedIds={selectedEnvelopeIds}
+            onSelectedChange={(ids) =>
+              setRowSelection(Object.fromEntries(ids.map((id) => [id, true])))
+            }
+            selectionBar={
+              <EnvelopesTableBulkActionBar
+                selectedCount={selectedEnvelopeIds.length}
+                onDownloadClick={() => setIsBulkDownloadDialogOpen(true)}
+                onDeleteClick={canSend ? () => setIsBulkDeleteDialogOpen(true) : undefined}
+                onCancelClick={canSend ? () => setIsBulkCancelDialogOpen(true) : undefined}
+                onClearSelection={() => setRowSelection({})}
+              />
+            }
+          />
+        </Stack>
+
+        <EnvelopesBulkDownloadDialog
+          envelopes={selectedEnvelopesForDownload}
+          open={isBulkDownloadDialogOpen}
+          onOpenChange={setIsBulkDownloadDialogOpen}
+          onSuccess={(successfulEnvelopeIds) => {
+            setRowSelection((prev) => {
+              const next = { ...prev };
+              for (const id of successfulEnvelopeIds) {
+                delete next[id];
               }
-              selectionBar={
-                <EnvelopesTableBulkActionBar
-                  selectedCount={selectedEnvelopeIds.length}
-                  onDownloadClick={() => setIsBulkDownloadDialogOpen(true)}
-                  onDeleteClick={canSend ? () => setIsBulkDeleteDialogOpen(true) : undefined}
-                  onCancelClick={canSend ? () => setIsBulkCancelDialogOpen(true) : undefined}
-                  onClearSelection={() => setRowSelection({})}
-                />
-              }
-            />
-          </Stack>
+              return next;
+            });
+          }}
+        />
 
-          <EnvelopesBulkDownloadDialog
-            envelopes={selectedEnvelopesForDownload}
-            open={isBulkDownloadDialogOpen}
-            onOpenChange={setIsBulkDownloadDialogOpen}
-            onSuccess={(successfulEnvelopeIds) => {
-              setRowSelection((prev) => {
-                const next = { ...prev };
-                for (const id of successfulEnvelopeIds) {
-                  delete next[id];
-                }
-                return next;
-              });
-            }}
-          />
+        <EnvelopesBulkDeleteDialog
+          envelopeIds={selectedEnvelopeIds}
+          envelopeType={EnvelopeType.DOCUMENT}
+          open={isBulkDeleteDialogOpen}
+          onOpenChange={setIsBulkDeleteDialogOpen}
+          onSuccess={() => setRowSelection({})}
+        />
 
-          <EnvelopesBulkDeleteDialog
-            envelopeIds={selectedEnvelopeIds}
-            envelopeType={EnvelopeType.DOCUMENT}
-            open={isBulkDeleteDialogOpen}
-            onOpenChange={setIsBulkDeleteDialogOpen}
-            onSuccess={() => setRowSelection({})}
-          />
-
-          <EnvelopesBulkCancelDialog
-            envelopeIds={selectedEnvelopeIds}
-            open={isBulkCancelDialogOpen}
-            onOpenChange={setIsBulkCancelDialogOpen}
-            onSuccess={() => setRowSelection({})}
-          />
-        </div>
-      </EnvelopeDropZoneWrapper>
+        <EnvelopesBulkCancelDialog
+          envelopeIds={selectedEnvelopeIds}
+          open={isBulkCancelDialogOpen}
+          onOpenChange={setIsBulkCancelDialogOpen}
+          onSuccess={() => setRowSelection({})}
+        />
+      </div>
     </EnvelopeScreenRefreshProvider>
   );
 };

@@ -8,12 +8,13 @@ import type {
 } from "@graffiti/shared/upload/fileUploads.ts";
 import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
 import { FileDropZone } from "@graffiti/ui/FileDropZone";
+import { PageDropZone } from "@graffiti/ui/PageDropZone";
 import { PhotoUploadOverlay } from "@graffiti/ui/PhotoUploadOverlay";
 import { ProgressLabel } from "@graffiti/ui/ProgressLabel";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { UploadButton } from "@graffiti/ui/UploadButton";
 import { UploadRing } from "@graffiti/ui/UploadRing";
-import { Button, Group, Stack, Text } from "@mantine/core";
+import { Button, Group, Stack, Switch, Text } from "@mantine/core";
 import {
   FileIcon,
   FileTextIcon,
@@ -178,6 +179,29 @@ function DropZoneDemo() {
   );
 }
 
+function PageDropDemo() {
+  const [dropped, setDropped] = useState<string | null>(null);
+  const [isShown, setIsShown] = useState(false);
+  return (
+    <Stack gap="sm">
+      <Text size="sm">
+        {dropped ?? "Drag a PDF over any part of this window, the sidebar included."}
+      </Text>
+      <Switch
+        label="Show it with 2 files over the window"
+        checked={isShown}
+        onChange={(event) => setIsShown(event.currentTarget.checked)}
+      />
+      <PageDropZone
+        accept="application/pdf"
+        refusedLabel="Only PDF files can be added here."
+        previewOver={isShown ? 2 : undefined}
+        onFiles={(files) => setDropped(files.map((file) => file.name).join(", "))}
+      />
+    </Stack>
+  );
+}
+
 const LEFT = [still("sent", 14.2 * MB)];
 const WAITING_IMAGE: FileUpload = {
   ...still("sending", 4 * MB),
@@ -318,6 +342,16 @@ export function Uploads() {
               Drop files here
             </FileDropZone>
           </Stack>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="PageDropZone"
+        from="@graffiti/ui/PageDropZone"
+        purpose="Takes files dropped anywhere in the window, for a page whose main action is an upload, like eSignature’s documents. The window gets an outline and a pill says what a drop will do, with the page still readable. A FileDropZone on the page keeps its own drops, and nothing is taken while a dialog is open."
+      >
+        <Variant label="Drop a PDF anywhere">
+          <PageDropDemo />
         </Variant>
       </Entry>
 

@@ -1,0 +1,59 @@
+@layer app {
+  .window {
+    position: relative;
+    height: 620px;
+    overflow: hidden;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-lg);
+    background: var(--mantine-color-body);
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding-inline: 16px;
+    border-bottom: 1px solid var(--mantine-color-default-border);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+  }
+
+  .columns {
+    display: flex;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .place {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: var(--mantine-radius-md);
+    font-size: var(--mantine-font-size-sm);
+  }
+
+  .place[data-active] {
+    background: var(--mantine-color-default-hover);
+    font-weight: 600;
+  }
+
+  .content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .sidebar {
+      display: block;
+      flex: none;
+      width: 180px;
+      height: 572px;
+      padding: 8px;
+      border-inline-end: 1px solid var(--mantine-color-default-border);
+    }
+  }
+}

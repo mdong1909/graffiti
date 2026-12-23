@@ -32,6 +32,9 @@ export const DocumentUploadButton = ({
     accept: ALLOWED_UPLOAD_MIME_TYPES,
     multiple: true,
     disabled,
+    // The page takes drops anywhere in the window (`EnvelopePageDropZone`), this button included.
+    noDrag: true,
+    preventDropOnDocument: false,
     onDrop: (acceptedFiles) => {
       if (acceptedFiles.length > 0 && onDrop) {
         void onDrop(acceptedFiles);

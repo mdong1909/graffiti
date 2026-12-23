@@ -1,0 +1,39 @@
+@layer app {
+  .outline {
+    --tone: var(--mantine-primary-color-filled);
+
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 24px;
+    border: 3px solid var(--tone);
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--tone) 8%, transparent);
+    pointer-events: none;
+  }
+
+  .outline[data-state="refused"] {
+    --tone: var(--mantine-color-red-8);
+  }
+
+  .outline[data-state="sending"] {
+    border-color: transparent;
+    background: none;
+  }
+
+  .pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border-radius: 999px;
+    background: var(--tone);
+    box-shadow: var(--mantine-shadow-lg);
+    color: var(--mantine-color-white);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+  }
+}

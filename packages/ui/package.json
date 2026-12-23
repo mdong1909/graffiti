@@ -176,6 +176,7 @@
     "./OverlaySection": "./src/OverlaySection.tsx",
     "./OverlaySections": "./src/OverlaySections.tsx",
     "./PageAccent": "./src/PageAccent.tsx",
+    "./PageDropZone": "./src/PageDropZone.tsx",
     "./PageFact": "./src/PageFact.tsx",
     "./PaneScroll": "./src/PaneScroll.tsx",
     "./people": "./src/people/react.ts",

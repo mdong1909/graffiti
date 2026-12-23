@@ -50,14 +50,11 @@ test("[DOCUMENT_FLOW]: should be able to upload a PDF document", async ({ page }
   // Upload document.
   const [fileChooser] = await Promise.all([
     page.waitForEvent("filechooser"),
-    page
-      .locator("input[type=file]")
-      .nth(1)
-      .evaluate((e) => {
-        if (e instanceof HTMLInputElement) {
-          e.click();
-        }
-      }),
+    page.getByTestId("document-upload-input").evaluate((e) => {
+      if (e instanceof HTMLInputElement) {
+        e.click();
+      }
+    }),
   ]);
 
   await fileChooser.setFiles(path.join(import.meta.dirname, "../../../../assets/example.pdf"));

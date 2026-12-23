@@ -73,10 +73,9 @@ export function FileDropZone({
       }
       const items = [...event.dataTransfer.items].filter((item) => item.kind === "file");
       const takes = items.every((item) => acceptsType(accept, item.type));
-      // Not preventing the default leaves the browser refusing the drop.
-      if (takes) {
-        event.preventDefault();
-      }
+      // Prevented even when refused, or the browser opens the dropped file in place of the page.
+      event.preventDefault();
+      event.dataTransfer.dropEffect = takes ? "copy" : "none";
       setDrag(takes ? "over" : "refused");
       setCount(items.length);
     },

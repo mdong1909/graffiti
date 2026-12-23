@@ -46,7 +46,7 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
     redirectPath: "/esignature",
   });
 
-  await page.locator("input[type=file]").nth(1).setInputFiles(EXAMPLE_PDF_PATH);
+  await page.getByTestId("document-upload-input").setInputFiles(EXAMPLE_PDF_PATH);
   await page.waitForURL(/\/esignature\/envelope_/);
 
   const envelopeId = assertFound(/envelope_[a-z0-9]+/.exec(page.url())?.[0], "envelope id");
@@ -143,7 +143,7 @@ test("[DOCUMENT_FLOW]: the sender can sign their own document right after sendin
     redirectPath: "/esignature",
   });
 
-  await page.locator("input[type=file]").nth(1).setInputFiles(EXAMPLE_PDF_PATH);
+  await page.getByTestId("document-upload-input").setInputFiles(EXAMPLE_PDF_PATH);
   await page.waitForURL(/\/esignature\/envelope_/);
 
   await clickAddMyselfButton(page);
