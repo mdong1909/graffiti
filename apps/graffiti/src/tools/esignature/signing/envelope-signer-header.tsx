@@ -16,7 +16,7 @@ import { formatFieldsRemaining } from "./signing-progress";
 import classes from "./envelope-signer-header.module.css";
 
 export const EnvelopeSignerHeader = () => {
-  const { envelope, recipientFieldsRemaining } = useRequiredEnvelopeSigningContext();
+  const { envelope, pendingRecipientFields } = useRequiredEnvelopeSigningContext();
 
   return (
     <nav className={clsx("embed--DocumentWidgetHeader", classes.header)}>
@@ -42,9 +42,7 @@ export const EnvelopeSignerHeader = () => {
 
       {/* Right side - Desktop content */}
       <div className={classes.desktopActions}>
-        <p className={classes.remaining}>
-          {formatFieldsRemaining(recipientFieldsRemaining.length)}
-        </p>
+        <p className={classes.remaining}>{formatFieldsRemaining(pendingRecipientFields.length)}</p>
 
         <EnvelopeSignerCompleteDialog />
       </div>

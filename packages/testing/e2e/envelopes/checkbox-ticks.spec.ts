@@ -98,7 +98,7 @@ const seedCheckboxDocument = async () => {
       fieldMeta: {
         type: "checkbox",
         direction: "vertical",
-        values: ["A", "B", "C"].map((value, index) => ({ id: index + 1, value, checked: false })),
+        values: ["A", "B", "C"].map((value, index) => ({ id: index + 1, value })),
       },
     })
     .where(eq(fieldsTable.id, field.id));
@@ -111,7 +111,7 @@ const seedCheckboxDocument = async () => {
 };
 
 const tick = async (page: Page, fieldId: string, index: number) => {
-  await clickKonvaFieldOption(page, 1, fieldId, { type: "checkbox", index });
+  await clickKonvaFieldOption(page, 1, fieldId, index);
 };
 
 const isTickShown = async (page: Page, index: number) =>

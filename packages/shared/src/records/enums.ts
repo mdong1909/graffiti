@@ -114,10 +114,7 @@ export const FieldType = {
   EMAIL: "EMAIL",
   DATE: "DATE",
   TEXT: "TEXT",
-  NUMBER: "NUMBER",
-  RADIO: "RADIO",
   CHECKBOX: "CHECKBOX",
-  DROPDOWN: "DROPDOWN",
 } as const;
 
 export type FieldType = (typeof FieldType)[keyof typeof FieldType];

@@ -19,7 +19,7 @@ export const EnvelopeSignerCompleteDialog = () => {
   const {
     envelope,
     setShowPendingFieldTooltip,
-    pendingRecipientSigningItems,
+    pendingRecipientFields,
     recipient,
     fullName,
     confirmation,
@@ -40,8 +40,7 @@ export const EnvelopeSignerCompleteDialog = () => {
   };
 
   const handleOnNextFieldClick = () => {
-    // A group is pointed out on its first field, which is where the pending tooltip sits.
-    const nextField = pendingRecipientSigningItems[0]?.primaryField;
+    const nextField = pendingRecipientFields[0]?.field;
 
     if (!nextField) {
       setShowPendingFieldTooltip(false);
@@ -113,7 +112,7 @@ export const EnvelopeSignerCompleteDialog = () => {
       isCodeRequired={derivedRecipientAccessAuth.includes("TWO_FACTOR_AUTH")}
       onSignatureComplete={handleOnCompleteClick}
       documentTitle={envelope.title}
-      isComplete={pendingRecipientSigningItems.length === 0}
+      isComplete={pendingRecipientFields.length === 0}
       fieldsValidated={handleOnNextFieldClick}
       recipient={recipient}
       buttonSize="xs"

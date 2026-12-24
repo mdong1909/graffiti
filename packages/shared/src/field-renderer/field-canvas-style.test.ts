@@ -130,10 +130,10 @@ describe("isDefaultFieldBackground", () => {
 describe("getFieldCanvasStyleCacheKey", () => {
   it("includes validation state", () => {
     expect(getFieldCanvasStyleCacheKey(createField({ isValidating: false }))).toBe(
-      "SIGNATURE:false:false:false",
+      "SIGNATURE:false:false",
     );
     expect(getFieldCanvasStyleCacheKey(createField({ isValidating: true }))).toBe(
-      "SIGNATURE:false:false:true",
+      "SIGNATURE:false:true",
     );
   });
 });

@@ -11,7 +11,7 @@ import { formatFieldsRemaining, SigningProgress } from "./signing-progress";
 import classes from "./document-signing-mobile-widget.module.css";
 
 export const DocumentSigningMobileWidget = () => {
-  const { recipientFieldsRemaining, requiredRecipientFields } = useRequiredEnvelopeSigningContext();
+  const { pendingRecipientFields, requiredRecipientFields } = useRequiredEnvelopeSigningContext();
 
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -37,9 +37,9 @@ export const DocumentSigningMobileWidget = () => {
                 </Text>
 
                 <Text c="dimmed" size="xs">
-                  {recipientFieldsRemaining.length === 0
+                  {pendingRecipientFields.length === 0
                     ? "Please complete the document once reviewed"
-                    : formatFieldsRemaining(recipientFieldsRemaining.length)}
+                    : formatFieldsRemaining(pendingRecipientFields.length)}
                 </Text>
               </Stack>
             </Group>
@@ -51,7 +51,7 @@ export const DocumentSigningMobileWidget = () => {
 
           <div className={classes.progress}>
             <SigningProgress
-              remaining={recipientFieldsRemaining.length}
+              remaining={pendingRecipientFields.length}
               required={requiredRecipientFields.length}
               hideCount
             />

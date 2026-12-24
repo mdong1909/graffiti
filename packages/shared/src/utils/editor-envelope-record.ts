@@ -54,8 +54,6 @@ const ZFieldRecordDataSchema = z.object({
   customText: z.string(),
   inserted: z.boolean(),
   fieldMeta: z.string(),
-  groupId: z.string().nullable(),
-  externalId: z.string().nullable(),
 });
 
 /**

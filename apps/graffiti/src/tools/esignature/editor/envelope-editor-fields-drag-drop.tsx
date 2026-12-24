@@ -9,10 +9,7 @@ import {
   AddressBookIcon,
   CalendarIcon,
   CheckSquareIcon,
-  DiscIcon,
   EnvelopeIcon,
-  HashIcon,
-  ListIcon,
   SignatureIcon,
   TextAlignLeftIcon,
   UserIcon,
@@ -71,24 +68,9 @@ export const fieldButtonList = [
     name: "Text",
   },
   {
-    type: FieldType.NUMBER,
-    icon: HashIcon,
-    name: "Number",
-  },
-  {
-    type: FieldType.RADIO,
-    icon: DiscIcon,
-    name: "Radio",
-  },
-  {
     type: FieldType.CHECKBOX,
     icon: CheckSquareIcon,
     name: "Checkbox",
-  },
-  {
-    type: FieldType.DROPDOWN,
-    icon: ListIcon,
-    name: "Dropdown",
   },
 ];
 

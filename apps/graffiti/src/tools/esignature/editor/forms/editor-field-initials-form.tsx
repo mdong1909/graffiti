@@ -1,7 +1,6 @@
 import {
   DEFAULT_FIELD_FONT_SIZE,
   DEFAULT_HANDWRITING_INITIALS_FONT_SIZE,
-  FIELD_DEFAULT_GENERIC_ALIGN,
   resolveFieldFontSize,
   ZInitialsFieldMeta,
 } from "@graffiti/shared/types/field-meta.ts";
@@ -12,16 +11,12 @@ import { useEffect, useEffectEvent } from "react";
 import { useForm, useWatch, Controller, FormProvider } from "react-hook-form";
 import type { z } from "zod";
 
-import {
-  EditorGenericFontSizeField,
-  EditorGenericTextAlignField,
-} from "./editor-field-generic-field-forms";
+import { EditorGenericFontSizeField } from "./editor-field-generic-field-forms";
 
 import classes from "./editor-form.module.css";
 
 const ZInitialsFieldFormSchema = ZInitialsFieldMeta.pick({
   fontSize: true,
-  textAlign: true,
   fontFamily: true,
 });
 
@@ -43,7 +38,6 @@ export const EditorFieldInitialsForm = ({
     mode: "onChange",
     defaultValues: {
       fontSize: resolveFieldFontSize(value),
-      textAlign: value.textAlign ?? FIELD_DEFAULT_GENERIC_ALIGN,
       fontFamily: value.fontFamily ?? "sans-serif",
     },
   });
@@ -112,8 +106,6 @@ export const EditorFieldInitialsForm = ({
               />
             )}
           />
-
-          <EditorGenericTextAlignField formControl={form.control} />
         </fieldset>
       </form>
     </FormProvider>

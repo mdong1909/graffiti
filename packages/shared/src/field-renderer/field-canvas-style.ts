@@ -13,7 +13,7 @@ export type FieldCanvasStyleCache = Map<string, FieldCanvasStyle | undefined>;
 export const createFieldCanvasStyleCache = (): FieldCanvasStyleCache => new Map();
 
 export const getFieldCanvasStyleCacheKey = (field: FieldToRender) =>
-  `${field.type}:${field.inserted}:${field.fieldMeta?.readOnly ?? false}:${field.isValidating ?? false}`;
+  `${field.type}:${field.inserted}:${field.isValidating ?? false}`;
 
 export const getPixelValue = (value: string) => {
   const parsedValue = Number.parseFloat(value);
@@ -81,7 +81,6 @@ const createFieldProbeElement = (field: FieldToRender): HTMLElement => {
   $probe.dataset.fieldType = field.type;
   $probe.dataset.inserted = field.inserted ? "true" : "false";
   $probe.dataset.validate = field.isValidating ? "true" : "false";
-  $probe.dataset.readonly = field.fieldMeta?.readOnly ? "true" : "false";
 
   Object.assign($probe.style, {
     position: "absolute",

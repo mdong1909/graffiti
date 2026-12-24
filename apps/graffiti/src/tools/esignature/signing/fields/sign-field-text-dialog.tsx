@@ -2,7 +2,7 @@ import type { TTextFieldMeta } from "@graffiti/shared/types/field-meta.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Fieldset, Stack, Text, Textarea } from "@mantine/core";
+import { Button, Fieldset, Stack, Textarea } from "@mantine/core";
 import { TextTIcon } from "@phosphor-icons/react";
 import { clsx } from "clsx";
 import { createCallable } from "react-call";
@@ -11,13 +11,7 @@ import { z } from "zod";
 
 import classes from "./sign-field-dialogs.module.css";
 
-const createSignFieldTextFormSchema = ({
-  isInserted,
-  characterLimit,
-}: {
-  isInserted: boolean;
-  characterLimit?: number;
-}) =>
+const createSignFieldTextFormSchema = ({ isInserted }: { isInserted: boolean }) =>
   z.object({
     text: z.string().superRefine((text, ctx) => {
       // Inserted text can be cleared, which removes it from the field.
@@ -25,18 +19,6 @@ const createSignFieldTextFormSchema = ({
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: "Text is required",
-        });
-
-        return;
-      }
-
-      if (characterLimit !== undefined && text.length > characterLimit) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message:
-            text.length - characterLimit === 1
-              ? `${text.length - characterLimit} character over the limit`
-              : `${text.length - characterLimit} characters over the limit`,
         });
       }
     }),
@@ -63,11 +45,8 @@ export const SignFieldTextDialog = createCallable<
 >(({ call, fieldMeta, insertedText }) => {
   const isInserted = insertedText !== undefined;
 
-  // A limit of 0 means the field has no limit.
-  const characterLimit = fieldMeta?.characterLimit || undefined;
-
   const form = useForm<TSignFieldTextFormSchema>({
-    resolver: zodResolver(createSignFieldTextFormSchema({ isInserted, characterLimit })),
+    resolver: zodResolver(createSignFieldTextFormSchema({ isInserted })),
     defaultValues: {
       text: insertedText ?? "",
     },
@@ -105,59 +84,38 @@ export const SignFieldTextDialog = createCallable<
             <Controller
               control={form.control}
               name="text"
-              render={({ field, fieldState }) => {
-                const isCounterVisible = characterLimit !== undefined && !fieldState.error;
+              render={({ field, fieldState }) => (
+                <Stack gap={6}>
+                  <Textarea
+                    id="custom-text"
+                    data-autofocus
+                    onFocus={(event) => {
+                      // Opening it selects the text already in the field, to type over.
+                      if (!fieldState.isTouched) {
+                        event.currentTarget.select();
+                      }
+                    }}
+                    minRows={3}
+                    placeholder={fieldMeta?.placeholder ?? "Enter your text here"}
+                    classNames={{ input: clsx(classes.field, classes.textArea) }}
+                    error={fieldState.error?.message}
+                    {...field}
+                  />
 
-                return (
-                  <Stack gap={6}>
-                    <Textarea
-                      id="custom-text"
-                      data-autofocus
-                      onFocus={(event) => {
-                        // Opening it selects the text already in the field, to type over.
-                        if (!fieldState.isTouched) {
-                          event.currentTarget.select();
-                        }
-                      }}
-                      minRows={3}
-                      placeholder={fieldMeta?.placeholder ?? "Enter your text here"}
-                      classNames={{ input: clsx(classes.field, classes.textArea) }}
-                      error={fieldState.error?.message}
-                      {...field}
-                    />
-
-                    {(isCounterVisible || isInserted) && (
-                      <div className={classes.meta}>
-                        {isCounterVisible &&
-                          (field.value.length <= characterLimit ? (
-                            <Text span c="dimmed" size="sm">
-                              {characterLimit - field.value.length === 1
-                                ? `${characterLimit - field.value.length} character remaining`
-                                : `${characterLimit - field.value.length} characters remaining`}
-                            </Text>
-                          ) : (
-                            <Text span c="red" size="sm">
-                              {field.value.length - characterLimit === 1
-                                ? `${field.value.length - characterLimit} character over the limit`
-                                : `${field.value.length - characterLimit} characters over the limit`}
-                            </Text>
-                          ))}
-
-                        {isInserted && (
-                          <Button
-                            type="button"
-                            variant="transparent"
-                            className={classes.remove}
-                            onClick={() => call.end({ action: "remove" })}
-                          >
-                            Remove
-                          </Button>
-                        )}
-                      </div>
-                    )}
-                  </Stack>
-                );
-              }}
+                  {isInserted && (
+                    <div className={classes.meta}>
+                      <Button
+                        type="button"
+                        variant="transparent"
+                        className={classes.remove}
+                        onClick={() => call.end({ action: "remove" })}
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  )}
+                </Stack>
+              )}
             />
           </Stack>
         </Fieldset>

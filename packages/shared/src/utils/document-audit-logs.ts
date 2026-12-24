@@ -195,7 +195,7 @@ export const diffContentChanges = (
 };
 
 // Numeric columns are strings.
-type DiffableField = Pick<Field, "page" | "groupId" | "externalId"> &
+type DiffableField = Pick<Field, "page"> &
   Record<"positionX" | "positionY" | "width" | "height", { toString: () => string }>;
 
 export const diffFieldChanges = (
@@ -238,22 +238,6 @@ export const diffFieldChanges = (
         width: Number(newField.width),
         height: Number(newField.height),
       },
-    });
-  }
-
-  if (oldField.groupId !== newField.groupId) {
-    diffs.push({
-      type: FIELD_DIFF_TYPE.GROUP_ID,
-      from: oldField.groupId,
-      to: newField.groupId,
-    });
-  }
-
-  if (oldField.externalId !== newField.externalId) {
-    diffs.push({
-      type: FIELD_DIFF_TYPE.EXTERNAL_ID,
-      from: oldField.externalId,
-      to: newField.externalId,
     });
   }
 

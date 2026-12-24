@@ -1,18 +1,14 @@
 import { z } from "zod";
 
-import { canFieldTypeBeGrouped } from "../constants/field-groups.ts";
 import { FieldType } from "../records/enums.ts";
 import { FieldSchema } from "../records/rows.ts";
 import {
   FIELD_SIGNATURE_META_DEFAULT_VALUES,
   ZCheckboxFieldMeta,
   ZDateFieldMeta,
-  ZDropdownFieldMeta,
   ZEmailFieldMeta,
   ZInitialsFieldMeta,
   ZNameFieldMeta,
-  ZNumberFieldMeta,
-  ZRadioFieldMeta,
   ZSignatureFieldMeta,
   ZTextFieldMeta,
 } from "./field-meta.ts";
@@ -43,48 +39,7 @@ export const ZFieldSchema = FieldSchema.pick({
   customText: true,
   inserted: true,
   fieldMeta: true,
-  groupId: true,
-  externalId: true,
 });
-
-export const FIELD_GROUP_ID_MAX_LENGTH = 255;
-export const FIELD_EXTERNAL_ID_MAX_LENGTH = 255;
-
-export const ZFieldGroupIdSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(FIELD_GROUP_ID_MAX_LENGTH)
-  .nullish()
-  .describe(
-    "An optional ID used to group fields together. Fields sharing a group ID act as a single logical field: they are inserted together and share validation rules. Every field in a group must belong to the same recipient and be of the same type.",
-  );
-
-export const ZFieldExternalIdSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(FIELD_EXTERNAL_ID_MAX_LENGTH)
-  .nullish()
-  .describe("An optional external identifier for the field. Not validated or used internally.");
-
-/**
- * Zod refinement which rejects a group ID on field types that cannot be grouped.
- *
- * Usage: `schema.superRefine(refineFieldGroupIdAllowedForType)`
- */
-export const refineFieldGroupIdAllowedForType = (
-  field: { type: FieldType; groupId?: string | null },
-  ctx: z.RefinementCtx,
-) => {
-  if (field.groupId && !canFieldTypeBeGrouped(field.type)) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ["groupId"],
-      message: `${field.type} fields cannot be grouped`,
-    });
-  }
-};
 
 export const ZFieldPageNumberSchema = z
   .number()
@@ -169,29 +124,10 @@ const ZFieldDateSchema = BaseFieldSchemaUsingNumbers.extend({
   fieldMeta: ZDateFieldMeta,
 });
 
-const ZFieldNumberSchema = BaseFieldSchemaUsingNumbers.extend({
-  type: z.literal(FieldType.NUMBER),
-  fieldMeta: ZNumberFieldMeta,
-});
-
-export type TFieldNumber = z.infer<typeof ZFieldNumberSchema>;
-
-const ZFieldRadioSchema = BaseFieldSchemaUsingNumbers.extend({
-  type: z.literal(FieldType.RADIO),
-  fieldMeta: ZRadioFieldMeta,
-});
-
 const ZFieldCheckboxSchema = BaseFieldSchemaUsingNumbers.extend({
   type: z.literal(FieldType.CHECKBOX),
   fieldMeta: ZCheckboxFieldMeta,
 });
-
-const ZFieldDropdownSchema = BaseFieldSchemaUsingNumbers.extend({
-  type: z.literal(FieldType.DROPDOWN),
-  fieldMeta: ZDropdownFieldMeta,
-});
-
-export type TFieldDropdown = z.infer<typeof ZFieldDropdownSchema>;
 
 /**
  * The full field schema which will enforce all types and meta fields.
@@ -203,8 +139,5 @@ export const ZFullFieldSchema = z.discriminatedUnion("type", [
   ZFieldNameSchema,
   ZFieldEmailSchema,
   ZFieldDateSchema,
-  ZFieldNumberSchema,
-  ZFieldRadioSchema,
   ZFieldCheckboxSchema,
-  ZFieldDropdownSchema,
 ]);

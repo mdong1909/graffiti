@@ -12,10 +12,6 @@ import {
   diffFieldChanges,
 } from "@graffiti/shared/utils/document-audit-logs.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
-import {
-  assertFieldGroupAllowedForType,
-  assertFieldGroupsValid,
-} from "@graffiti/shared/utils/field-groups.ts";
 import { assertFieldIdsUnique } from "@graffiti/shared/utils/fields.ts";
 import { canRecipientHaveFields } from "@graffiti/shared/utils/recipients.ts";
 import { and, eq, inArray } from "drizzle-orm";
@@ -124,34 +120,6 @@ export const setFieldsForDocument = async ({
         });
       }
 
-      // An omitted value keeps the stored one, an explicit null clears it.
-      const groupId = field.groupId === undefined ? (existing?.groupId ?? null) : field.groupId;
-      const externalId =
-        field.externalId === undefined ? (existing?.externalId ?? null) : field.externalId;
-
-      assertFieldGroupAllowedForType(field.type, groupId);
-
-      // The type of a grouped field can never be changed since it would desync the group.
-      if (existing && existing.type !== field.type && (existing.groupId || groupId)) {
-        throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: `Cannot change the type of field ${existing.id} because it belongs to a group`,
-        });
-      }
-
-      // An update never moves a field to another recipient or envelope item, so the stored
-      // ones stay. Groups are validated with the values from this payload, which would then
-      // pass for a group which does not match what is stored.
-      const isMovingExistingField =
-        existing !== undefined &&
-        (existing.recipientId !== field.recipientId ||
-          existing.envelopeItemId !== field.envelopeItemId);
-
-      if (isMovingExistingField && (existing.groupId || groupId)) {
-        throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: `Cannot change the recipient or envelope item of field ${existing.id} because it belongs to a group`,
-        });
-      }
-
       const parsedFieldMeta = field.fieldMeta
         ? ZFieldMetaSchema.parse(field.fieldMeta)
         : FIELD_META_DEFAULT_VALUES[field.type];
@@ -160,14 +128,11 @@ export const setFieldsForDocument = async ({
         assertFieldMetaValid({
           type: field.type,
           fieldMeta: field.fieldMeta,
-          groupId,
         });
       }
 
       return {
         ...field,
-        groupId,
-        externalId,
         _parsedFieldMeta: parsedFieldMeta,
         _persisted: existing,
         _recipient: recipient,
@@ -177,17 +142,6 @@ export const setFieldsForDocument = async ({
     await assertNewFieldIdsFree(
       tx,
       linkedFields.flatMap((field) => (!field._persisted && field.id ? [field.id] : [])),
-    );
-
-    // Since this is a full replace, the payload represents the final state of every field.
-    assertFieldGroupsValid(
-      linkedFields.map((field) => ({
-        id: field.id,
-        type: field.type,
-        recipientId: field.recipientId,
-        groupId: field.groupId,
-        fieldMeta: field._parsedFieldMeta,
-      })),
     );
 
     const persistedFields = await Promise.all(
@@ -203,8 +157,6 @@ export const setFieldsForDocument = async ({
           width: String(field.pageWidth),
           height: String(field.pageHeight),
           fieldMeta: parsedFieldMeta,
-          groupId: field.groupId,
-          externalId: field.externalId,
         };
 
         // An existing field is only updated while it stays on the same envelope item, otherwise
@@ -372,12 +324,4 @@ type FieldData = {
   pageWidth: number;
   pageHeight: number;
   fieldMeta?: FieldMeta;
-  /**
-   * Omitted keeps the existing value, null clears it.
-   */
-  groupId?: string | null;
-  /**
-   * Omitted keeps the existing value, null clears it.
-   */
-  externalId?: string | null;
 };

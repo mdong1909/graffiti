@@ -102,7 +102,7 @@ type CalculateMultiItemPositionOptions = {
   itemIndex: number;
 
   /**
-   * The size of the item input, example checkbox box, radio button, etc.
+   * The size of the item input, such as the checkbox box.
    */
   itemSize: number;
 
@@ -120,12 +120,10 @@ type CalculateMultiItemPositionOptions = {
    * The direction of the items.
    */
   direction: "horizontal" | "vertical";
-
-  type: "checkbox" | "radio";
 };
 
 /**
- * Calculate the position of a field item such as Checkbox, Radio.
+ * Calculate the position of one option of a checkbox field.
  */
 export const calculateMultiItemPosition = (options: CalculateMultiItemPositionOptions) => {
   const {
@@ -137,7 +135,6 @@ export const calculateMultiItemPosition = (options: CalculateMultiItemPositionOp
     spacingBetweenItemAndText,
     fieldPadding,
     direction,
-    type,
   } = options;
 
   const innerFieldHeight = fieldHeight - fieldPadding * 2;
@@ -152,14 +149,8 @@ export const calculateMultiItemPosition = (options: CalculateMultiItemPositionOp
     const y = innerFieldY;
     const x = itemIndex * itemWidth + innerFieldX;
 
-    let itemInputY = y + itemHeight / 2 - itemSize / 2;
-    let itemInputX = x;
-
-    // We need a little different logic to center the radio circle icon.
-    if (type === "radio") {
-      itemInputX = x + itemSize / 2;
-      itemInputY = y + itemHeight / 2;
-    }
+    const itemInputY = y + itemHeight / 2 - itemSize / 2;
+    const itemInputX = x;
 
     const textX = x + itemSize + spacingBetweenItemAndText;
     const textY = y;
@@ -182,14 +173,8 @@ export const calculateMultiItemPosition = (options: CalculateMultiItemPositionOp
 
   const y = itemIndex * itemHeight + innerFieldY;
 
-  let itemInputY = y + itemHeight / 2 - itemSize / 2;
-  let itemInputX = innerFieldX;
-
-  // We need a little different logic to center the radio circle icon.
-  if (type === "radio") {
-    itemInputX = innerFieldX + itemSize / 2;
-    itemInputY = y + itemHeight / 2;
-  }
+  const itemInputY = y + itemHeight / 2 - itemSize / 2;
+  const itemInputX = innerFieldX;
 
   const textX = innerFieldX + itemSize + spacingBetweenItemAndText;
   const textY = y;

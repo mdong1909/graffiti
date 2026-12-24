@@ -19,8 +19,6 @@ type FieldDraft = {
   type: FieldType;
   positionY: number;
   fieldMeta?: unknown;
-  groupId?: string | null;
-  externalId?: string | null;
 };
 
 export type FieldInput = FieldDraft & {
@@ -146,8 +144,6 @@ export const toFieldInput = (field: Field): FieldInput => ({
   width: Number(field.width),
   height: Number(field.height),
   fieldMeta: field.fieldMeta ?? undefined,
-  groupId: field.groupId,
-  externalId: field.externalId,
 });
 
 /** Saves the document's whole list of fields, as its owner unless `userId` says otherwise. */
@@ -174,13 +170,13 @@ export const findFields = async (envelopeId: string) =>
     orderBy: asc(fields.id),
   });
 
-export const fieldNamed = <T extends { externalId: string | null }>(
+export const fieldLabelled = <T extends Pick<Field, "fieldMeta">>(
   storedFields: Array<T>,
-  externalId: string,
+  label: string,
 ) =>
   assertFound(
-    storedFields.find((field) => field.externalId === externalId),
-    `field ${externalId}`,
+    storedFields.find((field) => field.fieldMeta?.label === label),
+    `field ${label}`,
   );
 
 export const sendEditorDocument = async ({ owner, team, envelopeId }: EditorDocument) =>

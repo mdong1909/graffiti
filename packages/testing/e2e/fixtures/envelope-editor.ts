@@ -6,7 +6,6 @@ import { assertFound } from "@db/seed/utils";
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import type Konva from "konva";
 
 import { apiSignin } from "./authentication";
 
@@ -497,14 +496,11 @@ export type TEnvelopeEditorFieldButtonName =
   | "Initials"
   | "Date"
   | "Text"
-  | "Number"
-  | "Radio"
-  | "Checkbox"
-  | "Dropdown";
+  | "Checkbox";
 
 export type TCanvasPosition = { x: number; y: number };
 
-export const getFieldsCanvas = (root: Page) => root.locator(".konva-container canvas").first();
+const getFieldsCanvas = (root: Page) => root.locator(".konva-container canvas").first();
 
 /**
  * Place a field on the first page of the PDF by selecting it from the palette and
@@ -521,140 +517,3 @@ export const placeFieldOnCanvas = async (
   await expect(canvas).toBeVisible();
   await canvas.click({ position });
 };
-
-/**
- * Select an existing field on the canvas, which opens its settings in the sidebar.
- */
-export const selectFieldOnCanvas = async (root: Page, position: TCanvasPosition) => {
-  const canvas = getFieldsCanvas(root);
-  await expect(canvas).toBeVisible();
-
-  // A click soon after a field is placed can be dropped, leaving the new field selected, so
-  // the next steps would edit the wrong field. Click until the field under the pointer is the
-  // selected one. Use force:true to bypass any floating action toolbar buttons that may
-  // intercept clicks.
-  await expect(async () => {
-    await canvas.click({ position, force: true });
-
-    expect(await isFieldSelectedAt(canvas, position)).toBe(true);
-  }).toPass({ timeout: 10_000 });
-};
-
-const isFieldSelectedAt = async (canvas: Locator, position: TCanvasPosition) =>
-  await canvas.evaluate((canvasElement, { x, y }) => {
-    const konva = (window as unknown as { Konva: typeof Konva }).Konva;
-    const stage = konva.stages.find((stage) => stage.container().contains(canvasElement));
-    const transformer = stage?.findOne<Konva.Transformer>("Transformer");
-
-    return (transformer?.nodes() ?? []).some((node) => {
-      const rect = node.getClientRect({ skipStroke: true });
-
-      return x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height;
-    });
-  }, position);
-
-export const getFieldActionToolbarButton = (
-  root: Page,
-  action:
-    | "Change Recipient"
-    | "Change Field Type"
-    | "Duplicate"
-    | "Duplicate on all pages"
-    | "Remove",
-) => root.locator(`button[title="${action}"]`);
-
-export const changeSelectedFieldType = async (
-  root: Page,
-  newTypeLabel: TEnvelopeEditorFieldButtonName,
-) => {
-  await getFieldActionToolbarButton(root, "Change Field Type").click();
-
-  const option = root.getByRole("option", { name: newTypeLabel, exact: true });
-  await expect(option).toBeVisible();
-  await option.click();
-
-  await expect(root.getByRole("dialog")).toHaveCount(0);
-};
-
-// ---------------------------------------------------------------------------
-// Field settings sidebar helpers
-// ---------------------------------------------------------------------------
-
-const getFieldSettingsAdvancedTrigger = (root: Page) =>
-  root.getByTestId("field-form-advanced-trigger");
-
-export const getFieldSettingsGroupIdInput = (root: Page) => root.getByTestId("field-form-groupId");
-
-export const getFieldSettingsExternalIdInput = (root: Page) =>
-  root.getByTestId("field-form-externalId");
-
-export const getFieldSettingsHideLabelCheckbox = (root: Page) =>
-  root.getByTestId("field-form-hideLabel");
-
-/**
- * Expands the advanced section of the selected field's settings if it is collapsed.
- */
-export const openFieldSettingsAdvancedSection = async (root: Page) => {
-  const trigger = getFieldSettingsAdvancedTrigger(root);
-  await expect(trigger).toBeVisible();
-
-  const isOpen = (await trigger.getAttribute("aria-expanded")) === "true";
-
-  if (!isOpen) {
-    await trigger.click();
-  }
-
-  await expect(getFieldSettingsExternalIdInput(root)).toBeVisible();
-};
-
-export const setFieldSettingsExternalId = async (root: Page, externalId: string) => {
-  await openFieldSettingsAdvancedSection(root);
-  await getFieldSettingsExternalIdInput(root).fill(externalId);
-};
-
-/**
- * Types a group ID into the selected field's group input and commits it by pressing enter.
- * Pass an empty string to remove the field from its group.
- */
-export const setFieldSettingsGroupId = async (root: Page, groupId: string) => {
-  await openFieldSettingsAdvancedSection(root);
-
-  const input = getFieldSettingsGroupIdInput(root);
-  await input.fill(groupId);
-  await input.press("Enter");
-};
-
-/**
- * Creates a new group for the selected field via the "Create Group" suggestion and
- * returns the generated group ID.
- */
-export const createFieldSettingsGroup = async (root: Page): Promise<string> => {
-  await openFieldSettingsAdvancedSection(root);
-
-  const input = getFieldSettingsGroupIdInput(root);
-  await input.click();
-
-  await root.getByRole("option", { name: "Create Group" }).click();
-
-  await expect(input).toHaveValue(/^grp_[a-z]{6}$/);
-
-  return await input.inputValue();
-};
-
-/**
- * Selects an existing group for the selected field from the autocomplete suggestions.
- */
-export const selectFieldSettingsGroupSuggestion = async (root: Page, groupId: string) => {
-  await openFieldSettingsAdvancedSection(root);
-
-  // Typing filters the suggestions and always opens the list.
-  const input = getFieldSettingsGroupIdInput(root);
-  await input.click();
-  await input.fill(groupId);
-
-  await root.getByRole("option", { name: groupId }).click();
-
-  await expect(input).toHaveValue(groupId);
-};
-
-export const getFieldSettingsGroupSuggestions = (root: Page) => root.getByRole("option");

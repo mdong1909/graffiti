@@ -5,10 +5,7 @@ import { ZFieldMetaSchema } from "../types/field-meta.ts";
 // Currently it seems that the majority of fields have advanced fields for font reasons.
 // This array should only contain fields that have an optional setting in the fieldMeta.
 const ADVANCED_FIELD_TYPES_WITH_OPTIONAL_SETTING: ReadonlySet<FieldType> = new Set([
-  FieldType.NUMBER,
   FieldType.TEXT,
-  FieldType.DROPDOWN,
-  FieldType.RADIO,
   FieldType.CHECKBOX,
 ]);
 

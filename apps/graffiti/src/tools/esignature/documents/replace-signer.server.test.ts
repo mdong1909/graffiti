@@ -38,7 +38,7 @@ import { rejectDocumentWithToken } from "../signing/reject-document-with-token.s
 import type { SigningViewer } from "../signing/signer-account.server";
 import {
   assertAccepted,
-  fieldNamed,
+  fieldLabelled,
   findFields,
   seedEditorDocument,
   sendEditorDocument,
@@ -66,9 +66,9 @@ const METADATA = { requestMetadata: {}, source: "app", auth: "session" } as cons
 const note = (name: string, positionY: number) => ({
   type: FieldType.TEXT,
   positionY,
-  externalId: name,
   fieldMeta: {
     type: "text",
+    label: name,
   },
 });
 
@@ -303,10 +303,14 @@ describe("envelope.replaceSigner", () => {
     await signField(current.token, signature.id, { type: FieldType.SIGNATURE, value: "New" });
 
     for (const name of ["note", "kept"]) {
-      await signField(current.token, fieldNamed(await findFields(contract.envelopeId), name).id, {
-        type: FieldType.TEXT,
-        value: "Mine",
-      });
+      await signField(
+        current.token,
+        fieldLabelled(await findFields(contract.envelopeId), name).id,
+        {
+          type: FieldType.TEXT,
+          value: "Mine",
+        },
+      );
     }
 
     await completeDocumentWithToken({
@@ -379,7 +383,7 @@ describe("envelope.replaceSigner", () => {
     const contract = await seedContract();
     const [previous] = await findRecipients(contract);
     const stored = await findFields(contract.envelopeId);
-    const ownNote = fieldNamed(stored, "note");
+    const ownNote = fieldLabelled(stored, "note");
     const signature = assertFound(
       stored.find((field) => field.recipientId === previous.id && field.type === "SIGNATURE"),
       "signature field",
@@ -396,7 +400,7 @@ describe("envelope.replaceSigner", () => {
     expect(after.map(({ id, recipientId }) => ({ id, recipientId }))).toEqual(
       stored.map(({ id, recipientId }) => ({ id, recipientId })),
     );
-    expect(fieldNamed(after, "note")).toMatchObject({ inserted: false, customText: "" });
+    expect(fieldLabelled(after, "note")).toMatchObject({ inserted: false, customText: "" });
     expect(after.find(({ id }) => id === signature.id)).toMatchObject({ inserted: false });
     expect(await db.$count(signatures, eq(signatures.recipientId, previous.id))).toBe(0);
   });

@@ -24,7 +24,6 @@ import type { TDistributeEnvelopeMeta } from "@graffiti/shared/types/envelope/up
 import { expect, request as playwrightRequest } from "@playwright/test";
 import type { APIRequestContext, APIResponse } from "@playwright/test";
 
-import { FIELD_GROUPS_TEST_FIELDS } from "../../constants/field-groups-pdf";
 import { getAppUrl } from "./app-url";
 import { WEBAPP_ORIGIN_HEADERS } from "./authentication";
 import type { FateResult } from "./fate";
@@ -40,9 +39,6 @@ const WEBAPP_BASE_URL = getAppUrl();
 
 export const examplePdfBuffer = fs.readFileSync(
   path.join(import.meta.dirname, "../../../../assets/example.pdf"),
-);
-const fieldGroupsPdfBuffer = fs.readFileSync(
-  path.join(import.meta.dirname, "../../../../assets/field-groups.pdf"),
 );
 
 // ---------------------------------------------------------------------------
@@ -68,7 +64,7 @@ export type TDistributeEnvelopeResponse = {
   }>;
 };
 
-export type ApiRecipient = {
+type ApiRecipient = {
   email: string;
   name?: string;
   role?: "SIGNER" | "CC";
@@ -76,7 +72,7 @@ export type ApiRecipient = {
   accessAuth?: Array<string>;
 };
 
-export type ApiField = {
+type ApiField = {
   recipientId: number;
   envelopeItemId?: string;
   type: string;
@@ -86,8 +82,6 @@ export type ApiField = {
   width?: number;
   height?: number;
   fieldMeta?: Record<string, unknown>;
-  groupId?: string;
-  externalId?: string;
 };
 
 export type ApiSeedContext = {
@@ -114,8 +108,6 @@ export type ApiSeedEnvelopeOptions = {
         width?: number;
         height?: number;
         fieldMeta?: Record<string, unknown>;
-        groupId?: string;
-        externalId?: string;
       }>;
     }
   >;
@@ -258,14 +250,6 @@ export const apiCreateEnvelope = async (
 
           if (f.fieldMeta !== undefined) {
             fieldPayload.fieldMeta = f.fieldMeta;
-          }
-
-          if (f.groupId !== undefined) {
-            fieldPayload.groupId = f.groupId;
-          }
-
-          if (f.externalId !== undefined) {
-            fieldPayload.externalId = f.externalId;
           }
 
           return fieldPayload;
@@ -436,8 +420,6 @@ const apiSetFieldsRaw = async (
     width: Number(f.width),
     height: Number(f.height),
     fieldMeta: f.fieldMeta ?? undefined,
-    groupId: f.groupId ?? undefined,
-    externalId: f.externalId ?? undefined,
   }));
 
   return await fateSetFields(api, {
@@ -468,8 +450,6 @@ export const apiCreateFields = async (
       width: f.width ?? 15,
       height: f.height ?? 5,
       fieldMeta: f.fieldMeta,
-      groupId: f.groupId,
-      externalId: f.externalId,
     })),
   ]);
 
@@ -556,8 +536,6 @@ export type ApiSeedDocumentOptions = {
       width?: number;
       height?: number;
       fieldMeta?: Record<string, unknown>;
-      groupId?: string;
-      externalId?: string;
     }>
   >;
   /** Global access auth requirements. */
@@ -760,44 +738,4 @@ export const apiSeedPendingDocument = async (
     user: ctx.user,
     team: ctx.team,
   };
-};
-
-/**
- * Seed a pending document using `assets/field-groups.pdf` with every grouped field
- * defined in `constants/field-groups-pdf.ts` attached to a single signer.
- *
- * @example
- * ```ts
- * const { envelope, distributeResult } = await apiSeedFieldGroupsDocument();
- * const textA = findFieldGroupTestField(envelope.fields, FIELD_GROUP_EXTERNAL_IDS.textA);
- * ```
- */
-export const apiSeedFieldGroupsDocument = async (
-  options: { recipient?: ApiRecipient; context?: ApiSeedContext } = {},
-): Promise<ApiSeedResult & { distributeResult: TDistributeEnvelopeResponse }> => {
-  const recipient = options.recipient ?? {
-    email: `field-groups-signer-${Date.now()}@test.graffiti.test`,
-    name: "Field Groups Signer",
-    role: "SIGNER" as const,
-  };
-
-  return await apiSeedPendingDocument({
-    context: options.context,
-    title: "[TEST] Field groups",
-    pdfFile: { name: "field-groups.pdf", data: fieldGroupsPdfBuffer },
-    recipients: [recipient],
-    fieldsPerRecipient: [
-      FIELD_GROUPS_TEST_FIELDS.map((field) => ({
-        type: field.type,
-        page: field.page,
-        positionX: field.positionX,
-        positionY: field.positionY,
-        width: field.width,
-        height: field.height,
-        fieldMeta: field.fieldMeta,
-        groupId: field.groupId ?? undefined,
-        externalId: field.externalId,
-      })),
-    ],
-  });
 };

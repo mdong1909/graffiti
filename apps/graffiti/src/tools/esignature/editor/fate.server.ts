@@ -22,8 +22,6 @@ export type FieldRecord = {
   customText: string;
   inserted: boolean;
   fieldMeta: string;
-  groupId: string | null;
-  externalId: string | null;
 };
 
 export const fieldDataView = dataView<FieldRecord>("Field")({
@@ -40,8 +38,6 @@ export const fieldDataView = dataView<FieldRecord>("Field")({
   customText: true,
   inserted: true,
   fieldMeta: true,
-  groupId: true,
-  externalId: true,
 });
 
 export type Field = Entity<typeof fieldDataView, "Field">;
@@ -116,8 +112,6 @@ export const toFieldRecord = (field: {
   customText: string;
   inserted: boolean;
   fieldMeta: unknown;
-  groupId: string | null;
-  externalId: string | null;
 }): FieldRecord => ({
   id: field.id,
   envelopeId: field.envelopeId,
@@ -132,8 +126,6 @@ export const toFieldRecord = (field: {
   customText: field.customText,
   inserted: field.inserted,
   fieldMeta: JSON.stringify(field.fieldMeta ?? null),
-  groupId: field.groupId,
-  externalId: field.externalId,
 });
 
 export const toEnvelopeContentRecord = (content: {

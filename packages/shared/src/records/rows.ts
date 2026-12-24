@@ -162,8 +162,6 @@ export const RecipientSchema = z.object({
 
 export const FieldSchema = z.object({
   id: z.string(),
-  externalId: z.string().max(255).nullable(),
-  groupId: z.string().max(255).nullable(),
   envelopeId: z.string(),
   envelopeItemId: z.string(),
   recipientId: zPostgresInteger(),

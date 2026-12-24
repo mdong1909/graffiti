@@ -7,13 +7,10 @@ import { ZDocumentFormValuesSchema } from "../document-form-values.ts";
 import { ZDocumentMetaCreateSchema } from "../document-meta.ts";
 import { ZEnvelopeFieldAndMetaSchema } from "../field-meta.ts";
 import {
-  refineFieldGroupIdAllowedForType,
   ZClampedFieldHeightSchema,
   ZClampedFieldPositionXSchema,
   ZClampedFieldPositionYSchema,
   ZClampedFieldWidthSchema,
-  ZFieldExternalIdSchema,
-  ZFieldGroupIdSchema,
   ZFieldPageNumberSchema,
 } from "../field.ts";
 import { ZRecipientEmailSchema, ZRecipientSigningOrderSchema } from "../recipient.ts";
@@ -54,11 +51,8 @@ export const ZCreateEnvelopePayloadSchema = z.object({
             positionY: ZClampedFieldPositionYSchema,
             width: ZClampedFieldWidthSchema,
             height: ZClampedFieldHeightSchema,
-            groupId: ZFieldGroupIdSchema,
-            externalId: ZFieldExternalIdSchema,
           }),
         )
-          .superRefine(refineFieldGroupIdAllowedForType)
           .array()
           .optional(),
       }),
@@ -67,5 +61,5 @@ export const ZCreateEnvelopePayloadSchema = z.object({
   meta: ZDocumentMetaCreateSchema.optional(),
 });
 
-// What a caller sends, before the schema fills in defaults such as a field's `overflow`.
+// What a caller sends, before the schema fills in defaults such as a checkbox's `direction`.
 export type TCreateEnvelopePayload = z.input<typeof ZCreateEnvelopePayloadSchema>;

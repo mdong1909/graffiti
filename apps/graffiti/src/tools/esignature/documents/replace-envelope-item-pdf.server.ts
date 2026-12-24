@@ -20,7 +20,6 @@ import {
 } from "../../../../db/schema/index";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
 import { addUploadedVersion, deleteUnusedObjects, storeUpload } from "../../files/add-file.server";
-import { reconcileEnvelopeFieldGroups } from "../editor/reconcile-envelope-field-groups.server";
 import { lockDraftEnvelope } from "./lock-draft-envelope.server";
 import { discardWorkingCopies } from "./working-copies.server";
 
@@ -145,9 +144,6 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
 
     if (deletedFields.length > 0) {
       didFieldsChange = true;
-
-      // Losing those fields can leave the rest of a group with a rule it can no longer satisfy.
-      await reconcileEnvelopeFieldGroups({ envelopeId: envelope.id, tx });
     }
 
     const itemContents = await tx.query.envelopeContents.findMany({

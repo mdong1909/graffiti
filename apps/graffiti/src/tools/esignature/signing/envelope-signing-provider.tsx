@@ -7,12 +7,9 @@ import type {
   TSignEnvelopeFieldResponse,
   TSignEnvelopeFieldValue,
 } from "@graffiti/shared/types/signing/sign-envelope-field.ts";
-import {
-  getSigningItemPendingFields,
-  getSigningItems,
-  isSigningItemPending,
-} from "@graffiti/shared/utils/signing-items.ts";
-import type { SigningItem } from "@graffiti/shared/utils/signing-items.ts";
+import { isRequiredField } from "@graffiti/shared/utils/advanced-fields-helpers.ts";
+import { getPendingFields } from "@graffiti/shared/utils/signing-items.ts";
+import type { PendingField } from "@graffiti/shared/utils/signing-items.ts";
 import { DateTime } from "luxon";
 import { createContext, useContext, useMemo, useRef, useState } from "react";
 
@@ -44,24 +41,13 @@ type EnvelopeSigningContextValue = {
   recipientFields: Array<Field>;
 
   /**
-   * Every signing item for the recipient, where fields in a group form a single item.
+   * Fields which still require action before the recipient can complete, in document order.
    */
-  recipientSigningItems: Array<SigningItem>;
+  pendingRecipientFields: Array<PendingField>;
 
   /**
-   * Signing items which still require action before the recipient can complete, sorted
-   * by document order.
-   */
-  pendingRecipientSigningItems: Array<SigningItem>;
-
-  /**
-   * Every field the recipient still has to fill in, with each field in a group counted.
-   */
-  recipientFieldsRemaining: Array<Field>;
-
-  /**
-   * Every field which counts towards the recipient's progress: the fields of required
-   * items, plus optional items which have been filled in but break their rule.
+   * Every field which counts towards the recipient's progress: the required ones, plus
+   * optional ones which have been filled in but break their rule.
    */
   requiredRecipientFields: Array<Field>;
   otherRecipientCompletedFields: Array<
@@ -71,20 +57,15 @@ type EnvelopeSigningContextValue = {
   >;
 
   /**
-   * Signs a field. The rest of its group is updated with it, so every affected field is
-   * returned.
+   * Signs a field.
    *
    * Pass a function for a value worked out from what the field holds now. It is called once the
    * saves before this one are done, so a quick second click builds on the first.
    */
-  signField: (
-    _fieldId: string,
-    _value: TSignEnvelopeFieldValue | GetFieldValue,
-  ) => Promise<Array<Pick<Field, "id" | "type" | "inserted" | "customText">>>;
+  signField: (_fieldId: string, _value: TSignEnvelopeFieldValue | GetFieldValue) => Promise<void>;
 
   /**
-   * IDs of every field currently being signed, including the other fields of any group
-   * the signed fields belong to, since the whole group is updated together.
+   * IDs of every field currently being signed.
    */
   signingFieldIds: Set<string>;
 
@@ -135,9 +116,7 @@ const prefillDateFields = (data: EnvelopeForSigningResponse): EnvelopeForSigning
     .setZone(timezone ?? DEFAULT_DOCUMENT_TIME_ZONE)
     .toFormat(dateFormat ?? DEFAULT_DOCUMENT_DATE_FORMAT);
 
-  const prefillField = <
-    T extends { type: FieldType; inserted: boolean; customText: string; fieldMeta: unknown },
-  >(
+  const prefillField = <T extends { type: FieldType; inserted: boolean; customText: string }>(
     field: T,
   ): T => {
     if (field.type !== FieldType.DATE || field.inserted) {
@@ -148,10 +127,6 @@ const prefillDateFields = (data: EnvelopeForSigningResponse): EnvelopeForSigning
       ...field,
       customText: formattedDate,
       inserted: true,
-      fieldMeta: {
-        ...(typeof field.fieldMeta === "object" ? field.fieldMeta : null),
-        readOnly: true,
-      },
     };
   };
 
@@ -193,16 +168,11 @@ export const EnvelopeSigningProvider = ({
   const [showPendingFieldTooltip, setShowPendingFieldTooltip] = useState(false);
 
   /**
-   * Replace the provided fields in the local envelope data.
+   * Replace the provided field in the local envelope data.
    */
-  const setSignedFields = (signedFields: TSignEnvelopeFieldResponse["signedFields"]) => {
-    const signedFieldsById = new Map(signedFields.map((field) => [field.id, field]));
-
-    const replaceField = <T extends { id: string }>(field: T): T => {
-      const signedField = signedFieldsById.get(field.id);
-
-      return signedField ? { ...field, ...signedField } : field;
-    };
+  const setSignedField = (signedField: TSignEnvelopeFieldResponse["signedField"]) => {
+    const replaceField = <T extends { id: string }>(field: T): T =>
+      field.id === signedField.id ? { ...field, ...signedField } : field;
 
     const previous = latestEnvelopeData.current;
 
@@ -231,32 +201,19 @@ export const EnvelopeSigningProvider = ({
       null,
   );
 
-  /**
-   * Every signing item for the actual recipient, sorted by document order.
-   */
-  const recipientSigningItems = useMemo(
-    () => getSigningItems(envelopeData.recipient.fields, envelope.envelopeItems),
+  const pendingRecipientFields = useMemo(
+    () => getPendingFields(envelopeData.recipient.fields, envelope.envelopeItems),
     [envelopeData.recipient.fields, envelope.envelopeItems],
   );
 
-  const pendingRecipientSigningItems = useMemo(
-    () => recipientSigningItems.filter(isSigningItemPending),
-    [recipientSigningItems],
-  );
+  // Pending optional fields are included so the remaining count can never exceed the total.
+  const requiredRecipientFields = useMemo(() => {
+    const pendingFieldIds = new Set(pendingRecipientFields.map(({ field }) => field.id));
 
-  const recipientFieldsRemaining = useMemo(
-    () => pendingRecipientSigningItems.flatMap(getSigningItemPendingFields),
-    [pendingRecipientSigningItems],
-  );
-
-  // Pending optional items are included so the remaining count can never exceed the total.
-  const requiredRecipientFields = useMemo(
-    () =>
-      recipientSigningItems
-        .filter((item) => item.isRequired || isSigningItemPending(item))
-        .flatMap((item) => item.fields),
-    [recipientSigningItems],
-  );
+    return envelopeData.recipient.fields.filter(
+      (field) => isRequiredField(field) || pendingFieldIds.has(field.id),
+    );
+  }, [envelopeData.recipient.fields, pendingRecipientFields]);
 
   /**
    * All the fields for the actual recipient.
@@ -284,35 +241,24 @@ export const EnvelopeSigningProvider = ({
     .filter((field) => field.inserted);
 
   // One entry for each save, so a field stays marked until the last of its saves is done.
-  const [fieldIdsBySave, setFieldIdsBySave] = useState<Array<Array<string>>>([]);
+  const [savingFieldIds, setSavingFieldIds] = useState<Array<string>>([]);
 
-  const signingFieldIds = useMemo(() => new Set(fieldIdsBySave.flat()), [fieldIdsBySave]);
+  const signingFieldIds = useMemo(() => new Set(savingFieldIds), [savingFieldIds]);
 
   const signField = async (fieldId: string, value: TSignEnvelopeFieldValue | GetFieldValue) => {
-    const allFields = envelope.recipients.flatMap((currentRecipient) => currentRecipient.fields);
-    const groupId = allFields.find((field) => field.id === fieldId)?.groupId;
-
-    const affectedFieldIds = groupId
-      ? allFields.filter((field) => field.groupId === groupId).map((field) => field.id)
-      : [fieldId];
-
-    setFieldIdsBySave((previous) => [...previous, affectedFieldIds]);
+    setSavingFieldIds((previous) => [...previous, fieldId]);
 
     try {
-      return await fieldSaveQueue.run(groupId ?? fieldId, async () => {
-        const { signedFields } = await signFieldWithToken(recipient.token, {
+      await fieldSaveQueue.run(fieldId, async () => {
+        const { signedField } = await signFieldWithToken(recipient.token, {
           fieldId,
           fieldValue: typeof value === "function" ? value(getLatestField(fieldId)) : value,
         });
 
-        setSignedFields(signedFields);
-
-        return signedFields;
+        setSignedField(signedField);
       });
     } finally {
-      setFieldIdsBySave((previous) =>
-        previous.filter((savedFieldIds) => savedFieldIds !== affectedFieldIds),
-      );
+      setSavingFieldIds((previous) => previous.toSpliced(previous.indexOf(fieldId), 1));
     }
   };
 
@@ -346,9 +292,7 @@ export const EnvelopeSigningProvider = ({
 
         recipient,
         recipientFields,
-        recipientSigningItems,
-        pendingRecipientSigningItems,
-        recipientFieldsRemaining,
+        pendingRecipientFields,
         requiredRecipientFields,
 
         otherRecipientCompletedFields,

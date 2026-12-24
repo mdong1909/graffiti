@@ -1,4 +1,3 @@
-import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
@@ -8,16 +7,7 @@ import { seedUser } from "../../../../db/seed/users";
 import { createTestDb } from "../../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../../server/fate/call-fate-as";
 import { runJobsInProcess } from "../../../server/jobs/run-jobs-in-process";
-import {
-  addEnvelopeItem,
-  assertAccepted,
-  findFields,
-  newField,
-  saveFields,
-  seedEditorDocument,
-  sendEditorDocument,
-  toFieldInput,
-} from "../testing/editor-document.server";
+import { addEnvelopeItem, seedEditorDocument } from "../testing/editor-document.server";
 import type { EditorDocument } from "../testing/editor-document.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -113,46 +103,5 @@ describe("envelopeItem.delete", () => {
     }
 
     expect(await findItems(envelopeId)).toHaveLength(1);
-  });
-
-  it("drops a group rule that the remaining files can't satisfy", async () => {
-    const document = await seedEditorDocument();
-    const { owner, team, envelopeId, item } = document;
-    const secondItem = await addEnvelopeItem(envelopeId, 2);
-
-    assertAccepted(
-      await saveFields(document, [
-        ...(await findFields(envelopeId)).map(toFieldInput),
-        ...[item, secondItem].map(({ id }, index) => ({
-          ...newField(document, {
-            type: FieldType.CHECKBOX,
-            positionY: 20,
-            groupId: "grp_files",
-            externalId: `file-${index + 1}`,
-            fieldMeta: {
-              type: "checkbox",
-              required: true,
-              values: [{ id: 1, checked: false, value: "Option" }],
-              validationRule: "Select at least",
-              validationLength: 2,
-            },
-          }),
-          envelopeItemId: id,
-        })),
-      ]),
-    );
-
-    expect(await deleteItem(owner.id, team.id, envelopeId, secondItem.id)).toMatchObject({
-      ok: true,
-    });
-
-    const grouped = (await findFields(envelopeId)).filter(({ groupId }) => groupId !== null);
-
-    expect(grouped.map(({ externalId }) => externalId)).toEqual(["file-1"]);
-    expect(grouped[0].fieldMeta).not.toHaveProperty("validationRule");
-    expect(grouped[0].fieldMeta).not.toHaveProperty("validationLength");
-
-    // Sending checks every group, so it only works once the group is valid again.
-    expect(await sendEditorDocument(document)).toMatchObject({ ok: true });
   });
 });

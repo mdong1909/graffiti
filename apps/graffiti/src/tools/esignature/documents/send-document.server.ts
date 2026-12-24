@@ -26,7 +26,6 @@ import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audi
 import { isSentByEmail } from "@graffiti/shared/utils/document.ts";
 import { getContentsMissingImages } from "@graffiti/shared/utils/envelope-content.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
-import { assertFieldGroupsValid } from "@graffiti/shared/utils/field-groups.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { getRecipientsInActiveSigningStep } from "@graffiti/shared/utils/recipient-groups.ts";
 import {
@@ -504,9 +503,6 @@ const assertRecipientsHaveRequiredFields = ({ recipients, fields }: SendFieldsSn
 
 const resolveFieldsToAutoInsert = ({ recipients, fields }: SendFieldsSnapshot) => {
   const fieldsToAutoInsert: Array<{ fieldId: string; customText: string }> = [];
-
-  // Grouped fields must be in a valid state before the document can be sent.
-  assertFieldGroupsValid(fields);
 
   const hasFieldWithoutRecipient = fields.some(
     (field) => !recipients.some((recipient) => recipient.id === field.recipientId),

@@ -1,14 +1,8 @@
 import Konva from "konva";
 
 import { getSignatureFontFamily } from "../constants/pdf.ts";
-import {
-  FIELD_DEFAULT_GENERIC_ALIGN,
-  FIELD_DEFAULT_GENERIC_VERTICAL_ALIGN,
-  FIELD_DEFAULT_LETTER_SPACING,
-  FIELD_DEFAULT_LINE_HEIGHT,
-  resolveFieldFontSize,
-  resolveFieldOverflowMode,
-} from "../types/field-meta.ts";
+import { FieldType } from "../records/enums.ts";
+import { resolveFieldFontSize } from "../types/field-meta.ts";
 import { getFieldMetaForType } from "../utils/field-meta-for-type.ts";
 import { calculateOverflowLayout } from "./calculate-overflow-layout.ts";
 import {
@@ -23,14 +17,12 @@ import { calculateFieldPosition } from "./field-renderer.ts";
 
 const DEFAULT_TEXT_X_PADDING = 6;
 
-const GENERIC_TEXT_FIELD_META_TYPES = [
-  "initials",
-  "name",
-  "email",
-  "date",
-  "text",
-  "number",
-] as const;
+const GENERIC_TEXT_FIELD_META_TYPES = ["initials", "name", "email", "date", "text"] as const;
+
+/**
+ * Fields whose value is known in advance, so it is never cut off by a field drawn too small.
+ */
+const OVERFLOWING_FIELD_TYPES: ReadonlySet<FieldType> = new Set([FieldType.EMAIL, FieldType.DATE]);
 
 const upsertFieldText = (field: FieldToRender, options: RenderFieldElementOptions) => {
   const { pageWidth, pageHeight, mode = "edit", pageLayer, translations } = options;
@@ -59,78 +51,24 @@ const upsertFieldText = (field: FieldToRender, options: RenderFieldElementOption
   const textY = 0;
   const textFontSize = resolveFieldFontSize(fieldMeta);
 
-  // By default, render the field name or label centered.
-  // isLabel tracks whether we're rendering the field type name (like "Text", "Date", "Email")
-  // or a user label — overflow should not apply to these, only to actual content.
-  let isLabel = true;
-  let textToRender: string = fieldMeta?.label || fieldTypeName;
-  let textAlign: "left" | "center" | "right" = "center";
-  let textVerticalAlign: "top" | "middle" | "bottom" = FIELD_DEFAULT_GENERIC_VERTICAL_ALIGN;
-  let textLineHeight = FIELD_DEFAULT_LINE_HEIGHT;
-  let textLetterSpacing = FIELD_DEFAULT_LETTER_SPACING;
-
-  // Render default values for text/number if provided for editing mode.
-  if (mode === "edit" && (fieldMeta?.type === "text" || fieldMeta?.type === "number")) {
-    const value = fieldMeta?.type === "text" ? fieldMeta.text : fieldMeta.value;
-
-    if (value) {
-      isLabel = false;
-      textToRender = value;
-
-      textVerticalAlign = fieldMeta.verticalAlign || FIELD_DEFAULT_GENERIC_VERTICAL_ALIGN;
-      textAlign = fieldMeta.textAlign || FIELD_DEFAULT_GENERIC_ALIGN;
-      textLetterSpacing = fieldMeta.letterSpacing || FIELD_DEFAULT_LETTER_SPACING;
-      textLineHeight = fieldMeta.lineHeight || FIELD_DEFAULT_LINE_HEIGHT;
-    }
-  }
-
-  // Default to blank for export mode since we want to ensure we don't show
-  // any placeholder text or labels unless actually it's inserted.
-  if (mode === "export") {
-    textToRender = "";
-  }
-
-  // Fallback render readonly fields if prefilled value exists.
-  if (field?.fieldMeta?.readOnly && (fieldMeta?.type === "text" || fieldMeta?.type === "number")) {
-    const value = fieldMeta?.type === "text" ? fieldMeta.text : fieldMeta.value;
-
-    if (value) {
-      isLabel = false;
-      textToRender = value;
-
-      textVerticalAlign = fieldMeta.verticalAlign || FIELD_DEFAULT_GENERIC_VERTICAL_ALIGN;
-      textAlign = fieldMeta.textAlign || FIELD_DEFAULT_GENERIC_ALIGN;
-      textLetterSpacing = fieldMeta.letterSpacing || FIELD_DEFAULT_LETTER_SPACING;
-      textLineHeight = fieldMeta.lineHeight || FIELD_DEFAULT_LINE_HEIGHT;
-    }
-  }
-
-  // Override everything with value if it's inserted.
-  if (field.inserted) {
-    isLabel = false;
-    textToRender = field.customText;
-
-    textAlign = fieldMeta?.textAlign || FIELD_DEFAULT_GENERIC_ALIGN;
-
-    if (fieldMeta?.type === "text" || fieldMeta?.type === "number") {
-      textVerticalAlign = fieldMeta.verticalAlign || FIELD_DEFAULT_GENERIC_VERTICAL_ALIGN;
-      textLetterSpacing = fieldMeta.letterSpacing || FIELD_DEFAULT_LETTER_SPACING;
-      textLineHeight = fieldMeta.lineHeight || FIELD_DEFAULT_LINE_HEIGHT;
-    }
-  }
+  // The field name or label is centered until the field is filled in. When exporting, an empty
+  // field is left blank.
+  const isLabel = !field.inserted;
+  const label = mode === "export" ? "" : fieldMeta?.label || fieldTypeName;
+  const textToRender = isLabel ? label : field.customText;
+  const textAlign: "center" | "left" = isLabel ? "center" : "left";
 
   const textFontFamily = isHandwriting ? getSignatureFontFamily(textToRender) : konvaTextFontFamily;
 
+  // Only a value may overflow, not the field's name.
+  const canOverflow = !isLabel && OVERFLOWING_FIELD_TYPES.has(field.type);
+
   const overflowLayout = calculateOverflowLayout({
-    overflowMode: resolveFieldOverflowMode(fieldMeta),
-    isLabel,
+    canOverflow,
     textToRender,
     fontSize: textFontSize,
     fontFamily: textFontFamily,
-    lineHeight: textLineHeight,
-    letterSpacing: textLetterSpacing,
     textAlign,
-    verticalAlign: textVerticalAlign,
     baseX: textX + DEFAULT_TEXT_X_PADDING,
     baseY: textY,
     baseWidth: fieldWidth - DEFAULT_TEXT_X_PADDING * 2,
@@ -151,8 +89,6 @@ const upsertFieldText = (field: FieldToRender, options: RenderFieldElementOption
     text: textToRender,
     fontSize: textFontSize,
     align: overflowLayout.textAlign,
-    lineHeight: textLineHeight,
-    letterSpacing: textLetterSpacing,
     fontFamily: textFontFamily,
     fill: konvaTextFill,
     width: overflowLayout.width,
@@ -161,14 +97,11 @@ const upsertFieldText = (field: FieldToRender, options: RenderFieldElementOption
 
   return {
     fieldText,
-    isLabel,
+    canOverflow,
     textToRender,
     textFontSize,
     textFontFamily,
     textAlign,
-    textVerticalAlign,
-    textLineHeight,
-    textLetterSpacing,
   };
 };
 
@@ -178,7 +111,6 @@ export const renderGenericTextFieldElement = (
 ) => {
   const { mode = "edit", pageLayer, color } = options;
   const { pageWidth, pageHeight } = options;
-  const fieldMeta = getFieldMetaForType(field.fieldMeta, GENERIC_TEXT_FIELD_META_TYPES);
 
   const isFirstRender = !pageLayer.findOne(`#${field.renderId}`);
 
@@ -194,17 +126,8 @@ export const renderGenericTextFieldElement = (
 
   // Render the field background and text.
   const fieldRect = upsertFieldRect(field, options);
-  const {
-    fieldText,
-    isLabel,
-    textToRender,
-    textFontSize,
-    textFontFamily,
-    textAlign,
-    textVerticalAlign,
-    textLineHeight,
-    textLetterSpacing,
-  } = upsertFieldText(field, options);
+  const { fieldText, canOverflow, textToRender, textFontSize, textFontFamily, textAlign } =
+    upsertFieldText(field, options);
 
   fieldGroup.add(fieldRect);
   fieldGroup.add(fieldText);
@@ -239,15 +162,11 @@ export const renderGenericTextFieldElement = (
 
     // Recalculate overflow layout with new field dimensions.
     const newOverflowLayout = calculateOverflowLayout({
-      overflowMode: resolveFieldOverflowMode(fieldMeta),
-      isLabel,
+      canOverflow,
       textToRender,
       fontSize: textFontSize,
       fontFamily: textFontFamily,
-      lineHeight: textLineHeight,
-      letterSpacing: textLetterSpacing,
       textAlign,
-      verticalAlign: textVerticalAlign,
       baseX: DEFAULT_TEXT_X_PADDING,
       baseY: 0,
       baseWidth: rectWidth - DEFAULT_TEXT_X_PADDING * 2,

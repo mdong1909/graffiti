@@ -95,7 +95,7 @@ test("sending an AES envelope puts the contents and the tsp anchors into the sam
     height: "8",
     customText: "",
     inserted: false,
-    fieldMeta: { type: "signature", overflow: "auto" },
+    fieldMeta: { type: "signature" },
   });
 
   const contentsSet = await fateSetContents(page, {

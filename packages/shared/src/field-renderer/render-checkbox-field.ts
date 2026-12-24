@@ -1,7 +1,8 @@
 import Konva from "konva";
-import { match } from "ts-pattern";
 
 import { DEFAULT_STANDARD_FONT_SIZE } from "../constants/pdf.ts";
+import { DEFAULT_CHECKBOX_MARK } from "../types/field-meta.ts";
+import type { TCheckboxMark } from "../types/field-meta.ts";
 import { getFieldMetaForType } from "../utils/field-meta-for-type.ts";
 import { parseCheckboxCustomText } from "../utils/fields.ts";
 import {
@@ -17,6 +18,14 @@ import { calculateFieldPosition, calculateMultiItemPosition } from "./field-rend
 // Do not change any of these values without consulting with the team.
 const checkboxFieldPadding = 8;
 const spacingBetweenCheckboxAndText = 8;
+
+/**
+ * The line each mark is drawn with, in a box of 16 by 16. The X goes back to its middle between its two strokes.
+ */
+const CHECKBOX_MARK_POINTS: Record<TCheckboxMark, Array<number>> = {
+  check: [3, 8, 7, 12, 13, 4],
+  x: [4, 4, 12, 12, 8, 8, 12, 4, 4, 12],
+};
 
 const calculateCheckboxSize = (fontSize: number) => {
   return fontSize;
@@ -92,7 +101,6 @@ export const renderCheckboxFieldElement = (
           spacingBetweenItemAndText: spacingBetweenCheckboxAndText,
           fieldPadding: checkboxFieldPadding,
           direction: checkboxMeta?.direction || "vertical",
-          type: "checkbox",
         });
 
       squareElement.setAttrs({
@@ -134,19 +142,11 @@ export const renderCheckboxFieldElement = (
     ? parseCheckboxCustomText(field.customText)
     : [];
 
-  checkboxValues.forEach(({ value, checked }, index) => {
-    const isCheckboxChecked = match(mode)
-      .with("edit", () => checked)
-      .with("sign", () => checkedValues.includes(index))
-      .with("export", () => {
-        // If it's read-only, check the originally checked state.
-        if (checkboxMeta?.readOnly) {
-          return checked;
-        }
+  const mark = checkboxMeta?.mark ?? DEFAULT_CHECKBOX_MARK;
 
-        return checkedValues.includes(index);
-      })
-      .exhaustive();
+  checkboxValues.forEach(({ value }, index) => {
+    // Nothing is ticked while the document is being edited.
+    const isCheckboxChecked = mode !== "edit" && checkedValues.includes(index);
 
     const itemSize = calculateCheckboxSize(fontSize);
 
@@ -160,7 +160,6 @@ export const renderCheckboxFieldElement = (
         spacingBetweenItemAndText: spacingBetweenCheckboxAndText,
         fieldPadding: checkboxFieldPadding,
         direction: checkboxMeta?.direction || "vertical",
-        type: "checkbox",
       });
 
     const square = new Konva.Rect({
@@ -179,7 +178,7 @@ export const renderCheckboxFieldElement = (
 
     const checkboxScale = itemSize / 16;
 
-    // Konva only fires a click when press and release hit the same shape, so the checkmark must not
+    // Konva only fires a click when press and release hit the same shape, so the mark must not
     // intercept hits meant for the square beneath it.
     const checkmark = new Konva.Line({
       internalCheckboxIndex: index,
@@ -189,7 +188,7 @@ export const renderCheckboxFieldElement = (
       y: itemInputY,
       strokeWidth: 2,
       stroke: "#111827",
-      points: [3, 8, 7, 12, 13, 4],
+      points: CHECKBOX_MARK_POINTS[mark],
       scale: { x: checkboxScale, y: checkboxScale },
       visible: isCheckboxChecked,
       listening: false,

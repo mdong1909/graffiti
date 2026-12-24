@@ -5,8 +5,7 @@ import {
   FIELD_MIN_LINE_HEIGHT,
 } from "@graffiti/shared/types/field-meta.ts";
 import { Checkbox, TextInput, Select } from "@mantine/core";
-import { useEffect } from "react";
-import { useFormContext, useWatch, Controller } from "react-hook-form";
+import { Controller } from "react-hook-form";
 import type { Control } from "react-hook-form";
 
 // Can't seem to get the non-any type to work with correct types.
@@ -172,19 +171,6 @@ export const EditorGenericRequiredField = ({
   formControl: FormControlType;
   className?: string;
 }) => {
-  const { control, setValue } = useFormContext();
-
-  const readOnly: unknown = useWatch({
-    control,
-    name: "readOnly",
-  });
-
-  useEffect(() => {
-    if (readOnly) {
-      setValue("required", false);
-    }
-  }, [readOnly, setValue]);
-
   return (
     <Controller
       control={formControl}
@@ -204,47 +190,8 @@ export const EditorGenericRequiredField = ({
   );
 };
 
-export const EditorGenericReadOnlyField = ({
-  formControl,
-  className,
-}: {
-  formControl: FormControlType;
-  className?: string;
-}) => {
-  const { control, setValue } = useFormContext();
-
-  const required: unknown = useWatch({
-    control,
-    name: "required",
-  });
-
-  useEffect(() => {
-    if (required) {
-      setValue("readOnly", false);
-    }
-  }, [required, setValue]);
-
-  return (
-    <Controller
-      control={formControl}
-      name="readOnly"
-      render={({ field, fieldState }) => (
-        <Checkbox
-          className={className}
-          data-testid="field-form-readOnly"
-          id="field-read-only"
-          label="Read Only"
-          error={fieldState.error?.message}
-          checked={field.value === true}
-          onChange={(event) => field.onChange(event.currentTarget.checked)}
-        />
-      )}
-    />
-  );
-};
-
 /**
- * Toggle to hide the text next to each option of a checkbox or radio field.
+ * Toggle to hide the text next to each option of a checkbox field.
  */
 export const EditorGenericHideLabelField = ({
   formControl,
@@ -266,31 +213,6 @@ export const EditorGenericHideLabelField = ({
           error={fieldState.error?.message}
           checked={field.value === true}
           onChange={(event) => field.onChange(event.currentTarget.checked)}
-        />
-      )}
-    />
-  );
-};
-
-export const EditorGenericLabelField = ({
-  formControl,
-  className,
-}: {
-  formControl: FormControlType;
-  className?: string;
-}) => {
-  return (
-    <Controller
-      control={formControl}
-      name="label"
-      render={({ field, fieldState }) => (
-        <TextInput
-          label="Label"
-          error={fieldState.error?.message}
-          className={className}
-          data-testid="field-form-label"
-          placeholder="Field label"
-          {...field}
         />
       )}
     />

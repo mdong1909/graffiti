@@ -45,20 +45,13 @@ export const toCheckboxCustomText = (checkedValues: Array<number>): string => {
   return JSON.stringify(checkedValues);
 };
 
-export const toRadioCustomText = (value: number): string => {
-  return value.toString();
-};
-
 export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
   [FieldType.TEXT]: "Text",
   [FieldType.CHECKBOX]: "Checkbox",
-  [FieldType.RADIO]: "Radio",
-  [FieldType.DROPDOWN]: "Select Option",
   [FieldType.SIGNATURE]: "Signature",
   [FieldType.FREE_SIGNATURE]: "Free Signature",
   [FieldType.INITIALS]: "Initials",
   [FieldType.NAME]: "Name",
-  [FieldType.NUMBER]: "Number",
   [FieldType.DATE]: "Date",
   [FieldType.EMAIL]: "Email",
 };

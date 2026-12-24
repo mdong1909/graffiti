@@ -526,7 +526,7 @@ const decorateEnvelopeItemPdf = async ({
     await addRejectionStampToPdf(pdfDoc, rejectionReason, { pageCount: documentPageCount });
   }
 
-  // Re-flatten the form to handle our checkbox and radio fields that
+  // Re-flatten the form to handle our checkbox fields that
   // create native arcoFields
   pdfDoc.flattenAll();
 

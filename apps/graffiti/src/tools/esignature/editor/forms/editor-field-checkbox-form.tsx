@@ -1,24 +1,22 @@
-import { validateCheckboxLength } from "@graffiti/shared/advanced-fields-validation/validate-checkbox.ts";
 import {
   checkboxValidationLength,
   checkboxValidationRules,
-  checkboxValidationSigns,
 } from "@graffiti/shared/constants/advanced-field-settings.ts";
-import { DEFAULT_FIELD_FONT_SIZE, ZCheckboxFieldMeta } from "@graffiti/shared/types/field-meta.ts";
+import {
+  DEFAULT_CHECKBOX_MARK,
+  DEFAULT_FIELD_FONT_SIZE,
+  ZCheckboxFieldMeta,
+} from "@graffiti/shared/types/field-meta.ts";
 import type { TCheckboxFieldMeta as CheckboxFieldMeta } from "@graffiti/shared/types/field-meta.ts";
-import { Notice } from "@graffiti/ui/Notice";
-import { Box, Checkbox, Group, Select, TextInput } from "@mantine/core";
-import { useEffect, useEffectEvent, useMemo } from "react";
+import { Box, Group, Select, TextInput } from "@mantine/core";
+import { useEffect, useEffectEvent } from "react";
 import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-
-import { useCurrentEnvelopeEditor } from "~/tools/esignature/editor/envelope-editor-provider";
 
 import { zodFormResolver } from "../zod-form-resolver";
 import {
   EditorGenericFontSizeField,
   EditorGenericHideLabelField,
-  EditorGenericReadOnlyField,
   EditorGenericRequiredField,
 } from "./editor-field-generic-field-forms";
 import {
@@ -37,7 +35,7 @@ const ZCheckboxFieldFormSchema = ZCheckboxFieldMeta.pick({
   validationLength: true,
   required: true,
   values: true,
-  readOnly: true,
+  mark: true,
   fontSize: true,
 })
   .extend({
@@ -74,26 +72,6 @@ export const EditorFieldCheckboxForm = ({
   },
   onValueChange,
 }: EditorFieldCheckboxFormProps) => {
-  const { editorFields } = useCurrentEnvelopeEditor();
-  const { selectedField, localFields } = editorFields;
-
-  const siblingValues = useMemo(() => {
-    if (!selectedField?.groupId) {
-      return [];
-    }
-
-    return localFields.flatMap((field) => {
-      const isSibling =
-        field.formId !== selectedField.formId &&
-        field.groupId === selectedField.groupId &&
-        field.recipientId === selectedField.recipientId;
-
-      return isSibling && field.fieldMeta?.type === "checkbox"
-        ? (field.fieldMeta.values ?? [])
-        : [];
-    });
-  }, [localFields, selectedField]);
-
   const form = useForm<TCheckboxFieldFormSchema>({
     resolver: zodFormResolver<TCheckboxFieldFormSchema>(ZCheckboxFieldFormSchema),
     mode: "onChange",
@@ -103,9 +81,9 @@ export const EditorFieldCheckboxForm = ({
       direction: value.direction || "vertical",
       validationRule: value.validationRule || "",
       validationLength: value.validationLength || 0,
-      values: value.values || [{ id: 1, checked: false, value: "" }],
+      values: value.values || [{ id: 1, value: "" }],
       required: value.required || false,
-      readOnly: value.readOnly || false,
+      mark: value.mark ?? DEFAULT_CHECKBOX_MARK,
       fontSize: value.fontSize || DEFAULT_FIELD_FONT_SIZE,
     },
   });
@@ -122,7 +100,6 @@ export const EditorFieldCheckboxForm = ({
 
     const newValues = Array.from({ length: numberOfValues }, (_, index) => ({
       id: currentMaxId + index + 1,
-      checked: false,
       value: "",
     }));
 
@@ -140,6 +117,11 @@ export const EditorFieldCheckboxForm = ({
     newValues.splice(index, 1);
 
     form.setValue("values", newValues);
+
+    // The rule can't ask for more options than are left.
+    if (Number(form.getValues("validationLength")) > newValues.length) {
+      form.setValue("validationLength", newValues.length);
+    }
   };
 
   const emitChange = useEffectEvent((values: TCheckboxFieldFormSchema) =>
@@ -157,35 +139,31 @@ export const EditorFieldCheckboxForm = ({
     }
   }, [formValues]);
 
-  const isValidationRuleMetForPreselectedValues = useMemo(() => {
-    const preselectedValues = [...(formValues.values || []), ...siblingValues].filter(
-      (value) => value?.checked,
-    );
-
-    if (formValues.validationLength && formValues.validationRule && preselectedValues.length > 0) {
-      const validationRule = checkboxValidationSigns.find(
-        (sign) => sign.label === formValues.validationRule,
-      );
-
-      if (!validationRule) {
-        return false;
-      }
-
-      return validateCheckboxLength(
-        preselectedValues.length,
-        validationRule.value,
-        formValues.validationLength,
-      );
-    }
-
-    return true;
-  }, [formValues, siblingValues]);
-
   return (
     <FormProvider {...form}>
       <form onSubmit={(e) => e.preventDefault()}>
         <fieldset className={classes.fieldset}>
           <EditorGenericFontSizeField formControl={form.control} />
+
+          <Controller
+            control={form.control}
+            name="mark"
+            render={({ field, fieldState }) => (
+              <Select
+                label="Mark"
+                error={fieldState.error?.message}
+                allowDeselect={false}
+                data={[
+                  { value: "check", label: "Check mark" },
+                  { value: "x", label: "X" },
+                ]}
+                value={field.value}
+                onChange={field.onChange}
+                data-testid="field-form-mark"
+                placeholder="Select mark"
+              />
+            )}
+          />
 
           <Controller
             control={form.control}
@@ -251,8 +229,7 @@ export const EditorFieldCheckboxForm = ({
 
                       const currentValues = formValues.values || [];
 
-                      const minimumNumberOfValuesRequired =
-                        validationNumber - currentValues.length - siblingValues.length;
+                      const minimumNumberOfValuesRequired = validationNumber - currentValues.length;
 
                       if (!formValues.validationRule) {
                         form.setValue("validationRule", checkboxValidationRules[0]);
@@ -277,26 +254,12 @@ export const EditorFieldCheckboxForm = ({
             <EditorGenericRequiredField formControl={form.control} />
           </Box>
 
-          <EditorGenericReadOnlyField formControl={form.control} />
-
           <EditorGenericHideLabelField formControl={form.control} />
 
           <EditorFormValuesSection title="Checkbox values" onAdd={() => addValue()}>
             <EditorFormValueList>
               {(formValues.values || []).map((value, index) => (
                 <Group component="li" key={`checkbox-value-${index}`} gap={8} wrap="nowrap">
-                  <Controller
-                    control={form.control}
-                    name={`values.${index}.checked`}
-                    render={({ field }) => (
-                      <Checkbox
-                        data-testid={`field-form-values-${index}-checked`}
-                        checked={field.value}
-                        onChange={(event) => field.onChange(event.currentTarget.checked)}
-                      />
-                    )}
-                  />
-
                   <Controller
                     control={form.control}
                     name={`values.${index}.value`}
@@ -313,12 +276,6 @@ export const EditorFieldCheckboxForm = ({
                 </Group>
               ))}
             </EditorFormValueList>
-
-            {!isValidationRuleMetForPreselectedValues && (
-              <Notice tone="warning">
-                The preselected values will be ignored unless they meet the validation criteria.
-              </Notice>
-            )}
           </EditorFormValuesSection>
         </fieldset>
       </form>

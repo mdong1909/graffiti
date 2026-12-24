@@ -47,8 +47,6 @@ const fieldRecord = (fieldMeta: string) => ({
   customText: "",
   inserted: false,
   fieldMeta,
-  groupId: null,
-  externalId: null,
 });
 
 const contentRecord = (id: string) => ({
@@ -115,16 +113,16 @@ describe("parseFieldsSave", () => {
     const fields = parseFieldsSave({
       fields: listOf([
         fieldRecord("null"),
-        fieldRecord(JSON.stringify({ type: "signature", required: true })),
+        fieldRecord(JSON.stringify({ type: "checkbox", required: true })),
       ]),
     });
 
     expect(fields.map((field) => field.fieldMeta)).toEqual([
       null,
       {
-        type: "signature",
+        type: "checkbox",
         required: true,
-        overflow: "auto",
+        direction: "vertical",
       },
     ]);
   });

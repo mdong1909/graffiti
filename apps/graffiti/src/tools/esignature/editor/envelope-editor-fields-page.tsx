@@ -1,11 +1,9 @@
 import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
-import type { TLocalField } from "@graffiti/client/hooks/use-editor-fields.ts";
-import { canFieldTypeBeGrouped } from "@graffiti/shared/constants/field-groups.ts";
 import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/shared/constants/pdf-viewer-i18n.ts";
 import { FieldType, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { EnvelopeContentType } from "@graffiti/shared/types/envelope-content-meta.ts";
+import { FIELD_META_DEFAULT_VALUES } from "@graffiti/shared/types/field-meta.ts";
 import type { TFieldMetaSchema } from "@graffiti/shared/types/field-meta.ts";
-import { validateFieldGroup } from "@graffiti/shared/utils/field-groups.ts";
 import { getFieldMetaForType } from "@graffiti/shared/utils/field-meta-for-type.ts";
 import { getOverlappingFieldPairs } from "@graffiti/shared/utils/fields-overlap.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
@@ -32,23 +30,14 @@ import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 import type { EnvelopeEditorTab } from "./envelope-editor-provider";
 import { EnvelopeItemEditDialog } from "./envelope-item-edit-dialog";
 import { EnvelopeRecipientSelector } from "./envelope-recipient-selector";
-import type { FieldGroupAutoCompleteOption } from "./field-group-autocomplete-input";
 import { EditorContentHighlightForm } from "./forms/editor-content-highlight-form";
 import { EditorContentImageSettings } from "./forms/editor-content-image-settings";
 import { EditorContentLineForm } from "./forms/editor-content-line-form";
 import { EditorContentShapeForm } from "./forms/editor-content-shape-form";
 import { EditorContentTextForm } from "./forms/editor-content-text-form";
-import { EditorFieldAdvancedForm } from "./forms/editor-field-advanced-form";
-import type { EditorFieldAdvancedFormValue } from "./forms/editor-field-advanced-form";
 import { EditorFieldCheckboxForm } from "./forms/editor-field-checkbox-form";
-import { EditorFieldDateForm } from "./forms/editor-field-date-form";
-import { EditorFieldDropdownForm } from "./forms/editor-field-dropdown-form";
-import { EditorFieldEmailForm } from "./forms/editor-field-email-form";
+import { EditorFieldFontSizeForm } from "./forms/editor-field-font-size-form";
 import { EditorFieldInitialsForm } from "./forms/editor-field-initials-form";
-import { EditorFieldNameForm } from "./forms/editor-field-name-form";
-import { EditorFieldNumberForm } from "./forms/editor-field-number-form";
-import { EditorFieldRadioForm } from "./forms/editor-field-radio-form";
-import { EditorFieldSignatureForm } from "./forms/editor-field-signature-form";
 import { EditorFieldTextForm } from "./forms/editor-field-text-form";
 
 import classes from "./envelope-editor-fields-page.module.css";
@@ -61,10 +50,7 @@ const FieldSettingsTypeTranslations: Record<FieldType, string> = {
   [FieldType.EMAIL]: "Email Settings",
   [FieldType.NAME]: "Name Settings",
   [FieldType.INITIALS]: "Initials Settings",
-  [FieldType.NUMBER]: "Number Settings",
-  [FieldType.RADIO]: "Radio Settings",
   [FieldType.CHECKBOX]: "Checkbox Settings",
-  [FieldType.DROPDOWN]: "Dropdown Settings",
 };
 
 const ContentSettingsTypeTranslations: Record<EnvelopeContentType, string> = {
@@ -140,78 +126,8 @@ export const EnvelopeEditorFieldsPage = () => {
       return;
     }
 
-    // Group reconciliation (syncing shared meta to siblings) is handled by the editor fields hook.
     editorFields.updateFieldByFormId(selectedField.formId, { fieldMeta });
   };
-
-  const updateSelectedFieldAdvanced = ({ groupId, externalId }: EditorFieldAdvancedFormValue) => {
-    if (!selectedField) {
-      return;
-    }
-
-    const isGroupIdSame = (selectedField.groupId ?? null) === groupId;
-    const isExternalIdSame = (selectedField.externalId ?? null) === externalId;
-
-    if (isGroupIdSame && isExternalIdSame) {
-      return;
-    }
-
-    // Group reconciliation (adopting the new group's meta, keeping the old group valid)
-    // is handled by the editor fields hook.
-    editorFields.updateFieldByFormId(selectedField.formId, { groupId, externalId });
-  };
-
-  /**
-   * Everything the group UI needs for the selected field, derived from the local fields.
-   */
-  const selectedFieldGroups = useMemo(() => {
-    if (!selectedField) {
-      return { allGroupIds: [], conflictingGroupIds: [], options: [], errors: [] };
-    }
-
-    const allGroupIds = new Set<string>();
-    const joinableItemCountByGroupId = new Map<string, number>();
-    const conflictingGroupIds = new Set<string>();
-
-    const items: Array<TLocalField> = [];
-
-    for (const field of editorFields.localFields) {
-      if (!field.groupId) {
-        continue;
-      }
-
-      allGroupIds.add(field.groupId);
-
-      const isSameRecipientAndType =
-        field.recipientId === selectedField.recipientId && field.type === selectedField.type;
-
-      if (!isSameRecipientAndType) {
-        conflictingGroupIds.add(field.groupId);
-        continue;
-      }
-
-      if (field.groupId === selectedField.groupId) {
-        items.push(field);
-        continue;
-      }
-
-      joinableItemCountByGroupId.set(
-        field.groupId,
-        (joinableItemCountByGroupId.get(field.groupId) ?? 0) + 1,
-      );
-    }
-
-    const errors = selectedField.groupId ? validateFieldGroup(selectedField.groupId, items) : [];
-
-    return {
-      allGroupIds: Array.from(allGroupIds),
-      conflictingGroupIds: Array.from(conflictingGroupIds),
-      options: Array.from(joinableItemCountByGroupId.entries()).map(
-        ([groupId, itemCount]): FieldGroupAutoCompleteOption => ({ groupId, itemCount }),
-      ),
-      errors,
-    };
-  }, [selectedField, editorFields.localFields]);
 
   /**
    * Set the selected recipient to the first recipient in the envelope.
@@ -260,17 +176,6 @@ export const EnvelopeEditorFieldsPage = () => {
       <ContentSettingsFormProvider content={selectedContent ?? null}>
         <div className={classes.root}>
           <div className={classes.scroller} ref={scrollableContainerRef}>
-            {editorFields.validationNotice && (
-              <Notice
-                tone="info"
-                title={editorFields.validationNotice.title}
-                onDismiss={editorFields.dismissValidationNotice}
-                className={classes.validationNotice}
-              >
-                {editorFields.validationNotice.description}
-              </Notice>
-            )}
-
             {/* Horizontal envelope item selector */}
             <EnvelopeRendererFileSelector
               className={classes.fileSelector}
@@ -449,99 +354,55 @@ export const EnvelopeEditorFieldsPage = () => {
                             {FieldSettingsTypeTranslations[selectedField.type]}
                           </h3>
 
-                          <div key={editorFields.getFieldMetaRewriteCount(selectedField.formId)}>
-                            {match(selectedField.type)
-                              .with(FieldType.SIGNATURE, () => (
-                                <EditorFieldSignatureForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, "signature")}
-                                  onValueChange={(value) => updateSelectedFieldMeta(value)}
-                                />
-                              ))
-                              .with(FieldType.CHECKBOX, () => (
-                                <EditorFieldCheckboxForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, "checkbox")}
-                                  onValueChange={(value) => updateSelectedFieldMeta(value)}
-                                />
-                              ))
-                              .with(FieldType.DATE, () => (
-                                <EditorFieldDateForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, "date")}
-                                  onValueChange={(value) => updateSelectedFieldMeta(value)}
-                                />
-                              ))
-                              .with(FieldType.DROPDOWN, () => (
-                                <EditorFieldDropdownForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, "dropdown")}
-                                  onValueChange={(value) => updateSelectedFieldMeta(value)}
-                                />
-                              ))
-                              .with(FieldType.EMAIL, () => (
-                                <EditorFieldEmailForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, "email")}
-                                  onValueChange={(value) => updateSelectedFieldMeta(value)}
-                                />
-                              ))
-                              .with(FieldType.INITIALS, () => (
-                                <EditorFieldInitialsForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, "initials")}
-                                  onValueChange={(value) => updateSelectedFieldMeta(value)}
-                                />
-                              ))
-                              .with(FieldType.NAME, () => (
-                                <EditorFieldNameForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, "name")}
-                                  onValueChange={(value) => updateSelectedFieldMeta(value)}
-                                />
-                              ))
-                              .with(FieldType.NUMBER, () => (
-                                <EditorFieldNumberForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, "number")}
-                                  onValueChange={(value) => updateSelectedFieldMeta(value)}
-                                />
-                              ))
-                              .with(FieldType.RADIO, () => (
-                                <EditorFieldRadioForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, "radio")}
-                                  onValueChange={(value) => updateSelectedFieldMeta(value)}
-                                />
-                              ))
-                              .with(FieldType.TEXT, () => (
-                                <EditorFieldTextForm
-                                  value={getFieldMetaForType(selectedField.fieldMeta, "text")}
-                                  onValueChange={(value) => updateSelectedFieldMeta(value)}
-                                />
-                              ))
-                              .otherwise(() => null)}
-                          </div>
+                          {match(selectedField.type)
+                            .with(
+                              FieldType.SIGNATURE,
+                              FieldType.DATE,
+                              FieldType.EMAIL,
+                              FieldType.NAME,
+                              (type) => (
+                                <EditorFieldFontSizeForm
+                                  key={type}
+                                  fontSize={
+                                    selectedField.fieldMeta?.fontSize ??
+                                    FIELD_META_DEFAULT_VALUES[type]?.fontSize
+                                  }
+                                  description={
+                                    type === FieldType.SIGNATURE
+                                      ? "The typed signature font size"
+                                      : undefined
+                                  }
+                                  onValueChange={(fontSize) => {
+                                    const fieldMeta =
+                                      selectedField.fieldMeta ?? FIELD_META_DEFAULT_VALUES[type];
 
-                          <Divider className={classes.bleedSeparator} />
-
-                          <EditorFieldAdvancedForm
-                            value={{
-                              groupId: selectedField.groupId ?? null,
-                              externalId: selectedField.externalId ?? null,
-                            }}
-                            onValueChange={updateSelectedFieldAdvanced}
-                            isGroupable={canFieldTypeBeGrouped(selectedField.type)}
-                            groupOptions={selectedFieldGroups.options}
-                            conflictingGroupIds={selectedFieldGroups.conflictingGroupIds}
-                            allGroupIds={selectedFieldGroups.allGroupIds}
-                          />
-
-                          {selectedFieldGroups.errors.length > 0 && (
-                            <Notice
-                              tone="danger"
-                              title="Invalid field group"
-                              className={classes.groupErrors}
-                              data-testid="field-form-group-errors"
-                            >
-                              <ul className={classes.errorList}>
-                                {selectedFieldGroups.errors.map((error) => (
-                                  <li key={error}>{error}</li>
-                                ))}
-                              </ul>
-                            </Notice>
-                          )}
+                                    updateSelectedFieldMeta(
+                                      fieldMeta && { ...fieldMeta, fontSize },
+                                    );
+                                  }}
+                                />
+                              ),
+                            )
+                            .with(FieldType.CHECKBOX, () => (
+                              <EditorFieldCheckboxForm
+                                value={getFieldMetaForType(selectedField.fieldMeta, "checkbox")}
+                                onValueChange={(value) => updateSelectedFieldMeta(value)}
+                              />
+                            ))
+                            .with(FieldType.INITIALS, () => (
+                              <EditorFieldInitialsForm
+                                value={getFieldMetaForType(selectedField.fieldMeta, "initials")}
+                                onValueChange={(value) => updateSelectedFieldMeta(value)}
+                              />
+                            ))
+                            .with(FieldType.TEXT, () => (
+                              <EditorFieldTextForm
+                                value={getFieldMetaForType(selectedField.fieldMeta, "text")}
+                                onValueChange={(value) => updateSelectedFieldMeta(value)}
+                              />
+                            ))
+                            .with(FieldType.FREE_SIGNATURE, () => null)
+                            .exhaustive()}
                         </div>
                       </section>
                     )}

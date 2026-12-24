@@ -76,12 +76,7 @@ test("overflow visual regression", async ({ page, request }, testInfo) => {
   formData.append("teamId", String(apiTeamId(api)));
 
   const overflowFields = OVERFLOW_TEST_FIELDS.map(
-    ({
-      customText: _customText,
-      signature: _signature,
-      seedFieldMeta: _seedFieldMeta,
-      ...field
-    }) => ({
+    ({ customText: _customText, signature: _signature, ...field }) => ({
       identifier: "field-overflow",
       ...field,
     }),

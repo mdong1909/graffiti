@@ -7,7 +7,7 @@ import { signEnvelopeField } from "~/tools/esignature/signing/sign-envelope-fiel
 import { defineSignTokenHandler } from "~/tools/esignature/signing/sign-token-route.server";
 
 /**
- * Inserts or clears one field's value. Answers `{ signedFields }`: every field the request changed.
+ * Inserts or clears one field's value. Answers `{ signedField }`: the field as it is now.
  */
 export const POST = defineSignTokenHandler(
   ZSignEnvelopeFieldRequestSchema,

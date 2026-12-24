@@ -1,8 +1,5 @@
 import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
 import type { TLocalField } from "@graffiti/client/hooks/use-editor-fields.ts";
-import { useLatestRef } from "@graffiti/client/hooks/use-latest-ref.ts";
-import { syncFieldGroupHighlight } from "@graffiti/shared/field-renderer/field-generic-items.ts";
-import type { FieldGroupHighlightLevel } from "@graffiti/shared/field-renderer/field-generic-items.ts";
 import {
   MIN_FIELD_HEIGHT_PX,
   MIN_FIELD_WIDTH_PX,
@@ -17,7 +14,7 @@ import { logger } from "@graffiti/shared/utils/logger.ts";
 import { canRecipientHaveFields } from "@graffiti/shared/utils/recipients.ts";
 import Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
-import { useEffect, useEffectEvent, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo } from "react";
 
 import { useCurrentEnvelopeEditor } from "~/tools/esignature/editor/envelope-editor-provider";
 import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
@@ -50,8 +47,6 @@ export const useEnvelopeCanvasFieldsLayer = ({
 }: UseEnvelopeCanvasFieldsLayerOptions) => {
   const { envelope, editorFields, getRecipientColorKey } = useCurrentEnvelopeEditor();
   const { currentEnvelopeItem, setRenderError } = useCurrentEnvelopeRender();
-
-  const [hoveredGroupedFieldFormId, setHoveredGroupedFieldFormId] = useState<string | null>(null);
 
   const { stage, pageLayer, scale, pageNumber, unscaledViewport, scaledViewport } = canvas;
   const { fieldGroups: selectedGroups, isTransforming } = selection;
@@ -92,40 +87,6 @@ export const useEnvelopeCanvasFieldsLayer = ({
 
     return formIds;
   }, [debouncedPageFields]);
-
-  /**
-   * How strongly each field on this page is tinted to show which fields act together.
-   * Hovering a grouped field highlights the rest of its group on this page, and the rest
-   * of the selected field's group keeps a light tint.
-   */
-  const groupHighlightLevels = useMemo(() => {
-    const levels = new Map<string, FieldGroupHighlightLevel>();
-
-    const hoveredGroupId = localPageFields.find(
-      (field) => field.formId === hoveredGroupedFieldFormId,
-    )?.groupId;
-
-    for (const field of localPageFields) {
-      if (!field.groupId) {
-        continue;
-      }
-
-      if (field.groupId === hoveredGroupId && field.formId !== hoveredGroupedFieldFormId) {
-        levels.set(field.formId, "primary");
-      } else if (
-        field.groupId === selectedField?.groupId &&
-        field.formId !== selectedField.formId
-      ) {
-        levels.set(field.formId, "secondary");
-      }
-    }
-
-    return levels;
-  }, [hoveredGroupedFieldFormId, selectedField, localPageFields]);
-
-  // Read through a ref so the render path, which may run from a stale closure when the
-  // stage is created, always paints the current highlight.
-  const groupHighlightLevelsRef = useLatestRef(groupHighlightLevels);
 
   const handleResizeOrMove = (event: KonvaEventObject<Event>) => {
     const isDragEvent = event.type === "dragend";
@@ -260,10 +221,6 @@ export const useEnvelopeCanvasFieldsLayer = ({
     });
 
     syncOverlapHighlight(fieldGroup, overlappingFieldFormIds.has(field.formId));
-
-    syncFieldGroupHighlight(fieldGroup, groupHighlightLevelsRef.current.get(field.formId) ?? null, {
-      isAnimated: false,
-    });
 
     if (!isFieldEditable) {
       return;
@@ -409,28 +366,6 @@ export const useEnvelopeCanvasFieldsLayer = ({
     fieldsVisibility,
   ]);
 
-  /**
-   * Highlights don't change the field data, so sync them directly whenever they change.
-   * Full re-renders pick them up through the render path.
-   */
-  useEffect(() => {
-    const layer = pageLayer.current;
-
-    if (!layer) {
-      return;
-    }
-
-    for (const field of localPageFields) {
-      const fieldGroup = layer.findOne(`#${field.formId}`);
-
-      if (fieldGroup instanceof Konva.Group) {
-        syncFieldGroupHighlight(fieldGroup, groupHighlightLevels.get(field.formId) ?? null);
-      }
-    }
-
-    layer.batchDraw();
-  }, [groupHighlightLevels, localPageFields, pageLayer]);
-
   // Otherwise the transformer and floating toolbars would remain anchored to hidden fields.
   const clearWhenHidden = useEffectEvent(() => {
     if (fieldsVisibility !== "visible" && (selectedGroups.length > 0 || pending.pendingCreation)) {
@@ -499,7 +434,6 @@ export const useEnvelopeCanvasFieldsLayer = ({
     localPageFields,
     renderAll,
     selectInBox,
-    setHoveredGroupedFieldFormId,
     pendingCreation: pending.pendingCreation,
     createFromPending,
     clearPending: pending.clearPending,

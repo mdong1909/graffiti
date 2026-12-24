@@ -65,31 +65,9 @@ export const EnvelopeEditorPreviewPage = () => {
         ...field,
         inserted: true,
         ...match(fieldMeta)
-          .with({ type: FieldType.TEXT }, ({ fieldMeta }) => {
-            let text = fieldMeta?.text || faker.lorem.words(5);
-
-            if (fieldMeta?.characterLimit) {
-              text = text.slice(0, fieldMeta?.characterLimit);
-            }
-
+          .with({ type: FieldType.TEXT }, () => {
             return {
-              customText: text,
-            };
-          })
-          .with({ type: FieldType.NUMBER }, ({ fieldMeta }) => {
-            let number = fieldMeta?.value ?? "";
-
-            if (number === "") {
-              number = faker.number
-                .int({
-                  min: fieldMeta?.minValue ?? 0,
-                  max: fieldMeta?.maxValue ?? 1000,
-                })
-                .toString();
-            }
-
-            return {
-              customText: number,
+              customText: faker.lorem.words(5),
             };
           })
           .with({ type: FieldType.DATE }, () => {
@@ -121,61 +99,16 @@ export const EnvelopeEditorPreviewPage = () => {
               customText: extractFullInitials(recipientName),
             };
           })
-          .with({ type: FieldType.RADIO }, ({ fieldMeta }) => {
-            const values = fieldMeta?.values ?? [];
-
-            if (values.length === 0) {
-              return "";
-            }
-
-            let customText: string;
-
-            const preselectedValue = values.findIndex((value) => value.checked);
-
-            if (preselectedValue !== -1) {
-              customText = preselectedValue.toString();
-            } else {
-              const randomIndex = faker.number.int({ min: 0, max: values.length - 1 });
-              customText = randomIndex.toString();
-            }
-
-            return {
-              customText,
-            };
-          })
           .with({ type: FieldType.CHECKBOX }, ({ fieldMeta }) => {
-            let checkedValues: Array<number> = [];
+            const numberOfValues = Math.min(
+              fieldMeta?.validationLength || 1,
+              fieldMeta?.values?.length ?? 0,
+            );
 
-            const values = fieldMeta?.values ?? [];
-
-            values.forEach((value, index) => {
-              if (value.checked) {
-                checkedValues.push(index);
-              }
-            });
-
-            if (checkedValues.length === 0 && values.length > 0) {
-              const numberOfValues = fieldMeta?.validationLength || 1;
-
-              checkedValues = Array.from({ length: numberOfValues }, (_, index) => index);
-            }
+            const checkedValues = Array.from({ length: numberOfValues }, (_, index) => index);
 
             return {
               customText: toCheckboxCustomText(checkedValues),
-            };
-          })
-          .with({ type: FieldType.DROPDOWN }, ({ fieldMeta }) => {
-            const values = fieldMeta?.values ?? [];
-
-            let customText = fieldMeta?.defaultValue || "";
-
-            if (!customText && values.length > 0) {
-              const randomIndex = faker.number.int({ min: 0, max: values.length - 1 });
-              customText = values[randomIndex].value;
-            }
-
-            return {
-              customText,
             };
           })
           .with({ type: FieldType.SIGNATURE }, () => {

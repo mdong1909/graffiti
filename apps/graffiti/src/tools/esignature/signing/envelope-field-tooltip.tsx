@@ -18,10 +18,6 @@ type EnvelopeFieldToolTipProps = {
    * inserted, which does not cover inserted fields that still need attention.
    */
   open?: boolean;
-  /**
-   * The side of the field the tooltip is shown on. Defaults to above it.
-   */
-  side?: "top" | "bottom";
 };
 
 /**
@@ -33,7 +29,6 @@ export function EnvelopeFieldToolTip({
   className = "",
   field,
   open,
-  side = "top",
 }: EnvelopeFieldToolTipProps) {
   const coords = useFieldPageCoords(field, { relativeToPage: true });
 
@@ -51,7 +46,7 @@ export function EnvelopeFieldToolTip({
       <Tooltip
         label={children}
         opened={open ?? (!field.inserted || !field.fieldMeta)}
-        position={side}
+        position="top"
         offset={2}
         withArrow
         zIndex={40}

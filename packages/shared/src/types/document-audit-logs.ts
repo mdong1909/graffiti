@@ -56,7 +56,7 @@ const ZDocumentAuditLogTypeSchema = z.enum([
   "DOCUMENT_CREATED", // When the document is created.
   "DOCUMENT_DELETED", // When the document is soft deleted.
   "DOCUMENT_CANCELLED", // When a privileged member cancels the document.
-  "DOCUMENT_FIELDS_AUTO_INSERTED", // When a field is auto inserted during send due to default values (radio/dropdown/checkbox).
+  "DOCUMENT_FIELDS_AUTO_INSERTED", // When a field is auto inserted during send due to a value known in advance, such as the email.
   "DOCUMENT_FIELD_INSERTED", // When a field is inserted (signed/approved/etc) by a recipient.
   "DOCUMENT_FIELD_UNINSERTED", // When a field is uninserted by a recipient.
   "DOCUMENT_FIELD_PREFILLED", // Only in old logs: an assistant filled in a field for a later signer.
@@ -102,6 +102,7 @@ const ZDocumentAuditLogEmailTypeSchema = z.enum([
 const ZDocumentMetaDiffTypeSchema = z.enum(["DATE_FORMAT", "MESSAGE", "PASSWORD", "TIMEZONE"]);
 
 const ZContentDiffTypeSchema = z.enum(["PROPERTY"]);
+// Groups and external IDs are gone. Old logs still have them.
 const ZFieldDiffTypeSchema = z.enum(["DIMENSION", "POSITION", "GROUP_ID", "EXTERNAL_ID"]);
 const ZRecipientDiffTypeSchema = z.enum(["NAME", "ROLE", "EMAIL", "ACCESS_AUTH", "ACTION_AUTH"]);
 
@@ -178,6 +179,9 @@ const ZContentDiffPropertySchema = z.object({
 });
 
 const ZDocumentAuditLogContentDiffSchema = ZContentDiffPropertySchema;
+
+// Old logs also have number, radio and dropdown fields, which are gone.
+const ZLoggedFieldTypeSchema = z.enum([...Object.values(FieldType), "NUMBER", "RADIO", "DROPDOWN"]);
 
 const ZDocumentAuditLogFieldDiffSchema = z.union([
   ZFieldDiffDimensionSchema,
@@ -391,7 +395,7 @@ const ZDocumentAuditLogEventDocumentFieldInsertedSchema = z.object({
         data: z.string(),
       }),
       z.object({
-        type: z.literal(FieldType.RADIO),
+        type: z.literal("RADIO"),
         data: z.string(),
       }),
       z.object({
@@ -399,11 +403,11 @@ const ZDocumentAuditLogEventDocumentFieldInsertedSchema = z.object({
         data: z.string(),
       }),
       z.object({
-        type: z.literal(FieldType.DROPDOWN),
+        type: z.literal("DROPDOWN"),
         data: z.string(),
       }),
       z.object({
-        type: z.literal(FieldType.NUMBER),
+        type: z.literal("NUMBER"),
         data: z.string(),
       }),
     ]),
@@ -424,7 +428,7 @@ const ZDocumentAuditLogEventDocumentFieldsAutoInsertedSchema = z.object({
     fields: z.array(
       z.object({
         fieldId: z.string(),
-        fieldType: z.nativeEnum(FieldType),
+        fieldType: ZLoggedFieldTypeSchema,
         recipientId: z.number(),
       }),
     ),
@@ -437,7 +441,7 @@ const ZDocumentAuditLogEventDocumentFieldsAutoInsertedSchema = z.object({
 const ZDocumentAuditLogEventDocumentFieldUninsertedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED),
   data: z.object({
-    field: z.nativeEnum(FieldType),
+    field: ZLoggedFieldTypeSchema,
     fieldId: z.string(),
   }),
 });
@@ -477,7 +481,7 @@ const ZDocumentAuditLogEventDocumentFieldPrefilledSchema = z.object({
         data: z.string(),
       }),
       z.object({
-        type: z.literal(FieldType.RADIO),
+        type: z.literal("RADIO"),
         data: z.string(),
       }),
       z.object({
@@ -485,11 +489,11 @@ const ZDocumentAuditLogEventDocumentFieldPrefilledSchema = z.object({
         data: z.string(),
       }),
       z.object({
-        type: z.literal(FieldType.DROPDOWN),
+        type: z.literal("DROPDOWN"),
         data: z.string(),
       }),
       z.object({
-        type: z.literal(FieldType.NUMBER),
+        type: z.literal("NUMBER"),
         data: z.string(),
       }),
     ]),

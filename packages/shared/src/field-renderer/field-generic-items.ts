@@ -10,10 +10,6 @@ export const konvaTextFontFamily =
 export const konvaTextFill = "black";
 
 export const FIELD_SPINNER_NAME = "loading-spinner-group";
-const FIELD_GROUP_HIGHLIGHT_NAME = "group-highlight";
-
-const FIELD_GROUP_HIGHLIGHT_FADE_SECONDS = 0.3;
-const FIELD_GROUP_HIGHLIGHT_TWEEN_ATTR = "groupHighlightTween";
 
 const FIELD_FILL_FADE_SECONDS = 0.3;
 const FIELD_FILL_TWEEN_ATTR = "fillTween";
@@ -21,11 +17,6 @@ const FIELD_FILL_PROGRESS_ATTR = "fillProgress";
 
 const FIELD_HOVER_EVENT_NAME = "fieldHover";
 const FIELD_IS_HOVERED_ATTR = "isFieldHovered";
-
-const FIELD_GROUP_HIGHLIGHT_OPACITY: Record<FieldGroupHighlightLevel, number> = {
-  primary: 0.3,
-  secondary: 0.06,
-};
 
 export const upsertFieldGroup = (
   field: FieldToRender,
@@ -173,101 +164,6 @@ export const syncFieldSpinner = (fieldGroup: Konva.Group, isSigning: boolean) =>
       fieldHeight: fieldRect ? fieldRect.height() : fieldGroup.height(),
     }),
   );
-};
-
-/**
- * How strongly a field is tinted as part of a highlighted group. Primary is tinted like a
- * hovered field and secondary more lightly.
- */
-export type FieldGroupHighlightLevel = "primary" | "secondary";
-
-type SyncFieldGroupHighlightOptions = {
-  /**
-   * Whether a newly added highlight fades in. Renderers clear a field's children on every
-   * render, so redraws pass false to avoid the highlight flickering.
-   */
-  isAnimated?: boolean;
-};
-
-/**
- * Adds, fades or removes the translucent overlay marking a rendered field as part of a
- * highlighted group. An overlay is used rather than changing the field's fill so it does
- * not fight the hover transition.
- */
-export const syncFieldGroupHighlight = (
-  fieldGroup: Konva.Group,
-  level: FieldGroupHighlightLevel | null,
-  { isAnimated = true }: SyncFieldGroupHighlightOptions = {},
-) => {
-  const existingHighlight = fieldGroup.findOne(`.${FIELD_GROUP_HIGHLIGHT_NAME}`);
-
-  if (!level) {
-    if (existingHighlight) {
-      tweenFieldGroupHighlight(existingHighlight, 0, () => existingHighlight.destroy());
-    }
-
-    return;
-  }
-
-  const opacity = FIELD_GROUP_HIGHLIGHT_OPACITY[level];
-
-  if (existingHighlight) {
-    tweenFieldGroupHighlight(existingHighlight, opacity);
-    return;
-  }
-
-  const fieldRect = fieldGroup.findOne(".field-rect");
-
-  if (!(fieldRect instanceof Konva.Rect)) {
-    return;
-  }
-
-  const highlightRect = new Konva.Rect({
-    name: FIELD_GROUP_HIGHLIGHT_NAME,
-    width: fieldRect.width(),
-    height: fieldRect.height(),
-    cornerRadius: fieldRect.cornerRadius(),
-    fill: fieldRect.stroke(),
-    opacity: isAnimated ? 0 : opacity,
-    listening: false,
-  });
-
-  fieldGroup.add(highlightRect);
-  highlightRect.zIndex(fieldRect.zIndex() + 1);
-
-  if (isAnimated) {
-    tweenFieldGroupHighlight(highlightRect, opacity);
-  }
-};
-
-/**
- * Fades a group highlight to the given opacity, replacing any fade already running on it
- * so rapid hover changes do not fight each other.
- */
-const tweenFieldGroupHighlight = (
-  highlight: Konva.Node,
-  opacity: number,
-  onFinish?: () => void,
-) => {
-  const existingTween: unknown = highlight.getAttr(FIELD_GROUP_HIGHLIGHT_TWEEN_ATTR);
-
-  if (existingTween instanceof Konva.Tween) {
-    existingTween.destroy();
-  }
-
-  const tween = new Konva.Tween({
-    node: highlight,
-    duration: FIELD_GROUP_HIGHLIGHT_FADE_SECONDS,
-    opacity,
-    onFinish: () => {
-      tween.destroy();
-      highlight.setAttr(FIELD_GROUP_HIGHLIGHT_TWEEN_ATTR, null);
-      onFinish?.();
-    },
-  });
-
-  highlight.setAttr(FIELD_GROUP_HIGHLIGHT_TWEEN_ATTR, tween);
-  tween.play();
 };
 
 type CreateFieldHoverInteractionOptions = {

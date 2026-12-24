@@ -165,8 +165,6 @@ export const duplicateEnvelope = async ({
             customText: "",
             inserted: false,
             fieldMeta: field.fieldMeta,
-            groupId: field.groupId,
-            externalId: field.externalId,
           })),
         )
         .returning();

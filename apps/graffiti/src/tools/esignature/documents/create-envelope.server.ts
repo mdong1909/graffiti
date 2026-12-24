@@ -31,10 +31,6 @@ import {
   createRecipientAuthOptions,
 } from "@graffiti/shared/utils/document-auth.ts";
 import { extractDerivedDocumentMeta } from "@graffiti/shared/utils/document.ts";
-import {
-  assertFieldGroupAllowedForType,
-  assertFieldGroupsValid,
-} from "@graffiti/shared/utils/field-groups.ts";
 import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
@@ -66,8 +62,6 @@ type CreateEnvelopeRecipientFieldOptions = TFieldAndMeta & {
   positionY: number;
   width: number;
   height: number;
-  groupId?: string | null;
-  externalId?: string | null;
 };
 
 type CreateEnvelopeRecipientOptions = {
@@ -246,23 +240,6 @@ export const createEnvelope = async ({
     recipients: requestedRecipients,
   });
 
-  // Validate any field groups up front. Recipients don't have IDs yet so their index
-  // is used as a stand-in, which is sufficient to enforce that groups don't span recipients.
-  const groupedFieldsToValidate = recipientsToCreate.flatMap((recipient, recipientIndex) =>
-    (recipient.fields ?? []).map((field) => {
-      assertFieldGroupAllowedForType(field.type, field.groupId);
-
-      return {
-        type: field.type,
-        recipientId: recipientIndex,
-        groupId: field.groupId,
-        fieldMeta: field.fieldMeta,
-      };
-    }),
-  );
-
-  assertFieldGroupsValid(groupedFieldsToValidate);
-
   const contents = (data.contents ?? []).map((content) => ({
     ...content,
     contentMeta: ZEnvelopeContentMetaSchema.parse(content.contentMeta),
@@ -413,8 +390,6 @@ export const createEnvelope = async ({
             customText: "",
             inserted: false,
             fieldMeta: field.fieldMeta || undefined,
-            groupId: field.groupId ?? null,
-            externalId: field.externalId ?? null,
           };
         });
 

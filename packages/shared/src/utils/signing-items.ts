@@ -7,7 +7,6 @@ import { FieldType } from "../records/enums.ts";
 import type { EnvelopeItem, Field } from "../records/rows.ts";
 import { ZCheckboxFieldMeta } from "../types/field-meta.ts";
 import { isRequiredField } from "./advanced-fields-helpers.ts";
-import { groupFieldsByGroupId } from "./field-groups.ts";
 import { parseCheckboxCustomText } from "./fields.ts";
 
 type CheckboxValidationRule = (typeof checkboxValidationSigns)[number]["value"];
@@ -15,11 +14,9 @@ type CheckboxValidationRule = (typeof checkboxValidationSigns)[number]["value"];
 type EnvelopeItemOrder = Pick<EnvelopeItem, "id" | "order">;
 
 /**
- * Why an inserted signing item is not valid.
- *
- * Can extend this as a union in the future to cover other validation errors.
+ * Why a filled in field is not valid.
  */
-type SigningItemValidationError = {
+type FieldValidationError = {
   type: "CHECKBOX_LENGTH";
   validationRule: CheckboxValidationRule;
   validationLength: number;
@@ -27,128 +24,49 @@ type SigningItemValidationError = {
 };
 
 /**
- * A single unit of work for a recipient when signing. Either a standalone field, or every
- * field in a group which acts as one field.
+ * A field the recipient has to act on before they can complete.
  */
-export type SigningItem = {
+export type PendingField = {
+  field: Field;
   /**
-   * The field to navigate to for this item, which is the first field by document order.
+   * Set when the field is filled in but breaks its rule, and null when it is still empty.
    */
-  primaryField: Field;
-  /**
-   * Every field which makes up the item.
-   */
-  fields: Array<Field>;
-  groupId: string | null;
-  isRequired: boolean;
-  isInserted: boolean;
-  /**
-   * Set when the item has been inserted but does not satisfy its validation rules.
-   */
-  validationError: SigningItemValidationError | null;
+  validationError: FieldValidationError | null;
 };
 
 /**
- * Builds the signing items for a recipient's fields, treating each group as one item.
- *
- * Envelope items are used to sort the fields in document order.
+ * The fields which still require action from the recipient, in document order: the required
+ * ones left empty, and any filled in one which breaks its rule, optional or not.
  */
-export const getSigningItems = (
+export const getPendingFields = (
   fields: Array<Field>,
   envelopeItems: Array<EnvelopeItemOrder> = [],
-): Array<SigningItem> => {
-  const sortedFields = sortFieldsByAttributes(fields, envelopeItems);
-  const groupedFields = groupFieldsByGroupId(sortedFields);
-
-  return sortedFields.flatMap((field) => {
-    if (!field.groupId) {
-      return [createSigningItem([field], null)];
+): Array<PendingField> =>
+  sortFieldsByAttributes(fields, envelopeItems).flatMap((field): Array<PendingField> => {
+    if (!field.inserted) {
+      return isRequiredField(field) ? [{ field, validationError: null }] : [];
     }
 
-    const groupFields = groupedFields.get(field.groupId) ?? [];
+    const validationError = resolveFieldValidationError(field);
 
-    return groupFields[0] === field ? [createSigningItem(groupFields, field.groupId)] : [];
+    return validationError ? [{ field, validationError }] : [];
   });
-};
 
 /**
- * Whether the item still requires action from the recipient before they can complete.
- *
- * An inserted optional item is treated as required, so its validation rules apply.
+ * Every field still to be filled in, optional or not.
  */
-export const isSigningItemPending = (item: SigningItem): boolean => {
-  if (!item.isInserted) {
-    return item.isRequired;
-  }
-
-  return item.validationError !== null;
-};
-
-export const getPendingSigningItems = (fields: Array<Field>): Array<SigningItem> => {
-  return getSigningItems(fields).filter(isSigningItemPending);
-};
+export const getRemainingFields = (fields: Array<Field>): Array<Field> =>
+  fields.filter((field) => !field.inserted || resolveFieldValidationError(field) !== null);
 
 /**
- * The fields of a pending item the recipient still has to fill in, so counters can count
- * each field in a group.
- *
- * A checkbox group which was ticked but breaks its rule only needs its fields without a
- * selection, or a single field when every field has one and the rule is still broken.
+ * Only checkboxes carry a rule which can be broken after they are filled in.
  */
-export const getSigningItemPendingFields = (item: SigningItem): Array<Field> => {
-  if (!isSigningItemPending(item)) {
-    return [];
-  }
-
-  if (!item.isInserted) {
-    return item.fields;
-  }
-
-  const emptyFields = item.fields.filter((field) => !field.customText);
-
-  return emptyFields.length > 0 ? emptyFields : [item.primaryField];
-};
-
-/**
- * Every field still to be filled in, optional or not, with each field in a group counted.
- */
-export const getRemainingFields = (fields: Array<Field>): Array<Field> => {
-  const pendingFieldIds = new Set(
-    getPendingSigningItems(fields)
-      .flatMap(getSigningItemPendingFields)
-      .map((field) => field.id),
-  );
-
-  return fields.filter((field) => !field.inserted || pendingFieldIds.has(field.id));
-};
-
-const createSigningItem = (fields: Array<Field>, groupId: string | null): SigningItem => {
-  const isInserted = fields.some((field) => field.inserted);
-
-  return {
-    fields,
-    primaryField: fields[0],
-    groupId,
-    isRequired: fields.some((field) => isRequiredField(field)),
-    isInserted,
-    validationError: isInserted ? resolveSigningItemValidationError(fields) : null,
-  };
-};
-
-/**
- * Validates an inserted item. Only checkbox items currently carry a rule which can be
- * violated after insertion, since selections are counted across all of the item's fields.
- */
-const resolveSigningItemValidationError = (
-  fields: Array<Field>,
-): SigningItemValidationError | null => {
-  const [firstField] = fields;
-
-  if (firstField.type !== FieldType.CHECKBOX) {
+const resolveFieldValidationError = (field: Field): FieldValidationError | null => {
+  if (field.type !== FieldType.CHECKBOX) {
     return null;
   }
 
-  const parsedFieldMeta = ZCheckboxFieldMeta.safeParse(firstField.fieldMeta);
+  const parsedFieldMeta = ZCheckboxFieldMeta.safeParse(field.fieldMeta);
 
   if (!parsedFieldMeta.success) {
     return null;
@@ -168,11 +86,7 @@ const resolveSigningItemValidationError = (
     return null;
   }
 
-  const selectedCount = fields.reduce(
-    (total, field) =>
-      total + (field.customText ? unique(parseCheckboxCustomText(field.customText)).length : 0),
-    0,
-  );
+  const selectedCount = unique(parseCheckboxCustomText(field.customText)).length;
 
   if (validateCheckboxLength(selectedCount, checkboxValidationRule.value, validationLength)) {
     return null;
@@ -201,11 +115,10 @@ const sortFieldsByAttributes = (
 };
 
 /**
- * Whether the fields stop their recipients completing the document: a group counts as one
- * field, and checkbox rules apply to inserted fields.
+ * Whether the fields stop their recipients completing the document.
  */
 export const hasIncompleteFields = (fields: Array<Field>): boolean =>
-  getPendingSigningItems(fields).length > 0;
+  getPendingFields(fields).length > 0;
 
 type AssertRecipientFieldsCompleteOptions = {
   recipientId: number;

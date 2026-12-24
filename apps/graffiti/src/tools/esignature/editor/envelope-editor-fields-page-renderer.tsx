@@ -2,7 +2,7 @@ import { getContentTransformerConfig } from "@graffiti/shared/content-renderer/c
 import { DEFAULT_TRANSFORMER_SELECTION_CONFIG } from "@graffiti/shared/konva/transformer.ts";
 import { CopySimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import { clsx } from "clsx";
-import Konva from "konva";
+import type Konva from "konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { useEffect, useEffectEvent } from "react";
 import { match } from "ts-pattern";
@@ -194,30 +194,6 @@ export const EnvelopeEditorFieldsPageRenderer = ({ pageData }: { pageData: PageR
 
     currentStage.on("dragstart", onDragStartOrEnd);
     currentStage.on("dragend", onDragStartOrEnd);
-
-    // Hover is resolved from whatever is under the pointer on every move, rather than from
-    // per field enter and leave events, because Konva never reports the pointer leaving a
-    // field which was re-rendered underneath it.
-    currentStage.on("mousemove", (event) => {
-      const parent = event.target.getParent();
-
-      // The transformer is drawn over the selected field, so the pointer hits it instead.
-      const hoveredFieldGroup =
-        event.target.findAncestor(`.${ENVELOPE_CANVAS_GROUP_NAMES.field}`, true) ??
-        (parent instanceof Konva.Transformer && parent.nodes().length === 1
-          ? parent.nodes()[0]
-          : null);
-
-      // This handler is bound once when the stage is created, which is safe here because
-      // the lookup reads the live form values rather than a render's copy of the fields.
-      const hoveredField = hoveredFieldGroup
-        ? editorFields.getFieldByFormId(hoveredFieldGroup.id())
-        : undefined;
-
-      fields.setHoveredGroupedFieldFormId(hoveredField?.groupId ? hoveredField.formId : null);
-    });
-
-    currentStage.on("mouseleave", () => fields.setHoveredGroupedFieldFormId(null));
 
     currentPageLayer.batchDraw();
   }

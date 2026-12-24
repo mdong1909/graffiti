@@ -3,8 +3,6 @@ import Konva from "konva";
 
 import { DEFAULT_SIGNATURE_TEXT_FONT_SIZE, getSignatureFontFamily } from "../constants/pdf.ts";
 import { AppError } from "../errors/app-error.ts";
-import { resolveFieldOverflowMode } from "../types/field-meta.ts";
-import { getFieldMetaForType } from "../utils/field-meta-for-type.ts";
 import { calculateOverflowLayout } from "./calculate-overflow-layout.ts";
 import {
   createFieldHoverInteraction,
@@ -189,22 +187,16 @@ const createFieldSignature = (
     }
   }
 
-  const fieldMeta = getFieldMetaForType(field.fieldMeta, "signature");
-
   // Whether we're rendering the field type name (like "Signature") vs actual signed content.
   // Overflow should not apply to the label.
   const isLabel = !signature?.typedSignature;
 
   const overflowLayout = calculateOverflowLayout({
-    overflowMode: resolveFieldOverflowMode(fieldMeta),
-    isLabel,
+    canOverflow: !isLabel,
     textToRender,
     fontSize,
     fontFamily: getSignatureFontFamily(textToRender),
-    lineHeight: 1,
-    letterSpacing: 0,
     textAlign: "center",
-    verticalAlign: "middle",
     baseX: textX,
     baseY: textY,
     baseWidth: fieldWidth,
@@ -289,18 +281,12 @@ export const renderSignatureFieldElement = (
     const rectHeight = fieldRect.height();
 
     if (!isImageSignature) {
-      const fieldMeta = getFieldMetaForType(field.fieldMeta, "signature");
-
       const newOverflowLayout = calculateOverflowLayout({
-        overflowMode: resolveFieldOverflowMode(fieldMeta),
-        isLabel,
+        canOverflow: !isLabel,
         textToRender: fieldSignature.text(),
         fontSize: fieldSignature.fontSize(),
         fontFamily: getSignatureFontFamily(fieldSignature.text()),
-        lineHeight: 1,
-        letterSpacing: 0,
         textAlign: "center",
-        verticalAlign: "middle",
         baseX: 0,
         baseY: 0,
         baseWidth: rectWidth,

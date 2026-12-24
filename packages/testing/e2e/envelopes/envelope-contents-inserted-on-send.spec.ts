@@ -101,7 +101,7 @@ const setupSendableDocument = async (page: Page) => {
     height: "8",
     customText: "",
     inserted: false,
-    fieldMeta: { type: "signature", overflow: "auto" },
+    fieldMeta: { type: "signature" },
   });
 
   return { envelope, envelopeItem, teamId: team.id, recipientToken: recipient.token };

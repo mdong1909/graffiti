@@ -7,7 +7,6 @@ import { and, eq } from "drizzle-orm";
 import { db } from "../../../../db/client";
 import type { Tx } from "../../../../db/client";
 import { documentAuditLogs, envelopeItems } from "../../../../db/schema/index";
-import { reconcileEnvelopeFieldGroups } from "../editor/reconcile-envelope-field-groups.server";
 import { lockDraftEnvelope } from "./lock-draft-envelope.server";
 import { discardWorkingCopies } from "./working-copies.server";
 
@@ -54,10 +53,6 @@ export const deleteDraftEnvelopeItem = async (
       message: "Envelope item not found",
     });
   }
-
-  // The item's fields were deleted with it, which can leave the rest of a group with a
-  // rule it can no longer satisfy.
-  await reconcileEnvelopeFieldGroups({ envelopeId, tx });
 
   await tx.insert(documentAuditLogs).values(
     createDocumentAuditLogData({

@@ -39,8 +39,6 @@ const FIELD_FIELDS = [
   "customText",
   "inserted",
   "fieldMeta",
-  "groupId",
-  "externalId",
 ];
 
 const CONTENT_FIELDS = ["id", "envelopeId", "envelopeItemId", "contentMeta", "dataContentId"];

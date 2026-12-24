@@ -21,14 +21,11 @@ import { DocumentSigningMobileWidget } from "./document-signing-mobile-widget";
 import EnvelopeSignerForm from "./envelope-signer-form";
 import { EnvelopeSignerHeader } from "./envelope-signer-header";
 import { EnvelopeSignerPageRenderer } from "./envelope-signer-page-renderer";
-import { EnvelopeSigningFieldGroupProvider } from "./envelope-signing-field-group-provider";
 import { useRequiredEnvelopeSigningContext } from "./envelope-signing-provider";
 import { EnvelopeSignerRejectDialog } from "./envelope-signing-reject-dialog";
-import { SignFieldDropdownDialog } from "./fields/sign-field-dropdown-dialog";
 import { SignFieldEmailDialog } from "./fields/sign-field-email-dialog";
 import { SignFieldInitialsDialog } from "./fields/sign-field-initials-dialog";
 import { SignFieldNameDialog } from "./fields/sign-field-name-dialog";
-import { SignFieldNumberDialog } from "./fields/sign-field-number-dialog";
 import { SignFieldSignatureDialog } from "./fields/sign-field-signature-dialog";
 import { SignFieldTextDialog } from "./fields/sign-field-text-dialog";
 import { SigningProgress } from "./signing-progress";
@@ -40,13 +37,8 @@ export const DocumentSigningPageViewV2 = () => {
 
   const scrollableContainerRef = useRef<HTMLDivElement>(null);
 
-  const {
-    envelope,
-    recipient,
-    recipientFields,
-    recipientFieldsRemaining,
-    requiredRecipientFields,
-  } = useRequiredEnvelopeSigningContext();
+  const { envelope, recipient, recipientFields, pendingRecipientFields, requiredRecipientFields } =
+    useRequiredEnvelopeSigningContext();
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
@@ -56,10 +48,8 @@ export const DocumentSigningPageViewV2 = () => {
     <div className={classes.root}>
       <SignFieldEmailDialog.Root />
       <SignFieldTextDialog.Root />
-      <SignFieldNumberDialog.Root />
       <SignFieldNameDialog.Root />
       <SignFieldInitialsDialog.Root />
-      <SignFieldDropdownDialog.Root />
       <SignFieldSignatureDialog.Root />
 
       <EnvelopeSignerHeader />
@@ -107,7 +97,7 @@ export const DocumentSigningPageViewV2 = () => {
               className={classes.section}
             >
               <SigningProgress
-                remaining={recipientFieldsRemaining.length}
+                remaining={pendingRecipientFields.length}
                 required={requiredRecipientFields.length}
               />
 
@@ -185,17 +175,15 @@ export const DocumentSigningPageViewV2 = () => {
             {/* Document View */}
             <div className={clsx("embed--DocumentViewer", classes.viewer)}>
               {currentEnvelopeItem ? (
-                <EnvelopeSigningFieldGroupProvider>
-                  <EnvelopePdfViewer
-                    key={currentEnvelopeItem.id}
-                    customPageRenderer={EnvelopeSignerPageRenderer}
-                    scrollParentRef={scrollableContainerRef}
-                    errorMessage={PDF_VIEWER_ERROR_MESSAGES.signing}
-                    toolbar={["zoom"]}
-                    // Todo: Content - Decide how to manage zooming on mobile.
-                    toolbarClassName={classes.toolbar}
-                  />
-                </EnvelopeSigningFieldGroupProvider>
+                <EnvelopePdfViewer
+                  key={currentEnvelopeItem.id}
+                  customPageRenderer={EnvelopeSignerPageRenderer}
+                  scrollParentRef={scrollableContainerRef}
+                  errorMessage={PDF_VIEWER_ERROR_MESSAGES.signing}
+                  toolbar={["zoom"]}
+                  // Todo: Content - Decide how to manage zooming on mobile.
+                  toolbarClassName={classes.toolbar}
+                />
               ) : (
                 <div className={classes.noDocument}>
                   <p>No document selected</p>

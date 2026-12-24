@@ -1,10 +1,8 @@
 import Konva from "konva";
 
-import { calculateOverflowLayout } from "../field-renderer/calculate-overflow-layout.ts";
 import { konvaTextFontFamily } from "../field-renderer/field-generic-items.ts";
 import { KONVA_TRANSPARENT_FILL } from "../konva/constants.ts";
 import { EnvelopeContentType } from "../types/envelope-content-meta.ts";
-import type { TFieldOverflowMode } from "../types/field-meta.ts";
 import {
   renderBoxContent,
   upsertContentGroupChild,
@@ -18,17 +16,10 @@ import {
   KONVA_CONTENT_GUIDE_STROKE_WIDTH,
 } from "./content-renderer.ts";
 
-/**
- * Not configurable since content should not be dynamic.
- */
-const CONTENT_TEXT_OVERFLOW_MODE: TFieldOverflowMode = "crop";
-
 export const renderTextContentElement = (
   content: ContentToRender,
   options: RenderContentOptions,
 ): Konva.Group => {
-  const { pageWidth, pageHeight } = options;
-
   return renderBoxContent(content, options, ({ contentGroup, meta: boxMeta, geometry }) => {
     const meta = assertContentMetaType(boxMeta, EnvelopeContentType.TEXT);
 
@@ -54,37 +45,17 @@ export const renderTextContentElement = (
       color,
     } = meta;
 
-    const overflowLayout = calculateOverflowLayout({
-      overflowMode: CONTENT_TEXT_OVERFLOW_MODE,
-      isLabel: false,
-      textToRender,
-      fontSize,
-      fontFamily: konvaTextFontFamily,
-      lineHeight,
-      letterSpacing,
-      textAlign,
-      verticalAlign,
-      baseX: 0,
-      baseY: 0,
-      baseWidth: geometry.width,
-      baseHeight: geometry.height,
-      groupX: geometry.x,
-      groupY: geometry.y,
-      pageWidth,
-      pageHeight,
-    });
-
     contentText.setAttrs({
       visible: true,
       scaleX: 1,
       scaleY: 1,
-      x: overflowLayout.x,
-      y: overflowLayout.y,
-      width: overflowLayout.width,
-      height: overflowLayout.height,
-      wrap: overflowLayout.wrap,
-      align: overflowLayout.textAlign,
-      verticalAlign: overflowLayout.verticalAlign,
+      x: 0,
+      y: 0,
+      width: geometry.width,
+      height: geometry.height,
+      wrap: "word",
+      align: textAlign,
+      verticalAlign,
       text: textToRender,
       fontSize,
       fontFamily: konvaTextFontFamily,

@@ -14,7 +14,6 @@ import {
 import type { Team, User } from "@graffiti/shared/records/rows.ts";
 import { DataContentType } from "@graffiti/shared/types/data-content-meta.ts";
 import { ZEnvelopeContentMetaSchema } from "@graffiti/shared/types/envelope-content-meta.ts";
-import { FIELD_META_DEFAULT_VALUES } from "@graffiti/shared/types/field-meta.ts";
 import { SignatureLevel } from "@graffiti/shared/types/signature-level.ts";
 import {
   CONTENT_ALIGNMENT_LOGO_PNG,
@@ -22,7 +21,6 @@ import {
   getContentAlignmentCell,
 } from "@graffiti/testing/constants/content-alignment-pdf";
 import { ALIGNMENT_TEST_FIELDS } from "@graffiti/testing/constants/field-alignment-pdf";
-import { FIELD_GROUPS_TEST_FIELDS } from "@graffiti/testing/constants/field-groups-pdf";
 import { FIELD_META_TEST_FIELDS } from "@graffiti/testing/constants/field-meta-pdf";
 import { OVERFLOW_TEST_FIELDS } from "@graffiti/testing/constants/field-overflow-pdf";
 import { eq } from "drizzle-orm";
@@ -58,8 +56,6 @@ type SeedFieldInput = {
   width: number;
   height: number;
   fieldMeta?: Partial<JsonTypes.FieldMeta> | object | null;
-  groupId?: string | null;
-  externalId?: string | null;
   customText?: string;
   signature?: string | null;
 };
@@ -205,8 +201,6 @@ const insertSeedField = async ({
       height: String(field.height),
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Seed fixtures bypass validation and carry partial meta.
       fieldMeta: (fieldMeta ?? field.fieldMeta) as JsonTypes.FieldMeta | undefined,
-      groupId: field.groupId,
-      externalId: field.externalId,
       recipientId,
       envelopeItemId,
       envelopeId,
@@ -443,79 +437,7 @@ export const seedDatabase = async () => {
       insertFields: true,
       status: DocumentStatus.PENDING,
     }),
-    seedFieldGroupsTestDocument({
-      userId: exampleUser.user.id,
-      teamId: exampleUser.team.id,
-      recipientName: exampleUser.user.name || "",
-      recipientEmail: exampleUser.user.email,
-      status: DocumentStatus.DRAFT,
-    }),
-    seedFieldGroupsTestDocument({
-      userId: adminUser.user.id,
-      teamId: adminUser.team.id,
-      recipientName: adminUser.user.name || "",
-      recipientEmail: adminUser.user.email,
-      status: DocumentStatus.DRAFT,
-    }),
   ]);
-};
-
-/**
- * Seeds `assets/field-groups.pdf` with every grouped field test case attached to one
- * recipient. Used to try field groups in the editor and signing page.
- */
-export const seedFieldGroupsTestDocument = async ({
-  userId,
-  teamId,
-  recipientName,
-  recipientEmail,
-  status,
-  type = EnvelopeType.DOCUMENT,
-}: {
-  userId: number;
-  teamId: number;
-  recipientName: string;
-  recipientEmail: string;
-  status: DocumentStatus;
-  type?: EnvelopeType;
-}) => {
-  const fieldGroupsPdf = fs.readFileSync(repoPath("assets/field-groups.pdf")).toString("base64");
-
-  const documentData = await createDocumentData({ documentData: fieldGroupsPdf });
-
-  const { envelope, items, recipient } = await createSeedEnvelope({
-    title: "Field Groups Test",
-    type,
-    status,
-    userId,
-    teamId,
-    source: type === EnvelopeType.DOCUMENT ? DocumentSource.DOCUMENT : DocumentSource.TEMPLATE,
-    items: [{ title: "field-groups", documentData }],
-    recipient: { name: recipientName, email: recipientEmail },
-  });
-
-  await Promise.all(
-    FIELD_GROUPS_TEST_FIELDS.map(async (field) => {
-      // The seed bypasses API validation, so fill in the defaults the API would apply.
-      const fieldMeta = {
-        ...FIELD_META_DEFAULT_VALUES[field.type],
-        ...field.fieldMeta,
-      };
-
-      await insertSeedField({
-        field,
-        recipientId: recipient.id,
-        envelopeItemId: items[0].id,
-        envelopeId: envelope.id,
-        customText: "",
-        inserted: false,
-        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Seed fixtures bypass validation; the defaults above give each type its full meta.
-        fieldMeta: fieldMeta as JsonTypes.FieldMeta,
-      });
-    }),
-  );
-
-  return await findEnvelopeWith(envelope.id, { fields: true });
 };
 
 export const seedAlignmentTestDocument = async ({
@@ -576,11 +498,7 @@ export const seedAlignmentTestDocument = async ({
           envelopeItemId,
           envelopeId: envelope.id,
           customText: insertFields ? (field.customText ?? "") : "",
-          inserted:
-            insertFields &&
-            ((!(field.fieldMeta && "readOnly" in field.fieldMeta && field.fieldMeta.readOnly) &&
-              Boolean(field.customText)) ||
-              field.type === "SIGNATURE"),
+          inserted: insertFields && (Boolean(field.customText) || field.type === "SIGNATURE"),
           insertSignature: insertFields,
         });
       }),
@@ -634,7 +552,7 @@ export const seedContentAlignmentTestDocument = async ({
 
   await db.insert(fields).values({
     type: "SIGNATURE",
-    fieldMeta: { type: "signature", overflow: "auto" },
+    fieldMeta: { type: "signature" },
     page: 1,
     ...cell,
     positionX: String(cell.positionX),
@@ -711,20 +629,13 @@ export const seedOverflowTestDocument = async ({
 
   await Promise.all(
     OVERFLOW_TEST_FIELDS.map(async (field) => {
-      // Use seedFieldMeta (full meta with all defaults) instead of fieldMeta
-      // (minimal meta for API testing) since the seed bypasses API validation.
-      const { fieldMeta: _fieldMeta, seedFieldMeta, ...fieldData } = field;
-
       await insertSeedField({
-        field: fieldData,
-        fieldMeta: seedFieldMeta,
+        field,
         recipientId: recipient.id,
         envelopeItemId,
         envelopeId: envelope.id,
         customText: insertFields ? (field.customText ?? "") : "",
-        inserted:
-          insertFields &&
-          ((!seedFieldMeta?.readOnly && Boolean(field.customText)) || field.type === "SIGNATURE"),
+        inserted: insertFields && (Boolean(field.customText) || field.type === "SIGNATURE"),
         insertSignature: insertFields,
       });
     }),

@@ -41,8 +41,6 @@ const fieldSelection = {
   customText: true,
   inserted: true,
   fieldMeta: true,
-  groupId: true,
-  externalId: true,
 } as const;
 
 const contentSelection = {

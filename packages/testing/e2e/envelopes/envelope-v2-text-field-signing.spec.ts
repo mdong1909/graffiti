@@ -105,51 +105,9 @@ test.describe("V2 envelope text field signing", () => {
       expect.objectContaining({ field: { type: FieldType.TEXT, data: "Third value" } }),
     ]);
   });
-
-  test("text over the character limit is rejected before the field is signed", async ({
-    page,
-    request,
-  }) => {
-    const { token, textField } = await seedTextFieldDocument(request, {
-      type: "text",
-      characterLimit: 10,
-    });
-
-    await openSigningPage(page, token);
-
-    const dialog = page.getByRole("dialog");
-    const textInput = dialog.locator("#custom-text");
-
-    await clickField(page, textField);
-    await textInput.fill("12345678901");
-    await expect(dialog.getByText("1 character over the limit")).toBeVisible();
-
-    await dialog.getByRole("button", { name: "Enter" }).click();
-    await expect(textInput).toHaveAttribute("aria-invalid", "true");
-    await expect(textInput).toHaveAccessibleDescription("1 character over the limit");
-
-    await textInput.fill("1234567890");
-    await expect(textInput).not.toHaveAttribute("aria-invalid", "true");
-
-    await dialog.getByRole("button", { name: "Enter" }).click();
-    await expect.poll(() => getKonvaFieldTextForPage(page, 1, textField.id)).toBe("1234567890");
-
-    const dbTextField = assertFound(
-      await db.query.fields.findFirst({
-        where: eq(fields.id, textField.id),
-      }),
-      "field",
-    );
-
-    expect(dbTextField.inserted).toBe(true);
-    expect(dbTextField.customText).toBe("1234567890");
-  });
 });
 
-const seedTextFieldDocument = async (
-  request: APIRequestContext,
-  textFieldMeta?: Record<string, unknown>,
-) => {
+const seedTextFieldDocument = async (request: APIRequestContext) => {
   const { envelope, distributeResult } = await apiSeedPendingDocument({
     recipients: [{ email: "signer-text@test.graffiti.test", name: "Text Signer" }],
     fieldsPerRecipient: [
@@ -162,7 +120,6 @@ const seedTextFieldDocument = async (
           positionY: 20,
           width: 30,
           height: 5,
-          fieldMeta: textFieldMeta,
         },
       ],
     ],

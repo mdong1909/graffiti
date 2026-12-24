@@ -19,11 +19,6 @@ type ScrollToSigningFieldOptions = {
   field: SigningFieldPosition;
   currentEnvelopeItemId: string | undefined;
   setCurrentEnvelopeItem: (envelopeItemId: string) => void;
-  /**
-   * Leave the page where it is when the field is already fully on screen. Otherwise the
-   * field is always centred, so asking for a field visibly moves to it.
-   */
-  skipIfVisible?: boolean;
 };
 
 type ViewportBounds = {
@@ -41,7 +36,6 @@ export const scrollToSigningField = ({
   field,
   currentEnvelopeItemId,
   setCurrentEnvelopeItem,
-  skipIfVisible = false,
 }: ScrollToSigningFieldOptions) => {
   const isEnvelopeItemSwitch = field.envelopeItemId !== currentEnvelopeItemId;
 
@@ -68,16 +62,6 @@ export const scrollToSigningField = ({
       const fieldBounds = getFieldViewportBounds($page, field);
       const $scrollContainer = findScrollContainer($page);
       const visibleBounds = getVisibleViewportBounds($scrollContainer);
-
-      const isFieldVisible =
-        fieldBounds.top >= visibleBounds.top &&
-        fieldBounds.bottom <= visibleBounds.bottom &&
-        fieldBounds.left >= visibleBounds.left &&
-        fieldBounds.right <= visibleBounds.right;
-
-      if (skipIfVisible && isFieldVisible) {
-        return;
-      }
 
       const fieldCentre = (fieldBounds.top + fieldBounds.bottom) / 2;
       const visibleCentre = (visibleBounds.top + visibleBounds.bottom) / 2;

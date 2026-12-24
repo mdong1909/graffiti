@@ -42,14 +42,6 @@ export const clickSigningField = async (canvas: Locator, field: TSigningFieldPos
 };
 
 /**
- * The group navigation bar shown for a grouped field. Bars crossfade when moving between
- * fields, so the bar is always resolved by the field it belongs to.
- */
-export const getGroupBar = (page: Page, fieldId: string) => {
-  return page.locator(`[data-testid="field-group-bar"][data-field-id="${fieldId}"]`);
-};
-
-/**
  * Moves the pointer onto the centre of a field on the signing canvas.
  */
 export const hoverSigningField = async (canvas: Locator, field: TSigningFieldPosition) => {

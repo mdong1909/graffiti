@@ -8,13 +8,9 @@ import { Avatar, UnstyledButton } from "@mantine/core";
 import {
   AddressBookIcon,
   CalendarDotsIcon,
-  CaretDownIcon,
   CheckSquareIcon,
-  DiscIcon,
   EnvelopeIcon,
   EyeSlashIcon,
-  HashIcon,
-  LockIcon,
   SignatureIcon,
   TextTIcon,
   UserIcon,
@@ -29,15 +25,7 @@ import classes from "./envelope-recipient-field-tooltip.module.css";
 interface EnvelopeRecipientFieldTooltipProps {
   field: Pick<
     Field,
-    | "id"
-    | "inserted"
-    | "positionX"
-    | "positionY"
-    | "width"
-    | "height"
-    | "page"
-    | "type"
-    | "fieldMeta"
+    "id" | "inserted" | "positionX" | "positionY" | "width" | "height" | "page" | "type"
   > & {
     recipient: Pick<Recipient, "name" | "email" | "signingStatus">;
   };
@@ -54,10 +42,7 @@ const FIELD_TYPE_ICONS: Record<FieldType, ElementType> = {
   [FieldType.DATE]: CalendarDotsIcon,
   [FieldType.EMAIL]: EnvelopeIcon,
   [FieldType.NAME]: UserIcon,
-  [FieldType.NUMBER]: HashIcon,
-  [FieldType.RADIO]: DiscIcon,
   [FieldType.CHECKBOX]: CheckSquareIcon,
-  [FieldType.DROPDOWN]: CaretDownIcon,
 };
 
 /**
@@ -162,12 +147,7 @@ export function EnvelopeRecipientFieldTooltip({
 
               {showFieldStatus && (
                 <div className={classes.status}>
-                  {field?.fieldMeta?.readOnly ? (
-                    <>
-                      <LockIcon size={12} weight="bold" className={classes.dimmed} />
-                      <span className={classes.dimmed}>Read Only</span>
-                    </>
-                  ) : field.recipient.signingStatus === SigningStatus.SIGNED ? (
+                  {field.recipient.signingStatus === SigningStatus.SIGNED ? (
                     <>
                       <span className={classes.dot} data-status="signed" />
                       <span className={classes.statusText} data-status="signed">

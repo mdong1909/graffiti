@@ -150,9 +150,8 @@ export const EnvelopeEditorUploadPage = () => {
     // When fields were created or deleted during the replacement,
     // the server returns the full updated field list.
     if (fields) {
-      const resetFields = editorFields.resetForm(fields);
-
-      setLocalEnvelope({ fields: resetFields });
+      editorFields.resetForm(fields);
+      setLocalEnvelope({ fields });
     }
 
     if (contents) {
@@ -219,8 +218,8 @@ export const EnvelopeEditorUploadPage = () => {
    * Hide the envelope item from the list on deletion.
    */
   const onFileDelete = (envelopeItemId: string) => {
-    const fieldsWithoutDeletedItem = editorFields.resetForm(
-      envelope.fields.filter((field) => field.envelopeItemId !== envelopeItemId),
+    const fieldsWithoutDeletedItem = envelope.fields.filter(
+      (field) => field.envelopeItemId !== envelopeItemId,
     );
     const contentsWithoutDeletedItem = envelope.contents.filter(
       (content) => content.envelopeItemId !== envelopeItemId,
@@ -232,6 +231,7 @@ export const EnvelopeEditorUploadPage = () => {
       contents: contentsWithoutDeletedItem,
     });
 
+    editorFields.resetForm(fieldsWithoutDeletedItem);
     editorContents.resetForm(contentsWithoutDeletedItem);
   };
 

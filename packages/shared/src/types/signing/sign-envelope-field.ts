@@ -10,14 +10,6 @@ const ZSignEnvelopeFieldValue = z.discriminatedUnion("type", [
     value: z.array(z.number()).describe("The indices of the selected options"),
   }),
   z.object({
-    type: z.literal(FieldType.RADIO),
-    value: z.number().nullable().describe("The index of the selected option"),
-  }),
-  z.object({
-    type: z.literal(FieldType.NUMBER),
-    value: z.string().nullable(),
-  }),
-  z.object({
     type: z.literal(FieldType.EMAIL),
     value: z.string().nullable(),
   }),
@@ -31,10 +23,6 @@ const ZSignEnvelopeFieldValue = z.discriminatedUnion("type", [
   }),
   z.object({
     type: z.literal(FieldType.TEXT),
-    value: z.string().nullable(),
-  }),
-  z.object({
-    type: z.literal(FieldType.DROPDOWN),
     value: z.string().nullable(),
   }),
   z.object({
@@ -56,16 +44,12 @@ export const ZSignEnvelopeFieldRequestSchema = z.object({
 });
 
 export const ZSignEnvelopeFieldResponseSchema = z.object({
-  signedFields: ZFieldSchema.extend({
+  signedField: ZFieldSchema.extend({
     // Coerced so the browser reads the date back from the route's JSON.
     signature: SignatureSchema.extend({
       created: z.coerce.date(),
     }).nullish(),
-  })
-    .array()
-    .describe(
-      "Every field affected by the request. Contains the signed field plus any fields in the same group which were inserted or uninserted alongside it.",
-    ),
+  }).describe("The field the request changed."),
 });
 
 export type TSignEnvelopeFieldRequest = z.infer<typeof ZSignEnvelopeFieldRequestSchema>;

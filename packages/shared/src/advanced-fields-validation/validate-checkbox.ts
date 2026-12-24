@@ -10,18 +10,10 @@ export const validateCheckboxField = (
 ): Array<string> => {
   const errors = [];
 
-  const { readOnly, required, validationRule, validationLength } = fieldMeta;
-
-  if (readOnly && required) {
-    errors.push("A field cannot be both read-only and required");
-  }
+  const { required, validationRule, validationLength } = fieldMeta;
 
   if (values.length === 0) {
     errors.push("At least one option must be added");
-  }
-
-  if (readOnly && values.length === 0) {
-    errors.push("A read-only field must have at least one value");
   }
 
   if (isSigningPage && required && values.length === 0) {

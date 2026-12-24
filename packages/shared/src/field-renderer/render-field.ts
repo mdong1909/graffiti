@@ -7,9 +7,7 @@ import type { FieldCanvasStyleCache } from "./field-canvas-style.ts";
 import { resolveFieldCanvasStyle } from "./field-canvas-style.ts";
 import type { FieldRenderMode, FieldToRender } from "./field-renderer.ts";
 import { renderCheckboxFieldElement } from "./render-checkbox-field.ts";
-import { renderDropdownFieldElement } from "./render-dropdown-field.ts";
 import { renderGenericTextFieldElement } from "./render-generic-text-field.ts";
-import { renderRadioFieldElement } from "./render-radio-field.ts";
 import { renderSignatureFieldElement } from "./render-signature-field.ts";
 
 type RenderFieldOptions = {
@@ -55,18 +53,10 @@ export const renderField = ({
 
   // If the generic text field element array changes, update the `GenericTextFieldTypeMetas` type
   return match(field.type)
-    .with(
-      FieldType.INITIALS,
-      FieldType.NAME,
-      FieldType.EMAIL,
-      FieldType.DATE,
-      FieldType.TEXT,
-      FieldType.NUMBER,
-      () => renderGenericTextFieldElement(field, options),
+    .with(FieldType.INITIALS, FieldType.NAME, FieldType.EMAIL, FieldType.DATE, FieldType.TEXT, () =>
+      renderGenericTextFieldElement(field, options),
     )
     .with(FieldType.CHECKBOX, () => renderCheckboxFieldElement(field, options))
-    .with(FieldType.RADIO, () => renderRadioFieldElement(field, options))
-    .with(FieldType.DROPDOWN, () => renderDropdownFieldElement(field, options))
     .with(FieldType.SIGNATURE, () => renderSignatureFieldElement(field, options))
     .with(FieldType.FREE_SIGNATURE, () => {
       throw new Error("Free signature fields are not supported");

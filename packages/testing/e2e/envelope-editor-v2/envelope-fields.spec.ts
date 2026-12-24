@@ -34,17 +34,7 @@ const setupRecipientsForFieldPlacement = async (surface: TEnvelopeEditorSurface)
   return surface.userEmail;
 };
 
-type FieldButtonName =
-  | "Signature"
-  | "Email"
-  | "Name"
-  | "Initials"
-  | "Date"
-  | "Text"
-  | "Number"
-  | "Radio"
-  | "Checkbox"
-  | "Dropdown";
+type FieldButtonName = "Signature" | "Email" | "Name" | "Initials" | "Date" | "Text" | "Checkbox";
 
 const placeFieldOnPdf = async (
   root: Page,
@@ -270,7 +260,7 @@ const assertMultiRecipientCascadePersistedInDatabase = async ({
   expect(envelope.fields[0].recipientId).toBe(envelope.recipients[0].id);
 };
 
-// --- All 10 field types flow ---
+// --- All field types flow ---
 
 const runAllFieldTypesFlow = async (surface: TEnvelopeEditorSurface) => {
   const root = surface.root;
@@ -287,108 +277,57 @@ const runAllFieldTypesFlow = async (surface: TEnvelopeEditorSurface) => {
   await placeFieldOnPdf(root, "Signature", { x: 120, y: 50 });
   await root.locator('[data-testid="field-form-fontSize"]').fill("24");
 
-  // 2. Email: place and set textAlign to center.
+  // 2. Email, name and date: place and set fontSize.
   await placeFieldOnPdf(root, "Email", { x: 120, y: 100 });
-  await root.locator('[data-testid="field-form-textAlign"]').click();
-  await root.getByRole("option", { name: "Center" }).click();
-
-  // 3. Name: place and set textAlign to right.
+  await root.locator('[data-testid="field-form-fontSize"]').fill("10");
   await placeFieldOnPdf(root, "Name", { x: 120, y: 150 });
-  await root.locator('[data-testid="field-form-textAlign"]').click();
-  await root.getByRole("option", { name: "Right" }).click();
+  await root.locator('[data-testid="field-form-fontSize"]').fill("11");
+  await placeFieldOnPdf(root, "Date", { x: 120, y: 250 });
+  await root.locator('[data-testid="field-form-fontSize"]').fill("13");
 
-  // 4. Initials: switch to handwriting, which bumps the default fontSize to 18, then set fontSize to 16.
+  // 3. Initials: switch to handwriting, which bumps the default fontSize to 18, then set fontSize to 16.
   await placeFieldOnPdf(root, "Initials", { x: 120, y: 200 });
   await root.locator('[data-testid="field-form-fontFamily"]').click();
   await root.getByRole("option", { name: "Handwriting" }).click();
   await expect(root.locator('[data-testid="field-form-fontSize"]')).toHaveValue("18");
   await root.locator('[data-testid="field-form-fontSize"]').fill("16");
 
-  // 5. Date: place and set textAlign to center.
-  await placeFieldOnPdf(root, "Date", { x: 120, y: 250 });
-  await root.locator('[data-testid="field-form-textAlign"]').click();
-  await root.getByRole("option", { name: "Center" }).click();
-
-  // 6. Text: place and configure label, placeholder, text, characterLimit, required.
+  // 4. Text: place and configure label, placeholder, required.
   await placeFieldOnPdf(root, "Text", { x: 120, y: 300 });
   await root.locator('[data-testid="field-form-label"]').fill("Test Label");
   await root.locator('[data-testid="field-form-placeholder"]').fill("Enter text here");
-  await root.locator('[data-testid="field-form-text"]').fill("Default text value");
-  await root.locator('[data-testid="field-form-characterLimit"]').fill("100");
   await root.locator('[data-testid="field-form-required"]').click();
 
-  // 7. Number: place and configure label, placeholder, numberFormat, minValue, maxValue, required.
-  await placeFieldOnPdf(root, "Number", { x: 120, y: 350 });
-  await root.locator('[data-testid="field-form-label"]').fill("Amount");
-  await root.locator('[data-testid="field-form-placeholder"]').fill("0.00");
-  await root.locator('[data-testid="field-form-numberFormat"]').click();
-  await root.getByRole("option", { name: "123,456,789.00" }).click();
-  await root.locator('[data-testid="field-form-minValue"]').fill("0");
-  await root.locator('[data-testid="field-form-maxValue"]').fill("1000");
-  await root.locator('[data-testid="field-form-required"]').click();
-
-  // 8. Radio: place and configure two options, pre-select first, set direction to horizontal.
-  await placeFieldOnPdf(root, "Radio", { x: 120, y: 400 });
-
-  // The first option already exists with default value "Default value". Fill it.
-  await root.locator('[data-testid="field-form-values-0-value"]').fill("Option A");
-
-  // Add a second option.
-  await root.locator('[data-testid="field-form-values-add"]').click();
-  await root.locator('[data-testid="field-form-values-1-value"]').fill("Option B");
-
-  // Pre-select the first option (click its checkbox).
-  await root.locator('[data-testid="field-form-values-0-checked"]').click();
-
-  // Set direction to horizontal.
+  // 5. Checkbox: place, choose the X and the direction, and configure two options with a rule.
+  await placeFieldOnPdf(root, "Checkbox", { x: 120, y: 450 });
+  await expect(root.getByTestId("field-form-mark")).toHaveValue("Check mark");
+  await root.getByTestId("field-form-mark").click();
+  await root.getByRole("option", { name: "X", exact: true }).click();
   await root.locator('[data-testid="field-form-direction"]').click();
   await root.getByRole("option", { name: "Horizontal" }).click();
-
-  // 9. Checkbox: place and configure two options, check both, set validation rule.
-  await placeFieldOnPdf(root, "Checkbox", { x: 120, y: 450 });
-
-  // Fill first option value.
   await root.locator('[data-testid="field-form-values-0-value"]').fill("Check A");
-
-  // Add a second option.
   await root.locator('[data-testid="field-form-values-add"]').click();
   await root.locator('[data-testid="field-form-values-1-value"]').fill("Check B");
-
-  // Check both options (click their checkboxes).
-  await root.locator('[data-testid="field-form-values-0-checked"]').click();
-  await root.locator('[data-testid="field-form-values-1-checked"]').click();
-
-  // Set validation: "Select at least" 1.
   await root.locator('[data-testid="field-form-validationRule"]').click();
   await root.getByRole("option", { name: "Select at least" }).click();
 
-  // Set validation length to 1.
+  await root.getByTestId("field-form-hideLabel").click();
+
+  // A rule for three options adds the third, and removing it lowers the rule to the two that are left.
   await root.locator('[data-testid="field-form-validationLength"]').click();
-  await root.getByRole("option", { name: "1", exact: true }).click();
-
-  // 10. Dropdown: place and configure two options, set default value.
-  await placeFieldOnPdf(root, "Dropdown", { x: 120, y: 500 });
-
-  // First option already has "Option 1". Change it to "Red".
-  await root.locator('[data-testid="field-form-values-0-value"]').fill("Red");
-
-  // Add a second option.
-  await root.locator('[data-testid="field-form-values-add"]').click();
-  await root.locator('[data-testid="field-form-values-1-value"]').clear();
-  await root.locator('[data-testid="field-form-values-1-value"]').fill("Blue");
-
-  // Set default value to "Red".
-  await root.locator('[data-testid="field-form-defaultValue"]').click();
-  await root.getByRole("option", { name: "Red" }).click();
+  await root.getByRole("option", { name: "3", exact: true }).click();
+  await expect(root.getByTestId("field-form-values-2-value")).toBeVisible();
+  await root.getByTestId("field-form-values-2-remove").click();
+  await expect(root.getByTestId("field-form-validationLength")).toHaveValue("2");
 
   let fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
-  expect(fieldCount).toBe(10);
+  expect(fieldCount).toBe(7);
 
   // Navigate away and back to verify persistence.
   await clickEnvelopeEditorStep(root, "upload");
   await clickEnvelopeEditorStep(root, "addFields");
   fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
-  expect(fieldCount).toBe(10);
+  expect(fieldCount).toBe(7);
 };
 
 const assertAllFieldTypesPersistedInDatabase = async ({
@@ -410,7 +349,7 @@ const assertAllFieldTypesPersistedInDatabase = async ({
     "envelope",
   );
 
-  expect(envelope.fields).toHaveLength(10);
+  expect(envelope.fields).toHaveLength(7);
 
   const fieldsByType = new Map(envelope.fields.map((f) => [f.type, f]));
 
@@ -430,11 +369,11 @@ const assertAllFieldTypesPersistedInDatabase = async ({
 
   // EMAIL
   expect(meta(FieldType.EMAIL).type).toBe("email");
-  expect(meta(FieldType.EMAIL).textAlign).toBe("center");
+  expect(meta(FieldType.EMAIL).fontSize).toBe(10);
 
   // NAME
   expect(meta(FieldType.NAME).type).toBe("name");
-  expect(meta(FieldType.NAME).textAlign).toBe("right");
+  expect(meta(FieldType.NAME).fontSize).toBe(11);
 
   // INITIALS
   expect(meta(FieldType.INITIALS).type).toBe("initials");
@@ -443,59 +382,27 @@ const assertAllFieldTypesPersistedInDatabase = async ({
 
   // DATE
   expect(meta(FieldType.DATE).type).toBe("date");
-  expect(meta(FieldType.DATE).textAlign).toBe("center");
+  expect(meta(FieldType.DATE).fontSize).toBe(13);
 
   // TEXT
   expect(meta(FieldType.TEXT).type).toBe("text");
   expect(meta(FieldType.TEXT).label).toBe("Test Label");
   expect(meta(FieldType.TEXT).placeholder).toBe("Enter text here");
-  expect(meta(FieldType.TEXT).text).toBe("Default text value");
-  expect(meta(FieldType.TEXT).characterLimit).toBe(100);
   expect(meta(FieldType.TEXT).required).toBe(true);
 
-  // NUMBER
-  expect(meta(FieldType.NUMBER).type).toBe("number");
-  expect(meta(FieldType.NUMBER).label).toBe("Amount");
-  expect(meta(FieldType.NUMBER).placeholder).toBe("0.00");
-  expect(meta(FieldType.NUMBER).numberFormat).toBe("123,456,789.00");
-  expect(meta(FieldType.NUMBER).minValue).toBe(0);
-  expect(meta(FieldType.NUMBER).maxValue).toBe(1000);
-  expect(meta(FieldType.NUMBER).required).toBe(true);
-
-  // RADIO
-  expect(meta(FieldType.RADIO).type).toBe("radio");
-  expect(meta(FieldType.RADIO).direction).toBe("horizontal");
-  const radioValues = meta(FieldType.RADIO).values as Array<{
-    value: string;
-    checked: boolean;
-  }>;
-  expect(radioValues).toHaveLength(2);
-  expect(radioValues[0].value).toBe("Option A");
-  expect(radioValues[0].checked).toBe(true);
-  expect(radioValues[1].value).toBe("Option B");
-  expect(radioValues[1].checked).toBe(false);
-
   // CHECKBOX
-  expect(meta(FieldType.CHECKBOX).type).toBe("checkbox");
-  expect(meta(FieldType.CHECKBOX).validationRule).toBe("Select at least");
-  expect(meta(FieldType.CHECKBOX).validationLength).toBe(1);
-  const checkboxValues = meta(FieldType.CHECKBOX).values as Array<{
-    value: string;
-    checked: boolean;
-  }>;
-  expect(checkboxValues).toHaveLength(2);
-  expect(checkboxValues[0].value).toBe("Check A");
-  expect(checkboxValues[0].checked).toBe(true);
-  expect(checkboxValues[1].value).toBe("Check B");
-  expect(checkboxValues[1].checked).toBe(true);
-
-  // DROPDOWN
-  expect(meta(FieldType.DROPDOWN).type).toBe("dropdown");
-  expect(meta(FieldType.DROPDOWN).defaultValue).toBe("Red");
-  const dropdownValues = meta(FieldType.DROPDOWN).values as Array<{ value: string }>;
-  expect(dropdownValues).toHaveLength(2);
-  expect(dropdownValues[0].value).toBe("Red");
-  expect(dropdownValues[1].value).toBe("Blue");
+  expect(meta(FieldType.CHECKBOX)).toMatchObject({
+    type: "checkbox",
+    mark: "x",
+    hideLabel: true,
+    direction: "horizontal",
+    validationRule: "Select at least",
+    validationLength: 2,
+  });
+  expect(meta(FieldType.CHECKBOX).values).toEqual([
+    { id: 1, value: "Check A" },
+    { id: 2, value: "Check B" },
+  ]);
 };
 
 // --- Duplicate and delete fields flow ---

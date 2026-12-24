@@ -1,6 +1,6 @@
 /**
  * The `KONVA_` prefix marks values which only affect how nodes are painted and
- * are never persisted, unlike `DEFAULT_CONTENT_*` and `FIELD_DEFAULT_*`.
+ * are never persisted, unlike `DEFAULT_CONTENT_*`.
  */
 
 /**

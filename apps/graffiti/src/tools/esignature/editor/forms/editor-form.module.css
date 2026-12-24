@@ -76,33 +76,4 @@
     border-color: var(--mantine-primary-color-filled);
     background-color: color-mix(in srgb, var(--mantine-primary-color-filled) 5%, transparent);
   }
-
-  .advancedTrigger {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    padding: 0.25rem 0;
-    border: 0;
-    background: none;
-    color: var(--mantine-color-text);
-    font: inherit;
-    font-size: var(--mantine-font-size-sm);
-    font-weight: 600;
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .advancedChevron {
-    color: var(--mantine-color-dimmed);
-    transition: transform 200ms ease;
-  }
-
-  .advancedTrigger[aria-expanded="true"] .advancedChevron {
-    transform: rotate(180deg);
-  }
-
-  .advancedFieldset {
-    margin-top: 0.5rem;
-  }
 }

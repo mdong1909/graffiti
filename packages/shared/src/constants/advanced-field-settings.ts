@@ -1,27 +1,3 @@
-export const numberFormatValues = [
-  {
-    label: "123,456,789.00",
-    value: "123,456,789.00",
-    regex: /^(?:\d{1,3}(?:,\d{3})*|\d+)(?:\.\d{1,2})?$/,
-    groupSeparator: ",",
-    decimalSeparator: ".",
-  },
-  {
-    label: "123.456.789,00",
-    value: "123.456.789,00",
-    regex: /^(?:\d{1,3}(?:\.\d{3})*|\d+)(?:,\d{1,2})?$/,
-    groupSeparator: ".",
-    decimalSeparator: ",",
-  },
-  {
-    label: "123456,789.00",
-    value: "123456,789.00",
-    regex: /^\d+(?:,\d{3}(?:\.\d{1,2})?)?$/,
-    groupSeparator: ",",
-    decimalSeparator: ".",
-  },
-];
-
 export enum CheckboxValidationRules {
   SELECT_AT_LEAST = "Select at least",
   SELECT_EXACTLY = "Select exactly",

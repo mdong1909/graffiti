@@ -84,9 +84,8 @@ export const EnvelopeItemEditDialog = ({
     });
 
     if (fields) {
-      const resetFields = editorFields.resetForm(fields);
-
-      setLocalEnvelope({ fields: resetFields });
+      editorFields.resetForm(fields);
+      setLocalEnvelope({ fields });
     }
 
     // The server deletes contents on pages the new PDF no longer has. The

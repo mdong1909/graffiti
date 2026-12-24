@@ -98,7 +98,7 @@ export const isKonvaNodeVisibleForPage = async (
 };
 
 /**
- * Fires a pointerclick on a specific checkbox or radio option inside a field rendered on
+ * Fires a pointerclick on a specific checkbox option inside a field rendered on
  * the signing page canvas, which the signer page renderer treats as the option being clicked.
  *
  * Options are located by the internal index attribute the renderer attaches to each option shape.
@@ -107,12 +107,12 @@ export const clickKonvaFieldOption = async (
   page: Page,
   pageNumber: number,
   fieldId: string,
-  option: { type: "checkbox" | "radio"; index: number },
+  optionIndex: number,
 ) => {
   await page.locator(".konva-container canvas").first().waitFor({ state: "visible" });
 
   const didFire = await page.evaluate(
-    ({ pageNumber, fieldId, option }) => {
+    ({ pageNumber, fieldId, optionIndex }) => {
       const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
 
       const stage = konva.stages.find((stage) => stage.attrs.id === `page-${pageNumber}`);
@@ -122,11 +122,8 @@ export const clickKonvaFieldOption = async (
         return false;
       }
 
-      const attributeName =
-        option.type === "checkbox" ? "internalCheckboxIndex" : "internalRadioIndex";
-
       const optionNode = fieldGroup.find(
-        (node: Konva.Node) => node.getAttr(attributeName) === option.index,
+        (node: Konva.Node) => node.getAttr("internalCheckboxIndex") === optionIndex,
       )[0];
 
       if (!optionNode) {
@@ -137,12 +134,12 @@ export const clickKonvaFieldOption = async (
 
       return true;
     },
-    { pageNumber, fieldId, option },
+    { pageNumber, fieldId, optionIndex },
   );
 
   if (!didFire) {
     throw new Error(
-      `Unable to find ${option.type} option ${option.index} for field ${fieldId} on page ${pageNumber}`,
+      `Unable to find checkbox option ${optionIndex} for field ${fieldId} on page ${pageNumber}`,
     );
   }
 };
@@ -163,72 +160,6 @@ export const getKonvaFieldTextForPage = async (page: Page, pageNumber: number, f
       return stage?.findOne<Konva.Text>(`#${fieldId}-text`)?.text() ?? null;
     },
     { pageNumber, fieldId },
-  );
-};
-
-/**
- * The opacity of the group highlight overlay on a signing page field, or null when the
- * field is not highlighted as part of the active group.
- */
-export const getKonvaFieldGroupHighlight = async (
-  page: Page,
-  pageNumber: number,
-  fieldId: string,
-): Promise<number | null> => {
-  return await page.evaluate(
-    ({ pageNumber, fieldId }) => {
-      const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
-
-      const stage = konva.stages.find((stage) => stage.attrs.id === `page-${pageNumber}`);
-      const fieldGroup = stage?.findOne(`#${fieldId}`);
-
-      if (!fieldGroup || !(fieldGroup instanceof konva.Group)) {
-        return null;
-      }
-
-      const highlight = fieldGroup.findOne(".group-highlight");
-
-      return highlight ? highlight.opacity() : null;
-    },
-    { pageNumber, fieldId },
-  );
-};
-
-/**
- * The opacity of the group highlight overlay on the field at a canvas position, or null
- * when that field is not highlighted. For the editor, whose fields are keyed by form IDs.
- */
-export const getKonvaFieldGroupHighlightAt = async (
-  page: Page,
-  pageNumber: number,
-  position: { x: number; y: number },
-): Promise<number | null> => {
-  return await page.evaluate(
-    ({ pageNumber, position }) => {
-      const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
-
-      const stage = konva.stages.find((stage) => stage.attrs.id === `page-${pageNumber}`);
-
-      const fieldGroup = stage?.find(".field-group").find((node) => {
-        const rect = node.getClientRect();
-
-        return (
-          position.x >= rect.x &&
-          position.x <= rect.x + rect.width &&
-          position.y >= rect.y &&
-          position.y <= rect.y + rect.height
-        );
-      });
-
-      if (!(fieldGroup instanceof konva.Group)) {
-        return null;
-      }
-
-      const highlight = fieldGroup.findOne(".group-highlight");
-
-      return highlight ? highlight.opacity() : null;
-    },
-    { pageNumber, position },
   );
 };
 
@@ -262,94 +193,5 @@ export const getKonvaFieldBackground = async (page: Page, pageNumber: number, fi
       };
     },
     { pageNumber, fieldId },
-  );
-};
-
-/**
- * Whether a field on the signing page canvas currently shows its loading spinner.
- */
-export const hasKonvaFieldSpinner = async (
-  page: Page,
-  pageNumber: number,
-  fieldId: string,
-): Promise<boolean> => {
-  return await page.evaluate(
-    ({ pageNumber, fieldId }) => {
-      const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
-
-      const stage = konva.stages.find((stage) => stage.attrs.id === `page-${pageNumber}`);
-      const fieldGroup = stage?.findOne(`#${fieldId}`);
-
-      if (!fieldGroup || !(fieldGroup instanceof konva.Group)) {
-        return false;
-      }
-
-      return fieldGroup.findOne(".loading-spinner-group") !== undefined;
-    },
-    { pageNumber, fieldId },
-  );
-};
-
-/**
- * The on-screen box of a checkbox or radio option's input, relative to its page canvas.
- */
-export const getKonvaFieldOptionInputRect = async (
-  page: Page,
-  pageNumber: number,
-  fieldId: string,
-  option: { type: "checkbox" | "radio"; index: number },
-) => {
-  const rect = await page.evaluate(
-    ({ pageNumber, fieldId, option }) => {
-      const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
-
-      const stage = konva.stages.find((stage) => stage.attrs.id === `page-${pageNumber}`);
-      const fieldGroup = stage?.findOne(`#${fieldId}`);
-
-      if (!fieldGroup || !(fieldGroup instanceof konva.Group)) {
-        return null;
-      }
-
-      const inputName = option.type === "checkbox" ? "checkbox-square" : "radio-circle";
-      const input = fieldGroup.findOne(`#${inputName}-${option.index}`);
-
-      return input ? input.getClientRect() : null;
-    },
-    { pageNumber, fieldId, option },
-  );
-
-  if (!rect) {
-    throw new Error(`Option ${option.index} of field ${fieldId} not found on page ${pageNumber}`);
-  }
-
-  return rect;
-};
-
-/**
- * Returns the text rendered next to each option of a checkbox or radio field, in order.
- */
-export const getKonvaOptionTexts = async (
-  page: Page,
-  pageNumber: number,
-  fieldId: string,
-  type: "checkbox" | "radio",
-): Promise<Array<string>> => {
-  return await page.evaluate(
-    ({ pageNumber, fieldId, type }) => {
-      const konva: typeof Konva = (window as unknown as { Konva: typeof Konva }).Konva;
-
-      const stage = konva.stages.find((stage) => stage.attrs.id === `page-${pageNumber}`);
-      const fieldGroup = stage?.findOne(`#${fieldId}`);
-
-      if (!fieldGroup || !(fieldGroup instanceof konva.Group)) {
-        return [];
-      }
-
-      return fieldGroup
-        .find(`.${type}-text`)
-        .sort((a, b) => a.id().localeCompare(b.id()))
-        .map((node) => (node as Konva.Text).text());
-    },
-    { pageNumber, fieldId, type },
   );
 };

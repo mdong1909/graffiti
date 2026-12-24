@@ -90,9 +90,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
         };
       })
       .filter(
-        ({ inserted, fieldMeta, recipient }) =>
-          (recipient.signingStatus === SigningStatus.SIGNED ? inserted : true) ||
-          fieldMeta?.readOnly,
+        ({ inserted, recipient }) => recipient.signingStatus !== SigningStatus.SIGNED || inserted,
       );
   }, [fields, pageNumber, currentEnvelopeItem?.id, recipients, envelopeStatus]);
 

@@ -8,7 +8,6 @@ import {
   serial,
   text,
   timestamp,
-  varchar,
 } from "drizzle-orm/pg-core";
 import { customAlphabet } from "nanoid";
 
@@ -26,8 +25,6 @@ export const fields = pgTable(
     id: text()
       .primaryKey()
       .$defaultFn(() => `field_${fieldIdSuffix()}`),
-    externalId: varchar({ length: 255 }),
-    groupId: varchar({ length: 255 }),
     envelopeId: text()
       .notNull()
       .references(() => envelopes.id, { onDelete: "cascade", onUpdate: "cascade" }),

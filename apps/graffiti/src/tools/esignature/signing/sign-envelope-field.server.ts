@@ -1,4 +1,3 @@
-import { isFieldGroupValueShared } from "@graffiti/shared/constants/field-groups.ts";
 import { isBase64Image } from "@graffiti/shared/constants/signatures.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { RequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
@@ -10,17 +9,9 @@ import type {
   TSignEnvelopeFieldValue,
 } from "@graffiti/shared/types/signing/sign-envelope-field.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
-import {
-  extractFieldInsertionValues,
-  extractGroupedCheckboxInsertionValues,
-  extractGroupedRadioInsertionValues,
-} from "@graffiti/shared/utils/envelope-signing.ts";
-import type {
-  ExtractFieldInsertionValuesOptions,
-  FieldInsertionValues,
-} from "@graffiti/shared/utils/envelope-signing.ts";
+import { extractFieldInsertionValues } from "@graffiti/shared/utils/envelope-signing.ts";
 import { assertRecipientNotExpired } from "@graffiti/shared/utils/recipients.ts";
-import { and, asc, eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { match } from "ts-pattern";
 
 import { db } from "../../../../db/client";
@@ -37,8 +28,7 @@ export type SignEnvelopeFieldOptions = TSignEnvelopeFieldRequest & {
 };
 
 /**
- * Inserts or clears a field's value as the recipient holding `token`, who can only change their own fields. Answers
- * every field the request changed, the field's group included.
+ * Inserts or clears a field's value as the recipient holding `token`, who can only change their own fields.
  */
 export const signEnvelopeField = async ({
   token,
@@ -122,256 +112,116 @@ export const signEnvelopeField = async ({
 
     assertFieldAcceptsValue({ field: lockedField, fieldValue });
 
-    let groupFields: Array<Field> = [lockedField];
-
-    // Load all the fields in the group if available. This includes the field itself, since
-    // it matches every condition.
-    if (lockedField.groupId) {
-      groupFields = await tx.query.fields.findMany({
-        where: and(
-          eq(fields.envelopeId, envelope.id),
-          eq(fields.recipientId, lockedField.recipientId),
-          eq(fields.groupId, lockedField.groupId),
-          eq(fields.type, lockedField.type),
-        ),
-        orderBy: asc(fields.id),
-      });
-    }
-
-    const fieldInsertionValues = extractSignedFieldInsertionValues({
-      field: lockedField,
-      groupFields,
+    const { customText, inserted } = extractFieldInsertionValues({
       fieldValue,
+      field: lockedField,
       documentMeta,
     });
 
-    // Signing a field of a group writes every field in the group. Only the field which was
-    // signed, and the fields whose value changes with it, are recorded in the audit log.
-    const fieldIdsToLog = new Set(
-      fieldInsertionValues
-        .filter((insertionValues) => {
-          const previousField = groupFields.find(
-            (groupField) => groupField.id === insertionValues.fieldId,
-          );
+    const [updatedField] = await tx
+      .update(fields)
+      .set({
+        customText,
+        inserted,
+      })
+      .where(eq(fields.id, lockedField.id))
+      .returning();
 
-          return (
-            insertionValues.fieldId === lockedField.id ||
-            insertionValues.customText !== previousField?.customText
-          );
-        })
-        .map((insertionValues) => insertionValues.fieldId),
-    );
+    if (!updatedField) {
+      throw new AppError(AppErrorCode.NOT_FOUND);
+    }
 
-    const isUninserting = fieldInsertionValues.every(
-      (insertionValues) => !insertionValues.inserted,
-    );
+    if (!inserted) {
+      await tx.delete(signatures).where(eq(signatures.fieldId, lockedField.id));
 
-    if (isUninserting) {
-      const updatedFields = await Promise.all(
-        fieldInsertionValues.map(async (insertionValues) => {
-          const [updatedField] = await tx
-            .update(fields)
-            .set({
-              customText: "",
-              inserted: false,
-            })
-            .where(eq(fields.id, insertionValues.fieldId))
-            .returning();
-
-          if (!updatedField) {
-            throw new AppError(AppErrorCode.NOT_FOUND);
-          }
-
-          return updatedField;
+      await tx.insert(documentAuditLogs).values(
+        createDocumentAuditLogData({
+          type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED,
+          envelopeId: envelope.id,
+          user: {
+            name: lockedRecipient.name,
+            email: lockedRecipient.email,
+          },
+          requestMetadata,
+          data: {
+            field: updatedField.type,
+            fieldId: updatedField.id,
+          },
         }),
       );
 
-      await tx.delete(signatures).where(eq(signatures.fieldId, lockedField.id));
-
-      const uninsertedFields = updatedFields.filter((updatedField) =>
-        fieldIdsToLog.has(updatedField.id),
-      );
-
-      if (uninsertedFields.length > 0) {
-        await tx.insert(documentAuditLogs).values(
-          uninsertedFields.map((uninsertedField) =>
-            createDocumentAuditLogData({
-              type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED,
-              envelopeId: envelope.id,
-              user: {
-                name: lockedRecipient.name,
-                email: lockedRecipient.email,
-              },
-              requestMetadata,
-              data: {
-                field: uninsertedField.type,
-                fieldId: uninsertedField.id,
-              },
-            }),
-          ),
-        );
-      }
-
       return {
-        // Clients merge the response into their local fields, so the deleted signature
+        // The signing page merges the answer into its own fields, so the deleted signature
         // must be returned as null rather than omitted.
-        signedFields: updatedFields.map((updatedField) => ({ ...updatedField, signature: null })),
+        signedField: { ...updatedField, signature: null },
       };
     }
 
-    const updatedFields = await Promise.all(
-      fieldInsertionValues.map(async (insertionValues) => {
-        const [updatedField] = await tx
-          .update(fields)
-          .set({
-            customText: insertionValues.customText,
-            inserted: insertionValues.inserted,
-          })
-          .where(eq(fields.id, insertionValues.fieldId))
-          .returning();
+    const [signature] =
+      lockedField.type === FieldType.SIGNATURE
+        ? await tx
+            .insert(signatures)
+            .values({
+              fieldId: lockedField.id,
+              recipientId: lockedField.recipientId,
+              signatureImageAsBase64,
+              typedSignature,
+            })
+            .onConflictDoUpdate({
+              target: signatures.fieldId,
+              set: {
+                signatureImageAsBase64,
+                typedSignature,
+              },
+            })
+            .returning()
+        : [];
 
-        if (!updatedField) {
-          throw new AppError(AppErrorCode.NOT_FOUND);
-        }
-
-        const signature = await tx.query.signatures.findFirst({
-          where: eq(signatures.fieldId, updatedField.id),
-        });
-
-        return { ...updatedField, signature: signature ?? null };
+    await tx.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
+        type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED,
+        envelopeId: envelope.id,
+        user: {
+          email: lockedRecipient.email,
+          name: lockedRecipient.name,
+        },
+        requestMetadata,
+        data: {
+          recipientEmail: lockedRecipient.email,
+          recipientId: lockedRecipient.id,
+          recipientName: lockedRecipient.name,
+          recipientRole: lockedRecipient.role,
+          fieldId: updatedField.id,
+          field: match(updatedField.type)
+            .with(FieldType.SIGNATURE, FieldType.FREE_SIGNATURE, (type) => ({
+              type,
+              data: signatureImageAsBase64 || typedSignature || "",
+            }))
+            .with(
+              FieldType.DATE,
+              FieldType.EMAIL,
+              FieldType.NAME,
+              FieldType.TEXT,
+              FieldType.INITIALS,
+              FieldType.CHECKBOX,
+              (type) => ({
+                type,
+                data: updatedField.customText,
+              }),
+            )
+            .exhaustive(),
+        },
       }),
     );
 
-    const updatedField = updatedFields.find((currentField) => currentField.id === lockedField.id);
-
-    if (!updatedField) {
-      throw new Error("Not possible");
-    }
-
-    // Update the signature and mutate the response to contain
-    // the new signature for the updated field.
-    if (lockedField.type === FieldType.SIGNATURE) {
-      const [signature] = await tx
-        .insert(signatures)
-        .values({
-          fieldId: lockedField.id,
-          recipientId: lockedField.recipientId,
-          signatureImageAsBase64,
-          typedSignature,
-        })
-        .onConflictDoUpdate({
-          target: signatures.fieldId,
-          set: {
-            signatureImageAsBase64,
-            typedSignature,
-          },
-        })
-        .returning();
-
-      // Dirty but I don't want to deal with type information
-      Object.assign(updatedField, {
-        signature,
-      });
-    }
-
-    const isOptionGroup =
-      Boolean(lockedField.groupId) &&
-      (lockedField.type === FieldType.RADIO || lockedField.type === FieldType.CHECKBOX);
-
-    // A field of a radio or checkbox group can lose its value while its group stays answered,
-    // such as a radio whose selection moved to another field of the group. It is logged as
-    // unsigned. Any other field signed with an empty value is still inserted, so it is logged
-    // as an insertion.
-    const clearedFields = isOptionGroup
-      ? updatedFields.filter((updatedField) => {
-          const previousField = groupFields.find((groupField) => groupField.id === updatedField.id);
-
-          return Boolean(previousField?.customText) && !updatedField.customText;
-        })
-      : [];
-
-    const insertedFields = updatedFields.filter(
-      (updatedField) => fieldIdsToLog.has(updatedField.id) && !clearedFields.includes(updatedField),
-    );
-
-    if (insertedFields.length > 0) {
-      await tx.insert(documentAuditLogs).values(
-        insertedFields.map((insertedField) =>
-          createDocumentAuditLogData({
-            type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED,
-            envelopeId: envelope.id,
-            user: {
-              email: lockedRecipient.email,
-              name: lockedRecipient.name,
-            },
-            requestMetadata,
-            data: {
-              recipientEmail: lockedRecipient.email,
-              recipientId: lockedRecipient.id,
-              recipientName: lockedRecipient.name,
-              recipientRole: lockedRecipient.role,
-              fieldId: insertedField.id,
-              field: match(insertedField.type)
-                .with(FieldType.SIGNATURE, FieldType.FREE_SIGNATURE, (type) => ({
-                  type,
-                  data: signatureImageAsBase64 || typedSignature || "",
-                }))
-                .with(
-                  FieldType.DATE,
-                  FieldType.EMAIL,
-                  FieldType.NAME,
-                  FieldType.TEXT,
-                  FieldType.INITIALS,
-                  (type) => ({
-                    type,
-                    data: insertedField.customText,
-                  }),
-                )
-                .with(
-                  FieldType.NUMBER,
-                  FieldType.RADIO,
-                  FieldType.CHECKBOX,
-                  FieldType.DROPDOWN,
-                  (type) => ({
-                    type,
-                    data: insertedField.customText,
-                  }),
-                )
-                .exhaustive(),
-            },
-          }),
-        ),
-      );
-    }
-
-    if (clearedFields.length > 0) {
-      await tx.insert(documentAuditLogs).values(
-        clearedFields.map((clearedField) =>
-          createDocumentAuditLogData({
-            type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED,
-            envelopeId: envelope.id,
-            user: {
-              name: lockedRecipient.name,
-              email: lockedRecipient.email,
-            },
-            requestMetadata,
-            data: {
-              field: clearedField.type,
-              fieldId: clearedField.id,
-            },
-          }),
-        ),
-      );
-    }
-
     return {
-      signedFields: updatedFields,
+      signedField: { ...updatedField, signature: signature ?? null },
     };
   });
 };
 
 type AssertFieldAcceptsValueOptions = {
-  field: Pick<Field, "id" | "type" | "fieldMeta">;
+  field: Pick<Field, "type">;
   fieldValue: TSignEnvelopeFieldValue;
 };
 
@@ -381,64 +231,4 @@ const assertFieldAcceptsValue = ({ field, fieldValue }: AssertFieldAcceptsValueO
       message: "Selected values do not match the field values",
     });
   }
-
-  if (field.fieldMeta?.readOnly) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: `Field ${field.id} is read only`,
-    });
-  }
 };
-
-type ExtractSignedFieldInsertionValuesOptions = {
-  field: Field;
-  /** Every field in the field's group, or only the field itself if it is not grouped. */
-  groupFields: Array<Field>;
-  fieldValue: TSignEnvelopeFieldValue;
-  documentMeta: ExtractFieldInsertionValuesOptions["documentMeta"];
-};
-
-const extractSignedFieldInsertionValues = ({
-  field,
-  groupFields,
-  fieldValue,
-  documentMeta,
-}: ExtractSignedFieldInsertionValuesOptions): Array<FieldInsertionValues> =>
-  match({ type: field.type, isGrouped: Boolean(field.groupId) })
-    .with({ type: FieldType.RADIO, isGrouped: true }, () => {
-      if (fieldValue.type !== FieldType.RADIO) {
-        throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: "Selected values do not match the field values",
-        });
-      }
-
-      return extractGroupedRadioInsertionValues({
-        fields: groupFields,
-        selectedFieldId: field.id,
-        selectedIndex: fieldValue.value,
-      });
-    })
-    .with({ type: FieldType.CHECKBOX, isGrouped: true }, () => {
-      if (fieldValue.type !== FieldType.CHECKBOX) {
-        throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: "Selected values do not match the field values",
-        });
-      }
-
-      return extractGroupedCheckboxInsertionValues({
-        fields: groupFields,
-        selectedFieldId: field.id,
-        selectedIndices: fieldValue.value,
-      });
-    })
-    .otherwise(() => {
-      const insertionValues = extractFieldInsertionValues({ fieldValue, field, documentMeta });
-
-      // Shared value groups apply the same value to every field.
-      const fieldsToUpdate =
-        field.groupId && isFieldGroupValueShared(field.type) ? groupFields : [field];
-
-      return fieldsToUpdate.map((fieldToUpdate) => ({
-        fieldId: fieldToUpdate.id,
-        ...insertionValues,
-      }));
-    });
