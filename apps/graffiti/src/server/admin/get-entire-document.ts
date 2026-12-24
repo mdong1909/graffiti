@@ -1,5 +1,4 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import type { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
 
 import { db } from "../../../db/client";
@@ -7,15 +6,14 @@ import { unsafeBuildEnvelopeIdCondition } from "./build-envelope-id-condition";
 
 export type unsafeGetEntireEnvelopeOptions = {
   id: EnvelopeIdOptions;
-  type: EnvelopeType;
 };
 
 /**
  * An unauthenticated function that returns the whole envelope
  */
-export const unsafeGetEntireEnvelope = async ({ id, type }: unsafeGetEntireEnvelopeOptions) => {
+export const unsafeGetEntireEnvelope = async ({ id }: unsafeGetEntireEnvelopeOptions) => {
   const envelope = await db.query.envelopes.findFirst({
-    where: unsafeBuildEnvelopeIdCondition(id, type),
+    where: unsafeBuildEnvelopeIdCondition(id),
     with: {
       documentMeta: true,
       user: {

@@ -2,7 +2,6 @@ import { sendMail } from "@graffiti/email/mailer";
 import { DocumentRecipientSignedEmailTemplate } from "@graffiti/email/templates/document-recipient-signed";
 import type { JobRunIO } from "@graffiti/server/jobs/_internal/job.ts";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { isSentByEmail } from "@graffiti/shared/utils/document.ts";
 import { unsafeBuildEnvelopeIdQuery } from "@graffiti/shared/utils/envelope.ts";
 import { isRecipientEmailValidForSending } from "@graffiti/shared/utils/recipients.ts";
@@ -27,13 +26,10 @@ export const run = async ({
     where: (envelope) =>
       and(
         buildEnvelopeIdWhere(
-          unsafeBuildEnvelopeIdQuery(
-            {
-              type: "envelopeId",
-              id: envelopeId,
-            },
-            EnvelopeType.DOCUMENT,
-          ),
+          unsafeBuildEnvelopeIdQuery({
+            type: "envelopeId",
+            id: envelopeId,
+          }),
         ),
         exists(
           db

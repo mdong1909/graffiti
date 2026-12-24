@@ -1,7 +1,6 @@
 import { TWO_FACTOR_EMAIL_EXPIRATION_MINUTES } from "@graffiti/server/2fa/email/constants.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { RequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { DocumentAccessAuth } from "@graffiti/shared/types/document-auth.ts";
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
@@ -37,7 +36,6 @@ export const requestAccessAuth2FAEmail = async ({
 
     const envelope = await db.query.envelopes.findFirst({
       where: and(
-        eq(envelopes.type, EnvelopeType.DOCUMENT),
         inArray(
           envelopes.id,
           db

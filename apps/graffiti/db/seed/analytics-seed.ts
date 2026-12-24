@@ -1,6 +1,5 @@
 import {
   DocumentStatus,
-  EnvelopeType,
   ReadStatus,
   SendStatus,
   SigningStatus,
@@ -563,7 +562,7 @@ const verifyTeam = async (teamUrl: string) => {
   const statusGroups = await db
     .select({ status: envelopes.status, total: count() })
     .from(envelopes)
-    .where(and(eq(envelopes.teamId, team.id), eq(envelopes.type, EnvelopeType.DOCUMENT)))
+    .where(and(eq(envelopes.teamId, team.id)))
     .groupBy(envelopes.status);
 
   const [sentLog] = await db
@@ -574,7 +573,6 @@ const verifyTeam = async (teamUrl: string) => {
       and(
         eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT),
         eq(envelopes.teamId, team.id),
-        eq(envelopes.type, EnvelopeType.DOCUMENT),
       ),
     );
 
@@ -582,13 +580,7 @@ const verifyTeam = async (teamUrl: string) => {
     const [row] = await db
       .select({ total: count() })
       .from(envelopes)
-      .where(
-        and(
-          eq(envelopes.teamId, team.id),
-          eq(envelopes.type, EnvelopeType.DOCUMENT),
-          gte(envelopes.createdAt, since),
-        ),
-      );
+      .where(and(eq(envelopes.teamId, team.id), gte(envelopes.createdAt, since)));
 
     return row.total;
   };

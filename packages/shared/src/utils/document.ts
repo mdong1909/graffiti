@@ -18,8 +18,7 @@ export const isSentByEmail = (documentMeta?: Pick<DocumentMeta, "distributionMet
   documentMeta?.distributionMethod !== DocumentDistributionMethod.NONE;
 
 /**
- * Extracts the derived document meta which should be used when creating a document
- * from scratch, or from a template.
+ * Extracts the derived document meta which should be used when creating a document.
  *
  * Uses the following, the lower number overrides the higher number:
  * 1. Team settings
@@ -38,10 +37,7 @@ export const extractDerivedDocumentMeta = (
 ) => {
   const meta = overrideMeta ?? {};
 
-  // Note: If you update this you will also need to update `create-document-from-template.ts`
-  // since there is custom work there which allows 3 overrides.
   return {
-    language: meta.language || settings.documentLanguage,
     timezone: meta.timezone || settings.documentTimezone || DEFAULT_DOCUMENT_TIME_ZONE,
     dateFormat: meta.dateFormat || settings.documentDateFormat,
     message: meta.message || null,

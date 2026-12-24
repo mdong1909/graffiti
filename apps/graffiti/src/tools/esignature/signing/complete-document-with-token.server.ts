@@ -5,7 +5,6 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { RequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import {
   DocumentSigningOrder,
-  EnvelopeType,
   FieldType,
   RecipientRole,
   SigningStatus,
@@ -77,7 +76,7 @@ export const completeDocumentWithToken = async ({
 }: CompleteDocumentWithTokenOptions) => {
   const envelope = await db.query.envelopes.findFirst({
     where: and(
-      unsafeBuildEnvelopeIdCondition(id, EnvelopeType.DOCUMENT),
+      unsafeBuildEnvelopeIdCondition(id),
       inArray(
         envelopes.id,
         db

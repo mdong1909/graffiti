@@ -76,7 +76,6 @@ const WRITES: Array<Write> = [
     name: "saving the signers unchanged",
     mutation: "envelope.setRecipients",
     input: (document) => ({
-      envelopeType: "DOCUMENT",
       recipients: [signerInput(document)],
     }),
   },
@@ -84,7 +83,6 @@ const WRITES: Array<Write> = [
     name: "adding a signer",
     mutation: "envelope.setRecipients",
     input: (document) => ({
-      envelopeType: "DOCUMENT",
       recipients: [
         signerInput(document),
         { email: seedTestEmail(), name: "Late", role: RecipientRole.SIGNER, signingOrder: 2 },
@@ -95,7 +93,6 @@ const WRITES: Array<Write> = [
     name: "removing the signers",
     mutation: "envelope.setRecipients",
     input: () => ({
-      envelopeType: "DOCUMENT",
       recipients: [],
     }),
   },
@@ -103,7 +100,6 @@ const WRITES: Array<Write> = [
     name: "moving a field",
     mutation: "envelope.setFields",
     input: async (document) => ({
-      envelopeType: "DOCUMENT",
       fields: (await storedFieldsOf(document)).map((field) => ({ ...field, positionY: 50 })),
     }),
   },
@@ -111,7 +107,6 @@ const WRITES: Array<Write> = [
     name: "removing the fields",
     mutation: "envelope.setFields",
     input: () => ({
-      envelopeType: "DOCUMENT",
       fields: [],
     }),
   },

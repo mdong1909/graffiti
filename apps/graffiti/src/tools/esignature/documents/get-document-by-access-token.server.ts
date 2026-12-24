@@ -1,4 +1,4 @@
-import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
@@ -14,11 +14,7 @@ export const getDocumentByAccessToken = async ({ token }: GetDocumentByAccessTok
   }
 
   const result = await db.query.envelopes.findFirst({
-    where: and(
-      eq(envelopes.type, EnvelopeType.DOCUMENT),
-      eq(envelopes.status, DocumentStatus.COMPLETED),
-      eq(envelopes.qrToken, token),
-    ),
+    where: and(eq(envelopes.status, DocumentStatus.COMPLETED), eq(envelopes.qrToken, token)),
     // Do not provide extra information that is not needed.
     columns: {
       id: true,

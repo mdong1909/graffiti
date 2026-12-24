@@ -13,10 +13,7 @@ import { ZRecipientLiteSchema } from "./recipient.ts";
  * Mainly used for returning a single envelope from the API.
  */
 const ZEnvelopeSchema = EnvelopeSchema.pick({
-  type: true,
   status: true,
-  source: true,
-  templateType: true,
   id: true,
   createdAt: true,
   updatedAt: true,
@@ -25,8 +22,6 @@ const ZEnvelopeSchema = EnvelopeSchema.pick({
   title: true,
   authOptions: true,
   formValues: true,
-  publicTitle: true,
-  publicDescription: true,
   userId: true,
   teamId: true,
 }).extend({
@@ -37,7 +32,6 @@ const ZEnvelopeSchema = EnvelopeSchema.pick({
     message: true,
     timezone: true,
     dateFormat: true,
-    language: true,
   }),
   recipients: ZRecipientLiteSchema.array(),
   fields: ZFieldSchema.array(),

@@ -1,6 +1,5 @@
 import { useSessionStorage } from "@graffiti/client/hooks/use-session-storage.ts";
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import { Stack, VisuallyHidden } from "@mantine/core";
@@ -70,7 +69,7 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
   const { user } = useSession();
   const team = useCurrentTeam();
   const canSend = hasPermission(team.currentTeamRole, "esignature.send");
-  const upload = useEnvelopeUpload(EnvelopeType.DOCUMENT);
+  const upload = useEnvelopeUpload();
 
   // Scoped by team so selections made in one team never leak into another.
   const [rowSelection, setRowSelection] = useSessionStorage<RowSelectionState>(
@@ -187,7 +186,7 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
           <div className={classes.toolbar}>
             <DocumentsFilters stats={stats} />
 
-            {canSend && <EnvelopeUploadButton type={EnvelopeType.DOCUMENT} upload={upload} />}
+            {canSend && <EnvelopeUploadButton upload={upload} />}
           </div>
 
           <LeftSignersNotice signatures={leftSignatures} />
@@ -240,7 +239,6 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
         {hideable && (
           <EnvelopeDeleteDialog
             id={hideable.envelopeId}
-            type={EnvelopeType.DOCUMENT}
             title={hideable.title}
             canManageDocument={false}
             open={isHideDialogOpen}
@@ -255,7 +253,6 @@ const DocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
 
         <EnvelopesBulkDeleteDialog
           envelopeIds={selectedEnvelopeIds}
-          envelopeType={EnvelopeType.DOCUMENT}
           open={isBulkDeleteDialogOpen}
           onOpenChange={setIsBulkDeleteDialogOpen}
           onSuccess={() => setRowSelection({})}

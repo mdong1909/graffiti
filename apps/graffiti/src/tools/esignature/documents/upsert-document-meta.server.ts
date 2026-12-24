@@ -1,7 +1,5 @@
-import type { SupportedLanguageCodes } from "@graffiti/shared/constants/locales.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type {
   DocumentDistributionMethod,
   DocumentSigningOrder,
@@ -29,7 +27,6 @@ export type CreateDocumentMetaOptions = {
   dateFormat?: string;
   signingOrder?: DocumentSigningOrder;
   distributionMethod?: DocumentDistributionMethod;
-  language?: SupportedLanguageCodes;
   requestMetadata: ApiRequestMetadata;
 };
 
@@ -42,12 +39,10 @@ export const updateDocumentMeta = async ({
   dateFormat,
   signingOrder,
   distributionMethod,
-  language,
   requestMetadata,
 }: CreateDocumentMetaOptions) => {
   const { envelopeWhere } = await getEnvelopeWhere({
     id,
-    type: null, // Allow updating both documents and templates meta.
     userId,
     teamId,
     permission: "esignature.send",
@@ -86,7 +81,6 @@ export const updateDocumentMeta = async ({
       timezone,
       signingOrder,
       distributionMethod,
-      language,
     };
 
     const hasMetaValues = Object.values(metaValues).some((value) => value !== undefined);
@@ -108,8 +102,7 @@ export const updateDocumentMeta = async ({
 
     const changes = diffDocumentMetaChanges(originalDocumentMeta ?? {}, upsertedDocumentMeta);
 
-    // Create audit logs only for document type envelopes.
-    if (changes.length > 0 && envelope.type === EnvelopeType.DOCUMENT) {
+    if (changes.length > 0) {
       await tx.insert(documentAuditLogs).values(
         createDocumentAuditLogData({
           type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_META_UPDATED,

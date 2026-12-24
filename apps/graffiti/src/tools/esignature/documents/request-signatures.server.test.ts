@@ -210,7 +210,6 @@ describe("a draft request's file", () => {
     await UNSAFE_replaceEnvelopeItemPdf({
       envelope: {
         id: item.envelopeId,
-        type: "DOCUMENT",
         status: "DRAFT",
         formValues: null,
       },

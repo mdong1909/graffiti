@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { TemplateType } from "../../records/enums.ts";
 import { ZDocumentAccessAuthTypesSchema } from "../document-auth.ts";
 import { ZDocumentMetaCreateSchema } from "../document-meta.ts";
 import { ZDocumentTitleSchema } from "./envelope-schema.ts";
@@ -14,7 +13,6 @@ export const ZUpdateEnvelopeRequestSchema = z.object({
         .array(ZDocumentAccessAuthTypesSchema)
         .describe("The authentication methods required to access the envelope.")
         .optional(),
-      templateType: z.nativeEnum(TemplateType).describe("The template type.").optional(),
     })
     .describe("The envelope properties to update.")
     .optional(),
@@ -31,7 +29,6 @@ export const ZDistributeEnvelopeMetaSchema = ZDocumentMetaCreateSchema.pick({
   timezone: true,
   dateFormat: true,
   distributionMethod: true,
-  language: true,
 });
 
 export type TDistributeEnvelopeMeta = z.input<typeof ZDistributeEnvelopeMetaSchema>;

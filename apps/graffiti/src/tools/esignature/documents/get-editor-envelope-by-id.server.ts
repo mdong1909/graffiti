@@ -1,6 +1,5 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import type { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
 import { maskSigningTokens } from "@graffiti/shared/utils/mask-signing-tokens.ts";
 import { asc } from "drizzle-orm";
@@ -26,13 +25,6 @@ export type GetEditorEnvelopeByIdOptions = {
    * The unvalidated team ID.
    */
   teamId: number;
-
-  /**
-   * The type of envelope to get.
-   *
-   * Set to null to bypass check.
-   */
-  type: EnvelopeType | null;
 };
 
 export const getEditorEnvelopeById = async ({
@@ -40,13 +32,11 @@ export const getEditorEnvelopeById = async ({
   userId,
   userEmail,
   teamId,
-  type,
 }: GetEditorEnvelopeByIdOptions) => {
   const { envelopeWhere, team } = await getEnvelopeWhere({
     id,
     userId,
     teamId,
-    type,
     permission: "esignature.view",
   });
 

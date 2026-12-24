@@ -1,7 +1,6 @@
 import { getAppUrl } from "../constants/app.ts";
 import { AppError, AppErrorCode } from "../errors/app-error.ts";
-import { RecipientRole } from "../records/enums.ts";
-import { isSignatureFieldType } from "../records/is-signature-field.ts";
+import { FieldType, RecipientRole } from "../records/enums.ts";
 import type { Field, Recipient } from "../records/rows.ts";
 import type { TRecipientLite } from "../types/recipient.ts";
 import { zEmail } from "./zod.ts";
@@ -124,7 +123,7 @@ export const getRecipientsWithMissingFields = <T extends Pick<TRecipientLite, "i
   return recipients.filter((recipient) => {
     if (recipient.role === RecipientRole.SIGNER) {
       const hasSignatureField = fields.some(
-        (field) => field.recipientId === recipient.id && isSignatureFieldType(field.type),
+        (field) => field.recipientId === recipient.id && field.type === FieldType.SIGNATURE,
       );
 
       return !hasSignatureField;

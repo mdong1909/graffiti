@@ -29,8 +29,7 @@ export const getUserWithSignedDocumentMonthlyGrowth = async () => {
       FROM "Envelope"
       INNER JOIN "Team" ON "Envelope"."teamId" = "Team"."id"
       INNER JOIN "user" ON "Envelope"."userId" = "user"."id"
-      WHERE "Envelope"."type" = 'DOCUMENT'::"EnvelopeType"
-        AND "user"."banned" IS NOT TRUE
+      WHERE "user"."banned" IS NOT TRUE
       GROUP BY DATE_TRUNC('month', "Envelope"."createdAt")
       ORDER BY DATE_TRUNC('month', "Envelope"."createdAt") DESC
       LIMIT 12

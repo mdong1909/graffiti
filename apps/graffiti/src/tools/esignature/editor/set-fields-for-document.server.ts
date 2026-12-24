@@ -2,7 +2,6 @@ import { assertFieldMetaValid } from "@graffiti/server/field/validate-field-meta
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import { isGeneratedDatabaseId } from "@graffiti/shared/id.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { FieldType } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { FIELD_META_DEFAULT_VALUES, ZFieldMetaSchema } from "@graffiti/shared/types/field-meta.ts";
@@ -40,7 +39,6 @@ export const setFieldsForDocument = async ({
 
   const { envelopeWhere } = await getEnvelopeWhere({
     id,
-    type: EnvelopeType.DOCUMENT,
     userId,
     teamId,
     permission: "esignature.send",

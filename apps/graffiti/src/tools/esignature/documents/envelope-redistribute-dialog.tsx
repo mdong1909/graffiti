@@ -1,6 +1,6 @@
 import { getRecipientAvatarStatus } from "@graffiti/client/recipient-type.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
-import { DocumentStatus, EnvelopeType, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { TEnvelope } from "@graffiti/shared/types/envelope.ts";
 import type { TRecipientLite } from "@graffiti/shared/types/recipient.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
@@ -15,7 +15,6 @@ import { clsx } from "clsx";
 import { useEffect, useState } from "react";
 import { useFateClient } from "react-fate";
 import { Controller, useForm } from "react-hook-form";
-import { match } from "ts-pattern";
 import * as z from "zod";
 
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
@@ -29,10 +28,9 @@ import { EnvelopeIdView } from "./views";
 import styles from "./envelope-redistribute-dialog.module.css";
 
 export type EnvelopeRedistributeDialogProps = {
-  envelope: Pick<TEnvelope, "id" | "status" | "type"> & {
+  envelope: Pick<TEnvelope, "id" | "status"> & {
     recipients: Array<TRecipientLite>;
   };
-  envelopeType?: EnvelopeType;
   trigger?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -48,7 +46,6 @@ export type TEnvelopeRedistributeFormSchema = z.infer<typeof ZEnvelopeRedistribu
 
 export const EnvelopeRedistributeDialog = ({
   envelope,
-  envelopeType,
   trigger,
   open,
   onOpenChange,
@@ -93,12 +90,7 @@ export const EnvelopeRedistributeDialog = ({
         }),
       );
 
-      setSentMessage(
-        match(envelopeType)
-          .with(EnvelopeType.DOCUMENT, () => "Document resent")
-          .with(EnvelopeType.TEMPLATE, () => "Template resent")
-          .otherwise(() => "Envelope resent"),
-      );
+      setSentMessage("Document resent");
 
       void refresh();
     } catch (error_) {
@@ -126,7 +118,7 @@ export const EnvelopeRedistributeDialog = ({
     }
   }, [isOpen, form]);
 
-  if (envelope.status !== DocumentStatus.PENDING || envelope.type !== EnvelopeType.DOCUMENT) {
+  if (envelope.status !== DocumentStatus.PENDING) {
     return null;
   }
 

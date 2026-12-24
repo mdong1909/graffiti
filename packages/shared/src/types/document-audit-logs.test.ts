@@ -70,4 +70,34 @@ describe("ZDocumentAuditLogSchema", () => {
     });
     expect(ZDocumentAuditLogSchema.safeParse(completedLog("EMAIL_CODE")).success).toBe(false);
   });
+
+  it.each(["FREE_SIGNATURE", "NUMBER", "RADIO", "DROPDOWN"])(
+    "reads old logs of a %s field, a kind that is gone",
+    (field) => {
+      const uninserted = {
+        ...fieldInsertedLog(),
+        type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED,
+        data: {
+          field,
+          fieldId: "field_1",
+        },
+      };
+      const autoInserted = {
+        ...fieldInsertedLog(),
+        type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELDS_AUTO_INSERTED,
+        data: {
+          fields: [
+            {
+              fieldId: "field_1",
+              fieldType: field,
+              recipientId: 1,
+            },
+          ],
+        },
+      };
+
+      expect(ZDocumentAuditLogSchema.parse(uninserted)).toMatchObject(uninserted);
+      expect(ZDocumentAuditLogSchema.parse(autoInserted)).toMatchObject(autoInserted);
+    },
+  );
 });

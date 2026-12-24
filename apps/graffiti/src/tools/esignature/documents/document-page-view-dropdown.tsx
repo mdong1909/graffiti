@@ -1,5 +1,4 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { ActionIcon, Menu } from "@mantine/core";
 import {
   ClockCounterClockwiseIcon,
@@ -174,7 +173,6 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
 
       <EnvelopeDeleteDialog
         id={envelope.id}
-        type={EnvelopeType.DOCUMENT}
         title={envelope.title}
         canManageDocument={canManage}
         onDelete={() => {
@@ -195,11 +193,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
             recipients={envelope.recipients}
             {...dialogProps("links")}
           />
-          <EnvelopeRedistributeDialog
-            envelope={envelope}
-            envelopeType={EnvelopeType.DOCUMENT}
-            {...dialogProps("resend")}
-          />
+          <EnvelopeRedistributeDialog envelope={envelope} {...dialogProps("resend")} />
         </>
       )}
     </>

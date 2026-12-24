@@ -1,4 +1,4 @@
-import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { removePdfExtension } from "@graffiti/shared/utils/envelope.ts";
 import { Badge } from "@graffiti/ui/Badge";
 import { GraffitiLogo } from "@graffiti/ui/GraffitiLogo";
@@ -24,8 +24,7 @@ import { EnvelopeItemTitleInput } from "./envelope-editor-title-input";
 import classes from "./envelope-editor-header.module.css";
 
 export default function EnvelopeEditorHeader() {
-  const { envelope, isDocument, updateEnvelope, autosaveError, editorConfig } =
-    useCurrentEnvelopeEditor();
+  const { envelope, updateEnvelope, autosaveError, editorConfig } = useCurrentEnvelopeEditor();
 
   const {
     general: { allowConfigureEnvelopeTitle },
@@ -94,34 +93,33 @@ export default function EnvelopeEditorHeader() {
               />
             </EnvelopeItemMatchTitlePopover>
 
-            {envelope.type === EnvelopeType.DOCUMENT &&
-              match(envelope.status)
-                .with(DocumentStatus.DRAFT, () => (
-                  <Badge tone="warning" className={classes.badge}>
-                    Draft
-                  </Badge>
-                ))
-                .with(DocumentStatus.PENDING, () => (
-                  <Badge tone="info" className={classes.badge}>
-                    Pending
-                  </Badge>
-                ))
-                .with(DocumentStatus.COMPLETED, () => (
-                  <Badge tone="positive" className={classes.badge}>
-                    Completed
-                  </Badge>
-                ))
-                .with(DocumentStatus.REJECTED, () => (
-                  <Badge tone="danger" className={classes.badge}>
-                    Rejected
-                  </Badge>
-                ))
-                .with(DocumentStatus.CANCELLED, () => (
-                  <Badge tone="danger" className={classes.badge}>
-                    Cancelled
-                  </Badge>
-                ))
-                .exhaustive()}
+            {match(envelope.status)
+              .with(DocumentStatus.DRAFT, () => (
+                <Badge tone="warning" className={classes.badge}>
+                  Draft
+                </Badge>
+              ))
+              .with(DocumentStatus.PENDING, () => (
+                <Badge tone="info" className={classes.badge}>
+                  Pending
+                </Badge>
+              ))
+              .with(DocumentStatus.COMPLETED, () => (
+                <Badge tone="positive" className={classes.badge}>
+                  Completed
+                </Badge>
+              ))
+              .with(DocumentStatus.REJECTED, () => (
+                <Badge tone="danger" className={classes.badge}>
+                  Rejected
+                </Badge>
+              ))
+              .with(DocumentStatus.CANCELLED, () => (
+                <Badge tone="danger" className={classes.badge}>
+                  Cancelled
+                </Badge>
+              ))
+              .exhaustive()}
 
             {autosaveError && (
               <>
@@ -158,30 +156,28 @@ export default function EnvelopeEditorHeader() {
             />
           )}
 
-          {match({ isDocument, allowDistributing })
-            .with({ isDocument: true, allowDistributing: true }, () => (
-              <>
-                <EnvelopeDistributeDialog
-                  trigger={
-                    <Button size="xs">
-                      <PaperPlaneTiltIcon className={classes.icon} size={16} />
-                      Send Document
-                    </Button>
-                  }
-                />
+          {allowDistributing && (
+            <>
+              <EnvelopeDistributeDialog
+                trigger={
+                  <Button size="xs">
+                    <PaperPlaneTiltIcon className={classes.icon} size={16} />
+                    Send Document
+                  </Button>
+                }
+              />
 
-                <EnvelopeRedistributeDialog
-                  envelope={envelope}
-                  trigger={
-                    <Button size="xs">
-                      <PaperPlaneTiltIcon className={classes.icon} size={16} />
-                      Resend Document
-                    </Button>
-                  }
-                />
-              </>
-            ))
-            .otherwise(() => null)}
+              <EnvelopeRedistributeDialog
+                envelope={envelope}
+                trigger={
+                  <Button size="xs">
+                    <PaperPlaneTiltIcon className={classes.icon} size={16} />
+                    Resend Document
+                  </Button>
+                }
+              />
+            </>
+          )}
         </div>
       </div>
     </nav>

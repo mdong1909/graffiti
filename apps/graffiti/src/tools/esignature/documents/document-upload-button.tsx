@@ -1,6 +1,5 @@
 import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
 import { ALLOWED_UPLOAD_MIME_TYPES } from "@graffiti/shared/constants/upload-mime-types.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
 import { ActionIcon, Tooltip } from "@mantine/core";
 import { UploadSimpleIcon } from "@phosphor-icons/react";
@@ -13,7 +12,6 @@ export type DocumentUploadButtonProps = {
   disabledMessage?: string;
   onDrop?: (_file: File) => void | Promise<void>;
   onDropRejected?: (fileRejections: Array<FileRejection>, event: DropEvent) => void;
-  type: EnvelopeType;
   [key: `data-${string}`]: string;
 };
 
@@ -23,7 +21,6 @@ export const DocumentUploadButton = ({
   onDropRejected,
   disabled,
   disabledMessage = "You cannot upload documents at this time.",
-  type,
   ...props
 }: DocumentUploadButtonProps) => {
   const { getRootProps, getInputProps } = useDropzone({
@@ -38,7 +35,7 @@ export const DocumentUploadButton = ({
     maxSize: megabytesToBytes(getDocumentUploadSizeLimit()),
   });
 
-  const label = disabled ? disabledMessage : HEADINGS[type];
+  const label = disabled ? disabledMessage : "Upload Document";
 
   return (
     <Tooltip label={label}>
@@ -58,9 +55,4 @@ export const DocumentUploadButton = ({
       </ActionIcon>
     </Tooltip>
   );
-};
-
-const HEADINGS: Record<EnvelopeType, string> = {
-  [EnvelopeType.DOCUMENT]: "Upload Document",
-  [EnvelopeType.TEMPLATE]: "Upload Template",
 };

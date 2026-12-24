@@ -5,12 +5,7 @@ import { db } from "@db/client";
 import { envelopes, fields, signatures } from "@db/schema/index";
 import { seedTestEmail, seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import {
-  DocumentStatus,
-  EnvelopeType,
-  FieldType,
-  RecipientRole,
-} from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, FieldType, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/create-envelope.ts";
 import { getEnvelopeItemPdfUrl } from "@graffiti/shared/utils/envelope-download.ts";
 import { and, eq } from "drizzle-orm";
@@ -58,7 +53,6 @@ const signAndVerifyPageDimensions = async ({
   formData.append("teamId", String(apiTeamId(api)));
 
   const createEnvelopePayload: TCreateEnvelopePayload = {
-    type: EnvelopeType.DOCUMENT,
     title,
     recipients: [
       {

@@ -1,6 +1,6 @@
 import { PDF_SIZE_A4_72PPI } from "@graffiti/shared/constants/pdf.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { and, eq } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
@@ -35,7 +35,6 @@ export const generateEnvelopeCertificatePdf = async ({
       type: "envelopeId",
       id: envelopeId,
     },
-    type: EnvelopeType.DOCUMENT,
     userId,
     teamId,
     permission: "esignature.view",
@@ -46,9 +45,7 @@ export const generateEnvelopeCertificatePdf = async ({
 
 /** Any document's signing certificate, for admins. Unsafe: it checks no access. */
 export const UNSAFE_generateAnyCertificatePdf = async (envelopeId: string) =>
-  await generateCertificateOf(
-    and(eq(envelopes.id, envelopeId), eq(envelopes.type, EnvelopeType.DOCUMENT)),
-  );
+  await generateCertificateOf(and(eq(envelopes.id, envelopeId)));
 
 const generateCertificateOf = async (envelopeWhere: SQL | undefined): Promise<EnvelopePdf> => {
   const envelope = await db.query.envelopes.findFirst({

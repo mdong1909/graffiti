@@ -1,4 +1,4 @@
-import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import type { DateRange } from "@graffiti/shared/types/search-params.ts";
 import type { SQL } from "drizzle-orm";
 import { asc, desc, ilike, or, sql } from "drizzle-orm";
@@ -91,7 +91,6 @@ export async function getTeamInsights({
           where e."teamId" = "Team"."id"
             and e.status = ${DocumentStatus.COMPLETED}
             and e."deletedAt" is null
-            and e.type = ${EnvelopeType.DOCUMENT}
             and ${dateCondition}
         )`.as("signingVolume"),
       })

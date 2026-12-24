@@ -1,5 +1,4 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import {
   ZDistributeEnvelopeMetaSchema,
   ZUpdateEnvelopeRequestSchema,
@@ -9,12 +8,10 @@ import { logger } from "@graffiti/shared/utils/logger.ts";
 import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { dataView } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
-import { eq } from "drizzle-orm";
 import pMap from "p-map";
 import { z } from "zod";
 
 import { db } from "../../../../db/client";
-import { envelopes } from "../../../../db/schema/index";
 import type { FateContext } from "../../../server/fate/context";
 import { readRecord, viewerMutation } from "../../../server/fate/define";
 import type { FateSelection } from "../../../server/fate/define";
@@ -157,25 +154,6 @@ export const envelopeMutations = {
 
       const { envelopeId } = recordId;
 
-      const unsafeEnvelope = await db.query.envelopes.findFirst({
-        where: eq(envelopes.id, envelopeId),
-        columns: {
-          type: true,
-        },
-      });
-
-      if (!unsafeEnvelope) {
-        throw new AppError(AppErrorCode.NOT_FOUND, {
-          message: "Envelope not found",
-        });
-      }
-
-      if (unsafeEnvelope.type !== EnvelopeType.DOCUMENT) {
-        throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: "Templates are not supported",
-        });
-      }
-
       await deleteDocument({
         userId: viewer.id,
         teamId,
@@ -298,7 +276,6 @@ export const envelopeMutations = {
           dateFormat: meta.dateFormat,
           timezone: meta.timezone,
           distributionMethod: meta.distributionMethod,
-          language: meta.language,
           requestMetadata: ctx.metadata,
         });
       }
@@ -425,7 +402,7 @@ const isSelected = (selection: FateSelection, field: string) =>
 
 /**
  * Deletes or cancels each document the viewer may reach in the team, ten at a time, as tRPC's bulk procedures did.
- * Templates and envelopes the viewer may not reach are not attempted and count as failed.
+ * Envelopes the viewer may not reach are not attempted and count as failed.
  */
 const runOnDocuments = async ({
   viewer,
@@ -447,7 +424,6 @@ const runOnDocuments = async ({
     },
     userId: viewer.id,
     teamId,
-    type: EnvelopeType.DOCUMENT,
     permission: "esignature.send",
   });
 

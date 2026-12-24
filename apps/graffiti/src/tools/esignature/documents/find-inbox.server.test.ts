@@ -1,9 +1,4 @@
-import {
-  DocumentStatus,
-  EnvelopeType,
-  RecipientRole,
-  TeamMemberRole,
-} from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, RecipientRole, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
@@ -204,7 +199,7 @@ describe("inbox", () => {
     }
   });
 
-  it("leaves out deleted documents, drafts and templates", async () => {
+  it("leaves out deleted documents and drafts", async () => {
     const { user: sender, team } = await seedUser();
     const { user: recipient } = await seedUser();
 
@@ -212,14 +207,11 @@ describe("inbox", () => {
       createDocumentOptions: { title: "Deleted", deletedAt: new Date() },
     });
     await seedDraftDocument(sender, team.id, [recipient], titled("Draft"));
-    await seedPendingDocument(sender, team.id, [recipient], {
-      createDocumentOptions: { title: "Template", type: EnvelopeType.TEMPLATE },
-    });
     await seedPendingDocument(sender, team.id, [recipient], titled("Visible"));
 
     expect(await inboxTitles(recipient.id)).toEqual(["Visible"]);
 
-    for (const query of ["Deleted", "Draft", "Template"]) {
+    for (const query of ["Deleted", "Draft"]) {
       expect(await inboxTitles(recipient.id, { query }), query).toEqual([]);
     }
   });

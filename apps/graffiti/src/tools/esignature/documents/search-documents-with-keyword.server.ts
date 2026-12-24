@@ -1,6 +1,6 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import type { SQL } from "drizzle-orm";
 import { and, desc, eq, ilike, inArray, isNull, or } from "drizzle-orm";
 
@@ -72,7 +72,7 @@ export const searchDocumentsWithKeyword = async ({
   }
 
   const envelopes = await db.query.envelopes.findMany({
-    where: and(eq(envelopesTable.type, EnvelopeType.DOCUMENT), or(...filters)),
+    where: and(or(...filters)),
     columns: {
       id: true,
       userId: true,

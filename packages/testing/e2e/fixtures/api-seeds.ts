@@ -93,7 +93,6 @@ export type ApiSeedContext = {
 
 export type ApiSeedEnvelopeOptions = {
   title?: string;
-  type?: "DOCUMENT";
   globalAccessAuth?: Array<string>;
   pdfFile?: { name: string; data: Buffer };
   meta?: TCreateEnvelopePayload["meta"];
@@ -194,7 +193,6 @@ export const apiCreateEnvelope = async (
 ): Promise<{ id: string }> => {
   const {
     title = "[TEST] API Seeded Envelope",
-    type = "DOCUMENT",
     globalAccessAuth,
     pdfFile,
     meta,
@@ -206,7 +204,6 @@ export const apiCreateEnvelope = async (
   // required - the server validates with Zod at runtime.
   const payload: Record<string, unknown> = {
     title,
-    type,
   };
 
   if (globalAccessAuth !== undefined) {
@@ -329,7 +326,6 @@ const apiCreateRecipientsRaw = async (
   return await fateSetRecipients(api, {
     teamId: apiTeamId(api),
     envelopeId,
-    envelopeType: "DOCUMENT",
     recipients: [
       ...existing.map((r) => ({
         id: r.id,
@@ -401,7 +397,6 @@ const apiSetFieldsRaw = async (
   return await fateSetFields(api, {
     teamId: apiTeamId(api),
     envelopeId,
-    envelopeType: "DOCUMENT",
     fields: edit(existing),
   });
 };
@@ -546,7 +541,6 @@ export const apiSeedDraftDocument = async (
   // Create the envelope with inline recipients if provided
   const createOptions: ApiSeedEnvelopeOptions = {
     title: options.title ?? "[TEST] API Document - Draft",
-    type: "DOCUMENT",
     globalAccessAuth: options.globalAccessAuth,
     meta: options.meta,
     pdfFile: options.pdfFile,
@@ -645,7 +639,6 @@ export const apiSeedPendingDocument = async (
   // Create the base envelope
   const { id: envelopeId } = await apiCreateEnvelope(ctx.api, {
     title: options.title ?? "[TEST] API Document - Pending",
-    type: "DOCUMENT",
     globalAccessAuth: options.globalAccessAuth,
     meta: options.meta,
     pdfFile: options.pdfFile,

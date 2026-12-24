@@ -5,7 +5,6 @@ import { db } from "@db/client";
 import { envelopes } from "@db/schema/index";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/create-envelope.ts";
 import { PDF } from "@libpdf/core";
 import { eq } from "drizzle-orm";
@@ -63,7 +62,6 @@ test.describe("Form Flattening", () => {
       const api = await apiSignInAs(user, team);
 
       const payload: TCreateEnvelopePayload = {
-        type: EnvelopeType.DOCUMENT,
         title: "Document with Form Values",
         formValues: TEST_FORM_VALUES,
       };
@@ -103,7 +101,6 @@ test.describe("Form Flattening", () => {
       );
 
       expect(envelope.formValues).toEqual(TEST_FORM_VALUES);
-      expect(envelope.type).toBe(EnvelopeType.DOCUMENT);
 
       // Get the PDF and verify form fields are flattened
       const documentData = envelope.envelopeItems[0].documentData;
@@ -121,7 +118,6 @@ test.describe("Form Flattening", () => {
       const api = await apiSignInAs(user, team);
 
       const payload: TCreateEnvelopePayload = {
-        type: EnvelopeType.DOCUMENT,
         title: "Document without Form Values",
         // No formValues - but form should still be flattened for DOCUMENT type
       };
@@ -180,7 +176,6 @@ test.describe("Form Flattening", () => {
       );
 
       const payload: TCreateEnvelopePayload = {
-        type: EnvelopeType.DOCUMENT,
         title: "Document with No Form Fields",
         formValues: {
           nonexistent_field: "Some Value",
@@ -225,7 +220,6 @@ test.describe("Form Flattening", () => {
       const api = await apiSignInAs(user, team);
 
       const payload: TCreateEnvelopePayload = {
-        type: EnvelopeType.DOCUMENT,
         title: "Document with Empty Form Values",
         formValues: {},
       };
@@ -274,7 +268,6 @@ test.describe("Form Flattening", () => {
       const api = await apiSignInAs(user, team);
 
       const payload: TCreateEnvelopePayload = {
-        type: EnvelopeType.DOCUMENT,
         title: "Document with Partial Form Values",
         formValues: {
           [FORM_FIELDS.TEXT_FIELD]: "Only this field",

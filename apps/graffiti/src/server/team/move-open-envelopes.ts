@@ -1,6 +1,6 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import { DocumentStatus, EnvelopeType, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { and, asc, eq, inArray, notInArray, sql } from "drizzle-orm";
@@ -17,7 +17,7 @@ type MoveOpenEnvelopesOptions = {
 };
 
 /**
- * Gives the drafts, templates and documents still out for signing of people who are leaving to an admin who stays,
+ * Gives the drafts and documents still out for signing of people who are leaving to an admin who stays,
  * because nobody can sign a document whose sender is switched off. Finished documents keep their sender. Hold the
  * team's lock.
  */
@@ -30,7 +30,6 @@ export const moveOpenEnvelopes = async (
   const openEnvelopes = await tx
     .select({
       id: envelopes.id,
-      type: envelopes.type,
       userId: envelopes.userId,
       senderName: users.name,
       senderEmail: users.email,
@@ -63,14 +62,8 @@ export const moveOpenEnvelopes = async (
       ),
     );
 
-  const movedDocuments = openEnvelopes.filter(({ type }) => type === EnvelopeType.DOCUMENT);
-
-  if (movedDocuments.length === 0) {
-    return;
-  }
-
   await tx.insert(documentAuditLogs).values(
-    movedDocuments.map((envelope) =>
+    openEnvelopes.map((envelope) =>
       createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENDER_CHANGED,
         envelopeId: envelope.id,

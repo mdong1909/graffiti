@@ -1,6 +1,6 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
@@ -31,7 +31,6 @@ export const cancelDocument = async ({
     id,
     userId,
     teamId,
-    type: EnvelopeType.DOCUMENT,
     permission: "esignature.send",
   });
 

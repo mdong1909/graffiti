@@ -330,9 +330,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettings
                                           can send to the recipients manually.
                                         </li>
                                       </ul>
-                                      <strong>Note</strong> - If you use Links in combination with
-                                      direct templates, you will need to manually send the links to
-                                      the remaining recipients.
                                     </div>
                                   </HelpTip>
                                 </>

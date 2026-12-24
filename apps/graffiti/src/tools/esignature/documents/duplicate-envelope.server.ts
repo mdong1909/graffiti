@@ -1,7 +1,7 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import { nanoid, prefixedId } from "@graffiti/shared/id.ts";
-import { DocumentSource, EnvelopeType, FileVersionKind } from "@graffiti/shared/records/enums.ts";
+import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
 import { resolveSignatureLevel } from "@graffiti/shared/signature-level/resolve-signature-level.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { ZSignatureLevelSchema } from "@graffiti/shared/types/signature-level.ts";
@@ -52,7 +52,6 @@ export const duplicateEnvelope = async ({
       type: "envelopeId",
       id: envelopeId,
     },
-    type: EnvelopeType.DOCUMENT,
     userId,
     teamId,
     permission: "esignature.send",
@@ -86,8 +85,6 @@ export const duplicateEnvelope = async ({
       .insert(envelopes)
       .values({
         id: prefixedId("envelope"),
-        type: EnvelopeType.DOCUMENT,
-        source: DocumentSource.DOCUMENT,
         title: `${source.title} (copy)`,
         // Not strict, because the instance's mode may have changed since the document was created.
         signatureLevel: resolveSignatureLevel({
@@ -113,9 +110,6 @@ export const duplicateEnvelope = async ({
         metadata: requestMetadata,
         data: {
           title: envelope.title,
-          source: {
-            type: DocumentSource.DOCUMENT,
-          },
         },
       }),
     ];

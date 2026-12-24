@@ -12,14 +12,11 @@ import { apiSignin } from "./authentication";
 export type TEnvelopeEditorSurface = {
   root: Page;
   envelopeId: string;
-  envelopeType: TEnvelopeEditorType;
   userId: number;
   userEmail: string;
   userName: string;
   teamId: number;
 };
-
-type TEnvelopeEditorType = "DOCUMENT";
 
 export const openDocumentEnvelopeEditor = async (page: Page): Promise<TEnvelopeEditorSurface> => {
   const { user, team } = await seedUser();
@@ -35,7 +32,6 @@ export const openDocumentEnvelopeEditor = async (page: Page): Promise<TEnvelopeE
   return {
     root: page,
     envelopeId: document.id,
-    envelopeType: "DOCUMENT",
     userId: user.id,
     userEmail: user.email,
     userName: user.name ?? "",

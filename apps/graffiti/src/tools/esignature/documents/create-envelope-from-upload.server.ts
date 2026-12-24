@@ -3,7 +3,6 @@ import { normalizePdf } from "@graffiti/server/pdf/normalize-pdf.ts";
 import { readPdfUpload } from "@graffiti/server/pdf/read-pdf-upload.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { ZCreateEnvelopePayloadSchema } from "@graffiti/shared/types/envelope/create-envelope.ts";
 import { and, eq } from "drizzle-orm";
 import type { z } from "zod";
@@ -42,14 +41,7 @@ export const createEnvelopeFromUpload = async ({
   file,
   apiRequestMetadata,
 }: CreateEnvelopeFromUploadOptions) => {
-  const { title, type, globalAccessAuth, formValues, recipients, meta, delegatedDocumentOwner } =
-    payload;
-
-  if (type !== EnvelopeType.DOCUMENT) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: "Templates are not supported",
-    });
-  }
+  const { title, globalAccessAuth, formValues, recipients, meta, delegatedDocumentOwner } = payload;
 
   const team = await db.query.teams.findFirst({
     where: and(eq(teams.id, teamId), canSendInTeam(userId)),
@@ -73,9 +65,6 @@ export const createEnvelopeFromUpload = async ({
           formValues,
         })
       : uploaded,
-    {
-      flattenForm: true,
-    },
   );
 
   const { documentData } = await putPdfFileServerSide({
@@ -93,7 +82,6 @@ export const createEnvelopeFromUpload = async ({
     userId,
     teamId,
     data: {
-      type,
       title,
       formValues,
       globalAccessAuth,

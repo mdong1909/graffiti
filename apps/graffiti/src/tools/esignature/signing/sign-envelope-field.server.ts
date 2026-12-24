@@ -193,7 +193,7 @@ export const signEnvelopeField = async ({
           recipientRole: lockedRecipient.role,
           fieldId: updatedField.id,
           field: match(updatedField.type)
-            .with(FieldType.SIGNATURE, FieldType.FREE_SIGNATURE, (type) => ({
+            .with(FieldType.SIGNATURE, (type) => ({
               type,
               data: signatureImageAsBase64 || typedSignature || "",
             }))

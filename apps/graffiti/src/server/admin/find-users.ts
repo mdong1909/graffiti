@@ -1,4 +1,3 @@
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import type { FindResultResponse } from "@graffiti/shared/types/search-params.ts";
 import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
@@ -47,7 +46,6 @@ export const findUsers = async ({ query, role, page = 1, perPage = 10 }: FindUse
           select count(*)::int
           from "Envelope"
           where "Envelope"."userId" = "user"."id"
-            and "Envelope"."type" = ${EnvelopeType.DOCUMENT}
         )`,
         createdAt: users.createdAt,
         lastSignedIn: users.lastSignedIn,

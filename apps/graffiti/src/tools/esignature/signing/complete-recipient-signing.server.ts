@@ -1,6 +1,5 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { RequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
 import type { TCompleteDocumentWithTokenRequest } from "@graffiti/shared/types/signing/recipient-signing.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
@@ -38,7 +37,6 @@ export const completeRecipientSigning = async ({
     const envelope = await db.query.envelopes.findFirst({
       where: (envelope) =>
         and(
-          eq(envelope.type, EnvelopeType.DOCUMENT),
           eq(envelope.id, envelopeId),
           exists(
             db

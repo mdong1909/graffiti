@@ -1,5 +1,4 @@
 import { MAX_POSTGRES_INT } from "@graffiti/shared/constants/app.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { FindResultResponse } from "@graffiti/shared/types/search-params.ts";
 import type { SQL } from "drizzle-orm";
 import { and, desc, eq, exists, ilike, inArray, or } from "drizzle-orm";
@@ -98,7 +97,7 @@ export const adminFindDocuments = async ({
     termFilters = eq(envelopes.id, query);
   }
 
-  const where = and(eq(envelopes.type, EnvelopeType.DOCUMENT), termFilters);
+  const where = and(termFilters);
 
   const [pageIds, count] = await Promise.all([
     db

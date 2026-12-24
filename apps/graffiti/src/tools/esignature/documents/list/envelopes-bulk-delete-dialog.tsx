@@ -1,4 +1,3 @@
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
@@ -18,7 +17,6 @@ import classes from "../../../../client/ui/dialogs.module.css";
 
 export type EnvelopesBulkDeleteDialogProps = {
   envelopeIds: Array<string>;
-  envelopeType: EnvelopeType;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
@@ -26,7 +24,6 @@ export type EnvelopesBulkDeleteDialogProps = {
 
 export const EnvelopesBulkDeleteDialog = ({
   envelopeIds,
-  envelopeType,
   open,
   onOpenChange,
   onSuccess,
@@ -34,8 +31,6 @@ export const EnvelopesBulkDeleteDialog = ({
   const fate = useFateClient();
   const team = useCurrentTeam();
   const refresh = useEnvelopeScreenRefresh();
-
-  const isDocument = envelopeType === EnvelopeType.DOCUMENT;
 
   const [error, setError] = useState<string | null>(null);
   const [partialResult, setPartialResult] = useState<string | null>(null);
@@ -99,15 +94,11 @@ export const EnvelopesBulkDeleteDialog = ({
       opened={open}
       onClose={() => setIsOpen(false)}
       icon={TrashIcon}
-      title={isDocument ? <>Delete Documents</> : <>Delete Templates</>}
+      title="Delete Documents"
       description={
-        isDocument
-          ? envelopeIds.length === 1
-            ? "You are about to delete the selected document."
-            : `You are about to delete ${envelopeIds.length} documents.`
-          : envelopeIds.length === 1
-            ? "You are about to delete the selected template."
-            : `You are about to delete ${envelopeIds.length} templates.`
+        envelopeIds.length === 1
+          ? "You are about to delete the selected document."
+          : `You are about to delete ${envelopeIds.length} documents.`
       }
       error={error}
       footer={
@@ -157,20 +148,11 @@ export const EnvelopesBulkDeleteDialog = ({
           <p className={classes.spacedXs}>Once confirmed, the following will occur:</p>
 
           <ul className={classes.list}>
-            {isDocument ? (
-              <>
-                <li>Selected drafts will be permanently deleted</li>
-                <li>
-                  Documents that were already sent stay on record. Cancel the ones you no longer
-                  want signed.
-                </li>
-              </>
-            ) : (
-              <>
-                <li>Selected templates will be permanently deleted</li>
-                <li>Direct links associated with templates will be removed</li>
-              </>
-            )}
+            <li>Selected drafts will be permanently deleted</li>
+            <li>
+              Documents that were already sent stay on record. Cancel the ones you no longer want
+              signed.
+            </li>
           </ul>
         </Notice>
       </FormSection>

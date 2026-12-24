@@ -1,4 +1,4 @@
-import { isSignatureFieldType } from "@graffiti/shared/records/is-signature-field.ts";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { Input, Stack, TextInput } from "@mantine/core";
 
 import { SignaturePadDialog } from "~/client/ui/signature-pad/signature-pad-dialog";
@@ -11,7 +11,7 @@ export default function EnvelopeSignerForm() {
   const { fullName, signature, setFullName, setSignature, recipientFields } =
     useRequiredEnvelopeSigningContext();
 
-  const hasSignatureField = recipientFields.some((field) => isSignatureFieldType(field.type));
+  const hasSignatureField = recipientFields.some((field) => field.type === FieldType.SIGNATURE);
 
   const isSubmitting = false;
 

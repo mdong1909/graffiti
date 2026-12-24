@@ -6,14 +6,12 @@ export interface TemplateDocumentCompletedProps {
   downloadLink: string;
   documentName: string;
   assetBaseUrl: string;
-  customBody?: string;
 }
 
 export const TemplateDocumentCompleted = ({
   downloadLink,
   documentName,
   assetBaseUrl,
-  customBody,
 }: TemplateDocumentCompletedProps) => {
   return (
     <>
@@ -34,7 +32,7 @@ export const TemplateDocumentCompleted = ({
         </Section>
 
         <Text className="mb-0 text-center font-semibold text-foreground text-lg">
-          {customBody || <>“{documentName}” was signed by all signers</>}
+          “{documentName}” was signed by all signers
         </Text>
 
         <Text className="my-1 text-center text-base text-muted-foreground">

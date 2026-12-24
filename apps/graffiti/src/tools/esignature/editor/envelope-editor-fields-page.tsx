@@ -32,7 +32,6 @@ import classes from "./envelope-editor-fields-page.module.css";
 
 const FieldSettingsTypeTranslations: Record<FieldType, string> = {
   [FieldType.SIGNATURE]: "Signature Settings",
-  [FieldType.FREE_SIGNATURE]: "Free Signature Settings",
   [FieldType.TEXT]: "Text Settings",
   [FieldType.DATE]: "Date Settings",
   [FieldType.EMAIL]: "Email Settings",
@@ -308,7 +307,6 @@ export const EnvelopeEditorFieldsPage = () => {
                         onValueChange={(value) => updateSelectedFieldMeta(value)}
                       />
                     ))
-                    .with(FieldType.FREE_SIGNATURE, () => null)
                     .exhaustive()}
                 </div>
               </section>

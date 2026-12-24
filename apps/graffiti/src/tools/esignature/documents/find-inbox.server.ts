@@ -1,5 +1,5 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { DocumentStatus, EnvelopeType, RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { Envelope } from "@graffiti/shared/records/rows.ts";
 import type { FindResultResponse } from "@graffiti/shared/types/search-params.ts";
 import { maskSigningTokens } from "@graffiti/shared/utils/mask-signing-tokens.ts";
@@ -61,7 +61,6 @@ export const findInbox = async ({
   const searchQuery = query.trim();
 
   const whereClause = and(
-    eq(envelopes.type, EnvelopeType.DOCUMENT),
     status
       ? eq(envelopes.status, status)
       : notInArray(envelopes.status, [DocumentStatus.DRAFT, DocumentStatus.CANCELLED]),

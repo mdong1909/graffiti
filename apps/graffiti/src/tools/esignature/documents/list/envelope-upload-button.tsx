@@ -1,4 +1,3 @@
-import type { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 
 import { useSession } from "~/client/auth/session";
@@ -10,13 +9,11 @@ import type { EnvelopeUpload } from "./use-envelope-upload";
 import classes from "./envelope.module.css";
 
 export type EnvelopeUploadButtonProps = {
-  type: EnvelopeType;
   upload: EnvelopeUpload;
 };
 
 /** The upload button and, when an upload fails, why: two items of the list's toolbar. */
 export const EnvelopeUploadButton = ({
-  type,
   upload: { isUploading, uploadError, upload, refuse },
 }: EnvelopeUploadButtonProps) => {
   const { user } = useSession();
@@ -33,7 +30,6 @@ export const EnvelopeUploadButton = ({
         onDropRejected={(fileRejections) =>
           refuse(buildDropzoneRejectionDescription(fileRejections))
         }
-        type={type}
       />
 
       {uploadError && (

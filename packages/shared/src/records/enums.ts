@@ -30,21 +30,6 @@ export const DocumentStatus = {
 
 export type DocumentStatus = (typeof DocumentStatus)[keyof typeof DocumentStatus];
 
-export const DocumentSource = {
-  DOCUMENT: "DOCUMENT",
-  TEMPLATE: "TEMPLATE",
-  TEMPLATE_DIRECT_LINK: "TEMPLATE_DIRECT_LINK",
-} as const;
-
-export type DocumentSource = (typeof DocumentSource)[keyof typeof DocumentSource];
-
-export const EnvelopeType = {
-  DOCUMENT: "DOCUMENT",
-  TEMPLATE: "TEMPLATE",
-} as const;
-
-export type EnvelopeType = (typeof EnvelopeType)[keyof typeof EnvelopeType];
-
 export const DocumentSigningOrder = {
   PARALLEL: "PARALLEL",
   SEQUENTIAL: "SEQUENTIAL",
@@ -108,7 +93,6 @@ export type IdentityConfirmationMethod =
 
 export const FieldType = {
   SIGNATURE: "SIGNATURE",
-  FREE_SIGNATURE: "FREE_SIGNATURE",
   INITIALS: "INITIALS",
   NAME: "NAME",
   EMAIL: "EMAIL",
@@ -159,10 +143,3 @@ export const FiledValueSetBy = {
 } as const;
 
 export type FiledValueSetBy = (typeof FiledValueSetBy)[keyof typeof FiledValueSetBy];
-
-export const TemplateType = {
-  PUBLIC: "PUBLIC",
-  PRIVATE: "PRIVATE",
-} as const;
-
-export type TemplateType = (typeof TemplateType)[keyof typeof TemplateType];

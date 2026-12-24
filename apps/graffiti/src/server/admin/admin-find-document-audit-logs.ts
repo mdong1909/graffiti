@@ -1,5 +1,4 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { FindResultResponse } from "@graffiti/shared/types/search-params.ts";
 import { parseDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
@@ -29,13 +28,10 @@ export const adminFindDocumentAuditLogs = async ({
   orderByDirection = "desc",
 }: AdminFindDocumentAuditLogsOptions) => {
   const envelope = await db.query.envelopes.findFirst({
-    where: unsafeBuildEnvelopeIdCondition(
-      {
-        type: "envelopeId",
-        id: envelopeId,
-      },
-      EnvelopeType.DOCUMENT,
-    ),
+    where: unsafeBuildEnvelopeIdCondition({
+      type: "envelopeId",
+      id: envelopeId,
+    }),
   });
 
   if (!envelope) {

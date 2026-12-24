@@ -10,7 +10,7 @@ import classes from "../../src/tools/esignature/signing/recipient-layout.module.
 
 /**
  * A layout for scenarios where the user is a recipient of a given resource and we do not care
- * whether they are authenticated or not, such as direct template access or signing.
+ * whether they are authenticated or not, such as signing.
  */
 export default function RecipientLayout({ children }: { children: ReactNode }) {
   const { sessionData } = useOptionalSession();

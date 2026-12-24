@@ -3,9 +3,7 @@ import fs from "node:fs";
 import { isBase64Image } from "@graffiti/shared/constants/signatures.ts";
 import { nanoid, prefixedId } from "@graffiti/shared/id.ts";
 import {
-  DocumentSource,
   DocumentStatus,
-  EnvelopeType,
   ReadStatus,
   SendStatus,
   SigningStatus,
@@ -71,20 +69,16 @@ const getRecipientStatuses = (status: DocumentStatus) => ({
 
 const createSeedEnvelope = async ({
   title,
-  type,
   status,
   userId,
   teamId,
-  source,
   item,
   recipient,
 }: {
   title: string;
-  type: EnvelopeType;
   status: DocumentStatus;
   userId: number;
   teamId: number;
-  source: DocumentSource;
   item: { title: string; documentData: { id: string; initialData: string } };
   recipient: { name: string; email: string };
 }) => {
@@ -95,9 +89,7 @@ const createSeedEnvelope = async ({
     .values({
       id: prefixedId("envelope"),
       signatureLevel: SignatureLevel.SES,
-      type,
       documentMetaId: documentMeta.id,
-      source,
       title,
       status,
       userId,
@@ -224,8 +216,6 @@ const insertExampleEnvelope = async ({
     .values({
       id: prefixedId("envelope"),
       signatureLevel: SignatureLevel.SES,
-      type: EnvelopeType.DOCUMENT,
-      source: DocumentSource.DOCUMENT,
       title,
       documentMetaId: documentMeta.id,
       userId: owner.user.id,
@@ -420,7 +410,6 @@ export const seedAlignmentTestDocument = async ({
   recipientEmail,
   insertFields,
   status,
-  type = EnvelopeType.DOCUMENT,
 }: {
   pdf?: keyof typeof FIELD_TEST_PDFS;
   userId: number;
@@ -430,7 +419,6 @@ export const seedAlignmentTestDocument = async ({
   recipientEmail: string;
   insertFields: boolean;
   status: DocumentStatus;
-  type?: EnvelopeType;
 }) => {
   const { assetPath, fields: testFields } = FIELD_TEST_PDFS[pdf];
 
@@ -440,11 +428,9 @@ export const seedAlignmentTestDocument = async ({
 
   const { envelope, envelopeItem, recipient } = await createSeedEnvelope({
     title,
-    type,
     status,
     userId,
     teamId,
-    source: DocumentSource.DOCUMENT,
     item: { title: `${pdf}-pdf`, documentData },
     recipient: { name: recipientName, email: recipientEmail },
   });
@@ -487,11 +473,9 @@ export const seedOverflowTestDocument = async ({
 
   const { envelope, envelopeItem, recipient } = await createSeedEnvelope({
     title: "Overflow Test",
-    type: EnvelopeType.DOCUMENT,
     status,
     userId,
     teamId,
-    source: DocumentSource.DOCUMENT,
     item: { title: "field-overflow", documentData: overflowDocumentData },
     recipient: { name: recipientName, email: recipientEmail },
   });

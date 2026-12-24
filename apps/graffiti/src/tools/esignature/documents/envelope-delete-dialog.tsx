@@ -1,4 +1,3 @@
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { Notice } from "@graffiti/ui/Notice";
@@ -18,7 +17,6 @@ import classes from "../../../client/ui/dialogs.module.css";
 
 type EnvelopeDeleteDialogProps = {
   id: string;
-  type: EnvelopeType;
   trigger?: React.ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -29,7 +27,6 @@ type EnvelopeDeleteDialogProps = {
 
 export const EnvelopeDeleteDialog = ({
   id,
-  type,
   trigger,
   onDelete,
   title,
@@ -47,8 +44,6 @@ export const EnvelopeDeleteDialog = ({
   });
   const [error, setError] = useState<string | null>(null);
 
-  const isDocument = type === EnvelopeType.DOCUMENT;
-
   const [deleteEnvelope, isPending] = usePendingAction(async () => {
     setError(null);
 
@@ -63,11 +58,7 @@ export const EnvelopeDeleteDialog = ({
         }),
       );
     } catch {
-      setError(
-        isDocument
-          ? "This document could not be deleted at this time. Please try again."
-          : "This template could not be deleted at this time. Please try again.",
-      );
+      setError("This document could not be deleted at this time. Please try again.");
 
       return;
     }
@@ -143,7 +134,7 @@ export const EnvelopeDeleteDialog = ({
               <Notice tone="warning" className={classes.pullUp}>
                 <p>
                   Please note that this action is <strong>irreversible</strong>. Once confirmed,
-                  this {isDocument ? "document" : "template"} will be permanently deleted.
+                  this document will be permanently deleted.
                 </p>
               </Notice>
             ) : (

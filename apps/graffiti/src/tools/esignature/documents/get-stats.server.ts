@@ -1,10 +1,5 @@
 import { STATS_COUNT_CAP } from "@graffiti/shared/constants/document.ts";
-import {
-  DocumentStatus,
-  EnvelopeType,
-  RecipientRole,
-  SigningStatus,
-} from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import type { SQL } from "drizzle-orm";
 import { and, count, eq, gte, inArray, isNull, ne, or } from "drizzle-orm";
@@ -50,7 +45,7 @@ export const getStats = async ({ userId, teamId, period, senderIds }: GetStatsIn
 
   const buildBaseConditions = (): Array<SQL | undefined> => {
     // Type = DOCUMENT
-    const conditions: Array<SQL | undefined> = [eq(envelopes.type, EnvelopeType.DOCUMENT)];
+    const conditions: Array<SQL | undefined> = [];
 
     // Period filter
     if (period) {

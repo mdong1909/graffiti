@@ -8,12 +8,7 @@ import {
   RECIPIENT_ROLES_DESCRIPTION,
 } from "@graffiti/shared/constants/recipient-roles.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import {
-  DocumentStatus,
-  EnvelopeType,
-  RecipientRole,
-  SendStatus,
-} from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, RecipientRole, SendStatus } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { isSentByEmail } from "@graffiti/shared/utils/document.ts";
@@ -53,13 +48,10 @@ export const run = async ({
     db.query.envelopes.findFirst({
       where: and(
         buildEnvelopeIdWhere(
-          unsafeBuildEnvelopeIdQuery(
-            {
-              type: "envelopeId",
-              id: envelopeId,
-            },
-            EnvelopeType.DOCUMENT,
-          ),
+          unsafeBuildEnvelopeIdQuery({
+            type: "envelopeId",
+            id: envelopeId,
+          }),
         ),
         eq(envelopes.status, DocumentStatus.PENDING),
       ),

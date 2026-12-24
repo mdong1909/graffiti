@@ -83,7 +83,7 @@ export const EnvelopeEditorFieldDragDrop = ({
   selectedRecipientId,
   selectedEnvelopeItemId,
 }: EnvelopeEditorFieldDragDropProps) => {
-  const { envelope, editorFields, isTemplate, getRecipientColorKey, setIsPlacingItem } =
+  const { envelope, editorFields, getRecipientColorKey, setIsPlacingItem } =
     useCurrentEnvelopeEditor();
 
   const [selectedField, setSelectedField] = useState<FieldType | null>(null);
@@ -109,13 +109,8 @@ export const EnvelopeEditorFieldDragDrop = ({
       return true;
     }
 
-    // Allow fields to be modified for templates regardless of anything.
-    if (isTemplate) {
-      return false;
-    }
-
     return !canRecipientHaveFields(selectedSigner);
-  }, [selectedRecipientId, envelope.recipients, isTemplate]);
+  }, [selectedRecipientId, envelope.recipients]);
 
   const [isFieldWithinBounds, setIsFieldWithinBounds] = useState(false);
   const [coords, setCoords] = useState({

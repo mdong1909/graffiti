@@ -7,7 +7,6 @@ import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metada
 import {
   DocumentSigningOrder,
   DocumentStatus,
-  EnvelopeType,
   RecipientRole,
   SendStatus,
   SigningStatus,
@@ -84,14 +83,12 @@ export const sendDocument = async ({
     });
   }
 
-  // Refuse to send on behalf of a disabled account. Guards distribute /
-  // redistribute / template-use routes, the bulk-send job, and direct
-  // templates that auto-send on creation.
+  // Refuse to send on behalf of a disabled account. Guards distribute
+  // and redistribute.
   assertUserNotDisabled(sender);
 
   const { envelopeWhere } = await getEnvelopeWhere({
     id,
-    type: EnvelopeType.DOCUMENT,
     userId,
     teamId,
     permission: "esignature.send",

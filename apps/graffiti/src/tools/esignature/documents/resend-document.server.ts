@@ -11,7 +11,6 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import {
   DocumentStatus,
-  EnvelopeType,
   RecipientRole,
   SendStatus,
   SigningStatus,
@@ -74,7 +73,6 @@ export const resendDocument = async ({
 
   const { envelopeWhere } = await getEnvelopeWhere({
     id,
-    type: EnvelopeType.DOCUMENT,
     userId,
     teamId,
     permission: "esignature.send",

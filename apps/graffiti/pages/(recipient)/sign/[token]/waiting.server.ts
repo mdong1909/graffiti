@@ -1,4 +1,4 @@
-import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { defineHandler } from "void";
 import type { InferProps } from "void";
 
@@ -60,7 +60,6 @@ export const loader = defineHandler(async (c) => {
         type: "envelopeId",
         id: document.envelopeId,
       },
-      type: EnvelopeType.DOCUMENT,
       userId: user.id,
       teamId: document.teamId ?? undefined,
       permission: "esignature.view",

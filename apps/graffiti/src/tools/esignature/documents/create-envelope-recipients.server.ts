@@ -2,12 +2,7 @@ import { assignOmittedRecipientSigningOrders } from "@graffiti/server/recipient/
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import { nanoid } from "@graffiti/shared/id.ts";
-import {
-  EnvelopeType,
-  RecipientRole,
-  SendStatus,
-  SigningStatus,
-} from "@graffiti/shared/records/enums.ts";
+import { RecipientRole, SendStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { assertCompatibleRecipientGrouping } from "@graffiti/shared/signature-level/assert-compatible-recipient-grouping.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import type { TDocumentAccessAuthTypes } from "@graffiti/shared/types/document-auth.ts";
@@ -45,7 +40,6 @@ export const createEnvelopeRecipients = async ({
 }: CreateEnvelopeRecipientsOptions) => {
   const { envelopeWhere } = await getEnvelopeWhere({
     id,
-    type: null,
     userId,
     teamId,
     permission: "esignature.send",
@@ -116,22 +110,20 @@ export const createEnvelopeRecipients = async ({
         }
 
         // Handle recipient created audit log.
-        if (envelope.type === EnvelopeType.DOCUMENT) {
-          await tx.insert(documentAuditLogs).values(
-            createDocumentAuditLogData({
-              type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_CREATED,
-              envelopeId: envelope.id,
-              metadata: requestMetadata,
-              data: {
-                recipientEmail: createdRecipient.email,
-                recipientName: createdRecipient.name,
-                recipientId: createdRecipient.id,
-                recipientRole: createdRecipient.role,
-                accessAuth: recipient.accessAuth ?? [],
-              },
-            }),
-          );
-        }
+        await tx.insert(documentAuditLogs).values(
+          createDocumentAuditLogData({
+            type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_CREATED,
+            envelopeId: envelope.id,
+            metadata: requestMetadata,
+            data: {
+              recipientEmail: createdRecipient.email,
+              recipientName: createdRecipient.name,
+              recipientId: createdRecipient.id,
+              recipientRole: createdRecipient.role,
+              accessAuth: recipient.accessAuth ?? [],
+            },
+          }),
+        );
 
         return createdRecipient;
       }),

@@ -2,7 +2,6 @@ import { toBuffer } from "@graffiti/server/buffer.ts";
 import { normalizePdf } from "@graffiti/server/pdf/normalize-pdf.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
@@ -42,9 +41,7 @@ export const requestSignatures = async ({
     });
   }
 
-  const { pdf } = await normalizePdf(toBuffer(upload.bytes), {
-    flattenForm: true,
-  });
+  const { pdf } = await normalizePdf(toBuffer(upload.bytes));
 
   const { documentData } = await putPdfFileServerSide({
     name: upload.name,
@@ -56,7 +53,6 @@ export const requestSignatures = async ({
     userId,
     teamId,
     data: {
-      type: EnvelopeType.DOCUMENT,
       title: upload.name,
       pdf: {
         title: upload.name,

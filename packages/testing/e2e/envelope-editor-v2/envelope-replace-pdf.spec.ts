@@ -155,7 +155,6 @@ const runBasicReplaceFlow = async (
         eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
-        eq(envelopes.type, surface.envelopeType),
       ),
       with: {
         envelopeItems: true,
@@ -203,7 +202,6 @@ const assertBasicReplaceInDatabase = async ({
         eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
-        eq(envelopes.type, surface.envelopeType),
       ),
       orderBy: desc(envelopes.createdAt),
       with: {
@@ -304,7 +302,6 @@ const assertFieldCleanupInDatabase = async ({
         eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
-        eq(envelopes.type, surface.envelopeType),
       ),
       orderBy: desc(envelopes.createdAt),
       with: {

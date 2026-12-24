@@ -23,6 +23,7 @@ import {
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedTestEmail, seedUser } from "../../../db/seed/users";
 import { assertFound } from "../../../db/seed/utils";
+import { restoreEnvelopeTypes } from "../../../db/testing/restore-envelope-types";
 import { createTestDb } from "../../../db/testing/test-db";
 import { completeSigning } from "../../tools/esignature/testing/editor-document.server";
 import { callFateAs, refusalCodeOf } from "../fate/call-fate-as";
@@ -231,7 +232,8 @@ describe("the migration for documents that were already stuck", () => {
     await ban(alone.leaver.id);
     await ban(alone.owner.id);
 
-    // The migration ran while this column was still there.
+    // The migration ran while these columns were still there.
+    await restoreEnvelopeTypes();
     await db.execute(sql`ALTER TABLE "DocumentMeta" ADD COLUMN "emailReplyTo" text`);
 
     await db.execute(

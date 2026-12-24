@@ -20,12 +20,7 @@ test("[DOCUMENTS]: an outsider cannot upload into another team or download its e
     data: examplePdfBuffer,
   };
 
-  const created = await apiUploadEnvelopeRaw(
-    outsiderApi,
-    { title: "Planted", type: "DOCUMENT" },
-    pdf,
-    team.id,
-  );
+  const created = await apiUploadEnvelopeRaw(outsiderApi, { title: "Planted" }, pdf, team.id);
   expect(created.ok()).toBe(false);
 
   for (const teamId of [outsiderTeam.id, team.id]) {

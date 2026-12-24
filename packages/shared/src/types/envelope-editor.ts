@@ -141,17 +141,12 @@ export const getEditorConfigForStatus = (
  * Internal usage only.
  */
 export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
-  type: true,
   status: true,
-  source: true,
-  templateType: true,
   id: true,
   completedAt: true,
   deletedAt: true,
   title: true,
   authOptions: true,
-  publicTitle: true,
-  publicDescription: true,
   userId: true,
   teamId: true,
 }).extend({
@@ -162,7 +157,6 @@ export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
     message: true,
     timezone: true,
     dateFormat: true,
-    language: true,
   }),
   recipients: ZRecipientLiteSchema.array(),
   fields: ZFieldSchema.array(),

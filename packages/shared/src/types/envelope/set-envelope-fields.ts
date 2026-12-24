@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { EnvelopeType, FieldType } from "../../records/enums.ts";
+import { FieldType } from "../../records/enums.ts";
 import { ZFieldMetaSchema } from "../field-meta.ts";
 import {
   ZClampedFieldHeightSchema,
@@ -11,7 +11,6 @@ import {
 
 export const ZSetEnvelopeFieldsRequestSchema = z.object({
   envelopeId: z.string(),
-  envelopeType: z.nativeEnum(EnvelopeType),
   fields: z.array(
     // Todo: Envelopes - Use strict schema for types + field meta.
     z.object({

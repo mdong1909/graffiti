@@ -1,6 +1,5 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { eq } from "drizzle-orm";
@@ -44,12 +43,6 @@ export const adminDeleteRecipient = async ({
   }
 
   const { envelope } = recipient;
-
-  if (envelope.type !== EnvelopeType.DOCUMENT) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: "Recipient does not belong to a document",
-    });
-  }
 
   assertEnvelopeIsDraft(envelope);
 

@@ -2,14 +2,7 @@ import { assignOmittedRecipientSigningOrders } from "@graffiti/server/recipient/
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import { nanoid, prefixedId } from "@graffiti/shared/id.ts";
-import type { TemplateType } from "@graffiti/shared/records/enums.ts";
-import {
-  DocumentSource,
-  EnvelopeType,
-  RecipientRole,
-  SendStatus,
-  SigningStatus,
-} from "@graffiti/shared/records/enums.ts";
+import { RecipientRole, SendStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { DocumentMeta } from "@graffiti/shared/records/rows.ts";
 import { assertCompatibleRecipientGrouping } from "@graffiti/shared/signature-level/assert-compatible-recipient-grouping.ts";
 import { resolveSignatureLevel } from "@graffiti/shared/signature-level/resolve-signature-level.ts";
@@ -68,7 +61,6 @@ export type CreateEnvelopeOptions = {
   userId: number;
   teamId: number;
   data: {
-    type: EnvelopeType;
     title: string;
     pdf: {
       title?: string;
@@ -78,10 +70,6 @@ export type CreateEnvelopeOptions = {
     formValues?: TDocumentFormValues;
 
     userTimezone?: string;
-
-    templateType?: TemplateType;
-    publicTitle?: string;
-    publicDescription?: string;
 
     globalAccessAuth?: Array<TDocumentAccessAuthTypes>;
     recipients?: Array<CreateEnvelopeRecipientOptions>;
@@ -105,15 +93,11 @@ export const createEnvelope = async ({
   await assertUserNotDisabledById({ userId });
 
   const {
-    type,
     title,
     pdf,
     formValues,
     userTimezone,
-    templateType,
     globalAccessAuth,
-    publicTitle,
-    publicDescription,
     delegatedDocumentOwner,
     signatureLevel: requestedSignatureLevel,
   } = data;
@@ -133,14 +117,11 @@ export const createEnvelope = async ({
     });
   }
 
-  // Only documents count towards the team's stats, not templates.
-  if (type === EnvelopeType.DOCUMENT) {
-    await recordTeamUsage({
-      teamId: team.id,
-      type: "document",
-      count: 1,
-    });
-  }
+  await recordTeamUsage({
+    teamId: team.id,
+    type: "document",
+    count: 1,
+  });
 
   const settings = await getTeamSettings({
     userId,
@@ -234,7 +215,6 @@ export const createEnvelope = async ({
       .insert(envelopes)
       .values({
         id: prefixedId("envelope"),
-        type,
         title,
         signatureLevel,
         qrToken: prefixedId("qr"),
@@ -242,13 +222,7 @@ export const createEnvelope = async ({
         teamId,
         authOptions,
         formValues,
-        source: type === EnvelopeType.DOCUMENT ? DocumentSource.DOCUMENT : DocumentSource.TEMPLATE,
         documentMetaId: documentMeta.id,
-
-        // Template specific fields.
-        templateType: type === EnvelopeType.TEMPLATE ? templateType : undefined,
-        publicTitle: type === EnvelopeType.TEMPLATE ? publicTitle : undefined,
-        publicDescription: type === EnvelopeType.TEMPLATE ? publicDescription : undefined,
       })
       .returning();
 
@@ -340,73 +314,67 @@ export const createEnvelope = async ({
       });
     }
 
-    // Only create audit logs for documents.
-    if (type === EnvelopeType.DOCUMENT) {
+    await tx.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
+        type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_CREATED,
+        envelopeId: envelope.id,
+        user: {
+          id: envelopeOwnerId,
+        },
+        metadata: requestMetadata,
+        data: {
+          title,
+        },
+      }),
+    );
+
+    // Create audit log for delegated owner if validation passed
+    if (delegatedOwner) {
       await tx.insert(documentAuditLogs).values(
         createDocumentAuditLogData({
-          type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_CREATED,
+          type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_DELEGATED_OWNER_CREATED,
           envelopeId: envelope.id,
           user: {
-            id: envelopeOwnerId,
+            id: userId,
           },
           metadata: requestMetadata,
           data: {
-            title,
-            source: {
-              type: DocumentSource.DOCUMENT,
-            },
+            delegatedOwnerName: delegatedOwner.name,
+            delegatedOwnerEmail: delegatedOwner.email,
+            teamName: team.name,
           },
         }),
       );
+    }
 
-      // Create audit log for delegated owner if validation passed
-      if (delegatedOwner) {
-        await tx.insert(documentAuditLogs).values(
-          createDocumentAuditLogData({
-            type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_DELEGATED_OWNER_CREATED,
-            envelopeId: envelope.id,
-            user: {
-              id: userId,
-            },
-            metadata: requestMetadata,
-            data: {
-              delegatedOwnerName: delegatedOwner.name,
-              delegatedOwnerEmail: delegatedOwner.email,
-              teamName: team.name,
-            },
-          }),
+    const fieldAuditLogs: Array<CreateDocumentAuditLogDataResponse> = createdEnvelope.fields.map(
+      (field) => {
+        const fieldRecipient = createdEnvelope.recipients.find(
+          (recipient) => recipient.id === field.recipientId,
         );
-      }
 
-      const fieldAuditLogs: Array<CreateDocumentAuditLogDataResponse> = createdEnvelope.fields.map(
-        (field) => {
-          const fieldRecipient = createdEnvelope.recipients.find(
-            (recipient) => recipient.id === field.recipientId,
-          );
-
-          if (!fieldRecipient) {
-            throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
-              message: `Recipient ${field.recipientId} not found for field ${field.id}`,
-            });
-          }
-
-          return createDocumentAuditLogData({
-            type: DOCUMENT_AUDIT_LOG_TYPE.FIELD_CREATED,
-            envelopeId: envelope.id,
-            metadata: requestMetadata,
-            data: {
-              fieldId: field.id,
-              fieldRecipientEmail: fieldRecipient.email,
-              fieldRecipientId: fieldRecipient.id,
-              fieldType: field.type,
-            },
+        if (!fieldRecipient) {
+          throw new AppError(AppErrorCode.UNKNOWN_ERROR, {
+            message: `Recipient ${field.recipientId} not found for field ${field.id}`,
           });
-        },
-      );
+        }
 
-      if (fieldAuditLogs.length > 0) {
-        await tx.insert(documentAuditLogs).values(fieldAuditLogs);
-      }
+        return createDocumentAuditLogData({
+          type: DOCUMENT_AUDIT_LOG_TYPE.FIELD_CREATED,
+          envelopeId: envelope.id,
+          metadata: requestMetadata,
+          data: {
+            fieldId: field.id,
+            fieldRecipientEmail: fieldRecipient.email,
+            fieldRecipientId: fieldRecipient.id,
+            fieldType: field.type,
+          },
+        });
+      },
+    );
+
+    if (fieldAuditLogs.length > 0) {
+      await tx.insert(documentAuditLogs).values(fieldAuditLogs);
     }
 
     return createdEnvelope;

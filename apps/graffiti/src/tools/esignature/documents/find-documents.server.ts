@@ -1,12 +1,6 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import type { DocumentSource } from "@graffiti/shared/records/enums.ts";
-import {
-  DocumentStatus,
-  EnvelopeType,
-  RecipientRole,
-  SigningStatus,
-} from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import type { Team, TeamEmail } from "@graffiti/shared/records/rows.ts";
 import type { FindResultResponse } from "@graffiti/shared/types/search-params.ts";
@@ -28,7 +22,6 @@ export type PeriodSelectorValue = "" | "7d" | "14d" | "30d";
 export type FindDocumentsOptions = {
   userId: number;
   teamId?: number;
-  source?: DocumentSource;
   status?: ExtendedDocumentStatus;
   page?: number;
   perPage?: number;
@@ -61,7 +54,6 @@ const COUNT_WINDOW_SIZE = 100;
 export const findDocuments = async ({
   userId,
   teamId,
-  source,
   status = ExtendedDocumentStatus.ALL,
   page = 1,
   perPage = 10,
@@ -91,11 +83,11 @@ export const findDocuments = async ({
 
   // ─── Base conditions common to every path ────────────────────────────
   //
-  // Every code path starts from these: Envelope rows filtered by type,
-  // period, sender, source and template.
+  // Every code path starts from these: Envelope rows filtered by period
+  // and sender.
 
   const buildBaseConditions = () => {
-    const conditions: Array<SQL | undefined> = [eq(envelopes.type, EnvelopeType.DOCUMENT)];
+    const conditions: Array<SQL | undefined> = [];
 
     // Period filter
     if (period) {
@@ -108,11 +100,6 @@ export const findDocuments = async ({
     // Sender filter
     if (senderIds && senderIds.length > 0) {
       conditions.push(inArray(envelopes.userId, senderIds));
-    }
-
-    // Source filter
-    if (source) {
-      conditions.push(eq(envelopes.source, source));
     }
 
     // Expired recipient filter (orthogonal to status, additive)

@@ -2,9 +2,7 @@ import fs from "node:fs";
 
 import { prefixedId } from "@graffiti/shared/id.ts";
 import {
-  DocumentSource,
   DocumentStatus,
-  EnvelopeType,
   FieldType,
   ReadStatus,
   SendStatus,
@@ -117,9 +115,7 @@ const insertEnvelopeWithItem = async ({
     .values({
       id: prefixedId("envelope"),
       signatureLevel: SignatureLevel.SES,
-      type: EnvelopeType.DOCUMENT,
       documentMetaId: documentMeta.id,
-      source: DocumentSource.DOCUMENT,
       teamId,
       title,
       status,
@@ -315,10 +311,7 @@ export const seedBlankDocument = async (
   return envelope;
 };
 
-const seedTeamEnvelopeWithMeta = async (
-  team: Team,
-  type: typeof EnvelopeType.DOCUMENT | typeof EnvelopeType.TEMPLATE,
-) => {
+export const seedTeamDocumentWithMeta = async (team: Team) => {
   const documentData = await insertDocumentData();
 
   const teamWithOwner = assertFound(
@@ -339,50 +332,31 @@ const seedTeamEnvelopeWithMeta = async (
     source: "app",
   } as const;
 
-  const envelope =
-    type === EnvelopeType.DOCUMENT
-      ? await createEnvelope({
-          userId: ownerUser.id,
-          teamId: team.id,
-          data: {
-            type: EnvelopeType.DOCUMENT,
-            title: `[TEST] Document ${nanoid(8)} - Draft`,
-            pdf: {
-              title: `[TEST] Document ${nanoid(8)} - Draft`,
-              documentDataId: documentData.id,
-              file: {
-                name: "[TEST] Document",
-                storageKey: documentData.initialData,
-              },
-            },
-          },
-          requestMetadata,
-        })
-      : await createEnvelope({
-          data: {
-            type: EnvelopeType.TEMPLATE,
-            title: `[TEST] Template ${nanoid(8)} - Draft`,
-            pdf: {
-              documentDataId: documentData.id,
-              file: {
-                name: "[TEST] Template",
-                storageKey: documentData.initialData,
-              },
-            },
-          },
-          userId: ownerUser.id,
-          teamId: team.id,
-          requestMetadata,
-        });
+  const title = `[TEST] Document ${nanoid(8)} - Draft`;
 
-  if (type === EnvelopeType.DOCUMENT) {
-    await db
-      .update(envelopes)
-      .set({
-        status: DocumentStatus.PENDING,
-      })
-      .where(eq(envelopes.id, envelope.id));
-  }
+  const envelope = await createEnvelope({
+    userId: ownerUser.id,
+    teamId: team.id,
+    data: {
+      title,
+      pdf: {
+        title,
+        documentDataId: documentData.id,
+        file: {
+          name: "[TEST] Document",
+          storageKey: documentData.initialData,
+        },
+      },
+    },
+    requestMetadata,
+  });
+
+  await db
+    .update(envelopes)
+    .set({
+      status: DocumentStatus.PENDING,
+    })
+    .where(eq(envelopes.id, envelope.id));
 
   await insertOwnerSignatureRecipient({
     envelopeId: envelope.id,
@@ -392,12 +366,6 @@ const seedTeamEnvelopeWithMeta = async (
 
   return await findEnvelopeWithRecipients(envelope.id);
 };
-
-export const seedTeamDocumentWithMeta = async (team: Team) =>
-  seedTeamEnvelopeWithMeta(team, EnvelopeType.DOCUMENT);
-
-export const seedTeamTemplateWithMeta = async (team: Team) =>
-  seedTeamEnvelopeWithMeta(team, EnvelopeType.TEMPLATE);
 
 export const seedDraftDocument = async (
   sender: User,
@@ -603,7 +571,6 @@ export const seedPendingDocumentWithFullFields = async ({
           .with(FieldType.TEXT, () => FIELD_TEXT_META_DEFAULT_VALUES)
           .with(FieldType.CHECKBOX, () => FIELD_CHECKBOX_META_DEFAULT_VALUES)
           .with(FieldType.INITIALS, () => FIELD_INITIALS_META_DEFAULT_VALUES)
-          .with(FieldType.FREE_SIGNATURE, () => undefined)
           .exhaustive(),
       })),
     );

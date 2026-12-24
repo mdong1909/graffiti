@@ -1,7 +1,5 @@
 import type {
-  DocumentSource,
   DocumentStatus,
-  EnvelopeType,
   ReadStatus,
   RecipientRole,
   SendStatus,
@@ -91,7 +89,6 @@ export type DocumentRowData = {
   teamId: number;
   title: string;
   status: DocumentStatus;
-  source: DocumentSource;
   userId: number;
   ownerName: string;
   ownerEmail: string;
@@ -110,7 +107,6 @@ export type TDocumentRow = {
   teamId: number;
   title: string;
   status: DocumentStatus;
-  source: DocumentSource;
   userId: number;
   createdAt: Date;
   updatedAt: Date;
@@ -132,7 +128,6 @@ export const toDocumentRow = (row: DocumentRowData): TDocumentRow => ({
   teamId: row.teamId,
   title: row.title,
   status: row.status,
-  source: row.source,
   userId: row.userId,
   createdAt: new Date(row.createdAt),
   updatedAt: new Date(row.updatedAt),
@@ -217,7 +212,6 @@ export const toDocumentAuditLog = (log: DocumentAuditLogData): TDocumentAuditLog
 export type TDocumentPageEnvelope = {
   id: string;
   teamId: number;
-  type: EnvelopeType;
   title: string;
   status: DocumentStatus;
   userId: number;
@@ -247,7 +241,6 @@ export type TDocumentPageEnvelope = {
 type DocumentPageEnvelopeData = {
   envelopeId: string;
   teamId: number;
-  type: EnvelopeType;
   title: string;
   status: DocumentStatus;
   userId: number;
@@ -267,7 +260,6 @@ export const toDocumentPageEnvelope = (
 ): TDocumentPageEnvelope => ({
   id: envelope.envelopeId,
   teamId: envelope.teamId,
-  type: envelope.type,
   title: envelope.title,
   status: envelope.status,
   userId: envelope.userId,

@@ -1,6 +1,6 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { RequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import { DocumentStatus, EnvelopeType, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
@@ -48,10 +48,7 @@ export async function rejectDocumentWithToken({
       eq(recipients.token, token),
       inArray(
         recipients.envelopeId,
-        db
-          .select({ id: envelopes.id })
-          .from(envelopes)
-          .where(unsafeBuildEnvelopeIdCondition(id, EnvelopeType.DOCUMENT)),
+        db.select({ id: envelopes.id }).from(envelopes).where(unsafeBuildEnvelopeIdCondition(id)),
       ),
     ),
     with: {

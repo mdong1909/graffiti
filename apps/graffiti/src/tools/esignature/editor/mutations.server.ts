@@ -1,5 +1,4 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { ZRenameEnvelopeItemRequestSchema } from "@graffiti/shared/types/envelope/rename-envelope-item.ts";
 import { ZSetEnvelopeFieldsRequestSchema } from "@graffiti/shared/types/envelope/set-envelope-fields.ts";
 import { ZSetEnvelopeRecipientsRequestSchema } from "@graffiti/shared/types/envelope/set-envelope-recipients.ts";
@@ -76,9 +75,7 @@ export const envelopeEditorMutations = {
     type: "EnvelopeRecipientsSave",
     input: ZSetEnvelopeRecipientsInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, envelopeId, envelopeType, recipients } = input;
-
-      assertDocument(envelopeType);
+      const { teamId, envelopeId, recipients } = input;
 
       const { recipients: saved } = await setDocumentRecipients({
         userId: viewer.id,
@@ -119,9 +116,7 @@ export const envelopeEditorMutations = {
     type: "Envelope",
     input: ZSetEnvelopeFieldsInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, envelopeId, envelopeType, fields } = input;
-
-      assertDocument(envelopeType);
+      const { teamId, envelopeId, fields } = input;
 
       const result = await setFieldsForDocument({
         userId: viewer.id,
@@ -164,7 +159,6 @@ export const envelopeEditorMutations = {
           type: "envelopeId",
           id: envelopeId,
         },
-        type: null,
         userId: viewer.id,
         teamId,
         permission: "esignature.send",
@@ -196,12 +190,4 @@ export const envelopeEditorMutations = {
       return await answerWithEnvelope(ctx, viewer, envelopeRecordId(teamId, envelopeId), selection);
     },
   }),
-};
-
-const assertDocument = (envelopeType: EnvelopeType) => {
-  if (envelopeType !== EnvelopeType.DOCUMENT) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: "Templates are not supported",
-    });
-  }
 };

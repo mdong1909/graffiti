@@ -6,7 +6,7 @@ import { recipients } from "@db/schema/index";
 import { seedPendingDocument } from "@db/seed/documents";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import { EnvelopeType, RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/create-envelope.ts";
 import { eq } from "drizzle-orm";
 
@@ -35,7 +35,6 @@ test("[ENVELOPE_EXPIRATION]: sending document sets expiresAt on recipients", asy
   const api = await apiSignInAs(user, team);
 
   const createPayload: TCreateEnvelopePayload = {
-    type: EnvelopeType.DOCUMENT,
     title: "[TEST] Expiration Send Test",
     recipients: [
       {

@@ -1,5 +1,4 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import type { SQL } from "drizzle-orm";
 import { and, eq, gte, isNull, lt, sql } from "drizzle-orm";
@@ -44,11 +43,7 @@ export const getTeamAnalyticsScope = async ({
   /**
    * Condition on the `envelopes` table selecting the team's documents that are not deleted.
    */
-  const envelopeScope = and(
-    eq(envelopes.type, EnvelopeType.DOCUMENT),
-    eq(envelopes.teamId, team.id),
-    isNull(envelopes.deletedAt),
-  );
+  const envelopeScope = and(eq(envelopes.teamId, team.id), isNull(envelopes.deletedAt));
 
   return {
     teamId: team.id,

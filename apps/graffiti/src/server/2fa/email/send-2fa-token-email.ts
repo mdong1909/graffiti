@@ -4,7 +4,6 @@ import { TWO_FACTOR_EMAIL_EXPIRATION_MINUTES } from "@graffiti/server/2fa/email/
 import { generateTwoFactorTokenFromEmail } from "@graffiti/server/2fa/email/generate-2fa-token-from-email.ts";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { isRecipientEmailValidForSending } from "@graffiti/shared/utils/recipients.ts";
@@ -21,7 +20,7 @@ export type Send2FATokenEmailOptions = {
 
 export const send2FATokenEmail = async ({ token, envelopeId }: Send2FATokenEmailOptions) => {
   const envelope = await db.query.envelopes.findFirst({
-    where: and(eq(envelopes.id, envelopeId), eq(envelopes.type, EnvelopeType.DOCUMENT)),
+    where: and(eq(envelopes.id, envelopeId)),
     with: {
       recipients: {
         where: eq(recipients.token, token),

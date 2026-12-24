@@ -15,7 +15,6 @@ export type UpdateTeamSettingsOptions = TUpdateTeamSettingsRequest & {
  */
 export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSettingsOptions) => {
   const {
-    documentLanguage,
     documentTimezone,
     documentDateFormat,
     includeSenderDetails,
@@ -48,7 +47,6 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
   await db
     .update(teamGlobalSettings)
     .set({
-      documentLanguage,
       documentTimezone,
       documentDateFormat,
       includeSenderDetails,

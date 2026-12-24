@@ -11,8 +11,6 @@ export const userSecurityAuditLogTypeEnum = pgEnum(
   toTuple(enums.UserSecurityAuditLogType),
 );
 export const documentStatusEnum = pgEnum("DocumentStatus", toTuple(enums.DocumentStatus));
-export const documentSourceEnum = pgEnum("DocumentSource", toTuple(enums.DocumentSource));
-export const envelopeTypeEnum = pgEnum("EnvelopeType", toTuple(enums.EnvelopeType));
 export const documentSigningOrderEnum = pgEnum(
   "DocumentSigningOrder",
   toTuple(enums.DocumentSigningOrder),
@@ -42,4 +40,3 @@ export const teamMemberInviteStatusEnum = pgEnum(
 export const suggestionStatusEnum = pgEnum("SuggestionStatus", toTuple(enums.SuggestionStatus));
 export const filedValueSetByEnum = pgEnum("FiledValueSetBy", toTuple(enums.FiledValueSetBy));
 export const fileVersionKindEnum = pgEnum("FileVersionKind", toTuple(enums.FileVersionKind));
-export const templateTypeEnum = pgEnum("TemplateType", toTuple(enums.TemplateType));

@@ -1,5 +1,4 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { and, eq, inArray } from "drizzle-orm";
 
@@ -24,7 +23,6 @@ export const getDocumentAndSenderByToken = async ({
 
   const result = await db.query.envelopes.findFirst({
     where: and(
-      eq(envelopes.type, EnvelopeType.DOCUMENT),
       inArray(
         envelopes.id,
         db

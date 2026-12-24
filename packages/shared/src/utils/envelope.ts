@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import { AppError, AppErrorCode } from "../errors/app-error.ts";
-import type { EnvelopeType } from "../records/enums.ts";
 import { DocumentStatus } from "../records/enums.ts";
 import type { Envelope } from "../records/rows.ts";
 
@@ -20,27 +19,17 @@ export type EnvelopeIdsOptions = {
 };
 
 /**
- * Validates an envelope ID and builds the query for ID and TYPE.
+ * Validates an envelope ID and builds the query for it.
  *
  * This is UNSAFE because does not validate access.
  */
-export const unsafeBuildEnvelopeIdQuery = (
-  options: EnvelopeIdOptions,
-  expectedEnvelopeType: EnvelopeType | null,
-) => {
+export const unsafeBuildEnvelopeIdQuery = (options: EnvelopeIdOptions) => {
   const parsed = ZEnvelopeIdSchema.safeParse(options.id);
 
   if (!parsed.success) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
       message: "Invalid envelope ID",
     });
-  }
-
-  if (expectedEnvelopeType) {
-    return {
-      id: options.id,
-      type: expectedEnvelopeType,
-    };
   }
 
   return {
@@ -55,10 +44,7 @@ export const unsafeBuildEnvelopeIdQuery = (
  *
  * @throws AppError if any ID is invalid or if the array exceeds the maximum limit
  */
-export const unsafeBuildEnvelopeIdsQuery = (
-  options: EnvelopeIdsOptions,
-  expectedEnvelopeType: EnvelopeType | null,
-) => {
+export const unsafeBuildEnvelopeIdsQuery = (options: EnvelopeIdsOptions) => {
   if (!options.ids || options.ids.length === 0) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
       message: "At least one ID is required",
@@ -85,13 +71,6 @@ export const unsafeBuildEnvelopeIdsQuery = (
     validatedIds.push(parsed.data);
   }
 
-  if (expectedEnvelopeType) {
-    return {
-      id: { in: validatedIds },
-      type: expectedEnvelopeType,
-    };
-  }
-
   return {
     id: { in: validatedIds },
   };
@@ -99,7 +78,7 @@ export const unsafeBuildEnvelopeIdsQuery = (
 
 /**
  * Whether what people sign can still change: files, signers, fields, attachments and signing settings.
- * Templates always can, since they stay drafts. The server refuses the rest (`lockDraftEnvelope`).
+ * The server refuses the rest (`lockDraftEnvelope`).
  */
 export const isEnvelopeEditable = ({ status }: Pick<Envelope, "status">) =>
   status === DocumentStatus.DRAFT;
@@ -110,23 +89,23 @@ export const removePdfExtension = (fileName: string) => {
 
 type CopiedEnvelopeItemTitleOptions = {
   customTitle?: string;
-  templateItemTitle: string;
+  itemTitle: string;
   envelopeTitle: string;
 };
 
 /**
- * Template and envelope titles may carry `.pdf`, which is stripped so files aren't named
+ * PDF and envelope titles may carry `.pdf`, which is stripped so files aren't named
  * `title.pdf.pdf`. A custom title is used as given. If everything strips to empty, the envelope
  * title is kept as-is rather than leaving the item untitled.
  */
 export const getCopiedEnvelopeItemTitle = ({
   customTitle,
-  templateItemTitle,
+  itemTitle,
   envelopeTitle,
 }: CopiedEnvelopeItemTitleOptions) => {
   const title =
     customTitle?.trim() ||
-    removePdfExtension(templateItemTitle).trim() ||
+    removePdfExtension(itemTitle).trim() ||
     removePdfExtension(envelopeTitle).trim();
 
   return title || envelopeTitle;

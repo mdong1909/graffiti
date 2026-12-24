@@ -36,7 +36,6 @@ interface EnvelopeRecipientFieldTooltipProps {
 
 const FIELD_TYPE_ICONS: Record<FieldType, ElementType> = {
   [FieldType.SIGNATURE]: SignatureIcon,
-  [FieldType.FREE_SIGNATURE]: SignatureIcon,
   [FieldType.INITIALS]: AddressBookIcon,
   [FieldType.TEXT]: TextTIcon,
   [FieldType.DATE]: CalendarDotsIcon,

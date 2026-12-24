@@ -6,7 +6,7 @@ import { z } from "zod";
 // data in the database.
 //
 /////////////////////////////////////////////////////////////////////////////////////////////
-import { DocumentSource, FieldType, IdentityConfirmationMethod } from "../records/enums.ts";
+import { FieldType, IdentityConfirmationMethod } from "../records/enums.ts";
 import { zEmail } from "../utils/zod.ts";
 import { ZDocumentAccessAuthTypesSchema } from "./document-auth.ts";
 
@@ -164,8 +164,14 @@ const ZDocumentAuditLogDocumentMetaSchema = z.union([
   }),
 ]);
 
-// Old logs also have number, radio and dropdown fields, which are gone.
-const ZLoggedFieldTypeSchema = z.enum([...Object.values(FieldType), "NUMBER", "RADIO", "DROPDOWN"]);
+// Old logs also have free signature, number, radio and dropdown fields, which are gone.
+const ZLoggedFieldTypeSchema = z.enum([
+  ...Object.values(FieldType),
+  "FREE_SIGNATURE",
+  "NUMBER",
+  "RADIO",
+  "DROPDOWN",
+]);
 
 const ZDocumentAuditLogFieldDiffSchema = z.union([
   ZFieldDiffDimensionSchema,
@@ -309,14 +315,14 @@ const ZDocumentAuditLogEventDocumentCreatedSchema = z.object({
     source: z
       .union([
         z.object({
-          type: z.literal(DocumentSource.DOCUMENT),
+          type: z.literal("DOCUMENT"),
         }),
         z.object({
-          type: z.literal(DocumentSource.TEMPLATE),
+          type: z.literal("TEMPLATE"),
           templateId: z.number(),
         }),
         z.object({
-          type: z.literal(DocumentSource.TEMPLATE_DIRECT_LINK),
+          type: z.literal("TEMPLATE_DIRECT_LINK"),
           templateId: z.number(),
           directRecipientEmail: zEmail(),
         }),
@@ -376,7 +382,7 @@ const ZDocumentAuditLogEventDocumentFieldInsertedSchema = z.object({
         data: z.string(),
       }),
       z.object({
-        type: z.union([z.literal(FieldType.SIGNATURE), z.literal(FieldType.FREE_SIGNATURE)]),
+        type: z.union([z.literal(FieldType.SIGNATURE), z.literal("FREE_SIGNATURE")]),
         data: z.string(),
       }),
       z.object({
@@ -462,7 +468,7 @@ const ZDocumentAuditLogEventDocumentFieldPrefilledSchema = z.object({
         data: z.string(),
       }),
       z.object({
-        type: z.union([z.literal(FieldType.SIGNATURE), z.literal(FieldType.FREE_SIGNATURE)]),
+        type: z.union([z.literal(FieldType.SIGNATURE), z.literal("FREE_SIGNATURE")]),
         data: z.string(),
       }),
       z.object({

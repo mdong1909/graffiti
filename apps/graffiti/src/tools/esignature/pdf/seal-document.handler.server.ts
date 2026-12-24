@@ -7,12 +7,7 @@ import { getFileServerSide } from "@graffiti/server/upload/get-file.ts";
 import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { prefixedId } from "@graffiti/shared/id.ts";
-import {
-  DocumentStatus,
-  EnvelopeType,
-  RecipientRole,
-  SigningStatus,
-} from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { Field } from "@graffiti/shared/records/rows.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
@@ -246,7 +241,7 @@ export const run = async ({
 
 const loadSealEnvelope = async (envelopeId: string) => {
   const envelope = await db.query.envelopes.findFirst({
-    where: and(eq(envelopes.type, EnvelopeType.DOCUMENT), eq(envelopes.id, envelopeId)),
+    where: and(eq(envelopes.id, envelopeId)),
     with: {
       user: {
         columns: {

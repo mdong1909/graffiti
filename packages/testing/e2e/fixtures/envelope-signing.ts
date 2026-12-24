@@ -160,21 +160,10 @@ export const getNextFieldButton = (page: Page) =>
 
 /**
  * Opens the completion dialog and confirms signing.
- *
- * Direct templates ask for the signer's details before completing, which can be provided
- * via `recipientDetails`.
  */
-export const completeSigning = async (
-  page: Page,
-  recipientDetails?: { name: string; email: string },
-) => {
+export const completeSigning = async (page: Page) => {
   await getCompleteButton(page).click();
   await expect(page.getByRole("heading", { name: "Are you sure?" })).toBeVisible();
-
-  if (recipientDetails) {
-    await page.getByRole("textbox", { name: "Your Name" }).fill(recipientDetails.name);
-    await page.getByRole("textbox", { name: "Your Email" }).fill(recipientDetails.email);
-  }
 
   await page.getByRole("dialog").getByRole("button", { name: "Sign" }).click();
 };

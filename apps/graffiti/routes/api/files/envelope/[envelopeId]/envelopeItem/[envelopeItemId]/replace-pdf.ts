@@ -42,7 +42,6 @@ export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (
         type: "envelopeId",
         id: envelopeId,
       },
-      type: null,
       userId: user.id,
       teamId,
       permission: "esignature.send",

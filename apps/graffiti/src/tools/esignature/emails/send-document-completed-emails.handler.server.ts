@@ -4,7 +4,7 @@ import { toBuffer } from "@graffiti/server/buffer.ts";
 import type { JobRunIO } from "@graffiti/server/jobs/_internal/job.ts";
 import { getFileServerSide } from "@graffiti/server/upload/get-file.ts";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
-import { DocumentSource, EnvelopeType, RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { isSentByEmail } from "@graffiti/shared/utils/document.ts";
@@ -30,9 +30,7 @@ export const run = async ({
   const { envelopeId, requestMetadata } = payload;
 
   const envelope = await db.query.envelopes.findFirst({
-    where: buildEnvelopeIdWhere(
-      unsafeBuildEnvelopeIdQuery({ type: "envelopeId", id: envelopeId }, EnvelopeType.DOCUMENT),
-    ),
+    where: buildEnvelopeIdWhere(unsafeBuildEnvelopeIdQuery({ type: "envelopeId", id: envelopeId })),
     with: {
       envelopeItems: {
         with: {
@@ -70,8 +68,6 @@ export const run = async ({
   if (!envelope) {
     throw new Error("Document not found");
   }
-
-  const isDirectTemplate = envelope?.source === DocumentSource.TEMPLATE_DIRECT_LINK;
 
   if (envelope.recipients.length === 0) {
     throw new Error("Document has no recipients");
@@ -173,7 +169,6 @@ export const run = async ({
           documentName: envelope.title,
           assetBaseUrl,
           downloadLink: recipient.email === owner.email ? documentOwnerDownloadLink : downloadLink,
-          customBody: isDirectTemplate ? envelope.documentMeta?.message || undefined : undefined,
         });
 
         await sendMail({

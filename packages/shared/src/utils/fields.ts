@@ -49,7 +49,6 @@ export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
   [FieldType.TEXT]: "Text",
   [FieldType.CHECKBOX]: "Checkbox",
   [FieldType.SIGNATURE]: "Signature",
-  [FieldType.FREE_SIGNATURE]: "Free Signature",
   [FieldType.INITIALS]: "Initials",
   [FieldType.NAME]: "Name",
   [FieldType.DATE]: "Date",

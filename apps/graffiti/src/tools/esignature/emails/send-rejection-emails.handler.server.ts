@@ -4,7 +4,7 @@ import { DocumentRejectionConfirmedEmail } from "@graffiti/email/templates/docum
 import type { JobRunIO } from "@graffiti/server/jobs/_internal/job.ts";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { EnvelopeType, SendStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { SendStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { isSentByEmail } from "@graffiti/shared/utils/document.ts";
 import { unsafeBuildEnvelopeIdQuery } from "@graffiti/shared/utils/envelope.ts";
 import { isRecipientEmailValidForSending } from "@graffiti/shared/utils/recipients.ts";
@@ -30,13 +30,10 @@ export const run = async ({
   const [envelope, recipient] = await Promise.all([
     db.query.envelopes.findFirst({
       where: buildEnvelopeIdWhere(
-        unsafeBuildEnvelopeIdQuery(
-          {
-            type: "envelopeId",
-            id: envelopeId,
-          },
-          EnvelopeType.DOCUMENT,
-        ),
+        unsafeBuildEnvelopeIdQuery({
+          type: "envelopeId",
+          id: envelopeId,
+        }),
       ),
       with: {
         user: {

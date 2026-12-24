@@ -7,12 +7,7 @@ import { seedOverflowTestDocument } from "@db/seed/initial-seed";
 import { seedTestEmail, seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
 import { isBase64Image } from "@graffiti/shared/constants/signatures.ts";
-import {
-  DocumentStatus,
-  EnvelopeType,
-  FieldType,
-  RecipientRole,
-} from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, FieldType, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/create-envelope.ts";
 import { getEnvelopeItemPdfUrl } from "@graffiti/shared/utils/envelope-download.ts";
 import { createCanvas } from "@napi-rs/canvas";
@@ -82,7 +77,6 @@ test("overflow visual regression", async ({ page, request }, testInfo) => {
   );
 
   const createEnvelopePayload: TCreateEnvelopePayload = {
-    type: EnvelopeType.DOCUMENT,
     title: "Overflow Test",
     recipients: [
       {

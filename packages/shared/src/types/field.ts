@@ -23,7 +23,6 @@ import {
  *
  * Setup similar to:
  * - ./documents.ts
- * - ./templates.ts
  */
 export const ZFieldSchema = FieldSchema.pick({
   envelopeId: true,

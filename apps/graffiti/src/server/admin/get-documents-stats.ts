@@ -1,6 +1,5 @@
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
-import { count, eq } from "drizzle-orm";
+import { count } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { envelopes } from "../../../db/schema/index";
@@ -12,7 +11,6 @@ export const getDocumentStats = async () => {
       total: count(),
     })
     .from(envelopes)
-    .where(eq(envelopes.type, EnvelopeType.DOCUMENT))
     .groupBy(envelopes.status);
 
   const stats: Record<Exclude<ExtendedDocumentStatus, "INBOX" | "EXPIRED">, number> = {

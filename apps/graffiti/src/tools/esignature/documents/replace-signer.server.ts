@@ -5,7 +5,6 @@ import {
   DocumentDistributionMethod,
   DocumentSigningOrder,
   DocumentStatus,
-  EnvelopeType,
   RecipientRole,
   SigningStatus,
 } from "@graffiti/shared/records/enums.ts";
@@ -59,7 +58,6 @@ export const replaceSigner = async ({
     },
     userId,
     teamId,
-    type: EnvelopeType.DOCUMENT,
     permission: "esignature.send",
   });
 

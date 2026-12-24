@@ -1,5 +1,4 @@
 import type { DocumentStatus } from "@graffiti/shared/records/enums.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { DateRange } from "@graffiti/shared/types/search-params.ts";
 import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
 
@@ -111,7 +110,6 @@ const getUserInsights = async (
           where e."userId" = ${users.id}
             and e."teamId" = ${teamId}
             and e."deletedAt" is null
-            and e.type = ${EnvelopeType.DOCUMENT}
             ${createdAtFilter}
         )`.as("documentCount"),
         signedDocumentCount: sql<number>`(
@@ -122,7 +120,6 @@ const getUserInsights = async (
             and r."signedAt" is not null
             and e."teamId" = ${teamId}
             and e."deletedAt" is null
-            and e.type = ${EnvelopeType.DOCUMENT}
             ${createdAtFilter}
         )`.as("signedDocumentCount"),
       })
@@ -156,7 +153,6 @@ const getDocumentInsights = async (
   const where = and(
     eq(envelopes.teamId, teamId),
     isNull(envelopes.deletedAt),
-    eq(envelopes.type, EnvelopeType.DOCUMENT),
     createdAtFrom ? gte(envelopes.createdAt, createdAtFrom) : undefined,
   );
 
@@ -203,13 +199,7 @@ const getTeamSummary = async (teamId: number, createdAtFrom: Date | null): Promi
           : sql<number>`count(${envelopes.id})`,
       })
       .from(envelopes)
-      .where(
-        and(
-          eq(envelopes.teamId, teamId),
-          isNull(envelopes.deletedAt),
-          eq(envelopes.type, EnvelopeType.DOCUMENT),
-        ),
-      ),
+      .where(and(eq(envelopes.teamId, teamId), isNull(envelopes.deletedAt))),
   ]);
 
   return {

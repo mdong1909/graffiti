@@ -1,4 +1,3 @@
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { InferProps } from "void";
 import { defineHandler, defineHead } from "void";
 
@@ -24,7 +23,6 @@ export const loader = defineHandler(async (c) => {
       type: "envelopeId",
       id,
     },
-    type: EnvelopeType.DOCUMENT,
   });
 
   return { envelope };

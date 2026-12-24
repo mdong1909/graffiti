@@ -18,7 +18,7 @@ import { lockDraftEnvelope } from "./lock-draft-envelope.server";
 import { discardWorkingCopies } from "./working-copies.server";
 
 type UnsafeReplaceEnvelopeItemPdfOptions = {
-  envelope: Pick<Envelope, "id" | "type" | "status" | "formValues">;
+  envelope: Pick<Envelope, "id" | "status" | "formValues">;
 
   /**
    * The ID of the envelope item which we will be replacing the PDF for.
@@ -78,9 +78,7 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
     buffer = await insertFormValuesInPdf({ pdf: buffer, formValues: envelope.formValues });
   }
 
-  const { pdf: normalized } = await normalizePdf(buffer, {
-    flattenForm: envelope.type !== "TEMPLATE",
-  });
+  const { pdf: normalized } = await normalizePdf(buffer);
 
   // Upload the new PDF and get a new DocumentData record.
   const { documentData: newDocumentData, filePageCount } = await putPdfFileServerSide({

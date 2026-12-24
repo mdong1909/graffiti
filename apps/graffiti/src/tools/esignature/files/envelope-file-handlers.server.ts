@@ -291,7 +291,6 @@ export const handleSessionEnvelopeItemPdf = async (
           id: true,
           type: true,
           teamId: true,
-          templateType: true,
         },
       },
     },

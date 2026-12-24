@@ -1,12 +1,12 @@
 import type { RequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import { EnvelopeType, ReadStatus, SendStatus } from "@graffiti/shared/records/enums.ts";
+import { ReadStatus, SendStatus } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import type { TDocumentAccessAuthTypes } from "@graffiti/shared/types/document-auth.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
-import { documentAuditLogs, envelopes, recipients } from "../../../../db/schema/index";
+import { documentAuditLogs, recipients } from "../../../../db/schema/index";
 
 export type ViewedDocumentOptions = {
   token: string;
@@ -20,16 +20,7 @@ export const viewedDocument = async ({
   requestMetadata,
 }: ViewedDocumentOptions) => {
   const recipient = await db.query.recipients.findFirst({
-    where: and(
-      eq(recipients.token, token),
-      inArray(
-        recipients.envelopeId,
-        db
-          .select({ id: envelopes.id })
-          .from(envelopes)
-          .where(eq(envelopes.type, EnvelopeType.DOCUMENT)),
-      ),
-    ),
+    where: eq(recipients.token, token),
   });
 
   if (!recipient) {

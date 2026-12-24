@@ -4,7 +4,6 @@ import type { JobRunIO } from "@graffiti/server/jobs/_internal/job.ts";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import {
-  EnvelopeType,
   ReadStatus,
   RecipientRole,
   SendStatus,
@@ -32,13 +31,10 @@ export const run = async ({
 
   const envelope = await db.query.envelopes.findFirst({
     where: buildEnvelopeIdWhere(
-      unsafeBuildEnvelopeIdQuery(
-        {
-          type: "envelopeId",
-          id: envelopeId,
-        },
-        EnvelopeType.DOCUMENT,
-      ),
+      unsafeBuildEnvelopeIdQuery({
+        type: "envelopeId",
+        id: envelopeId,
+      }),
     ),
     with: {
       user: {

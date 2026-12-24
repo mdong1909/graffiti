@@ -1,10 +1,5 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import {
-  DocumentStatus,
-  EnvelopeType,
-  RecipientRole,
-  SigningStatus,
-} from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { and, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
@@ -14,7 +9,7 @@ export type EnvelopeSigningStatus = "PENDING" | "PROCESSING" | "COMPLETED" | "RE
 
 /**
  * Where the document of the recipient holding `token` is in signing. `PROCESSING` means every signer is done, or one
- * rejected, and the document is being sealed. Documents only: a template has no signing.
+ * rejected, and the document is being sealed.
  */
 export const getSigningStatusByToken = async ({
   token,
@@ -23,7 +18,6 @@ export const getSigningStatusByToken = async ({
 }): Promise<EnvelopeSigningStatus> => {
   const envelope = await db.query.envelopes.findFirst({
     where: and(
-      eq(envelopes.type, EnvelopeType.DOCUMENT),
       inArray(
         envelopes.id,
         db

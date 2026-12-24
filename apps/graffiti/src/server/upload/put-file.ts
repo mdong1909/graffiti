@@ -50,7 +50,6 @@ export const putPdfFileServerSide = async (file: File, initialData?: string) => 
 };
 
 type PutNormalizedPdfFileOptions = {
-  flattenForm?: boolean;
   initialData?: string;
 };
 
@@ -59,11 +58,11 @@ type PutNormalizedPdfFileOptions = {
  */
 export const putNormalizedPdfFileServerSide = async (
   file: File,
-  { initialData, ...normalizePdfOptions }: PutNormalizedPdfFileOptions = {},
+  { initialData }: PutNormalizedPdfFileOptions = {},
 ) => {
   const buffer = toBuffer(toArrayBufferBytes(await file.arrayBuffer()));
 
-  const { pdf: normalized, pageCount } = await normalizePdf(buffer, normalizePdfOptions);
+  const { pdf: normalized, pageCount } = await normalizePdf(buffer);
 
   const fileName = file.name.endsWith(".pdf") ? file.name : `${file.name}.pdf`;
 

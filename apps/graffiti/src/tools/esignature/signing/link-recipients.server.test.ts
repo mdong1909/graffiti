@@ -42,7 +42,6 @@ const saveRecipients = async (
     input: {
       teamId: team.id,
       envelopeId,
-      envelopeType: "DOCUMENT",
       recipients: inputs.map((input) => ({ name: "Signer", role: "SIGNER", ...input })),
     },
     select: ["id"],

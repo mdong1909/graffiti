@@ -1,14 +1,11 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
 import type {
-  DocumentSource,
   DocumentStatus,
-  EnvelopeType,
   ReadStatus,
   RecipientRole,
   SendStatus,
   SigningStatus,
-  TemplateType,
 } from "@graffiti/shared/records/enums.ts";
 import type {
   EnvelopeItem as EnvelopeItemRow,
@@ -118,13 +115,8 @@ export type EnvelopeRecord = {
   id: string;
   envelopeId: string;
   teamId: number;
-  type: EnvelopeType;
-  templateType: TemplateType;
   title: string;
   status: DocumentStatus;
-  source: DocumentSource;
-  publicTitle: string;
-  publicDescription: string;
   /**
    * JSON text.
    */
@@ -157,13 +149,8 @@ export const envelopeDataView = dataView<EnvelopeRecord>("Envelope")({
   id: true,
   envelopeId: true,
   teamId: true,
-  type: true,
-  templateType: true,
   title: true,
   status: true,
-  source: true,
-  publicTitle: true,
-  publicDescription: true,
   authOptions: true,
   documentMeta: true,
   userId: true,
@@ -202,7 +189,6 @@ export type DocumentRowRecord = {
   teamId: number;
   title: string;
   status: DocumentStatus;
-  source: DocumentSource;
   userId: number;
   ownerName: string;
   ownerEmail: string;
@@ -219,7 +205,6 @@ export const documentRowDataView = dataView<DocumentRowRecord>("DocumentRow")({
   teamId: true,
   title: true,
   status: true,
-  source: true,
   userId: true,
   ownerName: true,
   ownerEmail: true,
@@ -696,7 +681,6 @@ export const loadEnvelopeRecord = async ({
     userId: viewer.id,
     userEmail: viewer.email,
     teamId,
-    type: null,
   }).catch(nullWhenNotFound);
 
   if (!envelope) {
@@ -720,13 +704,8 @@ export const loadEnvelopeRecord = async ({
     id,
     envelopeId: envelope.id,
     teamId: envelope.teamId,
-    type: envelope.type,
-    templateType: envelope.templateType,
     title: envelope.title,
     status: envelope.status,
-    source: envelope.source,
-    publicTitle: envelope.publicTitle,
-    publicDescription: envelope.publicDescription,
     authOptions: JSON.stringify(envelope.authOptions ?? null),
     documentMeta: JSON.stringify(envelope.documentMeta),
     userId: envelope.userId,
@@ -764,7 +743,6 @@ const loadFieldSignatures = async ({
       type: "envelopeId",
       id: envelopeId,
     },
-    type: null,
     userId: viewer.id,
     teamId,
     permission: "esignature.view",
@@ -857,7 +835,6 @@ type DocumentRowSource = {
   teamId: number;
   title: string;
   status: DocumentStatus;
-  source: DocumentSource;
   userId: number;
   createdAt: Date;
   updatedAt: Date;
@@ -879,7 +856,6 @@ const toDocumentRowRecord = (id: string, envelope: DocumentRowSource): DocumentR
   teamId: envelope.teamId,
   title: envelope.title,
   status: envelope.status,
-  source: envelope.source,
   userId: envelope.userId,
   ownerName: envelope.user.name ?? "",
   ownerEmail: envelope.user.email,

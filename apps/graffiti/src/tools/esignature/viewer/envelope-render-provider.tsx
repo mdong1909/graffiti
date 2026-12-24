@@ -68,7 +68,6 @@ type EnvelopeRenderItem = {
 type EnvelopeRenderProviderValue = {
   version: DocumentDataVersion;
   envelopeStatus: TEnvelope["status"];
-  envelopeType: TEnvelope["type"];
   currentEnvelopeItem: EnvelopeRenderItem | null;
   fields: Array<Field>;
   signatures: Array<EnvelopeRenderFieldSignature>;
@@ -90,7 +89,7 @@ interface EnvelopeRenderProviderProps {
    */
   version: DocumentDataVersion;
 
-  envelope: Pick<TEnvelope, "id" | "status" | "type">;
+  envelope: Pick<TEnvelope, "id" | "status">;
 
   /**
    * The envelope items to render.
@@ -225,7 +224,6 @@ export const EnvelopeRenderProvider = ({
       value={{
         version,
         envelopeStatus: envelope.status,
-        envelopeType: envelope.type,
         currentEnvelopeItem,
         fields: fields ?? [],
         signatures: signatures ?? [],

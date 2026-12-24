@@ -70,8 +70,7 @@ export enum AppErrorCode {
 
   /**
    * A signer recipient does not have a signature field assigned. Thrown when
-   * distributing an envelope or using a direct template where at least one
-   * signer has no signature field.
+   * distributing an envelope where at least one signer has no signature field.
    */
   MISSING_SIGNATURE_FIELD = "MISSING_SIGNATURE_FIELD",
 

@@ -3,7 +3,7 @@ import { documentAuditLogs, envelopes } from "@db/schema/index";
 import { seedDraftDocument } from "@db/seed/documents";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import { DocumentStatus, EnvelopeType, RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { and, desc, eq, ne } from "drizzle-orm";
 
 import { apiSeedPendingDocument } from "../fixtures/api-seeds";
@@ -154,7 +154,7 @@ test.describe("document editor", () => {
     await page.getByRole("button", { name: "Send reminder" }).click();
 
     // The dialog says the reminder went.
-    await expectStatusTextToBeVisible(page, "Envelope resent");
+    await expectStatusTextToBeVisible(page, "Document resent");
 
     // Verify a resend audit log entry was created in the database.
     const auditLog = await db.query.documentAuditLogs.findFirst({
@@ -189,11 +189,7 @@ test.describe("document editor", () => {
 
     // Verify a new envelope was created in the database.
     const foundEnvelopes = await db.query.envelopes.findMany({
-      where: and(
-        eq(envelopes.userId, surface.userId),
-        eq(envelopes.teamId, surface.teamId),
-        eq(envelopes.type, "DOCUMENT"),
-      ),
+      where: and(eq(envelopes.userId, surface.userId), eq(envelopes.teamId, surface.teamId)),
     });
 
     // Should have original + duplicate.
@@ -233,11 +229,7 @@ test.describe("document editor", () => {
     // The duplicate should have neither recipients nor fields.
     const duplicate = assertFound(
       await db.query.envelopes.findFirst({
-        where: and(
-          eq(envelopes.teamId, team.id),
-          eq(envelopes.type, EnvelopeType.DOCUMENT),
-          ne(envelopes.id, document.id),
-        ),
+        where: and(eq(envelopes.teamId, team.id), ne(envelopes.id, document.id)),
         orderBy: desc(envelopes.createdAt),
         with: { recipients: true, fields: true },
       }),
@@ -282,11 +274,7 @@ test.describe("document editor", () => {
     // The duplicate should keep the recipient but have no fields.
     const duplicate = assertFound(
       await db.query.envelopes.findFirst({
-        where: and(
-          eq(envelopes.teamId, team.id),
-          eq(envelopes.type, EnvelopeType.DOCUMENT),
-          ne(envelopes.id, document.id),
-        ),
+        where: and(eq(envelopes.teamId, team.id), ne(envelopes.id, document.id)),
         orderBy: desc(envelopes.createdAt),
         with: { recipients: true, fields: true },
       }),

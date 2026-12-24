@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { SUPPORTED_LANGUAGE_CODES } from "../../constants/locales.ts";
 import { ZDefaultRecipientsSchema } from "../default-recipients.ts";
 import { ZDocumentMetaDateFormatSchema, ZDocumentMetaTimezoneSchema } from "../document-meta.ts";
 
@@ -10,7 +9,6 @@ import { ZDocumentMetaDateFormatSchema, ZDocumentMetaTimezoneSchema } from "../d
 export const ZUpdateTeamSettingsRequestSchema = z.object({
   teamId: z.number(),
   data: z.object({
-    documentLanguage: z.enum(SUPPORTED_LANGUAGE_CODES).optional(),
     // Null means the signer's local timezone.
     documentTimezone: ZDocumentMetaTimezoneSchema.nullish(),
     documentDateFormat: ZDocumentMetaDateFormatSchema.optional(),

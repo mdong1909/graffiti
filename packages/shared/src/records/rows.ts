@@ -8,16 +8,13 @@ import { ZSignatureLevelSchema } from "../types/signature-level.ts";
 import {
   DocumentDistributionMethod,
   DocumentSigningOrder,
-  DocumentSource,
   DocumentStatus,
-  EnvelopeType,
   FieldType,
   ReadStatus,
   RecipientRole,
   SendStatus,
   SigningStatus,
   TeamMemberRole,
-  TemplateType,
 } from "./enums.ts";
 
 /**
@@ -76,7 +73,6 @@ export const TeamEmailSchema = z.object({
 
 const TeamGlobalSettingsSchema = z.object({
   id: z.string(),
-  documentLanguage: z.string(),
   includeSenderDetails: z.boolean(),
   includeSigningCertificate: z.boolean(),
   documentTimezone: z.string().nullable(),
@@ -87,21 +83,16 @@ const TeamGlobalSettingsSchema = z.object({
 
 export const EnvelopeSchema = z.object({
   id: z.string(),
-  type: z.nativeEnum(EnvelopeType),
   createdAt: z.date(),
   updatedAt: z.date(),
   completedAt: z.date().nullable(),
   deletedAt: z.date().nullable(),
   title: z.string(),
   status: z.nativeEnum(DocumentStatus),
-  source: z.nativeEnum(DocumentSource),
   qrToken: z.string().nullable(),
   signatureLevel: ZSignatureLevelSchema,
   authOptions: ZDocumentAuthOptionsSchema.nullable(),
   formValues: ZDocumentFormValuesSchema.nullable(),
-  templateType: z.nativeEnum(TemplateType),
-  publicTitle: z.string(),
-  publicDescription: z.string(),
   userId: zPostgresInteger(),
   teamId: zPostgresInteger(),
   documentMetaId: z.string(),
@@ -121,7 +112,6 @@ export const DocumentMetaSchema = z.object({
   timezone: z.string().nullable(),
   dateFormat: z.string().nullable(),
   signingOrder: z.nativeEnum(DocumentSigningOrder),
-  language: z.string(),
   distributionMethod: z.nativeEnum(DocumentDistributionMethod),
 });
 

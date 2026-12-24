@@ -7,10 +7,7 @@ import { documentDatas } from "./documents";
 import {
   documentDistributionMethodEnum,
   documentSigningOrderEnum,
-  documentSourceEnum,
   documentStatusEnum,
-  envelopeTypeEnum,
-  templateTypeEnum,
 } from "./enums";
 import { files } from "./files";
 import { teams } from "./teams";
@@ -19,7 +16,6 @@ export const envelopes = pgTable(
   "Envelope",
   {
     id: text().primaryKey(),
-    type: envelopeTypeEnum().notNull(),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
     updatedAt: timestamp({ precision: 3, mode: "date" })
       .notNull()
@@ -29,14 +25,10 @@ export const envelopes = pgTable(
     deletedAt: timestamp({ precision: 3, mode: "date" }),
     title: text().notNull(),
     status: documentStatusEnum().notNull().default("DRAFT"),
-    source: documentSourceEnum().notNull(),
     qrToken: text(),
     signatureLevel: text().notNull(),
     authOptions: jsonb().$type<JsonTypes.DocumentAuthOptions>(),
     formValues: jsonb().$type<JsonTypes.DocumentFormValues>(),
-    templateType: templateTypeEnum().notNull().default("PRIVATE"),
-    publicTitle: text().notNull().default(""),
-    publicDescription: text().notNull().default(""),
     userId: integer()
       .notNull()
       .references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
@@ -49,7 +41,6 @@ export const envelopes = pgTable(
       .references(() => documentMetas.id, { onDelete: "restrict", onUpdate: "cascade" }),
   },
   (t) => [
-    index("Envelope_type_idx").on(t.type),
     index("Envelope_status_idx").on(t.status),
     index("Envelope_userId_idx").on(t.userId),
     index("Envelope_teamId_idx").on(t.teamId),
@@ -89,6 +80,5 @@ export const documentMetas = pgTable("DocumentMeta", {
   timezone: text().default("Etc/UTC"),
   dateFormat: text().default("yyyy-MM-dd hh:mm a"),
   signingOrder: documentSigningOrderEnum().notNull().default("PARALLEL"),
-  language: text().notNull().default("en"),
   distributionMethod: documentDistributionMethodEnum().notNull().default("EMAIL"),
 });

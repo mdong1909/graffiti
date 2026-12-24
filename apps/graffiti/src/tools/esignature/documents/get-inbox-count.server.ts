@@ -1,5 +1,5 @@
 import type { ReadStatus } from "@graffiti/shared/records/enums.ts";
-import { DocumentStatus, EnvelopeType, RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { and, count, eq, isNull, ne, notInArray } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
@@ -24,7 +24,6 @@ export const getInboxCount = async ({ userEmail, readStatus }: GetInboxCountOpti
         eq(recipients.email, userEmail),
         readStatus ? eq(recipients.readStatus, readStatus) : undefined,
         ne(recipients.role, RecipientRole.CC),
-        eq(envelopes.type, EnvelopeType.DOCUMENT),
         notInArray(envelopes.status, [
           DocumentStatus.DRAFT,
           DocumentStatus.REJECTED,

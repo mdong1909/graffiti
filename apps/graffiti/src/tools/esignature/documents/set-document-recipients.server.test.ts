@@ -51,7 +51,6 @@ const saveRecipients = async (
     input: {
       teamId: team.id,
       envelopeId,
-      envelopeType: "DOCUMENT",
       recipients: inputs,
     },
     select: ["id"],

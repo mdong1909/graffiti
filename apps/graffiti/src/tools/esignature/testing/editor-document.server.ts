@@ -122,7 +122,6 @@ export const saveFields = async (
     input: {
       teamId: team.id,
       envelopeId,
-      envelopeType: "DOCUMENT",
       fields: fieldInputs,
     },
     select: ["id", "fields.id"],

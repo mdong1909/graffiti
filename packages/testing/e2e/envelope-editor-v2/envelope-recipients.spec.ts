@@ -151,7 +151,6 @@ const assertRecipientsPersistedInDatabase = async ({
         eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
-        eq(envelopes.type, surface.envelopeType),
       ),
       orderBy: desc(envelopes.createdAt),
       with: {

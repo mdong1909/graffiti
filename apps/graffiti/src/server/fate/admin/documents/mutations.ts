@@ -1,4 +1,3 @@
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import {
   ZAdminDeleteRecipientSchema,
   ZAdminUpdateRecipientSchema,
@@ -57,7 +56,6 @@ export const adminDocumentMutations = {
           type: "envelopeId",
           id,
         },
-        type: EnvelopeType.DOCUMENT,
       });
 
       const isResealing = isDocumentCompleted(envelope.status);

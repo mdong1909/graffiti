@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import { VALID_DATE_FORMAT_VALUES } from "../constants/date-formats.ts";
-import { SUPPORTED_LANGUAGE_CODES } from "../constants/locales.ts";
 import { DocumentDistributionMethod, DocumentSigningOrder } from "../records/enums.ts";
 import { DocumentMetaSchema } from "../records/rows.ts";
 
@@ -17,7 +16,6 @@ const ZDocumentMetaSchema = DocumentMetaSchema.pick({
   message: true,
   timezone: true,
   dateFormat: true,
-  language: true,
 });
 
 export type TDocumentMeta = z.infer<typeof ZDocumentMetaSchema>;
@@ -31,10 +29,6 @@ export const ZDocumentMetaTimezoneSchema = z
 export const ZDocumentMetaDateFormatSchema = z
   .enum(VALID_DATE_FORMAT_VALUES)
   .describe("The date format to use for date fields and signing the document.");
-
-const ZDocumentMetaLanguageSchema = z
-  .enum(SUPPORTED_LANGUAGE_CODES)
-  .describe("The language to use for email communications with recipients.");
 
 const ZDocumentMetaMessageSchema = z
   .string()
@@ -56,5 +50,4 @@ export const ZDocumentMetaCreateSchema = z.object({
   dateFormat: ZDocumentMetaDateFormatSchema.optional(),
   distributionMethod: ZDocumentMetaDistributionMethodSchema.optional(),
   signingOrder: z.nativeEnum(DocumentSigningOrder).optional(),
-  language: ZDocumentMetaLanguageSchema.optional(),
 });

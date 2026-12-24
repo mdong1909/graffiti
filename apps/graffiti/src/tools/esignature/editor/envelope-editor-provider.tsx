@@ -5,7 +5,6 @@ import { useEnvelopeAutosave } from "@graffiti/client/hooks/use-envelope-autosav
 import { IS_INSTANCE_CSC_MODE } from "@graffiti/shared/constants/app.ts";
 import { getRecipientColor } from "@graffiti/shared/recipient-colors.ts";
 import type { TRecipientColor } from "@graffiti/shared/recipient-colors.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import {
   DEFAULT_EDITOR_CONFIG,
   getEditorConfigForStatus,
@@ -73,8 +72,6 @@ type EnvelopeEditorProviderValue = {
 
   envelope: TEditorEnvelope;
 
-  isDocument: boolean;
-  isTemplate: boolean;
   /**
    * Whether the instance is running in CSC (Cloud Signature Consortium) mode.
    * Components can branch on this for any additional CSC-only UI gating
@@ -282,7 +279,6 @@ export const EnvelopeEditorProvider = ({
 
       const recipients = await transport.setRecipients({
         envelopeId: currentEnvelope.id,
-        envelopeType: currentEnvelope.type,
         recipients: withKnownRecipientIds(localRecipients),
       });
 
@@ -328,7 +324,6 @@ export const EnvelopeEditorProvider = ({
       // Each local field carries the id the editor made when it was placed, so a new field keeps it once saved.
       const fields = await transport.setFields({
         envelopeId: currentEnvelope.id,
-        envelopeType: currentEnvelope.type,
         fields: localFields.map(({ formId: _formId, ...field }) => field),
       });
 
@@ -513,8 +508,6 @@ export const EnvelopeEditorProvider = ({
       value={{
         editorConfig,
         envelope,
-        isDocument: envelope.type === EnvelopeType.DOCUMENT,
-        isTemplate: envelope.type === EnvelopeType.TEMPLATE,
         isCscMode,
         setLocalEnvelope,
         getRecipientColorKey,

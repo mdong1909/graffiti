@@ -1,5 +1,4 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { DocumentAuditLog } from "@graffiti/shared/records/rows.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import type { FindResultResponse } from "@graffiti/shared/types/search-params.ts";
@@ -43,7 +42,6 @@ export const findDocumentAuditLogs = async ({
       type: "envelopeId",
       id: envelopeId,
     },
-    type: EnvelopeType.DOCUMENT,
     userId,
     teamId,
     permission: "esignature.view",

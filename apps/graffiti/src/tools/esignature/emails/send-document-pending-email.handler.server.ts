@@ -2,7 +2,6 @@ import { sendMail } from "@graffiti/email/mailer";
 import { DocumentPendingEmailTemplate } from "@graffiti/email/templates/document-pending";
 import type { JobRunIO } from "@graffiti/server/jobs/_internal/job.ts";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { isSentByEmail } from "@graffiti/shared/utils/document.ts";
 import { unsafeBuildEnvelopeIdQuery } from "@graffiti/shared/utils/envelope.ts";
 import { isRecipientEmailValidForSending } from "@graffiti/shared/utils/recipients.ts";
@@ -26,9 +25,7 @@ export const run = async ({
   const envelope = await db.query.envelopes.findFirst({
     where: (envelope) =>
       and(
-        buildEnvelopeIdWhere(
-          unsafeBuildEnvelopeIdQuery({ type: "envelopeId", id: envelopeId }, EnvelopeType.DOCUMENT),
-        ),
+        buildEnvelopeIdWhere(unsafeBuildEnvelopeIdQuery({ type: "envelopeId", id: envelopeId })),
         exists(
           db
             .select({ id: recipients.id })

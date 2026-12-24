@@ -138,10 +138,6 @@ export const ZFieldAndMetaSchema = z.discriminatedUnion("type", [
     fieldMeta: ZSignatureFieldMeta.optional(),
   }),
   z.object({
-    type: z.literal(FieldType.FREE_SIGNATURE),
-    fieldMeta: z.undefined(),
-  }),
-  z.object({
     type: z.literal(FieldType.INITIALS),
     fieldMeta: ZInitialsFieldMeta.optional(),
   }),
@@ -216,7 +212,6 @@ export const FIELD_SIGNATURE_META_DEFAULT_VALUES: TSignatureFieldMeta = {
 
 export const FIELD_META_DEFAULT_VALUES: Record<FieldType, TFieldMetaSchema> = {
   [FieldType.SIGNATURE]: FIELD_SIGNATURE_META_DEFAULT_VALUES,
-  [FieldType.FREE_SIGNATURE]: undefined,
   [FieldType.INITIALS]: FIELD_INITIALS_META_DEFAULT_VALUES,
   [FieldType.NAME]: FIELD_NAME_META_DEFAULT_VALUES,
   [FieldType.EMAIL]: FIELD_EMAIL_META_DEFAULT_VALUES,
@@ -229,10 +224,6 @@ export const ZEnvelopeFieldAndMetaSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal(FieldType.SIGNATURE),
     fieldMeta: ZSignatureFieldMeta.optional().default(FIELD_SIGNATURE_META_DEFAULT_VALUES),
-  }),
-  z.object({
-    type: z.literal(FieldType.FREE_SIGNATURE),
-    fieldMeta: z.undefined(),
   }),
   z.object({
     type: z.literal(FieldType.INITIALS),

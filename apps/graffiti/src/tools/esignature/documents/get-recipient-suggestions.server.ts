@@ -1,4 +1,3 @@
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { and, desc, eq, ilike, ne, or } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
@@ -51,13 +50,7 @@ export const getRecipientSuggestions = async ({
     })
     .from(recipients)
     .innerJoin(envelopes, eq(envelopes.id, recipients.envelopeId))
-    .where(
-      and(
-        eq(envelopes.type, EnvelopeType.DOCUMENT),
-        eq(envelopes.teamId, teamId),
-        recipientNameEmailFilter,
-      ),
-    )
+    .where(and(eq(envelopes.teamId, teamId), recipientNameEmailFilter))
     .orderBy(recipients.email, desc(envelopes.createdAt), desc(recipients.id))
     .as("latest_per_email");
 

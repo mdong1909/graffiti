@@ -20,6 +20,7 @@ import { seedPendingDocument } from "./seed/documents";
 import { seedItemFile } from "./seed/files";
 import { seedTestEmail, seedUser } from "./seed/users";
 import { assertFound } from "./seed/utils";
+import { restoreEnvelopeTypes } from "./testing/restore-envelope-types";
 import { createTestDb } from "./testing/test-db";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -71,6 +72,7 @@ describe("the migration to one PDF per contract", () => {
     const { user, team } = await seedUser();
 
     // The database as it was before the migration.
+    await restoreEnvelopeTypes();
     await db.execute(sql`ALTER TABLE "EnvelopeItem" DROP CONSTRAINT "EnvelopeItem_envelopeId_key"`);
     await db.execute(
       sql`CREATE INDEX "EnvelopeItem_envelopeId_idx" ON "EnvelopeItem" ("envelopeId")`,

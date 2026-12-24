@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { EnvelopeType, RecipientRole } from "../../records/enums.ts";
+import { RecipientRole } from "../../records/enums.ts";
 import { zEmail } from "../../utils/zod.ts";
 import { ZDocumentAccessAuthTypesSchema } from "../document-auth.ts";
 import { ZDocumentFormValuesSchema } from "../document-form-values.ts";
@@ -29,7 +29,6 @@ const ZCreateEnvelopeRecipientSchema = z.object({
  */
 export const ZCreateEnvelopePayloadSchema = z.object({
   title: ZDocumentTitleSchema,
-  type: z.nativeEnum(EnvelopeType),
   delegatedDocumentOwner: zEmail()
     .describe("The email of the user who will own the document.")
     .optional(),

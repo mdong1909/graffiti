@@ -1,6 +1,6 @@
 import type { DocumentData } from "@db/types";
 import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/shared/constants/pdf-viewer-i18n.ts";
-import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import type { EnvelopeItem } from "@graffiti/shared/records/rows.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
@@ -112,7 +112,6 @@ export const DocumentCertificateQRView = ({
         envelope={{
           id: envelopeItems[0].envelopeId,
           status: DocumentStatus.COMPLETED,
-          type: EnvelopeType.DOCUMENT,
         }}
         envelopeItems={envelopeItems}
         token={token}

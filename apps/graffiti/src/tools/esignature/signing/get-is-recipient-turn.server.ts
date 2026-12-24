@@ -1,5 +1,5 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { DocumentSigningOrder, EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import { DocumentSigningOrder } from "@graffiti/shared/records/enums.ts";
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
 import { isRecipientTurnBySigningOrder } from "@graffiti/shared/utils/recipient-groups.ts";
 import { and, eq, exists } from "drizzle-orm";
@@ -15,7 +15,6 @@ export async function getIsRecipientsTurnToSign({ token }: GetIsRecipientTurnOpt
   const envelope = await db.query.envelopes.findFirst({
     where: (envelope) =>
       and(
-        eq(envelope.type, EnvelopeType.DOCUMENT),
         exists(
           db
             .select({ id: recipients.id })

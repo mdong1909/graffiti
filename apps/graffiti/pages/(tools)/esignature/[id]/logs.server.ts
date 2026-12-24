@@ -1,4 +1,3 @@
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { logDocumentAccess } from "@graffiti/shared/utils/logger.ts";
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
@@ -25,7 +24,6 @@ export const loader = defineHandler(async (c) => {
       type: "envelopeId",
       id,
     },
-    type: EnvelopeType.DOCUMENT,
     userId: user.id,
     teamId: team.id,
     permission: "esignature.view",

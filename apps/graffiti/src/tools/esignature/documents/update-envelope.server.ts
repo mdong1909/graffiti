@@ -1,7 +1,6 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import type { TemplateType, DocumentStatus } from "@graffiti/shared/records/enums.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import type { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import type { DocumentMeta } from "@graffiti/shared/records/rows.ts";
 import { assertCompatibleSigningOrder } from "@graffiti/shared/signature-level/assert-compatible-signing-order.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
@@ -29,9 +28,6 @@ export type UpdateEnvelopeOptions = {
   data?: {
     title?: string;
     globalAccessAuth?: Array<TDocumentAccessAuthTypes>;
-    publicTitle?: string;
-    publicDescription?: string;
-    templateType?: TemplateType;
   };
   meta?: Partial<Omit<DocumentMeta, "id">>;
   requestMetadata: ApiRequestMetadata;
@@ -50,7 +46,6 @@ export const updateEnvelope = async ({
 }: UpdateEnvelopeOptions) => {
   const { envelopeWhere } = await getEnvelopeWhere({
     id,
-    type: null, // Allow updating both documents and templates.
     userId,
     teamId,
     permission: "esignature.send",
@@ -75,15 +70,6 @@ export const updateEnvelope = async ({
     assertCompatibleSigningOrder({
       signatureLevel: envelope.signatureLevel,
       signingOrder: meta.signingOrder,
-    });
-  }
-
-  if (
-    envelope.type !== EnvelopeType.TEMPLATE &&
-    (data.publicTitle || data.publicDescription || data.templateType)
-  ) {
-    throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: "You cannot update the template fields for document type envelopes",
     });
   }
 
@@ -153,9 +139,6 @@ export const updateEnvelope = async ({
       .update(envelopes)
       .set({
         title: data.title,
-        templateType: data.templateType,
-        publicDescription: data.publicDescription,
-        publicTitle: data.publicTitle,
         authOptions,
         // Drizzle throws "No values to set" when the rest is undefined, as when only the meta changes.
         updatedAt: new Date(),
@@ -168,7 +151,7 @@ export const updateEnvelope = async ({
       await tx.update(documentMetas).set(meta).where(eq(documentMetas.id, envelope.documentMetaId));
     }
 
-    if (envelope.type === EnvelopeType.DOCUMENT && auditLogs.length > 0) {
+    if (auditLogs.length > 0) {
       await tx.insert(documentAuditLogs).values(auditLogs);
     }
 

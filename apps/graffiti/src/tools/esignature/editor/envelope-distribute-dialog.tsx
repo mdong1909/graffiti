@@ -2,7 +2,6 @@ import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import {
   DocumentDistributionMethod,
   DocumentStatus,
-  EnvelopeType,
   RecipientRole,
 } from "@graffiti/shared/records/enums.ts";
 import { hasOverlappingFields } from "@graffiti/shared/utils/fields-overlap.ts";
@@ -206,7 +205,7 @@ export const EnvelopeDistributeDialog = ({
     setIsSyncing(false);
   };
 
-  if (envelope.status !== DocumentStatus.DRAFT || envelope.type !== EnvelopeType.DOCUMENT) {
+  if (envelope.status !== DocumentStatus.DRAFT) {
     return null;
   }
 

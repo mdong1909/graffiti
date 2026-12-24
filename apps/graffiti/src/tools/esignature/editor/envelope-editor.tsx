@@ -65,15 +65,8 @@ const PREVIEW_STEP = {
 export const EnvelopeEditor = () => {
   const router = useRouter();
 
-  const {
-    envelope,
-    editorConfig,
-    isDocument,
-    navigateToStep,
-    flushAutosave,
-    isAutosaving,
-    resetForms,
-  } = useCurrentEnvelopeEditor();
+  const { envelope, editorConfig, navigateToStep, flushAutosave, isAutosaving, resetForms } =
+    useCurrentEnvelopeEditor();
 
   const [searchParams] = useSearchParams();
 
@@ -229,8 +222,7 @@ export const EnvelopeEditor = () => {
           ) : (
             <div className={classes.progress}>
               <h3 className={classes.heading}>
-                {isDocument ? <>Document Editor</> : <>Template Editor</>}
-
+                Document Editor
                 <span className={classes.stepCount}>
                   Step {currentStepData.order}/{envelopeEditorSteps.length}
                 </span>
@@ -297,16 +289,14 @@ export const EnvelopeEditor = () => {
                     <GearIcon size={16} />
 
                     {!minimizeLeftSidebar && (
-                      <span className={classes.actionLabel}>
-                        {isDocument ? <>Document Settings</> : <>Template Settings</>}
-                      </span>
+                      <span className={classes.actionLabel}>Document Settings</span>
                     )}
                   </Button>
                 }
               />
             )}
 
-            {isDocument && allowDistributing && (
+            {allowDistributing && (
               <>
                 <EnvelopeDistributeDialog
                   trigger={
@@ -347,26 +337,24 @@ export const EnvelopeEditor = () => {
               </>
             )}
 
-            {isDocument && (
-              <EnvelopeDuplicateDialog
-                envelopeId={envelope.id}
-                trigger={
-                  <Button
-                    variant="subtle"
-                    color="gray"
-                    size="xs"
-                    className={classes.action}
-                    title="Duplicate Envelope"
-                  >
-                    <CopySimpleIcon size={16} />
+            <EnvelopeDuplicateDialog
+              envelopeId={envelope.id}
+              trigger={
+                <Button
+                  variant="subtle"
+                  color="gray"
+                  size="xs"
+                  className={classes.action}
+                  title="Duplicate Envelope"
+                >
+                  <CopySimpleIcon size={16} />
 
-                    {!minimizeLeftSidebar && (
-                      <span className={classes.actionLabel}>Duplicate Document</span>
-                    )}
-                  </Button>
-                }
-              />
-            )}
+                  {!minimizeLeftSidebar && (
+                    <span className={classes.actionLabel}>Duplicate Document</span>
+                  )}
+                </Button>
+              }
+            />
 
             {allowDownloadPDF && (
               <EnvelopeDownloadDialog
@@ -394,7 +382,6 @@ export const EnvelopeEditor = () => {
             {allowDeletion && (
               <EnvelopeDeleteDialog
                 id={envelope.id}
-                type={envelope.type}
                 title={envelope.title}
                 canManageDocument
                 trigger={
@@ -409,9 +396,7 @@ export const EnvelopeEditor = () => {
                     <TrashIcon size={16} />
 
                     {!minimizeLeftSidebar && (
-                      <span className={classes.actionLabel}>
-                        {isDocument ? <>Delete Document</> : <>Delete Template</>}
-                      </span>
+                      <span className={classes.actionLabel}>Delete Document</span>
                     )}
                   </Button>
                 }
@@ -434,9 +419,7 @@ export const EnvelopeEditor = () => {
               <ArrowLeftIcon className={classes.actionIcon} size={16} />
 
               {!minimizeLeftSidebar && (
-                <span className={classes.actionLabel}>
-                  {isDocument ? <>Return to documents</> : <>Return to templates</>}
-                </span>
+                <span className={classes.actionLabel}>Return to documents</span>
               )}
             </Button>
           </div>

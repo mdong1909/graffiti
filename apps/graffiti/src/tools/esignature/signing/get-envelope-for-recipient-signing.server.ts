@@ -2,7 +2,6 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import {
   DocumentSigningOrder,
   DocumentStatus,
-  EnvelopeType,
   SigningStatus,
 } from "@graffiti/shared/records/enums.ts";
 import {
@@ -33,7 +32,6 @@ export type GetRecipientEnvelopeByTokenOptions = {
 
 const ZEnvelopeForSigningResponse = z.object({
   envelope: EnvelopeSchema.pick({
-    type: true,
     status: true,
     id: true,
     completedAt: true,
@@ -50,7 +48,6 @@ const ZEnvelopeForSigningResponse = z.object({
       distributionMethod: true,
       timezone: true,
       dateFormat: true,
-      language: true,
     }),
     recipients: ZRecipientLiteSchema.pick({
       id: true,
@@ -159,7 +156,6 @@ export const getEnvelopeForRecipientSigning = async ({
 
   const envelope = await db.query.envelopes.findFirst({
     where: and(
-      eq(envelopes.type, EnvelopeType.DOCUMENT),
       ne(envelopes.status, DocumentStatus.DRAFT),
       inArray(
         envelopes.id,

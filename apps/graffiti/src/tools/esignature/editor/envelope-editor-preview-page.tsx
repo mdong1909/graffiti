@@ -119,11 +119,6 @@ export const EnvelopeEditorPreviewPage = () => {
               },
             };
           })
-          .with({ type: FieldType.FREE_SIGNATURE }, () => {
-            return {
-              customText: "",
-            };
-          })
           .exhaustive(),
       };
     });

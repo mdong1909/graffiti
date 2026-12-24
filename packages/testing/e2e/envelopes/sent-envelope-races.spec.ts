@@ -81,7 +81,6 @@ test("[SENT_ENVELOPE]: an edit that started on the draft is refused when the sen
         input: {
           teamId: team.id,
           envelopeId: draft.id,
-          envelopeType: "DOCUMENT",
           recipients: [
             { email: seedTestEmail(), name: "Late", role: RecipientRole.SIGNER, signingOrder: 1 },
           ],

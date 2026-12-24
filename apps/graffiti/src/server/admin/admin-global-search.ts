@@ -1,5 +1,4 @@
 import { MAX_POSTGRES_INT } from "@graffiti/shared/constants/app.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { SQL } from "drizzle-orm";
 import { and, desc, eq, exists, ilike, or } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
@@ -119,7 +118,7 @@ const mapDocument = (envelope: DocumentRow): AdminGlobalSearchResult => ({
 
 const findDocumentsById = async (id: string) => {
   const envelope = await db.query.envelopes.findFirst({
-    where: and(eq(envelopes.id, id), eq(envelopes.type, EnvelopeType.DOCUMENT)),
+    where: and(eq(envelopes.id, id)),
     ...documentQueryConfig,
   });
 
@@ -128,7 +127,7 @@ const findDocumentsById = async (id: string) => {
 
 const findDocumentsByText = async (query: string) => {
   const rows = await db.query.envelopes.findMany({
-    where: and(eq(envelopes.type, EnvelopeType.DOCUMENT), ilike(envelopes.title, `%${query}%`)),
+    where: and(ilike(envelopes.title, `%${query}%`)),
     orderBy: desc(envelopes.createdAt),
     limit: ADMIN_SEARCH_RESULTS_PER_TYPE,
     ...documentQueryConfig,
@@ -232,7 +231,7 @@ const isDocumentEnvelope = (envelopeId: SQL | AnyPgColumn) =>
     db
       .select({ id: envelopes.id })
       .from(envelopes)
-      .where(and(eq(envelopes.id, envelopeId), eq(envelopes.type, EnvelopeType.DOCUMENT))),
+      .where(and(eq(envelopes.id, envelopeId))),
   );
 
 type RecipientRow = {

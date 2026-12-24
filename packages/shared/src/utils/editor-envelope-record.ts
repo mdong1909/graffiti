@@ -75,13 +75,8 @@ const recordList = <Node extends z.ZodType>(node: Node) =>
 export type EditorEnvelopeRecordData = {
   envelopeId: string;
   teamId: number;
-  type: string;
-  templateType: string;
   title: string;
   status: string;
-  source: string;
-  publicTitle: string;
-  publicDescription: string;
   authOptions: string;
   documentMeta: string;
   userId: number;
@@ -105,16 +100,11 @@ export type EditorEnvelopeRecordData = {
 export const toEditorEnvelope = (record: EditorEnvelopeRecordData): TEditorEnvelope =>
   ZEditorEnvelopeSchema.parse({
     id: record.envelopeId,
-    type: record.type,
-    templateType: record.templateType,
     status: record.status,
-    source: record.source,
     completedAt: toDate(record.completedAt),
     deletedAt: toDate(record.deletedAt),
     title: record.title,
     authOptions: parseJsonText(record.authOptions),
-    publicTitle: record.publicTitle,
-    publicDescription: record.publicDescription,
     userId: record.userId,
     teamId: record.teamId,
     documentMeta: parseJsonText(record.documentMeta),

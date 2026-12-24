@@ -2,12 +2,7 @@ import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { PDF } from "@libpdf/core";
 
-export const normalizePdf = async (
-  pdf: Buffer,
-  options: { flattenForm?: boolean } = {},
-): Promise<{ pdf: Buffer; pageCount: number }> => {
-  const shouldFlattenForm = options.flattenForm ?? true;
-
+export const normalizePdf = async (pdf: Buffer): Promise<{ pdf: Buffer; pageCount: number }> => {
   const pdfDoc = await PDF.load(pdf).catch((error: unknown) => {
     logger.error(
       `PDF normalization error: ${error instanceof Error ? error.message : String(error)}`,
@@ -32,7 +27,7 @@ export const normalizePdf = async (
 
   const form = pdfDoc.getForm();
 
-  if (shouldFlattenForm && form) {
+  if (form) {
     form.flatten();
     pdfDoc.flattenAnnotations();
   }

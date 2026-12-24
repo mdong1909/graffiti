@@ -2,12 +2,7 @@ import { resolveReplacedRecipientSigningOrders } from "@graffiti/server/recipien
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import { nanoid } from "@graffiti/shared/id.ts";
-import {
-  EnvelopeType,
-  RecipientRole,
-  SendStatus,
-  SigningStatus,
-} from "@graffiti/shared/records/enums.ts";
+import { RecipientRole, SendStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { Recipient } from "@graffiti/shared/records/rows.ts";
 import { assertCompatibleRecipientGrouping } from "@graffiti/shared/signature-level/assert-compatible-recipient-grouping.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
@@ -55,7 +50,6 @@ export const setDocumentRecipients = async ({
 
   const { envelopeWhere } = await getEnvelopeWhere({
     id,
-    type: EnvelopeType.DOCUMENT,
     userId,
     teamId,
     permission: "esignature.send",

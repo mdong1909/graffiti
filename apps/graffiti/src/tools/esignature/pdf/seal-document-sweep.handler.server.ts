@@ -1,10 +1,5 @@
 import type { JobRunIO } from "@graffiti/server/jobs/_internal/job.ts";
-import {
-  DocumentStatus,
-  EnvelopeType,
-  RecipientRole,
-  SigningStatus,
-} from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { and, eq, exists, gt, isNull, ne, notExists, or, sql } from "drizzle-orm";
 import { DateTime } from "luxon";
 
@@ -36,7 +31,6 @@ export const run = async ({ io }: { payload: TSealDocumentSweepJobDefinition; io
       .where(
         and(
           eq(envelopes.status, DocumentStatus.PENDING),
-          eq(envelopes.type, EnvelopeType.DOCUMENT),
           isNull(envelopes.deletedAt),
           // Ensure there is at least one recipient.
           exists(

@@ -46,9 +46,9 @@ const documentMutations = ({ team, pending, draft }: Estate) => {
     { name: "envelope.update", input: { ...target, data: { title: "Taken over" } } },
     {
       name: "envelope.setRecipients",
-      input: { ...target, envelopeType: "DOCUMENT", recipients: [] },
+      input: { ...target, recipients: [] },
     },
-    { name: "envelope.setFields", input: { ...target, envelopeType: "DOCUMENT", fields: [] } },
+    { name: "envelope.setFields", input: { ...target, fields: [] } },
     { name: "envelope.distribute", input: target },
     {
       name: "envelope.duplicate",
@@ -138,12 +138,7 @@ const callDocumentRoutes = async (api: APIRequestContext, { team, draft }: Estat
     buffer: pdf.data,
   };
 
-  const create = await apiUploadEnvelopeRaw(
-    api,
-    { title: "Planted", type: "DOCUMENT" },
-    pdf,
-    team.id,
-  );
+  const create = await apiUploadEnvelopeRaw(api, { title: "Planted" }, pdf, team.id);
   const replace = await api.post(
     `/api/files/envelope/${draft.id}/envelopeItem/${item.id}/replace-pdf`,
     {

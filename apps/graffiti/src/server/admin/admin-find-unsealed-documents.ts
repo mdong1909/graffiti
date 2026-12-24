@@ -1,9 +1,4 @@
-import {
-  DocumentStatus,
-  EnvelopeType,
-  RecipientRole,
-  SigningStatus,
-} from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { FindResultResponse } from "@graffiti/shared/types/search-params.ts";
 import { and, desc, eq, exists, isNull, ne, notExists, or, sql } from "drizzle-orm";
 
@@ -72,7 +67,6 @@ export const adminFindUnsealedDocuments = async ({
 
   const where = and(
     eq(envelopes.status, DocumentStatus.PENDING),
-    eq(envelopes.type, EnvelopeType.DOCUMENT),
     isNull(envelopes.deletedAt),
     // Must have at least one recipient.
     hasRecipient,

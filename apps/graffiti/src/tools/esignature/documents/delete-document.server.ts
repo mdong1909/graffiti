@@ -1,5 +1,4 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
 import { eq } from "drizzle-orm";
 
@@ -32,7 +31,7 @@ export const deleteDocument = async ({ id, userId, teamId }: DeleteDocumentOptio
   // self-hide path below. The authoritative delete authorization is performed
   // by `getEnvelopeWhere`.
   const envelope = await db.query.envelopes.findFirst({
-    where: unsafeBuildEnvelopeIdCondition(id, EnvelopeType.DOCUMENT),
+    where: unsafeBuildEnvelopeIdCondition(id),
     with: {
       recipients: true,
     },
@@ -49,7 +48,6 @@ export const deleteDocument = async ({ id, userId, teamId }: DeleteDocumentOptio
     id,
     userId,
     teamId,
-    type: EnvelopeType.DOCUMENT,
     permission: "esignature.send",
   })
     .then(({ envelopeWhere }) =>

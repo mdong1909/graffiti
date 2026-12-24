@@ -1,6 +1,5 @@
 import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from "@graffiti/shared/constants/time-zones.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
-import type { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/create-envelope.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { useRouter } from "@void/react";
@@ -14,7 +13,7 @@ import { uploadEnvelope } from "../envelope-files";
 import { getUploadErrorMessage } from "../error-messages";
 
 /** One upload for the page, so a picked and a dropped file share its progress and its error. */
-export const useEnvelopeUpload = (type: EnvelopeType) => {
+export const useEnvelopeUpload = () => {
   const team = useCurrentTeam();
   const router = useRouter();
 
@@ -31,7 +30,6 @@ export const useEnvelopeUpload = (type: EnvelopeType) => {
 
     try {
       const payload = {
-        type,
         title: file.name,
         meta: {
           timezone,
