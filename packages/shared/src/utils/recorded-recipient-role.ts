@@ -8,7 +8,7 @@ import type { TDocumentAuditLog } from "../types/document-audit-logs.ts";
 import { isOneOf } from "./one-of.ts";
 
 /**
- * How a certificate or audit log names a recipient's role. Approvers and assistants became signers and viewers when
+ * How a certificate or audit log names a recipient's role. Viewers, approvers and assistants became signers when
  * their roles were removed, so someone who acted as one is named by what their completion or refusal recorded.
  */
 export const describeRecordedRole = (
@@ -34,9 +34,13 @@ export const describeRecordedRole = (
   };
 };
 
-const REMOVED_ROLES = ["APPROVER", "ASSISTANT"] as const;
+const REMOVED_ROLES = ["VIEWER", "APPROVER", "ASSISTANT"] as const;
 
 const REMOVED_ROLE_DESCRIPTIONS = {
+  VIEWER: {
+    roleName: "Viewer",
+    signingReason: "I am a viewer of this document",
+  },
   APPROVER: {
     roleName: "Approver",
     signingReason: "I am an approver of this document",

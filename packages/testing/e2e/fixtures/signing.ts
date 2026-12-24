@@ -56,7 +56,6 @@ type SigningLinkOptions = {
 };
 
 type CompleteWithTokenOptions = SigningLinkOptions & {
-  nextSigner?: { email: string; name: string };
   confirmationId?: string;
 };
 
@@ -85,11 +84,10 @@ export const confirmSigningViaApi = async (
  */
 export const completeDocumentWithTokenViaApi = async (
   request: APIRequestContext,
-  { token, envelopeId, nextSigner, confirmationId }: CompleteWithTokenOptions,
+  { token, envelopeId, confirmationId }: CompleteWithTokenOptions,
 ) => {
   const response = await postSignRoute(request, token, "complete", {
     envelopeId,
-    nextSigner,
     confirmationId,
   });
 

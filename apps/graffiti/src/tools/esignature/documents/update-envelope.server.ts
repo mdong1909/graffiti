@@ -3,7 +3,6 @@ import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metada
 import type { TemplateType, DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { DocumentMeta } from "@graffiti/shared/records/rows.ts";
-import { assertCompatibleDictateNextSigner } from "@graffiti/shared/signature-level/assert-compatible-dictate-next-signer.ts";
 import { assertCompatibleSigningOrder } from "@graffiti/shared/signature-level/assert-compatible-signing-order.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import type { TDocumentAccessAuthTypes } from "@graffiti/shared/types/document-auth.ts";
@@ -76,13 +75,6 @@ export const updateEnvelope = async ({
     assertCompatibleSigningOrder({
       signatureLevel: envelope.signatureLevel,
       signingOrder: meta.signingOrder,
-    });
-  }
-
-  if (meta.allowDictateNextSigner !== undefined) {
-    assertCompatibleDictateNextSigner({
-      signatureLevel: envelope.signatureLevel,
-      allowDictateNextSigner: meta.allowDictateNextSigner,
     });
   }
 

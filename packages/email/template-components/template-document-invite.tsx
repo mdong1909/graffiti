@@ -72,7 +72,6 @@ export const TemplateDocumentInvite = ({
         <Text className="my-1 text-center text-base text-muted-foreground">
           {match(role)
             .with(RecipientRole.SIGNER, () => <>Continue by signing the document.</>)
-            .with(RecipientRole.VIEWER, () => <>Continue by viewing the document.</>)
             .with(RecipientRole.CC, () => "")
             .exhaustive()}
         </Text>
@@ -84,7 +83,6 @@ export const TemplateDocumentInvite = ({
           >
             {match(role)
               .with(RecipientRole.SIGNER, () => <>View Document to sign</>)
-              .with(RecipientRole.VIEWER, () => <>View Document</>)
               .with(RecipientRole.CC, () => "")
               .exhaustive()}
           </Button>

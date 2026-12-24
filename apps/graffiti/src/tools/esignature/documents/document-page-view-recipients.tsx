@@ -14,7 +14,6 @@ import {
   CheckIcon,
   ClockIcon,
   EnvelopeIcon,
-  EnvelopeOpenIcon,
   PencilSimpleIcon,
   PlusIcon,
   SignatureIcon,
@@ -167,7 +166,6 @@ const RecipientStatusBadge = ({ envelopeStatus, recipient }: RecipientStatusBadg
           : { icon: CheckIcon, label: "Ready" },
       )
       .with(RecipientRole.SIGNER, () => ({ icon: SignatureIcon, label: "Signed" }))
-      .with(RecipientRole.VIEWER, () => ({ icon: EnvelopeOpenIcon, label: "Viewed" }))
       .exhaustive();
 
     return (

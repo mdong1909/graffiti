@@ -485,12 +485,12 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
             you: `You signed the document${yourConfirmation}`,
             user: `${user} signed the document${confirmation}`,
           }))
-          .with(RecipientRole.VIEWER, () => ({
+          // These roles are gone, but what past viewers and approvers did must still read as it did.
+          .with("VIEWER", () => ({
             anonymous: `Recipient viewed the document${confirmation}`,
             you: `You viewed the document${yourConfirmation}`,
             user: `${user} viewed the document${confirmation}`,
           }))
-          // The role is gone, but what past approvers did must still read as approving.
           .with("APPROVER", () => ({
             anonymous: `Recipient approved the document${confirmation}`,
             you: `You approved the document${yourConfirmation}`,

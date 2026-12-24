@@ -15,7 +15,6 @@ export type RecipientRoleSelectProps = {
   disabled?: boolean;
 
   hideCCerRole?: boolean;
-  hideViewerRole?: boolean;
 };
 
 /** A button rather than Mantine's `Select`, which is a text input and can't show just the role's icon. */
@@ -24,7 +23,6 @@ export const RecipientRoleSelect = ({
   onValueChange,
   disabled,
   hideCCerRole,
-  hideViewerRole,
 }: RecipientRoleSelectProps) => {
   const combobox = useCombobox({
     onDropdownClose: () => combobox.resetSelectedOption(),
@@ -36,12 +34,6 @@ export const RecipientRoleSelect = ({
       role: RecipientRole.SIGNER,
       label: "Needs to sign",
       help: "The recipient is required to sign the document for it to be completed.",
-    },
-    {
-      role: RecipientRole.VIEWER,
-      label: "Needs to view",
-      help: "The recipient is required to view the document for it to be completed.",
-      hidden: hideViewerRole,
     },
     {
       role: RecipientRole.CC,

@@ -71,7 +71,7 @@ export type TDistributeEnvelopeResponse = {
 export type ApiRecipient = {
   email: string;
   name?: string;
-  role?: "SIGNER" | "VIEWER" | "CC";
+  role?: "SIGNER" | "CC";
   signingOrder?: number;
   accessAuth?: Array<string>;
 };
@@ -663,7 +663,7 @@ export type ApiSeedPendingDocumentOptions = ApiSeedDocumentOptions & {
  * const { envelope, distributeResult, api } = await apiSeedPendingDocument({
  *   recipients: [
  *     { email: 'signer@test.com', name: 'Signer' },
- *     { email: 'viewer@test.com', name: 'Viewer', role: 'VIEWER' },
+ *     { email: 'copy@test.com', name: 'Copy', role: 'CC' },
  *   ],
  * });
  *

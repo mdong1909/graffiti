@@ -48,11 +48,6 @@ export const EnvelopeEditorRecipientForm = () => {
     control,
     name: "signers",
   });
-  const signingOrder = useWatch({
-    control,
-    name: "signingOrder",
-  });
-  const isSigningOrderSequential = signingOrder === DocumentSigningOrder.SEQUENTIAL;
 
   // Keep a mounted field array for `signers` so react-hook-form reconciles
   // whole-array `setValue` calls atomically. Without it, reordering the array
@@ -154,8 +149,6 @@ export const EnvelopeEditorRecipientForm = () => {
     const envelopeRecipients = data.signers;
 
     const hasSigningOrderChanged = envelope.documentMeta.signingOrder !== data.signingOrder;
-    const hasAllowDictateNextSignerChanged =
-      envelope.documentMeta.allowDictateNextSigner !== data.allowDictateNextSigner;
 
     const hasSignersChanged =
       envelopeRecipients.length !== recipients.length ||
@@ -178,11 +171,10 @@ export const EnvelopeEditorRecipientForm = () => {
       setRecipientsDebounced(envelopeRecipients);
     }
 
-    if (hasSigningOrderChanged || hasAllowDictateNextSignerChanged) {
+    if (hasSigningOrderChanged) {
       updateEnvelope({
         meta: {
           signingOrder: validatedFormValues.data.signingOrder,
-          allowDictateNextSigner: validatedFormValues.data.allowDictateNextSigner,
         },
       });
     }
@@ -247,44 +239,12 @@ export const EnvelopeEditorRecipientForm = () => {
                       field.onChange(
                         checked ? DocumentSigningOrder.SEQUENTIAL : DocumentSigningOrder.PARALLEL,
                       );
-
-                      // If sequential signing is turned off, disable dictate next signer
-                      if (!checked) {
-                        form.setValue("allowDictateNextSigner", false, {
-                          shouldValidate: true,
-                          shouldDirty: true,
-                        });
-                      }
                     }}
                     disabled={isSubmitting}
                   />
 
                   <HelpTip label="About signing order">
                     Add 2 or more signers to enable signing order.
-                  </HelpTip>
-                </Group>
-              )}
-            />
-          )}
-
-          {isSigningOrderSequential && (
-            <Controller
-              control={form.control}
-              name="allowDictateNextSigner"
-              render={({ field: { value, ...field } }) => (
-                <Group gap={4}>
-                  <Checkbox
-                    {...field}
-                    id="allowDictateNextSigner"
-                    label="Allow signers to dictate next signer"
-                    checked={value}
-                    onChange={(event) => field.onChange(event.currentTarget.checked)}
-                    disabled={isSubmitting || !isSigningOrderSequential}
-                  />
-
-                  <HelpTip label="About choosing the next signer">
-                    When enabled, signers can choose who should sign next in the sequence instead of
-                    following the predefined order.
                   </HelpTip>
                 </Group>
               )}

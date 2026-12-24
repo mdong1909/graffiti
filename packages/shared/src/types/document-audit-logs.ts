@@ -90,9 +90,10 @@ const ZDocumentAuditLogTypeSchema = z.enum([
 
 const ZDocumentAuditLogEmailTypeSchema = z.enum([
   "SIGNING_REQUEST",
+  // Not sent since the viewer, approver and assistant roles were removed, but old logs have them.
   "VIEW_REQUEST",
-  "APPROVE_REQUEST", // Not sent since the approver role was removed, but old logs have it.
-  "ASSISTING_REQUEST", // The same, for the assistant role.
+  "APPROVE_REQUEST",
+  "ASSISTING_REQUEST",
   "CC",
   "DOCUMENT_COMPLETED",
   "REMINDER",

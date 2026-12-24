@@ -137,7 +137,7 @@ export const getRecipientsWithMissingFields = <T extends Pick<TRecipientLite, "i
 export const formatSigningLink = (token: string) => `${getAppUrl()}/sign/${token}`;
 
 export const canRecipientHaveFields = ({ role }: Pick<Recipient, "role">) =>
-  role !== RecipientRole.VIEWER && role !== RecipientRole.CC;
+  role !== RecipientRole.CC;
 
 /** The person's own place among the recipients, or their team's when they have none. */
 export const findRecipientByEmail = <T extends { email: string }>({

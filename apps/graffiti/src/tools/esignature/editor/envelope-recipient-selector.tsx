@@ -117,7 +117,6 @@ export const EnvelopeRecipientPicker = ({
   const recipientsByRole = useCallback(() => {
     const recipientsByRole: Record<RecipientRole, Array<TRecipientLite>> = {
       CC: [],
-      VIEWER: [],
       SIGNER: [],
     };
 

@@ -543,8 +543,7 @@ export const executeTspSign = async (
     });
 
     // TSP envelopes are forced SEQUENTIAL at send-time; this branch always
-    // fires when pending recipients exist. No `nextSigner` dictation path
-    // — `prepareCscRecipientSigning` doesn't accept one.
+    // fires when pending recipients exist.
     const [nextRecipient] = pendingRecipients;
 
     await jobs.triggerJob({

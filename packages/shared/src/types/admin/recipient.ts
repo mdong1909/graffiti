@@ -6,7 +6,7 @@ export const ZAdminUpdateRecipientSchema = z.object({
   id: z.number().min(1),
   name: z.string().optional(),
   email: zEmail().optional(),
-  role: z.enum(["CC", "SIGNER", "VIEWER"]).optional(),
+  role: z.enum(["CC", "SIGNER"]).optional(),
 });
 
 export const ZAdminDeleteRecipientSchema = z.object({

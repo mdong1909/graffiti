@@ -1,4 +1,4 @@
-import { DocumentStatus, RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { Notice } from "@graffiti/ui/Notice";
 import { Button } from "@mantine/core";
@@ -64,9 +64,7 @@ const CompletedSigning = (props: AllowedProps) => {
       icon={CheckCircleIcon}
       color="positive"
       eyebrow={<SigningDocumentName title={document.title} />}
-      title={match(recipient.role)
-        .with(RecipientRole.VIEWER, () => "Document Viewed")
-        .otherwise(() => "Document Signed")}
+      title="Document Signed"
       actions={
         <>
           {document.status === DocumentStatus.COMPLETED && (

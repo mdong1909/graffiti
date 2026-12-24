@@ -157,15 +157,6 @@ const WRITES: Array<Write> = [
     }),
   },
   {
-    name: "letting a signer name the next one",
-    mutation: "envelope.update",
-    input: () => ({
-      meta: {
-        allowDictateNextSigner: true,
-      },
-    }),
-  },
-  {
     name: "changing the message",
     mutation: "envelope.update",
     input: () => ({

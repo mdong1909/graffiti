@@ -1,5 +1,4 @@
 import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/shared/constants/pdf-viewer-i18n.ts";
-import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { getRemainingFields } from "@graffiti/shared/utils/signing-items.ts";
 import { Section } from "@graffiti/ui/Section";
 import { Button, Stack } from "@mantine/core";
@@ -12,7 +11,6 @@ import {
 import { Link } from "@void/react";
 import { clsx } from "clsx";
 import { useRef, useState } from "react";
-import { match } from "ts-pattern";
 
 import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
 
@@ -94,10 +92,7 @@ export const DocumentSigningPageViewV2 = () => {
             className={clsx(classes.sidebarBody, isSidebarCollapsed && classes.sidebarBodyHidden)}
           >
             <Section
-              title={match(recipient.role)
-                .with(RecipientRole.VIEWER, () => <>View Document</>)
-                .with(RecipientRole.SIGNER, () => <>Sign Document</>)
-                .otherwise(() => null)}
+              title="Sign Document"
               action={
                 <Button
                   variant="subtle"

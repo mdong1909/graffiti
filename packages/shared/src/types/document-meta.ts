@@ -56,6 +56,5 @@ export const ZDocumentMetaCreateSchema = z.object({
   dateFormat: ZDocumentMetaDateFormatSchema.optional(),
   distributionMethod: ZDocumentMetaDistributionMethodSchema.optional(),
   signingOrder: z.nativeEnum(DocumentSigningOrder).optional(),
-  allowDictateNextSigner: z.boolean().optional(),
   language: ZDocumentMetaLanguageSchema.optional(),
 });

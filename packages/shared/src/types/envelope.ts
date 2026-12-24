@@ -38,7 +38,6 @@ const ZEnvelopeSchema = EnvelopeSchema.pick({
     message: true,
     timezone: true,
     dateFormat: true,
-    allowDictateNextSigner: true,
     language: true,
   }),
   recipients: ZRecipientLiteSchema.array(),

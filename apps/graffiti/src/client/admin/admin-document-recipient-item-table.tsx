@@ -46,7 +46,6 @@ import classes from "../ui/tables.module.css";
 const RECIPIENT_ROLE_LABELS: Record<RecipientRole, string> = {
   [RecipientRole.SIGNER]: "Signer",
   [RecipientRole.CC]: "CC",
-  [RecipientRole.VIEWER]: "Viewer",
 };
 
 const ZAdminUpdateRecipientFormSchema = z.object({

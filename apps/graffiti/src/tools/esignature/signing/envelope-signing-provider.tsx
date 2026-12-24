@@ -7,7 +7,6 @@ import type {
   TSignEnvelopeFieldResponse,
   TSignEnvelopeFieldValue,
 } from "@graffiti/shared/types/signing/sign-envelope-field.ts";
-import { getNextDictatableRecipient } from "@graffiti/shared/utils/recipient-groups.ts";
 import {
   getSigningItemPendingFields,
   getSigningItems,
@@ -65,7 +64,6 @@ type EnvelopeSigningContextValue = {
    * items, plus optional items which have been filled in but break their rule.
    */
   requiredRecipientFields: Array<Field>;
-  nextRecipient: EnvelopeForSigningResponse["envelope"]["recipients"][number] | null;
   otherRecipientCompletedFields: Array<
     Field & {
       recipient: Pick<Recipient, "name" | "email" | "signingStatus" | "role">;
@@ -285,17 +283,6 @@ export const EnvelopeSigningProvider = ({
     )
     .filter((field) => field.inserted);
 
-  const nextRecipient = useMemo(() => {
-    if (envelope.documentMeta.signingOrder !== "SEQUENTIAL") {
-      return null;
-    }
-
-    return getNextDictatableRecipient({
-      recipients: envelope.recipients,
-      currentRecipientId: recipient.id,
-    });
-  }, [envelope.documentMeta.signingOrder, envelope.recipients, recipient.id]);
-
   // One entry for each save, so a field stays marked until the last of its saves is done.
   const [fieldIdsBySave, setFieldIdsBySave] = useState<Array<Array<string>>>([]);
 
@@ -363,7 +350,6 @@ export const EnvelopeSigningProvider = ({
         pendingRecipientSigningItems,
         recipientFieldsRemaining,
         requiredRecipientFields,
-        nextRecipient,
 
         otherRecipientCompletedFields,
 

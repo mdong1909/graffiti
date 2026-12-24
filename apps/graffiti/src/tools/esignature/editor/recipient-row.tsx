@@ -134,7 +134,6 @@ const RecipientRowInner = ({
               <RecipientRoleSelect
                 value={field.value}
                 hideCCerRole={!editorConfig.recipients?.allowCCerRole}
-                hideViewerRole={!editorConfig.recipients?.allowViewerRole}
                 onValueChange={(value) => {
                   onRoleChange(signerIndex, parseOneOf(Object.values(RecipientRole), value));
                 }}

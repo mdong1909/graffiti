@@ -47,7 +47,6 @@ export const extractDerivedDocumentMeta = (
     message: meta.message || null,
 
     signingOrder: resolveSigningOrder({ signatureLevel, requested: meta.signingOrder }),
-    allowDictateNextSigner: meta.allowDictateNextSigner ?? false,
     distributionMethod: meta.distributionMethod || DocumentDistributionMethod.EMAIL, // Todo: Make this a setting.
   } satisfies Omit<DocumentMeta, "id">;
 };

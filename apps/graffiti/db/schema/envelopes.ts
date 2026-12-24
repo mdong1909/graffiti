@@ -1,13 +1,4 @@
-import {
-  boolean,
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  text,
-  timestamp,
-  unique,
-} from "drizzle-orm/pg-core";
+import { index, integer, jsonb, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
 
 import type * as JsonTypes from "../json-types";
@@ -120,7 +111,6 @@ export const documentMetas = pgTable("DocumentMeta", {
   timezone: text().default("Etc/UTC"),
   dateFormat: text().default("yyyy-MM-dd hh:mm a"),
   signingOrder: documentSigningOrderEnum().notNull().default("PARALLEL"),
-  allowDictateNextSigner: boolean().notNull().default(false),
   language: text().notNull().default("en"),
   distributionMethod: documentDistributionMethodEnum().notNull().default("EMAIL"),
 });

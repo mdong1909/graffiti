@@ -1,18 +1,11 @@
 import { z } from "zod";
 
-import { zEmail } from "../../utils/zod.ts";
 import { ZDocumentAccessAuthSchema } from "../document-auth.ts";
 
 export const ZCompleteDocumentWithTokenRequestSchema = z.object({
   envelopeId: z.string(),
   accessAuthOptions: ZDocumentAccessAuthSchema.optional(),
   confirmationId: z.string().max(64).optional(),
-  nextSigner: z
-    .object({
-      email: zEmail().max(254),
-      name: z.string().min(1).max(255),
-    })
-    .optional(),
   recipientOverride: z
     .object({
       name: z.string().max(255).optional(),

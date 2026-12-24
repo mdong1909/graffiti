@@ -21,7 +21,6 @@ export const EnvelopeSignerCompleteDialog = () => {
     setShowPendingFieldTooltip,
     pendingRecipientSigningItems,
     recipient,
-    nextRecipient,
     fullName,
     confirmation,
     waitForFieldSaves,
@@ -59,7 +58,6 @@ export const EnvelopeSignerCompleteDialog = () => {
   };
 
   const handleOnCompleteClick = async (
-    nextSigner?: { name: string; email: string },
     accessAuthOptions?: TDocumentAccessAuth,
     proof?: SigningProof,
   ) => {
@@ -83,7 +81,6 @@ export const EnvelopeSignerCompleteDialog = () => {
         accessAuthOptions,
         confirmationId: proof && (await confirmIdentity(recipient.token, proof)),
         recipientOverride: missingName ? { name: missingName } : undefined,
-        ...(nextSigner?.email && nextSigner?.name ? { nextSigner } : null),
       });
 
     const result = await complete().finally(() => setIsPending(false));
@@ -119,12 +116,6 @@ export const EnvelopeSignerCompleteDialog = () => {
       isComplete={pendingRecipientSigningItems.length === 0}
       fieldsValidated={handleOnNextFieldClick}
       recipient={recipient}
-      allowDictateNextSigner={Boolean(
-        nextRecipient && envelope.documentMeta.allowDictateNextSigner,
-      )}
-      defaultNextSigner={
-        nextRecipient ? { name: nextRecipient.name, email: nextRecipient.email } : undefined
-      }
       buttonSize="xs"
     />
   );

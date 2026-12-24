@@ -3,7 +3,6 @@ import { describe, expect, it } from "vite-plus/test";
 import { RecipientRole, SigningStatus } from "../records/enums.ts";
 import {
   extractRecipientToNewStep,
-  getNextDictatableRecipient,
   getRecipientsInActiveSigningStep,
   groupRecipientsBySigningOrder,
   isRecipientTurnBySigningOrder,
@@ -19,7 +18,7 @@ describe("groupRecipientsBySigningOrder", () => {
     const recipients = [
       { formId: "a", role: RecipientRole.SIGNER, signingOrder: 1 },
       { formId: "b", role: RecipientRole.SIGNER, signingOrder: 2 },
-      { formId: "c", role: RecipientRole.VIEWER, signingOrder: 2 },
+      { formId: "c", role: RecipientRole.SIGNER, signingOrder: 2 },
       { formId: "d", role: RecipientRole.SIGNER, signingOrder: 3 },
     ];
 
@@ -396,88 +395,3 @@ const recipient = (
   signingStatus: SigningStatus,
   role: RecipientRole = RecipientRole.SIGNER,
 ) => ({ id, signingOrder, signingStatus, role });
-
-describe("getNextDictatableRecipient", () => {
-  it("returns the next recipient when current is last of their step and next step is a single recipient", () => {
-    const recipients = [
-      recipient(1, 1, SigningStatus.SIGNED),
-      recipient(2, 2, SigningStatus.NOT_SIGNED),
-      recipient(3, 3, SigningStatus.NOT_SIGNED),
-    ];
-
-    expect(getNextDictatableRecipient({ recipients, currentRecipientId: 2 })?.id).toBe(3);
-  });
-
-  it("returns null while a group peer is still unsigned", () => {
-    const recipients = [
-      recipient(1, 1, SigningStatus.NOT_SIGNED),
-      recipient(2, 1, SigningStatus.NOT_SIGNED),
-      recipient(3, 2, SigningStatus.NOT_SIGNED),
-    ];
-
-    expect(getNextDictatableRecipient({ recipients, currentRecipientId: 1 })).toBeNull();
-  });
-
-  it("returns the next single recipient once all group peers signed", () => {
-    const recipients = [
-      recipient(1, 1, SigningStatus.SIGNED),
-      recipient(2, 1, SigningStatus.NOT_SIGNED),
-      recipient(3, 2, SigningStatus.NOT_SIGNED),
-    ];
-
-    expect(getNextDictatableRecipient({ recipients, currentRecipientId: 2 })?.id).toBe(3);
-  });
-
-  it("returns null when the next step is a group", () => {
-    const recipients = [
-      recipient(1, 1, SigningStatus.NOT_SIGNED),
-      recipient(2, 2, SigningStatus.NOT_SIGNED),
-      recipient(3, 2, SigningStatus.NOT_SIGNED),
-    ];
-
-    expect(getNextDictatableRecipient({ recipients, currentRecipientId: 1 })).toBeNull();
-  });
-
-  it("returns null when there is no later step, for CC targets, or unknown recipients", () => {
-    const recipients = [
-      recipient(1, 1, SigningStatus.NOT_SIGNED),
-      recipient(2, null, SigningStatus.NOT_SIGNED, RecipientRole.CC),
-    ];
-
-    expect(getNextDictatableRecipient({ recipients, currentRecipientId: 1 })).toBeNull();
-    expect(getNextDictatableRecipient({ recipients, currentRecipientId: 999 })).toBeNull();
-  });
-
-  // The server picks the next recipient from a pending-only query, so an
-  // already-signed recipient in a later step must be skipped here too —
-  // otherwise the dictated name/email is applied to someone else.
-  it("skips an already-signed recipient sitting in a later step", () => {
-    const recipients = [
-      recipient(1, 1, SigningStatus.NOT_SIGNED),
-      recipient(2, 2, SigningStatus.SIGNED),
-      recipient(3, 3, SigningStatus.NOT_SIGNED),
-    ];
-
-    expect(getNextDictatableRecipient({ recipients, currentRecipientId: 1 })?.id).toBe(3);
-  });
-
-  it("ignores signed members when deciding whether the next step is a group", () => {
-    const recipients = [
-      recipient(1, 1, SigningStatus.NOT_SIGNED),
-      recipient(2, 2, SigningStatus.SIGNED),
-      recipient(3, 2, SigningStatus.NOT_SIGNED),
-    ];
-
-    // Only one member of step 2 is still pending, which is what the server would rename.
-    expect(getNextDictatableRecipient({ recipients, currentRecipientId: 1 })?.id).toBe(3);
-  });
-
-  it("returns null when every later recipient has signed", () => {
-    const recipients = [
-      recipient(1, 1, SigningStatus.NOT_SIGNED),
-      recipient(2, 2, SigningStatus.SIGNED),
-    ];
-
-    expect(getNextDictatableRecipient({ recipients, currentRecipientId: 1 })).toBeNull();
-  });
-});

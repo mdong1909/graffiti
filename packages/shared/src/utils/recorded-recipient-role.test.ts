@@ -37,7 +37,10 @@ describe("describeRecordedRole", () => {
       describeRecordedRole({ id: 1, role: RecipientRole.SIGNER }, [acted(1, "APPROVER")]),
     ).toEqual({ roleName: "Approver", signingReason: "I am an approver of this document" });
     expect(
-      describeRecordedRole({ id: 1, role: RecipientRole.VIEWER }, [
+      describeRecordedRole({ id: 1, role: RecipientRole.SIGNER }, [acted(1, "VIEWER")]),
+    ).toEqual({ roleName: "Viewer", signingReason: "I am a viewer of this document" });
+    expect(
+      describeRecordedRole({ id: 1, role: RecipientRole.SIGNER }, [
         acted(1, "ASSISTANT", DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED),
       ]),
     ).toEqual({ roleName: "Assistant", signingReason: "I am an assistant of this document" });

@@ -1,4 +1,3 @@
-import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { Badge } from "@graffiti/ui/Badge";
 import { GraffitiLogo } from "@graffiti/ui/GraffitiLogo";
 import { GraffitiMark } from "@graffiti/ui/GraffitiMark";
@@ -7,7 +6,6 @@ import { CloudArrowDownIcon, ProhibitIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { clsx } from "clsx";
 import { useState } from "react";
-import { match } from "ts-pattern";
 
 import { EnvelopeDownloadDialog } from "../documents/envelope-download-dialog";
 import { EnvelopeSignerCompleteDialog } from "./envelope-signing-complete-dialog";
@@ -18,7 +16,7 @@ import { formatFieldsRemaining } from "./signing-progress";
 import classes from "./envelope-signer-header.module.css";
 
 export const EnvelopeSignerHeader = () => {
-  const { envelope, recipientFieldsRemaining, recipient } = useRequiredEnvelopeSigningContext();
+  const { envelope, recipientFieldsRemaining } = useRequiredEnvelopeSigningContext();
 
   return (
     <nav className={clsx("embed--DocumentWidgetHeader", classes.header)}>
@@ -38,12 +36,7 @@ export const EnvelopeSignerHeader = () => {
         <div className={classes.titleGroup}>
           <h1 className={classes.title}>{envelope.title}</h1>
 
-          <Badge tone="neutral">
-            {match(recipient.role)
-              .with(RecipientRole.VIEWER, () => <>Viewer</>)
-              .with(RecipientRole.SIGNER, () => <>Signer</>)
-              .otherwise(() => null)}
-          </Badge>
+          <Badge tone="neutral">Signer</Badge>
         </div>
       </div>
 

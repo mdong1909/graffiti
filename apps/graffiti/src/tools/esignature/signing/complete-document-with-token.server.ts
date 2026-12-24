@@ -41,8 +41,6 @@ import { lockEnvelope } from "../documents/lock-envelope.server";
 import { assertRecipientAccess2FA } from "./assert-recipient-access-2fa.server";
 import { confirmSigner } from "./confirm-signer.server";
 import { getIsRecipientsTurnToSign } from "./get-is-recipient-turn.server";
-import { handOverRecipient } from "./hand-over-recipient.server";
-import { findSigner } from "./signer-account.server";
 import type { SigningViewer } from "./signer-account.server";
 
 export type CompleteDocumentWithTokenOptions = {
@@ -60,10 +58,6 @@ export type CompleteDocumentWithTokenOptions = {
   confirmationId?: string;
   accessAuthOptions?: TDocumentAccessAuth;
   requestMetadata?: RequestMetadata;
-  nextSigner?: {
-    email: string;
-    name: string;
-  };
   /**
    * Used as the recipient's name when the sender left it empty.
    */
@@ -79,7 +73,6 @@ export const completeDocumentWithToken = async ({
   confirmationId,
   accessAuthOptions,
   requestMetadata,
-  nextSigner: dictatedNextSigner,
   recipientOverride,
 }: CompleteDocumentWithTokenOptions) => {
   const envelope = await db.query.envelopes.findFirst({
@@ -147,7 +140,7 @@ export const completeDocumentWithToken = async ({
 
   // Signing a field takes the same lock, so no field can change between the checks below and
   // the recipient being marked as signed.
-  const { recipientName, recipientEmail } = await db.transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     const lockedEnvelope = await lockEnvelope(tx, envelope.id);
 
     const lockedRecipient = await tx.query.recipients.findFirst({
@@ -331,11 +324,6 @@ export const completeDocumentWithToken = async ({
         },
       }),
     );
-
-    return {
-      recipientName,
-      recipientEmail,
-    };
   });
 
   await jobs.triggerJob({
@@ -392,95 +380,6 @@ export const completeDocumentWithToken = async ({
         // Ensure that the next recipient can actually act on the document.
         isRecipientTurnBySigningOrder(pendingRecipients, nextRecipients[0], sequencing)
       ) {
-        // Dictation is only allowed when advancing to a single-recipient step.
-        const canDictateNextSigner =
-          Boolean(dictatedNextSigner) &&
-          Boolean(envelope.documentMeta?.allowDictateNextSigner) &&
-          nextRecipients.length === 1;
-
-        if (canDictateNextSigner && dictatedNextSigner) {
-          await db.transaction(async (tx) => {
-            await lockEnvelope(tx, envelope.id);
-
-            const nextRecipient = await tx.query.recipients.findFirst({
-              where: and(
-                eq(recipients.id, nextRecipients[0].id),
-                eq(recipients.signingStatus, SigningStatus.NOT_SIGNED),
-              ),
-            });
-
-            if (!nextRecipient) {
-              return;
-            }
-
-            const nextSigner = await findSigner(tx, {
-              recipient: nextRecipient,
-              teamId: envelope.teamId,
-            });
-
-            // A contract sent to someone with an account stays with them. The page does not offer this, and a request
-            // made without it gets no error, which would tell a vendor who has an account.
-            if (nextSigner.type !== "LINK") {
-              return;
-            }
-
-            const person = {
-              name: dictatedNextSigner.name,
-              email: dictatedNextSigner.email.trim().toLowerCase(),
-            };
-
-            if (person.email === nextRecipient.email.trim().toLowerCase()) {
-              await tx
-                .update(recipients)
-                .set({
-                  name: person.name,
-                })
-                .where(eq(recipients.id, nextRecipient.id));
-            } else {
-              // The deadline stays the sender's.
-              await handOverRecipient(tx, {
-                recipient: nextRecipient,
-                person,
-                expiresAt: nextRecipient.expiresAt,
-              });
-            }
-
-            await tx.insert(documentAuditLogs).values(
-              createDocumentAuditLogData({
-                type: DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_UPDATED,
-                envelopeId: envelope.id,
-                user: {
-                  name: recipientName,
-                  email: recipientEmail,
-                },
-                requestMetadata,
-                data: {
-                  recipientEmail: nextRecipient.email,
-                  recipientName: nextRecipient.name,
-                  recipientId: nextRecipient.id,
-                  recipientRole: nextRecipient.role,
-                  changes: [
-                    {
-                      type: RECIPIENT_DIFF_TYPE.NAME,
-                      from: nextRecipient.name,
-                      to: person.name,
-                    },
-                    ...(person.email === nextRecipient.email.trim().toLowerCase()
-                      ? []
-                      : [
-                          {
-                            type: RECIPIENT_DIFF_TYPE.EMAIL,
-                            from: nextRecipient.email,
-                            to: person.email,
-                          },
-                        ]),
-                  ],
-                },
-              }),
-            );
-          });
-        }
-
         await Promise.allSettled(
           nextRecipients.map((nextRecipient) =>
             jobs.triggerJob({

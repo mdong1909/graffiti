@@ -215,9 +215,8 @@ export const EnvelopeEditorProvider = ({
 
   /**
    * CSC-mode overrides applied on top of any caller-supplied editor config.
-   * TSP envelopes are forced SEQUENTIAL at send-time and the sign path has no
-   * nextSigner dictation. Hide both up-front so authors don't pick options
-   * that would get silently coerced.
+   * TSP envelopes are forced SEQUENTIAL at send-time. Hide the choice up-front
+   * so authors don't pick an order that would get silently coerced.
    */
   const editorConfig = useMemo<EnvelopeEditorConfig>(() => {
     const config = getEditorConfigForStatus(providedEditorConfig, envelope.status);
@@ -231,7 +230,6 @@ export const EnvelopeEditorProvider = ({
       recipients: {
         ...config.recipients,
         allowConfigureSigningOrder: false,
-        allowConfigureDictateNextSigner: false,
       },
     };
   }, [isCscMode, providedEditorConfig, envelope.status]);

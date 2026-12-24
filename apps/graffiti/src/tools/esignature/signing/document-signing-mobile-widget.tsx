@@ -1,8 +1,6 @@
-import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { Group, Stack, Text, Button } from "@mantine/core";
 import { CaretDownIcon, CaretUpIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { match } from "ts-pattern";
 
 import EnvelopeSignerForm from "./envelope-signer-form";
 import { EnvelopeSignerCompleteDialog } from "./envelope-signing-complete-dialog";
@@ -13,8 +11,7 @@ import { formatFieldsRemaining, SigningProgress } from "./signing-progress";
 import classes from "./document-signing-mobile-widget.module.css";
 
 export const DocumentSigningMobileWidget = () => {
-  const { recipientFieldsRemaining, recipient, requiredRecipientFields } =
-    useRequiredEnvelopeSigningContext();
+  const { recipientFieldsRemaining, requiredRecipientFields } = useRequiredEnvelopeSigningContext();
 
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -24,34 +21,24 @@ export const DocumentSigningMobileWidget = () => {
         <div className={classes.card}>
           <div className={classes.header}>
             <Group gap="sm" wrap="nowrap" flex={1} miw={0}>
-              {recipient.role !== RecipientRole.VIEWER && (
-                <Button
-                  variant="subtle"
-                  color="gray"
-                  onClick={() => setIsExpanded(!isExpanded)}
-                  className={classes.toggle}
-                  aria-label={isExpanded ? "Collapse" : "Expand"}
-                >
-                  {isExpanded ? <CaretDownIcon size={18} /> : <CaretUpIcon size={18} />}
-                </Button>
-              )}
+              <Button
+                variant="subtle"
+                color="gray"
+                onClick={() => setIsExpanded(!isExpanded)}
+                className={classes.toggle}
+                aria-label={isExpanded ? "Collapse" : "Expand"}
+              >
+                {isExpanded ? <CaretDownIcon size={18} /> : <CaretUpIcon size={18} />}
+              </Button>
 
               <Stack gap={0} miw={0}>
                 <Text component="h2" fw={600} size="sm" truncate>
-                  {match(recipient.role)
-                    .with(RecipientRole.VIEWER, () => <>View Document</>)
-                    .with(RecipientRole.SIGNER, () => <>Sign Document</>)
-                    .otherwise(() => null)}
+                  Sign Document
                 </Text>
 
                 <Text c="dimmed" size="xs">
                   {recipientFieldsRemaining.length === 0
-                    ? match(recipient.role)
-                        .with(RecipientRole.VIEWER, () => <>Please mark as viewed to complete</>)
-                        .with(RecipientRole.SIGNER, () => (
-                          <>Please complete the document once reviewed</>
-                        ))
-                        .otherwise(() => null)
+                    ? "Please complete the document once reviewed"
                     : formatFieldsRemaining(recipientFieldsRemaining.length)}
                 </Text>
               </Stack>
@@ -62,15 +49,13 @@ export const DocumentSigningMobileWidget = () => {
             </div>
           </div>
 
-          {recipient.role !== RecipientRole.VIEWER && (
-            <div className={classes.progress}>
-              <SigningProgress
-                remaining={recipientFieldsRemaining.length}
-                required={requiredRecipientFields.length}
-                hideCount
-              />
-            </div>
-          )}
+          <div className={classes.progress}>
+            <SigningProgress
+              remaining={recipientFieldsRemaining.length}
+              required={requiredRecipientFields.length}
+              hideCount
+            />
+          </div>
 
           {isExpanded && (
             <div className={classes.body}>

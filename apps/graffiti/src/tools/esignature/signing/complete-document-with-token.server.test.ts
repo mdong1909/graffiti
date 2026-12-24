@@ -1,12 +1,10 @@
 import { DocumentSigningOrder, SendStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
-import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
-import { and, asc, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import { documentAuditLogs, documentMetas, recipients } from "../../../../db/schema/index";
+import { documentMetas, recipients } from "../../../../db/schema/index";
 import { seedPendingDocumentWithFullFields } from "../../../../db/seed/documents";
-import { seedTeamMember } from "../../../../db/seed/teams";
 import { seedTestEmail, seedUser } from "../../../../db/seed/users";
 import { createTestDb } from "../../../../db/testing/test-db";
 import { runJobsInProcess } from "../../../server/jobs/run-jobs-in-process";
@@ -42,7 +40,6 @@ const seedSteps = async (steps: Array<{ signingOrder: number; signingStatus?: Si
     .update(documentMetas)
     .set({
       signingOrder: DocumentSigningOrder.SEQUENTIAL,
-      allowDictateNextSigner: true,
     })
     .where(eq(documentMetas.id, document.documentMetaId));
 
@@ -55,14 +52,11 @@ const seedSteps = async (steps: Array<{ signingOrder: number; signingStatus?: Si
   const signers = await findRecipients();
 
   return {
-    teamId: team.id,
-    signers,
     findRecipients,
-    complete: async (index: number, nextSigner?: { name: string; email: string }) =>
+    complete: async (index: number) =>
       await completeRecipientSigning({
         token: signers[index].token,
         envelopeId: document.id,
-        nextSigner,
         requestMetadata: {},
       }),
     /** How many signing requests each recipient got, and whether they are marked as sent. */
@@ -71,14 +65,6 @@ const seedSteps = async (steps: Array<{ signingOrder: number; signingStatus?: Si
         emails: emailsTo(email).length,
         sent: sendStatus === SendStatus.SENT && sentAt !== null,
       })),
-    countRecipientUpdates: async () =>
-      await db.$count(
-        documentAuditLogs,
-        and(
-          eq(documentAuditLogs.envelopeId, document.id),
-          eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_UPDATED),
-        ),
-      ),
   };
 };
 
@@ -116,92 +102,5 @@ describe("completeDocumentWithToken", () => {
 
     expect((await findRequests()).slice(1)).toEqual([NOT_ASKED, NOT_ASKED]);
     expect((await findRecipients())[1].signingStatus).toBe(SigningStatus.REJECTED);
-  });
-
-  describe("naming the next signer", () => {
-    it("is ignored when the next step has several signers", async () => {
-      const { signers, complete, findRequests, findRecipients, countRecipientUpdates } =
-        await seedSteps([{ signingOrder: 1 }, { signingOrder: 2 }, { signingOrder: 2 }]);
-
-      await complete(0, { name: "Someone else", email: seedTestEmail() });
-
-      expect((await findRecipients()).map(({ email }) => email)).toEqual(
-        signers.map(({ email }) => email),
-      );
-      expect(await countRecipientUpdates()).toBe(0);
-      expect((await findRequests()).slice(1)).toEqual([ASKED, ASKED]);
-    });
-
-    it("counts only from the last signer of a step", async () => {
-      const { signers, complete, findRequests, findRecipients, countRecipientUpdates } =
-        await seedSteps([{ signingOrder: 1 }, { signingOrder: 1 }, { signingOrder: 2 }]);
-      const nextSigner = { name: "Someone else", email: seedTestEmail() };
-
-      await complete(0, nextSigner);
-
-      expect((await findRecipients())[2]).toEqual(signers[2]);
-      expect(await countRecipientUpdates()).toBe(0);
-
-      await complete(1, nextSigner);
-
-      const named = (await findRecipients())[2];
-
-      expect(named).toMatchObject(nextSigner);
-      // Whoever holds the link of the person first asked must not be able to sign.
-      expect(named.token).not.toBe(signers[2].token);
-      expect(await countRecipientUpdates()).toBe(1);
-      expect((await findRequests())[2]).toEqual(ASKED);
-      expect(emailsTo(signers[2].email)).toEqual([]);
-    });
-
-    it("keeps the link when only the name is corrected", async () => {
-      const { signers, complete, findRecipients } = await seedSteps([
-        { signingOrder: 1 },
-        { signingOrder: 2 },
-      ]);
-
-      await complete(0, { name: "Right Name", email: signers[1].email });
-
-      expect((await findRecipients())[1]).toMatchObject({
-        name: "Right Name",
-        token: signers[1].token,
-      });
-    });
-
-    it("links a member named by a vendor, without telling the vendor", async () => {
-      const { complete, findRecipients, teamId } = await seedSteps([
-        { signingOrder: 1 },
-        { signingOrder: 2 },
-      ]);
-      const council = await seedTeamMember({ teamId });
-
-      expect(await complete(0, { name: "Council", email: council.email })).toEqual({
-        status: "SIGNED",
-      });
-      expect((await findRecipients())[1]).toMatchObject({
-        email: council.email,
-        userId: council.id,
-      });
-    });
-
-    it("never takes a contract away from a member, and gives no error that says so", async () => {
-      const { signers, complete, findRecipients, teamId } = await seedSteps([
-        { signingOrder: 1 },
-        { signingOrder: 2 },
-      ]);
-      const council = await seedTeamMember({ teamId });
-
-      await db
-        .update(recipients)
-        .set({
-          email: council.email,
-        })
-        .where(eq(recipients.id, signers[1].id));
-
-      expect(await complete(0, { name: "Someone else", email: seedTestEmail() })).toEqual({
-        status: "SIGNED",
-      });
-      expect((await findRecipients())[1].email).toBe(council.email);
-    });
   });
 });

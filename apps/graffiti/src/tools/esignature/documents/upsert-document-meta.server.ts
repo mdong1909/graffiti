@@ -6,7 +6,6 @@ import type {
   DocumentDistributionMethod,
   DocumentSigningOrder,
 } from "@graffiti/shared/records/enums.ts";
-import { assertCompatibleDictateNextSigner } from "@graffiti/shared/signature-level/assert-compatible-dictate-next-signer.ts";
 import { assertCompatibleSigningOrder } from "@graffiti/shared/signature-level/assert-compatible-signing-order.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import {
@@ -29,7 +28,6 @@ export type CreateDocumentMetaOptions = {
   timezone?: string;
   dateFormat?: string;
   signingOrder?: DocumentSigningOrder;
-  allowDictateNextSigner?: boolean;
   distributionMethod?: DocumentDistributionMethod;
   language?: SupportedLanguageCodes;
   requestMetadata: ApiRequestMetadata;
@@ -43,7 +41,6 @@ export const updateDocumentMeta = async ({
   timezone,
   dateFormat,
   signingOrder,
-  allowDictateNextSigner,
   distributionMethod,
   language,
   requestMetadata,
@@ -78,13 +75,6 @@ export const updateDocumentMeta = async ({
     });
   }
 
-  if (allowDictateNextSigner !== undefined) {
-    assertCompatibleDictateNextSigner({
-      signatureLevel: envelope.signatureLevel,
-      allowDictateNextSigner,
-    });
-  }
-
   const { documentMeta: originalDocumentMeta } = envelope;
 
   return await db.transaction(async (tx) => {
@@ -95,7 +85,6 @@ export const updateDocumentMeta = async ({
       dateFormat,
       timezone,
       signingOrder,
-      allowDictateNextSigner,
       distributionMethod,
       language,
     };

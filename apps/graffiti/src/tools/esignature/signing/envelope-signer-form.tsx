@@ -1,4 +1,3 @@
-import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { isSignatureFieldType } from "@graffiti/shared/records/is-signature-field.ts";
 import { Input, Stack, TextInput } from "@mantine/core";
 
@@ -9,16 +8,12 @@ import { useRequiredEnvelopeSigningContext } from "./envelope-signing-provider";
 import classes from "./envelope-signer-form.module.css";
 
 export default function EnvelopeSignerForm() {
-  const { fullName, signature, setFullName, setSignature, recipientFields, recipient } =
+  const { fullName, signature, setFullName, setSignature, recipientFields } =
     useRequiredEnvelopeSigningContext();
 
   const hasSignatureField = recipientFields.some((field) => isSignatureFieldType(field.type));
 
   const isSubmitting = false;
-
-  if (recipient.role === RecipientRole.VIEWER) {
-    return null;
-  }
 
   return (
     <fieldset disabled={isSubmitting} className={classes.form}>

@@ -317,7 +317,7 @@ const STACK_RECIPIENTS: ReadonlyArray<StackRecipient> = [
     id: 3,
     name: "Pretend Colleague",
     email: "pretend@example.com",
-    role: "VIEWER",
+    role: "SIGNER",
     signingStatus: "NOT_SIGNED",
     readStatus: "NOT_OPENED",
     sendStatus: "SENT",

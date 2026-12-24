@@ -175,7 +175,7 @@ export const setDocumentRecipients = async ({
           if (
             recipient._persisted &&
             recipient._persisted.role !== recipient.role &&
-            (recipient.role === RecipientRole.CC || recipient.role === RecipientRole.VIEWER)
+            recipient.role === RecipientRole.CC
           ) {
             await tx.delete(fieldsTable).where(eq(fieldsTable.recipientId, recipientId));
           }

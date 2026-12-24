@@ -122,7 +122,7 @@ const getRecipientRoleButton = (row: Locator) =>
 export const setRecipientRole = async (
   root: Page,
   index: number,
-  roleLabel: "Needs to sign" | "Needs to view" | "Receives copy",
+  roleLabel: "Needs to sign" | "Receives copy",
 ) => {
   const row = getRecipientRows(root).nth(index);
 
@@ -133,13 +133,12 @@ export const setRecipientRole = async (
 export const assertRecipientRole = async (
   root: Page,
   index: number,
-  roleLabel: "Needs to sign" | "Needs to view" | "Receives copy",
+  roleLabel: "Needs to sign" | "Receives copy",
 ) => {
   const row = getRecipientRows(root).nth(index);
 
   const roleValueByLabel: Record<typeof roleLabel, string> = {
     "Needs to sign": "SIGNER",
-    "Needs to view": "VIEWER",
     "Receives copy": "CC",
   };
 
@@ -148,15 +147,6 @@ export const assertRecipientRole = async (
 
 export const toggleSigningOrder = async (root: Page, enabled: boolean) => {
   const checkbox = root.locator("#signingOrder");
-  const isEnabled = await checkbox.isChecked();
-
-  if (isEnabled !== enabled) {
-    await checkbox.click();
-  }
-};
-
-export const toggleAllowDictateSigners = async (root: Page, enabled: boolean) => {
-  const checkbox = root.locator("#allowDictateNextSigner");
   const isEnabled = await checkbox.isChecked();
 
   if (isEnabled !== enabled) {

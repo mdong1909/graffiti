@@ -31,7 +31,6 @@ export const ZEditorRecipientsFormSchema = z
   .object({
     signers: z.array(LocalRecipientSchema),
     signingOrder: z.nativeEnum(DocumentSigningOrder),
-    allowDictateNextSigner: z.boolean().default(false),
   })
   .superRefine((data, ctx) => {
     if (!IS_INSTANCE_CSC_MODE()) {
@@ -43,14 +42,6 @@ export const ZEditorRecipientsFormSchema = z
         code: z.ZodIssueCode.custom,
         message: "CSC envelopes must use SEQUENTIAL signing order.",
         path: ["signingOrder"],
-      });
-    }
-
-    if (data.allowDictateNextSigner) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "CSC envelopes do not support next-signer dictation.",
-        path: ["allowDictateNextSigner"],
       });
     }
 
@@ -168,14 +159,11 @@ export const useEditorRecipients = ({
     return {
       signers,
       signingOrder: documentMeta?.signingOrder ?? envelope.documentMeta.signingOrder,
-      allowDictateNextSigner:
-        documentMeta?.allowDictateNextSigner ?? envelope.documentMeta.allowDictateNextSigner,
     };
   };
 
   const form = useForm<TEditorRecipientsFormSchema>({
     defaultValues: generateDefaultValues(),
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- With defaults, zod 4's input and output types differ; the form holds the output shape.
     resolver: zodResolver(ZEditorRecipientsFormSchema) as Resolver<TEditorRecipientsFormSchema>,
     mode: "onChange", // Used for autosave purposes, maybe can try onBlur instead?
   });

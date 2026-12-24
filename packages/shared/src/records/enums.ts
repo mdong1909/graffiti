@@ -85,7 +85,6 @@ export type SigningStatus = (typeof SigningStatus)[keyof typeof SigningStatus];
 export const RecipientRole = {
   CC: "CC",
   SIGNER: "SIGNER",
-  VIEWER: "VIEWER",
 } as const;
 
 export type RecipientRole = (typeof RecipientRole)[keyof typeof RecipientRole];

@@ -24,7 +24,7 @@ describe("recipient signing order helpers", () => {
     const recipients = [
       { id: 1, role: RecipientRole.CC, signingOrder: 1 },
       { id: 2, role: RecipientRole.SIGNER, signingOrder: 2 },
-      { id: 3, role: RecipientRole.VIEWER, signingOrder: 1 },
+      { id: 3, role: RecipientRole.SIGNER, signingOrder: 1 },
     ];
 
     expect(sortRecipientsForSigningOrder(recipients).map((recipient) => recipient.id)).toEqual([
@@ -35,7 +35,7 @@ describe("recipient signing order helpers", () => {
   it("keeps original order when recipients have the same signing order", () => {
     const recipients = [
       { id: 2, role: RecipientRole.SIGNER, signingOrder: 1 },
-      { id: 1, role: RecipientRole.VIEWER, signingOrder: 1 },
+      { id: 1, role: RecipientRole.SIGNER, signingOrder: 1 },
     ];
 
     expect(sortRecipientsForSigningOrder(recipients).map((recipient) => recipient.id)).toEqual([

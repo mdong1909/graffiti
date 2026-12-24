@@ -8,22 +8,6 @@
     color: var(--mantine-color-dimmed);
   }
 
-  .fieldRow {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .grow {
-    flex: 1;
-  }
-
-  @media (min-width: 768px) {
-    .fieldRow {
-      flex-direction: row;
-    }
-  }
-
   .disclosure {
     color: var(--mantine-color-dimmed);
     font-size: var(--mantine-font-size-xs);

@@ -132,7 +132,6 @@ export const DocumentMetaSchema = z.object({
   timezone: z.string().nullable(),
   dateFormat: z.string().nullable(),
   signingOrder: z.nativeEnum(DocumentSigningOrder),
-  allowDictateNextSigner: z.boolean(),
   language: z.string(),
   distributionMethod: z.nativeEnum(DocumentDistributionMethod),
 });

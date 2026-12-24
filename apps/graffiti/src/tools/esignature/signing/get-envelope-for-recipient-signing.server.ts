@@ -18,10 +18,7 @@ import { ZFieldSchema } from "@graffiti/shared/types/field.ts";
 import { ZRecipientLiteSchema } from "@graffiti/shared/types/recipient.ts";
 import { ZSignatureLevelSchema, isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
-import {
-  getNextDictatableRecipient,
-  isRecipientTurnBySigningOrder,
-} from "@graffiti/shared/utils/recipient-groups.ts";
+import { isRecipientTurnBySigningOrder } from "@graffiti/shared/utils/recipient-groups.ts";
 import { isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
 import { and, asc, eq, inArray, ne } from "drizzle-orm";
 import { z } from "zod";
@@ -30,7 +27,6 @@ import { db } from "../../../../db/client";
 import { envelopes, fields, recipients, signatures } from "../../../../db/schema/index";
 import { getTeamSettings } from "../../../server/team/get-team-settings";
 import { assertSenderNotDisabled } from "../../../server/user/assert-user-not-disabled";
-import { findSigner } from "./signer-account.server";
 
 export type GetRecipientEnvelopeByTokenOptions = {
   token: string;
@@ -55,7 +51,6 @@ const ZEnvelopeForSigningResponse = z.object({
       distributionMethod: true,
       timezone: true,
       dateFormat: true,
-      allowDictateNextSigner: true,
       language: true,
     }),
     recipients: ZRecipientLiteSchema.pick({
@@ -256,18 +251,6 @@ export const getEnvelopeForRecipientSigning = async ({
       strictlySequential: isTspEnvelope(envelope),
     });
 
-  // Someone with an account keeps the contract sent to them. The page then looks as it does when the sender did not
-  // allow it, so it does not say why.
-  const nextRecipient = getNextDictatableRecipient({
-    recipients: envelope.recipients,
-    currentRecipientId: recipient.id,
-  });
-
-  const allowDictateNextSigner =
-    envelope.documentMeta.allowDictateNextSigner &&
-    nextRecipient !== null &&
-    (await findSigner(db, { recipient: nextRecipient, teamId: envelope.teamId })).type === "LINK";
-
   const sender = settings.includeSenderDetails
     ? {
         email: envelope.user.email,
@@ -281,10 +264,6 @@ export const getEnvelopeForRecipientSigning = async ({
   return ZEnvelopeForSigningResponse.parse({
     envelope: {
       ...envelope,
-      documentMeta: {
-        ...envelope.documentMeta,
-        allowDictateNextSigner,
-      },
       // Null is rejected by the response schema parse, as it was before the Drizzle migration.
       authOptions: envelope.authOptions,
       signatureLevel: ZSignatureLevelSchema.parse(envelope.signatureLevel),

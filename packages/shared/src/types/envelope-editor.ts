@@ -67,8 +67,6 @@ const ZEnvelopeEditorSettingsSchema = z.object({
   recipients: z
     .object({
       allowConfigureSigningOrder: z.boolean(),
-      allowConfigureDictateNextSigner: z.boolean(),
-      allowViewerRole: z.boolean(),
       allowCCerRole: z.boolean(),
     })
     .nullable(),
@@ -112,9 +110,6 @@ export const DEFAULT_EDITOR_CONFIG: EnvelopeEditorConfig = {
   },
   recipients: {
     allowConfigureSigningOrder: true,
-    allowConfigureDictateNextSigner: true,
-
-    allowViewerRole: true,
     allowCCerRole: true,
   },
   fields: {},
@@ -177,7 +172,6 @@ export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
     message: true,
     timezone: true,
     dateFormat: true,
-    allowDictateNextSigner: true,
     language: true,
   }),
   recipients: ZRecipientLiteSchema.array(),

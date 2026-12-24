@@ -19,7 +19,6 @@ import {
   setRecipientEmail,
   setRecipientName,
   setRecipientRole,
-  toggleAllowDictateSigners,
   toggleSigningOrder,
 } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
@@ -75,13 +74,12 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
   await setRecipientEmail(surface.root, 2, TEST_RECIPIENT_VALUES.thirdRecipient.email);
   await setRecipientName(surface.root, 2, TEST_RECIPIENT_VALUES.thirdRecipient.name);
 
-  await setRecipientRole(surface.root, 1, "Needs to view");
   await setRecipientRole(surface.root, 2, "Receives copy");
 
   // The role selects must reflect the change immediately, without requiring a
   // navigation or reload (regression: leaf controllers going stale after a
   // root-level signers array update).
-  await assertRecipientRole(surface.root, 1, "Needs to view");
+  await assertRecipientRole(surface.root, 1, "Needs to sign");
   await assertRecipientRole(surface.root, 2, "Receives copy");
 
   await getRecipientRemoveButtons(surface.root).nth(2).click();
@@ -98,8 +96,6 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
   // swapping the two.
   await dragRecipientRowToGap(surface.root, 0, 2);
 
-  await toggleAllowDictateSigners(surface.root, true);
-
   await navigateToAddFieldsAndBack(surface.root);
 
   const [firstRecipient, secondRecipient] = [
@@ -114,11 +110,10 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
   await expect(getRecipientNameInputs(surface.root).nth(0)).toHaveValue(firstRecipient.name);
   await expect(getRecipientNameInputs(surface.root).nth(1)).toHaveValue(secondRecipient.name);
 
-  await assertRecipientRole(surface.root, 0, "Needs to view");
+  await assertRecipientRole(surface.root, 0, "Needs to sign");
   await assertRecipientRole(surface.root, 1, "Needs to sign");
 
   await expect(surface.root.locator("#signingOrder")).toBeChecked();
-  await expect(surface.root.locator("#allowDictateNextSigner")).toBeChecked();
   await expect(surface.root.getByText("Group 1", { exact: true })).toBeVisible();
   await expect(surface.root.getByText("Group 2", { exact: true })).toBeVisible();
 
@@ -128,7 +123,7 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
       {
         email: firstRecipient.email,
         name: firstRecipient.name,
-        role: RecipientRole.VIEWER,
+        role: RecipientRole.SIGNER,
         signingOrder: 1,
       },
       {
@@ -171,7 +166,6 @@ const assertRecipientsPersistedInDatabase = async ({
 
   expect(envelope.recipients).toHaveLength(expectedRecipientsBySigningOrder.length);
   expect(envelope.documentMeta.signingOrder).toBe(DocumentSigningOrder.SEQUENTIAL);
-  expect(envelope.documentMeta.allowDictateNextSigner).toBe(true);
 
   expectedRecipientsBySigningOrder.forEach((expectedRecipient, index) => {
     const recipient = envelope.recipients[index];
@@ -188,7 +182,7 @@ const assertRecipientsPersistedInDatabase = async ({
 };
 
 test.describe("document editor", () => {
-  test("add myself, CRUD, roles, signing order and dictate signers", async ({ page }) => {
+  test("add myself, CRUD, roles and signing order", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     const result = await runRecipientFlow(surface);
 
