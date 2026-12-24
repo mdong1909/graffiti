@@ -6,38 +6,14 @@ import { z } from "zod";
 // data in the database.
 //
 /////////////////////////////////////////////////////////////////////////////////////////////
-import { FieldType, IdentityConfirmationMethod } from "../records/enums.ts";
-import { zEmail } from "../utils/zod.ts";
+import { FieldType, IdentityConfirmationMethod, RecipientRole } from "../records/enums.ts";
 import { ZDocumentAccessAuthTypesSchema } from "./document-auth.ts";
-
-/**
- * How a signature could be confirmed while the sender chose it. No longer written, but the history of documents signed
- * then still reads it.
- */
-const ZPastActionAuthTypesSchema = z.enum([
-  "ACCOUNT",
-  "PASSKEY",
-  "TWO_FACTOR_AUTH",
-  "PASSWORD",
-  "EXPLICIT_NONE",
-]);
-
-const ZPastActionAuthSchema = z.preprocess((unknownValue): Array<unknown> => {
-  if (!unknownValue) {
-    return [];
-  }
-
-  return Array.isArray(unknownValue) ? unknownValue : [unknownValue];
-}, z.array(ZPastActionAuthTypesSchema));
 
 const ZDocumentAuditLogTypeSchema = z.enum([
   // Document actions.
   "EMAIL_SENT",
 
   // Document modification events.
-  "CONTENT_CREATED",
-  "CONTENT_DELETED",
-  "CONTENT_UPDATED",
   "FIELD_CREATED",
   "FIELD_DELETED",
   "FIELD_UPDATED",
@@ -46,23 +22,17 @@ const ZDocumentAuditLogTypeSchema = z.enum([
   "RECIPIENT_UPDATED",
   "RECIPIENT_REPLACED", // When someone takes over from a signer whose account was switched off.
 
-  "ENVELOPE_ITEM_CREATED",
-  "ENVELOPE_ITEM_DELETED",
   "ENVELOPE_ITEM_UPDATED",
   "ENVELOPE_ITEM_PDF_REPLACED",
 
   // Document events.
   "DOCUMENT_COMPLETED", // When the document is sealed and fully completed.
   "DOCUMENT_CREATED", // When the document is created.
-  "DOCUMENT_DELETED", // When the document is soft deleted.
   "DOCUMENT_CANCELLED", // When a privileged member cancels the document.
   "DOCUMENT_FIELDS_AUTO_INSERTED", // When a field is auto inserted during send due to a value known in advance, such as the email.
   "DOCUMENT_FIELD_INSERTED", // When a field is inserted (signed/approved/etc) by a recipient.
   "DOCUMENT_FIELD_UNINSERTED", // When a field is uninserted by a recipient.
-  "DOCUMENT_FIELD_PREFILLED", // Only in old logs: an assistant filled in a field for a later signer.
-  "DOCUMENT_VISIBILITY_UPDATED", // When the document visibility scope is updated
   "DOCUMENT_GLOBAL_AUTH_ACCESS_UPDATED", // When the global access authentication is updated.
-  "DOCUMENT_GLOBAL_AUTH_ACTION_UPDATED", // When the global action authentication is updated.
   "DOCUMENT_META_UPDATED", // When the document meta data is updated.
   "DOCUMENT_OPENED", // When the document is opened by a recipient.
   "DOCUMENT_VIEWED", // When the document is viewed by a recipient.
@@ -71,7 +41,6 @@ const ZDocumentAuditLogTypeSchema = z.enum([
   "DOCUMENT_RECIPIENT_EXPIRED", // When a recipient's signing window expires.
   "DOCUMENT_SENT", // When the document transitions from DRAFT to PENDING.
   "DOCUMENT_TITLE_UPDATED", // When the document title is updated.
-  "DOCUMENT_MOVED_TO_TEAM", // When the document is moved to a team.
   "DOCUMENT_DELEGATED_OWNER_CREATED", // When the document delegated owner is created.
   "DOCUMENT_SENDER_CHANGED", // When an open document moves to an admin because its sender left.
 
@@ -90,20 +59,15 @@ const ZDocumentAuditLogTypeSchema = z.enum([
 
 const ZDocumentAuditLogEmailTypeSchema = z.enum([
   "SIGNING_REQUEST",
-  // Not sent since the viewer, approver and assistant roles were removed, but old logs have them.
-  "VIEW_REQUEST",
-  "APPROVE_REQUEST",
-  "ASSISTING_REQUEST",
   "CC",
   "DOCUMENT_COMPLETED",
   "REMINDER",
 ]);
 
-const ZDocumentMetaDiffTypeSchema = z.enum(["DATE_FORMAT", "MESSAGE", "PASSWORD", "TIMEZONE"]);
+const ZDocumentMetaDiffTypeSchema = z.enum(["DATE_FORMAT", "MESSAGE", "TIMEZONE"]);
 
-// Groups and external IDs are gone. Old logs still have them.
-const ZFieldDiffTypeSchema = z.enum(["DIMENSION", "POSITION", "GROUP_ID", "EXTERNAL_ID"]);
-const ZRecipientDiffTypeSchema = z.enum(["NAME", "ROLE", "EMAIL", "ACCESS_AUTH", "ACTION_AUTH"]);
+const ZFieldDiffTypeSchema = z.enum(["DIMENSION", "POSITION"]);
+const ZRecipientDiffTypeSchema = z.enum(["NAME", "ROLE", "EMAIL", "ACCESS_AUTH"]);
 
 export const DOCUMENT_AUDIT_LOG_TYPE = ZDocumentAuditLogTypeSchema.enum;
 export const DOCUMENT_EMAIL_TYPE = ZDocumentAuditLogEmailTypeSchema.enum;
@@ -137,56 +101,20 @@ const ZFieldDiffPositionSchema = z.object({
   }),
 });
 
-const ZFieldDiffGroupIdSchema = z.object({
-  type: z.literal(FIELD_DIFF_TYPE.GROUP_ID),
+const ZDocumentAuditLogDocumentMetaSchema = z.object({
+  type: ZDocumentMetaDiffTypeSchema,
   from: z.string().nullable(),
   to: z.string().nullable(),
 });
-
-const ZFieldDiffExternalIdSchema = z.object({
-  type: z.literal(FIELD_DIFF_TYPE.EXTERNAL_ID),
-  from: z.string().nullable(),
-  to: z.string().nullable(),
-});
-
-const ZDocumentAuditLogDocumentMetaSchema = z.union([
-  z.object({
-    type: z.union([
-      z.literal(DOCUMENT_META_DIFF_TYPE.DATE_FORMAT),
-      z.literal(DOCUMENT_META_DIFF_TYPE.MESSAGE),
-      z.literal(DOCUMENT_META_DIFF_TYPE.TIMEZONE),
-    ]),
-    from: z.string().nullable(),
-    to: z.string().nullable(),
-  }),
-  z.object({
-    type: z.literal(DOCUMENT_META_DIFF_TYPE.PASSWORD),
-  }),
-]);
-
-// Old logs also have free signature, number, radio and dropdown fields, which are gone.
-const ZLoggedFieldTypeSchema = z.enum([
-  ...Object.values(FieldType),
-  "FREE_SIGNATURE",
-  "NUMBER",
-  "RADIO",
-  "DROPDOWN",
-]);
 
 const ZDocumentAuditLogFieldDiffSchema = z.union([
   ZFieldDiffDimensionSchema,
   ZFieldDiffPositionSchema,
-  ZFieldDiffGroupIdSchema,
-  ZFieldDiffExternalIdSchema,
 ]);
 
 const ZGenericFromToSchema = z.object({
   from: z.union([z.string(), z.array(z.string())]).nullable(),
   to: z.union([z.string(), z.array(z.string())]).nullable(),
-});
-
-const ZRecipientDiffActionAuthSchema = ZGenericFromToSchema.extend({
-  type: z.literal(RECIPIENT_DIFF_TYPE.ACTION_AUTH),
 });
 
 const ZRecipientDiffAccessAuthSchema = ZGenericFromToSchema.extend({
@@ -206,19 +134,11 @@ const ZRecipientDiffEmailSchema = ZGenericFromToSchema.extend({
 });
 
 const ZDocumentAuditLogRecipientDiffSchema = z.discriminatedUnion("type", [
-  ZRecipientDiffActionAuthSchema,
   ZRecipientDiffAccessAuthSchema,
   ZRecipientDiffNameSchema,
   ZRecipientDiffRoleSchema,
   ZRecipientDiffEmailSchema,
 ]);
-
-// Text, lines, shapes, highlights and images on a page are gone. Old logs still have them.
-const ZBaseContentEventDataSchema = z.object({
-  contentId: z.string(),
-  contentType: z.string(), // We specifically don't want to use enums to allow for more flexibility.
-  envelopeItemId: z.string(),
-});
 
 const ZBaseFieldEventDataSchema = z.object({
   fieldId: z.string(),
@@ -231,29 +151,7 @@ const ZBaseRecipientDataSchema = z.object({
   recipientEmail: z.string(),
   recipientName: z.string(),
   recipientId: z.number(),
-  recipientRole: z.string(),
-});
-
-/**
- * Event: Envelope item created.
- */
-const ZDocumentAuditLogEventEnvelopeItemCreatedSchema = z.object({
-  type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.ENVELOPE_ITEM_CREATED),
-  data: z.object({
-    envelopeItemId: z.string(),
-    envelopeItemTitle: z.string(),
-  }),
-});
-
-/**
- * Event: Envelope item deleted.
- */
-const ZDocumentAuditLogEventEnvelopeItemDeletedSchema = z.object({
-  type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.ENVELOPE_ITEM_DELETED),
-  data: z.object({
-    envelopeItemId: z.string(),
-    envelopeItemTitle: z.string(),
-  }),
+  recipientRole: z.nativeEnum(RecipientRole),
 });
 
 /**
@@ -290,6 +188,8 @@ const ZDocumentAuditLogEventEnvelopeItemPdfReplacedSchema = z.object({
 const ZDocumentAuditLogEventEmailSentSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT),
   data: ZBaseRecipientDataSchema.extend({
+    // The sender is told when their document is completed, without being a recipient of it.
+    recipientRole: z.union([z.nativeEnum(RecipientRole), z.literal("OWNER")]),
     emailType: ZDocumentAuditLogEmailTypeSchema,
     isResending: z.boolean(),
   }),
@@ -312,32 +212,6 @@ const ZDocumentAuditLogEventDocumentCreatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_CREATED),
   data: z.object({
     title: z.string(),
-    source: z
-      .union([
-        z.object({
-          type: z.literal("DOCUMENT"),
-        }),
-        z.object({
-          type: z.literal("TEMPLATE"),
-          templateId: z.number(),
-        }),
-        z.object({
-          type: z.literal("TEMPLATE_DIRECT_LINK"),
-          templateId: z.number(),
-          directRecipientEmail: zEmail(),
-        }),
-      ])
-      .optional(),
-  }),
-});
-
-/**
- * Event: Document deleted.
- */
-const ZDocumentAuditLogEventDocumentDeletedSchema = z.object({
-  type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_DELETED),
-  data: z.object({
-    type: z.enum(["SOFT", "HARD"]),
   }),
 });
 
@@ -359,54 +233,10 @@ const ZDocumentAuditLogEventDocumentFieldInsertedSchema = z.object({
   data: ZBaseRecipientDataSchema.extend({
     fieldId: z.string(),
 
-    // Grouped into a union to allow us to extend each field if required.
-    field: z.union([
-      z.object({
-        type: z.literal(FieldType.INITIALS),
-        data: z.string(),
-      }),
-      z.object({
-        type: z.literal(FieldType.EMAIL),
-        data: z.string(),
-      }),
-      z.object({
-        type: z.literal(FieldType.DATE),
-        data: z.string(),
-      }),
-      z.object({
-        type: z.literal(FieldType.NAME),
-        data: z.string(),
-      }),
-      z.object({
-        type: z.literal(FieldType.TEXT),
-        data: z.string(),
-      }),
-      z.object({
-        type: z.union([z.literal(FieldType.SIGNATURE), z.literal("FREE_SIGNATURE")]),
-        data: z.string(),
-      }),
-      z.object({
-        type: z.literal("RADIO"),
-        data: z.string(),
-      }),
-      z.object({
-        type: z.literal(FieldType.CHECKBOX),
-        data: z.string(),
-      }),
-      z.object({
-        type: z.literal("DROPDOWN"),
-        data: z.string(),
-      }),
-      z.object({
-        type: z.literal("NUMBER"),
-        data: z.string(),
-      }),
-    ]),
-    fieldSecurity: z
-      .object({
-        type: ZPastActionAuthTypesSchema.optional(),
-      })
-      .optional(),
+    field: z.object({
+      type: z.nativeEnum(FieldType),
+      data: z.string(),
+    }),
   }),
 });
 
@@ -419,7 +249,7 @@ const ZDocumentAuditLogEventDocumentFieldsAutoInsertedSchema = z.object({
     fields: z.array(
       z.object({
         fieldId: z.string(),
-        fieldType: ZLoggedFieldTypeSchema,
+        fieldType: z.nativeEnum(FieldType),
         recipientId: z.number(),
       }),
     ),
@@ -432,73 +262,9 @@ const ZDocumentAuditLogEventDocumentFieldsAutoInsertedSchema = z.object({
 const ZDocumentAuditLogEventDocumentFieldUninsertedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_UNINSERTED),
   data: z.object({
-    field: ZLoggedFieldTypeSchema,
+    field: z.nativeEnum(FieldType),
     fieldId: z.string(),
   }),
-});
-
-/**
- * Event: Document field prefilled by assistant, a role that is gone. Old logs still have it.
- */
-const ZDocumentAuditLogEventDocumentFieldPrefilledSchema = z.object({
-  type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_PREFILLED),
-  data: ZBaseRecipientDataSchema.extend({
-    fieldId: z.string(),
-
-    // Grouped into a union to allow us to extend each field if required.
-    field: z.union([
-      z.object({
-        type: z.literal(FieldType.INITIALS),
-        data: z.string(),
-      }),
-      z.object({
-        type: z.literal(FieldType.EMAIL),
-        data: z.string(),
-      }),
-      z.object({
-        type: z.literal(FieldType.DATE),
-        data: z.string(),
-      }),
-      z.object({
-        type: z.literal(FieldType.NAME),
-        data: z.string(),
-      }),
-      z.object({
-        type: z.literal(FieldType.TEXT),
-        data: z.string(),
-      }),
-      z.object({
-        type: z.union([z.literal(FieldType.SIGNATURE), z.literal("FREE_SIGNATURE")]),
-        data: z.string(),
-      }),
-      z.object({
-        type: z.literal("RADIO"),
-        data: z.string(),
-      }),
-      z.object({
-        type: z.literal(FieldType.CHECKBOX),
-        data: z.string(),
-      }),
-      z.object({
-        type: z.literal("DROPDOWN"),
-        data: z.string(),
-      }),
-      z.object({
-        type: z.literal("NUMBER"),
-        data: z.string(),
-      }),
-    ]),
-    fieldSecurity: z
-      .object({
-        type: ZPastActionAuthTypesSchema.optional(),
-      })
-      .optional(),
-  }),
-});
-
-const ZDocumentAuditLogEventDocumentVisibilitySchema = z.object({
-  type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_VISIBILITY_UPDATED),
-  data: ZGenericFromToSchema,
 });
 
 /**
@@ -506,14 +272,6 @@ const ZDocumentAuditLogEventDocumentVisibilitySchema = z.object({
  */
 const ZDocumentAuditLogEventDocumentGlobalAuthAccessUpdatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_GLOBAL_AUTH_ACCESS_UPDATED),
-  data: ZGenericFromToSchema,
-});
-
-/**
- * Event: Document global authentication action updated.
- */
-const ZDocumentAuditLogEventDocumentGlobalAuthActionUpdatedSchema = z.object({
-  type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_GLOBAL_AUTH_ACTION_UPDATED),
   data: ZGenericFromToSchema,
 });
 
@@ -533,13 +291,7 @@ const ZDocumentAuditLogEventDocumentMetaUpdatedSchema = z.object({
 const ZDocumentAuditLogEventDocumentOpenedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_OPENED),
   data: ZBaseRecipientDataSchema.extend({
-    accessAuth: z.preprocess((unknownValue): Array<unknown> => {
-      if (!unknownValue) {
-        return [];
-      }
-
-      return Array.isArray(unknownValue) ? unknownValue : [unknownValue];
-    }, z.array(ZDocumentAccessAuthTypesSchema)),
+    accessAuth: z.array(ZDocumentAccessAuthTypesSchema),
   }),
 });
 
@@ -549,13 +301,7 @@ const ZDocumentAuditLogEventDocumentOpenedSchema = z.object({
 const ZDocumentAuditLogEventDocumentViewedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_VIEWED),
   data: ZBaseRecipientDataSchema.extend({
-    accessAuth: z.preprocess((unknownValue): Array<unknown> => {
-      if (!unknownValue) {
-        return [];
-      }
-
-      return Array.isArray(unknownValue) ? unknownValue : [unknownValue];
-    }, z.array(ZDocumentAccessAuthTypesSchema)),
+    accessAuth: z.array(ZDocumentAccessAuthTypesSchema),
   }),
 });
 
@@ -571,7 +317,6 @@ const ZDocumentAuditLogEventDocumentRecipientCompleteSchema = z.object({
     confirmedWith: z
       .enum([IdentityConfirmationMethod.PASSWORD, IdentityConfirmationMethod.PASSKEY])
       .optional(),
-    actionAuth: ZPastActionAuthSchema.optional(),
   }),
 });
 
@@ -582,18 +327,6 @@ const ZDocumentAuditLogEventDocumentRecipientRejectedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED),
   data: ZBaseRecipientDataSchema.extend({
     reason: z.string(),
-    /**
-     * Whether the rejection was recorded externally on behalf of the recipient
-     * via the API, rather than by the recipient directly on the platform.
-     */
-    isExternal: z.boolean().optional(),
-    /**
-     * The team member the external rejection was recorded on behalf of, when
-     * the API caller elected a specific member to attribute the action to.
-     * Absent when the rejection is attributed to the API user/token itself.
-     */
-    onBehalfOfUserEmail: z.string().optional(),
-    onBehalfOfUserName: z.string().nullable().optional(),
   }),
 });
 
@@ -601,12 +334,7 @@ const ZAccessAuth2FADataSchema = z.object({
   recipientEmail: z.string(),
   recipientName: z.string(),
   recipientId: z.number(),
-  /**
-   * How the recipient got the token. With `external`, the sender delivered a
-   * token from Graffiti through their own channel, such as SMS.
-   *
-   * Absent on logs written before the method was recorded.
-   */
+  /** How the recipient got the token. Absent when they answered with something other than one. */
   method: z.enum(["email", "authenticator"]).optional(),
 });
 
@@ -653,33 +381,6 @@ const ZDocumentAuditLogEventDocumentTitleUpdatedSchema = z.object({
   }),
 });
 
-const ZDocumentAuditLogEventContentCreatedSchema = z.object({
-  type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.CONTENT_CREATED),
-  data: ZBaseContentEventDataSchema.extend({
-    contentMeta: z.record(z.string(), z.unknown()),
-    dataContentId: z.string().nullable(),
-  }),
-});
-
-const ZDocumentAuditLogEventContentRemovedSchema = z.object({
-  type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.CONTENT_DELETED),
-  data: ZBaseContentEventDataSchema,
-});
-
-const ZDocumentAuditLogEventContentUpdatedSchema = z.object({
-  type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.CONTENT_UPDATED),
-  data: ZBaseContentEventDataSchema.extend({
-    changes: z.array(
-      z.object({
-        type: z.literal("PROPERTY"),
-        key: z.string(),
-        from: z.union([z.string(), z.number(), z.boolean()]).nullable(),
-        to: z.union([z.string(), z.number(), z.boolean()]).nullable(),
-      }),
-    ),
-  }),
-});
-
 /**
  * Event: Field created.
  */
@@ -702,9 +403,7 @@ const ZDocumentAuditLogEventFieldRemovedSchema = z.object({
 const ZDocumentAuditLogEventFieldUpdatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.FIELD_UPDATED),
   data: ZBaseFieldEventDataSchema.extend({
-    // Provide an empty array as a migration workaround due to a mistake where we were
-    // not passing through any changes via API/v1 due to a type error.
-    changes: z.preprocess((x) => x || [], z.array(ZDocumentAuditLogFieldDiffSchema)),
+    changes: z.array(ZDocumentAuditLogFieldDiffSchema),
   }),
 });
 
@@ -714,14 +413,7 @@ const ZDocumentAuditLogEventFieldUpdatedSchema = z.object({
 const ZDocumentAuditLogEventRecipientAddedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_CREATED),
   data: ZBaseRecipientDataSchema.extend({
-    accessAuth: z.preprocess((unknownValue): Array<unknown> => {
-      if (!unknownValue) {
-        return [];
-      }
-
-      return Array.isArray(unknownValue) ? unknownValue : [unknownValue];
-    }, z.array(ZDocumentAccessAuthTypesSchema)),
-    actionAuth: ZPastActionAuthSchema.optional(),
+    accessAuth: z.array(ZDocumentAccessAuthTypesSchema),
   }),
 });
 
@@ -767,18 +459,6 @@ const ZDocumentAuditLogEventDocumentSenderChangedSchema = z.object({
     previousSenderEmail: z.string(),
     senderName: z.string(),
     senderEmail: z.string(),
-  }),
-});
-
-/**
- * Event: Document moved to team.
- */
-const ZDocumentAuditLogEventDocumentMovedToTeamSchema = z.object({
-  type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_MOVED_TO_TEAM),
-  data: z.object({
-    movedByUserId: z.number(),
-    fromPersonalAccount: z.boolean(),
-    toTeamId: z.number(),
   }),
 });
 
@@ -884,25 +564,18 @@ const ZDocumentAuditLogBaseSchema = z.object({
 
 export const ZDocumentAuditLogSchema = ZDocumentAuditLogBaseSchema.and(
   z.union([
-    ZDocumentAuditLogEventEnvelopeItemCreatedSchema,
-    ZDocumentAuditLogEventEnvelopeItemDeletedSchema,
     ZDocumentAuditLogEventEnvelopeItemUpdatedSchema,
     ZDocumentAuditLogEventEnvelopeItemPdfReplacedSchema,
     ZDocumentAuditLogEventEmailSentSchema,
     ZDocumentAuditLogEventDocumentCompletedSchema,
     ZDocumentAuditLogEventDocumentCreatedSchema,
-    ZDocumentAuditLogEventDocumentDeletedSchema,
     ZDocumentAuditLogEventDocumentCancelledSchema,
-    ZDocumentAuditLogEventDocumentMovedToTeamSchema,
     ZDocumentAuditLogEventDocumentDelegatedOwnerCreatedSchema,
     ZDocumentAuditLogEventDocumentSenderChangedSchema,
     ZDocumentAuditLogEventDocumentFieldsAutoInsertedSchema,
     ZDocumentAuditLogEventDocumentFieldInsertedSchema,
     ZDocumentAuditLogEventDocumentFieldUninsertedSchema,
-    ZDocumentAuditLogEventDocumentFieldPrefilledSchema,
-    ZDocumentAuditLogEventDocumentVisibilitySchema,
     ZDocumentAuditLogEventDocumentGlobalAuthAccessUpdatedSchema,
-    ZDocumentAuditLogEventDocumentGlobalAuthActionUpdatedSchema,
     ZDocumentAuditLogEventDocumentMetaUpdatedSchema,
     ZDocumentAuditLogEventDocumentOpenedSchema,
     ZDocumentAuditLogEventDocumentViewedSchema,
@@ -913,9 +586,6 @@ export const ZDocumentAuditLogSchema = ZDocumentAuditLogBaseSchema.and(
     ZDocumentAuditLogEventDocumentRecipientFailed2FAEmailSchema,
     ZDocumentAuditLogEventDocumentSentSchema,
     ZDocumentAuditLogEventDocumentTitleUpdatedSchema,
-    ZDocumentAuditLogEventContentCreatedSchema,
-    ZDocumentAuditLogEventContentRemovedSchema,
-    ZDocumentAuditLogEventContentUpdatedSchema,
     ZDocumentAuditLogEventFieldCreatedSchema,
     ZDocumentAuditLogEventFieldRemovedSchema,
     ZDocumentAuditLogEventFieldUpdatedSchema,

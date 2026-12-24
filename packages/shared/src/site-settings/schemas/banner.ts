@@ -14,8 +14,7 @@ export const ZSiteSettingsBannerSchema = ZSiteSettingsBaseSchema.extend({
     .object({
       /** Plain text: markup in it shows as typed. */
       content: z.string(),
-      // Banners stored before tones had their own colors instead, which are dropped.
-      tone: z.enum(BANNER_TONES).default(DEFAULT_BANNER_TONE),
+      tone: z.enum(BANNER_TONES),
     })
     .optional()
     .default({

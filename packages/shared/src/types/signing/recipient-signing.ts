@@ -51,7 +51,6 @@ export const ZEnvelopeItemsByTokenResponseSchema = z.object({
       id: z.string(),
       envelopeId: z.string(),
       title: z.string(),
-      order: z.number(),
     }),
   ),
 });
@@ -69,6 +68,8 @@ export const ZCscSignEnvelopeRequestSchema = z.object({
 export const ZCscSignEnvelopeResponseSchema = z.object({
   outcome: z.enum(["signed", "already_signed"]),
 });
+
+export type TEnvelopeItemsByTokenResponse = z.infer<typeof ZEnvelopeItemsByTokenResponseSchema>;
 
 export type TCompleteDocumentWithTokenRequest = z.infer<
   typeof ZCompleteDocumentWithTokenRequestSchema

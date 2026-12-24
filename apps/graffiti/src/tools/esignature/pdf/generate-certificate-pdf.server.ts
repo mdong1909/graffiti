@@ -1,4 +1,8 @@
 import { renderCertificate } from "@graffiti/server/pdf/render-certificate.ts";
+import {
+  RECIPIENT_ROLE_SIGNING_REASONS,
+  RECIPIENT_ROLES_DESCRIPTION,
+} from "@graffiti/shared/constants/recipient-roles.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
 import type {
   DocumentMeta,
@@ -9,9 +13,7 @@ import type {
 } from "@graffiti/shared/records/rows.ts";
 import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
-import { describeRecordedRole } from "@graffiti/shared/utils/recorded-recipient-role.ts";
 import { PDF } from "@libpdf/core";
-import { prop, sortBy } from "remeda";
 import { match } from "ts-pattern";
 
 import {
@@ -69,26 +71,13 @@ export const generateCertificatePdf = async (options: GenerateCertificatePdfOpti
         recipientAuth: recipient.authOptions,
       });
 
-      const insertedAuditLogsWithFieldAuth = sortBy(
-        auditLogs.DOCUMENT_FIELD_INSERTED.filter(
-          (log) => log.data.recipientId === recipient.id && log.data.fieldSecurity,
-        ),
-        [prop("createdAt"), "desc"],
-      );
-
-      // Documents signed while the sender chose how a signature was confirmed recorded it on each field.
-      const actionAuthMethod = insertedAuditLogsWithFieldAuth.at(0)?.data?.fieldSecurity?.type;
-
       const confirmedWith = auditLogs.DOCUMENT_RECIPIENT_COMPLETED.find(
         (log) => log.data.recipientId === recipient.id,
       )?.data.confirmedWith;
 
-      let authLevel = match(confirmedWith ?? actionAuthMethod)
-        .with("ACCOUNT", () => "Account Re-Authentication")
-        .with("TWO_FACTOR_AUTH", () => "Two-Factor Re-Authentication")
+      let authLevel = match(confirmedWith)
         .with("PASSWORD", () => "Password Re-Authentication")
         .with("PASSKEY", () => "Passkey Re-Authentication")
-        .with("EXPLICIT_NONE", () => "Email")
         .with(undefined, () => null)
         .exhaustive();
 
@@ -104,10 +93,8 @@ export const generateCertificatePdf = async (options: GenerateCertificatePdfOpti
         id: recipient.id,
         name: recipient.name,
         email: recipient.email,
-        ...describeRecordedRole(recipient, [
-          ...auditLogs.DOCUMENT_RECIPIENT_COMPLETED,
-          ...auditLogs.DOCUMENT_RECIPIENT_REJECTED,
-        ]),
+        roleName: RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName,
+        signingReason: RECIPIENT_ROLE_SIGNING_REASONS[recipient.role],
         signingStatus: recipient.signingStatus,
         signatureField,
         rejectionReason: recipient.rejectionReason,

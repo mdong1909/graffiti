@@ -20,6 +20,7 @@ describe("parseAdminAuditLog", () => {
           recipientName: "Ada",
           recipientId: 1,
           recipientRole: "SIGNER",
+          accessAuth: [],
         },
       }),
     );

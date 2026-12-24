@@ -1,40 +1,9 @@
 {
-  "id": "3d7714e5-0593-44eb-a32e-210906712b77",
-  "prevId": "19d1c88b-0c91-456e-b6bd-463718b08758",
+  "id": "5d7b8c51-b8ce-49a6-9bca-2e60fcea3f44",
+  "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.DataContent": {
-      "name": "DataContent",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "data": {
-          "name": "data",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "metadata": {
-          "name": "metadata",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.DocumentAuditLog": {
       "name": "DocumentAuditLog",
       "schema": "",
@@ -180,12 +149,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "subject": {
-          "name": "subject",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "message": {
           "name": "message",
           "type": "text",
@@ -206,12 +169,6 @@
           "notNull": false,
           "default": "'yyyy-MM-dd hh:mm a'"
         },
-        "redirectUrl": {
-          "name": "redirectUrl",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "signingOrder": {
           "name": "signingOrder",
           "type": "DocumentSigningOrder",
@@ -220,41 +177,6 @@
           "notNull": true,
           "default": "'PARALLEL'"
         },
-        "allowDictateNextSigner": {
-          "name": "allowDictateNextSigner",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "typedSignatureEnabled": {
-          "name": "typedSignatureEnabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "uploadSignatureEnabled": {
-          "name": "uploadSignatureEnabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "drawSignatureEnabled": {
-          "name": "drawSignatureEnabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "language": {
-          "name": "language",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'en'"
-        },
         "distributionMethod": {
           "name": "distributionMethod",
           "type": "DocumentDistributionMethod",
@@ -262,321 +184,10 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'EMAIL'"
-        },
-        "emailSettings": {
-          "name": "emailSettings",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "emailReplyTo": {
-          "name": "emailReplyTo",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "envelopeExpirationPeriod": {
-          "name": "envelopeExpirationPeriod",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "reminderSettings": {
-          "name": "reminderSettings",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "allowDocumentRejection": {
-          "name": "allowDocumentRejection",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
         }
       },
       "indexes": {},
       "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.DocumentShareLink": {
-      "name": "DocumentShareLink",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "email": {
-          "name": "email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "slug": {
-          "name": "slug",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "envelopeId": {
-          "name": "envelopeId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "createdAt": {
-          "name": "createdAt",
-          "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updatedAt": {
-          "name": "updatedAt",
-          "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "DocumentShareLink_envelopeId_Envelope_id_fk": {
-          "name": "DocumentShareLink_envelopeId_Envelope_id_fk",
-          "tableFrom": "DocumentShareLink",
-          "tableTo": "Envelope",
-          "columnsFrom": [
-            "envelopeId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "DocumentShareLink_slug_unique": {
-          "name": "DocumentShareLink_slug_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
-        },
-        "DocumentShareLink_envelopeId_email_key": {
-          "name": "DocumentShareLink_envelopeId_email_key",
-          "nullsNotDistinct": false,
-          "columns": [
-            "envelopeId",
-            "email"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.EnvelopeAttachment": {
-      "name": "EnvelopeAttachment",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "type": {
-          "name": "type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "label": {
-          "name": "label",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "data": {
-          "name": "data",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "createdAt": {
-          "name": "createdAt",
-          "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updatedAt": {
-          "name": "updatedAt",
-          "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "envelopeId": {
-          "name": "envelopeId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "EnvelopeAttachment_envelopeId_idx": {
-          "name": "EnvelopeAttachment_envelopeId_idx",
-          "columns": [
-            {
-              "expression": "envelopeId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "EnvelopeAttachment_envelopeId_Envelope_id_fk": {
-          "name": "EnvelopeAttachment_envelopeId_Envelope_id_fk",
-          "tableFrom": "EnvelopeAttachment",
-          "tableTo": "Envelope",
-          "columnsFrom": [
-            "envelopeId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.EnvelopeContent": {
-      "name": "EnvelopeContent",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "envelopeId": {
-          "name": "envelopeId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "envelopeItemId": {
-          "name": "envelopeItemId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "contentMeta": {
-          "name": "contentMeta",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "dataContentId": {
-          "name": "dataContentId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "EnvelopeContent_envelopeId_idx": {
-          "name": "EnvelopeContent_envelopeId_idx",
-          "columns": [
-            {
-              "expression": "envelopeId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "EnvelopeContent_envelopeItemId_idx": {
-          "name": "EnvelopeContent_envelopeItemId_idx",
-          "columns": [
-            {
-              "expression": "envelopeItemId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "EnvelopeContent_envelopeId_Envelope_id_fk": {
-          "name": "EnvelopeContent_envelopeId_Envelope_id_fk",
-          "tableFrom": "EnvelopeContent",
-          "tableTo": "Envelope",
-          "columnsFrom": [
-            "envelopeId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        },
-        "EnvelopeContent_envelopeItemId_EnvelopeItem_id_fk": {
-          "name": "EnvelopeContent_envelopeItemId_EnvelopeItem_id_fk",
-          "tableFrom": "EnvelopeContent",
-          "tableTo": "EnvelopeItem",
-          "columnsFrom": [
-            "envelopeItemId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        },
-        "EnvelopeContent_dataContentId_DataContent_id_fk": {
-          "name": "EnvelopeContent_dataContentId_DataContent_id_fk",
-          "tableFrom": "EnvelopeContent",
-          "tableTo": "DataContent",
-          "columnsFrom": [
-            "dataContentId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "cascade"
-        }
-      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -599,12 +210,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "order": {
-          "name": "order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
         "documentDataId": {
           "name": "documentDataId",
           "type": "text",
@@ -616,14 +221,20 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "fileId": {
+          "name": "fileId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {
-        "EnvelopeItem_envelopeId_idx": {
-          "name": "EnvelopeItem_envelopeId_idx",
+        "EnvelopeItem_fileId_idx": {
+          "name": "EnvelopeItem_fileId_idx",
           "columns": [
             {
-              "expression": "envelopeId",
+              "expression": "fileId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -661,6 +272,19 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "cascade"
+        },
+        "EnvelopeItem_fileId_File_id_fk": {
+          "name": "EnvelopeItem_fileId_File_id_fk",
+          "tableFrom": "EnvelopeItem",
+          "tableTo": "File",
+          "columnsFrom": [
+            "fileId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -670,6 +294,13 @@
           "nullsNotDistinct": false,
           "columns": [
             "documentDataId"
+          ]
+        },
+        "EnvelopeItem_envelopeId_key": {
+          "name": "EnvelopeItem_envelopeId_key",
+          "nullsNotDistinct": false,
+          "columns": [
+            "envelopeId"
           ]
         }
       },
@@ -685,19 +316,6 @@
           "name": "id",
           "type": "text",
           "primaryKey": true,
-          "notNull": true
-        },
-        "externalId": {
-          "name": "externalId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "type": {
-          "name": "type",
-          "type": "EnvelopeType",
-          "typeSchema": "public",
-          "primaryKey": false,
           "notNull": true
         },
         "createdAt": {
@@ -739,13 +357,6 @@
           "notNull": true,
           "default": "'DRAFT'"
         },
-        "source": {
-          "name": "source",
-          "type": "DocumentSource",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
         "qrToken": {
           "name": "qrToken",
           "type": "text",
@@ -770,28 +381,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "templateType": {
-          "name": "templateType",
-          "type": "TemplateType",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'PRIVATE'"
-        },
-        "publicTitle": {
-          "name": "publicTitle",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
-        "publicDescription": {
-          "name": "publicDescription",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "''"
-        },
         "userId": {
           "name": "userId",
           "type": "integer",
@@ -804,12 +393,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "folderId": {
-          "name": "folderId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "documentMetaId": {
           "name": "documentMetaId",
           "type": "text",
@@ -818,21 +401,6 @@
         }
       },
       "indexes": {
-        "Envelope_type_idx": {
-          "name": "Envelope_type_idx",
-          "columns": [
-            {
-              "expression": "type",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "Envelope_status_idx": {
           "name": "Envelope_status_idx",
           "columns": [
@@ -868,21 +436,6 @@
           "columns": [
             {
               "expression": "teamId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "Envelope_folderId_idx": {
-          "name": "Envelope_folderId_idx",
-          "columns": [
-            {
-              "expression": "folderId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -936,19 +489,6 @@
           "onDelete": "cascade",
           "onUpdate": "cascade"
         },
-        "Envelope_folderId_Folder_id_fk": {
-          "name": "Envelope_folderId_Folder_id_fk",
-          "tableFrom": "Envelope",
-          "tableTo": "Folder",
-          "columnsFrom": [
-            "folderId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "cascade"
-        },
         "Envelope_documentMetaId_DocumentMeta_id_fk": {
           "name": "Envelope_documentMetaId_DocumentMeta_id_fk",
           "tableFrom": "Envelope",
@@ -977,8 +517,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.Folder": {
-      "name": "Folder",
+    "public.Feedback": {
+      "name": "Feedback",
       "schema": "",
       "columns": {
         "id": {
@@ -987,36 +527,41 @@
           "primaryKey": true,
           "notNull": true
         },
-        "name": {
-          "name": "name",
+        "kind": {
+          "name": "kind",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "userId": {
-          "name": "userId",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "teamId": {
-          "name": "teamId",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "pinned": {
-          "name": "pinned",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "parentId": {
-          "name": "parentId",
+        "message": {
+          "name": "message",
           "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "page": {
+          "name": "page",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
+        },
+        "section": {
+          "name": "section",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "context": {
+          "name": "context",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "senderId": {
+          "name": "senderId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
         },
         "createdAt": {
           "name": "createdAt",
@@ -1025,27 +570,19 @@
           "notNull": true,
           "default": "now()"
         },
-        "updatedAt": {
-          "name": "updatedAt",
+        "filesDeletedAt": {
+          "name": "filesDeletedAt",
           "type": "timestamp (3)",
           "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "type": {
-          "name": "type",
-          "type": "FolderType",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
+          "notNull": false
         }
       },
       "indexes": {
-        "Folder_userId_idx": {
-          "name": "Folder_userId_idx",
+        "Feedback_createdAt_idx": {
+          "name": "Feedback_createdAt_idx",
           "columns": [
             {
-              "expression": "userId",
+              "expression": "createdAt",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1056,41 +593,11 @@
           "method": "btree",
           "with": {}
         },
-        "Folder_teamId_idx": {
-          "name": "Folder_teamId_idx",
+        "Feedback_senderId_idx": {
+          "name": "Feedback_senderId_idx",
           "columns": [
             {
-              "expression": "teamId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "Folder_parentId_idx": {
-          "name": "Folder_parentId_idx",
-          "columns": [
-            {
-              "expression": "parentId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "Folder_type_idx": {
-          "name": "Folder_type_idx",
-          "columns": [
-            {
-              "expression": "type",
+              "expression": "senderId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1103,38 +610,120 @@
         }
       },
       "foreignKeys": {
-        "Folder_userId_user_id_fk": {
-          "name": "Folder_userId_user_id_fk",
-          "tableFrom": "Folder",
+        "Feedback_senderId_user_id_fk": {
+          "name": "Feedback_senderId_user_id_fk",
+          "tableFrom": "Feedback",
           "tableTo": "user",
           "columnsFrom": [
-            "userId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "cascade"
-        },
-        "Folder_teamId_Team_id_fk": {
-          "name": "Folder_teamId_Team_id_fk",
-          "tableFrom": "Folder",
-          "tableTo": "Team",
-          "columnsFrom": [
-            "teamId"
+            "senderId"
           ],
           "columnsTo": [
             "id"
           ],
           "onDelete": "cascade",
           "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.FeedbackFile": {
+      "name": "FeedbackFile",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
         },
-        "Folder_parentId_Folder_id_fk": {
-          "name": "Folder_parentId_Folder_id_fk",
-          "tableFrom": "Folder",
-          "tableTo": "Folder",
+        "feedbackId": {
+          "name": "feedbackId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "storageKey": {
+          "name": "storageKey",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "size": {
+          "name": "size",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "isScreenshot": {
+          "name": "isScreenshot",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "FeedbackFile_feedbackId_idx": {
+          "name": "FeedbackFile_feedbackId_idx",
+          "columns": [
+            {
+              "expression": "feedbackId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "FeedbackFile_createdAt_idx": {
+          "name": "FeedbackFile_createdAt_idx",
+          "columns": [
+            {
+              "expression": "createdAt",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "FeedbackFile_feedbackId_Feedback_id_fk": {
+          "name": "FeedbackFile_feedbackId_Feedback_id_fk",
+          "tableFrom": "FeedbackFile",
+          "tableTo": "Feedback",
           "columnsFrom": [
-            "parentId"
+            "feedbackId"
           ],
           "columnsTo": [
             "id"
@@ -1158,18 +747,6 @@
           "type": "text",
           "primaryKey": true,
           "notNull": true
-        },
-        "externalId": {
-          "name": "externalId",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "groupId": {
-          "name": "groupId",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": false
         },
         "envelopeId": {
           "name": "envelopeId",
@@ -1442,6 +1019,790 @@
       },
       "policies": {},
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.FileVersion": {
+      "name": "FileVersion",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "fileId": {
+          "name": "fileId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "FileVersionKind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "storageKey": {
+          "name": "storageKey",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "contentPageCount": {
+          "name": "contentPageCount",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "FileVersion_fileId_storageKey_key": {
+          "name": "FileVersion_fileId_storageKey_key",
+          "columns": [
+            {
+              "expression": "fileId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "storageKey",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "FileVersion_fileId_File_id_fk": {
+          "name": "FileVersion_fileId_File_id_fk",
+          "tableFrom": "FileVersion",
+          "tableTo": "File",
+          "columnsFrom": [
+            "fileId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "FileVersion_contentPageCount_check": {
+          "name": "FileVersion_contentPageCount_check",
+          "value": "(\"FileVersion\".\"kind\" = 'SIGNED') = (\"FileVersion\".\"contentPageCount\" IS NOT NULL)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.File": {
+      "name": "File",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "teamId": {
+          "name": "teamId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "uploadedById": {
+          "name": "uploadedById",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "contentType": {
+          "name": "contentType",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "descriptionSetBy": {
+          "name": "descriptionSetBy",
+          "type": "FiledValueSetBy",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vendorId": {
+          "name": "vendorId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vendorSetBy": {
+          "name": "vendorSetBy",
+          "type": "FiledValueSetBy",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "areaId": {
+          "name": "areaId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "areaSetBy": {
+          "name": "areaSetBy",
+          "type": "FiledValueSetBy",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "signedAt": {
+          "name": "signedAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "startsOn": {
+          "name": "startsOn",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "endsOn": {
+          "name": "endsOn",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "datesSetBy": {
+          "name": "datesSetBy",
+          "type": "FiledValueSetBy",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "datesConfirmedAt": {
+          "name": "datesConfirmedAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "datesConfirmedById": {
+          "name": "datesConfirmedById",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "endedAt": {
+          "name": "endedAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "endedById": {
+          "name": "endedById",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deletedAt": {
+          "name": "deletedAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deletedById": {
+          "name": "deletedById",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "File_teamId_createdAt_idx": {
+          "name": "File_teamId_createdAt_idx",
+          "columns": [
+            {
+              "expression": "teamId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "createdAt",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "File_vendorId_idx": {
+          "name": "File_vendorId_idx",
+          "columns": [
+            {
+              "expression": "vendorId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "File_areaId_idx": {
+          "name": "File_areaId_idx",
+          "columns": [
+            {
+              "expression": "areaId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "File_deletedAt_idx": {
+          "name": "File_deletedAt_idx",
+          "columns": [
+            {
+              "expression": "deletedAt",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "File_teamId_Team_id_fk": {
+          "name": "File_teamId_Team_id_fk",
+          "tableFrom": "File",
+          "tableTo": "Team",
+          "columnsFrom": [
+            "teamId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "File_uploadedById_user_id_fk": {
+          "name": "File_uploadedById_user_id_fk",
+          "tableFrom": "File",
+          "tableTo": "user",
+          "columnsFrom": [
+            "uploadedById"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "File_vendorId_Vendor_id_fk": {
+          "name": "File_vendorId_Vendor_id_fk",
+          "tableFrom": "File",
+          "tableTo": "Vendor",
+          "columnsFrom": [
+            "vendorId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "cascade"
+        },
+        "File_areaId_WorkArea_id_fk": {
+          "name": "File_areaId_WorkArea_id_fk",
+          "tableFrom": "File",
+          "tableTo": "WorkArea",
+          "columnsFrom": [
+            "areaId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "cascade"
+        },
+        "File_datesConfirmedById_user_id_fk": {
+          "name": "File_datesConfirmedById_user_id_fk",
+          "tableFrom": "File",
+          "tableTo": "user",
+          "columnsFrom": [
+            "datesConfirmedById"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "File_endedById_user_id_fk": {
+          "name": "File_endedById_user_id_fk",
+          "tableFrom": "File",
+          "tableTo": "user",
+          "columnsFrom": [
+            "endedById"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "File_deletedById_user_id_fk": {
+          "name": "File_deletedById_user_id_fk",
+          "tableFrom": "File",
+          "tableTo": "user",
+          "columnsFrom": [
+            "deletedById"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "File_dates_check": {
+          "name": "File_dates_check",
+          "value": "\"File\".\"endsOn\" >= \"File\".\"startsOn\""
+        },
+        "File_datesConfirmed_check": {
+          "name": "File_datesConfirmed_check",
+          "value": "(\"File\".\"datesConfirmedAt\" IS NULL) = (\"File\".\"datesConfirmedById\" IS NULL)"
+        },
+        "File_ended_check": {
+          "name": "File_ended_check",
+          "value": "(\"File\".\"endedAt\" IS NULL) = (\"File\".\"endedById\" IS NULL)"
+        },
+        "File_deleted_check": {
+          "name": "File_deleted_check",
+          "value": "(\"File\".\"deletedAt\" IS NULL) = (\"File\".\"deletedById\" IS NULL)"
+        },
+        "File_signedStays_check": {
+          "name": "File_signedStays_check",
+          "value": "\"File\".\"deletedAt\" IS NULL OR \"File\".\"signedAt\" IS NULL"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.Vendor": {
+      "name": "Vendor",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "teamId": {
+          "name": "teamId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "SuggestionStatus",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "Vendor_teamId_name_key": {
+          "name": "Vendor_teamId_name_key",
+          "columns": [
+            {
+              "expression": "teamId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"name\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "Vendor_teamId_Team_id_fk": {
+          "name": "Vendor_teamId_Team_id_fk",
+          "tableFrom": "Vendor",
+          "tableTo": "Team",
+          "columnsFrom": [
+            "teamId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.WorkArea": {
+      "name": "WorkArea",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "teamId": {
+          "name": "teamId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "SuggestionStatus",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "WorkArea_teamId_name_key": {
+          "name": "WorkArea_teamId_name_key",
+          "columns": [
+            {
+              "expression": "teamId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"name\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "WorkArea_teamId_Team_id_fk": {
+          "name": "WorkArea_teamId_Team_id_fk",
+          "tableFrom": "WorkArea",
+          "tableTo": "Team",
+          "columnsFrom": [
+            "teamId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.IdentityConfirmation": {
+      "name": "IdentityConfirmation",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "userId": {
+          "name": "userId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sessionId": {
+          "name": "sessionId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "purpose": {
+          "name": "purpose",
+          "type": "IdentityConfirmationPurpose",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "recipientId": {
+          "name": "recipientId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "challenge": {
+          "name": "challenge",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "codeHash": {
+          "name": "codeHash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "method": {
+          "name": "method",
+          "type": "IdentityConfirmationMethod",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "expiresAt": {
+          "name": "expiresAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "passedAt": {
+          "name": "passedAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "usedAt": {
+          "name": "usedAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "IdentityConfirmation_userId_sessionId_idx": {
+          "name": "IdentityConfirmation_userId_sessionId_idx",
+          "columns": [
+            {
+              "expression": "userId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "sessionId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "IdentityConfirmation_sessionId_idx": {
+          "name": "IdentityConfirmation_sessionId_idx",
+          "columns": [
+            {
+              "expression": "sessionId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "IdentityConfirmation_recipientId_idx": {
+          "name": "IdentityConfirmation_recipientId_idx",
+          "columns": [
+            {
+              "expression": "recipientId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "IdentityConfirmation_userId_user_id_fk": {
+          "name": "IdentityConfirmation_userId_user_id_fk",
+          "tableFrom": "IdentityConfirmation",
+          "tableTo": "user",
+          "columnsFrom": [
+            "userId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "IdentityConfirmation_sessionId_session_id_fk": {
+          "name": "IdentityConfirmation_sessionId_session_id_fk",
+          "tableFrom": "IdentityConfirmation",
+          "tableTo": "session",
+          "columnsFrom": [
+            "sessionId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "IdentityConfirmation_recipientId_Recipient_id_fk": {
+          "name": "IdentityConfirmation_recipientId_Recipient_id_fk",
+          "tableFrom": "IdentityConfirmation",
+          "tableTo": "Recipient",
+          "columnsFrom": [
+            "recipientId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "IdentityConfirmation_recipient_check": {
+          "name": "IdentityConfirmation_recipient_check",
+          "value": "(\"IdentityConfirmation\".\"purpose\" = 'SIGN') = (\"IdentityConfirmation\".\"recipientId\" IS NOT NULL)"
+        },
+        "IdentityConfirmation_method_check": {
+          "name": "IdentityConfirmation_method_check",
+          "value": "\"IdentityConfirmation\".\"purpose\" <> 'SIGN' OR \"IdentityConfirmation\".\"method\" IS DISTINCT FROM 'EMAIL_CODE'"
+        },
+        "IdentityConfirmation_passed_check": {
+          "name": "IdentityConfirmation_passed_check",
+          "value": "(\"IdentityConfirmation\".\"passedAt\" IS NULL) = (\"IdentityConfirmation\".\"method\" IS NULL) AND (\"IdentityConfirmation\".\"usedAt\" IS NULL OR \"IdentityConfirmation\".\"passedAt\" IS NOT NULL)"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.RateLimit": {
@@ -1733,6 +2094,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "confirmedWith": {
+          "name": "confirmedWith",
+          "type": "IdentityConfirmationMethod",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
         "createdAt": {
           "name": "createdAt",
           "type": "timestamp (3)",
@@ -1792,6 +2160,12 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "userId": {
+          "name": "userId",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         },
         "email": {
           "name": "email",
@@ -1918,6 +2292,21 @@
           "columns": [
             {
               "expression": "token",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "Recipient_userId_idx": {
+          "name": "Recipient_userId_idx",
+          "columns": [
+            {
+              "expression": "userId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -2130,6 +2519,19 @@
           ],
           "onDelete": "cascade",
           "onUpdate": "cascade"
+        },
+        "Recipient_userId_user_id_fk": {
+          "name": "Recipient_userId_user_id_fk",
+          "tableFrom": "Recipient",
+          "tableTo": "user",
+          "columnsFrom": [
+            "userId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
         }
       },
       "compositePrimaryKeys": {},
@@ -2292,13 +2694,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "documentLanguage": {
-          "name": "documentLanguage",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'en'"
-        },
         "includeSenderDetails": {
           "name": "includeSenderDetails",
           "type": "boolean",
@@ -2312,13 +2707,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": true
-        },
-        "includeAuditLog": {
-          "name": "includeAuditLog",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         },
         "documentTimezone": {
           "name": "documentTimezone",
@@ -2340,70 +2728,11 @@
           "notNull": true,
           "default": false
         },
-        "allowDocumentRejection": {
-          "name": "allowDocumentRejection",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "typedSignatureEnabled": {
-          "name": "typedSignatureEnabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "uploadSignatureEnabled": {
-          "name": "uploadSignatureEnabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "drawSignatureEnabled": {
-          "name": "drawSignatureEnabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
         "defaultRecipients": {
           "name": "defaultRecipients",
           "type": "jsonb",
           "primaryKey": false,
           "notNull": false
-        },
-        "emailReplyTo": {
-          "name": "emailReplyTo",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "emailDocumentSettings": {
-          "name": "emailDocumentSettings",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "envelopeExpirationPeriod": {
-          "name": "envelopeExpirationPeriod",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "reminderSettings": {
-          "name": "reminderSettings",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "aiFeaturesEnabled": {
-          "name": "aiFeaturesEnabled",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         }
       },
       "indexes": {},
@@ -2677,13 +3006,6 @@
         },
         "apiCount": {
           "name": "apiCount",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "emailReports": {
-          "name": "emailReports",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
@@ -3747,15 +4069,6 @@
         "SEQUENTIAL"
       ]
     },
-    "public.DocumentSource": {
-      "name": "DocumentSource",
-      "schema": "public",
-      "values": [
-        "DOCUMENT",
-        "TEMPLATE",
-        "TEMPLATE_DIRECT_LINK"
-      ]
-    },
     "public.DocumentStatus": {
       "name": "DocumentStatus",
       "schema": "public",
@@ -3767,37 +4080,50 @@
         "CANCELLED"
       ]
     },
-    "public.EnvelopeType": {
-      "name": "EnvelopeType",
-      "schema": "public",
-      "values": [
-        "DOCUMENT",
-        "TEMPLATE"
-      ]
-    },
     "public.FieldType": {
       "name": "FieldType",
       "schema": "public",
       "values": [
         "SIGNATURE",
-        "FREE_SIGNATURE",
         "INITIALS",
         "NAME",
         "EMAIL",
         "DATE",
         "TEXT",
-        "NUMBER",
-        "RADIO",
-        "CHECKBOX",
-        "DROPDOWN"
+        "CHECKBOX"
       ]
     },
-    "public.FolderType": {
-      "name": "FolderType",
+    "public.FileVersionKind": {
+      "name": "FileVersionKind",
       "schema": "public",
       "values": [
-        "DOCUMENT",
-        "TEMPLATE"
+        "UPLOADED",
+        "SIGNED"
+      ]
+    },
+    "public.FiledValueSetBy": {
+      "name": "FiledValueSetBy",
+      "schema": "public",
+      "values": [
+        "AI",
+        "PERSON"
+      ]
+    },
+    "public.IdentityConfirmationMethod": {
+      "name": "IdentityConfirmationMethod",
+      "schema": "public",
+      "values": [
+        "PASSWORD",
+        "PASSKEY",
+        "EMAIL_CODE"
+      ]
+    },
+    "public.IdentityConfirmationPurpose": {
+      "name": "IdentityConfirmationPurpose",
+      "schema": "public",
+      "values": [
+        "SIGN",
+        "ADD_PASSKEY"
       ]
     },
     "public.ReadStatus": {
@@ -3813,10 +4139,7 @@
       "schema": "public",
       "values": [
         "CC",
-        "SIGNER",
-        "VIEWER",
-        "APPROVER",
-        "ASSISTANT"
+        "SIGNER"
       ]
     },
     "public.SendStatus": {
@@ -3836,6 +4159,14 @@
         "REJECTED"
       ]
     },
+    "public.SuggestionStatus": {
+      "name": "SuggestionStatus",
+      "schema": "public",
+      "values": [
+        "SUGGESTED",
+        "APPROVED"
+      ]
+    },
     "public.TeamMemberInviteStatus": {
       "name": "TeamMemberInviteStatus",
       "schema": "public",
@@ -3852,14 +4183,6 @@
         "ADMIN",
         "AGENT",
         "COUNCIL"
-      ]
-    },
-    "public.TemplateType": {
-      "name": "TemplateType",
-      "schema": "public",
-      "values": [
-        "PUBLIC",
-        "PRIVATE"
       ]
     },
     "public.UserSecurityAuditLogType": {

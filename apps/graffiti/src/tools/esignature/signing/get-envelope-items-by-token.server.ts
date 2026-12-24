@@ -1,4 +1,5 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import type { TEnvelopeItemsByTokenResponse } from "@graffiti/shared/types/signing/recipient-signing.ts";
 import { and, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
@@ -13,7 +14,7 @@ export const getEnvelopeItemsByToken = async ({
 }: {
   envelopeId: string;
   token: string;
-}) => {
+}): Promise<TEnvelopeItemsByTokenResponse["data"]> => {
   const envelope = await db.query.envelopes.findFirst({
     where: and(
       eq(envelopes.id, envelopeId),

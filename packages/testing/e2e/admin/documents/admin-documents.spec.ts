@@ -34,6 +34,7 @@ test("[ADMIN][DOCUMENTS]: an admin finds a document by title and reads its audit
       recipientName: recipient.name,
       recipientId: recipient.id,
       recipientRole: recipient.role,
+      accessAuth: [],
     },
     name: recipient.name,
     email: recipient.email,

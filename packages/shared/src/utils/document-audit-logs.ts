@@ -18,7 +18,6 @@ import {
   ZDocumentAuditLogSchema,
 } from "../types/document-audit-logs.ts";
 import { ZRecipientAuthOptionsSchema } from "../types/document-auth.ts";
-import { logger } from "./logger.ts";
 
 type CreateDocumentAuditLogDataOptions<T = TDocumentAuditLog["type"]> = {
   envelopeId: string;
@@ -76,16 +75,7 @@ export const createDocumentAuditLogData = <T extends TDocumentAuditLog["type"]>(
  * @param auditLog raw audit log from the database.
  */
 export const parseDocumentAuditLogData = (auditLog: DocumentAuditLog): TDocumentAuditLog => {
-  const data = ZDocumentAuditLogSchema.safeParse(auditLog);
-
-  // Handle any required migrations here.
-  if (!data.success) {
-    // Todo: Alert us.
-    logger.error(data.error);
-    throw new Error("Migration required");
-  }
-
-  return data.data;
+  return ZDocumentAuditLogSchema.parse(auditLog);
 };
 
 type PartialRecipient = Pick<Recipient, "email" | "name" | "role" | "authOptions">;
@@ -240,21 +230,6 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
   const prefix = isCurrentUser ? "You" : user || "";
 
   const description = match(auditLog)
-    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.CONTENT_CREATED }, () => ({
-      anonymous: `A content was added`,
-      you: "You added a content",
-      user: `${user} added a content`,
-    }))
-    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.CONTENT_DELETED }, () => ({
-      anonymous: `A content was removed`,
-      you: "You removed a content",
-      user: `${user} removed a content`,
-    }))
-    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.CONTENT_UPDATED }, () => ({
-      anonymous: `A content was updated`,
-      you: "You updated a content",
-      user: `${user} updated a content`,
-    }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.FIELD_CREATED }, () => ({
       anonymous: `A field was added`,
       you: "You added a field",
@@ -321,11 +296,6 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
       you: "You created the document",
       user: `${user} created the document`,
     }))
-    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_DELETED }, () => ({
-      anonymous: `Document deleted`,
-      you: "You deleted the document",
-      user: `${user} deleted the document`,
-    }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_CANCELLED }, () => ({
       anonymous: `Document cancelled`,
       you: "You cancelled the document",
@@ -346,25 +316,10 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
       you: "You unsigned a field",
       user: `${user} unsigned a field`,
     }))
-    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_PREFILLED }, () => ({
-      anonymous: `Field prefilled by assistant`,
-      you: "You prefilled a field",
-      user: `${user} prefilled a field`,
-    }))
-    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_VISIBILITY_UPDATED }, () => ({
-      anonymous: `Document visibility updated`,
-      you: "You updated the document visibility",
-      user: `${user} updated the document visibility`,
-    }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_GLOBAL_AUTH_ACCESS_UPDATED }, () => ({
       anonymous: `Document access auth updated`,
       you: "You updated the document access auth requirements",
       user: `${user} updated the document access auth requirements`,
-    }))
-    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_GLOBAL_AUTH_ACTION_UPDATED }, () => ({
-      anonymous: `Document signing auth updated`,
-      you: "You updated the document signing auth requirements",
-      user: `${user} updated the document signing auth requirements`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_META_UPDATED }, () => ({
       anonymous: `Document updated`,
@@ -391,11 +346,6 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
       you: "You sent the document",
       user: `${user} sent the document`,
     }))
-    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_MOVED_TO_TEAM }, () => ({
-      anonymous: `Document moved to team`,
-      you: "You moved the document to team",
-      user: `${user} moved the document to team`,
-    }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED }, ({ data }) => {
       const confirmation = match(data.confirmedWith)
         .with("PASSWORD", () => ", confirmed with their password")
@@ -405,61 +355,24 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
 
       const yourConfirmation = confirmation.replace("their", "your");
 
-      return (
-        match(data.recipientRole)
-          .with(RecipientRole.SIGNER, () => ({
-            anonymous: `Recipient signed the document${confirmation}`,
-            you: `You signed the document${yourConfirmation}`,
-            user: `${user} signed the document${confirmation}`,
-          }))
-          // These roles are gone, but what past viewers and approvers did must still read as it did.
-          .with("VIEWER", () => ({
-            anonymous: `Recipient viewed the document${confirmation}`,
-            you: `You viewed the document${yourConfirmation}`,
-            user: `${user} viewed the document${confirmation}`,
-          }))
-          .with("APPROVER", () => ({
-            anonymous: `Recipient approved the document${confirmation}`,
-            you: `You approved the document${yourConfirmation}`,
-            user: `${user} approved the document${confirmation}`,
-          }))
-          .with(RecipientRole.CC, () => ({
-            anonymous: `Recipient CC'd the document`,
-            you: `You CC'd the document`,
-            user: `${user} CC'd the document`,
-          }))
-          .otherwise(() => ({
-            anonymous: `Recipient completed their task${confirmation}`,
-            you: `You completed your task${yourConfirmation}`,
-            user: `${user} completed their task${confirmation}`,
-          }))
-      );
+      return match(data.recipientRole)
+        .with(RecipientRole.SIGNER, () => ({
+          anonymous: `Recipient signed the document${confirmation}`,
+          you: `You signed the document${yourConfirmation}`,
+          user: `${user} signed the document${confirmation}`,
+        }))
+        .with(RecipientRole.CC, () => ({
+          anonymous: `Recipient CC'd the document`,
+          you: `You CC'd the document`,
+          user: `${user} CC'd the document`,
+        }))
+        .exhaustive();
     })
-    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED }, ({ data }) => {
-      if (data.isExternal) {
-        const onBehalfOf = data.onBehalfOfUserName || data.onBehalfOfUserEmail;
-
-        if (onBehalfOf) {
-          return {
-            anonymous: `The document was rejected externally by ${onBehalfOf} on behalf of the recipient`,
-            you: `The document was rejected externally by ${onBehalfOf} on behalf of the recipient`,
-            user: `The document was rejected externally by ${onBehalfOf} on behalf of ${user}`,
-          };
-        }
-
-        return {
-          anonymous: "Recipient rejected the document externally",
-          you: "The document was rejected externally on behalf of the recipient",
-          user: `The document was rejected externally on behalf of ${user}`,
-        };
-      }
-
-      return {
-        anonymous: "Recipient rejected the document",
-        you: "You rejected the document",
-        user: `${user} rejected the document`,
-      };
-    })
+    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED }, () => ({
+      anonymous: "Recipient rejected the document",
+      you: "You rejected the document",
+      user: `${user} rejected the document`,
+    }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_REQUESTED }, () => ({
       anonymous: "Recipient requested a 2FA token for the document",
       you: "You requested a 2FA token for the document",
@@ -493,16 +406,6 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
       anonymous: `Document completed`,
       you: `Document completed`,
       user: `Document completed`,
-    }))
-    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.ENVELOPE_ITEM_CREATED }, ({ data }) => ({
-      anonymous: `Envelope item created`,
-      you: `You created an envelope item with title ${data.envelopeItemTitle}`,
-      user: `${user} created an envelope item with title ${data.envelopeItemTitle}`,
-    }))
-    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.ENVELOPE_ITEM_DELETED }, ({ data }) => ({
-      anonymous: `Envelope item deleted`,
-      you: `You deleted an envelope item with title ${data.envelopeItemTitle}`,
-      user: `${user} deleted an envelope item with title ${data.envelopeItemTitle}`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.ENVELOPE_ITEM_UPDATED }, () => ({
       anonymous: `Envelope item updated`,

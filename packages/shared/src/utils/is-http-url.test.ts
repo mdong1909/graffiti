@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { isHttpUrl, toSafeHref } from "./is-http-url.ts";
+import { isHttpUrl } from "./is-http-url.ts";
 
 describe("isHttpUrl", () => {
   it("accepts http and https URLs", () => {
@@ -27,19 +27,5 @@ describe("isHttpUrl", () => {
     // `new URL` trims leading control chars; ensure a smuggled scheme is rejected.
     expect(isHttpUrl(" javascript:alert(1)")).toBe(false);
     expect(isHttpUrl("java\tscript:alert(1)")).toBe(false);
-  });
-});
-
-describe("toSafeHref", () => {
-  it("returns the URL when it is http(s)", () => {
-    expect(toSafeHref("https://example.com")).toBe("https://example.com");
-  });
-
-  it("returns undefined for dangerous or empty values", () => {
-    expect(toSafeHref("javascript:alert(1)")).toBeUndefined();
-    expect(toSafeHref("data:text/html,x")).toBeUndefined();
-    expect(toSafeHref("")).toBeUndefined();
-    expect(toSafeHref(null)).toBeUndefined();
-    expect(toSafeHref(undefined)).toBeUndefined();
   });
 });

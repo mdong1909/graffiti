@@ -39,7 +39,7 @@ export const renderCheckboxFieldElement = (
 
   const { fieldWidth, fieldHeight } = calculateFieldPosition(field, pageWidth, pageHeight);
 
-  const checkboxMeta = getFieldMetaForType(field.fieldMeta, "checkbox") ?? null;
+  const checkboxMeta = getFieldMetaForType(field.fieldMeta, ["checkbox"]) ?? null;
   const checkboxValues = checkboxMeta?.values || [];
 
   const isFirstRender = !pageLayer.findOne(`#${field.renderId}`);

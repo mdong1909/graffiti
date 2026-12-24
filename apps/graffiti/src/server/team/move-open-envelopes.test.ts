@@ -1,9 +1,6 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../db/client";
@@ -23,7 +20,6 @@ import {
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedTestEmail, seedUser } from "../../../db/seed/users";
 import { assertFound } from "../../../db/seed/utils";
-import { restoreEnvelopeTypes } from "../../../db/testing/restore-envelope-types";
 import { createTestDb } from "../../../db/testing/test-db";
 import { completeSigning } from "../../tools/esignature/testing/editor-document.server";
 import { callFateAs, refusalCodeOf } from "../fate/call-fate-as";
@@ -219,50 +215,5 @@ describe("moveOpenEnvelopes", () => {
         where: eq(recipients.id, signers[0].id),
       }),
     ).toMatchObject({ signingStatus: "SIGNED" });
-  });
-});
-
-describe("the migration for documents that were already stuck", () => {
-  it("moves them by the same rule, and leaves the rest alone", async () => {
-    const stuck = await seedLeaver();
-    const active = await seedLeaver();
-    const alone = await seedLeaver();
-
-    await ban(stuck.leaver.id);
-    await ban(alone.leaver.id);
-    await ban(alone.owner.id);
-
-    // The migration ran while these columns were still there.
-    await restoreEnvelopeTypes();
-    await db.execute(sql`ALTER TABLE "DocumentMeta" ADD COLUMN "emailReplyTo" text`);
-
-    await db.execute(
-      sql.raw(
-        await readFile(
-          path.join(
-            import.meta.dirname,
-            "../../../db/migrations/20261222205446_move_open_documents_from_people_who_left.sql",
-          ),
-          "utf8",
-        ),
-      ),
-    );
-
-    expect(await findEnvelope(stuck.pending.id)).toMatchObject({
-      userId: stuck.owner.id,
-    });
-    expect((await findEnvelope(stuck.draft.id)).userId).toBe(stuck.owner.id);
-    expect((await findEnvelope(stuck.completed.id)).userId).toBe(stuck.leaver.id);
-    expect(await findSenderChanges(stuck.pending.id)).toMatchObject([
-      {
-        data: {
-          previousSenderName: "Former Agent",
-          previousSenderEmail: stuck.leaver.email,
-          senderEmail: stuck.owner.email,
-        },
-      },
-    ]);
-    expect((await findEnvelope(active.pending.id)).userId).toBe(active.leaver.id);
-    expect((await findEnvelope(alone.pending.id)).userId).toBe(alone.leaver.id);
   });
 });

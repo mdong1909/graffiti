@@ -17,16 +17,3 @@ export const isHttpUrl = (value: string) => {
     return false;
   }
 };
-
-/**
- * Returns the value to use for a link `href` only when it is an http(s) URL,
- * otherwise `undefined`. Use this when rendering user-supplied URLs as anchors,
- * including for older rows stored before URL validation was in place.
- */
-export const toSafeHref = (value: string | null | undefined): string | undefined => {
-  if (!value || !isHttpUrl(value)) {
-    return undefined;
-  }
-
-  return value;
-};

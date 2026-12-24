@@ -11,8 +11,8 @@ type AssertCompatibleRecipientGroupingOptions = {
 
   /**
    * Recipients this request leaves untouched. A request may not join their
-   * steps, but they are never validated against each other: legacy duplicates
-   * are sequenced strictly at runtime instead.
+   * steps, but they are never validated against each other: duplicates are
+   * sequenced strictly at runtime instead.
    */
   existingRecipients?: Array<GroupableRecipient>;
 };

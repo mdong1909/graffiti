@@ -36,9 +36,6 @@ export const groupCertificateAuditLogs = (auditLogs: ReadonlyArray<TDocumentAudi
     [DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT]: auditLogs.filter(
       (log) => log.type === DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT,
     ),
-    [DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED]: auditLogs.filter(
-      (log) => log.type === DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED,
-    ),
     [DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT]: auditLogs
       .filter((log) => log.type === DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT)
       .filter((log) => log.data.emailType !== DOCUMENT_EMAIL_TYPE.DOCUMENT_COMPLETED),

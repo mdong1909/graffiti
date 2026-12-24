@@ -291,19 +291,19 @@ export const EnvelopeEditorFieldsPage = () => {
                     )
                     .with(FieldType.CHECKBOX, () => (
                       <EditorFieldCheckboxForm
-                        value={getFieldMetaForType(selectedField.fieldMeta, "checkbox")}
+                        value={getFieldMetaForType(selectedField.fieldMeta, ["checkbox"])}
                         onValueChange={(value) => updateSelectedFieldMeta(value)}
                       />
                     ))
                     .with(FieldType.INITIALS, () => (
                       <EditorFieldInitialsForm
-                        value={getFieldMetaForType(selectedField.fieldMeta, "initials")}
+                        value={getFieldMetaForType(selectedField.fieldMeta, ["initials"])}
                         onValueChange={(value) => updateSelectedFieldMeta(value)}
                       />
                     ))
                     .with(FieldType.TEXT, () => (
                       <EditorFieldTextForm
-                        value={getFieldMetaForType(selectedField.fieldMeta, "text")}
+                        value={getFieldMetaForType(selectedField.fieldMeta, ["text"])}
                         onValueChange={(value) => updateSelectedFieldMeta(value)}
                       />
                     ))
