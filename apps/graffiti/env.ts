@@ -10,6 +10,9 @@ export default defineEnv({
   EMAIL_FROM: string().optional(),
   // Void's sign-in secret; set on the first deploy. Local dev needs none.
   BETTER_AUTH_SECRET: string().optional(),
+  // Lets whoever holds it create the estate and its first admin at `/setup`: a random value of at least 16
+  // characters. It does nothing once there is an estate, so delete it then.
+  SETUP_KEY: string().optional(),
   // Dev and E2E only: requests that send it in `x-auth-trusted-key` skip the auth rate limits and may write the
   // seeded files, which the dev server does as it starts. A build ignores it.
   AUTH_TRUSTED_KEY: string().optional(),

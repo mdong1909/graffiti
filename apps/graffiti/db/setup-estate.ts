@@ -7,7 +7,7 @@ import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { z } from "zod";
 
 import { closeNodeDb } from "./client";
-import { setUpEstate } from "./estate";
+import { DEFAULT_ESTATE_URL, setUpEstate } from "./estate";
 
 const USAGE = `Creates this installation's estate and its first admin.
 
@@ -41,7 +41,7 @@ const run = async () => {
       },
       url: {
         type: "string",
-        default: "estate",
+        default: DEFAULT_ESTATE_URL,
       },
       "admin-name": {
         type: "string",

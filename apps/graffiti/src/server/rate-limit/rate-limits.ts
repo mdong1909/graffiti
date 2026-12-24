@@ -19,6 +19,14 @@ export const teamInviteTokenRateLimit = createRateLimit({
   window: "15m",
 });
 
+// The setup key is all that stands between a stranger and a new installation's first admin account.
+export const setupKeyRateLimit = createRateLimit({
+  action: "estate.setup-key",
+  failClosed: true,
+  max: 10,
+  window: "15m",
+});
+
 // The signing token is the recipient's only credential. Signing posts once per field, so a recipient filling a long
 // document keeps the room tRPC gave them.
 export const signTokenRateLimit = createRateLimit({

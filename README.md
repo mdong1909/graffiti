@@ -91,13 +91,20 @@ Graffiti is a document signing app: upload a PDF, place fields, send it to recip
 
 ## Setting up an estate
 
-An installation serves one estate, and people join it by invitation only. This creates the estate and its first admin in the database `DATABASE_URL` names (from the shell, or else `apps/graffiti/.env`), after its migrations have run. A database made by `pnpm run db:seed` already has both.
+An installation serves one estate, and people join it by invitation only. Until there is one, `/signin` leads to `/setup`, which creates the estate and its first admin and signs them in. A database made by `pnpm run db:seed` already has both.
+
+1. Make a setup key with `openssl rand -hex 32`. It keeps a stranger from claiming a new installation first.
+2. Set it as `SETUP_KEY`: in `apps/graffiti/.env` locally, or with `void secret put SETUP_KEY` in `apps/graffiti` for the deployed app.
+3. Open `/setup`, enter the key and fill in the form.
+4. Delete the key (`void secret delete SETUP_KEY`). It does nothing once there is an estate.
+
+To do it from a terminal instead, run this after the migrations, against the database `DATABASE_URL` names (from the shell, or else `apps/graffiti/.env`):
 
 ```sh
 pnpm run setup:estate --name "Harbour View" --admin-name "Ada Tan" --admin-email ada@example.com
 ```
 
-The admin then asks for a link at `/forgot-password` to choose a password, and invites everyone else from the members page. Running the command again changes nothing. It fails if the estate that exists has another name or owner.
+That admin has no password yet and asks for a link at `/forgot-password` to choose one. Running the command again changes nothing. It fails if the estate that exists has another name or owner.
 
 ## Deployment
 

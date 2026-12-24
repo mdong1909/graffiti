@@ -24,8 +24,12 @@ export const postAppRoute = async (
 
   throw (
     AppError.parseFromJSON(json) ??
-    new AppError(AppErrorCode.UNKNOWN_ERROR, {
-      statusCode: response.status,
-    })
+    // The rate limiter answers before the route does, without an `AppError`.
+    new AppError(
+      response.status === 429 ? AppErrorCode.TOO_MANY_REQUESTS : AppErrorCode.UNKNOWN_ERROR,
+      {
+        statusCode: response.status,
+      },
+    )
   );
 };

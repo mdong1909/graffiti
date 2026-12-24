@@ -5,7 +5,7 @@ import { asc, eq, sql } from "drizzle-orm";
 
 import type { Tx } from "./client";
 import { db } from "./client";
-import { teamGlobalSettings, teamMembers, teams, users, workAreas } from "./schema/index";
+import { accounts, teamGlobalSettings, teamMembers, teams, users, workAreas } from "./schema/index";
 
 // The migration that added `WorkArea` gave these to the estates there were then.
 const STARTING_WORK_AREAS = [
@@ -69,6 +69,20 @@ export const insertTeam = async (tx: Tx, { ownerUserId, name, url }: InsertTeamO
   return team;
 };
 
+/** The estate's short name when nobody picks one. No address shows it. */
+export const DEFAULT_ESTATE_URL = "estate";
+
+export const hasEstate = async () => {
+  const [estate] = await db
+    .select({
+      id: teams.id,
+    })
+    .from(teams)
+    .limit(1);
+
+  return estate !== undefined;
+};
+
 // Any fixed number works, as long as nothing else takes the same advisory lock.
 const SETUP_LOCK_ID = 7_283_001;
 
@@ -78,14 +92,17 @@ export type SetUpEstateOptions = {
   admin: {
     name: string;
     email: string;
+
+    /**
+     * Without one, the admin chooses a password from the "forgot password" link.
+     */
+    passwordHash?: string;
   };
 };
 
 /**
  * Creates the installation's estate and its first admin, who owns it. An installation has one estate, so when
  * there is one already this changes nothing and returns it with `isCreated: false`.
- *
- * The admin gets no password here. They choose one from the "forgot password" link.
  */
 export const setUpEstate = async ({ name, url, admin }: SetUpEstateOptions) => {
   return await db.transaction(async (tx) => {
@@ -121,6 +138,17 @@ export const setUpEstate = async ({ name, url, admin }: SetUpEstateOptions) => {
         updatedAt: now,
       })
       .returning();
+
+    if (admin.passwordHash) {
+      await tx.insert(accounts).values({
+        accountId: String(owner.id),
+        providerId: "credential",
+        userId: owner.id,
+        password: admin.passwordHash,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
 
     const estate = await insertTeam(tx, {
       ownerUserId: owner.id,

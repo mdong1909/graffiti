@@ -1,6 +1,4 @@
-import { createHash, timingSafeEqual } from "node:crypto";
-
-const digest = (value: string) => createHash("sha256").update(value).digest();
+import { isSameSecret } from "./is-same-secret";
 
 /**
  * Whether the request carries `AUTH_TRUSTED_KEY`, which lets E2E tests skip limits and write seed files. Vite turns
@@ -17,6 +15,5 @@ export const hasTrustedKey = (headers: Headers, trustedKey: string | undefined):
     return false;
   }
 
-  // Hashed first, because the comparison needs both sides to have one length.
-  return timingSafeEqual(digest(sentKey), digest(trustedKey));
+  return isSameSecret(sentKey, trustedKey);
 };

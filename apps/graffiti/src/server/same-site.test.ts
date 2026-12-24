@@ -20,6 +20,7 @@ describe("isAllowedSameSite", () => {
       "/api/files/upload",
       "/api/csc/oauth/callback",
       "/api/invite/token/accept",
+      "/api/setup",
       "/api/sign/token/field",
     ]) {
       expect(check(path, "https://evil.example.net")).toBe(false);

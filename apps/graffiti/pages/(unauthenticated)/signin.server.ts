@@ -1,3 +1,4 @@
+import { hasEstate } from "@db/estate";
 import {
   isGoogleSsoEnabled,
   isMicrosoftSsoEnabled,
@@ -16,13 +17,18 @@ export type Props = InferProps<typeof loader>;
 
 export const head = defineHead(() => ({ title: "Sign In" }));
 
-export const loader = defineHandler((c) => {
+export const loader = defineHandler(async (c) => {
   const rawReturnTo = c.req.query("returnTo");
 
   const returnTo = isValidReturnTo(rawReturnTo) ? normalizeReturnTo(rawReturnTo) : undefined;
 
   if (getOptionalSessionState()) {
     return c.redirect(toHref(returnTo || "/"));
+  }
+
+  // Nobody can sign in before there is an estate.
+  if (!(await hasEstate())) {
+    return c.redirect("/setup");
   }
 
   return {

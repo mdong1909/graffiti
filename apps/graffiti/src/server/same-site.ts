@@ -9,6 +9,7 @@ const GUARDED_PREFIXES = [
   "/api/files",
   "/api/csc",
   "/api/invite",
+  "/api/setup",
   "/api/sign",
 ];
 
