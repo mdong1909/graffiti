@@ -16,6 +16,8 @@ export type Permission =
   | "files.tag"
   /** Confirm a contract's dates, mark it ended, and approve suggested areas and vendors. */
   | "files.manage"
+  /** Read what happened across the estate. Each tool's events also need the permission that shows the tool. */
+  | "feed.view"
   /** See the estate and who belongs to it. */
   | "estate.view"
   /** Change the estate's name, picture, email and settings. */
@@ -35,6 +37,7 @@ const ROLE_PERMISSIONS = {
     "files.upload",
     "files.tag",
     "files.manage",
+    "feed.view",
     "estate.view",
     "estate.manage",
     "estate.analytics",
@@ -48,6 +51,7 @@ const ROLE_PERMISSIONS = {
     "files.upload",
     "files.tag",
     "files.manage",
+    "feed.view",
     "estate.view",
   ],
   [TeamMemberRole.COUNCIL]: [
@@ -55,6 +59,7 @@ const ROLE_PERMISSIONS = {
     "files.view",
     "files.upload",
     "files.tag",
+    "feed.view",
     "estate.view",
   ],
 } satisfies Record<TeamMemberRole, Array<Permission>>;

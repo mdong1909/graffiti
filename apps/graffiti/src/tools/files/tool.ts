@@ -1,10 +1,11 @@
 import { FolderIcon } from "@phosphor-icons/react";
 
 import { defineTool } from "../define";
+import { FILES_PATH } from "./paths";
 
 export default defineTool({
   name: "Files",
-  href: "/files",
+  href: FILES_PATH,
   icon: FolderIcon,
   color: "orange",
   description: "The estate’s files and contracts.",

@@ -13,6 +13,7 @@ import {
   fileVersions,
   vendors,
 } from "../../../db/schema/index";
+import { recordEvent } from "../../server/events/record-event";
 import { putFileServerSide } from "../../server/upload/put-file";
 import { requireFilesTeam } from "./require-files-team.server";
 
@@ -76,13 +77,15 @@ export const insertUploadedFile = async (
     storageKey,
   }: StoredUpload & { teamId: number; uploadedById: number },
 ) => {
+  const title = toFileName(name);
+
   const [{ id }] = await tx
     .insert(files)
     .values({
       teamId,
       uploadedById,
       contentType: PDF_TYPE,
-      name: toFileName(name),
+      name: title,
     })
     .returning({
       id: files.id,
@@ -90,11 +93,50 @@ export const insertUploadedFile = async (
 
   await addUploadedVersion(tx, id, storageKey);
 
+  await recordEvent(tx, {
+    kind: "files.uploaded",
+    teamId,
+    actor: {
+      userId: uploadedById,
+    },
+    thingId: id,
+    data: {
+      title,
+    },
+  });
+
   return id;
 };
 
 /** Puts a newer upload in place of a file's last one, which is kept. */
-export const addUploadedVersion = async (tx: Tx, fileId: string, storageKey: string) => {
+export const replaceUploadedFile = async (
+  tx: Tx,
+  { fileId, storageKey, userId }: { fileId: string; storageKey: string; userId: number },
+) => {
+  await addUploadedVersion(tx, fileId, storageKey);
+
+  const [file] = await tx
+    .select({
+      teamId: files.teamId,
+      name: files.name,
+    })
+    .from(files)
+    .where(eq(files.id, fileId));
+
+  await recordEvent(tx, {
+    kind: "files.replaced",
+    teamId: file.teamId,
+    actor: {
+      userId,
+    },
+    thingId: fileId,
+    data: {
+      title: file.name,
+    },
+  });
+};
+
+const addUploadedVersion = async (tx: Tx, fileId: string, storageKey: string) => {
   await tx.insert(fileVersions).values({
     fileId,
     kind: FileVersionKind.UPLOADED,

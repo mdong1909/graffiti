@@ -32,6 +32,9 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   File: "files.view",
   FilesPage: "files.view",
 
+  FeedEvent: "feed.view",
+  FeedPage: "feed.view",
+
   Team: "estate.view",
   TeamMember: "estate.view",
   TeamMembersPage: "estate.view",

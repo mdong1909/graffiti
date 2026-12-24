@@ -17,6 +17,7 @@ import { documentAuditLogs, envelopes, recipients } from "../../../../db/schema/
 //
 // Code changes in one should probably be mirrored to the other, particularly in
 // relation to the jobs triggered after a rejection.
+import { recordEvent } from "../../../server/events/record-event";
 import { jobs } from "../../../server/jobs/client";
 import { assertSenderNotDisabled } from "../../../server/user/assert-user-not-disabled";
 import { unsafeBuildEnvelopeIdCondition } from "../documents/get-envelope-by-id.server";
@@ -149,6 +150,21 @@ export async function rejectDocumentWithToken({
         requestMetadata,
       }),
     );
+
+    await recordEvent(tx, {
+      kind: "esignature.refused",
+      teamId: envelope.teamId,
+      actor: {
+        userId,
+        name: lockedRecipient.name,
+        email: lockedRecipient.email,
+      },
+      thingId: envelope.id,
+      data: {
+        title: envelope.title,
+        reason,
+      },
+    });
 
     return updatedRecipient;
   });

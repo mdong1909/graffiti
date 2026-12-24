@@ -1,0 +1,14 @@
+@layer app {
+  .list {
+    /* The lines have no inset of their own, so neither do the days over them. */
+    --day-divider-inset: 0;
+
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    padding-block: 6px;
+  }
+}

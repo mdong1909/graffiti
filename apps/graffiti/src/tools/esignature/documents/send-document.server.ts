@@ -44,6 +44,7 @@ import {
   users,
 } from "../../../../db/schema/index";
 import type { DocumentData } from "../../../../db/types";
+import { recordEvent } from "../../../server/events/record-event";
 import { jobs } from "../../../server/jobs/client";
 import { putNormalizedPdfFileServerSide } from "../../../server/upload/put-file";
 import { assertUserNotDisabled } from "../../../server/user/assert-user-not-disabled";
@@ -346,6 +347,20 @@ export const sendDocument = async ({
         message: "Document not found",
       });
     }
+
+    await recordEvent(tx, {
+      kind: "esignature.sent",
+      teamId: sentEnvelope.teamId,
+      actor: {
+        userId,
+      },
+      thingId: sentEnvelope.id,
+      data: {
+        title: sentEnvelope.title,
+        signerCount: sentEnvelope.recipients.filter(({ role }) => role === RecipientRole.SIGNER)
+          .length,
+      },
+    });
 
     return sentEnvelope;
   });

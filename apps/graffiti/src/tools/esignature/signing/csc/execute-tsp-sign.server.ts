@@ -36,6 +36,7 @@ import {
   fields,
   recipients,
 } from "../../../../../db/schema/index";
+import { recordEvent } from "../../../../server/events/record-event";
 import { jobs } from "../../../../server/jobs/client";
 import { putPdfFileServerSide } from "../../../../server/upload/put-file";
 import { lockEnvelope } from "../../documents/lock-envelope.server";
@@ -503,6 +504,20 @@ export const executeTspSign = async (
         },
       }),
     );
+
+    await recordEvent(tx, {
+      kind: "esignature.signed",
+      teamId: envelope.teamId,
+      actor: {
+        userId,
+        name: recipient.name,
+        email: recipient.email,
+      },
+      thingId: envelope.id,
+      data: {
+        title: envelope.title,
+      },
+    });
   });
 
   // Post-tx side effects (emails, next-signer advancement, seal

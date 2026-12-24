@@ -12,6 +12,7 @@ import { FolderIcon, MagnifyingGlassIcon, TrashIcon } from "@phosphor-icons/reac
 import { useState } from "react";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
+import { useSearchParams } from "../../client/url/use-search-params";
 import { DeleteFileDialog } from "./delete-file-dialog";
 import { EditFileDialog } from "./edit-file-dialog";
 import { EndContractDialog } from "./end-contract-dialog";
@@ -19,6 +20,7 @@ import { COLUMNS, getSortBy, PHONE_COLUMNS } from "./file-columns";
 import { FilePanel } from "./file-panel";
 import { FailedUploads, FileUploadButton, useEstateFileUploads } from "./file-upload";
 import { matchesWords } from "./matches-words";
+import { OPEN_FILE_PARAM } from "./paths";
 import { TrashDialog } from "./trash-dialog";
 import type { FileRow } from "./views";
 
@@ -44,7 +46,9 @@ export const FilesList = ({ files: all, areas, onUploaded }: FilesListProps) => 
 
   const [words, setWords] = useState("");
   const [sort, setSort] = useState<TableSort>({ key: "addedOn", isDescending: true });
-  const [openId, setOpenId] = useState<string | null>(null);
+  // A link to one file opens it, as the feed's do.
+  const [searchParams] = useSearchParams();
+  const [openId, setOpenId] = useState(() => searchParams.get(OPEN_FILE_PARAM));
   const [dialog, setDialog] = useState<"edit" | "end" | "delete" | null>(null);
   const [isTrashOpen, setIsTrashOpen] = useState(false);
 

@@ -15,6 +15,10 @@ describe("getRolesWithPermission", () => {
     expect(getRolesWithPermission("files.manage")).toEqual(["ADMIN", "AGENT"]);
   });
 
+  it("lets every role read the feed", () => {
+    expect(getRolesWithPermission("feed.view")).toEqual(["ADMIN", "AGENT", "COUNCIL"]);
+  });
+
   it("keeps people, settings, analytics and the admin pages to admins", () => {
     expect(getRolesWithPermission("people.manage")).toEqual(["ADMIN"]);
     expect(getRolesWithPermission("estate.manage")).toEqual(["ADMIN"]);

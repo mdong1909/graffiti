@@ -8,6 +8,7 @@ import { eq } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { documentAuditLogs, envelopes } from "../../../../db/schema/index";
+import { recordEvent } from "../../../server/events/record-event";
 import { jobs } from "../../../server/jobs/client";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
 import { lockEnvelope } from "./lock-envelope.server";
@@ -72,6 +73,19 @@ export const cancelDocument = async ({
         },
       }),
     );
+
+    await recordEvent(tx, {
+      kind: "esignature.cancelled",
+      teamId: updated.teamId,
+      actor: {
+        userId,
+      },
+      thingId: updated.id,
+      data: {
+        title: updated.title,
+        reason: reason?.trim() || null,
+      },
+    });
 
     return updated;
   });

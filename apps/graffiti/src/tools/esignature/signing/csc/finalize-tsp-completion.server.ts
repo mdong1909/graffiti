@@ -18,7 +18,9 @@ import { db } from "../../../../../db/client";
 import { documentAuditLogs, documentDatas, envelopes } from "../../../../../db/schema/index";
 import type { DocumentData } from "../../../../../db/types";
 import { putPdfFileServerSide } from "../../../../server/upload/put-file";
+import { lockEnvelope } from "../../documents/lock-envelope.server";
 import { addSignedFile } from "../../pdf/add-signed-file.server";
+import { recordCompleted } from "../../pdf/record-completed.server";
 
 /**
  * TSP envelope finalisation step run from the `seal-document` job.
@@ -89,6 +91,8 @@ export const finalizeTspEnvelopeCompletion = async (
   const completedAt = new Date();
 
   await db.transaction(async (tx) => {
+    const { status: previousStatus } = await lockEnvelope(tx, envelope.id);
+
     await tx
       .update(documentDatas)
       .set({ data: uploaded.data })
@@ -112,6 +116,11 @@ export const finalizeTspEnvelopeCompletion = async (
         contentPageCount: pdfDoc.getPageCount(),
       },
       signedAt: completedAt,
+    });
+
+    await recordCompleted(tx, {
+      envelopeId: envelope.id,
+      previousStatus,
     });
   });
 };

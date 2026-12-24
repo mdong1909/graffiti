@@ -13,7 +13,7 @@ import { db } from "../../../../db/client";
 import type { Tx } from "../../../../db/client";
 import { documentAuditLogs, envelopeItems, fields } from "../../../../db/schema/index";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
-import { addUploadedVersion, deleteUnusedObjects, storeUpload } from "../../files/add-file.server";
+import { deleteUnusedObjects, replaceUploadedFile, storeUpload } from "../../files/add-file.server";
 import { lockDraftEnvelope } from "./lock-draft-envelope.server";
 import { discardWorkingCopies } from "./working-copies.server";
 
@@ -112,7 +112,11 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
       });
     }
 
-    await addUploadedVersion(tx, updatedItem.fileId, upload.storageKey);
+    await replaceUploadedFile(tx, {
+      fileId: updatedItem.fileId,
+      storageKey: upload.storageKey,
+      userId: user.id,
+    });
 
     // Todo: Audit log if we're updating the title.
 

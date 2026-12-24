@@ -59,6 +59,12 @@ type FateOperation =
       name: string;
       input: unknown;
       select: Array<string>;
+    }
+  | {
+      kind: "byId";
+      type: string;
+      ids: Array<string>;
+      select: Array<string>;
     };
 
 /**

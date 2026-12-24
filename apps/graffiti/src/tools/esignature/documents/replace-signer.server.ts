@@ -21,6 +21,7 @@ import { eq } from "drizzle-orm";
 import { db } from "../../../../db/client";
 import type { Tx } from "../../../../db/client";
 import { documentAuditLogs, envelopes, users } from "../../../../db/schema/index";
+import { recordEvent } from "../../../server/events/record-event";
 import { jobs } from "../../../server/jobs/client";
 import { handOverRecipient } from "../signing/hand-over-recipient.server";
 import { findSigner } from "../signing/signer-account.server";
@@ -154,6 +155,20 @@ export const replaceSigner = async ({
         },
       }),
     );
+
+    await recordEvent(tx, {
+      kind: "esignature.signerReplaced",
+      teamId: envelope.teamId,
+      actor: {
+        userId,
+      },
+      thingId: envelope.id,
+      data: {
+        title: envelope.title,
+        from: recipient.name || recipient.email,
+        to: newRecipient.name || newRecipient.email,
+      },
+    });
 
     const currentRecipients = [...otherRecipients, newRecipient];
     const sequencing = { strictlySequential: isTspEnvelope(envelope) };

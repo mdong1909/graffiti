@@ -3,7 +3,8 @@ import { and, asc, desc, eq, gt, inArray, isNull, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import { db } from "../../../db/client";
-import { fileVersions, files, teams, users, vendors, workAreas } from "../../../db/schema/index";
+import { fileVersions, files, users, vendors, workAreas } from "../../../db/schema/index";
+import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
 import { findFileEnvelopes } from "../esignature/documents/find-file-envelopes.server";
 import { getDay, getFileStatus } from "./file-status";
 import { getTrashCutoff, getTrashEnd } from "./trash";
@@ -107,25 +108,6 @@ export const findAreaNames = async (teamId: number) => {
     .orderBy(asc(workAreas.name));
 
   return areas.map(({ name }) => name);
-};
-
-/** The one the estate's settings give its documents, or UTC when they leave it to each signer. */
-const getEstateTimeZone = async (teamId: number) => {
-  const team = await db.query.teams.findFirst({
-    where: eq(teams.id, teamId),
-    columns: {
-      id: true,
-    },
-    with: {
-      teamGlobalSettings: {
-        columns: {
-          documentTimezone: true,
-        },
-      },
-    },
-  });
-
-  return team?.teamGlobalSettings.documentTimezone ?? "UTC";
 };
 
 /** The version of each file that people see: its newest signed one, else its newest upload. */

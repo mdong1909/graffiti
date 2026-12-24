@@ -4,6 +4,7 @@ import { and, asc, eq, gt, inArray, isNull, lte } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { files, fileVersions } from "../../../db/schema/index";
+import { recordEvent } from "../../server/events/record-event";
 import { hasActivePermission } from "../../server/team/get-active-team";
 import {
   findDraftOfFile,
@@ -59,7 +60,7 @@ export const trashFile = async (userId: number, id: string) => {
       })
       .where(and(eq(files.id, id), eq(files.teamId, teamId), isNull(files.deletedAt), isTheirs))
       .returning({
-        id: files.id,
+        name: files.name,
       });
 
     if (!deleted) {
@@ -67,6 +68,18 @@ export const trashFile = async (userId: number, id: string) => {
         message: "Not authorized to delete this file.",
       });
     }
+
+    await recordEvent(tx, {
+      kind: "files.trashed",
+      teamId,
+      actor: {
+        userId,
+      },
+      thingId: id,
+      data: {
+        title: deleted.name,
+      },
+    });
 
     return documentDataId;
   });
@@ -84,20 +97,41 @@ export const trashFile = async (userId: number, id: string) => {
 export const restoreFile = async (userId: number, id: string) => {
   const { teamId, isTheirs } = await findTrashScope(userId);
 
-  await db
-    .update(files)
-    .set({
-      deletedAt: null,
-      deletedById: null,
-    })
-    .where(
-      and(
-        eq(files.id, id),
-        eq(files.teamId, teamId),
-        gt(files.deletedAt, getTrashCutoff(new Date())),
-        isTheirs,
-      ),
-    );
+  await db.transaction(async (tx) => {
+    const [restored] = await tx
+      .update(files)
+      .set({
+        deletedAt: null,
+        deletedById: null,
+      })
+      .where(
+        and(
+          eq(files.id, id),
+          eq(files.teamId, teamId),
+          gt(files.deletedAt, getTrashCutoff(new Date())),
+          isTheirs,
+        ),
+      )
+      .returning({
+        name: files.name,
+      });
+
+    if (!restored) {
+      return;
+    }
+
+    await recordEvent(tx, {
+      kind: "files.restored",
+      teamId,
+      actor: {
+        userId,
+      },
+      thingId: id,
+      data: {
+        title: restored.name,
+      },
+    });
+  });
 };
 
 /** Which files someone may delete and put back: every one of the estate's, or the ones they uploaded. */

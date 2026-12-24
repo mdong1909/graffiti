@@ -64,7 +64,7 @@ const signInOnPage = async (page: Page, email: string) => {
 
 test("[ACCESS]: each role that opens a page directly gets it, or is sent where it may go", async () => {
   const { team, path } = await seedEstateDocument();
-  const readPages = ["/esignature", path, `${path}/logs`, "/files"];
+  const readPages = ["/esignature", path, `${path}/logs`, "/files", "/feed"];
   const editor = `${path}/edit`;
 
   const openAs = async (role: TeamMemberRole) => {
@@ -132,6 +132,7 @@ test("[ACCESS]: a person whose membership ended, or was removed, gets their acco
       `${path}/edit`,
       `${path}/logs`,
       "/files",
+      "/feed",
       ...TEAM_SETTINGS,
       ...ADMIN_PAGES,
     ];
@@ -152,7 +153,7 @@ test("[ACCESS]: a member of another team sees none of this team's documents", as
   const { user: outsider, team: outsiderTeam } = await seedUser();
   const api = await apiSignInAs(outsider, outsiderTeam);
 
-  for (const page of ["/esignature", path, `${path}/edit`, `${path}/logs`]) {
+  for (const page of ["/esignature", path, `${path}/edit`, `${path}/logs`, "/feed"]) {
     expect(await (await api.get(page)).text(), page).not.toContain(TITLE);
   }
 });

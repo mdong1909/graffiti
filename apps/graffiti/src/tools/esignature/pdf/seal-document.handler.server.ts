@@ -31,10 +31,12 @@ import {
 import { createDocumentData } from "../../../server/document-data/create-document-data";
 import { getTeamSettings } from "../../../server/team/get-team-settings";
 import { putFileServerSide } from "../../../server/upload/put-file";
+import { lockEnvelope } from "../documents/lock-envelope.server";
 import { finalizeTspEnvelopeCompletion } from "../signing/csc/finalize-tsp-completion.server";
 import { addSignedFile } from "./add-signed-file.server";
 import { generateCertificatePdf } from "./generate-certificate-pdf.server";
 import { insertPageOverlays } from "./insert-page-overlay.server";
+import { recordCompleted } from "./record-completed.server";
 import type { TSealDocumentJobDefinition } from "./seal-document.server";
 
 type SealEnvelope = NonNullable<Awaited<ReturnType<typeof loadSealEnvelope>>>;
@@ -182,6 +184,8 @@ export const run = async ({
       const completedAt = new Date();
 
       await db.transaction(async (tx) => {
+        const { status: previousStatus } = await lockEnvelope(tx, envelopeId);
+
         await tx
           .update(envelopeItems)
           .set({
@@ -216,6 +220,11 @@ export const run = async ({
               contentPageCount,
             },
             signedAt: completedAt,
+          });
+
+          await recordCompleted(tx, {
+            envelopeId,
+            previousStatus,
           });
         }
       });

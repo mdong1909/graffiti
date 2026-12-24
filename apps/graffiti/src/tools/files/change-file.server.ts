@@ -5,6 +5,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
 import { files, workAreas } from "../../../db/schema/index";
+import { recordEvent } from "../../server/events/record-event";
 import { findOrCreateVendor } from "./add-file.server";
 import { requireFilesTeam } from "./require-files-team.server";
 import type { ConfirmFileDatesInput, UpdateFileInput } from "./schema";
@@ -72,13 +73,34 @@ export const confirmFileDates = async (userId: number, { id, dates }: ConfirmFil
 export const endFile = async (userId: number, id: string) => {
   const teamId = await requireFilesTeam(userId, "files.manage");
 
-  await db
-    .update(files)
-    .set({
-      endedAt: new Date(),
-      endedById: userId,
-    })
-    .where(and(isTeamDocument(teamId, id), isNull(files.endedAt)));
+  await db.transaction(async (tx) => {
+    const [ended] = await tx
+      .update(files)
+      .set({
+        endedAt: new Date(),
+        endedById: userId,
+      })
+      .where(and(isTeamDocument(teamId, id), isNull(files.endedAt)))
+      .returning({
+        name: files.name,
+      });
+
+    if (!ended) {
+      return;
+    }
+
+    await recordEvent(tx, {
+      kind: "files.ended",
+      teamId,
+      actor: {
+        userId,
+      },
+      thingId: id,
+      data: {
+        title: ended.name,
+      },
+    });
+  });
 };
 
 const confirmedDates = (userId: number, dates: ConfirmFileDatesInput["dates"]) => ({

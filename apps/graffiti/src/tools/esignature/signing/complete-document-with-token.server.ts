@@ -33,6 +33,7 @@ import {
   fields as fieldsTable,
   recipients,
 } from "../../../../db/schema/index";
+import { recordEvent } from "../../../server/events/record-event";
 import { jobs } from "../../../server/jobs/client";
 import { assertSenderNotDisabled } from "../../../server/user/assert-user-not-disabled";
 import { unsafeBuildEnvelopeIdCondition } from "../documents/get-envelope-by-id.server";
@@ -323,6 +324,20 @@ export const completeDocumentWithToken = async ({
         },
       }),
     );
+
+    await recordEvent(tx, {
+      kind: "esignature.signed",
+      teamId: envelope.teamId,
+      actor: {
+        userId,
+        name: recipientName,
+        email: recipientEmail,
+      },
+      thingId: envelope.id,
+      data: {
+        title: envelope.title,
+      },
+    });
   });
 
   await jobs.triggerJob({

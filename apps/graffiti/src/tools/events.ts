@@ -1,0 +1,40 @@
+import type { z } from "zod";
+
+import { esignatureEvents } from "./esignature/events";
+import { filesEvents } from "./files/events";
+
+/**
+ * What each tool reports, by the tool's folder. Listed by hand because fate's client generator loads this in Node,
+ * where `import.meta.glob` does not exist.
+ */
+export const TOOL_EVENTS = {
+  esignature: esignatureEvents,
+  files: filesEvents,
+};
+
+export type ReportingTool = keyof typeof TOOL_EVENTS;
+
+const EVENT_KINDS = {
+  ...esignatureEvents.kinds,
+  ...filesEvents.kinds,
+};
+
+export type EventKind = keyof typeof EVENT_KINDS;
+
+export type EventDataOf<Kind extends EventKind> = z.infer<(typeof EVENT_KINDS)[Kind]["data"]>;
+
+export const REPORTING_TOOLS: ReadonlyArray<ReportingTool> = ["esignature", "files"];
+
+/** The tool a kind belongs to and how it reads, or null for one no tool reports any more. */
+export const findEventKind = (kind: string) => {
+  for (const tool of REPORTING_TOOLS) {
+    const { thingType, kinds } = TOOL_EVENTS[tool];
+    const definition = Object.entries(kinds).find(([name]) => name === kind)?.[1];
+
+    if (definition) {
+      return { tool, thingType, definition };
+    }
+  }
+
+  return null;
+};

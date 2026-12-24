@@ -1,80 +1,172 @@
-import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { splitByDay } from "@graffiti/shared/time/time.ts";
+import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
+import { DayGroup } from "@graffiti/ui/DayGroup";
 import { EventLine } from "@graffiti/ui/EventLine";
-import { Section } from "@graffiti/ui/Section";
-import { Sections } from "@graffiti/ui/Sections";
-import { Chip, Group, Stack } from "@mantine/core";
-import { PulseIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { InlineReference } from "@graffiti/ui/InlineReference";
+import { LineSentence } from "@graffiti/ui/lines/LineSentence";
+import { Mark } from "@graffiti/ui/Mark";
+import { RelativeTime } from "@graffiti/ui/RelativeTime";
+import { TablePages } from "@graffiti/ui/tables/TablePages";
+import { useTablePages } from "@graffiti/ui/tables/useTablePages";
+import { useNow, useTimeClock } from "@graffiti/ui/TimeProvider";
+import { Avatar, Container, Stack, Title } from "@mantine/core";
+import { FolderIcon, SignatureIcon } from "@phosphor-icons/react";
 
-import { PageColumn } from "../../components/page-column";
-import { getEventKind } from "../../estate/event-kinds";
-import { EventMark } from "../../estate/event-mark";
-import { EventSentence, getEventText } from "../../estate/event-sentence";
-import { EVENTS, NOW } from "../../estate/events";
-import { formatTime, groupByDay } from "../../estate/feed";
-import { TOOLS } from "../../tools";
 import type { SketchInfo } from "../sketch";
 
+import classes from "./by-day.module.css";
+
 export const sketch: SketchInfo = {
-  title: "Day by day",
-  summary: "Every event on one line, under its day, with a filter for each tool.",
-  tradeOff: "Nothing is hidden, but clock-ins crowd out the contracts until you filter.",
-  status: "draft",
+  title: "In the app",
+  summary:
+    "Who uploaded, sent and signed what, a line each under its day. A name opens the file or the contract.",
+  tradeOff: "Nothing is hidden or narrowed, so a busy day is a long list.",
+  status: "mirror",
   order: 1,
 };
 
-const ALL = "all";
+const TOOLS = {
+  esignature: { icon: SignatureIcon, color: "violet" },
+  files: { icon: FolderIcon, color: "orange" },
+} as const;
 
-const REPORTING_TOOLS = TOOLS.filter((tool) =>
-  EVENTS.some((event) => getEventKind(event.kind).tool === tool.slug),
-);
+type FeedEvent = {
+  id: number;
+  tool: keyof typeof TOOLS;
+  /** Null when the app itself did it. */
+  actorName: string | null;
+  title: string;
+  sentence: string;
+  detail?: string;
+  minutesAgo: number;
+};
+
+const DAY = 24 * 60;
+
+const EVENTS: ReadonlyArray<FeedEvent> = [
+  {
+    id: 8,
+    tool: "esignature",
+    actorName: null,
+    title: "Housekeeping contract 2027",
+    sentence: "Everyone has signed {target}",
+    minutesAgo: 4,
+  },
+  {
+    id: 7,
+    tool: "esignature",
+    actorName: "Casey Example",
+    title: "Housekeeping contract 2027",
+    sentence: "{actor} signed {target}",
+    minutesAgo: 4,
+  },
+  {
+    id: 6,
+    tool: "files",
+    actorName: "Namey McFakerson",
+    title: "Lift inspection report",
+    sentence: "{actor} uploaded {target}",
+    minutesAgo: 35,
+  },
+  {
+    id: 5,
+    tool: "esignature",
+    actorName: "Casey Example",
+    title: "Landscaping contract",
+    sentence: "{actor} refused to sign {target}",
+    detail: "The price differs from the quote",
+    minutesAgo: DAY,
+  },
+  {
+    id: 4,
+    tool: "esignature",
+    actorName: "Namey McFakerson",
+    title: "Housekeeping contract 2027",
+    sentence: "{actor} sent {target} to 2 signers",
+    minutesAgo: DAY + 80,
+  },
+  {
+    id: 3,
+    tool: "files",
+    actorName: "Namey McFakerson",
+    title: "Old parking plan",
+    sentence: "{actor} moved {target} to the trash",
+    minutesAgo: 2 * DAY,
+  },
+  {
+    id: 2,
+    tool: "files",
+    actorName: "Pat Placeholder",
+    title: "Landscaping contract",
+    sentence: "{actor} uploaded {target}",
+    minutesAgo: 2 * DAY + 45,
+  },
+];
 
 export const Sketch = () => {
-  const [selectedTool, setSelectedTool] = useState(ALL);
+  const now = useNow();
+  const { timeZone } = useTimeClock();
+  const pages = useTablePages(EVENTS.length);
 
-  const events = EVENTS.filter(
-    (event) => selectedTool === ALL || getEventKind(event.kind).tool === selectedTool,
+  const events = EVENTS.slice((pages.page - 1) * pages.perPage, pages.page * pages.perPage).map(
+    (event) => ({
+      ...event,
+      at: (now ?? 0) - event.minutesAgo * 60_000,
+    }),
   );
 
   return (
-    <PageColumn title="Feed">
-      <Chip.Group value={selectedTool} onChange={setSelectedTool}>
-        <Group gap={6}>
-          <Chip value={ALL} size="xs" variant="light">
-            Everything
-          </Chip>
-          {REPORTING_TOOLS.map((tool) => (
-            <Chip key={tool.slug} value={tool.slug} size="xs" variant="light">
-              {tool.name}
-            </Chip>
-          ))}
-        </Group>
-      </Chip.Group>
+    <Container size="sm" w="100%" py="xl">
+      <Stack gap="lg">
+        <Title order={1}>Feed</Title>
+        <div>
+          <ul className={classes.list}>
+            {splitByDay(events, ({ at }) => at, timeZone).map(({ day, at, items }) => (
+              <DayGroup key={day} at={at}>
+                {items.map((event) => (
+                  <li key={event.id} className={classes.row}>
+                    <Line event={event} />
+                  </li>
+                ))}
+              </DayGroup>
+            ))}
+          </ul>
+          <TablePages {...pages} />
+        </div>
+      </Stack>
+    </Container>
+  );
+};
 
-      <Sections>
-        {groupByDay(events, NOW).map((day) => (
-          <Section key={day.key} title={day.label}>
-            <Stack gap={10}>
-              {day.events.map((event) => (
-                <EventLine
-                  key={event.id}
-                  mark={<EventMark event={event} size="xs" />}
-                  time={formatTime(event.at)}
-                  title={getEventText(event)}
-                >
-                  <EventSentence event={event} />
-                </EventLine>
-              ))}
-            </Stack>
-          </Section>
-        ))}
+const Line = ({ event }: { event: FeedEvent & { at: number } }) => {
+  const { tool, actorName, title, sentence, detail, at } = event;
+  const { icon: ToolIcon, color } = TOOLS[tool];
 
-        {events.length === 0 && (
-          <EmptyNote icon={PulseIcon} bordered>
-            Nothing has happened here yet
-          </EmptyNote>
-        )}
-      </Sections>
-    </PageColumn>
+  return (
+    <EventLine
+      mark={
+        actorName === null ? (
+          <Mark icon={ToolIcon} color={color} size="xs" />
+        ) : (
+          <Avatar size={20} alt="">
+            {extractInitials(actorName)}
+          </Avatar>
+        )
+      }
+      time={<RelativeTime at={at} />}
+    >
+      <LineSentence
+        sentence={sentence}
+        actor={<strong>{actorName}</strong>}
+        target={
+          <InlineReference
+            mark={<ToolIcon weight="bold" />}
+            markColor={`var(--mantine-color-${color}-6)`}
+            label={title}
+          />
+        }
+      />
+      {detail && `: “${detail}”`}
+    </EventLine>
   );
 };
