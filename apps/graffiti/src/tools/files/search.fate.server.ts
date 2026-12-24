@@ -1,0 +1,66 @@
+import { dataView } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
+import { z } from "zod";
+
+import { requireViewer } from "../../server/fate/context";
+import { fateType } from "../../server/fate/define";
+import { argsRecordId, parseArgsRecordId } from "../../server/fate/team/args-record-id";
+import { searchFiles } from "./search-files.server";
+
+const ZFileSearchArgsSchema = z.object({
+  query: z.string().trim().min(1).max(1024),
+});
+
+type FileSearchRecord = {
+  id: string;
+  /** How many files match, with the ones past the limit. */
+  total: number;
+  /** JSON text of `ZFoundFilesSchema`. As `File` records they would overwrite the ones the page holds. */
+  files: string;
+};
+
+export const fileSearchDataView = dataView<FileSearchRecord>("FileSearch")({
+  id: true,
+  total: true,
+  files: true,
+});
+
+export type FileSearch = Entity<typeof fileSearchDataView, "FileSearch">;
+
+/** The header's search of the viewer's own estate. An id holds only what was typed, never whose files to look in. */
+export const fileSearchType = fateType<FileSearchRecord>({
+  view: fileSearchDataView,
+  byIds: async ({ ctx, ids }) => {
+    const viewer = requireViewer(ctx);
+
+    const records = await Promise.all(
+      ids.map(async (id) => {
+        const args = parseArgsRecordId(ZFileSearchArgsSchema, id);
+
+        if (!args) {
+          return null;
+        }
+
+        const { total, files } = await searchFiles({
+          userId: viewer.id,
+          words: args.query,
+          now: new Date(),
+        });
+
+        return {
+          id,
+          total,
+          files: JSON.stringify(files),
+        };
+      }),
+    );
+
+    return records.filter((record) => record !== null);
+  },
+  root: {
+    name: "fileSearch",
+    id: (_ctx, args) => argsRecordId(ZFileSearchArgsSchema, args),
+  },
+});
+
+export default [fileSearchType];

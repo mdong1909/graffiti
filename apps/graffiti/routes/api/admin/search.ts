@@ -11,7 +11,7 @@ import { rateLimitMiddleware } from "../../../src/server/rate-limit";
 import { toSessionState } from "../../../src/shared/session-state";
 
 /**
- * The admin command-menu search: `?query=`. Signed-out and non-admin callers get 401, as tRPC's `adminProcedure`
+ * The header's search of the admin pages: `?query=`. Signed-out and non-admin callers get 401, as tRPC's `adminProcedure`
  * answered.
  */
 export const GET = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (c) => {

@@ -22,17 +22,20 @@ type ReadingPanelProps = {
   /** One of its dialogs is open, so a click or Esc there isn't meant for the panel. */
   isBehindDialog: boolean;
   details: ReactNode;
+  /** Beside the tabs: what to do with the file. */
+  actions?: ReactNode;
   /** Leave one out at the end of the list. */
   onPrevious?: () => void;
   onNext?: () => void;
   onClose: () => void;
 };
 
-/** A file's PDF beside the table, or over the whole window. A click outside closes it, except on another row. */
+/** A file's PDF beside the table, or over the whole window. A click outside closes it, except on another file. */
 export const ReadingPanel = ({
   file,
   isBehindDialog,
   details,
+  actions,
   onPrevious,
   onNext,
   onClose,
@@ -44,8 +47,11 @@ export const ReadingPanel = ({
 
   const panel = useClickOutside<HTMLDivElement>(
     ({ target }) => {
-      // A row opens itself in the panel, or closes it if it's the one open.
-      if (target instanceof Element && target.closest("tbody tr")) {
+      // A row or tile opens itself in the panel, and the panel's own menu is drawn outside it.
+      if (
+        target instanceof Element &&
+        target.closest("tbody tr, [data-opens-file], [role='menu']")
+      ) {
         return;
       }
 
@@ -104,26 +110,28 @@ export const ReadingPanel = ({
           </Group>
         </Drawer.Header>
         <Drawer.Body className={classes.body}>
-          <SegmentedControl<"pdf" | "details">
-            size="xs"
-            mx="md"
-            mb="sm"
-            aria-label="What to show"
-            data={[
-              { value: "pdf", label: "PDF" },
-              {
-                value: "details",
-                label: (
-                  <Group gap={6} wrap="nowrap" justify="center">
-                    Details
-                    <CountBadge count={isUnchecked(file) ? 1 : 0} tone="warning" />
-                  </Group>
-                ),
-              },
-            ]}
-            value={tab}
-            onChange={setTab}
-          />
+          <Group mx="md" mb="sm" gap="xs" justify="space-between">
+            <SegmentedControl<"pdf" | "details">
+              size="xs"
+              flex={actions ? undefined : 1}
+              aria-label="What to show"
+              data={[
+                { value: "pdf", label: "PDF" },
+                {
+                  value: "details",
+                  label: (
+                    <Group gap={6} wrap="nowrap" justify="center">
+                      Details
+                      <CountBadge count={isUnchecked(file) ? 1 : 0} tone="warning" />
+                    </Group>
+                  ),
+                },
+              ]}
+              value={tab}
+              onChange={setTab}
+            />
+            {actions && <Group gap="xs">{actions}</Group>}
+          </Group>
           {tab === "pdf" ? (
             <PdfReader
               key={file.id}

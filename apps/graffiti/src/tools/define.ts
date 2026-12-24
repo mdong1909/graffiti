@@ -27,7 +27,7 @@ export type Tool = {
   shortcut?: string;
 
   /**
-   * Places inside the tool that the command menu offers beside its home.
+   * Places inside the tool that search offers beside its home.
    */
   links?: ReadonlyArray<ToolLink>;
 };

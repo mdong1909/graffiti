@@ -98,17 +98,6 @@ export const fetchCertificatePdf = async ({
 };
 
 /**
- * The command menu's document search (`routes/api/search.ts`).
- */
-export const searchDocuments = async (query: string, signal?: AbortSignal) => {
-  const response = await fetch(`/api/search?query=${encodeURIComponent(query)}`, {
-    signal,
-  });
-
-  return await readResponse(response, ZSearchResultsSchema);
-};
-
-/**
  * The file name in a `Content-Disposition` header, from its `filename*` (RFC 5987) or `filename` part.
  */
 export const parseContentDispositionFilename = (header: string | null): string | null => {
@@ -140,14 +129,6 @@ const ZReplaceEnvelopeItemPdfResponseSchema = z.object({
   }),
   fields: ZFieldSchema.array().optional(),
 });
-
-const ZSearchResultsSchema = z.array(
-  z.object({
-    title: z.string(),
-    path: z.string(),
-    value: z.string(),
-  }),
-);
 
 const readResponse = async <Schema extends z.ZodType>(
   response: Response,

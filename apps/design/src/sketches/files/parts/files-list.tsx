@@ -1,13 +1,14 @@
 import { usePhone } from "@graffiti/client/phone.ts";
 import type { TableSort } from "@graffiti/shared/table/rows.ts";
 import { sortRows } from "@graffiti/shared/table/rows.ts";
+import { AppLink } from "@graffiti/ui/AppLink";
 import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { DataTable } from "@graffiti/ui/tables/DataTable";
-import { SelectionBar } from "@graffiti/ui/tables/SelectionBar";
 import { TablePages } from "@graffiti/ui/tables/TablePages";
 import { useTablePages } from "@graffiti/ui/tables/useTablePages";
 import {
+  Anchor,
   Box,
   Button,
   CloseButton,
@@ -17,111 +18,55 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
-import {
-  FlagCheckeredIcon,
-  MagnifyingGlassIcon,
-  SignatureIcon,
-  UploadSimpleIcon,
-} from "@phosphor-icons/react";
+import { FlagCheckeredIcon, MagnifyingGlassIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import type { ReactNode } from "react";
 
 import { EditContractDialog } from "./edit-contract-dialog";
-import {
-  ESTATE_FILES,
-  getMainAction,
-  isWaitingForYou,
-  makeUpload,
-  matchesFile,
-  signAsYou,
-} from "./estate-files";
-import type { EstateFile, MainAction } from "./estate-files";
+import { ESTATE_FILES, makeUpload, matchesFile } from "./estate-files";
+import type { EstateFile } from "./estate-files";
 import { FILE_COLUMNS, getFileSortBy, PHONE_FILE_COLUMNS } from "./file-columns";
 import { FileDetails } from "./file-details";
-import { FilePanel } from "./file-panel";
-import { FileSigning } from "./file-signing";
 import { AREAS, FILED_CONTRACTS, TODAY } from "./filed-contracts";
+import { ReadingPanel } from "./reading-panel";
 import { DeleteFileDialog, TrashButton, TrashDialog } from "./trash";
 import { usePdfText } from "./use-pdf-text";
 
-type FilesPageParts = {
-  files: ReadonlyArray<EstateFile>;
-  waiting: ReadonlyArray<EstateFile>;
-  onSearch: (words: string) => void;
-  onOpen: (id: string) => void;
-  onSign: (id: string) => void;
+type FilesListProps = {
+  /** The file open in the panel at first. */
+  startsAt?: string;
 };
 
-type FilesPageProps = {
-  /** What stands between the search and the table, to say what waits for the viewer. */
-  renderLead: (parts: FilesPageParts) => ReactNode;
-  /** Narrows the list before the search does. */
-  isShown?: (file: EstateFile) => boolean;
-};
-
-/** Every file of the estate, uploaded or signed, as the admin sees it. */
-export const FilesPage = ({ renderLead, isShown = () => true }: FilesPageProps) => {
+/** The files page as the app has it: a table, and a panel for the file that's open. */
+export const FilesList = ({ startsAt }: FilesListProps) => {
   const isPhone = usePhone() === true;
   const pdfText = usePdfText(SAMPLES);
 
-  const [all, setAll] = useState(ESTATE_FILES);
+  const [all, setAll] = useState(FILES);
   const files = all.filter(({ deletedOn }) => deletedOn === "");
   const trashed = all.filter(({ deletedOn }) => deletedOn !== "");
 
   const [words, setWords] = useState("");
   const [sort, setSort] = useState<TableSort>({ key: "addedOn", isDescending: true });
-  const [selectedIds, setSelectedIds] = useState<ReadonlyArray<string>>([]);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(startsAt ?? null);
   const [dialog, setDialog] = useState<"edit" | "end" | "delete" | null>(null);
   const [isTrashOpen, setIsTrashOpen] = useState(false);
 
   const found = sortRows(
-    files.filter(
-      (file) => isShown(file) && matchesFile(file, pdfText.get(file.sample) ?? "", words),
-    ),
+    files.filter((file) => matchesFile(file, pdfText.get(file.sample) ?? "", words)),
     getFileSortBy(sort.key),
     sort.isDescending,
   );
   const pages = useTablePages(found.length);
+
   const open = files.find(({ id }) => id === openId);
-  const canRequestSelected = files
-    .filter(({ id }) => selectedIds.includes(id))
-    .every((file) => getMainAction(file) === "request");
+  const openIndex = found.findIndex(({ id }) => id === openId);
+  // Not behind a dialog, where the arrow keys would change which file it is about.
+  const canStep = dialog === null && openIndex !== -1;
+  const previous = canStep ? found[openIndex - 1] : undefined;
+  const next = canStep ? found[openIndex + 1] : undefined;
 
   const onChange = (id: string, changes: Partial<EstateFile>) =>
     setAll((every) => every.map((each) => (each.id === id ? { ...each, ...changes } : each)));
-
-  const onRequest = (ids: ReadonlyArray<string>) => {
-    for (const id of ids) {
-      onChange(id, {
-        signing: {
-          status: "draft",
-          signers: [],
-          togetherWith: ids.filter((other) => other !== id),
-        },
-      });
-    }
-
-    setSelectedIds([]);
-  };
-
-  const onSign = (id: string) => {
-    const signing = files.find((file) => file.id === id)?.signing;
-
-    if (signing) {
-      onChange(id, signAsYou(signing));
-    }
-  };
-
-  const onAction = (file: EstateFile, action: MainAction) => {
-    if (action === "request") {
-      onRequest([file.id]);
-    }
-
-    if (action === "sign") {
-      onSign(file.id);
-    }
-  };
 
   const onUpload = (picked: ReadonlyArray<File>) =>
     setAll((every) => [
@@ -166,14 +111,6 @@ export const FilesPage = ({ renderLead, isShown = () => true }: FilesPageProps) 
           onChange={(event) => setWords(event.currentTarget.value)}
         />
 
-        {renderLead({
-          files,
-          waiting: files.filter(isWaitingForYou),
-          onSearch: setWords,
-          onOpen: setOpenId,
-          onSign,
-        })}
-
         <DataTable
           label="Files"
           columns={isPhone ? PHONE_FILE_COLUMNS : FILE_COLUMNS}
@@ -181,34 +118,13 @@ export const FilesPage = ({ renderLead, isShown = () => true }: FilesPageProps) 
           getName={({ name }) => name}
           sort={sort}
           onSortChange={setSort}
-          {...(!isPhone && {
-            selectedIds,
-            onSelectedChange: setSelectedIds,
-          })}
           openId={openId}
           onOpen={(id) => setOpenId(id === openId ? null : id)}
           footer={
             <>
               {found.length === 0 && (
-                <EmptyNote icon={MagnifyingGlassIcon}>
-                  {words.trim() === "" ? "Nothing here" : `Nothing matches “${words.trim()}”`}
-                </EmptyNote>
+                <EmptyNote icon={MagnifyingGlassIcon}>Nothing matches “{words.trim()}”</EmptyNote>
               )}
-              <SelectionBar
-                count={selectedIds.length}
-                note={!canRequestSelected && "Some are already out for signature or signed"}
-                onClear={() => setSelectedIds([])}
-              >
-                <Button
-                  size="compact-sm"
-                  variant="default"
-                  leftSection={<SignatureIcon size={14} />}
-                  disabled={!canRequestSelected}
-                  onClick={() => onRequest(selectedIds)}
-                >
-                  Request signatures
-                </Button>
-              </SelectionBar>
               <TablePages {...pages} />
             </>
           }
@@ -216,26 +132,34 @@ export const FilesPage = ({ renderLead, isShown = () => true }: FilesPageProps) 
       </Stack>
 
       {open && (
-        <FilePanel
+        <ReadingPanel
           file={open}
           isBehindDialog={dialog !== null}
-          signing={
-            <FileSigning
-              file={open}
-              together={files.filter(({ id }) => open.signing?.togetherWith.includes(id))}
-              onOpen={setOpenId}
-            />
-          }
           details={
             <FileDetails
               file={open}
+              action={
+                open.signing === null && (
+                  <Button component={AppLink} href="/tools/esignature">
+                    Request signatures
+                  </Button>
+                )
+              }
+              history={
+                open.signing && (
+                  <Anchor component={AppLink} href="/tools/esignature" size="sm">
+                    Signing history
+                  </Anchor>
+                )
+              }
               onEdit={() => setDialog("edit")}
               onEnd={() => setDialog("end")}
               onDelete={() => setDialog("delete")}
               onConfirm={() => onChange(open.id, { confirmedBy: "You" })}
             />
           }
-          onAction={(action) => onAction(open, action)}
+          onPrevious={previous && (() => setOpenId(previous.id))}
+          onNext={next && (() => setOpenId(next.id))}
           onClose={() => setOpenId(null)}
         />
       )}
@@ -270,11 +194,8 @@ export const FilesPage = ({ renderLead, isShown = () => true }: FilesPageProps) 
 
       {open && dialog === "delete" && (
         <DeleteFileDialog
-          file={open}
-          onDelete={() => {
-            onChange(open.id, { deletedOn: TODAY, signing: null });
-            setSelectedIds((ids) => ids.filter((id) => id !== open.id));
-          }}
+          files={[open]}
+          onDelete={() => onChange(open.id, { deletedOn: TODAY })}
           onClose={() => setDialog(null)}
         />
       )}
@@ -290,4 +211,6 @@ export const FilesPage = ({ renderLead, isShown = () => true }: FilesPageProps) 
   );
 };
 
+// The app shows nothing yet about a request that is still out.
+const FILES = ESTATE_FILES.filter(({ signing }) => signing === null || signing.status === "signed");
 const SAMPLES = FILED_CONTRACTS.map(({ id }) => ({ id, files: ["PDF"] }));

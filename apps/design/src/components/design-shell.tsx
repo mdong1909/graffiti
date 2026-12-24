@@ -7,6 +7,8 @@ import { useNavigation, useShared } from "@void/react";
 import type { ReactNode } from "react";
 
 import { SIDEBAR_COOKIE } from "../client/sidebar-cookie";
+import { findSketch } from "../sketches";
+import { parseSketchView } from "../sketches/view";
 import { findToolForPath, TOOLS } from "../tools";
 import { ColorSchemeButton } from "./color-scheme-button";
 
@@ -18,9 +20,14 @@ const APP = { name: "Graffiti Design" };
 export const DesignShell = ({ children }: { children: ReactNode }) => {
   const shared = useShared();
   const isLoading = useNavigation().state === "loading";
-  const tool = findToolForPath(useShownUrl().pathname);
+  const url = useShownUrl();
+  const tool = findToolForPath(url.pathname);
 
   const [isExpanded, setIsExpanded] = useSidebarExpanded(shared.isSidebarExpanded, SIDEBAR_COOKIE);
+
+  if (isWholeSketch(url)) {
+    return <div className={classes.frame}>{children}</div>;
+  }
 
   return (
     <div className={classes.frame}>
@@ -79,5 +86,15 @@ export const DesignShell = ({ children }: { children: ReactNode }) => {
         ))}
       </TabBar>
     </div>
+  );
+};
+
+/** A sketch with a shell of its own, shown bare. */
+const isWholeSketch = ({ pathname, searchParams }: URL) => {
+  const [, , tool = "", name = ""] = pathname.split("/");
+
+  return (
+    parseSketchView(searchParams.get("view") ?? undefined) === "bare" &&
+    findSketch(tool, name)?.sketch.hasOwnShell === true
   );
 };

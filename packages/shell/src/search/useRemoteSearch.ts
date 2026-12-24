@@ -24,6 +24,8 @@ export interface RemoteSearch<Source, Response> {
   groups: Array<RemoteSearchGroup<Source, Response>>;
   /** True while any source has yet to answer for the current query. */
   loading: boolean;
+  /** True when any source failed to answer the current query, so what's shown may be missing some. */
+  failed: boolean;
   /** Asks again, as after the viewer connects a service. */
   refresh: () => void;
 }
@@ -107,6 +109,7 @@ export function useRemoteSearch<
     source,
     filter: parseSearchFilter(kinds, filter),
   }).filter((each) => query.length >= (each.minQueryLength ?? 1));
+  const asked = `${query}\n${filter}`;
   const groups = active.flatMap((each) => {
     const response = answers[each.id]?.response;
     const hasRows = response && (response.status === "unavailable" || response.results.length > 0);
@@ -115,7 +118,10 @@ export function useRemoteSearch<
 
   return {
     groups,
-    loading: active.some((each) => answers[each.id]?.asked !== `${query}\n${filter}`),
+    loading: active.some((each) => answers[each.id]?.asked !== asked),
+    failed: active.some(
+      (each) => answers[each.id]?.asked === asked && answers[each.id]?.response === null,
+    ),
     refresh: () => setRefreshKey((key) => key + 1),
   };
 }

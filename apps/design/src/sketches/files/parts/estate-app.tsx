@@ -1,0 +1,240 @@
+import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
+import { PageDropZone } from "@graffiti/ui/PageDropZone";
+import { FlagCheckeredIcon, ProhibitIcon } from "@phosphor-icons/react";
+import { useState } from "react";
+
+import type { ActionItemsLayout } from "./action-items";
+import { EditContractDialog } from "./edit-contract-dialog";
+import { ESTATE_FILES, makeUpload, matchesFile, signAsYou } from "./estate-files";
+import type { EstateFile } from "./estate-files";
+import { EstateShell } from "./estate-shell";
+import type { FileAction } from "./file-actions";
+import { AREAS, FILED_CONTRACTS, TODAY } from "./filed-contracts";
+import { FilesHome, sortAsShown } from "./files-home";
+import { OpenFile } from "./open-file";
+import { DeleteFileDialog, TrashDialog } from "./trash";
+import { usePdfText } from "./use-pdf-text";
+
+type EstateAppProps = {
+  /** How home groups the files that need something. */
+  home: ActionItemsLayout;
+};
+
+/** The whole app as the admin sees it, going between home and what a search found, with a file open beside them. */
+export const EstateApp = ({ home }: EstateAppProps) => {
+  const pdfText = usePdfText(SAMPLES);
+
+  const [all, setAll] = useState(ESTATE_FILES);
+  const files = all
+    .filter(({ deletedOn }) => deletedOn === "")
+    .toSorted((a, b) => b.addedOn.localeCompare(a.addedOn));
+  const trashed = all.filter(({ deletedOn }) => deletedOn !== "");
+
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [words, setWords] = useState("");
+  /** The search whose results are shown, which is the address's `?q=` in the app. */
+  const [searched, setSearched] = useState("");
+  const [dialog, setDialog] = useState<Dialog | null>(null);
+
+  const open = files.find(({ id }) => id === openId);
+
+  const find = (typed: string) =>
+    files.filter((file) => matchesFile(file, pdfText.get(file.sample) ?? "", typed.trim()));
+
+  const shown = sortAsShown(searched === "" ? files : find(searched), searched !== "");
+  const openIndex = shown.findIndex(({ id }) => id === openId);
+  // Not behind a dialog, where the arrow keys would change which file it is about.
+  const canStep = dialog === null && openIndex !== -1;
+  const previous = canStep ? shown[openIndex - 1] : undefined;
+  const next = canStep ? shown[openIndex + 1] : undefined;
+
+  const onChange = (ids: ReadonlyArray<string>, changes: Partial<EstateFile>) =>
+    setAll((every) =>
+      every.map((each) => (ids.includes(each.id) ? { ...each, ...changes } : each)),
+    );
+
+  const onUpload = (picked: ReadonlyArray<File>) =>
+    setAll((every) => [
+      ...picked.map(({ name }) => makeUpload(crypto.randomUUID(), name.replace(/\.pdf$/i, ""))),
+      ...every,
+    ]);
+
+  const goTo = (id: string | null) => {
+    setOpenId(id);
+
+    if (id === null) {
+      setWords("");
+      setSearched("");
+    }
+  };
+
+  const onSearch = (typed: string) => {
+    setOpenId(null);
+    setWords(typed);
+    setSearched(typed);
+  };
+
+  const onAction = (action: FileAction, acted: ReadonlyArray<EstateFile>) => {
+    const ids = acted.map(({ id }) => id);
+
+    switch (action) {
+      case "sign":
+        for (const { id, signing } of acted) {
+          if (signing) {
+            onChange([id], signAsYou(signing));
+          }
+        }
+
+        break;
+      case "request":
+        onChange(ids, {
+          signing: {
+            status: "draft",
+            signers: [],
+          },
+        });
+        break;
+      case "duplicate":
+        setAll((every) => [
+          ...acted.map(({ name, sample }) =>
+            makeUpload(crypto.randomUUID(), `${name} (copy)`, sample),
+          ),
+          ...every,
+        ]);
+        break;
+      case "edit":
+      case "end":
+      case "cancel":
+      case "delete":
+        setDialog({ kind: action, ids });
+        break;
+      // These leave the page or send something, which a sketch can't.
+      case "continue":
+      case "resend":
+      case "links":
+      case "download":
+        break;
+    }
+  };
+
+  const about = files.filter(({ id }) => dialog?.ids.includes(id));
+  const [first] = about;
+  const what = about.length === 1 && first ? first.name : `${about.length} contracts`;
+  const onClose = () => setDialog(null);
+
+  return (
+    <EstateShell
+      words={words}
+      onWordsChange={(typed) => {
+        setWords(typed);
+
+        // An empty box means nothing is searched for, so its results go too.
+        if (typed === "") {
+          setSearched("");
+        }
+      }}
+      find={find}
+      onSearch={onSearch}
+      onOpen={goTo}
+    >
+      <PageDropZone accept="application/pdf" onFiles={onUpload} />
+
+      <FilesHome
+        key={searched}
+        layout={home}
+        files={shown}
+        searched={searched}
+        hasTrash={trashed.length > 0}
+        onOpen={setOpenId}
+        onAction={onAction}
+        onUpload={onUpload}
+        onOpenTrash={() => setDialog({ kind: "trash", ids: [] })}
+        onClearSearch={() => goTo(null)}
+      />
+
+      {open && (
+        <OpenFile
+          file={open}
+          isBehindDialog={dialog !== null}
+          onPrevious={previous && (() => setOpenId(previous.id))}
+          onNext={next && (() => setOpenId(next.id))}
+          onAction={(action) => onAction(action, [open])}
+          onConfirm={() => onChange([open.id], { confirmedBy: "You" })}
+          onClose={() => setOpenId(null)}
+        />
+      )}
+
+      {first && dialog?.kind === "edit" && (
+        <EditContractDialog
+          contract={first}
+          areas={AREAS}
+          vendors={[...new Set(files.flatMap(({ vendor }) => vendor ?? []))].toSorted()}
+          onSave={(changes) => {
+            onChange([first.id], changes);
+            onClose();
+          }}
+          onClose={onClose}
+        />
+      )}
+
+      {first && dialog?.kind === "end" && (
+        <ConfirmModal
+          opened
+          onClose={onClose}
+          icon={FlagCheckeredIcon}
+          title="Mark this contract ended?"
+          action="Mark ended"
+          onConfirm={async () => onChange([first.id], { endedBy: "You" })}
+        >
+          {first.name} moves to Ended from today. Its file stays here.
+        </ConfirmModal>
+      )}
+
+      {first?.signing && dialog?.kind === "cancel" && (
+        <ConfirmModal
+          opened
+          onClose={onClose}
+          icon={ProhibitIcon}
+          title="Cancel this request?"
+          action="Cancel request"
+          onConfirm={async () => {
+            for (const { id, signing } of about) {
+              if (signing) {
+                onChange([id], { signing: { ...signing, status: "cancelled" } });
+              }
+            }
+          }}
+        >
+          Nobody can sign {what} any more, and everyone asked is told. The PDF stays here.
+        </ConfirmModal>
+      )}
+
+      {first && dialog?.kind === "delete" && (
+        <DeleteFileDialog
+          files={about}
+          onDelete={() => {
+            onChange(dialog.ids, { deletedOn: TODAY, signing: null });
+            setOpenId(null);
+          }}
+          onClose={onClose}
+        />
+      )}
+
+      {dialog?.kind === "trash" && (
+        <TrashDialog
+          files={trashed}
+          onRestore={(id) => onChange([id], { deletedOn: "" })}
+          onClose={onClose}
+        />
+      )}
+    </EstateShell>
+  );
+};
+
+const SAMPLES = FILED_CONTRACTS.map(({ id }) => ({ id, files: ["PDF"] }));
+
+type Dialog = {
+  kind: "edit" | "end" | "cancel" | "delete" | "trash";
+  /** The files it's about. */
+  ids: ReadonlyArray<string>;
+};

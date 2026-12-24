@@ -367,6 +367,7 @@ export function SearchSection() {
         props={[
           ["sources", "every source, in display order, with the filter kinds each takes"],
           ["search", "(source, query, filter, signal) → a promise of its response"],
+          ["failed", "in what it returns: a source didn’t answer, so say results may be missing"],
         ]}
       />
 

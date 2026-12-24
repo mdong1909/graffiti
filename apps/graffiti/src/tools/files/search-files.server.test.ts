@@ -1,0 +1,125 @@
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+
+import { db } from "../../../db/client";
+import { files } from "../../../db/schema/index";
+import { seedDraftDocument, seedPendingDocument } from "../../../db/seed/documents";
+import { seedFile } from "../../../db/seed/files";
+import { seedTeamMember } from "../../../db/seed/teams";
+import { seedUser } from "../../../db/seed/users";
+import { createTestDb } from "../../../db/testing/test-db";
+import { searchFiles } from "./search-files.server";
+
+let testDb: Awaited<ReturnType<typeof createTestDb>>;
+
+beforeAll(async () => {
+  testDb = await createTestDb();
+});
+
+afterAll(async () => {
+  await testDb.dispose();
+});
+
+const NOW = new Date("2026-12-25T04:00:00Z");
+
+const search = async (userId: number, words: string) =>
+  await searchFiles({ userId, words, now: NOW });
+
+const searchNames = async (userId: number, words: string) =>
+  (await search(userId, words)).files.map(({ name }) => name).sort();
+
+describe("searchFiles", () => {
+  it("finds a file for every role by its vendor, status, date and signer", async () => {
+    const { user: owner, team } = await seedUser();
+    const { user: signer } = await seedUser();
+
+    await seedFile({ teamId: team.id, name: "Lifts", vendor: "Up Example", endsOn: "2099-12-31" });
+    await seedPendingDocument(owner, team.id, [signer], {
+      createDocumentOptions: { title: "Repainting" },
+    });
+
+    for (const role of [TeamMemberRole.ADMIN, TeamMemberRole.AGENT, TeamMemberRole.COUNCIL]) {
+      const { id } = await seedTeamMember({ teamId: team.id, role });
+
+      expect(await searchNames(id, "up example")).toEqual(["Lifts"]);
+      expect(await searchNames(id, "ongoing 2099")).toEqual(["Lifts"]);
+      expect(await searchNames(id, "Dec 31, 2099")).toEqual(["Lifts"]);
+      expect(await searchNames(id, "waiting")).toEqual(["Repainting"]);
+      expect(await searchNames(id, signer.email)).toEqual(["Repainting"]);
+    }
+  });
+
+  it("never finds another estate's files, or one in the trash even for whoever put it there", async () => {
+    const { user, team } = await seedUser();
+    const { team: otherTeam } = await seedUser();
+
+    await seedFile({ teamId: team.id, name: "Garden kept" });
+    await seedFile({ teamId: otherTeam.id, name: "Garden elsewhere" });
+
+    const trashed = await seedFile({ teamId: team.id, name: "Garden trashed", signedAt: null });
+
+    await db
+      .update(files)
+      .set({
+        deletedAt: NOW,
+        deletedById: user.id,
+      })
+      .where(eq(files.id, trashed.id));
+
+    expect(await searchNames(user.id, "garden")).toEqual(["Garden kept"]);
+  });
+
+  it("opens a file's request while it isn't signed, and the file itself otherwise", async () => {
+    const { user: owner, team } = await seedUser();
+    const file = await seedFile({
+      teamId: team.id,
+      name: "Lease signed",
+      createdAt: new Date("2026-01-01"),
+    });
+    const draft = await seedDraftDocument(owner, team.id, [], {
+      createDocumentOptions: { title: "Lease draft" },
+    });
+    const { files: found } = await search(owner.id, "lease");
+
+    expect(found.map(({ name, href, status }) => [name, href, status?.label])).toEqual([
+      ["Lease draft", `/esignature/${draft.id}`, "Draft"],
+      ["Lease signed", `/files?file=${file.id}`, "Ongoing"],
+    ]);
+  });
+
+  it("gives away no signing link", async () => {
+    const { user: owner, team } = await seedUser();
+    const { user: signer } = await seedUser();
+    const { recipients } = await seedPendingDocument(owner, team.id, [signer], {
+      createDocumentOptions: { title: "Supplier contract" },
+    });
+    const answer = JSON.stringify(await search(owner.id, "supplier"));
+
+    expect(recipients).toHaveLength(1);
+    expect(answer).toContain("Supplier contract");
+    expect(answer).not.toContain(recipients[0].token);
+  });
+
+  it("shows the newest 8 and counts the rest", async () => {
+    const { user, team } = await seedUser();
+
+    for (let day = 1; day <= 9; day += 1) {
+      await seedFile({
+        teamId: team.id,
+        name: `Minutes ${day}`,
+        createdAt: new Date(Date.UTC(2026, 0, day)),
+      });
+    }
+
+    const { total, files: found } = await search(user.id, "minutes");
+
+    expect(total).toBe(9);
+    expect(found).toHaveLength(8);
+    expect(found[0].name).toBe("Minutes 9");
+  });
+
+  it("refuses someone who belongs to no estate", async () => {
+    await expect(search(0, "lease")).rejects.toThrow("Not authorized");
+  });
+});

@@ -19,4 +19,25 @@
       display: none;
     }
   }
+
+  .phoneRow {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: var(--graffiti-header-height);
+    padding-inline: 8px 12px;
+    border-bottom: 1px solid var(--mantine-color-default-border);
+    background-color: var(--mantine-color-body);
+  }
+
+  .phoneBox {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Wider than the middle the shell gives it where there's room, and never over the page's name. */
+  .search {
+    flex: none;
+    width: min(560px, 42vw);
+  }
 }

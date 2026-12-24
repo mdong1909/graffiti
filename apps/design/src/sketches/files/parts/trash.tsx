@@ -15,30 +15,46 @@ const TRASH_DAYS = 30;
 export const canDeleteFile = ({ signing }: EstateFile) =>
   signing === null || signing.status === "draft";
 
-export const TrashButton = ({ onClick }: { onClick: () => void }) => (
-  <Button variant="subtle" color="gray" leftSection={<TrashIcon size={16} />} onClick={onClick}>
+export const TrashButton = ({
+  isCompact = false,
+  onClick,
+}: {
+  /** Beside a section's heading, where a full button is too tall. */
+  isCompact?: boolean;
+  onClick: () => void;
+}) => (
+  <Button
+    variant="subtle"
+    color="gray"
+    size={isCompact ? "compact-sm" : undefined}
+    leftSection={<TrashIcon size={isCompact ? 14 : 16} />}
+    onClick={onClick}
+  >
     Trash
   </Button>
 );
 
 type DeleteFileDialogProps = {
-  file: EstateFile;
+  /** At least one. */
+  files: ReadonlyArray<EstateFile>;
   onDelete: () => void;
   onClose: () => void;
 };
 
-export const DeleteFileDialog = ({ file, onDelete, onClose }: DeleteFileDialogProps) => (
+export const DeleteFileDialog = ({ files, onDelete, onClose }: DeleteFileDialogProps) => (
   <ConfirmModal
     opened
     onClose={onClose}
-    title="Delete this file?"
+    title={files.length === 1 ? "Delete this file?" : `Delete ${files.length} files?`}
     action="Delete"
     onConfirm={async () => {
       onDelete();
     }}
   >
-    {file.name} goes to the trash for {TRASH_DAYS} days, then it’s gone for good.
-    {file.signing?.status === "draft" && " It also comes out of its draft request for signatures."}
+    {files.length === 1 ? `${files[0]?.name} goes` : "They go"} to the trash for {TRASH_DAYS} days,
+    then {files.length === 1 ? "it’s" : "they’re"} gone for good.
+    {files.some(({ signing }) => signing?.status === "draft") &&
+      " A draft request for signatures goes too."}
   </ConfirmModal>
 );
 

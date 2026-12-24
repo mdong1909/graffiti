@@ -15,6 +15,8 @@ export type SketchInfo = {
    * the lists, with an A, B, C toggle between them.
    */
   alternativesFor?: string;
+  /** It draws the app's shell itself, so `?view=bare` leaves this app's own out. */
+  hasOwnShell?: boolean;
   status: SketchStatus;
   /** Its place among its tool's sketches. */
   order: number;

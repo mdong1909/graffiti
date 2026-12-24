@@ -23,8 +23,6 @@ export type Signing = {
   signers: ReadonlyArray<Signer>;
   /** Why someone refused. */
   reason?: string;
-  /** The other files in the same request, by id. */
-  togetherWith: ReadonlyArray<string>;
 };
 
 /** One PDF, from the day it's uploaded. A plain upload has no signing, and empty days and area. */
@@ -34,13 +32,15 @@ export type EstateFile = FiledContract & {
   addedOn: string;
   addedBy: string;
   signing: Signing | null;
+  /** It needs a password, so nothing can draw its first page. */
+  isLocked?: boolean;
   /** The day it went to the trash, or empty. */
   deletedOn: string;
 };
 
 export type MainAction = "request" | "continue" | "sign" | "resend";
 
-export const isWaitingForYou = ({ signing }: Pick<EstateFile, "signing">) =>
+const isWaitingForYou = ({ signing }: Pick<EstateFile, "signing">) =>
   signing?.status === "sent" &&
   signing.signers.some(({ isYou, state }) => isYou === true && state === "asked");
 
@@ -68,6 +68,34 @@ export const getFileStatus = (file: EstateFile): { label: string; tone: BadgeTon
         : CONTRACT_STATUSES[getContractStatus(file, TODAY)];
   }
 };
+
+/** What a file needs from the admin, the most pressing first. */
+export const ACTION_KINDS = ["sign", "refused", "ending", "draft"] as const;
+
+export type ActionKind = (typeof ACTION_KINDS)[number];
+
+/** Null when the file needs nothing, or is waiting for someone else. */
+export const getActionKind = (file: EstateFile): ActionKind | null => {
+  if (isWaitingForYou(file)) {
+    return "sign";
+  }
+
+  if (file.signing?.status === "refused" || file.signing?.status === "draft") {
+    return file.signing.status;
+  }
+
+  const isEnding =
+    file.endsOn !== "" &&
+    getContractStatus(file, TODAY) === "ongoing" &&
+    getDaysLeft(file) <= ENDING_SOON_DAYS;
+
+  return isEnding ? "ending" : null;
+};
+
+export const getDaysLeft = ({ endsOn }: Pick<EstateFile, "endsOn">) =>
+  Math.round((Date.parse(endsOn) - Date.parse(TODAY)) / 86_400_000);
+
+const ENDING_SOON_DAYS = 30;
 
 /** The one thing to do next with a file's signatures, for the admin. Null once it's signed. */
 export const getMainAction = (file: EstateFile): MainAction | null => {
@@ -198,7 +226,6 @@ const SIGNED_FILES = FILED_CONTRACTS.map((contract): EstateFile => ({
         on: contract.signedOn,
       },
     ],
-    togetherWith: contract.id === "housekeeping" ? ["housekeeping-prices"] : [],
   },
 }));
 
@@ -221,7 +248,6 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
         YOU,
         COUNCIL,
       ],
-      togetherWith: [],
     },
   },
   {
@@ -240,7 +266,6 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
         },
         YOU,
       ],
-      togetherWith: [],
     },
   },
   {
@@ -258,7 +283,6 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
           state: "later",
         },
       ],
-      togetherWith: [],
     },
   },
   {
@@ -267,7 +291,6 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
     signing: {
       status: "draft",
       signers: [],
-      togetherWith: [],
     },
   },
   {
@@ -275,6 +298,12 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
     description: "Minutes of the council meeting on 26 November.",
     addedOn: "2026-12-01",
     addedBy: COUNCIL.name,
+  },
+  {
+    ...makeUpload("statement", "Bank statement, November", "agent"),
+    addedOn: "2026-12-04",
+    addedBy: AGENT,
+    isLocked: true,
   },
   {
     ...makeUpload("quote", "Quotation, lobby lights", "fire"),
@@ -299,7 +328,6 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
         COUNCIL,
       ],
       reason: "The price leaves out Block B’s stairwells.",
-      togetherWith: [],
     },
   },
   ...SIGNED_FILES,
@@ -315,7 +343,6 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
     signing: {
       status: "signed",
       signers: SIGNED_FILES.find(({ id }) => id === "housekeeping")?.signing?.signers ?? [],
-      togetherWith: ["housekeeping"],
     },
   },
 ];

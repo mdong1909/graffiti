@@ -119,7 +119,7 @@ test("[DOCUMENTS]: files dragged over an open dialog aren't uploaded", async ({ 
   const { team } = await openDocuments(page);
   const dataTransfer = await dragFiles(page, [{ name: "lease.pdf", type: "application/pdf" }]);
 
-  await page.keyboard.press("ControlOrMeta+k");
+  await page.getByRole("button", { name: "Feedback" }).click();
   const dialog = page.getByRole("dialog").first();
   await expect(dialog).toBeVisible();
 

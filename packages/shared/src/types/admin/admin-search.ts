@@ -15,7 +15,7 @@ export const ZAdminSearchRequestSchema = z.object({
   query: z.string().trim().min(1).max(ADMIN_SEARCH_MAX_QUERY_LENGTH),
 });
 
-const ZAdminSearchResponseSchema = z.object({
+export const ZAdminSearchResponseSchema = z.object({
   groups: z.array(
     z.object({
       type: ZAdminSearchResultTypeSchema,

@@ -9,10 +9,12 @@ type PdfPageProps = {
   path: string;
   /** From 1. */
   pageNumber: number;
+  /** How finely it's drawn. The default stays sharp when zoomed in on a high-density screen. */
+  pixelsPerPoint?: number;
 };
 
 /** One page of a PDF, as wide as what it's in. */
-export const PdfPage = ({ path, pageNumber }: PdfPageProps) => {
+export const PdfPage = ({ path, pageNumber, pixelsPerPoint = 2.5 }: PdfPageProps) => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<"loading" | "drawn" | "failed">("loading");
 
@@ -27,7 +29,7 @@ export const PdfPage = ({ path, pageNumber }: PdfPageProps) => {
         return;
       }
 
-      const viewport = page.getViewport({ scale: PIXELS_PER_POINT });
+      const viewport = page.getViewport({ scale: pixelsPerPoint });
 
       canvas.current.width = viewport.width;
       canvas.current.height = viewport.height;
@@ -47,7 +49,7 @@ export const PdfPage = ({ path, pageNumber }: PdfPageProps) => {
     return () => {
       isCancelled = true;
     };
-  }, [path, pageNumber]);
+  }, [path, pageNumber, pixelsPerPoint]);
 
   return (
     <div className={classes.page}>
@@ -86,6 +88,3 @@ export const usePageCount = (path: string) => {
 
   return counted?.path === path ? counted.count : null;
 };
-
-// Sharp when zoomed in on a high-density screen.
-const PIXELS_PER_POINT = 2.5;

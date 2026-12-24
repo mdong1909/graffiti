@@ -1,6 +1,6 @@
 import { view } from "react-fate";
 
-import type { FileRecord, FilesPage } from "../../server/fate/server";
+import type { FileRecord, FileSearch, FilesPage } from "../../server/fate/server";
 
 export const FileView = view<FileRecord>()({
   id: true,
@@ -44,6 +44,23 @@ export const filesRequest = () =>
   ({
     files: {
       view: FilesPageView,
+    },
+  }) as const;
+
+export const FileSearchView = view<FileSearch>()({
+  id: true,
+  total: true,
+  files: true,
+});
+
+/** The viewer's files that match what was typed. */
+export const fileSearchRequest = (query: string) =>
+  ({
+    fileSearch: {
+      args: {
+        query,
+      },
+      view: FileSearchView,
     },
   }) as const;
 

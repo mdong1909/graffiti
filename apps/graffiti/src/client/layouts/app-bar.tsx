@@ -1,16 +1,18 @@
+import { usePhone } from "@graffiti/client/phone.ts";
 import { AppHeader } from "@graffiti/shell/AppHeader.tsx";
 import type { AppHeaderTool } from "@graffiti/shell/AppHeader.tsx";
 import { GraffitiMark } from "@graffiti/ui/GraffitiMark";
 import { ActionIcon } from "@mantine/core";
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useNavigation } from "@void/react";
 import { useState } from "react";
+import { useHotkeys } from "react-hotkeys-hook";
 
 import { SendFeedback } from "~/tools/feedback/send-feedback";
 
 import { AccountMenu } from "../navigation/account-menu";
-import { AppCommandMenu } from "../navigation/app-command-menu";
-import { SearchButton } from "../navigation/search-button";
+import { AppSearch } from "../navigation/app-search";
+import { AppShortcuts } from "../navigation/app-shortcuts";
 
 import classes from "./app-bar.module.css";
 
@@ -25,18 +27,56 @@ type AppBarProps = {
 export const AppBar = ({ tool, title }: AppBarProps) => {
   const isLoading = useNavigation().state === "loading";
 
-  const [isCommandMenuOpen, setIsCommandMenuOpen] = useState(false);
+  const isPhone = usePhone() === true;
+  const [isPhoneSearchOpen, setIsPhoneSearchOpen] = useState(false);
 
-  const openCommandMenu = () => setIsCommandMenuOpen(true);
+  // Wider, the box is always there and takes the keys itself.
+  useHotkeys("mod+k", () => setIsPhoneSearchOpen(true), {
+    enabled: isPhone,
+    preventDefault: true,
+    enableOnFormTags: true,
+  });
+
+  if (isPhone && isPhoneSearchOpen) {
+    return (
+      <div className={classes.bar} data-testid="app-bar">
+        <AppShortcuts />
+
+        <div className={classes.phoneRow}>
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            size="lg"
+            aria-label="Close search"
+            onClick={() => setIsPhoneSearchOpen(false)}
+          >
+            <ArrowLeftIcon size={18} />
+          </ActionIcon>
+
+          <div className={classes.phoneBox}>
+            <AppSearch startsFocused onPicked={() => setIsPhoneSearchOpen(false)} />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={classes.bar} data-testid="app-bar">
+      <AppShortcuts />
+
       <AppHeader
         app={APP}
         brand={<GraffitiMark swayOnHover />}
         tool={tool}
         title={title && <span className={classes.title}>{title}</span>}
-        center={<SearchButton onClick={openCommandMenu} />}
+        center={
+          !isPhone && (
+            <div className={classes.search}>
+              <AppSearch />
+            </div>
+          )
+        }
         end={
           <>
             <ActionIcon
@@ -45,7 +85,7 @@ export const AppBar = ({ tool, title }: AppBarProps) => {
               size="lg"
               className={classes.phoneSearch}
               aria-label="Search"
-              onClick={openCommandMenu}
+              onClick={() => setIsPhoneSearchOpen(true)}
             >
               <MagnifyingGlassIcon size={18} />
             </ActionIcon>
@@ -57,8 +97,6 @@ export const AppBar = ({ tool, title }: AppBarProps) => {
         }
         loading={isLoading}
       />
-
-      <AppCommandMenu open={isCommandMenuOpen} onOpenChange={setIsCommandMenuOpen} />
     </div>
   );
 };

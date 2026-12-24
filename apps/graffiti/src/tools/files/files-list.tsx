@@ -46,9 +46,7 @@ export const FilesList = ({ files: all, areas, onUploaded }: FilesListProps) => 
 
   const [words, setWords] = useState("");
   const [sort, setSort] = useState<TableSort>({ key: "addedOn", isDescending: true });
-  // A link to one file opens it, as the feed's do.
-  const [searchParams] = useSearchParams();
-  const [openId, setOpenId] = useState(() => searchParams.get(OPEN_FILE_PARAM));
+  const [openId, setOpenId] = useLinkedFileId();
   const [dialog, setDialog] = useState<"edit" | "end" | "delete" | null>(null);
   const [isTrashOpen, setIsTrashOpen] = useState(false);
 
@@ -170,4 +168,31 @@ export const FilesList = ({ files: all, areas, onUploaded }: FilesListProps) => 
       {isTrashOpen && <TrashDialog files={trashed} onClose={() => setIsTrashOpen(false)} />}
     </Box>
   );
+};
+
+/** The file that's open: the one the address names, until another is opened or it's closed. */
+const useLinkedFileId = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const linkedId = searchParams.get(OPEN_FILE_PARAM);
+  const [openId, setOpenId] = useState(linkedId);
+  const [followedId, setFollowedId] = useState(linkedId);
+
+  if (linkedId !== followedId) {
+    setFollowedId(linkedId);
+
+    if (linkedId !== null) {
+      setOpenId(linkedId);
+    }
+  }
+
+  const open = (id: string | null) => {
+    setOpenId(id);
+
+    // Dropped from the address, so searching for the same file opens it again.
+    if (linkedId !== null) {
+      void setSearchParams({}, { replace: true, preserveScroll: true });
+    }
+  };
+
+  return [openId, open] as const;
 };

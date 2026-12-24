@@ -4,7 +4,7 @@ import type { BadgeTone } from "@graffiti/ui/Badge";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { Notice } from "@graffiti/ui/Notice";
 import { RecipientAvatar } from "@graffiti/ui/people/RecipientAvatar";
-import { Anchor, Group, Stack, Text } from "@mantine/core";
+import { Group, Stack, Text } from "@mantine/core";
 import { SignatureIcon } from "@phosphor-icons/react";
 
 import type { EstateFile, Signer } from "./estate-files";
@@ -12,13 +12,10 @@ import { formatDay } from "./filed-contracts";
 
 type FileSigningProps = {
   file: EstateFile;
-  /** The other files sent in the same request. */
-  together: ReadonlyArray<EstateFile>;
-  onOpen: (id: string) => void;
 };
 
 /** Who has to sign a file, in order, and how far they've got. */
-export const FileSigning = ({ file: { signing }, together, onOpen }: FileSigningProps) => {
+export const FileSigning = ({ file: { signing } }: FileSigningProps) => {
   if (!signing || signing.signers.length === 0) {
     return (
       <EmptyNote icon={SignatureIcon}>
@@ -41,18 +38,6 @@ export const FileSigning = ({ file: { signing }, together, onOpen }: FileSigning
           <SignerRow key={signer.email} signer={signer} />
         ))}
       </Stack>
-      {together.length > 0 && (
-        <Stack gap={4}>
-          <Text size="xs" c="dimmed">
-            Sent together with
-          </Text>
-          {together.map(({ id, name }) => (
-            <Anchor key={id} component="button" size="sm" ta="left" onClick={() => onOpen(id)}>
-              {name}
-            </Anchor>
-          ))}
-        </Stack>
-      )}
     </Stack>
   );
 };
@@ -72,7 +57,7 @@ const SignerRow = ({ signer }: { signer: Signer }) => {
         </Text>
       </Stack>
       <Badge tone={tone} size="xs">
-        {label}
+        {signer.isYou && signer.state === "asked" ? "Your turn" : label}
       </Badge>
     </Group>
   );

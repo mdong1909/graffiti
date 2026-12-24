@@ -39,6 +39,16 @@ describe("matchesWords", () => {
     expect(matchesWords(LIFTS, words)).toBe(true);
   });
 
+  it("finds a file by its request's status, in the words people have for it, and by its signers", () => {
+    const pending = { ...LIFTS, status: null, envelopeStatus: "PENDING" } as const;
+    const signers = ["Testy Placeholder", "testy@example.com"];
+
+    expect(matchesWords(pending, "pending")).toBe(true);
+    expect(matchesWords(pending, "waiting testy@", signers)).toBe(true);
+    expect(matchesWords(pending, "testy")).toBe(false);
+    expect(matchesWords(LIFTS, "waiting")).toBe(false);
+  });
+
   it("needs every word", () => {
     expect(matchesWords(LIFTS, "lifts cleaning")).toBe(false);
   });
