@@ -1,6 +1,6 @@
 import { db } from "@db/client";
 import { envelopes, teamMembers } from "@db/schema/index";
-import { seedDraftDocument, seedPendingDocument } from "@db/seed/documents";
+import { seedCompletedDocument, seedDraftDocument, seedPendingDocument } from "@db/seed/documents";
 import { seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
@@ -69,7 +69,7 @@ const estateMutations = ({ team, owner }: Estate) => [
   { name: "team.update", input: { teamId: team.id, data: { name: "Taken over" } } },
   {
     name: "team.updateSettings",
-    input: { teamId: team.id, data: { includeAuditLog: true } },
+    input: { teamId: team.id, data: { includeSigningCertificate: false } },
   },
   {
     name: "teamEmail.sendVerification",
@@ -141,15 +141,9 @@ const callDocumentRoutes = async (api: APIRequestContext, { team, draft }: Estat
   const create = await apiUploadEnvelopeRaw(
     api,
     { title: "Planted", type: "DOCUMENT" },
-    [pdf],
+    pdf,
     team.id,
   );
-  const addItem = await api.post(`/api/files/envelope/${draft.id}/items`, {
-    multipart: {
-      teamId: String(team.id),
-      files: file,
-    },
-  });
   const replace = await api.post(
     `/api/files/envelope/${draft.id}/envelopeItem/${item.id}/replace-pdf`,
     {
@@ -159,17 +153,19 @@ const callDocumentRoutes = async (api: APIRequestContext, { team, draft }: Estat
       },
     },
   );
-  const auditLog = await api.get(`/api/files/envelope/${draft.id}/audit-log.pdf?teamId=${team.id}`);
+  const certificate = await api.get(
+    `/api/files/envelope/${draft.id}/certificate.pdf?teamId=${team.id}`,
+  );
   const download = await api.get(
     `/api/files/envelope/${draft.id}/envelopeItem/${item.id}/download`,
   );
   const adminSearch = await api.get("/api/admin/search?query=example");
-  const adminAuditLog = await api.get(`/api/admin/envelopes/${draft.id}/audit-log.pdf`);
+  const adminCertificate = await api.get(`/api/admin/envelopes/${draft.id}/certificate.pdf`);
 
   return {
-    writes: [create, addItem, replace].map((response) => response.status()),
-    reads: [auditLog, download].map((response) => response.status()),
-    admin: [adminSearch, adminAuditLog].map((response) => response.status()),
+    writes: [create, replace].map((response) => response.status()),
+    reads: [certificate, download].map((response) => response.status()),
+    admin: [adminSearch, adminCertificate].map((response) => response.status()),
   };
 };
 
@@ -186,11 +182,24 @@ test("[ROLES]: a council member reads every document and changes none of them", 
 
   const routes = await callDocumentRoutes(api, estate);
 
-  expect(routes.writes).toEqual([404, 401, 401]);
-  expect(routes.reads).toEqual([200, 200]);
+  expect(routes.writes).toEqual([404, 401]);
+  // They may read it, and an unfinished document has no certificate yet.
+  expect(routes.reads).toEqual([400, 200]);
   expect(routes.admin).toEqual([401, 401]);
 
   await expectDocumentsUntouched(estate);
+});
+
+test("[ROLES]: a council member downloads a completed document's certificate", async () => {
+  const { api, owner, team } = await seedEstate(TeamMemberRole.COUNCIL);
+  const completed = await seedCompletedDocument(owner, team.id, [VENDOR]);
+
+  const certificate = await api.get(
+    `/api/files/envelope/${completed.id}/certificate.pdf?teamId=${team.id}`,
+  );
+
+  expect(certificate.status()).toBe(200);
+  expect(certificate.headers()["content-type"]).toBe("application/pdf");
 });
 
 test("[ROLES]: a council member gets their own signing link and nobody else's", async () => {

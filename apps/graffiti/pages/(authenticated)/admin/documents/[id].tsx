@@ -40,11 +40,13 @@ import classes from "~/client/admin/admin-pages.module.css";
 export default function AdminDocumentDetailsPage({ envelope }: Props) {
   const fate = useFateClient();
   const isDraft = envelope.status === DocumentStatus.DRAFT;
+  const hasCertificate =
+    envelope.status === DocumentStatus.COMPLETED || envelope.status === DocumentStatus.REJECTED;
 
   const [isResealDocumentLoading, setIsResealDocumentLoading] = useState(false);
-  const [isDownloadAuditLogsLoading, setIsDownloadAuditLogsLoading] = useState(false);
+  const [isCertificateLoading, setIsCertificateLoading] = useState(false);
   const [resealResult, setResealResult] = useState<"started" | "failed" | null>(null);
-  const [hasAuditLogsDownloadFailed, setHasAuditLogsDownloadFailed] = useState(false);
+  const [hasCertificateFailed, setHasCertificateFailed] = useState(false);
 
   const resealDocument = async () => {
     setIsResealDocumentLoading(true);
@@ -68,27 +70,27 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
     }
   };
 
-  const onDownloadAuditLogsClick = async () => {
-    setIsDownloadAuditLogsLoading(true);
-    setHasAuditLogsDownloadFailed(false);
+  const onDownloadCertificateClick = async () => {
+    setIsCertificateLoading(true);
+    setHasCertificateFailed(false);
 
     try {
       const response = await fetch(
-        `/api/admin/envelopes/${encodeURIComponent(envelope.id)}/audit-log.pdf`,
+        `/api/admin/envelopes/${encodeURIComponent(envelope.id)}/certificate.pdf`,
       );
 
       if (!response.ok) {
-        throw new Error(`The audit log download failed with ${response.status}.`);
+        throw new Error(`The certificate download failed with ${response.status}.`);
       }
 
       downloadFile({
         data: await response.blob(),
-        filename: `${envelope.title} - Audit Logs.pdf`,
+        filename: `${envelope.title} - Certificate.pdf`,
       });
     } catch {
-      setHasAuditLogsDownloadFailed(true);
+      setHasCertificateFailed(true);
     } finally {
-      setIsDownloadAuditLogsLoading(false);
+      setIsCertificateLoading(false);
     }
   };
 
@@ -216,20 +218,21 @@ export default function AdminDocumentDetailsPage({ envelope }: Props) {
           action={
             <Group gap="sm" wrap="nowrap">
               <ControlNote>
-                {hasAuditLogsDownloadFailed &&
-                  "Failed to download audit logs. Please try again later."}
+                {hasCertificateFailed &&
+                  "Failed to download the certificate. Please try again later."}
               </ControlNote>
 
               <Button
                 variant="default"
                 size="xs"
-                loading={isDownloadAuditLogsLoading}
-                onClick={() => void onDownloadAuditLogsClick()}
+                loading={isCertificateLoading}
+                disabled={!hasCertificate}
+                onClick={() => void onDownloadCertificateClick()}
               >
-                {!isDownloadAuditLogsLoading && (
+                {!isCertificateLoading && (
                   <DownloadSimpleIcon size={16} className={classes.buttonIcon} />
                 )}
-                Download Audit Logs
+                Download Certificate
               </Button>
             </Group>
           }

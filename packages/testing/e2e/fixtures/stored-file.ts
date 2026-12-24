@@ -1,7 +1,7 @@
 import { db } from "@db/client";
 import { envelopeItems } from "@db/schema/index";
 import { assertFound } from "@db/seed/utils";
-import { asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { E2E_BASE_URL } from "./dev-server";
 
@@ -29,12 +29,11 @@ export const getStoredFile = async ({ data }: { data: string }) => {
   return new Uint8Array(await response.arrayBuffer());
 };
 
-/** The current file of an envelope's first item: the signed PDF once the document is sealed. */
-export const readFirstEnvelopeItemPdf = async (envelopeId: string) => {
+/** The current file of an envelope's PDF: the signed PDF once the document is sealed. */
+export const readEnvelopePdf = async (envelopeId: string) => {
   const item = assertFound(
     await db.query.envelopeItems.findFirst({
       where: eq(envelopeItems.envelopeId, envelopeId),
-      orderBy: asc(envelopeItems.order),
       with: {
         documentData: true,
       },

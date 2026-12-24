@@ -141,28 +141,16 @@ export const EmailRows = ({ control }: RowsProps) => (
 );
 
 export const CertificateRows = ({ control }: RowsProps) => (
-  <>
-    <SwitchRow
-      control={control}
-      name="includeSigningCertificate"
-      label="Signing certificate"
-      description="Added to the end of the completed PDF. It can always be downloaded alone."
-    />
-    <SwitchRow
-      control={control}
-      name="includeAuditLog"
-      label="Audit log"
-      description="Every event on the document, added to the completed PDF. It can always be downloaded alone."
-    />
-  </>
+  <SwitchRow
+    control={control}
+    name="includeSigningCertificate"
+    label="Signing certificate"
+    description="Who signed and everything that happened, added to the end of the completed PDF. It can always be downloaded alone."
+  />
 );
 
 type SwitchRowProps = RowsProps & {
-  name:
-    | "delegateDocumentOwnership"
-    | "includeSenderDetails"
-    | "includeSigningCertificate"
-    | "includeAuditLog";
+  name: "delegateDocumentOwnership" | "includeSenderDetails" | "includeSigningCertificate";
   label: string;
   description: string;
 };

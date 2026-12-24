@@ -45,7 +45,6 @@ import {
   DOCUMENT_STATUS_MARK_COLORS,
   DocumentStatusBadge,
 } from "../../../../src/tools/esignature/documents/document-status";
-import { EnvelopeRendererFileSelector } from "../../../../src/tools/esignature/viewer/envelope-file-selector";
 import { EnvelopeGenericPageRenderer } from "../../../../src/tools/esignature/viewer/envelope-generic-page-renderer";
 import { EnvelopePdfViewer } from "../../../../src/tools/esignature/viewer/envelope-pdf-viewer";
 import type { Props } from "./index.server";
@@ -110,8 +109,6 @@ const DocumentPageView = ({
   const team = useCurrentTeam();
   const facts = useDocumentPageViewFacts(envelope, userId);
 
-  const isMultiEnvelopeItem = envelope.envelopeItems.length > 1;
-
   return (
     <div className={classes.page}>
       {envelope.status === DocumentStatus.PENDING &&
@@ -162,7 +159,7 @@ const DocumentPageView = ({
         }
       >
         <Section>
-          <DocumentPageRenderer envelopeId={envelopeId} isMultiEnvelopeItem={isMultiEnvelopeItem} />
+          <DocumentPageRenderer envelopeId={envelopeId} />
         </Section>
 
         <DocumentPageViewRecipients envelope={envelope} />
@@ -177,13 +174,7 @@ const DocumentPageView = ({
  * The document's pages with its fields, read with the editor's read. The signatures inserted so far are drawn while
  * the document is pending, as before.
  */
-const DocumentPageRenderer = ({
-  envelopeId,
-  isMultiEnvelopeItem,
-}: {
-  envelopeId: string;
-  isMultiEnvelopeItem: boolean;
-}) => {
+const DocumentPageRenderer = ({ envelopeId }: { envelopeId: string }) => {
   const { envelope: envelopeRef } = usePageRequest(documentRendererRequest(envelopeId));
   const record = useView(DocumentRendererView, envelopeRef);
 
@@ -212,22 +203,16 @@ const DocumentPageRenderer = ({
   }
 
   return (
-    <DocumentPageRendererContent
-      envelope={rendered.envelope}
-      signatures={rendered.signatures}
-      isMultiEnvelopeItem={isMultiEnvelopeItem}
-    />
+    <DocumentPageRendererContent envelope={rendered.envelope} signatures={rendered.signatures} />
   );
 };
 
 const DocumentPageRendererContent = ({
   envelope,
   signatures,
-  isMultiEnvelopeItem,
 }: {
   envelope: TEditorEnvelope;
   signatures: Parameters<typeof EnvelopeRenderProvider>[0]["signatures"];
-  isMultiEnvelopeItem: boolean;
 }) => (
   <EnvelopeRenderProvider
     version="current"
@@ -242,10 +227,6 @@ const DocumentPageRendererContent = ({
       showRecipientTooltip: true,
     }}
   >
-    {isMultiEnvelopeItem && (
-      <EnvelopeRendererFileSelector fields={envelope.fields} className={classes.fileSelector} />
-    )}
-
     <Card withBorder padding={0} className={classes.viewerCard}>
       <div className={classes.viewerCardContent}>
         <EnvelopePdfViewer

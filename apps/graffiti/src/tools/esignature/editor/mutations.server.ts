@@ -1,23 +1,22 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import { ZRenameEnvelopeItemRequestSchema } from "@graffiti/shared/types/envelope/rename-envelope-item.ts";
 import { ZSetEnvelopeFieldsRequestSchema } from "@graffiti/shared/types/envelope/set-envelope-fields.ts";
 import { ZSetEnvelopeRecipientsRequestSchema } from "@graffiti/shared/types/envelope/set-envelope-recipients.ts";
-import { ZUpdateEnvelopeItemsRequestSchema } from "@graffiti/shared/types/envelope/update-envelope-items.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 import { z } from "zod";
 
 import { db } from "../../../../db/client";
 import { readRecord, viewerMutation } from "../../../server/fate/define";
-import { UNSAFE_deleteEnvelopeItem } from "../documents/delete-envelope-item.server";
 import { recipientDataView, toRecipientRecord } from "../documents/fate.server";
 import type { Recipient, RecipientRecord } from "../documents/fate.server";
 import { getEnvelopeWhere } from "../documents/get-envelope-by-id.server";
 import { assertEnvelopeIsDraft } from "../documents/lock-draft-envelope.server";
 import { answerWithEnvelope } from "../documents/mutations.server";
 import { envelopeRecordId } from "../documents/record-ids.server";
+import { UNSAFE_renameEnvelopeItem } from "../documents/rename-envelope-item.server";
 import { setDocumentRecipients } from "../documents/set-document-recipients.server";
-import { UNSAFE_updateEnvelopeItems } from "../documents/update-envelope-items.server";
 import { fieldDataView, toFieldRecord } from "./fate.server";
 import type { FieldRecord } from "./fate.server";
 import { setFieldsForDocument } from "./set-fields-for-document.server";
@@ -58,10 +57,6 @@ export type EnvelopeRecipientsSave = Entity<
   }
 >;
 
-const deletedEnvelopeItemDataView = dataView<{ id: string }>("EnvelopeItem")({
-  id: true,
-});
-
 const ZTeamIdSchema = z.number().int();
 
 export const ZSetEnvelopeRecipientsInputSchema = ZSetEnvelopeRecipientsRequestSchema.extend({
@@ -72,17 +67,8 @@ export const ZSetEnvelopeFieldsInputSchema = ZSetEnvelopeFieldsRequestSchema.ext
   teamId: ZTeamIdSchema,
 });
 
-export const ZUpdateEnvelopeItemsInputSchema = ZUpdateEnvelopeItemsRequestSchema.extend({
+export const ZRenameEnvelopeItemInputSchema = ZRenameEnvelopeItemRequestSchema.extend({
   teamId: ZTeamIdSchema,
-});
-
-/**
- * `id` is the envelope item's id: fate's client drops the `EnvelopeItem` record once the delete succeeds.
- */
-export const ZDeleteEnvelopeItemInputSchema = z.object({
-  teamId: ZTeamIdSchema,
-  envelopeId: z.string(),
-  id: z.string(),
 });
 
 export const envelopeEditorMutations = {
@@ -167,83 +153,11 @@ export const envelopeEditorMutations = {
     },
   }),
 
-  "envelope.updateItems": viewerMutation({
+  "envelope.renameItem": viewerMutation({
     type: "Envelope",
-    input: ZUpdateEnvelopeItemsInputSchema,
+    input: ZRenameEnvelopeItemInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, envelopeId, data } = input;
-
-      const { envelopeWhere } = await getEnvelopeWhere({
-        id: {
-          type: "envelopeId",
-          id: envelopeId,
-        },
-        type: null,
-        userId: viewer.id,
-        teamId,
-        permission: "esignature.send",
-      });
-
-      const envelope = await db.query.envelopes.findFirst({
-        where: envelopeWhere,
-        with: {
-          envelopeItems: true,
-        },
-      });
-
-      if (!envelope) {
-        throw new AppError(AppErrorCode.NOT_FOUND, {
-          message: "Envelope not found",
-        });
-      }
-
-      const hasOrderChange = data.some((item) => {
-        if (item.order === undefined) {
-          return false;
-        }
-
-        const existingItem = envelope.envelopeItems.find((e) => e.id === item.envelopeItemId);
-
-        return !existingItem || existingItem.order !== item.order;
-      });
-
-      const hasTitleChange = data.some((item) => item.title !== undefined);
-
-      if (hasTitleChange || hasOrderChange) {
-        assertEnvelopeIsDraft(envelope);
-
-        const itemsBelongToEnvelope = data.every((item) =>
-          envelope.envelopeItems.some(({ id }) => item.envelopeItemId === id),
-        );
-
-        if (!itemsBelongToEnvelope) {
-          throw new AppError(AppErrorCode.INVALID_REQUEST, {
-            message: "One or more envelope items to update do not exist",
-          });
-        }
-
-        await UNSAFE_updateEnvelopeItems({
-          envelopeId,
-          envelopeType: envelope.type,
-          existingEnvelopeItems: envelope.envelopeItems,
-          data,
-          user: {
-            name: viewer.name,
-            email: viewer.email,
-          },
-          apiRequestMetadata: ctx.metadata,
-        });
-      }
-
-      return await answerWithEnvelope(ctx, viewer, envelopeRecordId(teamId, envelopeId), selection);
-    },
-  }),
-
-  "envelopeItem.delete": viewerMutation({
-    type: "EnvelopeItem",
-    input: ZDeleteEnvelopeItemInputSchema,
-    resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, envelopeId, id } = input;
+      const { teamId, envelopeId, envelopeItemId, title } = input;
 
       const { envelopeWhere } = await getEnvelopeWhere({
         id: {
@@ -268,21 +182,18 @@ export const envelopeEditorMutations = {
 
       assertEnvelopeIsDraft(envelope);
 
-      await UNSAFE_deleteEnvelopeItem({
+      await UNSAFE_renameEnvelopeItem({
         envelopeId,
-        envelopeItemId: id,
-        user: viewer,
+        envelopeItemId,
+        title,
+        user: {
+          name: viewer.name,
+          email: viewer.email,
+        },
         apiRequestMetadata: ctx.metadata,
       });
 
-      return await readRecord(
-        ctx,
-        deletedEnvelopeItemDataView,
-        {
-          id,
-        },
-        selection,
-      );
+      return await answerWithEnvelope(ctx, viewer, envelopeRecordId(teamId, envelopeId), selection);
     },
   }),
 };

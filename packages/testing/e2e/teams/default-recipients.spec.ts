@@ -173,7 +173,7 @@ test.describe("Default Recipients", () => {
     const pdfData = fs.readFileSync(
       path.join(import.meta.dirname, "../../../../assets/example.pdf"),
     );
-    formData.append("files", new File([pdfData], "test.pdf", { type: "application/pdf" }));
+    formData.append("file", new File([pdfData], "test.pdf", { type: "application/pdf" }));
 
     const res = await api.post("/api/files/envelope/create", {
       multipart: formData,

@@ -35,7 +35,6 @@ type UnsafeReplaceEnvelopeItemPdfOptions = {
    */
   data: {
     title?: string;
-    order?: number;
     file: File;
   };
 
@@ -52,7 +51,6 @@ type UnsafeReplaceEnvelopeItemPdfResult = {
     id: string;
     title: string;
     envelopeId: string;
-    order: number;
     documentDataId: string;
   };
 
@@ -106,7 +104,6 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
       .set({
         documentDataId: newDocumentData.id,
         title: data.title,
-        order: data.order,
       })
       .where(and(eq(envelopeItems.id, envelopeItemId), eq(envelopeItems.envelopeId, envelope.id)))
       .returning();
@@ -119,7 +116,7 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
 
     await addUploadedVersion(tx, updatedItem.fileId, upload.storageKey);
 
-    // Todo: Audit log if we're updating the title or order.
+    // Todo: Audit log if we're updating the title.
 
     // Delete fields that reference pages beyond the new PDF's page count.
     const deletedFields = await tx

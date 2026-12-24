@@ -202,8 +202,8 @@ export const EnvelopeSigningProvider = ({
   );
 
   const pendingRecipientFields = useMemo(
-    () => getPendingFields(envelopeData.recipient.fields, envelope.envelopeItems),
-    [envelopeData.recipient.fields, envelope.envelopeItems],
+    () => getPendingFields(envelopeData.recipient.fields),
+    [envelopeData.recipient.fields],
   );
 
   // Pending optional fields are included so the remaining count can never exceed the total.

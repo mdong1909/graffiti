@@ -6,7 +6,7 @@ import { maskSigningTokens } from "@graffiti/shared/utils/mask-signing-tokens.ts
 import { asc } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
-import { envelopeItems, recipients } from "../../../../db/schema/index";
+import { recipients } from "../../../../db/schema/index";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
 
 export type GetEditorEnvelopeByIdOptions = {
@@ -57,7 +57,6 @@ export const getEditorEnvelopeById = async ({
         with: {
           documentData: true,
         },
-        orderBy: asc(envelopeItems.order),
       },
       documentMeta: true,
       user: {

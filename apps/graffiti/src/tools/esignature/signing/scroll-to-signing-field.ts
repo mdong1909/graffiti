@@ -10,16 +10,7 @@ import type { Field } from "@graffiti/shared/records/rows.ts";
  */
 export const SIGNING_VIEWPORT_OVERLAY_ATTRIBUTE = "data-signing-viewport-overlay";
 
-type SigningFieldPosition = Pick<
-  Field,
-  "envelopeItemId" | "page" | "positionX" | "positionY" | "width" | "height"
->;
-
-type ScrollToSigningFieldOptions = {
-  field: SigningFieldPosition;
-  currentEnvelopeItemId: string | undefined;
-  setCurrentEnvelopeItem: (envelopeItemId: string) => void;
-};
+type SigningFieldPosition = Pick<Field, "page" | "positionX" | "positionY" | "width" | "height">;
 
 type ViewportBounds = {
   top: number;
@@ -30,58 +21,45 @@ type ViewportBounds = {
 
 /**
  * Scrolls the signing page so the field is centred vertically and within view
- * horizontally, switching to the field's envelope item first if needed.
+ * horizontally.
  */
-export const scrollToSigningField = ({
-  field,
-  currentEnvelopeItemId,
-  setCurrentEnvelopeItem,
-}: ScrollToSigningFieldOptions) => {
-  const isEnvelopeItemSwitch = field.envelopeItemId !== currentEnvelopeItemId;
-
-  if (isEnvelopeItemSwitch) {
-    setCurrentEnvelopeItem(field.envelopeItemId);
-  }
-
+export const scrollToSigningField = (field: SigningFieldPosition) => {
   // Give the viewer a moment to render the target pages before scrolling.
-  setTimeout(
-    () => {
-      const $page = document.querySelector<HTMLElement>(
-        `${PDF_VIEWER_PAGE_SELECTOR}[data-page-number="${field.page}"]`,
-      );
+  setTimeout(() => {
+    const $page = document.querySelector<HTMLElement>(
+      `${PDF_VIEWER_PAGE_SELECTOR}[data-page-number="${field.page}"]`,
+    );
 
-      if (!$page) {
-        // Page not in the DOM yet (virtualised away), so ask the viewer to scroll to it.
-        document
-          .querySelector(PDF_VIEWER_CONTENT_SELECTOR)
-          ?.setAttribute("data-scroll-to-page", String(field.page));
+    if (!$page) {
+      // Page not in the DOM yet (virtualised away), so ask the viewer to scroll to it.
+      document
+        .querySelector(PDF_VIEWER_CONTENT_SELECTOR)
+        ?.setAttribute("data-scroll-to-page", String(field.page));
 
-        return;
-      }
+      return;
+    }
 
-      const fieldBounds = getFieldViewportBounds($page, field);
-      const $scrollContainer = findScrollContainer($page);
-      const visibleBounds = getVisibleViewportBounds($scrollContainer);
+    const fieldBounds = getFieldViewportBounds($page, field);
+    const $scrollContainer = findScrollContainer($page);
+    const visibleBounds = getVisibleViewportBounds($scrollContainer);
 
-      const fieldCentre = (fieldBounds.top + fieldBounds.bottom) / 2;
-      const visibleCentre = (visibleBounds.top + visibleBounds.bottom) / 2;
+    const fieldCentre = (fieldBounds.top + fieldBounds.bottom) / 2;
+    const visibleCentre = (visibleBounds.top + visibleBounds.bottom) / 2;
 
-      const top = fieldCentre - visibleCentre;
-      const left = getNearestScrollOffset(
-        fieldBounds.left,
-        fieldBounds.right,
-        visibleBounds.left,
-        visibleBounds.right,
-      );
+    const top = fieldCentre - visibleCentre;
+    const left = getNearestScrollOffset(
+      fieldBounds.left,
+      fieldBounds.right,
+      visibleBounds.left,
+      visibleBounds.right,
+    );
 
-      if (top === 0 && left === 0) {
-        return;
-      }
+    if (top === 0 && left === 0) {
+      return;
+    }
 
-      ($scrollContainer ?? window).scrollBy({ top, left, behavior: "smooth" });
-    },
-    isEnvelopeItemSwitch ? 150 : 50,
-  );
+    ($scrollContainer ?? window).scrollBy({ top, left, behavior: "smooth" });
+  }, 50);
 };
 
 /**

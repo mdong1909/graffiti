@@ -7,10 +7,15 @@ import {
   toPdfBytes,
 } from "@graffiti/pdf-canvas/index";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
+import { DOCUMENT_STATUS } from "@graffiti/shared/constants/document.ts";
 import { getSignatureFontFamily } from "@graffiti/shared/constants/pdf.ts";
 import { SigningStatus } from "@graffiti/shared/records/enums.ts";
-import type { Field, Signature } from "@graffiti/shared/records/rows.ts";
-import type { TDocumentAuditLogBaseSchema } from "@graffiti/shared/types/document-audit-logs.ts";
+import type { Envelope, Field, Signature } from "@graffiti/shared/records/rows.ts";
+import type {
+  TDocumentAuditLog,
+  TDocumentAuditLogBaseSchema,
+} from "@graffiti/shared/types/document-audit-logs.ts";
+import { formatDocumentAuditLogAction } from "@graffiti/shared/utils/document-audit-logs.ts";
 import Konva from "konva";
 import { DateTime } from "luxon";
 import { UAParser } from "ua-parser-js";
@@ -44,10 +49,13 @@ type CertificateRecipient = {
   };
 };
 
+type CertificateEnvelope = Pick<Envelope, "id" | "title" | "status" | "createdAt" | "qrToken">;
+
 type GenerateCertificateOptions = {
+  envelope: CertificateEnvelope;
   recipients: Array<CertificateRecipient>;
-  envelopeId: string;
-  qrToken: string | null;
+  /** Everything that happened to the document, oldest first. */
+  history: Array<TDocumentAuditLog>;
   envelopeOwner: {
     name: string;
     email: string;
@@ -79,12 +87,15 @@ const textSm = 9;
 const textXs = 8;
 const fontMedium = "500";
 
-const columnWidthPercentages = [30, 30, 40];
+const signerColumnPercentages: ColumnWidths = [30, 30, 40];
+const historyColumnPercentages: ColumnWidths = [28, 42, 30];
 const rowPadding = 12;
 const tableHeaderHeight = 38;
 const pageTopMargin = 72;
 const pageBottomMargin = 24;
 const contentMaxWidth = 768;
+const sectionGap = 20;
+const qrSize = 72;
 
 const titleFontSize = 18;
 
@@ -136,11 +147,12 @@ const renderLabelAndText = (options: RenderLabelAndTextOptions) => {
 };
 
 type RenderRowHeaderOptions = {
-  columnWidths: Array<number>;
+  columnWidths: ColumnWidths;
+  titles: [string, string, string];
 };
 
 const renderRowHeader = (options: RenderRowHeaderOptions) => {
-  const { columnWidths } = options;
+  const { columnWidths, titles } = options;
 
   const columnOneWidth = columnWidths[0];
   const columnTwoWidth = columnWidths[1];
@@ -160,7 +172,7 @@ const renderRowHeader = (options: RenderRowHeaderOptions) => {
   const header1 = new Konva.Text({
     x: rowPadding,
     width: columnOneWidth,
-    text: "Signer Events",
+    text: titles[0],
     ...headerFontStyling,
   });
   headerRow.add(header1);
@@ -168,7 +180,7 @@ const renderRowHeader = (options: RenderRowHeaderOptions) => {
   const header2 = new Konva.Text({
     x: columnOneWidth + rowPadding,
     width: columnTwoWidth,
-    text: "Signature",
+    text: titles[1],
     ...headerFontStyling,
   });
   headerRow.add(header2);
@@ -176,7 +188,7 @@ const renderRowHeader = (options: RenderRowHeaderOptions) => {
   const header3 = new Konva.Text({
     x: columnOneWidth + columnTwoWidth + rowPadding,
     width: columnThreeWidth,
-    text: "Details",
+    text: titles[2],
     ...headerFontStyling,
   });
   headerRow.add(header3);
@@ -400,6 +412,9 @@ const renderColumnTwo = (options: RenderColumnOptions) => {
   return column;
 };
 
+const formatMoment = (moment: Date) =>
+  DateTime.fromJSDate(moment).setLocale("en-US").toFormat("yyyy-MM-dd hh:mm:ss a (ZZZZ)");
+
 const renderColumnThree = (options: RenderColumnOptions) => {
   const { recipient, width, envelopeOwner } = options;
 
@@ -416,31 +431,21 @@ const renderColumnThree = (options: RenderColumnOptions) => {
     {
       label: "Sent",
       value: recipient.logs.emailed
-        ? DateTime.fromJSDate(recipient.logs.emailed.createdAt)
-            .setLocale("en-US")
-            .toFormat("yyyy-MM-dd hh:mm:ss a (ZZZZ)")
+        ? formatMoment(recipient.logs.emailed.createdAt)
         : recipient.logs.sent
-          ? DateTime.fromJSDate(recipient.logs.sent.createdAt)
-              .setLocale("en-US")
-              .toFormat("yyyy-MM-dd hh:mm:ss a (ZZZZ)")
+          ? formatMoment(recipient.logs.sent.createdAt)
           : "Unknown",
     },
     {
       label: "Viewed",
-      value: recipient.logs.opened
-        ? DateTime.fromJSDate(recipient.logs.opened.createdAt)
-            .setLocale("en-US")
-            .toFormat("yyyy-MM-dd hh:mm:ss a (ZZZZ)")
-        : "Unknown",
+      value: recipient.logs.opened ? formatMoment(recipient.logs.opened.createdAt) : "Unknown",
     },
   ];
 
   if (recipient.logs.rejected) {
     itemsToRender.push({
       label: "Rejected",
-      value: DateTime.fromJSDate(recipient.logs.rejected.createdAt)
-        .setLocale("en-US")
-        .toFormat("yyyy-MM-dd hh:mm:ss a (ZZZZ)"),
+      value: formatMoment(recipient.logs.rejected.createdAt),
       labelFill: textRejectedRed,
       valueFill: textRejectedRed,
     });
@@ -448,9 +453,7 @@ const renderColumnThree = (options: RenderColumnOptions) => {
     itemsToRender.push({
       label: "Signed",
       value: recipient.logs.completed
-        ? DateTime.fromJSDate(recipient.logs.completed.createdAt)
-            .setLocale("en-US")
-            .toFormat("yyyy-MM-dd hh:mm:ss a (ZZZZ)")
+        ? formatMoment(recipient.logs.completed.createdAt)
         : "Unknown",
     });
   }
@@ -482,7 +485,7 @@ const renderColumnThree = (options: RenderColumnOptions) => {
   return column;
 };
 
-type RenderRowOptions = {
+type RenderSignerRowOptions = {
   recipient: CertificateRecipient;
   columnWidths: ColumnWidths;
   envelopeOwner: {
@@ -491,7 +494,7 @@ type RenderRowOptions = {
   };
 };
 
-const renderRow = (options: RenderRowOptions) => {
+const renderSignerRow = (options: RenderSignerRowOptions) => {
   const { recipient, columnWidths, envelopeOwner } = options;
 
   const rowGroup = new Konva.Group();
@@ -553,6 +556,66 @@ const renderRow = (options: RenderRowOptions) => {
   return rowGroup;
 };
 
+type RenderHistoryRowOptions = {
+  event: TDocumentAuditLog;
+  columnWidths: ColumnWidths;
+};
+
+const renderHistoryRow = ({ event, columnWidths }: RenderHistoryRowOptions) => {
+  const row = new Konva.Group();
+
+  const [dateWidth, eventWidth, personWidth] = columnWidths;
+
+  const cells = [
+    {
+      x: 0,
+      width: dateWidth,
+      text: formatMoment(event.createdAt),
+      wrap: "word",
+    },
+    {
+      x: dateWidth,
+      width: eventWidth,
+      text: formatDocumentAuditLogAction(event).description,
+      wrap: "word",
+    },
+    {
+      x: dateWidth + eventWidth,
+      width: personWidth,
+      text: [event.email, event.ipAddress].filter(Boolean).join("\n") || "N/A",
+      wrap: "char",
+    },
+  ].map(
+    ({ x, width, ...cell }) =>
+      new Konva.Text({
+        ...cell,
+        x: x + rowPadding,
+        y: historyRowPadding,
+        width: width - columnPadding,
+        fontFamily: "Inter",
+        fontSize: textXs,
+        lineHeight: 1.3,
+        fill: textMutedForeground,
+      }),
+  );
+
+  row.add(
+    new Konva.Line({
+      points: [0, 0, dateWidth + eventWidth + personWidth + rowPadding * 2, 0],
+      stroke: "#e5e7eb",
+      strokeWidth: 1,
+    }),
+    ...cells,
+  );
+
+  return {
+    row,
+    height: Math.max(...cells.map((cell) => cell.height())) + historyRowPadding * 2,
+  };
+};
+
+const historyRowPadding = 6;
+
 const QR_QUIET_ZONE_MODULES = 1;
 
 // Drawn as one filled path rather than an image, so it stays vector and has no seams between modules.
@@ -593,148 +656,161 @@ const renderQrCode = ({ text, size, x }: { text: string; size: number; x: number
   return group;
 };
 
-const renderBranding = ({ qrToken }: { qrToken: string | null }) => {
-  const branding = new Konva.Group();
+type RenderOverviewOptions = {
+  envelope: CertificateEnvelope;
+  envelopeOwner: GenerateCertificateOptions["envelopeOwner"];
+  width: number;
+};
 
-  const brandingHeight = 12;
+/** What the certificate is about, beside the QR code that opens the sealed document. */
+const renderOverview = ({ envelope, envelopeOwner, width }: RenderOverviewOptions) => {
+  const overview = new Konva.Group();
 
-  const text = new Konva.Text({
-    x: 0,
-    verticalAlign: "middle",
-    text: "Signing certificate provided by" + ":",
-    fontStyle: fontMedium,
-    fontFamily: "Inter",
-    fontSize: textSm,
-    height: brandingHeight,
-  });
+  const facts = [
+    { label: "Document", text: envelope.title },
+    { label: "Envelope ID", text: envelope.id },
+    { label: "Owner", text: `${envelopeOwner.name} (${envelopeOwner.email})` },
+    { label: "Status", text: DOCUMENT_STATUS[envelope.status].description },
+    { label: "Created", text: formatMoment(envelope.createdAt) },
+  ];
 
+  let height = 0;
+
+  for (const { label, text } of facts) {
+    const fact = renderLabelAndText({
+      label,
+      text,
+      width: width - qrSize - rowPadding,
+      y: height,
+    });
+
+    overview.add(fact);
+    height += fact.getClientRect().height + 6;
+  }
+
+  if (envelope.qrToken) {
+    overview.add(
+      renderQrCode({
+        text: `${getAppUrl()}/share/${envelope.qrToken}`,
+        size: qrSize,
+        x: width - qrSize,
+      }),
+    );
+  }
+
+  return { overview, height: Math.max(height, qrSize) };
+};
+
+type CertificateTable = {
+  titles: [string, string, string];
+  columnWidths: ColumnWidths;
+  rows: Array<{ row: Konva.Group; height: number }>;
+};
+
+type LayOutPagesOptions = {
+  overview: Konva.Group;
+  overviewHeight: number;
+  tables: Array<CertificateTable>;
+  tableWidth: number;
+  maxHeight: number;
+};
+
+/**
+ * Puts the overview and then the tables on as few pages as they need. A table that runs on to another page starts
+ * there with its header again.
+ */
+const layOutPages = ({
+  overview,
+  overviewHeight,
+  tables,
+  tableWidth,
+  maxHeight,
+}: LayOutPagesOptions) => {
+  let page = new Konva.Group();
+  let y = overviewHeight + sectionGap;
+
+  const pages = [page];
+
+  page.add(overview);
+
+  const startPage = () => {
+    page = new Konva.Group();
+    y = 0;
+    pages.push(page);
+  };
+
+  for (const { titles, columnWidths, rows } of tables) {
+    let tableTop = y;
+
+    const startTable = () => {
+      tableTop = y;
+      page.add(renderRowHeader({ titles, columnWidths }).y(y));
+      y += tableHeaderHeight;
+    };
+
+    const endTable = () => {
+      page.add(
+        new Konva.Rect({
+          y: tableTop,
+          width: tableWidth,
+          height: y - tableTop,
+          stroke: "#e5e7eb",
+          strokeWidth: 1.5,
+          cornerRadius: 8,
+        }),
+      );
+    };
+
+    if (y > 0 && y + tableHeaderHeight + (rows.at(0)?.height ?? 0) > maxHeight) {
+      startPage();
+    }
+
+    startTable();
+
+    for (const [index, { row, height }] of rows.entries()) {
+      if (index > 0 && y + height > maxHeight) {
+        endTable();
+        startPage();
+        startTable();
+      }
+
+      page.add(row.y(y));
+      y += height;
+    }
+
+    endTable();
+    y += sectionGap;
+  }
+
+  return pages;
+};
+
+const renderLogo = () => {
   const img = pdfImageToDomImage(createPdfImage(LOGO_PNG_BASE64));
 
-  const documensoImage = new Konva.Image({
+  return new Konva.Image({
     image: img,
-    height: brandingHeight,
-    width: brandingHeight * (img.width / img.height),
-    x: text.width() + 16,
+    height: logoHeight,
+    width: logoHeight * (img.width / img.height),
   });
-
-  const qrSize = qrToken ? 72 : 0;
-
-  const logoGroup = new Konva.Group({
-    y: qrSize + 16,
-  });
-  logoGroup.add(text);
-  logoGroup.add(documensoImage);
-
-  branding.add(logoGroup);
-
-  if (qrToken) {
-    const qrImage = renderQrCode({
-      text: `${getAppUrl()}/share/${qrToken}`,
-      size: qrSize,
-      x: branding.getClientRect().width - qrSize,
-    });
-
-    branding.add(qrImage);
-  }
-
-  return branding;
 };
 
-type GroupRowsIntoPagesOptions = {
-  recipients: Array<CertificateRecipient>;
-  maxHeight: number;
-  columnWidths: ColumnWidths;
-  envelopeOwner: {
-    name: string;
-    email: string;
-  };
-};
+const logoHeight = 14;
 
-const groupRowsIntoPages = (options: GroupRowsIntoPagesOptions) => {
-  const { recipients, maxHeight, columnWidths, envelopeOwner } = options;
-
-  const rowHeader = renderRowHeader({ columnWidths });
-  const rowHeaderHeight = rowHeader.getClientRect().height;
-
-  const groupedRows: Array<Array<Konva.Group>> = [[]];
-
-  let availablePageHeight = maxHeight - rowHeaderHeight;
-  let currentGroupedRowIndex = 0;
-
-  // Group rows into pages.
-  for (const recipient of recipients) {
-    const row = renderRow({ recipient, columnWidths, envelopeOwner });
-
-    const rowHeight = row.getClientRect().height;
-
-    if (rowHeight > availablePageHeight) {
-      currentGroupedRowIndex++;
-      groupedRows[currentGroupedRowIndex] = [row];
-      availablePageHeight = maxHeight - rowHeaderHeight;
-    } else {
-      groupedRows[currentGroupedRowIndex].push(row);
-    }
-
-    // Reduce available height by the row height.
-    availablePageHeight -= rowHeight;
-  }
-
-  return groupedRows;
-};
-
-type RenderTablesOptions = {
-  groupedRows: Array<Array<Konva.Group>>;
-  columnWidths: ColumnWidths;
-};
-
-const renderTables = (options: RenderTablesOptions) => {
-  const { groupedRows, columnWidths } = options;
-
-  const tables: Array<Konva.Group> = [];
-
-  // Render the rows for each page.
-  for (const rows of groupedRows) {
-    const table = new Konva.Group();
-    const tableHeader = renderRowHeader({ columnWidths });
-
-    table.add(tableHeader);
-
-    for (const row of rows) {
-      row.setAttrs({
-        x: 0,
-        y: table.getClientRect().height,
-      } satisfies Partial<Konva.GroupConfig>);
-
-      table.add(row);
-    }
-
-    // Add table background and border.
-    const tableClientRect = table.getClientRect();
-    const cardRect = new Konva.Rect({
-      x: tableClientRect.x,
-      y: tableClientRect.y,
-      width: tableClientRect.width,
-      height: tableClientRect.height,
-      stroke: "#e5e7eb",
-      strokeWidth: 1.5,
-      cornerRadius: 8,
-    });
-    table.add(cardRect);
-
-    tables.push(table);
-  }
-
-  return tables;
-};
+const getColumnWidths = (contentWidth: number, percentages: ColumnWidths): ColumnWidths => [
+  (contentWidth * percentages[0]) / 100,
+  (contentWidth * percentages[1]) / 100,
+  (contentWidth * percentages[2]) / 100,
+];
 
 export const renderCertificate = async (options: GenerateCertificateOptions) => {
   return await withPdfFonts(() => drawCertificate(options));
 };
 
 const drawCertificate = async ({
+  envelope,
   recipients,
-  envelopeId,
-  qrToken,
+  history,
   envelopeOwner,
   pageWidth,
   pageHeight,
@@ -745,113 +821,87 @@ const drawCertificate = async ({
   const tableContentWidth = tableWidth - rowPadding * 2;
   const margin = (pageWidth - tableWidth) / 2;
 
-  const columnOneWidth = (tableContentWidth * columnWidthPercentages[0]) / 100;
-  const columnTwoWidth = (tableContentWidth * columnWidthPercentages[1]) / 100;
-  const columnThreeWidth = (tableContentWidth * columnWidthPercentages[2]) / 100;
+  const signerColumnWidths = getColumnWidths(tableContentWidth, signerColumnPercentages);
+  const historyColumnWidths = getColumnWidths(tableContentWidth, historyColumnPercentages);
 
-  const columnWidths: ColumnWidths = [columnOneWidth, columnTwoWidth, columnThreeWidth];
-
-  // Helper to render a Konva stage to a PNG buffer
   const stage = new Konva.Stage({ width: pageWidth, height: pageHeight });
 
   try {
-    const maxTableHeight = pageHeight - pageTopMargin - pageBottomMargin;
-
-    const groupedRows = groupRowsIntoPages({
-      recipients,
-      maxHeight: maxTableHeight,
-      columnWidths,
+    const { overview, height: overviewHeight } = renderOverview({
+      envelope,
       envelopeOwner,
+      width: tableWidth,
     });
 
-    const tables = renderTables({ groupedRows, columnWidths });
+    const contentPages = layOutPages({
+      overview,
+      overviewHeight,
+      tables: [
+        {
+          titles: ["Signer Events", "Signature", "Details"],
+          columnWidths: signerColumnWidths,
+          rows: recipients.map((recipient) => {
+            const row = renderSignerRow({
+              recipient,
+              columnWidths: signerColumnWidths,
+              envelopeOwner,
+            });
 
-    const brandingGroup = renderBranding({ qrToken });
-    const brandingRect = brandingGroup.getClientRect();
-    const brandingTopPadding = 24;
+            return { row, height: row.getClientRect().height };
+          }),
+        },
+        {
+          titles: ["History", "Event", "By"],
+          columnWidths: historyColumnWidths,
+          rows: history.map((event) =>
+            renderHistoryRow({
+              event,
+              columnWidths: historyColumnWidths,
+            }),
+          ),
+        },
+      ],
+      tableWidth,
+      maxHeight: pageHeight - pageTopMargin - pageBottomMargin,
+    });
 
     const pages: Array<Uint8Array> = [];
 
-    let isQrPlaced = false;
-
-    // Add a table to each page.
-    for (const [index, table] of tables.entries()) {
+    for (const content of contentPages) {
       stage.destroyChildren();
+
       const page = new Konva.Layer({ listening: false });
+      const logo = renderLogo();
 
-      const group = new Konva.Group();
+      page.add(
+        new Konva.Text({
+          x: margin,
+          y: 0,
+          height: pageTopMargin,
+          verticalAlign: "middle",
+          text: "Signing Certificate",
+          fontFamily: "Inter",
+          fontSize: titleFontSize,
+          fontStyle: "700",
+        }),
+        logo.position({
+          x: pageWidth - margin - logo.width(),
+          y: (pageTopMargin - logoHeight) / 2,
+        }),
+        content.position({
+          x: margin,
+          y: pageTopMargin,
+        }),
+        new Konva.Text({
+          x: margin,
+          y: pageHeight - textXs - 10,
+          text: `Envelope ID: ${envelope.id}`,
+          fontFamily: "Inter",
+          fontSize: textXs,
+          fill: textMutedForegroundLight,
+        }),
+      );
 
-      const titleText = new Konva.Text({
-        x: margin,
-        y: 0,
-        height: pageTopMargin,
-        verticalAlign: "middle",
-        text: "Signing Certificate",
-        fontFamily: "Inter",
-        fontSize: titleFontSize,
-        fontStyle: "700",
-      });
-
-      table.setAttrs({
-        x: margin,
-        y: pageTopMargin,
-      } satisfies Partial<Konva.GroupConfig>);
-
-      group.add(titleText);
-      group.add(table);
-
-      // Add QR code and branding on the last page if there is space.
-      if (index === tables.length - 1) {
-        const remainingHeight = pageHeight - group.getClientRect().height - pageBottomMargin;
-
-        if (brandingRect.height + brandingTopPadding <= remainingHeight) {
-          brandingGroup.setAttrs({
-            x: pageWidth - brandingRect.width - margin,
-            y: group.getClientRect().height + brandingTopPadding,
-          } satisfies Partial<Konva.GroupConfig>);
-
-          page.add(brandingGroup);
-          isQrPlaced = true;
-        }
-      }
-
-      const footerText = new Konva.Text({
-        x: margin,
-        y: pageHeight - textXs - 10,
-        text: `${"Envelope ID"}: ${envelopeId}`,
-        fontFamily: "Inter",
-        fontSize: textXs,
-        fill: textMutedForegroundLight,
-      });
-      page.add(footerText);
-
-      page.add(group);
-      stage.add(page);
-
-      // Export the page and save it.
-      pages.push(await toPdfBytes(domCanvasToPdfCanvas(page.canvas._canvas)));
-    }
-
-    // Need to create an empty page for the QR code if it hasn't been placed yet.
-    if (!isQrPlaced) {
-      const page = new Konva.Layer({ listening: false });
-
-      brandingGroup.setAttrs({
-        x: pageWidth - brandingRect.width - margin,
-        y: pageTopMargin / 2, // Less padding since there's nothing else on this page.
-      } satisfies Partial<Konva.GroupConfig>);
-
-      const overflowFooterText = new Konva.Text({
-        x: margin,
-        y: pageHeight - textXs - 10,
-        text: `${"Envelope ID"}: ${envelopeId}`,
-        fontFamily: "Inter",
-        fontSize: textXs,
-        fill: textMutedForegroundLight,
-      });
-      page.add(overflowFooterText);
-
-      page.add(brandingGroup);
       stage.add(page);
 
       pages.push(await toPdfBytes(domCanvasToPdfCanvas(page.canvas._canvas)));

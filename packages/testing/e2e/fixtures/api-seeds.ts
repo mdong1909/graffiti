@@ -262,7 +262,7 @@ export const apiCreateEnvelope = async (
 
   const pdf = pdfFile ?? { name: "example.pdf", data: examplePdfBuffer };
 
-  const res = await apiUploadEnvelopeRaw(api, payload, [pdf]);
+  const res = await apiUploadEnvelopeRaw(api, payload, pdf);
 
   return await apiReadUpload<{ id: string }>(res, "envelope create");
 };
@@ -273,19 +273,17 @@ export const apiCreateEnvelope = async (
 export const apiUploadEnvelopeRaw = async (
   api: APIRequestContext,
   payload: unknown,
-  files: Array<{ name: string; data: Buffer; type?: string }>,
+  file: { name: string; data: Buffer; type?: string },
   teamId = apiTeamId(api),
 ): Promise<APIResponse> => {
   const formData = new FormData();
   formData.append("teamId", String(teamId));
   formData.append("payload", JSON.stringify(payload));
 
-  for (const file of files) {
-    formData.append(
-      "files",
-      new File([new Uint8Array(file.data)], file.name, { type: file.type ?? "application/pdf" }),
-    );
-  }
+  formData.append(
+    "file",
+    new File([new Uint8Array(file.data)], file.name, { type: file.type ?? "application/pdf" }),
+  );
 
   return await api.post("/api/files/envelope/create", {
     multipart: formData,
@@ -301,29 +299,7 @@ export const apiReadUpload = async <T>(res: APIResponse, label: string): Promise
   return await readJson<T>(res);
 };
 
-/**
- * Add another PDF to an envelope as a new envelope item.
- */
-export const apiCreateEnvelopeItem = async (
-  api: APIRequestContext,
-  envelopeId: string,
-  fileName: string,
-): Promise<void> => {
-  const formData = new FormData();
-  formData.append("teamId", String(apiTeamId(api)));
-  formData.append(
-    "files",
-    new File([new Uint8Array(examplePdfBuffer)], fileName, { type: "application/pdf" }),
-  );
-
-  const res = await api.post(`/api/files/envelope/${encodeURIComponent(envelopeId)}/items`, {
-    multipart: formData,
-  });
-
-  await apiReadUpload(res, "envelope items upload");
-};
-
-export const apiGetEnvelope = async (
+const apiGetEnvelope = async (
   api: APIRequestContext,
   envelopeId: string,
 ): Promise<TGetEnvelopeResponse> => {
@@ -433,7 +409,7 @@ const apiSetFieldsRaw = async (
 /**
  * Add fields to an existing envelope. Existing fields are preserved.
  */
-export const apiCreateFields = async (
+const apiCreateFields = async (
   api: APIRequestContext,
   envelopeId: string,
   fields: Array<ApiField>,
@@ -480,7 +456,7 @@ export const apiDistributeEnvelopeRaw = async (
  * Distribute (send) an envelope.
  * Returns the distribute response which includes signing URLs for recipients.
  */
-export const apiDistributeEnvelope = async (
+const apiDistributeEnvelope = async (
   api: APIRequestContext,
   envelopeId: string,
   meta?: TDistributeEnvelopeMeta,

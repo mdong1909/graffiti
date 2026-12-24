@@ -79,7 +79,6 @@ const TeamGlobalSettingsSchema = z.object({
   documentLanguage: z.string(),
   includeSenderDetails: z.boolean(),
   includeSigningCertificate: z.boolean(),
-  includeAuditLog: z.boolean(),
   documentTimezone: z.string().nullable(),
   documentDateFormat: z.string(),
   delegateDocumentOwnership: z.boolean(),
@@ -111,7 +110,6 @@ export const EnvelopeSchema = z.object({
 export const EnvelopeItemSchema = z.object({
   id: z.string(),
   title: z.string(),
-  order: zPostgresInteger(),
   documentDataId: z.string(),
   envelopeId: z.string(),
   fileId: z.string(),

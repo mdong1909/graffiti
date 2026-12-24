@@ -6,9 +6,17 @@ const file = (name: string, type: string, size = 1024) => ({ name, type, size })
 
 describe("findUploadProblem", () => {
   it("takes PDFs, by type or by extension when the system gives no type", () => {
+    expect(findUploadProblem([file("lease", "application/pdf")], 5)).toBeNull();
+    expect(findUploadProblem([file("ANNEX.PDF", "")], 5)).toBeNull();
+  });
+
+  it("refuses several PDFs at once", () => {
     expect(
-      findUploadProblem([file("lease", "application/pdf"), file("ANNEX.PDF", "")], 5),
-    ).toBeNull();
+      findUploadProblem(
+        [file("lease.pdf", "application/pdf"), file("annex.pdf", "application/pdf")],
+        5,
+      ),
+    ).toBe("Upload one PDF at a time");
   });
 
   it("refuses the lot when one file, or a dropped folder, isn't a PDF", () => {

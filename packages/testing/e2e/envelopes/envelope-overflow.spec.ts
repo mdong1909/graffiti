@@ -77,7 +77,6 @@ test("overflow visual regression", async ({ page, request }, testInfo) => {
 
   const overflowFields = OVERFLOW_TEST_FIELDS.map(
     ({ customText: _customText, signature: _signature, ...field }) => ({
-      identifier: "field-overflow",
       ...field,
     }),
   );
@@ -96,7 +95,7 @@ test("overflow visual regression", async ({ page, request }, testInfo) => {
   };
 
   formData.append("payload", JSON.stringify(createEnvelopePayload));
-  formData.append("files", new File([overflowPdf], "field-overflow", { type: "application/pdf" }));
+  formData.append("file", new File([overflowPdf], "field-overflow", { type: "application/pdf" }));
 
   const createEnvelopeRequest = await api.post("/api/files/envelope/create", {
     multipart: formData,
@@ -122,7 +121,7 @@ test("overflow visual regression", async ({ page, request }, testInfo) => {
   );
 
   const recipientId = envelope.recipients[0].id;
-  const overflowItem = envelope.envelopeItems.find((item: { order: number }) => item.order === 1);
+  const overflowItem = envelope.envelopeItems[0];
 
   expect(recipientId).toBeDefined();
   expect(overflowItem).toBeDefined();
@@ -245,7 +244,6 @@ test("overflow visual regression", async ({ page, request }, testInfo) => {
       where: eq(envelopes.id, envelope.id),
       with: {
         envelopeItems: {
-          orderBy: (items, { asc }) => asc(items.order),
           with: {
             documentData: true,
           },
@@ -370,7 +368,6 @@ test.skip("download overflow images", async ({ page, request }) => {
       where: eq(envelopes.id, envelope.id),
       with: {
         envelopeItems: {
-          orderBy: (items, { asc }) => asc(items.order),
           with: {
             documentData: true,
           },
@@ -460,10 +457,11 @@ const compareSignedPdfWithImages = async ({
 }: CompareSignedPdfWithImagesOptions) => {
   const renderedImages = await renderPdfToImage(pdfData);
 
-  expect(images).toHaveLength(renderedImages.length);
+  expect(renderedImages.length).toBeGreaterThanOrEqual(images.length);
 
   for (const [index, { image, width, height }] of renderedImages.entries()) {
-    const isCertificate = index === renderedImages.length - 1;
+    // The last stored image is the certificate's first page, and a long history runs on to more.
+    const isCertificate = index >= images.length - 1;
 
     // Skip certificate page comparison.
     if (isCertificate) {

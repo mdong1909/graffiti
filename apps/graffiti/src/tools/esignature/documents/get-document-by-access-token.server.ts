@@ -35,7 +35,6 @@ export const getDocumentByAccessToken = async ({ token }: GetDocumentByAccessTok
         columns: {
           id: true,
           title: true,
-          order: true,
           documentDataId: true,
           envelopeId: true,
         },

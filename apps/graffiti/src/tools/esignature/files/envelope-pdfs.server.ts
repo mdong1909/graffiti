@@ -2,10 +2,12 @@ import { PDF_SIZE_A4_72PPI } from "@graffiti/shared/constants/pdf.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
+import { and, eq } from "drizzle-orm";
+import type { SQL } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
-import { getEnvelopeById, getEnvelopeWhere } from "../documents/get-envelope-by-id.server";
-import { generateAuditLogPdf } from "../pdf/generate-audit-log-pdf.server";
+import { envelopes } from "../../../../db/schema/index";
+import { getEnvelopeWhere } from "../documents/get-envelope-by-id.server";
 import { generateCertificatePdf } from "../pdf/generate-certificate-pdf.server";
 
 type EnvelopePdfOptions = {
@@ -17,51 +19,6 @@ type EnvelopePdfOptions = {
 type EnvelopePdf = {
   bytes: Uint8Array;
   envelopeTitle: string;
-};
-
-/**
- * The audit log PDF of a document the user may reach in the team (tRPC's `document.auditLog.download`). Any
- * document they may not reach is refused as unauthorized, as tRPC refused it.
- */
-export const generateEnvelopeAuditLogPdf = async ({
-  userId,
-  teamId,
-  envelopeId,
-}: EnvelopePdfOptions): Promise<EnvelopePdf> => {
-  const envelope = await getEnvelopeById({
-    id: {
-      type: "envelopeId",
-      id: envelopeId,
-    },
-    type: EnvelopeType.DOCUMENT,
-    userId,
-    teamId,
-    permission: "esignature.view",
-  }).catch(() => null);
-
-  if (!envelope) {
-    throw new AppError(AppErrorCode.UNAUTHORIZED, {
-      message: "You do not have access to this document.",
-    });
-  }
-
-  const auditLogPdf = await generateAuditLogPdf({
-    envelope,
-    recipients: envelope.recipients,
-    fields: envelope.fields,
-    envelopeOwner: {
-      email: envelope.user.email,
-      name: envelope.user.name || "",
-    },
-    envelopeItems: envelope.envelopeItems.map((item) => item.title),
-    pageWidth: PDF_SIZE_A4_72PPI.width,
-    pageHeight: PDF_SIZE_A4_72PPI.height,
-  });
-
-  return {
-    bytes: await auditLogPdf.save(),
-    envelopeTitle: envelope.title,
-  };
 };
 
 /**
@@ -84,6 +41,16 @@ export const generateEnvelopeCertificatePdf = async ({
     permission: "esignature.view",
   });
 
+  return await generateCertificateOf(envelopeWhere);
+};
+
+/** Any document's signing certificate, for admins. Unsafe: it checks no access. */
+export const UNSAFE_generateAnyCertificatePdf = async (envelopeId: string) =>
+  await generateCertificateOf(
+    and(eq(envelopes.id, envelopeId), eq(envelopes.type, EnvelopeType.DOCUMENT)),
+  );
+
+const generateCertificateOf = async (envelopeWhere: SQL | undefined): Promise<EnvelopePdf> => {
   const envelope = await db.query.envelopes.findFirst({
     where: envelopeWhere,
     with: {

@@ -50,8 +50,8 @@ const checkbox = (
 
 const idsOf = (fields: Array<Field>) => getPendingFields(fields).map(({ field }) => field.id);
 
-const signatureOn = (id: string, envelopeItemId: string, page: number, positionY: string) =>
-  createField({ id, type: FieldType.SIGNATURE, envelopeItemId, page, positionY });
+const signatureOn = (id: string, page: number, positionY: string) =>
+  createField({ id, type: FieldType.SIGNATURE, page, positionY });
 
 describe("getPendingFields", () => {
   it("includes required fields which are not inserted", () => {
@@ -65,25 +65,14 @@ describe("getPendingFields", () => {
     expect(idsOf(fields)).toEqual(["field_1", "field_3"]);
   });
 
-  it("orders fields by file, then page, then position", () => {
+  it("orders fields by page, then position", () => {
     const fields = [
-      signatureOn("field_1", "item_2", 1, "1"),
-      signatureOn("field_2", "item_1", 3, "9"),
-      signatureOn("field_3", "item_1", 3, "2"),
-      signatureOn("field_4", "item_1", 1, "50"),
+      signatureOn("field_1", 3, "9"),
+      signatureOn("field_2", 3, "2"),
+      signatureOn("field_3", 1, "50"),
     ];
 
-    const envelopeItems = [
-      { id: "item_2", order: 2 },
-      { id: "item_1", order: 1 },
-    ];
-
-    expect(getPendingFields(fields, envelopeItems).map(({ field }) => field.id)).toEqual([
-      "field_4",
-      "field_3",
-      "field_2",
-      "field_1",
-    ]);
+    expect(idsOf(fields)).toEqual(["field_3", "field_2", "field_1"]);
   });
 
   it("includes an inserted checkbox which breaks its rule, optional or not", () => {

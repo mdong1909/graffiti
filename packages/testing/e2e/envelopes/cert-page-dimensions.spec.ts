@@ -32,7 +32,7 @@ const signAndVerifyPageDimensions = async ({
   page,
   request,
   pdfFile,
-  identifier,
+  fileName,
   title,
   expectedWidth,
   expectedHeight,
@@ -40,7 +40,7 @@ const signAndVerifyPageDimensions = async ({
   page: Page;
   request: APIRequestContext;
   pdfFile: string;
-  identifier: string;
+  fileName: string;
   title: string;
   expectedWidth: number;
   expectedHeight: number;
@@ -67,7 +67,6 @@ const signAndVerifyPageDimensions = async ({
         role: RecipientRole.SIGNER,
         fields: [
           {
-            identifier,
             type: FieldType.SIGNATURE,
             fieldMeta: { type: "signature" },
             page: 1,
@@ -82,7 +81,7 @@ const signAndVerifyPageDimensions = async ({
   };
 
   formData.append("payload", JSON.stringify(createEnvelopePayload));
-  formData.append("files", new File([pdfBuffer], identifier, { type: "application/pdf" }));
+  formData.append("file", new File([pdfBuffer], fileName, { type: "application/pdf" }));
 
   const createResponse = await api.post("/api/files/envelope/create", {
     multipart: formData,
@@ -153,7 +152,6 @@ const signAndVerifyPageDimensions = async ({
       where: eq(envelopes.id, envelope.id),
       with: {
         envelopeItems: {
-          orderBy: (items, { asc }) => asc(items.order),
           with: {
             documentData: true,
           },
@@ -189,39 +187,36 @@ const signAndVerifyPageDimensions = async ({
   }
 };
 
-test("cert and audit log pages match letter page dimensions", async ({ page, request }) => {
+test("certificate pages match letter page dimensions", async ({ page, request }) => {
   await signAndVerifyPageDimensions({
     page,
     request,
     pdfFile: "letter-size.pdf",
-    identifier: "letter-doc",
+    fileName: "letter-doc",
     title: "Letter Size Dimension Test",
     expectedWidth: 612,
     expectedHeight: 792,
   });
 });
 
-test("cert and audit log pages match A4 page dimensions", async ({ page, request }) => {
+test("certificate pages match A4 page dimensions", async ({ page, request }) => {
   await signAndVerifyPageDimensions({
     page,
     request,
     pdfFile: "a4-size.pdf",
-    identifier: "a4-doc",
+    fileName: "a4-doc",
     title: "A4 Size Dimension Test",
     expectedWidth: 595,
     expectedHeight: 842,
   });
 });
 
-test("cert and audit log pages match tabloid landscape page dimensions", async ({
-  page,
-  request,
-}) => {
+test("certificate pages match tabloid landscape page dimensions", async ({ page, request }) => {
   await signAndVerifyPageDimensions({
     page,
     request,
     pdfFile: "tabloid-landscape.pdf",
-    identifier: "tabloid-doc",
+    fileName: "tabloid-doc",
     title: "Tabloid Landscape Dimension Test",
     expectedWidth: 1224,
     expectedHeight: 792,

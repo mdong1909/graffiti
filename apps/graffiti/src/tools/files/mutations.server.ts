@@ -43,11 +43,7 @@ export const filesMutations = {
     type: "File",
     input: ZFileIdSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      await trashFile({
-        user: viewer,
-        id: input.id,
-        requestMetadata: ctx.metadata,
-      });
+      await trashFile(viewer.id, input.id);
 
       return await readFileRecord(ctx, input.id, selection);
     },

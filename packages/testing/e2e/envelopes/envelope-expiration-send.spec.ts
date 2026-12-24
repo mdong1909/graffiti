@@ -61,7 +61,7 @@ test("[ENVELOPE_EXPIRATION]: sending document sets expiresAt on recipients", asy
 
   formData.append("teamId", String(apiTeamId(api)));
   formData.append("payload", JSON.stringify(createPayload));
-  formData.append("files", new File([examplePdf], "example.pdf", { type: "application/pdf" }));
+  formData.append("file", new File([examplePdf], "example.pdf", { type: "application/pdf" }));
 
   const createRes = await api.post("/api/files/envelope/create", {
     multipart: formData,

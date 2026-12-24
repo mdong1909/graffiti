@@ -1,7 +1,7 @@
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { PDF } from "@libpdf/core";
-import { asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../db/client";
@@ -12,7 +12,6 @@ import { seedUser } from "../../../db/seed/users";
 import { assertFound } from "../../../db/seed/utils";
 import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
-import { UNSAFE_createEnvelopeItems } from "../esignature/documents/create-envelope-items.server";
 import { addUploadedPdf } from "./add-file.server";
 import { readFilePdf } from "./read-file-pdf.server";
 import { emptyTrash } from "./trash.server";
@@ -109,17 +108,19 @@ const findEnvelope = async (id: string) =>
     },
   });
 
-/** Where signing's own copies of a request's PDFs are stored, in order. */
-const findWorkingCopies = async (envelopeId: string) => {
-  const items = await db.query.envelopeItems.findMany({
-    where: eq(envelopeItems.envelopeId, envelopeId),
-    orderBy: asc(envelopeItems.order),
-    with: {
-      documentData: true,
-    },
-  });
+/** Where signing's own copy of a request's PDF is stored. */
+const findWorkingCopy = async (envelopeId: string) => {
+  const item = assertFound(
+    await db.query.envelopeItems.findFirst({
+      where: eq(envelopeItems.envelopeId, envelopeId),
+      with: {
+        documentData: true,
+      },
+    }),
+    "envelope item",
+  );
 
-  return items.map(({ documentData }) => documentData.data);
+  return item.documentData.data;
 };
 
 describe("file.trash", () => {
@@ -161,38 +162,17 @@ describe("file.trash", () => {
     ).toHaveLength(2);
   });
 
-  it("takes the file out of its draft, and the draft goes with its last file", async () => {
+  it("deletes the draft request the file is in, and keeps the uploaded PDF", async () => {
     const { agent, teamId } = await seedEstate();
     const file = await upload(agent.id);
     const { envelopeId } = await requestSignatures(agent.id, teamId, file.id);
 
-    await UNSAFE_createEnvelopeItems({
-      files: [
-        {
-          file: new File([new Uint8Array(await createPdf())], "Second.pdf", {
-            type: "application/pdf",
-          }),
-        },
-      ],
-      envelope: assertFound(await findEnvelope(envelopeId), "envelope"),
-      user: agent,
-      apiRequestMetadata: { requestMetadata: {}, source: "app", auth: "session" },
-    });
+    const copy = await findWorkingCopy(envelopeId);
 
-    const copies = await findWorkingCopies(envelopeId);
-
-    expect(copies.map((key) => stored.has(key))).toEqual([true, true]);
+    expect(stored.has(copy)).toBe(true);
     expect(await change(agent.id, "trash", file.id)).toMatchObject({ ok: true });
-    expect(copies.map((key) => stored.has(key))).toEqual([false, true]);
-
-    const [second, ...others] = (await findEnvelope(envelopeId))?.envelopeItems ?? [];
-
-    expect(others).toEqual([]);
-    expect(second.fileId).not.toBe(file.id);
-
-    expect(await change(agent.id, "trash", second.fileId)).toMatchObject({ ok: true });
     expect(await findEnvelope(envelopeId)).toBeUndefined();
-    expect(copies.map((key) => stored.has(key))).toEqual([false, false]);
+    expect(stored.has(copy)).toBe(false);
     expect(stored.has(file.storageKey)).toBe(true);
   });
 

@@ -58,15 +58,13 @@ export const requestSignatures = async ({
     data: {
       type: EnvelopeType.DOCUMENT,
       title: upload.name,
-      envelopeItems: [
-        {
-          title: upload.name,
-          documentDataId: documentData.id,
-          file: {
-            fileId,
-          },
+      pdf: {
+        title: upload.name,
+        documentDataId: documentData.id,
+        file: {
+          fileId,
         },
-      ],
+      },
     },
     requestMetadata,
   }).catch(async (error: unknown) => {

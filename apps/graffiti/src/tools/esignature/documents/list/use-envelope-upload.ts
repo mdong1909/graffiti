@@ -13,7 +13,7 @@ import { formatDocumentEditPath } from "~/tools/esignature/paths";
 import { uploadEnvelope } from "../envelope-files";
 import { getUploadErrorMessage } from "../error-messages";
 
-/** One upload for the page, so picked and dropped files share its progress and its error. */
+/** One upload for the page, so a picked and a dropped file share its progress and its error. */
 export const useEnvelopeUpload = (type: EnvelopeType) => {
   const team = useCurrentTeam();
   const router = useRouter();
@@ -21,7 +21,7 @@ export const useEnvelopeUpload = (type: EnvelopeType) => {
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
-  const upload = async (files: Array<File>) => {
+  const upload = async (file: File) => {
     setUploadError(null);
     setIsUploading(true);
 
@@ -32,13 +32,13 @@ export const useEnvelopeUpload = (type: EnvelopeType) => {
     try {
       const payload = {
         type,
-        title: files[0].name,
+        title: file.name,
         meta: {
           timezone,
         },
       } satisfies TCreateEnvelopePayload;
 
-      const { id } = await uploadEnvelope({ teamId: team.id, payload, files });
+      const { id } = await uploadEnvelope({ teamId: team.id, payload, file });
 
       await router.visit(toHref(formatDocumentEditPath(id)));
     } catch (error_) {

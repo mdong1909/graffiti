@@ -52,9 +52,9 @@ export const useEnvelopeEditorTransport = (teamId: number): EnvelopeEditorTransp
 
       return parseFieldsSave(saved);
     },
-    updateEnvelopeItems: async (request) => {
+    renameEnvelopeItem: async (request) => {
       await unwrapMutation(
-        fate.mutations.envelope.updateItems({
+        fate.mutations.envelope.renameItem({
           input: {
             ...request,
             teamId,

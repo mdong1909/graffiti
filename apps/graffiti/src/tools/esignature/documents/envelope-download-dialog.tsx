@@ -18,7 +18,7 @@ import { loadEnvelopeItems } from "./envelope-items";
 
 import classes from "./envelope-download-dialog.module.css";
 
-type EnvelopeItemToDownload = Pick<EnvelopeItem, "id" | "envelopeId" | "title" | "order">;
+type EnvelopeItemToDownload = Pick<EnvelopeItem, "id" | "envelopeId" | "title">;
 
 type EnvelopeDownloadDialogProps = {
   envelopeId: string;

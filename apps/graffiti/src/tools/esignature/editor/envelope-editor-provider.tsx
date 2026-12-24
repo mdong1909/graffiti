@@ -14,9 +14,9 @@ import type {
   EnvelopeEditorConfig,
   TEditorEnvelope,
 } from "@graffiti/shared/types/envelope-editor.ts";
+import type { TRenameEnvelopeItemRequest } from "@graffiti/shared/types/envelope/rename-envelope-item.ts";
 import type { TSetEnvelopeFieldsRequest } from "@graffiti/shared/types/envelope/set-envelope-fields.ts";
 import type { TSetEnvelopeRecipientsRequest } from "@graffiti/shared/types/envelope/set-envelope-recipients.ts";
-import type { TUpdateEnvelopeItemsRequest } from "@graffiti/shared/types/envelope/update-envelope-items.ts";
 import type { TUpdateEnvelopeRequest } from "@graffiti/shared/types/envelope/update-envelope.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { createContext, useContext, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -51,17 +51,11 @@ export type EnvelopeEditorTransport = {
   saveEnvelope: SaveEnvelope;
   setRecipients: (request: TSetEnvelopeRecipientsRequest) => Promise<Array<SavedRecipient>>;
   setFields: (request: TSetEnvelopeFieldsRequest) => Promise<TEditorEnvelope["fields"]>;
-  updateEnvelopeItems: (request: TUpdateEnvelopeItemsRequest) => Promise<void>;
+  renameEnvelopeItem: (request: TRenameEnvelopeItemRequest) => Promise<void>;
   /**
    * The envelope as stored, read past any cache, or null when it can no longer be read.
    */
   loadEnvelope: (envelopeId: string) => Promise<TEditorEnvelope | null>;
-};
-
-export type EnvelopeItemUpdate = {
-  envelopeItemId: string;
-  title?: string;
-  order?: number;
 };
 
 type SetRecipientsPayload = Array<
@@ -95,10 +89,10 @@ type EnvelopeEditorProviderValue = {
   setRecipientsAsync: (recipients: SetRecipientsPayload) => Promise<void>;
 
   /**
-   * Every item edit must go through here so they share one save queue.
+   * Every rename of the PDF must go through here so they share one save queue.
    */
-  updateEnvelopeItems: (updates: Array<EnvelopeItemUpdate>) => void;
-  updateEnvelopeItemsAsync: (updates: Array<EnvelopeItemUpdate>) => Promise<void>;
+  renamePdf: (title: string) => void;
+  renamePdfAsync: (title: string) => Promise<void>;
 
   getRecipientColorKey: (recipientId: number) => TRecipientColor;
 
@@ -390,22 +384,15 @@ export const EnvelopeEditorProvider = ({
   // The payload is read when the save is sent, so it carries the latest edits. The response isn't
   // written back: it would undo edits made while it was in flight.
   const {
-    triggerSave: updateEnvelopeItemsDebounced,
-    flush: flushUpdateEnvelopeItems,
-    isPending: isEnvelopeItemsMutationPending,
-  } = useEnvelopeAutosave(async (envelopeItems: TEditorEnvelope["envelopeItems"]) => {
-    if (envelopeItems.length === 0) {
-      return;
-    }
-
+    triggerSave: renamePdfDebounced,
+    flush: flushRenamePdf,
+    isPending: isRenamePdfPending,
+  } = useEnvelopeAutosave(async ({ id, title }: TEditorEnvelope["envelopeItems"][number]) => {
     try {
-      await transport.updateEnvelopeItems({
+      await transport.renameEnvelopeItem({
         envelopeId: getEnvelope().id,
-        data: envelopeItems.map((item) => ({
-          envelopeItemId: item.id,
-          order: item.order,
-          title: item.title,
-        })),
+        envelopeItemId: id,
+        title,
       });
 
       setAutosaveError(false);
@@ -416,30 +403,18 @@ export const EnvelopeEditorProvider = ({
     }
   }, 1000);
 
-  const updateEnvelopeItems = (updates: Array<EnvelopeItemUpdate>) => {
+  const renamePdf = (title: string) => {
     setEnvelope((prev) => ({
       ...prev,
-      envelopeItems: prev.envelopeItems.map((item) => {
-        const update = updates.find(({ envelopeItemId }) => envelopeItemId === item.id);
-
-        if (!update) {
-          return item;
-        }
-
-        return {
-          ...item,
-          title: update.title ?? item.title,
-          order: update.order ?? item.order,
-        };
-      }),
+      envelopeItems: prev.envelopeItems.map((item) => ({ ...item, title })),
     }));
 
-    updateEnvelopeItemsDebounced(() => getEnvelope().envelopeItems);
+    renamePdfDebounced(() => getEnvelope().envelopeItems[0]);
   };
 
-  const updateEnvelopeItemsAsync = async (updates: Array<EnvelopeItemUpdate>) => {
-    updateEnvelopeItems(updates);
-    await flushUpdateEnvelopeItems();
+  const renamePdfAsync = async (title: string) => {
+    renamePdf(title);
+    await flushRenamePdf();
   };
 
   const updateEnvelopeAsync = async (envelopeUpdates: UpdateEnvelopePayload) => {
@@ -499,7 +474,7 @@ export const EnvelopeEditorProvider = ({
     isFieldsMutationPending ||
     isRecipientsMutationPending ||
     isEnvelopeMutationPending ||
-    isEnvelopeItemsMutationPending;
+    isRenamePdfPending;
 
   const navigateToStep = (step: EnvelopeEditorStep) => {
     onStepChange(step === "upload" ? null : step);
@@ -521,7 +496,7 @@ export const EnvelopeEditorProvider = ({
       flushSetFields(),
       flushSetRecipients(),
       flushUpdateEnvelope(),
-      flushUpdateEnvelopeItems(),
+      flushRenamePdf(),
     ]);
 
     // Await all registered pending mutations (e.g., in-flight creates/deletes).
@@ -547,8 +522,8 @@ export const EnvelopeEditorProvider = ({
         updateEnvelopeAsync,
         setRecipientsDebounced,
         setRecipientsAsync,
-        updateEnvelopeItems,
-        updateEnvelopeItemsAsync,
+        renamePdf,
+        renamePdfAsync,
         editorFields,
         editorRecipients,
         isPlacingItem,

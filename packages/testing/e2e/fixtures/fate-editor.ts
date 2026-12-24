@@ -65,7 +65,7 @@ const EDITOR_ENVELOPE_SELECT = [
   "completedAt",
   "deletedAt",
   ...under("recipients", RECIPIENT_FIELDS),
-  ...under("envelopeItems", ["id", "envelopeId", "title", "order", "documentDataId"]),
+  ...under("envelopeItems", ["id", "envelopeId", "title", "documentDataId"]),
   ...under("fields", FIELD_FIELDS),
 ];
 

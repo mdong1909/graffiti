@@ -240,7 +240,6 @@ export type TDocumentPageEnvelope = {
     id: string;
     envelopeId: string;
     title: string;
-    order: number;
     documentDataId: string;
   }>;
 };

@@ -14,49 +14,19 @@
     padding-inline: 0.5rem;
   }
 
-  .fileSelector {
-    padding-inline: 0;
-  }
-
-  .itemAction {
-    position: relative;
+  .fileBar {
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    justify-content: center;
-    width: 1.25rem;
-    height: 1.25rem;
+    align-self: center;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 800px;
+    padding-top: 1rem;
   }
 
-  .itemDot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    transition: opacity 150ms;
-  }
-
-  .itemDot[data-selected] {
-    background-color: var(--mantine-color-green-6);
-  }
-
-  .itemEdit {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    opacity: 0;
-    transition: opacity 150ms;
-  }
-
-  /* Shown while the file's selector button, the action's parent, is hovered. */
-  :hover > .itemAction .itemDot {
-    opacity: 0;
-  }
-
-  :hover > .itemAction .itemEdit {
-    opacity: 1;
+  .fieldCount {
+    flex-shrink: 0;
   }
 
   .document {

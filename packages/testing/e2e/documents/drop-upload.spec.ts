@@ -69,26 +69,37 @@ const DROP_TARGETS: Array<{ name: string; find: (page: Page) => Locator }> = [
 ];
 
 for (const target of DROP_TARGETS) {
-  test(`[DOCUMENTS]: files dropped on ${target.name} become one document`, async ({ page }) => {
+  test(`[DOCUMENTS]: a PDF dropped on ${target.name} becomes a document`, async ({ page }) => {
     const { team } = await openDocuments(page);
-    const dataTransfer = await dragFiles(page, [
-      { name: "lease.pdf", type: "application/pdf" },
-      // Some systems give a PDF no type.
-      { name: "annex.pdf", type: "" },
-    ]);
+    // Some systems give a PDF no type.
+    const dataTransfer = await dragFiles(page, [{ name: "lease.pdf", type: "" }]);
 
     await target.find(page).dispatchEvent("dragover", { dataTransfer });
-    await expect(page.getByText("Drop to upload 2 PDFs as one document")).toBeVisible();
+    await expect(page.getByText("Drop to upload 1 PDF")).toBeVisible();
 
     await target.find(page).dispatchEvent("drop", { dataTransfer });
     await page.waitForURL(/\/esignature\/[^/]+\/edit/);
 
-    const uploads = await findUploads(team.id);
-
-    expect(uploads).toHaveLength(2);
-    expect(new Set(uploads.map(({ envelopeId }) => envelopeId)).size).toBe(1);
+    expect(await findUploads(team.id)).toHaveLength(1);
   });
 }
+
+test("[DOCUMENTS]: several PDFs dropped at once are refused", async ({ page }) => {
+  const { team } = await openDocuments(page);
+  const dataTransfer = await dragFiles(page, [
+    { name: "lease.pdf", type: "application/pdf" },
+    { name: "annex.pdf", type: "application/pdf" },
+  ]);
+  const header = page.getByRole("banner").first();
+
+  await header.dispatchEvent("dragover", { dataTransfer });
+  await expect(page.getByText("Upload one PDF at a time")).toBeVisible();
+
+  await header.dispatchEvent("drop", { dataTransfer });
+  await expect(page.getByText("Upload failed: Upload one PDF at a time")).toBeVisible();
+
+  expect(await findUploads(team.id)).toHaveLength(0);
+});
 
 test("[DOCUMENTS]: a dragged file that isn't a PDF is refused", async ({ page }) => {
   const { team } = await openDocuments(page);

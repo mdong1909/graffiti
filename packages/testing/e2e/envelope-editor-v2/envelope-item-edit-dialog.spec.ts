@@ -2,11 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { db } from "@db/client";
-import { envelopeItems, envelopes, fields } from "@db/schema/index";
+import { envelopes, fields } from "@db/schema/index";
 import { assertFound } from "@db/seed/utils";
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 import {
   clickAddMyselfButton,
@@ -35,8 +35,7 @@ const multiPagePdfBuffer = fs.readFileSync(
 
 // --- Shared helpers ---
 
-const getEditButton = (root: Page, index: number) =>
-  root.locator('[data-testid^="envelope-item-edit-button-"]').nth(index);
+const getEditButton = (root: Page) => root.locator('[data-testid^="envelope-item-edit-button-"]');
 
 const getEditDialog = (root: Page) => root.getByRole("dialog");
 
@@ -71,14 +70,12 @@ const navigateToFieldsPage = async (surface: TEnvelopeEditorSurface) => {
 
   await clickEnvelopeEditorStep(surface.root, "addFields");
 
-  // Wait for the file selector to be visible on the fields page.
-  await expect(getEditButton(surface.root, 0)).toBeAttached({ timeout: 10_000 });
+  // Wait for the bar with the PDF's title to show on the fields page.
+  await expect(getEditButton(surface.root)).toBeVisible({ timeout: 10_000 });
 };
 
-const openEditDialogOnFieldsPage = async (root: Page, index = 0) => {
-  // Hover to reveal the edit button, then click it.
-  const editButton = getEditButton(root, index);
-  await editButton.click({ force: true });
+const openEditDialogOnFieldsPage = async (root: Page) => {
+  await getEditButton(root).click();
   await expect(getEditDialog(root)).toBeVisible();
 };
 
@@ -264,9 +261,7 @@ const assertRenamePersistedInDatabase = async ({
       ),
       orderBy: desc(envelopes.createdAt),
       with: {
-        envelopeItems: {
-          orderBy: asc(envelopeItems.order),
-        },
+        envelopeItems: true,
       },
     }),
     "envelope",

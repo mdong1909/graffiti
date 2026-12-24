@@ -45,7 +45,7 @@ export default function EnvelopeEditorHeader() {
 
   // Downloads and emails are named after the envelope item, not the envelope.
   const onEnvelopeTitleCommit = (title: string) => {
-    if (envelope.envelopeItems.length !== 1 || !editorConfig.envelopeItems?.allowConfigureTitle) {
+    if (!editorConfig.envelopeItems?.allowConfigureTitle) {
       setMatchTitlePrompt(null);
       return;
     }

@@ -1,5 +1,4 @@
 import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/shared/constants/pdf-viewer-i18n.ts";
-import { getRemainingFields } from "@graffiti/shared/utils/signing-items.ts";
 import { Section } from "@graffiti/ui/Section";
 import { Button, Stack } from "@mantine/core";
 import {
@@ -15,7 +14,6 @@ import { useRef, useState } from "react";
 import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
 
 import { EnvelopeDownloadDialog } from "../documents/envelope-download-dialog";
-import { EnvelopeRendererFileSelector } from "../viewer/envelope-file-selector";
 import { EnvelopePdfViewer } from "../viewer/envelope-pdf-viewer";
 import { DocumentSigningMobileWidget } from "./document-signing-mobile-widget";
 import EnvelopeSignerForm from "./envelope-signer-form";
@@ -33,16 +31,14 @@ import { SigningProgress } from "./signing-progress";
 import classes from "./document-signing-page-view.module.css";
 
 export const DocumentSigningPageViewV2 = () => {
-  const { envelopeItems, currentEnvelopeItem } = useCurrentEnvelopeRender();
+  const { currentEnvelopeItem } = useCurrentEnvelopeRender();
 
   const scrollableContainerRef = useRef<HTMLDivElement>(null);
 
-  const { envelope, recipient, recipientFields, pendingRecipientFields, requiredRecipientFields } =
+  const { envelope, recipient, pendingRecipientFields, requiredRecipientFields } =
     useRequiredEnvelopeSigningContext();
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-
-  const remainingFields = getRemainingFields(recipientFields);
 
   return (
     <div className={classes.root}>
@@ -164,14 +160,6 @@ export const DocumentSigningPageViewV2 = () => {
           ref={scrollableContainerRef}
         >
           <div className={classes.documentColumn}>
-            {/* Horizontal envelope item selector */}
-            {envelopeItems.length > 1 && (
-              <EnvelopeRendererFileSelector
-                fields={remainingFields}
-                className={classes.fileSelector}
-              />
-            )}
-
             {/* Document View */}
             <div className={clsx("embed--DocumentViewer", classes.viewer)}>
               {currentEnvelopeItem ? (

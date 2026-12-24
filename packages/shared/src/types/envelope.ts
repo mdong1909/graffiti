@@ -46,7 +46,6 @@ const ZEnvelopeSchema = EnvelopeSchema.pick({
     documentDataId: true,
     id: true,
     title: true,
-    order: true,
   }).array(),
   team: TeamSchema.pick({
     id: true,

@@ -6,7 +6,6 @@ import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metada
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { ZCreateEnvelopePayloadSchema } from "@graffiti/shared/types/envelope/create-envelope.ts";
 import { and, eq } from "drizzle-orm";
-import { match, P } from "ts-pattern";
 import type { z } from "zod";
 
 import { db } from "../../../../db/client";
@@ -29,19 +28,18 @@ type CreateEnvelopeFromUploadOptions = {
   teamId: number;
 
   payload: z.infer<typeof ZCreateEnvelopePayloadSchema>;
-  files: Array<File>;
+  file: File;
   apiRequestMetadata: ApiRequestMetadata;
 };
 
 /**
- * Creates a document from uploaded PDFs, as tRPC's `envelope.create` did: within the team's
- * envelope item limit, each PDF normalized before it is stored.
+ * Creates a document from an uploaded PDF, which is normalized before it is stored.
  */
 export const createEnvelopeFromUpload = async ({
   userId,
   teamId,
   payload,
-  files,
+  file,
   apiRequestMetadata,
 }: CreateEnvelopeFromUploadOptions) => {
   const { title, type, globalAccessAuth, formValues, recipients, meta, delegatedDocumentOwner } =
@@ -66,67 +64,30 @@ export const createEnvelopeFromUpload = async ({
     });
   }
 
-  // For each file: validate it is a PDF, normalize, then upload.
-  const envelopeItems = await Promise.all(
-    files.map(async (file) => {
-      const uploaded = await readPdfUpload(file);
-      let pdf = uploaded;
+  const uploaded = await readPdfUpload(file);
 
-      if (formValues) {
-        pdf = await insertFormValuesInPdf({
-          pdf,
+  const { pdf: normalized } = await normalizePdf(
+    formValues
+      ? await insertFormValuesInPdf({
+          pdf: uploaded,
           formValues,
-        });
-      }
-
-      const { pdf: normalized } = await normalizePdf(pdf, {
-        flattenForm: true,
-      });
-
-      const { documentData } = await putPdfFileServerSide({
-        name: file.name,
-        type: "application/pdf",
-        arrayBuffer: async () => normalized,
-      });
-
-      return {
-        title: file.name,
-        documentDataId: documentData.id,
-        file: await storeUpload({
-          name: file.name,
-          bytes: uploaded,
-        }),
-      };
-    }),
+        })
+      : uploaded,
+    {
+      flattenForm: true,
+    },
   );
 
-  const getDocumentDataId = (identifier: string | number | undefined) => {
-    const documentDataId = match(identifier)
-      .with(P.string, (title) => envelopeItems.find((item) => item.title === title)?.documentDataId)
-      .with(P.number, (index) => envelopeItems.at(index)?.documentDataId)
-      .with(undefined, () => envelopeItems.at(0)?.documentDataId)
-      .exhaustive();
+  const { documentData } = await putPdfFileServerSide({
+    name: file.name,
+    type: "application/pdf",
+    arrayBuffer: async () => normalized,
+  });
 
-    if (!documentDataId) {
-      throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: "Document data not found",
-      });
-    }
-
-    return documentDataId;
-  };
-
-  const recipientsToCreate = recipients?.map((recipient) => ({
-    email: recipient.email,
-    name: recipient.name,
-    role: recipient.role,
-    signingOrder: recipient.signingOrder,
-    accessAuth: recipient.accessAuth,
-    fields: recipient.fields?.map((field) => ({
-      ...field,
-      documentDataId: getDocumentDataId(field.identifier),
-    })),
-  }));
+  const upload = await storeUpload({
+    name: file.name,
+    bytes: uploaded,
+  });
 
   const envelope = await createEnvelope({
     userId,
@@ -136,15 +97,19 @@ export const createEnvelopeFromUpload = async ({
       title,
       formValues,
       globalAccessAuth,
-      recipients: recipientsToCreate,
-      envelopeItems,
+      recipients,
+      pdf: {
+        title: file.name,
+        documentDataId: documentData.id,
+        file: upload,
+      },
       delegatedDocumentOwner,
     },
     meta,
     requestMetadata: apiRequestMetadata,
   }).catch(async (error: unknown) => {
-    await deleteUnusedObjects(envelopeItems.map(({ file }) => file.storageKey));
-    await discardWorkingCopies(envelopeItems.map(({ documentDataId }) => documentDataId));
+    await deleteUnusedObjects([upload.storageKey]);
+    await discardWorkingCopies([documentData.id]);
 
     throw error;
   });

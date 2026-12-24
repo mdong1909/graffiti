@@ -105,7 +105,6 @@ export const findInbox = async ({
             id: true,
             envelopeId: true,
             title: true,
-            order: true,
           },
         },
       },

@@ -48,7 +48,8 @@ import {
 import type { EditorDocument } from "../testing/editor-document.server";
 import {
   findRecipientCertificateLogs,
-  getDocumentCertificateAuditLogs,
+  getDocumentHistory,
+  groupCertificateAuditLogs,
 } from "./get-document-certificate-audit-logs.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -466,7 +467,7 @@ describe("envelope.replaceSigner", () => {
 
     const opened = async () => {
       const [recipient] = await findRecipients(contract);
-      const logs = await getDocumentCertificateAuditLogs({ envelopeId: contract.envelopeId });
+      const logs = groupCertificateAuditLogs(await getDocumentHistory(contract.envelopeId));
 
       return findRecipientCertificateLogs(logs, recipient);
     };

@@ -40,7 +40,6 @@ export const EnvelopeItemView = view<EnvelopeItem>()({
   id: true,
   envelopeId: true,
   title: true,
-  order: true,
   documentDataId: true,
 });
 

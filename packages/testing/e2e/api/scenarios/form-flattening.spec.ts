@@ -74,7 +74,7 @@ test.describe("Form Flattening", () => {
 
       formData.append("payload", JSON.stringify(payload));
       formData.append(
-        "files",
+        "file",
         new File([formFieldsPdf], "form-fields-test.pdf", { type: "application/pdf" }),
       );
 
@@ -132,7 +132,7 @@ test.describe("Form Flattening", () => {
 
       formData.append("payload", JSON.stringify(payload));
       formData.append(
-        "files",
+        "file",
         new File([formFieldsPdf], "form-fields-test.pdf", { type: "application/pdf" }),
       );
 
@@ -192,7 +192,7 @@ test.describe("Form Flattening", () => {
       formData.append("teamId", String(apiTeamId(api)));
 
       formData.append("payload", JSON.stringify(payload));
-      formData.append("files", new File([examplePdf], "example.pdf", { type: "application/pdf" }));
+      formData.append("file", new File([examplePdf], "example.pdf", { type: "application/pdf" }));
 
       const res = await api.post("/api/files/envelope/create", {
         multipart: formData,
@@ -236,7 +236,7 @@ test.describe("Form Flattening", () => {
 
       formData.append("payload", JSON.stringify(payload));
       formData.append(
-        "files",
+        "file",
         new File([formFieldsPdf], "form-fields-test.pdf", { type: "application/pdf" }),
       );
 
@@ -288,7 +288,7 @@ test.describe("Form Flattening", () => {
 
       formData.append("payload", JSON.stringify(payload));
       formData.append(
-        "files",
+        "file",
         new File([formFieldsPdf], "form-fields-test.pdf", { type: "application/pdf" }),
       );
 

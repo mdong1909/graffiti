@@ -10,7 +10,7 @@ import { useState } from "react";
 
 import { useCurrentTeam } from "~/client/team/team-provider";
 
-import { fetchEnvelopePdf } from "./envelope-files";
+import { fetchCertificatePdf } from "./envelope-files";
 import { usePendingAction } from "./use-pending-action";
 
 import classes from "./download-button.module.css";
@@ -34,10 +34,9 @@ export const DocumentCertificateDownloadButton = ({
     setDownloadError(null);
 
     try {
-      const { blob, filename } = await fetchEnvelopePdf({
+      const { blob, filename } = await fetchCertificatePdf({
         teamId: team.id,
         envelopeId,
-        kind: "certificate",
       });
 
       downloadFile({

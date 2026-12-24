@@ -3,9 +3,9 @@ import { describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import {
-  parseEnvelopeUploadForm,
   parseEnvelopeUploadPayload,
   parseUploadFile,
+  parseUploadTeamId,
   readUploadForm,
 } from "./upload-form.server";
 
@@ -23,10 +23,10 @@ const invalidBody = expect.objectContaining({
   code: AppErrorCode.INVALID_BODY,
 });
 
-describe("parseEnvelopeUploadForm", () => {
+describe("parseUploadTeamId", () => {
   it("refuses a body without a team", () => {
-    expect(() => parseEnvelopeUploadForm(formOf({}))).toThrow(invalidBody);
-    expect(() => parseEnvelopeUploadForm(formOf({ teamId: "abc" }))).toThrow(invalidBody);
+    expect(() => parseUploadTeamId(formOf({}))).toThrow(invalidBody);
+    expect(() => parseUploadTeamId(formOf({ teamId: "abc" }))).toThrow(invalidBody);
   });
 });
 

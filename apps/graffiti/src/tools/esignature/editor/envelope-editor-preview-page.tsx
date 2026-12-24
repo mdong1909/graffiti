@@ -17,7 +17,6 @@ import {
   useCurrentEnvelopeRender,
 } from "~/tools/esignature/viewer/envelope-render-provider";
 
-import { EnvelopeRendererFileSelector } from "../viewer/envelope-file-selector";
 import { EnvelopeGenericPageRenderer } from "../viewer/envelope-generic-page-renderer";
 import { EnvelopePdfViewer } from "../viewer/envelope-pdf-viewer";
 import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
@@ -159,12 +158,6 @@ export const EnvelopeEditorPreviewPage = () => {
     >
       <div className={classes.root}>
         <div className={classes.scroller} ref={scrollableContainerRef}>
-          {/* Horizontal envelope item selector */}
-          <EnvelopeRendererFileSelector
-            className={classes.fileSelector}
-            fields={editorFields.localFields}
-          />
-
           {isEnvelopeEditable(envelope) ? (
             <Notice tone="warning" title="Preview Mode" className={classes.alert}>
               Preview what the signed document will look like with placeholder data

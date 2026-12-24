@@ -63,17 +63,8 @@ export const getEnvelopeEditorSettingsTrigger = (root: Page) =>
 export const getEnvelopeItemTitleInputs = (root: Page) =>
   root.locator('[data-testid^="envelope-item-title-input-"]');
 
-export const getEnvelopeItemDragHandles = (root: Page) =>
-  root.locator('[data-testid^="envelope-item-drag-handle-"]');
-
-export const getEnvelopeItemRemoveButtons = (root: Page) =>
-  root.locator('[data-testid^="envelope-item-remove-button-"]');
-
-export const getEnvelopeItemReplaceButtons = (root: Page) =>
+export const getEnvelopeItemReplaceButton = (root: Page) =>
   root.locator('[data-testid^="envelope-item-replace-button-"]');
-
-export const getEnvelopeItemDropzoneInput = (root: Page) =>
-  root.locator('[data-testid="envelope-item-dropzone"] input[type="file"]');
 
 export const getRecipientEmailInputs = (root: Page) =>
   root.locator('[data-testid="signer-email-input"]');

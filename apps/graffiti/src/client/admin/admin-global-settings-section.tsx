@@ -35,10 +35,6 @@ export const AdminGlobalSettingsSection = ({ settings }: AdminGlobalSettingsSect
             value: booleanLabel(settings.includeSigningCertificate),
           },
           {
-            label: "Include audit log",
-            value: booleanLabel(settings.includeAuditLog),
-          },
-          {
             label: "Delegate document ownership",
             value: booleanLabel(settings.delegateDocumentOwnership),
           },

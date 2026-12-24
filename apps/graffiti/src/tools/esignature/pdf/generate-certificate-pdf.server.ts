@@ -7,6 +7,7 @@ import type {
   Recipient,
   Signature,
 } from "@graffiti/shared/records/rows.ts";
+import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import { describeRecordedRole } from "@graffiti/shared/utils/recorded-recipient-role.ts";
 import { PDF } from "@libpdf/core";
@@ -15,7 +16,8 @@ import { match } from "ts-pattern";
 
 import {
   findRecipientCertificateLogs,
-  getDocumentCertificateAuditLogs,
+  getDocumentHistory,
+  groupCertificateAuditLogs,
 } from "../documents/get-document-certificate-audit-logs.server";
 
 export type GenerateCertificatePdfOptions = {
@@ -41,14 +43,18 @@ export type GenerateCertificatePdfOptions = {
   >;
   pageWidth: number;
   pageHeight: number;
+
+  /** What happens to the document as it is sealed, which its history doesn't hold yet. */
+  pendingEvent?: TDocumentAuditLog;
 };
 
+/** One document: what each signer did, everything that happened, and the QR code that opens the sealed document. */
 export const generateCertificatePdf = async (options: GenerateCertificatePdfOptions) => {
-  const { envelope, envelopeOwner, recipients, fields, pageWidth, pageHeight } = options;
+  const { envelope, envelopeOwner, recipients, fields, pageWidth, pageHeight, pendingEvent } =
+    options;
 
-  const auditLogs = await getDocumentCertificateAuditLogs({
-    envelopeId: envelope.id,
-  });
+  const history = await getDocumentHistory(envelope.id);
+  const auditLogs = groupCertificateAuditLogs(history);
 
   const payload = {
     recipients: recipients.map((recipient) => {
@@ -110,8 +116,8 @@ export const generateCertificatePdf = async (options: GenerateCertificatePdfOpti
       };
     }),
     envelopeOwner,
-    envelopeId: envelope.id,
-    qrToken: envelope.qrToken,
+    envelope,
+    history: pendingEvent ? [...history, pendingEvent] : history,
     pageWidth,
     pageHeight,
   };

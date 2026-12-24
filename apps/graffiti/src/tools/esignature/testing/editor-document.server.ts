@@ -1,13 +1,12 @@
-import { nanoid, prefixedId } from "@graffiti/shared/id.ts";
+import { nanoid } from "@graffiti/shared/id.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
 import type { Field } from "@graffiti/shared/records/rows.ts";
 import type { TSignEnvelopeFieldRequest } from "@graffiti/shared/types/signing/sign-envelope-field.ts";
 import { asc, eq } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
-import { documentDatas, envelopeItems, fields, recipients } from "../../../../db/schema/index";
+import { envelopeItems, fields, recipients } from "../../../../db/schema/index";
 import { seedBlankDocument } from "../../../../db/seed/documents";
-import { seedFileCopy } from "../../../../db/seed/files";
 import { seedTestEmail, seedUser } from "../../../../db/seed/users";
 import { assertFound } from "../../../../db/seed/utils";
 import { callFateAs } from "../../../server/fate/call-fate-as";
@@ -80,41 +79,6 @@ export const seedEditorDocument = async (
   );
 
   return document;
-};
-
-/** Adds a file with the same contents as the document's first one. */
-export const addEnvelopeItem = async (envelopeId: string, order: number) => {
-  const { documentData, fileId } = assertFound(
-    await db.query.envelopeItems.findFirst({
-      where: eq(envelopeItems.envelopeId, envelopeId),
-      with: {
-        documentData: true,
-      },
-    }),
-    "envelope item",
-  );
-
-  const [copy] = await db
-    .insert(documentDatas)
-    .values({
-      data: documentData.data,
-      initialData: documentData.initialData,
-    })
-    .returning();
-
-  const [item] = await db
-    .insert(envelopeItems)
-    .values({
-      id: prefixedId("envelope_item"),
-      title: `File ${order}`,
-      documentDataId: copy.id,
-      order,
-      envelopeId,
-      fileId: await seedFileCopy(fileId),
-    })
-    .returning();
-
-  return item;
 };
 
 /** A field as the editor sends it when it is placed, for the signer at `signerIndex`. */

@@ -9,7 +9,7 @@ import type { SQL } from "drizzle-orm";
 import { and, asc, eq, sql } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
-import { envelopeItems, envelopes, recipients } from "../../../../db/schema/index";
+import { envelopes, recipients } from "../../../../db/schema/index";
 import { getTeamById } from "../../../server/team/get-team";
 
 export type EnvelopePermission = Extract<Permission, `esignature.${string}`>;
@@ -62,7 +62,6 @@ export const getEnvelopeById = async ({
         with: {
           documentData: true,
         },
-        orderBy: asc(envelopeItems.order),
       },
       documentMeta: true,
       user: {

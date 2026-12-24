@@ -1,7 +1,4 @@
-import { toBuffer } from "@graffiti/server/buffer.ts";
-import { normalizePdf as makeNormalizedPdf } from "@graffiti/server/pdf/normalize-pdf.ts";
 import { assignOmittedRecipientSigningOrders } from "@graffiti/server/recipient/assign-omitted-recipient-signing-orders.ts";
-import { getFileServerSide } from "@graffiti/server/upload/get-file.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import { nanoid, prefixedId } from "@graffiti/shared/id.ts";
@@ -34,9 +31,8 @@ import { and, eq } from "drizzle-orm";
 import { db } from "../../../../db/client";
 import {
   documentAuditLogs,
-  documentDatas,
   documentMetas,
-  envelopeItems as envelopeItemsTable,
+  envelopeItems,
   envelopes,
   fields,
   recipients,
@@ -44,16 +40,14 @@ import {
 } from "../../../../db/schema/index";
 import { getTeamSettings } from "../../../server/team/get-team-settings";
 import { recordTeamUsage } from "../../../server/team/record-team-usage";
-import { putPdfFileServerSide } from "../../../server/upload/put-file";
 import { assertUserNotDisabledById } from "../../../server/user/assert-user-not-disabled";
 import { findUserByProvidedEmail } from "../../../server/user/find-user-by-provided-email";
 import { linkRecipientsToAccounts } from "../signing/link-recipients.server";
-import { linkFiles } from "./link-files.server";
-import type { ItemFile } from "./link-files.server";
+import { linkFile } from "./link-file.server";
+import type { ItemFile } from "./link-file.server";
 import { canSendInTeam } from "./team-membership.server";
 
 type CreateEnvelopeRecipientFieldOptions = TFieldAndMeta & {
-  documentDataId: string;
   page: number;
   positionX: number;
   positionY: number;
@@ -73,16 +67,14 @@ type CreateEnvelopeRecipientOptions = {
 export type CreateEnvelopeOptions = {
   userId: number;
   teamId: number;
-  normalizePdf?: boolean;
   data: {
     type: EnvelopeType;
     title: string;
-    envelopeItems: Array<{
+    pdf: {
       title?: string;
       documentDataId: string;
-      order?: number;
       file: ItemFile;
-    }>;
+    };
     formValues?: TDocumentFormValues;
 
     userTimezone?: string;
@@ -104,7 +96,6 @@ export type CreateEnvelopeOptions = {
 export const createEnvelope = async ({
   userId,
   teamId,
-  normalizePdf,
   data,
   meta,
   requestMetadata,
@@ -116,6 +107,7 @@ export const createEnvelope = async ({
   const {
     type,
     title,
+    pdf,
     formValues,
     userTimezone,
     templateType,
@@ -154,46 +146,6 @@ export const createEnvelope = async ({
     userId,
     teamId,
   });
-
-  let envelopeItems = data.envelopeItems;
-
-  // Todo: Envelopes - Remove
-  if (normalizePdf) {
-    envelopeItems = await Promise.all(
-      data.envelopeItems.map(async (item) => {
-        const documentData = await db.query.documentDatas.findFirst({
-          where: eq(documentDatas.id, item.documentDataId),
-        });
-
-        if (!documentData) {
-          throw new AppError(AppErrorCode.NOT_FOUND, {
-            message: "Document data not found",
-          });
-        }
-
-        const buffer = await getFileServerSide(documentData);
-
-        const { pdf: normalizedPdf } = await makeNormalizedPdf(toBuffer(buffer), {
-          flattenForm: type !== EnvelopeType.TEMPLATE,
-        });
-
-        const titleToUse = item.title || title;
-
-        const { documentData: newDocumentData } = await putPdfFileServerSide({
-          name: titleToUse,
-          type: "application/pdf",
-          arrayBuffer: async () => normalizedPdf,
-        });
-
-        return {
-          title: titleToUse.endsWith(".pdf") ? titleToUse.slice(0, -4) : titleToUse,
-          documentDataId: newDocumentData.id,
-          order: item.order,
-          file: item.file,
-        };
-      }),
-    );
-  }
 
   const authOptions = createDocumentAuthOptions({
     globalAccessAuth: globalAccessAuth || [],
@@ -278,7 +230,7 @@ export const createEnvelope = async ({
   const envelopeOwnerId = delegatedOwner?.id ?? userId;
 
   const createdEnvelope = await db.transaction(async (tx) => {
-    const [createdEnvelopeRow] = await tx
+    const [envelope] = await tx
       .insert(envelopes)
       .values({
         id: prefixedId("envelope"),
@@ -304,35 +256,20 @@ export const createEnvelope = async ({
     // an admin, and must not miss this one.
     await assertUserNotDisabledById({ userId: envelopeOwnerId, client: tx });
 
-    const fileIds = await linkFiles(tx, {
-      teamId,
-      uploadedById: userId,
-      itemFiles: envelopeItems.map(({ file }) => file),
-    });
-
-    const createdEnvelopeItems =
-      envelopeItems.length > 0
-        ? await tx
-            .insert(envelopeItemsTable)
-            .values(
-              envelopeItems.map((item, i) => ({
-                id: prefixedId("envelope_item"),
-                envelopeId: createdEnvelopeRow.id,
-                title: item.title || title,
-                order: item.order !== undefined ? item.order : i + 1,
-                documentDataId: item.documentDataId,
-                fileId: fileIds[i],
-              })),
-            )
-            .returning()
-        : [];
-
-    const envelope = {
-      ...createdEnvelopeRow,
-      envelopeItems: createdEnvelopeItems,
-    };
-
-    const firstEnvelopeItem = envelope.envelopeItems[0];
+    const [envelopeItem] = await tx
+      .insert(envelopeItems)
+      .values({
+        id: prefixedId("envelope_item"),
+        envelopeId: envelope.id,
+        title: pdf.title || title,
+        documentDataId: pdf.documentDataId,
+        fileId: await linkFile(tx, {
+          teamId,
+          uploadedById: userId,
+          file: pdf.file,
+        }),
+      })
+      .returning();
 
     await Promise.all(
       recipientsToCreate.map(async (recipient) => {
@@ -340,37 +277,19 @@ export const createEnvelope = async ({
           accessAuth: recipient.accessAuth ?? [],
         });
 
-        const recipientFieldsToCreate = (recipient.fields || []).map((field) => {
-          let envelopeItemId = firstEnvelopeItem.id;
-
-          if (field.documentDataId) {
-            const foundEnvelopeItem = envelope.envelopeItems.find(
-              (item) => item.documentDataId === field.documentDataId,
-            );
-
-            if (!foundEnvelopeItem) {
-              throw new AppError(AppErrorCode.NOT_FOUND, {
-                message: "Document data not found",
-              });
-            }
-
-            envelopeItemId = foundEnvelopeItem.id;
-          }
-
-          return {
-            envelopeId: envelope.id,
-            envelopeItemId,
-            type: field.type,
-            page: field.page,
-            positionX: String(field.positionX),
-            positionY: String(field.positionY),
-            width: String(field.width),
-            height: String(field.height),
-            customText: "",
-            inserted: false,
-            fieldMeta: field.fieldMeta || undefined,
-          };
-        });
+        const recipientFieldsToCreate = (recipient.fields || []).map((field) => ({
+          envelopeId: envelope.id,
+          envelopeItemId: envelopeItem.id,
+          type: field.type,
+          page: field.page,
+          positionX: String(field.positionX),
+          positionY: String(field.positionY),
+          width: String(field.width),
+          height: String(field.height),
+          customText: "",
+          inserted: false,
+          fieldMeta: field.fieldMeta || undefined,
+        }));
 
         const [createdRecipient] = await tx
           .insert(recipients)

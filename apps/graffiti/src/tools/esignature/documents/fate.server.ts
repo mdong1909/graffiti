@@ -99,7 +99,6 @@ export type EnvelopeItemRecord = {
   id: string;
   envelopeId: string;
   title: string;
-  order: number;
   documentDataId: string;
 };
 
@@ -107,7 +106,6 @@ export const envelopeItemDataView = dataView<EnvelopeItemRecord>("EnvelopeItem")
   id: true,
   envelopeId: true,
   title: true,
-  order: true,
   documentDataId: true,
 });
 
@@ -851,7 +849,6 @@ export const toEnvelopeItemRecord = (row: EnvelopeItemRow): EnvelopeItemRecord =
   id: row.id,
   envelopeId: row.envelopeId,
   title: row.title,
-  order: row.order,
   documentDataId: row.documentDataId,
 });
 

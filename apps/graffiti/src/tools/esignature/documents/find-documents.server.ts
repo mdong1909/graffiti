@@ -402,7 +402,7 @@ export const findDocuments = async ({
       recipients: true,
       team: { columns: { id: true, url: true } },
       envelopeItems: {
-        columns: { id: true, envelopeId: true, title: true, order: true },
+        columns: { id: true, envelopeId: true, title: true },
       },
     },
   });

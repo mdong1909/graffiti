@@ -3,8 +3,6 @@ import type { TDocumentAccessAuth } from "@graffiti/shared/types/document-auth.t
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import { useState } from "react";
 
-import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
-
 import { DocumentSigningCompleteDialog } from "./document-signing-complete-dialog";
 import type { SigningProof } from "./document-signing-complete-dialog";
 import { useRequiredEnvelopeSigningContext } from "./envelope-signing-provider";
@@ -25,8 +23,6 @@ export const EnvelopeSignerCompleteDialog = () => {
     confirmation,
     waitForFieldSaves,
   } = useRequiredEnvelopeSigningContext();
-
-  const { currentEnvelopeItem, setCurrentEnvelopeItem } = useCurrentEnvelopeRender();
 
   const [isPending, setIsPending] = useState(false);
 
@@ -49,11 +45,7 @@ export const EnvelopeSignerCompleteDialog = () => {
 
     setShowPendingFieldTooltip(true);
 
-    scrollToSigningField({
-      field: nextField,
-      currentEnvelopeItemId: currentEnvelopeItem?.id,
-      setCurrentEnvelopeItem,
-    });
+    scrollToSigningField(nextField);
   };
 
   const handleOnCompleteClick = async (

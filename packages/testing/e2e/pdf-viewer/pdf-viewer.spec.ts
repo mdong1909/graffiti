@@ -1,16 +1,11 @@
-import { db } from "@db/client";
-import { documentDatas, envelopeItems } from "@db/schema/index";
 import {
   seedBlankDocument,
   seedCompletedDocument,
   seedPendingDocumentWithFullFields,
 } from "@db/seed/documents";
-import { seedFileCopy } from "@db/seed/files";
 import { seedUser } from "@db/seed/users";
-import { assertFound } from "@db/seed/utils";
 import { nanoid, prefixedId } from "@graffiti/shared/id.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
-import { eq } from "drizzle-orm";
 
 import { getAppUrl } from "../fixtures/app-url";
 import { apiSignin } from "../fixtures/authentication";
@@ -18,43 +13,12 @@ import { expect, test } from "../fixtures/test";
 
 export const PDF_PAGE_SELECTOR = "img[data-page-number]";
 
-async function addSecondEnvelopeItem(envelopeId: string) {
-  const firstItem = assertFound(
-    await db.query.envelopeItems.findFirst({
-      where: eq(envelopeItems.envelopeId, envelopeId),
-      orderBy: (table, { asc }) => asc(table.order),
-      with: {
-        documentData: true,
-      },
-    }),
-    "envelope item",
-  );
-
-  const [newDocumentData] = await db
-    .insert(documentDatas)
-    .values({
-      data: firstItem.documentData.data,
-      initialData: firstItem.documentData.initialData,
-    })
-    .returning();
-
-  await db.insert(envelopeItems).values({
-    id: prefixedId("envelope_item"),
-    title: `${firstItem.title} - Page 2`,
-    documentDataId: assertFound(newDocumentData, "document data").id,
-    order: 2,
-    fileId: await seedFileCopy(firstItem.fileId),
-    envelopeId,
-  });
-}
-
 test.describe("PDF Viewer Rendering", () => {
   test.describe("Authenticated Pages", () => {
     test("should render PDF on all authenticated pages", async ({ page }) => {
       const { user, team } = await seedUser();
 
       const document = await seedBlankDocument(user, team.id);
-      await addSecondEnvelopeItem(document.id);
 
       await apiSignin({
         page,
@@ -63,12 +27,8 @@ test.describe("PDF Viewer Rendering", () => {
       });
 
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-      await page.getByRole("button", { name: /Page 2/ }).click();
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
 
       await page.goto(`/esignature/${document.id}/edit?step=addFields`);
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-      await page.getByRole("button", { name: /Page 2/ }).click();
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
     });
   });
@@ -77,17 +37,14 @@ test.describe("PDF Viewer Rendering", () => {
     test("should render PDF on signing page", async ({ page }) => {
       const { user, team } = await seedUser();
 
-      const { document, recipients } = await seedPendingDocumentWithFullFields({
+      const { recipients } = await seedPendingDocumentWithFullFields({
         owner: user,
         teamId: team.id,
         recipients: ["signer@test.graffiti.test"],
         fields: [FieldType.SIGNATURE],
       });
-      await addSecondEnvelopeItem(document.id);
 
       await page.goto(`/sign/${recipients[0].token}`);
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-      await page.getByRole("button", { name: /Page 2/ }).click();
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
     });
   });
@@ -98,15 +55,11 @@ test.describe("PDF Viewer Rendering", () => {
 
       const qrToken = prefixedId("qr");
 
-      const document = await seedCompletedDocument(user, team.id, ["share@test.graffiti.test"], {
+      await seedCompletedDocument(user, team.id, ["share@test.graffiti.test"], {
         createDocumentOptions: { qrToken },
       });
-      await addSecondEnvelopeItem(document.id);
 
       await page.goto(`${getAppUrl()}/share/${qrToken}`);
-      await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
-
-      await page.getByRole("button", { name: /Page 2/ }).click();
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
     });
 

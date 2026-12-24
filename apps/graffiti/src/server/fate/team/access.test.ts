@@ -38,22 +38,22 @@ const updateTeamSettings = async (userId: number | null, teamId: number) =>
     input: {
       teamId,
       data: {
-        includeAuditLog: true,
+        includeSigningCertificate: false,
       },
     },
     select: ["id"],
   });
 
-const findIncludeAuditLog = async (teamId: number) => {
+const findIncludeSigningCertificate = async (teamId: number) => {
   const [settings] = await db
     .select({
-      includeAuditLog: teamGlobalSettings.includeAuditLog,
+      includeSigningCertificate: teamGlobalSettings.includeSigningCertificate,
     })
     .from(teamGlobalSettings)
     .innerJoin(teams, eq(teams.teamGlobalSettingsId, teamGlobalSettings.id))
     .where(eq(teams.id, teamId));
 
-  return assertFound(settings, "team settings").includeAuditLog;
+  return assertFound(settings, "team settings").includeSigningCertificate;
 };
 
 const findMemberId = async (teamId: number, userId: number) => {
@@ -80,7 +80,7 @@ describe("team access through fate", () => {
 
     expect(await readTeamMembers(null, team.id)).toMatchObject(refused);
     expect(await updateTeamSettings(null, team.id)).toMatchObject(refused);
-    expect(await findIncludeAuditLog(team.id)).toBe(false);
+    expect(await findIncludeSigningCertificate(team.id)).toBe(true);
   });
 
   it("lets a team's admin read the members and change the settings", async () => {
@@ -88,7 +88,7 @@ describe("team access through fate", () => {
 
     expect(JSON.stringify(await readTeamMembers(owner.id, team.id))).toContain(owner.email);
     expect(await updateTeamSettings(owner.id, team.id)).toMatchObject({ ok: true });
-    expect(await findIncludeAuditLog(team.id)).toBe(true);
+    expect(await findIncludeSigningCertificate(team.id)).toBe(false);
   });
 
   it("hides the members from a user of another team", async () => {
@@ -149,7 +149,7 @@ describe("team access through fate", () => {
       },
     });
 
-    expect(await findIncludeAuditLog(team.id)).toBe(false);
+    expect(await findIncludeSigningCertificate(team.id)).toBe(true);
     expect(await findMemberId(team.id, member.id)).toBe(memberId);
     expect(storedTeam).toMatchObject({ name: team.name, invites: [] });
   });
@@ -170,7 +170,7 @@ describe("team access through fate", () => {
 
     expect(JSON.stringify(await readTeamMembers(member.id, team.id))).toContain(owner.email);
     expect(refusalCodeOf(update)).toBe(AppErrorCode.UNAUTHORIZED);
-    expect(await findIncludeAuditLog(team.id)).toBe(false);
+    expect(await findIncludeSigningCertificate(team.id)).toBe(true);
     expect(refusalCodeOf(invites)).toBe(AppErrorCode.UNAUTHORIZED);
   });
 

@@ -214,7 +214,7 @@ test.describe("document editor", () => {
       redirectPath: `/esignature/${document.id}/edit`,
     });
 
-    await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Document", exact: true })).toBeVisible();
 
     // Open the duplicate dialog.
     await page.locator('button[title="Duplicate Envelope"]').click();
@@ -264,7 +264,7 @@ test.describe("document editor", () => {
       redirectPath: `/esignature/${document.id}/edit`,
     });
 
-    await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Document", exact: true })).toBeVisible();
 
     // Open the duplicate dialog.
     await page.locator('button[title="Duplicate Envelope"]').click();

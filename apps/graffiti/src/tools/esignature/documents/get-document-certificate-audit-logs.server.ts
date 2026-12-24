@@ -4,39 +4,25 @@ import {
   DOCUMENT_EMAIL_TYPE,
   RECIPIENT_DIFF_TYPE,
 } from "@graffiti/shared/types/document-audit-logs.ts";
+import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
 import { parseDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { documentAuditLogs } from "../../../../db/schema/index";
 
-export type GetDocumentCertificateAuditLogsOptions = {
-  envelopeId: string;
-};
-
-export const getDocumentCertificateAuditLogs = async ({
-  envelopeId,
-}: GetDocumentCertificateAuditLogsOptions) => {
-  const rawAuditLogs = await db.query.documentAuditLogs.findMany({
-    where: and(
-      eq(documentAuditLogs.envelopeId, envelopeId),
-      inArray(documentAuditLogs.type, [
-        DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED,
-        DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED,
-        DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELD_INSERTED,
-        DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_OPENED,
-        DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
-        DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT,
-        DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_ACCESS_AUTH_2FA_VALIDATED,
-        DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_REPLACED,
-        DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_UPDATED,
-      ]),
-    ),
+/** Everything recorded about a document, oldest first. */
+export const getDocumentHistory = async (envelopeId: string) => {
+  const auditLogs = await db.query.documentAuditLogs.findMany({
+    where: eq(documentAuditLogs.envelopeId, envelopeId),
     orderBy: asc(documentAuditLogs.createdAt),
   });
 
-  const auditLogs = rawAuditLogs.map((log) => parseDocumentAuditLogData(log));
+  return auditLogs.map((log) => parseDocumentAuditLogData(log));
+};
 
+/** The events the certificate reads each signer's part from. */
+export const groupCertificateAuditLogs = (auditLogs: ReadonlyArray<TDocumentAuditLog>) => {
   const groupedAuditLogs = {
     [DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED]: auditLogs.filter(
       (log) => log.type === DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED,
@@ -73,7 +59,7 @@ export const getDocumentCertificateAuditLogs = async ({
   return groupedAuditLogs;
 };
 
-type CertificateAuditLogs = Awaited<ReturnType<typeof getDocumentCertificateAuditLogs>>;
+type CertificateAuditLogs = ReturnType<typeof groupCertificateAuditLogs>;
 
 /**
  * When a recipient was asked to sign, opened the document and acted. Someone who took over a recipient's place keeps

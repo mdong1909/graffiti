@@ -11,7 +11,6 @@ export const generateDefaultTeamSettings = (): Omit<TeamGlobalSettings, "id"> =>
 
     includeSenderDetails: true,
     includeSigningCertificate: true,
-    includeAuditLog: false,
 
     defaultRecipients: null,
   };

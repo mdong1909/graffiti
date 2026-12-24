@@ -4,14 +4,12 @@ import { validateCheckboxLength } from "../advanced-fields-validation/validate-c
 import { checkboxValidationSigns } from "../constants/advanced-field-settings.ts";
 import { AppError, AppErrorCode } from "../errors/app-error.ts";
 import { FieldType } from "../records/enums.ts";
-import type { EnvelopeItem, Field } from "../records/rows.ts";
+import type { Field } from "../records/rows.ts";
 import { ZCheckboxFieldMeta } from "../types/field-meta.ts";
 import { isRequiredField } from "./advanced-fields-helpers.ts";
 import { parseCheckboxCustomText } from "./fields.ts";
 
 type CheckboxValidationRule = (typeof checkboxValidationSigns)[number]["value"];
-
-type EnvelopeItemOrder = Pick<EnvelopeItem, "id" | "order">;
 
 /**
  * Why a filled in field is not valid.
@@ -38,11 +36,8 @@ export type PendingField = {
  * The fields which still require action from the recipient, in document order: the required
  * ones left empty, and any filled in one which breaks its rule, optional or not.
  */
-export const getPendingFields = (
-  fields: Array<Field>,
-  envelopeItems: Array<EnvelopeItemOrder> = [],
-): Array<PendingField> =>
-  sortFieldsByAttributes(fields, envelopeItems).flatMap((field): Array<PendingField> => {
+export const getPendingFields = (fields: Array<Field>): Array<PendingField> =>
+  sortFieldsByPosition(fields).flatMap((field): Array<PendingField> => {
     if (!field.inserted) {
       return isRequiredField(field) ? [{ field, validationError: null }] : [];
     }
@@ -100,19 +95,13 @@ const resolveFieldValidationError = (field: Field): FieldValidationError | null 
   };
 };
 
-const sortFieldsByAttributes = (
-  fields: Array<Field>,
-  envelopeItems: Array<EnvelopeItemOrder>,
-): Array<Field> => {
-  return sortBy(
+const sortFieldsByPosition = (fields: Array<Field>): Array<Field> =>
+  sortBy(
     fields,
-    (field) =>
-      envelopeItems.find((envelopeItem) => envelopeItem.id === field.envelopeItemId)?.order ?? 0,
     (field) => field.page,
     (field) => Number(field.positionY),
     (field) => Number(field.positionX),
   );
-};
 
 /**
  * Whether the fields stop their recipients completing the document.

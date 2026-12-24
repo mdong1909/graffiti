@@ -62,398 +62,348 @@ test.skip("seed alignment test document", async ({ page }) => {
   });
 });
 
-test("field placement visual regression", async ({ page, request }, testInfo) => {
-  const { user, team } = await seedUser();
+const FIELD_TEST_PDFS = [
+  {
+    pdf: "alignment",
+    title: "alignment-pdf",
+    assetName: "field-font-alignment.pdf",
+    testFields: ALIGNMENT_TEST_FIELDS,
+  },
+  {
+    pdf: "field-meta",
+    title: "field-meta-pdf",
+    assetName: "field-meta.pdf",
+    testFields: FIELD_META_TEST_FIELDS,
+  },
+] as const;
 
-  const api = await apiSignInAs(user, team);
+for (const { title, assetName, testFields } of FIELD_TEST_PDFS) {
+  test(`field placement visual regression of ${title}`, async ({ page }, testInfo) => {
+    const { user, team } = await seedUser();
 
-  // Step 1: Create initial envelope directly (with first envelope item)
-  const alignmentPdf = fs.readFileSync(
-    path.join(import.meta.dirname, "../../../../assets/field-font-alignment.pdf"),
-  );
+    const api = await apiSignInAs(user, team);
 
-  const fieldMetaPdf = fs.readFileSync(
-    path.join(import.meta.dirname, "../../../../assets/field-meta.pdf"),
-  );
+    const pdfBuffer = fs.readFileSync(
+      path.join(import.meta.dirname, "../../../../assets", assetName),
+    );
 
-  const formData = new FormData();
+    const formData = new FormData();
 
-  formData.append("teamId", String(apiTeamId(api)));
+    formData.append("teamId", String(apiTeamId(api)));
 
-  const fieldMetaFields = FIELD_META_TEST_FIELDS.map(
-    ({ customText: _customText, signature: _signature, ...field }) => ({
-      identifier: "field-meta",
-      ...field,
-    }),
-  );
-
-  const alignmentFields = ALIGNMENT_TEST_FIELDS.map(
-    ({ customText: _customText, signature: _signature, ...field }) => ({
-      identifier: "alignment-pdf",
-      ...field,
-    }),
-  );
-
-  const createEnvelopePayload: TCreateEnvelopePayload = {
-    type: EnvelopeType.DOCUMENT,
-    title: "Envelope Full Field Test",
-    recipients: [
-      {
-        email: seedTestEmail(),
-        name: user.name || "",
-        role: RecipientRole.SIGNER,
-        fields: [...fieldMetaFields, ...alignmentFields],
-      },
-    ],
-  };
-
-  formData.append("payload", JSON.stringify(createEnvelopePayload));
-
-  formData.append("files", new File([alignmentPdf], "alignment-pdf", { type: "application/pdf" }));
-  formData.append("files", new File([fieldMetaPdf], "field-meta", { type: "application/pdf" }));
-
-  const createEnvelopeRequest = await api.post("/api/files/envelope/create", {
-    multipart: formData,
-  });
-
-  expect(createEnvelopeRequest.ok()).toBeTruthy();
-  expect(createEnvelopeRequest.status()).toBe(200);
-
-  const { id: createdEnvelopeId } = await apiReadUpload<{ id: string }>(
-    createEnvelopeRequest,
-    "envelope create",
-  );
-
-  const envelope = assertFound(
-    await db.query.envelopes.findFirst({
-      where: eq(envelopes.id, createdEnvelopeId),
-      with: {
-        recipients: true,
-        envelopeItems: true,
-      },
-    }),
-    "envelope",
-  );
-
-  const recipientId = envelope.recipients[0].id;
-  const alignmentItem = envelope.envelopeItems.find((item: { order: number }) => item.order === 1);
-  const fieldMetaItem = envelope.envelopeItems.find((item: { order: number }) => item.order === 2);
-
-  expect(recipientId).toBeDefined();
-  expect(alignmentItem).toBeDefined();
-  expect(fieldMetaItem).toBeDefined();
-
-  if (!alignmentItem || !fieldMetaItem) {
-    throw new Error("Envelope items not found");
-  }
-
-  const distributeEnvelopeRequest = await apiDistributeEnvelopeRaw(api, envelope.id);
-
-  expect(distributeEnvelopeRequest.ok, JSON.stringify(distributeEnvelopeRequest)).toBeTruthy();
-
-  const uninsertedFields = await db.query.fields.findMany({
-    where: and(
-      eq(fields.envelopeId, envelope.id),
-      or(
-        eq(fields.inserted, false),
-        // Include email fields because they are automatically inserted during envelope distribution.
-        // We need to extract it to override their values for accurate comparison in tests.
-        eq(fields.type, FieldType.EMAIL),
-      ),
-    ),
-    with: {
-      envelopeItem: {
-        columns: {
-          title: true,
+    const createEnvelopePayload: TCreateEnvelopePayload = {
+      type: EnvelopeType.DOCUMENT,
+      title: "Envelope Full Field Test",
+      recipients: [
+        {
+          email: seedTestEmail(),
+          name: user.name || "",
+          role: RecipientRole.SIGNER,
+          fields: testFields.map(
+            ({ customText: _customText, signature: _signature, ...field }) => field,
+          ),
         },
-      },
-    },
-  });
+      ],
+    };
 
-  await Promise.all(
-    uninsertedFields.map(async (field) => {
-      let foundField = ALIGNMENT_TEST_FIELDS.find(
-        (f) =>
-          field.page === f.page &&
-          field.envelopeItem.title === "alignment-pdf" &&
-          Number(field.positionX).toFixed(2) === f.positionX.toFixed(2) &&
-          Number(field.positionY).toFixed(2) === f.positionY.toFixed(2) &&
-          Number(field.width).toFixed(2) === f.width.toFixed(2) &&
-          Number(field.height).toFixed(2) === f.height.toFixed(2),
-      );
+    formData.append("payload", JSON.stringify(createEnvelopePayload));
 
-      if (!foundField) {
-        foundField = FIELD_META_TEST_FIELDS.find(
+    formData.append("file", new File([pdfBuffer], title, { type: "application/pdf" }));
+
+    const createEnvelopeRequest = await api.post("/api/files/envelope/create", {
+      multipart: formData,
+    });
+
+    expect(createEnvelopeRequest.ok()).toBeTruthy();
+    expect(createEnvelopeRequest.status()).toBe(200);
+
+    const { id: createdEnvelopeId } = await apiReadUpload<{ id: string }>(
+      createEnvelopeRequest,
+      "envelope create",
+    );
+
+    const envelope = assertFound(
+      await db.query.envelopes.findFirst({
+        where: eq(envelopes.id, createdEnvelopeId),
+        with: {
+          recipients: true,
+          envelopeItems: true,
+        },
+      }),
+      "envelope",
+    );
+
+    const recipientId = envelope.recipients[0].id;
+
+    expect(recipientId).toBeDefined();
+
+    const distributeEnvelopeRequest = await apiDistributeEnvelopeRaw(api, envelope.id);
+
+    expect(distributeEnvelopeRequest.ok, JSON.stringify(distributeEnvelopeRequest)).toBeTruthy();
+
+    const uninsertedFields = await db.query.fields.findMany({
+      where: and(
+        eq(fields.envelopeId, envelope.id),
+        or(
+          eq(fields.inserted, false),
+          // Include email fields because they are automatically inserted during envelope distribution.
+          // We need to extract it to override their values for accurate comparison in tests.
+          eq(fields.type, FieldType.EMAIL),
+        ),
+      ),
+    });
+
+    await Promise.all(
+      uninsertedFields.map(async (field) => {
+        const foundField = testFields.find(
           (f) =>
             field.page === f.page &&
-            field.envelopeItem.title === "field-meta" &&
             Number(field.positionX).toFixed(2) === f.positionX.toFixed(2) &&
             Number(field.positionY).toFixed(2) === f.positionY.toFixed(2) &&
             Number(field.width).toFixed(2) === f.width.toFixed(2) &&
             Number(field.height).toFixed(2) === f.height.toFixed(2),
         );
-      }
 
-      if (!foundField) {
-        throw new Error("Field not found");
-      }
+        if (!foundField) {
+          throw new Error("Field not found");
+        }
 
-      await db
-        .update(fields)
-        .set({
-          // A checkbox with nothing ticked is not inserted, as when signing. Inserted, it would
-          // break the checkbox rules which are checked when the recipient completes.
-          inserted: field.type !== FieldType.CHECKBOX || Boolean(foundField.customText),
-          customText: foundField.customText,
-        })
-        .where(eq(fields.id, field.id));
-
-      if (foundField.signature) {
-        await db.insert(signatures).values({
-          fieldId: field.id,
-          recipientId: envelope.recipients[0].id,
-          signatureImageAsBase64: isBase64Image(foundField.signature) ? foundField.signature : null,
-          typedSignature: isBase64Image(foundField.signature) ? null : foundField.signature,
-        });
-      }
-    }),
-  );
-
-  // Override email fields with test values after distribution.
-  // Email fields are auto-inserted with the signer's email during distribution,
-  // so we override customText directly to test with specific values.
-  const emailFields = await db.query.fields.findMany({
-    where: and(eq(fields.envelopeId, envelope.id), eq(fields.type, FieldType.EMAIL)),
-    with: {
-      envelopeItem: {
-        columns: {
-          title: true,
-        },
-      },
-    },
-  });
-
-  await Promise.all(
-    emailFields.map(async (field) => {
-      const testFields =
-        field.envelopeItem.title === "alignment-pdf"
-          ? ALIGNMENT_TEST_FIELDS
-          : FIELD_META_TEST_FIELDS;
-
-      const foundField = testFields.find(
-        (f) =>
-          f.type === FieldType.EMAIL &&
-          field.page === f.page &&
-          Number(field.positionX).toFixed(2) === f.positionX.toFixed(2) &&
-          Number(field.positionY).toFixed(2) === f.positionY.toFixed(2),
-      );
-
-      if (foundField) {
         await db
           .update(fields)
           .set({
+            // A checkbox with nothing ticked is not inserted, as when signing. Inserted, it would
+            // break the checkbox rules which are checked when the recipient completes.
+            inserted: field.type !== FieldType.CHECKBOX || Boolean(foundField.customText),
             customText: foundField.customText,
           })
           .where(eq(fields.id, field.id));
-      }
-    }),
-  );
 
-  const recipientToken = envelope.recipients[0].token;
-  const signUrl = `/sign/${recipientToken}`;
+        if (foundField.signature) {
+          await db.insert(signatures).values({
+            fieldId: field.id,
+            recipientId: envelope.recipients[0].id,
+            signatureImageAsBase64: isBase64Image(foundField.signature)
+              ? foundField.signature
+              : null,
+            typedSignature: isBase64Image(foundField.signature) ? null : foundField.signature,
+          });
+        }
+      }),
+    );
 
-  await page.goto(signUrl);
+    // Override email fields with test values after distribution.
+    // Email fields are auto-inserted with the signer's email during distribution,
+    // so we override customText directly to test with specific values.
+    const emailFields = await db.query.fields.findMany({
+      where: and(eq(fields.envelopeId, envelope.id), eq(fields.type, FieldType.EMAIL)),
+    });
 
-  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
+    await Promise.all(
+      emailFields.map(async (field) => {
+        const foundField = testFields.find(
+          (f) =>
+            f.type === FieldType.EMAIL &&
+            field.page === f.page &&
+            Number(field.positionX).toFixed(2) === f.positionX.toFixed(2) &&
+            Number(field.positionY).toFixed(2) === f.positionY.toFixed(2),
+        );
 
-  await page.getByRole("button", { name: "Complete" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Sign" }).click();
-  await page.waitForURL(`${signUrl}/complete`);
+        if (foundField) {
+          await db
+            .update(fields)
+            .set({
+              customText: foundField.customText,
+            })
+            .where(eq(fields.id, field.id));
+        }
+      }),
+    );
 
-  await expect(async () => {
-    const { status } = assertFound(
+    const recipientToken = envelope.recipients[0].token;
+    const signUrl = `/sign/${recipientToken}`;
+
+    await page.goto(signUrl);
+
+    await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Complete" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Sign" }).click();
+    await page.waitForURL(`${signUrl}/complete`);
+
+    await expect(async () => {
+      const { status } = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, envelope.id),
+        }),
+        "envelope",
+      );
+
+      expect(status).toBe(DocumentStatus.COMPLETED);
+    }).toPass({
+      timeout: 10_000,
+    });
+
+    const completedDocument = assertFound(
       await db.query.envelopes.findFirst({
         where: eq(envelopes.id, envelope.id),
+        with: {
+          envelopeItems: {
+            with: {
+              documentData: true,
+            },
+          },
+        },
       }),
       "envelope",
     );
 
-    expect(status).toBe(DocumentStatus.COMPLETED);
-  }).toPass({
-    timeout: 10_000,
-  });
+    const storedImages = fs.readdirSync(path.join(import.meta.dirname, "../../visual-regression"));
 
-  const completedDocument = assertFound(
-    await db.query.envelopes.findFirst({
-      where: eq(envelopes.id, envelope.id),
-      with: {
-        envelopeItems: {
-          orderBy: (items, { asc }) => asc(items.order),
-          with: {
-            documentData: true,
-          },
-        },
-      },
-    }),
-    "envelope",
-  );
+    await Promise.all(
+      completedDocument.envelopeItems.map(async (item) => {
+        const documentUrl = getEnvelopeItemPdfUrl({
+          type: "download",
+          envelopeItem: item,
+          token: recipientToken,
+          version: "signed",
+        });
 
-  const storedImages = fs.readdirSync(path.join(import.meta.dirname, "../../visual-regression"));
-
-  await Promise.all(
-    completedDocument.envelopeItems.map(async (item) => {
-      const documentUrl = getEnvelopeItemPdfUrl({
-        type: "download",
-        envelopeItem: item,
-        token: recipientToken,
-        version: "signed",
-      });
-
-      const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(
-        async (res) => await res.arrayBuffer(),
-      );
-
-      const loadedImages = storedImages
-        .filter((image) => image.includes(item.title))
-        .map((image) =>
-          fs.readFileSync(path.join(import.meta.dirname, "../../visual-regression", image)),
+        const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(
+          async (res) => await res.arrayBuffer(),
         );
 
-      await compareSignedPdfWithImages({
-        id: item.title.replaceAll(" ", "-").toLowerCase(),
-        pdfData: new Uint8Array(pdfData),
-        images: loadedImages,
-        testInfo,
-      });
-    }),
-  );
-});
+        const loadedImages = storedImages
+          .filter((image) => image.includes(item.title))
+          .map((image) =>
+            fs.readFileSync(path.join(import.meta.dirname, "../../visual-regression", image)),
+          );
+
+        await compareSignedPdfWithImages({
+          id: item.title.replaceAll(" ", "-").toLowerCase(),
+          pdfData: new Uint8Array(pdfData),
+          images: loadedImages,
+          testInfo,
+        });
+      }),
+    );
+  });
+}
 
 /**
  * Used to download the envelope images when updating the visual regression test.
  *
  * DON'T COMMIT THIS WITHOUT THE "SKIP" COMMAND.
  */
-test.skip("download envelope images", async ({ page, request }) => {
-  const { user, team } = await seedUser();
+for (const { pdf, title, testFields } of FIELD_TEST_PDFS) {
+  test.skip(`download envelope images of ${title}`, async ({ page }) => {
+    const { user, team } = await seedUser();
 
-  const api = await apiSignInAs(user, team);
+    const api = await apiSignInAs(user, team);
 
-  const envelope = await seedAlignmentTestDocument({
-    userId: user.id,
-    teamId: team.id,
-    recipientName: user.name || "",
-    recipientEmail: seedTestEmail(),
-    insertFields: true,
-    status: DocumentStatus.DRAFT,
-  });
+    const envelope = await seedAlignmentTestDocument({
+      pdf,
+      userId: user.id,
+      teamId: team.id,
+      recipientName: user.name || "",
+      recipientEmail: seedTestEmail(),
+      insertFields: true,
+      status: DocumentStatus.DRAFT,
+    });
 
-  const distributeEnvelopeRequest = await apiDistributeEnvelopeRaw(api, envelope.id);
+    const distributeEnvelopeRequest = await apiDistributeEnvelopeRaw(api, envelope.id);
 
-  expect(distributeEnvelopeRequest.ok, JSON.stringify(distributeEnvelopeRequest)).toBeTruthy();
+    expect(distributeEnvelopeRequest.ok, JSON.stringify(distributeEnvelopeRequest)).toBeTruthy();
 
-  // Override email fields with test values after distribution.
-  const emailFields = await db.query.fields.findMany({
-    where: and(eq(fields.envelopeId, envelope.id), eq(fields.type, FieldType.EMAIL)),
-    with: {
-      envelopeItem: {
-        columns: {
-          title: true,
-        },
-      },
-    },
-  });
+    // Override email fields with test values after distribution.
+    const emailFields = await db.query.fields.findMany({
+      where: and(eq(fields.envelopeId, envelope.id), eq(fields.type, FieldType.EMAIL)),
+    });
 
-  await Promise.all(
-    emailFields.map(async (field) => {
-      const testFields =
-        field.envelopeItem.title === "alignment-pdf"
-          ? ALIGNMENT_TEST_FIELDS
-          : FIELD_META_TEST_FIELDS;
+    await Promise.all(
+      emailFields.map(async (field) => {
+        const foundField = testFields.find(
+          (f) =>
+            f.type === FieldType.EMAIL &&
+            field.page === f.page &&
+            Number(field.positionX).toFixed(2) === f.positionX.toFixed(2) &&
+            Number(field.positionY).toFixed(2) === f.positionY.toFixed(2),
+        );
 
-      const foundField = testFields.find(
-        (f) =>
-          f.type === FieldType.EMAIL &&
-          field.page === f.page &&
-          Number(field.positionX).toFixed(2) === f.positionX.toFixed(2) &&
-          Number(field.positionY).toFixed(2) === f.positionY.toFixed(2),
+        if (foundField) {
+          await db
+            .update(fields)
+            .set({
+              customText: foundField.customText,
+            })
+            .where(eq(fields.id, field.id));
+        }
+      }),
+    );
+
+    const token = envelope.recipients[0].token;
+
+    const signUrl = `/sign/${token}`;
+
+    await page.goto(signUrl);
+
+    await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Complete" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Sign" }).click();
+    await page.waitForURL(`${signUrl}/complete`);
+
+    await expect(async () => {
+      const { status } = assertFound(
+        await db.query.envelopes.findFirst({
+          where: eq(envelopes.id, envelope.id),
+        }),
+        "envelope",
       );
 
-      if (foundField) {
-        await db
-          .update(fields)
-          .set({
-            customText: foundField.customText,
-          })
-          .where(eq(fields.id, field.id));
-      }
-    }),
-  );
+      expect(status).toBe(DocumentStatus.COMPLETED);
+    }).toPass({
+      timeout: 10_000,
+    });
 
-  const token = envelope.recipients[0].token;
-
-  const signUrl = `/sign/${token}`;
-
-  await page.goto(signUrl);
-
-  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
-
-  await page.getByRole("button", { name: "Complete" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Sign" }).click();
-  await page.waitForURL(`${signUrl}/complete`);
-
-  await expect(async () => {
-    const { status } = assertFound(
+    const completedDocument = assertFound(
       await db.query.envelopes.findFirst({
         where: eq(envelopes.id, envelope.id),
+        with: {
+          envelopeItems: {
+            with: {
+              documentData: true,
+            },
+          },
+        },
       }),
       "envelope",
     );
 
-    expect(status).toBe(DocumentStatus.COMPLETED);
-  }).toPass({
-    timeout: 10_000,
-  });
+    await Promise.all(
+      completedDocument.envelopeItems.map(async (item) => {
+        const documentUrl = getEnvelopeItemPdfUrl({
+          type: "download",
+          envelopeItem: item,
+          token,
+          version: "signed",
+        });
 
-  const completedDocument = assertFound(
-    await db.query.envelopes.findFirst({
-      where: eq(envelopes.id, envelope.id),
-      with: {
-        envelopeItems: {
-          orderBy: (items, { asc }) => asc(items.order),
-          with: {
-            documentData: true,
-          },
-        },
-      },
-    }),
-    "envelope",
-  );
-
-  await Promise.all(
-    completedDocument.envelopeItems.map(async (item) => {
-      const documentUrl = getEnvelopeItemPdfUrl({
-        type: "download",
-        envelopeItem: item,
-        token,
-        version: "signed",
-      });
-
-      const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(
-        async (res) => await res.arrayBuffer(),
-      );
-
-      const pdfImages = await renderPdfToImage(new Uint8Array(pdfData));
-
-      for (const [index, { image }] of pdfImages.entries()) {
-        fs.writeFileSync(
-          path.join(import.meta.dirname, "../../visual-regression", `${item.title}-${index}.png`),
-          new Uint8Array(image),
+        const pdfData = await fetch(new URL(documentUrl, getAppUrl())).then(
+          async (res) => await res.arrayBuffer(),
         );
-      }
-    }),
-  );
-});
+
+        const pdfImages = await renderPdfToImage(new Uint8Array(pdfData));
+
+        for (const [index, { image }] of pdfImages.entries()) {
+          fs.writeFileSync(
+            path.join(import.meta.dirname, "../../visual-regression", `${item.title}-${index}.png`),
+            new Uint8Array(image),
+          );
+        }
+      }),
+    );
+  });
+}
 
 async function renderPdfToImage(pdfBytes: Uint8Array) {
   const loadingTask = pdfjsLib.getDocument({ data: pdfBytes });
@@ -506,21 +456,22 @@ const compareSignedPdfWithImages = async ({
 }: CompareSignedPdfWithImagesOptions) => {
   const renderedImages = await renderPdfToImage(pdfData);
 
+  expect(renderedImages.length).toBeGreaterThanOrEqual(images.length);
+
   const blankCertificateFile = fs.readFileSync(
     path.join(import.meta.dirname, "../../visual-regression/blank-certificate.png"),
   );
   const blankCertificateImage = PNG.sync.read(blankCertificateFile).data;
 
   for (const [index, { image, width, height }] of renderedImages.entries()) {
-    const isCertificate = index === renderedImages.length - 1;
+    // The last stored image is the certificate's first page, and a long history runs on to more.
+    const isCertificate = index >= images.length - 1;
 
     const diff = new PNG({ width, height });
 
-    const storedImage = PNG.sync.read(images[index]).data;
-
     const newImage = PNG.sync.read(image).data;
 
-    const oldImage = isCertificate ? blankCertificateImage : storedImage;
+    const oldImage = isCertificate ? blankCertificateImage : PNG.sync.read(images[index]).data;
 
     const comparison = pixelMatch(
       new Uint8Array(oldImage),
@@ -540,7 +491,7 @@ const compareSignedPdfWithImages = async ({
     const newFilePath = path.join(testInfo.outputPath(), `${id}-${index}-new.png`);
 
     fs.writeFileSync(diffFilePath, new Uint8Array(PNG.sync.write(diff)));
-    fs.writeFileSync(oldFilePath, new Uint8Array(images[index]));
+    fs.writeFileSync(oldFilePath, isCertificate ? blankCertificateFile : images[index]);
     fs.writeFileSync(newFilePath, new Uint8Array(image));
 
     if (isCertificate) {

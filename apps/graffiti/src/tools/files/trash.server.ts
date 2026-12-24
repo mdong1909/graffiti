@@ -1,6 +1,5 @@
 import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import { and, asc, eq, gt, inArray, isNull, lte } from "drizzle-orm";
 
 import { db } from "../../../db/client";
@@ -9,29 +8,19 @@ import { hasActivePermission } from "../../server/team/get-active-team";
 import {
   findDraftOfFile,
   isFileInRequest,
-  takeFileOutOfDraft,
+  deleteDraftOfFile,
 } from "../esignature/documents/file-requests.server";
 import { discardWorkingCopies } from "../esignature/documents/working-copies.server";
 import { lockFiles } from "./add-file.server";
 import { requireFilesTeam } from "./require-files-team.server";
 import { getTrashCutoff } from "./trash";
 
-type TrashFileOptions = {
-  user: {
-    id: number;
-    name: string | null;
-    email: string;
-  };
-  id: string;
-  requestMetadata: ApiRequestMetadata;
-};
-
 /**
- * Puts a file in the trash, and takes it out of the draft request it is in. `files.manage` allows it for any file and
+ * Puts a file in the trash, and deletes the draft request it is in. `files.manage` allows it for any file and
  * `files.upload` for one's own. One that was signed or ever sent for signatures stays, for every role.
  */
-export const trashFile = async ({ user, id, requestMetadata }: TrashFileOptions) => {
-  const { teamId, isTheirs } = await findTrashScope(user.id);
+export const trashFile = async (userId: number, id: string) => {
+  const { teamId, isTheirs } = await findTrashScope(userId);
 
   const file = await db.query.files.findFirst({
     where: and(eq(files.id, id), eq(files.teamId, teamId), isNull(files.deletedAt)),
@@ -46,17 +35,11 @@ export const trashFile = async ({ user, id, requestMetadata }: TrashFileOptions)
     });
   }
 
-  const draft = await findDraftOfFile(id);
+  const draftId = await findDraftOfFile(id);
 
   const workingCopyId = await db.transaction(async (tx) => {
     // It locks the envelope, which comes before the file. What it did is undone if the file has to stay.
-    const documentDataId =
-      draft &&
-      (await takeFileOutOfDraft(tx, {
-        ...draft,
-        user,
-        requestMetadata,
-      }));
+    const documentDataId = draftId && (await deleteDraftOfFile(tx, draftId));
 
     const [locked] = await lockFiles(tx, teamId, [id]);
 
@@ -72,7 +55,7 @@ export const trashFile = async ({ user, id, requestMetadata }: TrashFileOptions)
       .update(files)
       .set({
         deletedAt: new Date(),
-        deletedById: user.id,
+        deletedById: userId,
       })
       .where(and(eq(files.id, id), eq(files.teamId, teamId), isNull(files.deletedAt), isTheirs))
       .returning({

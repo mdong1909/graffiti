@@ -1,49 +1,23 @@
 import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
-import { nanoid } from "@graffiti/shared/id.ts";
 import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
-import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
-import type { DropResult } from "@hello-pangea/dnd";
-import { Box, Button, Loader, Paper, Stack, Text, Title } from "@mantine/core";
-import { DotsSixVerticalIcon, FileXIcon, PencilSimpleIcon, XIcon } from "@phosphor-icons/react";
-import { useMemo, useRef, useState } from "react";
+import { Button, Paper, Stack, Text, Title } from "@mantine/core";
+import { UploadSimpleIcon } from "@phosphor-icons/react";
+import { useState } from "react";
 import { useDropzone } from "react-dropzone";
-import type { FileRejection } from "react-dropzone";
 
-import { useCspNonce } from "~/client/nonce";
 import { useCurrentTeam } from "~/client/team/team-provider";
-import { DocumentDropzone } from "~/tools/esignature/documents/document-dropzone";
 import { buildDropzoneRejectionDescription } from "~/tools/esignature/documents/handle-dropzone-rejection";
 
-import { replaceEnvelopeItemPdf, uploadEnvelopeItems } from "../documents/envelope-files";
-import { usePendingAction } from "../documents/use-pending-action";
+import { replaceEnvelopeItemPdf } from "../documents/envelope-files";
 import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 import { EnvelopeEditorRecipientForm } from "./envelope-editor-recipient-form";
 import { EnvelopeItemTitleInput } from "./envelope-editor-title-input";
-import { EnvelopeItemDeleteDialog } from "./envelope-item-delete-dialog";
 
 import classes from "./envelope-editor-upload-page.module.css";
 
-type LocalFile = {
-  id: string;
-  title: string;
-  envelopeItemId: string | null;
-  isUploading: boolean;
-  isReplacing: boolean;
-  isError: boolean;
-};
-
-// Not yet an envelope item: still uploading, or the upload failed.
-type PendingUpload = {
-  id: string;
-  title: string;
-  isError: boolean;
-};
-
 export const EnvelopeEditorUploadPage = () => {
-  const cspNonce = useCspNonce();
-
   const {
     envelope,
     setLocalEnvelope,
@@ -51,49 +25,55 @@ export const EnvelopeEditorUploadPage = () => {
     editorConfig,
     navigateToStep,
     registerPendingMutation,
-    updateEnvelopeItems,
+    renamePdf,
   } = useCurrentEnvelopeEditor();
 
   const team = useCurrentTeam();
 
-  const { envelopeItems: uploadConfig } = editorConfig;
+  const { envelopeItems: pdfConfig } = editorConfig;
+  const [pdf] = envelope.envelopeItems;
 
-  const [pendingUploads, setPendingUploads] = useState<Array<PendingUpload>>([]);
-  const [replacingItemIds, setReplacingItemIds] = useState<Array<string>>([]);
-  const [replaceFailedItemIds, setReplaceFailedItemIds] = useState<Array<string>>([]);
-  const [dropError, setDropError] = useState<string | null>(null);
+  const [isReplacing, setIsReplacing] = useState(false);
+  const [replaceError, setReplaceError] = useState<string | null>(null);
 
-  const sortedEnvelopeItems = useMemo(
-    () => [...envelope.envelopeItems].sort((a, b) => a.order - b.order),
-    [envelope.envelopeItems],
-  );
+  const onReplacePdf = async (file: File) => {
+    setIsReplacing(true);
+    setReplaceError(null);
 
-  // Derived rather than copied so renames from the header show up and aren't saved over.
-  const localFiles = useMemo<Array<LocalFile>>(
-    () => [
-      ...sortedEnvelopeItems.map((item) => ({
-        id: item.id,
-        title: item.title,
-        envelopeItemId: item.id,
-        isUploading: false,
-        isReplacing: replacingItemIds.includes(item.id),
-        isError: false,
-      })),
-      ...pendingUploads.map((upload) => ({
-        id: upload.id,
-        title: upload.title,
-        envelopeItemId: null,
-        isUploading: !upload.isError,
-        isReplacing: false,
-        isError: upload.isError,
-      })),
-    ],
-    [sortedEnvelopeItems, pendingUploads, replacingItemIds],
-  );
+    try {
+      const replacePromise = replaceEnvelopeItemPdf({
+        teamId: team.id,
+        envelopeId: envelope.id,
+        envelopeItemId: pdf.id,
+        file,
+      });
 
-  const replacingItemIdRef = useRef<string | null>(null);
+      registerPendingMutation(replacePromise);
 
-  const { open: openReplaceFilePicker, getInputProps: getReplaceInputProps } = useDropzone({
+      const { data, fields } = await replacePromise;
+
+      setLocalEnvelope({
+        envelopeItems: envelope.envelopeItems.map((item) => ({
+          ...item,
+          documentDataId: data.documentDataId,
+        })),
+      });
+
+      // Given only when the new PDF has fewer pages, which takes the fields on the missing ones away.
+      if (fields) {
+        editorFields.resetForm(fields);
+        setLocalEnvelope({ fields });
+      }
+    } catch (error) {
+      logger.error(error);
+
+      setReplaceError("Something went wrong while replacing the PDF");
+    } finally {
+      setIsReplacing(false);
+    }
+  };
+
+  const { open: openFilePicker, getInputProps } = useDropzone({
     accept: { "application/pdf": [".pdf"] },
     maxFiles: 1,
     maxSize: megabytesToBytes(getDocumentUploadSizeLimit()),
@@ -101,328 +81,51 @@ export const EnvelopeEditorUploadPage = () => {
     noClick: true,
     noKeyboard: true,
     noDrag: true,
-    onDrop: (acceptedFiles) => {
-      const file = acceptedFiles[0];
-      const replacingItemId = replacingItemIdRef.current;
-
-      if (file && replacingItemId) {
-        void onReplacePdf(replacingItemId, file);
-        replacingItemIdRef.current = null;
-      }
-    },
-    onDropRejected: (fileRejections) => void onFileDropRejected(fileRejections),
-    onFileDialogCancel: () => {
-      replacingItemIdRef.current = null;
-    },
+    onDropAccepted: ([file]) => void onReplacePdf(file),
+    onDropRejected: (fileRejections) =>
+      setReplaceError(`Upload failed: ${buildDropzoneRejectionDescription(fileRejections)}`),
   });
-
-  const [createEnvelopeItems, isCreatingEnvelopeItems] = usePendingAction(
-    async (files: Array<File>) => {
-      const data = await uploadEnvelopeItems({
-        teamId: team.id,
-        envelopeId: envelope.id,
-        files,
-      });
-
-      const createdEnvelopes = data.filter(
-        (item) => !envelope.envelopeItems.some((envelopeItem) => envelopeItem.id === item.id),
-      );
-
-      setLocalEnvelope({
-        envelopeItems: [...envelope.envelopeItems, ...createdEnvelopes],
-      });
-    },
-  );
-
-  const applyReplacement = ({
-    data,
-    fields,
-  }: Awaited<ReturnType<typeof replaceEnvelopeItemPdf>>) => {
-    // Update the envelope item with the new documentDataId.
-    setLocalEnvelope({
-      envelopeItems: envelope.envelopeItems.map((item) =>
-        item.id === data.id ? { ...item, documentDataId: data.documentDataId } : item,
-      ),
-    });
-
-    // When fields were created or deleted during the replacement,
-    // the server returns the full updated field list.
-    if (fields) {
-      editorFields.resetForm(fields);
-      setLocalEnvelope({ fields });
-    }
-  };
-
-  const onFileDrop = async (files: Array<File>) => {
-    setDropError(null);
-
-    const newUploads: Array<PendingUpload> = files.map((file) => ({
-      id: nanoid(),
-      title: file.name,
-      isError: false,
-    }));
-
-    const isNewUpload = (upload: PendingUpload) => newUploads.some(({ id }) => id === upload.id);
-
-    setPendingUploads((prev) => [...prev, ...newUploads]);
-
-    const createPromise = createEnvelopeItems(files);
-
-    registerPendingMutation(createPromise);
-
-    await createPromise.catch((error: unknown) => {
-      logger.error(error);
-
-      setPendingUploads((prev) =>
-        prev.map((upload) => (isNewUpload(upload) ? { ...upload, isError: true } : upload)),
-      );
-
-      throw error;
-    });
-
-    // The upload already added the created items to the envelope.
-    setPendingUploads((prev) => prev.filter((upload) => !isNewUpload(upload)));
-  };
-
-  const onReplacePdf = async (envelopeItemId: string, file: File) => {
-    setReplacingItemIds((prev) => [...prev, envelopeItemId]);
-    setReplaceFailedItemIds((prev) => prev.filter((id) => id !== envelopeItemId));
-
-    try {
-      const replacePromise = replaceEnvelopeItemPdf({
-        teamId: team.id,
-        envelopeId: envelope.id,
-        envelopeItemId,
-        file,
-      });
-      registerPendingMutation(replacePromise);
-
-      applyReplacement(await replacePromise);
-    } catch (error) {
-      logger.error(error);
-
-      setReplaceFailedItemIds((prev) => [...prev, envelopeItemId]);
-    } finally {
-      setReplacingItemIds((prev) => prev.filter((id) => id !== envelopeItemId));
-    }
-  };
-
-  /**
-   * Hide the envelope item from the list on deletion.
-   */
-  const onFileDelete = (envelopeItemId: string) => {
-    const fieldsWithoutDeletedItem = envelope.fields.filter(
-      (field) => field.envelopeItemId !== envelopeItemId,
-    );
-
-    setLocalEnvelope({
-      envelopeItems: envelope.envelopeItems.filter((item) => item.id !== envelopeItemId),
-      fields: fieldsWithoutDeletedItem,
-    });
-
-    editorFields.resetForm(fieldsWithoutDeletedItem);
-  };
-
-  /**
-   * Handle drag end for reordering files.
-   */
-  const onDragEnd = (result: DropResult) => {
-    if (!result.destination) {
-      return;
-    }
-
-    // Pending uploads are listed last, so a drop among them lands after the saved items.
-    const destinationIndex = Math.min(result.destination.index, sortedEnvelopeItems.length - 1);
-
-    const items = [...sortedEnvelopeItems];
-    const [reorderedItem] = items.splice(result.source.index, 1);
-    items.splice(destinationIndex, 0, reorderedItem);
-
-    updateEnvelopeItems(
-      items.map((item, index) => ({ envelopeItemId: item.id, order: index + 1 })),
-    );
-  };
-
-  const onFileDropRejected = (fileRejections: Array<FileRejection>) => {
-    setDropError(`Upload failed: ${buildDropzoneRejectionDescription(fileRejections)}`);
-  };
 
   return (
     <div className={classes.root}>
-      <input {...getReplaceInputProps()} />
+      <input data-testid="envelope-item-replace-input" {...getInputProps()} />
 
       <Paper withBorder radius="lg" className={classes.card}>
         <Stack gap={6} mb="sm">
           <Title order={3} size="h4">
-            Documents
+            Document
           </Title>
           <Text size="sm" c="dimmed">
-            Add and configure multiple documents
+            The PDF everyone signs
           </Text>
         </Stack>
 
-        {uploadConfig?.allowUpload && (
-          <DocumentDropzone
-            data-testid="envelope-item-dropzone"
-            onDrop={onFileDrop}
-            allowMultiple
-            className={classes.dropzone}
-            onDropRejected={onFileDropRejected}
-          />
-        )}
+        <div data-testid={`envelope-item-row-${pdf.id}`} className={classes.file}>
+          <div className={classes.fileText}>
+            <EnvelopeItemTitleInput
+              disabled={!pdfConfig?.allowConfigureTitle || isReplacing}
+              value={pdf.title}
+              dataTestId={`envelope-item-title-input-${pdf.id}`}
+              placeholder="Document Title"
+              onChange={renamePdf}
+            />
 
-        {dropError && (
-          <Box mb="sm">
-            <ControlNote>{dropError}</ControlNote>
-          </Box>
-        )}
+            <ControlNote>{replaceError}</ControlNote>
+          </div>
 
-        {/* Uploaded Files List */}
-        <div className={classes.files}>
-          <DragDropContext nonce={cspNonce} onDragEnd={onDragEnd}>
-            <Droppable droppableId="files">
-              {(provided) => (
-                <div
-                  data-testid="envelope-items-list"
-                  {...provided.droppableProps}
-                  ref={provided.innerRef}
-                  className={classes.fileList}
-                >
-                  {localFiles.map((localFile, index) => (
-                    <Draggable
-                      key={localFile.id}
-                      isDragDisabled={
-                        isCreatingEnvelopeItems ||
-                        localFile.envelopeItemId === null ||
-                        localFile.isReplacing ||
-                        !uploadConfig?.allowConfigureOrder
-                      }
-                      draggableId={localFile.id}
-                      index={index}
-                    >
-                      {(provided, snapshot) => (
-                        <div
-                          data-testid={`envelope-item-row-${localFile.id}`}
-                          ref={provided.innerRef}
-                          {...provided.draggableProps}
-                          style={provided.draggableProps.style}
-                          data-dragging={snapshot.isDragging || undefined}
-                          className={classes.file}
-                        >
-                          <div className={classes.fileStart}>
-                            {uploadConfig?.allowConfigureOrder && (
-                              <div
-                                {...provided.dragHandleProps}
-                                data-testid={`envelope-item-drag-handle-${localFile.id}`}
-                                className={classes.dragHandle}
-                              >
-                                <DotsSixVerticalIcon className={classes.dragIcon} size={20} />
-                              </div>
-                            )}
-
-                            <div className={classes.fileText}>
-                              {localFile.envelopeItemId !== null ? (
-                                <EnvelopeItemTitleInput
-                                  disabled={
-                                    !uploadConfig?.allowConfigureTitle || localFile.isReplacing
-                                  }
-                                  value={localFile.title}
-                                  dataTestId={`envelope-item-title-input-${localFile.id}`}
-                                  placeholder="Document Title"
-                                  onChange={(title) => {
-                                    if (!localFile.envelopeItemId) {
-                                      return;
-                                    }
-
-                                    updateEnvelopeItems([
-                                      { envelopeItemId: localFile.envelopeItemId, title },
-                                    ]);
-                                  }}
-                                />
-                              ) : (
-                                <Text size="sm" fw={500}>
-                                  {localFile.title}
-                                </Text>
-                              )}
-
-                              <div className={classes.fileStatus}>
-                                {localFile.isUploading ? (
-                                  <>Uploading</>
-                                ) : localFile.isError ? (
-                                  <>Something went wrong while uploading this file</>
-                                ) : null}
-                              </div>
-
-                              {localFile.envelopeItemId !== null &&
-                                replaceFailedItemIds.includes(localFile.envelopeItemId) && (
-                                  <ControlNote>
-                                    Something went wrong while replacing the PDF
-                                  </ControlNote>
-                                )}
-                            </div>
-                          </div>
-                          <div className={classes.fileEnd}>
-                            {localFile.isUploading && (
-                              <div className={classes.statusIcon}>
-                                <Loader size={16} color="gray" />
-                              </div>
-                            )}
-
-                            {localFile.isError && (
-                              <div className={classes.statusIcon}>
-                                <FileXIcon className={classes.errorIcon} size={16} />
-                              </div>
-                            )}
-
-                            {localFile.envelopeItemId && uploadConfig?.allowReplace && (
-                              <Button
-                                variant="subtle"
-                                color="gray"
-                                size="xs"
-                                data-testid={`envelope-item-replace-button-${localFile.id}`}
-                                disabled={localFile.isReplacing || localFile.isUploading}
-                                onClick={() => {
-                                  replacingItemIdRef.current = localFile.envelopeItemId;
-                                  openReplaceFilePicker();
-                                }}
-                              >
-                                {localFile.isReplacing ? (
-                                  <Loader size={16} color="gray" />
-                                ) : (
-                                  <PencilSimpleIcon size={16} />
-                                )}
-                              </Button>
-                            )}
-
-                            {localFile.envelopeItemId && uploadConfig?.allowDelete && (
-                              <EnvelopeItemDeleteDialog
-                                envelopeId={envelope.id}
-                                envelopeItemId={localFile.envelopeItemId}
-                                envelopeItemTitle={localFile.title}
-                                onDelete={onFileDelete}
-                                trigger={
-                                  <Button
-                                    variant="subtle"
-                                    color="gray"
-                                    size="xs"
-                                    data-testid={`envelope-item-remove-button-${localFile.id}`}
-                                    disabled={localFile.isReplacing || localFile.isUploading}
-                                  >
-                                    <XIcon size={16} />
-                                  </Button>
-                                }
-                              />
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </Draggable>
-                  ))}
-                  {provided.placeholder}
-                </div>
-              )}
-            </Droppable>
-          </DragDropContext>
+          {pdfConfig?.allowReplace && (
+            <Button
+              variant="default"
+              size="xs"
+              className={classes.replace}
+              data-testid={`envelope-item-replace-button-${pdf.id}`}
+              loading={isReplacing}
+              leftSection={<UploadSimpleIcon size={16} />}
+              onClick={openFilePicker}
+            >
+              Replace PDF
+            </Button>
+          )}
         </div>
       </Paper>
 

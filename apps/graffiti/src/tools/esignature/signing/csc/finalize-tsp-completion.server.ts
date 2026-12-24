@@ -18,25 +18,23 @@ import { db } from "../../../../../db/client";
 import { documentAuditLogs, documentDatas, envelopes } from "../../../../../db/schema/index";
 import type { DocumentData } from "../../../../../db/types";
 import { putPdfFileServerSide } from "../../../../server/upload/put-file";
-import { addSignedFiles } from "../../pdf/add-signed-files.server";
-import type { SealedFile } from "../../pdf/add-signed-files.server";
+import { addSignedFile } from "../../pdf/add-signed-file.server";
 
 /**
  * TSP envelope finalisation step run from the `seal-document` job.
  *
  * Replaces the SES "decorate + p12 sign" pass: recipient bytes are already
  * PAdES-signed by each recipient's CSC TSP, so the seal step is reduced to
- * a per-item PAdES B-LTA upgrade — libpdf's `pdf.addArchivalData()` runs
+ * a PAdES B-LTA upgrade — libpdf's `pdf.addArchivalData()` runs
  * the full archive sequence (DSS for every existing signature + archival
  * `/DocTimeStamp` + DSS for the timestamp's own chain), and the resulting
- * bytes are copied in-place onto each `envelopeItem.documentData` row.
+ * bytes are copied in-place onto the `envelopeItem.documentData` row.
  * `envelopeItem.documentDataId` stays stable across the whole envelope
  * lifecycle (materialise → per-recipient signs → finalise) — mirrors the
  * pattern used by `materializeTspAnchorsForEnvelope` and `executeTspSign`.
  *
- * Certificate / audit-log sidecar PDFs are intentionally NOT merged into
- * the signed bytes here — they're rendered on-demand at download time so
- * the signed PDF stays byte-identical to what each recipient's SAD
+ * The certificate PDF is intentionally NOT merged into the signed bytes
+ * here — it's rendered on-demand at download time so the signed PDF stays byte-identical to what each recipient's SAD
  * authorised. Rejection and resealing are unsupported in V1 and rejected
  * by the caller before this runs.
  */
@@ -52,11 +50,6 @@ export type FinalizeTspEnvelopeCompletionOptions = {
   requestMetadata?: RequestMetadata;
 };
 
-type ArchivedItem = SealedFile & {
-  /** Existing `envelopeItem.documentDataId` — target of the in-place update. */
-  envelopeItemDataId: string;
-};
-
 export const finalizeTspEnvelopeCompletion = async (
   opts: FinalizeTspEnvelopeCompletionOptions,
 ): Promise<void> => {
@@ -67,52 +60,39 @@ export const finalizeTspEnvelopeCompletion = async (
   const tsa = resolveCscSealTimeTsa();
   const timestampAuthority = buildLibpdfTsa(tsa);
 
-  const archivedItems: Array<ArchivedItem> = [];
+  const [envelopeItem] = envelope.envelopeItems;
 
-  for (const envelopeItem of envelope.envelopeItems) {
-    const pdfBytes = await getFileServerSide(envelopeItem.documentData);
-    const pdfDoc = await PDF.load(pdfBytes);
+  const pdfBytes = await getFileServerSide(envelopeItem.documentData);
+  const pdfDoc = await PDF.load(pdfBytes);
 
-    // PAdES B-LTA in one call. Internally:
-    //   1. Gather LTV (certs/OCSP/CRL) for every existing signed field and
-    //      write a single DSS incremental update.
-    //   2. Add an archival `/DocTimeStamp` over the result.
-    //   3. Gather LTV for the new timestamp's own certificate chain.
-    // All three are append-only incremental updates — every prior recipient
-    // signature's `/ByteRange` stays valid.
-    const archived = await pdfDoc.addArchivalData({ timestampAuthority });
+  // PAdES B-LTA in one call. Internally:
+  //   1. Gather LTV (certs/OCSP/CRL) for every existing signed field and
+  //      write a single DSS incremental update.
+  //   2. Add an archival `/DocTimeStamp` over the result.
+  //   3. Gather LTV for the new timestamp's own certificate chain.
+  // All three are append-only incremental updates — every prior recipient
+  // signature's `/ByteRange` stays valid.
+  const archived = await pdfDoc.addArchivalData({ timestampAuthority });
 
-    const { documentData: uploaded } = await putPdfFileServerSide(
-      {
-        name: envelopeItem.title.endsWith(".pdf")
-          ? envelopeItem.title
-          : `${envelopeItem.title}.pdf`,
-        type: "application/pdf",
-        arrayBuffer: async () => archived.bytes,
-      },
-      envelopeItem.documentData.initialData,
-    );
+  const { documentData: uploaded } = await putPdfFileServerSide(
+    {
+      name: envelopeItem.title.endsWith(".pdf") ? envelopeItem.title : `${envelopeItem.title}.pdf`,
+      type: "application/pdf",
+      arrayBuffer: async () => archived.bytes,
+    },
+    envelopeItem.documentData.initialData,
+  );
 
-    archivedItems.push({
-      envelopeItemDataId: envelopeItem.documentData.id,
-      fileId: envelopeItem.fileId,
-      storageKey: uploaded.data,
-      contentPageCount: pdfDoc.getPageCount(),
-    });
-  }
-
-  // Single tx: per-item in-place data updates + envelope status flip +
+  // Single tx: in-place data update + envelope status flip +
   // completion audit log. `envelopeItem.documentDataId` is preserved; the
   // freshly-uploaded `DocumentData` rows orbit as orphans.
   const completedAt = new Date();
 
   await db.transaction(async (tx) => {
-    for (const { envelopeItemDataId, storageKey } of archivedItems) {
-      await tx
-        .update(documentDatas)
-        .set({ data: storageKey })
-        .where(eq(documentDatas.id, envelopeItemDataId));
-    }
+    await tx
+      .update(documentDatas)
+      .set({ data: uploaded.data })
+      .where(eq(documentDatas.id, envelopeItem.documentData.id));
 
     await tx
       .update(envelopes)
@@ -124,9 +104,13 @@ export const finalizeTspEnvelopeCompletion = async (
 
     await tx.insert(documentAuditLogs).values(envelopeCompletedAuditLog);
 
-    await addSignedFiles(tx, {
+    await addSignedFile(tx, {
       recipients: envelope.recipients,
-      sealedFiles: archivedItems,
+      sealedFile: {
+        fileId: envelopeItem.fileId,
+        storageKey: uploaded.data,
+        contentPageCount: pdfDoc.getPageCount(),
+      },
       signedAt: completedAt,
     });
   });

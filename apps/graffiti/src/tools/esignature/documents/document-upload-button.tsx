@@ -11,7 +11,7 @@ export type DocumentUploadButtonProps = {
   disabled?: boolean;
   loading?: boolean;
   disabledMessage?: string;
-  onDrop?: (_files: Array<File>) => void | Promise<void>;
+  onDrop?: (_file: File) => void | Promise<void>;
   onDropRejected?: (fileRejections: Array<FileRejection>, event: DropEvent) => void;
   type: EnvelopeType;
   [key: `data-${string}`]: string;
@@ -28,16 +28,12 @@ export const DocumentUploadButton = ({
 }: DocumentUploadButtonProps) => {
   const { getRootProps, getInputProps } = useDropzone({
     accept: ALLOWED_UPLOAD_MIME_TYPES,
-    multiple: true,
+    multiple: false,
     disabled,
     // The page takes drops anywhere in the window (`EnvelopePageDropZone`), this button included.
     noDrag: true,
     preventDropOnDocument: false,
-    onDrop: (acceptedFiles) => {
-      if (acceptedFiles.length > 0 && onDrop) {
-        void onDrop(acceptedFiles);
-      }
-    },
+    onDropAccepted: ([file]) => void onDrop?.(file),
     onDropRejected,
     maxSize: megabytesToBytes(getDocumentUploadSizeLimit()),
   });

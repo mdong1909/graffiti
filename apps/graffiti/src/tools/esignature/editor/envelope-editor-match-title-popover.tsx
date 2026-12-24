@@ -28,7 +28,7 @@ export const EnvelopeItemMatchTitlePopover = ({
   onClose,
   children,
 }: EnvelopeItemMatchTitlePopoverProps) => {
-  const { updateEnvelopeItemsAsync } = useCurrentEnvelopeEditor();
+  const { renamePdfAsync } = useCurrentEnvelopeEditor();
 
   const titleId = useId();
   const contentRef = useRef<HTMLDivElement>(null);
@@ -67,9 +67,7 @@ export const EnvelopeItemMatchTitlePopover = ({
     }
 
     // Failures surface through the autosave's sync-failed badge.
-    void updateEnvelopeItemsAsync([
-      { envelopeItemId: prompt.envelopeItemId, title: prompt.newTitle },
-    ]);
+    void renamePdfAsync(prompt.newTitle);
 
     onClose();
   };

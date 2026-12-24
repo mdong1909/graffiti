@@ -109,7 +109,6 @@ export const teamGlobalSettings = pgTable("TeamGlobalSettings", {
   documentLanguage: text().notNull().default("en"),
   includeSenderDetails: boolean().notNull().default(true),
   includeSigningCertificate: boolean().notNull().default(true),
-  includeAuditLog: boolean().notNull().default(false),
   documentTimezone: text(),
   documentDateFormat: text().notNull().default("yyyy-MM-dd hh:mm a"),
   delegateDocumentOwnership: boolean().notNull().default(false),

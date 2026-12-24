@@ -76,7 +76,7 @@ const createSeedEnvelope = async ({
   userId,
   teamId,
   source,
-  items,
+  item,
   recipient,
 }: {
   title: string;
@@ -85,7 +85,7 @@ const createSeedEnvelope = async ({
   userId: number;
   teamId: number;
   source: DocumentSource;
-  items: Array<{ title: string; documentData: { id: string; initialData: string } }>;
+  item: { title: string; documentData: { id: string; initialData: string } };
   recipient: { name: string; email: string };
 }) => {
   const [documentMeta] = await db.insert(documentMetas).values({}).returning();
@@ -105,25 +105,20 @@ const createSeedEnvelope = async ({
     })
     .returning();
 
-  const createdItems = await db
+  const [envelopeItem] = await db
     .insert(envelopeItems)
-    .values(
-      await Promise.all(
-        items.map(async (item, index) => ({
-          id: prefixedId("envelope_item"),
-          envelopeId: envelope.id,
-          title: item.title,
-          documentDataId: item.documentData.id,
-          order: index + 1,
-          fileId: await seedItemFile({
-            teamId,
-            uploadedById: userId,
-            name: item.title,
-            storageKey: item.documentData.initialData,
-          }),
-        })),
-      ),
-    )
+    .values({
+      id: prefixedId("envelope_item"),
+      envelopeId: envelope.id,
+      title: item.title,
+      documentDataId: item.documentData.id,
+      fileId: await seedItemFile({
+        teamId,
+        uploadedById: userId,
+        name: item.title,
+        storageKey: item.documentData.initialData,
+      }),
+    })
     .returning();
 
   const [createdRecipient] = await db
@@ -138,7 +133,7 @@ const createSeedEnvelope = async ({
     })
     .returning();
 
-  return { envelope, items: createdItems, recipient: createdRecipient };
+  return { envelope, envelopeItem, recipient: createdRecipient };
 };
 
 const insertSeedField = async ({
@@ -243,7 +238,6 @@ const insertExampleEnvelope = async ({
     envelopeId: envelope.id,
     title,
     documentDataId: documentData.id,
-    order: 1,
     fileId: await seedItemFile({
       teamId: owner.team.id,
       uploadedById: owner.user.id,
@@ -403,7 +397,22 @@ export const seedDatabase = async () => {
   ]);
 };
 
+const FIELD_TEST_PDFS: Record<
+  "alignment" | "field-meta",
+  { assetPath: string; fields: ReadonlyArray<SeedFieldInput> }
+> = {
+  alignment: {
+    assetPath: "assets/field-font-alignment.pdf",
+    fields: ALIGNMENT_TEST_FIELDS,
+  },
+  "field-meta": {
+    assetPath: "assets/field-meta.pdf",
+    fields: FIELD_META_TEST_FIELDS,
+  },
+};
+
 export const seedAlignmentTestDocument = async ({
+  pdf = "alignment",
   userId,
   teamId,
   title = "Envelope Full Field Test",
@@ -413,6 +422,7 @@ export const seedAlignmentTestDocument = async ({
   status,
   type = EnvelopeType.DOCUMENT,
 }: {
+  pdf?: keyof typeof FIELD_TEST_PDFS;
   userId: number;
   teamId: number;
   title?: string;
@@ -422,54 +432,36 @@ export const seedAlignmentTestDocument = async ({
   status: DocumentStatus;
   type?: EnvelopeType;
 }) => {
-  const alignmentPdf = fs
-    .readFileSync(repoPath("assets/field-font-alignment.pdf"))
-    .toString("base64");
+  const { assetPath, fields: testFields } = FIELD_TEST_PDFS[pdf];
 
-  const fieldMetaPdf = fs.readFileSync(repoPath("assets/field-meta.pdf")).toString("base64");
+  const documentData = await createDocumentData({
+    documentData: fs.readFileSync(repoPath(assetPath)).toString("base64"),
+  });
 
-  const alignmentDocumentData = await createDocumentData({ documentData: alignmentPdf });
-  const fieldMetaDocumentData = await createDocumentData({ documentData: fieldMetaPdf });
-
-  const { envelope, items, recipient } = await createSeedEnvelope({
+  const { envelope, envelopeItem, recipient } = await createSeedEnvelope({
     title,
     type,
     status,
     userId,
     teamId,
     source: DocumentSource.DOCUMENT,
-    items: [
-      { title: `alignment-pdf`, documentData: alignmentDocumentData },
-      { title: `field-meta-pdf`, documentData: fieldMetaDocumentData },
-    ],
+    item: { title: `${pdf}-pdf`, documentData },
     recipient: { name: recipientName, email: recipientEmail },
   });
 
-  const envelopeItemAlignmentItem = items.find((item) => item.order === 1)?.id;
-  const envelopeItemFieldMetaItem = items.find((item) => item.order === 2)?.id;
-
-  if (!envelopeItemAlignmentItem || !envelopeItemFieldMetaItem) {
-    throw new Error("Envelope item not found");
-  }
-
-  const insertGroup = async (testFields: ReadonlyArray<SeedFieldInput>, envelopeItemId: string) => {
-    await Promise.all(
-      testFields.map(async (field) => {
-        await insertSeedField({
-          field,
-          recipientId: recipient.id,
-          envelopeItemId,
-          envelopeId: envelope.id,
-          customText: insertFields ? (field.customText ?? "") : "",
-          inserted: insertFields && (Boolean(field.customText) || field.type === "SIGNATURE"),
-          insertSignature: insertFields,
-        });
-      }),
-    );
-  };
-
-  await insertGroup(ALIGNMENT_TEST_FIELDS, envelopeItemAlignmentItem);
-  await insertGroup(FIELD_META_TEST_FIELDS, envelopeItemFieldMetaItem);
+  await Promise.all(
+    testFields.map(async (field) => {
+      await insertSeedField({
+        field,
+        recipientId: recipient.id,
+        envelopeItemId: envelopeItem.id,
+        envelopeId: envelope.id,
+        customText: insertFields ? (field.customText ?? "") : "",
+        inserted: insertFields && (Boolean(field.customText) || field.type === "SIGNATURE"),
+        insertSignature: insertFields,
+      });
+    }),
+  );
 
   return await findEnvelopeWith(envelope.id, { envelopeItems: true });
 };
@@ -493,29 +485,23 @@ export const seedOverflowTestDocument = async ({
 
   const overflowDocumentData = await createDocumentData({ documentData: overflowPdf });
 
-  const { envelope, items, recipient } = await createSeedEnvelope({
+  const { envelope, envelopeItem, recipient } = await createSeedEnvelope({
     title: "Overflow Test",
     type: EnvelopeType.DOCUMENT,
     status,
     userId,
     teamId,
     source: DocumentSource.DOCUMENT,
-    items: [{ title: "field-overflow", documentData: overflowDocumentData }],
+    item: { title: "field-overflow", documentData: overflowDocumentData },
     recipient: { name: recipientName, email: recipientEmail },
   });
-
-  const envelopeItemId = items.find((item) => item.order === 1)?.id;
-
-  if (!envelopeItemId) {
-    throw new Error("Envelope item not found");
-  }
 
   await Promise.all(
     OVERFLOW_TEST_FIELDS.map(async (field) => {
       await insertSeedField({
         field,
         recipientId: recipient.id,
-        envelopeItemId,
+        envelopeItemId: envelopeItem.id,
         envelopeId: envelope.id,
         customText: insertFields ? (field.customText ?? "") : "",
         inserted: insertFields && (Boolean(field.customText) || field.type === "SIGNATURE"),

@@ -16,7 +16,6 @@ import {
   sendEditorDocument,
   toFieldInput,
 } from "../testing/editor-document.server";
-import { createEnvelopeItemsFromUpload } from "./create-envelope-items-from-upload.server";
 import { createEnvelopeRecipients } from "./create-envelope-recipients.server";
 import { lockDraftEnvelope } from "./lock-draft-envelope.server";
 
@@ -118,16 +117,10 @@ const WRITES: Array<Write> = [
   },
   {
     name: "renaming a file",
-    mutation: "envelope.updateItems",
+    mutation: "envelope.renameItem",
     input: ({ item }) => ({
-      data: [{ envelopeItemId: item.id, title: "Other terms" }],
-    }),
-  },
-  {
-    name: "deleting a file",
-    mutation: "envelopeItem.delete",
-    input: ({ item }) => ({
-      id: item.id,
+      envelopeItemId: item.id,
+      title: "Other terms",
     }),
   },
   {
@@ -187,10 +180,9 @@ describe("a sent document", () => {
     expect(await readContract(document.envelopeId)).toEqual(before);
   });
 
-  it("refuses a signer added by AI detection and an uploaded file", async () => {
+  it("refuses a signer added past the editor", async () => {
     const document = await seedSentDocument();
     const before = await readContract(document.envelopeId);
-    const metadata = { requestMetadata: {}, source: "app", auth: "session" } as const;
 
     await expect(
       createEnvelopeRecipients({
@@ -201,22 +193,7 @@ describe("a sent document", () => {
           id: document.envelopeId,
         },
         recipients: [{ email: seedTestEmail(), name: "Found", role: RecipientRole.SIGNER }],
-        requestMetadata: metadata,
-      }),
-    ).rejects.toMatchObject({ code: "ENVELOPE_LOCKED" });
-
-    await expect(
-      createEnvelopeItemsFromUpload({
-        user: {
-          ...document.owner,
-          twoFactorEnabled: false,
-          signature: null,
-          banned: false,
-        },
-        teamId: document.team.id,
-        envelopeId: document.envelopeId,
-        files: [new File(["%PDF-1.7"], "more.pdf", { type: "application/pdf" })],
-        metadata,
+        requestMetadata: { requestMetadata: {}, source: "app", auth: "session" },
       }),
     ).rejects.toMatchObject({ code: "ENVELOPE_LOCKED" });
 

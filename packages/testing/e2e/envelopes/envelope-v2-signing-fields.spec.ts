@@ -1,13 +1,6 @@
 import { FieldType } from "@graffiti/shared/records/enums.ts";
 
-import {
-  apiCreateEnvelopeItem,
-  apiCreateFields,
-  apiDistributeEnvelope,
-  apiGetEnvelope,
-  apiSeedDraftDocument,
-  apiSeedPendingDocument,
-} from "../fixtures/api-seeds";
+import { apiSeedPendingDocument } from "../fixtures/api-seeds";
 import type { TGetEnvelopeResponse } from "../fixtures/api-seeds";
 import {
   clickSigningField,
@@ -52,15 +45,6 @@ const checkboxField = (positionY: number, fieldMeta: Record<string, unknown> = {
     ],
     ...fieldMeta,
   },
-});
-
-const textField = (positionY: number) => ({
-  type: FieldType.TEXT,
-  page: 1,
-  positionX: 5,
-  positionY,
-  ...FIELD_SIZE,
-  fieldMeta: { type: "text", required: true },
 });
 
 /** The checkbox fields from the top of the page down. */
@@ -240,47 +224,5 @@ test.describe("V2 envelope fields during signing", () => {
         restingBackground?.fill,
       );
     });
-  });
-
-  test("document tabs count the fields left in each file", async ({ page }) => {
-    const { envelope, api } = await apiSeedDraftDocument({
-      recipients: [{ email: "signer-tabs@test.graffiti.test", name: "Tab Signer" }],
-      fieldsPerRecipient: [[SIGNATURE_FIELD, textField(20)]],
-    });
-
-    await apiCreateEnvelopeItem(api, envelope.id, "second-document.pdf");
-
-    const [firstItem, secondItem] = (await apiGetEnvelope(api, envelope.id)).envelopeItems;
-
-    await apiCreateFields(
-      api,
-      envelope.id,
-      [20, 40, 60].map((positionY) => ({
-        ...textField(positionY),
-        recipientId: envelope.recipients[0].id,
-        envelopeItemId: secondItem.id,
-      })),
-    );
-
-    const { recipients } = await apiDistributeEnvelope(api, envelope.id);
-    const { fields } = await apiGetEnvelope(api, envelope.id);
-    const [firstText] = fields.filter(
-      ({ type, envelopeItemId }) => type === FieldType.TEXT && envelopeItemId === firstItem.id,
-    );
-
-    const canvas = await openSigningPage(page, `/sign/${recipients[0].token}`);
-
-    const firstTab = page.getByTitle(firstItem.title);
-    const secondTab = page.getByTitle(secondItem.title);
-
-    await expect(firstTab).toContainText("2 Fields");
-    await expect(secondTab).toContainText("3 Fields");
-
-    await clickSigningField(canvas, firstText);
-    await page.getByRole("dialog").locator("textarea").fill("Acme Inc");
-    await page.getByRole("button", { name: "Enter" }).click();
-
-    await expect(firstTab).toContainText("1 Field");
-    await expect(secondTab).toContainText("3 Fields");
   });
 });

@@ -12,81 +12,22 @@
     padding: var(--graffiti-card-padding);
   }
 
-  .dropzone {
-    padding-top: 1.5rem;
-    padding-bottom: 1rem;
-  }
-
-  .files {
-    margin-top: 1rem;
-  }
-
-  .fileList {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
   .file {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 0.75rem;
     padding: 0.75rem;
     border-radius: var(--mantine-radius-lg);
     background-color: color-mix(in srgb, var(--mantine-color-default-hover) 50%, transparent);
-    transition: box-shadow 150ms;
-  }
-
-  .file[data-dragging] {
-    box-shadow: var(--mantine-shadow-md);
-  }
-
-  .fileStart {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-width: 0;
-  }
-
-  .dragHandle {
-    cursor: grab;
-  }
-
-  .dragHandle:active {
-    cursor: grabbing;
-  }
-
-  .dragIcon {
-    flex-shrink: 0;
-    opacity: 0.4;
   }
 
   .fileText {
     min-width: 0;
   }
 
-  .fileStatus {
-    color: var(--mantine-color-dimmed);
-    font-size: var(--mantine-font-size-xs);
-  }
-
-  .fileEnd {
-    display: flex;
+  .replace {
     flex-shrink: 0;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .statusIcon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 1.5rem;
-  }
-
-  .errorIcon {
-    color: var(--mantine-color-red-text);
   }
 
   .footer {

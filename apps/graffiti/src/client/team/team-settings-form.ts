@@ -19,7 +19,6 @@ export const ZTeamSettingsFormSchema = z.object({
   defaultRecipients: ZDefaultRecipientsSchema,
   includeSenderDetails: z.boolean(),
   includeSigningCertificate: z.boolean(),
-  includeAuditLog: z.boolean(),
   /** By member id: their new role, or null to remove them. Members left as they are aren't in it. */
   memberChanges: z.record(z.string(), z.nativeEnum(TeamMemberRole).nullable()),
 });
@@ -45,7 +44,6 @@ export const getTeamSettingsForm = (name: string, settings: TTeamSettings): TTea
       : [],
     includeSenderDetails: settings.includeSenderDetails,
     includeSigningCertificate: settings.includeSigningCertificate,
-    includeAuditLog: settings.includeAuditLog,
     memberChanges: {},
   };
 };
@@ -102,5 +100,4 @@ const SETTING_KEYS = [
   "defaultRecipients",
   "includeSenderDetails",
   "includeSigningCertificate",
-  "includeAuditLog",
 ] as const satisfies ReadonlyArray<keyof TTeamSettingsForm>;

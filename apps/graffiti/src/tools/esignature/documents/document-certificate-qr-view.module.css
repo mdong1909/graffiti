@@ -56,11 +56,6 @@
     margin-top: 3rem;
   }
 
-  .fileSelector {
-    margin-bottom: 1rem;
-    padding: 0;
-  }
-
   @media (min-width: 768px) {
     .header {
       flex-direction: row;

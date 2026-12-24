@@ -11,46 +11,30 @@ import type { StoredUpload } from "../../files/add-file.server";
 export type ItemFile = { fileId: string } | StoredUpload;
 
 /**
- * The ids of the files a new envelope is about, in the order given. Refuses a file that is signed or already in a live
- * request, under a lock on it, so two requests at once can't both take it. The envelope must be locked or new.
+ * The id of the file a new envelope is about. Refuses one that is signed or already in a live request, under a lock on
+ * it, so two requests at once can't both take it. The envelope must be locked or new.
  */
-export const linkFiles = async (
+export const linkFile = async (
   tx: Tx,
-  {
-    teamId,
-    uploadedById,
-    itemFiles,
-  }: { teamId: number; uploadedById: number; itemFiles: ReadonlyArray<ItemFile> },
+  { teamId, uploadedById, file }: { teamId: number; uploadedById: number; file: ItemFile },
 ) => {
-  const existingIds = itemFiles.flatMap((file) => ("fileId" in file ? file.fileId : []));
-
-  await assertFilesCanBeSigned(tx, teamId, existingIds);
-
-  const fileIds: Array<string> = [];
-
-  for (const file of itemFiles) {
-    fileIds.push(
-      "fileId" in file
-        ? file.fileId
-        : await insertUploadedFile(tx, {
-            ...file,
-            teamId,
-            uploadedById,
-          }),
-    );
+  if (!("fileId" in file)) {
+    return await insertUploadedFile(tx, {
+      ...file,
+      teamId,
+      uploadedById,
+    });
   }
 
-  return fileIds;
+  await assertFileCanBeSigned(tx, teamId, file.fileId);
+
+  return file.fileId;
 };
 
-const assertFilesCanBeSigned = async (tx: Tx, teamId: number, fileIds: ReadonlyArray<string>) => {
-  if (fileIds.length === 0) {
-    return;
-  }
+const assertFileCanBeSigned = async (tx: Tx, teamId: number, fileId: string) => {
+  const [locked] = await lockFiles(tx, teamId, [fileId]);
 
-  const locked = await lockFiles(tx, teamId, fileIds);
-
-  if (locked.length !== fileIds.length) {
+  if (!locked) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
       message: "File not found",
     });
@@ -62,15 +46,10 @@ const assertFilesCanBeSigned = async (tx: Tx, teamId: number, fileIds: ReadonlyA
     })
     .from(envelopeItems)
     .innerJoin(envelopes, eq(envelopes.id, envelopeItems.envelopeId))
-    .where(
-      and(
-        inArray(envelopeItems.fileId, [...fileIds]),
-        inArray(envelopes.status, LIVE_REQUEST_STATUSES),
-      ),
-    )
+    .where(and(eq(envelopeItems.fileId, fileId), inArray(envelopes.status, LIVE_REQUEST_STATUSES)))
     .limit(1);
 
-  if (live.length > 0 || locked.some(({ signedAt }) => signedAt !== null)) {
+  if (live.length > 0 || locked.signedAt !== null) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
       message: "The file is signed or already in a request for signatures",
       userMessage: "This file is already signed or out for signatures.",

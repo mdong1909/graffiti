@@ -4,25 +4,22 @@ import { ZFieldSchema } from "@graffiti/shared/types/field.ts";
 import { z } from "zod";
 
 /**
- * Creates a document from PDFs through `routes/api/files/envelope/create.ts`. Throws the library's `AppError`.
+ * Creates a document from a PDF through `routes/api/files/envelope/create.ts`. Throws the library's `AppError`.
  */
 export const uploadEnvelope = async ({
   teamId,
   payload,
-  files,
+  file,
 }: {
   teamId: number;
   payload: TCreateEnvelopePayload;
-  files: Array<File>;
+  file: File;
 }): Promise<{ id: string }> => {
   const form = new FormData();
 
   form.append("teamId", String(teamId));
   form.append("payload", JSON.stringify(payload));
-
-  for (const file of files) {
-    form.append("files", file);
-  }
+  form.append("file", file);
 
   const response = await fetch("/api/files/envelope/create", {
     method: "POST",
@@ -35,35 +32,6 @@ export const uploadEnvelope = async ({
       id: z.string(),
     }),
   );
-};
-
-/**
- * Adds PDFs to an envelope through `routes/api/files/envelope/[envelopeId]/items.ts`. Throws the library's
- * `AppError`.
- */
-export const uploadEnvelopeItems = async ({
-  teamId,
-  envelopeId,
-  files,
-}: {
-  teamId: number;
-  envelopeId: string;
-  files: Array<File>;
-}) => {
-  const form = new FormData();
-
-  form.append("teamId", String(teamId));
-
-  for (const file of files) {
-    form.append("files", file);
-  }
-
-  const response = await fetch(`/api/files/envelope/${encodeURIComponent(envelopeId)}/items`, {
-    method: "POST",
-    body: form,
-  });
-
-  return (await readResponse(response, ZEnvelopeItemsUploadSchema)).data;
 };
 
 /**
@@ -104,20 +72,17 @@ export const replaceEnvelopeItemPdf = async ({
 };
 
 /**
- * A generated PDF of an envelope (`certificate` or `audit-log`), with the file name the server gave it. Throws the
- * library's `AppError`.
+ * An envelope's signing certificate as a PDF, with the file name the server gave it. Throws the library's `AppError`.
  */
-export const fetchEnvelopePdf = async ({
+export const fetchCertificatePdf = async ({
   teamId,
   envelopeId,
-  kind,
 }: {
   teamId: number;
   envelopeId: string;
-  kind: "certificate" | "audit-log";
 }): Promise<{ blob: Blob; filename: string }> => {
   const response = await fetch(
-    `/api/files/envelope/${encodeURIComponent(envelopeId)}/${kind}.pdf?teamId=${encodeURIComponent(String(teamId))}`,
+    `/api/files/envelope/${encodeURIComponent(envelopeId)}/certificate.pdf?teamId=${encodeURIComponent(String(teamId))}`,
   );
 
   if (!response.ok) {
@@ -127,7 +92,8 @@ export const fetchEnvelopePdf = async ({
   return {
     blob: await response.blob(),
     filename:
-      parseContentDispositionFilename(response.headers.get("content-disposition")) ?? `${kind}.pdf`,
+      parseContentDispositionFilename(response.headers.get("content-disposition")) ??
+      "certificate.pdf",
   };
 };
 
@@ -165,24 +131,11 @@ export const parseContentDispositionFilename = (header: string | null): string |
   return plain ? plain[1] : null;
 };
 
-const ZEnvelopeItemsUploadSchema = z.object({
-  data: z.array(
-    z.object({
-      id: z.string(),
-      title: z.string(),
-      envelopeId: z.string(),
-      order: z.number(),
-      documentDataId: z.string(),
-    }),
-  ),
-});
-
 const ZReplaceEnvelopeItemPdfResponseSchema = z.object({
   data: z.object({
     id: z.string(),
     title: z.string(),
     envelopeId: z.string(),
-    order: z.number(),
     documentDataId: z.string(),
   }),
   fields: ZFieldSchema.array().optional(),

@@ -152,7 +152,6 @@ const insertEnvelopeWithItem = async ({
       envelopeId: envelope.id,
       title,
       documentDataId: documentData.id,
-      order: 1,
       fileId,
     })
     .returning();
@@ -348,16 +347,14 @@ const seedTeamEnvelopeWithMeta = async (
           data: {
             type: EnvelopeType.DOCUMENT,
             title: `[TEST] Document ${nanoid(8)} - Draft`,
-            envelopeItems: [
-              {
-                title: `[TEST] Document ${nanoid(8)} - Draft`,
-                documentDataId: documentData.id,
-                file: {
-                  name: "[TEST] Document",
-                  storageKey: documentData.initialData,
-                },
+            pdf: {
+              title: `[TEST] Document ${nanoid(8)} - Draft`,
+              documentDataId: documentData.id,
+              file: {
+                name: "[TEST] Document",
+                storageKey: documentData.initialData,
               },
-            ],
+            },
           },
           requestMetadata,
         })
@@ -365,15 +362,13 @@ const seedTeamEnvelopeWithMeta = async (
           data: {
             type: EnvelopeType.TEMPLATE,
             title: `[TEST] Template ${nanoid(8)} - Draft`,
-            envelopeItems: [
-              {
-                documentDataId: documentData.id,
-                file: {
-                  name: "[TEST] Template",
-                  storageKey: documentData.initialData,
-                },
+            pdf: {
+              documentDataId: documentData.id,
+              file: {
+                name: "[TEST] Template",
+                storageKey: documentData.initialData,
               },
-            ],
+            },
           },
           userId: ownerUser.id,
           teamId: team.id,

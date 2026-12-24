@@ -57,12 +57,12 @@ export const envelopes = pgTable(
   ],
 );
 
+/** A contract's PDF. The constraint on `envelopeId` keeps it to one. */
 export const envelopeItems = pgTable(
   "EnvelopeItem",
   {
     id: text().primaryKey(),
     title: text().notNull(),
-    order: integer().notNull(),
     documentDataId: text()
       .notNull()
       .references(() => documentDatas.id, { onDelete: "cascade", onUpdate: "cascade" }),
@@ -77,7 +77,7 @@ export const envelopeItems = pgTable(
   (t) => [
     unique("EnvelopeItem_documentDataId_key").on(t.documentDataId),
     index("EnvelopeItem_fileId_idx").on(t.fileId),
-    index("EnvelopeItem_envelopeId_idx").on(t.envelopeId),
+    unique("EnvelopeItem_envelopeId_key").on(t.envelopeId),
   ],
 );
 

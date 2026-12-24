@@ -79,7 +79,7 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
  */
 export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "envelope.update": "esignature.send",
-  "envelope.updateItems": "esignature.send",
+  "envelope.renameItem": "esignature.send",
   "envelope.setRecipients": "esignature.send",
   "envelope.setFields": "esignature.send",
   "envelope.distribute": "esignature.send",
@@ -91,7 +91,6 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "envelope.replaceSigner": "esignature.send",
   "envelope.bulkCancel": "esignature.send",
   "envelope.bulkDelete": "esignature.send",
-  "envelopeItem.delete": "esignature.send",
   // Someone who was asked to sign may hide their own copy, whatever their role. `deleteDocument` asks for
   // `esignature.send` to do more than that.
   "envelope.delete": "own",

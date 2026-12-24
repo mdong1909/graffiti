@@ -20,7 +20,7 @@ import { assertFound } from "../../../../db/seed/utils";
 import { createTestDb } from "../../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../../server/fate/call-fate-as";
 import { addUploadedPdf } from "../../files/add-file.server";
-import { addSignedFiles } from "../pdf/add-signed-files.server";
+import { addSignedFile } from "../pdf/add-signed-file.server";
 import { deleteDraftDocument } from "./delete-draft-document.server";
 import { UNSAFE_replaceEnvelopeItemPdf } from "./replace-envelope-item-pdf.server";
 
@@ -253,7 +253,7 @@ const findFile = async (fileId: string) => {
   return file;
 };
 
-describe("a completed envelope's files", () => {
+describe("a completed envelope's file", () => {
   const SIGNED_AT = new Date("2026-12-23T04:00:00Z");
 
   const complete = async (
@@ -263,15 +263,15 @@ describe("a completed envelope's files", () => {
     signedAt = SIGNED_AT,
   ) => {
     await db.transaction(async (tx) => {
-      await addSignedFiles(tx, {
+      await addSignedFile(tx, {
         recipients,
-        sealedFiles: [{ fileId, storageKey, contentPageCount: 1 }],
+        sealedFile: { fileId, storageKey, contentPageCount: 1 },
         signedAt,
       });
     });
   };
 
-  it("get the signed PDF once when the step runs twice, under the one signer from outside", async () => {
+  it("gets the signed PDF once when the step runs twice, under the one signer from outside", async () => {
     const { owner, fileId } = await seedUpload();
     const recipients = [signer("Up and Down Example"), signer("Casey Example", owner.id)];
 
@@ -285,7 +285,7 @@ describe("a completed envelope's files", () => {
     });
   });
 
-  it("show a resealed PDF, and keep when it was signed", async () => {
+  it("shows a resealed PDF, and keeps when it was signed", async () => {
     const { owner, fileId } = await seedUpload();
 
     await complete(fileId, "sealed");

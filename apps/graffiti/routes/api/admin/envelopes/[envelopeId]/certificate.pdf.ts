@@ -3,16 +3,16 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import contentDisposition from "content-disposition";
 import { defineHandler } from "void";
 
-import { adminGenerateAuditLogPdf } from "~/server/admin/admin-generate-audit-log-pdf";
 import { PRIVATE_FILE_HEADERS } from "~/server/private-file-headers";
 import { rateLimitMiddleware } from "~/server/rate-limit";
 import { apiFateRateLimit } from "~/server/rate-limit/rate-limits";
 import { getOptionalSessionState } from "~/server/require-session";
 import { hasActivePermission } from "~/server/team/get-active-team";
 import { assertUserNotDisabled } from "~/server/user/assert-user-not-disabled";
+import { UNSAFE_generateAnyCertificatePdf } from "~/tools/esignature/files/envelope-pdfs.server";
 
 /**
- * Any document's audit log as a PDF download, for admins, with the refusals tRPC's `adminProcedure` gave.
+ * Any completed or rejected document's certificate as a PDF download, for admins, with the refusals tRPC's `adminProcedure` gave.
  */
 export const GET = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (c) => {
   const session = getOptionalSessionState();
@@ -28,14 +28,14 @@ export const GET = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (c
       return c.json({ error: "Not authorized to perform this action." }, 401);
     }
 
-    const { pdf, envelopeTitle } = await adminGenerateAuditLogPdf({
-      envelopeId: c.req.param("envelopeId") ?? "",
-    });
+    const { bytes, envelopeTitle } = await UNSAFE_generateAnyCertificatePdf(
+      c.req.param("envelopeId") ?? "",
+    );
 
-    return c.body(toArrayBufferBytes(pdf), 200, {
+    return c.body(toArrayBufferBytes(bytes), 200, {
       ...PRIVATE_FILE_HEADERS,
       "Content-Type": "application/pdf",
-      "Content-Disposition": contentDisposition(`${envelopeTitle} - Audit Logs.pdf`, {
+      "Content-Disposition": contentDisposition(`${envelopeTitle} - Certificate.pdf`, {
         type: "attachment",
       }),
     });

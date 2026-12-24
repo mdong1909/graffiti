@@ -25,7 +25,7 @@ const ZCreateEnvelopeRecipientSchema = z.object({
 });
 
 /**
- * The JSON `payload` part of the create-envelope upload (`routes/api/envelope/create.ts`); the PDFs are its `files`.
+ * The JSON `payload` part of the create-envelope upload (`routes/api/files/envelope/create.ts`); the PDF is its `file`.
  */
 export const ZCreateEnvelopePayloadSchema = z.object({
   title: ZDocumentTitleSchema,
@@ -40,12 +40,6 @@ export const ZCreateEnvelopePayloadSchema = z.object({
       ZCreateEnvelopeRecipientSchema.extend({
         fields: ZEnvelopeFieldAndMetaSchema.and(
           z.object({
-            identifier: z
-              .union([z.string(), z.number().int().min(0)])
-              .describe(
-                "Either the filename or the zero-based index of the file that was uploaded to attach the field to.",
-              )
-              .optional(),
             page: ZFieldPageNumberSchema,
             positionX: ZClampedFieldPositionXSchema,
             positionY: ZClampedFieldPositionYSchema,

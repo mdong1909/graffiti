@@ -7,7 +7,7 @@ import { getFieldMetaForType } from "@graffiti/shared/utils/field-meta-for-type.
 import { getOverlappingFieldPairs } from "@graffiti/shared/utils/fields-overlap.ts";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { Notice } from "@graffiti/ui/Notice";
-import { Button, Divider } from "@mantine/core";
+import { ActionIcon, Button, Divider, Text } from "@mantine/core";
 import { FileTextIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { useEffect, useEffectEvent, useRef } from "react";
 import { isDeepEqual } from "remeda";
@@ -17,7 +17,6 @@ import { FadeIn } from "~/client/ui/fade-in";
 import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
 
 import { useSearchParams } from "../../../client/url/use-search-params";
-import { EnvelopeRendererFileSelector } from "../viewer/envelope-file-selector";
 import { EnvelopePdfViewer } from "../viewer/envelope-pdf-viewer";
 import { EnvelopeEditorFieldDragDrop } from "./envelope-editor-fields-drag-drop";
 import { EnvelopeEditorFieldsPageRenderer } from "./envelope-editor-fields-page-renderer";
@@ -105,19 +104,6 @@ export const EnvelopeEditorFieldsPage = () => {
     selectFirstRecipient();
   }, []);
 
-  const clearSelectionOnOtherItems = useEffectEvent(() => {
-    if (
-      editorFields.selectedField &&
-      editorFields.selectedField.envelopeItemId !== currentEnvelopeItem?.id
-    ) {
-      editorFields.setSelectedField(null);
-    }
-  });
-
-  useEffect(() => {
-    clearSelectionOnOtherItems();
-  }, [currentEnvelopeItem?.id]);
-
   if (!editorConfig.general.allowAddFieldsStep) {
     return null;
   }
@@ -125,36 +111,34 @@ export const EnvelopeEditorFieldsPage = () => {
   return (
     <div className={classes.root}>
       <div className={classes.scroller} ref={scrollableContainerRef}>
-        {/* Horizontal envelope item selector */}
-        <EnvelopeRendererFileSelector
-          className={classes.fileSelector}
-          fields={editorFields.localFields}
-          renderItemAction={
-            editorConfig.envelopeItems !== null && editorConfig.envelopeItems.allowReplace
-              ? (item) => (
-                  <div className={classes.itemAction}>
-                    <div
-                      data-selected={currentEnvelopeItem?.id === item.id || undefined}
-                      className={classes.itemDot}
-                    />
-                    <EnvelopeItemEditDialog
-                      envelopeItem={item}
-                      allowConfigureTitle={editorConfig.envelopeItems?.allowConfigureTitle ?? false}
-                      trigger={
-                        <span
-                          className={classes.itemEdit}
-                          onClick={(e) => e.stopPropagation()}
-                          data-testid={`envelope-item-edit-button-${item.id}`}
-                        >
-                          <PencilSimpleIcon size={14} />
-                        </span>
-                      }
-                    />
-                  </div>
-                )
-              : undefined
-          }
-        />
+        {currentEnvelopeItem && (
+          <div className={classes.fileBar}>
+            <Text size="sm" fw={500} truncate title={currentEnvelopeItem.title}>
+              {currentEnvelopeItem.title}
+            </Text>
+            <Text size="xs" c="dimmed" className={classes.fieldCount}>
+              {editorFields.localFields.length === 1
+                ? "1 Field"
+                : `${editorFields.localFields.length} Fields`}
+            </Text>
+            {editorConfig.envelopeItems?.allowReplace && (
+              <EnvelopeItemEditDialog
+                envelopeItem={currentEnvelopeItem}
+                allowConfigureTitle={editorConfig.envelopeItems.allowConfigureTitle}
+                trigger={
+                  <ActionIcon
+                    variant="subtle"
+                    color="gray"
+                    aria-label="Edit PDF"
+                    data-testid={`envelope-item-edit-button-${currentEnvelopeItem.id}`}
+                  >
+                    <PencilSimpleIcon size={14} />
+                  </ActionIcon>
+                }
+              />
+            )}
+          </div>
+        )}
 
         {/* Document View */}
         <div className={classes.document}>

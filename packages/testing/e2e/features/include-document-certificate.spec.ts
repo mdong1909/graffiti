@@ -16,7 +16,7 @@ import {
   waitForSigningCanvas,
 } from "../fixtures/envelope-signing";
 import { signSignaturePad } from "../fixtures/signature";
-import { readFirstEnvelopeItemPdf } from "../fixtures/stored-file";
+import { readEnvelopePdf } from "../fixtures/stored-file";
 import { expect, test } from "../fixtures/test";
 
 test.describe("Signing Certificate Tests", () => {
@@ -32,7 +32,7 @@ test.describe("Signing Certificate Tests", () => {
 
     const recipient = recipients[0];
 
-    const documentData = await readFirstEnvelopeItemPdf(document.id);
+    const documentData = await readEnvelopePdf(document.id);
 
     const originalPdf = await PDF.load(documentData);
 
@@ -60,7 +60,7 @@ test.describe("Signing Certificate Tests", () => {
       expect(status).toBe(DocumentStatus.COMPLETED);
     }).toPass();
 
-    const completedDocumentData = await readFirstEnvelopeItemPdf(document.id);
+    const completedDocumentData = await readEnvelopePdf(document.id);
 
     // Load the PDF and check number of pages
     const pdfDoc = await PDF.load(completedDocumentData);
@@ -99,7 +99,7 @@ test.describe("Signing Certificate Tests", () => {
 
     const recipient = recipients[0];
 
-    const documentData = await readFirstEnvelopeItemPdf(document.id);
+    const documentData = await readEnvelopePdf(document.id);
 
     const originalPdf = await PDF.load(documentData);
 
@@ -128,7 +128,7 @@ test.describe("Signing Certificate Tests", () => {
       expect(status).toBe(DocumentStatus.COMPLETED);
     }).toPass();
 
-    const completedDocumentData = await readFirstEnvelopeItemPdf(document.id);
+    const completedDocumentData = await readEnvelopePdf(document.id);
 
     // Load the PDF and check number of pages
     const completedPdf = await PDF.load(completedDocumentData);
@@ -167,7 +167,7 @@ test.describe("Signing Certificate Tests", () => {
 
     const recipient = recipients[0];
 
-    const documentData = await readFirstEnvelopeItemPdf(document.id);
+    const documentData = await readEnvelopePdf(document.id);
 
     const originalPdf = await PDF.load(documentData);
 
@@ -196,7 +196,7 @@ test.describe("Signing Certificate Tests", () => {
       expect(status).toBe(DocumentStatus.COMPLETED);
     }).toPass();
 
-    const completedDocumentData = await readFirstEnvelopeItemPdf(document.id);
+    const completedDocumentData = await readEnvelopePdf(document.id);
 
     // Load the PDF and check number of pages
     const completedPdf = await PDF.load(completedDocumentData);

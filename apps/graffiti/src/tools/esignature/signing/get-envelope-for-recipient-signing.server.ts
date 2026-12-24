@@ -80,7 +80,6 @@ const ZEnvelopeForSigningResponse = z.object({
       envelopeId: true,
       id: true,
       title: true,
-      order: true,
       documentDataId: true,
     }).array(),
 

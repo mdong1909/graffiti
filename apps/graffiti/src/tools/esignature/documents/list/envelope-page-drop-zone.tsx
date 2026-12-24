@@ -3,10 +3,10 @@ import { PageDropZone } from "@graffiti/ui/PageDropZone";
 
 import { useSession } from "~/client/auth/session";
 
-import { findUploadProblem, toTypedPdf } from "../find-upload-problem";
+import { findUploadProblem, ONE_PDF_ONLY, toTypedPdf } from "../find-upload-problem";
 import type { EnvelopeUpload } from "./use-envelope-upload";
 
-/** Files dropped anywhere in the window upload as if they were picked with the upload button. */
+/** A PDF dropped anywhere in the window uploads as if it was picked with the upload button. */
 export const EnvelopePageDropZone = ({
   upload: { isUploading, upload, refuse },
 }: {
@@ -22,7 +22,7 @@ export const EnvelopePageDropZone = ({
       return;
     }
 
-    void upload(files.map(toTypedPdf));
+    void upload(toTypedPdf(files[0]));
   };
 
   return (
@@ -42,7 +42,7 @@ const dropLabel = (count: number) => {
     return "Drop to upload";
   }
 
-  return count === 1 ? "Drop to upload 1 PDF" : `Drop to upload ${count} PDFs as one document`;
+  return count === 1 ? "Drop to upload 1 PDF" : ONE_PDF_ONLY;
 };
 
 const ACCEPT = Object.keys(ALLOWED_UPLOAD_MIME_TYPES).join(",");

@@ -81,9 +81,9 @@ export const expectActionBarBelowSelection = async (root: Page, pageNumber = 1) 
 
         return {
           below: Math.round(barRect.top - (page.top + bottom)),
-          fromCentre: Math.round(
-            barRect.left + barRect.width / 2 - (page.left + (left + right) / 2),
-          ),
+          // Adding 0 turns -0 into 0, which `toEqual` tells apart.
+          fromCentre:
+            Math.round(barRect.left + barRect.width / 2 - (page.left + (left + right) / 2)) + 0,
         };
       },
       { pageNumber },

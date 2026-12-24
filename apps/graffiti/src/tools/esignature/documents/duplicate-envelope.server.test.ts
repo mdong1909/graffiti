@@ -1,20 +1,16 @@
 import { DocumentStatus, FileVersionKind, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import { db } from "../../../../db/client";
-import { envelopeItems, envelopes, files, fileVersions } from "../../../../db/schema/index";
+import { envelopes, files, fileVersions } from "../../../../db/schema/index";
 import { seedTeamMember } from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
 import { assertFound } from "../../../../db/seed/utils";
 import { createTestDb } from "../../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../../server/fate/call-fate-as";
-import {
-  addEnvelopeItem,
-  seedEditorDocument,
-  signatureAt,
-} from "../testing/editor-document.server";
+import { seedEditorDocument, signatureAt } from "../testing/editor-document.server";
 import type { EditorDocument } from "../testing/editor-document.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -56,7 +52,6 @@ const readEnvelope = async (envelopeId: string) =>
         recipients: true,
         fields: true,
         envelopeItems: {
-          orderBy: asc(envelopeItems.order),
           with: {
             documentData: true,
           },
@@ -86,11 +81,10 @@ const findUpload = async (fileId: string) =>
 
 describe("envelope.duplicate", () => {
   it.each(Object.values(DocumentStatus))(
-    "starts a draft from a %s document, on files of its own",
+    "starts a draft from a %s document, on a file of its own",
     async (status) => {
       const document = await seedEditorDocument([[signatureAt(5)], [signatureAt(15)]]);
 
-      await addEnvelopeItem(document.envelopeId, 2);
       await db.update(envelopes).set({ status }).where(eq(envelopes.id, document.envelopeId));
 
       const source = await readEnvelope(document.envelopeId);
@@ -104,19 +98,17 @@ describe("envelope.duplicate", () => {
         source.recipients.map(({ email }) => email).toSorted(),
       );
       expect(copy.fields).toHaveLength(2);
-      expect(copy.envelopeItems).toHaveLength(2);
+      expect(copy.envelopeItems).toHaveLength(1);
 
-      for (const [index, item] of copy.envelopeItems.entries()) {
-        const original = source.envelopeItems[index];
-        const upload = await findUpload(item.fileId);
+      const [item] = copy.envelopeItems;
+      const [original] = source.envelopeItems;
 
-        expect(item.fileId).not.toBe(original.fileId);
-        expect(item.documentData.data).toBe(original.documentData.initialData);
-        expect(upload).toMatchObject({
-          kind: FileVersionKind.UPLOADED,
-          storageKey: (await findUpload(original.fileId)).storageKey,
-        });
-      }
+      expect(item.fileId).not.toBe(original.fileId);
+      expect(item.documentData.data).toBe(original.documentData.initialData);
+      expect(await findUpload(item.fileId)).toMatchObject({
+        kind: FileVersionKind.UPLOADED,
+        storageKey: (await findUpload(original.fileId)).storageKey,
+      });
     },
   );
 

@@ -43,16 +43,13 @@ const ZEnvelopeEditorSettingsSchema = z.object({
   }),
 
   /**
-   * Envelope items related configurations.
+   * What may change about the contract's PDF.
    *
-   * If null, no adjustments to envelope items will be allowed.
+   * If null, nothing may.
    */
   envelopeItems: z
     .object({
       allowConfigureTitle: z.boolean(),
-      allowConfigureOrder: z.boolean(),
-      allowUpload: z.boolean(),
-      allowDelete: z.boolean(),
       allowReplace: z.boolean(),
     })
     .nullable(),
@@ -100,9 +97,6 @@ export const DEFAULT_EDITOR_CONFIG: EnvelopeEditorConfig = {
   },
   envelopeItems: {
     allowConfigureTitle: true,
-    allowConfigureOrder: true,
-    allowUpload: true,
-    allowDelete: true,
     allowReplace: true,
   },
   recipients: {
@@ -176,7 +170,6 @@ export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
     envelopeId: true,
     id: true,
     title: true,
-    order: true,
     documentDataId: true,
   }).array(),
   team: TeamSchema.pick({

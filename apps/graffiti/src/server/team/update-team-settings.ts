@@ -20,7 +20,6 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
     documentDateFormat,
     includeSenderDetails,
     includeSigningCertificate,
-    includeAuditLog,
     defaultRecipients,
     delegateDocumentOwnership,
   } = data;
@@ -54,7 +53,6 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
       documentDateFormat,
       includeSenderDetails,
       includeSigningCertificate,
-      includeAuditLog,
       defaultRecipients,
       delegateDocumentOwnership,
     })

@@ -55,7 +55,6 @@ type EnvelopeRenderOverrideSettings = {
 type EnvelopeRenderItem = {
   id: string;
   title: string;
-  order: number;
   envelopeId: string;
 
   /**
@@ -68,11 +67,9 @@ type EnvelopeRenderItem = {
 
 type EnvelopeRenderProviderValue = {
   version: DocumentDataVersion;
-  envelopeItems: Array<EnvelopeRenderItem>;
   envelopeStatus: TEnvelope["status"];
   envelopeType: TEnvelope["type"];
   currentEnvelopeItem: EnvelopeRenderItem | null;
-  setCurrentEnvelopeItem: (envelopeItemId: string) => void;
   fields: Array<Field>;
   signatures: Array<EnvelopeRenderFieldSignature>;
   recipients: Array<Pick<Recipient, "id" | "name" | "email" | "signingStatus">>;
@@ -103,7 +100,6 @@ interface EnvelopeRenderProviderProps {
   envelopeItems: Array<{
     id: string;
     title: string;
-    order: number;
     envelopeId: string;
     documentDataId: string;
     data?: Uint8Array | string;
@@ -164,7 +160,7 @@ export const useCurrentEnvelopeRender = () => {
 export const EnvelopeRenderProvider = ({
   children,
   envelope,
-  envelopeItems: envelopeItemsFromProps,
+  envelopeItems,
   fields,
   signatures,
   token,
@@ -198,44 +194,26 @@ export const EnvelopeRenderProvider = ({
     setAreFieldsVisible,
   };
 
-  const envelopeItems = useMemo(
+  const [envelopeItem] = envelopeItems;
+
+  const currentEnvelopeItem = useMemo<EnvelopeRenderItem | null>(
     () =>
-      [...envelopeItemsFromProps]
-        .sort((a, b) => a.order - b.order)
-        .map((item) => {
-          const pdfUrl = getDocumentDataUrl({
-            envelopeId: envelope.id,
-            envelopeItemId: item.id,
-            documentDataId: item.documentDataId,
-            version,
-            token,
-          });
-
-          const data = item.data || pdfUrl;
-
-          return {
-            ...item,
-            data,
-          };
-        }),
-    [envelopeItemsFromProps, envelope.id, token, version],
+      envelopeItem
+        ? {
+            ...envelopeItem,
+            data:
+              envelopeItem.data ||
+              getDocumentDataUrl({
+                envelopeId: envelope.id,
+                envelopeItemId: envelopeItem.id,
+                documentDataId: envelopeItem.documentDataId,
+                version,
+                token,
+              }),
+          }
+        : null,
+    [envelopeItem, envelope.id, token, version],
   );
-
-  const [currentItemId, setCurrentItemId] = useState<string | null>(envelopeItems[0]?.id ?? null);
-
-  const currentItem: EnvelopeRenderItem | null =
-    envelopeItems.find((item) => item.id === currentItemId) ?? null;
-
-  const setCurrentEnvelopeItem = (envelopeItemId: string) => {
-    const foundItem = envelopeItems.find((item) => item.id === envelopeItemId);
-
-    setCurrentItemId(foundItem?.id ?? null);
-  };
-
-  // Fall back to the first item when none is selected or the selected one was removed.
-  if (!currentItem && envelopeItems.length > 0) {
-    setCurrentItemId(envelopeItems[0].id);
-  }
 
   const recipientIds = recipients.map((recipient) => recipient.id).sort((a, b) => a - b);
 
@@ -246,11 +224,9 @@ export const EnvelopeRenderProvider = ({
     <EnvelopeRenderContext.Provider
       value={{
         version,
-        envelopeItems,
         envelopeStatus: envelope.status,
         envelopeType: envelope.type,
-        currentEnvelopeItem: currentItem,
-        setCurrentEnvelopeItem,
+        currentEnvelopeItem,
         fields: fields ?? [],
         signatures: signatures ?? [],
         recipients,

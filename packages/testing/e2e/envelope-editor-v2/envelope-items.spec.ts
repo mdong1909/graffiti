@@ -1,25 +1,17 @@
-import fs from "node:fs";
-import path from "node:path";
-
 import { db } from "@db/client";
-import { documentAuditLogs, envelopeItems, envelopes } from "@db/schema/index";
+import { documentAuditLogs, envelopes } from "@db/schema/index";
 import { seedDraftDocument, seedPendingDocument } from "@db/seed/documents";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
 import { nanoid } from "@graffiti/shared/id.ts";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
 import {
   clickEnvelopeEditorStep,
   getEnvelopeEditorSettingsTrigger,
-  getEnvelopeItemDragHandles,
-  getEnvelopeItemDropzoneInput,
-  getEnvelopeItemRemoveButtons,
   getEnvelopeItemTitleInputs,
-  openDocumentEnvelopeEditor,
 } from "../fixtures/envelope-editor";
-import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 import { expectTextToBeVisible } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 import type { Page, Request } from "../fixtures/test";
@@ -30,31 +22,6 @@ test.use({
     origins: [],
   },
 });
-
-type TestFilePayload = {
-  name: string;
-  mimeType: string;
-  buffer: Buffer;
-};
-
-const examplePdfBuffer = fs.readFileSync(
-  path.join(import.meta.dirname, "../../../../assets/example.pdf"),
-);
-
-const createPdfPayload = (name: string): TestFilePayload => ({
-  name,
-  mimeType: "application/pdf",
-  buffer: examplePdfBuffer,
-});
-
-const getCurrentTitles = async (root: Page) => {
-  const titleInputs = getEnvelopeItemTitleInputs(root);
-  const count = await titleInputs.count();
-
-  return await Promise.all(
-    Array.from({ length: count }, async (_, index) => await titleInputs.nth(index).inputValue()),
-  );
-};
 
 const openSettingsDialog = async (root: Page) => {
   await getEnvelopeEditorSettingsTrigger(root).click();
@@ -72,7 +39,7 @@ const openDraftDocumentEditor = async (page: Page) => {
     redirectPath: `/esignature/${document.id}/edit`,
   });
 
-  await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Document", exact: true })).toBeVisible();
 
   return document;
 };
@@ -90,7 +57,7 @@ const getEnvelopeWithItems = async (envelopeId: string) => {
 };
 
 const isRenameRequest = (request: Request) =>
-  request.method() === "POST" && (request.postData() ?? "").includes('"envelope.updateItems"');
+  request.method() === "POST" && (request.postData() ?? "").includes('"envelope.renameItem"');
 
 /**
  * Holds the next rename request until released, so the editor can be used while it is in flight.
@@ -126,163 +93,6 @@ const failNextRenameRequest = async (page: Page) => {
   });
 };
 
-const navigateToAddFieldsAndBack = async (root: Page) => {
-  await clickEnvelopeEditorStep(root, "addFields");
-  await expect(root.getByText("Selected Recipient")).toBeVisible();
-
-  await clickEnvelopeEditorStep(root, "upload");
-  await expect(root.getByRole("heading", { name: "Recipients" })).toBeVisible();
-};
-
-const getEnvelopeItemsFromDatabase = async (surface: TEnvelopeEditorSurface) => {
-  const envelope = assertFound(
-    await db.query.envelopes.findFirst({
-      where: and(
-        eq(envelopes.id, surface.envelopeId),
-        eq(envelopes.userId, surface.userId),
-        eq(envelopes.teamId, surface.teamId),
-        eq(envelopes.type, surface.envelopeType),
-      ),
-      orderBy: desc(envelopes.createdAt),
-      with: {
-        envelopeItems: {
-          orderBy: asc(envelopeItems.order),
-        },
-      },
-    }),
-    "envelope",
-  );
-
-  return envelope.envelopeItems;
-};
-
-const uploadFiles = async (root: Page, files: Array<TestFilePayload>) => {
-  const input = getEnvelopeItemDropzoneInput(root);
-
-  await input.setInputFiles(files);
-};
-
-const dragEnvelopeItemByHandle = async ({
-  root,
-  sourceIndex,
-  targetIndex,
-}: {
-  root: Page;
-  sourceIndex: number;
-  targetIndex: number;
-}) => {
-  const sourceHandle = getEnvelopeItemDragHandles(root).nth(sourceIndex);
-  const targetHandle = getEnvelopeItemDragHandles(root).nth(targetIndex);
-
-  await expect(sourceHandle).toBeVisible();
-  await expect(targetHandle).toBeVisible();
-
-  const sourceBox = await sourceHandle.boundingBox();
-  const targetBox = await targetHandle.boundingBox();
-
-  if (!sourceBox || !targetBox) {
-    throw new Error("Could not resolve drag handle bounding boxes");
-  }
-
-  const sourceX = sourceBox.x + sourceBox.width / 2;
-  const sourceY = sourceBox.y + sourceBox.height / 2;
-  const targetX = targetBox.x + targetBox.width / 2;
-  const targetY = targetBox.y + targetBox.height / 2;
-
-  await root.mouse.move(sourceX, sourceY);
-  await root.mouse.down();
-  await root.mouse.move(targetX, targetY, { steps: 20 });
-  await root.mouse.up();
-};
-
-const runEnvelopeItemCrudFlow = async ({
-  surface,
-  initialCount,
-  filesToUpload,
-}: {
-  surface: TEnvelopeEditorSurface;
-  initialCount: number;
-  filesToUpload: Array<TestFilePayload>;
-}) => {
-  const { root } = surface;
-
-  await expect(root.getByRole("heading", { name: "Documents" })).toBeVisible();
-
-  await expect(getEnvelopeItemTitleInputs(root)).toHaveCount(initialCount);
-
-  // Upload files.
-  await uploadFiles(root, filesToUpload);
-
-  const expectedCountAfterUpload = initialCount + filesToUpload.length;
-
-  await expect(getEnvelopeItemTitleInputs(root)).toHaveCount(expectedCountAfterUpload);
-
-  await navigateToAddFieldsAndBack(root);
-
-  const itemsAfterUpload = await getEnvelopeItemsFromDatabase(surface);
-  expect(itemsAfterUpload).toHaveLength(expectedCountAfterUpload);
-
-  // Rename items.
-  await getEnvelopeItemTitleInputs(root).nth(0).fill("Envelope Item A");
-  await getEnvelopeItemTitleInputs(root).nth(1).fill("Envelope Item B");
-
-  await expect(getEnvelopeItemTitleInputs(root).nth(0)).toHaveValue("Envelope Item A");
-  await expect(getEnvelopeItemTitleInputs(root).nth(1)).toHaveValue("Envelope Item B");
-
-  await navigateToAddFieldsAndBack(root);
-
-  const itemsAfterRename = await getEnvelopeItemsFromDatabase(surface);
-  expect(itemsAfterRename[0].title).toBe("Envelope Item A");
-  expect(itemsAfterRename[1].title).toBe("Envelope Item B");
-
-  // Reorder items.
-  await dragEnvelopeItemByHandle({
-    root,
-    sourceIndex: 0,
-    targetIndex: 1,
-  });
-
-  await expect
-    .poll(async () => await getCurrentTitles(root))
-    .toEqual(["Envelope Item B", "Envelope Item A"]);
-
-  await navigateToAddFieldsAndBack(root);
-
-  const itemsAfterReorder = await getEnvelopeItemsFromDatabase(surface);
-  expect(itemsAfterReorder[0].title).toBe("Envelope Item B");
-  expect(itemsAfterReorder[1].title).toBe("Envelope Item A");
-
-  // Remove first item.
-  await getEnvelopeItemRemoveButtons(root).first().click();
-
-  await root.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
-
-  await expect(getEnvelopeItemTitleInputs(root)).toHaveCount(expectedCountAfterUpload - 1);
-
-  await navigateToAddFieldsAndBack(root);
-
-  const itemsAfterRemove = await getEnvelopeItemsFromDatabase(surface);
-  expect(itemsAfterRemove).toHaveLength(expectedCountAfterUpload - 1);
-};
-
-test.describe("document editor", () => {
-  test("add, remove, reorder and retitle items", async ({ page }) => {
-    const surface = await openDocumentEnvelopeEditor(page);
-
-    await runEnvelopeItemCrudFlow({
-      surface,
-      initialCount: 1,
-      filesToUpload: [createPdfPayload("document-item-added.pdf")],
-    });
-
-    const items = await getEnvelopeItemsFromDatabase(surface);
-
-    expect(items).toHaveLength(1);
-    expect(items[0].title).toBe("Envelope Item A");
-    expect(items[0].order).toBe(2); // Expect order 2 because deleting items does not drop the order of sequential items.
-  });
-});
-
 test.describe("renaming an envelope and its file", () => {
   test("edit envelope and item titles", async ({ page }) => {
     const document = await openDraftDocumentEditor(page);
@@ -307,7 +117,7 @@ test.describe("renaming an envelope and its file", () => {
     await clickEnvelopeEditorStep(page, "addFields");
     await expect(page.getByText("Selected Recipient")).toBeVisible();
     await clickEnvelopeEditorStep(page, "upload");
-    await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Document", exact: true })).toBeVisible();
 
     // Verify the titles persisted in the database.
     const updatedEnvelope = assertFound(
@@ -491,10 +301,12 @@ test.describe("renaming an envelope and its file", () => {
     // The step change waits for the held rename, so the upload step must not render yet.
     await page.getByTestId("envelope-editor-step-upload").first().click();
     await page.waitForTimeout(500);
-    expect(await page.getByRole("heading", { name: "Documents" }).isVisible()).toBe(false);
+    expect(await page.getByRole("heading", { name: "Document", exact: true }).isVisible()).toBe(
+      false,
+    );
 
     releaseRename();
-    await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Document", exact: true })).toBeVisible();
 
     // Read the value without retrying: the list must already show the rename when the step renders.
     expect(await getEnvelopeItemTitleInputs(page).first().inputValue()).toBe("Delayed Rename");

@@ -1,7 +1,7 @@
 ---
 date: 2026-12-24
 title: Cut signing down to what the estate needs
-status: approved, steps 1 to 6 done
+status: approved, steps 1 to 7 done
 ---
 
 ## Goal

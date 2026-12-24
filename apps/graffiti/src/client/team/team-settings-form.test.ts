@@ -33,7 +33,7 @@ describe("getTeamSettingsChanges", () => {
     const changes = getTeamSettingsChanges(saved, {
       ...saved,
       includeSenderDetails: false,
-      includeAuditLog: true,
+      includeSigningCertificate: false,
     });
 
     expect(changes).toEqual({
@@ -41,7 +41,7 @@ describe("getTeamSettingsChanges", () => {
       name: null,
       settings: {
         includeSenderDetails: false,
-        includeAuditLog: true,
+        includeSigningCertificate: false,
       },
       roles: [],
       removedMemberIds: [],

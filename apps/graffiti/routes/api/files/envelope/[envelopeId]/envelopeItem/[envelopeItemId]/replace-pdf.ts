@@ -1,10 +1,8 @@
 import { db } from "@db/client";
-import { envelopeItems } from "@db/schema/index";
 import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { ZDocumentTitleSchema } from "@graffiti/shared/types/envelope/envelope-schema.ts";
 import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
-import { asc } from "drizzle-orm";
 import { defineHandler } from "void";
 
 import { rateLimitMiddleware } from "~/server/rate-limit";
@@ -53,9 +51,7 @@ export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (
     const envelope = await db.query.envelopes.findFirst({
       where: envelopeWhere,
       with: {
-        envelopeItems: {
-          orderBy: asc(envelopeItems.order),
-        },
+        envelopeItems: true,
       },
     });
 

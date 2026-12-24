@@ -14,10 +14,6 @@
     padding-inline: 0.5rem;
   }
 
-  .fileSelector {
-    padding-inline: 0;
-  }
-
   .alert {
     flex-shrink: 0;
     width: 100%;

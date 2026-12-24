@@ -68,7 +68,6 @@ const editorEnvelopeSelection = {
         id: true,
         envelopeId: true,
         title: true,
-        order: true,
         documentDataId: true,
       },
     },

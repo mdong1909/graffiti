@@ -49,7 +49,6 @@ export const getDocumentAndSenderByToken = async ({
         columns: {
           id: true,
           title: true,
-          order: true,
           envelopeId: true,
           documentDataId: true,
         },

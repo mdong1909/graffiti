@@ -8,7 +8,6 @@ import { DateTime } from "luxon";
 import { toHref } from "~/client/url/href";
 import { formatDocumentPath } from "~/tools/esignature/paths";
 
-import { DocumentAuditLogDownloadButton } from "../../../../src/tools/esignature/documents/document-audit-log-download-button";
 import { DocumentCertificateDownloadButton } from "../../../../src/tools/esignature/documents/document-certificate-download-button";
 import { DocumentLogsTable } from "../../../../src/tools/esignature/documents/document-logs-table";
 import {
@@ -99,8 +98,6 @@ export default function DocumentsLogsPage({ document, recipients, userId }: Prop
               envelopeId={document.envelopeId}
               documentStatus={document.status}
             />
-
-            <DocumentAuditLogDownloadButton envelopeId={document.envelopeId} />
           </div>
         </div>
       </div>

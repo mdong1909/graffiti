@@ -1,29 +1,7 @@
-import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
 import { z } from "zod";
 
 import { ZJsonTextSchema } from "../documents/json-text";
-
-/**
- * An envelope upload's multipart body: `teamId`, and one or more `files`, each within the document upload limit.
- * A body that does not fit is refused, as tRPC refused input that failed its schema.
- */
-export const parseEnvelopeUploadForm = (form: FormData): { teamId: number; files: Array<File> } => {
-  const teamId = parseUploadTeamId(form);
-
-  const files = form.getAll("files").filter((value): value is File => value instanceof File);
-  const maxBytes = megabytesToBytes(getDocumentUploadSizeLimit());
-
-  if (files.some((file) => file.size > maxBytes)) {
-    throw invalidBody(`File cannot be larger than ${getDocumentUploadSizeLimit()}MB`);
-  }
-
-  return {
-    teamId,
-    files,
-  };
-};
 
 /**
  * The request's multipart body. A body that is not one is refused, never read as an empty upload.

@@ -21,7 +21,7 @@ packages/testing/
   e2e/
     envelope-editor-v2/
       envelope-fields.spec.ts        # Field placement on PDF canvas
-      envelope-items.spec.ts         # PDF document item CRUD
+      envelope-items.spec.ts         # Renaming a contract and its PDF
       envelope-recipients.spec.ts    # Recipient management
       envelope-settings.spec.ts      # Settings dialog
     fixtures/
@@ -273,10 +273,8 @@ When a test only applies to specific surfaces (e.g., a document-only action like
 **Locator helpers** (return Playwright Locators):
 
 - `getEnvelopeEditorSettingsTrigger(root)` - Settings gear button
-- `getEnvelopeItemTitleInputs(root)` - Title inputs for envelope items
-- `getEnvelopeItemDragHandles(root)` - Drag handles for reordering items
-- `getEnvelopeItemRemoveButtons(root)` - Remove buttons for items
-- `getEnvelopeItemDropzoneInput(root)` - File input for PDF upload
+- `getEnvelopeItemTitleInputs(root)` - Title input of the contract's PDF
+- `getEnvelopeItemReplaceButton(root)` - Button that replaces the PDF
 - `getRecipientEmailInputs(root)` - Email inputs for recipients
 - `getRecipientNameInputs(root)` - Name inputs for recipients
 - `getRecipientRows(root)` - Full recipient row fieldsets

@@ -16,7 +16,6 @@ import {
   useCurrentEnvelopeRender,
 } from "~/tools/esignature/viewer/envelope-render-provider";
 
-import { EnvelopeRendererFileSelector } from "../viewer/envelope-file-selector";
 import { EnvelopeGenericPageRenderer } from "../viewer/envelope-generic-page-renderer";
 import { EnvelopePdfViewer } from "../viewer/envelope-pdf-viewer";
 import { EnvelopeDownloadDialog } from "./envelope-download-dialog";
@@ -142,7 +141,7 @@ const DocumentCertificateQrContent = ({
   formattedDate,
   token,
 }: DocumentCertificateQrContentProps) => {
-  const { envelopeItems } = useCurrentEnvelopeRender();
+  const { currentEnvelopeItem } = useCurrentEnvelopeRender();
 
   return (
     <div className={classes.content}>
@@ -156,27 +155,23 @@ const DocumentCertificateQrContent = ({
           </div>
         </div>
 
-        <EnvelopeDownloadDialog
-          envelopeId={envelopeItems[0].envelopeId}
-          envelopeStatus={DocumentStatus.COMPLETED}
-          envelopeItems={envelopeItems}
-          token={token}
-          trigger={
-            <Button type="button" variant="default" className={classes.download}>
-              <DownloadSimpleIcon size={20} className={classes.downloadIcon} />
-              Download
-            </Button>
-          }
-        />
+        {currentEnvelopeItem && (
+          <EnvelopeDownloadDialog
+            envelopeId={currentEnvelopeItem.envelopeId}
+            envelopeStatus={DocumentStatus.COMPLETED}
+            envelopeItems={[currentEnvelopeItem]}
+            token={token}
+            trigger={
+              <Button type="button" variant="default" className={classes.download}>
+                <DownloadSimpleIcon size={20} className={classes.downloadIcon} />
+                Download
+              </Button>
+            }
+          />
+        )}
       </div>
 
       <div className={classes.viewer}>
-        <EnvelopeRendererFileSelector
-          className={classes.fileSelector}
-          fields={[]}
-          secondaryOverride=""
-        />
-
         <EnvelopePdfViewer
           scrollParentRef="window"
           customPageRenderer={EnvelopeGenericPageRenderer}

@@ -94,7 +94,6 @@ export type EditorEnvelopeRecordData = {
     id: string;
     envelopeId: string;
     title: string;
-    order: number;
     documentDataId: string;
   }>;
   fields: RecordList<FieldRecordData>;
@@ -125,7 +124,6 @@ export const toEditorEnvelope = (record: EditorEnvelopeRecordData): TEditorEnvel
       id: item.id,
       envelopeId: item.envelopeId,
       title: item.title,
-      order: item.order,
       documentDataId: item.documentDataId,
     })),
     team: {

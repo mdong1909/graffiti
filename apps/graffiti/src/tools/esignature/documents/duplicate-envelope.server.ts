@@ -26,7 +26,7 @@ import { recordTeamUsage } from "../../../server/team/record-team-usage";
 import { assertUserNotDisabledById } from "../../../server/user/assert-user-not-disabled";
 import { linkRecipientsToAccounts } from "../signing/link-recipients.server";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
-import { linkFiles } from "./link-files.server";
+import { linkFile } from "./link-file.server";
 import { lockEnvelope } from "./lock-envelope.server";
 
 type DuplicateEnvelopeOptions = {
@@ -38,7 +38,7 @@ type DuplicateEnvelopeOptions = {
   includeFields: boolean;
 };
 
-/** Starts a new draft from a document, whatever its status. The draft gets files of its own, holding the same PDFs. */
+/** Starts a new draft from a document, whatever its status. The draft gets a file of its own, holding the same PDF. */
 export const duplicateEnvelope = async ({
   envelopeId,
   userId,
@@ -120,8 +120,8 @@ export const duplicateEnvelope = async ({
       }),
     ];
 
-    const itemIds = await copyItems(tx, {
-      items: source.envelopeItems,
+    const envelopeItemId = await copyItem(tx, {
+      item: source.envelopeItems[0],
       envelopeId: envelope.id,
       userId,
       teamId,
@@ -150,7 +150,7 @@ export const duplicateEnvelope = async ({
         .values(
           recipient.fields.map((field) => ({
             envelopeId: envelope.id,
-            envelopeItemId: itemIds[field.envelopeItemId],
+            envelopeItemId,
             recipientId: createdRecipient.id,
             type: field.type,
             page: field.page,
@@ -204,7 +204,6 @@ const findSource = async (tx: Tx, envelopeId: string) => {
     with: {
       documentMeta: true,
       envelopeItems: {
-        orderBy: asc(envelopeItems.order),
         with: {
           documentData: true,
         },
@@ -225,70 +224,58 @@ const findSource = async (tx: Tx, envelopeId: string) => {
   return source;
 };
 
-type CopyItemsOptions = {
-  items: Awaited<ReturnType<typeof findSource>>["envelopeItems"];
+type CopyItemOptions = {
+  item: Awaited<ReturnType<typeof findSource>>["envelopeItems"][number];
   envelopeId: string;
   userId: number;
   teamId: number;
 };
 
-/** Copies the PDFs as they were before anyone signed, and gives each new item's id by the id of the one it copies. */
-const copyItems = async (tx: Tx, { items, envelopeId, userId, teamId }: CopyItemsOptions) => {
-  const itemIds: Record<string, string> = {};
+/** Copies the PDF as it was before anyone signed, and gives the new item's id. */
+const copyItem = async (tx: Tx, { item, envelopeId, userId, teamId }: CopyItemOptions) => {
+  const [upload] = await tx
+    .select({
+      storageKey: fileVersions.storageKey,
+    })
+    .from(fileVersions)
+    .where(
+      and(eq(fileVersions.fileId, item.fileId), eq(fileVersions.kind, FileVersionKind.UPLOADED)),
+    )
+    .orderBy(desc(fileVersions.createdAt))
+    .limit(1);
 
-  for (const item of items) {
-    const [upload] = await tx
-      .select({
-        storageKey: fileVersions.storageKey,
-      })
-      .from(fileVersions)
-      .where(
-        and(eq(fileVersions.fileId, item.fileId), eq(fileVersions.kind, FileVersionKind.UPLOADED)),
-      )
-      .orderBy(desc(fileVersions.createdAt))
-      .limit(1);
+  const fileId = await linkFile(tx, {
+    teamId,
+    uploadedById: userId,
+    file: {
+      name: `${item.title} (copy)`,
+      storageKey: upload.storageKey,
+    },
+  });
 
-    const [fileId] = await linkFiles(tx, {
-      teamId,
-      uploadedById: userId,
-      itemFiles: [
-        {
-          name: `${item.title} (copy)`,
-          storageKey: upload.storageKey,
-        },
-      ],
+  const { initialData } = item.documentData;
+
+  const [documentData] = await tx
+    .insert(documentDatas)
+    .values({
+      data: initialData,
+      initialData,
+    })
+    .returning({
+      id: documentDatas.id,
     });
 
-    const { initialData } = item.documentData;
+  const id = prefixedId("envelope_item");
 
-    const [documentData] = await tx
-      .insert(documentDatas)
-      .values({
-        data: initialData,
-        initialData,
-      })
-      .returning({
-        id: documentDatas.id,
-      });
+  await tx.insert(envelopeItems).values({
+    id,
+    title: item.title,
+    envelopeId,
+    documentDataId: documentData.id,
+    fileId,
+  });
 
-    const [created] = await tx
-      .insert(envelopeItems)
-      .values({
-        id: prefixedId("envelope_item"),
-        title: item.title,
-        order: item.order,
-        envelopeId,
-        documentDataId: documentData.id,
-        fileId,
-      })
-      .returning({
-        id: envelopeItems.id,
-      });
-
-    itemIds[item.id] = created.id;
-  }
-
-  return itemIds;
+  return id;
 };
 
 const notFound = () =>

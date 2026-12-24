@@ -27,7 +27,6 @@
     "mailchecker": "^6.0.20",
     "oslo": "^0.17.0",
     "react": "^19.3.1",
-    "ts-pattern": "^5.9.0",
     "ua-parser-js": "^1.0.41",
     "uqr": "^0.1.2",
     "zod": "catalog:"
