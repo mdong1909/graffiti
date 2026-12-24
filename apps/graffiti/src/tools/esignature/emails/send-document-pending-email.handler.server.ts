@@ -3,7 +3,7 @@ import { DocumentPendingEmailTemplate } from "@graffiti/email/templates/document
 import type { JobRunIO } from "@graffiti/server/jobs/_internal/job.ts";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
-import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
+import { isSentByEmail } from "@graffiti/shared/utils/document.ts";
 import { unsafeBuildEnvelopeIdQuery } from "@graffiti/shared/utils/envelope.ts";
 import { isRecipientEmailValidForSending } from "@graffiti/shared/utils/recipients.ts";
 import { and, eq, exists } from "drizzle-orm";
@@ -48,25 +48,14 @@ export const run = async ({
     return;
   }
 
-  const { replyToEmail, emailsDisabled } = await getEmailContext({
-    emailType: "RECIPIENT",
-    source: {
-      type: "team",
-      teamId: envelope.teamId,
-    },
-    meta: envelope.documentMeta,
-  });
+  const { emailsDisabled } = await getEmailContext({ teamId: envelope.teamId });
 
   // Don't send any emails if the team has email sending disabled.
   if (emailsDisabled) {
     return;
   }
 
-  const isDocumentPendingEmailEnabled = extractDerivedDocumentEmailSettings(
-    envelope.documentMeta,
-  ).documentPending;
-
-  if (!isDocumentPendingEmailEnabled) {
+  if (!isSentByEmail(envelope.documentMeta)) {
     return;
   }
 
@@ -91,7 +80,6 @@ export const run = async ({
       address: email,
       name,
     },
-    replyTo: replyToEmail,
     subject: "Waiting for others to complete signing",
     react: template,
   });

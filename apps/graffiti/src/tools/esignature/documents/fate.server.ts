@@ -140,7 +140,7 @@ export type EnvelopeRecord = {
    */
   authOptions: string;
   /**
-   * JSON text: the envelope's settings (subject, message, signing order, ...).
+   * JSON text: the envelope's settings (message, signing order, ...).
    */
   documentMeta: string;
   userId: number;

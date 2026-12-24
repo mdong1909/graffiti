@@ -113,15 +113,7 @@ export const teamGlobalSettings = pgTable("TeamGlobalSettings", {
   documentTimezone: text(),
   documentDateFormat: text().notNull().default("yyyy-MM-dd hh:mm a"),
   delegateDocumentOwnership: boolean().notNull().default(false),
-  allowDocumentRejection: boolean().notNull().default(true),
-  typedSignatureEnabled: boolean().notNull().default(true),
-  uploadSignatureEnabled: boolean().notNull().default(true),
-  drawSignatureEnabled: boolean().notNull().default(true),
   defaultRecipients: jsonb().$type<Array<JsonTypes.DefaultRecipient>>(),
-  emailReplyTo: text(),
-  emailDocumentSettings: jsonb().$type<JsonTypes.DocumentEmailSettings>().notNull(),
-  envelopeExpirationPeriod: jsonb().$type<JsonTypes.EnvelopeExpirationPeriod>(),
-  reminderSettings: jsonb().$type<JsonTypes.EnvelopeReminderSettings>(),
 });
 
 export const teamMonthlyStats = pgTable(

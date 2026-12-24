@@ -4,7 +4,7 @@ import { DocumentStatus } from "../records/enums.ts";
 import { DEFAULT_EDITOR_CONFIG, getEditorConfigForStatus } from "./envelope-editor.ts";
 
 describe("getEditorConfigForStatus", () => {
-  it("leaves a sent document with a preview and, while it is out for signing, its settings", () => {
+  it("leaves a sent document with only a preview", () => {
     const pending = getEditorConfigForStatus(DEFAULT_EDITOR_CONFIG, DocumentStatus.PENDING);
     const completed = getEditorConfigForStatus(DEFAULT_EDITOR_CONFIG, DocumentStatus.COMPLETED);
 
@@ -20,12 +20,10 @@ describe("getEditorConfigForStatus", () => {
           allowContents: false,
           allowDeletion: false,
         },
+        settings: null,
         envelopeItems: null,
         recipients: null,
       });
     }
-
-    expect(pending.settings).not.toBeNull();
-    expect(completed.settings).toBeNull();
   });
 });

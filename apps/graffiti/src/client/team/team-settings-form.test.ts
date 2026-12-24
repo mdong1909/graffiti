@@ -1,4 +1,3 @@
-import { DocumentSignatureType } from "@graffiti/shared/constants/document.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { ZUpdateTeamSettingsRequestSchema } from "@graffiti/shared/types/team/update-team-settings.types.ts";
 import { generateDefaultTeamSettings } from "@graffiti/shared/utils/teams.ts";
@@ -8,7 +7,6 @@ import {
   getTeamSettingsChanges,
   getTeamSettingsForm,
   pruneMemberChanges,
-  sortSignatureTypes,
   ZTeamSettingsFormSchema,
 } from "./team-settings-form";
 
@@ -34,7 +32,7 @@ describe("getTeamSettingsChanges", () => {
   it("writes only the settings that changed", () => {
     const changes = getTeamSettingsChanges(saved, {
       ...saved,
-      emailReplyTo: "office@example.com",
+      includeSenderDetails: false,
       includeAuditLog: true,
     });
 
@@ -42,25 +40,11 @@ describe("getTeamSettingsChanges", () => {
       count: 2,
       name: null,
       settings: {
-        emailReplyTo: "office@example.com",
+        includeSenderDetails: false,
         includeAuditLog: true,
       },
       roles: [],
       removedMemberIds: [],
-    });
-  });
-
-  it("counts the signature types as one change and writes all three", () => {
-    const changes = getTeamSettingsChanges(saved, {
-      ...saved,
-      signatureTypes: [DocumentSignatureType.TYPE],
-    });
-
-    expect(changes.count).toBe(1);
-    expect(changes.settings).toEqual({
-      typedSignatureEnabled: true,
-      drawSignatureEnabled: false,
-      uploadSignatureEnabled: false,
     });
   });
 
@@ -95,14 +79,6 @@ describe("getTeamSettingsChanges", () => {
     expect(ZUpdateTeamSettingsRequestSchema.shape.data.parse(settings)).toEqual({
       documentTimezone: null,
     });
-  });
-});
-
-describe("sortSignatureTypes", () => {
-  it("puts types back in the picker's order, whatever order they were picked in", () => {
-    const picked = [...saved.signatureTypes].toReversed();
-
-    expect(sortSignatureTypes(picked)).toEqual(saved.signatureTypes);
   });
 });
 

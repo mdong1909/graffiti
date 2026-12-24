@@ -1,4 +1,3 @@
-import { DocumentSignatureType } from "@graffiti/shared/constants/document.ts";
 import { isBase64Image } from "@graffiti/shared/constants/signatures.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
 import { CloudArrowUpIcon, KeyboardIcon, SignatureIcon } from "@phosphor-icons/react";
@@ -14,21 +13,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "./signature-tabs";
 
 import classes from "./signature-pad.module.css";
 
-type SignaturePadValue = {
-  type: DocumentSignatureType;
-  value: string;
-};
-
 export type SignaturePadProps = Omit<HTMLAttributes<HTMLCanvasElement>, "onChange"> & {
   fullName?: string;
   value?: string;
-  onChange?: (_value: SignaturePadValue) => void;
+  onChange?: (value: string) => void;
 
   disabled?: boolean;
-
-  typedSignatureEnabled?: boolean;
-  uploadSignatureEnabled?: boolean;
-  drawSignatureEnabled?: boolean;
 
   onValidityChange?: (isValid: boolean) => void;
 };
@@ -38,77 +28,30 @@ export const SignaturePad = ({
   value = "",
   onChange,
   disabled = false,
-  typedSignatureEnabled = true,
-  uploadSignatureEnabled = true,
-  drawSignatureEnabled = true,
 }: SignaturePadProps) => {
   const [imageSignature, setImageSignature] = useState(isBase64Image(value) ? value : "");
   const [drawSignature, setDrawSignature] = useState(isBase64Image(value) ? value : "");
   const [typedSignature, setTypedSignature] = useState(isBase64Image(value) ? "" : value);
 
-  /**
-   * This is cooked.
-   *
-   * Get the first enabled tab that has a signature if possible, otherwise just get
-   * the first enabled tab.
-   */
-  const [tab, setTab] = useState(
-    ((): "draw" | "text" | "image" => {
-      // First passthrough to check to see if there's a signature for a given tab.
-      if (drawSignatureEnabled && drawSignature) {
-        return "draw";
-      }
-
-      if (typedSignatureEnabled && typedSignature) {
-        return "text";
-      }
-
-      if (uploadSignatureEnabled && imageSignature) {
-        return "image";
-      }
-
-      // Second passthrough to just select the first avaliable tab.
-      if (drawSignatureEnabled) {
-        return "draw";
-      }
-
-      if (typedSignatureEnabled) {
-        return "text";
-      }
-
-      if (uploadSignatureEnabled) {
-        return "image";
-      }
-
-      throw new Error("No signature enabled");
-    })(),
-  );
+  // Drawn unless there is a typed signature. An uploaded one also opens as drawn, where it can be drawn over.
+  const [tab, setTab] = useState<"draw" | "text" | "image">(typedSignature ? "text" : "draw");
 
   const onImageSignatureChange = (value: string) => {
     setImageSignature(value);
 
-    onChange?.({
-      type: DocumentSignatureType.UPLOAD,
-      value,
-    });
+    onChange?.(value);
   };
 
   const onDrawSignatureChange = (value: string) => {
     setDrawSignature(value);
 
-    onChange?.({
-      type: DocumentSignatureType.DRAW,
-      value,
-    });
+    onChange?.(value);
   };
 
   const onTypedSignatureChange = (value: string) => {
     setTypedSignature(value);
 
-    onChange?.({
-      type: DocumentSignatureType.TYPE,
-      value,
-    });
+    onChange?.(value);
   };
 
   const onTabChange = (value: "draw" | "text" | "image") => {
@@ -131,10 +74,6 @@ export const SignaturePad = ({
       .exhaustive();
   };
 
-  if (!drawSignatureEnabled && !typedSignatureEnabled && !uploadSignatureEnabled) {
-    return null;
-  }
-
   return (
     <Tabs
       defaultValue={tab}
@@ -142,26 +81,20 @@ export const SignaturePad = ({
       onValueChange={(value) => onTabChange(parseOneOf(["draw", "text", "image"], value))}
     >
       <TabsList>
-        {drawSignatureEnabled && (
-          <TabsTrigger value="draw">
-            <SignatureIcon size={24} className={classes.tabIcon} />
-            Draw
-          </TabsTrigger>
-        )}
+        <TabsTrigger value="draw">
+          <SignatureIcon size={24} className={classes.tabIcon} />
+          Draw
+        </TabsTrigger>
 
-        {typedSignatureEnabled && (
-          <TabsTrigger value="text">
-            <KeyboardIcon size={24} className={classes.tabIcon} />
-            Type
-          </TabsTrigger>
-        )}
+        <TabsTrigger value="text">
+          <KeyboardIcon size={24} className={classes.tabIcon} />
+          Type
+        </TabsTrigger>
 
-        {uploadSignatureEnabled && (
-          <TabsTrigger value="image">
-            <CloudArrowUpIcon size={24} className={classes.tabIcon} />
-            Upload
-          </TabsTrigger>
-        )}
+        <TabsTrigger value="image">
+          <CloudArrowUpIcon size={24} className={classes.tabIcon} />
+          Upload
+        </TabsTrigger>
       </TabsList>
 
       <TabsContent value="draw" className={classes.panel}>

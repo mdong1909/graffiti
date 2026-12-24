@@ -9,7 +9,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { db } from "../../../db/client";
 import {
   documentAuditLogs,
-  documentMetas,
   envelopes,
   recipients,
   teamMembers,
@@ -76,22 +75,10 @@ const joinedOn = async (userId: number, day: string) => {
     .where(eq(teamMembers.userId, userId));
 };
 
-const setReplyTo = async ({ documentMetaId }: { documentMetaId: string }, emailReplyTo: string) => {
-  await db
-    .update(documentMetas)
-    .set({
-      emailReplyTo,
-    })
-    .where(eq(documentMetas.id, documentMetaId));
-};
-
 const findEnvelope = async (envelopeId: string) =>
   assertFound(
     await db.query.envelopes.findFirst({
       where: eq(envelopes.id, envelopeId),
-      with: {
-        documentMeta: true,
-      },
     }),
     "envelope",
   );
@@ -149,22 +136,13 @@ describe("moveOpenEnvelopes", () => {
     const seeded = await seedLeaver();
     const { owner, leaver, draft, pending, completed } = seeded;
 
-    await setReplyTo(pending, leaver.email.toUpperCase());
-    await setReplyTo(draft, "office@test.graffiti.test");
-
     expect(await leave(seeded)).toMatchObject({ ok: true });
 
     expect(await findEnvelope(pending.id)).toMatchObject({
       userId: owner.id,
-      documentMeta: {
-        emailReplyTo: null,
-      },
     });
     expect(await findEnvelope(draft.id)).toMatchObject({
       userId: owner.id,
-      documentMeta: {
-        emailReplyTo: "office@test.graffiti.test",
-      },
     });
     expect((await findEnvelope(completed.id)).userId).toBe(leaver.id);
 
@@ -249,10 +227,12 @@ describe("the migration for documents that were already stuck", () => {
     const active = await seedLeaver();
     const alone = await seedLeaver();
 
-    await setReplyTo(stuck.pending, stuck.leaver.email);
     await ban(stuck.leaver.id);
     await ban(alone.leaver.id);
     await ban(alone.owner.id);
+
+    // The migration ran while this column was still there.
+    await db.execute(sql`ALTER TABLE "DocumentMeta" ADD COLUMN "emailReplyTo" text`);
 
     await db.execute(
       sql.raw(
@@ -268,9 +248,6 @@ describe("the migration for documents that were already stuck", () => {
 
     expect(await findEnvelope(stuck.pending.id)).toMatchObject({
       userId: stuck.owner.id,
-      documentMeta: {
-        emailReplyTo: null,
-      },
     });
     expect((await findEnvelope(stuck.draft.id)).userId).toBe(stuck.owner.id);
     expect((await findEnvelope(stuck.completed.id)).userId).toBe(stuck.leaver.id);

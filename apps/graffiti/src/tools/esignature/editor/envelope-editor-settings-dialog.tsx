@@ -3,71 +3,34 @@ import {
   DEFAULT_DOCUMENT_DATE_FORMAT,
   toValidDateFormat,
 } from "@graffiti/shared/constants/date-formats.ts";
-import {
-  DOCUMENT_DISTRIBUTION_METHODS,
-  DOCUMENT_SIGNATURE_TYPES,
-} from "@graffiti/shared/constants/document.ts";
-import { ZEnvelopeExpirationPeriod } from "@graffiti/shared/constants/envelope-expiration.ts";
-import { ZEnvelopeReminderSettings } from "@graffiti/shared/constants/envelope-reminder.ts";
+import { DOCUMENT_DISTRIBUTION_METHODS } from "@graffiti/shared/constants/document.ts";
 import { DEFAULT_DOCUMENT_TIME_ZONE, TIME_ZONES } from "@graffiti/shared/constants/time-zones.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { DocumentDistributionMethod } from "@graffiti/shared/records/enums.ts";
 import { ZDocumentAccessAuthTypesSchema } from "@graffiti/shared/types/document-auth.ts";
 import {
-  DocumentEmailEvents,
-  ZDocumentEmailSettingsSchema,
-} from "@graffiti/shared/types/document-email.ts";
-import {
   ZDocumentMetaDateFormatSchema,
   ZDocumentMetaTimezoneSchema,
 } from "@graffiti/shared/types/document-meta.ts";
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
-import { isEnvelopeEditable } from "@graffiti/shared/utils/envelope.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import {
-  DocumentSignatureType,
-  extractTeamSignatureSettings,
-} from "@graffiti/shared/utils/teams.ts";
-import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { HelpTip } from "@graffiti/ui/HelpTip";
 import { Notice } from "@graffiti/ui/Notice";
-import {
-  Button,
-  Fieldset,
-  Input,
-  MultiSelect,
-  Select,
-  Text,
-  TextInput,
-  Textarea,
-  Title,
-} from "@mantine/core";
-import {
-  BellRingingIcon,
-  EnvelopeIcon,
-  GearIcon,
-  InfoIcon,
-  LockSimpleIcon,
-  ShieldIcon,
-} from "@phosphor-icons/react";
+import { Button, Fieldset, Input, Select, Text, Textarea, Title } from "@mantine/core";
+import { EnvelopeIcon, GearIcon, InfoIcon, ShieldIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
-import { DocumentEmailCheckboxes } from "~/client/settings/document-email-checkboxes";
-import { DocumentSignatureSettingsTooltip } from "~/client/settings/document-signature-settings-tooltip";
-import { ExpirationPeriodPicker } from "~/client/settings/expiration-period-picker";
-import { ReminderSettingsPicker } from "~/client/settings/reminder-settings-picker";
 import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import {
   DocumentGlobalAuthAccessSelect,
   DocumentGlobalAuthAccessTooltip,
 } from "./document-global-auth-access-select";
-import { DocumentSendEmailMessageHelper } from "./document-send-email-message-helper";
 import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 import { zodFormResolver } from "./zod-form-resolver";
 
@@ -80,7 +43,6 @@ const ZAddSettingsFormSchema = z.object({
     .optional()
     .default([]),
   meta: z.object({
-    subject: z.string(),
     message: z.string(),
     timezone: ZDocumentMetaTimezoneSchema.default(DEFAULT_DOCUMENT_TIME_ZONE),
     dateFormat: ZDocumentMetaDateFormatSchema.default(DEFAULT_DOCUMENT_DATE_FORMAT),
@@ -88,18 +50,10 @@ const ZAddSettingsFormSchema = z.object({
       .nativeEnum(DocumentDistributionMethod)
       .optional()
       .default(DocumentDistributionMethod.EMAIL),
-    emailReplyTo: z.preprocess((val) => (val === "" ? undefined : val), zEmail().optional()),
-    emailSettings: ZDocumentEmailSettingsSchema,
-    signatureTypes: z.array(z.nativeEnum(DocumentSignatureType)).min(1, {
-      message: "At least one signature type must be enabled",
-    }),
-    allowDocumentRejection: z.boolean(),
-    envelopeExpirationPeriod: ZEnvelopeExpirationPeriod.nullish(),
-    reminderSettings: ZEnvelopeReminderSettings.nullish(),
   }),
 });
 
-type EnvelopeEditorSettingsTabType = "general" | "reminders" | "notifications" | "security";
+type EnvelopeEditorSettingsTabType = "general" | "message" | "security";
 
 const tabs = [
   {
@@ -109,16 +63,10 @@ const tabs = [
     description: "Configure document settings and options before sending.",
   },
   {
-    id: "reminders",
-    title: "Reminders",
-    icon: BellRingingIcon,
-    description: "Configure signing reminder settings for the document.",
-  },
-  {
-    id: "notifications",
-    title: "Notifications",
+    id: "message",
+    title: "Message",
     icon: EnvelopeIcon,
-    description: "Configure notification settings for the document.",
+    description: "Add a message to the email that asks recipients to sign.",
   },
   {
     id: "security",
@@ -126,17 +74,6 @@ const tabs = [
     icon: ShieldIcon,
     description: "Configure security settings for the document.",
   },
-] as const;
-
-// Recipient-facing notification events. These are suppressed at send time
-// when distributionMethod is not EMAIL (see extractDerivedDocumentEmailSettings),
-// so the UI mirrors that by disabling the matching checkboxes.
-const RECIPIENT_EMAIL_EVENTS = [
-  DocumentEmailEvents.RecipientSigningRequest,
-  DocumentEmailEvents.RecipientSigned,
-  DocumentEmailEvents.DocumentPending,
-  DocumentEmailEvents.DocumentCompleted,
-  DocumentEmailEvents.DocumentDeleted,
 ] as const;
 
 type TAddSettingsFormSchema = z.infer<typeof ZAddSettingsFormSchema>;
@@ -162,18 +99,11 @@ export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettings
     return {
       globalAccessAuth: documentAuthOption?.globalAccessAuth || [],
       meta: {
-        subject: envelope.documentMeta.subject ?? "",
         message: envelope.documentMeta.message ?? "",
         timezone: envelope.documentMeta.timezone ?? DEFAULT_DOCUMENT_TIME_ZONE,
         dateFormat: toValidDateFormat(envelope.documentMeta.dateFormat),
         distributionMethod:
           envelope.documentMeta.distributionMethod || DocumentDistributionMethod.EMAIL,
-        emailReplyTo: envelope.documentMeta.emailReplyTo ?? undefined,
-        emailSettings: ZDocumentEmailSettingsSchema.parse(envelope.documentMeta.emailSettings),
-        signatureTypes: extractTeamSignatureSettings(envelope.documentMeta),
-        allowDocumentRejection: envelope.documentMeta.allowDocumentRejection,
-        envelopeExpirationPeriod: envelope.documentMeta?.envelopeExpirationPeriod ?? null,
-        reminderSettings: envelope.documentMeta?.reminderSettings ?? null,
       },
     };
   };
@@ -183,23 +113,10 @@ export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettings
     defaultValues: createDefaultValues(),
   });
 
-  const isEditable = isEnvelopeEditable(envelope);
-  const visibleTabs = tabs.filter((tab) => {
-    if (tab.id === "notifications" && !settings?.allowConfigureDistribution) {
-      return false;
-    }
+  const visibleTabs = tabs.filter(
+    (tab) => tab.id !== "message" || settings?.allowConfigureDistribution,
+  );
 
-    if (tab.id === "reminders") {
-      return Boolean(settings?.allowConfigureReminders);
-    }
-
-    return isEditable;
-  });
-
-  const emailSettings = useWatch({
-    control: form.control,
-    name: "meta.emailSettings",
-  });
   const distributionMethod = useWatch({
     control: form.control,
     name: "meta.distributionMethod",
@@ -207,19 +124,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettings
   const isEmailDistribution = distributionMethod === DocumentDistributionMethod.EMAIL;
 
   const onFormSubmit = async (data: TAddSettingsFormSchema) => {
-    const {
-      timezone,
-      dateFormat,
-      signatureTypes,
-      distributionMethod,
-      emailSettings,
-      message,
-      subject,
-      emailReplyTo,
-      allowDocumentRejection,
-      envelopeExpirationPeriod,
-      reminderSettings,
-    } = data.meta;
+    const { timezone, dateFormat, distributionMethod, message } = data.meta;
 
     const parsedGlobalAccessAuth = z
       .array(ZDocumentAccessAuthTypesSchema)
@@ -228,19 +133,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettings
     setSaveError(null);
 
     try {
-      // The server refuses every other setting once the document is sent.
-      if (!isEditable) {
-        await updateEnvelopeAsync({
-          meta: {
-            reminderSettings,
-          },
-        });
-
-        setOpen(false);
-
-        return;
-      }
-
       await updateEnvelopeAsync({
         data: {
           globalAccessAuth: parsedGlobalAccessAuth.success ? parsedGlobalAccessAuth.data : [],
@@ -249,16 +141,7 @@ export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettings
           timezone,
           dateFormat,
           message,
-          subject,
-          emailReplyTo,
-          emailSettings,
           distributionMethod,
-          drawSignatureEnabled: signatureTypes.includes(DocumentSignatureType.DRAW),
-          typedSignatureEnabled: signatureTypes.includes(DocumentSignatureType.TYPE),
-          uploadSignatureEnabled: signatureTypes.includes(DocumentSignatureType.UPLOAD),
-          allowDocumentRejection,
-          envelopeExpirationPeriod,
-          reminderSettings,
         },
       });
 
@@ -275,15 +158,10 @@ export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettings
   };
 
   useEffect(() => {
-    if (
-      !form.formState.touchedFields.meta?.timezone &&
-      isEditable &&
-      !envelope.documentMeta.timezone
-    ) {
+    if (!form.formState.touchedFields.meta?.timezone && !envelope.documentMeta.timezone) {
       form.setValue("meta.timezone", Intl.DateTimeFormat().resolvedOptions().timeZone);
     }
   }, [
-    isEditable,
     form,
     form.setValue,
     form.formState.touchedFields.meta?.timezone,
@@ -381,70 +259,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettings
                 {match({ activeTab: selectedTab.id, settings })
                   .with({ activeTab: "general" }, () => (
                     <>
-                      {settings.allowConfigureSignatureTypes && (
-                        <Controller
-                          control={form.control}
-                          name="meta.signatureTypes"
-                          render={({ field, fieldState }) => (
-                            <MultiSelect
-                              label={
-                                <>
-                                  Allowed Signature Types <DocumentSignatureSettingsTooltip />
-                                </>
-                              }
-                              labelProps={{ className: classes.label }}
-                              error={fieldState.error?.message}
-                              data={Object.values(DOCUMENT_SIGNATURE_TYPES).map(
-                                ({ label, value }) => ({ label, value }),
-                              )}
-                              value={field.value}
-                              onChange={field.onChange}
-                              placeholder={
-                                field.value.length > 0 ? undefined : "Select signature types"
-                              }
-                            />
-                          )}
-                        />
-                      )}
-
-                      {settings.allowConfigureDocumentRejection && (
-                        <Controller
-                          control={form.control}
-                          name="meta.allowDocumentRejection"
-                          render={({ field, fieldState }) => (
-                            <Select
-                              label={
-                                <>
-                                  Allow Document Rejection{" "}
-                                  <HelpTip
-                                    label="About document rejection"
-                                    icon={InfoIcon}
-                                    size={16}
-                                  >
-                                    Controls whether recipients can reject the document from the
-                                    signing page.
-                                  </HelpTip>
-                                </>
-                              }
-                              labelProps={{ className: classes.label }}
-                              error={fieldState.error?.message}
-                              allowDeselect={false}
-                              data={[
-                                { value: "true", label: "Yes" },
-                                { value: "false", label: "No" },
-                              ]}
-                              value={field.value ? "true" : "false"}
-                              onChange={(value) => {
-                                if (value !== null) {
-                                  field.onChange(value === "true");
-                                }
-                              }}
-                              data-testid="allow-document-rejection-trigger"
-                            />
-                          )}
-                        />
-                      )}
-
                       {settings.allowConfigureDateFormat && (
                         <Controller
                           control={form.control}
@@ -535,103 +349,12 @@ export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettings
                           )}
                         />
                       )}
-
-                      {settings.allowConfigureExpirationPeriod && (
-                        <Controller
-                          control={form.control}
-                          name="meta.envelopeExpirationPeriod"
-                          render={({ field, fieldState }) => (
-                            <Input.Wrapper
-                              label={
-                                <>
-                                  Expiration
-                                  <HelpTip label="About expiry" icon={InfoIcon} size={16}>
-                                    How long recipients have to complete this document after it is
-                                    sent. Uses the team default when set to inherit.
-                                  </HelpTip>
-                                </>
-                              }
-                              labelProps={{ className: classes.label }}
-                              error={fieldState.error?.message}
-                            >
-                              <ExpirationPeriodPicker
-                                value={field.value}
-                                onChange={field.onChange}
-                              />
-                            </Input.Wrapper>
-                          )}
-                        />
-                      )}
                     </>
                   ))
                   .with(
-                    { activeTab: "reminders", settings: { allowConfigureReminders: true } },
-                    () => (
-                      <Controller
-                        control={form.control}
-                        name="meta.reminderSettings"
-                        render={({ field, fieldState }) => (
-                          <Input.Wrapper
-                            label={
-                              <>
-                                Signing Reminders
-                                <HelpTip label="About reminders" icon={InfoIcon} size={16}>
-                                  Configure when and how often reminder emails are sent to
-                                  recipients who have not yet completed signing. Uses the team
-                                  default when set to inherit.
-                                </HelpTip>
-                              </>
-                            }
-                            labelProps={{ className: classes.label }}
-                            error={fieldState.error?.message}
-                          >
-                            <ReminderSettingsPicker value={field.value} onChange={field.onChange} />
-                          </Input.Wrapper>
-                        )}
-                      />
-                    ),
-                  )
-                  .with(
-                    { activeTab: "notifications", settings: { allowConfigureDistribution: true } },
+                    { activeTab: "message", settings: { allowConfigureDistribution: true } },
                     () => (
                       <>
-                        {settings.allowConfigureEmailReplyTo && (
-                          <Controller
-                            control={form.control}
-                            name="meta.emailReplyTo"
-                            render={({ field, fieldState }) => (
-                              <TextInput
-                                label={
-                                  <>
-                                    Reply To Email{" "}
-                                    <span className={classes.optional}>(Optional)</span>
-                                  </>
-                                }
-                                error={fieldState.error?.message}
-                                {...field}
-                                disabled={!isEmailDistribution}
-                              />
-                            )}
-                          />
-                        )}
-
-                        <Controller
-                          control={form.control}
-                          name="meta.subject"
-                          render={({ field, fieldState }) => (
-                            <TextInput
-                              label={
-                                <>
-                                  Subject <span className={classes.optional}>(Optional)</span>
-                                </>
-                              }
-                              error={fieldState.error?.message}
-                              {...field}
-                              disabled={!isEmailDistribution}
-                            />
-                          )}
-                        />
-
                         <Controller
                           control={form.control}
                           name="meta.message"
@@ -640,15 +363,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettings
                               label={
                                 <>
                                   Message <span className={classes.optional}>(Optional)</span>
-                                  <HelpTip
-                                    label="About message variables"
-                                    icon={InfoIcon}
-                                    size={16}
-                                  >
-                                    <div className={classes.tooltipPadded}>
-                                      <DocumentSendEmailMessageHelper />
-                                    </div>
-                                  </HelpTip>
                                 </>
                               }
                               labelProps={{ className: classes.label }}
@@ -660,16 +374,10 @@ export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettings
                           )}
                         />
 
-                        <DocumentEmailCheckboxes
-                          value={emailSettings}
-                          onChange={(value) => form.setValue("meta.emailSettings", value)}
-                          hiddenEvents={isEmailDistribution ? undefined : RECIPIENT_EMAIL_EVENTS}
-                        />
-
                         {!isEmailDistribution && (
                           <Notice tone="warning">
                             Email distribution needs to be enabled in the general settings tab to
-                            configure recipient email related settings.
+                            send a message.
                           </Notice>
                         )}
                       </>
@@ -700,12 +408,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettings
                     />
                   ))
                   .otherwise(() => null)}
-
-                {!isEditable && (
-                  <Notice tone="info" icon={LockSimpleIcon}>
-                    The document has been sent, so only its reminders can still change.
-                  </Notice>
-                )}
               </Fieldset>
             </div>
           </div>

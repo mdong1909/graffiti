@@ -1,5 +1,4 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
-import { DEFAULT_DOCUMENT_EMAIL_SETTINGS } from "@graffiti/shared/types/document-email.ts";
 import { generateDefaultTeamSettings } from "@graffiti/shared/utils/teams.ts";
 import { FormBar } from "@graffiti/ui/forms/FormBar";
 import { ResetToDefaults } from "@graffiti/ui/ResetToDefaults";
@@ -8,7 +7,6 @@ import { SettingsRow } from "@graffiti/ui/SettingsRow";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Fieldset, Text, TextInput, VisuallyHidden } from "@mantine/core";
 import {
-  BellIcon,
   EnvelopeSimpleIcon,
   FileTextIcon,
   IdentificationCardIcon,
@@ -43,7 +41,7 @@ import type {
   TTeamSettingsForm,
   TTeamSettingsFormInput,
 } from "./team-settings-form";
-import { CertificateRows, DocumentRows, EmailRows, ReminderRows } from "./team-settings-rows";
+import { CertificateRows, DocumentRows, EmailRows } from "./team-settings-rows";
 import { useUpdateTeamSettings } from "./use-team-settings";
 import { TeamIdView } from "./views";
 import type { TTeamSettings } from "./views";
@@ -82,10 +80,6 @@ export const TeamSettingsEditor = ({
   const memberChanges = pruneMemberChanges(watched.memberChanges, members);
   const values: TTeamSettingsForm = {
     ...watched,
-    emailDocumentSettings: {
-      ...DEFAULT_DOCUMENT_EMAIL_SETTINGS,
-      ...watched.emailDocumentSettings,
-    },
     memberChanges,
   };
   const { count } = getTeamSettingsChanges(saved, values);
@@ -198,10 +192,6 @@ export const TeamSettingsEditor = ({
 
           <Section id="email" title="Email" icon={EnvelopeSimpleIcon} card>
             <EmailRows control={form.control} />
-          </Section>
-
-          <Section id="reminders" title="Reminders" icon={BellIcon} card>
-            <ReminderRows control={form.control} />
           </Section>
 
           <Section id="certificates" title="Certificates" icon={SealCheckIcon} card>
@@ -369,8 +359,6 @@ const getDocumentDefaults = () => {
     documentDateFormat: defaults.documentDateFormat,
     documentTimezone: defaults.documentTimezone,
     delegateDocumentOwnership: defaults.delegateDocumentOwnership,
-    signatureTypes: defaults.signatureTypes,
-    allowDocumentRejection: defaults.allowDocumentRejection,
     defaultRecipients: defaults.defaultRecipients,
   };
 };

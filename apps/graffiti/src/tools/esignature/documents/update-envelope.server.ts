@@ -1,7 +1,7 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import type { TemplateType } from "@graffiti/shared/records/enums.ts";
-import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
+import type { TemplateType, DocumentStatus } from "@graffiti/shared/records/enums.ts";
+import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import type { DocumentMeta } from "@graffiti/shared/records/rows.ts";
 import { assertCompatibleDictateNextSigner } from "@graffiti/shared/signature-level/assert-compatible-dictate-next-signer.ts";
 import { assertCompatibleSigningOrder } from "@graffiti/shared/signature-level/assert-compatible-signing-order.ts";
@@ -22,7 +22,6 @@ import { documentAuditLogs, documentMetas, envelopes } from "../../../../db/sche
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
 import { assertEnvelopeIsDraft } from "./lock-draft-envelope.server";
 import { lockEnvelope } from "./lock-envelope.server";
-import { recomputeNextReminderForEnvelope } from "./update-recipient-next-reminder.server";
 
 export type UpdateEnvelopeOptions = {
   userId: number;
@@ -40,8 +39,7 @@ export type UpdateEnvelopeOptions = {
 };
 
 /**
- * Everything here is fixed once the document is sent, apart from its reminder schedule while it is out for
- * signing.
+ * Everything here is fixed once the document is sent.
  */
 export const updateEnvelope = async ({
   userId,
@@ -154,7 +152,7 @@ export const updateEnvelope = async ({
     );
   }
 
-  const updatedEnvelope = await db.transaction(async (tx) => {
+  return await db.transaction(async (tx) => {
     const { status } = await lockEnvelope(tx, envelope.id);
 
     assertChangeAllowed({ status, data, meta });
@@ -172,18 +170,10 @@ export const updateEnvelope = async ({
       })
       .where(eq(envelopes.id, envelope.id));
 
-    const metaValues = {
-      ...meta,
-      emailSettings: meta?.emailSettings || undefined,
-    };
-
-    const hasMetaValues = Object.values(metaValues).some((value) => value !== undefined);
+    const hasMetaValues = Object.values(meta).some((value) => value !== undefined);
 
     if (hasMetaValues) {
-      await tx
-        .update(documentMetas)
-        .set(metaValues)
-        .where(eq(documentMetas.id, envelope.documentMetaId));
+      await tx.update(documentMetas).set(meta).where(eq(documentMetas.id, envelope.documentMetaId));
     }
 
     if (envelope.type === EnvelopeType.DOCUMENT && auditLogs.length > 0) {
@@ -202,13 +192,6 @@ export const updateEnvelope = async ({
 
     return result;
   });
-
-  // Recompute reminders for active recipients when reminder settings change.
-  if (meta && "reminderSettings" in meta) {
-    await recomputeNextReminderForEnvelope(envelope.id);
-  }
-
-  return updatedEnvelope;
 };
 
 const assertChangeAllowed = ({
@@ -220,15 +203,9 @@ const assertChangeAllowed = ({
   data: NonNullable<UpdateEnvelopeOptions["data"]>;
   meta: NonNullable<UpdateEnvelopeOptions["meta"]>;
 }) => {
-  const { reminderSettings, ...draftOnlyMeta } = meta;
+  const hasChange = Object.values({ ...data, ...meta }).some((value) => value !== undefined);
 
-  const hasDraftOnlyChange = Object.values({ ...data, ...draftOnlyMeta }).some(
-    (value) => value !== undefined,
-  );
-
-  const changesReminders = reminderSettings !== undefined;
-
-  if (hasDraftOnlyChange || (changesReminders && status !== DocumentStatus.PENDING)) {
+  if (hasChange) {
     assertEnvelopeIsDraft({ status });
   }
 };

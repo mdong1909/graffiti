@@ -6,11 +6,10 @@ import { getFileServerSide } from "@graffiti/server/upload/get-file.ts";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { DocumentSource, EnvelopeType, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
-import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
+import { isSentByEmail } from "@graffiti/shared/utils/document.ts";
 import { removePdfExtension, unsafeBuildEnvelopeIdQuery } from "@graffiti/shared/utils/envelope.ts";
 import { isRecipientEmailValidForSending } from "@graffiti/shared/utils/recipients.ts";
-import { renderCustomEmailTemplate } from "@graffiti/shared/utils/render-custom-email-template.ts";
 import { createElement } from "react";
 
 import { db } from "../../../../db/client";
@@ -78,14 +77,7 @@ export const run = async ({
     throw new Error("Document has no recipients");
   }
 
-  const { replyToEmail, teamId, emailsDisabled } = await getEmailContext({
-    emailType: "RECIPIENT",
-    source: {
-      type: "team",
-      teamId: envelope.teamId,
-    },
-    meta: envelope.documentMeta,
-  });
+  const { teamId, emailsDisabled } = await getEmailContext({ teamId: envelope.teamId });
 
   // Don't send completion emails if the team has email sending disabled or the owner is disabled (e.g. banned).
   if (envelope.user.banned || emailsDisabled) {
@@ -94,21 +86,14 @@ export const run = async ({
 
   const { user: owner } = envelope;
 
-  const emailSettings = extractDerivedDocumentEmailSettings(envelope.documentMeta);
-  const isDocumentCompletedEmailEnabled = emailSettings.documentCompleted;
-  const isOwnerDocumentCompletedEmailEnabled = emailSettings.ownerDocumentCompleted;
+  const shouldEmailRecipients = isSentByEmail(envelope.documentMeta);
 
-  // Send email to document owner if:
-  // 1. Owner document completed emails are enabled AND
-  // 2. Either:
-  //    - The owner is not a recipient, OR
-  //    - Recipient emails are disabled
+  // The owner gets their own email unless they already get one as a recipient.
   const shouldEmailOwner =
-    isOwnerDocumentCompletedEmailEnabled &&
-    (!envelope.recipients.some((recipient) => recipient.email === owner.email) ||
-      !isDocumentCompletedEmailEnabled);
+    !shouldEmailRecipients ||
+    !envelope.recipients.some((recipient) => recipient.email === owner.email);
 
-  const recipientsToNotify = isDocumentCompletedEmailEnabled
+  const recipientsToNotify = shouldEmailRecipients
     ? envelope.recipients.filter((recipient) => isRecipientEmailValidForSending(recipient))
     : [];
 
@@ -145,7 +130,6 @@ export const run = async ({
             address: owner.email,
           },
         ],
-        replyTo: replyToEmail,
         subject: "Signing Complete!",
         react: template,
         attachments: completedDocumentEmailAttachments,
@@ -183,22 +167,13 @@ export const run = async ({
           });
         }
 
-        const customEmailTemplate = {
-          "signer.name": recipient.name,
-          "signer.email": recipient.email,
-          "document.name": envelope.title,
-        };
-
         const downloadLink = `${getAppUrl()}/sign/${recipient.token}/complete`;
 
         const template = createElement(DocumentCompletedEmailTemplate, {
           documentName: envelope.title,
           assetBaseUrl,
           downloadLink: recipient.email === owner.email ? documentOwnerDownloadLink : downloadLink,
-          customBody:
-            isDirectTemplate && envelope.documentMeta?.message
-              ? renderCustomEmailTemplate(envelope.documentMeta.message, customEmailTemplate)
-              : undefined,
+          customBody: isDirectTemplate ? envelope.documentMeta?.message || undefined : undefined,
         });
 
         await sendMail({
@@ -208,11 +183,7 @@ export const run = async ({
               address: recipient.email,
             },
           ],
-          replyTo: replyToEmail,
-          subject:
-            isDirectTemplate && envelope.documentMeta?.subject
-              ? renderCustomEmailTemplate(envelope.documentMeta.subject, customEmailTemplate)
-              : "Signing Complete!",
+          subject: "Signing Complete!",
           react: template,
           attachments: completedDocumentEmailAttachments,
         });

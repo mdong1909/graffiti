@@ -23,7 +23,6 @@ export type SendMailOptions = {
    * domains with `INVALID_FROM`.
    */
   from?: MailAddress;
-  replyTo?: MailAddress;
   headers?: Record<string, string>;
   attachments?: Array<MailAttachment>;
   /**
@@ -46,7 +45,6 @@ type OutboundEmail = {
   subject: string;
   text: string;
   html: string;
-  replyTo?: EmailAddress;
   headers?: Record<string, string>;
   attachments?: Array<MailAttachment>;
   idempotencyKey?: string;
@@ -122,7 +120,6 @@ export const sendMail = async (options: SendMailOptions) => {
     subject: options.subject,
     html,
     text,
-    replyTo: options.replyTo ? toEmailAddress(options.replyTo) : undefined,
     headers: options.headers,
     attachments: attachmentsToSend,
     idempotencyKey,

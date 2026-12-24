@@ -8,12 +8,7 @@ import { assertRecipientNotExpired } from "@graffiti/shared/utils/recipients.ts"
 import { and, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
-import {
-  documentAuditLogs,
-  documentMetas,
-  envelopes,
-  recipients,
-} from "../../../../db/schema/index";
+import { documentAuditLogs, envelopes, recipients } from "../../../../db/schema/index";
 // This is closely related to `reject-document-on-behalf-of.ts` but is intentionally
 // kept as a separate method rather than merged into one. This file focuses on
 // rejection from a recipient perspective (the recipient rejecting via their token),
@@ -98,28 +93,14 @@ export async function rejectDocumentWithToken({
       });
     }
 
-    const [lockedRecipient, documentMeta] = await Promise.all([
-      tx.query.recipients.findFirst({
-        where: and(
-          eq(recipients.id, recipient.id),
-          eq(recipients.envelopeId, envelope.id),
-          // Handing the contract to someone else gives them a new token, so the old link no longer matches here.
-          eq(recipients.token, token),
-        ),
-      }),
-      tx.query.documentMetas.findFirst({
-        where: eq(documentMetas.id, envelope.documentMetaId),
-        columns: {
-          allowDocumentRejection: true,
-        },
-      }),
-    ]);
-
-    if (!documentMeta) {
-      throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: `Document meta for ${envelope.id} not found`,
-      });
-    }
+    const lockedRecipient = await tx.query.recipients.findFirst({
+      where: and(
+        eq(recipients.id, recipient.id),
+        eq(recipients.envelopeId, envelope.id),
+        // Handing the contract to someone else gives them a new token, so the old link no longer matches here.
+        eq(recipients.token, token),
+      ),
+    });
 
     if (!lockedRecipient) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
@@ -130,12 +111,6 @@ export async function rejectDocumentWithToken({
     if (lockedRecipient.signingStatus !== SigningStatus.NOT_SIGNED) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
         message: `Recipient ${recipient.id} has already actioned this document`,
-      });
-    }
-
-    if (!documentMeta.allowDocumentRejection) {
-      throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: `Document ${envelope.id} does not allow rejection`,
       });
     }
 

@@ -1,10 +1,4 @@
 import { DocumentDistributionMethod, DocumentStatus } from "../records/enums.ts";
-/**
- * Workaround for E2E tests to not import `msg`.
- */
-import { DocumentSignatureType } from "../utils/teams.ts";
-
-export { DocumentSignatureType };
 
 /**
  * Maximum count returned per status bucket in document stats. The server clamps
@@ -47,23 +41,3 @@ export const DOCUMENT_DISTRIBUTION_METHODS: Record<string, DocumentDistributionM
     description: "None",
   },
 } satisfies Record<DocumentDistributionMethod, DocumentDistributionMethodTypeData>;
-
-type DocumentSignatureTypeData = {
-  label: string;
-  value: DocumentSignatureType;
-};
-
-export const DOCUMENT_SIGNATURE_TYPES = {
-  [DocumentSignatureType.DRAW]: {
-    label: `Draw`,
-    value: DocumentSignatureType.DRAW,
-  },
-  [DocumentSignatureType.TYPE]: {
-    label: `Type`,
-    value: DocumentSignatureType.TYPE,
-  },
-  [DocumentSignatureType.UPLOAD]: {
-    label: `Upload`,
-    value: DocumentSignatureType.UPLOAD,
-  },
-} satisfies Record<DocumentSignatureType, DocumentSignatureTypeData>;

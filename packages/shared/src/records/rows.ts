@@ -1,10 +1,7 @@
 import { z } from "zod";
 
-import { ZEnvelopeExpirationPeriod } from "../constants/envelope-expiration.ts";
-import { ZEnvelopeReminderSettings } from "../constants/envelope-reminder.ts";
 import { ZDefaultRecipientsSchema } from "../types/default-recipients.ts";
 import { ZDocumentAuthOptionsSchema, ZRecipientAuthOptionsSchema } from "../types/document-auth.ts";
-import { ZDocumentEmailSettingsSchema } from "../types/document-email.ts";
 import { ZDocumentFormValuesSchema } from "../types/document-form-values.ts";
 import { ZEnvelopeContentMetaSchema } from "../types/envelope-content-meta.ts";
 import { ZFieldMetaNotOptionalSchema } from "../types/field-meta.ts";
@@ -87,15 +84,7 @@ const TeamGlobalSettingsSchema = z.object({
   documentTimezone: z.string().nullable(),
   documentDateFormat: z.string(),
   delegateDocumentOwnership: z.boolean(),
-  allowDocumentRejection: z.boolean(),
-  typedSignatureEnabled: z.boolean(),
-  uploadSignatureEnabled: z.boolean(),
-  drawSignatureEnabled: z.boolean(),
   defaultRecipients: ZDefaultRecipientsSchema.nullable(),
-  emailReplyTo: z.string().nullable(),
-  emailDocumentSettings: ZDocumentEmailSettingsSchema,
-  envelopeExpirationPeriod: ZEnvelopeExpirationPeriod.nullable(),
-  reminderSettings: ZEnvelopeReminderSettings.nullable(),
 });
 
 export const EnvelopeSchema = z.object({
@@ -139,22 +128,13 @@ export const EnvelopeContentSchema = z.object({
 
 export const DocumentMetaSchema = z.object({
   id: z.string(),
-  subject: z.string().nullable(),
   message: z.string().nullable(),
   timezone: z.string().nullable(),
   dateFormat: z.string().nullable(),
   signingOrder: z.nativeEnum(DocumentSigningOrder),
   allowDictateNextSigner: z.boolean(),
-  typedSignatureEnabled: z.boolean(),
-  uploadSignatureEnabled: z.boolean(),
-  drawSignatureEnabled: z.boolean(),
   language: z.string(),
   distributionMethod: z.nativeEnum(DocumentDistributionMethod),
-  emailSettings: ZDocumentEmailSettingsSchema.nullable(),
-  emailReplyTo: z.string().nullable(),
-  envelopeExpirationPeriod: ZEnvelopeExpirationPeriod.nullable(),
-  reminderSettings: ZEnvelopeReminderSettings.nullable(),
-  allowDocumentRejection: z.boolean(),
 });
 
 export const RecipientSchema = z.object({

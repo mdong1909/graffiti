@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { db } from "@db/client";
-import { recipients, teamGlobalSettings } from "@db/schema/index";
+import { recipients } from "@db/schema/index";
 import { seedPendingDocument } from "@db/seed/documents";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
@@ -83,150 +83,11 @@ test("[ENVELOPE_EXPIRATION]: sending document sets expiresAt on recipients", asy
   expect(dbRecipients.length).toBe(1);
   expect(dbRecipients[0].expiresAt).not.toBeNull();
 
-  // The default expiration period is 3 months. Verify it's roughly correct.
-  const expiresAt = dbRecipients[0].expiresAt!;
-  const now = new Date();
-  const diffMs = expiresAt.getTime() - now.getTime();
-  const diffDays = diffMs / (1000 * 60 * 60 * 24);
+  // Every contract gives 30 days to sign.
+  const daysToSign = (dbRecipients[0].expiresAt!.getTime() - Date.now()) / (1000 * 60 * 60 * 24);
 
-  // 3 months is roughly 89-92 days. Allow a generous range.
-  expect(diffDays).toBeGreaterThan(80);
-  expect(diffDays).toBeLessThan(100);
-});
-
-test("[ENVELOPE_EXPIRATION]: sending document with custom team expiration period", async ({
-  request,
-}) => {
-  const { user, team } = await seedUser();
-
-  // Set the team expiration to 7 days.
-  await db
-    .update(teamGlobalSettings)
-    .set({
-      envelopeExpirationPeriod: { unit: "day", amount: 7 },
-    })
-    .where(eq(teamGlobalSettings.id, team.teamGlobalSettingsId));
-
-  const api = await apiSignInAs(user, team);
-
-  const createPayload: TCreateEnvelopePayload = {
-    type: EnvelopeType.DOCUMENT,
-    title: "[TEST] Custom Expiration Send Test",
-    recipients: [
-      {
-        email: "signer-custom@test.graffiti.test",
-        name: "Signer Custom",
-        role: RecipientRole.SIGNER,
-        fields: [
-          {
-            type: "SIGNATURE",
-            page: 1,
-            positionX: 10,
-            positionY: 10,
-            width: 10,
-            height: 5,
-            fieldMeta: { type: "signature" },
-          },
-        ],
-      },
-    ],
-  };
-
-  const formData = new FormData();
-
-  formData.append("teamId", String(apiTeamId(api)));
-  formData.append("payload", JSON.stringify(createPayload));
-  formData.append("files", new File([examplePdf], "example.pdf", { type: "application/pdf" }));
-
-  const createRes = await api.post("/api/files/envelope/create", {
-    multipart: formData,
-  });
-
-  expect(createRes.ok()).toBeTruthy();
-
-  const { id: envelopeId } = await apiReadUpload<{ id: string }>(createRes, "envelope create");
-
-  const distributeRes = await apiDistributeEnvelopeRaw(api, envelopeId);
-
-  expect(distributeRes.ok, JSON.stringify(distributeRes)).toBeTruthy();
-
-  const dbRecipients = await db.query.recipients.findMany({
-    where: eq(recipients.envelopeId, envelopeId),
-  });
-
-  expect(dbRecipients.length).toBe(1);
-  expect(dbRecipients[0].expiresAt).not.toBeNull();
-
-  // 7 days expiration.
-  const expiresAt = dbRecipients[0].expiresAt!;
-  const now = new Date();
-  const diffMs = expiresAt.getTime() - now.getTime();
-  const diffDays = diffMs / (1000 * 60 * 60 * 24);
-
-  expect(diffDays).toBeGreaterThan(6);
-  expect(diffDays).toBeLessThan(8);
-});
-
-test("[ENVELOPE_EXPIRATION]: sending document with expiration disabled", async ({ request }) => {
-  const { user, team } = await seedUser();
-
-  // Disable expiration for the team.
-  await db
-    .update(teamGlobalSettings)
-    .set({
-      envelopeExpirationPeriod: { disabled: true },
-    })
-    .where(eq(teamGlobalSettings.id, team.teamGlobalSettingsId));
-
-  const api = await apiSignInAs(user, team);
-
-  const createPayload: TCreateEnvelopePayload = {
-    type: EnvelopeType.DOCUMENT,
-    title: "[TEST] Disabled Expiration Send Test",
-    recipients: [
-      {
-        email: "signer-disabled@test.graffiti.test",
-        name: "Signer Disabled",
-        role: RecipientRole.SIGNER,
-        fields: [
-          {
-            type: "SIGNATURE",
-            page: 1,
-            positionX: 10,
-            positionY: 10,
-            width: 10,
-            height: 5,
-            fieldMeta: { type: "signature" },
-          },
-        ],
-      },
-    ],
-  };
-
-  const formData = new FormData();
-
-  formData.append("teamId", String(apiTeamId(api)));
-  formData.append("payload", JSON.stringify(createPayload));
-  formData.append("files", new File([examplePdf], "example.pdf", { type: "application/pdf" }));
-
-  const createRes = await api.post("/api/files/envelope/create", {
-    multipart: formData,
-  });
-
-  expect(createRes.ok()).toBeTruthy();
-
-  const { id: envelopeId } = await apiReadUpload<{ id: string }>(createRes, "envelope create");
-
-  const distributeRes = await apiDistributeEnvelopeRaw(api, envelopeId);
-
-  expect(distributeRes.ok, JSON.stringify(distributeRes)).toBeTruthy();
-
-  const dbRecipients = await db.query.recipients.findMany({
-    where: eq(recipients.envelopeId, envelopeId),
-  });
-
-  expect(dbRecipients.length).toBe(1);
-  expect(dbRecipients[0].expiresAt).toBeNull();
+  expect(daysToSign).toBeGreaterThan(29);
+  expect(daysToSign).toBeLessThanOrEqual(30);
 });
 
 test("[ENVELOPE_EXPIRATION]: resending refreshes expiresAt", async ({ page }) => {

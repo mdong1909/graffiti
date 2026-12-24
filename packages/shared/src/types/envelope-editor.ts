@@ -28,14 +28,9 @@ const ZEnvelopeEditorSettingsSchema = z.object({
    */
   settings: z
     .object({
-      allowConfigureSignatureTypes: z.boolean(),
       allowConfigureDateFormat: z.boolean(),
       allowConfigureTimezone: z.boolean(),
       allowConfigureDistribution: z.boolean(),
-      allowConfigureExpirationPeriod: z.boolean(),
-      allowConfigureReminders: z.boolean(),
-      allowConfigureEmailReplyTo: z.boolean(),
-      allowConfigureDocumentRejection: z.boolean(),
     })
     .nullable(),
 
@@ -98,14 +93,9 @@ export const DEFAULT_EDITOR_CONFIG: EnvelopeEditorConfig = {
     minimizeLeftSidebar: false,
   },
   settings: {
-    allowConfigureSignatureTypes: true,
     allowConfigureDateFormat: true,
     allowConfigureTimezone: true,
     allowConfigureDistribution: true,
-    allowConfigureExpirationPeriod: true,
-    allowConfigureReminders: true,
-    allowConfigureEmailReplyTo: true,
-    allowConfigureDocumentRejection: true,
   },
   actions: {
     allowContents: true,
@@ -131,8 +121,7 @@ export const DEFAULT_EDITOR_CONFIG: EnvelopeEditorConfig = {
 };
 
 /**
- * Once a document is sent the editor only previews it. The reminder schedule is the one setting that can still change,
- * while it is out for signing.
+ * Once a document is sent the editor only previews it.
  */
 export const getEditorConfigForStatus = (
   config: EnvelopeEditorConfig,
@@ -150,7 +139,7 @@ export const getEditorConfigForStatus = (
       allowUploadAndRecipientStep: false,
       allowAddFieldsStep: false,
     },
-    settings: status === DocumentStatus.PENDING ? config.settings : null,
+    settings: null,
     actions: {
       ...config.actions,
       allowContents: false,
@@ -185,20 +174,11 @@ export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
     signingOrder: true,
     distributionMethod: true,
     id: true,
-    subject: true,
     message: true,
     timezone: true,
     dateFormat: true,
-    typedSignatureEnabled: true,
-    uploadSignatureEnabled: true,
-    drawSignatureEnabled: true,
     allowDictateNextSigner: true,
-    allowDocumentRejection: true,
     language: true,
-    emailSettings: true,
-    emailReplyTo: true,
-    envelopeExpirationPeriod: true,
-    reminderSettings: true,
   }),
   recipients: ZRecipientLiteSchema.array(),
   fields: ZFieldSchema.array(),

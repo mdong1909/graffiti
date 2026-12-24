@@ -10,10 +10,6 @@ type EnvelopeSignerRejectDialogProps = {
 export const EnvelopeSignerRejectDialog = (props: EnvelopeSignerRejectDialogProps) => {
   const { envelope, recipient } = useRequiredEnvelopeSigningContext();
 
-  if (!envelope.documentMeta.allowDocumentRejection) {
-    return null;
-  }
-
   return (
     <DocumentSigningRejectDialog envelopeId={envelope.id} token={recipient.token} {...props} />
   );

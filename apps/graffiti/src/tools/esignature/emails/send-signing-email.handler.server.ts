@@ -15,11 +15,10 @@ import {
   SendStatus,
 } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
-import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
+import { isSentByEmail } from "@graffiti/shared/utils/document.ts";
 import { unsafeBuildEnvelopeIdQuery } from "@graffiti/shared/utils/envelope.ts";
 import { isRecipientEmailValidForSending } from "@graffiti/shared/utils/recipients.ts";
-import { renderCustomEmailTemplate } from "@graffiti/shared/utils/render-custom-email-template.ts";
 import { and, eq } from "drizzle-orm";
 import { createElement } from "react";
 
@@ -106,40 +105,26 @@ export const run = async ({
     return;
   }
 
-  const isRecipientSigningRequestEmailEnabled = extractDerivedDocumentEmailSettings(
-    envelope.documentMeta,
-  ).recipientSigningRequest;
-
-  if (!isRecipientSigningRequestEmailEnabled) {
+  if (!isSentByEmail(documentMeta)) {
     return;
   }
 
-  const { settings, replyToEmail, teamId, emailsDisabled } = await getEmailContext({
-    emailType: "RECIPIENT",
-    source: {
-      type: "team",
-      teamId: envelope.teamId,
-    },
-    meta: envelope.documentMeta,
-  });
+  const { settings, teamId, emailsDisabled } = await getEmailContext({ teamId: envelope.teamId });
 
   // Don't send signing invitations if the team has email sending disabled or the owner is disabled (e.g. banned).
   if (envelope.user.banned || emailsDisabled) {
     return;
   }
 
-  const customEmail = envelope?.documentMeta;
-
   const recipientEmailType = RECIPIENT_ROLE_TO_EMAIL_TYPE[recipient.role];
 
-  const { email, name } = recipient;
-  const selfSigner = email === user.email;
+  const selfSigner = recipient.email === user.email;
 
   const recipientActionVerb = RECIPIENT_ROLES_DESCRIPTION[recipient.role].actionVerb.toLowerCase();
 
   const emailSubject = `${team.name} invited you to ${recipientActionVerb} a document`;
 
-  let emailMessage = customEmail?.message ?? "";
+  let emailMessage = documentMeta?.message ?? "";
 
   if (!emailMessage) {
     const inviterName = user.name || "";
@@ -148,12 +133,6 @@ export const run = async ({
       ? `${inviterName} on behalf of "${team.name}" has invited you to ${recipientActionVerb} the document "${envelope.title}".`
       : `${team.name} has invited you to ${recipientActionVerb} the document "${envelope.title}".`;
   }
-
-  const customEmailTemplate = {
-    "signer.name": name,
-    "signer.email": email,
-    "document.name": envelope.title,
-  };
 
   const assetBaseUrl = getAppUrl() || "http://localhost:3000";
   const signDocumentLink = `${getAppUrl()}/sign/${recipient.token}`;
@@ -164,7 +143,7 @@ export const run = async ({
     inviterEmail: team.teamEmail?.email || user.email,
     assetBaseUrl,
     signDocumentLink,
-    customBody: renderCustomEmailTemplate(emailMessage, customEmailTemplate),
+    customBody: emailMessage,
     role: recipient.role,
     selfSigner,
     teamName: team?.name,
@@ -185,11 +164,7 @@ export const run = async ({
           name: recipient.name,
           address: recipient.email,
         },
-        replyTo: replyToEmail,
-        subject: renderCustomEmailTemplate(
-          documentMeta?.subject || emailSubject,
-          customEmailTemplate,
-        ),
+        subject: emailSubject,
         react: template,
         headers: buildEnvelopeEmailHeaders({
           userId,
@@ -212,11 +187,9 @@ export const run = async ({
       .where(and(eq(recipients.id, recipient.id), eq(recipients.token, recipient.token)));
   });
 
-  // Compute the first reminder time based on the envelope's effective settings.
   await updateRecipientNextReminder({
     recipientId: recipient.id,
     recipientToken: recipient.token,
-    envelopeId: envelope.id,
     sentAt,
     lastReminderSentAt: null,
   });

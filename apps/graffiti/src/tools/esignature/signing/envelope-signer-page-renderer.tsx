@@ -457,9 +457,6 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
             field,
             fullName: fullName.current,
             signature: signature.current,
-            typedSignatureEnabled: envelope.documentMeta.typedSignatureEnabled,
-            uploadSignatureEnabled: envelope.documentMeta.uploadSignatureEnabled,
-            drawSignatureEnabled: envelope.documentMeta.drawSignatureEnabled,
           }).then(async (payload) => {
             if (!payload) {
               return;

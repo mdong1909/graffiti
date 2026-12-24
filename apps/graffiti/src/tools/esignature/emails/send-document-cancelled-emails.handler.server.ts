@@ -10,7 +10,7 @@ import {
   SendStatus,
   SigningStatus,
 } from "@graffiti/shared/records/enums.ts";
-import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
+import { isSentByEmail } from "@graffiti/shared/utils/document.ts";
 import { unsafeBuildEnvelopeIdQuery } from "@graffiti/shared/utils/envelope.ts";
 import { isRecipientEmailValidForSending } from "@graffiti/shared/utils/recipients.ts";
 import { createElement } from "react";
@@ -67,14 +67,7 @@ export const run = async ({
     throw new AppError(AppErrorCode.NOT_FOUND, { message: "Envelope not found" });
   }
 
-  const { replyToEmail, teamId, emailsDisabled } = await getEmailContext({
-    emailType: "RECIPIENT",
-    source: {
-      type: "team",
-      teamId: envelope.teamId,
-    },
-    meta: envelope.documentMeta,
-  });
+  const { teamId, emailsDisabled } = await getEmailContext({ teamId: envelope.teamId });
 
   const { documentMeta, user: documentOwner } = envelope;
 
@@ -83,10 +76,7 @@ export const run = async ({
     return;
   }
 
-  // Check if document cancellation emails are enabled
-  const isEmailEnabled = extractDerivedDocumentEmailSettings(documentMeta).documentDeleted;
-
-  if (!isEmailEnabled) {
+  if (!isSentByEmail(documentMeta)) {
     return;
   }
 
@@ -124,7 +114,6 @@ export const run = async ({
             name: recipient.name,
             address: recipient.email,
           },
-          replyTo: replyToEmail,
           subject: `Document "${envelope.title}" Cancelled`,
           react: template,
         });

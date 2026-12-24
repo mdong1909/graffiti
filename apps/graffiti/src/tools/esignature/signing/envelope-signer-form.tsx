@@ -9,7 +9,7 @@ import { useRequiredEnvelopeSigningContext } from "./envelope-signing-provider";
 import classes from "./envelope-signer-form.module.css";
 
 export default function EnvelopeSignerForm() {
-  const { fullName, signature, setFullName, setSignature, envelope, recipientFields, recipient } =
+  const { fullName, signature, setFullName, setSignature, recipientFields, recipient } =
     useRequiredEnvelopeSigningContext();
 
   const hasSignatureField = recipientFields.some((field) => isSignatureFieldType(field.type));
@@ -38,9 +38,6 @@ export default function EnvelopeSignerForm() {
               fullName={fullName}
               value={signature ?? ""}
               onChange={(v) => setSignature(v ?? "")}
-              typedSignatureEnabled={envelope.documentMeta.typedSignatureEnabled}
-              uploadSignatureEnabled={envelope.documentMeta.uploadSignatureEnabled}
-              drawSignatureEnabled={envelope.documentMeta.drawSignatureEnabled}
             />
           </Input.Wrapper>
         )}

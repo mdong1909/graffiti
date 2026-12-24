@@ -10,14 +10,12 @@ import { hasOverlappingFields } from "@graffiti/shared/utils/fields-overlap.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
 import { getRecipientsWithMissingFields } from "@graffiti/shared/utils/recipients.ts";
-import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
-import { HelpTip } from "@graffiti/ui/HelpTip";
 import { SkeletonBlock, SkeletonLine } from "@graffiti/ui/loading/Skeletons";
 import { Notice } from "@graffiti/ui/Notice";
-import { Button, Fieldset, Stack, Tabs, Text, TextInput, Textarea } from "@mantine/core";
-import { InfoIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react";
+import { Button, Fieldset, Stack, Tabs, Text, Textarea } from "@mantine/core";
+import { PaperPlaneTiltIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { clsx } from "clsx";
 import { useMemo, useState } from "react";
@@ -34,7 +32,6 @@ import { formatDocumentPath } from "~/tools/esignature/paths";
 
 import { getDistributeErrorMessage } from "../documents/error-messages";
 import { EnvelopeIdView } from "../documents/views";
-import { DocumentSendEmailMessageHelper } from "./document-send-email-message-helper";
 import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 import { zodFormResolver } from "./zod-form-resolver";
 
@@ -48,8 +45,6 @@ export type EnvelopeDistributeDialogProps = {
 
 const ZEnvelopeDistributeFormSchema = z.object({
   meta: z.object({
-    emailReplyTo: z.preprocess((val) => (val === "" ? undefined : val), zEmail().optional()),
-    subject: z.string(),
     message: z.string(),
     distributionMethod: z
       .nativeEnum(DocumentDistributionMethod)
@@ -76,8 +71,6 @@ export const EnvelopeDistributeDialog = ({
   const form = useForm<TEnvelopeDistributeFormSchema>({
     defaultValues: {
       meta: {
-        emailReplyTo: envelope.documentMeta?.emailReplyTo || undefined,
-        subject: envelope.documentMeta?.subject ?? "",
         message: envelope.documentMeta?.message ?? "",
         distributionMethod:
           envelope.documentMeta?.distributionMethod || DocumentDistributionMethod.EMAIL,
@@ -306,58 +299,14 @@ export const EnvelopeDistributeDialog = ({
                       <Stack gap="md">
                         <Controller
                           control={form.control}
-                          name="meta.emailReplyTo"
-                          render={({ field, fieldState }) => (
-                            <TextInput
-                              label={
-                                <>
-                                  Reply To Email <span className={classes.muted}>(Optional)</span>
-                                </>
-                              }
-                              error={fieldState.error?.message}
-                              {...field}
-                              maxLength={254}
-                            />
-                          )}
-                        />
-
-                        <Controller
-                          control={form.control}
-                          name="meta.subject"
-                          render={({ field, fieldState }) => (
-                            <TextInput
-                              label={
-                                <>
-                                  Subject <span className={classes.muted}>(Optional)</span>
-                                </>
-                              }
-                              error={fieldState.error?.message}
-                              {...field}
-                              maxLength={255}
-                            />
-                          )}
-                        />
-
-                        <Controller
-                          control={form.control}
                           name="meta.message"
                           render={({ field, fieldState }) => (
                             <Textarea
                               label={
                                 <>
                                   Message <span className={classes.muted}>(Optional)</span>
-                                  <HelpTip
-                                    label="About message variables"
-                                    icon={InfoIcon}
-                                    size={16}
-                                  >
-                                    <div className={styles.helper}>
-                                      <DocumentSendEmailMessageHelper />
-                                    </div>
-                                  </HelpTip>
                                 </>
                               }
-                              labelProps={{ className: styles.label }}
                               error={fieldState.error?.message}
                               classNames={{ input: styles.message }}
                               {...field}
@@ -429,12 +378,8 @@ export const EnvelopeDistributeDialog = ({
 };
 
 const EmailFormSkeleton = () => (
-  <Stack gap="md" mt="sm" aria-busy>
-    {[36, 36, 72].map((height, index) => (
-      <Stack key={index} gap="xs">
-        <SkeletonLine width={120} />
-        <SkeletonBlock height={height} />
-      </Stack>
-    ))}
+  <Stack gap="xs" mt="sm" aria-busy>
+    <SkeletonLine width={120} />
+    <SkeletonBlock height={72} />
   </Stack>
 );

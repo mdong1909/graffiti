@@ -166,13 +166,7 @@ export const sendTeamMemberInviteEmail = async ({
     teamName: team.name,
   });
 
-  const { emailsDisabled } = await getEmailContext({
-    emailType: "INTERNAL",
-    source: {
-      type: "team",
-      teamId: team.id,
-    },
-  });
+  const { emailsDisabled } = await getEmailContext({ teamId: team.id });
 
   // Member invites can be sent to anyone, so block them when the team has email sending disabled.
   if (emailsDisabled) {

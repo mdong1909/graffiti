@@ -183,6 +183,13 @@
       "when": 1798087643681,
       "tag": "20261224044723_remove_signing_extras",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798090096717,
+      "tag": "20261224052816_fix_signing_settings",
+      "breakpoints": true
     }
   ]
 }

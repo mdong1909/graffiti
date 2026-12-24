@@ -5,7 +5,7 @@ import type { JobRunIO } from "@graffiti/server/jobs/_internal/job.ts";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { EnvelopeType, SendStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
-import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
+import { isSentByEmail } from "@graffiti/shared/utils/document.ts";
 import { unsafeBuildEnvelopeIdQuery } from "@graffiti/shared/utils/envelope.ts";
 import { isRecipientEmailValidForSending } from "@graffiti/shared/utils/recipients.ts";
 import { and, eq } from "drizzle-orm";
@@ -84,22 +84,11 @@ export const run = async ({
 
   const { user: documentOwner } = envelope;
 
-  const isEmailEnabled = extractDerivedDocumentEmailSettings(
-    envelope.documentMeta,
-  ).recipientSigningRequest;
-
-  if (!isEmailEnabled) {
+  if (!isSentByEmail(envelope.documentMeta)) {
     return;
   }
 
-  const { replyToEmail, emailsDisabled } = await getEmailContext({
-    emailType: "RECIPIENT",
-    source: {
-      type: "team",
-      teamId: envelope.teamId,
-    },
-    meta: envelope.documentMeta,
-  });
+  const { emailsDisabled } = await getEmailContext({ teamId: envelope.teamId });
 
   // Send confirmation email to the recipient who rejected.
   // Skipped when the team has email sending disabled, since this is sent on its behalf.
@@ -121,7 +110,6 @@ export const run = async ({
           name: recipient.name,
           address: recipient.email,
         },
-        replyTo: replyToEmail,
         subject: `Document "${envelope.title}" - Rejection Confirmed`,
         react: recipientTemplate,
       });

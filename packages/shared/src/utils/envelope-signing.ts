@@ -6,7 +6,6 @@ import { validateDropdownField } from "../advanced-fields-validation/validate-dr
 import { validateNumberField } from "../advanced-fields-validation/validate-number.ts";
 import { validateTextField } from "../advanced-fields-validation/validate-text.ts";
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from "../constants/date-formats.ts";
-import { isBase64Image } from "../constants/signatures.ts";
 import { DEFAULT_DOCUMENT_TIME_ZONE } from "../constants/time-zones.ts";
 import { AppError, AppErrorCode } from "../errors/app-error.ts";
 import { FieldType } from "../records/enums.ts";
@@ -26,7 +25,7 @@ import { zEmail } from "./zod.ts";
 export type ExtractFieldInsertionValuesOptions = {
   fieldValue: TSignEnvelopeFieldValue;
   field: Field;
-  documentMeta: Pick<TDocumentMeta, "timezone" | "dateFormat" | "typedSignatureEnabled">;
+  documentMeta: Pick<TDocumentMeta, "timezone" | "dateFormat">;
 };
 
 export const extractFieldInsertionValues = ({
@@ -217,14 +216,6 @@ export const extractFieldInsertionValues = ({
           customText: "",
           inserted: false,
         };
-      }
-
-      const isBase64 = isBase64Image(value);
-
-      if (documentMeta.typedSignatureEnabled === false && !isBase64) {
-        throw new AppError(AppErrorCode.INVALID_BODY, {
-          message: "Typed signatures are not allowed. Please draw your signature",
-        });
       }
 
       return {

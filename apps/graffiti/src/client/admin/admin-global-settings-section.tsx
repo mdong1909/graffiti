@@ -1,20 +1,5 @@
 import type { TeamGlobalSettings } from "@graffiti/shared/records/rows.ts";
-import { ZDocumentEmailSettingsSchema } from "@graffiti/shared/types/document-email.ts";
-import type { TDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
 import { FactGrid } from "@graffiti/ui/FactGrid";
-
-const EMAIL_SETTINGS_LABELS: Record<keyof TDocumentEmailSettings, string> = {
-  recipientSigningRequest: "Recipient signing request",
-  recipientSigned: "Recipient signed",
-  documentPending: "Document pending",
-  documentCompleted: "Document completed",
-  documentDeleted: "Document cancelled",
-  ownerDocumentCompleted: "Owner document completed",
-  ownerRecipientExpired: "Owner recipient expired",
-  ownerDocumentCreated: "Owner document created",
-};
-
-const emailSettingsKeys = ZDocumentEmailSettingsSchema.removeCatch().keyof().options;
 
 type AdminGlobalSettingsSectionProps = {
   settings: TeamGlobalSettings;
@@ -27,10 +12,6 @@ const booleanLabel = (value: boolean) => (value ? "Enabled" : "Disabled");
 const textValue = (value: string | null) => (value && value.trim() !== "" ? value : notSet);
 
 export const AdminGlobalSettingsSection = ({ settings }: AdminGlobalSettingsSectionProps) => {
-  const parsedEmailSettings = ZDocumentEmailSettingsSchema.safeParse(
-    settings.emailDocumentSettings,
-  );
-
   return (
     <FactGrid
       groups={[
@@ -61,37 +42,7 @@ export const AdminGlobalSettingsSection = ({ settings }: AdminGlobalSettingsSect
             label: "Delegate document ownership",
             value: booleanLabel(settings.delegateDocumentOwnership),
           },
-          {
-            label: "Allow document rejection",
-            value: booleanLabel(settings.allowDocumentRejection),
-          },
         ],
-        [
-          {
-            label: "Typed signature",
-            value: booleanLabel(settings.typedSignatureEnabled),
-          },
-          {
-            label: "Upload signature",
-            value: booleanLabel(settings.uploadSignatureEnabled),
-          },
-          {
-            label: "Draw signature",
-            value: booleanLabel(settings.drawSignatureEnabled),
-          },
-        ],
-        [
-          {
-            label: "Email reply-to",
-            value: textValue(settings.emailReplyTo),
-          },
-        ],
-        parsedEmailSettings.success
-          ? emailSettingsKeys.map((key) => ({
-              label: `${EMAIL_SETTINGS_LABELS[key]} email`,
-              value: parsedEmailSettings.data[key] ? "On" : "Off",
-            }))
-          : [],
       ]}
     />
   );

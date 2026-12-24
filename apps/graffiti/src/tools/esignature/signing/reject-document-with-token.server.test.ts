@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import { documentMetas, recipients } from "../../../../db/schema/index";
+import { recipients } from "../../../../db/schema/index";
 import { seedPendingDocument } from "../../../../db/seed/documents";
 import { seedTestEmail, seedUser } from "../../../../db/seed/users";
 import { createTestDb } from "../../../../db/testing/test-db";
@@ -22,19 +22,10 @@ afterAll(async () => {
 });
 
 describe("rejectDocumentWithToken", () => {
-  it("rejects only while the document's settings allow it", async () => {
+  it("rejects a pending document, and only once", async () => {
     const { user: owner, team } = await seedUser();
     const document = await seedPendingDocument(owner, team.id, [seedTestEmail()]);
     const [recipient] = document.recipients;
-
-    const allowRejection = async (allowDocumentRejection: boolean) => {
-      await db
-        .update(documentMetas)
-        .set({
-          allowDocumentRejection,
-        })
-        .where(eq(documentMetas.id, document.documentMetaId));
-    };
 
     const reject = async () =>
       await rejectDocumentWithToken({
@@ -51,15 +42,12 @@ describe("rejectDocumentWithToken", () => {
         where: eq(recipients.id, recipient.id),
       });
 
-    await allowRejection(false);
-    await expect(reject()).rejects.toMatchObject({ code: "INVALID_REQUEST" });
-    expect(await findRecipient()).toEqual(recipient);
-
-    await allowRejection(true);
     await reject();
     expect(await findRecipient()).toMatchObject({
       signingStatus: SigningStatus.REJECTED,
       rejectionReason: "Incorrect payment terms",
     });
+
+    await expect(reject()).rejects.toMatchObject({ code: "INVALID_REQUEST" });
   });
 });

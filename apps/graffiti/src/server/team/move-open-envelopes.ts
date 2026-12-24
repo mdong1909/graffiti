@@ -6,14 +6,7 @@ import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audi
 import { and, asc, eq, inArray, notInArray, sql } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
-import {
-  documentAuditLogs,
-  documentMetas,
-  envelopes,
-  teamMembers,
-  teams,
-  users,
-} from "../../../db/schema/index";
+import { documentAuditLogs, envelopes, teamMembers, teams, users } from "../../../db/schema/index";
 import { isActiveMember } from "./active-member";
 
 type MoveOpenEnvelopesOptions = {
@@ -39,7 +32,6 @@ export const moveOpenEnvelopes = async (
       id: envelopes.id,
       type: envelopes.type,
       userId: envelopes.userId,
-      documentMetaId: envelopes.documentMetaId,
       senderName: users.name,
       senderEmail: users.email,
     })
@@ -70,21 +62,6 @@ export const moveOpenEnvelopes = async (
         openEnvelopes.map(({ id }) => id),
       ),
     );
-
-  // Replies must not go to someone who left. Without an address of its own a document uses the team's.
-  for (const { documentMetaId, senderEmail } of openEnvelopes) {
-    await tx
-      .update(documentMetas)
-      .set({
-        emailReplyTo: null,
-      })
-      .where(
-        and(
-          eq(documentMetas.id, documentMetaId),
-          eq(sql`lower(${documentMetas.emailReplyTo})`, senderEmail.toLowerCase()),
-        ),
-      );
-  }
 
   const movedDocuments = openEnvelopes.filter(({ type }) => type === EnvelopeType.DOCUMENT);
 

@@ -2,7 +2,6 @@ import { sendMail } from "@graffiti/email/mailer";
 import { RecipientExpiredTemplate } from "@graffiti/email/templates/recipient-expired";
 import type { JobRunIO } from "@graffiti/server/jobs/_internal/job.ts";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
-import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
 import { and, eq } from "drizzle-orm";
 import { createElement } from "react";
 
@@ -31,7 +30,6 @@ export const run = async ({
           name: true,
         },
       },
-      documentMeta: true,
       team: {
         columns: {
           name: true,
@@ -56,22 +54,9 @@ export const run = async ({
     throw new Error(`Recipient ${recipientId} not found on envelope ${envelopeId}`);
   }
 
-  const { documentMeta, user: documentOwner } = envelope;
+  const { user: documentOwner } = envelope;
 
-  const isEmailEnabled = extractDerivedDocumentEmailSettings(documentMeta).ownerRecipientExpired;
-
-  if (!isEmailEnabled) {
-    return;
-  }
-
-  const { emailsDisabled } = await getEmailContext({
-    emailType: "RECIPIENT",
-    source: {
-      type: "team",
-      teamId: envelope.teamId,
-    },
-    meta: documentMeta,
-  });
+  const { emailsDisabled } = await getEmailContext({ teamId: envelope.teamId });
 
   // Don't send any emails if the team has email sending disabled.
   if (emailsDisabled) {

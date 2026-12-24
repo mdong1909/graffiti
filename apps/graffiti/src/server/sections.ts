@@ -28,7 +28,7 @@ const MOVED_PAGES: Record<string, string | undefined> = {
   "/settings/general": "/settings/team",
   "/settings/document": "/settings/team#documents",
   "/settings/email": "/settings/team#email",
-  "/settings/reminders": "/settings/team#reminders",
+  "/settings/reminders": "/settings/team",
   "/settings/certificates": "/settings/team#certificates",
   "/settings/members": "/settings/team#members",
 };

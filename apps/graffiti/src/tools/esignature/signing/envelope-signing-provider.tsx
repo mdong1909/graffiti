@@ -1,5 +1,4 @@
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from "@graffiti/shared/constants/date-formats.ts";
-import { isBase64Image } from "@graffiti/shared/constants/signatures.ts";
 import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
 import { FieldType, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { Field, Recipient } from "@graffiti/shared/records/rows.ts";
@@ -227,42 +226,11 @@ export const EnvelopeSigningProvider = ({
     setEnvelopeData(latestEnvelopeData.current);
   };
 
-  // Ensure the user signature doesn't show up if it's not allowed.
-  const [signature, setSignature] = useState(
-    (() => {
-      const sig = initialSignature || "";
-      const isBase64 = isBase64Image(sig);
-
-      if (
-        !sig &&
-        (envelope.documentMeta.uploadSignatureEnabled ||
-          envelope.documentMeta.drawSignatureEnabled) &&
-        envelopeData.recipientSignature?.signatureImageAsBase64
-      ) {
-        return envelopeData.recipientSignature.signatureImageAsBase64;
-      }
-
-      if (
-        !sig &&
-        envelope.documentMeta.typedSignatureEnabled &&
-        envelopeData.recipientSignature?.typedSignature
-      ) {
-        return envelopeData.recipientSignature.typedSignature;
-      }
-
-      if (
-        isBase64 &&
-        (envelope.documentMeta.uploadSignatureEnabled || envelope.documentMeta.drawSignatureEnabled)
-      ) {
-        return sig;
-      }
-
-      if (!isBase64 && envelope.documentMeta.typedSignatureEnabled) {
-        return sig;
-      }
-
-      return null;
-    })(),
+  const [signature, setSignature] = useState<string | null>(
+    initialSignature ||
+      envelopeData.recipientSignature?.signatureImageAsBase64 ||
+      envelopeData.recipientSignature?.typedSignature ||
+      null,
   );
 
   /**

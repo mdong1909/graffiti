@@ -62,11 +62,6 @@
     list-style: disc outside;
   }
 
-  .tooltipPadded {
-    padding: 1rem;
-    color: var(--mantine-color-dimmed);
-  }
-
   .optional {
     color: var(--mantine-color-dimmed);
   }

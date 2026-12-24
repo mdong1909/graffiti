@@ -3,7 +3,7 @@ import { DocumentRecipientSignedEmailTemplate } from "@graffiti/email/templates/
 import type { JobRunIO } from "@graffiti/server/jobs/_internal/job.ts";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
-import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
+import { isSentByEmail } from "@graffiti/shared/utils/document.ts";
 import { unsafeBuildEnvelopeIdQuery } from "@graffiti/shared/utils/envelope.ts";
 import { isRecipientEmailValidForSending } from "@graffiti/shared/utils/recipients.ts";
 import { and, eq, exists } from "drizzle-orm";
@@ -65,11 +65,7 @@ export const run = async ({
     throw new Error("Document has no recipients");
   }
 
-  const isRecipientSignedEmailEnabled = extractDerivedDocumentEmailSettings(
-    envelope.documentMeta,
-  ).recipientSigned;
-
-  if (!isRecipientSignedEmailEnabled) {
+  if (!isSentByEmail(envelope.documentMeta)) {
     return;
   }
 

@@ -116,20 +116,11 @@ export const documentMetas = pgTable("DocumentMeta", {
   id: text()
     .primaryKey()
     .$defaultFn(() => nanoid()),
-  subject: text(),
   message: text(),
   timezone: text().default("Etc/UTC"),
   dateFormat: text().default("yyyy-MM-dd hh:mm a"),
   signingOrder: documentSigningOrderEnum().notNull().default("PARALLEL"),
   allowDictateNextSigner: boolean().notNull().default(false),
-  typedSignatureEnabled: boolean().notNull().default(true),
-  uploadSignatureEnabled: boolean().notNull().default(true),
-  drawSignatureEnabled: boolean().notNull().default(true),
   language: text().notNull().default("en"),
   distributionMethod: documentDistributionMethodEnum().notNull().default("EMAIL"),
-  emailSettings: jsonb().$type<JsonTypes.DocumentEmailSettings>(),
-  emailReplyTo: text(),
-  envelopeExpirationPeriod: jsonb().$type<JsonTypes.EnvelopeExpirationPeriod>(),
-  reminderSettings: jsonb().$type<JsonTypes.EnvelopeReminderSettings>(),
-  allowDocumentRejection: boolean().notNull().default(true),
 });

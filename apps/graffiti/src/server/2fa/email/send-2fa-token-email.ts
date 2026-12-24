@@ -13,7 +13,6 @@ import { createElement } from "react";
 
 import { db } from "../../../../db/client";
 import { documentAuditLogs, envelopes, recipients } from "../../../../db/schema/index";
-import { getEmailContext } from "../../email/get-email-context";
 
 export type Send2FATokenEmailOptions = {
   token: string;
@@ -27,7 +26,6 @@ export const send2FATokenEmail = async ({ token, envelopeId }: Send2FATokenEmail
       recipients: {
         where: eq(recipients.token, token),
       },
-      documentMeta: true,
       team: {
         columns: {
           name: true,
@@ -64,15 +62,6 @@ export const send2FATokenEmail = async ({ token, envelopeId }: Send2FATokenEmail
     email: recipient.email,
   });
 
-  const { replyToEmail } = await getEmailContext({
-    emailType: "RECIPIENT",
-    source: {
-      type: "team",
-      teamId: envelope.teamId,
-    },
-    meta: envelope.documentMeta,
-  });
-
   const subject = "Your two-factor authentication code";
 
   const template = createElement(AccessAuth2FAEmailTemplate, {
@@ -91,7 +80,6 @@ export const send2FATokenEmail = async ({ token, envelopeId }: Send2FATokenEmail
       address: recipient.email,
       name: recipient.name,
     },
-    replyTo: replyToEmail,
     subject,
     react: template,
   });

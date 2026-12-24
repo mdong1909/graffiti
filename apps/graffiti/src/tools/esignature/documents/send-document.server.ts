@@ -20,10 +20,10 @@ import type {
   Recipient,
 } from "@graffiti/shared/records/rows.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
-import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
 import { ZDocumentFormValuesSchema } from "@graffiti/shared/types/document-form-values.ts";
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
+import { isSentByEmail } from "@graffiti/shared/utils/document.ts";
 import { getContentsMissingImages } from "@graffiti/shared/utils/envelope-content.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
 import { assertFieldGroupsValid } from "@graffiti/shared/utils/field-groups.ts";
@@ -396,25 +396,21 @@ export const sendDocument = async ({
         }),
       );
 
-      const expiresAt = resolveExpiresAt(envelope.documentMeta?.envelopeExpirationPeriod ?? null);
-
       // Set expiresAt on each recipient that hasn't already signed/rejected.
       // Exclude CC recipients since they don't sign and shouldn't be subject to expiry.
-      if (expiresAt) {
-        await tx
-          .update(recipients)
-          .set({
-            expiresAt,
-            expirationNotifiedAt: null,
-          })
-          .where(
-            and(
-              eq(recipients.envelopeId, envelope.id),
-              notInArray(recipients.signingStatus, [SigningStatus.SIGNED, SigningStatus.REJECTED]),
-              ne(recipients.role, RecipientRole.CC),
-            ),
-          );
-      }
+      await tx
+        .update(recipients)
+        .set({
+          expiresAt: resolveExpiresAt(),
+          expirationNotifiedAt: null,
+        })
+        .where(
+          and(
+            eq(recipients.envelopeId, envelope.id),
+            notInArray(recipients.signingStatus, [SigningStatus.SIGNED, SigningStatus.REJECTED]),
+            ne(recipients.role, RecipientRole.CC),
+          ),
+        );
 
       await linkRecipientsToAccounts(tx, eq(recipients.envelopeId, envelope.id));
 
@@ -545,33 +541,20 @@ type SigningRequestRecipient = Pick<
 type GetSigningRequestRecipientsOptions<T extends SigningRequestRecipient> = {
   envelope: Pick<Envelope, "signatureLevel"> & {
     recipients: Array<T>;
-    documentMeta: Pick<
-      DocumentMeta,
-      "signingOrder" | "emailSettings" | "distributionMethod"
-    > | null;
+    documentMeta: Pick<DocumentMeta, "signingOrder" | "distributionMethod"> | null;
   };
   sendEmail?: boolean;
 };
 
 /**
  * The recipients `sendDocument` emails a signing request to: those in the active signing step who
- * haven't been sent one. Empty when signing request emails are off.
+ * haven't been sent one. Empty when the document is sent without email.
  */
 const getSigningRequestRecipients = <T extends SigningRequestRecipient>({
   envelope,
   sendEmail,
 }: GetSigningRequestRecipientsOptions<T>) => {
-  const isRecipientSigningRequestEmailEnabled = extractDerivedDocumentEmailSettings(
-    envelope.documentMeta,
-  ).recipientSigningRequest;
-
-  // Only send email if one of the following is true:
-  // - It is explicitly set
-  // - The email is enabled for signing requests AND sendEmail is undefined
-  const shouldSendEmails =
-    sendEmail || (isRecipientSigningRequestEmailEnabled && sendEmail === undefined);
-
-  if (!shouldSendEmails) {
+  if (!(sendEmail ?? isSentByEmail(envelope.documentMeta))) {
     return [];
   }
 

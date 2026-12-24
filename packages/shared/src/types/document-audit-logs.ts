@@ -98,15 +98,7 @@ const ZDocumentAuditLogEmailTypeSchema = z.enum([
   "REMINDER",
 ]);
 
-const ZDocumentMetaDiffTypeSchema = z.enum([
-  "DATE_FORMAT",
-  "MESSAGE",
-  "PASSWORD",
-  "SUBJECT",
-  "TIMEZONE",
-  "EMAIL_REPLY_TO",
-  "EMAIL_SETTINGS",
-]);
+const ZDocumentMetaDiffTypeSchema = z.enum(["DATE_FORMAT", "MESSAGE", "PASSWORD", "TIMEZONE"]);
 
 const ZContentDiffTypeSchema = z.enum(["PROPERTY"]);
 const ZFieldDiffTypeSchema = z.enum(["DIMENSION", "POSITION", "GROUP_ID", "EXTERNAL_ID"]);
@@ -162,10 +154,7 @@ const ZDocumentAuditLogDocumentMetaSchema = z.union([
     type: z.union([
       z.literal(DOCUMENT_META_DIFF_TYPE.DATE_FORMAT),
       z.literal(DOCUMENT_META_DIFF_TYPE.MESSAGE),
-      z.literal(DOCUMENT_META_DIFF_TYPE.SUBJECT),
       z.literal(DOCUMENT_META_DIFF_TYPE.TIMEZONE),
-      z.literal(DOCUMENT_META_DIFF_TYPE.EMAIL_REPLY_TO),
-      z.literal(DOCUMENT_META_DIFF_TYPE.EMAIL_SETTINGS),
     ]),
     from: z.string().nullable(),
     to: z.string().nullable(),

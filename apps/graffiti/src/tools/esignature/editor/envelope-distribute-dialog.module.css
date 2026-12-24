@@ -3,16 +3,6 @@
     min-height: 18rem;
   }
 
-  .label {
-    display: flex;
-    align-items: center;
-  }
-
-  .helper {
-    padding: 1rem;
-    color: var(--mantine-color-dimmed);
-  }
-
   .message {
     height: 4rem;
     margin-top: 0.5rem;

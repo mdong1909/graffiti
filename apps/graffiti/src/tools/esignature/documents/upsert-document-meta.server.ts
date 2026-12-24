@@ -9,7 +9,6 @@ import type {
 import { assertCompatibleDictateNextSigner } from "@graffiti/shared/signature-level/assert-compatible-dictate-next-signer.ts";
 import { assertCompatibleSigningOrder } from "@graffiti/shared/signature-level/assert-compatible-signing-order.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
-import type { TDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
 import {
   createDocumentAuditLogData,
   diffDocumentMetaChanges,
@@ -26,18 +25,12 @@ export type CreateDocumentMetaOptions = {
   userId: number;
   teamId: number;
   id: EnvelopeIdOptions;
-  subject?: string;
   message?: string;
   timezone?: string;
   dateFormat?: string;
-  emailReplyTo?: string | null;
-  emailSettings?: TDocumentEmailSettings;
   signingOrder?: DocumentSigningOrder;
   allowDictateNextSigner?: boolean;
   distributionMethod?: DocumentDistributionMethod;
-  typedSignatureEnabled?: boolean;
-  uploadSignatureEnabled?: boolean;
-  drawSignatureEnabled?: boolean;
   language?: SupportedLanguageCodes;
   requestMetadata: ApiRequestMetadata;
 };
@@ -46,18 +39,12 @@ export const updateDocumentMeta = async ({
   id,
   userId,
   teamId,
-  subject,
   message,
   timezone,
   dateFormat,
   signingOrder,
   allowDictateNextSigner,
-  emailReplyTo,
-  emailSettings,
   distributionMethod,
-  typedSignatureEnabled,
-  uploadSignatureEnabled,
-  drawSignatureEnabled,
   language,
   requestMetadata,
 }: CreateDocumentMetaOptions) => {
@@ -104,18 +91,12 @@ export const updateDocumentMeta = async ({
     await lockDraftEnvelope(tx, envelope.id);
 
     const metaValues = {
-      subject,
       message,
       dateFormat,
       timezone,
       signingOrder,
       allowDictateNextSigner,
-      emailReplyTo,
-      emailSettings,
       distributionMethod,
-      typedSignatureEnabled,
-      uploadSignatureEnabled,
-      drawSignatureEnabled,
       language,
     };
 

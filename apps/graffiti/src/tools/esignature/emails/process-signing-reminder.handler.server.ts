@@ -15,9 +15,7 @@ import {
   DOCUMENT_AUDIT_LOG_TYPE,
   DOCUMENT_EMAIL_TYPE,
 } from "@graffiti/shared/types/document-audit-logs.ts";
-import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
-import { renderCustomEmailTemplate } from "@graffiti/shared/utils/render-custom-email-template.ts";
 import { and, eq, exists, gt, isNull, ne, or, sql } from "drizzle-orm";
 import { createElement } from "react";
 
@@ -124,19 +122,7 @@ export const run = async ({
     return;
   }
 
-  if (!extractDerivedDocumentEmailSettings(envelope.documentMeta).recipientSigningRequest) {
-    io.logger.info(`Envelope ${envelope.id} has email signing requests disabled, skipping`);
-    return;
-  }
-
-  const { replyToEmail, teamId, emailsDisabled } = await getEmailContext({
-    emailType: "RECIPIENT",
-    source: {
-      type: "team",
-      teamId: envelope.teamId,
-    },
-    meta: envelope.documentMeta,
-  });
+  const { teamId, emailsDisabled } = await getEmailContext({ teamId: envelope.teamId });
 
   // Don't send reminders if the owner is disabled (e.g. banned) or the team
   // has email sending disabled.
@@ -149,24 +135,7 @@ export const run = async ({
 
   const recipientActionVerb = RECIPIENT_ROLES_DESCRIPTION[recipient.role].actionVerb.toLowerCase();
 
-  let emailSubject = `Reminder: ${envelope.team.name} invited you to ${recipientActionVerb} a document`;
-
-  const customEmailTemplate = {
-    "signer.name": recipient.name,
-    "signer.email": recipient.email,
-    "document.name": envelope.title,
-  };
-
-  if (envelope.documentMeta.subject) {
-    emailSubject = renderCustomEmailTemplate(
-      `Reminder: ${envelope.documentMeta.subject}`,
-      customEmailTemplate,
-    );
-  }
-
-  const emailMessage = envelope.documentMeta.message
-    ? renderCustomEmailTemplate(envelope.documentMeta.message, customEmailTemplate)
-    : undefined;
+  const emailSubject = `Reminder: ${envelope.team.name} invited you to ${recipientActionVerb} a document`;
 
   const assetBaseUrl = getAppUrl() || "http://localhost:3000";
   const signDocumentLink = `${getAppUrl()}/sign/${recipient.token}`;
@@ -186,7 +155,7 @@ export const run = async ({
     documentName: envelope.title,
     assetBaseUrl,
     signDocumentLink,
-    customBody: emailMessage,
+    customBody: envelope.documentMeta.message || undefined,
     role: recipient.role,
   });
 
@@ -195,7 +164,6 @@ export const run = async ({
       name: recipient.name,
       address: recipient.email,
     },
-    replyTo: replyToEmail,
     subject: emailSubject,
     react: template,
     headers: buildEnvelopeEmailHeaders({
@@ -226,7 +194,6 @@ export const run = async ({
     await updateRecipientNextReminder({
       recipientId: recipient.id,
       recipientToken: recipient.token,
-      envelopeId: envelope.id,
       sentAt: recipient.sentAt,
       lastReminderSentAt: now,
       reminderCount: recipient.reminderCount,

@@ -9,22 +9,12 @@ type HandleSignatureFieldClickOptions = {
   field: TFieldSignature;
   fullName?: string;
   signature: string | null;
-  typedSignatureEnabled?: boolean;
-  uploadSignatureEnabled?: boolean;
-  drawSignatureEnabled?: boolean;
 };
 
 export const handleSignatureFieldClick = async (
   options: HandleSignatureFieldClickOptions,
 ): Promise<Extract<TSignEnvelopeFieldValue, { type: typeof FieldType.SIGNATURE }> | null> => {
-  const {
-    field,
-    fullName,
-    signature,
-    typedSignatureEnabled,
-    uploadSignatureEnabled,
-    drawSignatureEnabled,
-  } = options;
+  const { field, fullName, signature } = options;
 
   if (field.type !== FieldType.SIGNATURE) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
@@ -44,9 +34,6 @@ export const handleSignatureFieldClick = async (
   if (!signatureToInsert) {
     signatureToInsert = await SignFieldSignatureDialog.call({
       fullName,
-      typedSignatureEnabled,
-      uploadSignatureEnabled,
-      drawSignatureEnabled,
     });
   }
 

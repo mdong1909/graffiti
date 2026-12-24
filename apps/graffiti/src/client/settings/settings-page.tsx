@@ -4,7 +4,6 @@ import { AppLink } from "@graffiti/ui/AppLink";
 import { SettingsLayout } from "@graffiti/ui/SettingsLayout";
 import type { SettingsNavItem, SettingsNavLink } from "@graffiti/ui/SettingsLayout";
 import {
-  BellIcon,
   EnvelopeSimpleIcon,
   FileTextIcon,
   IdentificationCardIcon,
@@ -71,7 +70,6 @@ const TEAM_SECTIONS: ReadonlyArray<SettingsNavItem> = [
   { id: "general", label: "General", icon: IdentificationCardIcon },
   { id: "documents", label: "Documents", icon: FileTextIcon },
   { id: "email", label: "Email", icon: EnvelopeSimpleIcon },
-  { id: "reminders", label: "Reminders", icon: BellIcon },
   { id: "certificates", label: "Certificates", icon: SealCheckIcon },
   { id: "members", label: "Members", icon: UsersIcon },
 ];

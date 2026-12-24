@@ -15,27 +15,14 @@ export type UpdateTeamSettingsOptions = TUpdateTeamSettingsRequest & {
  */
 export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSettingsOptions) => {
   const {
-    // Document related settings.
     documentLanguage,
     documentTimezone,
     documentDateFormat,
     includeSenderDetails,
     includeSigningCertificate,
     includeAuditLog,
-    typedSignatureEnabled,
-    uploadSignatureEnabled,
-    drawSignatureEnabled,
     defaultRecipients,
     delegateDocumentOwnership,
-    allowDocumentRejection,
-    envelopeExpirationPeriod,
-    reminderSettings,
-
-    // Email related settings.
-    emailReplyTo,
-    emailDocumentSettings,
-
-    // AI features settings.
   } = data;
 
   if (Object.values(data).length === 0) {
@@ -51,9 +38,6 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
         userId,
         permission: "estate.manage",
       }),
-    with: {
-      teamGlobalSettings: true,
-    },
   });
 
   if (!team) {
@@ -62,42 +46,17 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
     });
   }
 
-  const currentSettings = team.teamGlobalSettings;
-
-  if (
-    (typedSignatureEnabled ?? currentSettings.typedSignatureEnabled) === false &&
-    (uploadSignatureEnabled ?? currentSettings.uploadSignatureEnabled) === false &&
-    (drawSignatureEnabled ?? currentSettings.drawSignatureEnabled) === false
-  ) {
-    throw new AppError(AppErrorCode.INVALID_BODY, {
-      message: "At least one signature type must be enabled",
-    });
-  }
-
   await db
     .update(teamGlobalSettings)
     .set({
-      // Document related settings.
       documentLanguage,
       documentTimezone,
       documentDateFormat,
       includeSenderDetails,
       includeSigningCertificate,
       includeAuditLog,
-      typedSignatureEnabled,
-      uploadSignatureEnabled,
-      drawSignatureEnabled,
       defaultRecipients,
       delegateDocumentOwnership,
-      allowDocumentRejection,
-      envelopeExpirationPeriod,
-      reminderSettings,
-
-      // Email related settings.
-      emailReplyTo,
-      emailDocumentSettings,
-
-      // AI features settings.
     })
     .where(eq(teamGlobalSettings.id, team.teamGlobalSettingsId));
 };

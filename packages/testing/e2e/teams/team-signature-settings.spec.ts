@@ -4,7 +4,7 @@ import { seedUser } from "@db/seed/users";
 import { apiSignin } from "../fixtures/authentication";
 import { expect, test } from "../fixtures/test";
 
-test("[TEAMS]: check that default team signature settings are all enabled", async ({ page }) => {
+test("[TEAMS]: every way of signing is offered", async ({ page }) => {
   const { user, team } = await seedUser();
 
   await apiSignin({
@@ -22,69 +22,4 @@ test("[TEAMS]: check that default team signature settings are all enabled", asyn
   await expect(page.getByRole("tab", { name: "Type" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Upload" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Draw" })).toBeVisible();
-});
-
-test("[TEAMS]: check signature modes can be disabled", async ({ page }) => {
-  const { user, team } = await seedUser();
-
-  await apiSignin({
-    page,
-    email: user.email,
-    redirectPath: "/settings/team",
-  });
-
-  const allTabs = ["Type", "Upload", "Draw"];
-  const tabTest = [["Type", "Upload"], ["Type"], ["Type", "Upload", "Draw"]];
-
-  for (const tabs of tabTest) {
-    await page.goto("/settings/team");
-
-    // Update combobox to have the correct tabs
-    await page.getByTestId("signature-types-trigger").press("ArrowDown");
-
-    await expect(page.getByRole("option", { name: "Type" })).toBeVisible();
-    await expect(page.getByRole("option", { name: "Upload" })).toBeVisible();
-    await expect(page.getByRole("option", { name: "Draw" })).toBeVisible();
-
-    // Clear all selected items.
-    for (const tab of allTabs) {
-      const item = page.getByRole("option", { name: tab });
-
-      const isSelected = (await item.getAttribute("data-checked")) !== null;
-
-      if (isSelected) {
-        await item.click();
-      }
-    }
-
-    // Selected wanted items.
-    for (const tab of tabs) {
-      const item = page.getByRole("option", { name: tab });
-      await item.click();
-    }
-
-    await page.getByRole("button", { name: "Save changes" }).click();
-
-    // Wait for the update to complete
-    await expect(page.getByText("Changes saved")).toBeVisible();
-
-    const document = await seedTeamDocumentWithMeta(team);
-
-    // Go to document and check that the signature tabs are correct.
-    await page.goto(`/sign/${document.recipients[0].token}`);
-    await page.getByTestId("signature-pad-dialog-button").click();
-
-    // Wait for signature dialog to fully load
-    await page.waitForSelector('[role="dialog"]');
-
-    // Check the tab values
-    for (const tab of allTabs) {
-      if (tabs.includes(tab)) {
-        await expect(page.getByRole("tab", { name: tab })).toBeVisible();
-      } else {
-        // await expect(page.getByRole('tab', { name: tab })).not.toBeVisible();
-        await expect(page.getByRole("tab", { name: tab })).toHaveCount(0);
-      }
-    }
-  }
 });

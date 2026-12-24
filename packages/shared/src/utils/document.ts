@@ -2,7 +2,6 @@ import { DEFAULT_DOCUMENT_TIME_ZONE } from "../constants/time-zones.ts";
 import { DocumentDistributionMethod, DocumentStatus } from "../records/enums.ts";
 import type { DocumentMeta, Envelope, TeamGlobalSettings } from "../records/rows.ts";
 import { resolveSigningOrder } from "../signature-level/resolve-signing-order.ts";
-import { DEFAULT_DOCUMENT_EMAIL_SETTINGS } from "../types/document-email.ts";
 
 export const isDocumentCompleted = (document: Pick<Envelope, "status"> | DocumentStatus) => {
   const status = typeof document === "string" ? document : document.status;
@@ -13,6 +12,10 @@ export const isDocumentCompleted = (document: Pick<Envelope, "status"> | Documen
     status === DocumentStatus.CANCELLED
   );
 };
+
+/** Whether recipients are emailed, rather than given their links by the sender. */
+export const isSentByEmail = (documentMeta?: Pick<DocumentMeta, "distributionMethod"> | null) =>
+  documentMeta?.distributionMethod !== DocumentDistributionMethod.NONE;
 
 /**
  * Extracts the derived document meta which should be used when creating a document
@@ -42,30 +45,9 @@ export const extractDerivedDocumentMeta = (
     timezone: meta.timezone || settings.documentTimezone || DEFAULT_DOCUMENT_TIME_ZONE,
     dateFormat: meta.dateFormat || settings.documentDateFormat,
     message: meta.message || null,
-    subject: meta.subject || null,
 
     signingOrder: resolveSigningOrder({ signatureLevel, requested: meta.signingOrder }),
     allowDictateNextSigner: meta.allowDictateNextSigner ?? false,
     distributionMethod: meta.distributionMethod || DocumentDistributionMethod.EMAIL, // Todo: Make this a setting.
-
-    // Signature settings.
-    typedSignatureEnabled: meta.typedSignatureEnabled ?? settings.typedSignatureEnabled,
-    uploadSignatureEnabled: meta.uploadSignatureEnabled ?? settings.uploadSignatureEnabled,
-    drawSignatureEnabled: meta.drawSignatureEnabled ?? settings.drawSignatureEnabled,
-
-    // Email settings.
-    emailReplyTo: meta.emailReplyTo ?? settings.emailReplyTo,
-    emailSettings:
-      meta.emailSettings || settings.emailDocumentSettings || DEFAULT_DOCUMENT_EMAIL_SETTINGS,
-
-    // Envelope expiration.
-    envelopeExpirationPeriod:
-      meta.envelopeExpirationPeriod ?? settings.envelopeExpirationPeriod ?? null,
-
-    // Reminder settings.
-    reminderSettings: meta.reminderSettings ?? settings.reminderSettings ?? null,
-
-    // Rejection settings.
-    allowDocumentRejection: meta.allowDocumentRejection ?? settings.allowDocumentRejection,
   } satisfies Omit<DocumentMeta, "id">;
 };

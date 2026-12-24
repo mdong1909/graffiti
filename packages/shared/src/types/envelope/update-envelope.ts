@@ -27,14 +27,11 @@ export type TUpdateEnvelopeRequest = z.infer<typeof ZUpdateEnvelopeRequestSchema
  * The email settings a sender may change while sending an envelope.
  */
 export const ZDistributeEnvelopeMetaSchema = ZDocumentMetaCreateSchema.pick({
-  subject: true,
   message: true,
   timezone: true,
   dateFormat: true,
   distributionMethod: true,
   language: true,
-  emailReplyTo: true,
-  emailSettings: true,
 });
 
 export type TDistributeEnvelopeMeta = z.input<typeof ZDistributeEnvelopeMetaSchema>;

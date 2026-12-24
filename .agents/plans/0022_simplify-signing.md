@@ -1,7 +1,7 @@
 ---
 date: 2026-12-24
 title: Cut signing down to what the estate needs
-status: approved, steps 1 and 2 done
+status: approved, steps 1 to 3 done
 ---
 
 ## Goal
@@ -26,7 +26,7 @@ Don't reopen these without the owner.
 
 **Becomes fixed, with no setting**
 
-- Reminders and expiry each follow one schedule.
+- Reminders and expiry each follow one schedule: the first reminder after 3 days, then one every 7 days, and links expire after 30 days.
 - Refusing is always allowed, and every way of signing is always offered.
 - Every email is always sent, except on a contract sent without email.
 

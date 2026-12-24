@@ -2,7 +2,7 @@ import { sendMail } from "@graffiti/email/mailer";
 import { DocumentSuperDeleteEmailTemplate } from "@graffiti/email/templates/document-super-delete";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
 import type { DocumentMeta, Envelope, User } from "@graffiti/shared/records/rows.ts";
-import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
+import { isSentByEmail } from "@graffiti/shared/utils/document.ts";
 import { createElement } from "react";
 
 type SendDeleteEmailOptions = {
@@ -14,11 +14,7 @@ type SendDeleteEmailOptions = {
 };
 
 export const sendDeleteEmail = async ({ envelope, reason }: SendDeleteEmailOptions) => {
-  const isDocumentDeletedEmailEnabled = extractDerivedDocumentEmailSettings(
-    envelope.documentMeta,
-  ).documentDeleted;
-
-  if (!isDocumentDeletedEmailEnabled) {
+  if (!isSentByEmail(envelope.documentMeta)) {
     return;
   }
 

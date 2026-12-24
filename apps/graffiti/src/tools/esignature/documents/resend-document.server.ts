@@ -17,12 +17,10 @@ import {
   SigningStatus,
 } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
-import { extractDerivedDocumentEmailSettings } from "@graffiti/shared/types/document-email.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
-import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
+import { isDocumentCompleted, isSentByEmail } from "@graffiti/shared/utils/document.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
 import { isRecipientEmailValidForSending } from "@graffiti/shared/utils/recipients.ts";
-import { renderCustomEmailTemplate } from "@graffiti/shared/utils/render-custom-email-template.ts";
 import { and, eq, inArray } from "drizzle-orm";
 import { createElement } from "react";
 
@@ -117,7 +115,7 @@ export const resendDocument = async ({
     throw new Error("Can not send completed document");
   }
 
-  const expiresAt = resolveExpiresAt(envelope.documentMeta?.envelopeExpirationPeriod ?? null);
+  const expiresAt = resolveExpiresAt();
 
   const recipientsToRemind = envelope.recipients.filter(
     (recipient) =>
@@ -126,25 +124,14 @@ export const resendDocument = async ({
       recipient.role !== RecipientRole.CC,
   );
 
-  const isRecipientSigningRequestEmailEnabled = extractDerivedDocumentEmailSettings(
-    envelope.documentMeta,
-  ).recipientSigningRequest;
-
-  const emailContext = isRecipientSigningRequestEmailEnabled
-    ? await getEmailContext({
-        emailType: "RECIPIENT",
-        source: {
-          type: "team",
-          teamId: envelope.teamId,
-        },
-        meta: envelope.documentMeta,
-      })
+  const emailContext = isSentByEmail(envelope.documentMeta)
+    ? await getEmailContext({ teamId: envelope.teamId })
     : null;
 
-  // Don't resend any emails if signing request emails are off or the team has email sending disabled.
+  // Don't resend any emails if the document is sent without email or the team has email sending disabled.
   const shouldSendEmails = emailContext !== null && !user.banned && !emailContext.emailsDisabled;
 
-  if (expiresAt && recipientsToRemind.length > 0) {
+  if (recipientsToRemind.length > 0) {
     await db
       .update(recipientsTable)
       .set({
@@ -168,7 +155,6 @@ export const resendDocument = async ({
       updateRecipientNextReminder({
         recipientId: recipient.id,
         recipientToken: recipient.token,
-        envelopeId: envelope.id,
         sentAt: resentAt,
         lastReminderSentAt: null,
         resetReminderCount: true,
@@ -180,7 +166,7 @@ export const resendDocument = async ({
     return envelope;
   }
 
-  const { settings, replyToEmail } = emailContext;
+  const { settings } = emailContext;
 
   await recordTeamUsage({
     teamId: envelope.teamId,
@@ -218,12 +204,6 @@ export const resendDocument = async ({
           : `${envelope.team.name} has invited you to ${recipientActionVerb} the document "${envelope.title}".`;
       }
 
-      const customEmailTemplate = {
-        "signer.name": name,
-        "signer.email": email,
-        "document.name": envelope.title,
-      };
-
       const assetBaseUrl = getAppUrl() || "http://localhost:3000";
       const signDocumentLink = `${getAppUrl()}/sign/${recipient.token}`;
 
@@ -233,7 +213,7 @@ export const resendDocument = async ({
         inviterEmail: envelope.team?.teamEmail?.email || user.email,
         assetBaseUrl,
         signDocumentLink,
-        customBody: renderCustomEmailTemplate(emailMessage, customEmailTemplate),
+        customBody: emailMessage,
         role: recipient.role,
         selfSigner,
         teamName: envelope.team?.name,
@@ -247,13 +227,7 @@ export const resendDocument = async ({
           address: email,
           name,
         },
-        replyTo: replyToEmail,
-        subject: envelope.documentMeta.subject
-          ? renderCustomEmailTemplate(
-              `Reminder: ${envelope.documentMeta.subject}`,
-              customEmailTemplate,
-            )
-          : emailSubject,
+        subject: emailSubject,
         react: template,
         headers: buildEnvelopeEmailHeaders({
           userId: envelope.userId,

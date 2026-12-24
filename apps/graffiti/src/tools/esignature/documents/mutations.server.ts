@@ -295,14 +295,11 @@ export const envelopeMutations = {
             type: "envelopeId",
             id: envelopeId,
           },
-          subject: meta.subject,
           message: meta.message,
           dateFormat: meta.dateFormat,
           timezone: meta.timezone,
           distributionMethod: meta.distributionMethod,
-          emailSettings: meta.emailSettings ?? undefined,
           language: meta.language,
-          emailReplyTo: meta.emailReplyTo,
           requestMetadata: ctx.metadata,
         });
       }

@@ -450,7 +450,6 @@ export const EnvelopeEditorProvider = ({
         documentMeta: {
           ...prev.documentMeta,
           ...meta,
-          emailSettings: meta?.emailSettings || null,
         },
       }));
 

@@ -120,7 +120,7 @@ export const replaceSigner = async ({
     const newRecipient = await handOverRecipient(tx, {
       recipient,
       person: newPerson,
-      expiresAt: resolveExpiresAt(envelope.documentMeta.envelopeExpirationPeriod),
+      expiresAt: resolveExpiresAt(),
     });
 
     const newSigner = await findSigner(tx, {

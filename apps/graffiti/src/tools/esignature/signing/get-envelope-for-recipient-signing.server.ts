@@ -55,11 +55,7 @@ const ZEnvelopeForSigningResponse = z.object({
       distributionMethod: true,
       timezone: true,
       dateFormat: true,
-      typedSignatureEnabled: true,
-      uploadSignatureEnabled: true,
-      drawSignatureEnabled: true,
       allowDictateNextSigner: true,
-      allowDocumentRejection: true,
       language: true,
     }),
     recipients: ZRecipientLiteSchema.pick({

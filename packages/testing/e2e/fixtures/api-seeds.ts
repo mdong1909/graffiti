@@ -643,7 +643,7 @@ export const apiSeedDraftDocument = async (
 };
 
 export type ApiSeedPendingDocumentOptions = ApiSeedDocumentOptions & {
-  /** Distribution meta (subject, message, etc.). */
+  /** Distribution meta (message, etc.). */
   distributeMeta?: TDistributeEnvelopeMeta;
 };
 

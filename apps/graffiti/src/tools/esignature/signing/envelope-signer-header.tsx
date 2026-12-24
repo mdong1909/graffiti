@@ -87,14 +87,12 @@ const MobileDropdownMenu = () => {
             Download PDF
           </Menu.Item>
 
-          {envelope.documentMeta.allowDocumentRejection && (
-            <Menu.Item
-              leftSection={<ProhibitIcon size={14} />}
-              onClick={() => setOpenDialog("reject")}
-            >
-              Reject
-            </Menu.Item>
-          )}
+          <Menu.Item
+            leftSection={<ProhibitIcon size={14} />}
+            onClick={() => setOpenDialog("reject")}
+          >
+            Reject
+          </Menu.Item>
         </Menu.Dropdown>
       </Menu>
 

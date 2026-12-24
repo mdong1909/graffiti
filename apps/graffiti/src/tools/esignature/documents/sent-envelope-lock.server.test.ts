@@ -166,12 +166,11 @@ const WRITES: Array<Write> = [
     }),
   },
   {
-    name: "changing the message and a reminder together",
+    name: "changing the message",
     mutation: "envelope.update",
     input: () => ({
       meta: {
         message: "Please sign today",
-        reminderSettings: null,
       },
     }),
   },
@@ -239,32 +238,6 @@ describe("a sent document", () => {
     ).rejects.toMatchObject({ code: "ENVELOPE_LOCKED" });
 
     expect(await readContract(document.envelopeId)).toEqual(before);
-  });
-
-  it("can still change its reminders", async () => {
-    const document = await seedSentDocument();
-    const reminderSettings = {
-      sendAfter: { unit: "day", amount: 2 },
-      repeatEvery: { unit: "day", amount: 3 },
-    };
-
-    const result = await callFateAs(document.agent.id, {
-      kind: "mutation",
-      name: "envelope.update",
-      input: {
-        teamId: document.team.id,
-        envelopeId: document.envelopeId,
-        meta: {
-          reminderSettings,
-        },
-      },
-      select: ["id"],
-    });
-
-    expect(result).toMatchObject({ ok: true });
-    expect((await readContract(document.envelopeId))?.documentMeta).toMatchObject({
-      reminderSettings,
-    });
   });
 });
 

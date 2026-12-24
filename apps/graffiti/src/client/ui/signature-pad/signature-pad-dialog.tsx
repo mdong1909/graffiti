@@ -18,9 +18,6 @@ export type SignaturePadDialogProps = Omit<HTMLAttributes<HTMLCanvasElement>, "o
   onChange: (_value: string) => void;
   dialogConfirmText?: string;
   disableAnimation?: boolean;
-  typedSignatureEnabled?: boolean;
-  uploadSignatureEnabled?: boolean;
-  drawSignatureEnabled?: boolean;
   /** Opens the dialog, in place of the signature drawn as a button. */
   renderTrigger?: (open: () => void) => ReactNode;
 };
@@ -32,9 +29,6 @@ export const SignaturePadDialog = ({
   onChange,
   disabled = false,
   disableAnimation = false,
-  typedSignatureEnabled,
-  uploadSignatureEnabled,
-  drawSignatureEnabled,
   dialogConfirmText,
   renderTrigger,
 }: SignaturePadDialogProps) => {
@@ -81,10 +75,7 @@ export const SignaturePadDialog = ({
           value={value}
           className={className}
           disabled={disabled}
-          onChange={({ value }) => setSignature(value)}
-          typedSignatureEnabled={typedSignatureEnabled}
-          uploadSignatureEnabled={uploadSignatureEnabled}
-          drawSignatureEnabled={drawSignatureEnabled}
+          onChange={setSignature}
         />
       </FormSection>
     </Dialog>
