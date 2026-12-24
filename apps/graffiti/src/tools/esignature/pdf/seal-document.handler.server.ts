@@ -13,7 +13,7 @@ import {
   RecipientRole,
   SigningStatus,
 } from "@graffiti/shared/records/enums.ts";
-import type { EnvelopeContent, Field } from "@graffiti/shared/records/rows.ts";
+import type { Field } from "@graffiti/shared/records/rows.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
@@ -36,7 +36,6 @@ import {
 import { createDocumentData } from "../../../server/document-data/create-document-data";
 import { getTeamSettings } from "../../../server/team/get-team-settings";
 import { putFileServerSide } from "../../../server/upload/put-file";
-import { loadContentImages } from "../editor/load-content-images.server";
 import { finalizeTspEnvelopeCompletion } from "../signing/csc/finalize-tsp-completion.server";
 import { addSignedFiles } from "./add-signed-files.server";
 import type { SealedFile } from "./add-signed-files.server";
@@ -281,7 +280,6 @@ const loadSealEnvelope = async (envelopeId: string) => {
               signature: true,
             },
           },
-          contents: true,
         },
       },
     },
@@ -304,7 +302,7 @@ type RenderEnvelopeItemOptions = {
 };
 
 /**
- * Adds the certificate, audit log, fields, contents and rejection stamp, and stores the unsigned
+ * Adds the certificate, audit log, fields and rejection stamp, and stores the unsigned
  * result under a temporary key.
  */
 const renderEnvelopeItem = async ({
@@ -376,10 +374,6 @@ const renderEnvelopeItem = async ({
 
   const { bytes: unsignedBytes, contentPageCount } = await decorateEnvelopeItemPdf({
     envelopeItemFields: originalEnvelopeItem.field,
-    // Contents are inserted into the PDF when the envelope is sent, so the current bytes already
-    // carry them and must not be drawn again. Only a reseal starts over from the `initialData` and
-    // has to reinsert them.
-    envelopeItemContents: isResealing ? originalEnvelopeItem.contents : [],
     isRejected,
     rejectionReason,
     pdfData,
@@ -468,7 +462,6 @@ const storeSealedEnvelopeItem = async ({
 
 type DecorateEnvelopeItemPdfOptions = {
   envelopeItemFields: Array<Field>;
-  envelopeItemContents: Array<EnvelopeContent>;
   isRejected: boolean;
   rejectionReason: string;
   pdfData: Uint8Array;
@@ -481,7 +474,6 @@ type DecorateEnvelopeItemPdfOptions = {
  */
 const decorateEnvelopeItemPdf = async ({
   envelopeItemFields,
-  envelopeItemContents,
   isRejected,
   rejectionReason,
   pdfData,
@@ -512,16 +504,12 @@ const decorateEnvelopeItemPdf = async ({
     );
   }
 
-  const images = await loadContentImages(envelopeItemContents);
-
   await insertPageOverlays({
     pdfDoc,
     fields: envelopeItemFields,
-    contents: envelopeItemContents,
-    images,
   });
 
-  // Stamped after the fields and contents so opaque contents cannot hide it.
+  // Stamped after the fields so they cannot hide it.
   if (isRejected) {
     await addRejectionStampToPdf(pdfDoc, rejectionReason, { pageCount: documentPageCount });
   }

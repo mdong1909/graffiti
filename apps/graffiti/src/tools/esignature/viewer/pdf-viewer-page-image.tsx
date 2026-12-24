@@ -8,25 +8,14 @@ import classes from "./pdf-viewer.module.css";
 type PdfViewerPageImageProps = {
   imageLoadingState: ImageLoadingState;
 
-  /**
-   * Whether the page and everything drawn on it are ready to be shown.
-   */
-  isPageReady: boolean;
-
   imageProps: React.ImgHTMLAttributes<HTMLImageElement> & { alt: ""; "data-page-number": number };
 };
 
-export const PdfViewerPageImage = ({
-  imageLoadingState,
-  isPageReady,
-  imageProps,
-}: PdfViewerPageImageProps) => {
-  const isLoading = !isPageReady && imageLoadingState !== "error";
-
+export const PdfViewerPageImage = ({ imageLoadingState, imageProps }: PdfViewerPageImageProps) => {
   return (
     <>
       {/* Loading State */}
-      {isLoading && (
+      {imageLoadingState === "loading" && (
         <div className={classes.pageOverlay} data-testid="page-loader">
           <SkeletonBlock height="100%" />
         </div>
@@ -45,7 +34,7 @@ export const PdfViewerPageImage = ({
           className={clsx(
             imageProps.className,
             classes.pageImage,
-            !isPageReady && classes.pageImageHidden,
+            imageLoadingState !== "loaded" && classes.pageImageHidden,
           )}
           draggable={false}
           alt=""

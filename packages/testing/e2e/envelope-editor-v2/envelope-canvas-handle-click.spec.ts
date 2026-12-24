@@ -1,18 +1,16 @@
 import type Konva from "konva";
 
 import {
-  getCanvasBox,
-  getPageCanvas,
-  interactWithCanvasPastActionBar,
-  placeContentOnPdf,
-  selectEditorTab,
-} from "../fixtures/contents";
-import {
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
   openDocumentEnvelopeEditor,
 } from "../fixtures/envelope-editor";
 import { getKonvaTransformerNodeCountForPage } from "../fixtures/konva";
+import {
+  getCanvasBox,
+  getPageCanvas,
+  interactWithCanvasPastActionBar,
+} from "../fixtures/page-canvas";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 
@@ -69,24 +67,6 @@ const expectEmptyClickDeselects = async (page: Page) => {
 
   await expect.poll(async () => await getKonvaTransformerNodeCountForPage(page, 1)).toBe(0);
 };
-
-test("clicking a content resize handle without dragging keeps the content selected", async ({
-  page,
-}) => {
-  await openDocumentEnvelopeEditor(page);
-  await clickEnvelopeEditorStep(page, "addFields");
-  await expect(getPageCanvas(page)).toBeVisible();
-  await selectEditorTab(page, "Contents");
-
-  // A newly placed content is selected.
-  await placeContentOnPdf(page, "Text", { x: 160, y: 160 });
-  await expect.poll(async () => await getKonvaTransformerNodeCountForPage(page, 1)).toBe(1);
-
-  await clickResizeHandle(page);
-  await expectSelectionKept(page);
-
-  await expectEmptyClickDeselects(page);
-});
 
 test("clicking a field resize handle without dragging keeps the field selected", async ({
   page,

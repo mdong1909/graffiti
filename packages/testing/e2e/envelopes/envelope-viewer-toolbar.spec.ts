@@ -6,7 +6,7 @@ import { assertFound } from "@db/seed/utils";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
-import { getPageCanvas } from "../fixtures/contents";
+import { getPageCanvas } from "../fixtures/page-canvas";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 

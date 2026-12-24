@@ -1,23 +1,13 @@
+import type { FieldRenderMode } from "@graffiti/shared/field-renderer/field-renderer.ts";
 import type { TRecipientColor } from "@graffiti/shared/recipient-colors.ts";
 import { getRecipientColor } from "@graffiti/shared/recipient-colors.ts";
-import type { EnvelopeContent, Field, Recipient } from "@graffiti/shared/records/rows.ts";
+import type { Field, Recipient } from "@graffiti/shared/records/rows.ts";
 import type { DocumentDataVersion } from "@graffiti/shared/types/document.ts";
 import type { TEnvelope } from "@graffiti/shared/types/envelope.ts";
 import { getDocumentDataUrl } from "@graffiti/shared/utils/envelope-download.ts";
-import { areContentsImprinted } from "@graffiti/shared/utils/envelope.ts";
 import type React from "react";
-import { createContext, useContext, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useMemo, useState } from "react";
 import { clamp } from "remeda";
-
-type EnvelopeRenderContent = Pick<
-  EnvelopeContent,
-  "id" | "envelopeItemId" | "contentMeta" | "dataContentId"
->;
-
-import { useContentImages } from "@graffiti/client/hooks/use-content-images.ts";
-import type { ContentImages } from "@graffiti/client/hooks/use-content-images.ts";
-import type { FieldRenderMode } from "@graffiti/shared/field-renderer/field-renderer.ts";
-import type { EnvelopePageItemsVisibility } from "@graffiti/shared/types/envelope-page-items-visibility.ts";
 
 export const ENVELOPE_VIEWER_MIN_ZOOM = 0.5;
 export const ENVELOPE_VIEWER_MAX_ZOOM = 2;
@@ -29,11 +19,8 @@ type EnvelopeViewerControls = {
   zoomIn: () => void;
   zoomOut: () => void;
 
-  fieldsVisibility: EnvelopePageItemsVisibility;
-  setFieldsVisibility: (visibility: EnvelopePageItemsVisibility) => void;
-
-  contentsVisibility: EnvelopePageItemsVisibility;
-  setContentsVisibility: (visibility: EnvelopePageItemsVisibility) => void;
+  areFieldsVisible: boolean;
+  setAreFieldsVisible: (areFieldsVisible: boolean) => void;
 };
 
 /**
@@ -55,29 +42,9 @@ export type PageRenderData = {
   pageWidth: number;
   pageHeight: number;
   imageLoadingState: ImageLoadingState;
-
-  /**
-   * The page holds back its bitmap until the renderer reports ready, so a
-   * renderer which loads its own assets (e.g. content images) is never shown
-   * half drawn.
-   */
-  onReadyChange?: (isReady: boolean) => void;
 };
 
 export type ImageLoadingState = "loading" | "loaded" | "error";
-
-export type PageSize = {
-  width: number;
-  height: number;
-};
-
-/**
- * Sizes are unscaled.
- */
-type PageSizeRegistry = {
-  register: (envelopeItemId: string, pageNumber: number, size: PageSize) => void;
-  get: (envelopeItemId: string, pageNumber: number) => PageSize | null;
-};
 
 type EnvelopeRenderOverrideSettings = {
   mode?: FieldRenderMode;
@@ -107,12 +74,6 @@ type EnvelopeRenderProviderValue = {
   currentEnvelopeItem: EnvelopeRenderItem | null;
   setCurrentEnvelopeItem: (envelopeItemId: string) => void;
   fields: Array<Field>;
-  contents: Array<EnvelopeRenderContent>;
-
-  contentImages: ContentImages;
-
-  pageSizes: PageSizeRegistry;
-
   signatures: Array<EnvelopeRenderFieldSignature>;
   recipients: Array<Pick<Recipient, "id" | "name" | "email" | "signingStatus">>;
   getRecipientColorKey: (recipientId: number) => TRecipientColor;
@@ -154,8 +115,6 @@ interface EnvelopeRenderProviderProps {
    * Only pass if the CustomRenderer you are passing in wants fields.
    */
   fields?: Array<Field>;
-
-  contents?: Array<EnvelopeRenderContent>;
 
   /**
    * Optional inserted signature data for signature fields.
@@ -207,7 +166,6 @@ export const EnvelopeRenderProvider = ({
   envelope,
   envelopeItems: envelopeItemsFromProps,
   fields,
-  contents,
   signatures,
   token,
   recipients = [],
@@ -217,9 +175,7 @@ export const EnvelopeRenderProvider = ({
   const [renderError, setRenderError] = useState<boolean>(false);
 
   const [zoom, setZoomInternal] = useState<number>(1);
-  const [fieldsVisibility, setFieldsVisibility] = useState<EnvelopePageItemsVisibility>("visible");
-  const [contentsVisibility, setContentsVisibility] =
-    useState<EnvelopePageItemsVisibility>("visible");
+  const [areFieldsVisible, setAreFieldsVisible] = useState(true);
 
   const setZoom = (value: number) => {
     setZoomInternal(clamp(value, { min: ENVELOPE_VIEWER_MIN_ZOOM, max: ENVELOPE_VIEWER_MAX_ZOOM }));
@@ -238,10 +194,8 @@ export const EnvelopeRenderProvider = ({
     setZoom,
     zoomIn,
     zoomOut,
-    fieldsVisibility,
-    setFieldsVisibility,
-    contentsVisibility,
-    setContentsVisibility,
+    areFieldsVisible,
+    setAreFieldsVisible,
   };
 
   const envelopeItems = useMemo(
@@ -283,28 +237,6 @@ export const EnvelopeRenderProvider = ({
     setCurrentItemId(envelopeItems[0].id);
   }
 
-  const isContentsImprinted = version === "current" && areContentsImprinted(envelope.status);
-
-  const contentImages = useContentImages({
-    envelopeId: envelope.id,
-    envelopeItemId: currentItem?.id ?? null,
-    contents: isContentsImprinted ? [] : (contents ?? []),
-    token,
-  });
-
-  // Sizes do not drive rendering, so a ref avoids re-rendering the tree as
-  // pages register themselves.
-  const pageSizesRef = useRef(new Map<string, PageSize>());
-
-  const pageSizes: PageSizeRegistry = {
-    register: (envelopeItemId, pageNumber, size) => {
-      pageSizesRef.current.set(`${envelopeItemId}:${pageNumber}`, size);
-    },
-    get: (envelopeItemId, pageNumber) => {
-      return pageSizesRef.current.get(`${envelopeItemId}:${pageNumber}`) ?? null;
-    },
-  };
-
   const recipientIds = recipients.map((recipient) => recipient.id).sort((a, b) => a - b);
 
   const getRecipientColorKey = (recipientId: number) =>
@@ -320,9 +252,6 @@ export const EnvelopeRenderProvider = ({
         currentEnvelopeItem: currentItem,
         setCurrentEnvelopeItem,
         fields: fields ?? [],
-        contents: contents ?? [],
-        contentImages,
-        pageSizes,
         signatures: signatures ?? [],
         recipients,
         getRecipientColorKey,

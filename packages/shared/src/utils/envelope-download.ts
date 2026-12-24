@@ -64,24 +64,3 @@ export const getDocumentDataUrl = (options: DocumentDataUrlOptions) => {
 
   return formatPath(`/api/files/${partialUrl}`);
 };
-
-export type DataContentImageUrlOptions = {
-  envelopeId: string;
-  dataContentId: string;
-  token: string | undefined;
-};
-
-/**
- * A data content is immutable: replacing an image creates a new one, with its own `dataContentId`.
- */
-export const getDataContentImageUrl = (options: DataContentImageUrlOptions) => {
-  const { envelopeId, dataContentId, token } = options;
-
-  const partialUrl = `envelope/${envelopeId}/dataContent/${dataContentId}/image`;
-
-  if (token) {
-    return formatPath(`/api/files/token/${token}/${partialUrl}`);
-  }
-
-  return formatPath(`/api/files/${partialUrl}`);
-};

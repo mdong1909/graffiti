@@ -48,7 +48,6 @@ export const EnvelopeEditorUploadPage = () => {
     envelope,
     setLocalEnvelope,
     editorFields,
-    editorContents,
     editorConfig,
     navigateToStep,
     registerPendingMutation,
@@ -138,7 +137,6 @@ export const EnvelopeEditorUploadPage = () => {
   const applyReplacement = ({
     data,
     fields,
-    contents,
   }: Awaited<ReturnType<typeof replaceEnvelopeItemPdf>>) => {
     // Update the envelope item with the new documentDataId.
     setLocalEnvelope({
@@ -152,11 +150,6 @@ export const EnvelopeEditorUploadPage = () => {
     if (fields) {
       editorFields.resetForm(fields);
       setLocalEnvelope({ fields });
-    }
-
-    if (contents) {
-      setLocalEnvelope({ contents });
-      editorContents.resetForm(contents);
     }
   };
 
@@ -221,18 +214,13 @@ export const EnvelopeEditorUploadPage = () => {
     const fieldsWithoutDeletedItem = envelope.fields.filter(
       (field) => field.envelopeItemId !== envelopeItemId,
     );
-    const contentsWithoutDeletedItem = envelope.contents.filter(
-      (content) => content.envelopeItemId !== envelopeItemId,
-    );
 
     setLocalEnvelope({
       envelopeItems: envelope.envelopeItems.filter((item) => item.id !== envelopeItemId),
       fields: fieldsWithoutDeletedItem,
-      contents: contentsWithoutDeletedItem,
     });
 
     editorFields.resetForm(fieldsWithoutDeletedItem);
-    editorContents.resetForm(contentsWithoutDeletedItem);
   };
 
   /**

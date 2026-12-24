@@ -76,7 +76,6 @@ export const getEnvelopeById = async ({
         orderBy: asc(recipients.id),
       },
       fields: true,
-      contents: true,
       team: {
         columns: {
           id: true,

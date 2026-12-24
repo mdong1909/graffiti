@@ -52,7 +52,7 @@ const documentMutations = ({ team, pending, draft }: Estate) => {
     { name: "envelope.distribute", input: target },
     {
       name: "envelope.duplicate",
-      input: { ...target, includeRecipients: true, includeFields: true, includeContents: true },
+      input: { ...target, includeRecipients: true, includeFields: true },
     },
     { name: "envelope.cancel", input: { ...target, envelopeId: pending.id } },
     {

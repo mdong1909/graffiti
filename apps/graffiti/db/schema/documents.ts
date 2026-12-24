@@ -1,7 +1,6 @@
 import { index, integer, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { nanoid } from "nanoid";
 
-import type * as JsonTypes from "../json-types";
 import { envelopes } from "./envelopes";
 
 export const documentAuditLogs = pgTable(
@@ -33,11 +32,4 @@ export const documentDatas = pgTable("DocumentData", {
   // R2 object keys: `data` is the current file, `initialData` the file as first uploaded.
   data: text().notNull(),
   initialData: text().notNull(),
-});
-
-export const dataContents = pgTable("DataContent", {
-  id: text().primaryKey(),
-  // The R2 object key of the file.
-  data: text().notNull(),
-  metadata: jsonb().$type<JsonTypes.DataContentMeta>().notNull(),
 });

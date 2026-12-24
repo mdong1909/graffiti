@@ -19,25 +19,11 @@ export type PercentageBox = {
   height: number;
 };
 
-/**
- * Five decimal places is far below a pixel at any page size and zoom while
- * still keeping float noise from the canvas (e.g. `33.300000000000004`) out of
- * the stored values and their diffs. Only contents are rounded; fields are stored as is.
- */
-export const FIVE_DECIMAL_PLACES = 5;
+const clampPercentage = (value: number) => clamp(value, { min: 0, max: 100 });
 
-export const roundTo = (value: number, decimals: number) => {
-  const factor = 10 ** decimals;
+const toPixels = (percentage: number, total: number) => (percentage / 100) * total;
 
-  // `+ 0` turns a `-0` result into `0`.
-  return Math.round(value * factor) / factor + 0;
-};
-
-export const clampPercentage = (value: number) => clamp(value, { min: 0, max: 100 });
-
-export const toPixels = (percentage: number, total: number) => (percentage / 100) * total;
-
-export const toPercentage = (pixels: number, total: number) => (pixels / total) * 100;
+const toPercentage = (pixels: number, total: number) => (pixels / total) * 100;
 
 export const toPixelRect = (box: PercentageBox, page: Size): Rect => ({
   x: toPixels(box.positionX, page.width),

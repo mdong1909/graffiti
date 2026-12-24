@@ -41,8 +41,6 @@ const FIELD_FIELDS = [
   "fieldMeta",
 ];
 
-const CONTENT_FIELDS = ["id", "envelopeId", "envelopeItemId", "contentMeta", "dataContentId"];
-
 const under = (list: string, fields: Array<string>) => fields.map((field) => `${list}.${field}`);
 
 /**
@@ -69,7 +67,6 @@ const EDITOR_ENVELOPE_SELECT = [
   ...under("recipients", RECIPIENT_FIELDS),
   ...under("envelopeItems", ["id", "envelopeId", "title", "order", "documentDataId"]),
   ...under("fields", FIELD_FIELDS),
-  ...under("contents", CONTENT_FIELDS),
 ];
 
 /**
@@ -123,20 +120,6 @@ export const fateSetFields = async (
     name: "envelope.setFields",
     input,
     select: ["id", ...under("fields", FIELD_FIELDS)],
-  });
-
-/**
- * The editor's content save (`envelope.setContents`), answering the contents as saved and the ids given to new ones.
- */
-export const fateSetContents = async (
-  api: APIRequestContext | Page,
-  input: Record<string, unknown>,
-) =>
-  await callFate(api, {
-    kind: "mutation",
-    name: "envelope.setContents",
-    input,
-    select: ["id", "assignedIds", ...under("contents", CONTENT_FIELDS)],
   });
 
 /**

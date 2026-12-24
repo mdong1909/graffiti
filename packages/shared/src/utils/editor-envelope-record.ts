@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-import { ZEnvelopeContentSchema } from "../types/envelope-content.ts";
 import { ZEditorEnvelopeSchema } from "../types/envelope-editor.ts";
 import type { TEditorEnvelope } from "../types/envelope-editor.ts";
 import { ZFieldSchema } from "../types/field.ts";
@@ -61,19 +60,6 @@ const ZFieldRecordDataSchema = z.object({
  */
 type FieldRecordData = z.infer<typeof ZFieldRecordDataSchema>;
 
-const ZEnvelopeContentRecordDataSchema = z.object({
-  id: z.string(),
-  envelopeId: z.string(),
-  envelopeItemId: z.string(),
-  contentMeta: z.string(),
-  dataContentId: z.string().nullable(),
-});
-
-/**
- * A content as fate sends it: `contentMeta` as JSON text.
- */
-type EnvelopeContentRecordData = z.infer<typeof ZEnvelopeContentRecordDataSchema>;
-
 const recordList = <Node extends z.ZodType>(node: Node) =>
   z.object({
     items: z.array(
@@ -112,7 +98,6 @@ export type EditorEnvelopeRecordData = {
     documentDataId: string;
   }>;
   fields: RecordList<FieldRecordData>;
-  contents: RecordList<EnvelopeContentRecordData>;
 };
 
 /**
@@ -136,7 +121,6 @@ export const toEditorEnvelope = (record: EditorEnvelopeRecordData): TEditorEnvel
     documentMeta: parseJsonText(record.documentMeta),
     recipients: nodes(record.recipients).map(toRecipientInput),
     fields: nodes(record.fields).map(toFieldInput),
-    contents: nodes(record.contents).map(toContentInput),
     envelopeItems: nodes(record.envelopeItems).map((item) => ({
       id: item.id,
       envelopeId: item.envelopeId,
@@ -196,35 +180,6 @@ export const parseFieldsSave = (value: unknown): TEditorEnvelope["fields"] =>
   ).map((field) => ZFieldSchema.parse(toFieldInput(field)));
 
 /**
- * The answer of the `envelope.setContents` mutation: the contents as saved, each new one with the `formId` the save
- * named it by.
- */
-export const parseContentsSave = (
-  value: unknown,
-): Array<TEditorEnvelope["contents"][number] & { formId?: string }> => {
-  const save = z
-    .object({
-      contents: recordList(ZEnvelopeContentRecordDataSchema),
-      assignedIds: z.string(),
-    })
-    .parse(value);
-
-  const assigned = z
-    .array(
-      z.object({
-        formId: z.string(),
-        id: z.string(),
-      }),
-    )
-    .parse(parseJsonText(save.assignedIds));
-
-  return nodes(save.contents).map((content) => ({
-    ...ZEnvelopeContentSchema.parse(toContentInput(content)),
-    formId: assigned.find((entry) => entry.id === content.id)?.formId,
-  }));
-};
-
-/**
  * The records of a list field as fate sends it.
  */
 export const nodes = <Node>(list: RecordList<Node>): Array<Node> =>
@@ -242,11 +197,6 @@ const toRecipientInput = (recipient: RecipientRecordData) => ({
 const toFieldInput = (field: FieldRecordData) => ({
   ...field,
   fieldMeta: parseJsonText(field.fieldMeta),
-});
-
-const toContentInput = (content: EnvelopeContentRecordData) => ({
-  ...content,
-  contentMeta: parseJsonText(content.contentMeta),
 });
 
 const parseJsonText = (text: string) => z.json().parse(JSON.parse(text));

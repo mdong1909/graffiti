@@ -82,7 +82,6 @@ const SigningPageContent = ({ data }: { data: SigningPayload }) => {
         version="current"
         envelope={envelope}
         envelopeItems={envelope.envelopeItems}
-        contents={envelope.contents}
         token={recipient.token}
       >
         <DocumentSigningPageViewV2 />

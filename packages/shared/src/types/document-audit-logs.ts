@@ -101,7 +101,6 @@ const ZDocumentAuditLogEmailTypeSchema = z.enum([
 
 const ZDocumentMetaDiffTypeSchema = z.enum(["DATE_FORMAT", "MESSAGE", "PASSWORD", "TIMEZONE"]);
 
-const ZContentDiffTypeSchema = z.enum(["PROPERTY"]);
 // Groups and external IDs are gone. Old logs still have them.
 const ZFieldDiffTypeSchema = z.enum(["DIMENSION", "POSITION", "GROUP_ID", "EXTERNAL_ID"]);
 const ZRecipientDiffTypeSchema = z.enum(["NAME", "ROLE", "EMAIL", "ACCESS_AUTH", "ACTION_AUTH"]);
@@ -109,7 +108,6 @@ const ZRecipientDiffTypeSchema = z.enum(["NAME", "ROLE", "EMAIL", "ACCESS_AUTH",
 export const DOCUMENT_AUDIT_LOG_TYPE = ZDocumentAuditLogTypeSchema.enum;
 export const DOCUMENT_EMAIL_TYPE = ZDocumentAuditLogEmailTypeSchema.enum;
 export const DOCUMENT_META_DIFF_TYPE = ZDocumentMetaDiffTypeSchema.enum;
-export const CONTENT_DIFF_TYPE = ZContentDiffTypeSchema.enum;
 export const FIELD_DIFF_TYPE = ZFieldDiffTypeSchema.enum;
 export const RECIPIENT_DIFF_TYPE = ZRecipientDiffTypeSchema.enum;
 
@@ -166,20 +164,6 @@ const ZDocumentAuditLogDocumentMetaSchema = z.union([
   }),
 ]);
 
-/**
- * Keyed rather than enumerated so a newly added setting is recorded without
- * having to be registered here. Kept as a discriminated shape so a more
- * structured diff can be introduced later without migrating the rows written today.
- */
-const ZContentDiffPropertySchema = z.object({
-  type: z.literal(CONTENT_DIFF_TYPE.PROPERTY),
-  key: z.string(),
-  from: z.union([z.string(), z.number(), z.boolean()]).nullable(),
-  to: z.union([z.string(), z.number(), z.boolean()]).nullable(),
-});
-
-const ZDocumentAuditLogContentDiffSchema = ZContentDiffPropertySchema;
-
 // Old logs also have number, radio and dropdown fields, which are gone.
 const ZLoggedFieldTypeSchema = z.enum([...Object.values(FieldType), "NUMBER", "RADIO", "DROPDOWN"]);
 
@@ -223,6 +207,7 @@ const ZDocumentAuditLogRecipientDiffSchema = z.discriminatedUnion("type", [
   ZRecipientDiffEmailSchema,
 ]);
 
+// Text, lines, shapes, highlights and images on a page are gone. Old logs still have them.
 const ZBaseContentEventDataSchema = z.object({
   contentId: z.string(),
   contentType: z.string(), // We specifically don't want to use enums to allow for more flexibility.
@@ -665,8 +650,6 @@ const ZDocumentAuditLogEventDocumentTitleUpdatedSchema = z.object({
 const ZDocumentAuditLogEventContentCreatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.CONTENT_CREATED),
   data: ZBaseContentEventDataSchema.extend({
-    // A loose record rather than the content meta schema so rows written today
-    // still parse if the schema later gains a required key.
     contentMeta: z.record(z.string(), z.unknown()),
     dataContentId: z.string().nullable(),
   }),
@@ -680,7 +663,14 @@ const ZDocumentAuditLogEventContentRemovedSchema = z.object({
 const ZDocumentAuditLogEventContentUpdatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.CONTENT_UPDATED),
   data: ZBaseContentEventDataSchema.extend({
-    changes: z.array(ZDocumentAuditLogContentDiffSchema),
+    changes: z.array(
+      z.object({
+        type: z.literal("PROPERTY"),
+        key: z.string(),
+        from: z.union([z.string(), z.number(), z.boolean()]).nullable(),
+        to: z.union([z.string(), z.number(), z.boolean()]).nullable(),
+      }),
+    ),
   }),
 });
 
@@ -938,7 +928,6 @@ export const ZDocumentAuditLogSchema = ZDocumentAuditLogBaseSchema.and(
 
 export type TDocumentAuditLog = z.infer<typeof ZDocumentAuditLogSchema>;
 
-export type TDocumentAuditLogContentDiffSchema = z.infer<typeof ZDocumentAuditLogContentDiffSchema>;
 export type TDocumentAuditLogFieldDiffSchema = z.infer<typeof ZDocumentAuditLogFieldDiffSchema>;
 
 export type TDocumentAuditLogDocumentMetaDiffSchema = z.infer<

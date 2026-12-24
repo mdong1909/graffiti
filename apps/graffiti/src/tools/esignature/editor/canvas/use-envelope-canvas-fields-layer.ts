@@ -6,7 +6,6 @@ import {
 } from "@graffiti/shared/field-renderer/field-renderer.ts";
 import { renderField } from "@graffiti/shared/field-renderer/render-field.ts";
 import type { FieldType } from "@graffiti/shared/records/enums.ts";
-import type { EnvelopePageItemsVisibility } from "@graffiti/shared/types/envelope-page-items-visibility.ts";
 import { FIELD_META_DEFAULT_VALUES } from "@graffiti/shared/types/field-meta.ts";
 import { getOverlappingFieldPairs } from "@graffiti/shared/utils/fields-overlap.ts";
 import { FIELD_TYPE_LABELS } from "@graffiti/shared/utils/fields.ts";
@@ -19,7 +18,6 @@ import { useEffect, useEffectEvent, useMemo } from "react";
 import { useCurrentEnvelopeEditor } from "~/tools/esignature/editor/envelope-editor-provider";
 import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
 
-import { ENVELOPE_CANVAS_GROUP_NAMES } from "./envelope-canvas-types";
 import type { EnvelopeCanvas, EnvelopeCanvasBox } from "./envelope-canvas-types";
 import {
   getLiveEnvelopeCanvasGroups,
@@ -35,21 +33,21 @@ const PENDING_FIELD_NODE_NAME = "pending-field-creation";
 type UseEnvelopeCanvasFieldsLayerOptions = {
   canvas: EnvelopeCanvas;
   selection: EnvelopeCanvasSelectionApi;
-  fieldsVisibility: EnvelopePageItemsVisibility;
-  applyPageItemsVisibility: () => void;
+  areFieldsVisible: boolean;
+  applyFieldsVisibility: () => void;
 };
 
 export const useEnvelopeCanvasFieldsLayer = ({
   canvas,
   selection,
-  fieldsVisibility,
-  applyPageItemsVisibility,
+  areFieldsVisible,
+  applyFieldsVisibility,
 }: UseEnvelopeCanvasFieldsLayerOptions) => {
   const { envelope, editorFields, getRecipientColorKey } = useCurrentEnvelopeEditor();
   const { currentEnvelopeItem, setRenderError } = useCurrentEnvelopeRender();
 
   const { stage, pageLayer, scale, pageNumber, unscaledViewport, scaledViewport } = canvas;
-  const { fieldGroups: selectedGroups, isTransforming } = selection;
+  const { selectedGroups, isTransforming } = selection;
 
   const { selectedField } = editorFields;
 
@@ -134,7 +132,7 @@ export const useEnvelopeCanvasFieldsLayer = ({
     editorFields.updateFieldByFormId(fieldFormId, fieldUpdates);
 
     if (isDragEvent && !selection.isSelected(fieldGroup)) {
-      selection.select("field", [fieldGroup]);
+      selection.select([fieldGroup]);
     }
 
     pageLayer.current?.batchDraw();
@@ -195,12 +193,9 @@ export const useEnvelopeCanvasFieldsLayer = ({
       return;
     }
 
-    const isMuted = fieldsVisibility === "muted";
-
     const recipient = envelope.recipients.find((r) => r.id === field.recipientId);
 
-    const isFieldEditable =
-      !isMuted && recipient !== undefined && canRecipientHaveFields(recipient);
+    const isFieldEditable = recipient !== undefined && canRecipientHaveFields(recipient);
 
     const { fieldGroup } = renderField({
       scale,
@@ -215,7 +210,7 @@ export const useEnvelopeCanvasFieldsLayer = ({
       translations: FIELD_TYPE_LABELS,
       pageWidth: unscaledViewport.width,
       pageHeight: unscaledViewport.height,
-      color: isMuted ? "readOnly" : getRecipientColorKey(field.recipientId),
+      color: getRecipientColorKey(field.recipientId),
       editable: isFieldEditable,
       mode: "edit",
     });
@@ -234,9 +229,9 @@ export const useEnvelopeCanvasFieldsLayer = ({
       pending.clearPending();
 
       if (event.evt.shiftKey) {
-        selection.toggle("field", fieldGroup);
+        selection.toggle(fieldGroup);
       } else {
-        selection.select("field", [fieldGroup]);
+        selection.select([fieldGroup]);
       }
 
       pageLayer.current?.batchDraw();
@@ -269,17 +264,13 @@ export const useEnvelopeCanvasFieldsLayer = ({
       return;
     }
 
-    if (fieldsVisibility !== "visible") {
+    if (!areFieldsVisible) {
       return;
     }
 
-    const groupsInBox = findEnvelopeCanvasGroupsInBox(
-      currentStage,
-      ENVELOPE_CANVAS_GROUP_NAMES.field,
-      box,
-    );
+    const groupsInBox = findEnvelopeCanvasGroupsInBox(currentStage, box);
 
-    selection.select("field", groupsInBox);
+    selection.select(groupsInBox);
 
     const unscaledBoxWidth = box.width / scale;
     const unscaledBoxHeight = box.height / scale;
@@ -326,7 +317,6 @@ export const useEnvelopeCanvasFieldsLayer = ({
 
     reconcileEnvelopeCanvasGroups({
       layer,
-      groupName: ENVELOPE_CANVAS_GROUP_NAMES.field,
       items: localPageFields,
       getRenderId: (field) => field.formId,
       render: renderFieldOnLayer,
@@ -335,12 +325,11 @@ export const useEnvelopeCanvasFieldsLayer = ({
     const liveSelectedGroups = getLiveEnvelopeCanvasGroups(selectedGroups, isOnPage);
 
     if (liveSelectedGroups.length !== selectedGroups.length) {
-      selection.select("field", liveSelectedGroups);
+      selection.select(liveSelectedGroups);
     }
 
     syncEditorSelectionToCanvas({
       layer,
-      kind: "field",
       editorFormId: editorFields.selectedField?.formId ?? null,
       isOnPage,
       selectedGroups,
@@ -348,7 +337,7 @@ export const useEnvelopeCanvasFieldsLayer = ({
       clear: selection.clear,
     });
 
-    applyPageItemsVisibility();
+    applyFieldsVisibility();
 
     selection.refreshTransformer();
 
@@ -363,12 +352,12 @@ export const useEnvelopeCanvasFieldsLayer = ({
     overlappingFieldFormIds,
     isTransforming,
     selectedField?.formId,
-    fieldsVisibility,
+    areFieldsVisible,
   ]);
 
   // Otherwise the transformer and floating toolbars would remain anchored to hidden fields.
   const clearWhenHidden = useEffectEvent(() => {
-    if (fieldsVisibility !== "visible" && (selectedGroups.length > 0 || pending.pendingCreation)) {
+    if (!areFieldsVisible && (selectedGroups.length > 0 || pending.pendingCreation)) {
       pending.clearPending();
       selection.clear();
       pageLayer.current?.batchDraw();
@@ -377,7 +366,7 @@ export const useEnvelopeCanvasFieldsLayer = ({
 
   useEffect(() => {
     clearWhenHidden();
-  }, [fieldsVisibility, selectedGroups, pending.pendingCreation]);
+  }, [areFieldsVisible, selectedGroups, pending.pendingCreation]);
 
   const getSelectedFields = () =>
     selectedGroups

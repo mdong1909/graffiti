@@ -235,7 +235,6 @@ const DocumentPageRendererContent = ({
     envelopeItems={envelope.envelopeItems}
     token={undefined}
     fields={envelope.fields}
-    contents={envelope.contents}
     signatures={signatures}
     recipients={envelope.recipients}
     overrideSettings={{

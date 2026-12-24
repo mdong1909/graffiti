@@ -43,27 +43,6 @@ export const fieldDataView = dataView<FieldRecord>("Field")({
 export type Field = Entity<typeof fieldDataView, "Field">;
 
 /**
- * A text or image placed on an envelope's page. `contentMeta` is JSON text.
- */
-export type EnvelopeContentRecord = {
-  id: string;
-  envelopeId: string;
-  envelopeItemId: string;
-  contentMeta: string;
-  dataContentId: string | null;
-};
-
-export const envelopeContentDataView = dataView<EnvelopeContentRecord>("EnvelopeContent")({
-  id: true,
-  envelopeId: true,
-  envelopeItemId: true,
-  contentMeta: true,
-  dataContentId: true,
-});
-
-export type EnvelopeContent = Entity<typeof envelopeContentDataView, "EnvelopeContent">;
-
-/**
  * The signature inserted into a signature field, keyed by the field's id.
  */
 export type FieldSignatureRecord = {
@@ -81,15 +60,10 @@ export const fieldSignatureDataView = dataView<FieldSignatureRecord>("FieldSigna
 export type FieldSignature = Entity<typeof fieldSignatureDataView, "FieldSignature">;
 
 /**
- * Fields, contents and signatures are only reached through their envelope, which checks access.
+ * Fields and signatures are only reached through their envelope, which checks access.
  */
 const fieldType = fateType<FieldRecord>({
   view: fieldDataView,
-  byIds: async () => [],
-});
-
-const envelopeContentType = fateType<EnvelopeContentRecord>({
-  view: envelopeContentDataView,
   byIds: async () => [],
 });
 
@@ -128,18 +102,4 @@ export const toFieldRecord = (field: {
   fieldMeta: JSON.stringify(field.fieldMeta ?? null),
 });
 
-export const toEnvelopeContentRecord = (content: {
-  id: string;
-  envelopeId: string;
-  envelopeItemId: string;
-  contentMeta: unknown;
-  dataContentId: string | null;
-}): EnvelopeContentRecord => ({
-  id: content.id,
-  envelopeId: content.envelopeId,
-  envelopeItemId: content.envelopeItemId,
-  contentMeta: JSON.stringify(content.contentMeta),
-  dataContentId: content.dataContentId,
-});
-
-export default [fieldType, envelopeContentType, fieldSignatureType];
+export default [fieldType, fieldSignatureType];

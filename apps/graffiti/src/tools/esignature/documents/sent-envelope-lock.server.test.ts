@@ -51,7 +51,6 @@ const readContract = async (envelopeId: string) =>
       documentMeta: true,
       recipients: true,
       fields: true,
-      contents: true,
       envelopeItems: true,
     },
   });
@@ -115,13 +114,6 @@ const WRITES: Array<Write> = [
     input: () => ({
       envelopeType: "DOCUMENT",
       fields: [],
-    }),
-  },
-  {
-    name: "changing the page contents",
-    mutation: "envelope.setContents",
-    input: () => ({
-      contents: [],
     }),
   },
   {

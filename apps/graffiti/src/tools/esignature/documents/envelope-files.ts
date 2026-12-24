@@ -1,6 +1,4 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { ZDataContentImageMeta } from "@graffiti/shared/types/data-content-meta.ts";
-import { ZEnvelopeContentSchema } from "@graffiti/shared/types/envelope-content.ts";
 import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/create-envelope.ts";
 import { ZFieldSchema } from "@graffiti/shared/types/field.ts";
 import { z } from "zod";
@@ -70,8 +68,7 @@ export const uploadEnvelopeItems = async ({
 
 /**
  * Replaces an envelope item's PDF through `routes/api/files/envelope/[envelopeId]/envelopeItem/[envelopeItemId]/replace-pdf.ts`.
- * `fields` and `contents` are the envelope's whole lists, only when the replacement changed them. Throws the
- * library's `AppError`.
+ * `fields` is the envelope's whole list, only when the replacement changed it. Throws the library's `AppError`.
  */
 export const replaceEnvelopeItemPdf = async ({
   teamId,
@@ -104,37 +101,6 @@ export const replaceEnvelopeItemPdf = async ({
   );
 
   return await readResponse(response, ZReplaceEnvelopeItemPdfResponseSchema);
-};
-
-/**
- * Attaches an image to an image content through `routes/api/files/envelope/[envelopeId]/content/[envelopeContentId]/image.ts`.
- * Throws the library's `AppError`.
- */
-export const uploadEnvelopeContentImage = async ({
-  teamId,
-  envelopeId,
-  envelopeContentId,
-  file,
-}: {
-  teamId: number;
-  envelopeId: string;
-  envelopeContentId: string;
-  file: File;
-}) => {
-  const form = new FormData();
-
-  form.append("teamId", String(teamId));
-  form.append("file", file);
-
-  const response = await fetch(
-    `/api/files/envelope/${encodeURIComponent(envelopeId)}/content/${encodeURIComponent(envelopeContentId)}/image`,
-    {
-      method: "POST",
-      body: form,
-    },
-  );
-
-  return await readResponse(response, ZContentImageUploadSchema);
 };
 
 /**
@@ -220,15 +186,6 @@ const ZReplaceEnvelopeItemPdfResponseSchema = z.object({
     documentDataId: z.string(),
   }),
   fields: ZFieldSchema.array().optional(),
-  contents: ZEnvelopeContentSchema.array().optional(),
-});
-
-const ZContentImageUploadSchema = z.object({
-  content: ZEnvelopeContentSchema,
-  dataContent: z.object({
-    id: z.string(),
-    metadata: ZDataContentImageMeta,
-  }),
 });
 
 const ZSearchResultsSchema = z.array(

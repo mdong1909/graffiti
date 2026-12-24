@@ -3,7 +3,6 @@ import { z } from "zod";
 import { ZDefaultRecipientsSchema } from "../types/default-recipients.ts";
 import { ZDocumentAuthOptionsSchema, ZRecipientAuthOptionsSchema } from "../types/document-auth.ts";
 import { ZDocumentFormValuesSchema } from "../types/document-form-values.ts";
-import { ZEnvelopeContentMetaSchema } from "../types/envelope-content-meta.ts";
 import { ZFieldMetaNotOptionalSchema } from "../types/field-meta.ts";
 import { ZSignatureLevelSchema } from "../types/signature-level.ts";
 import {
@@ -118,14 +117,6 @@ export const EnvelopeItemSchema = z.object({
   fileId: z.string(),
 });
 
-export const EnvelopeContentSchema = z.object({
-  id: z.string(),
-  envelopeId: z.string(),
-  envelopeItemId: z.string(),
-  contentMeta: ZEnvelopeContentMetaSchema,
-  dataContentId: z.string().nullable(),
-});
-
 export const DocumentMetaSchema = z.object({
   id: z.string(),
   message: z.string().nullable(),
@@ -197,7 +188,6 @@ export type Envelope = {
   [Key in keyof ParsedEnvelope]: Key extends "signatureLevel" ? string : ParsedEnvelope[Key];
 };
 export type EnvelopeItem = z.infer<typeof EnvelopeItemSchema>;
-export type EnvelopeContent = z.infer<typeof EnvelopeContentSchema>;
 export type DocumentMeta = z.infer<typeof DocumentMetaSchema>;
 export type Recipient = z.infer<typeof RecipientSchema>;
 export type Field = z.infer<typeof FieldSchema>;

@@ -17,7 +17,6 @@ export type RowMirrors = [
   Expect<IsSame<rows.TeamGlobalSettings, typeof schema.teamGlobalSettings.$inferSelect>>,
   Expect<IsSame<rows.Envelope, typeof schema.envelopes.$inferSelect>>,
   Expect<IsSame<rows.EnvelopeItem, typeof schema.envelopeItems.$inferSelect>>,
-  Expect<IsSame<rows.EnvelopeContent, typeof schema.envelopeContents.$inferSelect>>,
   Expect<IsSame<rows.DocumentMeta, typeof schema.documentMetas.$inferSelect>>,
   Expect<IsSame<rows.DocumentAuditLog, typeof schema.documentAuditLogs.$inferSelect>>,
   Expect<IsSame<rows.Recipient, typeof schema.recipients.$inferSelect>>,

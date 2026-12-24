@@ -7,7 +7,7 @@ import { lockEnvelope } from "./lock-envelope.server";
 
 /**
  * Refuses unless the envelope is still a draft. What people sign is fixed once it is sent, for every role: its files,
- * contents, signers, fields, attachments and signing settings.
+ * signers, fields, attachments and signing settings.
  */
 export const assertEnvelopeIsDraft = ({ status }: { status: DocumentStatus }) => {
   if (status === DocumentStatus.DRAFT) {

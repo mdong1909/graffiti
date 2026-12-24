@@ -1,12 +1,9 @@
 import Konva from "konva";
 
-import type { EnvelopeCanvasSelectionKind } from "./envelope-canvas-types";
+import { FIELD_GROUP_NAME } from "./envelope-canvas-types";
 
 type ReconcileEnvelopeCanvasGroupsOptions<T> = {
   layer: Konva.Layer;
-
-  groupName: string;
-
   items: Array<T>;
   getRenderId: (item: T) => string;
   render: (item: T) => void;
@@ -14,7 +11,6 @@ type ReconcileEnvelopeCanvasGroupsOptions<T> = {
 
 export const reconcileEnvelopeCanvasGroups = <T>({
   layer,
-  groupName,
   items,
   getRenderId,
   render,
@@ -22,7 +18,7 @@ export const reconcileEnvelopeCanvasGroups = <T>({
   const renderIds = new Set(items.map(getRenderId));
 
   layer.find("Group").forEach((group) => {
-    if (group.name() === groupName && !renderIds.has(group.id())) {
+    if (group.name() === FIELD_GROUP_NAME && !renderIds.has(group.id())) {
       group.destroy();
     }
   });
@@ -43,14 +39,13 @@ export const getLiveEnvelopeCanvasGroups = (
 
 type SyncEditorSelectionToCanvasOptions = {
   layer: Konva.Layer;
-  kind: EnvelopeCanvasSelectionKind;
 
   editorFormId: string | null;
   isOnPage: (renderId: string) => boolean;
 
   selectedGroups: Array<Konva.Group>;
 
-  select: (kind: EnvelopeCanvasSelectionKind, nodes: Array<Konva.Node>) => void;
+  select: (nodes: Array<Konva.Node>) => void;
   clear: () => void;
 };
 
@@ -62,7 +57,6 @@ type SyncEditorSelectionToCanvasOptions = {
  */
 export const syncEditorSelectionToCanvas = ({
   layer,
-  kind,
   editorFormId,
   isOnPage,
   selectedGroups,
@@ -81,7 +75,7 @@ export const syncEditorSelectionToCanvas = ({
     const groupToSelect = layer.findOne(`#${editorFormId}`);
 
     if (groupToSelect instanceof Konva.Group) {
-      select(kind, [groupToSelect]);
+      select([groupToSelect]);
     }
 
     return;

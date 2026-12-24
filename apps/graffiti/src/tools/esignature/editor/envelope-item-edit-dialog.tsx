@@ -47,14 +47,8 @@ export const EnvelopeItemEditDialog = ({
 }: EnvelopeItemEditDialogProps) => {
   const team = useCurrentTeam();
 
-  const {
-    envelope,
-    editorFields,
-    editorContents,
-    setLocalEnvelope,
-    flushAutosave,
-    registerPendingMutation,
-  } = useCurrentEnvelopeEditor();
+  const { envelope, editorFields, setLocalEnvelope, flushAutosave, registerPendingMutation } =
+    useCurrentEnvelopeEditor();
 
   const [isOpen, setIsOpen] = useState(false);
   const [replacementFile, setReplacementFile] = useState<{ file: File; pageCount: number } | null>(
@@ -73,7 +67,6 @@ export const EnvelopeItemEditDialog = ({
   const applyReplacement = ({
     data,
     fields,
-    contents,
   }: Awaited<ReturnType<typeof replaceEnvelopeItemPdf>>) => {
     setLocalEnvelope({
       envelopeItems: envelope.envelopeItems.map((item) =>
@@ -83,17 +76,11 @@ export const EnvelopeItemEditDialog = ({
       ),
     });
 
+    // The server deletes fields on pages the new PDF no longer has. The local list must follow,
+    // otherwise the next autosave would create them again on a missing page.
     if (fields) {
       editorFields.resetForm(fields);
       setLocalEnvelope({ fields });
-    }
-
-    // The server deletes contents on pages the new PDF no longer has. The
-    // local list must follow, otherwise the next content autosave would send
-    // the deleted IDs and the server would recreate them on a missing page.
-    if (contents) {
-      setLocalEnvelope({ contents });
-      editorContents.resetForm(contents);
     }
   };
 
@@ -155,8 +142,8 @@ export const EnvelopeItemEditDialog = ({
     try {
       const { file } = replacementFile;
 
-      // A debounced field/content autosave may still be pending. Send it first so it
-      // cannot land after the replacement and recreate items the server has pruned.
+      // A debounced field autosave may still be pending. Send it first so it
+      // cannot land after the replacement and recreate fields the server has pruned.
       await flushAutosave();
 
       const replacePromise = replaceEnvelopeItemPdf({

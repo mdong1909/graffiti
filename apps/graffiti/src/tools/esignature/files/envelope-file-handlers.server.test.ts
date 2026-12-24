@@ -1,24 +1,16 @@
 import { createHash } from "node:crypto";
 
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
-import { nanoid, prefixedId } from "@graffiti/shared/id.ts";
+import { prefixedId } from "@graffiti/shared/id.ts";
 import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import type { User } from "@graffiti/shared/records/rows.ts";
-import { DataContentType } from "@graffiti/shared/types/data-content-meta.ts";
-import { ZEnvelopeContentMetaSchema } from "@graffiti/shared/types/envelope-content-meta.ts";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import {
-  dataContents,
-  envelopeContents,
-  envelopeItems,
-  envelopes,
-  recipients,
-} from "../../../../db/schema/index";
+import { envelopeItems, envelopes, recipients } from "../../../../db/schema/index";
 import { seedCompletedDocument, seedPendingDocument } from "../../../../db/seed/documents";
 import { seedTeamMember } from "../../../../db/seed/teams";
 import { seedTestEmail, seedUser } from "../../../../db/seed/users";
@@ -28,10 +20,8 @@ import { callFateAs, runSignedInAs } from "../../../server/fate/call-fate-as";
 import { runJobsInProcess } from "../../../server/jobs/run-jobs-in-process";
 import { endMemberships } from "../../../server/team/end-memberships";
 import {
-  handleSessionDataContentImage,
   handleSessionEnvelopeItemFile,
   handleSessionEnvelopeItemPdf,
-  handleTokenDataContentImage,
   handleTokenEnvelopeItemFile,
   handleTokenEnvelopeItemPdf,
 } from "./envelope-file-handlers.server";
@@ -56,7 +46,7 @@ const METADATA = { requestMetadata: {}, source: "app", auth: "session" } as cons
 
 type SeededFile = Awaited<ReturnType<typeof seedFile>>;
 
-/** A finished document with a file, an image on its page and a QR token, sent to one person. */
+/** A finished document with a file and a QR token, sent to one person. */
 const seedFile = async (
   seed: (
     owner: User,
@@ -181,52 +171,6 @@ describe("envelope file responses", () => {
         expectNoCopyKept(await open(null, serve), `${token.slice(0, 3)}: ${route}`);
       }
     }
-  });
-
-  it("lets no cache keep an image from a page, and gives it to nobody without access", async () => {
-    const file = await seedFile();
-    const [dataContent] = await db
-      .insert(dataContents)
-      .values({
-        id: nanoid(),
-        data: "seed/image.png",
-        metadata: {
-          type: DataContentType.IMAGE,
-          mimeType: "image/png",
-          width: 10,
-          height: 10,
-          fileName: "image.png",
-          fileSize: 11,
-        },
-      })
-      .returning();
-
-    await db.insert(envelopeContents).values({
-      id: prefixedId("envelope_content"),
-      contentMeta: ZEnvelopeContentMetaSchema.parse({
-        type: "image",
-        page: 1,
-        positionX: 5,
-        positionY: 5,
-        width: 10,
-        height: 10,
-      }),
-      envelopeId: file.envelopeId,
-      envelopeItemId: file.envelopeItemId,
-      dataContentId: dataContent.id,
-    });
-
-    const image = { envelopeId: file.envelopeId, dataContentId: dataContent.id };
-    const forMember: Serve = async (c) => await handleSessionDataContentImage(c, image);
-    const forLink: Serve = async (c) =>
-      await handleTokenDataContentImage(c, { ...image, token: file.token });
-    const forOldLink: Serve = async (c) =>
-      await handleTokenDataContentImage(c, { ...image, token: "replaced" });
-
-    expectNoCopyKept(await open(file.user.id, forMember), "member");
-    expectNoCopyKept(await open(null, forLink), "link");
-    expect((await open(null, forMember)).status).toBe(404);
-    expect((await open(null, forOldLink)).status).toBe(404);
   });
 
   it("sends the whole file, never a 304, to a browser that says it has a copy", async () => {

@@ -1,34 +1,20 @@
-import type { ContentImageMap } from "@graffiti/shared/content-renderer/content-renderer.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { PDF } from "@libpdf/core";
 import { PDF as PDFDocument } from "@libpdf/core";
-import { groupBy, unique } from "remeda";
+import { groupBy } from "remeda";
 
 import type { FieldWithSignature } from "../../../../db/types";
 import { insertFieldInPDFV2 } from "./insert-field-in-pdf-v2.server";
-import type { OverlayContent } from "./insert-field-in-pdf-v2.server";
 
 type InsertPageOverlaysOptions = {
   pdfDoc: PDF;
   fields: Array<FieldWithSignature>;
-  contents?: Array<OverlayContent>;
-  images?: ContentImageMap;
 };
 
-export const insertPageOverlays = async ({
-  pdfDoc,
-  fields,
-  contents = [],
-  images,
-}: InsertPageOverlaysOptions) => {
+export const insertPageOverlays = async ({ pdfDoc, fields }: InsertPageOverlaysOptions) => {
   const fieldsByPage = groupBy(fields, (field) => field.page);
-  const contentsByPage = groupBy(contents, (content) => content.contentMeta.page);
 
-  const pageNumbers = unique(
-    [...Object.keys(fieldsByPage), ...Object.keys(contentsByPage)].map(Number),
-  );
-
-  for (const pageNumber of pageNumbers) {
+  for (const pageNumber of Object.keys(fieldsByPage).map(Number)) {
     const page = pdfDoc.getPage(pageNumber - 1);
 
     if (!page) {
@@ -43,9 +29,7 @@ export const insertPageOverlays = async ({
     const overlayBytes = await insertFieldInPDFV2({
       pageWidth,
       pageHeight,
-      fields: fieldsByPage[pageNumber] ?? [],
-      contents: contentsByPage[pageNumber] ?? [],
-      images,
+      fields: fieldsByPage[pageNumber],
     });
 
     const overlayPdf = await PDFDocument.load(overlayBytes);

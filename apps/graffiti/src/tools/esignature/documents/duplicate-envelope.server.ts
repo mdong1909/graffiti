@@ -7,7 +7,6 @@ import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-l
 import { ZSignatureLevelSchema } from "@graffiti/shared/types/signature-level.ts";
 import type { CreateDocumentAuditLogDataResponse } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
-import { buildEnvelopeContentCopyData } from "@graffiti/shared/utils/envelope-content.ts";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { omit } from "remeda";
 
@@ -17,7 +16,6 @@ import {
   documentAuditLogs,
   documentDatas,
   documentMetas,
-  envelopeContents,
   envelopeItems,
   envelopes,
   fields,
@@ -38,7 +36,6 @@ type DuplicateEnvelopeOptions = {
   requestMetadata: ApiRequestMetadata;
   includeRecipients: boolean;
   includeFields: boolean;
-  includeContents: boolean;
 };
 
 /** Starts a new draft from a document, whatever its status. The draft gets files of its own, holding the same PDFs. */
@@ -49,7 +46,6 @@ export const duplicateEnvelope = async ({
   requestMetadata,
   includeRecipients,
   includeFields,
-  includeContents,
 }: DuplicateEnvelopeOptions) => {
   const { envelopeWhere, team } = await getEnvelopeWhere({
     id: {
@@ -188,35 +184,6 @@ export const duplicateEnvelope = async ({
 
     await linkRecipientsToAccounts(tx, eq(recipients.envelopeId, envelope.id));
 
-    const contents = includeContents
-      ? buildEnvelopeContentCopyData({
-          contents: source.contents,
-          envelopeId: envelope.id,
-          envelopeItemIdMap: itemIds,
-        })
-      : [];
-
-    if (contents.length > 0) {
-      await tx.insert(envelopeContents).values(contents);
-    }
-
-    auditLogs.push(
-      ...contents.map((content) =>
-        createDocumentAuditLogData({
-          type: DOCUMENT_AUDIT_LOG_TYPE.CONTENT_CREATED,
-          envelopeId: envelope.id,
-          metadata: requestMetadata,
-          data: {
-            contentId: content.id,
-            contentType: content.contentMeta.type,
-            envelopeItemId: content.envelopeItemId,
-            contentMeta: content.contentMeta,
-            dataContentId: content.dataContentId ?? null,
-          },
-        }),
-      ),
-    );
-
     await tx.insert(documentAuditLogs).values(auditLogs);
 
     return envelope.id;
@@ -236,7 +203,6 @@ const findSource = async (tx: Tx, envelopeId: string) => {
     where: eq(envelopes.id, envelopeId),
     with: {
       documentMeta: true,
-      contents: true,
       envelopeItems: {
         orderBy: asc(envelopeItems.order),
         with: {

@@ -7,19 +7,10 @@ import { eq } from "drizzle-orm";
 
 import { db } from "../../../../../db/client";
 import { documentDatas, envelopes } from "../../../../../db/schema/index";
-import type { DocumentData } from "../../../../../db/types";
 import { putPdfFileServerSide } from "../../../../server/upload/put-file";
 
 export type MaterializeTspAnchorsForEnvelopeOptions = {
   envelopeId: string;
-
-  /**
-   * Keyed by envelope item ID. Sending renders the contents into new document
-   * data rows which the items are only pointed at once the send commits, and
-   * the anchors have to go onto those bytes since the render flattens the PDF
-   * and would strip them otherwise.
-   */
-  documentDataOverrides?: Record<string, DocumentData>;
 };
 
 /**
@@ -39,7 +30,6 @@ export type MaterializeTspAnchorsForEnvelopeOptions = {
  */
 export const materializeTspAnchorsForEnvelope = async ({
   envelopeId,
-  documentDataOverrides = {},
 }: MaterializeTspAnchorsForEnvelopeOptions): Promise<void> => {
   const envelope = await db.query.envelopes.findFirst({
     where: eq(envelopes.id, envelopeId),
@@ -95,7 +85,7 @@ export const materializeTspAnchorsForEnvelope = async ({
       }
     }
 
-    const documentData = documentDataOverrides[envelopeItem.id] ?? envelopeItem.documentData;
+    const documentData = envelopeItem.documentData;
 
     const bytes = await getFileServerSide(documentData);
     const pdfDoc = await PDF.load(bytes);

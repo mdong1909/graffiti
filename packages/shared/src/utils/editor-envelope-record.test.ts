@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-  parseContentsSave,
-  parseFieldsSave,
-  parseRecipientsSave,
-} from "./editor-envelope-record.ts";
+import { parseFieldsSave, parseRecipientsSave } from "./editor-envelope-record.ts";
 
 const listOf = <Node>(nodes: Array<Node>) => ({
   items: nodes.map((node) => ({
@@ -47,22 +43,6 @@ const fieldRecord = (fieldMeta: string) => ({
   customText: "",
   inserted: false,
   fieldMeta,
-});
-
-const contentRecord = (id: string) => ({
-  id,
-  envelopeId: "envelope_1",
-  envelopeItemId: "envelope_item_1",
-  contentMeta: JSON.stringify({
-    type: "text",
-    page: 1,
-    positionX: 10,
-    positionY: 10,
-    width: 20,
-    height: 5,
-    text: "Hello",
-  }),
-  dataContentId: null,
 });
 
 describe("parseRecipientsSave", () => {
@@ -133,30 +113,5 @@ describe("parseFieldsSave", () => {
         fields: listOf([fieldRecord("{not json")]),
       }),
     ).toThrow();
-  });
-});
-
-describe("parseContentsSave", () => {
-  it("pairs each new content with its form id and leaves saved ones without one", () => {
-    const contents = parseContentsSave({
-      contents: listOf([contentRecord("content_new"), contentRecord("content_old")]),
-      assignedIds: JSON.stringify([
-        {
-          formId: "form-1",
-          id: "content_new",
-        },
-      ]),
-    });
-
-    expect(contents.map(({ id, formId }) => ({ id, formId }))).toEqual([
-      {
-        id: "content_new",
-        formId: "form-1",
-      },
-      {
-        id: "content_old",
-        formId: undefined,
-      },
-    ]);
   });
 });

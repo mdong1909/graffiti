@@ -16,16 +16,9 @@ const ACCOUNT_DISABLED_SUBMISSION_ERROR_MESSAGE = {
   description: "This link can no longer be used. Please contact the sender.",
 };
 
-const MISSING_CONTENT_IMAGE_ERROR_MESSAGE: ErrorMessageDescriptor = {
-  title: "Missing images",
-  description:
-    "One or more image contents have no image. Upload an image for each of them, or remove them.",
-};
-
 export const getDistributeErrorMessage = (code: string): ErrorMessageDescriptor => {
   return match(code)
     .with(AppErrorCode.TOO_MANY_REQUESTS, () => TOO_MANY_REQUESTS_ERROR_MESSAGE)
-    .with("MISSING_CONTENT_IMAGE", () => MISSING_CONTENT_IMAGE_ERROR_MESSAGE)
     .otherwise(() => ({
       title: "Something went wrong",
       description: "An error occurred while distributing the document.",

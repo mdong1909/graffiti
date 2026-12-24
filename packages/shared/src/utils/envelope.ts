@@ -98,15 +98,7 @@ export const unsafeBuildEnvelopeIdsQuery = (
 };
 
 /**
- * Contents are inserted into the PDF when the envelope is sent, so from PENDING
- * onwards the bytes already contain them and the client must not draw them again.
- */
-export const areContentsImprinted = (status: DocumentStatus) => {
-  return status !== DocumentStatus.DRAFT;
-};
-
-/**
- * Whether what people sign can still change: files, contents, signers, fields, attachments and signing settings.
+ * Whether what people sign can still change: files, signers, fields, attachments and signing settings.
  * Templates always can, since they stay drafts. The server refuses the rest (`lockDraftEnvelope`).
  */
 export const isEnvelopeEditable = ({ status }: Pick<Envelope, "status">) =>

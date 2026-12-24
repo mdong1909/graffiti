@@ -1,6 +1,5 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
-import { ZSetEnvelopeContentsRequestSchema } from "@graffiti/shared/types/envelope/set-envelope-contents.ts";
 import { ZSetEnvelopeFieldsRequestSchema } from "@graffiti/shared/types/envelope/set-envelope-fields.ts";
 import { ZSetEnvelopeRecipientsRequestSchema } from "@graffiti/shared/types/envelope/set-envelope-recipients.ts";
 import { ZUpdateEnvelopeItemsRequestSchema } from "@graffiti/shared/types/envelope/update-envelope-items.ts";
@@ -19,14 +18,8 @@ import { answerWithEnvelope } from "../documents/mutations.server";
 import { envelopeRecordId } from "../documents/record-ids.server";
 import { setDocumentRecipients } from "../documents/set-document-recipients.server";
 import { UNSAFE_updateEnvelopeItems } from "../documents/update-envelope-items.server";
-import {
-  envelopeContentDataView,
-  fieldDataView,
-  toEnvelopeContentRecord,
-  toFieldRecord,
-} from "./fate.server";
-import type { EnvelopeContent, EnvelopeContentRecord, FieldRecord } from "./fate.server";
-import { setEnvelopeContents } from "./set-envelope-contents.server";
+import { fieldDataView, toFieldRecord } from "./fate.server";
+import type { FieldRecord } from "./fate.server";
 import { setFieldsForDocument } from "./set-fields-for-document.server";
 
 /**
@@ -65,34 +58,6 @@ export type EnvelopeRecipientsSave = Entity<
   }
 >;
 
-export type EnvelopeContentsSaveRecord = {
-  id: string;
-  contents: Array<EnvelopeContentRecord>;
-  /**
-   * JSON text: `Array<{ formId, id }>`, the id each content the save named by its `formId` got.
-   */
-  assignedIds: string;
-};
-
-/**
- * What saving the editor's contents answers. Not a stored record: never readable by id.
- */
-export const envelopeContentsSaveDataView = dataView<EnvelopeContentsSaveRecord>(
-  "EnvelopeContentsSave",
-)({
-  id: true,
-  contents: list(envelopeContentDataView),
-  assignedIds: true,
-});
-
-export type EnvelopeContentsSave = Entity<
-  typeof envelopeContentsSaveDataView,
-  "EnvelopeContentsSave",
-  {
-    contents: Array<EnvelopeContent>;
-  }
->;
-
 const deletedEnvelopeItemDataView = dataView<{ id: string }>("EnvelopeItem")({
   id: true,
 });
@@ -104,10 +69,6 @@ export const ZSetEnvelopeRecipientsInputSchema = ZSetEnvelopeRecipientsRequestSc
 });
 
 export const ZSetEnvelopeFieldsInputSchema = ZSetEnvelopeFieldsRequestSchema.extend({
-  teamId: ZTeamIdSchema,
-});
-
-export const ZSetEnvelopeContentsInputSchema = ZSetEnvelopeContentsRequestSchema.extend({
   teamId: ZTeamIdSchema,
 });
 
@@ -200,47 +161,6 @@ export const envelopeEditorMutations = {
         {
           id: envelopeRecordId(teamId, envelopeId),
           fields: result.fields.map(toFieldRecord),
-        },
-        selection,
-      );
-    },
-  }),
-
-  "envelope.setContents": viewerMutation({
-    type: "EnvelopeContentsSave",
-    input: ZSetEnvelopeContentsInputSchema,
-    resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, envelopeId, contents } = input;
-
-      const result = await setEnvelopeContents({
-        userId: viewer.id,
-        teamId,
-        id: {
-          type: "envelopeId",
-          id: envelopeId,
-        },
-        contents,
-        requestMetadata: ctx.metadata,
-      });
-
-      const assignedIds = result.contents.flatMap((content) =>
-        content.formId
-          ? [
-              {
-                formId: content.formId,
-                id: content.id,
-              },
-            ]
-          : [],
-      );
-
-      return await readRecord(
-        ctx,
-        envelopeContentsSaveDataView,
-        {
-          id: crypto.randomUUID(),
-          contents: result.contents.map(toEnvelopeContentRecord),
-          assignedIds: JSON.stringify(assignedIds),
         },
         selection,
       );

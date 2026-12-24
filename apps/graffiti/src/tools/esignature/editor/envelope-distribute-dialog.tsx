@@ -5,7 +5,6 @@ import {
   EnvelopeType,
   RecipientRole,
 } from "@graffiti/shared/records/enums.ts";
-import { getContentsMissingImages } from "@graffiti/shared/utils/envelope-content.ts";
 import { hasOverlappingFields } from "@graffiti/shared/utils/fields-overlap.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
@@ -125,8 +124,6 @@ export const EnvelopeDistributeDialog = ({
     })),
   );
 
-  const contentsMissingImages = getContentsMissingImages(envelope.contents);
-
   const invalidEnvelopeCode = useMemo(() => {
     if (recipientsMissingSignatureFields.length > 0) {
       return "MISSING_SIGNATURES";
@@ -140,17 +137,8 @@ export const EnvelopeDistributeDialog = ({
       return "MISSING_REQUIRED_EMAIL";
     }
 
-    if (contentsMissingImages.length > 0) {
-      return "MISSING_CONTENT_IMAGES";
-    }
-
     return null;
-  }, [
-    envelope.recipients,
-    recipientsMissingRequiredEmail,
-    recipientsMissingSignatureFields,
-    contentsMissingImages,
-  ]);
+  }, [envelope.recipients, recipientsMissingRequiredEmail, recipientsMissingSignatureFields]);
 
   const onFormSubmit = async ({ meta }: TEnvelopeDistributeFormSchema) => {
     try {
@@ -359,13 +347,6 @@ export const EnvelopeDistributeDialog = ({
                         </li>
                       ))}
                     </ul>
-                  </>
-                ))
-                .with("MISSING_CONTENT_IMAGES", () => (
-                  <>
-                    {contentsMissingImages.length === 1
-                      ? "An image content has no image. Upload an image for it, or remove it."
-                      : `${contentsMissingImages.length} image contents have no image. Upload an image for each, or remove them.`}
                   </>
                 ))
                 .exhaustive()}

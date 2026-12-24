@@ -1,5 +1,3 @@
-import { useEditorContents } from "@graffiti/client/hooks/use-editor-contents.ts";
-import type { TLocalContent } from "@graffiti/client/hooks/use-editor-contents.ts";
 import { useEditorFields } from "@graffiti/client/hooks/use-editor-fields.ts";
 import type { TLocalField } from "@graffiti/client/hooks/use-editor-fields.ts";
 import { useEditorRecipients } from "@graffiti/client/hooks/use-editor-recipients.ts";
@@ -16,7 +14,6 @@ import type {
   EnvelopeEditorConfig,
   TEditorEnvelope,
 } from "@graffiti/shared/types/envelope-editor.ts";
-import type { TSetEnvelopeContentsRequest } from "@graffiti/shared/types/envelope/set-envelope-contents.ts";
 import type { TSetEnvelopeFieldsRequest } from "@graffiti/shared/types/envelope/set-envelope-fields.ts";
 import type { TSetEnvelopeRecipientsRequest } from "@graffiti/shared/types/envelope/set-envelope-recipients.ts";
 import type { TUpdateEnvelopeItemsRequest } from "@graffiti/shared/types/envelope/update-envelope-items.ts";
@@ -26,8 +23,6 @@ import { createContext, useContext, useMemo, useRef, useState, useSyncExternalSt
 import type React from "react";
 
 export type EnvelopeEditorStep = "upload" | "addFields" | "preview";
-
-export type EnvelopeEditorTab = "fields" | "contents";
 
 type UpdateEnvelopePayload = Pick<TUpdateEnvelopeRequest, "data" | "meta">;
 
@@ -46,13 +41,6 @@ type SavedRecipient = TEditorEnvelope["recipients"][number] & {
 };
 
 /**
- * A content as saved, with the `formId` the save named it by when it was new.
- */
-type SavedContent = TEditorEnvelope["contents"][number] & {
-  formId?: string;
-};
-
-/**
  * How the editor loads and saves the envelope. The app supplies it, since packages cannot reach its data layer.
  * Each save throws when it fails.
  */
@@ -63,7 +51,6 @@ export type EnvelopeEditorTransport = {
   saveEnvelope: SaveEnvelope;
   setRecipients: (request: TSetEnvelopeRecipientsRequest) => Promise<Array<SavedRecipient>>;
   setFields: (request: TSetEnvelopeFieldsRequest) => Promise<TEditorEnvelope["fields"]>;
-  setContents: (request: TSetEnvelopeContentsRequest) => Promise<Array<SavedContent>>;
   updateEnvelopeItems: (request: TUpdateEnvelopeItemsRequest) => Promise<void>;
   /**
    * The envelope as stored, read past any cache, or null when it can no longer be read.
@@ -116,11 +103,7 @@ type EnvelopeEditorProviderValue = {
   getRecipientColorKey: (recipientId: number) => TRecipientColor;
 
   editorFields: ReturnType<typeof useEditorFields>;
-  editorContents: ReturnType<typeof useEditorContents>;
   editorRecipients: ReturnType<typeof useEditorRecipients>;
-
-  selectedEditorTab: EnvelopeEditorTab;
-  setSelectedEditorTab: (tab: EnvelopeEditorTab) => void;
 
   /**
    * The canvas drops its selection while this is set, so nothing floating
@@ -234,8 +217,6 @@ export const EnvelopeEditorProvider = ({
     };
   }, [isCscMode, providedEditorConfig, envelope.status]);
 
-  const [selectedEditorTab, setSelectedEditorTab] = useState<EnvelopeEditorTab>("fields");
-
   const pendingMutationsRef = useRef<Set<Promise<unknown>>>(new Set());
 
   /**
@@ -286,11 +267,6 @@ export const EnvelopeEditorProvider = ({
   const editorFields = useEditorFields({
     envelope,
     handleFieldsUpdate: (getFields) => setFieldsDebounced(getFields),
-  });
-
-  const editorContents = useEditorContents({
-    envelope,
-    handleContentsUpdate: (getContents) => setContentsDebounced(getContents),
   });
 
   const editorRecipients = useEditorRecipients({
@@ -368,54 +344,6 @@ export const EnvelopeEditorProvider = ({
       }));
 
       setAutosaveError(false);
-    } catch (error) {
-      logger.error(error);
-
-      setAutosaveError(true);
-    }
-  }, 2000);
-
-  const {
-    triggerSave: setContentsDebounced,
-    flush: flushSetContents,
-    isPending: isContentsMutationPending,
-  } = useEnvelopeAutosave(async (localContents: Array<TLocalContent>) => {
-    try {
-      const currentEnvelope = getEnvelope();
-
-      const contents = await transport.setContents({
-        envelopeId: currentEnvelope.id,
-        contents: localContents.map((content) => ({
-          id: content.id,
-          formId: content.formId,
-          envelopeItemId: content.envelopeItemId,
-          contentMeta: content.contentMeta,
-          dataContentId: content.dataContentId,
-        })),
-      });
-
-      setEnvelope((prev) => ({
-        ...prev,
-        contents,
-      }));
-
-      setAutosaveError(false);
-
-      contents.forEach((content) => {
-        const localContent = localContents.find(
-          (localContent) => localContent.formId === content.formId,
-        );
-
-        if (!localContent) {
-          return;
-        }
-
-        editorContents.setContentPersistedIds(
-          localContent.formId,
-          { id: content.id, dataContentId: content.dataContentId },
-          localContent.dataContentId,
-        );
-      });
     } catch (error) {
       logger.error(error);
 
@@ -560,7 +488,6 @@ export const EnvelopeEditorProvider = ({
       });
 
       editorFields.resetForm(fetchedEnvelope.fields);
-      editorContents.resetForm(fetchedEnvelope.contents);
     }
   };
 
@@ -570,7 +497,6 @@ export const EnvelopeEditorProvider = ({
 
   const isAutosaving =
     isFieldsMutationPending ||
-    isContentsMutationPending ||
     isRecipientsMutationPending ||
     isEnvelopeMutationPending ||
     isEnvelopeItemsMutationPending;
@@ -588,13 +514,11 @@ export const EnvelopeEditorProvider = ({
     });
 
     editorFields.resetForm(currentEnvelope.fields);
-    editorContents.resetForm(currentEnvelope.contents);
   };
 
   const flushAutosave = async (): Promise<TEditorEnvelope> => {
     await Promise.all([
       flushSetFields(),
-      flushSetContents(),
       flushSetRecipients(),
       flushUpdateEnvelope(),
       flushUpdateEnvelopeItems(),
@@ -626,10 +550,7 @@ export const EnvelopeEditorProvider = ({
         updateEnvelopeItems,
         updateEnvelopeItemsAsync,
         editorFields,
-        editorContents,
         editorRecipients,
-        selectedEditorTab,
-        setSelectedEditorTab,
         isPlacingItem,
         setIsPlacingItem,
         autosaveError,

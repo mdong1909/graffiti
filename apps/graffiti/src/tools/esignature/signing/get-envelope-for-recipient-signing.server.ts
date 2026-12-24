@@ -13,7 +13,6 @@ import {
   TeamSchema,
   UserSchema,
 } from "@graffiti/shared/records/rows.ts";
-import { ZEnvelopeContentSchema } from "@graffiti/shared/types/envelope-content.ts";
 import { ZFieldSchema } from "@graffiti/shared/types/field.ts";
 import { ZRecipientLiteSchema } from "@graffiti/shared/types/recipient.ts";
 import { ZSignatureLevelSchema, isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
@@ -76,8 +75,6 @@ const ZEnvelopeForSigningResponse = z.object({
         }).array(),
       })
       .array(),
-
-    contents: ZEnvelopeContentSchema.array(),
 
     envelopeItems: EnvelopeItemSchema.pick({
       envelopeId: true,
@@ -182,7 +179,6 @@ export const getEnvelopeForRecipientSigning = async ({
         },
       },
       documentMeta: true,
-      contents: true,
       recipients: {
         with: {
           fields: {

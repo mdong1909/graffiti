@@ -1,16 +1,10 @@
 import {
-  getPageCanvas,
-  placeContentOnPdf,
-  selectContentOnCanvas,
-  selectEditorTab,
-} from "../fixtures/contents";
-import {
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
   openDocumentEnvelopeEditor,
 } from "../fixtures/envelope-editor";
-import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 import { getKonvaTransformerNodeCountForPage } from "../fixtures/konva";
+import { getPageCanvas } from "../fixtures/page-canvas";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 
@@ -19,17 +13,6 @@ import type { Page } from "../fixtures/test";
  * as node references, so it has to be re-resolved against the rebuilt nodes,
  * otherwise the handles and the settings panel are lost mid-edit.
  */
-
-const openContentsTab = async (surface: TEnvelopeEditorSurface) => {
-  const root = surface.root;
-
-  await clickAddMyselfButton(root);
-
-  await clickEnvelopeEditorStep(root, "addFields");
-  await expect(getPageCanvas(root)).toBeVisible();
-
-  await selectEditorTab(root, "Contents");
-};
 
 const zoomIn = async (root: Page) => await root.locator('button[title="Zoom in"]').click();
 
@@ -55,26 +38,5 @@ test("a selected field survives zooming", async ({ page }) => {
 
   // The action bar positions itself from the selected nodes, so it is only
   // placed correctly while they are the live ones.
-  await expect(root.getByTestId("envelope-canvas-action-bar")).toBeVisible();
-});
-
-test("a selected content survives zooming", async ({ page }) => {
-  const surface = await openDocumentEnvelopeEditor(page);
-  const root = surface.root;
-
-  await openContentsTab(surface);
-
-  await placeContentOnPdf(root, "Text", { x: 160, y: 160 });
-
-  // Clicked in the middle, where it was placed. Placing already selects it,
-  // and near its edges a click lands on the handles of that selection.
-  await selectContentOnCanvas(root, { x: 160, y: 160 });
-
-  await expect.poll(() => getKonvaTransformerNodeCountForPage(root, 1)).toBe(1);
-  await expect(root.getByTestId("envelope-canvas-action-bar")).toBeVisible();
-
-  await zoomIn(root);
-
-  await expect.poll(() => getKonvaTransformerNodeCountForPage(root, 1)).toBe(1);
   await expect(root.getByTestId("envelope-canvas-action-bar")).toBeVisible();
 });

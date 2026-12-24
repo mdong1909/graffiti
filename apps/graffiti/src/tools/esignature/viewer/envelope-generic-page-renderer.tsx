@@ -1,9 +1,7 @@
-import { renderStaticContents } from "@graffiti/shared/content-renderer/render-static-contents.ts";
 import { renderField } from "@graffiti/shared/field-renderer/render-field.ts";
 import { DocumentStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { Recipient } from "@graffiti/shared/records/rows.ts";
 import type { TEnvelope } from "@graffiti/shared/types/envelope.ts";
-import { areContentsImprinted } from "@graffiti/shared/utils/envelope.ts";
 import { FIELD_TYPE_LABELS } from "@graffiti/shared/utils/fields.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { clsx } from "clsx";
@@ -23,21 +21,15 @@ type GenericLocalField = TEnvelope["fields"][number] & {
 
 export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRenderData }) => {
   const {
-    version,
     envelopeStatus,
     currentEnvelopeItem,
     fields,
-    contents,
-    contentImages,
     signatures,
     recipients,
     getRecipientColorKey,
     setRenderError,
     overrideSettings,
   } = useCurrentEnvelopeRender();
-
-  // Once sent, the contents are baked into the current PDF, so rendering them again doubles them up.
-  const shouldRenderContents = !(version === "current" && areContentsImprinted(envelopeStatus));
 
   const signaturesByFieldId = useMemo(() => {
     return new Map(signatures.map((signature) => [signature.fieldId, signature]));
@@ -48,21 +40,13 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
     pageLayer,
     konvaContainer,
     unscaledViewport,
-    fieldsVisibility,
-    applyPageItemsVisibility,
-    hasFailedImage,
+    areFieldsVisible,
+    applyFieldsVisibility,
   } = usePageRenderer(({ stage, pageLayer }) => {
     createPageCanvas(stage, pageLayer);
   }, pageData);
 
   const { scale, pageNumber } = pageData;
-
-  // A failed image would render the page differently to how it was authored.
-  useEffect(() => {
-    if (shouldRenderContents && hasFailedImage) {
-      setRenderError(true);
-    }
-  }, [shouldRenderContents, hasFailedImage, setRenderError]);
 
   const localPageFields = useMemo((): Array<GenericLocalField> => {
     if (envelopeStatus === DocumentStatus.COMPLETED) {
@@ -128,7 +112,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
       translations: fieldTranslations,
       pageWidth: unscaledViewport.width,
       pageHeight: unscaledViewport.height,
-      color: fieldsVisibility === "muted" ? "readOnly" : getRecipientColorKey(field.recipientId),
+      color: getRecipientColorKey(field.recipientId),
       editable: false,
       mode: overrideSettings?.mode ?? "edit",
     });
@@ -148,11 +132,6 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
    * Initialize the Konva page canvas and all fields and interactions.
    */
   function createPageCanvas(_currentStage: Konva.Stage, currentPageLayer: Konva.Layer) {
-    // Contents must be rendered before the fields so they sit beneath them.
-    if (shouldRenderContents) {
-      renderContents(currentPageLayer);
-    }
-
     // Render the fields.
     for (const field of localPageFields) {
       renderFieldOnLayer(field);
@@ -160,27 +139,6 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
 
     currentPageLayer.batchDraw();
   }
-
-  const renderContents = (currentPageLayer: Konva.Layer) => {
-    try {
-      renderStaticContents({
-        contents: contents.filter(
-          (content) =>
-            content.contentMeta.page === pageNumber &&
-            content.envelopeItemId === currentEnvelopeItem?.id,
-        ),
-        pageLayer: currentPageLayer,
-        pageWidth: unscaledViewport.width,
-        pageHeight: unscaledViewport.height,
-        scale,
-        mode: overrideSettings?.mode ?? "edit",
-        images: contentImages.images,
-      });
-    } catch (error) {
-      logger.error(error);
-      setRenderError(true);
-    }
-  };
 
   /**
    * Render fields when they are added or removed
@@ -205,14 +163,14 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
       renderFieldOnLayer(field);
     });
 
-    applyPageItemsVisibility();
+    applyFieldsVisibility();
 
     pageLayer.current.batchDraw();
   });
 
   useEffect(() => {
     reconcileFields();
-  }, [localPageFields, signaturesByFieldId, fieldsVisibility]);
+  }, [localPageFields, signaturesByFieldId, areFieldsVisible]);
 
   if (!currentEnvelopeItem) {
     return null;
@@ -222,7 +180,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
     <>
       {overrideSettings?.showRecipientTooltip &&
         pageData.imageLoadingState === "loaded" &&
-        fieldsVisibility === "visible" &&
+        areFieldsVisible &&
         localPageFields.map((field) => (
           <EnvelopeRecipientFieldTooltip
             key={field.id}

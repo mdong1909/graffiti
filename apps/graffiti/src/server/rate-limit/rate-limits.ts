@@ -98,9 +98,3 @@ export const filePdfRateLimit = createRateLimit({
   max: 100,
   window: "1m",
 });
-
-export const envelopeContentRateLimit = createRateLimit({
-  action: "api.envelope-content",
-  max: 20,
-  window: "1m",
-});

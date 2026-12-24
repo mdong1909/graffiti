@@ -1,4 +1,3 @@
-import { renderStaticContents } from "@graffiti/shared/content-renderer/render-static-contents.ts";
 import { createFieldCanvasStyleCache } from "@graffiti/shared/field-renderer/field-canvas-style.ts";
 import type { FieldCanvasStyleCache } from "@graffiti/shared/field-renderer/field-canvas-style.ts";
 import {
@@ -11,7 +10,6 @@ import { FieldType, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { Field, Recipient, Signature } from "@graffiti/shared/records/rows.ts";
 import type { TEnvelope } from "@graffiti/shared/types/envelope.ts";
 import { ZFullFieldSchema } from "@graffiti/shared/types/field.ts";
-import { areContentsImprinted } from "@graffiti/shared/utils/envelope.ts";
 import { FIELD_TYPE_LABELS } from "@graffiti/shared/utils/fields.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { extractFullInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
@@ -50,7 +48,7 @@ type CachedRenderField = Pick<Field, "inserted" | "customText"> & {
 };
 
 export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderData }) => {
-  const { currentEnvelopeItem, contentImages, setRenderError } = useCurrentEnvelopeRender();
+  const { currentEnvelopeItem, setRenderError } = useCurrentEnvelopeRender();
 
   const {
     envelopeData,
@@ -412,38 +410,10 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     }
   };
 
-  // Direct templates are signed without being sent, so their contents are not
-  // imprinted in the PDF yet and must still be rendered.
-  const renderContents = () => {
-    if (!pageLayer.current || areContentsImprinted(envelope.status)) {
-      return;
-    }
-
-    try {
-      renderStaticContents({
-        contents: envelope.contents.filter(
-          (content) =>
-            content.contentMeta.page === pageNumber &&
-            content.envelopeItemId === currentEnvelopeItem?.id,
-        ),
-        pageLayer: pageLayer.current,
-        pageWidth: unscaledViewport.width,
-        pageHeight: unscaledViewport.height,
-        scale,
-        mode: "sign",
-        images: contentImages.images,
-      });
-    } catch (error) {
-      logger.error(error);
-      setRenderError(true);
-    }
-  };
-
   /**
    * Initialize the Konva page canvas and all fields and interactions.
    */
   function createPageCanvas(_currentStage: Konva.Stage, currentPageLayer: Konva.Layer) {
-    renderContents();
     renderFields();
     currentPageLayer.batchDraw();
   }

@@ -12,7 +12,7 @@ import type { Context } from "hono";
 import { match } from "ts-pattern";
 
 import { db } from "../../../../db/client";
-import { envelopeContents, fields as fieldsTable } from "../../../../db/schema/index";
+import { fields as fieldsTable } from "../../../../db/schema/index";
 import { PRIVATE_FILE_HEADERS } from "../../../server/private-file-headers";
 import { getTeamById } from "../../../server/team/get-team";
 import { generatePartialSignedPdf } from "../pdf/generate-partial-signed-pdf.server";
@@ -158,14 +158,9 @@ const handlePendingFileRequest = async ({
     return c.json({ error: "File not found" }, 404);
   }
 
-  const contents = await db.query.envelopeContents.findMany({
-    where: eq(envelopeContents.envelopeItemId, envelopeItemId),
-  });
-
   const pdf = await generatePartialSignedPdf({
     pdfData: file,
     fields,
-    contents,
   });
 
   logger.info({

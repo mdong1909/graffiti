@@ -3,7 +3,7 @@ import { Konva } from "konva/lib/_CoreInternals";
 
 Konva.Util["createCanvasElement"] = () => pdfCanvasToDomCanvas(createPdfCanvas(300, 300));
 
-// Server-side images are built from bytes (see load-content-images and the signature renderer), never from a URL.
+// Server-side images are built from bytes (see the signature renderer), never from a URL.
 Konva.Util.createImageElement = () => {
   throw new Error("Images are created from bytes on the server");
 };

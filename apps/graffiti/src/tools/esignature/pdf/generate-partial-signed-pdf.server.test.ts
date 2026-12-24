@@ -3,14 +3,11 @@ import path from "node:path";
 
 import { setPdfFontSource } from "@graffiti/server/pdf/fonts.ts";
 import { testFontSource } from "@graffiti/server/pdf/test-font-source.ts";
-import {
-  EnvelopeContentShapeType,
-  EnvelopeContentType,
-  ZEnvelopeContentMetaSchema,
-} from "@graffiti/shared/types/envelope-content-meta.ts";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { PDF } from "@libpdf/core";
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 
+import type { FieldWithSignature } from "../../../../db/types";
 import { generatePartialSignedPdf } from "./generate-partial-signed-pdf.server";
 
 beforeAll(() => {
@@ -21,31 +18,27 @@ const examplePdf = readFileSync(
   path.join(import.meta.dirname, "../../../../../../assets/example.pdf"),
 );
 
-const rectangle = {
-  id: "envelope_content_rect",
+const answer: FieldWithSignature = {
+  id: "field_1",
   envelopeId: "envelope_1",
   envelopeItemId: "envelope_item_1",
-  dataContentId: null,
-  contentMeta: ZEnvelopeContentMetaSchema.parse({
-    type: EnvelopeContentType.SHAPE,
-    shape: EnvelopeContentShapeType.RECTANGLE,
-    page: 1,
-    rotation: 0,
-    positionX: 10,
-    positionY: 10,
-    width: 30,
-    height: 20,
-    fillColor: "#ff0000",
-    fillOpacity: 1,
-  }),
+  recipientId: 1,
+  type: FieldType.TEXT,
+  page: 1,
+  positionX: "10",
+  positionY: "10",
+  width: "30",
+  height: "20",
+  customText: "Agreed",
+  inserted: true,
+  fieldMeta: null,
 };
 
 describe("generatePartialSignedPdf", () => {
-  it("draws the contents onto the page", async () => {
+  it("draws the answered fields onto the page", async () => {
     const output = await generatePartialSignedPdf({
       pdfData: examplePdf,
-      fields: [],
-      contents: [rectangle],
+      fields: [answer],
     });
 
     // The overlay is added as a new XObject, so the file must grow and must

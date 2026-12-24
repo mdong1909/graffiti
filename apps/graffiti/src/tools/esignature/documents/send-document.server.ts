@@ -24,7 +24,6 @@ import { ZDocumentFormValuesSchema } from "@graffiti/shared/types/document-form-
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { isSentByEmail } from "@graffiti/shared/utils/document.ts";
-import { getContentsMissingImages } from "@graffiti/shared/utils/envelope-content.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { getRecipientsInActiveSigningStep } from "@graffiti/shared/utils/recipient-groups.ts";
@@ -33,7 +32,6 @@ import {
   isRecipientEmailValidForSending,
 } from "@graffiti/shared/utils/recipients.ts";
 import { and, eq, ne, notInArray, sql } from "drizzle-orm";
-import pMap from "p-map";
 import { isDeepEqual } from "remeda";
 
 import { db } from "../../../../db/client";
@@ -50,13 +48,6 @@ import type { DocumentData } from "../../../../db/types";
 import { jobs } from "../../../server/jobs/client";
 import { putNormalizedPdfFileServerSide } from "../../../server/upload/put-file";
 import { assertUserNotDisabled } from "../../../server/user/assert-user-not-disabled";
-import {
-  commitRenderedEnvelopeItems,
-  RENDER_CONTENTS_CONCURRENCY,
-  renderContentsIntoEnvelopeItem,
-} from "../editor/insert-contents-into-envelope-item.server";
-import type { RenderedEnvelopeItem } from "../editor/insert-contents-into-envelope-item.server";
-import { loadContentImages } from "../editor/load-content-images.server";
 import { materializeTspAnchorsForEnvelope } from "../signing/csc/materialize-anchors.server";
 import { linkRecipientsToAccounts } from "../signing/link-recipients.server";
 import { extractRecipientAutoInsertValues } from "./auto-insert-values.server";
@@ -117,14 +108,6 @@ export const sendDocument = async ({
       },
       fields: true,
       documentMeta: true,
-      contents: {
-        columns: {
-          id: true,
-          dataContentId: true,
-          contentMeta: true,
-          envelopeItemId: true,
-        },
-      },
       envelopeItems: {
         columns: {
           id: true,
@@ -199,53 +182,9 @@ export const sendDocument = async ({
     }
   });
 
-  // An image content without an image renders nothing, so the document would
-  // silently ship without it.
-  const contentsMissingImages = getContentsMissingImages(envelope.contents);
-
-  if (contentsMissingImages.length > 0) {
-    throw new AppError("MISSING_CONTENT_IMAGE", {
-      message: `The following contents have no image attached: ${contentsMissingImages.map((content) => content.id).join(", ")}.`,
-      statusCode: 400,
-    });
-  }
-
   assertRecipientsHaveRequiredFields(envelope);
 
   const recipientsToNotify = getSigningRequestRecipients({ envelope, sendEmail });
-
-  // The items are only pointed at the rendered copies inside the transaction
-  // that moves the envelope on from DRAFT, so a failure anywhere before that
-  // leaves every item on its original file rather than some on a rendered one
-  // which the next send would render onto again.
-  let renderedEnvelopeItems: Array<RenderedEnvelopeItem> = [];
-
-  if (envelope.contents.length > 0) {
-    const images = await loadContentImages(envelope.contents);
-
-    const results = await pMap(
-      envelope.envelopeItems,
-      async (envelopeItem) =>
-        renderContentsIntoEnvelopeItem({
-          envelopeItemId: envelopeItem.id,
-          contents: envelope.contents.filter(
-            (content) => content.envelopeItemId === envelopeItem.id,
-          ),
-          images,
-        }),
-      { concurrency: RENDER_CONTENTS_CONCURRENCY },
-    );
-
-    renderedEnvelopeItems = results.filter(
-      (result): result is RenderedEnvelopeItem => result !== null,
-    );
-  }
-
-  const onSendFailed = async (error: unknown): Promise<never> => {
-    await discardWorkingCopies(renderedEnvelopeItems.map(({ documentData }) => documentData.id));
-
-    throw error;
-  };
 
   const allRecipientsHaveNoActionToTake = envelope.recipients.every(
     (recipient) =>
@@ -253,32 +192,23 @@ export const sendDocument = async ({
   );
 
   if (allRecipientsHaveNoActionToTake) {
-    // Nobody is left to act, so the send transaction below is skipped and the
-    // rendered items have to be committed here before sealing.
-    await db
-      .transaction(async (tx) => {
-        await lockDraftEnvelope(tx, envelope.id);
+    // Nobody is left to act, so the send transaction below is skipped.
+    await db.transaction(async (tx) => {
+      await lockDraftEnvelope(tx, envelope.id);
 
-        await commitRenderedEnvelopeItems(tx, {
-          envelopeId: envelope.id,
-          contents: envelope.contents,
-          renderedEnvelopeItems,
-        });
+      const lockedRecipients = await tx.query.recipients.findMany({
+        where: eq(recipients.envelopeId, envelope.id),
+      });
 
-        const lockedRecipients = await tx.query.recipients.findMany({
-          where: eq(recipients.envelopeId, envelope.id),
-        });
+      assertRecipientsUnchangedSinceRead(envelope, lockedRecipients);
 
-        assertRecipientsUnchangedSinceRead(envelope, lockedRecipients);
-
-        await tx
-          .update(envelopes)
-          .set({
-            status: DocumentStatus.PENDING,
-          })
-          .where(eq(envelopes.id, envelope.id));
-      })
-      .catch(onSendFailed);
+      await tx
+        .update(envelopes)
+        .set({
+          status: DocumentStatus.PENDING,
+        })
+        .where(eq(envelopes.id, envelope.id));
+    });
 
     await jobs.triggerJob({
       name: "internal.seal-document",
@@ -307,136 +237,121 @@ export const sendDocument = async ({
   }
 
   // Fails fast before the slow work below. The values come from the re-run under the lock.
-  try {
-    resolveFieldsToAutoInsert(envelope);
-  } catch (error) {
-    await onSendFailed(error);
-  }
+  resolveFieldsToAutoInsert(envelope);
 
   if (isTspEnvelope(envelope)) {
     await materializeTspAnchorsForEnvelope({
       envelopeId: envelope.id,
-      documentDataOverrides: Object.fromEntries(
-        renderedEnvelopeItems.map((item) => [item.envelopeItemId, item.documentData]),
-      ),
-    }).catch(onSendFailed);
+    });
   }
 
-  const updatedEnvelope = await db
-    .transaction(async (tx) => {
-      await lockDraftEnvelope(tx, envelope.id);
+  const updatedEnvelope = await db.transaction(async (tx) => {
+    await lockDraftEnvelope(tx, envelope.id);
 
-      await commitRenderedEnvelopeItems(tx, {
+    await tx.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
+        type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT,
         envelopeId: envelope.id,
-        contents: envelope.contents,
-        renderedEnvelopeItems,
-      });
+        metadata: requestMetadata,
+        data: {},
+      }),
+    );
 
-      await tx.insert(documentAuditLogs).values(
-        createDocumentAuditLogData({
-          type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT,
-          envelopeId: envelope.id,
-          metadata: requestMetadata,
-          data: {},
-        }),
+    const lockedEnvelope = await tx.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelope.id),
+      columns: {
+        id: true,
+      },
+      with: {
+        recipients: true,
+        fields: true,
+      },
+    });
+
+    if (!lockedEnvelope) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: "Document not found",
+      });
+    }
+
+    assertRecipientsUnchangedSinceRead(envelope, lockedEnvelope.recipients);
+
+    assertRecipientsHaveRequiredFields(lockedEnvelope);
+
+    const fieldsToAutoInsert = resolveFieldsToAutoInsert(lockedEnvelope);
+
+    const autoInsertedFields = await Promise.all(
+      fieldsToAutoInsert.map(async (field) => {
+        // Warning: Only auto-insert fields if the recipient has not been sent the document yet.
+        const [updatedField] = await tx
+          .update(fieldsTable)
+          .set({
+            customText: field.customText,
+            inserted: true,
+          })
+          .where(eq(fieldsTable.id, field.fieldId))
+          .returning();
+
+        return updatedField;
+      }),
+    );
+
+    await tx.insert(documentAuditLogs).values(
+      createDocumentAuditLogData({
+        type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELDS_AUTO_INSERTED,
+        envelopeId: envelope.id,
+        data: {
+          fields: autoInsertedFields.map((field) => ({
+            fieldId: field.id,
+            fieldType: field.type,
+            recipientId: field.recipientId,
+          })),
+        },
+        // Don't put metadata or user here since it's a system event.
+      }),
+    );
+
+    // Set expiresAt on each recipient that hasn't already signed/rejected.
+    // Exclude CC recipients since they don't sign and shouldn't be subject to expiry.
+    await tx
+      .update(recipients)
+      .set({
+        expiresAt: resolveExpiresAt(),
+        expirationNotifiedAt: null,
+      })
+      .where(
+        and(
+          eq(recipients.envelopeId, envelope.id),
+          notInArray(recipients.signingStatus, [SigningStatus.SIGNED, SigningStatus.REJECTED]),
+          ne(recipients.role, RecipientRole.CC),
+        ),
       );
 
-      const lockedEnvelope = await tx.query.envelopes.findFirst({
-        where: eq(envelopes.id, envelope.id),
-        columns: {
-          id: true,
-        },
-        with: {
-          recipients: true,
-          fields: true,
-        },
+    await linkRecipientsToAccounts(tx, eq(recipients.envelopeId, envelope.id));
+
+    await tx
+      .update(envelopes)
+      .set({
+        status: DocumentStatus.PENDING,
+      })
+      .where(eq(envelopes.id, envelope.id));
+
+    const sentEnvelope = await tx.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelope.id),
+      with: {
+        documentMeta: true,
+        recipients: true,
+      },
+    });
+
+    if (!sentEnvelope) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: "Document not found",
       });
+    }
 
-      if (!lockedEnvelope) {
-        throw new AppError(AppErrorCode.NOT_FOUND, {
-          message: "Document not found",
-        });
-      }
-
-      assertRecipientsUnchangedSinceRead(envelope, lockedEnvelope.recipients);
-
-      assertRecipientsHaveRequiredFields(lockedEnvelope);
-
-      const fieldsToAutoInsert = resolveFieldsToAutoInsert(lockedEnvelope);
-
-      const autoInsertedFields = await Promise.all(
-        fieldsToAutoInsert.map(async (field) => {
-          // Warning: Only auto-insert fields if the recipient has not been sent the document yet.
-          const [updatedField] = await tx
-            .update(fieldsTable)
-            .set({
-              customText: field.customText,
-              inserted: true,
-            })
-            .where(eq(fieldsTable.id, field.fieldId))
-            .returning();
-
-          return updatedField;
-        }),
-      );
-
-      await tx.insert(documentAuditLogs).values(
-        createDocumentAuditLogData({
-          type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_FIELDS_AUTO_INSERTED,
-          envelopeId: envelope.id,
-          data: {
-            fields: autoInsertedFields.map((field) => ({
-              fieldId: field.id,
-              fieldType: field.type,
-              recipientId: field.recipientId,
-            })),
-          },
-          // Don't put metadata or user here since it's a system event.
-        }),
-      );
-
-      // Set expiresAt on each recipient that hasn't already signed/rejected.
-      // Exclude CC recipients since they don't sign and shouldn't be subject to expiry.
-      await tx
-        .update(recipients)
-        .set({
-          expiresAt: resolveExpiresAt(),
-          expirationNotifiedAt: null,
-        })
-        .where(
-          and(
-            eq(recipients.envelopeId, envelope.id),
-            notInArray(recipients.signingStatus, [SigningStatus.SIGNED, SigningStatus.REJECTED]),
-            ne(recipients.role, RecipientRole.CC),
-          ),
-        );
-
-      await linkRecipientsToAccounts(tx, eq(recipients.envelopeId, envelope.id));
-
-      await tx
-        .update(envelopes)
-        .set({
-          status: DocumentStatus.PENDING,
-        })
-        .where(eq(envelopes.id, envelope.id));
-
-      const sentEnvelope = await tx.query.envelopes.findFirst({
-        where: eq(envelopes.id, envelope.id),
-        with: {
-          documentMeta: true,
-          recipients: true,
-        },
-      });
-
-      if (!sentEnvelope) {
-        throw new AppError(AppErrorCode.NOT_FOUND, {
-          message: "Document not found",
-        });
-      }
-
-      return sentEnvelope;
-    })
-    .catch(onSendFailed);
+    return sentEnvelope;
+  });
 
   await Promise.all(
     recipientsToNotify.map(async (recipient) => {

@@ -4,6 +4,7 @@ import Konva from "konva";
 import { useCallback } from "react";
 import { clamp } from "remeda";
 
+import { FIELD_GROUP_NAME } from "./envelope-canvas-types";
 import type { EnvelopeCanvasBox } from "./envelope-canvas-types";
 
 type UseEnvelopeCanvasMarqueeOptions = {
@@ -114,9 +115,8 @@ export const useEnvelopeCanvasMarquee = ({
           selectionRectangle.visible(false);
         });
 
-        // Selecting on a plain click here would match anything whose bounding box
-        // merely contains the point (e.g. a diagonal line), and since this runs
-        // after other window listeners it would override e.g. a content being placed.
+        // This runs after other window listeners, so selecting on a plain click here
+        // would override a field being placed.
         if (!isMarqueeDrawn()) {
           return;
         }
@@ -188,13 +188,9 @@ export const useEnvelopeCanvasMarquee = ({
   return { bind };
 };
 
-export const findEnvelopeCanvasGroupsInBox = (
-  stage: Konva.Stage,
-  groupName: string,
-  box: EnvelopeCanvasBox,
-) => {
+export const findEnvelopeCanvasGroupsInBox = (stage: Konva.Stage, box: EnvelopeCanvasBox) => {
   return stage
-    .find(`.${groupName}`)
+    .find(`.${FIELD_GROUP_NAME}`)
     .filter(
       (node): node is Konva.Group =>
         node instanceof Konva.Group &&

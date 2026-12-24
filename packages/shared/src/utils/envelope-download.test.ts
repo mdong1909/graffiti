@@ -1,11 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import { setConfigSource } from "./config.ts";
-import {
-  getDataContentImageUrl,
-  getDocumentDataUrl,
-  getEnvelopeItemPdfUrl,
-} from "./envelope-download.ts";
+import { getDocumentDataUrl, getEnvelopeItemPdfUrl } from "./envelope-download.ts";
 
 const envelopeItem = {
   id: "envelope_item_1",
@@ -65,19 +61,5 @@ describe("getEnvelopeItemPdfUrl", () => {
         version: "signed",
       }),
     ).toBe("/api/files/token/recipient_token/envelopeItem/envelope_item_1/download/signed");
-  });
-});
-
-describe("getDataContentImageUrl", () => {
-  it("returns a path on the page origin", () => {
-    setConfigSource(() => ({ APP_URL: "http://localhost:3000" }));
-
-    expect(
-      getDataContentImageUrl({
-        envelopeId: "envelope_1",
-        dataContentId: "content_1",
-        token: undefined,
-      }),
-    ).toBe("/api/files/envelope/envelope_1/dataContent/content_1/image");
   });
 });

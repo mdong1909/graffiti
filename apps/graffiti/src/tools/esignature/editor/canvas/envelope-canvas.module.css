@@ -72,13 +72,6 @@
       0 4px 6px -4px rgb(0 0 0 / 60%);
   }
 
-  .actionDivider {
-    width: 1px;
-    height: 1rem;
-    margin-inline: 0.125rem;
-    background-color: var(--mantine-color-default-border);
-  }
-
   .actionButton {
     display: inline-flex;
     padding: 0.375rem;

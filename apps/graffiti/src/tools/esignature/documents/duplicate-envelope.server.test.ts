@@ -30,7 +30,6 @@ afterAll(async () => {
 const EVERYTHING = {
   includeRecipients: true,
   includeFields: true,
-  includeContents: true,
 };
 
 const duplicate = async (

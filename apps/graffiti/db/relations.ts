@@ -55,7 +55,6 @@ export const envelopesRelations = relations(schema.envelopes, ({ many, one }) =>
   envelopeItems: many(schema.envelopeItems),
   recipients: many(schema.recipients),
   fields: many(schema.fields),
-  contents: many(schema.envelopeContents),
   auditLogs: many(schema.documentAuditLogs),
   user: one(schema.users, { fields: [schema.envelopes.userId], references: [schema.users.id] }),
   team: one(schema.teams, { fields: [schema.envelopes.teamId], references: [schema.teams.id] }),
@@ -75,7 +74,6 @@ export const envelopeItemsRelations = relations(schema.envelopeItems, ({ many, o
     references: [schema.envelopes.id],
   }),
   field: many(schema.fields),
-  contents: many(schema.envelopeContents),
 }));
 
 export const documentAuditLogsRelations = relations(schema.documentAuditLogs, ({ one }) => ({
@@ -122,25 +120,6 @@ export const fieldsRelations = relations(schema.fields, ({ one }) => ({
     references: [schema.recipients.id],
   }),
   signature: one(schema.signatures),
-}));
-
-export const envelopeContentsRelations = relations(schema.envelopeContents, ({ one }) => ({
-  envelopeItem: one(schema.envelopeItems, {
-    fields: [schema.envelopeContents.envelopeItemId],
-    references: [schema.envelopeItems.id],
-  }),
-  envelope: one(schema.envelopes, {
-    fields: [schema.envelopeContents.envelopeId],
-    references: [schema.envelopes.id],
-  }),
-  dataContent: one(schema.dataContents, {
-    fields: [schema.envelopeContents.dataContentId],
-    references: [schema.dataContents.id],
-  }),
-}));
-
-export const dataContentsRelations = relations(schema.dataContents, ({ many }) => ({
-  envelopeContents: many(schema.envelopeContents),
 }));
 
 export const signaturesRelations = relations(schema.signatures, ({ one }) => ({

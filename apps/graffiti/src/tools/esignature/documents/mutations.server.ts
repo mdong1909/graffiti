@@ -86,7 +86,6 @@ const ZCancelEnvelopeInputSchema = ZTeamEnvelopeSchema.extend({
 export const ZDuplicateEnvelopeInputSchema = ZTeamEnvelopeSchema.extend({
   includeRecipients: z.boolean(),
   includeFields: z.boolean(),
-  includeContents: z.boolean(),
 });
 
 export const ZRequestSignaturesInputSchema = z.object({

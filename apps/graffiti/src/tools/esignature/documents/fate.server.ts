@@ -26,16 +26,8 @@ import { requireViewer } from "../../../server/fate/context";
 import type { FateContext } from "../../../server/fate/context";
 import { fateType } from "../../../server/fate/define";
 import { nullWhenNotFound } from "../../../server/fate/errors";
-import {
-  envelopeContentDataView,
-  fieldDataView,
-  fieldSignatureDataView,
-  toEnvelopeContentRecord,
-  toFieldRecord,
-} from "../editor/fate.server";
+import { fieldDataView, fieldSignatureDataView, toFieldRecord } from "../editor/fate.server";
 import type {
-  EnvelopeContent,
-  EnvelopeContentRecord,
   Field,
   FieldRecord,
   FieldSignature,
@@ -157,7 +149,6 @@ export type EnvelopeRecord = {
   leftRecipientIds: string;
   envelopeItems: Array<EnvelopeItemRecord>;
   fields: Array<FieldRecord>;
-  contents: Array<EnvelopeContentRecord>;
   /**
    * The inserted signatures of the envelope's signature fields. Loaded only when selected.
    */
@@ -188,7 +179,6 @@ export const envelopeDataView = dataView<EnvelopeRecord>("Envelope")({
   leftRecipientIds: true,
   envelopeItems: list(envelopeItemDataView),
   fields: list(fieldDataView),
-  contents: list(envelopeContentDataView),
   fieldSignatures: list(fieldSignatureDataView),
 });
 
@@ -199,7 +189,6 @@ export type Envelope = Entity<
     recipients: Array<Recipient>;
     envelopeItems: Array<EnvelopeItem>;
     fields: Array<Field>;
-    contents: Array<EnvelopeContent>;
     fieldSignatures: Array<FieldSignature>;
   }
 >;
@@ -753,7 +742,6 @@ export const loadEnvelopeRecord = async ({
     leftRecipientIds: JSON.stringify(leftSignatures.map(({ recipientId }) => recipientId)),
     envelopeItems: envelope.envelopeItems.map(toEnvelopeItemRecord),
     fields: envelope.fields.map(toFieldRecord),
-    contents: envelope.contents.map(toEnvelopeContentRecord),
     fieldSignatures,
   };
 };

@@ -1,5 +1,4 @@
 import {
-  parseContentsSave,
   parseFieldsSave,
   parseRecipientsSave,
   toEditorEnvelope,
@@ -11,7 +10,6 @@ import { EnvelopeIdView } from "../documents/views";
 import type { EnvelopeEditorTransport } from "./envelope-editor-provider";
 import { useSaveEnvelope } from "./use-save-envelope";
 import {
-  ContentsSaveView,
   EditorEnvelopeView,
   FieldsSaveView,
   RecipientsSaveView,
@@ -53,19 +51,6 @@ export const useEnvelopeEditorTransport = (teamId: number): EnvelopeEditorTransp
       );
 
       return parseFieldsSave(saved);
-    },
-    setContents: async (request) => {
-      const saved = await unwrapMutation(
-        fate.mutations.envelope.setContents({
-          input: {
-            ...request,
-            teamId,
-          },
-          view: ContentsSaveView,
-        }),
-      );
-
-      return parseContentsSave(saved);
     },
     updateEnvelopeItems: async (request) => {
       await unwrapMutation(

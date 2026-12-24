@@ -17,7 +17,6 @@ describe("getEditorConfigForStatus", () => {
           allowPreviewStep: true,
         },
         actions: {
-          allowContents: false,
           allowDeletion: false,
         },
         settings: null,

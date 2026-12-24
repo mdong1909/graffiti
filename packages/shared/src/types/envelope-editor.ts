@@ -5,7 +5,6 @@ import { DocumentMetaSchema } from "../records/rows.ts";
 import { EnvelopeItemSchema } from "../records/rows.ts";
 import { EnvelopeSchema } from "../records/rows.ts";
 import { TeamSchema } from "../records/rows.ts";
-import { ZEnvelopeContentSchema } from "./envelope-content.ts";
 import { ZFieldSchema } from "./field.ts";
 import { ZRecipientLiteSchema } from "./recipient.ts";
 
@@ -38,7 +37,6 @@ const ZEnvelopeEditorSettingsSchema = z.object({
    * Action related configurations.
    */
   actions: z.object({
-    allowContents: z.boolean(),
     allowDistributing: z.boolean(),
     allowDownloadPDF: z.boolean(),
     allowDeletion: z.boolean(),
@@ -96,7 +94,6 @@ export const DEFAULT_EDITOR_CONFIG: EnvelopeEditorConfig = {
     allowConfigureDistribution: true,
   },
   actions: {
-    allowContents: true,
     allowDistributing: true,
     allowDownloadPDF: true,
     allowDeletion: true,
@@ -137,7 +134,6 @@ export const getEditorConfigForStatus = (
     settings: null,
     actions: {
       ...config.actions,
-      allowContents: false,
       allowDeletion: false,
     },
     envelopeItems: null,
@@ -176,7 +172,6 @@ export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
   }),
   recipients: ZRecipientLiteSchema.array(),
   fields: ZFieldSchema.array(),
-  contents: ZEnvelopeContentSchema.array(),
   envelopeItems: EnvelopeItemSchema.pick({
     envelopeId: true,
     id: true,

@@ -1,73 +1,40 @@
 import { useLatestRef } from "@graffiti/client/hooks/use-latest-ref.ts";
-import type { TransformerSelectionConfig } from "@graffiti/shared/konva/transformer.ts";
-import {
-  boundTransformerBoxToPage,
-  boundTransformerBoxToPageKeepingRatio,
-  DEFAULT_TRANSFORMER_SELECTION_CONFIG,
-} from "@graffiti/shared/konva/transformer.ts";
+import { boundTransformerBoxToPage } from "@graffiti/shared/konva/transformer.ts";
 import { getRecipientCanvasColors } from "@graffiti/shared/recipient-colors.ts";
 import Konva from "konva";
 import type { Transformer } from "konva/lib/shapes/Transformer";
 import { useRef, useState } from "react";
 
-import type { EnvelopeCanvasSelection, EnvelopeCanvasSelectionKind } from "./envelope-canvas-types";
-import { ENVELOPE_CANVAS_GROUP_NAMES } from "./envelope-canvas-types";
+import { FIELD_GROUP_NAME } from "./envelope-canvas-types";
 
-// Stable so consumers of an unselected kind don't re-render on every selection change.
-const EMPTY_GROUPS: Array<Konva.Group> = [];
+// Stable, so clearing an empty selection renders nothing again.
+const NO_GROUPS: Array<Konva.Group> = [];
 
 const TRANSFORMER_ANCHOR_HIT_STROKE_PX = 24;
 
 type UseEnvelopeCanvasSelectionOptions = {
-  getTransformerConfig: (
-    kind: EnvelopeCanvasSelectionKind,
-    groups: Array<Konva.Group>,
-  ) => TransformerSelectionConfig;
-
-  onChange: (selection: EnvelopeCanvasSelection) => void;
+  onChange: (selectedGroups: Array<Konva.Group>) => void;
 };
 
 /**
  * The exposed functions are stable and read their options through refs, so
  * they are safe to call from Konva handlers bound once at stage creation.
  */
-export const useEnvelopeCanvasSelection = ({
-  getTransformerConfig,
-  onChange,
-}: UseEnvelopeCanvasSelectionOptions) => {
+export const useEnvelopeCanvasSelection = ({ onChange }: UseEnvelopeCanvasSelectionOptions) => {
   const transformerRef = useRef<Transformer | null>(null);
 
-  const [selection, setSelectionState] = useState<EnvelopeCanvasSelection>(null);
+  const [selectedGroups, setSelectedGroups] = useState(NO_GROUPS);
 
   const [isTransforming, setIsTransforming] = useState(false);
 
-  const getTransformerConfigRef = useLatestRef(getTransformerConfig);
   const onChangeRef = useLatestRef(onChange);
 
-  const applyTransformerConfig = (
-    transformer: Transformer,
-    currentSelection: EnvelopeCanvasSelection,
-  ) => {
-    const config = currentSelection
-      ? getTransformerConfigRef.current(currentSelection.kind, currentSelection.groups)
-      : DEFAULT_TRANSFORMER_SELECTION_CONFIG;
-
-    transformer.enabledAnchors(config.enabledAnchors);
-    transformer.rotateEnabled(config.rotateEnabled);
-    transformer.keepRatio(config.keepRatio);
-    transformer.borderEnabled(config.borderEnabled);
-  };
-
-  const selectionRef = useLatestRef(selection);
+  const selectedGroupsRef = useLatestRef(selectedGroups);
 
   /**
-   * The configuration can change without the selection changing, e.g. an image
-   * attached to the selected content locks its ratio.
-   *
-   * The handles straddle the selected item's edges, so any item stacked above
+   * The handles straddle the selected field's edges, so any field stacked above
    * the transformer hides part of them and takes their clicks. Rendering
-   * appends new items on top and the contents stacking raises every content,
-   * so each reconcile calls this afterwards.
+   * appends new fields on top, so each reconcile calls this afterwards.
    */
   const refreshTransformer = () => {
     const transformer = transformerRef.current;
@@ -76,52 +43,43 @@ export const useEnvelopeCanvasSelection = ({
       return;
     }
 
-    applyTransformerConfig(transformer, selectionRef.current);
     transformer.moveToTop();
     transformer.forceUpdate();
   };
 
-  const applySelection = (nextSelection: EnvelopeCanvasSelection) => {
+  const applySelection = (groups: Array<Konva.Group>) => {
     const transformer = transformerRef.current;
 
-    if (transformer) {
-      // Configure the transformer before assigning nodes, since assigning
-      // nodes triggers an update using the current configuration.
-      applyTransformerConfig(transformer, nextSelection);
-      transformer.nodes(nextSelection?.groups ?? []);
+    transformer?.nodes(groups);
+
+    if (groups.length === 1) {
+      groups[0].moveToTop();
     }
 
-    if (nextSelection?.groups.length === 1) {
-      nextSelection.groups[0].moveToTop();
-    }
-
-    // Above the item just raised, so its handles stay visible and clickable.
+    // Above the field just raised, so its handles stay visible and clickable.
     transformer?.moveToTop();
 
-    setSelectionState(nextSelection);
-    onChangeRef.current(nextSelection);
+    setSelectedGroups(groups);
+    onChangeRef.current(groups);
   };
 
-  const select = (kind: EnvelopeCanvasSelectionKind, nodes: Array<Konva.Node>) => {
-    const groupName = ENVELOPE_CANVAS_GROUP_NAMES[kind];
-
+  const select = (nodes: Array<Konva.Node>) => {
     const groups = nodes.filter(
       (node): node is Konva.Group =>
         node instanceof Konva.Group &&
-        node.hasName(groupName) &&
+        node.hasName(FIELD_GROUP_NAME) &&
         Boolean(node.getStage()) &&
         Boolean(node.getParent()),
     );
 
-    applySelection(groups.length > 0 ? { kind, groups } : null);
+    applySelection(groups.length > 0 ? groups : NO_GROUPS);
   };
 
-  const toggle = (kind: EnvelopeCanvasSelectionKind, node: Konva.Node) => {
+  const toggle = (node: Konva.Node) => {
     const currentNodes = transformerRef.current?.nodes() ?? [];
     const isAlreadySelected = currentNodes.includes(node);
 
     select(
-      kind,
       isAlreadySelected
         ? currentNodes.filter((current) => current !== node)
         : [...currentNodes, node],
@@ -129,7 +87,7 @@ export const useEnvelopeCanvasSelection = ({
   };
 
   const clear = () => {
-    applySelection(null);
+    applySelection(NO_GROUPS);
   };
 
   const isSelected = (node: Konva.Node) => {
@@ -144,28 +102,20 @@ export const useEnvelopeCanvasSelection = ({
    * ID across the rebuild, so the equivalent new groups are selected instead.
    */
   const reattachSelection = (layer: Konva.Layer) => {
-    const currentSelection = selectionRef.current;
+    const selectedIds = new Set(selectedGroupsRef.current.map((group) => group.id()));
 
-    if (!currentSelection) {
+    if (selectedIds.size === 0) {
       return;
     }
 
-    const selectedIds = new Set(currentSelection.groups.map((group) => group.id()));
-
-    const groups = layer
-      .find(`.${ENVELOPE_CANVAS_GROUP_NAMES[currentSelection.kind]}`)
-      .filter((group) => selectedIds.has(group.id()));
-
-    select(currentSelection.kind, groups);
+    select(layer.find(`.${FIELD_GROUP_NAME}`).filter((group) => selectedIds.has(group.id())));
   };
 
   const attach = (layer: Konva.Layer) => {
     const selectionColor = getRecipientCanvasColors("green").baseRing;
 
     const transformer = new Konva.Transformer({
-      ...DEFAULT_TRANSFORMER_SELECTION_CONFIG,
-      rotationSnaps: [0, 45, 90, 135, 180, 225, 270, 315],
-      rotationSnapTolerance: 5,
+      rotateEnabled: false,
       keepRatio: false,
       borderStroke: selectionColor,
       anchorStroke: selectionColor,
@@ -188,12 +138,7 @@ export const useEnvelopeCanvasSelection = ({
 
         const page = { width: stage.width(), height: stage.height() };
 
-        // A ratio locked resize has to shrink both axes together, so it is
-        // bounded about its fixed corner rather than edge by edge. Read via
-        // the ref since the transformer is still being constructed here.
-        const bounded = transformerRef.current?.keepRatio()
-          ? boundTransformerBoxToPageKeepingRatio(oldBox, newBox, page)
-          : boundTransformerBoxToPage(oldBox, newBox, page);
+        const bounded = boundTransformerBoxToPage(newBox, page);
 
         if (bounded.width < 30 || bounded.height < 20) {
           return oldBox;
@@ -205,9 +150,8 @@ export const useEnvelopeCanvasSelection = ({
 
     layer.add(transformer);
 
-    // Konva fires transform events (resize and rotate) directly on the
-    // transformer and its nodes without bubbling, so they cannot be observed
-    // on the stage.
+    // Konva fires transform events directly on the transformer and its nodes
+    // without bubbling, so they cannot be observed on the stage.
     transformer.on("transformstart", () => setIsTransforming(true));
     transformer.on("transformend", () => setIsTransforming(false));
 
@@ -216,14 +160,8 @@ export const useEnvelopeCanvasSelection = ({
     return transformer;
   };
 
-  const fieldGroups = selection?.kind === "field" ? selection.groups : EMPTY_GROUPS;
-
-  const contentGroups = selection?.kind === "content" ? selection.groups : EMPTY_GROUPS;
-
   return {
-    selection,
-    fieldGroups,
-    contentGroups,
+    selectedGroups,
     isTransforming,
     setIsTransforming,
     attach,

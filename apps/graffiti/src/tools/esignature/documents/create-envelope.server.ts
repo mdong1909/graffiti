@@ -4,7 +4,7 @@ import { assignOmittedRecipientSigningOrders } from "@graffiti/server/recipient/
 import { getFileServerSide } from "@graffiti/server/upload/get-file.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import { generateDatabaseId, nanoid, prefixedId } from "@graffiti/shared/id.ts";
+import { nanoid, prefixedId } from "@graffiti/shared/id.ts";
 import type { TemplateType } from "@graffiti/shared/records/enums.ts";
 import {
   DocumentSource,
@@ -20,8 +20,6 @@ import { ZDefaultRecipientsSchema } from "@graffiti/shared/types/default-recipie
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import type { TDocumentAccessAuthTypes } from "@graffiti/shared/types/document-auth.ts";
 import type { TDocumentFormValues } from "@graffiti/shared/types/document-form-values.ts";
-import { ZEnvelopeContentMetaSchema } from "@graffiti/shared/types/envelope-content-meta.ts";
-import type { TEnvelopeContentMetaInput } from "@graffiti/shared/types/envelope-content-meta.ts";
 import type { TFieldAndMeta } from "@graffiti/shared/types/field-meta.ts";
 import type { TSignatureLevel } from "@graffiti/shared/types/signature-level.ts";
 import type { CreateDocumentAuditLogDataResponse } from "@graffiti/shared/utils/document-audit-logs.ts";
@@ -38,7 +36,6 @@ import {
   documentAuditLogs,
   documentDatas,
   documentMetas,
-  envelopeContents,
   envelopeItems as envelopeItemsTable,
   envelopes,
   fields,
@@ -73,18 +70,6 @@ type CreateEnvelopeRecipientOptions = {
   fields?: Array<CreateEnvelopeRecipientFieldOptions>;
 };
 
-type CreateEnvelopeContentOptions = {
-  documentDataId: string;
-
-  contentMeta: TEnvelopeContentMetaInput;
-
-  /**
-   * Must be one the caller has just created for this envelope, since it is
-   * attached as is. Never pass an ID taken from a request here.
-   */
-  dataContentId: string | null;
-};
-
 export type CreateEnvelopeOptions = {
   userId: number;
   teamId: number;
@@ -108,7 +93,6 @@ export type CreateEnvelopeOptions = {
 
     globalAccessAuth?: Array<TDocumentAccessAuthTypes>;
     recipients?: Array<CreateEnvelopeRecipientOptions>;
-    contents?: Array<CreateEnvelopeContentOptions>;
     delegatedDocumentOwner?: string;
     signatureLevel?: TSignatureLevel;
   };
@@ -239,11 +223,6 @@ export const createEnvelope = async ({
   const recipientsToCreate = assignOmittedRecipientSigningOrders({
     recipients: requestedRecipients,
   });
-
-  const contents = (data.contents ?? []).map((content) => ({
-    ...content,
-    contentMeta: ZEnvelopeContentMetaSchema.parse(content.contentMeta),
-  }));
 
   // userTimezone is last because it's always passed in regardless of the team/team settings
   // for uploads from the frontend
@@ -422,32 +401,6 @@ export const createEnvelope = async ({
 
     await linkRecipientsToAccounts(tx, eq(recipients.envelopeId, envelope.id));
 
-    // Built up front so the generated IDs can be reused for the audit logs
-    // without reading the rows back.
-    const contentsToCreate = contents.map((content) => {
-      const envelopeItem = envelope.envelopeItems.find(
-        (item) => item.documentDataId === content.documentDataId,
-      );
-
-      if (!envelopeItem) {
-        throw new AppError(AppErrorCode.NOT_FOUND, {
-          message: "Document data not found",
-        });
-      }
-
-      return {
-        id: generateDatabaseId("envelope_content"),
-        envelopeId: envelope.id,
-        envelopeItemId: envelopeItem.id,
-        contentMeta: content.contentMeta,
-        dataContentId: content.dataContentId,
-      };
-    });
-
-    if (contentsToCreate.length > 0) {
-      await tx.insert(envelopeContents).values(contentsToCreate);
-    }
-
     const createdEnvelope = await tx.query.envelopes.findFirst({
       where: eq(envelopes.id, envelope.id),
       with: {
@@ -532,26 +485,8 @@ export const createEnvelope = async ({
         },
       );
 
-      const contentAuditLogs: Array<CreateDocumentAuditLogDataResponse> = contentsToCreate.map(
-        (content) =>
-          createDocumentAuditLogData({
-            type: DOCUMENT_AUDIT_LOG_TYPE.CONTENT_CREATED,
-            envelopeId: envelope.id,
-            metadata: requestMetadata,
-            data: {
-              contentId: content.id,
-              contentType: content.contentMeta.type,
-              envelopeItemId: content.envelopeItemId,
-              contentMeta: content.contentMeta,
-              dataContentId: content.dataContentId,
-            },
-          }),
-      );
-
-      const itemAuditLogs = [...fieldAuditLogs, ...contentAuditLogs];
-
-      if (itemAuditLogs.length > 0) {
-        await tx.insert(documentAuditLogs).values(itemAuditLogs);
+      if (fieldAuditLogs.length > 0) {
+        await tx.insert(documentAuditLogs).values(fieldAuditLogs);
       }
     }
 

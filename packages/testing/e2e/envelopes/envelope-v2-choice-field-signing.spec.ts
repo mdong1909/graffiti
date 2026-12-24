@@ -1,8 +1,8 @@
 import { FieldType } from "@graffiti/shared/records/enums.ts";
 
 import { apiSeedPendingDocument } from "../fixtures/api-seeds";
-import { getCanvasBox, getPageCanvas } from "../fixtures/contents";
 import { getKonvaNodeClientRectForPage, isKonvaNodeVisibleForPage } from "../fixtures/konva";
+import { getCanvasBox, getPageCanvas } from "../fixtures/page-canvas";
 import type { APIRequestContext, Page } from "../fixtures/test";
 import { expect, test } from "../fixtures/test";
 

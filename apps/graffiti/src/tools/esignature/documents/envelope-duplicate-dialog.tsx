@@ -46,7 +46,6 @@ export const EnvelopeDuplicateDialog = ({
     defaultValues: {
       includeRecipients: true,
       includeFields: true,
-      includeContents: true,
     },
   });
 
@@ -56,7 +55,7 @@ export const EnvelopeDuplicateDialog = ({
   });
 
   const [onDuplicate, isDuplicating] = usePendingAction(async () => {
-    const { includeRecipients, includeFields, includeContents } = form.getValues();
+    const { includeRecipients, includeFields } = form.getValues();
 
     setError(null);
 
@@ -68,7 +67,6 @@ export const EnvelopeDuplicateDialog = ({
             envelopeId,
             includeRecipients,
             includeFields: includeRecipients && includeFields,
-            includeContents,
           },
           view: EnvelopeIdView,
         }),
@@ -159,19 +157,6 @@ export const EnvelopeDuplicateDialog = ({
                   label="Include Fields"
                   checked={field.value}
                   disabled={!includeRecipients}
-                  onChange={(event) => field.onChange(event.currentTarget.checked)}
-                />
-              )}
-            />
-
-            <Controller
-              control={form.control}
-              name="includeContents"
-              render={({ field }) => (
-                <Checkbox
-                  id="envelopeDuplicateIncludeContents"
-                  label="Include Contents"
-                  checked={field.value}
                   onChange={(event) => field.onChange(event.currentTarget.checked)}
                 />
               )}

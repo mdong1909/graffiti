@@ -1,92 +1,62 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { createPdfImage, pdfImageToDomImage } from "@graffiti/pdf-canvas/index";
 import { setPdfFontSource } from "@graffiti/server/pdf/fonts.ts";
 import { testFontSource } from "@graffiti/server/pdf/test-font-source.ts";
-import {
-  EnvelopeContentShapeType,
-  EnvelopeContentType,
-} from "@graffiti/shared/types/envelope-content-meta.ts";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { PDF, PdfArray, PdfDict, PdfNumber } from "@libpdf/core";
 import { createCanvas } from "@napi-rs/canvas";
 import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 
+import type { FieldWithSignature } from "../../../../db/types";
 import { insertPageOverlays } from "./insert-page-overlay.server";
 
 /**
- * A box content covering 10-60% horizontally and 20-45% vertically.
+ * A box covering 10-60% horizontally and 20-45% vertically.
  */
 const RECT = { positionX: 10, positionY: 20, width: 50, height: 25 };
 
-const STROKE_WIDTH = 2;
-
-type PixelMatcher = (r: number, g: number, b: number) => boolean;
-
-const isRed: PixelMatcher = (r, g, b) => r > 180 && g < 90 && b < 90;
-const isBlue: PixelMatcher = (r, g, b) => r < 90 && g < 90 && b > 180;
-
-type Overlay = Pick<Parameters<typeof insertPageOverlays>[0], "contents" | "images">;
-
 /**
- * A red stroked rectangle content at `RECT`.
+ * A solid blue drawing, larger than the box on every page below so it is scaled down to fit.
  */
-const RED_RECTANGLE_OVERLAY: Overlay = {
-  contents: [
-    {
-      id: "content",
-      contentMeta: {
-        type: EnvelopeContentType.SHAPE,
-        shape: EnvelopeContentShapeType.RECTANGLE,
-        page: 1,
-        zIndex: 0,
-        rotation: 0,
-        ...RECT,
-        fillColor: null,
-        fillOpacity: 0,
-        strokeWidth: STROKE_WIDTH,
-        strokeColor: "#ff0000",
-        strokeStyle: "solid",
-      },
-      dataContentId: null,
-    },
-  ],
+const IMAGE_SIZE = { width: 2000, height: 1000 };
+
+const createDrawnSignature = () => {
+  const canvas = createCanvas(IMAGE_SIZE.width, IMAGE_SIZE.height);
+  const context = canvas.getContext("2d");
+
+  context.fillStyle = "#0000ff";
+  context.fillRect(0, 0, IMAGE_SIZE.width, IMAGE_SIZE.height);
+
+  return canvas.toDataURL("image/png");
 };
 
-/**
- * A solid blue image twice as wide as it is tall.
- */
-const IMAGE_SIZE = { width: 200, height: 100 };
+const isBlue = (r: number, g: number, b: number) => r < 90 && g < 90 && b > 180;
 
-const createBlueImageOverlay = async (): Promise<Overlay> => {
-  const imageCanvas = createCanvas(IMAGE_SIZE.width, IMAGE_SIZE.height);
-  const imageContext = imageCanvas.getContext("2d");
-
-  imageContext.fillStyle = "#0000ff";
-  imageContext.fillRect(0, 0, IMAGE_SIZE.width, IMAGE_SIZE.height);
-
-  const png = imageCanvas.toBuffer("image/png");
-
-  return {
-    contents: [
-      {
-        id: "content",
-        contentMeta: {
-          type: EnvelopeContentType.IMAGE,
-          page: 1,
-          zIndex: 0,
-          rotation: 0,
-          ...RECT,
-        },
-        dataContentId: "data_blue",
-      },
-    ],
-    // On the server a pdf-canvas image stands in for a browser image, passed the
-    // same way `loadContentImages` passes it.
-    images: new Map([["data_blue", pdfImageToDomImage(createPdfImage(new Uint8Array(png)))]]),
-  };
-};
+const createSignedField = (): FieldWithSignature => ({
+  id: "field_1",
+  envelopeId: "envelope_1",
+  envelopeItemId: "envelope_item_1",
+  recipientId: 1,
+  type: FieldType.SIGNATURE,
+  page: 1,
+  positionX: String(RECT.positionX),
+  positionY: String(RECT.positionY),
+  width: String(RECT.width),
+  height: String(RECT.height),
+  customText: "",
+  inserted: true,
+  fieldMeta: null,
+  signature: {
+    id: 1,
+    created: new Date(),
+    recipientId: 1,
+    fieldId: "field_1",
+    signatureImageAsBase64: createDrawnSignature(),
+    typedSignature: null,
+  },
+});
 
 /**
  * Render at a high resolution so sub point placement errors become several
@@ -117,36 +87,17 @@ type PageSetup = {
    * so they are inherited rather than defined on the page itself.
    */
   inherit?: boolean;
-
-  /**
-   * The contents to burn in, defaulting to the red rectangle.
-   */
-  overlay?: Overlay;
-
-  /**
-   * Which rasterized pixels to measure, defaulting to the red stroke.
-   */
-  matchPixel?: PixelMatcher;
 };
 
 const toPdfArray = (values: Array<number>) =>
   new PdfArray(values.map((value) => PdfNumber.of(value)));
 
 /**
- * Burn a content into page 1 via the real overlay pipeline, rasterize the
+ * Burn a drawn signature into page 1 via the real overlay pipeline, rasterize the
  * result with pdf.js exactly like the client viewer does, and return the
- * pixel bounds of the matching pixels alongside the bounds the client would
- * draw the `RECT` box at.
+ * pixel bounds of the drawing alongside the bounds the client would draw it at.
  */
-const roundtrip = async ({
-  size,
-  rotation,
-  cropBox,
-  mediaBox,
-  inherit,
-  overlay = RED_RECTANGLE_OVERLAY,
-  matchPixel = isRed,
-}: PageSetup) => {
+const roundtrip = async ({ size, rotation, cropBox, mediaBox, inherit }: PageSetup) => {
   let pdfDoc: PDF;
 
   if (size) {
@@ -195,8 +146,7 @@ const roundtrip = async ({
   // Every overlay targets page 1, which is the page set up above.
   await insertPageOverlays({
     pdfDoc,
-    fields: [],
-    ...overlay,
+    fields: [createSignedField()],
   });
 
   const sealed = await pdfDoc.save({ useXRefStream: true });
@@ -226,7 +176,7 @@ const roundtrip = async ({
     for (let x = 0; x < canvas.width; x++) {
       const i = (y * canvas.width + x) * 4;
 
-      if (matchPixel(image.data[i], image.data[i + 1], image.data[i + 2])) {
+      if (isBlue(image.data[i], image.data[i + 1], image.data[i + 2])) {
         minX = Math.min(minX, x);
         maxX = Math.max(maxX, x);
         minY = Math.min(minY, y);
@@ -235,46 +185,42 @@ const roundtrip = async ({
     }
   }
 
-  // What the client draws: percentages of the pdf.js viewport at scale 1.
-  const edges = {
-    left: (RECT.positionX / 100) * baseViewport.width * scale,
-    right: ((RECT.positionX + RECT.width) / 100) * baseViewport.width * scale,
-    top: (RECT.positionY / 100) * baseViewport.height * scale,
-    bottom: ((RECT.positionY + RECT.height) / 100) * baseViewport.height * scale,
+  // What the client draws: the box in percentages of the pdf.js viewport at scale 1, the drawing fitted and centred
+  // within it.
+  const box = {
+    x: (RECT.positionX / 100) * baseViewport.width,
+    y: (RECT.positionY / 100) * baseViewport.height,
+    width: (RECT.width / 100) * baseViewport.width,
+    height: (RECT.height / 100) * baseViewport.height,
+  };
+  const fit = Math.min(box.width / IMAGE_SIZE.width, box.height / IMAGE_SIZE.height);
+  const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const half = { width: (IMAGE_SIZE.width * fit) / 2, height: (IMAGE_SIZE.height * fit) / 2 };
+
+  const expected = {
+    left: (centre.x - half.width) * scale,
+    right: (centre.x + half.width) * scale,
+    top: (centre.y - half.height) * scale,
+    bottom: (centre.y + half.height) * scale,
   };
 
   return {
     actual: { minX, minY, maxX, maxY },
-    edges,
-    halfStroke: (STROKE_WIDTH / 2) * scale,
-    scale,
-    baseViewport: { width: baseViewport.width, height: baseViewport.height },
+    expected,
   };
 };
 
 /**
- * The stroke is centered on the rectangle edge, so the solid red pixels span
- * from half a stroke width outside one edge to half a stroke width outside the
- * opposite edge, less up to one pixel of antialiasing at each end.
- *
- * Pixel indices address the near side of a pixel, so the far edges compare
- * against the index plus one.
+ * Pixel indices address the near side of a pixel, so the far edges compare against the index plus one.
  */
 const expectAligned = (
-  { actual, edges, halfStroke }: Awaited<ReturnType<typeof roundtrip>>,
+  { actual, expected }: Awaited<ReturnType<typeof roundtrip>>,
   { tolerance = 1.5 }: { tolerance?: number } = {},
 ) => {
-  const outer = {
-    left: edges.left - halfStroke,
-    right: edges.right + halfStroke,
-    top: edges.top - halfStroke,
-    bottom: edges.bottom + halfStroke,
-  };
-
-  expect(Math.abs(actual.minX - outer.left)).toBeLessThan(tolerance);
-  expect(Math.abs(actual.maxX + 1 - outer.right)).toBeLessThan(tolerance);
-  expect(Math.abs(actual.minY - outer.top)).toBeLessThan(tolerance);
-  expect(Math.abs(actual.maxY + 1 - outer.bottom)).toBeLessThan(tolerance);
+  expect(Math.abs(actual.minX - expected.left)).toBeLessThan(tolerance);
+  expect(Math.abs(actual.maxX + 1 - expected.right)).toBeLessThan(tolerance);
+  expect(Math.abs(actual.minY - expected.top)).toBeLessThan(tolerance);
+  expect(Math.abs(actual.maxY + 1 - expected.bottom)).toBeLessThan(tolerance);
 };
 
 /**
@@ -326,55 +272,5 @@ describe("insertPageOverlays", () => {
     const scale = RENDER_WIDTH / A4_SIZE.width;
 
     expectAligned(result, { tolerance: 1.5 + 0.5 * scale });
-  }, 60_000);
-
-  it("burns an image content into the page, fitted within its box", async () => {
-    const { actual, scale, baseViewport } = await roundtrip({
-      overlay: await createBlueImageOverlay(),
-      matchPixel: isBlue,
-    });
-
-    // The box in unscaled page pixels, as the client lays it out.
-    const box = {
-      x: (RECT.positionX / 100) * baseViewport.width,
-      y: (RECT.positionY / 100) * baseViewport.height,
-      width: (RECT.width / 100) * baseViewport.width,
-      height: (RECT.height / 100) * baseViewport.height,
-    };
-
-    // A 2:1 image in this box is limited by the box width, so it spans the
-    // full width and is centered vertically with bands above and below.
-    const fitScale = Math.min(box.width / IMAGE_SIZE.width, box.height / IMAGE_SIZE.height);
-    const drawn = { width: IMAGE_SIZE.width * fitScale, height: IMAGE_SIZE.height * fitScale };
-
-    expect(drawn.width).toBeCloseTo(box.width);
-    expect(drawn.height).toBeLessThan(box.height);
-
-    const expected = {
-      left: box.x * scale,
-      right: (box.x + box.width) * scale,
-      top: (box.y + (box.height - drawn.height) / 2) * scale,
-      bottom: (box.y + (box.height + drawn.height) / 2) * scale,
-    };
-
-    const tolerance = 1.5;
-
-    expect(Math.abs(actual.minX - expected.left)).toBeLessThan(tolerance);
-    expect(Math.abs(actual.maxX + 1 - expected.right)).toBeLessThan(tolerance);
-    expect(Math.abs(actual.minY - expected.top)).toBeLessThan(tolerance);
-    expect(Math.abs(actual.maxY + 1 - expected.bottom)).toBeLessThan(tolerance);
-  }, 60_000);
-
-  it("refuses to export an image content whose image has not been loaded", async () => {
-    const pdfDoc = PDF.create();
-    pdfDoc.addPage({ width: 612, height: 792 });
-
-    const { contents } = await createBlueImageOverlay();
-
-    await expect(
-      insertPageOverlays({ pdfDoc, fields: [], contents, images: new Map() }),
-    ).rejects.toMatchObject({
-      code: "MISSING_CONTENT_IMAGE",
-    });
   }, 60_000);
 });

@@ -3,7 +3,7 @@ import { nanoid } from "nanoid";
 
 import type * as JsonTypes from "../json-types";
 import { users } from "./auth-tables";
-import { dataContents, documentDatas } from "./documents";
+import { documentDatas } from "./documents";
 import {
   documentDistributionMethodEnum,
   documentSigningOrderEnum,
@@ -78,28 +78,6 @@ export const envelopeItems = pgTable(
     unique("EnvelopeItem_documentDataId_key").on(t.documentDataId),
     index("EnvelopeItem_fileId_idx").on(t.fileId),
     index("EnvelopeItem_envelopeId_idx").on(t.envelopeId),
-  ],
-);
-
-export const envelopeContents = pgTable(
-  "EnvelopeContent",
-  {
-    id: text().primaryKey(),
-    envelopeId: text()
-      .notNull()
-      .references(() => envelopes.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    envelopeItemId: text()
-      .notNull()
-      .references(() => envelopeItems.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    contentMeta: jsonb().$type<JsonTypes.EnvelopeContentMeta>().notNull(),
-    dataContentId: text().references(() => dataContents.id, {
-      onDelete: "set null",
-      onUpdate: "cascade",
-    }),
-  },
-  (t) => [
-    index("EnvelopeContent_envelopeId_idx").on(t.envelopeId),
-    index("EnvelopeContent_envelopeItemId_idx").on(t.envelopeItemId),
   ],
 );
 

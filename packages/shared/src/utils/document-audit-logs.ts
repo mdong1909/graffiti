@@ -1,4 +1,4 @@
-import { isDeepEqual, unique } from "remeda";
+import { isDeepEqual } from "remeda";
 import { match, P } from "ts-pattern";
 
 import type { ApiRequestMetadata, RequestMetadata } from "../extract-request-metadata.ts";
@@ -6,13 +6,11 @@ import { RecipientRole } from "../records/enums.ts";
 import type { DocumentAuditLog, DocumentMeta, Field, Recipient } from "../records/rows.ts";
 import type {
   TDocumentAuditLog,
-  TDocumentAuditLogContentDiffSchema,
   TDocumentAuditLogDocumentMetaDiffSchema,
   TDocumentAuditLogFieldDiffSchema,
   TDocumentAuditLogRecipientDiffSchema,
 } from "../types/document-audit-logs.ts";
 import {
-  CONTENT_DIFF_TYPE,
   DOCUMENT_AUDIT_LOG_TYPE,
   DOCUMENT_META_DIFF_TYPE,
   FIELD_DIFF_TYPE,
@@ -20,8 +18,6 @@ import {
   ZDocumentAuditLogSchema,
 } from "../types/document-audit-logs.ts";
 import { ZRecipientAuthOptionsSchema } from "../types/document-auth.ts";
-import type { TEnvelopeContentMeta } from "../types/envelope-content-meta.ts";
-import type { ValueOf } from "../types/value-of.ts";
 import { logger } from "./logger.ts";
 
 type CreateDocumentAuditLogDataOptions<T = TDocumentAuditLog["type"]> = {
@@ -135,59 +131,6 @@ export const diffRecipientChanges = (
       type: RECIPIENT_DIFF_TYPE.NAME,
       from: oldRecipient.name,
       to: newRecipient.name,
-    });
-  }
-
-  return diffs;
-};
-
-const toContentDiffValue = (value: unknown) => {
-  if (value === undefined || value === null) {
-    return null;
-  }
-
-  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
-    return value;
-  }
-
-  return JSON.stringify(value);
-};
-
-type ContentDiffSource = {
-  contentMeta: TEnvelopeContentMeta;
-  dataContentId?: string | null;
-};
-
-export const diffContentChanges = (
-  oldContent: ContentDiffSource,
-  newContent: ContentDiffSource,
-): Array<TDocumentAuditLogContentDiffSchema> => {
-  const diffs: Array<TDocumentAuditLogContentDiffSchema> = [];
-
-  const oldValues: Partial<Record<string, ValueOf<TEnvelopeContentMeta>>> = oldContent.contentMeta;
-  const newValues: Partial<Record<string, ValueOf<TEnvelopeContentMeta>>> = newContent.contentMeta;
-
-  // Sorted so a given change always produces the same record.
-  const propertyKeys = unique([...Object.keys(oldValues), ...Object.keys(newValues)]).sort();
-
-  for (const key of propertyKeys) {
-    const fromValue = toContentDiffValue(oldValues[key]);
-    const toValue = toContentDiffValue(newValues[key]);
-
-    if (fromValue !== toValue) {
-      diffs.push({ type: CONTENT_DIFF_TYPE.PROPERTY, key, from: fromValue, to: toValue });
-    }
-  }
-
-  const fromDataContentId = oldContent.dataContentId ?? null;
-  const toDataContentId = newContent.dataContentId ?? null;
-
-  if (fromDataContentId !== toDataContentId) {
-    diffs.push({
-      type: CONTENT_DIFF_TYPE.PROPERTY,
-      key: "dataContentId",
-      from: fromDataContentId,
-      to: toDataContentId,
     });
   }
 

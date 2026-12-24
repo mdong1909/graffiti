@@ -450,13 +450,6 @@ const PdfViewerPage = ({
     scale,
   });
 
-  // The page image is held back until the custom renderer has loaded its own
-  // dependencies so both appear at once.
-  const [isCustomRendererReady, setIsCustomRendererReady] = useState(false);
-
-  const isPageReady =
-    imageLoadingState === "loaded" && (!CustomPageRenderer || isCustomRendererReady);
-
   return (
     <div className={classes.page} style={{ width: scaledWidth, height: scaledHeight }}>
       {CustomPageRenderer && imageLoadingState === "loaded" && (
@@ -468,16 +461,11 @@ const PdfViewerPage = ({
             pageWidth: unscaledWidth,
             pageHeight: unscaledHeight,
             imageLoadingState,
-            onReadyChange: setIsCustomRendererReady,
           }}
         />
       )}
 
-      <PdfViewerPageImage
-        imageLoadingState={imageLoadingState}
-        isPageReady={isPageReady}
-        imageProps={imageProps}
-      />
+      <PdfViewerPageImage imageLoadingState={imageLoadingState} imageProps={imageProps} />
     </div>
   );
 };

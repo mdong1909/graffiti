@@ -104,10 +104,6 @@ export const EnvelopeCanvasActionButtonGroup = ({ children }: { children: React.
   return <div className={classes.actionButtonGroup}>{children}</div>;
 };
 
-export const EnvelopeCanvasActionDivider = () => {
-  return <div className={classes.actionDivider} />;
-};
-
 type EnvelopeCanvasActionButtonProps = {
   title: string;
   icon: Icon;

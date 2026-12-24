@@ -18,7 +18,7 @@ import classes from "./pdf-viewer.module.css";
 
 const TOOLBAR_BOTTOM_OFFSET = 24;
 
-export type EnvelopePdfViewerToolbarControl = "zoom" | "fields" | "contents";
+export type EnvelopePdfViewerToolbarControl = "zoom" | "fields";
 
 export type EnvelopePdfViewerToolbarProps = {
   controls?: Array<EnvelopePdfViewerToolbarControl>;
@@ -35,16 +35,7 @@ export const EnvelopePdfViewerToolbar = ({
 }: EnvelopePdfViewerToolbarProps) => {
   const { viewerControls } = useCurrentEnvelopeRender();
 
-  const {
-    zoom,
-    setZoom,
-    zoomIn,
-    zoomOut,
-    fieldsVisibility,
-    setFieldsVisibility,
-    contentsVisibility,
-    setContentsVisibility,
-  } = viewerControls;
+  const { zoom, setZoom, zoomIn, zoomOut, areFieldsVisible, setAreFieldsVisible } = viewerControls;
 
   const [position, setPosition] = useState<{ left: number; bottom: number } | null>(null);
 
@@ -117,10 +108,6 @@ export const EnvelopePdfViewerToolbar = ({
 
   const showZoom = controls.includes("zoom");
   const showFieldsToggle = controls.includes("fields");
-  const showContentsToggle = controls.includes("contents");
-
-  const isFieldsHidden = fieldsVisibility === "hidden";
-  const isContentsHidden = contentsVisibility === "hidden";
 
   const toolbar = position && (
     <div
@@ -163,47 +150,25 @@ export const EnvelopePdfViewerToolbar = ({
         </>
       )}
 
-      {showZoom && (showFieldsToggle || showContentsToggle) && (
-        <div className={classes.toolbarDivider} />
-      )}
+      {showZoom && showFieldsToggle && <div className={classes.toolbarDivider} />}
 
       {showFieldsToggle && (
         <button
           type="button"
-          title={isFieldsHidden ? "Show fields" : "Hide fields"}
-          onClick={() => setFieldsVisibility(isFieldsHidden ? "visible" : "hidden")}
+          title={areFieldsVisible ? "Hide fields" : "Show fields"}
+          onClick={() => setAreFieldsVisible(!areFieldsVisible)}
           className={clsx(
             classes.toolbarButton,
             classes.toggle,
-            isFieldsHidden && classes.toggleOff,
+            !areFieldsVisible && classes.toggleOff,
           )}
         >
-          {isFieldsHidden ? (
-            <EyeSlashIcon size={24} className={classes.icon} />
-          ) : (
+          {areFieldsVisible ? (
             <EyeIcon size={24} className={classes.icon} />
+          ) : (
+            <EyeSlashIcon size={24} className={classes.icon} />
           )}
           Fields
-        </button>
-      )}
-
-      {showContentsToggle && (
-        <button
-          type="button"
-          title={isContentsHidden ? "Show contents" : "Hide contents"}
-          onClick={() => setContentsVisibility(isContentsHidden ? "visible" : "hidden")}
-          className={clsx(
-            classes.toolbarButton,
-            classes.toggle,
-            isContentsHidden && classes.toggleOff,
-          )}
-        >
-          {isContentsHidden ? (
-            <EyeSlashIcon size={24} className={classes.icon} />
-          ) : (
-            <EyeIcon size={24} className={classes.icon} />
-          )}
-          Contents
         </button>
       )}
     </div>

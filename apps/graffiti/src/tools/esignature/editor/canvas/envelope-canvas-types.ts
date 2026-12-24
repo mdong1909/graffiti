@@ -1,4 +1,3 @@
-import { CONTENT_GROUP_NODE_NAME } from "@graffiti/shared/content-renderer/content-renderer.ts";
 import type Konva from "konva";
 import type { RefObject } from "react";
 
@@ -15,22 +14,8 @@ export type EnvelopeCanvas = {
   scaledViewport: { width: number; height: number };
 };
 
-export type EnvelopeCanvasSelectionKind = "field" | "content";
-
-/**
- * Fields and contents share one transformer, so only one kind can be selected
- * at a time.
- */
-export type EnvelopeCanvasSelection = {
-  kind: EnvelopeCanvasSelectionKind;
-  groups: Array<Konva.Group>;
-} | null;
-
-export const ENVELOPE_CANVAS_GROUP_NAMES: Record<EnvelopeCanvasSelectionKind, string> = {
-  // Defined by the field renderer in `field-generic-items.ts`.
-  field: "field-group",
-  content: CONTENT_GROUP_NODE_NAME,
-};
+/** The name the field renderer gives a field's group. */
+export const FIELD_GROUP_NAME = "field-group";
 
 /**
  * A box in scaled stage coordinates, e.g. from a client rect.

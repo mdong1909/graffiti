@@ -22,8 +22,7 @@ import {
 
 /**
  * Replaces an envelope item's PDF from a multipart upload: `teamId`, the PDF as `file` and an optional new `title`.
- * Answers `{ data, fields, contents }` (`fields` and `contents` only when the replacement changed them), or
- * `{ appError }`.
+ * Answers `{ data, fields }` (`fields` only when the replacement changed them), or `{ appError }`.
  */
 export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (c) => {
   try {
@@ -76,7 +75,7 @@ export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (
       });
     }
 
-    const { updatedItem, fields, contents } = await UNSAFE_replaceEnvelopeItemPdf({
+    const { updatedItem, fields } = await UNSAFE_replaceEnvelopeItemPdf({
       envelope,
       envelopeItemId,
       oldDocumentDataId: envelopeItem.documentDataId,
@@ -95,7 +94,6 @@ export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (
     return c.json({
       data: updatedItem,
       fields,
-      contents,
     });
   } catch (error) {
     return appErrorResponse(c, error);

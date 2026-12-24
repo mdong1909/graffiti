@@ -623,9 +623,6 @@ importers:
       remeda:
         specifier: ^2.32.0
         version: 2.32.0
-      ts-pattern:
-        specifier: ^5.9.0
-        version: 5.9.0
       void:
         specifier: 1.19.0
         version: 1.19.0(patch_hash=42e2a28164da5b8f2fcd9c11977f4087c43b4f3cf54e6cff2b0967e0cc7458dc)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7)

@@ -1,18 +1,16 @@
 import {
-  expectActionBarBelowSelection,
-  getCanvasBox,
-  getPageCanvas,
-  getTransformerAnchorPosition,
-  interactWithCanvasPastActionBar,
-  placeContentOnPdf,
-  selectEditorTab,
-} from "../fixtures/contents";
-import {
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
   openDocumentEnvelopeEditor,
 } from "../fixtures/envelope-editor";
 import { getKonvaTransformerNodeCountForPage } from "../fixtures/konva";
+import {
+  expectActionBarBelowSelection,
+  getCanvasBox,
+  getPageCanvas,
+  getTransformerAnchorPosition,
+  interactWithCanvasPastActionBar,
+} from "../fixtures/page-canvas";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 
@@ -61,13 +59,22 @@ test("the action bar follows a resized and moved field", async ({ page }) => {
   await expectActionBarFollowsSelection(page);
 });
 
-test("the action bar follows a resized and moved content", async ({ page }) => {
+test("a field resized past the page edge stops at the edge", async ({ page }) => {
   await openDocumentEnvelopeEditor(page);
+  await clickAddMyselfButton(page);
   await clickEnvelopeEditorStep(page, "addFields");
   await expect(getPageCanvas(page)).toBeVisible();
-  await selectEditorTab(page, "Contents");
 
-  await placeContentOnPdf(page, "Text", ITEM_POSITION);
+  await page.getByRole("button", { name: "Signature", exact: true }).click();
+  await getPageCanvas(page).click({ position: ITEM_POSITION });
+  await expect.poll(async () => await getKonvaTransformerNodeCountForPage(page, 1)).toBe(1);
 
-  await expectActionBarFollowsSelection(page);
+  const canvas = await getCanvasBox(page);
+  const handle = await getTransformerAnchorPosition(page, "middle-right");
+
+  await drag(page, handle, { x: canvas.x + canvas.width + 40 - handle.x, y: 0 });
+
+  const edge = await getTransformerAnchorPosition(page, "middle-right");
+
+  expect(Math.abs(edge.x - (canvas.x + canvas.width))).toBeLessThan(2);
 });

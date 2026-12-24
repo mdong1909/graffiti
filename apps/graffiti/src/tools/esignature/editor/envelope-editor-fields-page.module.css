@@ -98,10 +98,6 @@
     background-color: var(--mantine-color-body);
   }
 
-  .tabsList {
-    margin: 0.5rem 1rem 0;
-  }
-
   .section {
     padding-inline: 1rem;
   }

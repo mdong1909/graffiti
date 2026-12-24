@@ -4,7 +4,6 @@ import { DocumentMetaSchema } from "../records/rows.ts";
 import { EnvelopeItemSchema } from "../records/rows.ts";
 import { EnvelopeSchema } from "../records/rows.ts";
 import { TeamSchema } from "../records/rows.ts";
-import { ZEnvelopeContentSchema } from "./envelope-content.ts";
 import { ZFieldSchema } from "./field.ts";
 import { ZRecipientLiteSchema } from "./recipient.ts";
 
@@ -42,7 +41,6 @@ const ZEnvelopeSchema = EnvelopeSchema.pick({
   }),
   recipients: ZRecipientLiteSchema.array(),
   fields: ZFieldSchema.array(),
-  contents: ZEnvelopeContentSchema.array(),
   envelopeItems: EnvelopeItemSchema.pick({
     envelopeId: true,
     documentDataId: true,

@@ -5,9 +5,6 @@ import path from "node:path";
 import { repoPath } from "./repo-path";
 
 const ASSETS_DIR = repoPath("assets");
-const CONTENT_LOGO_PATH = repoPath("packages/assets/content-alignment-logo.png");
-
-export const SEED_LOGO_KEY = "seed/logo.png";
 
 // VOID-WORKAROUND(seed-storage): a Node seed cannot write to the dev server's R2. Rows point at a key
 // derived from the PDF's contents, and the dev server uploads every object listed below when it starts.
@@ -20,8 +17,8 @@ type SeedStorageObject = {
   contentType: string;
 };
 
-const listSeedStorageObjects = (): Array<SeedStorageObject> => {
-  const pdfs = fs
+const listSeedStorageObjects = (): Array<SeedStorageObject> =>
+  fs
     .readdirSync(ASSETS_DIR)
     .filter((name) => name.endsWith(".pdf"))
     .map((name) => {
@@ -33,18 +30,6 @@ const listSeedStorageObjects = (): Array<SeedStorageObject> => {
         contentType: "application/pdf",
       };
     });
-
-  const contentLogo = fs.readFileSync(CONTENT_LOGO_PATH);
-
-  return [
-    ...pdfs,
-    {
-      key: SEED_LOGO_KEY,
-      body: contentLogo,
-      contentType: "image/png",
-    },
-  ];
-};
 
 type UploadSeedStorageObjectsOptions = {
   baseUrl: string;

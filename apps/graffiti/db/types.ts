@@ -6,7 +6,6 @@ import type * as schema from "./schema/index";
 export type UserSecurityAuditLog = typeof schema.userSecurityAuditLogs.$inferSelect;
 export type TeamMonthlyStat = typeof schema.teamMonthlyStats.$inferSelect;
 export type DocumentData = typeof schema.documentDatas.$inferSelect;
-export type DataContent = typeof schema.dataContents.$inferSelect;
 export type TeamEmailVerification = typeof schema.teamEmailVerifications.$inferSelect;
 
 export type FieldWithSignature = Field & {

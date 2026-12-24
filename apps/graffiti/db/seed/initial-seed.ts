@@ -1,7 +1,7 @@
 import fs from "node:fs";
 
 import { isBase64Image } from "@graffiti/shared/constants/signatures.ts";
-import { generateDatabaseId, nanoid, prefixedId } from "@graffiti/shared/id.ts";
+import { nanoid, prefixedId } from "@graffiti/shared/id.ts";
 import {
   DocumentSource,
   DocumentStatus,
@@ -12,14 +12,7 @@ import {
   TeamMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import type { Team, User } from "@graffiti/shared/records/rows.ts";
-import { DataContentType } from "@graffiti/shared/types/data-content-meta.ts";
-import { ZEnvelopeContentMetaSchema } from "@graffiti/shared/types/envelope-content-meta.ts";
 import { SignatureLevel } from "@graffiti/shared/types/signature-level.ts";
-import {
-  CONTENT_ALIGNMENT_LOGO_PNG,
-  CONTENT_ALIGNMENT_TEST_CONTENTS,
-  getContentAlignmentCell,
-} from "@graffiti/testing/constants/content-alignment-pdf";
 import { ALIGNMENT_TEST_FIELDS } from "@graffiti/testing/constants/field-alignment-pdf";
 import { FIELD_META_TEST_FIELDS } from "@graffiti/testing/constants/field-meta-pdf";
 import { OVERFLOW_TEST_FIELDS } from "@graffiti/testing/constants/field-overflow-pdf";
@@ -29,10 +22,8 @@ import { db } from "../client";
 import { setUpEstate } from "../estate";
 import type * as JsonTypes from "../json-types";
 import {
-  dataContents,
   documentDatas,
   documentMetas,
-  envelopeContents,
   envelopeItems,
   envelopes,
   fields,
@@ -44,7 +35,7 @@ import { seedPendingDocument } from "./documents";
 import { seedItemFile } from "./files";
 import { insertSeedPassword } from "./insert-user";
 import { repoPath } from "./repo-path";
-import { SEED_LOGO_KEY, seedStorageKey } from "./storage-objects";
+import { seedStorageKey } from "./storage-objects";
 import { seedTeamMembers } from "./teams";
 import { assertFound } from "./utils";
 
@@ -70,27 +61,6 @@ const createDocumentData = async ({ documentData }: { documentData: string }) =>
     .returning();
 
   return created;
-};
-
-// The logo skips upload normalization, which needs the Images binding, and is stored as-is. `content-alignment-logo.png` is already the normalized PNG of these sizes.
-const insertSeedLogoDataContent = async () => {
-  const [created] = await db
-    .insert(dataContents)
-    .values({
-      id: generateDatabaseId("data"),
-      data: SEED_LOGO_KEY,
-      metadata: {
-        type: DataContentType.IMAGE,
-        width: 2048,
-        height: 292,
-        mimeType: "image/png",
-        fileName: "logo.png",
-        fileSize: CONTENT_ALIGNMENT_LOGO_PNG.byteLength,
-      },
-    })
-    .returning();
-
-  return created.id;
 };
 
 const getRecipientStatuses = (status: DocumentStatus) => ({
@@ -414,13 +384,6 @@ export const seedDatabase = async () => {
       insertFields: true,
       status: DocumentStatus.PENDING,
     }),
-    seedContentAlignmentTestDocument({
-      userId: exampleUser.user.id,
-      teamId: exampleUser.team.id,
-      recipientName: exampleUser.user.name || "",
-      recipientEmail: exampleUser.user.email,
-      status: DocumentStatus.DRAFT,
-    }),
     seedAlignmentTestDocument({
       userId: adminUser.user.id,
       teamId: adminUser.team.id,
@@ -507,86 +470,6 @@ export const seedAlignmentTestDocument = async ({
 
   await insertGroup(ALIGNMENT_TEST_FIELDS, envelopeItemAlignmentItem);
   await insertGroup(FIELD_META_TEST_FIELDS, envelopeItemFieldMetaItem);
-
-  return await findEnvelopeWith(envelope.id, { envelopeItems: true });
-};
-
-/** The single signature field exists so the document can be signed and sealed. */
-export const seedContentAlignmentTestDocument = async ({
-  userId,
-  teamId,
-  title = "Envelope Content Alignment Test",
-  recipientName,
-  recipientEmail,
-  status,
-  type = EnvelopeType.DOCUMENT,
-}: {
-  userId: number;
-  teamId: number;
-  title?: string;
-  recipientName: string;
-  recipientEmail: string;
-  status: DocumentStatus;
-  type?: EnvelopeType;
-}) => {
-  const contentAlignmentPdf = fs
-    .readFileSync(repoPath("assets/content-alignment.pdf"))
-    .toString("base64");
-
-  const documentData = await createDocumentData({ documentData: contentAlignmentPdf });
-
-  const { envelope, items, recipient } = await createSeedEnvelope({
-    title,
-    type,
-    status,
-    userId,
-    teamId,
-    source: DocumentSource.DOCUMENT,
-    items: [{ title: "content-alignment-pdf", documentData }],
-    recipient: { name: recipientName, email: recipientEmail },
-  });
-
-  const envelopeItemId = items[0].id;
-
-  const cell = getContentAlignmentCell(6, 0);
-
-  await db.insert(fields).values({
-    type: "SIGNATURE",
-    fieldMeta: { type: "signature" },
-    page: 1,
-    ...cell,
-    positionX: String(cell.positionX),
-    positionY: String(cell.positionY),
-    width: String(cell.width),
-    height: String(cell.height),
-    recipientId: recipient.id,
-    envelopeItemId,
-    envelopeId: envelope.id,
-    customText: "",
-    inserted: false,
-  });
-
-  // Contents sharing a zIndex are stacked by id, so sorted ids make the fixture's
-  // listed order the stacking order and keep the equal zIndex case deterministic.
-  const contentIds = CONTENT_ALIGNMENT_TEST_CONTENTS.map(() =>
-    prefixedId("envelope_content"),
-  ).sort();
-
-  for (const [index, content] of CONTENT_ALIGNMENT_TEST_CONTENTS.entries()) {
-    let dataContentId: string | null = null;
-
-    if (content.image === "logo") {
-      dataContentId = await insertSeedLogoDataContent();
-    }
-
-    await db.insert(envelopeContents).values({
-      id: contentIds[index],
-      envelopeId: envelope.id,
-      envelopeItemId,
-      contentMeta: ZEnvelopeContentMetaSchema.parse(content.contentMeta),
-      dataContentId,
-    });
-  }
 
   return await findEnvelopeWith(envelope.id, { envelopeItems: true });
 };

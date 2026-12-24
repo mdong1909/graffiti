@@ -3,20 +3,14 @@ import { toArrayBufferBytes } from "@graffiti/shared/bytes.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import type { EnvelopeItem } from "@graffiti/shared/records/rows.ts";
-import { DataContentType } from "@graffiti/shared/types/data-content-meta.ts";
 import type { DocumentDataVersion } from "@graffiti/shared/types/document.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, eq, exists } from "drizzle-orm";
 import type { Context } from "hono";
 
 import { db } from "../../../../db/client";
-import {
-  envelopeContents,
-  envelopeItems,
-  envelopes,
-  recipients,
-} from "../../../../db/schema/index";
-import type { DataContent, DocumentData } from "../../../../db/types";
+import { envelopeItems, envelopes, recipients } from "../../../../db/schema/index";
+import type { DocumentData } from "../../../../db/types";
 import { PRIVATE_FILE_HEADERS } from "../../../server/private-file-headers";
 import { getOptionalSessionState } from "../../../server/require-session";
 import { findRecipientAccess } from "../signing/recipient-access.server";
@@ -371,105 +365,4 @@ export const handleTokenEnvelopeItemPdf = async (
     envelopeItem,
     version,
   });
-};
-
-// The content type comes from the stored metadata and is never sniffed.
-const respondWithDataContentImage = async (c: Context, dataContent: DataContent) => {
-  if (dataContent.metadata.type !== DataContentType.IMAGE) {
-    return c.json({ error: "Not found" }, 404);
-  }
-
-  const file = await getFileServerSide({
-    data: dataContent.data,
-  }).catch((error: unknown) => {
-    logger.error(error);
-
-    return null;
-  });
-
-  if (!file) {
-    return c.json({ error: "Not found" }, 404);
-  }
-
-  return c.body(toArrayBufferBytes(file), 200, {
-    ...PRIVATE_FILE_HEADERS,
-    "Content-Type": dataContent.metadata.mimeType,
-  });
-};
-
-export const handleSessionDataContentImage = async (
-  c: Context,
-  options: { envelopeId: string; dataContentId: string },
-) => {
-  const { envelopeId, dataContentId } = options;
-
-  const session = getOptionalSessionState();
-
-  if (!session) {
-    return c.json({ error: "Not found" }, 404);
-  }
-
-  const envelopeContent = await db.query.envelopeContents.findFirst({
-    where: and(
-      eq(envelopeContents.envelopeId, envelopeId),
-      eq(envelopeContents.dataContentId, dataContentId),
-    ),
-    with: {
-      dataContent: true,
-      envelope: {
-        columns: {
-          teamId: true,
-          type: true,
-          templateType: true,
-        },
-      },
-    },
-  });
-
-  if (!envelopeContent?.dataContent) {
-    return c.json({ error: "Not found" }, 404);
-  }
-
-  const { dataContent, envelope } = envelopeContent;
-
-  const hasAccess = await checkEnvelopeFileAccess({
-    userId: session.user.id,
-    teamId: envelope.teamId,
-  });
-
-  if (!hasAccess) {
-    return c.json({ error: "Not found" }, 404);
-  }
-
-  return await respondWithDataContentImage(c, dataContent);
-};
-
-export const handleTokenDataContentImage = async (
-  c: Context,
-  options: { token: string; envelopeId: string; dataContentId: string },
-) => {
-  const { token, envelopeId, dataContentId } = options;
-
-  // The token must grant access to the envelope the data content is attached to.
-  const envelopeContent = await db.query.envelopeContents.findFirst({
-    where: and(
-      eq(envelopeContents.envelopeId, envelopeId),
-      eq(envelopeContents.dataContentId, dataContentId),
-      exists(
-        db
-          .select({ id: envelopes.id })
-          .from(envelopes)
-          .where(and(eq(envelopes.id, envelopeId), hasTokenAccessToEnvelope(token))),
-      ),
-    ),
-    with: {
-      dataContent: true,
-    },
-  });
-
-  if (!envelopeContent?.dataContent || !(await isTokenUsableByViewer(token))) {
-    return c.json({ error: "Not found" }, 404);
-  }
-
-  return await respondWithDataContentImage(c, envelopeContent.dataContent);
 };

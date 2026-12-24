@@ -2,8 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { db } from "@db/client";
-import { envelopeItems, envelopes } from "@db/schema/index";
+import { envelopeItems, envelopes, fields } from "@db/schema/index";
 import { assertFound } from "@db/seed/utils";
+import { generateDatabaseId } from "@graffiti/shared/id.ts";
+import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { and, asc, desc, eq } from "drizzle-orm";
 
 import {
@@ -12,6 +14,7 @@ import {
   openDocumentEnvelopeEditor,
 } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
+import { getPageCanvas, waitForEditorAutosave } from "../fixtures/page-canvas";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 
@@ -148,6 +151,73 @@ const runReplacePdfFlow = async (surface: TEnvelopeEditorSurface) => {
   await assertPdfPageCount(surface.root, 3);
 };
 
+/**
+ * The editor keeps its own copy of the fields. Unless that copy follows the replacement, the next save sends a field
+ * on a dropped page back and the server creates it again there.
+ */
+const runReplaceDropsFieldsFlow = async (surface: TEnvelopeEditorSurface) => {
+  const { root } = surface;
+
+  await runReplacePdfFlow(surface);
+
+  const envelope = assertFound(
+    await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, assertFound(surface.envelopeId, "envelope id")),
+      with: { envelopeItems: true, recipients: true },
+    }),
+    "envelope",
+  );
+
+  await db.insert(fields).values(
+    [1, 3].map((page) => ({
+      id: generateDatabaseId("field"),
+      envelopeId: envelope.id,
+      envelopeItemId: envelope.envelopeItems[0].id,
+      recipientId: envelope.recipients[0].id,
+      type: FieldType.SIGNATURE,
+      page,
+      positionX: "10",
+      positionY: "10",
+      width: "20",
+      height: "5",
+      customText: "",
+      inserted: false,
+    })),
+  );
+
+  const listFieldPages = async () => {
+    const saved = await db.query.fields.findMany({
+      where: eq(fields.envelopeId, envelope.id),
+    });
+
+    return saved.map((field) => field.page).sort((a, b) => a - b);
+  };
+
+  // Reload so the editor holds both fields.
+  await root.reload();
+  await clickEnvelopeEditorStep(root, "addFields");
+  await assertPdfPageCount(root, 3);
+
+  await openEditDialogOnFieldsPage(root);
+  await getEditDialogDropzone(root).locator('input[type="file"]').setInputFiles({
+    name: "single-page.pdf",
+    mimeType: "application/pdf",
+    buffer: examplePdfBuffer,
+  });
+  await expect(getEditDialogSelectedFile(root)).toBeVisible();
+  await getEditDialogUpdateButton(root).click();
+  await expect(getEditDialog(root)).not.toBeVisible({ timeout: 15_000 });
+  await assertPdfPageCount(root, 1);
+
+  await expect.poll(listFieldPages).toEqual([1]);
+
+  await root.getByRole("button", { name: "Signature", exact: true }).click();
+  await getPageCanvas(root).click({ position: { x: 200, y: 400 } });
+  await waitForEditorAutosave(surface);
+
+  await expect.poll(listFieldPages).toEqual([1, 1]);
+};
+
 const runClearFileSelectionFlow = async (surface: TEnvelopeEditorSurface) => {
   await navigateToFieldsPage(surface);
 
@@ -219,6 +289,11 @@ test.describe("document editor", () => {
   test("should replace a PDF from the fields page", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     await runReplacePdfFlow(surface);
+  });
+
+  test("should not bring back fields on pages a replacement dropped", async ({ page }) => {
+    const surface = await openDocumentEnvelopeEditor(page);
+    await runReplaceDropsFieldsFlow(surface);
   });
 
   test("should clear a selected file before submitting", async ({ page }) => {

@@ -27,7 +27,6 @@
     "react-fate": "3.2.1",
     "react-hook-form": "^7.66.1",
     "remeda": "^2.32.0",
-    "ts-pattern": "^5.9.0",
     "void": "1.19.0",
     "zod": "catalog:"
   },

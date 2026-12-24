@@ -1,10 +1,6 @@
 import { view } from "react-fate";
 
-import type {
-  Envelope,
-  EnvelopeContentsSave,
-  EnvelopeRecipientsSave,
-} from "../../../server/fate/server";
+import type { Envelope, EnvelopeRecipientsSave } from "../../../server/fate/server";
 
 // The editor reads whole records into its own store, so its selections are inline rather than masked views.
 
@@ -41,14 +37,6 @@ const fieldSelection = {
   customText: true,
   inserted: true,
   fieldMeta: true,
-} as const;
-
-const contentSelection = {
-  id: true,
-  envelopeId: true,
-  envelopeItemId: true,
-  contentMeta: true,
-  dataContentId: true,
 } as const;
 
 const editorEnvelopeSelection = {
@@ -88,11 +76,6 @@ const editorEnvelopeSelection = {
   fields: {
     items: {
       node: fieldSelection,
-    },
-  },
-  contents: {
-    items: {
-      node: contentSelection,
     },
   },
 } as const;
@@ -156,16 +139,6 @@ export const FieldsSaveView = view<Envelope>()({
   fields: {
     items: {
       node: fieldSelection,
-    },
-  },
-});
-
-export const ContentsSaveView = view<EnvelopeContentsSave>()({
-  id: true,
-  assignedIds: true,
-  contents: {
-    items: {
-      node: contentSelection,
     },
   },
 });

@@ -3,21 +3,15 @@ import { insertFormValuesInPdf } from "@graffiti/server/pdf/insert-form-values-i
 import { normalizePdf } from "@graffiti/server/pdf/normalize-pdf.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
-import type { Envelope, EnvelopeContent, Field } from "@graffiti/shared/records/rows.ts";
+import type { Envelope, Field } from "@graffiti/shared/records/rows.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { and, eq, gt, inArray } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import type { Tx } from "../../../../db/client";
-import {
-  documentAuditLogs,
-  envelopeContents,
-  envelopeItems,
-  fields,
-} from "../../../../db/schema/index";
+import { documentAuditLogs, envelopeItems, fields } from "../../../../db/schema/index";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
 import { addUploadedVersion, deleteUnusedObjects, storeUpload } from "../../files/add-file.server";
 import { lockDraftEnvelope } from "./lock-draft-envelope.server";
@@ -69,8 +63,6 @@ type UnsafeReplaceEnvelopeItemPdfResult = {
    * otherwise `undefined`.
    */
   fields: Array<Field> | undefined;
-
-  contents: Array<EnvelopeContent> | undefined;
 };
 
 export const UNSAFE_replaceEnvelopeItemPdf = async ({
@@ -105,7 +97,6 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
   });
 
   let didFieldsChange = false;
-  let didContentsChange = false;
 
   const replacePdf = async (tx: Tx) => {
     await lockDraftEnvelope(tx, envelope.id);
@@ -144,49 +135,6 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
 
     if (deletedFields.length > 0) {
       didFieldsChange = true;
-    }
-
-    const itemContents = await tx.query.envelopeContents.findMany({
-      where: and(
-        eq(envelopeContents.envelopeId, envelope.id),
-        eq(envelopeContents.envelopeItemId, envelopeItemId),
-      ),
-      columns: {
-        id: true,
-        contentMeta: true,
-      },
-    });
-
-    const outOfBoundsContents = itemContents.filter(
-      (content) => content.contentMeta.page > filePageCount,
-    );
-
-    if (outOfBoundsContents.length > 0) {
-      await tx.delete(envelopeContents).where(
-        inArray(
-          envelopeContents.id,
-          outOfBoundsContents.map((content) => content.id),
-        ),
-      );
-
-      if (envelope.type === EnvelopeType.DOCUMENT) {
-        await tx.insert(documentAuditLogs).values(
-          outOfBoundsContents.map((content) =>
-            createDocumentAuditLogData({
-              type: DOCUMENT_AUDIT_LOG_TYPE.CONTENT_DELETED,
-              envelopeId: envelope.id,
-              metadata: apiRequestMetadata,
-              data: {
-                contentId: content.id,
-                contentType: content.contentMeta.type,
-                envelopeItemId,
-              },
-            }),
-          ),
-        );
-      }
-
-      didContentsChange = true;
     }
 
     await tx.insert(documentAuditLogs).values(
@@ -230,21 +178,8 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
     }
   }
 
-  let contents: Array<EnvelopeContent> | undefined;
-
-  if (didContentsChange) {
-    try {
-      contents = await db.query.envelopeContents.findMany({
-        where: eq(envelopeContents.envelopeId, envelope.id),
-      });
-    } catch (error) {
-      logger.error(error);
-    }
-  }
-
   return {
     updatedItem: updatedEnvelopeItem,
     fields: updatedFields,
-    contents,
   };
 };
