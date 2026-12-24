@@ -116,6 +116,8 @@ The job uses a deploy token that works for this project only, kept as `VOID_TOKE
 2. `pnpm exec void project token renew <id> --expires-in 90` prints a new one and stops the old one.
 3. `gh secret set VOID_TOKEN --env production` saves it.
 
+[`production.md`](apps/graffiti/docs/production.md) says what runs where and what isn't set up yet, and [`recovery.md`](apps/graffiti/docs/recovery.md) says how to roll back or restore.
+
 ## Troubleshooting
 
 ### I'm not receiving any emails locally
