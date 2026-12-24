@@ -134,7 +134,6 @@ export const TeamStatView = view<TeamStat>()({
   documentCount: true,
   emailCount: true,
   apiCount: true,
-  emailReports: true,
   totalCount: true,
 });
 
@@ -153,12 +152,7 @@ export const TeamStatsPageView = view<TeamStatsPage>()({
   stats: TeamStatListView,
 });
 
-export type TTeamStatsOrderByColumn =
-  | "documentCount"
-  | "emailCount"
-  | "apiCount"
-  | "emailReports"
-  | "totalCount";
+export type TTeamStatsOrderByColumn = "documentCount" | "emailCount" | "apiCount" | "totalCount";
 
 export type TTeamStatsFilters = {
   query?: string;
@@ -222,7 +216,7 @@ export const parsePagingSearchParams = (searchParams: URLSearchParams) => {
 
 export type TAdminMonthlyStat = Pick<
   TeamMonthlyStat,
-  "period" | "documentCount" | "emailCount" | "apiCount" | "emailReports"
+  "period" | "documentCount" | "emailCount" | "apiCount"
 >;
 
 /**
@@ -242,7 +236,6 @@ const parseOrderByColumn = (value: string | null): TTeamStatsOrderByColumn | und
     value === "documentCount" ||
     value === "emailCount" ||
     value === "apiCount" ||
-    value === "emailReports" ||
     value === "totalCount"
   ) {
     return value;

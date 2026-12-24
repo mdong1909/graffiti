@@ -62,7 +62,6 @@ const editorEnvelopeSelection = {
   title: true,
   status: true,
   source: true,
-  externalId: true,
   publicTitle: true,
   publicDescription: true,
   authOptions: true,
@@ -96,16 +95,6 @@ const editorEnvelopeSelection = {
   contents: {
     items: {
       node: contentSelection,
-    },
-  },
-  attachments: {
-    items: {
-      node: {
-        id: true,
-        type: true,
-        label: true,
-        data: true,
-      },
     },
   },
 } as const;

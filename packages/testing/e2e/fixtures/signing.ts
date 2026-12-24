@@ -11,10 +11,8 @@ type SignRouteAction =
   | "reject"
   | "status"
   | "items"
-  | "attachments"
   | "access-auth-email"
   | "access-auth-external-code"
-  | "report"
   | "csc"
   | "confirm"
   | "confirm/challenge";

@@ -100,7 +100,6 @@ export type ApiSeedContext = {
 export type ApiSeedEnvelopeOptions = {
   title?: string;
   type?: "DOCUMENT";
-  externalId?: string;
   globalAccessAuth?: Array<string>;
   pdfFile?: { name: string; data: Buffer };
   meta?: TCreateEnvelopePayload["meta"];
@@ -204,7 +203,6 @@ export const apiCreateEnvelope = async (
   const {
     title = "[TEST] API Seeded Envelope",
     type = "DOCUMENT",
-    externalId,
     globalAccessAuth,
     pdfFile,
     meta,
@@ -218,10 +216,6 @@ export const apiCreateEnvelope = async (
     title,
     type,
   };
-
-  if (externalId !== undefined) {
-    payload.externalId = externalId;
-  }
 
   if (globalAccessAuth !== undefined) {
     payload.globalAccessAuth = globalAccessAuth;
@@ -566,8 +560,6 @@ export type ApiSeedDocumentOptions = {
       externalId?: string;
     }>
   >;
-  /** External ID for the envelope. */
-  externalId?: string;
   /** Global access auth requirements. */
   globalAccessAuth?: Array<string>;
   /** Document meta settings. */
@@ -601,7 +593,6 @@ export const apiSeedDraftDocument = async (
   const createOptions: ApiSeedEnvelopeOptions = {
     title: options.title ?? "[TEST] API Document - Draft",
     type: "DOCUMENT",
-    externalId: options.externalId,
     globalAccessAuth: options.globalAccessAuth,
     meta: options.meta,
     pdfFile: options.pdfFile,
@@ -701,7 +692,6 @@ export const apiSeedPendingDocument = async (
   const { id: envelopeId } = await apiCreateEnvelope(ctx.api, {
     title: options.title ?? "[TEST] API Document - Pending",
     type: "DOCUMENT",
-    externalId: options.externalId,
     globalAccessAuth: options.globalAccessAuth,
     meta: options.meta,
     pdfFile: options.pdfFile,

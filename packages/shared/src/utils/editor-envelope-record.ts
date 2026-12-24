@@ -96,7 +96,6 @@ export type EditorEnvelopeRecordData = {
   title: string;
   status: string;
   source: string;
-  externalId: string | null;
   publicTitle: string;
   publicDescription: string;
   authOptions: string;
@@ -116,12 +115,6 @@ export type EditorEnvelopeRecordData = {
   }>;
   fields: RecordList<FieldRecordData>;
   contents: RecordList<EnvelopeContentRecordData>;
-  attachments: RecordList<{
-    id: string;
-    type: string;
-    label: string;
-    data: string;
-  }>;
 };
 
 /**
@@ -134,7 +127,6 @@ export const toEditorEnvelope = (record: EditorEnvelopeRecordData): TEditorEnvel
     templateType: record.templateType,
     status: record.status,
     source: record.source,
-    externalId: record.externalId,
     completedAt: toDate(record.completedAt),
     deletedAt: toDate(record.deletedAt),
     title: record.title,
@@ -162,12 +154,6 @@ export const toEditorEnvelope = (record: EditorEnvelopeRecordData): TEditorEnvel
       name: record.ownerName,
       email: record.ownerEmail,
     },
-    attachments: nodes(record.attachments).map((attachment) => ({
-      id: attachment.id,
-      type: attachment.type,
-      label: attachment.label,
-      data: attachment.data,
-    })),
   });
 
 /**

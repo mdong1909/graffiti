@@ -1,7 +1,6 @@
 import { db } from "@db/client";
 import { envelopes, recipients } from "@db/schema/index";
 import { assertFound } from "@db/seed/utils";
-import { nanoid } from "@graffiti/shared/id.ts";
 import { DocumentSigningOrder, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { and, asc, desc, eq } from "drizzle-orm";
 
@@ -12,7 +11,6 @@ import {
   clickAddSignerButton,
   clickEnvelopeEditorStep,
   dragRecipientRowToGap,
-  getEnvelopeEditorSettingsTrigger,
   getRecipientEmailInputs,
   getRecipientNameInputs,
   getRecipientRemoveButtons,
@@ -29,7 +27,6 @@ import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 
 type RecipientFlowResult = {
-  externalId: string;
   expectedRecipientsBySigningOrder: Array<{
     email: string;
     name: string;
@@ -50,19 +47,6 @@ const TEST_RECIPIENT_VALUES = {
   },
 };
 
-const openSettingsDialog = async (root: Page) => {
-  await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
-};
-
-const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: string) => {
-  await openSettingsDialog(surface.root);
-  await surface.root.locator('input[name="externalId"]').fill(externalId);
-  await surface.root.getByRole("button", { name: "Update" }).click();
-
-  await expect(surface.root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
-};
-
 const navigateToAddFieldsAndBack = async (root: Page) => {
   await clickEnvelopeEditorStep(root, "addFields");
   await expect(root.getByText("Selected Recipient")).toBeVisible();
@@ -72,10 +56,6 @@ const navigateToAddFieldsAndBack = async (root: Page) => {
 };
 
 const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<RecipientFlowResult> => {
-  const externalId = `e2e-recipients-${nanoid()}`;
-
-  await updateExternalId(surface, externalId);
-
   await expect(surface.root.getByRole("button", { name: "Add Myself" })).toBeVisible();
   await clickAddMyselfButton(surface.root);
 
@@ -143,7 +123,6 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
   await expect(surface.root.getByText("Group 2", { exact: true })).toBeVisible();
 
   return {
-    externalId,
     removedRecipientEmail: TEST_RECIPIENT_VALUES.thirdRecipient.email,
     expectedRecipientsBySigningOrder: [
       {
@@ -164,19 +143,17 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
 
 const assertRecipientsPersistedInDatabase = async ({
   surface,
-  externalId,
   expectedRecipientsBySigningOrder,
   removedRecipientEmail,
 }: {
   surface: TEnvelopeEditorSurface;
-  externalId: string;
   expectedRecipientsBySigningOrder: RecipientFlowResult["expectedRecipientsBySigningOrder"];
   removedRecipientEmail: string;
 }) => {
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
       where: and(
-        eq(envelopes.externalId, externalId),
+        eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
         eq(envelopes.type, surface.envelopeType),

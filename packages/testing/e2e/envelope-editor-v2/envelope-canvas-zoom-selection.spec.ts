@@ -1,5 +1,3 @@
-import { nanoid } from "@graffiti/shared/id.ts";
-
 import {
   getPageCanvas,
   placeContentOnPdf,
@@ -9,7 +7,6 @@ import {
 import {
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
-  getEnvelopeEditorSettingsTrigger,
   openDocumentEnvelopeEditor,
 } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
@@ -25,12 +22,6 @@ import type { Page } from "../fixtures/test";
 
 const openContentsTab = async (surface: TEnvelopeEditorSurface) => {
   const root = surface.root;
-
-  await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
-  await root.locator('input[name="externalId"]').fill(`e2e-zoom-selection-${nanoid()}`);
-  await root.getByRole("button", { name: "Update" }).click();
-  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
 
   await clickAddMyselfButton(root);
 

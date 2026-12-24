@@ -1,5 +1,5 @@
 import { DocumentStatus, EnvelopeType } from "@graffiti/shared/records/enums.ts";
-import { isEnvelopeEditable, removePdfExtension } from "@graffiti/shared/utils/envelope.ts";
+import { removePdfExtension } from "@graffiti/shared/utils/envelope.ts";
 import { Badge } from "@graffiti/ui/Badge";
 import { GraffitiLogo } from "@graffiti/ui/GraffitiLogo";
 import { Button, Divider } from "@mantine/core";
@@ -14,7 +14,6 @@ import { useState } from "react";
 import { match } from "ts-pattern";
 
 import { EnvelopeRedistributeDialog } from "../documents/envelope-redistribute-dialog";
-import { DocumentAttachmentsPopover } from "./document-attachments-popover";
 import { EnvelopeDistributeDialog } from "./envelope-distribute-dialog";
 import { EnvelopeItemMatchTitlePopover } from "./envelope-editor-match-title-popover";
 import type { EnvelopeItemMatchTitlePrompt } from "./envelope-editor-match-title-popover";
@@ -30,7 +29,7 @@ export default function EnvelopeEditorHeader() {
 
   const {
     general: { allowConfigureEnvelopeTitle },
-    actions: { allowAttachments, allowDistributing },
+    actions: { allowDistributing },
   } = editorConfig;
 
   const [matchTitlePrompt, setMatchTitlePrompt] = useState<EnvelopeItemMatchTitlePrompt | null>(
@@ -149,14 +148,6 @@ export default function EnvelopeEditorHeader() {
         </div>
 
         <div className={classes.end}>
-          {allowAttachments && (
-            <DocumentAttachmentsPopover
-              envelopeId={envelope.id}
-              isEditable={isEnvelopeEditable(envelope)}
-              buttonSize="xs"
-            />
-          )}
-
           {editorConfig.settings && (
             <EnvelopeEditorSettingsDialog
               trigger={

@@ -1,7 +1,6 @@
 import { db } from "@db/client";
 import { envelopes } from "@db/schema/index";
 import { assertFound } from "@db/seed/utils";
-import { nanoid } from "@graffiti/shared/id.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
 import type { Field } from "@graffiti/shared/records/rows.ts";
 import { and, desc, eq } from "drizzle-orm";
@@ -11,7 +10,6 @@ import {
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
   createFieldSettingsGroup,
-  getEnvelopeEditorSettingsTrigger,
   getFieldActionToolbarButton,
   getFieldSettingsExternalIdInput,
   getFieldSettingsGroupIdInput,
@@ -32,10 +30,6 @@ import { expectStatusTextToBeVisible } from "../fixtures/generic";
 import { getKonvaElementCountForPage, getKonvaFieldGroupHighlightAt } from "../fixtures/konva";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
-
-type TFlowResult = {
-  externalId: string;
-};
 
 const TEST_VALUES = {
   conflictingGroupError: "This group ID is used by fields of a different type or recipient",
@@ -63,38 +57,20 @@ const DUPLICATE_RADIO_POSITION: TCanvasPosition = {
   y: POSITIONS.rowFour.y + 28,
 };
 
-const openSettingsDialog = async (root: Page) => {
-  await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
-};
-
-const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: string) => {
-  await openSettingsDialog(surface.root);
-  await surface.root.locator('input[name="externalId"]').fill(externalId);
-  await surface.root.getByRole("button", { name: "Update" }).click();
-
-  await expect(surface.root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
-};
-
 const setupRecipientForFieldPlacement = async (surface: TEnvelopeEditorSurface) => {
   await clickAddMyselfButton(surface.root);
   await expect(getRecipientEmailInputs(surface.root).first()).toHaveValue(surface.userEmail);
 };
 
 /**
- * Shared setup: set the envelope external ID, add a recipient and open the fields step.
+ * Shared setup: add a recipient and open the fields step.
  */
-const prepareFieldsStep = async (surface: TEnvelopeEditorSurface, externalIdPrefix: string) => {
-  const externalId = `${externalIdPrefix}-${nanoid()}`;
-
-  await updateExternalId(surface, externalId);
+const prepareFieldsStep = async (surface: TEnvelopeEditorSurface) => {
   await setupRecipientForFieldPlacement(surface);
 
   await clickEnvelopeEditorStep(surface.root, "addFields");
   await expect(surface.root.getByText("Selected Recipient")).toBeVisible();
   await expect(getFieldsCanvas(surface.root)).toBeVisible();
-
-  return externalId;
 };
 
 /**
@@ -109,11 +85,11 @@ const reloadFieldsStep = async (root: Page) => {
   await expect(getFieldsCanvas(root)).toBeVisible();
 };
 
-const findEnvelopeFields = async (surface: TEnvelopeEditorSurface, externalId: string) => {
+const findEnvelopeFields = async (surface: TEnvelopeEditorSurface) => {
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
       where: and(
-        eq(envelopes.externalId, externalId),
+        eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
         eq(envelopes.type, surface.envelopeType),
@@ -143,9 +119,9 @@ const ADVANCED_VALUES = {
   externalId: "ext-company-field",
 };
 
-const runAdvancedSectionFlow = async (surface: TEnvelopeEditorSurface): Promise<TFlowResult> => {
+const runAdvancedSectionFlow = async (surface: TEnvelopeEditorSurface) => {
   const root = surface.root;
-  const externalId = await prepareFieldsStep(surface, "e2e-field-advanced");
+  await prepareFieldsStep(surface);
 
   // Text field: has a label but no hide label toggle, which is only for option fields.
   await placeFieldOnCanvas(root, "Text", POSITIONS.rowOne);
@@ -179,15 +155,10 @@ const runAdvancedSectionFlow = async (surface: TEnvelopeEditorSurface): Promise<
 
   await selectFieldOnCanvas(root, POSITIONS.rowThree);
   await expect(getFieldSettingsHideLabelCheckbox(root)).toBeChecked();
-
-  return { externalId };
 };
 
-const assertAdvancedSectionPersisted = async (
-  surface: TEnvelopeEditorSurface,
-  externalId: string,
-) => {
-  const [textField, signatureField, checkboxField] = await findEnvelopeFields(surface, externalId);
+const assertAdvancedSectionPersisted = async (surface: TEnvelopeEditorSurface) => {
+  const [textField, signatureField, checkboxField] = await findEnvelopeFields(surface);
 
   expect(textField.type).toBe(FieldType.TEXT);
   expect(textField.externalId).toBe(ADVANCED_VALUES.externalId);
@@ -207,7 +178,7 @@ const assertAdvancedSectionPersisted = async (
 // Flow 2: Create, join and leave a group
 // ---------------------------------------------------------------------------
 
-type TGroupAssignmentFlowResult = TFlowResult & {
+type TGroupAssignmentFlowResult = {
   groupId: string;
 };
 
@@ -215,7 +186,7 @@ const runGroupAssignmentFlow = async (
   surface: TEnvelopeEditorSurface,
 ): Promise<TGroupAssignmentFlowResult> => {
   const root = surface.root;
-  const externalId = await prepareFieldsStep(surface, "e2e-field-group-assignment");
+  await prepareFieldsStep(surface);
 
   // Three text fields and a checkbox which must never be offered the text group.
   await placeFieldOnCanvas(root, "Text", POSITIONS.rowOne);
@@ -309,14 +280,14 @@ const runGroupAssignmentFlow = async (
   await expect.poll(async () => await getHighlightAt(POSITIONS.rowOne)).toBeCloseTo(0.3);
   expect(await getHighlightAt(POSITIONS.rowThree)).toBeNull();
 
-  return { externalId, groupId };
+  return { groupId };
 };
 
 const assertGroupAssignmentPersisted = async (
   surface: TEnvelopeEditorSurface,
-  { externalId, groupId }: TGroupAssignmentFlowResult,
+  { groupId }: TGroupAssignmentFlowResult,
 ) => {
-  const [fieldA, fieldB, fieldC, checkboxField] = await findEnvelopeFields(surface, externalId);
+  const [fieldA, fieldB, fieldC, checkboxField] = await findEnvelopeFields(surface);
 
   expect(fieldA.groupId).toBe(groupId);
   expect(fieldB.groupId).toBe(groupId);
@@ -333,7 +304,7 @@ const assertGroupAssignmentPersisted = async (
 // Flow 3: Shared settings stay in sync across a group
 // ---------------------------------------------------------------------------
 
-type TSharedSettingsFlowResult = TFlowResult & {
+type TSharedSettingsFlowResult = {
   checkboxGroupId: string;
   radioGroupId: string;
 };
@@ -348,7 +319,7 @@ const runSharedSettingsFlow = async (
   surface: TEnvelopeEditorSurface,
 ): Promise<TSharedSettingsFlowResult> => {
   const root = surface.root;
-  const externalId = await prepareFieldsStep(surface, "e2e-field-group-sync");
+  await prepareFieldsStep(surface);
 
   // Checkbox group of three.
   await placeFieldOnCanvas(root, "Checkbox", POSITIONS.rowOne);
@@ -394,14 +365,14 @@ const runSharedSettingsFlow = async (
   await selectFieldOnCanvas(root, POSITIONS.rowFour);
   await expect(root.getByTestId("field-form-values-0-checked")).not.toBeChecked();
 
-  return { externalId, checkboxGroupId, radioGroupId };
+  return { checkboxGroupId, radioGroupId };
 };
 
 const assertSharedSettingsPersisted = async (
   surface: TEnvelopeEditorSurface,
-  { externalId, checkboxGroupId, radioGroupId }: TSharedSettingsFlowResult,
+  { checkboxGroupId, radioGroupId }: TSharedSettingsFlowResult,
 ) => {
-  const fields = await findEnvelopeFields(surface, externalId);
+  const fields = await findEnvelopeFields(surface);
 
   const checkboxFields = fields.filter((field) => field.type === FieldType.CHECKBOX);
   const radioFields = fields.filter((field) => field.type === FieldType.RADIO);
@@ -445,7 +416,7 @@ const assertSharedSettingsPersisted = async (
 // Flow 4: Invalid groups heal themselves instead of failing to save
 // ---------------------------------------------------------------------------
 
-type TGroupInvalidationFlowResult = TFlowResult & {
+type TGroupInvalidationFlowResult = {
   checkboxGroupId: string;
   radioGroupId: string;
 };
@@ -454,7 +425,7 @@ const runGroupInvalidationFlow = async (
   surface: TEnvelopeEditorSurface,
 ): Promise<TGroupInvalidationFlowResult> => {
   const root = surface.root;
-  const externalId = await prepareFieldsStep(surface, "e2e-field-group-invalidation");
+  await prepareFieldsStep(surface);
 
   // Three single option checkboxes requiring at least three options across the group.
   await placeFieldOnCanvas(root, "Checkbox", POSITIONS.rowOne);
@@ -539,14 +510,14 @@ const runGroupInvalidationFlow = async (
   await reloadFieldsStep(root);
   await expect(root.getByText(TEST_VALUES.syncFailedBadge)).toHaveCount(0);
 
-  return { externalId, checkboxGroupId, radioGroupId };
+  return { checkboxGroupId, radioGroupId };
 };
 
 const assertGroupInvalidationPersisted = async (
   surface: TEnvelopeEditorSurface,
-  { externalId, checkboxGroupId, radioGroupId }: TGroupInvalidationFlowResult,
+  { checkboxGroupId, radioGroupId }: TGroupInvalidationFlowResult,
 ) => {
-  const fields = await findEnvelopeFields(surface, externalId);
+  const fields = await findEnvelopeFields(surface);
 
   const checkboxFields = fields.filter((field) => field.type === FieldType.CHECKBOX);
   const textFields = fields.filter((field) => field.type === FieldType.TEXT);
@@ -587,9 +558,9 @@ const assertGroupInvalidationPersisted = async (
 test.describe("document editor", () => {
   test("field advanced settings: external ID, hide label and groupable types", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
-    const { externalId } = await runAdvancedSectionFlow(surface);
+    await runAdvancedSectionFlow(surface);
 
-    await assertAdvancedSectionPersisted(surface, externalId);
+    await assertAdvancedSectionPersisted(surface);
   });
 
   test("create, join and leave a field group", async ({ page }) => {

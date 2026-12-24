@@ -20,7 +20,6 @@ The Envelope Editor V2 E2E test suite lives in `packages/testing/e2e/envelope-ed
 packages/testing/
   e2e/
     envelope-editor-v2/
-      envelope-attachments.spec.ts   # Attachment CRUD
       envelope-fields.spec.ts        # Field placement on PDF canvas
       envelope-items.spec.ts         # PDF document item CRUD
       envelope-recipients.spec.ts    # Recipient management
@@ -63,7 +62,6 @@ const surface = await openEmbeddedEnvelopeEditor(page, {
   envelopeType: 'DOCUMENT' | 'TEMPLATE',
   mode?: 'create' | 'edit',         // default: 'create'
   tokenNamePrefix?: string,          // for unique API token names
-  externalId?: string,               // optional external ID in hash
   features?: EmbeddedEditorConfig,   // feature flags
 });
 ```
@@ -95,8 +93,7 @@ import { expectToastTextToBeVisible } from "../fixtures/generic";
 
 ```typescript
 type FlowResult = {
-  externalId: string;
-  // ... other data needed for DB assertions
+  // Data needed for DB assertions
 };
 
 const TEST_VALUES = {
@@ -107,20 +104,10 @@ const TEST_VALUES = {
 ### 3. Local helper functions
 
 ```typescript
-// Common: open settings and set external ID for DB lookup
+// Common: open the settings
 const openSettingsDialog = async (root: Page) => {
   await getEnvelopeEditorSettingsTrigger(root).click();
   await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
-};
-
-const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: string) => {
-  await openSettingsDialog(surface.root);
-  await surface.root.locator('input[name="externalId"]').fill(externalId);
-  await surface.root.getByRole("button", { name: "Update" }).click();
-
-  if (!surface.isEmbedded) {
-    await expectToastTextToBeVisible(surface.root, "Envelope updated");
-  }
 };
 ```
 
@@ -130,14 +117,10 @@ A single `runXxxFlow` function that works across ALL surfaces. It handles embedd
 
 ```typescript
 const runMyFeatureFlow = async (surface: TEnvelopeEditorSurface): Promise<FlowResult> => {
-  const externalId = `e2e-feature-${nanoid()}`;
-
   // For embedded create, may need to add a PDF first
   if (surface.isEmbedded && !surface.envelopeId) {
     await addEnvelopeItemPdf(surface.root, "embedded-feature.pdf");
   }
-
-  await updateExternalId(surface, externalId);
 
   // Handle embedded vs native differences
   if (surface.isEmbedded) {
@@ -155,7 +138,7 @@ const runMyFeatureFlow = async (surface: TEnvelopeEditorSurface): Promise<FlowRe
 
   // ... assert UI state after navigation ...
 
-  return { externalId /* ... */ };
+  return {/* ... */};
 };
 ```
 
@@ -166,16 +149,14 @@ Uses Prisma directly to verify data was persisted correctly:
 ```typescript
 const assertFeaturePersistedInDatabase = async ({
   surface,
-  externalId,
   // ... expected values
 }: {
   surface: TEnvelopeEditorSurface;
-  externalId: string;
   // ...
 }) => {
   const envelope = await prisma.envelope.findFirstOrThrow({
     where: {
-      externalId,
+      id: surface.envelopeId,
       userId: surface.userId,
       teamId: surface.teamId,
       type: surface.envelopeType,
@@ -185,7 +166,6 @@ const assertFeaturePersistedInDatabase = async ({
       documentMeta: true,
       recipients: true,
       fields: true,
-      envelopeAttachments: true,
     },
     orderBy: { createdAt: "desc" },
   });
@@ -324,9 +304,9 @@ When a test only applies to specific surfaces (e.g., a document-only action like
 - `expectTextToNotBeVisible(page, text)` - Assert text not visible
 - `expectToastTextToBeVisible(page, text)` - Assert toast message visible
 
-## External ID Pattern
+## Finding the envelope
 
-Every test uses an `externalId` (e.g., `e2e-feature-${nanoid()}`) set via the settings dialog. This unique ID is then used in Prisma queries to reliably locate the envelope in the database for assertions. This is critical because multiple tests run in parallel.
+Look the envelope up by `surface.envelopeId`. Tests run in parallel, so never take the newest one.
 
 ## Running Tests
 
@@ -365,7 +345,7 @@ pnpm --filter @graffiti/testing run test:dev --grep "documents/<id>: add myself"
 - **Missing `persistEmbeddedEnvelope`**: Embedded flows don't autosave. You MUST call this before any DB assertions.
 - **PDF required for embedded create**: Embedded create starts with 0 items. Upload a PDF before navigating to fields.
 - **Toast assertions in embedded**: Don't assert toasts for settings updates in embedded mode (they don't appear).
-- **Parallel test isolation**: Always use a unique `externalId` via `nanoid()` so parallel tests don't collide.
+- **Parallel test isolation**: Always look an envelope up by `surface.envelopeId` so parallel tests don't collide.
 - **Navigation verification**: Navigate away from and back to the current step to verify UI state persistence (the editor may re-render).
 - **Delete confirmation**: Native surfaces show a confirmation dialog for item deletion; embedded surfaces delete immediately.
 - **`Origin` header on `request.post()`**: Playwright's `APIRequestContext` never sends `Origin`, and the CSRF middleware (`apps/graffiti/server/csrf-middleware.ts`) rejects cookie-authenticated mutations without it (403). Spread `WEBAPP_ORIGIN_HEADERS` from `fixtures/authentication.ts` into `headers` on every `page.context().request.post()` / `.put()` / `.delete()` to `/api/auth/*`, `/api/trpc/*`, `/api/v2/*`, `/api/files/*` or `/api/ai/*`. Not needed for `Authorization: Bearer` / `api_` requests (exempt) or GETs.

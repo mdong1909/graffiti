@@ -55,7 +55,6 @@ const ZEnvelopeForSigningResponse = z.object({
       distributionMethod: true,
       timezone: true,
       dateFormat: true,
-      redirectUrl: true,
       typedSignatureEnabled: true,
       uploadSignatureEnabled: true,
       drawSignatureEnabled: true,

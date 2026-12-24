@@ -226,7 +226,6 @@ export const resendDocument = async ({
 
       const assetBaseUrl = getAppUrl() || "http://localhost:3000";
       const signDocumentLink = `${getAppUrl()}/sign/${recipient.token}`;
-      const reportUrl = `${getAppUrl()}/report/${recipient.token}`;
 
       const template = createElement(DocumentInviteEmailTemplate, {
         documentName: envelope.title,
@@ -239,7 +238,6 @@ export const resendDocument = async ({
         selfSigner,
         teamName: envelope.team?.name,
         includeSenderDetails: settings.includeSenderDetails,
-        reportUrl,
       });
 
       // Send email outside any transaction to avoid holding a connection

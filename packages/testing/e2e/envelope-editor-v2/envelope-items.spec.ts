@@ -126,14 +126,6 @@ const failNextRenameRequest = async (page: Page) => {
   });
 };
 
-const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: string) => {
-  await openSettingsDialog(surface.root);
-  await surface.root.locator('input[name="externalId"]').fill(externalId);
-  await surface.root.getByRole("button", { name: "Update" }).click();
-
-  await expect(surface.root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
-};
-
 const navigateToAddFieldsAndBack = async (root: Page) => {
   await clickEnvelopeEditorStep(root, "addFields");
   await expect(root.getByText("Selected Recipient")).toBeVisible();
@@ -142,14 +134,11 @@ const navigateToAddFieldsAndBack = async (root: Page) => {
   await expect(root.getByRole("heading", { name: "Recipients" })).toBeVisible();
 };
 
-const getEnvelopeItemsFromDatabase = async (
-  surface: TEnvelopeEditorSurface,
-  externalId: string,
-) => {
+const getEnvelopeItemsFromDatabase = async (surface: TEnvelopeEditorSurface) => {
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
       where: and(
-        eq(envelopes.externalId, externalId),
+        eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
         eq(envelopes.type, surface.envelopeType),
@@ -165,10 +154,6 @@ const getEnvelopeItemsFromDatabase = async (
   );
 
   return envelope.envelopeItems;
-};
-
-type ItemFlowResult = {
-  externalId: string;
 };
 
 const uploadFiles = async (root: Page, files: Array<TestFilePayload>) => {
@@ -218,11 +203,8 @@ const runEnvelopeItemCrudFlow = async ({
   surface: TEnvelopeEditorSurface;
   initialCount: number;
   filesToUpload: Array<TestFilePayload>;
-}): Promise<ItemFlowResult> => {
+}) => {
   const { root } = surface;
-  const externalId = `e2e-items-${nanoid()}`;
-
-  await updateExternalId(surface, externalId);
 
   await expect(root.getByRole("heading", { name: "Documents" })).toBeVisible();
 
@@ -237,7 +219,7 @@ const runEnvelopeItemCrudFlow = async ({
 
   await navigateToAddFieldsAndBack(root);
 
-  const itemsAfterUpload = await getEnvelopeItemsFromDatabase(surface, externalId);
+  const itemsAfterUpload = await getEnvelopeItemsFromDatabase(surface);
   expect(itemsAfterUpload).toHaveLength(expectedCountAfterUpload);
 
   // Rename items.
@@ -249,7 +231,7 @@ const runEnvelopeItemCrudFlow = async ({
 
   await navigateToAddFieldsAndBack(root);
 
-  const itemsAfterRename = await getEnvelopeItemsFromDatabase(surface, externalId);
+  const itemsAfterRename = await getEnvelopeItemsFromDatabase(surface);
   expect(itemsAfterRename[0].title).toBe("Envelope Item A");
   expect(itemsAfterRename[1].title).toBe("Envelope Item B");
 
@@ -266,7 +248,7 @@ const runEnvelopeItemCrudFlow = async ({
 
   await navigateToAddFieldsAndBack(root);
 
-  const itemsAfterReorder = await getEnvelopeItemsFromDatabase(surface, externalId);
+  const itemsAfterReorder = await getEnvelopeItemsFromDatabase(surface);
   expect(itemsAfterReorder[0].title).toBe("Envelope Item B");
   expect(itemsAfterReorder[1].title).toBe("Envelope Item A");
 
@@ -279,25 +261,21 @@ const runEnvelopeItemCrudFlow = async ({
 
   await navigateToAddFieldsAndBack(root);
 
-  const itemsAfterRemove = await getEnvelopeItemsFromDatabase(surface, externalId);
+  const itemsAfterRemove = await getEnvelopeItemsFromDatabase(surface);
   expect(itemsAfterRemove).toHaveLength(expectedCountAfterUpload - 1);
-
-  return {
-    externalId,
-  };
 };
 
 test.describe("document editor", () => {
   test("add, remove, reorder and retitle items", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
 
-    const result = await runEnvelopeItemCrudFlow({
+    await runEnvelopeItemCrudFlow({
       surface,
       initialCount: 1,
       filesToUpload: [createPdfPayload("document-item-added.pdf")],
     });
 
-    const items = await getEnvelopeItemsFromDatabase(surface, result.externalId);
+    const items = await getEnvelopeItemsFromDatabase(surface);
 
     expect(items).toHaveLength(1);
     expect(items[0].title).toBe("Envelope Item A");

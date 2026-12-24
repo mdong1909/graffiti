@@ -157,7 +157,6 @@ export const run = async ({
 
   const assetBaseUrl = getAppUrl() || "http://localhost:3000";
   const signDocumentLink = `${getAppUrl()}/sign/${recipient.token}`;
-  const reportUrl = `${getAppUrl()}/report/${recipient.token}`;
 
   const template = createElement(DocumentInviteEmailTemplate, {
     documentName: envelope.title,
@@ -171,7 +170,6 @@ export const run = async ({
     teamName: team?.name,
     teamEmail: team?.teamEmail?.email,
     includeSenderDetails: settings.includeSenderDetails,
-    reportUrl,
   });
 
   if (isRecipientEmailValidForSending(recipient)) {

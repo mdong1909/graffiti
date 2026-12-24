@@ -3,10 +3,9 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import { envelopeAttachments, envelopes } from "../../../../db/schema/index";
+import { envelopes } from "../../../../db/schema/index";
 import { seedTeamMember } from "../../../../db/seed/teams";
 import { seedTestEmail } from "../../../../db/seed/users";
-import { assertFound } from "../../../../db/seed/utils";
 import { createTestDb } from "../../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../../server/fate/call-fate-as";
 import { runJobsInProcess } from "../../../server/jobs/run-jobs-in-process";
@@ -35,13 +34,6 @@ afterAll(async () => {
 const seedSentDocument = async () => {
   const document = await seedEditorDocument();
 
-  await db.insert(envelopeAttachments).values({
-    envelopeId: document.envelopeId,
-    label: "Terms",
-    data: "https://example.com/terms",
-    type: "link",
-  });
-
   assertAccepted(await sendEditorDocument(document));
 
   const agent = await seedTeamMember({ teamId: document.team.id, role: TeamMemberRole.AGENT });
@@ -61,7 +53,6 @@ const readContract = async (envelopeId: string) =>
       fields: true,
       contents: true,
       envelopeItems: true,
-      envelopeAttachments: true,
     },
   });
 
@@ -185,16 +176,6 @@ const WRITES: Array<Write> = [
     }),
   },
   {
-    name: "adding an attachment",
-    mutation: "envelopeAttachment.create",
-    input: () => ({
-      data: {
-        label: "More",
-        data: "https://example.com/more",
-      },
-    }),
-  },
-  {
     name: "sending it again as if it were a draft",
     mutation: "envelope.distribute",
     input: () => ({}),
@@ -222,29 +203,6 @@ describe("a sent document", () => {
     }
 
     expect(await readContract(document.envelopeId)).toEqual(before);
-  });
-
-  it("keeps its attachments", async () => {
-    const document = await seedSentDocument();
-    const attachment = assertFound(
-      await db.query.envelopeAttachments.findFirst({
-        where: eq(envelopeAttachments.envelopeId, document.envelopeId),
-      }),
-      "attachment",
-    );
-
-    const result = await callFateAs(document.owner.id, {
-      kind: "mutation",
-      name: "envelopeAttachment.delete",
-      input: {
-        teamId: document.team.id,
-        id: attachment.id,
-      },
-      select: ["id"],
-    });
-
-    expect(refusalCodeOf(result)).toBe("ENVELOPE_LOCKED");
-    expect(await db.$count(envelopeAttachments, eq(envelopeAttachments.id, attachment.id))).toBe(1);
   });
 
   it("refuses a signer added by AI detection and an uploaded file", async () => {

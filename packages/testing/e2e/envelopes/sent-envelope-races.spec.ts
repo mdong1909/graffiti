@@ -216,23 +216,14 @@ test("[SENT_ENVELOPE]: an agent replaces a signer who left, and only the new lin
 
   await apiSignin({ page, email: agent.email, redirectPath: `/esignature/${document.id}` });
   await expect(page.getByText("Account off")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Replace/ })).toHaveCount(0);
+  await page.getByRole("button", { name: /^Replace/ }).click();
 
-  // No screen offers this, but the server still does it.
-  await callFate(await apiSignInAs(agent), {
-    kind: "mutation",
-    name: "envelope.replaceSigner",
-    input: {
-      teamId: team.id,
-      envelopeId: document.id,
-      recipientId: signer.id,
-      name: "New Member",
-      email: successor.email,
-    },
-    select: ["id"],
-  });
+  const dialog = page.getByRole("dialog");
 
-  await page.reload();
+  await dialog.getByLabel("Name").fill("New Member");
+  await dialog.getByLabel("Email").fill(successor.email);
+  await dialog.getByRole("button", { name: /^Replace/ }).click();
+  await expect(dialog).toBeHidden();
   await expect(page.getByText(successor.email).first()).toBeVisible();
   await expect(page.getByText("Account off")).toBeHidden();
 
@@ -249,11 +240,11 @@ test("[SENT_ENVELOPE]: an agent replaces a signer who left, and only the new lin
     expect(response.status(), `/sign${path}`).toBe(404);
   }
 
-  for (const path of [`/report/${signer.token}`, ...filesOf(signer.token)]) {
+  for (const path of filesOf(signer.token)) {
     expect((await anonymous.get(path)).status(), path).toBeGreaterThanOrEqual(400);
   }
 
-  for (const action of ["status", "items", "attachments"] as const) {
+  for (const action of ["status", "items"] as const) {
     expect((await getSignRoute(anonymous, signer.token, action)).ok(), action).toBe(false);
   }
 

@@ -16,7 +16,6 @@ const findStats = async (teamId: number) =>
       documentCount: true,
       emailCount: true,
       apiCount: true,
-      emailReports: true,
     },
   });
 
@@ -38,7 +37,6 @@ test("[TEAM_USAGE]: concurrent uses add up and leave the other counts alone", as
       documentCount: 5,
       emailCount: 2,
       apiCount: 0,
-      emailReports: 0,
     },
   ]);
 });

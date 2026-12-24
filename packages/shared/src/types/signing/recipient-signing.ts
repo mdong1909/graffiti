@@ -2,7 +2,6 @@ import { z } from "zod";
 
 import { zEmail } from "../../utils/zod.ts";
 import { ZDocumentAccessAuthSchema } from "../document-auth.ts";
-import { ZEnvelopeAttachmentTypeSchema } from "../envelope-attachment.ts";
 
 export const ZCompleteDocumentWithTokenRequestSchema = z.object({
   envelopeId: z.string(),
@@ -60,17 +59,6 @@ export const ZEnvelopeItemsByTokenResponseSchema = z.object({
       envelopeId: z.string(),
       title: z.string(),
       order: z.number(),
-    }),
-  ),
-});
-
-export const ZAttachmentsByTokenResponseSchema = z.object({
-  data: z.array(
-    z.object({
-      id: z.string(),
-      type: ZEnvelopeAttachmentTypeSchema,
-      label: z.string(),
-      data: z.string(),
     }),
   ),
 });

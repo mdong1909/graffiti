@@ -87,14 +87,7 @@ export const fateEnvelope = async (
     args: {
       id: envelopeId,
     },
-    select: [
-      "envelopeId",
-      "title",
-      "status",
-      "attachments.id",
-      "attachments.label",
-      "attachments.data",
-    ],
+    select: ["envelopeId", "title", "status"],
   });
 
   const envelope = result.ok
@@ -102,19 +95,11 @@ export const fateEnvelope = async (
         envelopeId: string;
         title: string;
         status: string;
-        attachments: unknown;
       } | null)
     : null;
 
   return {
     result,
-    envelope: envelope
-      ? {
-          ...envelope,
-          attachments: fateListNodes<{ id: string; label: string; data: string }>(
-            envelope.attachments,
-          ),
-        }
-      : null,
+    envelope,
   };
 };

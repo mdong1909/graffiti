@@ -4,13 +4,11 @@ import path from "node:path";
 import { db } from "@db/client";
 import { envelopeItems, envelopes } from "@db/schema/index";
 import { assertFound } from "@db/seed/utils";
-import { nanoid } from "@graffiti/shared/id.ts";
 import { and, asc, desc, eq } from "drizzle-orm";
 
 import {
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
-  getEnvelopeEditorSettingsTrigger,
   openDocumentEnvelopeEditor,
 } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
@@ -33,19 +31,6 @@ const multiPagePdfBuffer = fs.readFileSync(
 );
 
 // --- Shared helpers ---
-
-const openSettingsDialog = async (root: Page) => {
-  await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
-};
-
-const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: string) => {
-  await openSettingsDialog(surface.root);
-  await surface.root.locator('input[name="externalId"]').fill(externalId);
-  await surface.root.getByRole("button", { name: "Update" }).click();
-
-  await expect(surface.root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
-};
 
 const getEditButton = (root: Page, index: number) =>
   root.locator('[data-testid^="envelope-item-edit-button-"]').nth(index);
@@ -97,9 +82,6 @@ const openEditDialogOnFieldsPage = async (root: Page, index = 0) => {
 // --- Flows ---
 
 const runRenameFlow = async (surface: TEnvelopeEditorSurface) => {
-  const externalId = `e2e-edit-rename-${nanoid()}`;
-
-  await updateExternalId(surface, externalId);
   await navigateToFieldsPage(surface);
 
   // Open edit dialog and change the title.
@@ -131,14 +113,9 @@ const runRenameFlow = async (surface: TEnvelopeEditorSurface) => {
 
   // Dialog should close.
   await expect(getEditDialog(surface.root)).not.toBeVisible({ timeout: 10_000 });
-
-  return { externalId };
 };
 
 const runReplacePdfFlow = async (surface: TEnvelopeEditorSurface) => {
-  const externalId = `e2e-edit-replace-${nanoid()}`;
-
-  await updateExternalId(surface, externalId);
   await navigateToFieldsPage(surface);
 
   // First, assert the page count is 1 (example.pdf has 1 page).
@@ -169,8 +146,6 @@ const runReplacePdfFlow = async (surface: TEnvelopeEditorSurface) => {
 
   // After replacement, the page count should be 3 (field-font-alignment.pdf has 3 pages).
   await assertPdfPageCount(surface.root, 3);
-
-  return { externalId };
 };
 
 const runClearFileSelectionFlow = async (surface: TEnvelopeEditorSurface) => {
@@ -206,15 +181,13 @@ const runClearFileSelectionFlow = async (surface: TEnvelopeEditorSurface) => {
 
 const assertRenamePersistedInDatabase = async ({
   surface,
-  externalId,
 }: {
   surface: TEnvelopeEditorSurface;
-  externalId: string;
 }) => {
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
       where: and(
-        eq(envelopes.externalId, externalId),
+        eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
         eq(envelopes.type, surface.envelopeType),
@@ -238,9 +211,9 @@ const assertRenamePersistedInDatabase = async ({
 test.describe("document editor", () => {
   test("should rename an envelope item from the fields page", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
-    const result = await runRenameFlow(surface);
+    await runRenameFlow(surface);
 
-    await assertRenamePersistedInDatabase({ surface, ...result });
+    await assertRenamePersistedInDatabase({ surface });
   });
 
   test("should replace a PDF from the fields page", async ({ page }) => {

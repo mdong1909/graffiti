@@ -44,17 +44,8 @@ export const createEnvelopeFromUpload = async ({
   files,
   apiRequestMetadata,
 }: CreateEnvelopeFromUploadOptions) => {
-  const {
-    title,
-    type,
-    externalId,
-    globalAccessAuth,
-    formValues,
-    recipients,
-    meta,
-    attachments,
-    delegatedDocumentOwner,
-  } = payload;
+  const { title, type, globalAccessAuth, formValues, recipients, meta, delegatedDocumentOwner } =
+    payload;
 
   if (type !== EnvelopeType.DOCUMENT) {
     throw new AppError(AppErrorCode.INVALID_REQUEST, {
@@ -143,14 +134,12 @@ export const createEnvelopeFromUpload = async ({
     data: {
       type,
       title,
-      externalId,
       formValues,
       globalAccessAuth,
       recipients: recipientsToCreate,
       envelopeItems,
       delegatedDocumentOwner,
     },
-    attachments,
     meta,
     requestMetadata: apiRequestMetadata,
   }).catch(async (error: unknown) => {

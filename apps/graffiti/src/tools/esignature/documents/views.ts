@@ -6,7 +6,6 @@ import type {
   DocumentRow,
   DocumentsPage,
   Envelope,
-  EnvelopeAttachment,
   EnvelopeItem,
   Recipient,
 } from "../../../server/fate/server";
@@ -86,34 +85,6 @@ export const envelopeRequest = (envelopeId: string) =>
     },
   }) as const;
 
-export const EnvelopeAttachmentView = view<EnvelopeAttachment>()({
-  id: true,
-  type: true,
-  label: true,
-  data: true,
-});
-
-export const EnvelopeAttachmentListView = {
-  items: {
-    node: EnvelopeAttachmentView,
-  },
-} as const;
-
-export const EnvelopeAttachmentsView = view<Envelope>()({
-  id: true,
-  attachments: EnvelopeAttachmentListView,
-});
-
-export const envelopeAttachmentsRequest = (envelopeId: string) =>
-  ({
-    envelope: {
-      args: {
-        id: envelopeId,
-      },
-      view: EnvelopeAttachmentsView,
-    },
-  }) as const;
-
 /**
  * What a write answers with when the screen reloads what it shows itself.
  */
@@ -129,7 +100,6 @@ export const DocumentRowView = view<DocumentRow>()({
   title: true,
   status: true,
   source: true,
-  externalId: true,
   userId: true,
   ownerName: true,
   ownerEmail: true,

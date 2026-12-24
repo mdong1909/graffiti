@@ -3,6 +3,7 @@ import { Button, Center, Divider, Loader } from "@mantine/core";
 import {
   ArrowLeftIcon,
   CloudArrowDownIcon,
+  CopySimpleIcon,
   CursorIcon,
   EyeIcon,
   GearIcon,
@@ -20,6 +21,7 @@ import { ESIGNATURE_PATH } from "~/tools/esignature/paths";
 import { useSearchParams } from "../../../client/url/use-search-params";
 import { EnvelopeDeleteDialog } from "../documents/envelope-delete-dialog";
 import { EnvelopeDownloadDialog } from "../documents/envelope-download-dialog";
+import { EnvelopeDuplicateDialog } from "../documents/envelope-duplicate-dialog";
 import { EnvelopeRedistributeDialog } from "../documents/envelope-redistribute-dialog";
 import { EnvelopeDistributeDialog } from "./envelope-distribute-dialog";
 import { EnvelopeEditorFieldsPage } from "./envelope-editor-fields-page";
@@ -343,6 +345,27 @@ export const EnvelopeEditor = () => {
                   }
                 />
               </>
+            )}
+
+            {isDocument && (
+              <EnvelopeDuplicateDialog
+                envelopeId={envelope.id}
+                trigger={
+                  <Button
+                    variant="subtle"
+                    color="gray"
+                    size="xs"
+                    className={classes.action}
+                    title="Duplicate Envelope"
+                  >
+                    <CopySimpleIcon size={16} />
+
+                    {!minimizeLeftSidebar && (
+                      <span className={classes.actionLabel}>Duplicate Document</span>
+                    )}
+                  </Button>
+                }
+              />
             )}
 
             {allowDownloadPDF && (

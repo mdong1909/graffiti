@@ -59,12 +59,6 @@ export const passkeyCodeEmailRateLimit = createRateLimit({
   window: "15m",
 });
 
-export const reportSenderRateLimit = createRateLimit({
-  action: "recipient.report-sender",
-  max: 1,
-  window: "7d",
-});
-
 // ---- API (Tier 4 - Standard) ----
 
 export const apiFateRateLimit = createRateLimit({

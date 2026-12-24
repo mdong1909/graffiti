@@ -3,6 +3,7 @@ import { EnvelopeType } from "@graffiti/shared/records/enums.ts";
 import { ActionIcon, Menu } from "@mantine/core";
 import {
   ClockCounterClockwiseIcon,
+  CopyIcon,
   DotsThreeIcon,
   DownloadSimpleIcon,
   GearIcon,
@@ -30,6 +31,7 @@ import { DocumentRecipientLinkCopyDialog } from "./document-recipient-link-copy-
 import { EnvelopeCancelDialog } from "./envelope-cancel-dialog";
 import { EnvelopeDeleteDialog } from "./envelope-delete-dialog";
 import { EnvelopeDownloadDialog } from "./envelope-download-dialog";
+import { EnvelopeDuplicateDialog } from "./envelope-duplicate-dialog";
 import { EnvelopeRedistributeDialog } from "./envelope-redistribute-dialog";
 import type { TDocumentPageEnvelope } from "./records";
 
@@ -133,6 +135,15 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
             Audit Logs
           </Menu.Item>
 
+          {has("duplicate") && (
+            <Menu.Item
+              onClick={() => setOpenDialog("duplicate")}
+              leftSection={<CopyIcon size={14} />}
+            >
+              Duplicate
+            </Menu.Item>
+          )}
+
           {has("cancel") && (
             <Menu.Item
               onClick={() => setOpenDialog("cancel")}
@@ -174,6 +185,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
 
       {canManage && (
         <>
+          <EnvelopeDuplicateDialog envelopeId={envelope.id} {...dialogProps("duplicate")} />
           <EnvelopeCancelDialog
             id={envelope.id}
             title={envelope.title}
@@ -194,4 +206,4 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
   );
 };
 
-type OpenDialog = "download" | "cancel" | "delete" | "links" | "resend";
+type OpenDialog = "download" | "duplicate" | "cancel" | "delete" | "links" | "resend";

@@ -71,7 +71,6 @@ const ZDocumentAuditLogTypeSchema = z.enum([
   "DOCUMENT_RECIPIENT_EXPIRED", // When a recipient's signing window expires.
   "DOCUMENT_SENT", // When the document transitions from DRAFT to PENDING.
   "DOCUMENT_TITLE_UPDATED", // When the document title is updated.
-  "DOCUMENT_EXTERNAL_ID_UPDATED", // When the document external ID is updated.
   "DOCUMENT_MOVED_TO_TEAM", // When the document is moved to a team.
   "DOCUMENT_DELEGATED_OWNER_CREATED", // When the document delegated owner is created.
   "DOCUMENT_SENDER_CHANGED", // When an open document moves to an admin because its sender left.
@@ -103,7 +102,6 @@ const ZDocumentMetaDiffTypeSchema = z.enum([
   "DATE_FORMAT",
   "MESSAGE",
   "PASSWORD",
-  "REDIRECT_URL",
   "SUBJECT",
   "TIMEZONE",
   "EMAIL_REPLY_TO",
@@ -164,7 +162,6 @@ const ZDocumentAuditLogDocumentMetaSchema = z.union([
     type: z.union([
       z.literal(DOCUMENT_META_DIFF_TYPE.DATE_FORMAT),
       z.literal(DOCUMENT_META_DIFF_TYPE.MESSAGE),
-      z.literal(DOCUMENT_META_DIFF_TYPE.REDIRECT_URL),
       z.literal(DOCUMENT_META_DIFF_TYPE.SUBJECT),
       z.literal(DOCUMENT_META_DIFF_TYPE.TIMEZONE),
       z.literal(DOCUMENT_META_DIFF_TYPE.EMAIL_REPLY_TO),
@@ -671,17 +668,6 @@ const ZDocumentAuditLogEventDocumentTitleUpdatedSchema = z.object({
   }),
 });
 
-/**
- * Event: Document external ID updated.
- */
-const ZDocumentAuditLogEventDocumentExternalIdUpdatedSchema = z.object({
-  type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_EXTERNAL_ID_UPDATED),
-  data: z.object({
-    from: z.string().nullish(),
-    to: z.string().nullish(),
-  }),
-});
-
 const ZDocumentAuditLogEventContentCreatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.CONTENT_CREATED),
   data: ZBaseContentEventDataSchema.extend({
@@ -937,7 +923,6 @@ export const ZDocumentAuditLogSchema = ZDocumentAuditLogBaseSchema.and(
     ZDocumentAuditLogEventDocumentRecipientFailed2FAEmailSchema,
     ZDocumentAuditLogEventDocumentSentSchema,
     ZDocumentAuditLogEventDocumentTitleUpdatedSchema,
-    ZDocumentAuditLogEventDocumentExternalIdUpdatedSchema,
     ZDocumentAuditLogEventContentCreatedSchema,
     ZDocumentAuditLogEventContentRemovedSchema,
     ZDocumentAuditLogEventContentUpdatedSchema,

@@ -1,6 +1,5 @@
 import { db } from "@db/client";
 import { dataContents, envelopeContents } from "@db/schema/index";
-import { nanoid } from "@graffiti/shared/id.ts";
 import { createCanvas } from "@napi-rs/canvas";
 import { eq, inArray } from "drizzle-orm";
 
@@ -19,7 +18,6 @@ import {
 import {
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
-  getEnvelopeEditorSettingsTrigger,
   openDocumentEnvelopeEditor,
 } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
@@ -74,12 +72,6 @@ const installContentSetLag = async (page: Page, lagMs: number) => {
 
 const openContentsTab = async (surface: TEnvelopeEditorSurface) => {
   const root = surface.root;
-
-  await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
-  await root.locator('input[name="externalId"]').fill(`e2e-content-race-${nanoid()}`);
-  await root.getByRole("button", { name: "Update" }).click();
-  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
 
   await clickAddMyselfButton(root);
 

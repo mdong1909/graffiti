@@ -1,7 +1,7 @@
 ---
 date: 2026-12-24
 title: Cut signing down to what the estate needs
-status: approved, step 1 in progress
+status: approved, steps 1 and 2 done
 ---
 
 ## Goal
@@ -45,7 +45,7 @@ Don't reopen these without the owner.
 ## Conflicts with other plans and pull requests
 
 - [`0021_merge-files-and-esignature.md`](0021_merge-files-and-esignature.md) lets several files be sent together as one request. One PDF per contract drops that.
-- [mdong1909/graffiti#139](https://github.com/mdong1909/graffiti/pull/139) removed the screens for duplicating a contract and for replacing a signer who left, and has merged. Both stay in the product, so step 2 brings them back.
+- [mdong1909/graffiti#139](https://github.com/mdong1909/graffiti/pull/139) removed the screens for duplicating a contract and for replacing a signer who left, and has merged. Both stay in the product, so step 2 brought them back.
 - 0021's step 6 has already removed signing's folders.
 
 ## Steps
@@ -53,10 +53,10 @@ Don't reopen these without the owner.
 Each is one pull request with its tests, and the app works after every one.
 
 1. **AI detection.** The routes, dialogs, prompts, rate limit and the estate's AI setting.
-2. **Small extras.** Bring back the screens for duplicating a contract and replacing a signer. Remove what is left of the signing card, reporting a sender, attached links, external ID and redirect.
+2. **Small extras.** Bring back the screens for duplicating a contract and replacing a signer. Remove what is left of the signing card, reporting a sender, attached links, the external ID of a contract and the redirect. A field keeps its external ID until step 5, where the rest of its advanced form goes.
 3. **Fixed settings.** Reminders, expiry, emails, refusing, ways of signing, subject and reply-to.
 4. **Recipients.** The viewer role and naming the next signer.
-5. **Fields.** Number, radio, dropdown, groups and the styling options go. The checkbox gets its X or check mark.
+5. **Fields.** Number, radio, dropdown, groups, external IDs and the styling options go. The checkbox gets its X or check mark.
 6. **Page contents.** Text, lines, shapes, highlights and images.
 7. **One PDF per contract**, and one combined certificate page.
 8. **Leftovers.** Templates, free signature, language and direct-link emails.

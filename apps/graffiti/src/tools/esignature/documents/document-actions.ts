@@ -6,6 +6,7 @@ export type DocumentAction =
   | "links"
   | "setup"
   | "download"
+  | "duplicate"
   | "cancel"
   | "delete";
 
@@ -25,20 +26,22 @@ export const getDocumentActions = ({
 }: DocumentActionsOptions): ReadonlyArray<DocumentAction> => {
   switch (status) {
     case DocumentStatus.DRAFT: {
-      return canManage ? ["edit", "download", "delete"] : ["download"];
+      return canManage ? ["edit", "download", "duplicate", "delete"] : ["download"];
     }
 
     case DocumentStatus.PENDING: {
-      return canManage ? ["resend", "links", "setup", "download", "cancel"] : ["download"];
+      return canManage
+        ? ["resend", "links", "setup", "download", "duplicate", "cancel"]
+        : ["download"];
     }
 
     case DocumentStatus.COMPLETED: {
-      return ["download"];
+      return canManage ? ["download", "duplicate"] : ["download"];
     }
 
     case DocumentStatus.REJECTED:
     case DocumentStatus.CANCELLED: {
-      return [];
+      return canManage ? ["duplicate"] : [];
     }
   }
 };

@@ -98,7 +98,6 @@ type StatsDataTableProps = AdminTeamStatsTableProps & {
       documentCount: number;
       emailCount: number;
       apiCount: number;
-      emailReports: number;
       totalCount: number;
     }>;
     perPage: number;
@@ -212,11 +211,6 @@ const StatsDataTable = ({
       header: () => sortableHeader("API", "apiCount"),
       accessorKey: "apiCount",
       cell: ({ row }) => renderUsageCell(row.original.apiCount),
-    },
-    {
-      header: () => sortableHeader("Reports", "emailReports"),
-      accessorKey: "emailReports",
-      cell: ({ row }) => row.original.emailReports,
     },
     {
       header: () => sortableHeader("Total", "totalCount"),

@@ -84,7 +84,7 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
   }
 
   if (isCompleted) {
-    return c.redirect(toHref(envelope.documentMeta.redirectUrl || `/sign/${token}/complete`));
+    return c.redirect(toHref(`/sign/${token}/complete`));
   }
 
   if (isExpired) {

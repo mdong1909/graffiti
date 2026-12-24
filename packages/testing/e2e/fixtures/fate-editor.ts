@@ -59,7 +59,6 @@ const EDITOR_ENVELOPE_SELECT = [
   "title",
   "status",
   "source",
-  "externalId",
   "publicTitle",
   "publicDescription",
   "authOptions",
@@ -73,7 +72,6 @@ const EDITOR_ENVELOPE_SELECT = [
   ...under("envelopeItems", ["id", "envelopeId", "title", "order", "documentDataId"]),
   ...under("fields", FIELD_FIELDS),
   ...under("contents", CONTENT_FIELDS),
-  ...under("attachments", ["id", "type", "label", "data"]),
 ];
 
 /**

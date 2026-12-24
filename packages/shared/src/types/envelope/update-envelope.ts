@@ -3,14 +3,13 @@ import { z } from "zod";
 import { TemplateType } from "../../records/enums.ts";
 import { ZDocumentAccessAuthTypesSchema } from "../document-auth.ts";
 import { ZDocumentMetaCreateSchema } from "../document-meta.ts";
-import { ZDocumentExternalIdSchema, ZDocumentTitleSchema } from "./envelope-schema.ts";
+import { ZDocumentTitleSchema } from "./envelope-schema.ts";
 
 export const ZUpdateEnvelopeRequestSchema = z.object({
   envelopeId: z.string().describe("The ID of the envelope to update."),
   data: z
     .object({
       title: ZDocumentTitleSchema.optional(),
-      externalId: ZDocumentExternalIdSchema.nullish(),
       globalAccessAuth: z
         .array(ZDocumentAccessAuthTypesSchema)
         .describe("The authentication methods required to access the envelope.")
@@ -33,7 +32,6 @@ export const ZDistributeEnvelopeMetaSchema = ZDocumentMetaCreateSchema.pick({
   timezone: true,
   dateFormat: true,
   distributionMethod: true,
-  redirectUrl: true,
   language: true,
   emailReplyTo: true,
   emailSettings: true,

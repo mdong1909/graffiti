@@ -11,9 +11,8 @@ describe("shouldHideAppFrame", () => {
 });
 
 describe("shouldHideRecipientHeader", () => {
-  it("hides the header on the signing page but not on its sub-pages or the report page", () => {
+  it("hides the header on the signing page but not on its sub-pages", () => {
     expect(shouldHideRecipientHeader("/sign/abc")).toBe(true);
     expect(shouldHideRecipientHeader("/sign/abc/complete")).toBe(false);
-    expect(shouldHideRecipientHeader("/report/abc")).toBe(false);
   });
 });

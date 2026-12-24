@@ -8,7 +8,12 @@ const actionsAt = (status: DocumentStatus, { canManage = false } = {}) =>
 
 describe("getDocumentActions", () => {
   it("lets only an admin or agent edit or delete a draft", () => {
-    expect(actionsAt("DRAFT", { canManage: true })).toEqual(["edit", "download", "delete"]);
+    expect(actionsAt("DRAFT", { canManage: true })).toEqual([
+      "edit",
+      "download",
+      "duplicate",
+      "delete",
+    ]);
     expect(actionsAt("DRAFT")).toEqual(["download"]);
   });
 
@@ -18,17 +23,20 @@ describe("getDocumentActions", () => {
       "links",
       "setup",
       "download",
+      "duplicate",
       "cancel",
     ]);
     expect(actionsAt("PENDING")).toEqual(["download"]);
   });
 
-  it("offers only download once completed, whoever asks", () => {
-    expect(actionsAt("COMPLETED", { canManage: true })).toEqual(["download"]);
+  it("offers a completed document for download, and a copy to whoever can send", () => {
+    expect(actionsAt("COMPLETED", { canManage: true })).toEqual(["download", "duplicate"]);
+    expect(actionsAt("COMPLETED")).toEqual(["download"]);
   });
 
-  it("offers nothing once rejected or cancelled, whoever asks", () => {
-    expect(actionsAt("REJECTED", { canManage: true })).toEqual([]);
-    expect(actionsAt("CANCELLED", { canManage: true })).toEqual([]);
+  it("offers only a copy once rejected or cancelled, to whoever can send", () => {
+    expect(actionsAt("REJECTED", { canManage: true })).toEqual(["duplicate"]);
+    expect(actionsAt("CANCELLED", { canManage: true })).toEqual(["duplicate"]);
+    expect(actionsAt("REJECTED")).toEqual([]);
   });
 });

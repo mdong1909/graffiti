@@ -108,17 +108,4 @@ describe("searchDocumentsWithKeyword", () => {
 
     expect(await searchTitles(user.id, "archive")).toEqual(["Archive kept"]);
   });
-
-  it("finds a document by its external id", async () => {
-    const { user, team } = await seedUser();
-
-    await seedBlankDocument(user, team.id, {
-      createDocumentOptions: { title: "First order", externalId: "crm-1042" },
-    });
-    await seedBlankDocument(user, team.id, {
-      createDocumentOptions: { title: "Second order", externalId: "crm-2001" },
-    });
-
-    expect(await searchTitles(user.id, "CRM-104")).toEqual(["First order"]);
-  });
 });

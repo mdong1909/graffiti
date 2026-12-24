@@ -11,14 +11,12 @@ import type { SaveEnvelope, SavedEnvelope } from "./envelope-editor-provider";
 const SavedEnvelopeView = view<Envelope>()({
   id: true,
   title: true,
-  externalId: true,
   authOptions: true,
   status: true,
 });
 
 const ZSavedEnvelopeSchema = z.object({
   title: z.string(),
-  externalId: z.string().nullable(),
   authOptions: z.string(),
   status: z.nativeEnum(DocumentStatus),
 });
@@ -54,7 +52,6 @@ export const toSavedEnvelope = (value: unknown): SavedEnvelope => {
 
   return {
     title: saved.title,
-    externalId: saved.externalId,
     authOptions: ZDocumentAuthOptionsSchema.parse(
       ZJsonTextSchema.catch(null).parse(saved.authOptions),
     ),

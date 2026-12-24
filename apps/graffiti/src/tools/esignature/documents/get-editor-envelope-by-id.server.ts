@@ -79,14 +79,6 @@ export const getEditorEnvelopeById = async ({
           teamId: true,
         },
       },
-      envelopeAttachments: {
-        columns: {
-          id: true,
-          type: true,
-          label: true,
-          data: true,
-        },
-      },
     },
   });
 
@@ -102,7 +94,6 @@ export const getEditorEnvelopeById = async ({
       userEmail,
       canSend: hasPermission(team.currentTeamRole, "esignature.send"),
     }),
-    attachments: envelope.envelopeAttachments,
     user: {
       id: envelope.user.id,
       name: envelope.user.name || "",

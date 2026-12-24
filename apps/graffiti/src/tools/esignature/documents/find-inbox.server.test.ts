@@ -194,12 +194,12 @@ describe("inbox", () => {
     const { user: recipient } = await seedUser();
 
     await seedPendingDocument(sender, team.id, ["zebra@test.graffiti.test", recipient], {
-      createDocumentOptions: { title: "Plain Title", externalId: "ext-hidden-identifier" },
+      createDocumentOptions: { title: "Plain Title" },
     });
 
     expect(await inboxTitles(recipient.id, { query: "Plain" })).toEqual(["Plain Title"]);
 
-    for (const query of ["ext-hidden", sender.email, "Sender Person", "zebra"]) {
+    for (const query of [sender.email, "Sender Person", "zebra"]) {
       expect(await inboxTitles(recipient.id, { query }), query).toEqual([]);
     }
   });

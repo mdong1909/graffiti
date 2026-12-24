@@ -148,7 +148,6 @@ export type TeamStatRecord = {
   documentCount: number;
   emailCount: number;
   apiCount: number;
-  emailReports: number;
   totalCount: number;
 };
 
@@ -160,7 +159,6 @@ export const teamStatDataView = dataView<TeamStatRecord>("TeamStat")({
   documentCount: true,
   emailCount: true,
   apiCount: true,
-  emailReports: true,
   totalCount: true,
 });
 
@@ -302,7 +300,6 @@ export const loadAdminTeamRecord = async (teamId: number): Promise<AdminTeamReco
         documentCount: stat.documentCount,
         emailCount: stat.emailCount,
         apiCount: stat.apiCount,
-        emailReports: stat.emailReports,
       })),
     ),
     teamEmail: team.teamEmail?.email ?? null,

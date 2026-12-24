@@ -140,7 +140,6 @@ export const teamMonthlyStats = pgTable(
     documentCount: integer().notNull().default(0),
     emailCount: integer().notNull().default(0),
     apiCount: integer().notNull().default(0),
-    emailReports: integer().notNull().default(0),
   },
   (t) => [
     unique("TeamMonthlyStat_teamId_period_key").on(t.teamId, t.period),

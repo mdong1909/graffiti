@@ -323,40 +323,6 @@ test("[DOCUMENT_FLOW]: should skip unsigned CC recipients in sequential signing 
     .toBe(DocumentStatus.COMPLETED);
 });
 
-test("[DOCUMENT_FLOW]: signing sends the recipient to the redirect URL of the document", async ({
-  page,
-}) => {
-  const { user, team } = await seedUser();
-
-  const { document, recipients } = await seedPendingDocumentWithFullFields({
-    teamId: team.id,
-    owner: user,
-    recipients: ["redirect-signer@example.com"],
-    fields: [FieldType.DATE],
-  });
-
-  await db
-    .update(documentMetas)
-    .set({
-      redirectUrl: "https://example.com",
-    })
-    .where(eq(documentMetas.id, document.documentMetaId));
-
-  const { token, fields } = recipients[0];
-
-  const canvas = await openSigningPage(page, `/sign/${token}`);
-  await insertSigningFields(page, canvas, [fields[0]]);
-  await completeSigning(page);
-
-  await page.waitForURL("https://example.com");
-
-  await expect(async () => {
-    const { status } = await getDocumentByToken(token);
-
-    expect(status).toBe(DocumentStatus.COMPLETED);
-  }).toPass();
-});
-
 test("[DOCUMENT_FLOW]: recipients sharing an email each sign only their own fields", async ({
   page,
 }) => {

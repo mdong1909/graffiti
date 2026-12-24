@@ -15,7 +15,6 @@ export type DocumentInviteEmailTemplateProps = Partial<TemplateDocumentInvitePro
   teamName?: string;
   teamEmail?: string;
   includeSenderDetails?: boolean;
-  reportUrl?: string;
 
   /**
    * The user's own email, not a team email, so the recipient can verify who
@@ -34,7 +33,6 @@ export const DocumentInviteEmailTemplate = ({
   selfSigner = false,
   teamName = "",
   includeSenderDetails,
-  reportUrl,
 }: DocumentInviteEmailTemplateProps) => {
   const action = RECIPIENT_ROLES_DESCRIPTION[role].actionVerb.toLowerCase();
 
@@ -93,7 +91,7 @@ export const DocumentInviteEmailTemplate = ({
           <Hr className="mx-auto mt-12 max-w-xl" />
 
           <Container className="mx-auto max-w-xl">
-            <TemplateFooter reportUrl={reportUrl} />
+            <TemplateFooter isSigningRequest />
           </Container>
         </Section>
       </Body>

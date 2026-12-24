@@ -42,7 +42,6 @@ import type {
   FieldSignatureRecord,
 } from "../editor/fate.server";
 import { findPendingSignatures, hasSignerLeft } from "../signing/find-left-signers.server";
-import { findAttachmentsByEnvelopeId } from "./find-attachments-by-envelope-id.server";
 import { findDocumentAuditLogs } from "./find-document-audit-logs.server";
 import { findDocuments } from "./find-documents.server";
 import { findInbox } from "./find-inbox.server";
@@ -122,22 +121,6 @@ export const envelopeItemDataView = dataView<EnvelopeItemRecord>("EnvelopeItem")
 
 export type EnvelopeItem = Entity<typeof envelopeItemDataView, "EnvelopeItem">;
 
-export type EnvelopeAttachmentRecord = {
-  id: string;
-  type: string;
-  label: string;
-  data: string;
-};
-
-export const envelopeAttachmentDataView = dataView<EnvelopeAttachmentRecord>("EnvelopeAttachment")({
-  id: true,
-  type: true,
-  label: true,
-  data: true,
-});
-
-export type EnvelopeAttachment = Entity<typeof envelopeAttachmentDataView, "EnvelopeAttachment">;
-
 /**
  * An envelope as read in one team (`record-ids.ts`). `envelopeId` is its own id.
  */
@@ -150,7 +133,6 @@ export type EnvelopeRecord = {
   title: string;
   status: DocumentStatus;
   source: DocumentSource;
-  externalId: string | null;
   publicTitle: string;
   publicDescription: string;
   /**
@@ -177,10 +159,6 @@ export type EnvelopeRecord = {
   fields: Array<FieldRecord>;
   contents: Array<EnvelopeContentRecord>;
   /**
-   * Loaded only when selected.
-   */
-  attachments: Array<EnvelopeAttachmentRecord>;
-  /**
    * The inserted signatures of the envelope's signature fields. Loaded only when selected.
    */
   fieldSignatures: Array<FieldSignatureRecord>;
@@ -195,7 +173,6 @@ export const envelopeDataView = dataView<EnvelopeRecord>("Envelope")({
   title: true,
   status: true,
   source: true,
-  externalId: true,
   publicTitle: true,
   publicDescription: true,
   authOptions: true,
@@ -212,7 +189,6 @@ export const envelopeDataView = dataView<EnvelopeRecord>("Envelope")({
   envelopeItems: list(envelopeItemDataView),
   fields: list(fieldDataView),
   contents: list(envelopeContentDataView),
-  attachments: list(envelopeAttachmentDataView),
   fieldSignatures: list(fieldSignatureDataView),
 });
 
@@ -224,7 +200,6 @@ export type Envelope = Entity<
     envelopeItems: Array<EnvelopeItem>;
     fields: Array<Field>;
     contents: Array<EnvelopeContent>;
-    attachments: Array<EnvelopeAttachment>;
     fieldSignatures: Array<FieldSignature>;
   }
 >;
@@ -241,7 +216,6 @@ export type DocumentRowRecord = {
   title: string;
   status: DocumentStatus;
   source: DocumentSource;
-  externalId: string | null;
   userId: number;
   ownerName: string;
   ownerEmail: string;
@@ -259,7 +233,6 @@ export const documentRowDataView = dataView<DocumentRowRecord>("DocumentRow")({
   title: true,
   status: true,
   source: true,
-  externalId: true,
   userId: true,
   ownerName: true,
   ownerEmail: true,
@@ -409,7 +382,6 @@ export const envelopeType = fateType<EnvelopeRecord>({
   view: envelopeDataView,
   byIds: async ({ ctx, ids, plan }) => {
     const viewer = requireViewer(ctx);
-    const withAttachments = hasNestedSelection(plan.selectedPaths, "attachments");
     const withFieldSignatures = hasNestedSelection(plan.selectedPaths, "fieldSignatures");
 
     const envelopes = await Promise.all(
@@ -418,7 +390,6 @@ export const envelopeType = fateType<EnvelopeRecord>({
           await loadEnvelopeRecord({
             viewer,
             id,
-            withAttachments,
             withFieldSignatures,
           }),
       ),
@@ -447,11 +418,6 @@ const recipientType = fateType<RecipientRecord>({
 
 const envelopeItemType = fateType<EnvelopeItemRecord>({
   view: envelopeItemDataView,
-  byIds: async () => [],
-});
-
-const envelopeAttachmentType = fateType<EnvelopeAttachmentRecord>({
-  view: envelopeAttachmentDataView,
   byIds: async () => [],
 });
 
@@ -721,12 +687,10 @@ const documentAuditLogsPageType = fateType<DocumentAuditLogsPageRecord>({
 export const loadEnvelopeRecord = async ({
   viewer,
   id,
-  withAttachments = false,
   withFieldSignatures = false,
 }: {
   viewer: SessionUser;
   id: string;
-  withAttachments?: boolean;
   withFieldSignatures?: boolean;
 }): Promise<EnvelopeRecord | null> => {
   const parsed = parseEnvelopeRecordId(id);
@@ -752,14 +716,6 @@ export const loadEnvelopeRecord = async ({
     return null;
   }
 
-  const attachments = withAttachments
-    ? await findAttachmentsByEnvelopeId({
-        envelopeId,
-        teamId,
-        userId: viewer.id,
-      })
-    : [];
-
   const fieldSignatures = withFieldSignatures
     ? await loadFieldSignatures({
         viewer,
@@ -782,7 +738,6 @@ export const loadEnvelopeRecord = async ({
     title: envelope.title,
     status: envelope.status,
     source: envelope.source,
-    externalId: envelope.externalId,
     publicTitle: envelope.publicTitle,
     publicDescription: envelope.publicDescription,
     authOptions: JSON.stringify(envelope.authOptions ?? null),
@@ -799,7 +754,6 @@ export const loadEnvelopeRecord = async ({
     envelopeItems: envelope.envelopeItems.map(toEnvelopeItemRecord),
     fields: envelope.fields.map(toFieldRecord),
     contents: envelope.contents.map(toEnvelopeContentRecord),
-    attachments: attachments.map(toEnvelopeAttachmentRecord),
     fieldSignatures,
   };
 };
@@ -852,18 +806,6 @@ const loadFieldSignatures = async ({
     typedSignature: field.signature?.typedSignature ?? null,
   }));
 };
-
-export const toEnvelopeAttachmentRecord = (row: {
-  id: string;
-  type: string;
-  label: string;
-  data: string;
-}): EnvelopeAttachmentRecord => ({
-  id: row.id,
-  type: row.type,
-  label: row.label,
-  data: row.data,
-});
 
 /**
  * The team a root is read in: the one the viewer works in, whatever the request says.
@@ -931,7 +873,6 @@ type DocumentRowSource = {
   title: string;
   status: DocumentStatus;
   source: DocumentSource;
-  externalId: string | null;
   userId: number;
   createdAt: Date;
   updatedAt: Date;
@@ -954,7 +895,6 @@ const toDocumentRowRecord = (id: string, envelope: DocumentRowSource): DocumentR
   title: envelope.title,
   status: envelope.status,
   source: envelope.source,
-  externalId: envelope.externalId,
   userId: envelope.userId,
   ownerName: envelope.user.name ?? "",
   ownerEmail: envelope.user.email,
@@ -982,7 +922,6 @@ export default [
   envelopeType,
   recipientType,
   envelopeItemType,
-  envelopeAttachmentType,
   documentRowType,
   documentsPageType,
   inboxPageType,

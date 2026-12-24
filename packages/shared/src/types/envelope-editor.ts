@@ -2,7 +2,6 @@ import { z } from "zod";
 
 import { DocumentStatus } from "../records/enums.ts";
 import { DocumentMetaSchema } from "../records/rows.ts";
-import { EnvelopeAttachmentSchema } from "../records/rows.ts";
 import { EnvelopeItemSchema } from "../records/rows.ts";
 import { EnvelopeSchema } from "../records/rows.ts";
 import { TeamSchema } from "../records/rows.ts";
@@ -32,7 +31,6 @@ const ZEnvelopeEditorSettingsSchema = z.object({
       allowConfigureSignatureTypes: z.boolean(),
       allowConfigureDateFormat: z.boolean(),
       allowConfigureTimezone: z.boolean(),
-      allowConfigureRedirectUrl: z.boolean(),
       allowConfigureDistribution: z.boolean(),
       allowConfigureExpirationPeriod: z.boolean(),
       allowConfigureReminders: z.boolean(),
@@ -46,7 +44,6 @@ const ZEnvelopeEditorSettingsSchema = z.object({
    */
   actions: z.object({
     allowContents: z.boolean(),
-    allowAttachments: z.boolean(),
     allowDistributing: z.boolean(),
     allowDownloadPDF: z.boolean(),
     allowDeletion: z.boolean(),
@@ -104,7 +101,6 @@ export const DEFAULT_EDITOR_CONFIG: EnvelopeEditorConfig = {
     allowConfigureSignatureTypes: true,
     allowConfigureDateFormat: true,
     allowConfigureTimezone: true,
-    allowConfigureRedirectUrl: true,
     allowConfigureDistribution: true,
     allowConfigureExpirationPeriod: true,
     allowConfigureReminders: true,
@@ -113,7 +109,6 @@ export const DEFAULT_EDITOR_CONFIG: EnvelopeEditorConfig = {
   },
   actions: {
     allowContents: true,
-    allowAttachments: true,
     allowDistributing: true,
     allowDownloadPDF: true,
     allowDeletion: true,
@@ -177,7 +172,6 @@ export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
   source: true,
   templateType: true,
   id: true,
-  externalId: true,
   completedAt: true,
   deletedAt: true,
   title: true,
@@ -195,7 +189,6 @@ export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
     message: true,
     timezone: true,
     dateFormat: true,
-    redirectUrl: true,
     typedSignatureEnabled: true,
     uploadSignatureEnabled: true,
     drawSignatureEnabled: true,
@@ -225,12 +218,6 @@ export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
     name: z.string(),
     email: z.string(),
   }),
-  attachments: EnvelopeAttachmentSchema.pick({
-    id: true,
-    type: true,
-    label: true,
-    data: true,
-  }).array(),
 });
 
 export type TEditorEnvelope = z.infer<typeof ZEditorEnvelopeSchema>;

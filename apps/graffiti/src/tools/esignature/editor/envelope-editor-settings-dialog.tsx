@@ -23,7 +23,6 @@ import {
 } from "@graffiti/shared/types/document-meta.ts";
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import { isEnvelopeEditable } from "@graffiti/shared/utils/envelope.ts";
-import { isHttpUrl } from "@graffiti/shared/utils/is-http-url.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import {
   DocumentSignatureType,
@@ -75,7 +74,6 @@ import { zodFormResolver } from "./zod-form-resolver";
 import classes from "./envelope-editor-settings-dialog.module.css";
 
 const ZAddSettingsFormSchema = z.object({
-  externalId: z.string().optional(),
   globalAccessAuth: z
     .array(z.union([ZDocumentAccessAuthTypesSchema, z.literal("-1")]))
     .transform((val) => (val.length === 1 && val[0] === "-1" ? [] : val))
@@ -90,13 +88,6 @@ const ZAddSettingsFormSchema = z.object({
       .nativeEnum(DocumentDistributionMethod)
       .optional()
       .default(DocumentDistributionMethod.EMAIL),
-    redirectUrl: z
-      .string()
-      .optional()
-      .refine((value) => value === undefined || value === "" || isHttpUrl(value), {
-        message:
-          "Please enter a valid URL, make sure you include http:// or https:// part of the url.",
-      }),
     emailReplyTo: z.preprocess((val) => (val === "" ? undefined : val), zEmail().optional()),
     emailSettings: ZDocumentEmailSettingsSchema,
     signatureTypes: z.array(z.nativeEnum(DocumentSignatureType)).min(1, {
@@ -169,7 +160,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettings
 
   const createDefaultValues = () => {
     return {
-      externalId: envelope.externalId || "",
       globalAccessAuth: documentAuthOption?.globalAccessAuth || [],
       meta: {
         subject: envelope.documentMeta.subject ?? "",
@@ -178,7 +168,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettings
         dateFormat: toValidDateFormat(envelope.documentMeta.dateFormat),
         distributionMethod:
           envelope.documentMeta.distributionMethod || DocumentDistributionMethod.EMAIL,
-        redirectUrl: envelope.documentMeta.redirectUrl ?? "",
         emailReplyTo: envelope.documentMeta.emailReplyTo ?? undefined,
         emailSettings: ZDocumentEmailSettingsSchema.parse(envelope.documentMeta.emailSettings),
         signatureTypes: extractTeamSignatureSettings(envelope.documentMeta),
@@ -221,7 +210,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettings
     const {
       timezone,
       dateFormat,
-      redirectUrl,
       signatureTypes,
       distributionMethod,
       emailSettings,
@@ -255,13 +243,11 @@ export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettings
 
       await updateEnvelopeAsync({
         data: {
-          externalId: data.externalId || null,
           globalAccessAuth: parsedGlobalAccessAuth.success ? parsedGlobalAccessAuth.data : [],
         },
         meta: {
           timezone,
           dateFormat,
-          redirectUrl,
           message,
           subject,
           emailReplyTo,
@@ -498,46 +484,6 @@ export const EnvelopeEditorSettingsDialog = ({ trigger }: EnvelopeEditorSettings
                         />
                       )}
 
-                      <Controller
-                        control={form.control}
-                        name="externalId"
-                        render={({ field, fieldState }) => (
-                          <TextInput
-                            label={
-                              <>
-                                External ID{" "}
-                                <HelpTip label="About external IDs" icon={InfoIcon} size={16}>
-                                  Add an external ID to the document. This can be used to identify
-                                  the document in external systems.
-                                </HelpTip>
-                              </>
-                            }
-                            labelProps={{ className: classes.label }}
-                            error={fieldState.error?.message}
-                            {...field}
-                          />
-                        )}
-                      />
-
-                      <Controller
-                        control={form.control}
-                        name="meta.redirectUrl"
-                        render={({ field, fieldState }) => (
-                          <TextInput
-                            label={
-                              <>
-                                Redirect URL{" "}
-                                <HelpTip label="About the redirect URL" icon={InfoIcon} size={16}>
-                                  Add a URL to redirect the user to once the document is signed
-                                </HelpTip>
-                              </>
-                            }
-                            labelProps={{ className: classes.label }}
-                            error={fieldState.error?.message}
-                            {...field}
-                          />
-                        )}
-                      />
                       {settings.allowConfigureDistribution && (
                         <Controller
                           control={form.control}

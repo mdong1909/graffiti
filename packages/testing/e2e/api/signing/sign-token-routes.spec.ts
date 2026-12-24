@@ -63,7 +63,7 @@ const findRecipient = async (recipientId: number) =>
   );
 
 test.describe("recipient signing token routes", () => {
-  test("a recipient signs, completes and reads the status, items and attachments with their token", async ({
+  test("a recipient signs, completes and reads the status and items with their token", async ({
     request,
   }) => {
     const { envelopeId, first } = await seedTwoSignerDocument();
@@ -101,14 +101,6 @@ test.describe("recipient signing token routes", () => {
         envelopeId,
       }),
     ]);
-
-    const attachmentsResponse = await getSignRoute(request, first.token, "attachments", {
-      envelopeId,
-    });
-
-    expect(await attachmentsResponse.json()).toEqual({
-      data: [],
-    });
   });
 
   test("a recipient rejects the document with their token", async ({ request }) => {
@@ -147,9 +139,6 @@ test.describe("recipient signing token routes", () => {
 
     expect((await getSignRoute(request, wrongToken, "status")).status()).toBe(404);
     expect((await getSignRoute(request, wrongToken, "items", { envelopeId })).status()).toBe(404);
-    expect((await getSignRoute(request, wrongToken, "attachments", { envelopeId })).status()).toBe(
-      404,
-    );
   });
 
   test("a recipient cannot sign another recipient's field", async ({ request }) => {

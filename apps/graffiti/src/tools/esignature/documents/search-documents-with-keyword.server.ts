@@ -51,7 +51,6 @@ export const searchDocumentsWithKeyword = async ({
 
   const matchesQuery = or(
     ilike(envelopesTable.title, likeTerm),
-    ilike(envelopesTable.externalId, likeTerm),
     hasRecipientWith(ilike(recipients.email, likeTerm)),
   );
 

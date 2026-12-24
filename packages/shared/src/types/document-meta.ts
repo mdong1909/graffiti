@@ -6,7 +6,6 @@ import { ZEnvelopeReminderSettings } from "../constants/envelope-reminder.ts";
 import { SUPPORTED_LANGUAGE_CODES } from "../constants/locales.ts";
 import { DocumentDistributionMethod, DocumentSigningOrder } from "../records/enums.ts";
 import { DocumentMetaSchema } from "../records/rows.ts";
-import { isHttpUrl } from "../utils/is-http-url.ts";
 import { zEmail } from "../utils/zod.ts";
 import { ZDocumentEmailSettingsSchema } from "./document-email.ts";
 
@@ -23,7 +22,6 @@ const ZDocumentMetaSchema = DocumentMetaSchema.pick({
   message: true,
   timezone: true,
   dateFormat: true,
-  redirectUrl: true,
   typedSignatureEnabled: true,
   uploadSignatureEnabled: true,
   drawSignatureEnabled: true,
@@ -43,13 +41,6 @@ export const ZDocumentMetaTimezoneSchema = z
 export const ZDocumentMetaDateFormatSchema = z
   .enum(VALID_DATE_FORMAT_VALUES)
   .describe("The date format to use for date fields and signing the document.");
-
-const ZDocumentMetaRedirectUrlSchema = z
-  .string()
-  .describe("The URL to which the recipient should be redirected after signing the document.")
-  .refine((value) => value === undefined || value === "" || isHttpUrl(value), {
-    message: "Please enter a valid URL, make sure you include http:// or https:// part of the url.",
-  });
 
 const ZDocumentMetaLanguageSchema = z
   .enum(SUPPORTED_LANGUAGE_CODES)
@@ -100,7 +91,6 @@ export const ZDocumentMetaCreateSchema = z.object({
   distributionMethod: ZDocumentMetaDistributionMethodSchema.optional(),
   signingOrder: z.nativeEnum(DocumentSigningOrder).optional(),
   allowDictateNextSigner: z.boolean().optional(),
-  redirectUrl: ZDocumentMetaRedirectUrlSchema.optional(),
   language: ZDocumentMetaLanguageSchema.optional(),
   typedSignatureEnabled: ZDocumentMetaTypedSignatureEnabledSchema.optional(),
   uploadSignatureEnabled: ZDocumentMetaUploadSignatureEnabledSchema.optional(),

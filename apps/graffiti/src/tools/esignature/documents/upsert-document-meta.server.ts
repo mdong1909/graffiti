@@ -30,7 +30,6 @@ export type CreateDocumentMetaOptions = {
   message?: string;
   timezone?: string;
   dateFormat?: string;
-  redirectUrl?: string;
   emailReplyTo?: string | null;
   emailSettings?: TDocumentEmailSettings;
   signingOrder?: DocumentSigningOrder;
@@ -51,7 +50,6 @@ export const updateDocumentMeta = async ({
   message,
   timezone,
   dateFormat,
-  redirectUrl,
   signingOrder,
   allowDictateNextSigner,
   emailReplyTo,
@@ -110,7 +108,6 @@ export const updateDocumentMeta = async ({
       message,
       dateFormat,
       timezone,
-      redirectUrl,
       signingOrder,
       allowDictateNextSigner,
       emailReplyTo,

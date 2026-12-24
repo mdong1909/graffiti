@@ -6,7 +6,6 @@ import { TemplateFooter } from "../template-components/template-footer";
 
 export type DocumentCompletedEmailTemplateProps = Partial<TemplateDocumentCompletedProps> & {
   customBody?: string;
-  reportUrl?: string;
 };
 
 export const DocumentCompletedEmailTemplate = ({
@@ -14,7 +13,6 @@ export const DocumentCompletedEmailTemplate = ({
   documentName = "Open Source Pledge.pdf",
   assetBaseUrl = "http://localhost:3002",
   customBody,
-  reportUrl,
 }: DocumentCompletedEmailTemplateProps) => {
   const previewText = "Completed Document";
 
@@ -39,7 +37,7 @@ export const DocumentCompletedEmailTemplate = ({
           </Container>
 
           <Container className="mx-auto max-w-xl">
-            <TemplateFooter reportUrl={reportUrl} />
+            <TemplateFooter />
           </Container>
         </Section>
       </Body>

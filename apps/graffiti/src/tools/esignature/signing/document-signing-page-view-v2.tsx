@@ -6,7 +6,6 @@ import { Button, Stack } from "@mantine/core";
 import {
   ArrowLeftIcon,
   CloudArrowDownIcon,
-  PaperclipIcon,
   ProhibitIcon,
   SidebarSimpleIcon,
 } from "@phosphor-icons/react";
@@ -20,7 +19,6 @@ import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-ren
 import { EnvelopeDownloadDialog } from "../documents/envelope-download-dialog";
 import { EnvelopeRendererFileSelector } from "../viewer/envelope-file-selector";
 import { EnvelopePdfViewer } from "../viewer/envelope-pdf-viewer";
-import { DocumentSigningAttachmentsPopover } from "./document-signing-attachments-popover";
 import { DocumentSigningMobileWidget } from "./document-signing-mobile-widget";
 import EnvelopeSignerForm from "./envelope-signer-form";
 import { EnvelopeSignerHeader } from "./envelope-signer-header";
@@ -125,22 +123,6 @@ export const DocumentSigningPageViewV2 = () => {
 
             <Section title="Actions" className={clsx("embed--Actions", classes.actions)}>
               <Stack gap={2}>
-                <DocumentSigningAttachmentsPopover
-                  envelopeId={envelope.id}
-                  token={recipient.token}
-                  trigger={
-                    <Button
-                      variant="subtle"
-                      color="gray"
-                      size="xs"
-                      className={classes.actionButton}
-                    >
-                      <PaperclipIcon size={16} />
-                      Attachments
-                    </Button>
-                  }
-                />
-
                 <EnvelopeDownloadDialog
                   envelopeId={envelope.id}
                   envelopeStatus={envelope.status}

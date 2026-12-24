@@ -11,7 +11,7 @@ type FindTeamStatsOptions = {
   period?: string;
   page?: number;
   perPage?: number;
-  orderByColumn?: "documentCount" | "emailCount" | "apiCount" | "emailReports" | "totalCount";
+  orderByColumn?: "documentCount" | "emailCount" | "apiCount" | "totalCount";
   orderByDirection?: "asc" | "desc";
 };
 
@@ -54,7 +54,6 @@ export const findTeamStats = async ({
     .with("documentCount", () => [direction(teamMonthlyStats.documentCount)])
     .with("emailCount", () => [direction(teamMonthlyStats.emailCount)])
     .with("apiCount", () => [direction(teamMonthlyStats.apiCount)])
-    .with("emailReports", () => [direction(teamMonthlyStats.emailReports)])
     .with("totalCount", () => [direction(totalCountExpression)])
     .with(undefined, () =>
       // Default ordering mirrors the desired SQL: email, api, document descending.
@@ -75,7 +74,6 @@ export const findTeamStats = async ({
       documentCount: teamMonthlyStats.documentCount,
       emailCount: teamMonthlyStats.emailCount,
       apiCount: teamMonthlyStats.apiCount,
-      emailReports: teamMonthlyStats.emailReports,
       totalCount: totalCountExpression.as("totalCount"),
       totalRows: sql<number>`count(*) over()`.as("totalRows"),
     })
@@ -96,7 +94,6 @@ export const findTeamStats = async ({
     documentCount: Number(row.documentCount),
     emailCount: Number(row.emailCount),
     apiCount: Number(row.apiCount),
-    emailReports: Number(row.emailReports),
     totalCount: Number(row.totalCount),
   }));
 

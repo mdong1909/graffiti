@@ -1,7 +1,6 @@
 import { db } from "@db/client";
 import { dataContents, envelopes } from "@db/schema/index";
 import { assertFound } from "@db/seed/utils";
-import { nanoid } from "@graffiti/shared/id.ts";
 import { and, desc, eq } from "drizzle-orm";
 
 import {
@@ -25,7 +24,6 @@ import type { TestImageFile } from "../fixtures/contents";
 import {
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
-  getEnvelopeEditorSettingsTrigger,
   openDocumentEnvelopeEditor,
 } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
@@ -41,20 +39,7 @@ const createGifFile = (name: string) => ({
   buffer: Buffer.from("R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==", "base64"),
 });
 
-const openSettingsDialog = async (root: Page) => {
-  await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
-};
-
-const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: string) => {
-  await openSettingsDialog(surface.root);
-  await surface.root.locator('input[name="externalId"]').fill(externalId);
-  await surface.root.getByRole("button", { name: "Update" }).click();
-  await expect(surface.root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
-};
-
-const openContentsTab = async (surface: TEnvelopeEditorSurface, externalId: string) => {
-  await updateExternalId(surface, externalId);
+const openContentsTab = async (surface: TEnvelopeEditorSurface) => {
   await clickAddMyselfButton(surface.root);
 
   await clickEnvelopeEditorStep(surface.root, "addFields");
@@ -77,11 +62,11 @@ const retryUpload = async (root: Page, file: TestImageFile) => {
   ).setFiles({ name: file.name, mimeType: file.mimeType, buffer: file.buffer });
 };
 
-const findEnvelopeWithContents = async (surface: TEnvelopeEditorSurface, externalId: string) =>
+const findEnvelopeWithContents = async (surface: TEnvelopeEditorSurface) =>
   assertFound(
     await db.query.envelopes.findFirst({
       where: and(
-        eq(envelopes.externalId, externalId),
+        eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
         eq(envelopes.type, surface.envelopeType),
@@ -112,10 +97,9 @@ const getMeta = (metadata: unknown): Record<string, unknown> => {
 // --- Upload, replace and remove ---
 
 const runUploadReplaceRemoveFlow = async (surface: TEnvelopeEditorSurface) => {
-  const externalId = `e2e-content-images-${nanoid()}`;
   const root = surface.root;
 
-  await openContentsTab(surface, externalId);
+  await openContentsTab(surface);
 
   await placeContentOnPdf(root, "Image", { x: 200, y: 200 });
   await expect(root.getByRole("heading", { name: "Image Settings" })).toBeVisible();
@@ -145,7 +129,7 @@ const runUploadReplaceRemoveFlow = async (surface: TEnvelopeEditorSurface) => {
 
   await waitForContentsAutosave(surface);
 
-  const afterUpload = await findEnvelopeWithContents(surface, externalId);
+  const afterUpload = await findEnvelopeWithContents(surface);
   const firstDataContentId = afterUpload.contents[0].dataContentId;
 
   expect(firstDataContentId).not.toBeNull();
@@ -174,7 +158,7 @@ const runUploadReplaceRemoveFlow = async (surface: TEnvelopeEditorSurface) => {
 
   await waitForContentsAutosave(surface);
 
-  const afterReplace = await findEnvelopeWithContents(surface, externalId);
+  const afterReplace = await findEnvelopeWithContents(surface);
   const secondDataContentId = afterReplace.contents[0].dataContentId;
 
   expect(secondDataContentId).not.toBeNull();
@@ -204,7 +188,7 @@ const runUploadReplaceRemoveFlow = async (surface: TEnvelopeEditorSurface) => {
 
   await waitForContentsAutosave(surface);
 
-  const afterRemove = await findEnvelopeWithContents(surface, externalId);
+  const afterRemove = await findEnvelopeWithContents(surface);
 
   expect(afterRemove.contents[0].dataContentId).toBeNull();
 
@@ -215,17 +199,14 @@ const runUploadReplaceRemoveFlow = async (surface: TEnvelopeEditorSurface) => {
       where: eq(dataContents.id, secondDataContentId ?? ""),
     }),
   ).not.toBeUndefined();
-
-  return { externalId };
 };
 
 // --- Upload via the action bar, auto size caps ---
 
 const runActionBarUploadFlow = async (surface: TEnvelopeEditorSurface) => {
-  const externalId = `e2e-content-images-bar-${nanoid()}`;
   const root = surface.root;
 
-  await openContentsTab(surface, externalId);
+  await openContentsTab(surface);
 
   await placeContentOnPdf(root, "Image", { x: 200, y: 200 });
   await expect(getContentActionButton(root, "Upload image")).toBeVisible();
@@ -248,15 +229,14 @@ const runActionBarUploadFlow = async (surface: TEnvelopeEditorSurface) => {
 
   await waitForContentsAutosave(surface);
 
-  return { externalId, pageSize };
+  return { pageSize };
 };
 
 const assertActionBarUploadPersisted = async (
   surface: TEnvelopeEditorSurface,
-  externalId: string,
   pageSize: { width: number; height: number },
 ) => {
-  const envelope = await findEnvelopeWithContents(surface, externalId);
+  const envelope = await findEnvelopeWithContents(surface);
   const [imageContent] = envelope.contents;
   const meta = getMeta(imageContent.contentMeta);
 
@@ -274,10 +254,9 @@ const assertActionBarUploadPersisted = async (
 // --- Rejected uploads ---
 
 const runRejectedUploadsFlow = async (surface: TEnvelopeEditorSurface) => {
-  const externalId = `e2e-content-images-reject-${nanoid()}`;
   const root = surface.root;
 
-  await openContentsTab(surface, externalId);
+  await openContentsTab(surface);
 
   await placeContentOnPdf(root, "Image", { x: 200, y: 200 });
 
@@ -309,12 +288,10 @@ const runRejectedUploadsFlow = async (surface: TEnvelopeEditorSurface) => {
   expect(group.visibleChildren).toContain("content-placeholder-rect");
 
   await waitForContentsAutosave(surface);
-
-  return { externalId };
 };
 
-const assertNoImageAttached = async (surface: TEnvelopeEditorSurface, externalId: string) => {
-  const envelope = await findEnvelopeWithContents(surface, externalId);
+const assertNoImageAttached = async (surface: TEnvelopeEditorSurface) => {
+  const envelope = await findEnvelopeWithContents(surface);
 
   expect(envelope.contents).toHaveLength(1);
   expect(envelope.contents[0].dataContentId).toBeNull();
@@ -323,10 +300,9 @@ const assertNoImageAttached = async (surface: TEnvelopeEditorSurface, externalId
 // --- Send guard ---
 
 const runSendGuardFlow = async (surface: TEnvelopeEditorSurface) => {
-  const externalId = `e2e-content-images-guard-${nanoid()}`;
   const root = surface.root;
 
-  await openContentsTab(surface, externalId);
+  await openContentsTab(surface);
 
   await placeContentOnPdf(root, "Image", { x: 200, y: 200 });
 
@@ -366,10 +342,9 @@ const runSendGuardFlow = async (surface: TEnvelopeEditorSurface) => {
 // --- Ratio locked resize is pinned to the page ---
 
 const runRatioResizePinnedToPageFlow = async (surface: TEnvelopeEditorSurface) => {
-  const externalId = `e2e-content-images-resize-${nanoid()}`;
   const root = surface.root;
 
-  await openContentsTab(surface, externalId);
+  await openContentsTab(surface);
 
   await placeContentOnPdf(root, "Image", { x: 200, y: 200 });
 
@@ -406,15 +381,10 @@ const runRatioResizePinnedToPageFlow = async (surface: TEnvelopeEditorSurface) =
   await waitForContentsAutosave(surface);
 
   await expectActionBarBelowSelection(root);
-
-  return { externalId };
 };
 
-const assertRatioResizePinnedToPage = async (
-  surface: TEnvelopeEditorSurface,
-  externalId: string,
-) => {
-  const envelope = await findEnvelopeWithContents(surface, externalId);
+const assertRatioResizePinnedToPage = async (surface: TEnvelopeEditorSurface) => {
+  const envelope = await findEnvelopeWithContents(surface);
 
   expect(envelope.contents).toHaveLength(1);
 
@@ -441,9 +411,9 @@ const assertRatioResizePinnedToPage = async (
 test.describe("document editor", () => {
   test("a ratio locked resize is pinned to the page bounds", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
-    const { externalId } = await runRatioResizePinnedToPageFlow(surface);
+    await runRatioResizePinnedToPageFlow(surface);
 
-    await assertRatioResizePinnedToPage(surface, externalId);
+    await assertRatioResizePinnedToPage(surface);
   });
 
   test("upload, replace and remove a content image", async ({ page }) => {
@@ -454,16 +424,16 @@ test.describe("document editor", () => {
 
   test("upload a content image from the canvas action bar", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
-    const { externalId, pageSize } = await runActionBarUploadFlow(surface);
+    const { pageSize } = await runActionBarUploadFlow(surface);
 
-    await assertActionBarUploadPersisted(surface, externalId, pageSize);
+    await assertActionBarUploadPersisted(surface, pageSize);
   });
 
   test("rejected uploads leave the placeholder untouched", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
-    const { externalId } = await runRejectedUploadsFlow(surface);
+    await runRejectedUploadsFlow(surface);
 
-    await assertNoImageAttached(surface, externalId);
+    await assertNoImageAttached(surface);
   });
 
   test("a document cannot be sent with an image content which has no image", async ({ page }) => {

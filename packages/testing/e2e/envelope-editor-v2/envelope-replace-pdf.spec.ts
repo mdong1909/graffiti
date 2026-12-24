@@ -4,14 +4,12 @@ import path from "node:path";
 import { db } from "@db/client";
 import { envelopeItems, envelopes } from "@db/schema/index";
 import { assertFound } from "@db/seed/utils";
-import { nanoid } from "@graffiti/shared/id.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { and, asc, desc, eq } from "drizzle-orm";
 
 import {
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
-  getEnvelopeEditorSettingsTrigger,
   getEnvelopeItemReplaceButtons,
   openDocumentEnvelopeEditor,
 } from "../fixtures/envelope-editor";
@@ -48,19 +46,6 @@ const createPdfPayload = (name: string, buffer: Buffer = examplePdfBuffer): Test
 });
 
 // --- Shared helpers ---
-
-const openSettingsDialog = async (root: Page) => {
-  await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
-};
-
-const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: string) => {
-  await openSettingsDialog(surface.root);
-  await surface.root.locator('input[name="externalId"]').fill(externalId);
-  await surface.root.getByRole("button", { name: "Update" }).click();
-
-  await expect(surface.root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
-};
 
 const replaceEnvelopeItemPdf = async (root: Page, index: number, file: TestFilePayload) => {
   const replaceButton = getEnvelopeItemReplaceButtons(root).nth(index);
@@ -155,7 +140,6 @@ const placeFieldOnPage = async (
 // --- Test 1: Basic replace flow ---
 
 type BasicReplaceFlowResult = {
-  externalId: string;
   originalDocumentDataId: string | null;
 };
 
@@ -163,15 +147,12 @@ const runBasicReplaceFlow = async (
   surface: TEnvelopeEditorSurface,
 ): Promise<BasicReplaceFlowResult> => {
   const { root } = surface;
-  const externalId = `e2e-replace-${nanoid()}`;
-
-  await updateExternalId(surface, externalId);
 
   // Record the original documentDataId so we can assert it changed after replace.
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
       where: and(
-        eq(envelopes.externalId, externalId),
+        eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
         eq(envelopes.type, surface.envelopeType),
@@ -206,22 +187,20 @@ const runBasicReplaceFlow = async (
   await clickEnvelopeEditorStep(root, "upload");
   await expect(root.getByRole("heading", { name: "Documents" })).toBeVisible();
 
-  return { externalId, originalDocumentDataId };
+  return { originalDocumentDataId };
 };
 
 const assertBasicReplaceInDatabase = async ({
   surface,
-  externalId,
   originalDocumentDataId,
 }: {
   surface: TEnvelopeEditorSurface;
-  externalId: string;
   originalDocumentDataId: string | null;
 }) => {
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
       where: and(
-        eq(envelopes.externalId, externalId),
+        eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
         eq(envelopes.type, surface.envelopeType),
@@ -254,7 +233,6 @@ const assertBasicReplaceInDatabase = async ({
 // --- Test 2: Field cleanup replace flow ---
 
 type FieldCleanupFlowResult = {
-  externalId: string;
   recipientEmail: string;
 };
 
@@ -267,12 +245,9 @@ const runFieldCleanupReplaceFlow = async (
   surface: TEnvelopeEditorSurface,
 ): Promise<FieldCleanupFlowResult> => {
   const { root } = surface;
-  const externalId = `e2e-replace-fields-${nanoid()}`;
 
   // Step 1: Replace the existing 1-page PDF with a 3-page one.
   await replaceEnvelopeItemPdf(root, 0, createPdfPayload("multi-page.pdf", multiPagePdfBuffer));
-
-  await updateExternalId(surface, externalId);
 
   // Step 2: Add a recipient.
   const recipientEmail = await setupRecipient(surface);
@@ -316,22 +291,20 @@ const runFieldCleanupReplaceFlow = async (
   // File selector should show "1 Field".
   await expect(root.getByText("1 Field")).toBeVisible();
 
-  return { externalId, recipientEmail };
+  return { recipientEmail };
 };
 
 const assertFieldCleanupInDatabase = async ({
   surface,
-  externalId,
   recipientEmail,
 }: {
   surface: TEnvelopeEditorSurface;
-  externalId: string;
   recipientEmail: string;
 }) => {
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
       where: and(
-        eq(envelopes.externalId, externalId),
+        eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
         eq(envelopes.type, surface.envelopeType),

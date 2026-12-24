@@ -23,7 +23,7 @@ export const teamStatsPageId = createPageId(
       .optional()
       .catch(undefined),
     orderByColumn: z
-      .enum(["documentCount", "emailCount", "apiCount", "emailReports", "totalCount"])
+      .enum(["documentCount", "emailCount", "apiCount", "totalCount"])
       .optional()
       .catch(undefined),
     orderByDirection: z.enum(["asc", "desc"]).catch("desc"),

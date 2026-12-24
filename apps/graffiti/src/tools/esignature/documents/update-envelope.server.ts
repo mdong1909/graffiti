@@ -30,7 +30,6 @@ export type UpdateEnvelopeOptions = {
   id: EnvelopeIdOptions;
   data?: {
     title?: string;
-    externalId?: string | null;
     globalAccessAuth?: Array<TDocumentAccessAuthTypes>;
     publicTitle?: string;
     publicDescription?: string;
@@ -121,7 +120,6 @@ export const updateEnvelope = async ({
         });
 
   const isTitleSame = data.title === undefined || data.title === envelope.title;
-  const isExternalIdSame = data.externalId === undefined || data.externalId === envelope.externalId;
   const isGlobalAccessSame =
     documentGlobalAccessAuth === undefined ||
     isDeepEqual(documentGlobalAccessAuth, newGlobalAccessAuth);
@@ -137,20 +135,6 @@ export const updateEnvelope = async ({
         data: {
           from: envelope.title,
           to: data.title || "",
-        },
-      }),
-    );
-  }
-
-  if (!isExternalIdSame) {
-    auditLogs.push(
-      createDocumentAuditLogData({
-        type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_EXTERNAL_ID_UPDATED,
-        envelopeId: envelope.id,
-        metadata: requestMetadata,
-        data: {
-          from: envelope.externalId,
-          to: data.externalId || "",
         },
       }),
     );
@@ -179,7 +163,6 @@ export const updateEnvelope = async ({
       .update(envelopes)
       .set({
         title: data.title,
-        externalId: data.externalId,
         templateType: data.templateType,
         publicDescription: data.publicDescription,
         publicTitle: data.publicTitle,

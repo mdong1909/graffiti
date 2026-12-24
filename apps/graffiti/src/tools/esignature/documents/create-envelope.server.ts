@@ -20,7 +20,6 @@ import { ZDefaultRecipientsSchema } from "@graffiti/shared/types/default-recipie
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import type { TDocumentAccessAuthTypes } from "@graffiti/shared/types/document-auth.ts";
 import type { TDocumentFormValues } from "@graffiti/shared/types/document-form-values.ts";
-import type { TEnvelopeAttachmentType } from "@graffiti/shared/types/envelope-attachment.ts";
 import { ZEnvelopeContentMetaSchema } from "@graffiti/shared/types/envelope-content-meta.ts";
 import type { TEnvelopeContentMetaInput } from "@graffiti/shared/types/envelope-content-meta.ts";
 import type { TFieldAndMeta } from "@graffiti/shared/types/field-meta.ts";
@@ -43,7 +42,6 @@ import {
   documentAuditLogs,
   documentDatas,
   documentMetas,
-  envelopeAttachments,
   envelopeContents,
   envelopeItems as envelopeItemsTable,
   envelopes,
@@ -100,7 +98,6 @@ export type CreateEnvelopeOptions = {
   data: {
     type: EnvelopeType;
     title: string;
-    externalId?: string;
     envelopeItems: Array<{
       title?: string;
       documentDataId: string;
@@ -121,11 +118,6 @@ export type CreateEnvelopeOptions = {
     delegatedDocumentOwner?: string;
     signatureLevel?: TSignatureLevel;
   };
-  attachments?: Array<{
-    label: string;
-    data: string;
-    type?: TEnvelopeAttachmentType;
-  }>;
 
   meta?: Partial<Omit<DocumentMeta, "id">>;
   requestMetadata: ApiRequestMetadata;
@@ -136,7 +128,6 @@ export const createEnvelope = async ({
   teamId,
   normalizePdf,
   data,
-  attachments,
   meta,
   requestMetadata,
 }: CreateEnvelopeOptions) => {
@@ -147,7 +138,6 @@ export const createEnvelope = async ({
   const {
     type,
     title,
-    externalId,
     formValues,
     userTimezone,
     templateType,
@@ -340,7 +330,6 @@ export const createEnvelope = async ({
         title,
         signatureLevel,
         qrToken: prefixedId("qr"),
-        externalId,
         userId: envelopeOwnerId,
         teamId,
         authOptions,
@@ -381,17 +370,6 @@ export const createEnvelope = async ({
             )
             .returning()
         : [];
-
-    if (attachments && attachments.length > 0) {
-      await tx.insert(envelopeAttachments).values(
-        attachments.map((attachment) => ({
-          envelopeId: createdEnvelopeRow.id,
-          label: attachment.label,
-          data: attachment.data,
-          type: attachment.type ?? "link",
-        })),
-      );
-    }
 
     const envelope = {
       ...createdEnvelopeRow,
@@ -501,7 +479,6 @@ export const createEnvelope = async ({
         documentMeta: true,
         recipients: true,
         fields: true,
-        envelopeAttachments: true,
         envelopeItems: {
           with: {
             documentData: true,

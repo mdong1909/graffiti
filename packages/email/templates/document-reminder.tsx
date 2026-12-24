@@ -14,7 +14,6 @@ type DocumentReminderEmailTemplateProps = {
   assetBaseUrl?: string;
   customBody?: string;
   role: RecipientRole;
-  reportUrl?: string;
 };
 
 export const DocumentReminderEmailTemplate = ({
@@ -24,7 +23,6 @@ export const DocumentReminderEmailTemplate = ({
   assetBaseUrl = "http://localhost:3002",
   customBody,
   role = RecipientRole.SIGNER,
-  reportUrl,
 }: DocumentReminderEmailTemplateProps) => {
   const action = RECIPIENT_ROLES_DESCRIPTION[role].actionVerb.toLowerCase();
 
@@ -65,7 +63,7 @@ export const DocumentReminderEmailTemplate = ({
           <Hr className="mx-auto mt-12 max-w-xl" />
 
           <Container className="mx-auto max-w-xl">
-            <TemplateFooter reportUrl={reportUrl} />
+            <TemplateFooter isSigningRequest />
           </Container>
         </Section>
       </Body>

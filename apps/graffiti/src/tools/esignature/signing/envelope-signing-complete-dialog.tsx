@@ -37,11 +37,7 @@ export const EnvelopeSignerCompleteDialog = () => {
   const handleDocumentCompleted = () => {
     setIsRedirecting(true);
 
-    if (envelope.documentMeta.redirectUrl) {
-      window.location.href = envelope.documentMeta.redirectUrl;
-    } else {
-      window.location.href = `/sign/${recipient.token}/complete`;
-    }
+    window.location.href = `/sign/${recipient.token}/complete`;
   };
 
   const handleOnNextFieldClick = () => {

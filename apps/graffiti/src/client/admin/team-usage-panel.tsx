@@ -1,13 +1,7 @@
 import type { TeamMonthlyStat } from "@db/types";
 import { currentMonthlyPeriod } from "@graffiti/shared/monthly-period.ts";
 import { Group, Stack, Text, Title, Select } from "@mantine/core";
-import {
-  EnvelopeIcon,
-  EnvelopeOpenIcon,
-  FileIcon,
-  PlugIcon,
-  UsersIcon,
-} from "@phosphor-icons/react";
+import { EnvelopeIcon, FileIcon, PlugIcon, UsersIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { useId, useState } from "react";
@@ -26,7 +20,7 @@ type UsageRow = {
 type TeamUsagePanelProps = {
   teamId: number;
   monthlyStats: Array<
-    Pick<TeamMonthlyStat, "period" | "documentCount" | "emailCount" | "apiCount" | "emailReports">
+    Pick<TeamMonthlyStat, "period" | "documentCount" | "emailCount" | "apiCount">
   >;
   memberCount: number;
 };
@@ -140,13 +134,6 @@ export const TeamUsagePanel = ({ teamId, monthlyStats, memberCount }: TeamUsageP
               }
             />
           ))}
-
-          <UsageStatCard
-            label="Reports"
-            icon={EnvelopeOpenIcon}
-            used={selectedStat?.emailReports ?? 0}
-            footnote="Sent this period"
-          />
         </div>
       </Stack>
     </Stack>

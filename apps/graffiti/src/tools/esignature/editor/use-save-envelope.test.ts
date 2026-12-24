@@ -5,7 +5,6 @@ import { toSavedEnvelope } from "./use-save-envelope";
 const saved = {
   id: "3:envelope_1",
   title: "Contract",
-  externalId: null,
   authOptions: '{"globalAccessAuth":["ACCOUNT"]}',
   status: "DRAFT",
 };
@@ -14,7 +13,6 @@ describe("toSavedEnvelope", () => {
   it("gives the editor the saved values with auth options parsed from their JSON text", () => {
     expect(toSavedEnvelope(saved)).toEqual({
       title: "Contract",
-      externalId: null,
       authOptions: {
         globalAccessAuth: ["ACCOUNT"],
       },

@@ -53,7 +53,7 @@ test("[DOCUMENTS]: a document that has been sent cannot be deleted, only cancell
 
   await page.goto("/esignature");
   await openDropdownMenu(page, await openDocument(page, "Document 1 - Completed"));
-  await expect(page.getByRole("menuitem")).toHaveText(["Download", "Audit Logs"]);
+  await expect(page.getByRole("menuitem")).toHaveText(["Download", "Audit Logs", "Duplicate"]);
 });
 
 test("[DOCUMENTS]: deleting draft documents should permanently remove it", async ({ page }) => {

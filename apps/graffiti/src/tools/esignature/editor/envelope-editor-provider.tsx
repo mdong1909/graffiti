@@ -34,10 +34,7 @@ type UpdateEnvelopePayload = Pick<TUpdateEnvelopeRequest, "data" | "meta">;
 /**
  * What a save answers with: the envelope's stored values, including the auth options the server settled on.
  */
-export type SavedEnvelope = Pick<
-  TEditorEnvelope,
-  "title" | "externalId" | "authOptions" | "status"
->;
+export type SavedEnvelope = Pick<TEditorEnvelope, "title" | "authOptions" | "status">;
 
 export type SaveEnvelope = (request: TUpdateEnvelopeRequest) => Promise<SavedEnvelope>;
 

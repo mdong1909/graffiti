@@ -141,7 +141,7 @@ test("[DOCUMENTS]: a cancelled document stays on record and cannot be deleted", 
   await cancelDocumentViaUi(page, "Document 1 - Pending");
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await page.getByTestId("document-page-view-action-btn").click();
-  await expect(page.getByRole("menuitem")).toHaveText(["Audit Logs"]);
+  await expect(page.getByRole("menuitem")).toHaveText(["Audit Logs", "Duplicate"]);
 });
 
 test("[DOCUMENTS]: an admin sees and can use the Cancel action on a document they do not own", async ({

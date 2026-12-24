@@ -6,7 +6,6 @@ import { ZDefaultRecipientsSchema } from "../types/default-recipients.ts";
 import { ZDocumentAuthOptionsSchema, ZRecipientAuthOptionsSchema } from "../types/document-auth.ts";
 import { ZDocumentEmailSettingsSchema } from "../types/document-email.ts";
 import { ZDocumentFormValuesSchema } from "../types/document-form-values.ts";
-import { ZEnvelopeAttachmentTypeSchema } from "../types/envelope-attachment.ts";
 import { ZEnvelopeContentMetaSchema } from "../types/envelope-content-meta.ts";
 import { ZFieldMetaNotOptionalSchema } from "../types/field-meta.ts";
 import { ZSignatureLevelSchema } from "../types/signature-level.ts";
@@ -101,7 +100,6 @@ const TeamGlobalSettingsSchema = z.object({
 
 export const EnvelopeSchema = z.object({
   id: z.string(),
-  externalId: z.string().nullable(),
   type: z.nativeEnum(EnvelopeType),
   createdAt: z.date(),
   updatedAt: z.date(),
@@ -131,16 +129,6 @@ export const EnvelopeItemSchema = z.object({
   fileId: z.string(),
 });
 
-export const EnvelopeAttachmentSchema = z.object({
-  id: z.string(),
-  type: ZEnvelopeAttachmentTypeSchema,
-  label: z.string(),
-  data: z.string(),
-  createdAt: z.date(),
-  updatedAt: z.date(),
-  envelopeId: z.string(),
-});
-
 export const EnvelopeContentSchema = z.object({
   id: z.string(),
   envelopeId: z.string(),
@@ -155,7 +143,6 @@ export const DocumentMetaSchema = z.object({
   message: z.string().nullable(),
   timezone: z.string().nullable(),
   dateFormat: z.string().nullable(),
-  redirectUrl: z.string().nullable(),
   signingOrder: z.nativeEnum(DocumentSigningOrder),
   allowDictateNextSigner: z.boolean(),
   typedSignatureEnabled: z.boolean(),
@@ -233,7 +220,6 @@ export type Envelope = {
   [Key in keyof ParsedEnvelope]: Key extends "signatureLevel" ? string : ParsedEnvelope[Key];
 };
 export type EnvelopeItem = z.infer<typeof EnvelopeItemSchema>;
-export type EnvelopeAttachment = z.infer<typeof EnvelopeAttachmentSchema>;
 export type EnvelopeContent = z.infer<typeof EnvelopeContentSchema>;
 export type DocumentMeta = z.infer<typeof DocumentMetaSchema>;
 export type Recipient = z.infer<typeof RecipientSchema>;

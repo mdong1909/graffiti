@@ -1,7 +1,6 @@
 import { db } from "@db/client";
 import { envelopes } from "@db/schema/index";
 import { assertFound } from "@db/seed/utils";
-import { nanoid } from "@graffiti/shared/id.ts";
 import { DocumentDistributionMethod } from "@graffiti/shared/records/enums.ts";
 import type { Locator, Page } from "@playwright/test";
 import { and, desc, eq } from "drizzle-orm";
@@ -13,13 +12,8 @@ import {
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 import { expect, test } from "../fixtures/test";
 
-type SettingsFlowData = {
-  externalId: string;
-};
-
 const TEST_SETTINGS_VALUES = {
   replyTo: "e2e-settings@example.com",
-  redirectUrl: "https://example.com/e2e-settings-complete",
   subject: "E2E settings subject",
   message: "E2E settings message",
   allowDocumentRejection: "No",
@@ -92,10 +86,7 @@ const selectMultiSelectOption = async (
   await clickSettingsDialogHeader(root);
 };
 
-const runSettingsFlow = async (
-  { root }: TEnvelopeEditorSurface,
-  { externalId }: SettingsFlowData,
-) => {
+const runSettingsFlow = async ({ root }: TEnvelopeEditorSurface) => {
   await openSettingsDialog(root);
 
   const signatureTypesCombobox = getComboboxByLabel(root, "Allowed Signature Types");
@@ -118,8 +109,6 @@ const runSettingsFlow = async (
   await root.getByRole("option", { name: TEST_SETTINGS_VALUES.timezone }).click();
   await clickSettingsDialogHeader(root);
 
-  await root.locator('input[name="externalId"]').fill(externalId);
-  await root.locator('input[name="meta.redirectUrl"]').fill(TEST_SETTINGS_VALUES.redirectUrl);
   await root.getByRole("button", { name: "Notifications" }).click();
   // Fill email-content fields and toggle recipient-facing notification checkboxes
   // while distributionMethod is still EMAIL. After it flips to NONE below, these
@@ -226,10 +215,6 @@ const runSettingsFlow = async (
 
   await openSettingsDialog(root);
 
-  await expect(root.locator('input[name="externalId"]')).toHaveValue(externalId);
-  await expect(root.locator('input[name="meta.redirectUrl"]')).toHaveValue(
-    TEST_SETTINGS_VALUES.redirectUrl,
-  );
   await expect(
     getChosenPills(getComboboxByLabel(root, "Allowed Signature Types")),
   ).not.toContainText("Upload");
@@ -308,16 +293,14 @@ const runSettingsFlow = async (
 };
 
 const assertEnvelopeSettingsPersistedInDatabase = async ({
-  externalId,
   surface,
 }: {
-  externalId: string;
   surface: TEnvelopeEditorSurface;
 }) => {
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
       where: and(
-        eq(envelopes.externalId, externalId),
+        eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
         eq(envelopes.type, surface.envelopeType),
@@ -330,7 +313,6 @@ const assertEnvelopeSettingsPersistedInDatabase = async ({
     "envelope",
   );
 
-  expect(envelope.externalId).toBe(externalId);
   expect(envelope.documentMeta.dateFormat).toBe(DB_EXPECTED_VALUES.dateFormat);
   expect(envelope.documentMeta.timezone).toBe(DB_EXPECTED_VALUES.timezone);
   expect(envelope.documentMeta.distributionMethod).toBe(DB_EXPECTED_VALUES.distributionMethod);
@@ -338,7 +320,6 @@ const assertEnvelopeSettingsPersistedInDatabase = async ({
     DB_EXPECTED_VALUES.envelopeExpirationPeriod,
   );
   expect(envelope.documentMeta.reminderSettings).toEqual(DB_EXPECTED_VALUES.reminderSettings);
-  expect(envelope.documentMeta.redirectUrl).toBe(TEST_SETTINGS_VALUES.redirectUrl);
   expect(envelope.documentMeta.emailReplyTo).toBe(TEST_SETTINGS_VALUES.replyTo);
   expect(envelope.documentMeta.subject).toBe(TEST_SETTINGS_VALUES.subject);
   expect(envelope.documentMeta.message).toBe(TEST_SETTINGS_VALUES.message);
@@ -373,14 +354,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 test.describe("document editor", () => {
   test("update and persist settings", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
-    const externalId = `e2e-settings-${nanoid()}`;
 
-    await runSettingsFlow(surface, {
-      externalId,
-    });
+    await runSettingsFlow(surface);
 
     await assertEnvelopeSettingsPersistedInDatabase({
-      externalId,
       surface,
     });
   });

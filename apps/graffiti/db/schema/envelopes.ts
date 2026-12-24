@@ -4,7 +4,6 @@ import {
   integer,
   jsonb,
   pgTable,
-  serial,
   text,
   timestamp,
   unique,
@@ -29,7 +28,6 @@ export const envelopes = pgTable(
   "Envelope",
   {
     id: text().primaryKey(),
-    externalId: text(),
     type: envelopeTypeEnum().notNull(),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
     updatedAt: timestamp({ precision: 3, mode: "date" })
@@ -114,27 +112,6 @@ export const envelopeContents = pgTable(
   ],
 );
 
-export const envelopeAttachments = pgTable(
-  "EnvelopeAttachment",
-  {
-    id: text()
-      .primaryKey()
-      .$defaultFn(() => nanoid()),
-    type: text().$type<"link">().notNull(),
-    label: text().notNull(),
-    data: text().notNull(),
-    createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
-    updatedAt: timestamp({ precision: 3, mode: "date" })
-      .notNull()
-      .$defaultFn(() => new Date())
-      .$onUpdate(() => new Date()),
-    envelopeId: text()
-      .notNull()
-      .references(() => envelopes.id, { onDelete: "cascade", onUpdate: "cascade" }),
-  },
-  (t) => [index("EnvelopeAttachment_envelopeId_idx").on(t.envelopeId)],
-);
-
 export const documentMetas = pgTable("DocumentMeta", {
   id: text()
     .primaryKey()
@@ -143,7 +120,6 @@ export const documentMetas = pgTable("DocumentMeta", {
   message: text(),
   timezone: text().default("Etc/UTC"),
   dateFormat: text().default("yyyy-MM-dd hh:mm a"),
-  redirectUrl: text(),
   signingOrder: documentSigningOrderEnum().notNull().default("PARALLEL"),
   allowDictateNextSigner: boolean().notNull().default(false),
   typedSignatureEnabled: boolean().notNull().default(true),
@@ -157,21 +133,3 @@ export const documentMetas = pgTable("DocumentMeta", {
   reminderSettings: jsonb().$type<JsonTypes.EnvelopeReminderSettings>(),
   allowDocumentRejection: boolean().notNull().default(true),
 });
-
-export const documentShareLinks = pgTable(
-  "DocumentShareLink",
-  {
-    id: serial().primaryKey(),
-    email: text().notNull(),
-    slug: text().notNull().unique(),
-    envelopeId: text()
-      .notNull()
-      .references(() => envelopes.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
-    updatedAt: timestamp({ precision: 3, mode: "date" })
-      .notNull()
-      .$defaultFn(() => new Date())
-      .$onUpdate(() => new Date()),
-  },
-  (t) => [unique("DocumentShareLink_envelopeId_email_key").on(t.envelopeId, t.email)],
-);

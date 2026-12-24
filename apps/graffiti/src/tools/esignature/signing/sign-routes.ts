@@ -6,7 +6,6 @@ import {
 import type { TConfirmSigningRequest } from "@graffiti/shared/types/identity-confirmation.ts";
 import {
   ZAccessAuth2FAEmailResponseSchema,
-  ZAttachmentsByTokenResponseSchema,
   ZCompleteDocumentWithTokenResponseSchema,
   ZCscSignEnvelopeResponseSchema,
   ZEnvelopeItemsByTokenResponseSchema,
@@ -57,16 +56,8 @@ export const fetchSigningStatus = async (token: string) =>
 export const fetchEnvelopeItemsByToken = async (token: string, envelopeId: string) =>
   (await getSignRoute(token, "items", { envelopeId }, ZEnvelopeItemsByTokenResponseSchema)).data;
 
-export const fetchAttachmentsByToken = async (token: string, envelopeId: string) =>
-  (await getSignRoute(token, "attachments", { envelopeId }, ZAttachmentsByTokenResponseSchema))
-    .data;
-
 export const requestAccessAuth2FAEmail = async (token: string) =>
   await postSignRoute(token, "access-auth-email", {}, ZAccessAuth2FAEmailResponseSchema);
-
-export const reportSender = async (token: string) => {
-  await postSignRoute(token, "report", {}, ZOkSchema);
-};
 
 export const signEnvelopeWithCsc = async (token: string, sessionId: string) =>
   await postSignRoute(token, "csc", { sessionId }, ZCscSignEnvelopeResponseSchema);

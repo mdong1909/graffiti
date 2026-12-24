@@ -56,7 +56,6 @@ export const envelopesRelations = relations(schema.envelopes, ({ many, one }) =>
   recipients: many(schema.recipients),
   fields: many(schema.fields),
   contents: many(schema.envelopeContents),
-  shareLinks: many(schema.documentShareLinks),
   auditLogs: many(schema.documentAuditLogs),
   user: one(schema.users, { fields: [schema.envelopes.userId], references: [schema.users.id] }),
   team: one(schema.teams, { fields: [schema.envelopes.teamId], references: [schema.teams.id] }),
@@ -64,7 +63,6 @@ export const envelopesRelations = relations(schema.envelopes, ({ many, one }) =>
     fields: [schema.envelopes.documentMetaId],
     references: [schema.documentMetas.id],
   }),
-  envelopeAttachments: many(schema.envelopeAttachments),
 }));
 
 export const envelopeItemsRelations = relations(schema.envelopeItems, ({ many, one }) => ({
@@ -93,13 +91,6 @@ export const documentDatasRelations = relations(schema.documentDatas, ({ one }) 
 
 export const documentMetasRelations = relations(schema.documentMetas, ({ one }) => ({
   envelope: one(schema.envelopes),
-}));
-
-export const envelopeAttachmentsRelations = relations(schema.envelopeAttachments, ({ one }) => ({
-  envelope: one(schema.envelopes, {
-    fields: [schema.envelopeAttachments.envelopeId],
-    references: [schema.envelopes.id],
-  }),
 }));
 
 export const recipientsRelations = relations(schema.recipients, ({ many, one }) => ({
@@ -174,13 +165,6 @@ export const cscSessionsRelations = relations(schema.cscSessions, ({ one }) => (
   recipient: one(schema.recipients, {
     fields: [schema.cscSessions.recipientId],
     references: [schema.recipients.id],
-  }),
-}));
-
-export const documentShareLinksRelations = relations(schema.documentShareLinks, ({ one }) => ({
-  envelope: one(schema.envelopes, {
-    fields: [schema.documentShareLinks.envelopeId],
-    references: [schema.envelopes.id],
   }),
 }));
 

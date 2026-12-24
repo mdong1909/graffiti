@@ -127,23 +127,5 @@ test.describe("PDF Viewer Rendering", () => {
       expect(response.status()).toBe(302);
       expect(response.headers().location).toBe("/");
     });
-
-    test("serves the share card to a crawler without redirecting", async ({ page }) => {
-      const slug = nanoid();
-
-      const response = await page.request.get(`/share/${slug}`, {
-        maxRedirects: 0,
-        headers: {
-          "User-Agent": "Twitterbot/1.0",
-        },
-      });
-
-      expect(response.status()).toBe(200);
-
-      const html = await response.text();
-
-      expect(html).toContain(`/share/${slug}/opengraph`);
-      expect(html).not.toContain("@documenso");
-    });
   });
 });

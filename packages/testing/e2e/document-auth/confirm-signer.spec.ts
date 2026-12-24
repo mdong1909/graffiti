@@ -159,7 +159,6 @@ test.describe("signing through the API", () => {
         await postSignRoute(api, token, "confirm", { type: "PASSWORD", password: PASSWORD }),
         await postSignRoute(api, token, "confirm/challenge"),
         await getSignRoute(api, token, "items", { envelopeId }),
-        await getSignRoute(api, token, "attachments", { envelopeId }),
         await getSignRoute(api, token, "status"),
       ];
 

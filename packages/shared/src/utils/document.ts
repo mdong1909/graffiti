@@ -43,7 +43,6 @@ export const extractDerivedDocumentMeta = (
     dateFormat: meta.dateFormat || settings.documentDateFormat,
     message: meta.message || null,
     subject: meta.subject || null,
-    redirectUrl: meta.redirectUrl || null,
 
     signingOrder: resolveSigningOrder({ signatureLevel, requested: meta.signingOrder }),
     allowDictateNextSigner: meta.allowDictateNextSigner ?? false,

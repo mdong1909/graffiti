@@ -170,7 +170,6 @@ export const run = async ({
 
   const assetBaseUrl = getAppUrl() || "http://localhost:3000";
   const signDocumentLink = `${getAppUrl()}/sign/${recipient.token}`;
-  const reportUrl = `${getAppUrl()}/report/${recipient.token}`;
 
   await recordTeamUsage({
     teamId,
@@ -189,7 +188,6 @@ export const run = async ({
     signDocumentLink,
     customBody: emailMessage,
     role: recipient.role,
-    reportUrl,
   });
 
   await sendMail({

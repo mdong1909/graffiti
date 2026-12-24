@@ -5,7 +5,6 @@ import { zEmail } from "../../utils/zod.ts";
 import { ZDocumentAccessAuthTypesSchema } from "../document-auth.ts";
 import { ZDocumentFormValuesSchema } from "../document-form-values.ts";
 import { ZDocumentMetaCreateSchema } from "../document-meta.ts";
-import { ZEnvelopeAttachmentTypeSchema } from "../envelope-attachment.ts";
 import { ZEnvelopeFieldAndMetaSchema } from "../field-meta.ts";
 import {
   refineFieldGroupIdAllowedForType,
@@ -18,7 +17,7 @@ import {
   ZFieldPageNumberSchema,
 } from "../field.ts";
 import { ZRecipientEmailSchema, ZRecipientSigningOrderSchema } from "../recipient.ts";
-import { ZDocumentExternalIdSchema, ZDocumentTitleSchema } from "./envelope-schema.ts";
+import { ZDocumentTitleSchema } from "./envelope-schema.ts";
 
 const ZCreateEnvelopeRecipientSchema = z.object({
   email: ZRecipientEmailSchema,
@@ -37,7 +36,6 @@ export const ZCreateEnvelopePayloadSchema = z.object({
   delegatedDocumentOwner: zEmail()
     .describe("The email of the user who will own the document.")
     .optional(),
-  externalId: ZDocumentExternalIdSchema.optional(),
   globalAccessAuth: z.array(ZDocumentAccessAuthTypesSchema).optional(),
   formValues: ZDocumentFormValuesSchema.optional(),
   recipients: z
@@ -67,15 +65,6 @@ export const ZCreateEnvelopePayloadSchema = z.object({
     )
     .optional(),
   meta: ZDocumentMetaCreateSchema.optional(),
-  attachments: z
-    .array(
-      z.object({
-        label: z.string().min(1, "Label is required"),
-        data: z.string().url("Must be a valid URL"),
-        type: ZEnvelopeAttachmentTypeSchema.optional().default("link"),
-      }),
-    )
-    .optional(),
 });
 
 // What a caller sends, before the schema fills in defaults such as a field's `overflow`.

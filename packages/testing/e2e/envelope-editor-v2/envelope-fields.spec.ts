@@ -1,7 +1,6 @@
 import { db } from "@db/client";
 import { envelopes } from "@db/schema/index";
 import { assertFound } from "@db/seed/utils";
-import { nanoid } from "@graffiti/shared/id.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { and, desc, eq } from "drizzle-orm";
 
@@ -9,7 +8,6 @@ import {
   clickAddMyselfButton,
   clickAddSignerButton,
   clickEnvelopeEditorStep,
-  getEnvelopeEditorSettingsTrigger,
   getRecipientEmailInputs,
   getRecipientRemoveButtons,
   openDocumentEnvelopeEditor,
@@ -25,21 +23,7 @@ import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 
 type TFieldFlowResult = {
-  externalId: string;
   recipientEmail: string;
-};
-
-const openSettingsDialog = async (root: Page) => {
-  await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
-};
-
-const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: string) => {
-  await openSettingsDialog(surface.root);
-  await surface.root.locator('input[name="externalId"]').fill(externalId);
-  await surface.root.getByRole("button", { name: "Update" }).click();
-
-  await expect(surface.root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
 };
 
 const setupRecipientsForFieldPlacement = async (surface: TEnvelopeEditorSurface) => {
@@ -101,9 +85,6 @@ const shiftClickFieldOnCanvas = async (root: Page, position: { x: number; y: num
 const runAddAndPersistSignatureTextFields = async (
   surface: TEnvelopeEditorSurface,
 ): Promise<TFieldFlowResult> => {
-  const externalId = `e2e-fields-${nanoid()}`;
-
-  await updateExternalId(surface, externalId);
   const recipientEmail = await setupRecipientsForFieldPlacement(surface);
 
   await clickEnvelopeEditorStep(surface.root, "addFields");
@@ -128,7 +109,6 @@ const runAddAndPersistSignatureTextFields = async (
   expect(fieldCount).toBe(2);
 
   return {
-    externalId,
     recipientEmail,
   };
 };
@@ -146,17 +126,15 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const assertFieldsPersistedInDatabase = async ({
   surface,
-  externalId,
   recipientEmail,
 }: {
   surface: TEnvelopeEditorSurface;
-  externalId: string;
   recipientEmail: string;
 }) => {
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
       where: and(
-        eq(envelopes.externalId, externalId),
+        eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
         eq(envelopes.type, surface.envelopeType),
@@ -194,7 +172,6 @@ const assertFieldsPersistedInDatabase = async ({
 // --- Multi-recipient field flow ---
 
 type TMultiRecipientFlowResult = {
-  externalId: string;
   firstRecipientEmail: string;
   secondRecipientEmail: string;
 };
@@ -209,10 +186,7 @@ const MULTI_RECIPIENT_VALUES = {
 const runMultiRecipientFieldFlow = async (
   surface: TEnvelopeEditorSurface,
 ): Promise<TMultiRecipientFlowResult> => {
-  const externalId = `e2e-multi-recip-${nanoid()}`;
   const root = surface.root;
-
-  await updateExternalId(surface, externalId);
 
   // Add two recipients.
   await clickAddMyselfButton(root);
@@ -260,7 +234,6 @@ const runMultiRecipientFieldFlow = async (
   expect(fieldCount).toBe(1);
 
   return {
-    externalId,
     firstRecipientEmail,
     secondRecipientEmail: MULTI_RECIPIENT_VALUES.secondSigner.email,
   };
@@ -268,18 +241,16 @@ const runMultiRecipientFieldFlow = async (
 
 const assertMultiRecipientCascadePersistedInDatabase = async ({
   surface,
-  externalId,
   firstRecipientEmail,
 }: {
   surface: TEnvelopeEditorSurface;
-  externalId: string;
   firstRecipientEmail: string;
   secondRecipientEmail: string;
 }) => {
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
       where: and(
-        eq(envelopes.externalId, externalId),
+        eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
         eq(envelopes.type, surface.envelopeType),
@@ -301,17 +272,9 @@ const assertMultiRecipientCascadePersistedInDatabase = async ({
 
 // --- All 10 field types flow ---
 
-type TAllFieldTypesFlowResult = {
-  externalId: string;
-};
-
-const runAllFieldTypesFlow = async (
-  surface: TEnvelopeEditorSurface,
-): Promise<TAllFieldTypesFlowResult> => {
-  const externalId = `e2e-all-fields-${nanoid()}`;
+const runAllFieldTypesFlow = async (surface: TEnvelopeEditorSurface) => {
   const root = surface.root;
 
-  await updateExternalId(surface, externalId);
   await setupRecipientsForFieldPlacement(surface);
 
   await clickEnvelopeEditorStep(root, "addFields");
@@ -426,21 +389,17 @@ const runAllFieldTypesFlow = async (
   await clickEnvelopeEditorStep(root, "addFields");
   fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(10);
-
-  return { externalId };
 };
 
 const assertAllFieldTypesPersistedInDatabase = async ({
   surface,
-  externalId,
 }: {
   surface: TEnvelopeEditorSurface;
-  externalId: string;
 }) => {
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
       where: and(
-        eq(envelopes.externalId, externalId),
+        eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
         eq(envelopes.type, surface.envelopeType),
@@ -541,17 +500,9 @@ const assertAllFieldTypesPersistedInDatabase = async ({
 
 // --- Duplicate and delete fields flow ---
 
-type TDuplicateDeleteFlowResult = {
-  externalId: string;
-};
-
-const runDuplicateDeleteFieldFlow = async (
-  surface: TEnvelopeEditorSurface,
-): Promise<TDuplicateDeleteFlowResult> => {
-  const externalId = `e2e-dup-del-${nanoid()}`;
+const runDuplicateDeleteFieldFlow = async (surface: TEnvelopeEditorSurface) => {
   const root = surface.root;
 
-  await updateExternalId(surface, externalId);
   await setupRecipientsForFieldPlacement(surface);
 
   await clickEnvelopeEditorStep(root, "addFields");
@@ -589,21 +540,17 @@ const runDuplicateDeleteFieldFlow = async (
   await clickEnvelopeEditorStep(root, "addFields");
   fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(1);
-
-  return { externalId };
 };
 
 const assertDuplicateDeleteFieldPersistedInDatabase = async ({
   surface,
-  externalId,
 }: {
   surface: TEnvelopeEditorSurface;
-  externalId: string;
 }) => {
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
       where: and(
-        eq(envelopes.externalId, externalId),
+        eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
         eq(envelopes.type, surface.envelopeType),
@@ -620,10 +567,6 @@ const assertDuplicateDeleteFieldPersistedInDatabase = async ({
 };
 
 // --- Change field type flow ---
-
-type TChangeFieldTypeFlowResult = {
-  externalId: string;
-};
 
 const FIELD_A_POSITION = { x: 150, y: 150 };
 const FIELD_B_POSITION = { x: 150, y: 250 };
@@ -671,13 +614,9 @@ const marqueeSelectFieldsOnCanvas = async (
   await root.mouse.up();
 };
 
-const runChangeFieldTypeFlow = async (
-  surface: TEnvelopeEditorSurface,
-): Promise<TChangeFieldTypeFlowResult> => {
-  const externalId = `e2e-change-type-${nanoid()}`;
+const runChangeFieldTypeFlow = async (surface: TEnvelopeEditorSurface) => {
   const root = surface.root;
 
-  await updateExternalId(surface, externalId);
   await setupRecipientsForFieldPlacement(surface);
 
   await clickEnvelopeEditorStep(root, "addFields");
@@ -721,21 +660,17 @@ const runChangeFieldTypeFlow = async (
   await clickEnvelopeEditorStep(root, "addFields");
   fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(2);
-
-  return { externalId };
 };
 
 const assertChangeFieldTypePersistedInDatabase = async ({
   surface,
-  externalId,
 }: {
   surface: TEnvelopeEditorSurface;
-  externalId: string;
 }) => {
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
       where: and(
-        eq(envelopes.externalId, externalId),
+        eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
         eq(envelopes.type, surface.envelopeType),
@@ -763,23 +698,15 @@ const assertChangeFieldTypePersistedInDatabase = async ({
 
 // --- Shift+click multi-select flow ---
 
-type TShiftClickFlowResult = {
-  externalId: string;
-};
-
 const SHIFT_CLICK_FIELD_POSITIONS = {
   signature: { x: 150, y: 120 },
   text: { x: 150, y: 260 },
   name: { x: 150, y: 400 },
 };
 
-const runShiftClickMultiSelectFlow = async (
-  surface: TEnvelopeEditorSurface,
-): Promise<TShiftClickFlowResult> => {
-  const externalId = `e2e-shift-click-${nanoid()}`;
+const runShiftClickMultiSelectFlow = async (surface: TEnvelopeEditorSurface) => {
   const root = surface.root;
 
-  await updateExternalId(surface, externalId);
   await setupRecipientsForFieldPlacement(surface);
 
   await clickEnvelopeEditorStep(root, "addFields");
@@ -819,21 +746,17 @@ const runShiftClickMultiSelectFlow = async (
   await clickEnvelopeEditorStep(root, "upload");
   await clickEnvelopeEditorStep(root, "addFields");
   expect(await getKonvaElementCountForPage(root, 1, ".field-group")).toBe(1);
-
-  return { externalId };
 };
 
 const assertShiftClickMultiSelectPersistedInDatabase = async ({
   surface,
-  externalId,
 }: {
   surface: TEnvelopeEditorSurface;
-  externalId: string;
 }) => {
   const envelope = assertFound(
     await db.query.envelopes.findFirst({
       where: and(
-        eq(envelopes.externalId, externalId),
+        eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
         eq(envelopes.type, surface.envelopeType),
@@ -854,11 +777,10 @@ const assertShiftClickMultiSelectPersistedInDatabase = async ({
 test.describe("document editor", () => {
   test("shift+click adds and removes fields from the selection", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
-    const result = await runShiftClickMultiSelectFlow(surface);
+    await runShiftClickMultiSelectFlow(surface);
 
     await assertShiftClickMultiSelectPersistedInDatabase({
       surface,
-      ...result,
     });
   });
 
@@ -884,21 +806,19 @@ test.describe("document editor", () => {
 
   test("duplicate and delete fields via canvas action toolbar", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
-    const result = await runDuplicateDeleteFieldFlow(surface);
+    await runDuplicateDeleteFieldFlow(surface);
 
     await assertDuplicateDeleteFieldPersistedInDatabase({
       surface,
-      ...result,
     });
   });
 
   test("place and configure all 10 field types", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
-    const result = await runAllFieldTypesFlow(surface);
+    await runAllFieldTypesFlow(surface);
 
     await assertAllFieldTypesPersistedInDatabase({
       surface,
-      ...result,
     });
   });
 
@@ -906,11 +826,10 @@ test.describe("document editor", () => {
     page,
   }) => {
     const surface = await openDocumentEnvelopeEditor(page);
-    const result = await runChangeFieldTypeFlow(surface);
+    await runChangeFieldTypeFlow(surface);
 
     await assertChangeFieldTypePersistedInDatabase({
       surface,
-      ...result,
     });
   });
 });

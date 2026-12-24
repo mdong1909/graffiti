@@ -5,7 +5,6 @@ import {
   ZUpdateEnvelopeRequestSchema,
 } from "@graffiti/shared/types/envelope/update-envelope.ts";
 import type { SessionUser } from "@graffiti/shared/types/session-user.ts";
-import { isHttpUrl } from "@graffiti/shared/utils/is-http-url.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { dataView } from "@nkzw/fate/server";
@@ -20,15 +19,9 @@ import type { FateContext } from "../../../server/fate/context";
 import { readRecord, viewerMutation } from "../../../server/fate/define";
 import type { FateSelection } from "../../../server/fate/define";
 import { cancelDocument } from "./cancel-document.server";
-import { createAttachment } from "./create-attachment.server";
-import { deleteAttachment } from "./delete-attachment.server";
 import { deleteDocument } from "./delete-document.server";
-import {
-  envelopeAttachmentDataView,
-  envelopeDataView,
-  loadEnvelopeRecord,
-  toEnvelopeAttachmentRecord,
-} from "./fate.server";
+import { duplicateEnvelope } from "./duplicate-envelope.server";
+import { envelopeDataView, loadEnvelopeRecord } from "./fate.server";
 import { getMultipleEnvelopeWhere } from "./get-envelopes-by-ids.server";
 import { envelopeRecordId, parseEnvelopeRecordId } from "./record-ids.server";
 import { replaceSigner } from "./replace-signer.server";
@@ -41,10 +34,6 @@ import { updateDocumentMeta } from "./upsert-document-meta.server";
  * What answers a delete: only the id, which is all the browser needs to drop the record from its lists.
  */
 const deletedEnvelopeDataView = dataView<{ id: string }>("Envelope")({
-  id: true,
-});
-
-const deletedEnvelopeAttachmentDataView = dataView<{ id: string }>("EnvelopeAttachment")({
   id: true,
 });
 
@@ -94,6 +83,12 @@ const ZCancelEnvelopeInputSchema = ZTeamEnvelopeSchema.extend({
   reason: z.string().optional(),
 });
 
+export const ZDuplicateEnvelopeInputSchema = ZTeamEnvelopeSchema.extend({
+  includeRecipients: z.boolean(),
+  includeFields: z.boolean(),
+  includeContents: z.boolean(),
+});
+
 export const ZRequestSignaturesInputSchema = z.object({
   teamId: z.number().int(),
   fileId: z.string().min(1),
@@ -116,26 +111,11 @@ export const ZBulkCancelEnvelopesInputSchema = ZBulkDeleteEnvelopesInputSchema.e
   reason: z.string().optional(),
 });
 
-export const ZCreateEnvelopeAttachmentInputSchema = ZTeamEnvelopeSchema.extend({
-  data: z.object({
-    label: z.string().min(1, "Label is required"),
-    data: z
-      .string()
-      .url("Must be a valid URL")
-      .refine(isHttpUrl, "URL must use the http or https protocol"),
-  }),
-});
-
 /**
  * `id` is the `Envelope` record id (`<teamId>:<envelopeId>`): fate's client drops the record with that id from its
  * cache once the delete succeeds.
  */
 export const ZDeleteEnvelopeInputSchema = z.object({
-  teamId: z.number().int(),
-  id: z.string(),
-});
-
-export const ZDeleteEnvelopeAttachmentInputSchema = z.object({
   teamId: z.number().int(),
   id: z.string(),
 });
@@ -282,6 +262,25 @@ export const envelopeMutations = {
     },
   }),
 
+  "envelope.duplicate": viewerMutation({
+    type: "Envelope",
+    input: ZDuplicateEnvelopeInputSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      const duplicatedId = await duplicateEnvelope({
+        ...input,
+        userId: viewer.id,
+        requestMetadata: ctx.metadata,
+      });
+
+      return await answerWithEnvelope(
+        ctx,
+        viewer,
+        envelopeRecordId(input.teamId, duplicatedId),
+        selection,
+      );
+    },
+  }),
+
   "envelope.distribute": viewerMutation({
     type: "Envelope",
     input: ZDistributeEnvelopeInputSchema,
@@ -300,7 +299,6 @@ export const envelopeMutations = {
           message: meta.message,
           dateFormat: meta.dateFormat,
           timezone: meta.timezone,
-          redirectUrl: meta.redirectUrl,
           distributionMethod: meta.distributionMethod,
           emailSettings: meta.emailSettings ?? undefined,
           language: meta.language,
@@ -403,51 +401,6 @@ export const envelopeMutations = {
       return await readRecord(ctx, envelopeBulkResultDataView, result, selection);
     },
   }),
-
-  "envelopeAttachment.create": viewerMutation({
-    type: "EnvelopeAttachment",
-    input: ZCreateEnvelopeAttachmentInputSchema,
-    resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, envelopeId, data } = input;
-
-      const attachment = await createAttachment({
-        envelopeId,
-        teamId,
-        userId: viewer.id,
-        data,
-      });
-
-      return await readRecord(
-        ctx,
-        envelopeAttachmentDataView,
-        toEnvelopeAttachmentRecord(attachment),
-        selection,
-      );
-    },
-  }),
-
-  "envelopeAttachment.delete": viewerMutation({
-    type: "EnvelopeAttachment",
-    input: ZDeleteEnvelopeAttachmentInputSchema,
-    resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, id } = input;
-
-      await deleteAttachment({
-        id,
-        userId: viewer.id,
-        teamId,
-      });
-
-      return await readRecord(
-        ctx,
-        deletedEnvelopeAttachmentDataView,
-        {
-          id,
-        },
-        selection,
-      );
-    },
-  }),
 };
 
 export const answerWithEnvelope = async (
@@ -459,7 +412,6 @@ export const answerWithEnvelope = async (
   const envelope = await loadEnvelopeRecord({
     viewer,
     id,
-    withAttachments: isSelected(selection, "attachments"),
     withFieldSignatures: isSelected(selection, "fieldSignatures"),
   });
 

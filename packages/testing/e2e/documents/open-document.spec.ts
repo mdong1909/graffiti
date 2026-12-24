@@ -58,14 +58,22 @@ test("[OPEN_DOCUMENT]: a click anywhere on a row opens the contract, whatever it
   await expect(page.getByRole("columnheader", { name: "Actions" })).toHaveCount(0);
 
   for (const { title, actions } of [
-    { title: "Draft contract", actions: ["Edit", "Download", "Audit Logs", "Delete"] },
+    { title: "Draft contract", actions: ["Edit", "Download", "Audit Logs", "Duplicate", "Delete"] },
     {
       title: "Contract to sign",
-      actions: ["Resend", "Signing Links", "View setup", "Download", "Audit Logs", "Cancel"],
+      actions: [
+        "Resend",
+        "Signing Links",
+        "View setup",
+        "Download",
+        "Audit Logs",
+        "Duplicate",
+        "Cancel",
+      ],
     },
-    { title: "Completed contract", actions: ["Download", "Audit Logs"] },
-    { title: "Rejected contract", actions: ["Audit Logs"] },
-    { title: "Cancelled contract", actions: ["Audit Logs"] },
+    { title: "Completed contract", actions: ["Download", "Audit Logs", "Duplicate"] },
+    { title: "Rejected contract", actions: ["Audit Logs", "Duplicate"] },
+    { title: "Cancelled contract", actions: ["Audit Logs", "Duplicate"] },
   ]) {
     await row(page, title).getByRole("cell").last().click();
     await expect(page).toHaveURL(/\/esignature\/envelope_/);

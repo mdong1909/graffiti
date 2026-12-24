@@ -2,19 +2,19 @@ import { Link, Section, Text } from "../components";
 
 export type TemplateFooterProps = {
   isDocument?: boolean;
-  reportUrl?: string;
+  /** The email asks someone to sign. */
+  isSigningRequest?: boolean;
 };
 
-export const TemplateFooter = ({ isDocument = true, reportUrl }: TemplateFooterProps) => {
+export const TemplateFooter = ({
+  isDocument = true,
+  isSigningRequest = false,
+}: TemplateFooterProps) => {
   return (
     <Section>
-      {reportUrl && (
+      {isSigningRequest && (
         <Text className="my-4 text-base text-muted-foreground">
-          Did not expect this email?{" "}
-          <Link className="text-primary" href={reportUrl}>
-            Click here to report the sender
-          </Link>
-          . Never sign a document you don't recognize or weren't expecting.
+          Never sign a document you don't recognize or weren't expecting.
         </Text>
       )}
 

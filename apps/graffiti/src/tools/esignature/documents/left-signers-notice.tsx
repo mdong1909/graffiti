@@ -15,7 +15,7 @@ type LeftSignersNoticeProps = {
 };
 
 /**
- * The open documents nobody can finish because a signer left.
+ * The open documents nobody can finish until a signer who left is replaced.
  */
 export const LeftSignersNotice = ({ signatures }: LeftSignersNoticeProps) => {
   if (signatures.length === 0) {
@@ -30,7 +30,7 @@ export const LeftSignersNotice = ({ signatures }: LeftSignersNoticeProps) => {
       icon={UserMinusIcon}
       title="Waiting on someone whose account is switched off"
     >
-      <p>These can never be completed. Cancel each one and send a new document in its place.</p>
+      <p>Open each document and replace the signer, or it can never be completed.</p>
 
       <ul className={classes.list}>
         {signatures.slice(0, MAX_LISTED).map((signature) => (

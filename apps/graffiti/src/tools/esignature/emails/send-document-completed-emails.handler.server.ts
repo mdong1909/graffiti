@@ -190,10 +190,6 @@ export const run = async ({
         };
 
         const downloadLink = `${getAppUrl()}/sign/${recipient.token}/complete`;
-        const reportUrl =
-          recipient.role === RecipientRole.CC
-            ? `${getAppUrl()}/report/${recipient.token}`
-            : undefined;
 
         const template = createElement(DocumentCompletedEmailTemplate, {
           documentName: envelope.title,
@@ -203,7 +199,6 @@ export const run = async ({
             isDirectTemplate && envelope.documentMeta?.message
               ? renderCustomEmailTemplate(envelope.documentMeta.message, customEmailTemplate)
               : undefined,
-          reportUrl,
         });
 
         await sendMail({

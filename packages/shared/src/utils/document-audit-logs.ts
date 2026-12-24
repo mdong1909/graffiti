@@ -270,7 +270,6 @@ export const diffDocumentMetaChanges = (
   const oldMessage = oldData?.message ?? "";
   const oldSubject = oldData?.subject ?? "";
   const oldTimezone = oldData?.timezone ?? "";
-  const oldRedirectUrl = oldData?.redirectUrl ?? "";
   const oldEmailReplyTo = oldData?.emailReplyTo || null;
   const oldEmailSettings = oldData?.emailSettings || null;
 
@@ -278,7 +277,6 @@ export const diffDocumentMetaChanges = (
   const newMessage = newData?.message ?? "";
   const newSubject = newData?.subject ?? "";
   const newTimezone = newData?.timezone ?? "";
-  const newRedirectUrl = newData?.redirectUrl ?? "";
   const newEmailReplyTo = newData?.emailReplyTo || null;
   const newEmailSettings = newData?.emailSettings || null;
 
@@ -311,14 +309,6 @@ export const diffDocumentMetaChanges = (
       type: DOCUMENT_META_DIFF_TYPE.TIMEZONE,
       from: oldTimezone,
       to: newTimezone,
-    });
-  }
-
-  if (oldRedirectUrl !== newRedirectUrl) {
-    diffs.push({
-      type: DOCUMENT_META_DIFF_TYPE.REDIRECT_URL,
-      from: oldRedirectUrl,
-      to: newRedirectUrl,
     });
   }
 
@@ -498,11 +488,6 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
       anonymous: `Document title updated`,
       you: "You updated the document title",
       user: `${user} updated the document title`,
-    }))
-    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_EXTERNAL_ID_UPDATED }, () => ({
-      anonymous: `Document external ID updated`,
-      you: "You updated the document external ID",
-      user: `${user} updated the document external ID`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT }, () => ({
       anonymous: `Document sent`,

@@ -3,7 +3,7 @@ import { envelopeContents, envelopeItems, envelopes } from "@db/schema/index";
 import { seedPendingDocument } from "@db/seed/documents";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import { generateDatabaseId, nanoid } from "@graffiti/shared/id.ts";
+import { generateDatabaseId } from "@graffiti/shared/id.ts";
 import {
   EnvelopeContentType,
   ZEnvelopeContentMetaSchema,
@@ -30,7 +30,6 @@ import {
 import {
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
-  getEnvelopeEditorSettingsTrigger,
   openDocumentEnvelopeEditor,
 } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
@@ -38,23 +37,10 @@ import { getKonvaTransformerNodeCountForPage } from "../fixtures/konva";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 
-const openSettingsDialog = async (root: Page) => {
-  await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
-};
-
-const updateExternalId = async (surface: TEnvelopeEditorSurface, externalId: string) => {
-  await openSettingsDialog(surface.root);
-  await surface.root.locator('input[name="externalId"]').fill(externalId);
-  await surface.root.getByRole("button", { name: "Update" }).click();
-  await expect(surface.root.getByRole("heading", { name: "Document Settings" })).toBeHidden();
-};
-
 /**
  * Set up the editor on the fields step with the contents tab open.
  */
-const openContentsTab = async (surface: TEnvelopeEditorSurface, externalId: string) => {
-  await updateExternalId(surface, externalId);
+const openContentsTab = async (surface: TEnvelopeEditorSurface) => {
   await clickAddMyselfButton(surface.root);
 
   await clickEnvelopeEditorStep(surface.root, "addFields");
@@ -64,11 +50,11 @@ const openContentsTab = async (surface: TEnvelopeEditorSurface, externalId: stri
   await expect(surface.root.getByRole("heading", { name: "Add Content" })).toBeVisible();
 };
 
-const findEnvelopeWithContents = async (surface: TEnvelopeEditorSurface, externalId: string) =>
+const findEnvelopeWithContents = async (surface: TEnvelopeEditorSurface) =>
   assertFound(
     await db.query.envelopes.findFirst({
       where: and(
-        eq(envelopes.externalId, externalId),
+        eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
         eq(envelopes.teamId, surface.teamId),
         eq(envelopes.type, surface.envelopeType),
@@ -99,10 +85,9 @@ const getMeta = (metadata: unknown): Record<string, unknown> => {
 // --- Place and persist one of each content type ---
 
 const runPlaceAllContentTypesFlow = async (surface: TEnvelopeEditorSurface) => {
-  const externalId = `e2e-contents-${nanoid()}`;
   const root = surface.root;
 
-  await openContentsTab(surface, externalId);
+  await openContentsTab(surface);
 
   await placeContentOnPdf(root, "Text", { x: 120, y: 120 });
   await placeContentOnPdf(root, "Line", { x: 320, y: 120 });
@@ -123,15 +108,10 @@ const runPlaceAllContentTypesFlow = async (surface: TEnvelopeEditorSurface) => {
   await selectEditorTab(root, "Contents");
 
   expect(await getContentCountForPage(root)).toBe(5);
-
-  return { externalId };
 };
 
-const assertAllContentTypesPersisted = async (
-  surface: TEnvelopeEditorSurface,
-  externalId: string,
-) => {
-  const envelope = await findEnvelopeWithContents(surface, externalId);
+const assertAllContentTypesPersisted = async (surface: TEnvelopeEditorSurface) => {
+  const envelope = await findEnvelopeWithContents(surface);
 
   expect(envelope.contents).toHaveLength(5);
 
@@ -171,10 +151,9 @@ const SIDEBAR_VALUES = {
 };
 
 const runSidebarSettingsFlow = async (surface: TEnvelopeEditorSurface) => {
-  const externalId = `e2e-contents-sidebar-${nanoid()}`;
   const root = surface.root;
 
-  await openContentsTab(surface, externalId);
+  await openContentsTab(surface);
 
   // Text: the content stays selected after being placed.
   await placeContentOnPdf(root, "Text", { x: 150, y: 150 });
@@ -202,15 +181,10 @@ const runSidebarSettingsFlow = async (surface: TEnvelopeEditorSurface) => {
   await expect(root.getByText("Fill Color")).toBeVisible();
 
   await waitForContentsAutosave(surface);
-
-  return { externalId };
 };
 
-const assertSidebarSettingsPersisted = async (
-  surface: TEnvelopeEditorSurface,
-  externalId: string,
-) => {
-  const envelope = await findEnvelopeWithContents(surface, externalId);
+const assertSidebarSettingsPersisted = async (surface: TEnvelopeEditorSurface) => {
+  const envelope = await findEnvelopeWithContents(surface);
 
   const text = envelope.contents.find((content) => getMeta(content.contentMeta).type === "text");
   const line = envelope.contents.find((content) => getMeta(content.contentMeta).type === "line");
@@ -253,10 +227,9 @@ const setActionBarColor = async (root: Page, title: string, hex: string) => {
 };
 
 const runActionBarStylesFlow = async (surface: TEnvelopeEditorSurface) => {
-  const externalId = `e2e-contents-bar-${nanoid()}`;
   const root = surface.root;
 
-  await openContentsTab(surface, externalId);
+  await openContentsTab(surface);
 
   await placeContentOnPdf(root, "Text", { x: 150, y: 150 });
   await expect(getContentActionButton(root, "Text color")).toBeVisible();
@@ -288,15 +261,10 @@ const runActionBarStylesFlow = async (surface: TEnvelopeEditorSurface) => {
   await expect(getContentActionButton(root, "Duplicate")).toBeVisible();
 
   await waitForContentsAutosave(surface);
-
-  return { externalId };
 };
 
-const assertActionBarStylesPersisted = async (
-  surface: TEnvelopeEditorSurface,
-  externalId: string,
-) => {
-  const envelope = await findEnvelopeWithContents(surface, externalId);
+const assertActionBarStylesPersisted = async (surface: TEnvelopeEditorSurface) => {
+  const envelope = await findEnvelopeWithContents(surface);
 
   const text = envelope.contents.find((content) => getMeta(content.contentMeta).type === "text");
   const shape = envelope.contents.find((content) => getMeta(content.contentMeta).type === "shape");
@@ -315,10 +283,9 @@ const assertActionBarStylesPersisted = async (
 // --- Duplicate and remove via the action bar ---
 
 const runDuplicateAndRemoveFlow = async (surface: TEnvelopeEditorSurface) => {
-  const externalId = `e2e-contents-actions-${nanoid()}`;
   const root = surface.root;
 
-  await openContentsTab(surface, externalId);
+  await openContentsTab(surface);
 
   await placeContentOnPdf(root, "Rectangle", { x: 150, y: 150 });
   expect(await getContentCountForPage(root)).toBe(1);
@@ -338,7 +305,7 @@ const runDuplicateAndRemoveFlow = async (surface: TEnvelopeEditorSurface) => {
 
   await waitForContentsAutosave(surface);
 
-  const afterDuplicate = await findEnvelopeWithContents(surface, externalId);
+  const afterDuplicate = await findEnvelopeWithContents(surface);
 
   expect(afterDuplicate.contents).toHaveLength(2);
 
@@ -371,12 +338,10 @@ const runDuplicateAndRemoveFlow = async (surface: TEnvelopeEditorSurface) => {
   expect(await getContentCountForPage(root)).toBe(0);
 
   await waitForContentsAutosave(surface);
-
-  return { externalId };
 };
 
-const assertContentsRemoved = async (surface: TEnvelopeEditorSurface, externalId: string) => {
-  const envelope = await findEnvelopeWithContents(surface, externalId);
+const assertContentsRemoved = async (surface: TEnvelopeEditorSurface) => {
+  const envelope = await findEnvelopeWithContents(surface);
 
   expect(envelope.contents).toHaveLength(0);
 };
@@ -384,10 +349,8 @@ const assertContentsRemoved = async (surface: TEnvelopeEditorSurface, externalId
 // --- Fields auto hide on the contents tab ---
 
 const runFieldsAutoHideFlow = async (surface: TEnvelopeEditorSurface) => {
-  const externalId = `e2e-contents-hide-${nanoid()}`;
   const root = surface.root;
 
-  await updateExternalId(surface, externalId);
   await clickAddMyselfButton(root);
 
   await clickEnvelopeEditorStep(root, "addFields");
@@ -476,10 +439,9 @@ const runFieldsAutoHideFlow = async (surface: TEnvelopeEditorSurface) => {
 // --- Resize is pinned to the page ---
 
 const runResizePinnedToPageFlow = async (surface: TEnvelopeEditorSurface) => {
-  const externalId = `e2e-contents-resize-${nanoid()}`;
   const root = surface.root;
 
-  await openContentsTab(surface, externalId);
+  await openContentsTab(surface);
 
   await placeContentOnPdf(root, "Rectangle", { x: 200, y: 200 });
 
@@ -509,12 +471,10 @@ const runResizePinnedToPageFlow = async (surface: TEnvelopeEditorSurface) => {
   });
 
   await waitForContentsAutosave(surface);
-
-  return { externalId };
 };
 
-const assertResizePinnedToPage = async (surface: TEnvelopeEditorSurface, externalId: string) => {
-  const envelope = await findEnvelopeWithContents(surface, externalId);
+const assertResizePinnedToPage = async (surface: TEnvelopeEditorSurface) => {
+  const envelope = await findEnvelopeWithContents(surface);
 
   expect(envelope.contents).toHaveLength(1);
 
@@ -529,10 +489,9 @@ const assertResizePinnedToPage = async (surface: TEnvelopeEditorSurface, externa
 // --- Rotated resize is pinned to the page ---
 
 const runRotatedResizePinnedToPageFlow = async (surface: TEnvelopeEditorSurface) => {
-  const externalId = `e2e-contents-rotated-resize-${nanoid()}`;
   const root = surface.root;
 
-  await openContentsTab(surface, externalId);
+  await openContentsTab(surface);
 
   // Near the bottom right so the rotated box has little room to grow into.
   await placeContentOnPdf(root, "Rectangle", { x: 400, y: 500 });
@@ -572,15 +531,10 @@ const runRotatedResizePinnedToPageFlow = async (surface: TEnvelopeEditorSurface)
   });
 
   await waitForContentsAutosave(surface);
-
-  return { externalId };
 };
 
-const assertRotatedResizePinnedToPage = async (
-  surface: TEnvelopeEditorSurface,
-  externalId: string,
-) => {
-  const envelope = await findEnvelopeWithContents(surface, externalId);
+const assertRotatedResizePinnedToPage = async (surface: TEnvelopeEditorSurface) => {
+  const envelope = await findEnvelopeWithContents(surface);
 
   expect(envelope.contents).toHaveLength(1);
 
@@ -635,10 +589,9 @@ const assertRotatedResizePinnedToPage = async (
 // --- Selecting brings to front ---
 
 const runSelectBringsToFrontFlow = async (surface: TEnvelopeEditorSurface) => {
-  const externalId = `e2e-contents-zindex-${nanoid()}`;
   const root = surface.root;
 
-  await openContentsTab(surface, externalId);
+  await openContentsTab(surface);
 
   // Two overlapping rectangles. The second is created on top.
   await placeContentOnPdf(root, "Rectangle", { x: 200, y: 200 });
@@ -666,8 +619,6 @@ const runSelectBringsToFrontFlow = async (surface: TEnvelopeEditorSurface) => {
   );
 
   await waitForContentsAutosave(surface);
-
-  return { externalId };
 };
 
 /**
@@ -676,11 +627,8 @@ const runSelectBringsToFrontFlow = async (surface: TEnvelopeEditorSurface) => {
 const getContentGroupOrder = async (root: Page) =>
   (await getContentGroupsForPage(root)).map((group) => group.id);
 
-const assertSelectedContentPersistedOnTop = async (
-  surface: TEnvelopeEditorSurface,
-  externalId: string,
-) => {
-  const envelope = await findEnvelopeWithContents(surface, externalId);
+const assertSelectedContentPersistedOnTop = async (surface: TEnvelopeEditorSurface) => {
+  const envelope = await findEnvelopeWithContents(surface);
 
   expect(envelope.contents).toHaveLength(2);
 
@@ -698,30 +646,30 @@ const assertSelectedContentPersistedOnTop = async (
 test.describe("document editor", () => {
   test("place and persist one of each content type", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
-    const { externalId } = await runPlaceAllContentTypesFlow(surface);
+    await runPlaceAllContentTypesFlow(surface);
 
-    await assertAllContentTypesPersisted(surface, externalId);
+    await assertAllContentTypesPersisted(surface);
   });
 
   test("edit content settings via the sidebar", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
-    const { externalId } = await runSidebarSettingsFlow(surface);
+    await runSidebarSettingsFlow(surface);
 
-    await assertSidebarSettingsPersisted(surface, externalId);
+    await assertSidebarSettingsPersisted(surface);
   });
 
   test("edit content styles via the canvas action bar", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
-    const { externalId } = await runActionBarStylesFlow(surface);
+    await runActionBarStylesFlow(surface);
 
-    await assertActionBarStylesPersisted(surface, externalId);
+    await assertActionBarStylesPersisted(surface);
   });
 
   test("duplicate and remove contents via the canvas action bar", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
-    const { externalId } = await runDuplicateAndRemoveFlow(surface);
+    await runDuplicateAndRemoveFlow(surface);
 
-    await assertContentsRemoved(surface, externalId);
+    await assertContentsRemoved(surface);
   });
 
   test("fields are hidden while the contents tab is active", async ({ page }) => {
@@ -732,23 +680,23 @@ test.describe("document editor", () => {
 
   test("resizing a content is pinned to the page bounds", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
-    const { externalId } = await runResizePinnedToPageFlow(surface);
+    await runResizePinnedToPageFlow(surface);
 
-    await assertResizePinnedToPage(surface, externalId);
+    await assertResizePinnedToPage(surface);
   });
 
   test("resizing a rotated content is pinned to the page bounds", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
-    const { externalId } = await runRotatedResizePinnedToPageFlow(surface);
+    await runRotatedResizePinnedToPageFlow(surface);
 
-    await assertRotatedResizePinnedToPage(surface, externalId);
+    await assertRotatedResizePinnedToPage(surface);
   });
 
   test("selecting a content brings it to the front", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
-    const { externalId } = await runSelectBringsToFrontFlow(surface);
+    await runSelectBringsToFrontFlow(surface);
 
-    await assertSelectedContentPersistedOnTop(surface, externalId);
+    await assertSelectedContentPersistedOnTop(surface);
   });
 
   /**
