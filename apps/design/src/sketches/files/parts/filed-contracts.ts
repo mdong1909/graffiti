@@ -1,11 +1,5 @@
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 
-/** An area or vendor the app thinks is new, waiting for an agent's yes. */
-type Suggestion = {
-  field: "area" | "vendor";
-  name: string;
-};
-
 export type FiledContract = {
   id: string;
   name: string;
@@ -19,9 +13,6 @@ export type FiledContract = {
   /** Who checked the dates, or null while they are only what the app read. */
   confirmedBy: string | null;
   endedBy: string | null;
-  /** Why someone should look at it, and which part an answer has to settle. */
-  toCheck: { about: "dates" | "vendor" | "area"; reason: string } | null;
-  suggestion?: Suggestion;
   /** What its PDFs are called, in order. */
   files: ReadonlyArray<string>;
 };
@@ -78,7 +69,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     endsOn: "2027-12-31",
     confirmedBy: null,
     endedBy: null,
-    toCheck: null,
     files: ["Contract", "Price schedule"],
   },
   {
@@ -92,8 +82,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     endsOn: "2027-12-14",
     confirmedBy: null,
     endedBy: null,
-    toCheck: { about: "area", reason: "No area fits it well" },
-    suggestion: { field: "area", name: "Pool and gym" },
     files: ["Contract"],
   },
   {
@@ -107,7 +95,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     endsOn: "",
     confirmedBy: null,
     endedBy: null,
-    toCheck: { about: "dates", reason: "No end date was found" },
     files: ["Contract"],
   },
   {
@@ -121,7 +108,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     endsOn: "2027-02-26",
     confirmedBy: AGENT,
     endedBy: null,
-    toCheck: { about: "vendor", reason: "Two companies signed it, so the vendor isn’t clear" },
     files: ["Contract", "Scope of works", "Warranty"],
   },
   {
@@ -135,7 +121,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     endsOn: "2027-01-09",
     confirmedBy: AGENT,
     endedBy: null,
-    toCheck: null,
     files: ["Contract"],
   },
   {
@@ -149,7 +134,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     endsOn: "2027-03-31",
     confirmedBy: AGENT,
     endedBy: null,
-    toCheck: null,
     files: ["Contract"],
   },
   {
@@ -163,7 +147,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     endsOn: "2027-05-31",
     confirmedBy: AGENT,
     endedBy: null,
-    toCheck: null,
     files: ["Contract"],
   },
   {
@@ -177,7 +160,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     endsOn: "",
     confirmedBy: AGENT,
     endedBy: null,
-    toCheck: null,
     files: ["Contract"],
   },
   {
@@ -191,7 +173,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     endsOn: "2026-10-31",
     confirmedBy: AGENT,
     endedBy: null,
-    toCheck: null,
     files: ["Contract"],
   },
   {
@@ -205,7 +186,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     endsOn: "2026-12-31",
     confirmedBy: AGENT,
     endedBy: AGENT,
-    toCheck: null,
     files: ["Contract"],
   },
 ];

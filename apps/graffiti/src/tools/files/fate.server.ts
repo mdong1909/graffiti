@@ -1,6 +1,8 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
+import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
 import { findAreaNames, findFiles } from "./find-files.server";
 import type { FileDetailsRecord } from "./find-files.server";
@@ -22,6 +24,10 @@ export const fileDataView = dataView<FileDetailsRecord>("File")({
   datesConfirmedBy: true,
   endedOn: true,
   endedBy: true,
+  deletedOn: true,
+  deletedBy: true,
+  goneOn: true,
+  canDelete: true,
   pdfId: true,
   envelopeId: true,
   envelopeStatus: true,
@@ -44,20 +50,28 @@ export const filesPageDataView = dataView<FilesPageRecord>("FilesPage")({
 
 export type FilesPage = Entity<typeof filesPageDataView, "FilesPage", { files: Array<FileRecord> }>;
 
-export const findFileRecords = async (teamId: number, ids?: ReadonlyArray<string>) =>
-  await findFiles({
-    teamId,
+/** The viewer's files, with the ones in the trash that they may put back. */
+export const findFileRecords = async (ctx: FateContext, ids?: ReadonlyArray<string>) => {
+  const membership = await ctx.getMembership();
+
+  if (!ctx.viewer || !membership) {
+    return [];
+  }
+
+  return await findFiles({
+    teamId: membership.teamId,
+    viewer: {
+      id: ctx.viewer.id,
+      canManage: hasPermission(membership.role, "files.manage"),
+    },
     ids,
     now: new Date(),
   });
+};
 
 export const fileType = fateType<FileDetailsRecord>({
   view: fileDataView,
-  byIds: async ({ ctx, ids }) => {
-    const membership = await ctx.getMembership();
-
-    return membership ? await findFileRecords(membership.teamId, ids) : [];
-  },
+  byIds: async ({ ctx, ids }) => await findFileRecords(ctx, ids),
 });
 
 /** Every file of the viewer's team at once: an estate has few enough so far to search and sort in the browser. */
@@ -75,7 +89,7 @@ export const filesPageType = fateType<FilesPageRecord>({
     return [
       {
         id: String(teamId),
-        files: await findFileRecords(teamId),
+        files: await findFileRecords(ctx),
         areas: await findAreaNames(teamId),
       },
     ];

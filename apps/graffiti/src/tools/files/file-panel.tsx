@@ -23,6 +23,7 @@ type FilePanelProps = {
   isBehindDialog: boolean;
   onEdit: () => void;
   onEnd: () => void;
+  onDelete: () => void;
   /** Leave one out at the end of the list. */
   onPrevious?: () => void;
   onNext?: () => void;
@@ -35,6 +36,7 @@ export const FilePanel = ({
   isBehindDialog,
   onEdit,
   onEnd,
+  onDelete,
   onPrevious,
   onNext,
   onClose,
@@ -131,7 +133,7 @@ export const FilePanel = ({
             <PdfReader key={file.pdfId} pdfId={file.pdfId} />
           ) : (
             <div className={classes.details}>
-              <FileDetails file={file} onEdit={onEdit} onEnd={onEnd} />
+              <FileDetails file={file} onEdit={onEdit} onEnd={onEnd} onDelete={onDelete} />
             </div>
           )}
         </Drawer.Body>

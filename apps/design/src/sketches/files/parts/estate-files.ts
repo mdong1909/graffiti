@@ -34,6 +34,8 @@ export type EstateFile = FiledContract & {
   addedOn: string;
   addedBy: string;
   signing: Signing | null;
+  /** The day it went to the trash, or empty. */
+  deletedOn: string;
 };
 
 export type MainAction = "request" | "continue" | "sign" | "resend";
@@ -168,11 +170,11 @@ export const makeUpload = (id: string, name: string, sample = "scan"): EstateFil
   endsOn: "",
   confirmedBy: null,
   endedBy: null,
-  toCheck: null,
   files: ["PDF"],
   addedOn: TODAY,
   addedBy: "You",
   signing: null,
+  deletedOn: "",
 });
 
 const SIGNED_FILES = FILED_CONTRACTS.map((contract): EstateFile => ({
@@ -181,6 +183,7 @@ const SIGNED_FILES = FILED_CONTRACTS.map((contract): EstateFile => ({
   files: ["PDF"],
   addedOn: contract.signedOn,
   addedBy: AGENT,
+  deletedOn: "",
   signing: {
     status: "signed",
     signers: [

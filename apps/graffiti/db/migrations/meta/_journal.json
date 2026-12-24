@@ -162,6 +162,13 @@
       "when": 1798044382721,
       "tag": "20261223164622_remove_folders",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798045695965,
+      "tag": "20261223170815_files_trash",
+      "breakpoints": true
     }
   ]
 }

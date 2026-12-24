@@ -85,6 +85,12 @@ export const files = pgTable(
       onDelete: "restrict",
       onUpdate: "cascade",
     }),
+    // When it went to the trash, which a daily job empties. Null for a file that isn't there.
+    deletedAt: timestamp({ precision: 3, mode: "date" }),
+    deletedById: integer().references(() => users.id, {
+      onDelete: "restrict",
+      onUpdate: "cascade",
+    }),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
     updatedAt: timestamp({ precision: 3, mode: "date" })
       .notNull()
@@ -95,12 +101,15 @@ export const files = pgTable(
     index("File_teamId_createdAt_idx").on(t.teamId, t.createdAt),
     index("File_vendorId_idx").on(t.vendorId),
     index("File_areaId_idx").on(t.areaId),
+    index("File_deletedAt_idx").on(t.deletedAt),
     check("File_dates_check", sql`${t.endsOn} >= ${t.startsOn}`),
     check(
       "File_datesConfirmed_check",
       sql`(${t.datesConfirmedAt} IS NULL) = (${t.datesConfirmedById} IS NULL)`,
     ),
     check("File_ended_check", sql`(${t.endedAt} IS NULL) = (${t.endedById} IS NULL)`),
+    check("File_deleted_check", sql`(${t.deletedAt} IS NULL) = (${t.deletedById} IS NULL)`),
+    check("File_signedStays_check", sql`${t.deletedAt} IS NULL OR ${t.signedAt} IS NULL`),
   ],
 );
 

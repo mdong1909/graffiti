@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
 import {
+  documentDatas,
   envelopeItems,
   envelopes,
   files,
@@ -86,6 +87,15 @@ const findItems = async (fileId: string) =>
   await db.query.envelopeItems.findMany({
     where: eq(envelopeItems.fileId, fileId),
   });
+
+/** Where signing's own copy of the PDF is stored. */
+const findCopy = async (documentDataId: string) =>
+  assertFound(
+    await db.query.documentDatas.findFirst({
+      where: eq(documentDatas.id, documentDataId),
+    }),
+    "working copy",
+  ).data;
 
 const findVersions = async (fileId: string) =>
   await db.query.fileVersions.findMany({
@@ -177,11 +187,17 @@ describe("a draft request's file", () => {
   it("stays when the draft is thrown away, and can be asked for again", async () => {
     const seeded = await seedUpload();
     const { owner, teamId, fileId } = seeded;
-    const { envelopeId } = await requestItem(seeded);
+    const { envelopeId, documentDataId } = await requestItem(seeded);
+    const copy = await findCopy(documentDataId);
+
+    expect(stored.has(copy)).toBe(true);
 
     await deleteDraftDocument(envelopeId);
 
-    expect(await findVersions(fileId)).toHaveLength(1);
+    expect(stored.has(copy)).toBe(false);
+    expect((await findVersions(fileId)).map(({ storageKey }) => stored.get(storageKey))).toEqual([
+      seeded.upload,
+    ]);
     expect(await request(owner.id, teamId, fileId)).toMatchObject({ ok: true });
   });
 
@@ -189,6 +205,7 @@ describe("a draft request's file", () => {
     const seeded = await seedUpload();
     const item = await requestItem(seeded);
     const replacement = await createPdf();
+    const copy = await findCopy(item.documentDataId);
 
     await UNSAFE_replaceEnvelopeItemPdf({
       envelope: {
@@ -208,6 +225,7 @@ describe("a draft request's file", () => {
 
     const versions = await findVersions(seeded.fileId);
 
+    expect(stored.has(copy)).toBe(false);
     expect(versions.map(({ kind }) => kind)).toEqual(["UPLOADED", "UPLOADED"]);
     expect(versions.map(({ storageKey }) => stored.get(storageKey))).toEqual([
       seeded.upload,

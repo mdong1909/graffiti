@@ -89,7 +89,7 @@ const confirmedDates = (userId: number, dates: ConfirmFileDatesInput["dates"]) =
 });
 
 const isTeamDocument = (teamId: number, id: string) =>
-  and(eq(files.id, id), eq(files.teamId, teamId));
+  and(eq(files.id, id), eq(files.teamId, teamId), isNull(files.deletedAt));
 
 const findAreaId = async (tx: Tx, teamId: number, name: string) => {
   const [area] = await tx

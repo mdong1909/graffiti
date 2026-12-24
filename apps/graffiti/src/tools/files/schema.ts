@@ -30,7 +30,7 @@ export const ZConfirmFileDatesSchema = z.object({
   dates: ZContractDatesSchema,
 });
 
-export const ZEndFileSchema = z.object({
+export const ZFileIdSchema = z.object({
   id: z.string(),
 });
 

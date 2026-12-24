@@ -15,6 +15,7 @@ import { putPdfFileServerSide } from "../../../server/upload/put-file";
 import { deleteUnusedObjects, storeUpload } from "../../files/add-file.server";
 import { createEnvelope } from "./create-envelope.server";
 import { canSendInTeam } from "./team-membership.server";
+import { discardWorkingCopies } from "./working-copies.server";
 
 type CreateEnvelopeFromUploadOptions = {
   /**
@@ -154,6 +155,7 @@ export const createEnvelopeFromUpload = async ({
     requestMetadata: apiRequestMetadata,
   }).catch(async (error: unknown) => {
     await deleteUnusedObjects(envelopeItems.map(({ file }) => file.storageKey));
+    await discardWorkingCopies(envelopeItems.map(({ documentDataId }) => documentDataId));
 
     throw error;
   });

@@ -11,6 +11,7 @@ import { putPdfFileServerSide } from "../../../server/upload/put-file";
 import { readUpload } from "../../files/read-file-pdf.server";
 import { createEnvelope } from "./create-envelope.server";
 import { canSendInTeam } from "./team-membership.server";
+import { discardWorkingCopies } from "./working-copies.server";
 
 type RequestSignaturesOptions = {
   userId: number;
@@ -68,5 +69,9 @@ export const requestSignatures = async ({
       ],
     },
     requestMetadata,
+  }).catch(async (error: unknown) => {
+    await discardWorkingCopies([documentData.id]);
+
+    throw error;
   });
 };

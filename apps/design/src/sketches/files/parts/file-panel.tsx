@@ -8,10 +8,10 @@ import type { ReactNode } from "react";
 
 import { getMainAction, isWaitingForYou } from "./estate-files";
 import type { EstateFile, MainAction } from "./estate-files";
-import { hasUncheckedDates } from "./file-details";
+import { isUnchecked } from "./file-details";
 import { PdfReader } from "./pdf-reader";
 
-import classes from "./contract-panel.module.css";
+import classes from "./panel.module.css";
 
 type Tab = "pdf" | "signing" | "details";
 
@@ -107,7 +107,7 @@ export const FilePanel = ({
                 },
                 {
                   value: "details",
-                  label: <TabLabel isMarked={hasUncheckedDates(file)}>Details</TabLabel>,
+                  label: <TabLabel isMarked={isUnchecked(file)}>Details</TabLabel>,
                 },
               ]}
               value={tab}

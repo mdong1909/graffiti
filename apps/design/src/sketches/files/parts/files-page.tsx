@@ -40,7 +40,8 @@ import { FILE_COLUMNS, getFileSortBy, PHONE_FILE_COLUMNS } from "./file-columns"
 import { FileDetails } from "./file-details";
 import { FilePanel } from "./file-panel";
 import { FileSigning } from "./file-signing";
-import { AREAS, FILED_CONTRACTS } from "./filed-contracts";
+import { AREAS, FILED_CONTRACTS, TODAY } from "./filed-contracts";
+import { DeleteFileDialog, TrashButton, TrashDialog } from "./trash";
 import { usePdfText } from "./use-pdf-text";
 
 type FilesPageParts = {
@@ -63,12 +64,16 @@ export const FilesPage = ({ renderLead, isShown = () => true }: FilesPageProps) 
   const isPhone = usePhone() === true;
   const pdfText = usePdfText(SAMPLES);
 
-  const [files, setFiles] = useState(ESTATE_FILES);
+  const [all, setAll] = useState(ESTATE_FILES);
+  const files = all.filter(({ deletedOn }) => deletedOn === "");
+  const trashed = all.filter(({ deletedOn }) => deletedOn !== "");
+
   const [words, setWords] = useState("");
   const [sort, setSort] = useState<TableSort>({ key: "addedOn", isDescending: true });
   const [selectedIds, setSelectedIds] = useState<ReadonlyArray<string>>([]);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [dialog, setDialog] = useState<"edit" | "end" | null>(null);
+  const [dialog, setDialog] = useState<"edit" | "end" | "delete" | null>(null);
+  const [isTrashOpen, setIsTrashOpen] = useState(false);
 
   const found = sortRows(
     files.filter(
@@ -84,7 +89,7 @@ export const FilesPage = ({ renderLead, isShown = () => true }: FilesPageProps) 
     .every((file) => getMainAction(file) === "request");
 
   const onChange = (id: string, changes: Partial<EstateFile>) =>
-    setFiles((all) => all.map((each) => (each.id === id ? { ...each, ...changes } : each)));
+    setAll((every) => every.map((each) => (each.id === id ? { ...each, ...changes } : each)));
 
   const onRequest = (ids: ReadonlyArray<string>) => {
     for (const id of ids) {
@@ -119,23 +124,32 @@ export const FilesPage = ({ renderLead, isShown = () => true }: FilesPageProps) 
   };
 
   const onUpload = (picked: ReadonlyArray<File>) =>
-    setFiles((all) => [
+    setAll((every) => [
       ...picked.map(({ name }) => makeUpload(crypto.randomUUID(), name.replace(/\.pdf$/i, ""))),
-      ...all,
+      ...every,
     ]);
+
+  // A file just deleted is still the one that was open, and would come back over the trash once it's restored.
+  const onOpenTrash = () => {
+    setOpenId(null);
+    setIsTrashOpen(true);
+  };
 
   return (
     <Box p={{ base: "md", sm: "xl" }}>
       <Stack gap="lg">
         <Group justify="space-between">
           <Title order={1}>Files</Title>
-          <FileButton multiple accept="application/pdf" onChange={onUpload}>
-            {(props) => (
-              <Button {...props} leftSection={<UploadSimpleIcon size={16} />}>
-                Upload
-              </Button>
-            )}
-          </FileButton>
+          <Group gap="sm">
+            {trashed.length > 0 && <TrashButton onClick={onOpenTrash} />}
+            <FileButton multiple accept="application/pdf" onChange={onUpload}>
+              {(props) => (
+                <Button {...props} leftSection={<UploadSimpleIcon size={16} />}>
+                  Upload
+                </Button>
+              )}
+            </FileButton>
+          </Group>
         </Group>
 
         <TextInput
@@ -217,6 +231,7 @@ export const FilesPage = ({ renderLead, isShown = () => true }: FilesPageProps) 
               file={open}
               onEdit={() => setDialog("edit")}
               onEnd={() => setDialog("end")}
+              onDelete={() => setDialog("delete")}
               onConfirm={() => onChange(open.id, { confirmedBy: "You" })}
             />
           }
@@ -227,7 +242,6 @@ export const FilesPage = ({ renderLead, isShown = () => true }: FilesPageProps) 
 
       {open && dialog === "edit" && (
         <EditContractDialog
-          title="Edit file"
           contract={open}
           areas={AREAS}
           vendors={[...new Set(files.flatMap(({ vendor }) => vendor ?? []))].toSorted()}
@@ -252,6 +266,25 @@ export const FilesPage = ({ renderLead, isShown = () => true }: FilesPageProps) 
         >
           {open.name} moves to Ended from today. Its file stays here.
         </ConfirmModal>
+      )}
+
+      {open && dialog === "delete" && (
+        <DeleteFileDialog
+          file={open}
+          onDelete={() => {
+            onChange(open.id, { deletedOn: TODAY, signing: null });
+            setSelectedIds((ids) => ids.filter((id) => id !== open.id));
+          }}
+          onClose={() => setDialog(null)}
+        />
+      )}
+
+      {isTrashOpen && (
+        <TrashDialog
+          files={trashed}
+          onRestore={(id) => onChange(id, { deletedOn: "" })}
+          onClose={() => setIsTrashOpen(false)}
+        />
       )}
     </Box>
   );

@@ -1,12 +1,13 @@
 import { Badge } from "@graffiti/ui/Badge";
 import type { TableColumn } from "@graffiti/ui/tables/DataTable";
+import { NoValue } from "@graffiti/ui/tables/NoValue";
 import { Text } from "@mantine/core";
 
 import { getFileStatus } from "./estate-files";
 import type { EstateFile } from "./estate-files";
 import { formatDay } from "./filed-contracts";
 
-import classes from "./contract-columns.module.css";
+import classes from "./file-columns.module.css";
 
 const NAME: TableColumn<EstateFile> = {
   key: "name",
@@ -55,14 +56,14 @@ const VENDOR: TableColumn<EstateFile> = {
   key: "vendor",
   label: "Vendor",
   isSortable: true,
-  render: ({ vendor }) => vendor,
+  render: ({ signedOn, vendor }) => vendor ?? (signedOn !== "" && <NoValue>Not known</NoValue>),
 };
 
 const AREA: TableColumn<EstateFile> = {
   key: "area",
   label: "Area of work",
   isSortable: true,
-  render: ({ area }) => area,
+  render: ({ signedOn, area }) => area || (signedOn !== "" && <NoValue>Not known</NoValue>),
 };
 
 const ADDED: TableColumn<EstateFile> = {
@@ -76,7 +77,22 @@ const ENDS: TableColumn<EstateFile> = {
   key: "endsOn",
   label: "Ends",
   isSortable: true,
-  render: ({ endsOn }) => endsOn !== "" && formatDay(endsOn),
+  render: ({ signedOn, startsOn, endsOn, confirmedBy }) => {
+    if (signedOn === "" && startsOn === "" && endsOn === "") {
+      return null;
+    }
+
+    return (
+      <>
+        {endsOn === "" ? <NoValue>No end date</NoValue> : formatDay(endsOn)}
+        {confirmedBy === null && (
+          <Text size="xs" c="var(--mantine-color-yellow-text)">
+            Not confirmed
+          </Text>
+        )}
+      </>
+    );
+  },
 };
 
 export const FILE_COLUMNS = [NAME, STATUS, VENDOR, AREA, ADDED, ENDS];

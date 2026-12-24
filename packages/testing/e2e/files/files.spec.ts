@@ -273,3 +273,49 @@ test("[FILES]: sealing a contract signs its file, and sealing it again shows the
   await seal();
   await expect.poll(findKinds, { timeout: 30_000 }).toEqual(["UPLOADED", "SIGNED", "SIGNED"]);
 });
+
+test("[FILES]: a deleted file goes to the trash, and comes back when it's restored", async ({
+  page,
+}) => {
+  const { team } = await seedUser();
+  const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+
+  await seedFile({ teamId: team.id, name: "Old minutes", signedAt: null });
+  await seedFile({ teamId: team.id, name: "Lift contract" });
+  await openFiles(page, agent.email);
+
+  await rowOf(page, "Lift contract").click();
+
+  const signed = page.getByRole("dialog", { name: "Lift contract" });
+
+  await signed.locator("label").filter({ hasText: "Details" }).click();
+  await expect(signed.getByRole("button", { name: "Edit" })).toBeVisible();
+  await expect(signed.getByRole("button", { name: "Delete" })).toHaveCount(0);
+
+  await rowOf(page, "Old minutes").getByRole("button").click();
+  await page
+    .getByRole("dialog", { name: "Old minutes" })
+    .getByRole("button", { name: "Delete" })
+    .click();
+  await page
+    .getByRole("dialog", { name: "Delete this file?" })
+    .getByRole("button", { name: "Delete" })
+    .click();
+
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(rowOf(page, "Old minutes")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Trash" }).click();
+
+  const trash = page.getByRole("dialog", { name: "Trash" });
+
+  await expect(trash.getByText(`Deleted by ${agent.name}`)).toBeVisible();
+  await trash.getByRole("button", { name: "Restore Old minutes" }).click();
+  await expect(trash.getByText("The trash is empty")).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Old minutes" })).toHaveCount(0);
+  await trash.getByRole("button", { name: "Close" }).click();
+  await expect(rowOf(page, "Old minutes")).toBeVisible();
+
+  await page.reload();
+  await expect(rowOf(page, "Old minutes")).toBeVisible();
+});

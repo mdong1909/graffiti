@@ -9,42 +9,38 @@ import {
   CaretRightIcon,
 } from "@phosphor-icons/react";
 import { useState } from "react";
+import type { ReactNode } from "react";
 
-import { ContractDetails } from "./contract-details";
-import type { FiledContract } from "./filed-contracts";
+import type { EstateFile } from "./estate-files";
+import { isUnchecked } from "./file-details";
 import { PdfReader } from "./pdf-reader";
 
-import classes from "./contract-panel.module.css";
+import classes from "./panel.module.css";
 
-type ContractPanelProps = {
-  contract: FiledContract;
+type ReadingPanelProps = {
+  file: EstateFile;
   /** One of its dialogs is open, so a click or Esc there isn't meant for the panel. */
   isBehindDialog: boolean;
-  onEdit: () => void;
-  onEnd: () => void;
-  onChange: (changes: Partial<FiledContract>) => void;
+  details: ReactNode;
   /** Leave one out at the end of the list. */
   onPrevious?: () => void;
   onNext?: () => void;
   onClose: () => void;
 };
 
-/** A contract's PDF beside the table, or over the whole window. A click outside closes it, except on another row. */
-export const ContractPanel = ({
-  contract,
+/** A file's PDF beside the table, or over the whole window. A click outside closes it, except on another row. */
+export const ReadingPanel = ({
+  file,
   isBehindDialog,
-  onEdit,
-  onEnd,
-  onChange,
+  details,
   onPrevious,
   onNext,
   onClose,
-}: ContractPanelProps) => {
+}: ReadingPanelProps) => {
   const isPhone = usePhone() === true;
   const [tab, setTab] = useState<"pdf" | "details">("pdf");
   const [isExpanded, setIsExpanded] = useState(false);
   const fillsWindow = isPhone || isExpanded;
-  const isUnchecked = contract.toCheck !== null || contract.confirmedBy === null;
 
   const panel = useClickOutside<HTMLDivElement>(
     ({ target }) => {
@@ -75,15 +71,15 @@ export const ContractPanel = ({
     >
       <Drawer.Content
         ref={panel}
-        aria-label={contract.name}
+        aria-label={file.name}
         className={classes.panel}
         data-fills-window={fillsWindow || undefined}
       >
         <Drawer.Header>
           <Stack gap={0} miw={0}>
-            <Drawer.Title fw={600}>{contract.name}</Drawer.Title>
+            <Drawer.Title fw={600}>{file.name}</Drawer.Title>
             <Text size="sm" c="dimmed" truncate>
-              {contract.vendor ?? "Vendor not known"}
+              {file.vendor ?? `Added by ${file.addedBy}`}
             </Text>
           </Stack>
           <Group gap={2} wrap="nowrap" ml="auto">
@@ -114,13 +110,13 @@ export const ContractPanel = ({
             mb="sm"
             aria-label="What to show"
             data={[
-              { value: "pdf", label: contract.files.length === 1 ? "PDF" : "PDFs" },
+              { value: "pdf", label: "PDF" },
               {
                 value: "details",
                 label: (
                   <Group gap={6} wrap="nowrap" justify="center">
                     Details
-                    <CountBadge count={isUnchecked ? 1 : 0} tone="warning" />
+                    <CountBadge count={isUnchecked(file) ? 1 : 0} tone="warning" />
                   </Group>
                 ),
               },
@@ -129,16 +125,12 @@ export const ContractPanel = ({
             onChange={setTab}
           />
           {tab === "pdf" ? (
-            <PdfReader key={contract.id} contract={contract} />
+            <PdfReader
+              key={file.id}
+              contract={{ id: file.sample, name: file.name, files: file.files }}
+            />
           ) : (
-            <div className={classes.details}>
-              <ContractDetails
-                contract={contract}
-                onEdit={onEdit}
-                onEnd={onEnd}
-                onChange={onChange}
-              />
-            </div>
+            <div className={classes.details}>{details}</div>
           )}
         </Drawer.Body>
       </Drawer.Content>
@@ -146,7 +138,7 @@ export const ContractPanel = ({
   );
 };
 
-const Stepper = ({ onPrevious, onNext }: Pick<ContractPanelProps, "onPrevious" | "onNext">) => {
+const Stepper = ({ onPrevious, onNext }: Pick<ReadingPanelProps, "onPrevious" | "onNext">) => {
   useHotkeys([
     ["ArrowLeft", () => onPrevious?.()],
     ["ArrowRight", () => onNext?.()],
@@ -158,7 +150,7 @@ const Stepper = ({ onPrevious, onNext }: Pick<ContractPanelProps, "onPrevious" |
         <ActionIcon
           variant="subtle"
           color="gray"
-          aria-label="Previous contract"
+          aria-label="Previous file"
           disabled={!onPrevious}
           onClick={onPrevious}
         >
@@ -169,7 +161,7 @@ const Stepper = ({ onPrevious, onNext }: Pick<ContractPanelProps, "onPrevious" |
         <ActionIcon
           variant="subtle"
           color="gray"
-          aria-label="Next contract"
+          aria-label="Next file"
           disabled={!onNext}
           onClick={onNext}
         >

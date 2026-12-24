@@ -2,11 +2,17 @@ import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { FileVersionKind, SuggestionStatus } from "@graffiti/shared/records/enums.ts";
 import { removePdfExtension } from "@graffiti/shared/utils/envelope.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
-import { files, fileVersions, vendors } from "../../../db/schema/index";
+import {
+  documentDatas,
+  envelopeItems,
+  files,
+  fileVersions,
+  vendors,
+} from "../../../db/schema/index";
 import { putFileServerSide } from "../../server/upload/put-file";
 import { requireFilesTeam } from "./require-files-team.server";
 
@@ -142,7 +148,7 @@ export const addSignedVersion = async (
     .where(eq(files.id, fileId));
 };
 
-/** Locks the team's files, out of `ids`, until the transaction ends. Lock an envelope before its files, never after. */
+/** Locks the team's files, out of `ids` and not in the trash, until the transaction ends. Lock an envelope before its files, never after. */
 export const lockFiles = async (tx: Tx, teamId: number, ids: ReadonlyArray<string>) =>
   await tx
     .select({
@@ -150,11 +156,11 @@ export const lockFiles = async (tx: Tx, teamId: number, ids: ReadonlyArray<strin
       signedAt: files.signedAt,
     })
     .from(files)
-    .where(and(eq(files.teamId, teamId), inArray(files.id, [...ids])))
+    .where(and(eq(files.teamId, teamId), inArray(files.id, [...ids]), isNull(files.deletedAt)))
     .orderBy(asc(files.id))
     .for("no key update");
 
-/** Deletes the stored objects, out of `storageKeys`, that no file uses. */
+/** Deletes the stored objects, out of `storageKeys`, that no file or request uses. */
 export const deleteUnusedObjects = async (storageKeys: ReadonlyArray<string>) => {
   const used = await db
     .select({
@@ -163,13 +169,30 @@ export const deleteUnusedObjects = async (storageKeys: ReadonlyArray<string>) =>
     .from(fileVersions)
     .where(inArray(fileVersions.storageKey, [...storageKeys]));
 
-  const usedKeys = new Set(used.map(({ storageKey }) => storageKey));
+  const inRequests = await db
+    .select({
+      data: documentDatas.data,
+      initialData: documentDatas.initialData,
+    })
+    .from(documentDatas)
+    .innerJoin(envelopeItems, eq(envelopeItems.documentDataId, documentDatas.id))
+    .where(
+      or(
+        inArray(documentDatas.data, [...storageKeys]),
+        inArray(documentDatas.initialData, [...storageKeys]),
+      ),
+    );
+
+  const usedKeys = new Set([
+    ...used.map(({ storageKey }) => storageKey),
+    ...inRequests.flatMap(({ data, initialData }) => [data, initialData]),
+  ]);
 
   for (const storageKey of storageKeys.filter((key) => !usedKeys.has(key))) {
     await getStorageProvider()
       .deleteFile(storageKey)
       .catch((error: unknown) => {
-        logger.warn({ err: error, storageKey }, "Failed to delete a stored PDF no file uses");
+        logger.warn({ err: error, storageKey }, "Failed to delete a stored PDF nothing uses");
       });
   }
 };

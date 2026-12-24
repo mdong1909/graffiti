@@ -104,6 +104,9 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "file.update": "files.tag",
   "file.confirmDates": "files.manage",
   "file.end": "files.manage",
+  // `files.manage` as well for a file someone else uploaded.
+  "file.trash": "files.upload",
+  "file.restore": "files.upload",
 
   "team.update": "estate.manage",
   "team.updateSettings": "estate.manage",

@@ -14,7 +14,6 @@ import { db } from "../../../../db/client";
 import type { Tx } from "../../../../db/client";
 import {
   documentAuditLogs,
-  documentDatas,
   envelopeContents,
   envelopeItems,
   fields,
@@ -23,6 +22,7 @@ import { putPdfFileServerSide } from "../../../server/upload/put-file";
 import { addUploadedVersion, deleteUnusedObjects, storeUpload } from "../../files/add-file.server";
 import { reconcileEnvelopeFieldGroups } from "../editor/reconcile-envelope-field-groups.server";
 import { lockDraftEnvelope } from "./lock-draft-envelope.server";
+import { discardWorkingCopies } from "./working-copies.server";
 
 type UnsafeReplaceEnvelopeItemPdfOptions = {
   envelope: Pick<Envelope, "id" | "type" | "status" | "formValues">;
@@ -214,12 +214,12 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
 
   const updatedEnvelopeItem = await db.transaction(replacePdf).catch(async (error: unknown) => {
     await deleteUnusedObjects([upload.storageKey]);
+    await discardWorkingCopies([newDocumentData.id]);
 
     throw error;
   });
 
-  // Delete the old DocumentData (now orphaned).
-  await db.delete(documentDatas).where(eq(documentDatas.id, oldDocumentDataId));
+  await discardWorkingCopies([oldDocumentDataId]);
 
   let updatedFields: Array<Field> | undefined;
 

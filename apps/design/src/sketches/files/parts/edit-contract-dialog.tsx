@@ -8,7 +8,6 @@ import { useState } from "react";
 import type { FiledContract } from "./filed-contracts";
 
 type EditContractDialogProps = {
-  title?: string;
   contract: FiledContract;
   areas: ReadonlyArray<string>;
   vendors: ReadonlyArray<string>;
@@ -17,7 +16,6 @@ type EditContractDialogProps = {
 };
 
 export const EditContractDialog = ({
-  title = "Edit contract",
   contract,
   areas,
   vendors,
@@ -35,7 +33,7 @@ export const EditContractDialog = ({
       opened
       onClose={onClose}
       icon={PencilSimpleIcon}
-      title={title}
+      title="Edit file"
       note="Saving also confirms the dates"
       footer={
         <>
@@ -55,8 +53,6 @@ export const EditContractDialog = ({
           startsOn: dates.start,
           endsOn: dates.end,
           confirmedBy: "You",
-          toCheck: null,
-          suggestion: undefined,
         });
       }}
     >

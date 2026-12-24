@@ -7,20 +7,23 @@ import { PageDropZone } from "@graffiti/ui/PageDropZone";
 import { DataTable } from "@graffiti/ui/tables/DataTable";
 import { TablePages } from "@graffiti/ui/tables/TablePages";
 import { useTablePages } from "@graffiti/ui/tables/useTablePages";
-import { Box, CloseButton, Group, Stack, TextInput, Title } from "@mantine/core";
-import { FolderIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { Box, Button, CloseButton, Group, Stack, TextInput, Title } from "@mantine/core";
+import { FolderIcon, MagnifyingGlassIcon, TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
+import { DeleteFileDialog } from "./delete-file-dialog";
 import { EditFileDialog } from "./edit-file-dialog";
 import { EndContractDialog } from "./end-contract-dialog";
 import { COLUMNS, getSortBy, PHONE_COLUMNS } from "./file-columns";
 import { FilePanel } from "./file-panel";
 import { FailedUploads, FileUploadButton, useEstateFileUploads } from "./file-upload";
 import { matchesWords } from "./matches-words";
+import { TrashDialog } from "./trash-dialog";
 import type { FileRow } from "./views";
 
 type FilesListProps = {
+  /** With the ones in the trash that the viewer can put back. */
   files: ReadonlyArray<FileRow>;
   /** The areas of work a file can be given. */
   areas: ReadonlyArray<string>;
@@ -29,17 +32,21 @@ type FilesListProps = {
 };
 
 /** Every file of the estate, to upload, search and sort. A row opens its PDF beside the table. */
-export const FilesList = ({ files, areas, onUploaded }: FilesListProps) => {
+export const FilesList = ({ files: all, areas, onUploaded }: FilesListProps) => {
   const isPhone = usePhone() === true;
 
   const team = useCurrentTeam();
   const canUpload = hasPermission(team.currentTeamRole, "files.upload");
   const uploads = useEstateFileUploads(onUploaded);
 
+  const files = all.filter(({ deletedOn }) => deletedOn === null);
+  const trashed = all.filter(({ deletedOn }) => deletedOn !== null);
+
   const [words, setWords] = useState("");
   const [sort, setSort] = useState<TableSort>({ key: "addedOn", isDescending: true });
   const [openId, setOpenId] = useState<string | null>(null);
-  const [dialog, setDialog] = useState<"edit" | "end" | null>(null);
+  const [dialog, setDialog] = useState<"edit" | "end" | "delete" | null>(null);
+  const [isTrashOpen, setIsTrashOpen] = useState(false);
 
   const found = sortRows(
     files.filter((file) => matchesWords(file, words)),
@@ -55,12 +62,30 @@ export const FilesList = ({ files, areas, onUploaded }: FilesListProps) => {
   const previous = canStep ? found[openIndex - 1] : undefined;
   const next = canStep ? found[openIndex + 1] : undefined;
 
+  // A file just deleted is still the one that was open, and would come back over the trash once it's restored.
+  const onOpenTrash = () => {
+    setOpenId(null);
+    setIsTrashOpen(true);
+  };
+
   return (
     <Box maw={1280} mx="auto" px={{ base: "md", sm: "xl" }}>
       <Stack gap="lg">
         <Group justify="space-between">
           <Title order={1}>Files</Title>
-          {canUpload && <FileUploadButton uploads={uploads} />}
+          <Group gap="sm">
+            {trashed.length > 0 && (
+              <Button
+                variant="subtle"
+                color="gray"
+                leftSection={<TrashIcon size={16} />}
+                onClick={onOpenTrash}
+              >
+                Trash
+              </Button>
+            )}
+            {canUpload && <FileUploadButton uploads={uploads} />}
+          </Group>
         </Group>
 
         <FailedUploads uploads={uploads} />
@@ -114,6 +139,7 @@ export const FilesList = ({ files, areas, onUploaded }: FilesListProps) => {
           isBehindDialog={dialog !== null}
           onEdit={() => setDialog("edit")}
           onEnd={() => setDialog("end")}
+          onDelete={() => setDialog("delete")}
           onPrevious={previous && (() => setOpenId(previous.id))}
           onNext={next && (() => setOpenId(next.id))}
           onClose={() => setOpenId(null)}
@@ -132,6 +158,12 @@ export const FilesList = ({ files, areas, onUploaded }: FilesListProps) => {
       {open && dialog === "end" && (
         <EndContractDialog file={open} onClose={() => setDialog(null)} />
       )}
+
+      {open && dialog === "delete" && (
+        <DeleteFileDialog file={open} onClose={() => setDialog(null)} />
+      )}
+
+      {isTrashOpen && <TrashDialog files={trashed} onClose={() => setIsTrashOpen(false)} />}
     </Box>
   );
 };

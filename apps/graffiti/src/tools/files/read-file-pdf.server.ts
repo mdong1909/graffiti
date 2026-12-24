@@ -1,12 +1,12 @@
 import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { fileVersions, files } from "../../../db/schema/index";
 import { requireFilesTeam } from "./require-files-team.server";
 
-/** One version of a file, or null when the person's team has none with that id. */
+/** One version of a file, or null when the person's team has none with that id. One in the trash doesn't open. */
 export const readFilePdf = async (userId: number, versionId: string) => {
   const teamId = await requireFilesTeam(userId, "files.view");
 
@@ -17,7 +17,7 @@ export const readFilePdf = async (userId: number, versionId: string) => {
     })
     .from(fileVersions)
     .innerJoin(files, eq(files.id, fileVersions.fileId))
-    .where(and(eq(fileVersions.id, versionId), eq(files.teamId, teamId)));
+    .where(and(eq(fileVersions.id, versionId), eq(files.teamId, teamId), isNull(files.deletedAt)));
 
   if (!file) {
     return null;
@@ -39,6 +39,7 @@ export const readUpload = async (teamId: number, fileId: string) => {
       and(
         eq(files.id, fileId),
         eq(files.teamId, teamId),
+        isNull(files.deletedAt),
         eq(fileVersions.kind, FileVersionKind.UPLOADED),
       ),
     )

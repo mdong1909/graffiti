@@ -5,7 +5,8 @@ import { readRecord, viewerMutation } from "../../server/fate/define";
 import type { FateSelection } from "../../server/fate/define";
 import { confirmFileDates, endFile, updateFile } from "./change-file.server";
 import { fileDataView, findFileRecords } from "./fate.server";
-import { ZConfirmFileDatesSchema, ZEndFileSchema, ZUpdateFileSchema } from "./schema";
+import { ZConfirmFileDatesSchema, ZFileIdSchema, ZUpdateFileSchema } from "./schema";
+import { restoreFile, trashFile } from "./trash.server";
 
 export const filesMutations = {
   "file.update": viewerMutation({
@@ -30,9 +31,33 @@ export const filesMutations = {
 
   "file.end": viewerMutation({
     type: "File",
-    input: ZEndFileSchema,
+    input: ZFileIdSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       await endFile(viewer.id, input.id);
+
+      return await readFileRecord(ctx, input.id, selection);
+    },
+  }),
+
+  "file.trash": viewerMutation({
+    type: "File",
+    input: ZFileIdSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      await trashFile({
+        user: viewer,
+        id: input.id,
+        requestMetadata: ctx.metadata,
+      });
+
+      return await readFileRecord(ctx, input.id, selection);
+    },
+  }),
+
+  "file.restore": viewerMutation({
+    type: "File",
+    input: ZFileIdSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      await restoreFile(viewer.id, input.id);
 
       return await readFileRecord(ctx, input.id, selection);
     },
@@ -40,8 +65,7 @@ export const filesMutations = {
 };
 
 const readFileRecord = async (ctx: FateContext, id: string, selection: FateSelection) => {
-  const membership = await ctx.getMembership();
-  const [record] = membership ? await findFileRecords(membership.teamId, [id]) : [];
+  const [record] = await findFileRecords(ctx, [id]);
 
   if (!record) {
     throw new AppError(AppErrorCode.NOT_FOUND, {

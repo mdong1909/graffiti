@@ -15,6 +15,7 @@ import { putPdfFileServerSide } from "../../../server/upload/put-file";
 import { deleteUnusedObjects, storeUpload } from "../../files/add-file.server";
 import { linkFiles } from "./link-files.server";
 import { lockDraftEnvelope } from "./lock-draft-envelope.server";
+import { discardWorkingCopies } from "./working-copies.server";
 
 type UnsafeCreateEnvelopeItemsOptions = {
   files: Array<{
@@ -140,6 +141,7 @@ export const UNSAFE_createEnvelopeItems = async ({
 
   return await db.transaction(createItems).catch(async (error: unknown) => {
     await deleteUnusedObjects(envelopeItemsToCreate.map(({ file }) => file.storageKey));
+    await discardWorkingCopies(envelopeItemsToCreate.map(({ documentDataId }) => documentDataId));
 
     throw error;
   });

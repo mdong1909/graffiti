@@ -21,10 +21,11 @@ type FileDetailsProps = {
   file: FileRow;
   onEdit: () => void;
   onEnd: () => void;
+  onDelete: () => void;
 };
 
 /** What's known about one file, and what the viewer may do with it. */
-export const FileDetails = ({ file, onEdit, onEnd }: FileDetailsProps) => {
+export const FileDetails = ({ file, onEdit, onEnd, onDelete }: FileDetailsProps) => {
   const team = useCurrentTeam();
   const canTag = hasPermission(team.currentTeamRole, "files.tag");
   const canManage = hasPermission(team.currentTeamRole, "files.manage");
@@ -55,6 +56,11 @@ export const FileDetails = ({ file, onEdit, onEnd }: FileDetailsProps) => {
           {canManage && file.status === "ongoing" && (
             <Button variant="default" onClick={onEnd}>
               Mark ended
+            </Button>
+          )}
+          {file.canDelete && (
+            <Button variant="default" onClick={onDelete}>
+              Delete
             </Button>
           )}
         </Group>
