@@ -12,6 +12,7 @@
   "dependencies": {
     "@graffiti/charts": "workspace:*",
     "@graffiti/client": "workspace:*",
+    "@graffiti/email": "workspace:*",
     "@graffiti/shared": "workspace:*",
     "@graffiti/shell": "workspace:*",
     "@graffiti/ui": "workspace:*",

@@ -2,7 +2,7 @@ import { AppHeader } from "@graffiti/shell/AppHeader.tsx";
 import { useShownUrl } from "@graffiti/shell/navigation.ts";
 import { Sidebar, SidebarLink, useSidebarExpanded } from "@graffiti/shell/Sidebar.tsx";
 import { TabBar, TabBarLink } from "@graffiti/shell/TabBar.tsx";
-import { PencilRulerIcon, SwatchesIcon } from "@phosphor-icons/react";
+import { EnvelopeSimpleIcon, PencilRulerIcon, SwatchesIcon } from "@phosphor-icons/react";
 import { useNavigation, useShared } from "@void/react";
 import type { ReactNode } from "react";
 
@@ -16,7 +16,7 @@ import classes from "./design-shell.module.css";
 
 const APP = { name: "Graffiti Design" };
 
-/** Graffiti's shell around every page here, with this app's own two entries over the tools. */
+/** Graffiti's shell around every page here, with this app's own entries over the tools. */
 export const DesignShell = ({ children }: { children: ReactNode }) => {
   const shared = useShared();
   const isLoading = useNavigation().state === "loading";
@@ -58,6 +58,12 @@ export const DesignShell = ({ children }: { children: ReactNode }) => {
                 href="/ui"
                 name="Design language"
                 icon={SwatchesIcon}
+                expanded={isExpanded}
+              />
+              <SidebarLink
+                href="/emails"
+                name="Emails"
+                icon={EnvelopeSimpleIcon}
                 expanded={isExpanded}
               />
             </>

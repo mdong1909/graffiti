@@ -1,6 +1,5 @@
 import { Body, Container, Head, Heading, Html, Preview, Section, Text } from "../components";
 import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
-import { TemplateFooter } from "../template-components/template-footer";
 
 export type PasskeyCodeTemplateProps = {
   userName: string;
@@ -45,10 +44,6 @@ export const PasskeyCodeTemplate = ({
               share the code.
             </Text>
           </Section>
-        </Container>
-
-        <Container className="mx-auto max-w-xl">
-          <TemplateFooter isDocument={false} />
         </Container>
       </Section>
     </Body>

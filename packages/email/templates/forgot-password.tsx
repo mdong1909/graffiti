@@ -1,6 +1,5 @@
 import { Body, Container, Head, Html, Preview, Section } from "../components";
 import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
-import { TemplateFooter } from "../template-components/template-footer";
 import type { TemplateForgotPasswordProps } from "../template-components/template-forgot-password";
 import { TemplateForgotPassword } from "../template-components/template-forgot-password";
 
@@ -29,12 +28,6 @@ export const ForgotPasswordTemplate = ({
                 assetBaseUrl={assetBaseUrl}
               />
             </Section>
-          </Container>
-
-          <div className="mx-auto mt-12 max-w-xl" />
-
-          <Container className="mx-auto max-w-xl">
-            <TemplateFooter isDocument={false} />
           </Container>
         </Section>
       </Body>

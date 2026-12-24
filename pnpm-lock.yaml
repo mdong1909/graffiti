@@ -246,6 +246,9 @@ importers:
       '@graffiti/client':
         specifier: workspace:*
         version: link:../../packages/client
+      '@graffiti/email':
+        specifier: workspace:*
+        version: link:../../packages/email
       '@graffiti/shared':
         specifier: workspace:*
         version: link:../../packages/shared

@@ -1,6 +1,5 @@
-import { Body, Container, Head, Hr, Html, Link, Preview, Section, Text } from "../components";
+import { Body, Container, Head, Html, Link, Preview, Section, Text } from "../components";
 import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
-import { TemplateFooter } from "../template-components/template-footer";
 import type { TemplateResetPasswordProps } from "../template-components/template-reset-password";
 import { TemplateResetPassword } from "../template-components/template-reset-password";
 
@@ -77,12 +76,6 @@ export const ResetPasswordTemplate = ({
                 </>
               )}
             </Section>
-          </Container>
-
-          <Hr className="mx-auto mt-12 max-w-xl" />
-
-          <Container className="mx-auto max-w-xl">
-            <TemplateFooter isDocument={false} />
           </Container>
         </Section>
       </Body>

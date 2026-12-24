@@ -2,7 +2,6 @@ import { Body, Container, Head, Html, Preview, Section } from "../components";
 import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
 import type { TemplateConfirmationEmailProps } from "../template-components/template-confirmation-email";
 import { TemplateConfirmationEmail } from "../template-components/template-confirmation-email";
-import { TemplateFooter } from "../template-components/template-footer";
 
 export const ConfirmEmailTemplate = ({
   confirmationLink,
@@ -26,11 +25,6 @@ export const ConfirmEmailTemplate = ({
                 assetBaseUrl={assetBaseUrl}
               />
             </Section>
-          </Container>
-          <div className="mx-auto mt-12 max-w-xl" />
-
-          <Container className="mx-auto max-w-xl">
-            <TemplateFooter isDocument={false} />
           </Container>
         </Section>
       </Body>

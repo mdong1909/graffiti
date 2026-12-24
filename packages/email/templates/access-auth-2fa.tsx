@@ -1,7 +1,6 @@
 import { Body, Container, Head, Html, Preview, Section } from "../components";
 import { TemplateAccessAuth2FA } from "../template-components/template-access-auth-2fa";
 import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
-import { TemplateFooter } from "../template-components/template-footer";
 
 export type AccessAuth2FAEmailTemplateProps = {
   documentTitle: string;
@@ -43,12 +42,6 @@ export const AccessAuth2FAEmailTemplate = ({
                 assetBaseUrl={assetBaseUrl}
               />
             </Section>
-          </Container>
-
-          <div className="mx-auto mt-12 max-w-xl" />
-
-          <Container className="mx-auto max-w-xl">
-            <TemplateFooter isDocument={false} />
           </Container>
         </Section>
       </Body>

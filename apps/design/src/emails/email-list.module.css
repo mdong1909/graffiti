@@ -1,0 +1,12 @@
+@layer app {
+  .picker {
+    margin-bottom: var(--mantine-spacing-md);
+  }
+
+  /* From this width the layout has the list beside the email. */
+  @container side-column (width >= 640px) {
+    .picker {
+      display: none;
+    }
+  }
+}

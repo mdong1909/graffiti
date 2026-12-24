@@ -33,6 +33,10 @@ A sketch is one file, `src/sketches/<tool>/<name>.tsx`, with two exports: `sketc
 
 `src/estate/` holds the made-up estate: its events follow the events table in `.agents/plans/0018_estate-app-architecture.md`, so a feed drawn from them can be built from the real ones.
 
+## Emails
+
+`/emails` shows every email the app sends, drawn by the real templates in `packages/email` with made-up data. A template's changes show by themselves. A new template, or a changed subject, recipient or trigger, needs its entry in `src/emails/samples.server.tsx` updated in the same PR.
+
 ## The design language
 
 `/ui` shows the components in `@graffiti/ui` and the charts in `@graffiti/charts` in each of their states. Each entry has the import to copy. Both are ours to change:

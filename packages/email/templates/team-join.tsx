@@ -1,6 +1,5 @@
-import { Body, Container, Head, Hr, Html, Preview, Section, Text } from "../components";
+import { Body, Container, Head, Html, Preview, Section, Text } from "../components";
 import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
-import { TemplateFooter } from "../template-components/template-footer";
 import { TemplateImage } from "../template-components/template-image";
 
 type TeamJoinEmailProps = {
@@ -47,12 +46,6 @@ export const TeamJoinEmailTemplate = ({
                 {memberName || memberEmail}
               </div>
             </Section>
-          </Container>
-
-          <Hr className="mx-auto mt-12 max-w-xl" />
-
-          <Container className="mx-auto max-w-xl">
-            <TemplateFooter isDocument={false} />
           </Container>
         </Section>
       </Body>
