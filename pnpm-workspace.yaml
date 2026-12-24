@@ -60,5 +60,5 @@ overrides:
 patchedDependencies:
   harfbuzzjs: patches/harfbuzzjs.patch
   # VOID-WORKAROUND(dev-css-modules): lets `*.module.css` requests skip the Worker in dev, as Void
-  # 1.19 already does for `.ts`/`.tsx` modules. Drop it once Void ships the same change.
-  void@1.19.0: patches/void@1.19.0.patch
+  # 1.20 already does for `.ts`/`.tsx` modules. Drop it once Void ships the same change.
+  void@1.20.0: patches/void@1.20.0.patch

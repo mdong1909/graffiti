@@ -210,7 +210,7 @@ overrides:
 
 patchedDependencies:
   harfbuzzjs: 757fc8ee3b8c70b192e2392d917d71a11649bb234fe44e8e35f5c3c80dd44890
-  void@1.19.0: 42e2a28164da5b8f2fcd9c11977f4087c43b4f3cf54e6cff2b0967e0cc7458dc
+  void@1.20.0: da78775d285c7e9a402f251e8d90e9570d045b54f35d0ae3292ae9e5d927e2a3
 
 importers:
 
@@ -268,8 +268,8 @@ importers:
         specifier: 2.1.10
         version: 2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@void/react':
-        specifier: 1.19.0
-        version: 1.19.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(oxc-transform-react@0.156.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(void@1.19.0(patch_hash=42e2a28164da5b8f2fcd9c11977f4087c43b4f3cf54e6cff2b0967e0cc7458dc)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7))
+        specifier: 1.20.0
+        version: 1.20.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(oxc-transform-react@0.156.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(void@1.20.0(patch_hash=da78775d285c7e9a402f251e8d90e9570d045b54f35d0ae3292ae9e5d927e2a3)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7))
       emojibase-data:
         specifier: 18.0.0
         version: 18.0.0(emojibase@18.0.0)
@@ -292,11 +292,11 @@ importers:
         specifier: 16.40.0
         version: 16.40.0
       void:
-        specifier: 1.19.0
-        version: 1.19.0(patch_hash=42e2a28164da5b8f2fcd9c11977f4087c43b4f3cf54e6cff2b0967e0cc7458dc)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7)
+        specifier: 1.20.0
+        version: 1.20.0(patch_hash=da78775d285c7e9a402f251e8d90e9570d045b54f35d0ae3292ae9e5d927e2a3)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7)
       void-fate:
         specifier: 3.2.1
-        version: 3.2.1(2e4bd08b51fcd49be38771051ddc1976)
+        version: 3.2.1(739f5c9c69f9ed4cd482c66d22ffafe7)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -398,8 +398,8 @@ importers:
         specifier: ^13.2.2
         version: 13.3.3
       '@void/react':
-        specifier: 1.19.0
-        version: 1.19.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(oxc-transform-react@0.156.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(void@1.19.0(patch_hash=42e2a28164da5b8f2fcd9c11977f4087c43b4f3cf54e6cff2b0967e0cc7458dc)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7))
+        specifier: 1.20.0
+        version: 1.20.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(oxc-transform-react@0.156.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(void@1.20.0(patch_hash=da78775d285c7e9a402f251e8d90e9570d045b54f35d0ae3292ae9e5d927e2a3)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7))
       better-auth:
         specifier: 1.7.31
         version: 1.7.31(@types/node@20.19.43)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(@electric-sql/pglite@0.6.3)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.2)(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1))(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
@@ -479,11 +479,11 @@ importers:
         specifier: ^0.1.2
         version: 0.1.2
       void:
-        specifier: 1.19.0
-        version: 1.19.0(patch_hash=42e2a28164da5b8f2fcd9c11977f4087c43b4f3cf54e6cff2b0967e0cc7458dc)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7)
+        specifier: 1.20.0
+        version: 1.20.0(patch_hash=da78775d285c7e9a402f251e8d90e9570d045b54f35d0ae3292ae9e5d927e2a3)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7)
       void-fate:
         specifier: 3.2.1
-        version: 3.2.1(2e4bd08b51fcd49be38771051ddc1976)
+        version: 3.2.1(739f5c9c69f9ed4cd482c66d22ffafe7)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -600,8 +600,8 @@ importers:
         specifier: 3.35.2
         version: 3.35.2(@floating-ui/dom@1.8.1)(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)
       '@void/react':
-        specifier: 1.19.0
-        version: 1.19.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(oxc-transform-react@0.156.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(void@1.19.0(patch_hash=42e2a28164da5b8f2fcd9c11977f4087c43b4f3cf54e6cff2b0967e0cc7458dc)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7))
+        specifier: 1.20.0
+        version: 1.20.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(oxc-transform-react@0.156.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(void@1.20.0(patch_hash=da78775d285c7e9a402f251e8d90e9570d045b54f35d0ae3292ae9e5d927e2a3)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7))
       fbtee:
         specifier: 6.0.2
         version: 6.0.2(react@19.3.1)
@@ -624,8 +624,8 @@ importers:
         specifier: ^2.32.0
         version: 2.32.0
       void:
-        specifier: 1.19.0
-        version: 1.19.0(patch_hash=42e2a28164da5b8f2fcd9c11977f4087c43b4f3cf54e6cff2b0967e0cc7458dc)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7)
+        specifier: 1.20.0
+        version: 1.20.0(patch_hash=da78775d285c7e9a402f251e8d90e9570d045b54f35d0ae3292ae9e5d927e2a3)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -859,11 +859,11 @@ importers:
         specifier: ^5.9.0
         version: 5.9.0
       void:
-        specifier: 1.19.0
-        version: 1.19.0(patch_hash=42e2a28164da5b8f2fcd9c11977f4087c43b4f3cf54e6cff2b0967e0cc7458dc)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7)
+        specifier: 1.20.0
+        version: 1.20.0(patch_hash=da78775d285c7e9a402f251e8d90e9570d045b54f35d0ae3292ae9e5d927e2a3)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7)
       void-fate:
         specifier: 3.2.1
-        version: 3.2.1(2e4bd08b51fcd49be38771051ddc1976)
+        version: 3.2.1(739f5c9c69f9ed4cd482c66d22ffafe7)
       yaml:
         specifier: ^2.9.1
         version: 2.9.1
@@ -911,8 +911,8 @@ importers:
         specifier: 2.1.10
         version: 2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@void/react':
-        specifier: 1.19.0
-        version: 1.19.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(oxc-transform-react@0.156.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(void@1.19.0(patch_hash=42e2a28164da5b8f2fcd9c11977f4087c43b4f3cf54e6cff2b0967e0cc7458dc)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7))
+        specifier: 1.20.0
+        version: 1.20.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(oxc-transform-react@0.156.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(void@1.20.0(patch_hash=da78775d285c7e9a402f251e8d90e9570d045b54f35d0ae3292ae9e5d927e2a3)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7))
       fbtee:
         specifier: 6.0.2
         version: 6.0.2(react@19.3.1)
@@ -1097,8 +1097,8 @@ importers:
         specifier: 3.35.2
         version: 3.35.2
       '@void/react':
-        specifier: 1.19.0
-        version: 1.19.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(oxc-transform-react@0.156.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(void@1.19.0(patch_hash=42e2a28164da5b8f2fcd9c11977f4087c43b4f3cf54e6cff2b0967e0cc7458dc)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7))
+        specifier: 1.20.0
+        version: 1.20.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(oxc-transform-react@0.156.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(void@1.20.0(patch_hash=da78775d285c7e9a402f251e8d90e9570d045b54f35d0ae3292ae9e5d927e2a3)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7))
       fbtee:
         specifier: 6.0.2
         version: 6.0.2(react@19.3.1)
@@ -4081,28 +4081,28 @@ packages:
   '@vitest/utils@5.1.2':
     resolution: {integrity: sha512-SledZ6XVTrtJlEs3ecDbuFWddjmc4QFCs1biOOaLjZGn6EHRwZuTJxgRN8KjHEb6a79XRIEdH9BtbFFXVelQKQ==}
 
-  '@void/deploy-cloudflare@1.19.0':
-    resolution: {integrity: sha512-ywiouODkvUWUBbtNk6RqDWWr2ofB5fhVN0elVA9zS2R6eR4PCOcw0g/tH++nvY8KROFEw8R4lCbtMBocPjCO/Q==}
+  '@void/deploy-cloudflare@1.20.0':
+    resolution: {integrity: sha512-AGAGS2ZWICvsCDC45CGcZmCC9e7Tx6CUaRJ8cZv+vnYyGcMVIXoqWbC0gjTlkVjAGyzO17pS3+Ezo4U7B4Rt8A==}
 
-  '@void/deploy-core@1.19.0':
-    resolution: {integrity: sha512-nrGxZz8MSjlVNvWlQwki3TK5iZuSsCCJyjSm2B91sDFve3nND0jDXCdqCu520/pwvD0/m22ibZeXk19ih/HQUQ==}
+  '@void/deploy-core@1.20.0':
+    resolution: {integrity: sha512-SUeDQ5J09UmV5V8rSdL2t9cTp7d0p5qmN9I/7YQw9/O143fILMJQFaGbpJfH4MnmUaUf4stsrqW+IXwyYnCnKQ==}
 
-  '@void/edge@1.19.0':
-    resolution: {integrity: sha512-lGCSzeZ++qmraCy1FpXcK1pPp2jONDtMSKAKpmbWxguOWlT/yxdO9Wk4DBQNgQ6lZYAmtrjO/SJqQVuRj2XpgQ==}
+  '@void/edge@1.20.0':
+    resolution: {integrity: sha512-7niNQPVBt1LdJl63yky7/m46Sa+5N5WztS1881pU7EC4QYoaOsU1KXvQDl3tEqgBkJfWDhI4dHHIb2Jr3j38Mw==}
 
-  '@void/isr@1.19.0':
-    resolution: {integrity: sha512-EDb4FIBQeNLCatLX/GtJg0rqHDa0xQUi/F0HeaUEqD2T239c3vn/V/1/JRVZq2ZgCNxw6RbhamuR38csA1l9WA==}
+  '@void/isr@1.20.0':
+    resolution: {integrity: sha512-J47glNCk+CWo7Rb1Oa+krJn9Sr7rRv7OW9xhe982VbWUGXwLTN5FdDjxYDvOa5jMoybhQfpv4MQeoXtVbyfv6Q==}
 
-  '@void/platform@1.19.0':
-    resolution: {integrity: sha512-p3+kdidj4YkFhu0E7nNWiIUNnwRhPOCSKGxrOiiQ7wPQtL0kf74j/MjGdQI+oAGctk0yHlL8TxXoGvWdVVWU5w==}
+  '@void/platform@1.20.0':
+    resolution: {integrity: sha512-rSs7xhsLnp7E82S+1S/BTm2P+mRKogDaSNe95lb5oZWW/gmmEsHR8sIQpJCex98IBocaVwMAsTXMV6+yYEk0cQ==}
 
-  '@void/react@1.19.0':
-    resolution: {integrity: sha512-g4i26xjnqhqzDZDwK7bMARjGOxv18OePmqQgBnvw0KC0vEwXEC2v3b043C7bLcSG4FAmvzV/Z06hWkipeGGHJQ==}
+  '@void/react@1.20.0':
+    resolution: {integrity: sha512-q4gcwIVjrl4F1jz8ICVyw7O42/d0kHc4nw6D8vtZtBK3clN/WH8D58pbEE8M/x+OpoDRNoFHYgfcHNJJma7VBg==}
     peerDependencies:
       react: ^19.3.1
       react-dom: ^19.3.1
       vite: ^8.0.0
-      void: 1.19.0
+      void: 1.20.0
 
   '@voidzero-dev/vite-plus-core@8.4.4001':
     resolution: {integrity: sha512-8yipoSQ90b/BE9Y19C0+a+AAAO7gFCJvpw+q63aZ5JNFoIjWGfG6+r3HKNe6N66iPFecnKWUHQV6LFZPNgNx3g==}
@@ -6245,8 +6245,8 @@ packages:
       '@void/react':
         optional: true
 
-  void@1.19.0:
-    resolution: {integrity: sha512-lfudQsinZEoCGsJsxdUIohfp2HUbKT5i1APYtF1fp6ymOpupaYsAihXfPExCrsYOHK9mMHB8ZyDmp8ZRUykdgA==}
+  void@1.20.0:
+    resolution: {integrity: sha512-m13XYaBT8B3UcjVoHMq2XARb3HGKWxj/dunj0AwmKktroLmY87ah30XU55lbJZxaC/oiJa9Ic44LsbYTj1PWzQ==}
     engines: {node: ^24.22.0 || >=26.12.0}
     hasBin: true
     peerDependencies:
@@ -8507,34 +8507,34 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.0
 
-  '@void/deploy-cloudflare@1.19.0':
+  '@void/deploy-cloudflare@1.20.0':
     dependencies:
-      '@void/deploy-core': 1.19.0
+      '@void/deploy-core': 1.20.0
       jsonc-parser: 3.3.1
 
-  '@void/deploy-core@1.19.0': {}
+  '@void/deploy-core@1.20.0': {}
 
-  '@void/edge@1.19.0':
+  '@void/edge@1.20.0':
     dependencies:
-      '@void/deploy-core': 1.19.0
+      '@void/deploy-core': 1.20.0
 
-  '@void/isr@1.19.0':
+  '@void/isr@1.20.0':
     dependencies:
       '@cloudflare/workers-types': 5.20261217.1
-      '@void/edge': 1.19.0
+      '@void/edge': 1.20.0
 
-  '@void/platform@1.19.0':
+  '@void/platform@1.20.0':
     dependencies:
-      '@void/deploy-core': 1.19.0
+      '@void/deploy-core': 1.20.0
       pathslash: 0.1.0
 
-  '@void/react@1.19.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(oxc-transform-react@0.156.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(void@1.19.0(patch_hash=42e2a28164da5b8f2fcd9c11977f4087c43b4f3cf54e6cff2b0967e0cc7458dc)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7))':
+  '@void/react@1.20.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(oxc-transform-react@0.156.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(void@1.20.0(patch_hash=da78775d285c7e9a402f251e8d90e9570d045b54f35d0ae3292ae9e5d927e2a3)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7))':
     dependencies:
       '@vitejs/plugin-react': 6.3.1(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(oxc-transform-react@0.156.0)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       vite: '@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1)'
-      void: 1.19.0(patch_hash=42e2a28164da5b8f2fcd9c11977f4087c43b4f3cf54e6cff2b0967e0cc7458dc)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7)
+      void: 1.20.0(patch_hash=da78775d285c7e9a402f251e8d90e9570d045b54f35d0ae3292ae9e5d927e2a3)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7)
     transitivePeerDependencies:
       - '@rolldown/plugin-babel'
       - babel-plugin-react-compiler
@@ -10964,17 +10964,17 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
-  void-fate@3.2.1(2e4bd08b51fcd49be38771051ddc1976):
+  void-fate@3.2.1(739f5c9c69f9ed4cd482c66d22ffafe7):
     dependencies:
       '@nkzw/fate': 3.2.1(@trpc/client@11.17.0(@trpc/server@11.17.0(typescript@7.1.2))(typescript@7.1.2))(@trpc/server@11.17.0(typescript@7.1.2))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(@electric-sql/pglite@0.6.3)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.2)(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1))
       '@nkzw/fate-indexeddb': 3.2.1(@nkzw/fate@3.2.1(@trpc/client@11.17.0(@trpc/server@11.17.0(typescript@7.1.2))(typescript@7.1.2))(@trpc/server@11.17.0(typescript@7.1.2))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(@electric-sql/pglite@0.6.3)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.2)(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1)))
       react: 19.3.1
       react-fate: 3.2.1(@trpc/client@11.17.0(@trpc/server@11.17.0(typescript@7.1.2))(typescript@7.1.2))(@trpc/server@11.17.0(typescript@7.1.2))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(@electric-sql/pglite@0.6.3)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.2)(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      void: 1.19.0(patch_hash=42e2a28164da5b8f2fcd9c11977f4087c43b4f3cf54e6cff2b0967e0cc7458dc)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7)
+      void: 1.20.0(patch_hash=da78775d285c7e9a402f251e8d90e9570d045b54f35d0ae3292ae9e5d927e2a3)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7)
     optionalDependencies:
-      '@void/react': 1.19.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(oxc-transform-react@0.156.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(void@1.19.0(patch_hash=42e2a28164da5b8f2fcd9c11977f4087c43b4f3cf54e6cff2b0967e0cc7458dc)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7))
+      '@void/react': 1.20.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(oxc-transform-react@0.156.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(void@1.20.0(patch_hash=da78775d285c7e9a402f251e8d90e9570d045b54f35d0ae3292ae9e5d927e2a3)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7))
 
-  void@1.19.0(patch_hash=42e2a28164da5b8f2fcd9c11977f4087c43b4f3cf54e6cff2b0967e0cc7458dc)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7):
+  void@1.20.0(patch_hash=da78775d285c7e9a402f251e8d90e9570d045b54f35d0ae3292ae9e5d927e2a3)(@electric-sql/pglite@0.6.3)(@types/node@20.19.43)(@types/pg@8.23.1)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(arktype@3.0.10)(hono@4.13.27)(kysely@0.29.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(valibot@1.4.2(typescript@7.1.2))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7):
     dependencies:
       '@cloudflare/build-output-utils': 1.0.5
       '@cloudflare/config': 1.3.1
@@ -10988,11 +10988,11 @@ snapshots:
       '@hono/bun': 1.0.2(hono@4.13.27)
       '@hono/deno': 1.0.5(hono@4.13.27)
       '@napi-rs/keyring': 2.1.3
-      '@void/deploy-cloudflare': 1.19.0
-      '@void/deploy-core': 1.19.0
-      '@void/edge': 1.19.0
-      '@void/isr': 1.19.0
-      '@void/platform': 1.19.0
+      '@void/deploy-cloudflare': 1.20.0
+      '@void/deploy-core': 1.20.0
+      '@void/edge': 1.20.0
+      '@void/isr': 1.20.0
+      '@void/platform': 1.20.0
       better-auth: 1.7.31(@types/node@20.19.43)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(@electric-sql/pglite@0.6.3)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.2)(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1))(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
       better-sqlite3: 13.2.0
       blake3-jit: 1.1.1

@@ -1,8 +1,8 @@
 diff --git a/dist/plugin-worker-environment-88f40830.mjs b/dist/plugin-worker-environment-88f40830.mjs
-index b0e7078e3246fc1a06c941eef77e37d211971cba..0a2f435462bf7da197169a69489176f746e1b30b 100644
+index 1121683..8e15d8d 100644
 --- a/dist/plugin-worker-environment-88f40830.mjs
 +++ b/dist/plugin-worker-environment-88f40830.mjs
-@@ -146,7 +146,8 @@ const SOURCE_MODULE_EXTENSIONS = [
+@@ -147,7 +147,8 @@ const SOURCE_MODULE_EXTENSIONS = [
  	"tsx",
  	"jsx",
  	"vue",
@@ -10,5 +10,5 @@ index b0e7078e3246fc1a06c941eef77e37d211971cba..0a2f435462bf7da197169a69489176f7
 +	"svelte",
 +	"module.css"
  ];
- /**
- * Dev exclusions that let the browser fetch the app's source modules straight from Vite, one per
+ /** Whether a header rule can match a source module: `/*` and `/*.ts` can, `/*.html` can't. */
+ function coversSourceModules(pattern) {

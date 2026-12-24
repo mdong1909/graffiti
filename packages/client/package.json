@@ -19,7 +19,7 @@
     "@tiptap/core": "3.35.2",
     "@tiptap/pm": "3.35.2",
     "@tiptap/suggestion": "3.35.2",
-    "@void/react": "1.19.0",
+    "@void/react": "1.20.0",
     "fbtee": "6.0.2",
     "fflate": "^0.8.3",
     "react": "^19.3.1",
@@ -27,7 +27,7 @@
     "react-fate": "3.2.1",
     "react-hook-form": "^7.66.1",
     "remeda": "^2.32.0",
-    "void": "1.19.0",
+    "void": "1.20.0",
     "zod": "catalog:"
   },
   "devDependencies": {

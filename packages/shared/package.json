@@ -42,7 +42,7 @@
     "react": "^19.3.1",
     "remeda": "^2.32.0",
     "ts-pattern": "^5.9.0",
-    "void": "1.19.0",
+    "void": "1.20.0",
     "void-fate": "3.2.1",
     "yaml": "^2.9.1",
     "zod": "catalog:"

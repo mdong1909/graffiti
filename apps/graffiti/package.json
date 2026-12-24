@@ -39,7 +39,7 @@
     "@phosphor-icons/react": "2.1.10",
     "@simplewebauthn/browser": "^13.2.2",
     "@simplewebauthn/server": "^13.2.2",
-    "@void/react": "1.19.0",
+    "@void/react": "1.20.0",
     "better-auth": "1.7.31",
     "clsx": "^1.2.1",
     "content-disposition": "^1.0.1",
@@ -66,7 +66,7 @@
     "ts-pattern": "^5.9.0",
     "ua-parser-js": "^1.0.41",
     "uqr": "^0.1.2",
-    "void": "1.19.0",
+    "void": "1.20.0",
     "void-fate": "3.2.1",
     "zod": "catalog:"
   },
