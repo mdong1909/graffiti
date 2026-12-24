@@ -84,7 +84,6 @@ const VOID_ADAPTERS = [
   "apps/graffiti/src/server/require-session.ts",
   "apps/graffiti/src/server/setup.ts",
   "apps/graffiti/src/server/site-settings-cache.ts",
-  "apps/graffiti/src/tools/esignature/ai/stream-detection.server.ts",
   "apps/graffiti/src/tools/esignature/signing/sign-token-route.server.ts",
   // Signs a unit test in, where Void's auth middleware does it in the Worker.
   "apps/graffiti/src/server/fate/call-fate-as.ts",
@@ -293,12 +292,9 @@ export default defineConfig({
       // Packages stay below the app. Konva draws in the browser, in the shared field and content
       // renderers, and in the PDF backend, which gives it @graffiti/pdf-canvas to draw on.
       {
-        // The browser viewer and the page-image renderer load the legacy pdf.js build on purpose: it
+        // The browser viewer loads the legacy pdf.js build on purpose: it
         // runs in older browsers that lack the newer JS features the modern build needs.
-        files: [
-          "apps/graffiti/src/tools/esignature/viewer/pdf-viewer.tsx",
-          "apps/graffiti/src/tools/esignature/ai/render-envelope-page-images.ts",
-        ],
+        files: ["apps/graffiti/src/tools/esignature/viewer/pdf-viewer.tsx"],
         rules: {
           "no-restricted-imports": [
             "error",

@@ -169,6 +169,13 @@
       "when": 1798045695965,
       "tag": "20261223170815_files_trash",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798084582879,
+      "tag": "20261224035622_remove_ai_detection",
+      "breakpoints": true
     }
   ]
 }

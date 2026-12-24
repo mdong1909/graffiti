@@ -11,7 +11,7 @@ Graffiti is a document signing app: upload a PDF, place fields, send it to recip
 - [Void](https://void.cloud) on [Cloudflare Workers](https://developers.cloudflare.com/workers/): pages, API routes, middleware, Workflows and crons
 - [PostgreSQL](https://www.postgresql.org/) through `void/db`, queried with [Drizzle](https://orm.drizzle.team/)
 - [Better Auth](https://www.better-auth.com/) through `void/auth`: email and password, Google, Microsoft, OIDC, two-factor and passkeys
-- R2 through `void/storage`, email through `void/email`, KV through `void/kv`, Workers AI through `void/ai`, and the Cloudflare Images binding
+- R2 through `void/storage`, email through `void/email`, KV through `void/kv`, and the Cloudflare Images binding
 - [React](https://react.dev/) pages rendered by `@void/react`, reading and writing data through [fate](https://fate.technology)
 - [Mantine](https://mantine.dev/) with Graffiti's own theme, styled with CSS Modules
 - [React Email](https://react.email/) for email templates

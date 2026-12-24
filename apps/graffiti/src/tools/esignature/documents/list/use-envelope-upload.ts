@@ -40,9 +40,7 @@ export const useEnvelopeUpload = (type: EnvelopeType) => {
 
       const { id } = await uploadEnvelope({ teamId: team.id, payload, files });
 
-      const aiQueryParam = team.preferences.aiFeaturesEnabled ? "?ai=true" : "";
-
-      await router.visit(toHref(`${formatDocumentEditPath(id)}${aiQueryParam}`));
+      await router.visit(toHref(formatDocumentEditPath(id)));
     } catch (error_) {
       logger.error(error_);
 

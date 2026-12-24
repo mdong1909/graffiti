@@ -122,16 +122,6 @@ export const TEAM_AREAS: ReadonlyArray<SettingsArea> = [
         initial: true,
         standard: true,
       },
-      {
-        key: "ai",
-        label: "AI features",
-        description:
-          "Finds recipients and fields for you. Turned on, a document’s content is sent to an AI provider.",
-        kind: "switch",
-        words: { on: "On", off: "Off" },
-        initial: false,
-        standard: false,
-      },
     ],
   },
   {

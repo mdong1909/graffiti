@@ -36,7 +36,6 @@ export const ZUpdateTeamSettingsRequestSchema = z.object({
     emailDocumentSettings: ZDocumentEmailSettingsSchema.optional(),
 
     // AI features settings.
-    aiFeaturesEnabled: z.boolean().optional(),
   }),
 });
 

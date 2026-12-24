@@ -130,16 +130,6 @@
     margin-block: 1rem;
   }
 
-  .detect {
-    width: 100%;
-    margin-top: 1rem;
-  }
-
-  .detectIcon {
-    margin-right: 0.5rem;
-    margin-left: -0.25rem;
-  }
-
   .devHeading {
     margin: 0 0 0.75rem;
     color: var(--mantine-color-text);

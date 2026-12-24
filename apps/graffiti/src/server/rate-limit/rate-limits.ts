@@ -86,12 +86,6 @@ export const apiAccountRateLimit = createRateLimit({
   window: "1m",
 });
 
-export const aiRateLimit = createRateLimit({
-  action: "api.ai",
-  max: 3,
-  window: "1m",
-});
-
 // Counted per person.
 export const feedbackRateLimit = createRateLimit({
   action: "feedback.send",

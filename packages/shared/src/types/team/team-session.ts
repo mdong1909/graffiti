@@ -18,9 +18,6 @@ export const ZTeamSessionSchema = TeamSchema.pick({
   teamEmail: TeamEmailSchema.pick({
     email: true,
   }).nullable(),
-  preferences: z.object({
-    aiFeaturesEnabled: z.boolean(),
-  }),
 });
 
 export type TeamSession = z.infer<typeof ZTeamSessionSchema>;

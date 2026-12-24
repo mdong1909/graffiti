@@ -18,7 +18,6 @@ describe("isAllowedSameSite", () => {
       "/api/account/avatar",
       "/api/feedback/k7x2qm",
       "/api/files/upload",
-      "/api/ai/detect-fields",
       "/api/csc/oauth/callback",
       "/api/invite/token/accept",
       "/api/sign/token/field",

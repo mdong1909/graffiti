@@ -72,15 +72,7 @@ export type ActiveTeam = NonNullable<Awaited<ReturnType<typeof getActiveTeam>>>;
 export const getTeamSession = async (userId: number): Promise<TeamSession | null> => {
   const team = await getActiveTeam(userId);
 
-  return (
-    team &&
-    ZTeamSessionSchema.parse({
-      ...team,
-      preferences: {
-        aiFeaturesEnabled: team.teamSettings.aiFeaturesEnabled,
-      },
-    })
-  );
+  return team && ZTeamSessionSchema.parse(team);
 };
 
 export const hasActivePermission = async (userId: number, permission: Permission) => {

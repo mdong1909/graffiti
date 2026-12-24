@@ -34,11 +34,6 @@ export const formatPath = (path: string): string => {
 
 export const getSigningContactInfo = () => getConfig().SIGNING_CONTACT_INFO ?? getAppUrl();
 
-// `void/ai` needs no credentials of its own, so every instance can run AI. A team still turns it on
-// in its settings. The one caller, `document-preferences-form.tsx`, drops this when its page group
-// is ported.
-export const IS_AI_FEATURES_CONFIGURED = (): boolean => true;
-
 export const getSigningTimestampAuthority = () => getConfig().SIGNING_TIMESTAMP_AUTHORITY;
 export const getSigningReason = () => getConfig().SIGNING_REASON || "Signed by Graffiti";
 

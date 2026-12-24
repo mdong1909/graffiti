@@ -74,7 +74,6 @@ const ZEnvelopeEditorSettingsSchema = z.object({
    */
   recipients: z
     .object({
-      allowAIDetection: z.boolean(),
       allowConfigureSigningOrder: z.boolean(),
       allowConfigureDictateNextSigner: z.boolean(),
       allowViewerRole: z.boolean(),
@@ -85,9 +84,7 @@ const ZEnvelopeEditorSettingsSchema = z.object({
   /**
    * Fields related configurations.
    */
-  fields: z.object({
-    allowAIDetection: z.boolean(),
-  }),
+  fields: z.object({}),
 });
 
 type TEnvelopeEditorSettings = z.infer<typeof ZEnvelopeEditorSettingsSchema>;
@@ -129,16 +126,13 @@ export const DEFAULT_EDITOR_CONFIG: EnvelopeEditorConfig = {
     allowReplace: true,
   },
   recipients: {
-    allowAIDetection: true,
     allowConfigureSigningOrder: true,
     allowConfigureDictateNextSigner: true,
 
     allowViewerRole: true,
     allowCCerRole: true,
   },
-  fields: {
-    allowAIDetection: true,
-  },
+  fields: {},
 };
 
 /**

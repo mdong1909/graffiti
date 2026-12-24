@@ -17,12 +17,12 @@ Each claim has a status:
 
 ## What runs where
 
-| Part     | Where                                      | Reaches                                                                                        |
-| -------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| Worker   | Cloudflare Workers, built by `void deploy` | Postgres (through Hyperdrive), R2, KV, the Images binding, Workers AI, Void email and CSC URLs |
-| Workflow | `workflows/run-job.ts`, same Worker        | The same bindings; runs background jobs (emails, sealing)                                      |
-| Crons    | `crons/*.ts`, same Worker                  | Start jobs; no request, no session                                                             |
-| Browser  | The user's                                 | The app's own origin with the session cookie; recipients with their signing token              |
+| Part     | Where                                      | Reaches                                                                            |
+| -------- | ------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Worker   | Cloudflare Workers, built by `void deploy` | Postgres (through Hyperdrive), R2, KV, the Images binding, Void email and CSC URLs |
+| Workflow | `workflows/run-job.ts`, same Worker        | The same bindings; runs background jobs (emails, sealing)                          |
+| Crons    | `crons/*.ts`, same Worker                  | Start jobs; no request, no session                                                 |
+| Browser  | The user's                                 | The app's own origin with the session cookie; recipients with their signing token  |
 
 ## Protections
 
@@ -129,10 +129,10 @@ What people sign is fixed when the contract is sent, for every role. To change i
 
 ### Cross-site requests
 
-| Protection                                                                                                                                                                                                                                                        | Code                                                    | Status                                                                                                                                                                          |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A state-changing request to `/fate`, `/api/account`, `/api/feedback`, `/api/files`, `/api/ai`, `/api/csc`, `/api/invite` or `/api/sign` must carry the app's own `Origin`; a missing or foreign one gets 403. This is on top of the `SameSite=Lax` session cookie | `middleware/01.same-site.ts`, `src/server/same-site.ts` | Tested: "refuses another site, a sibling subdomain and a missing Origin on every guarded prefix"; `[SAME_SITE]: a cookie-authenticated mutation from another origin is refused` |
-| `/api/auth/*` is left to Better Auth, which refuses a cross-origin `POST` unless the origin is trusted                                                                                                                                                            | `src/server/same-site.ts`, Void's auth                  | Tested: "never gates /api/auth, which Better Auth checks itself"                                                                                                                |
+| Protection                                                                                                                                                                                                                                             | Code                                                    | Status                                                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A state-changing request to `/fate`, `/api/account`, `/api/feedback`, `/api/files`, `/api/csc`, `/api/invite` or `/api/sign` must carry the app's own `Origin`; a missing or foreign one gets 403. This is on top of the `SameSite=Lax` session cookie | `middleware/01.same-site.ts`, `src/server/same-site.ts` | Tested: "refuses another site, a sibling subdomain and a missing Origin on every guarded prefix"; `[SAME_SITE]: a cookie-authenticated mutation from another origin is refused` |
+| `/api/auth/*` is left to Better Auth, which refuses a cross-origin `POST` unless the origin is trusted                                                                                                                                                 | `src/server/same-site.ts`, Void's auth                  | Tested: "never gates /api/auth, which Better Auth checks itself"                                                                                                                |
 
 ### Client address and rate limits
 
@@ -144,7 +144,7 @@ What people sign is fixed when the contract is sent, for every role. To change i
 | `AUTH_TRUSTED_KEY`, which lets E2E skip Better Auth's limits, works only in a dev build: a production build drops the check. It is compared in constant time | `src/server/trusted-key.ts`                                                         | Tested: "refuses the right key outside a dev build"                                                                                                                |
 | `DANGEROUS_BYPASS_RATE_LIMITS` does nothing in a build                                                                                                       | `src/server/setup.ts`                                                               | Enforced                                                                                                                                                           |
 | The sign-in, invite and password forms post, so a submit before the page's script has loaded keeps the password out of the URL                               | `src/client/auth/`                                                                  | Tested: `[USER] a sign-in sent before the page has loaded its script keeps the password out of the URL`                                                            |
-| `/fate` is limited to 100 requests a minute per IP and AI detection to 3; opening files' PDFs has its own 100; over the limit answers 429 with `Retry-After` | `src/server/rate-limit.ts`, `src/server/rate-limit/rate-limits.ts`                  | Enforced                                                                                                                                                           |
+| `/fate` is limited to 100 requests a minute per IP; opening files' PDFs has its own 100; over the limit answers 429 with `Retry-After`                       | `src/server/rate-limit.ts`, `src/server/rate-limit/rate-limits.ts`                  | Enforced                                                                                                                                                           |
 
 ### Files
 
@@ -184,7 +184,6 @@ What people sign is fixed when the contract is sent, for every role. To change i
 | Protection                                                                                                                              | Code                                                   | Status                                                                                        |
 | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
 | The share image never fetches a URL a signer chose: only a PNG, JPEG or WebP data URL passes as the signature                           | `src/tools/esignature/documents/share-image.server.ts` | Tested: "drops a signature that is a URL, so the renderer never fetches one the signer chose" |
-| AI detection works on page images the browser renders and uploads; the server fetches nothing on the user's behalf                      | `src/tools/esignature/ai/stream-detection.server.ts`   | Enforced                                                                                      |
 | `global_fetch_strictly_public` makes every `fetch()` leave through the public internet, even to another app's hostname in the same zone | `void.config.ts`                                       | Enforced                                                                                      |
 
 The OIDC discovery URL and the CSC provider URL come from env, set by the operator, not by users.

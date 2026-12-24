@@ -97,7 +97,6 @@ const TeamGlobalSettingsSchema = z.object({
   emailDocumentSettings: ZDocumentEmailSettingsSchema,
   envelopeExpirationPeriod: ZEnvelopeExpirationPeriod.nullable(),
   reminderSettings: ZEnvelopeReminderSettings.nullable(),
-  aiFeaturesEnabled: z.boolean(),
 });
 
 export const EnvelopeSchema = z.object({

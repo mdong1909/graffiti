@@ -66,7 +66,5 @@ export const generateDefaultTeamSettings = (): Omit<TeamGlobalSettings, "id"> =>
     envelopeExpirationPeriod: DEFAULT_ENVELOPE_EXPIRATION_PERIOD,
 
     reminderSettings: DEFAULT_ENVELOPE_REMINDER_SETTINGS,
-
-    aiFeaturesEnabled: false,
   };
 };

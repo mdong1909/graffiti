@@ -39,7 +39,6 @@ export const ZTeamSettingsFormSchema = z.object({
   }),
   allowDocumentRejection: z.boolean(),
   defaultRecipients: ZDefaultRecipientsSchema,
-  aiFeaturesEnabled: z.boolean(),
   emailReplyTo: zEmail().nullable(),
   includeSenderDetails: z.boolean(),
   emailDocumentSettings: ZDocumentEmailSettingsSchema,
@@ -72,7 +71,6 @@ export const getTeamSettingsForm = (name: string, settings: TTeamSettings): TTea
     defaultRecipients: settings.defaultRecipients
       ? ZDefaultRecipientsSchema.parse(settings.defaultRecipients)
       : [],
-    aiFeaturesEnabled: settings.aiFeaturesEnabled,
     emailReplyTo: settings.emailReplyTo,
     includeSenderDetails: settings.includeSenderDetails,
     emailDocumentSettings: {
@@ -154,7 +152,6 @@ const SETTING_KEYS = [
   "delegateDocumentOwnership",
   "allowDocumentRejection",
   "defaultRecipients",
-  "aiFeaturesEnabled",
   "emailReplyTo",
   "includeSenderDetails",
   "emailDocumentSettings",

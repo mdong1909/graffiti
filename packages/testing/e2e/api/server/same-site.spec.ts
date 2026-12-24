@@ -10,7 +10,6 @@ const GUARDED_PATHS = [
   "/fate",
   "/api/account/avatar",
   "/api/files/upload",
-  "/api/ai/detect-fields",
 ];
 
 test("[SAME_SITE]: a cookie-authenticated mutation from another origin is refused", async ({

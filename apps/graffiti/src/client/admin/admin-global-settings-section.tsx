@@ -92,12 +92,6 @@ export const AdminGlobalSettingsSection = ({ settings }: AdminGlobalSettingsSect
               value: parsedEmailSettings.data[key] ? "On" : "Off",
             }))
           : [],
-        [
-          {
-            label: "AI features",
-            value: booleanLabel(settings.aiFeaturesEnabled),
-          },
-        ],
       ]}
     />
   );

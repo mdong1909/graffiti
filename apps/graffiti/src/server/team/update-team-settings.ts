@@ -36,7 +36,6 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
     emailDocumentSettings,
 
     // AI features settings.
-    aiFeaturesEnabled,
   } = data;
 
   if (Object.values(data).length === 0) {
@@ -99,7 +98,6 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
       emailDocumentSettings,
 
       // AI features settings.
-      aiFeaturesEnabled,
     })
     .where(eq(teamGlobalSettings.id, team.teamGlobalSettingsId));
 };

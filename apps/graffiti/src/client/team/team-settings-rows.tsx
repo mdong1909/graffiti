@@ -28,11 +28,7 @@ type RowsProps = {
   control: Control<TTeamSettingsFormInput, unknown, TTeamSettingsForm>;
 };
 
-export const DocumentRows = ({
-  control,
-  teamId,
-  hasAiFeatures,
-}: RowsProps & { teamId: number; hasAiFeatures: boolean }) => (
+export const DocumentRows = ({ control, teamId }: RowsProps & { teamId: number }) => (
   <>
     <Controller
       control={control}
@@ -176,15 +172,6 @@ export const DocumentRows = ({
         />
       )}
     />
-
-    {hasAiFeatures && (
-      <SwitchRow
-        control={control}
-        name="aiFeaturesEnabled"
-        label="AI features"
-        description="Finds recipients and fields for you. Turned on, a document’s content is sent to an AI provider. We only use ones that don’t keep it for training, in Europe where possible."
-      />
-    )}
   </>
 );
 
@@ -293,7 +280,6 @@ type SwitchRowProps = RowsProps & {
   name:
     | "delegateDocumentOwnership"
     | "allowDocumentRejection"
-    | "aiFeaturesEnabled"
     | "includeSenderDetails"
     | "includeSigningCertificate"
     | "includeAuditLog";

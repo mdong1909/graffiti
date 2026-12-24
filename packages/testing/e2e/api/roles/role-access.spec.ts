@@ -69,7 +69,7 @@ const estateMutations = ({ team, owner }: Estate) => [
   { name: "team.update", input: { teamId: team.id, data: { name: "Taken over" } } },
   {
     name: "team.updateSettings",
-    input: { teamId: team.id, data: { aiFeaturesEnabled: true } },
+    input: { teamId: team.id, data: { includeAuditLog: true } },
   },
   {
     name: "teamEmail.sendVerification",

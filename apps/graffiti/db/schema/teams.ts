@@ -122,7 +122,6 @@ export const teamGlobalSettings = pgTable("TeamGlobalSettings", {
   emailDocumentSettings: jsonb().$type<JsonTypes.DocumentEmailSettings>().notNull(),
   envelopeExpirationPeriod: jsonb().$type<JsonTypes.EnvelopeExpirationPeriod>(),
   reminderSettings: jsonb().$type<JsonTypes.EnvelopeReminderSettings>(),
-  aiFeaturesEnabled: boolean().notNull().default(false),
 });
 
 export const teamMonthlyStats = pgTable(

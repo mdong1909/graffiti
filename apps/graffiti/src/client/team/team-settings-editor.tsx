@@ -1,5 +1,4 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
-import { IS_AI_FEATURES_CONFIGURED } from "@graffiti/shared/constants/app.ts";
 import { DEFAULT_DOCUMENT_EMAIL_SETTINGS } from "@graffiti/shared/types/document-email.ts";
 import { generateDefaultTeamSettings } from "@graffiti/shared/utils/teams.ts";
 import { FormBar } from "@graffiti/ui/forms/FormBar";
@@ -153,8 +152,7 @@ export const TeamSettingsEditor = ({
   const problem = Object.values(errors).find((error) => error?.message)?.message;
   const error = (typeof problem === "string" ? problem : null) ?? save.error;
 
-  const hasAiFeatures = IS_AI_FEATURES_CONFIGURED();
-  const defaults = getDocumentDefaults(hasAiFeatures);
+  const defaults = getDocumentDefaults();
 
   return (
     <form onSubmit={onFormSubmit} noValidate>
@@ -195,7 +193,7 @@ export const TeamSettingsEditor = ({
             }
             card
           >
-            <DocumentRows control={form.control} teamId={team.id} hasAiFeatures={hasAiFeatures} />
+            <DocumentRows control={form.control} teamId={team.id} />
           </Section>
 
           <Section id="email" title="Email" icon={EnvelopeSimpleIcon} card>
@@ -363,8 +361,8 @@ const useWriteTeamSettings = (refetchMembers: () => Promise<void>) => {
   };
 };
 
-/** The Documents section's defaults. A team keeps its AI choice where the page doesn't offer one. */
-const getDocumentDefaults = (hasAiFeatures: boolean) => {
+/** The Documents section's defaults. */
+const getDocumentDefaults = () => {
   const defaults = getTeamSettingsForm("", generateDefaultTeamSettings());
 
   return {
@@ -374,6 +372,5 @@ const getDocumentDefaults = (hasAiFeatures: boolean) => {
     signatureTypes: defaults.signatureTypes,
     allowDocumentRejection: defaults.allowDocumentRejection,
     defaultRecipients: defaults.defaultRecipients,
-    ...(hasAiFeatures && { aiFeaturesEnabled: defaults.aiFeaturesEnabled }),
   };
 };

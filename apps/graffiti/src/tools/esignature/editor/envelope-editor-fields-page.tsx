@@ -1,11 +1,9 @@
 import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
 import type { TLocalField } from "@graffiti/client/hooks/use-editor-fields.ts";
-import type { NormalizedFieldWithContext } from "@graffiti/shared/ai/detect-fields/types.ts";
 import { canFieldTypeBeGrouped } from "@graffiti/shared/constants/field-groups.ts";
 import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/shared/constants/pdf-viewer-i18n.ts";
-import { DocumentStatus, FieldType, RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { FieldType, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { EnvelopeContentType } from "@graffiti/shared/types/envelope-content-meta.ts";
-import { FIELD_META_DEFAULT_VALUES } from "@graffiti/shared/types/field-meta.ts";
 import type { TFieldMetaSchema } from "@graffiti/shared/types/field-meta.ts";
 import { validateFieldGroup } from "@graffiti/shared/utils/field-groups.ts";
 import { getFieldMetaForType } from "@graffiti/shared/utils/field-meta-for-type.ts";
@@ -14,25 +12,15 @@ import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { Notice } from "@graffiti/ui/Notice";
 import { Button, Divider, Tabs } from "@mantine/core";
-import {
-  CursorIcon,
-  FileTextIcon,
-  PencilSimpleIcon,
-  SparkleIcon,
-  SquaresFourIcon,
-} from "@phosphor-icons/react";
-import { useRouter } from "@void/react";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { CursorIcon, FileTextIcon, PencilSimpleIcon, SquaresFourIcon } from "@phosphor-icons/react";
+import { useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { isDeepEqual } from "remeda";
 import { match } from "ts-pattern";
 
-import { useCurrentTeam } from "~/client/team/team-provider";
 import { FadeIn } from "~/client/ui/fade-in";
 import { useCurrentEnvelopeRender } from "~/tools/esignature/viewer/envelope-render-provider";
 
 import { useSearchParams } from "../../../client/url/use-search-params";
-import { AiFeaturesEnableDialog } from "../ai/ai-features-enable-dialog";
-import { AiFieldDetectionDialog } from "../ai/ai-field-detection-dialog";
 import { EnvelopeRendererFileSelector } from "../viewer/envelope-file-selector";
 import { EnvelopePdfViewer } from "../viewer/envelope-pdf-viewer";
 import { ContentImageUploadDialog } from "./content-image-upload-dialog";
@@ -90,8 +78,6 @@ const ContentSettingsTypeTranslations: Record<EnvelopeContentType, string> = {
 export const EnvelopeEditorFieldsPage = () => {
   const [searchParams] = useSearchParams();
 
-  const team = useCurrentTeam();
-
   const scrollableContainerRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -112,10 +98,6 @@ export const EnvelopeEditorFieldsPage = () => {
     viewerControls.setFieldsVisibility(tab === "contents" ? "hidden" : "visible");
     viewerControls.setContentsVisibility("visible");
   };
-
-  const [isAiFieldDialogOpen, setIsAiFieldDialogOpen] = useState(false);
-  const [isAiEnableDialogOpen, setIsAiEnableDialogOpen] = useState(false);
-  const router = useRouter();
 
   const selectedField = structuredClone(editorFields.selectedField);
 
@@ -231,24 +213,6 @@ export const EnvelopeEditorFieldsPage = () => {
     };
   }, [selectedField, editorFields.localFields]);
 
-  const onFieldDetectionComplete = (fields: Array<NormalizedFieldWithContext>) => {
-    for (const field of fields) {
-      editorFields.addField({
-        height: field.height,
-        width: field.width,
-        positionX: field.positionX,
-        positionY: field.positionY,
-        type: field.type,
-        envelopeItemId: field.envelopeItemId,
-        recipientId: field.recipientId,
-        page: field.pageNumber,
-        fieldMeta: structuredClone(FIELD_META_DEFAULT_VALUES[field.type]),
-      });
-    }
-
-    setIsAiFieldDialogOpen(false);
-  };
-
   /**
    * Set the selected recipient to the first recipient in the envelope.
    */
@@ -283,22 +247,6 @@ export const EnvelopeEditorFieldsPage = () => {
   useEffect(() => {
     clearSelectionOnOtherItems();
   }, [currentEnvelopeItem?.id]);
-
-  const onDetectClick = () => {
-    if (!team.preferences.aiFeaturesEnabled) {
-      setIsAiEnableDialogOpen(true);
-      return;
-    }
-
-    setIsAiFieldDialogOpen(true);
-  };
-
-  const onAiFeaturesEnabled = () => {
-    void router.refresh().then(() => {
-      setIsAiEnableDialogOpen(false);
-      setIsAiFieldDialogOpen(true);
-    });
-  };
 
   const { allowContents } = editorConfig.actions;
 
@@ -449,42 +397,6 @@ export const EnvelopeEditorFieldsPage = () => {
                       selectedRecipientId={editorFields.selectedRecipient?.id ?? null}
                       selectedEnvelopeItemId={currentEnvelopeItem?.id ?? null}
                     />
-
-                    {editorConfig.fields?.allowAIDetection && (
-                      <>
-                        <Button
-                          type="button"
-                          variant="default"
-                          size="xs"
-                          className={classes.detect}
-                          onClick={onDetectClick}
-                          disabled={envelope.status !== DocumentStatus.DRAFT}
-                          title={
-                            envelope.status !== DocumentStatus.DRAFT
-                              ? "You can only detect fields in draft envelopes"
-                              : undefined
-                          }
-                        >
-                          <SparkleIcon className={classes.detectIcon} size={16} />
-                          Detect with AI
-                        </Button>
-
-                        <AiFieldDetectionDialog
-                          open={isAiFieldDialogOpen}
-                          onOpenChange={setIsAiFieldDialogOpen}
-                          onComplete={onFieldDetectionComplete}
-                          envelopeId={envelope.id}
-                          envelopeItems={envelope.envelopeItems}
-                          teamId={envelope.teamId}
-                        />
-
-                        <AiFeaturesEnableDialog
-                          open={isAiEnableDialogOpen}
-                          onOpenChange={setIsAiEnableDialogOpen}
-                          onEnabled={onAiFeaturesEnabled}
-                        />
-                      </>
-                    )}
                   </section>
 
                   {/* Field details section. */}
