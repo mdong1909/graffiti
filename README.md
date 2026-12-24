@@ -108,7 +108,13 @@ That admin has no password yet and asks for a link at `/forgot-password` to choo
 
 ## Deployment
 
-Graffiti deploys with `void deploy` to Cloudflare. It has not been deployed yet, and deploys, secrets and other cloud resources are set up only with the owner's go-ahead.
+Every merge to `main` deploys to https://graffiti.mdong.fyi once CI passes, applying pending database migrations (the `deploy` job in `.github/workflows/ci.yml`). Any other deploy, secrets and other cloud resources need the owner's go-ahead.
+
+The job uses a deploy token that works for this project only, kept as `VOID_TOKEN` in GitHub's `production` environment. It lasts at most 90 days. To replace it, run these in `apps/graffiti`:
+
+1. `pnpm exec void project token list` shows its id.
+2. `pnpm exec void project token renew <id> --expires-in 90` prints a new one and stops the old one.
+3. `gh secret set VOID_TOKEN --env production` saves it.
 
 ## Troubleshooting
 

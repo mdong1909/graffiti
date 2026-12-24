@@ -17,7 +17,7 @@ Graffiti is a document signing app on Void, and its UI follows gravity's design 
 
 1. **Share it.** Before writing a component, hook, helper or type, search `packages/` and both apps for one that does the job, then use it or extend it. UI changes go in `packages/*` wherever they can ([Shared UI first](#shared-ui-first)).
 2. **Put code in the lowest place it can run** ([Where files go](#where-files-go)).
-3. **Never deploy, create cloud resources or set secrets without the owner's go-ahead** for that specific action. That covers `void deploy`, `void secret put`, `void secret sync`, `void db set-url`, `void db execute --remote`, `void email domain add` and `void domain add`.
+3. **Never deploy, create cloud resources or set secrets without the owner's go-ahead** for that specific action. That covers `void deploy`, `void secret put`, `void secret sync`, `void db set-url`, `void db execute --remote`, `void email domain add` and `void domain add`. The one exception is CI, which deploys every merge to `main` with its migrations, so merge only what is ready for production.
 4. **See a PR through to the merge** ([Pull requests](#pull-requests)).
 
 ## Where files go

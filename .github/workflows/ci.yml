@@ -10,7 +10,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # On main a run ends in a deploy, which must not be cut off. A newer merge waits for it instead.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -114,3 +115,34 @@ jobs:
         with:
           name: playwright-report-${{ matrix.name }}
           path: packages/testing/playwright-report
+
+  deploy:
+    name: Deploy to production
+    needs: [check, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Only main may use this environment, so a pull request's code never sees the deploy token.
+    environment:
+      name: production
+      url: https://graffiti.mdong.fyi
+    env:
+      VOID_API_URL: https://api.mdong.fyi
+      VOID_PROJECT: graffiti
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Sets up Node, pnpm and Vite+ at the versions this repo pins, then installs.
+      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+        with:
+          node-version: 24
+          cache: true
+          run-install: |
+            - args: ['--frozen-lockfile']
+      - run: pnpm run typegen
+      - run: pnpm --filter graffiti exec void connect "$VOID_API_URL" --no-login
+        env:
+          VOID_TOKEN: ${{ secrets.VOID_TOKEN }}
+      # Applies pending database migrations too.
+      - run: pnpm --filter graffiti exec void deploy --platform void
+        env:
+          VOID_TOKEN: ${{ secrets.VOID_TOKEN }}

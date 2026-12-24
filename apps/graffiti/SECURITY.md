@@ -11,7 +11,7 @@ Each claim has a status:
 ## Summary
 
 - Graffiti is a document signing app. Senders upload PDFs, place fields and send them; recipients sign through a link that carries a token; the app seals the finished PDF with a certificate that holds its history.
-- It is a Void app on Cloudflare Workers. It has not been deployed yet; deploys and secrets are set up only with the owner's go-ahead.
+- It is a Void app on Cloudflare Workers. CI deploys each merge to `main` with a token that can only deploy this project, which pull requests cannot read (`.github/workflows/ci.yml`). Secrets are set only with the owner's go-ahead.
 - Each installation serves one estate, and its members see its documents, so accounts are by invitation only. Nobody can sign up.
 - Accounts and sessions are Better Auth's, through `void/auth`. Everything else checks access on each request: pages and API routes against the session, recipient routes against the recipient's token and, for someone with an account, their session, file links against an encrypted, short-lived token.
 
