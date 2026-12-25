@@ -14,12 +14,6 @@ export type UrlFilterValues<TParsers extends UrlParsers> = {
   [K in keyof TParsers]: TParsers[K] extends UrlParser<infer TValue> ? TValue : never;
 };
 
-type UrlFilterUpdateOptions = {
-  history?: "push" | "replace";
-  /** Wait this long before touching the URL, for text inputs. The values update at once. */
-  debounceMs?: number;
-};
-
 export const urlString: UrlParser<string> = {
   parse: (raw) => raw ?? "",
   serialize: (value) => (value === "" ? null : value),
@@ -92,7 +86,7 @@ export const applyUrlFilters = <TParsers extends UrlParsers>(
 
 /**
  * URL-backed filters, with the values held locally. The values update at once and
- * the URL follows, so a text input stays responsive while the page's query string catches up.
+ * the URL follows, so a control stays responsive while the page's query string catches up.
  */
 export const useUrlFilters = <TParsers extends UrlParsers>(parsers: TParsers) => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -102,8 +96,6 @@ export const useUrlFilters = <TParsers extends UrlParsers>(parsers: TParsers) =>
   const [values, setValues] = useState(() => parseUrlFilters(parsers, searchParams));
 
   const lastPushedQuery = useRef<string | null>(null);
-  const pendingUpdates = useRef<Partial<UrlFilterValues<TParsers>>>({});
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const readUrl = useEffectEvent(() => {
     if (lastPushedQuery.current === urlQuery) {
@@ -119,48 +111,15 @@ export const useUrlFilters = <TParsers extends UrlParsers>(parsers: TParsers) =>
     readUrl();
   }, [urlQuery]);
 
-  useEffect(() => {
-    return () => {
-      if (timer.current) {
-        clearTimeout(timer.current);
-      }
-    };
-  }, []);
-
-  const update = (
-    updates: Partial<UrlFilterValues<TParsers>>,
-    options: UrlFilterUpdateOptions = {},
-  ) => {
+  const update = (updates: Partial<UrlFilterValues<TParsers>>) => {
     setValues((previous) => ({ ...previous, ...updates }));
 
-    pendingUpdates.current = { ...pendingUpdates.current, ...updates };
+    // Read the live URL: the router's query can lag behind a push that has not landed yet.
+    const next = applyUrlFilters(parsers, new URLSearchParams(window.location.search), updates);
 
-    if (timer.current) {
-      clearTimeout(timer.current);
-    }
+    lastPushedQuery.current = next.toString();
 
-    const flush = () => {
-      // Read the live URL: the router's query can lag behind a push that has not landed yet.
-      const next = applyUrlFilters(
-        parsers,
-        new URLSearchParams(window.location.search),
-        pendingUpdates.current,
-      );
-
-      pendingUpdates.current = {};
-      timer.current = null;
-      lastPushedQuery.current = next.toString();
-
-      void setSearchParams(next, { replace: options.history === "replace" });
-    };
-
-    if (options.debounceMs) {
-      timer.current = setTimeout(flush, options.debounceMs);
-
-      return;
-    }
-
-    flush();
+    void setSearchParams(next);
   };
 
   return [values, update] as const;

@@ -4,6 +4,7 @@ import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { customAlphabet } from "nanoid";
 
 import { apiSignin } from "../../fixtures/authentication";
+import { openSearch } from "../../fixtures/search";
 import { expect, test } from "../../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
@@ -35,7 +36,11 @@ test("[ADMIN][FILTER_USERS]: filtering by admins only lists admins", async ({ pa
     redirectPath: "/admin/users",
   });
 
-  await page.getByPlaceholder("Search by name or email").fill(token);
+  const search = await openSearch(page);
+
+  await search.fill(token);
+  await search.press("Enter");
+  await expect(page.getByText(`Matches for “${token}”`)).toBeVisible();
 
   await expect(page.getByRole("cell", { name: adminUser.email })).toBeVisible();
   await expect(page.getByRole("cell", { name: memberUser.email })).toBeVisible();
@@ -67,7 +72,7 @@ test("[ADMIN][FILTER_USERS]: malformed filter params fall back to defaults inste
   });
 
   await expect(page.getByRole("combobox", { name: "Filter by role" })).toHaveValue("All users");
-  await expect(page.getByPlaceholder("Search by name or email")).toHaveValue(token);
+  await expect(page.getByText(`Matches for “${token}”`)).toBeVisible();
 
   await expect(page.getByRole("cell", { name: adminUser.email })).toBeVisible();
   await expect(page.getByRole("cell", { name: memberUser.email })).toBeVisible();

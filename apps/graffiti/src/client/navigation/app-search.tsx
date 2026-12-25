@@ -39,6 +39,7 @@ import { getVisibleTools } from "~/tools/registry";
 import { getAppPlaces } from "./app-places";
 import { ADMIN_SOURCE, FILES_SOURCE, searchSource } from "./search-sources";
 import type { SearchResult } from "./search-sources";
+import { findSearchedList, formatListSearchPath } from "./searched-lists";
 
 import classes from "./app-search.module.css";
 
@@ -64,6 +65,7 @@ export const AppSearch = ({ startsFocused = false, onPicked }: AppSearchProps) =
 
   const [query, setQuery] = useState("");
   const words = query.trim();
+  const list = findSearchedList(router.path);
 
   const remote = useRemoteSearch({
     query: words,
@@ -106,6 +108,10 @@ export const AppSearch = ({ startsFocused = false, onPicked }: AppSearchProps) =
       void router.visit(toHref(formatSearchPath(words)));
     }
 
+    if (id === THIS_LIST && list) {
+      void router.visit(toHref(formatListSearchPath(list, words, router.query)));
+    }
+
     setQuery("");
     store.closeDropdown();
     targetRef.current?.blur();
@@ -141,6 +147,16 @@ export const AppSearch = ({ startsFocused = false, onPicked }: AppSearchProps) =
       dropdownHidden={words === ""}
     >
       <SearchHighlight query={words}>
+        {list && (
+          <SearchOption value={THIS_LIST}>
+            <ResultRow
+              icon={<Mark color="gray" icon={MagnifyingGlassIcon} />}
+              title={`Search ${list.name} for “${words}”`}
+              subtitle={list.hint}
+            />
+          </SearchOption>
+        )}
+
         {remote.loading && (
           <Box p="xs">
             <SkeletonRows columns={1} count={3} avatar={28} lines={[180, 120]} spacing="sm" />
@@ -170,7 +186,7 @@ export const AppSearch = ({ startsFocused = false, onPicked }: AppSearchProps) =
           </Text>
         )}
 
-        {!remote.loading && sections.length === 0 && (
+        {!remote.loading && sections.length === 0 && (!list || remote.failed) && (
           <SearchEmpty>
             {remote.failed ? "The search didn’t work. Try again." : `Nothing matches “${words}”`}
           </SearchEmpty>
@@ -181,6 +197,9 @@ export const AppSearch = ({ startsFocused = false, onPicked }: AppSearchProps) =
 };
 
 const ALL_FILES = "all-files";
+
+/** Searches the list that's open. It's first, so Enter picks it. */
+const THIS_LIST = "this-list";
 
 type ResultOptionProps = Pick<SearchResult, "id" | "title" | "subtitle" | "icon" | "color"> &
   Partial<Pick<SearchResult, "href" | "status">>;

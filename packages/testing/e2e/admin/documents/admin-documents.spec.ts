@@ -5,7 +5,7 @@ import { seedUser } from "@db/seed/users";
 import { customAlphabet } from "nanoid";
 
 import { apiSignin } from "../../fixtures/authentication";
-import { waitForHydration } from "../../fixtures/hydration";
+import { openSearch } from "../../fixtures/search";
 import { expect, test } from "../../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
@@ -46,11 +46,13 @@ test("[ADMIN][DOCUMENTS]: an admin finds a document by title and reads its audit
     redirectPath: "/admin/documents",
   });
 
-  await waitForHydration(page, 'input[type="search"]');
+  const search = await openSearch(page);
 
-  await page.getByPlaceholder("Search by document title").fill(title);
+  await search.fill(title);
+  await search.press("Enter");
+  await expect(page.getByText(`Matches for “${title}”`)).toBeVisible();
 
-  await page.getByRole("link", { name: title }).click();
+  await page.getByRole("cell", { name: title }).getByRole("link").click();
 
   await expect(page).toHaveURL(new RegExp(`/admin/documents/${document.id}`));
 

@@ -90,7 +90,7 @@ test("[ADMIN][GLOBAL_SEARCH]: asks for more than 3 characters unless it is a num
   await adminSearch;
 });
 
-test("[ADMIN][GLOBAL_SEARCH]: a full group links to its list, which follows the search", async ({
+test("[ADMIN][GLOBAL_SEARCH]: the header searches the list that is open, and a full group links to its list", async ({
   page,
 }) => {
   const { user: admin } = await seedUser();
@@ -100,24 +100,28 @@ test("[ADMIN][GLOBAL_SEARCH]: a full group links to its list, which follows the 
     await seedUser({ name: `${prefix}-${i}` });
   }
 
-  // Typed on the page first: were it written back over the search's address, this user would be listed instead.
-  const { user: stale } = await seedUser({ name: `viewall-stale-${nanoid()}` });
+  const { user: other } = await seedUser({ name: `viewall-other-${nanoid()}` });
 
   await apiSignin({ page, email: admin.email, redirectPath: "/admin/users" });
 
   const search = await openSearch(page);
-  const listSearch = page.getByPlaceholder("Search by name or email");
 
-  await listSearch.fill(stale.email);
-  await expect(page.getByRole("cell", { name: stale.email })).toBeVisible();
+  await search.fill(other.email);
+  await search.press("Enter");
+  await expect(page.getByText(`Matches for “${other.email}”`)).toBeVisible();
+  await expect(page.getByRole("cell", { name: other.email })).toBeVisible();
+  await expect(page.getByRole("cell", { name: admin.email })).toHaveCount(0);
 
   await search.fill(prefix);
   await page.getByRole("option", { name: "View all in admin users" }).click();
   await page.waitForURL((url) => url.searchParams.get("query") === prefix);
 
-  await expect(listSearch).toHaveValue(prefix);
+  await expect(page.getByText(`Matches for “${prefix}”`)).toBeVisible();
   await expect(page.getByRole("cell", { name: `${prefix}-0` })).toBeVisible();
-  await expect(page.getByRole("cell", { name: stale.email })).toHaveCount(0);
+  await expect(page.getByRole("cell", { name: other.email })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(page).toHaveURL("/admin/users");
 });
 
 test("[ADMIN][GLOBAL_SEARCH]: a failed search says so instead of finding nothing", async ({

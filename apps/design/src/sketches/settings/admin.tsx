@@ -10,14 +10,13 @@ import { DataTable } from "@graffiti/ui/tables/DataTable";
 import { NoValue } from "@graffiti/ui/tables/NoValue";
 import { PersonCell } from "@graffiti/ui/tables/PersonCell";
 import { RowDetails } from "@graffiti/ui/tables/RowDetails";
-import { Box, Button, Group, NavLink, Select, Stack, TextInput } from "@mantine/core";
+import { Box, Button, Group, NavLink, Select, Stack } from "@mantine/core";
 import {
   ChartBarIcon,
   ChartLineIcon,
   EnvelopeSimpleIcon,
   FilesIcon,
   GearSixIcon,
-  MagnifyingGlassIcon,
   MegaphoneIcon,
   TrophyIcon,
   UsersIcon,
@@ -100,15 +99,10 @@ const SiteSettings = () => (
 );
 
 const People = () => {
-  const [query, setQuery] = useState("");
   const [role, setRole] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
 
-  const rows = PEOPLE.filter(
-    (person) =>
-      `${person.name} ${person.email}`.toLowerCase().includes(query.trim().toLowerCase()) &&
-      (role === null || person.role === role),
-  );
+  const rows = PEOPLE.filter((person) => role === null || person.role === role);
   const index = rows.findIndex(({ id }) => id === openId);
   const person = rows[index];
   const previous = rows[index - 1];
@@ -117,14 +111,6 @@ const People = () => {
   return (
     <Stack gap="md">
       <Group gap="xs">
-        <TextInput
-          flex="1 1 12rem"
-          aria-label="Search people"
-          placeholder="Name or email"
-          leftSection={<MagnifyingGlassIcon size={16} />}
-          value={query}
-          onChange={(event) => setQuery(event.currentTarget.value)}
-        />
         <Select
           aria-label="Role"
           placeholder="Any role"

@@ -1,7 +1,6 @@
-import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
 import type { DateRange } from "@graffiti/shared/types/search-params.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
-import { Box, TextInput } from "@mantine/core";
+import { Box } from "@mantine/core";
 import {
   CaretDownIcon,
   CaretUpDownIcon,
@@ -9,12 +8,13 @@ import {
   CircleNotchIcon,
 } from "@phosphor-icons/react";
 import { Link } from "@void/react";
-import { useEffect, useEffectEvent, useState, useTransition } from "react";
+import { useTransition } from "react";
 
 import { DataTable } from "~/client/ui/data-table";
 import type { DataTableColumnDef } from "~/client/ui/data-table";
 import { DataTablePagination } from "~/client/ui/data-table-pagination";
 
+import { ListSearch } from "../navigation/list-search";
 import { useUpdateSearchParams } from "../url/use-update-search-params";
 
 import classes from "../ui/tables.module.css";
@@ -49,8 +49,6 @@ export const AdminTeamOverviewTable = ({
 }: TeamOverviewTableProps) => {
   const [isPending, startTransition] = useTransition();
   const updateSearchParams = useUpdateSearchParams();
-  const [searchString, setSearchString] = useState("");
-  const debouncedSearchString = useDebouncedValue(searchString, 1000);
 
   const columns = [
     {
@@ -133,22 +131,6 @@ export const AdminTeamOverviewTable = ({
     },
   ] satisfies Array<DataTableColumnDef<TeamOverview>>;
 
-  const pushSearch = useEffectEvent(() => {
-    startTransition(() => {
-      updateSearchParams({
-        search: debouncedSearchString,
-        page: 1,
-        perPage,
-        sortBy,
-        sortOrder,
-      });
-    });
-  });
-
-  useEffect(() => {
-    pushSearch();
-  }, [debouncedSearchString]);
-
   const onPaginationChange = (page: number, perPage: number) => {
     startTransition(() => {
       updateSearchParams({
@@ -158,14 +140,9 @@ export const AdminTeamOverviewTable = ({
     });
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchString(e.target.value);
-  };
-
   const handleColumnSort = (column: "name" | "createdAt" | "signingVolume") => {
     startTransition(() => {
       updateSearchParams({
-        search: debouncedSearchString,
         page,
         perPage,
         sortBy: column,
@@ -176,13 +153,8 @@ export const AdminTeamOverviewTable = ({
 
   return (
     <Box pos="relative">
-      <Box my="lg">
-        <TextInput
-          type="text"
-          placeholder="Search by team name"
-          value={searchString}
-          onChange={handleChange}
-        />
+      <Box mb="md">
+        <ListSearch />
       </Box>
       <DataTable
         columns={columns}

@@ -1,4 +1,3 @@
-import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
@@ -11,13 +10,13 @@ import { NoValue } from "@graffiti/ui/tables/NoValue";
 import { PersonCell } from "@graffiti/ui/tables/PersonCell";
 import { RowDetails } from "@graffiti/ui/tables/RowDetails";
 import { TablePages } from "@graffiti/ui/tables/TablePages";
-import { Button, Group, Select, Stack, TextInput } from "@mantine/core";
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { Button, Select, Stack } from "@mantine/core";
 import { Link } from "@void/react";
 import { Suspense, useDeferredValue, useState } from "react";
 import { useListView, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 
+import { ListSearch } from "~/client/navigation/list-search";
 import { useUrlFilters } from "~/client/url/use-url-filters";
 
 import {
@@ -30,60 +29,32 @@ import {
 } from "./users-views";
 import type { TAdminUsersFilters } from "./users-views";
 
-/** Everyone with an account, to search and filter. A row opens beside the table. */
+/** Everyone with an account, to filter, and to search from the header. A row opens beside the table. */
 export const AdminPeople = () => {
   const [searchParams, setSearchParams] = useUrlFilters(ADMIN_USERS_URL_FILTERS);
 
-  const debouncedQuery = useDebouncedValue(searchParams.query, 500);
-
-  const filters = toAdminUsersFilters({
-    ...searchParams,
-    query: debouncedQuery,
-  });
+  const filters = toAdminUsersFilters(searchParams);
 
   // While the next page loads, the deferred filters keep the last one on screen instead of suspending the table.
   const shownFilters = useDeferredValue(filters);
 
-  const onSearchChange = (value: string) => {
-    // Replace so typing doesn't add a history entry per keystroke, and reset
-    // pagination so a new search never lands on an empty page.
-    void setSearchParams(
-      {
-        query: value,
-        page: null,
-      },
-      {
-        history: "replace",
-        debounceMs: 300,
-      },
-    );
-  };
-
   return (
     <Stack gap="md">
-      <Group gap="xs">
-        <TextInput
-          flex="1 1 12rem"
-          aria-label="Search people"
-          placeholder="Search by name or email"
-          leftSection={<MagnifyingGlassIcon size={16} />}
-          value={searchParams.query}
-          onChange={(event) => onSearchChange(event.currentTarget.value)}
-        />
-        <Select
-          w={176}
-          aria-label="Filter by role"
-          allowDeselect={false}
-          data={ROLE_OPTIONS}
-          value={searchParams.role ?? ALL_ROLES}
-          onChange={(value) =>
-            void setSearchParams({
-              role: Object.values(TeamMemberRole).find((role) => role === value) ?? null,
-              page: null,
-            })
-          }
-        />
-      </Group>
+      <Select
+        w={176}
+        aria-label="Filter by role"
+        allowDeselect={false}
+        data={ROLE_OPTIONS}
+        value={searchParams.role ?? ALL_ROLES}
+        onChange={(value) =>
+          void setSearchParams({
+            role: Object.values(TeamMemberRole).find((role) => role === value) ?? null,
+            page: null,
+          })
+        }
+      />
+
+      <ListSearch />
 
       <Suspense fallback={<SkeletonLines lines={5} gap={38} />}>
         <PeopleTable

@@ -184,7 +184,7 @@ Tests: a file sent again after a refusal shows both requests; nobody is given an
 **11. Home.** Two PRs. The first puts tiles at `/`, what waits for you, `/?q=`, Upload, Trash and bulk actions in place of the `/files` table (**done**, `src/tools/files/files-home.tsx`). A tile's menu has what needs no request loaded; reminders and signing links stay in the panel. The second does the rest. Delete the `/files` table and the `/esignature` list, with their filters, search boxes and the queries only they used, and `esignature/tool.ts` (**done**). A contract whose signer has left is a pile of its own, "Signer left", in place of the notice over the list. Picked files download one by one, where the list made a zip.
 Tests: the status of each kind of file; a council member finds and signs what waits for them; it shows only when it is their turn; council members see no send actions.
 
-**12. The admin lists.** Remove their search boxes and let the shell's box search the list that is open.
+**12. The admin lists. Done.** Their search boxes are gone. While one is open, the first thing the header's search offers is that list, so Enter searches it (`src/client/navigation/searched-lists.ts`). The role, period and date filters stay.
 
 Then 0019 carries on from its step 4 (searching inside PDFs) and step 5 (AI fills in details). Photos and other file types follow, and need previews of their own.
 

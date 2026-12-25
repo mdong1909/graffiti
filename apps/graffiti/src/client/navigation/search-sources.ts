@@ -21,6 +21,8 @@ import type { z } from "zod";
 import { FILE_SEARCH_LIMIT, ZFoundFilesSchema } from "~/tools/files/search-results";
 import { fileSearchRequest, FileSearchView } from "~/tools/files/views";
 
+import { ADMIN_LISTS, formatListSearchPath } from "./searched-lists";
+
 export type SearchResult = SearchResultBase & {
   /** The heading it's listed under. */
   group: string;
@@ -149,24 +151,24 @@ const ADMIN_GROUPS: Record<TAdminSearchResultType, AdminGroup> = {
     label: "Admin contracts",
     icon: FileTextIcon,
     color: "gray",
-    formatListPath: (query) => `/admin/documents?term=${encodeURIComponent(query)}`,
+    formatListPath: (query) => formatListSearchPath(ADMIN_LISTS.documents, query),
   },
   user: {
     label: "Admin users",
     icon: UserIcon,
     color: "blue",
-    formatListPath: (query) => `/admin/users?query=${encodeURIComponent(query)}`,
+    formatListPath: (query) => formatListSearchPath(ADMIN_LISTS.users, query),
   },
   team: {
     label: "Admin teams",
     icon: BuildingsIcon,
     color: "gray",
-    formatListPath: (query) => `/admin/teams?query=${encodeURIComponent(query)}`,
+    formatListPath: (query) => formatListSearchPath(ADMIN_LISTS.teams, query),
   },
   recipient: {
     label: "Admin recipients",
     icon: UserIcon,
     color: "blue",
-    formatListPath: (query) => `/admin/documents?term=${encodeURIComponent(`recipient:${query}`)}`,
+    formatListPath: (query) => formatListSearchPath(ADMIN_LISTS.documents, `recipient:${query}`),
   },
 };

@@ -1,33 +1,19 @@
-import { Stack, TextInput } from "@mantine/core";
+import { Stack } from "@mantine/core";
 
 import { AdminTeamsTable } from "~/client/admin/admin-teams-table";
 import { AppFatePage } from "~/client/fate/app-fate-page";
+import { ListSearch } from "~/client/navigation/list-search";
 import { SettingsHeader } from "~/client/settings/settings-header";
-import { urlInteger, urlString, useUrlFilters } from "~/client/url/use-url-filters";
 
 import type { Props } from "./index.server";
 
 export default function Teams(page: Props) {
-  const [{ query: searchQuery }, setFilters] = useUrlFilters({
-    query: urlString,
-    page: urlInteger,
-  });
-
   return (
     <div>
-      <SettingsHeader hideDivider title="Manage teams" subtitle="Search and manage all teams" />
+      <SettingsHeader hideDivider title="Manage teams" subtitle="Every team and its owner" />
 
       <Stack gap="md" mt="md">
-        <TextInput
-          value={searchQuery}
-          onChange={(e) =>
-            setFilters(
-              { query: e.target.value, page: null },
-              { history: "replace", debounceMs: 500 },
-            )
-          }
-          placeholder="Search by team ID, URL, name or owner email"
-        />
+        <ListSearch />
 
         <AppFatePage {...page} record="admin-teams">
           {() => <AdminTeamsTable />}

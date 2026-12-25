@@ -1,14 +1,14 @@
 import { currentMonthlyPeriod } from "@graffiti/shared/monthly-period.ts";
 import { Notice } from "@graffiti/ui/Notice";
-import { Box, TextInput, Select, Radio } from "@mantine/core";
+import { Box, Radio, Select, Stack } from "@mantine/core";
 import { useMemo, useState } from "react";
 
 import { AdminTeamStatsTable } from "~/client/admin/admin-team-stats-table";
 import type { TeamStatsDisplayMode } from "~/client/admin/admin-team-stats-table";
 import { AppFatePage } from "~/client/fate/app-fate-page";
+import { ListSearch } from "~/client/navigation/list-search";
 import { SettingsHeader } from "~/client/settings/settings-header";
 import { useSearchParams } from "~/client/url/use-search-params";
-import { urlInteger, urlString, useUrlFilters } from "~/client/url/use-url-filters";
 
 import type { Props } from "./index.server";
 
@@ -59,29 +59,11 @@ export default function TeamStats(page: Props) {
 const TeamStatsContent = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [{ query: searchQuery }, setSearchFilters] = useUrlFilters({
-    query: urlString,
-    page: urlInteger,
-  });
-
   const [displayMode, setDisplayMode] = useState<TeamStatsDisplayMode>("usage");
 
   const periodOptions = useMemo(() => generatePeriodOptions(), []);
 
   const selectedPeriod = searchParams.get("period") ?? currentMonthlyPeriod();
-
-  const onSearchQueryChange = (value: string) => {
-    setSearchFilters(
-      {
-        query: value,
-        page: null,
-      },
-      {
-        history: "replace",
-        debounceMs: 500,
-      },
-    );
-  };
 
   const onPeriodChange = (value: string) => {
     const params = new URLSearchParams(window.location.search);
@@ -97,19 +79,12 @@ const TeamStatsContent = () => {
       <SettingsHeader
         hideDivider
         title="Team Stats"
-        subtitle="View, sort and filter monthly usage stats across teams"
+        subtitle="What each team used, month by month"
       />
 
-      <Box mt="md" className={classes.filterRow}>
-        <Box className={classes.filterGrow}>
-          <TextInput
-            value={searchQuery}
-            onChange={(e) => onSearchQueryChange(e.target.value)}
-            placeholder="Search by team name, URL or ID"
-          />
-        </Box>
-
+      <Stack gap="md" mt="md">
         <Select
+          aria-label="Period"
           allowDeselect={false}
           data={periodOptions.map((period) => ({ value: period, label: period }))}
           value={selectedPeriod}
@@ -121,7 +96,9 @@ const TeamStatsContent = () => {
           className={classes.filterSelect}
           placeholder="Period"
         />
-      </Box>
+
+        <ListSearch />
+      </Stack>
 
       <Box mt="md">
         <AdminTeamStatsTable displayMode={displayMode} />

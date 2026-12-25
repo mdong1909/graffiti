@@ -1,9 +1,8 @@
-import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
-import { Avatar, Box, Stack, TextInput, Tooltip } from "@mantine/core";
+import { Avatar, Box, Stack, Tooltip } from "@mantine/core";
 import { Link } from "@void/react";
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue } from "react";
 import { useListView, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
@@ -15,6 +14,7 @@ import {
   adminDocumentsRequest,
 } from "~/client/admin/documents-views";
 import { AppFatePage } from "~/client/fate/app-fate-page";
+import { ListSearch } from "~/client/navigation/list-search";
 import { SettingsHeader } from "~/client/settings/settings-header";
 import { DataTable } from "~/client/ui/data-table";
 import type { DataTableColumnDef } from "~/client/ui/data-table";
@@ -43,18 +43,8 @@ const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
 
   const urlTerm = searchParams.get("term") ?? "";
 
-  const [term, setTerm] = useState(urlTerm);
-  const [prevUrlTerm, setPrevUrlTerm] = useState(urlTerm);
-
-  if (urlTerm !== prevUrlTerm) {
-    setPrevUrlTerm(urlTerm);
-    setTerm(urlTerm);
-  }
-
-  const debouncedTerm = useDebouncedValue(term, 500);
-
   // While the next search loads, the deferred term keeps the last results on screen instead of suspending the page.
-  const shownTerm = useDeferredValue(debouncedTerm);
+  const shownTerm = useDeferredValue(urlTerm);
 
   const { adminDocuments: documentsPageRef } = usePageRequest(
     adminDocumentsRequest({
@@ -149,17 +139,12 @@ const AdminDocumentsPageContent = ({ mode }: { mode: FatePageMode }) => {
       <SettingsHeader
         hideDivider
         title="Manage documents"
-        subtitle="Search and manage all documents"
+        subtitle="Every document of every team"
       />
 
       <Box mt="md">
         <div>
-          <TextInput
-            type="search"
-            placeholder="Search by document title, recipient:123, team:123 or user:123"
-            value={term}
-            onChange={(e) => setTerm(e.target.value)}
-          />
+          <ListSearch />
 
           <Box pos="relative" mt="md">
             <DataTable
