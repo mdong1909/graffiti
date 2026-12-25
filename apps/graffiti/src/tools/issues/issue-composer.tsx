@@ -1,0 +1,120 @@
+import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
+import { UPLOAD_ACCEPT } from "@graffiti/shared/files/file-types.ts";
+import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
+import { ActionIcon, FileButton, Group, Stack, Textarea } from "@mantine/core";
+import { CameraIcon, FilePdfIcon, ImageIcon, PaperPlaneRightIcon } from "@phosphor-icons/react";
+import { useRef, useState } from "react";
+
+import { sendEstateFile } from "../files/send-estate-file";
+import { MAX_COMMENT, MAX_COMMENT_FILES } from "./schema";
+
+import classes from "./issues.module.css";
+
+type IssueComposerProps = {
+  /** Resolves to whether it worked. */
+  onSend: (text: string, fileIds: Array<string>) => Promise<boolean>;
+  /** Uploads one and gives its id. */
+  sendFile?: typeof sendEstateFile;
+};
+
+/** An update in one line, with photos and PDFs, always in reach at the foot of an issue. */
+export const IssueComposer = ({ onSend, sendFile = sendEstateFile }: IssueComposerProps) => {
+  const [text, setText] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const fileIds = useRef(new Map<File, string>());
+
+  // They are in Files as soon as they're sent, and go on the issue with the update.
+  const uploads = useFileUploads({
+    send: async (file, context) => {
+      fileIds.current.set(file, await sendFile(file, context));
+    },
+  });
+
+  const { stage } = uploads.summary;
+  const areFilesIn = stage === "idle" || stage === "sent";
+  const canSend = areFilesIn && !isSending && (text.trim() !== "" || uploads.list.length > 0);
+
+  const send = async () => {
+    setIsSending(true);
+
+    const ids = uploads.list.flatMap(({ file }) => fileIds.current.get(file) ?? []);
+
+    if (await onSend(text.trim(), ids)) {
+      setText("");
+      uploads.clear();
+    }
+
+    setIsSending(false);
+  };
+
+  return (
+    <form
+      className={classes.composer}
+      onSubmit={(event) => {
+        event.preventDefault();
+
+        if (canSend) {
+          void send();
+        }
+      }}
+    >
+      <FileButton
+        multiple
+        accept={UPLOAD_ACCEPT}
+        onChange={(files) =>
+          void uploads.add(files.slice(0, MAX_COMMENT_FILES - uploads.list.length))
+        }
+      >
+        {(props) => (
+          <ActionIcon
+            {...props}
+            size={36}
+            variant="subtle"
+            color="gray"
+            aria-label="Add photos or PDFs"
+            disabled={isSending || uploads.list.length >= MAX_COMMENT_FILES}
+          >
+            <CameraIcon size={18} />
+          </ActionIcon>
+        )}
+      </FileButton>
+      <Stack gap={6} className={classes.words}>
+        {uploads.list.length > 0 && (
+          <Group gap={6}>
+            {uploads.list.map((upload) => (
+              <AttachmentChip
+                key={upload.id}
+                icon={upload.file.type === "application/pdf" ? FilePdfIcon : ImageIcon}
+                name={upload.file.name}
+                upload={upload}
+                isPending
+                onRemove={isSending ? undefined : () => uploads.remove(upload.id)}
+                onRetry={() => uploads.retry(upload.id)}
+              />
+            ))}
+          </Group>
+        )}
+        <Textarea
+          aria-label="Update"
+          placeholder="What’s the latest?"
+          autosize
+          minRows={1}
+          maxRows={6}
+          maxLength={MAX_COMMENT}
+          readOnly={isSending}
+          value={text}
+          onChange={(event) => setText(event.currentTarget.value)}
+        />
+      </Stack>
+      <ActionIcon
+        type="submit"
+        size={36}
+        aria-label="Post update"
+        loading={isSending}
+        disabled={!canSend}
+      >
+        <PaperPlaneRightIcon size={18} />
+      </ActionIcon>
+    </form>
+  );
+};

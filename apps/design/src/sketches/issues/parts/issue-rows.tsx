@@ -1,3 +1,4 @@
+import type { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import { ListRow } from "@graffiti/ui/ListRow";
 import { RowList } from "@graffiti/ui/RowList";
 import { Text } from "@mantine/core";
@@ -5,7 +6,7 @@ import { Text } from "@mantine/core";
 import { formatAge, formatDays, formatShortDay } from "../../../estate/days";
 import { TODAY } from "../../files/parts/filed-contracts";
 import { getLastUpdate, getNews, getQuietDays, isOverdue, isQuiet } from "./estate-issues";
-import type { Issue, IssueStatus } from "./estate-issues";
+import type { Issue } from "./estate-issues";
 import { OwnerFace } from "./owner-face";
 import { StatusButton } from "./status-button";
 
@@ -52,7 +53,7 @@ export const IssueRow = ({ issue, onOpen, onStatus, isSelected, isUnread }: Issu
     summary={<span className={classes.wraps}>{`#${issue.number} · ${getNews(issue)}`}</span>}
     time={<IssueAge issue={issue} />}
     status={isUnread ? "unread" : getDue(issue)}
-    dim={issue.status === "done"}
+    dim={issue.status === "DONE"}
     selected={isSelected}
     unread={isUnread}
     onClick={() => onOpen(issue.number)}
@@ -61,10 +62,10 @@ export const IssueRow = ({ issue, onOpen, onStatus, isSelected, isUnread }: Issu
 
 /** A row with no due date leaves its place empty. */
 const getDue = (issue: Issue) =>
-  issue.dueOn === "" || issue.status === "done" ? undefined : <IssueDue issue={issue} />;
+  issue.dueOn === "" || issue.status === "DONE" ? undefined : <IssueDue issue={issue} />;
 
 /** How long it has been quiet, or when it last had news. */
-export const IssueAge = ({ issue }: { issue: Issue }) => {
+const IssueAge = ({ issue }: { issue: Issue }) => {
   if (isQuiet(issue, TODAY)) {
     return (
       <Text span inherit c="var(--mantine-color-yellow-text)">
@@ -76,7 +77,7 @@ export const IssueAge = ({ issue }: { issue: Issue }) => {
   const last = getLastUpdate(issue) ?? issue.entries[0];
 
   // Nothing is expected of servicing before it's due.
-  if (!last || (issue.visit && issue.status !== "done")) {
+  if (!last || (issue.visit && issue.status !== "DONE")) {
     return null;
   }
 
@@ -96,7 +97,7 @@ type IssueDueProps = {
 export const IssueDue = ({ issue, isBare = false }: IssueDueProps) => {
   const { dueOn, status } = issue;
 
-  if (dueOn === "" || status === "done") {
+  if (dueOn === "" || status === "DONE") {
     return undefined;
   }
 

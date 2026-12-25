@@ -127,6 +127,13 @@
   }
 }
 
+/* As narrow as where a `SplitView` shows one at a time. */
+@container split-view (max-width: 720px) {
+  :where(.back) {
+    display: contents;
+  }
+}
+
 :where(.rail) {
   flex: none;
   display: flex;

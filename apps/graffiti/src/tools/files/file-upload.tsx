@@ -1,7 +1,6 @@
 import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
 import { DROP_ACCEPT, UPLOAD_ACCEPT } from "@graffiti/shared/files/file-types.ts";
 import type { FileUploads } from "@graffiti/shared/upload/fileUploads.ts";
-import { sendFile } from "@graffiti/shared/upload/sendFile.ts";
 import { CornerNotice } from "@graffiti/ui/CornerNotice";
 import { PageDropZone } from "@graffiti/ui/PageDropZone";
 import { UploadNotice } from "@graffiti/ui/UploadNotice";
@@ -10,11 +9,10 @@ import { UploadSimpleIcon } from "@phosphor-icons/react";
 import { Link, useRouter } from "@void/react";
 import { createContext, use, useEffect, useEffectEvent, useState } from "react";
 import type { ReactNode } from "react";
-import { z } from "zod";
 
 import { toHref } from "../../client/url/href";
 import { FILES_PATH } from "./paths";
-import { readUpload } from "./read-upload";
+import { sendEstateFile } from "./send-estate-file";
 
 type EstateUploadsProps = {
   /** Files can be dropped anywhere in the window. */
@@ -28,7 +26,11 @@ type EstateUploadsProps = {
  */
 export const EstateUploads = ({ takesDrops, children }: EstateUploadsProps) => {
   const [listeners] = useState(() => new Set<() => void>());
-  const uploads = useFileUploads({ send: sendEstateFile });
+  const uploads = useFileUploads({
+    send: async (file, context) => {
+      await sendEstateFile(file, context);
+    },
+  });
   const { stage } = uploads.summary;
 
   const upload = (files: ReadonlyArray<File>) => {
@@ -154,23 +156,6 @@ export const FileUploadButton = () => {
     </FileButton>
   );
 };
-
-const sendEstateFile: Parameters<typeof useFileUploads>[0]["send"] = async (
-  file,
-  { signal, progress },
-) => {
-  await sendFile("/api/files/upload", {
-    file,
-    attachments: await readUpload(file),
-    signal,
-    progress,
-    answer: ZUploadAnswerSchema,
-  });
-};
-
-const ZUploadAnswerSchema = z.object({
-  id: z.string(),
-});
 
 const useEstateUploads = () => {
   const value = use(EstateUploadsContext);

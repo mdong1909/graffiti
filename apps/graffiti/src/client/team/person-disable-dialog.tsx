@@ -100,6 +100,7 @@ export const PersonDisableDialog = ({ userToDisable }: PersonDisableDialogProps)
             <Notice tone="danger" className={classes.dangerSelection}>
               This ends their membership and signs them out. Their drafts and documents still out
               for signing go to the owner, and stay with the owner if you enable the account again.
+              Their open issues go to whoever gets new ones.
             </Notice>
             {pendingSignatures.length > 0 && (
               <Notice tone="warning">

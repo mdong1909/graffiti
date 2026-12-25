@@ -31,6 +31,7 @@ import { GraffitiCardsSection } from "./GraffitiCards.tsx";
 import { Guides } from "./Guides.tsx";
 import { Homepage } from "./Homepage.tsx";
 import { IconsSection } from "./IconsSection.tsx";
+import { Issues } from "./Issues.tsx";
 import { Keyboard } from "./Keyboard.tsx";
 import { LandingPages } from "./LandingPages.tsx";
 import { Limits } from "./Limits.tsx";
@@ -107,6 +108,7 @@ export const SECTION_COMPONENTS: Record<SectionId, ComponentType> = {
   "estate-map": EstateMaps,
   signing: Signing,
   files: Files,
+  issues: Issues,
   forms: Forms,
   "form-fields": FormFields,
   "form-parts": FormParts,

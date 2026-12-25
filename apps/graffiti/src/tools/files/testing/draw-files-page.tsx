@@ -229,6 +229,7 @@ const makeFile = (file: NamedFile): FileRow => ({
   isYourTurn: false,
   hasSignerLeft: false,
   signers: [],
+  issues: [],
   ...file,
 });
 

@@ -3,6 +3,7 @@ import type { z } from "zod";
 import { equipmentEvents } from "./equipment/events";
 import { esignatureEvents } from "./esignature/events";
 import { filesEvents } from "./files/events";
+import { issuesEvents } from "./issues/events";
 import { mapEvents } from "./map/events";
 import { tendersEvents } from "./tenders/events";
 
@@ -14,6 +15,7 @@ export const TOOL_EVENTS = {
   equipment: equipmentEvents,
   esignature: esignatureEvents,
   files: filesEvents,
+  issues: issuesEvents,
   map: mapEvents,
   tenders: tendersEvents,
 };
@@ -24,6 +26,7 @@ const EVENT_KINDS = {
   ...equipmentEvents.kinds,
   ...esignatureEvents.kinds,
   ...filesEvents.kinds,
+  ...issuesEvents.kinds,
   ...mapEvents.kinds,
   ...tendersEvents.kinds,
 };
@@ -36,6 +39,7 @@ export const REPORTING_TOOLS: ReadonlyArray<ReportingTool> = [
   "equipment",
   "esignature",
   "files",
+  "issues",
   "map",
   "tenders",
 ];

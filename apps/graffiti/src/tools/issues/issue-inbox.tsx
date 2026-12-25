@@ -1,0 +1,206 @@
+import { IssueStatus } from "@graffiti/shared/records/enums.ts";
+import { ToolHomePage } from "@graffiti/shell/layouts/ToolHomePage.tsx";
+import { DayDivider } from "@graffiti/ui/DayDivider";
+import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
+import { ListHeader } from "@graffiti/ui/ListHeader";
+import { Notice } from "@graffiti/ui/Notice";
+import { RowList } from "@graffiti/ui/RowList";
+import { SplitView } from "@graffiti/ui/SplitView";
+import { ActionIcon, Tooltip } from "@mantine/core";
+import { CheckCircleIcon, ChecksIcon, ListChecksIcon } from "@phosphor-icons/react";
+import { Fragment, useState } from "react";
+
+import { useLinkedId } from "../../client/url/use-linked-id";
+import { groupIssues } from "./group-issues";
+import { IssueListRow } from "./issue-list-row";
+import { IssuePane } from "./issue-pane";
+import { OPEN_ISSUE_PARAM } from "./paths";
+import { IssueMembersContext, PersonFace } from "./person-face";
+import { MAX_ISSUE_TITLE } from "./schema";
+import { useIssueActions } from "./use-issue-actions";
+import type { IssueMemberRow, IssueRow } from "./views";
+
+import classes from "./issues.module.css";
+
+type IssueInboxProps = {
+  issues: ReadonlyArray<IssueRow>;
+  members: ReadonlyArray<IssueMemberRow>;
+  /** The estate's own list. */
+  categories: ReadonlyArray<{ id: string; name: string }>;
+  /** An issue was opened, so the list is out of date. */
+  onCreated: () => Promise<void>;
+};
+
+type View = "open" | "done";
+
+/** Every issue down the left and the open one beside it. A phone shows one at a time. */
+export const IssueInbox = ({ issues, members, categories, onCreated }: IssueInboxProps) => {
+  const actions = useIssueActions(onCreated);
+  const [openNumber, setOpenNumber] = useLinkedId(OPEN_ISSUE_PARAM);
+  const [view, setView] = useState<View>("open");
+  const [owners, setOwners] = useState<ReadonlyArray<string>>([]);
+  const [picked, setPicked] = useState<ReadonlyArray<string>>([]);
+
+  const unfinished = issues.filter(({ status }) => status !== IssueStatus.DONE);
+  const unreadCount = unfinished.filter(({ isUnread }) => isUnread).length;
+
+  const groups = groupIssues(
+    issues.filter(
+      (issue) =>
+        (owners.length === 0 || owners.includes(String(issue.ownerId))) &&
+        (picked.length === 0 || issue.categories.some(({ id }) => picked.includes(id))),
+    ),
+  );
+  const parts = (
+    view === "done"
+      ? [{ title: "Done", issues: groups.done }]
+      : [
+          { title: "Gone quiet", issues: groups.quiet },
+          { title: "Open", issues: groups.open },
+        ]
+  ).filter((part) => part.issues.length > 0);
+
+  const open = issues.find(({ number }) => String(number) === openNumber);
+
+  const onOpen = (number: number | null) => {
+    actions.clearError();
+    setOpenNumber(number === null ? null : String(number));
+  };
+
+  const clearFilters = () => {
+    setOwners([]);
+    setPicked([]);
+  };
+
+  return (
+    <IssueMembersContext value={members}>
+      <ToolHomePage tool={{ name: () => "Issues" }} width="full">
+        <SplitView
+          listLabel="Issues"
+          open={open !== undefined}
+          listTop={
+            <>
+              <ListHeader<View>
+                viewsLabel="Issues"
+                views={[
+                  {
+                    value: "open",
+                    label: "Open",
+                    icon: ListChecksIcon,
+                    count: unreadCount,
+                    countLabel: "unread",
+                  },
+                  { value: "done", label: "Done", icon: CheckCircleIcon },
+                ]}
+                view={view}
+                onView={(next) => {
+                  setView(next);
+                  onOpen(null);
+                }}
+                filter={{
+                  title: "Filter issues",
+                  onClear: clearFilters,
+                  choices: [
+                    {
+                      title: "Owner",
+                      value: owners,
+                      onChange: setOwners,
+                      options: members.map(({ userId, name }) => ({
+                        value: String(userId),
+                        label: name,
+                        mark: <PersonFace userId={userId} name={name} size={16} />,
+                        count: unfinished.filter(({ ownerId }) => ownerId === userId).length,
+                      })),
+                    },
+                    {
+                      title: "Category",
+                      value: picked,
+                      onChange: setPicked,
+                      options: categories.map(({ id, name }) => ({
+                        value: id,
+                        label: name,
+                        count: unfinished.filter((issue) =>
+                          issue.categories.some((category) => category.id === id),
+                        ).length,
+                      })),
+                    },
+                  ],
+                }}
+                actions={
+                  <Tooltip label="Mark all read">
+                    <ActionIcon
+                      variant="subtle"
+                      color="gray"
+                      aria-label="Mark all read"
+                      onClick={() => void actions.readAll()}
+                    >
+                      <ChecksIcon size={18} />
+                    </ActionIcon>
+                  </Tooltip>
+                }
+              />
+              <div className={classes.newLine}>
+                <NewIssueLine
+                  maxLength={MAX_ISSUE_TITLE}
+                  ownerName={members.find(({ isDefaultOwner }) => isDefaultOwner)?.name}
+                  onCreate={async (title) => {
+                    const isCreated = await actions.create(title);
+
+                    if (isCreated) {
+                      // Shows it, whatever the list was showing.
+                      setView("open");
+                      clearFilters();
+                    }
+
+                    return isCreated;
+                  }}
+                />
+              </div>
+              {actions.error && !open && (
+                <div className={classes.problem}>
+                  <Notice tone="danger">{actions.error}</Notice>
+                </div>
+              )}
+            </>
+          }
+          list={
+            parts.length === 0 ? (
+              <EmptyNote icon={ListChecksIcon}>
+                {issues.length === 0 ? "No issues yet" : "Nothing here"}
+              </EmptyNote>
+            ) : (
+              <RowList className={classes.list}>
+                {parts.map((part) => (
+                  <Fragment key={part.title}>
+                    {view === "open" && <DayDivider>{part.title}</DayDivider>}
+                    {part.issues.map((issue) => (
+                      <IssueListRow
+                        key={issue.id}
+                        issue={issue}
+                        isSelected={issue === open}
+                        onOpen={() => onOpen(issue.number)}
+                        onStatus={(status) => void actions.setStatus(issue.id, status)}
+                      />
+                    ))}
+                  </Fragment>
+                ))}
+              </RowList>
+            )
+          }
+          pane={
+            open && (
+              <IssuePane
+                key={open.id}
+                issue={open}
+                categories={categories}
+                actions={actions}
+                onBack={() => onOpen(null)}
+              />
+            )
+          }
+        />
+      </ToolHomePage>
+    </IssueMembersContext>
+  );
+};

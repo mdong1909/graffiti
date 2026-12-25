@@ -44,6 +44,16 @@
   text-overflow: ellipsis;
 }
 
+:where(a.name) {
+  color: inherit;
+  text-decoration: none;
+}
+
+:where(a.name:hover) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* Less the room Retry takes, which a failed file has before Remove. */
 :where(.chip[data-failed] .name) {
   max-width: calc(var(--attachment-chip-width) - 12px - 44px - 48px);

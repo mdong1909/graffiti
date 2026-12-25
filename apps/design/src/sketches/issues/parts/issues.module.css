@@ -16,17 +16,20 @@
     }
   }
 
-  /* Stays at the foot of the panel while what's over it scrolls. */
   .composer {
     display: flex;
-    flex: none;
     align-items: flex-end;
     gap: 6px;
     width: 100%;
-    max-width: 640px;
-    margin: auto auto 0;
-    padding: 10px 20px calc(12px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--mantine-color-default-border);
+    max-width: 728px;
+    margin: 0 auto;
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 40.0625em) {
+    .composer {
+      padding-inline: 24px;
+    }
   }
 
   .words {
@@ -37,75 +40,6 @@
   .description {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-  }
-
-  .titleCell {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-  }
-
-  .open {
-    min-width: 0;
-    overflow: hidden;
-    font-size: var(--mantine-font-size-sm);
-    font-weight: 500;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .open:hover {
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
-  .news {
-    max-width: 220px;
-  }
-
-  /* An issue beside the list: its bar and the box for an update stay put while the rest scrolls. */
-  .pane {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .paneScroll {
-    container-type: inline-size;
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-  }
-
-  .paneBody {
-    max-width: 728px;
-    margin-inline: auto;
-    padding: 16px;
-  }
-
-  .paneFoot {
-    flex: none;
-    border-top: 1px solid var(--mantine-color-default-border);
-    background: var(--mantine-color-body);
-  }
-
-  .paneFoot .composer {
-    max-width: 728px;
-    margin: 0 auto;
-    padding-inline: 16px;
-    border-top: 0;
-  }
-
-  @media (min-width: 40.0625em) {
-    .paneBody {
-      padding: 28px 24px 40px;
-    }
-
-    .paneFoot .composer {
-      padding-inline: 24px;
-    }
   }
 
   .newLine {
@@ -138,137 +72,5 @@
     );
     color: light-dark(var(--mantine-color-white), var(--mantine-color-dark-2));
     place-items: center;
-  }
-
-  /* Its first button's words line up with the title. */
-  .byline {
-    margin-left: -8px;
-  }
-
-  .ticket {
-    display: grid;
-    gap: 20px 32px;
-    max-width: 1000px;
-    margin-inline: auto;
-    padding: 16px;
-  }
-
-  .ticketFacts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin: 0;
-  }
-
-  .ticketFacts dt,
-  .fieldRows dt {
-    color: var(--mantine-color-dimmed);
-    font-size: var(--mantine-font-size-xs);
-  }
-
-  .ticketFacts dd {
-    margin: 2px 0 0 -8px;
-  }
-
-  .ticketFacts dd[data-plain] {
-    margin: 4px 0 0;
-  }
-
-  .ticketMain {
-    min-width: 0;
-  }
-
-  .fieldRows {
-    display: grid;
-    gap: 4px;
-    margin: 0;
-  }
-
-  .fieldRows > div {
-    display: grid;
-    grid-template-columns: 104px minmax(0, 1fr);
-    align-items: center;
-    min-height: 34px;
-  }
-
-  .fieldRows dd {
-    margin: 0;
-  }
-
-  .fieldRows dd[data-plain] {
-    padding-left: 8px;
-  }
-
-  .taskBar {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 8px;
-    min-height: 48px;
-    padding: 0 16px 0 8px;
-    border-bottom: 1px solid var(--mantine-color-default-border);
-  }
-
-  .taskSwitch {
-    align-self: flex-start;
-  }
-
-  .taskFollowers {
-    max-width: 728px;
-    margin: 0 auto;
-    padding: 0 16px 10px;
-  }
-
-  @media (min-width: 40.0625em) {
-    .ticket {
-      padding: 28px 24px 40px;
-    }
-
-    .taskBar {
-      padding-inline: 24px;
-    }
-
-    .taskBack {
-      display: none;
-    }
-
-    .taskFollowers {
-      padding-inline: 24px;
-    }
-  }
-
-  @container (max-width: 340px) {
-    .ticketFacts {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  /* Measured from the pane, which is narrower than the window beside the list. */
-  @container (min-width: 600px) {
-    .ticket {
-      grid-template-columns: minmax(0, 1fr) 184px;
-      align-items: start;
-    }
-
-    /* A panel has the title in its header, so the first row is empty. */
-    .ticket[data-untitled] {
-      row-gap: 0;
-    }
-
-    .ticketTitle {
-      grid-column: 1 / -1;
-    }
-
-    .ticketFacts {
-      grid-column: 2;
-      grid-row: 2;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 16px;
-    }
-
-    .ticketMain {
-      grid-column: 1;
-      grid-row: 2;
-    }
   }
 }

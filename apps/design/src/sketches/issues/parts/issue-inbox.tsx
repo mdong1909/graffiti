@@ -2,52 +2,38 @@ import { ToolHomePage } from "@graffiti/shell/layouts/ToolHomePage.tsx";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { DayDivider } from "@graffiti/ui/DayDivider";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
 import { ListHeader } from "@graffiti/ui/ListHeader";
 import { RowList } from "@graffiti/ui/RowList";
 import { SplitView } from "@graffiti/ui/SplitView";
-import { ActionIcon, Button, Tooltip } from "@mantine/core";
-import { CheckCircleIcon, ChecksIcon, ListChecksIcon, PlusIcon } from "@phosphor-icons/react";
+import { ActionIcon, Tooltip } from "@mantine/core";
+import { CheckCircleIcon, ChecksIcon, ListChecksIcon } from "@phosphor-icons/react";
 import { Fragment, useState } from "react";
-import type { ComponentType } from "react";
 
 import { PEOPLE } from "../../../estate/settings/people";
 import { TODAY } from "../../files/parts/filed-contracts";
-import { groupIssues, UNREAD_NUMBERS } from "./estate-issues";
-import { useIssueDesk } from "./issue-desk";
-import type { IssuePaneProps } from "./issue-parts";
+import { DEFAULT_OWNER, groupIssues, ISSUES, UNREAD_NUMBERS } from "./estate-issues";
+import type { Issue } from "./estate-issues";
 import { IssueRow } from "./issue-rows";
-import { countUnfinished, listCategories } from "./issues-page";
-import { NewIssueLine } from "./new-issue-line";
-import { NewIssuePanel } from "./new-issue-panel";
 import { TicketPane } from "./pane-ticket";
 import { EMPTY_DRAFT, useIssues } from "./use-issues";
-import type { IssueDraft } from "./use-issues";
 
 import classes from "./issues.module.css";
 
 type IssueInboxProps = {
   /** The issue open at first. */
   startsAt?: number;
-  /** New issues are written in a form, open at first, rather than typed over the list. */
-  hasForm?: boolean;
-  /** Draws the open issue. */
-  pane?: ComponentType<IssuePaneProps>;
 };
 
 type View = "open" | "done";
 
-/** Every issue down the left and the open one beside it, as in Gravity's Inbox. A phone shows one at a time. */
-export const IssueInbox = ({
-  startsAt,
-  hasForm = false,
-  pane: Pane = TicketPane,
-}: IssueInboxProps) => {
-  const desk = useIssues();
-  const { openNumber, onOpenChange, adding, onAddingChange } = useIssueDesk(startsAt, hasForm);
+/** Every issue down the left and the open one beside it. A phone shows one at a time. */
+export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
+  const desk = useIssues(APP_ISSUES);
+  const [openNumber, setOpenNumber] = useState(startsAt ?? null);
   const [view, setView] = useState<View>("open");
   const [owners, setOwners] = useState<ReadonlyArray<string>>([]);
   const [categories, setCategories] = useState<ReadonlyArray<string>>([]);
-  const [servicing, setServicing] = useState("shown");
   const [unread, setUnread] = useState(() => UNREAD_NUMBERS.filter((each) => each !== startsAt));
 
   const picked = desk.issues.filter(
@@ -63,7 +49,6 @@ export const IssueInbox = ({
       : [
           { title: "Gone quiet", issues: parts.quiet },
           { title: "Open", issues: parts.open },
-          { title: "Regular servicing", issues: servicing === "shown" ? parts.servicing : [] },
         ]
   ).filter(({ issues }) => issues.length > 0);
 
@@ -72,19 +57,20 @@ export const IssueInbox = ({
   const clearFilters = () => {
     setOwners([]);
     setCategories([]);
-    setServicing("shown");
   };
 
   /** Shows it too, whatever the list was showing. */
-  const onCreate = (draft: IssueDraft) => {
+  const onCreate = (title: string) => {
     setView("open");
     clearFilters();
 
-    return desk.create(draft);
+    desk.create({ ...EMPTY_DRAFT, title });
+
+    return true;
   };
 
   const onOpen = (number: number) => {
-    onOpenChange(number);
+    setOpenNumber(number);
     setUnread(unread.filter((each) => each !== number));
   };
 
@@ -110,7 +96,7 @@ export const IssueInbox = ({
               view={view}
               onView={(next) => {
                 setView(next);
-                onOpenChange(null);
+                setOpenNumber(null);
               }}
               filter={{
                 title: "Filter issues",
@@ -139,16 +125,6 @@ export const IssueInbox = ({
                       ),
                     })),
                   },
-                  {
-                    title: "Regular servicing",
-                    value: servicing,
-                    initial: "shown",
-                    onChange: setServicing,
-                    options: [
-                      { value: "shown", label: "Shown" },
-                      { value: "hidden", label: "Hidden", chip: "Servicing hidden" },
-                    ],
-                  },
                 ],
               }}
               actions={
@@ -165,17 +141,7 @@ export const IssueInbox = ({
               }
             />
             <div className={classes.newLine}>
-              {hasForm ? (
-                <Button
-                  fullWidth
-                  leftSection={<PlusIcon size={16} />}
-                  onClick={() => onAddingChange([])}
-                >
-                  New issue
-                </Button>
-              ) : (
-                <NewIssueLine onCreate={(title) => onCreate({ ...EMPTY_DRAFT, title })} />
-              )}
+              <NewIssueLine ownerName={DEFAULT_OWNER} maxLength={255} onCreate={onCreate} />
             </div>
           </>
         }
@@ -204,27 +170,24 @@ export const IssueInbox = ({
         }
         pane={
           open && (
-            <Pane
+            <TicketPane
               key={open.number}
               issue={open}
               desk={desk}
-              onFoundProblem={() => onAddingChange(open.visit?.items ?? [])}
-              onBack={() => onOpenChange(null)}
+              onBack={() => setOpenNumber(null)}
             />
           )
         }
       />
-
-      {adding && (
-        <NewIssuePanel
-          equipment={adding}
-          onClose={() => onAddingChange(null)}
-          onCreate={(draft) => {
-            onOpenChange(onCreate(draft));
-            onAddingChange(null);
-          }}
-        />
-      )}
     </ToolHomePage>
   );
 };
+
+/** The app has no regular servicing yet, and links nothing to an issue. */
+const APP_ISSUES = ISSUES.flatMap((issue) => (issue.visit ? [] : [{ ...issue, links: [] }]));
+
+const countUnfinished = (issues: ReadonlyArray<Issue>, matches: (issue: Issue) => boolean) =>
+  issues.filter((issue) => issue.status !== "DONE" && matches(issue)).length;
+
+const listCategories = (issues: ReadonlyArray<Issue>) =>
+  [...new Set(issues.flatMap(({ categories }) => categories))].toSorted();

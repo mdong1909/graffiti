@@ -1,0 +1,98 @@
+/* Its bar and the box for an update stay put while the rest scrolls. */
+.root {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.scroll {
+  container-type: inline-size;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.foot {
+  flex: none;
+  border-top: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+}
+
+.ticket {
+  display: grid;
+  gap: 20px 32px;
+  max-width: 1000px;
+  margin-inline: auto;
+  padding: 16px;
+}
+
+.title {
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* A button's words start inside its padding. */
+.facts dd {
+  margin: 2px 0 0 -8px;
+}
+
+.facts dd[data-plain] {
+  margin: 4px 0 0;
+}
+
+.main {
+  min-width: 0;
+}
+
+@media (min-width: 40.0625em) {
+  .ticket {
+    padding: 28px 24px 40px;
+  }
+}
+
+@container (max-width: 340px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Measured from the ticket's own width, which is narrower than the window beside a list. */
+@container (min-width: 600px) {
+  .ticket {
+    grid-template-columns: minmax(0, 1fr) 184px;
+    align-items: start;
+  }
+
+  /* A panel has the title in its header, so the first row is empty. */
+  .ticket[data-untitled] {
+    row-gap: 0;
+  }
+
+  .title {
+    grid-column: 1 / -1;
+  }
+
+  .facts {
+    grid-column: 2;
+    grid-row: 2;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .main {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}

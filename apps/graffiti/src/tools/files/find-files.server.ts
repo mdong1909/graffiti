@@ -10,6 +10,7 @@ import { findFileEnvelopes } from "../esignature/documents/find-file-envelopes.s
 import { findFileSigners } from "../esignature/documents/find-file-signers.server";
 import { findSigningProgress } from "../esignature/documents/find-signing-progress.server";
 import { findSignerLeftIds } from "../esignature/signing/find-left-signers.server";
+import { findFileIssues } from "../issues/find-file-issues.server";
 import { findFileCategoryNames } from "./categories.server";
 import { getDay, getDaysBetween, getFileStatus } from "./file-status";
 import { getTrashCutoff, getTrashEnd } from "./trash";
@@ -21,6 +22,7 @@ type FindFilesOptions = {
     id: number;
     canManage: boolean;
     canSend: boolean;
+    canSeeIssues: boolean;
   };
   /** Every one the team has, when left out. */
   ids?: ReadonlyArray<string>;
@@ -65,10 +67,11 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
     .orderBy(desc(files.createdAt), asc(files.id));
 
   const fileIds = rows.map(({ file }) => file.id);
-  const [requests, signers, categoryNames] = await Promise.all([
+  const [requests, signers, categoryNames, issuesOf] = await Promise.all([
     findFileEnvelopes(fileIds),
     findFileSigners(fileIds),
     findFileCategoryNames(fileIds),
+    viewer.canSeeIssues ? findFileIssues(teamId, fileIds) : new Map<string, never>(),
   ]);
   const envelopeIds = [...requests.values()].map(({ envelopeId }) => envelopeId);
   const [progress, stuckIds] = await Promise.all([
@@ -134,6 +137,8 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
       hasSignerLeft: request !== undefined && stuckIds.has(request.envelopeId),
       /** The names and emails of everyone ever asked to sign it, for search. */
       signers: signers.get(file.id) ?? [],
+      /** The issues it is on, the newest first. */
+      issues: issuesOf.get(file.id) ?? [],
     };
   });
 };

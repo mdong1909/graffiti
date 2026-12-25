@@ -10,7 +10,7 @@ import classes from "./SplitView.module.css";
  * An email client's layout, for a page that fills the space under the header: a list down the
  * left at full height with its own scroll, and the open item filling the rest, divided by a
  * rule. A page with nothing to show there leaves `pane` out and the space stays empty, the same
- * on every page: no prompt to pick something, which the list already invites. On a phone only
+ * on every page: no prompt to pick something, which the list already invites. On a phone, or in a window too narrow for both, only
  * one shows: the list, or the pane in its place, which then needs a Back of its own (`open` says
  * which). Whatever `SplitViewListLead` holds leads the list, scrolling with it.
  */
@@ -42,15 +42,17 @@ export function SplitView({
     "--split-list-width": `${listWidth}px`,
   };
   return (
-    <div className={classes.root} data-open={open || undefined} style={style}>
-      <section className={classes.list} aria-label={listLabel}>
-        {listTop && <div className={classes.listTop}>{listTop}</div>}
-        <PaneScroll className={classes.listScroll}>
-          {lead}
-          {list}
-        </PaneScroll>
-      </section>
-      <div className={classes.pane}>{pane}</div>
+    <div className={classes.frame}>
+      <div className={classes.root} data-open={open || undefined} style={style}>
+        <section className={classes.list} aria-label={listLabel}>
+          {listTop && <div className={classes.listTop}>{listTop}</div>}
+          <PaneScroll className={classes.listScroll}>
+            {lead}
+            {list}
+          </PaneScroll>
+        </section>
+        <div className={classes.pane}>{pane}</div>
+      </div>
     </div>
   );
 }

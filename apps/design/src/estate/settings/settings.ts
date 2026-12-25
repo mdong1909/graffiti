@@ -3,8 +3,11 @@ import {
   EnvelopeSimpleIcon,
   FileTextIcon,
   IdentificationCardIcon,
+  ListChecksIcon,
   SealCheckIcon,
 } from "@phosphor-icons/react";
+
+import { PEOPLE } from "./people";
 
 export type SettingValue = string | boolean | ReadonlyArray<string>;
 
@@ -141,6 +144,22 @@ export const TEAM_AREAS: ReadonlyArray<SettingsArea> = [
         words: { on: "Allowed", off: "Not allowed" },
         initial: false,
         standard: false,
+      },
+    ],
+  },
+  {
+    id: "issues",
+    label: "Issues",
+    icon: ListChecksIcon,
+    settings: [
+      {
+        key: "issueOwner",
+        label: "New issues go to",
+        description: "The agent who owns an issue until it’s given to someone else.",
+        kind: "choice",
+        options: PEOPLE.flatMap(({ name, role }) => (role === "Agent" ? [name] : [])),
+        initial: "Testy Placeholder",
+        standard: null,
       },
     ],
   },

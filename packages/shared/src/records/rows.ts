@@ -81,6 +81,7 @@ const TeamGlobalSettingsSchema = z.object({
   documentDateFormat: z.string(),
   delegateDocumentOwnership: z.boolean(),
   defaultRecipients: ZDefaultRecipientsSchema.nullable(),
+  issueOwnerId: zPostgresInteger().nullable(),
 });
 
 export const EnvelopeSchema = z.object({

@@ -116,6 +116,8 @@ export const teamGlobalSettings = pgTable("TeamGlobalSettings", {
   documentDateFormat: text().notNull().default("yyyy-MM-dd hh:mm a"),
   delegateDocumentOwnership: boolean().notNull().default(false),
   defaultRecipients: jsonb().$type<Array<JsonTypes.DefaultRecipient>>(),
+  // The agent who gets new issues. `findDefaultOwner` picks one while it's null or they have left.
+  issueOwnerId: integer().references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
 });
 
 export const teamMonthlyStats = pgTable(

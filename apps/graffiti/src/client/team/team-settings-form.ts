@@ -20,6 +20,8 @@ export const ZTeamSettingsFormSchema = z.object({
   defaultRecipients: ZDefaultRecipientsSchema,
   includeSenderDetails: z.boolean(),
   includeSigningCertificate: z.boolean(),
+  // The agent new issues go to. Null while nobody was picked.
+  issueOwnerId: z.number().nullable(),
   /** By member id: their new access, or null to remove them. Members left as they are aren't in it. */
   memberChanges: z.record(z.string(), ZMemberAccessSchema.nullable()),
 });
@@ -45,6 +47,7 @@ export const getTeamSettingsForm = (name: string, settings: TTeamSettings): TTea
       : [],
     includeSenderDetails: settings.includeSenderDetails,
     includeSigningCertificate: settings.includeSigningCertificate,
+    issueOwnerId: settings.issueOwnerId,
     memberChanges: {},
   };
 };
@@ -106,4 +109,5 @@ const SETTING_KEYS = [
   "defaultRecipients",
   "includeSenderDetails",
   "includeSigningCertificate",
+  "issueOwnerId",
 ] as const satisfies ReadonlyArray<keyof TTeamSettingsForm>;

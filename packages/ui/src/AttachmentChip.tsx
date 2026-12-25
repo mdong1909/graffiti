@@ -6,6 +6,7 @@ import { CheckIcon, XIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
+import { AppLink } from "./AppLink.tsx";
 import { FileSize } from "./FileSize.tsx";
 import { Mark } from "./Mark.tsx";
 import { useTimeClock } from "./TimeProvider.tsx";
@@ -28,9 +29,11 @@ export function AttachmentChip({
   name,
   meta,
   mono = false,
+  href,
   onRemove,
   upload,
   onRetry,
+  isPending = false,
 }: {
   icon: Icon;
   name: string;
@@ -38,23 +41,33 @@ export function AttachmentChip({
   meta?: ReactNode | undefined;
   /** A path or code, in monospace: "src/upload.ts:42–58". */
   mono?: boolean | undefined;
+  /** Where its name leads: the file itself. */
+  href?: string | undefined;
   /** Takes it off, or cancels it while its `upload` is going. */
   onRemove?: (() => void) | undefined;
   upload?: FileUpload | undefined;
   /** Sends a failed `upload` again. */
   onRetry?: (() => void) | undefined;
+  /** Its `upload` goes ahead of the message it's for, so × can still take it off once it's sent. */
+  isPending?: boolean | undefined;
 }) {
   const numbers = numberFormats(useTimeClock().region);
   const stage = upload?.stage;
   const failed = stage === "failed";
   const going = stage === "waiting" || stage === "sending" || stage === "saving";
-  const remove = stage === "sent" ? undefined : onRemove;
+  const remove = stage === "sent" && !isPending ? undefined : onRemove;
   return (
     <span className={classes.chip} data-failed={failed || undefined}>
       <UploadThumb upload={upload} icon={KindIcon} />
-      <span className={classes.name} data-mono={mono || undefined}>
-        {name}
-      </span>
+      {href === undefined ? (
+        <span className={classes.name} data-mono={mono || undefined}>
+          {name}
+        </span>
+      ) : (
+        <AppLink href={href} className={classes.name} data-mono={mono || undefined}>
+          {name}
+        </AppLink>
+      )}
       {(upload || meta) && (
         <span className={classes.meta}>{upload ? uploadMeta(upload, numbers) : meta}</span>
       )}

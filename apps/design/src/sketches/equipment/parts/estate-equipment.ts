@@ -309,10 +309,10 @@ export const splitIssues = (issues: ReadonlyArray<Issue>, found: FoundEquipment)
 
   return {
     open: about
-      .filter(({ status }) => status !== "done")
+      .filter(({ status }) => status !== "DONE")
       .toSorted((a, b) => (a.dueOn || LAST).localeCompare(b.dueOn || LAST)),
     past: about
-      .filter(({ status }) => status === "done")
+      .filter(({ status }) => status === "DONE")
       .toSorted((a, b) => getClosedOn(b).localeCompare(getClosedOn(a))),
   };
 };

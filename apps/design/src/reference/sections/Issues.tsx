@@ -1,0 +1,166 @@
+import { IssueStatus } from "@graffiti/shared/records/enums.ts";
+import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
+import { IssueCategoryPicker } from "@graffiti/ui/issues/IssueCategoryPicker";
+import { IssueDueMenu } from "@graffiti/ui/issues/IssueDueMenu";
+import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
+import { IssueStatusMark, IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
+import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
+import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
+import { Box, Group, Stack, Text } from "@mantine/core";
+import { useState } from "react";
+
+import { Entry, SectionHeader, Variant } from "../Reference.tsx";
+
+export function Issues() {
+  return (
+    <Stack gap={48}>
+      <SectionHeader
+        title="Issues"
+        description="An issue’s facts, each a button that says what it is and changes it."
+      />
+      <Entry
+        name="IssueTicket"
+        from="@graffiti/ui/issues/IssueTicket"
+        purpose="One issue with its facts down the side, over the text where there’s no room. The box for an update stays at the bottom. Leave the title out in a panel, which has it in its header."
+      >
+        <TicketDemo />
+      </Entry>
+      <Entry
+        name="IssueStatusPicker"
+        from="@graffiti/ui/issues/IssueStatusPicker"
+        purpose="Where an issue stands, in words on the issue and as a mark in a row. Press either to change it."
+      >
+        <StatusDemo />
+      </Entry>
+      <Entry
+        name="IssueOwnerMenu"
+        from="@graffiti/ui/issues/IssueOwnerMenu"
+        purpose="Who has an issue. Whoever is looking can take it, or give it to someone else."
+      >
+        <Group>
+          <OwnerDemo />
+        </Group>
+      </Entry>
+      <Entry
+        name="IssueDueMenu"
+        from="@graffiti/ui/issues/IssueDueMenu"
+        purpose="When an issue is due. The date is kept once Save is pressed, since a date is typed a part at a time."
+      >
+        <Group>
+          <Variant label="None">
+            <IssueDueMenu dueOn={null} label={null} isOverdue={false} onChange={() => {}} />
+          </Variant>
+          <Variant label="Later">
+            <IssueDueMenu
+              dueOn="2027-01-20"
+              label="Jan 20, 2027"
+              isOverdue={false}
+              onChange={() => {}}
+            />
+          </Variant>
+          <Variant label="Overdue">
+            <IssueDueMenu dueOn="2026-12-20" label="Dec 20, 2026" isOverdue onChange={() => {}} />
+          </Variant>
+        </Group>
+      </Entry>
+      <Entry
+        name="IssueCategoryPicker"
+        from="@graffiti/ui/issues/IssueCategoryPicker"
+        purpose="What an issue is about, from the estate’s own list."
+      >
+        <CategoriesDemo />
+      </Entry>
+      <Entry
+        name="NewIssueLine"
+        from="@graffiti/ui/issues/NewIssueLine"
+        purpose="A new issue from its title alone. Enter adds it and clears the line for the next, and what was typed stays when it didn’t work."
+      >
+        <Box maw={380}>
+          <NewIssueLine ownerName="Testy Placeholder" maxLength={255} onCreate={() => true} />
+        </Box>
+      </Entry>
+    </Stack>
+  );
+}
+
+const TicketDemo = () => (
+  <Box h={360} display="flex" bd="1px solid var(--mantine-color-default-border)">
+    <IssueTicket
+      title="Replace lift 2’s door sensor"
+      facts={[
+        { label: "Status", value: <StatusWords /> },
+        { label: "Owner", value: <OwnerDemo /> },
+        { label: "Categories", isPlain: true, value: <CategoriesDemo /> },
+      ]}
+      foot={
+        <Text size="sm" c="dimmed" p="md">
+          The box for an update
+        </Text>
+      }
+    >
+      <Text size="sm">The door on level 3 reopens twice before it closes.</Text>
+    </IssueTicket>
+  </Box>
+);
+
+const StatusWords = () => {
+  const [status, setStatus] = useState<IssueStatus>(IssueStatus.DOING);
+
+  return <IssueStatusPicker status={status} onChange={setStatus} />;
+};
+
+const StatusDemo = () => (
+  <Stack gap="lg">
+    <Variant label="In words">
+      <StatusWords />
+    </Variant>
+    <Variant label="As a mark">
+      <Group>
+        {Object.values(IssueStatus).map((status) => (
+          <IssueStatusMark
+            key={status}
+            title="Replace lift 2’s door sensor"
+            status={status}
+            onChange={() => {}}
+          />
+        ))}
+      </Group>
+    </Variant>
+  </Stack>
+);
+
+const OwnerDemo = () => {
+  const [ownerId, setOwnerId] = useState("Testy Placeholder");
+
+  return (
+    <IssueOwnerMenu
+      owner={toPerson(ownerId)}
+      people={["Namey McFakerson", "Testy Placeholder", "Casey Example"].map(toPerson)}
+      viewerId="Namey McFakerson"
+      onChange={setOwnerId}
+    />
+  );
+};
+
+const CategoriesDemo = () => {
+  const [ids, setIds] = useState(["Lifts"]);
+
+  return (
+    <IssueCategoryPicker
+      picked={ids.map(toCategory)}
+      categories={["Building repairs", "Lifts", "Pool"].map(toCategory)}
+      onChange={setIds}
+    />
+  );
+};
+
+const toPerson = (name: string) => ({
+  id: name,
+  name,
+  face: <AccountAvatar name={name} size={20} />,
+});
+
+const toCategory = (name: string) => ({
+  id: name,
+  name,
+});

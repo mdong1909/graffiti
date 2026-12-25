@@ -1,8 +1,9 @@
 /* A list down the left and the open item beside it, filling the page under the header. */
 
-/* A pane's body, whose width decides what fits. */
-.inPane {
-  height: 100%;
+/* Its width decides whether there's room for both. */
+.frame {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   container: split-view / inline-size;
@@ -60,32 +61,11 @@
   flex: none;
 }
 
-/* On a phone the list is the page, and an open item takes its place. */
-@media (max-width: 40em) {
-  .root {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .list {
-    border-right: 0;
-  }
-
-  .list > [data-resize-handle] {
-    display: none;
-  }
-
-  .root[data-open] .list,
-  .root:not([data-open]) .pane {
-    display: none;
-  }
-
-  .root .back {
-    display: inline-flex;
-  }
-}
-
-/* The same in a pane without room for a list and something to read beside it. */
-@container split-view (max-width: 35em) {
+/*
+ * Without room for a list and something to read beside it, as on a phone, the list is the page and
+ * an open item takes its place. `PaneHeader` shows its Back at the same width.
+ */
+@container split-view (max-width: 720px) {
   .root {
     grid-template-columns: minmax(0, 1fr);
   }

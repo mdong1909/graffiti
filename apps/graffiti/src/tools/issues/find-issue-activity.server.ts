@@ -1,0 +1,202 @@
+import { isPhotoType } from "@graffiti/shared/files/file-types.ts";
+import { LINE_TARGET, lineText } from "@graffiti/shared/lines/lineSentence.ts";
+import { and, asc, desc, eq, inArray, isNull, notInArray } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+
+import { db } from "../../../db/client";
+import {
+  events,
+  files,
+  fileVersions,
+  issueComments,
+  issueFiles,
+  issues,
+  users,
+} from "../../../db/schema/index";
+import { findEventKind } from "../events";
+import { findCommentTexts } from "./comment-texts.server";
+import { issuesEvents } from "./events";
+
+type FindIssueActivityOptions = {
+  teamId: number;
+  issueId: string;
+  /** May read what deleted and edited comments said. */
+  canErase: boolean;
+};
+
+/** What people said about an issue and what happened to it, the latest last, with its files. */
+export const findIssueActivity = async ({
+  teamId,
+  issueId,
+  canErase,
+}: FindIssueActivityOptions) => {
+  const [comments, happened, attached] = await Promise.all([
+    db
+      .select({
+        comment: issueComments,
+        authorName: users.name,
+        authorEmail: users.email,
+        deleterName: deleters.name,
+        deleterEmail: deleters.email,
+      })
+      .from(issueComments)
+      .innerJoin(issues, eq(issues.id, issueComments.issueId))
+      .innerJoin(users, eq(users.id, issueComments.authorId))
+      .leftJoin(deleters, eq(deleters.id, issueComments.deletedById))
+      .where(and(eq(issueComments.issueId, issueId), eq(issues.teamId, teamId))),
+    db
+      .select()
+      .from(events)
+      .where(
+        and(
+          eq(events.teamId, teamId),
+          eq(events.thingType, issuesEvents.thingType),
+          eq(events.thingId, issueId),
+          // The comment itself is there, and the issue says how long it has been quiet.
+          notInArray(events.kind, ["issues.commented", "issues.quiet"]),
+        ),
+      ),
+    findAttachedFiles(teamId, issueId),
+  ]);
+  const texts = await findCommentTexts(comments.map(({ comment }) => comment.id));
+
+  const entries: Array<IssueEntry> = [
+    ...comments.map(({ comment, authorName, authorEmail, deleterName, deleterEmail }) => {
+      const all = texts.get(comment.id) ?? [];
+      const isDeleted = comment.deletedAt !== null;
+      const isErased = comment.erasedAt !== null;
+
+      return {
+        id: comment.id,
+        kind: "comment",
+        at: comment.createdAt.getTime(),
+        byId: comment.authorId,
+        by: authorName || authorEmail,
+        text: isDeleted && !canErase ? "" : (all.at(-1) ?? ""),
+        earlierTexts: canErase && !isErased ? all.slice(0, -1) : [],
+        isEdited: comment.editedAt !== null,
+        deletedBy: isDeleted ? deleterName || deleterEmail || "Someone" : null,
+        isErased,
+        files: isDeleted ? [] : attached.filter(({ commentId }) => commentId === comment.id),
+      };
+    }),
+    ...happened.flatMap((event) => {
+      const text = readActivityText(event);
+
+      return text
+        ? {
+            id: String(event.id),
+            kind: event.kind,
+            at: event.createdAt.getTime(),
+            byId: event.actorId,
+            by: event.actorName || event.actorEmail || "",
+            text,
+            earlierTexts: [],
+            isEdited: false,
+            deletedBy: null,
+            isErased: false,
+            files: [],
+          }
+        : [];
+    }),
+  ];
+
+  return {
+    entries: entries.toSorted((a, b) => a.at - b.at || a.id.localeCompare(b.id)),
+    files: attached,
+  };
+};
+
+export type IssueActivity = Awaited<ReturnType<typeof findIssueActivity>>;
+
+type IssueEntry = {
+  id: string;
+  /** `comment`, or the kind of event it was. */
+  kind: string;
+  /** In ms since the epoch. */
+  at: number;
+  byId: number | null;
+  by: string;
+  /** Empty for a deleted comment, unless the viewer may read it. */
+  text: string;
+  /** What an edited comment said before, for whoever may read it. */
+  earlierTexts: Array<string>;
+  isEdited: boolean;
+  /** Null for one that's still there. */
+  deletedBy: string | null;
+  isErased: boolean;
+  files: Array<IssueAttachment>;
+};
+
+type IssueAttachment = {
+  /** The file's. */
+  id: string;
+  name: string;
+  commentId: string | null;
+  isPhoto: boolean;
+  /** The version whose picture shows it, or null without one. */
+  previewId: string | null;
+};
+
+type ActivityEvent = Pick<typeof events.$inferSelect, "kind" | "data" | "actorName" | "actorEmail">;
+
+/** An event as it reads on its own issue: "Casey Example finished it". Null when it can't be read. */
+export const readActivityText = ({ kind, data, actorName, actorEmail }: ActivityEvent) => {
+  const text = findEventKind(kind)?.definition.read(data);
+
+  if (!text) {
+    return null;
+  }
+
+  const sentence = lineText(text.sentence.replace(LINE_TARGET, "it"), {
+    actor: actorName || actorEmail || "Someone",
+  });
+
+  return text.detail ? `${sentence}. ${text.detail}` : sentence;
+};
+
+/** The files on an issue that aren't in the trash, the last added first. */
+const findAttachedFiles = async (
+  teamId: number,
+  issueId: string,
+): Promise<Array<IssueAttachment>> => {
+  const rows = await db
+    .select({
+      id: files.id,
+      name: files.name,
+      contentType: files.contentType,
+      commentId: issueFiles.commentId,
+    })
+    .from(issueFiles)
+    .innerJoin(files, eq(files.id, issueFiles.fileId))
+    .where(and(eq(issueFiles.issueId, issueId), eq(files.teamId, teamId), isNull(files.deletedAt)))
+    .orderBy(desc(issueFiles.createdAt), asc(files.name));
+  const versions = await db
+    .selectDistinctOn([fileVersions.fileId], {
+      id: fileVersions.id,
+      fileId: fileVersions.fileId,
+      previewKey: fileVersions.previewKey,
+    })
+    .from(fileVersions)
+    .where(
+      inArray(
+        fileVersions.fileId,
+        rows.map(({ id }) => id),
+      ),
+    )
+    .orderBy(fileVersions.fileId, desc(fileVersions.createdAt));
+
+  return rows.map(({ id, name, contentType, commentId }) => {
+    const version = versions.find(({ fileId }) => fileId === id);
+
+    return {
+      id,
+      name,
+      commentId,
+      isPhoto: isPhotoType(contentType),
+      previewId: version?.previewKey ? version.id : null,
+    };
+  });
+};
+
+const deleters = alias(users, "deleters");

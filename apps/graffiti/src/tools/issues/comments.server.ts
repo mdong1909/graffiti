@@ -1,0 +1,260 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+
+import { db } from "../../../db/client";
+import type { Tx } from "../../../db/client";
+import {
+  events,
+  files,
+  issueComments,
+  issueCommentTexts,
+  issueFiles,
+  issues,
+} from "../../../db/schema/index";
+import { recordEvent } from "../../server/events/record-event";
+import { getActiveMembership } from "../../server/team/get-active-team";
+import { lockIssue, markRead } from "./change-issue.server";
+import { PROGRESS_KINDS } from "./events";
+import { requireIssuesTeam } from "./require-issues-team.server";
+import type { CommentIssueInput, EditCommentInput } from "./schema";
+
+/** Adds an update to an issue: words, files the estate already has, or both. */
+export const commentOnIssue = async (userId: number, { id, text, fileIds }: CommentIssueInput) => {
+  const teamId = await requireIssuesTeam(userId, "issues.update");
+  const now = new Date();
+
+  await db.transaction(async (tx) => {
+    const issue = await lockIssue(tx, teamId, id);
+
+    await assertFilesExist(tx, teamId, fileIds);
+
+    const [comment] = await tx
+      .insert(issueComments)
+      .values({
+        issueId: id,
+        authorId: userId,
+        createdAt: now,
+      })
+      .returning({
+        id: issueComments.id,
+      });
+
+    await tx.insert(issueCommentTexts).values({
+      commentId: comment.id,
+      text,
+      createdAt: now,
+    });
+
+    if (fileIds.length > 0) {
+      await tx
+        .insert(issueFiles)
+        .values(
+          [...new Set(fileIds)].map((fileId) => ({
+            issueId: id,
+            fileId,
+            commentId: comment.id,
+            createdAt: now,
+          })),
+        )
+        .onConflictDoNothing();
+    }
+
+    await tx
+      .update(issues)
+      .set({
+        lastUpdateAt: now,
+      })
+      .where(eq(issues.id, id));
+    await markRead(tx, userId, [id], now);
+    await recordEvent(tx, {
+      kind: "issues.commented",
+      teamId,
+      actor: {
+        userId,
+      },
+      thingId: id,
+      data: {
+        title: issue.title,
+        commentId: comment.id,
+      },
+    });
+  });
+
+  return id;
+};
+
+/** Changes one's own comment. What it said before is kept for an admin. */
+export const editComment = async (userId: number, { commentId, text }: EditCommentInput) =>
+  await changeComment(userId, commentId, async (tx, comment) => {
+    if (comment.authorId !== userId) {
+      throw refused();
+    }
+
+    if (comment.deletedAt) {
+      throw notFound();
+    }
+
+    const now = new Date();
+
+    await tx.insert(issueCommentTexts).values({
+      commentId,
+      text,
+      createdAt: now,
+    });
+    await tx
+      .update(issueComments)
+      .set({
+        editedAt: now,
+      })
+      .where(eq(issueComments.id, commentId));
+  });
+
+/** Deletes one's own comment, or anyone's with `issues.erase`. A line stays in its place. */
+export const deleteComment = async (userId: number, commentId: string) =>
+  await changeComment(userId, commentId, async (tx, comment, canErase) => {
+    if (comment.authorId !== userId && !canErase) {
+      throw refused();
+    }
+
+    if (comment.deletedAt) {
+      return;
+    }
+
+    await tx
+      .update(issueComments)
+      .set({
+        deletedAt: new Date(),
+        deletedById: userId,
+      })
+      .where(eq(issueComments.id, commentId));
+    await resetLastUpdate(tx, comment.issueId);
+  });
+
+/** Removes every text a comment has had, for good, and deletes it if it wasn't. */
+export const eraseComment = async (userId: number, commentId: string) =>
+  await changeComment(userId, commentId, async (tx, comment, canErase) => {
+    if (!canErase) {
+      throw refused();
+    }
+
+    const now = new Date();
+
+    await tx
+      .update(issueCommentTexts)
+      .set({
+        text: "",
+      })
+      .where(eq(issueCommentTexts.commentId, commentId));
+    await tx
+      .update(issueComments)
+      .set({
+        deletedAt: comment.deletedAt ?? now,
+        deletedById: comment.deletedById ?? userId,
+        erasedAt: comment.erasedAt ?? now,
+        erasedById: comment.erasedById ?? userId,
+      })
+      .where(eq(issueComments.id, commentId));
+    await resetLastUpdate(tx, comment.issueId);
+  });
+
+type Comment = typeof issueComments.$inferSelect;
+
+/** Runs a change to a comment of the person's estate, with its issue locked, and gives the issue's id. */
+const changeComment = async (
+  userId: number,
+  commentId: string,
+  change: (tx: Tx, comment: Comment, canErase: boolean) => Promise<void>,
+) => {
+  const teamId = await requireIssuesTeam(userId, "issues.update");
+  const membership = await getActiveMembership(userId);
+  const canErase = membership !== null && hasPermission(membership, "issues.erase");
+
+  return await db.transaction(async (tx) => {
+    const [found] = await tx
+      .select({
+        issueId: issueComments.issueId,
+      })
+      .from(issueComments)
+      .where(eq(issueComments.id, commentId));
+
+    if (!found) {
+      throw notFound();
+    }
+
+    await lockIssue(tx, teamId, found.issueId);
+
+    // Read again under the lock, for what someone else did to it meanwhile.
+    const [comment] = await tx.select().from(issueComments).where(eq(issueComments.id, commentId));
+
+    await change(tx, comment, canErase);
+
+    return found.issueId;
+  });
+};
+
+/** Back to the last update that's left, so a deleted comment doesn't keep an issue from going quiet. */
+const resetLastUpdate = async (tx: Tx, issueId: string) => {
+  const [comment] = await tx
+    .select({
+      at: issueComments.createdAt,
+    })
+    .from(issueComments)
+    .where(and(eq(issueComments.issueId, issueId), isNull(issueComments.deletedAt)))
+    .orderBy(desc(issueComments.createdAt))
+    .limit(1);
+  const [progress] = await tx
+    .select({
+      at: events.createdAt,
+    })
+    .from(events)
+    .where(and(eq(events.thingId, issueId), inArray(events.kind, [...PROGRESS_KINDS])))
+    .orderBy(desc(events.createdAt))
+    .limit(1);
+  const [issue] = await tx
+    .select({
+      createdAt: issues.createdAt,
+    })
+    .from(issues)
+    .where(eq(issues.id, issueId));
+
+  const last = [comment?.at, progress?.at, issue.createdAt]
+    .filter((at) => at !== undefined)
+    .reduce((latest, at) => (at > latest ? at : latest));
+
+  await tx
+    .update(issues)
+    .set({
+      lastUpdateAt: last,
+    })
+    .where(eq(issues.id, issueId));
+};
+
+const assertFilesExist = async (tx: Tx, teamId: number, fileIds: ReadonlyArray<string>) => {
+  if (fileIds.length === 0) {
+    return;
+  }
+
+  const found = await tx
+    .select({
+      id: files.id,
+    })
+    .from(files)
+    .where(and(eq(files.teamId, teamId), inArray(files.id, [...fileIds]), isNull(files.deletedAt)));
+
+  if (found.length !== new Set(fileIds).size) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: "File not found",
+    });
+  }
+};
+
+const notFound = () =>
+  new AppError(AppErrorCode.NOT_FOUND, {
+    message: "Comment not found",
+  });
+
+const refused = () =>
+  new AppError(AppErrorCode.UNAUTHORIZED, {
+    message: "Not authorized to perform this action.",
+  });

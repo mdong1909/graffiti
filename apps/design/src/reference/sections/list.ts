@@ -530,6 +530,18 @@ export const SECTION_GROUPS = [
         entries: ["FileTile", "FilePile", "FileCategoriesDialog", "CategoriesSection"],
       },
       {
+        id: "issues",
+        label: "Issues",
+        entries: [
+          "IssueTicket",
+          "IssueStatusPicker",
+          "IssueOwnerMenu",
+          "IssueDueMenu",
+          "IssueCategoryPicker",
+          "NewIssueLine",
+        ],
+      },
+      {
         id: "signing",
         label: "Signing",
         entries: [

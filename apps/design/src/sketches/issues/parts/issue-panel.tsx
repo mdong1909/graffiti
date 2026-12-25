@@ -1,10 +1,7 @@
 import { SidePanel } from "@graffiti/ui/SidePanel";
 
-import { Composer } from "./composer";
 import type { IssuePaneProps } from "./issue-parts";
-import { TicketBody } from "./ticket-body";
-
-import classes from "./issues.module.css";
+import { Ticket } from "./ticket";
 
 type IssuePanelProps = Omit<IssuePaneProps, "onBack"> & {
   onPrevious?: () => void;
@@ -32,15 +29,7 @@ export const IssuePanel = ({
       onNext={onNext}
       onClose={onClose}
     >
-      <div className={classes.paneScroll}>
-        <div key={number} className={classes.ticket} data-untitled>
-          <TicketBody issue={issue} desk={desk} onFoundProblem={onFoundProblem} canFollow />
-        </div>
-      </div>
-
-      <div className={classes.paneFoot}>
-        <Composer key={number} onSend={(text, files) => desk.comment(number, text, files)} />
-      </div>
+      <Ticket key={number} issue={issue} desk={desk} onFoundProblem={onFoundProblem} />
     </SidePanel>
   );
 };

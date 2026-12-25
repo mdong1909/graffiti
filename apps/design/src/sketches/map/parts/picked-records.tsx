@@ -1,6 +1,7 @@
 import type { Picked } from "@graffiti/shared/estate-map/estate.ts";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { FactGrid } from "@graffiti/ui/FactGrid";
+import { ISSUE_STATUS_NAMES } from "@graffiti/ui/issues/IssueStatusPicker";
 import { ListRow } from "@graffiti/ui/ListRow";
 import { RowList } from "@graffiti/ui/RowList";
 import { Section } from "@graffiti/ui/Section";
@@ -8,7 +9,6 @@ import { CheckCircleIcon } from "@phosphor-icons/react";
 
 import { formatShortDay } from "../../../estate/days";
 import { TODAY } from "../../files/parts/filed-contracts";
-import { STATUS_NAMES } from "../../issues/parts/use-issues";
 import type { EstateRecords } from "./kestrel-gardens";
 import { describePinned } from "./map-equipment";
 
@@ -67,7 +67,7 @@ const EquipmentRecords = ({ id }: { id: string | undefined }) => {
         issues={openIssues.map(({ number, title, status }) => ({
           id: number,
           title,
-          note: STATUS_NAMES[status].toLowerCase(),
+          note: ISSUE_STATUS_NAMES[status].toLowerCase(),
         }))}
       />
     </>

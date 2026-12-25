@@ -20,6 +20,12 @@ export type Permission =
   | "tenders.view"
   /** Open a tender and invite vendors to it. */
   | "tenders.manage"
+  /** See every issue. */
+  | "issues.view"
+  /** Open, change, close, reopen and comment on an issue. */
+  | "issues.update"
+  /** Delete anyone's comment on an issue, read what a deleted or edited one said, and erase its words for good. */
+  | "issues.erase"
   /** See the estate's map, with the notes and cameras on it. */
   | "map.view"
   /** Add, change and remove notes and cameras on the map. */
@@ -59,6 +65,8 @@ const ROLE_PERMISSIONS = {
     "files.manage",
     "tenders.view",
     "tenders.manage",
+    "issues.view",
+    "issues.update",
     "map.view",
     "map.annotate",
     "equipment.view",
@@ -72,6 +80,8 @@ const ROLE_PERMISSIONS = {
     "files.upload",
     "files.tag",
     "tenders.view",
+    "issues.view",
+    "issues.update",
     "map.view",
     "map.annotate",
     "equipment.view",

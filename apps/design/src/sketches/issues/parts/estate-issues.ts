@@ -1,7 +1,7 @@
+import type { IssueStatus } from "@graffiti/shared/records/enums.ts";
+
 import { addDays, daysBetween, formatShortDay, joinNames } from "../../../estate/days";
 import { TODAY } from "../../files/parts/filed-contracts";
-
-export type IssueStatus = "todo" | "doing" | "done";
 
 export type IssueEntry = {
   id: string;
@@ -73,14 +73,14 @@ export const getQuietDays = (issue: Issue, today: string) =>
   daysBetween(getWaitingSince(issue), today);
 
 export const isQuiet = (issue: Issue, today: string) =>
-  issue.status !== "done" && getQuietDays(issue, today) >= QUIET_DAYS;
+  issue.status !== "DONE" && getQuietDays(issue, today) >= QUIET_DAYS;
 
 export const isOverdue = ({ status, dueOn }: Pick<Issue, "status" | "dueOn">, today: string) =>
-  status !== "done" && dueOn !== "" && dueOn < today;
+  status !== "DONE" && dueOn !== "" && dueOn < today;
 
 /** The list's parts, in its order. Each issue is in one. */
 export const groupIssues = (issues: ReadonlyArray<Issue>, today: string) => {
-  const unfinished = issues.filter(({ status }) => status !== "done");
+  const unfinished = issues.filter(({ status }) => status !== "DONE");
   const moving = unfinished.filter((issue) => !isQuiet(issue, today));
 
   return {
@@ -94,7 +94,7 @@ export const groupIssues = (issues: ReadonlyArray<Issue>, today: string) => {
       .filter(({ visit }) => visit !== null)
       .toSorted((a, b) => a.dueOn.localeCompare(b.dueOn)),
     done: issues
-      .filter(({ status }) => status === "done")
+      .filter(({ status }) => status === "DONE")
       .toSorted((a, b) => getWaitingSince(b).localeCompare(getWaitingSince(a))),
   };
 };
@@ -188,7 +188,7 @@ const serviced = (
   ...EMPTY,
   number,
   title,
-  status: "done",
+  status: "DONE",
   owner: TESTY,
   dueOn,
   equipmentIds: items.map(({ id }) => id),
@@ -218,7 +218,7 @@ export const ISSUES: ReadonlyArray<Issue> = [
     ...EMPTY,
     number: 31,
     title: "Get the car park barrier to read season passes",
-    status: "doing",
+    status: "DOING",
     owner: TESTY,
     categories: ["Security"],
     followers: [CASEY],
@@ -234,7 +234,7 @@ export const ISSUES: ReadonlyArray<Issue> = [
     number: 38,
     title: "Choose a painter for the lobbies",
     description: "Three lobbies, over a weekend. The council picks from the bids.",
-    status: "doing",
+    status: "DOING",
     owner: NAMEY,
     categories: ["R&R 2027"],
     followers: [CASEY, SAMPLE],
@@ -257,7 +257,7 @@ export const ISSUES: ReadonlyArray<Issue> = [
     number: 42,
     title: "Replace lift 2’s door sensor",
     description: "The doors reopen two or three times before they close, mostly in the evening.",
-    status: "doing",
+    status: "DOING",
     owner: NAMEY,
     dueOn: "2027-01-08",
     categories: ["Lifts"],
@@ -292,7 +292,7 @@ export const ISSUES: ReadonlyArray<Issue> = [
     ...EMPTY,
     number: 45,
     title: "Fix the leak over the Block C stairs",
-    status: "todo",
+    status: "TODO",
     owner: DEFAULT_OWNER,
     categories: ["Building repairs"],
     followers: [SAMPLE],
@@ -306,7 +306,7 @@ export const ISSUES: ReadonlyArray<Issue> = [
     ...EMPTY,
     number: 46,
     title: "Replace the lights at the drop-off",
-    status: "todo",
+    status: "TODO",
     owner: DEFAULT_OWNER,
     followers: [CASEY],
     entries: [did(CASEY, 1, "opened it")],
@@ -315,7 +315,7 @@ export const ISSUES: ReadonlyArray<Issue> = [
     ...EMPTY,
     number: 40,
     title: "Agree the pool’s opening hours for the holidays",
-    status: "todo",
+    status: "TODO",
     owner: CASEY,
     dueOn: "2026-12-21",
     followers: [NAMEY],
@@ -328,7 +328,7 @@ export const ISSUES: ReadonlyArray<Issue> = [
     ...EMPTY,
     number: 41,
     title: "Service the water pumps",
-    status: "todo",
+    status: "TODO",
     owner: TESTY,
     dueOn: "2026-12-10",
     equipmentIds: ["pump-1", "pump-2"],
@@ -345,7 +345,7 @@ export const ISSUES: ReadonlyArray<Issue> = [
     ...EMPTY,
     number: 43,
     title: "Service the pool filter",
-    status: "todo",
+    status: "TODO",
     owner: TESTY,
     dueOn: "2026-12-20",
     equipmentIds: ["pool"],
@@ -359,7 +359,7 @@ export const ISSUES: ReadonlyArray<Issue> = [
     ...EMPTY,
     number: 44,
     title: "Service the lifts",
-    status: "todo",
+    status: "TODO",
     owner: NAMEY,
     dueOn: "2027-01-05",
     equipmentIds: ["lift-1", "lift-2", "lift-3"],
@@ -377,7 +377,7 @@ export const ISSUES: ReadonlyArray<Issue> = [
     ...EMPTY,
     number: 39,
     title: "Inspect the fire extinguishers",
-    status: "todo",
+    status: "TODO",
     owner: TESTY,
     dueOn: "2027-02-10",
     equipmentIds: ["extinguishers"],
@@ -391,7 +391,7 @@ export const ISSUES: ReadonlyArray<Issue> = [
     ...EMPTY,
     number: 36,
     title: "Repair the playground swing",
-    status: "done",
+    status: "DONE",
     owner: TESTY,
     followers: [SAMPLE],
     entries: [
@@ -404,7 +404,7 @@ export const ISSUES: ReadonlyArray<Issue> = [
     ...EMPTY,
     number: 33,
     title: "Service the lifts",
-    status: "done",
+    status: "DONE",
     owner: NAMEY,
     dueOn: "2026-12-05",
     equipmentIds: ["lift-1", "lift-2", "lift-3"],
@@ -425,7 +425,7 @@ export const ISSUES: ReadonlyArray<Issue> = [
     ...EMPTY,
     number: 29,
     title: "Renew the pest control contract",
-    status: "done",
+    status: "DONE",
     owner: NAMEY,
     links: [
       {
@@ -447,7 +447,7 @@ export const ISSUES: ReadonlyArray<Issue> = [
     ...EMPTY,
     number: 47,
     title: "Treadmill 2 stops by itself",
-    status: "todo",
+    status: "TODO",
     owner: DEFAULT_OWNER,
     followers: [CASEY],
     equipmentIds: ["treadmill-2"],
@@ -474,7 +474,7 @@ export const ISSUES: ReadonlyArray<Issue> = [
     ...EMPTY,
     number: 6,
     title: "Replace lift 2’s door motor",
-    status: "done",
+    status: "DONE",
     owner: NAMEY,
     equipmentIds: ["lift-2"],
     entries: [

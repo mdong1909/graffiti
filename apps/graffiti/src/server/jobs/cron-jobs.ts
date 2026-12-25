@@ -9,4 +9,5 @@ export const CRON_JOB_NAMES = {
   cleanupRateLimits: "internal.cleanup-rate-limits",
   deleteFeedbackFiles: "internal.delete-feedback-files",
   emptyFilesTrash: "internal.empty-files-trash",
+  reportQuietIssues: "internal.report-quiet-issues",
 } as const;

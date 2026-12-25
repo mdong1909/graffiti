@@ -148,6 +148,45 @@ export const CertificateRows = ({ control }: RowsProps) => (
   />
 );
 
+type IssueRowsProps = RowsProps & {
+  agents: ReadonlyArray<IssueAgent>;
+};
+
+/** Without one picked, or once they have left, it goes to the agent who has been here the longest. */
+export const IssueRows = ({ control, agents }: IssueRowsProps) => (
+  <Controller
+    control={control}
+    name="issueOwnerId"
+    render={({ field, fieldState }) => (
+      <FormRow
+        label="New issues go to"
+        description="The agent who owns an issue until it’s given to someone else."
+        error={fieldState.error?.message}
+      >
+        {({ labelId, descriptionId }) => (
+          <Select
+            className={classes.select}
+            aria-labelledby={labelId}
+            aria-describedby={descriptionId}
+            data={agents.map(({ userId, name }) => ({ value: String(userId), label: name }))}
+            allowDeselect={false}
+            placeholder="The longest-serving agent"
+            nothingFoundMessage="The estate has no agents"
+            value={agents.some(({ userId }) => userId === field.value) ? String(field.value) : null}
+            onChange={(value) => field.onChange(value === null ? null : Number(value))}
+          />
+        )}
+      </FormRow>
+    )}
+  />
+);
+
+/** Someone new issues can go to. */
+export type IssueAgent = {
+  userId: number;
+  name: string;
+};
+
 type SwitchRowProps = RowsProps & {
   name: "delegateDocumentOwnership" | "includeSenderDetails" | "includeSigningCertificate";
   label: string;

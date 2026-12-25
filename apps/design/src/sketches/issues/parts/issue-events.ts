@@ -11,7 +11,7 @@ import type { ExtraEvent } from "../../feed/parts/estate-feed";
 const DAY = 24 * 60;
 
 /** The sketch of one issue, opened at this one. */
-const getIssueHref = (number: number) => `/tools/issues/issue-ticket?issue=${number}`;
+const getIssueHref = (number: number) => `/tools/issues/issues?issue=${number}`;
 
 const EVENT = {
   actorName: null,

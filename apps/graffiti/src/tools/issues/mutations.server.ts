@@ -1,0 +1,132 @@
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+
+import type { FateContext } from "../../server/fate/context";
+import { readRecord, viewerMutation } from "../../server/fate/define";
+import type { FateSelection } from "../../server/fate/define";
+import {
+  createIssue,
+  followIssue,
+  readIssues,
+  removeIssueFile,
+  updateIssue,
+} from "./change-issue.server";
+import { commentOnIssue, deleteComment, editComment, eraseComment } from "./comments.server";
+import {
+  findIssueRecords,
+  findIssuesPageRecord,
+  issueDataView,
+  issuesPageDataView,
+} from "./fate.server";
+import {
+  ZCommentIssueSchema,
+  ZCommentSchema,
+  ZCreateIssueSchema,
+  ZEditCommentSchema,
+  ZFollowIssueSchema,
+  ZReadAllIssuesSchema,
+  ZReadIssueSchema,
+  ZRemoveIssueFileSchema,
+  ZUpdateIssueSchema,
+} from "./schema";
+
+export const issuesMutations = {
+  "issue.create": viewerMutation({
+    type: "Issue",
+    input: ZCreateIssueSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readIssueRecord(ctx, await createIssue(viewer.id, input), selection),
+  }),
+
+  "issue.update": viewerMutation({
+    type: "Issue",
+    input: ZUpdateIssueSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readIssueRecord(ctx, await updateIssue(viewer.id, input), selection),
+  }),
+
+  "issue.follow": viewerMutation({
+    type: "Issue",
+    input: ZFollowIssueSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readIssueRecord(ctx, await followIssue(viewer.id, input), selection),
+  }),
+
+  "issue.read": viewerMutation({
+    type: "Issue",
+    input: ZReadIssueSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      await readIssues(viewer.id, [input.id]);
+
+      return await readIssueRecord(ctx, input.id, selection);
+    },
+  }),
+
+  "issue.readAll": viewerMutation({
+    type: "IssuesPage",
+    input: ZReadAllIssuesSchema,
+    resolve: async ({ ctx, viewer, selection }) => {
+      await readIssues(viewer.id);
+
+      const record = await findIssuesPageRecord(ctx);
+
+      if (!record) {
+        throw notFound();
+      }
+
+      return await readRecord(ctx, issuesPageDataView, record, selection);
+    },
+  }),
+
+  "issue.comment": viewerMutation({
+    type: "Issue",
+    input: ZCommentIssueSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readIssueRecord(ctx, await commentOnIssue(viewer.id, input), selection),
+  }),
+
+  "issue.editComment": viewerMutation({
+    type: "Issue",
+    input: ZEditCommentSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readIssueRecord(ctx, await editComment(viewer.id, input), selection),
+  }),
+
+  "issue.deleteComment": viewerMutation({
+    type: "Issue",
+    input: ZCommentSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readIssueRecord(ctx, await deleteComment(viewer.id, input.commentId), selection),
+  }),
+
+  "issue.eraseComment": viewerMutation({
+    type: "Issue",
+    input: ZCommentSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readIssueRecord(ctx, await eraseComment(viewer.id, input.commentId), selection),
+  }),
+
+  "issue.removeFile": viewerMutation({
+    type: "Issue",
+    input: ZRemoveIssueFileSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readIssueRecord(ctx, await removeIssueFile(viewer.id, input), selection),
+  }),
+};
+
+const readIssueRecord = async (ctx: FateContext, id: string, selection: FateSelection) => {
+  const [record] = await findIssueRecords(ctx, {
+    ids: [id],
+    withActivity: selection.select.includes("activity"),
+  });
+
+  if (!record) {
+    throw notFound();
+  }
+
+  return await readRecord(ctx, issueDataView, record, selection);
+};
+
+const notFound = () =>
+  new AppError(AppErrorCode.NOT_FOUND, {
+    message: "Issue not found",
+  });

@@ -1,0 +1,142 @@
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import type { IssueStatus } from "@graffiti/shared/records/enums.ts";
+import { useState } from "react";
+import { useFateClient } from "react-fate";
+
+import { unwrapMutation } from "../../client/fate/unwrap-mutation";
+import type { CommentIssueInput, EditCommentInput, UpdateIssueInput } from "./schema";
+import { IssuesPageView, IssueView } from "./views";
+import type { IssueMemberRow } from "./views";
+
+/**
+ * What people do to issues. Each resolves to whether it worked, and `error` says why the last one didn't.
+ */
+export const useIssueActions = (onCreated: () => Promise<void>) => {
+  const fate = useFateClient();
+  const [error, setError] = useState<string | null>(null);
+
+  const settle = async (write: () => Promise<void>) => {
+    setError(null);
+
+    try {
+      await write();
+
+      return true;
+    } catch (error_) {
+      setError(AppError.parseError(error_).userMessage ?? "Couldn’t save it. Try again.");
+
+      return false;
+    }
+  };
+
+  const update = async (input: UpdateIssueInput, shown: object = {}) =>
+    await settle(async () => {
+      await unwrapMutation(
+        fate.mutations.issue.update({
+          input,
+          optimistic: shown,
+          view: IssueView,
+        }),
+      );
+    });
+
+  return {
+    error,
+    clearError: () => setError(null),
+    create: async (title: string) =>
+      await settle(async () => {
+        await unwrapMutation(
+          fate.mutations.issue.create({
+            input: {
+              title,
+            },
+            view: IssueView,
+          }),
+        );
+        await onCreated();
+      }),
+    update,
+    setStatus: async (id: string, status: IssueStatus) => await update({ id, status }, { status }),
+    setOwner: async (id: string, { userId, name }: IssueMemberRow) =>
+      await update({ id, ownerId: userId }, { ownerId: userId, ownerName: name }),
+    follow: async (id: string, isFollowing: boolean) =>
+      await settle(async () => {
+        await unwrapMutation(
+          fate.mutations.issue.follow({
+            input: {
+              id,
+              isFollowing,
+            },
+            view: IssueView,
+          }),
+        );
+      }),
+    // Not worth an error: it stays unread, and opening it again tries again.
+    read: async (id: string) => {
+      await fate.mutations.issue
+        .read({
+          input: {
+            id,
+          },
+          optimistic: {
+            isUnread: false,
+          },
+          view: IssueView,
+        })
+        .catch(() => {});
+    },
+    readAll: async () =>
+      await settle(async () => {
+        await unwrapMutation(
+          fate.mutations.issue.readAll({
+            input: {},
+            view: IssuesPageView,
+          }),
+        );
+      }),
+    comment: async (input: CommentIssueInput) =>
+      await settle(async () => {
+        await unwrapMutation(fate.mutations.issue.comment({ input, view: IssueView }));
+      }),
+    editComment: async (input: EditCommentInput) =>
+      await settle(async () => {
+        await unwrapMutation(fate.mutations.issue.editComment({ input, view: IssueView }));
+      }),
+    deleteComment: async (commentId: string) =>
+      await settle(async () => {
+        await unwrapMutation(
+          fate.mutations.issue.deleteComment({
+            input: {
+              commentId,
+            },
+            view: IssueView,
+          }),
+        );
+      }),
+    eraseComment: async (commentId: string) =>
+      await settle(async () => {
+        await unwrapMutation(
+          fate.mutations.issue.eraseComment({
+            input: {
+              commentId,
+            },
+            view: IssueView,
+          }),
+        );
+      }),
+    removeFile: async (id: string, fileId: string) =>
+      await settle(async () => {
+        await unwrapMutation(
+          fate.mutations.issue.removeFile({
+            input: {
+              id,
+              fileId,
+            },
+            view: IssueView,
+          }),
+        );
+      }),
+  };
+};
+
+export type IssueActions = ReturnType<typeof useIssueActions>;

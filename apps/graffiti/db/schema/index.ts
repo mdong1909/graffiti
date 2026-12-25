@@ -8,6 +8,7 @@ export * from "./feedback";
 export * from "./fields";
 export * from "./files";
 export * from "./identity-confirmations";
+export * from "./issues";
 export * from "./maps";
 export * from "./misc";
 export * from "./recipients";

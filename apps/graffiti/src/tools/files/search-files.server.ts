@@ -30,6 +30,7 @@ export const searchFiles = async ({
       id: userId,
       canManage: false,
       canSend: false,
+      canSeeIssues: false,
     },
     now,
   });

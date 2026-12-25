@@ -1,0 +1,73 @@
+import { LINE_ACTOR, LINE_TARGET } from "@graffiti/shared/lines/lineSentence.ts";
+import { IssueStatus } from "@graffiti/shared/records/enums.ts";
+import { z } from "zod";
+
+import { defineEvent, defineToolEvents } from "../define-events";
+
+const ZIssueEventSchema = z.object({
+  title: z.string(),
+});
+
+/** Its words aren't here, because an event can never be deleted and a comment can. */
+export const ZCommentEventSchema = ZIssueEventSchema.extend({
+  commentId: z.string(),
+});
+
+export const issuesEvents = defineToolEvents({
+  permission: "issues.view",
+  thingType: "issue",
+  kinds: {
+    "issues.opened": defineEvent(ZIssueEventSchema, () => ({
+      sentence: `${LINE_ACTOR} opened ${LINE_TARGET}`,
+    })),
+    "issues.commented": defineEvent(ZCommentEventSchema, () => ({
+      sentence: `${LINE_ACTOR} updated ${LINE_TARGET}`,
+    })),
+    "issues.started": defineEvent(ZIssueEventSchema, () => ({
+      sentence: `${LINE_ACTOR} started on ${LINE_TARGET}`,
+    })),
+    "issues.paused": defineEvent(ZIssueEventSchema, () => ({
+      sentence: `${LINE_ACTOR} moved ${LINE_TARGET} back to To do`,
+    })),
+    "issues.finished": defineEvent(ZIssueEventSchema, () => ({
+      sentence: `${LINE_ACTOR} finished ${LINE_TARGET}`,
+    })),
+    "issues.reopened": defineEvent(ZIssueEventSchema, () => ({
+      sentence: `${LINE_ACTOR} reopened ${LINE_TARGET}`,
+    })),
+    "issues.assigned": defineEvent(
+      ZIssueEventSchema.extend({ owner: z.string() }),
+      ({ owner }) => ({
+        sentence: `${LINE_ACTOR} gave ${LINE_TARGET} to someone else`,
+        detail: `Now with ${owner}`,
+      }),
+    ),
+    "issues.taken": defineEvent(ZIssueEventSchema, () => ({
+      sentence: `${LINE_ACTOR} took ${LINE_TARGET}`,
+    })),
+    "issues.quiet": defineEvent(ZIssueEventSchema.extend({ days: z.number() }), ({ days }) => ({
+      sentence: `Nobody has updated ${LINE_TARGET} for ${days} days`,
+    })),
+  },
+});
+
+/** What says that an issue moved, which counts as an update. */
+export const PROGRESS_KINDS = [
+  "issues.started",
+  "issues.paused",
+  "issues.finished",
+  "issues.reopened",
+] as const;
+
+/** What to report when an issue's status changes. */
+export const getStatusKind = (from: IssueStatus, to: IssueStatus) => {
+  if (to === IssueStatus.DONE) {
+    return "issues.finished";
+  }
+
+  if (from === IssueStatus.DONE) {
+    return "issues.reopened";
+  }
+
+  return to === IssueStatus.DOING ? "issues.started" : "issues.paused";
+};

@@ -1,0 +1,325 @@
+import { useHydrated } from "@graffiti/client/useHydrated.ts";
+import { IssueStatus } from "@graffiti/shared/records/enums.ts";
+import { formatDay } from "@graffiti/shared/utils/format-day.ts";
+import { PaneHeader } from "@graffiti/shell/PaneHeader.tsx";
+import { IssueCategoryPicker } from "@graffiti/ui/issues/IssueCategoryPicker";
+import { IssueDueMenu } from "@graffiti/ui/issues/IssueDueMenu";
+import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
+import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
+import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
+import { SkeletonLines } from "@graffiti/ui/loading/Skeletons";
+import { Notice } from "@graffiti/ui/Notice";
+import { OverlapStack } from "@graffiti/ui/OverlapStack";
+import { Section } from "@graffiti/ui/Section";
+import {
+  ActionIcon,
+  Button,
+  Group,
+  Stack,
+  Text,
+  Textarea,
+  TextInput,
+  Tooltip,
+} from "@mantine/core";
+import { ArrowLeftIcon, ListChecksIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from "react";
+import { useView } from "react-fate";
+import { usePageRequest } from "void-fate/react";
+
+import { useSession } from "../../client/auth/session";
+import { IssueComposer } from "./issue-composer";
+import { IssueFiles } from "./issue-files";
+import { IssueTimeline } from "./issue-timeline";
+import { IssueMembersContext, PersonFace } from "./person-face";
+import { MAX_ISSUE_TITLE } from "./schema";
+import type { IssueActions } from "./use-issue-actions";
+import { issueRequest, IssueView } from "./views";
+import type { IssueRow } from "./views";
+
+import classes from "./issues.module.css";
+
+type IssuePaneProps = {
+  issue: IssueRow;
+  /** The estate's own list. */
+  categories: ReadonlyArray<{ id: string; name: string }>;
+  actions: IssueActions;
+  /** Back to the list, where there's no room for both. */
+  onBack: () => void;
+};
+
+/** One issue with its facts down the side, over the text where there's no room. */
+export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps) => {
+  const { id, number, title, description, dueOn, isUnread } = issue;
+  const [isEditing, setIsEditing] = useState(false);
+  // The server sends the list alone, and a request it didn't answer fails while the page hydrates.
+  const isHydrated = useHydrated();
+
+  const onSeen = useEffectEvent(() => void actions.read(id));
+
+  useEffect(() => {
+    if (isUnread) {
+      onSeen();
+    }
+  }, [isUnread]);
+
+  return (
+    <IssueTicket
+      title={title}
+      header={
+        <PaneHeader
+          icon={ListChecksIcon}
+          color="indigo"
+          title={`#${number}`}
+          actions={
+            <Group gap="xs">
+              <FollowButton issue={issue} actions={actions} />
+              <Tooltip label="Edit">
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  aria-label="Edit the title and description"
+                  onClick={() => setIsEditing(true)}
+                >
+                  <PencilSimpleIcon size={18} />
+                </ActionIcon>
+              </Tooltip>
+            </Group>
+          }
+          back={
+            <ActionIcon variant="subtle" color="gray" aria-label="Back to Issues" onClick={onBack}>
+              <ArrowLeftIcon size={18} />
+            </ActionIcon>
+          }
+        />
+      }
+      facts={[
+        {
+          label: "Status",
+          value: (
+            <IssueStatusPicker
+              status={issue.status}
+              onChange={(status) => void actions.setStatus(id, status)}
+            />
+          ),
+        },
+        { label: "Owner", value: <OwnerFact issue={issue} actions={actions} /> },
+        {
+          label: "Due",
+          value: (issue.status !== IssueStatus.DONE || dueOn) && (
+            <IssueDueMenu
+              dueOn={dueOn}
+              label={dueOn && formatDay(dueOn)}
+              isOverdue={issue.isOverdue}
+              onChange={(next) => void actions.update({ id, dueOn: next }, { dueOn: next })}
+            />
+          ),
+        },
+        {
+          label: "Categories",
+          isPlain: true,
+          value: (
+            <IssueCategoryPicker
+              picked={issue.categories}
+              categories={categories}
+              onChange={(categoryIds) =>
+                void actions.update(
+                  { id, categoryIds },
+                  { categories: categories.filter((each) => categoryIds.includes(each.id)) },
+                )
+              }
+            />
+          ),
+        },
+        {
+          label: "Followers",
+          isPlain: true,
+          value: issue.followers.length > 0 && (
+            <OverlapStack
+              size={24}
+              items={issue.followers.map(({ userId, name }) => ({
+                key: String(userId),
+                name,
+                mark: <PersonFace userId={userId} name={name} size={24} isAlone />,
+              }))}
+            />
+          ),
+        },
+      ]}
+      foot={
+        <IssueComposer
+          onSend={async (text, fileIds) => await actions.comment({ id, text, fileIds })}
+        />
+      }
+    >
+      {actions.error && <Notice tone="danger">{actions.error}</Notice>}
+      {issue.quietDays !== null && (
+        <Notice tone="warning">
+          {`No update for ${issue.quietDays} days. Say where it stands, even if nothing has changed.`}
+        </Notice>
+      )}
+      {isEditing ? (
+        <EditIssue issue={issue} actions={actions} onClose={() => setIsEditing(false)} />
+      ) : (
+        description !== "" && (
+          <Text size="sm" className={classes.description}>
+            {description}
+          </Text>
+        )
+      )}
+      {isHydrated ? (
+        <Suspense fallback={<ActivitySkeleton />}>
+          <IssueActivity id={id} actions={actions} />
+        </Suspense>
+      ) : (
+        <ActivitySkeleton />
+      )}
+    </IssueTicket>
+  );
+};
+
+/** The owner hears about it anyway. */
+const FollowButton = ({ issue, actions }: Pick<IssuePaneProps, "issue" | "actions">) => {
+  const { user } = useSession();
+  const isFollowing = issue.followers.some(({ userId }) => userId === user.id);
+
+  return (
+    issue.ownerId !== user.id && (
+      <Button
+        size="compact-sm"
+        variant="default"
+        onClick={() => void actions.follow(issue.id, !isFollowing)}
+      >
+        {isFollowing ? "Unfollow" : "Follow"}
+      </Button>
+    )
+  );
+};
+
+const OwnerFact = ({ issue, actions }: Pick<IssuePaneProps, "issue" | "actions">) => {
+  const { user } = useSession();
+  const members = use(IssueMembersContext);
+
+  return (
+    <IssueOwnerMenu
+      owner={toPerson(issue.ownerId, issue.ownerName)}
+      people={members.map(({ userId, name }) => toPerson(userId, name))}
+      viewerId={String(user.id)}
+      onChange={(id) => {
+        const owner = members.find(({ userId }) => String(userId) === id);
+
+        if (owner) {
+          void actions.setOwner(issue.id, owner);
+        }
+      }}
+    />
+  );
+};
+
+const toPerson = (userId: number, name: string) => ({
+  id: String(userId),
+  name,
+  face: <PersonFace userId={userId} name={name} size={20} />,
+});
+
+const ActivitySkeleton = () => (
+  <Section title="Activity">
+    <SkeletonLines lines={4} />
+  </Section>
+);
+
+/** Its files, and what was said and done. A new entry comes into view. */
+const IssueActivity = ({ id, actions }: { id: string; actions: IssueActions }) => {
+  const { issue: ref } = usePageRequest(issueRequest(id), { mode: "stale-while-revalidate" });
+  const activity = useView(IssueView, ref)?.activity;
+  const count = activity?.entries.length ?? 0;
+  const end = useRef<HTMLDivElement>(null);
+  const shownCount = useRef(count);
+
+  useEffect(() => {
+    if (count > shownCount.current) {
+      end.current?.scrollIntoView({ block: "end" });
+    }
+
+    shownCount.current = count;
+  }, [count]);
+
+  if (!activity) {
+    return null;
+  }
+
+  return (
+    <>
+      {activity.files.length > 0 && (
+        <Section title="Files">
+          <IssueFiles
+            files={activity.files}
+            isSmall
+            onRemove={(file) => void actions.removeFile(id, file.id)}
+          />
+        </Section>
+      )}
+      <Section title="Activity">
+        <div>
+          <IssueTimeline entries={activity.entries} actions={actions} />
+          <div ref={end} />
+        </div>
+      </Section>
+    </>
+  );
+};
+
+type EditIssueProps = Pick<IssuePaneProps, "issue" | "actions"> & {
+  onClose: () => void;
+};
+
+const EditIssue = ({ issue, actions, onClose }: EditIssueProps) => {
+  const [title, setTitle] = useState(issue.title);
+  const [description, setDescription] = useState(issue.description);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const save = async () => {
+    setIsSaving(true);
+
+    if (await actions.update({ id: issue.id, title, description })) {
+      onClose();
+    }
+
+    setIsSaving(false);
+  };
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void save();
+      }}
+    >
+      <Stack gap="xs">
+        <TextInput
+          label="Title"
+          required
+          autoFocus
+          maxLength={MAX_ISSUE_TITLE}
+          value={title}
+          onChange={(event) => setTitle(event.currentTarget.value)}
+        />
+        <Textarea
+          label="Description"
+          autosize
+          minRows={3}
+          maxLength={5000}
+          value={description}
+          onChange={(event) => setDescription(event.currentTarget.value)}
+        />
+        <Group gap={6}>
+          <Button type="submit" size="xs" loading={isSaving} disabled={title.trim() === ""}>
+            Save
+          </Button>
+          <Button size="xs" variant="default" onClick={onClose}>
+            Cancel
+          </Button>
+        </Group>
+      </Stack>
+    </form>
+  );
+};

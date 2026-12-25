@@ -366,6 +366,18 @@ export function Uploads() {
             <AttachmentChip icon={FileTextIcon} name="network.har" upload={still("sent")} />
           </Group>
         </Variant>
+        <Variant label="Sent ahead of the message it’s for, so it can still be taken off">
+          <AttachmentChip
+            icon={FileTextIcon}
+            name="network.har"
+            upload={still("sent")}
+            isPending
+            onRemove={() => {}}
+          />
+        </Variant>
+        <Variant label="Attached, with its name leading to the file">
+          <AttachmentChip icon={FileTextIcon} name="network.har" href="/ui" onRemove={() => {}} />
+        </Variant>
       </Entry>
 
       <Entry

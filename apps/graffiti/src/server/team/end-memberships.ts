@@ -4,6 +4,7 @@ import { and, inArray, or } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { sessions, teamMembers, teams, users } from "../../../db/schema/index";
+import { moveOpenIssues } from "../../tools/issues/default-owner.server";
 import { jobs } from "../jobs/client";
 import { isActiveMember } from "./active-member";
 import { moveOpenEnvelopes } from "./move-open-envelopes";
@@ -15,7 +16,8 @@ type EndMembershipsOptions = {
 
 /**
  * Ends people's memberships: their accounts are switched off and signed out, and their rows stay. What they finished
- * keeps their name, and an admin takes over what they had open (`moveOpenEnvelopes`).
+ * keeps their name, and an admin takes over what they had open (`moveOpenEnvelopes`). Their open
+ * issues go to whoever gets new ones.
  */
 export const endMemberships = async ({ userIds, requestMetadata }: EndMembershipsOptions) => {
   if (userIds.length === 0) {
@@ -56,6 +58,10 @@ export const endMemberships = async ({ userIds, requestMetadata }: EndMembership
         teamId: team.id,
         userIds,
         requestMetadata,
+      });
+      await moveOpenIssues(tx, {
+        teamId: team.id,
+        userIds,
       });
     }
 

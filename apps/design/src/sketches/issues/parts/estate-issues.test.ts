@@ -7,7 +7,7 @@ const makeIssue = (changes: Partial<Issue>): Issue => ({
   number: 1,
   title: "",
   description: "",
-  status: "todo",
+  status: "TODO",
   owner: "Namey McFakerson",
   dueOn: "",
   categories: [],

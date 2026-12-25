@@ -36,6 +36,23 @@
     padding-block: 2rem;
   }
 
+  /* A page that lays itself out at full height, like Issues, scrolls inside itself and not with the window. */
+  .frame:has([data-fills-page]) {
+    height: 100dvh;
+
+    .body,
+    .content,
+    .main {
+      min-height: 0;
+    }
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      padding-block: 0;
+    }
+  }
+
   .tabs {
     position: sticky;
     bottom: 0;

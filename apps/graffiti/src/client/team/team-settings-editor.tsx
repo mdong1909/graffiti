@@ -1,4 +1,5 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { generateDefaultTeamSettings } from "@graffiti/shared/utils/teams.ts";
 import { FormBar } from "@graffiti/ui/forms/FormBar";
 import { ResetToDefaults } from "@graffiti/ui/ResetToDefaults";
@@ -10,6 +11,7 @@ import {
   EnvelopeSimpleIcon,
   FileTextIcon,
   IdentificationCardIcon,
+  ListChecksIcon,
   SealCheckIcon,
   UserPlusIcon,
   UsersIcon,
@@ -37,11 +39,13 @@ import {
   ZTeamSettingsFormSchema,
 } from "./team-settings-form";
 import type {
+  MemberChanges,
   TeamSettingsChanges,
   TTeamSettingsForm,
   TTeamSettingsFormInput,
 } from "./team-settings-form";
-import { CertificateRows, DocumentRows, EmailRows } from "./team-settings-rows";
+import { CertificateRows, DocumentRows, EmailRows, IssueRows } from "./team-settings-rows";
+import type { IssueAgent } from "./team-settings-rows";
 import { useUpdateTeamSettings } from "./use-team-settings";
 import { TeamIdView } from "./views";
 import type { TTeamSettings } from "./views";
@@ -90,7 +94,7 @@ export const TeamSettingsEditor = ({
   };
   const { count } = getTeamSettingsChanges(saved, values);
 
-  const write = useWriteTeamSettings(refetchMembers);
+  const write = useWriteTeamSettings(members, refetchMembers);
 
   const save = usePendingAction(
     async (next: TTeamSettingsForm) => {
@@ -102,6 +106,8 @@ export const TeamSettingsEditor = ({
           const { memberChanges: _, ...fields } = next;
 
           setSaved((current) => ({ ...current, ...fields, name: current.name }));
+          // The one picked on removing the last, which the form hasn't got.
+          form.setValue("issueOwnerId", next.issueOwnerId);
         },
         onNameSaved: () => {
           setSaved((current) => ({ ...current, name: next.name }));
@@ -230,6 +236,10 @@ export const TeamSettingsEditor = ({
             <DocumentRows control={form.control} teamId={team.id} />
           </Section>
 
+          <Section id="issues" title="Issues" icon={ListChecksIcon} card>
+            <IssueRows control={form.control} agents={findIssueAgents(members, memberChanges)} />
+          </Section>
+
           {map}
 
           {categories}
@@ -271,10 +281,16 @@ export const TeamSettingsEditor = ({
                 .map(({ name, email }) => name || email)
             : []
         }
+        newIssueAgents={
+          removing && isRemovingIssueOwner(removing, saved.issueOwnerId, members)
+            ? findIssueAgents(members, removing.memberChanges)
+            : []
+        }
         onCancel={() => setRemoving(null)}
-        onConfirm={() => {
+        onConfirm={(issueOwnerId) => {
           if (removing) {
-            save.run(removing);
+            // Saved before anyone is removed, so their open issues go to the new one.
+            save.run(issueOwnerId === null ? removing : { ...removing, issueOwnerId });
           }
 
           setRemoving(null);
@@ -284,19 +300,44 @@ export const TeamSettingsEditor = ({
   );
 };
 
+/** The agents who will be left once `changes` are saved. */
+const findIssueAgents = (
+  members: ReadonlyArray<TeamMemberItem>,
+  changes: MemberChanges,
+): Array<IssueAgent> =>
+  members.flatMap(({ id, userId, name, email, role }) => {
+    const access = changes[id];
+    const newRole = access === undefined ? role : access?.role;
+
+    return newRole === TeamMemberRole.AGENT ? [{ userId, name: name || email }] : [];
+  });
+
+/** Whoever gets new issues is going, and nobody else was picked yet. */
+const isRemovingIssueOwner = (
+  { issueOwnerId, memberChanges }: TTeamSettingsForm,
+  savedOwnerId: number | null,
+  members: ReadonlyArray<TeamMemberItem>,
+) =>
+  issueOwnerId !== null &&
+  issueOwnerId === savedOwnerId &&
+  members.some(({ id, userId }) => userId === issueOwnerId && memberChanges[id] === null);
+
 type SaveProgress = {
   onSettingsSaved: () => void;
   onNameSaved: () => void;
 };
 
 /** Writes the changes one after another, stopping at the first that fails. */
-const useWriteTeamSettings = (refetchMembers: () => Promise<void>) => {
+const useWriteTeamSettings = (
+  members: ReadonlyArray<TeamMemberItem>,
+  refetchMembers: () => Promise<void>,
+) => {
   const team = useCurrentTeam();
   const { refreshSession } = useSession();
   const fate = useFateClient();
   const updateTeamSettings = useUpdateTeamSettings();
 
-  const writeMembers = async ({ access: changed, removedMemberIds }: TeamSettingsChanges) => {
+  const writeAccess = async (changed: TeamSettingsChanges["access"]) => {
     for (const { memberId, access } of changed) {
       await unwrapMutation(
         fate.mutations.team.updateMember({
@@ -309,6 +350,10 @@ const useWriteTeamSettings = (refetchMembers: () => Promise<void>) => {
         }),
       );
     }
+  };
+
+  const writeMembers = async ({ access, removedMemberIds }: TeamSettingsChanges) => {
+    await writeAccess(access);
 
     if (removedMemberIds.length > 0) {
       await unwrapMutation(
@@ -323,40 +368,58 @@ const useWriteTeamSettings = (refetchMembers: () => Promise<void>) => {
     }
   };
 
-  return async (changes: TeamSettingsChanges, { onSettingsSaved, onNameSaved }: SaveProgress) => {
-    if (changes.settings) {
-      await updateTeamSettings({
-        teamId: team.id,
-        data: changes.settings,
-      });
-
-      onSettingsSaved();
-    }
-
-    if (changes.name !== null) {
-      await unwrapMutation(
-        fate.mutations.team.update({
-          input: {
-            teamId: team.id,
-            data: {
-              name: changes.name,
-            },
-          },
-          view: TeamIdView,
-        }),
+  return async (
+    { access, ...changes }: TeamSettingsChanges,
+    { onSettingsSaved, onNameSaved }: SaveProgress,
+  ) => {
+    // Someone only becoming an agent now can be who gets new issues once they are one.
+    const isNextOwner = ({ memberId }: { memberId: string }) =>
+      members.some(
+        ({ id, userId }) => id === memberId && userId === changes.settings?.issueOwnerId,
       );
 
-      onNameSaved();
-      await refreshSession();
-    }
+    const hasMemberChanges = access.length > 0 || changes.removedMemberIds.length > 0;
 
-    if (changes.access.length > 0 || changes.removedMemberIds.length > 0) {
-      try {
-        await writeMembers(changes);
+    try {
+      await writeAccess(access.filter(isNextOwner));
+
+      if (changes.settings) {
+        await updateTeamSettings({
+          teamId: team.id,
+          data: changes.settings,
+        });
+
+        onSettingsSaved();
+      }
+
+      if (changes.name !== null) {
+        await unwrapMutation(
+          fate.mutations.team.update({
+            input: {
+              teamId: team.id,
+              data: {
+                name: changes.name,
+              },
+            },
+            view: TeamIdView,
+          }),
+        );
+
+        onNameSaved();
+        await refreshSession();
+      }
+
+      if (hasMemberChanges) {
+        await writeMembers({
+          ...changes,
+          access: access.filter((change) => !isNextOwner(change)),
+        });
         // An admin can change their own role, which decides what they see around the page.
         await refreshSession();
-      } finally {
-        // The members as they are now settle which of the changes are still to save.
+      }
+    } finally {
+      // The members as they are now settle which of the changes are still to save, whichever write failed.
+      if (hasMemberChanges) {
         await refetchMembers();
       }
     }

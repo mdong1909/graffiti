@@ -12,5 +12,6 @@ export const generateDefaultTeamSettings = (): Omit<TeamGlobalSettings, "id"> =>
     includeSigningCertificate: true,
 
     defaultRecipients: null,
+    issueOwnerId: null,
   };
 };

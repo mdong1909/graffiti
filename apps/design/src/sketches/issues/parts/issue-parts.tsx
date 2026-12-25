@@ -1,11 +1,12 @@
 import { Badge } from "@graffiti/ui/Badge";
+import { IssueDueMenu } from "@graffiti/ui/issues/IssueDueMenu";
 import { ListRow } from "@graffiti/ui/ListRow";
 import { Mark } from "@graffiti/ui/Mark";
 import { Notice } from "@graffiti/ui/Notice";
 import { OverlapStack } from "@graffiti/ui/OverlapStack";
 import { RowList } from "@graffiti/ui/RowList";
-import { ActionIcon, Button, Group, Popover, Stack, TextInput } from "@mantine/core";
-import { ArrowLeftIcon, CalendarBlankIcon, GavelIcon, SignatureIcon } from "@phosphor-icons/react";
+import { ActionIcon, Button } from "@mantine/core";
+import { ArrowLeftIcon, GavelIcon, SignatureIcon } from "@phosphor-icons/react";
 import { useEffect, useRef } from "react";
 
 import { formatDays, formatShortDay } from "../../../estate/days";
@@ -13,6 +14,7 @@ import { VIEWER } from "../../../estate/settings/people";
 import { TODAY } from "../../files/parts/filed-contracts";
 import { getQuietDays, isOverdue, isQuiet } from "./estate-issues";
 import type { Issue } from "./estate-issues";
+import { IssueDue } from "./issue-rows";
 import { IssueTimeline } from "./issue-timeline";
 import { OwnerFace } from "./owner-face";
 import type { Issues } from "./use-issues";
@@ -22,8 +24,8 @@ import { VisitRecorder } from "./visit-recorder";
 export type IssuePaneProps = {
   issue: Issue;
   desk: Issues;
-  /** Starts an issue about the same equipment. */
-  onFoundProblem: () => void;
+  /** Starts an issue about the same equipment, from regular servicing. */
+  onFoundProblem?: () => void;
   /** Back to the list, on a phone. */
   onBack: () => void;
 };
@@ -45,7 +47,8 @@ export const QuietNotice = ({ issue }: { issue: Issue }) =>
 
 /** For regular servicing, which is finished by recording the visit. */
 export const IssueVisit = ({ issue, desk, onFoundProblem }: Omit<IssuePaneProps, "onBack">) =>
-  issue.visit && (
+  issue.visit &&
+  onFoundProblem && (
     <VisitRecorder
       visit={issue.visit}
       onRecord={(itemIds, doneOn, reports) =>
@@ -55,43 +58,21 @@ export const IssueVisit = ({ issue, desk, onFoundProblem }: Omit<IssuePaneProps,
     />
   );
 
-type DueMenuProps = PartProps & {
-  /** The date alone, beside a label that says what it is. */
-  isDateOnly?: boolean;
-};
-
-/** When it's due, to press and change. A schedule sets it for regular servicing. */
-export const DueMenu = ({ issue, desk, isDateOnly = false }: DueMenuProps) => {
+/** A schedule sets it for regular servicing. */
+export const DueFact = ({ issue, desk }: PartProps) => {
   const { number, dueOn, visit } = issue;
 
+  if (visit) {
+    return <IssueDue issue={issue} isBare />;
+  }
+
   return (
-    <Popover position="bottom-start" shadow="md" disabled={visit !== null}>
-      <Popover.Target>
-        <Button
-          variant="subtle"
-          size="compact-sm"
-          color={isOverdue(issue, TODAY) ? "red" : "gray"}
-          leftSection={<CalendarBlankIcon size={16} />}
-        >
-          {getDueLabel(dueOn, isDateOnly)}
-        </Button>
-      </Popover.Target>
-      <Popover.Dropdown>
-        <Stack gap="xs">
-          <TextInput
-            type="date"
-            label="Due"
-            value={dueOn}
-            onChange={(event) => desk.setDueOn(number, event.currentTarget.value)}
-          />
-          {dueOn !== "" && (
-            <Button size="compact-sm" variant="default" onClick={() => desk.setDueOn(number, "")}>
-              Remove
-            </Button>
-          )}
-        </Stack>
-      </Popover.Dropdown>
-    </Popover>
+    <IssueDueMenu
+      dueOn={dueOn || null}
+      label={dueOn === "" ? null : formatShortDay(dueOn, TODAY)}
+      isOverdue={isOverdue(issue, TODAY)}
+      onChange={(next) => desk.setDueOn(number, next ?? "")}
+    />
   );
 };
 
@@ -114,14 +95,6 @@ export const FollowButton = ({ issue, desk }: PartProps) =>
       {issue.followers.includes(VIEWER) ? "Unfollow" : "Follow"}
     </Button>
   );
-
-export const Categories = ({ issue }: { issue: Issue }) => (
-  <Group gap={6}>
-    {issue.categories.map((name) => (
-      <Badge key={name}>{name}</Badge>
-    ))}
-  </Group>
-);
 
 export const LinkRows = ({ links }: Pick<Issue, "links">) => (
   <RowList bordered>
@@ -147,13 +120,8 @@ export const LinkRows = ({ links }: Pick<Issue, "links">) => (
   </RowList>
 );
 
-type IssueActivityProps = PartProps & {
-  /** Leaves out what happened between the comments. */
-  isCommentsOnly?: boolean;
-};
-
 /** What people said and what happened. A new one comes into view. */
-export const IssueActivity = ({ issue, desk, isCommentsOnly = false }: IssueActivityProps) => {
+export const IssueActivity = ({ issue, desk }: PartProps) => {
   const { number, entries } = issue;
   const end = useRef<HTMLDivElement>(null);
   const shownCount = useRef(entries.length);
@@ -169,21 +137,11 @@ export const IssueActivity = ({ issue, desk, isCommentsOnly = false }: IssueActi
   return (
     <div>
       <IssueTimeline
-        entries={isCommentsOnly ? entries.filter(({ kind }) => kind === "comment") : entries}
+        entries={entries}
         onEdit={(id, text) => desk.editComment(number, id, text)}
         onDelete={(id) => desk.deleteComment(number, id)}
       />
       <div ref={end} />
     </div>
   );
-};
-
-const getDueLabel = (dueOn: string, isDateOnly: boolean) => {
-  if (dueOn === "") {
-    return "Add a due date";
-  }
-
-  const day = formatShortDay(dueOn, TODAY);
-
-  return isDateOnly ? day : `Due ${day}`;
 };

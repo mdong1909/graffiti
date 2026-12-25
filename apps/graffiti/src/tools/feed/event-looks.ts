@@ -2,16 +2,22 @@ import type { RoutineWords } from "@graffiti/shared/lines/dayDigest.ts";
 import type { DigestEvent } from "@graffiti/ui/DayDigest";
 import type { Icon } from "@phosphor-icons/react";
 import {
+  ChatCenteredTextIcon,
   CheckCircleIcon,
+  CircleHalfIcon,
+  CircleIcon,
   ClockCounterClockwiseIcon,
   FolderIcon,
   GavelIcon,
+  MoonIcon,
   MapTrifoldIcon,
   PaperPlaneTiltIcon,
+  PlusCircleIcon,
   ProhibitIcon,
   SignatureIcon,
   ToolboxIcon,
   TrashIcon,
+  UserIcon,
   UserSwitchIcon,
   XCircleIcon,
 } from "@phosphor-icons/react";
@@ -105,6 +111,50 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
     icon: ClockCounterClockwiseIcon,
     color: "orange",
     routine: { one: "file restored", many: "files restored" },
+  },
+  "issues.opened": {
+    icon: PlusCircleIcon,
+    color: "indigo",
+    state: { label: "To do", tone: "neutral" },
+  },
+  "issues.commented": {
+    icon: ChatCenteredTextIcon,
+    color: "indigo",
+  },
+  "issues.started": {
+    icon: CircleHalfIcon,
+    color: "indigo",
+    state: { label: "In progress", tone: "info" },
+  },
+  "issues.paused": {
+    icon: CircleIcon,
+    color: "gray",
+    state: { label: "To do", tone: "neutral" },
+  },
+  "issues.finished": {
+    icon: CheckCircleIcon,
+    color: "positive",
+    state: { label: "Done", tone: "positive" },
+  },
+  "issues.reopened": {
+    icon: ClockCounterClockwiseIcon,
+    color: "indigo",
+    state: { label: "Reopened", tone: "info" },
+  },
+  "issues.assigned": {
+    icon: UserIcon,
+    color: "indigo",
+    routine: { one: "issue given to someone", many: "issues given to someone" },
+  },
+  "issues.taken": {
+    icon: UserIcon,
+    color: "indigo",
+    routine: { one: "issue taken", many: "issues taken" },
+  },
+  "issues.quiet": {
+    icon: MoonIcon,
+    color: "yellow",
+    state: { label: "Gone quiet", tone: "warning" },
   },
   "map.imported": {
     icon: MapTrifoldIcon,

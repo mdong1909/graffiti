@@ -16,6 +16,7 @@ export const ZUpdateTeamSettingsRequestSchema = z.object({
     includeSigningCertificate: z.boolean().optional(),
     defaultRecipients: ZDefaultRecipientsSchema.nullish(),
     delegateDocumentOwnership: z.boolean().optional(),
+    issueOwnerId: z.number().int().optional(),
   }),
 });
 

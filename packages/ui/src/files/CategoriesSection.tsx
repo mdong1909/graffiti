@@ -28,7 +28,7 @@ export const CategoriesSection = ({ categories, onCreate, onUpdate }: Categories
         id="categories"
         title="Categories"
         icon={TagIcon}
-        description="What files can be about. A file can have several."
+        description="What files and issues can be about. Each can have several."
         action={
           <Button
             variant="default"

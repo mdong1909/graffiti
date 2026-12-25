@@ -3,10 +3,13 @@ import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import { Badge } from "@graffiti/ui/Badge";
 import { FactGrid } from "@graffiti/ui/FactGrid";
 import { NoValue } from "@graffiti/ui/tables/NoValue";
-import { Button, Group, Stack, Text } from "@mantine/core";
+import { Anchor, Button, Group, Stack, Text } from "@mantine/core";
 import { DownloadSimpleIcon, TagIcon } from "@phosphor-icons/react";
+import { Link } from "@void/react";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
+import { toHref } from "../../client/url/href";
+import { formatIssuePath } from "../issues/paths";
 import { formatDownloadPath } from "./paths";
 import type { FileRow } from "./views";
 
@@ -74,6 +77,18 @@ const getFacts = (file: FileRow) => [
         ) : (
           <NoValue>{file.areCategoriesChecked ? "None fit" : "None"}</NoValue>
         ),
+    },
+    {
+      label: file.issues.length === 1 ? "Issue" : "Issues",
+      value: file.issues.length > 0 && (
+        <Stack gap={2}>
+          {file.issues.map(({ number, title }) => (
+            <Anchor key={number} component={Link} href={toHref(formatIssuePath(number))} inherit>
+              {`#${number} ${title}`}
+            </Anchor>
+          ))}
+        </Stack>
+      ),
     },
     { label: "Added", value: `${formatDay(file.addedOn)} by ${file.addedBy ?? "someone"}` },
     { label: "Signed", value: file.signedOn && formatDay(file.signedOn) },

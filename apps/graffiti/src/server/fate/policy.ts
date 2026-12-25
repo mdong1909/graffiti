@@ -33,6 +33,9 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   Tender: "tenders.view",
   TendersPage: "tenders.view",
 
+  Issue: "issues.view",
+  IssuesPage: "issues.view",
+
   EstateMap: "map.view",
 
   Equipment: "equipment.view",
@@ -100,6 +103,19 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "tender.create": "tenders.manage",
   "tender.inviteVendors": "tenders.manage",
   "tender.resendInvite": "tenders.manage",
+
+  "issue.create": "issues.update",
+  "issue.update": "issues.update",
+  "issue.follow": "issues.view",
+  "issue.read": "issues.view",
+  "issue.readAll": "issues.view",
+  "issue.comment": "issues.update",
+  // Only one's own.
+  "issue.editComment": "issues.update",
+  // `deleteComment` asks for `issues.erase` as well for a comment someone else wrote.
+  "issue.deleteComment": "issues.update",
+  "issue.eraseComment": "issues.erase",
+  "issue.removeFile": "issues.update",
 
   "estateMap.import": "map.manage",
   "estateMap.addPin": "map.annotate",

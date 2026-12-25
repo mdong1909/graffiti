@@ -1,0 +1,280 @@
+import { IssueStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
+import { TimeProvider } from "@graffiti/ui/TimeProvider";
+import { Suspense } from "react";
+import { useListView, useRefetch, useRequest, useView, useViews } from "react-fate";
+import { expect, it, onTestFinished } from "vite-plus/test";
+import { page } from "vite-plus/test/browser";
+
+import { SessionProvider } from "../../client/auth/session";
+import { createAnsweredFate, listOf } from "../../client/fate/answer-fate";
+import { TeamProvider } from "../../client/team/team-provider";
+import { PageWithoutServer } from "../esignature/testing/browser-page";
+import { SESSION, TEAM } from "../esignature/testing/draw-editor";
+import { IssueInbox } from "./issue-inbox";
+import { IssueListView, IssueRowView, issuesRequest, IssuesPageView } from "./views";
+import type { IssueActivityRow, IssueRow } from "./views";
+
+const NOW = Date.parse("2026-12-26T04:00:00Z");
+const OTHER = { userId: 99, name: "Casey Example", isDefaultOwner: true, avatarImageId: null };
+
+type DrawOptions = {
+  issues: ReadonlyArray<Partial<IssueRow> & Pick<IssueRow, "id" | "number" | "title">>;
+  entries?: IssueActivityRow["entries"];
+  isAdmin?: boolean;
+  address?: string;
+  answers?: Parameters<typeof createAnsweredFate>[0];
+};
+
+const drawIssuesPage = async ({
+  issues,
+  entries = [],
+  isAdmin = false,
+  address = "/issues",
+  answers = {},
+}: DrawOptions) => {
+  let saved = issues.map(makeIssue);
+  const writes: Array<string> = [];
+
+  const change = (id: unknown, changes: Partial<IssueRow>) => {
+    saved = saved.map((issue) => (issue.id === id ? { ...issue, ...changes } : issue));
+
+    return readIssue(id);
+  };
+
+  const readIssue = (id: unknown) => {
+    const issue = saved.find((each) => each.id === id);
+
+    return issue && { ...issue, activity: { entries, files: [] } };
+  };
+
+  const fate = createAnsweredFate({
+    issues: () => ({
+      id: "issues",
+      issues: listOf(saved),
+      members: [
+        {
+          userId: SESSION.user.id,
+          name: SESSION.user.name,
+          isDefaultOwner: false,
+          avatarImageId: null,
+        },
+        OTHER,
+      ],
+      categories: [{ id: "lifts", name: "Lifts" }],
+    }),
+    issue: ({ id }) => readIssue(id),
+    "issue.create": ({ title }) => {
+      const issue = makeIssue({ id: "new", number: 50, title: String(title) });
+
+      saved = [...saved, issue];
+
+      return readIssue("new");
+    },
+    "issue.read": ({ id }) => {
+      writes.push(`read ${String(id)}`);
+
+      return change(id, { isUnread: false });
+    },
+    "issue.update": ({ id, ...changes }) => {
+      writes.push(JSON.stringify(changes));
+
+      return change(id, changes);
+    },
+    ...answers,
+  });
+
+  const team = {
+    ...TEAM,
+    access: {
+      role: TeamMemberRole.COUNCIL,
+      isAdmin,
+    },
+  };
+  const session = {
+    ...SESSION,
+    team,
+  };
+
+  await renderPageInBrowser(
+    <PageWithoutServer fate={fate} address={address}>
+      <SessionProvider
+        initialSession={session}
+        loadSession={async () => session}
+        loadTeam={async () => team}
+        pathname="/issues"
+      >
+        <TeamProvider team={team}>
+          <TimeProvider clock={{ timeZone: "Asia/Singapore" }} renderedAt={NOW}>
+            <Suspense>
+              <Inbox />
+            </Suspense>
+          </TimeProvider>
+        </TeamProvider>
+      </SessionProvider>
+    </PageWithoutServer>,
+  );
+
+  return { writes };
+};
+
+const Inbox = () => {
+  const { issues } = useRequest(issuesRequest());
+  const refetch = useRefetch(issuesRequest());
+  const issuesPage = useView(IssuesPageView, issues);
+  const [items = []] = useListView(IssueListView, issuesPage?.issues);
+  const rows = useViews(
+    IssueRowView,
+    items.map(({ node }) => node),
+  );
+
+  return (
+    <IssueInbox
+      issues={rows}
+      members={issuesPage?.members ?? []}
+      categories={issuesPage?.categories ?? []}
+      onCreated={async () => {
+        await refetch();
+      }}
+    />
+  );
+};
+
+const makeIssue = (
+  issue: Partial<IssueRow> & Pick<IssueRow, "id" | "number" | "title">,
+): IssueRow => ({
+  description: "",
+  status: IssueStatus.TODO,
+  ownerId: OTHER.userId,
+  ownerName: OTHER.name,
+  dueOn: null,
+  isOverdue: false,
+  quietDays: null,
+  updatedAt: NOW,
+  isUnread: false,
+  categories: [],
+  followers: [],
+  news: "Casey Example opened it",
+  ...issue,
+});
+
+const makeEntry = (
+  entry: Partial<IssueActivityRow["entries"][number]>,
+): IssueActivityRow["entries"][number] => ({
+  id: "entry",
+  kind: "comment",
+  at: NOW,
+  byId: OTHER.userId,
+  by: OTHER.name,
+  text: "",
+  earlierTexts: [],
+  isEdited: false,
+  deletedBy: null,
+  isErased: false,
+  files: [],
+  ...entry,
+});
+
+const refuse = () => {
+  throw new Error("Refused");
+};
+
+const LIFT = { id: "lift", number: 42, title: "Replace the lift sensor" };
+
+it("reads what is opened, and says when a change is refused, with the old status back", async () => {
+  const { writes } = await drawIssuesPage({
+    issues: [{ ...LIFT, isUnread: true }],
+    answers: { "issue.update": refuse },
+  });
+
+  await page.getByRole("button", { name: /Replace the lift sensor.*#42/ }).click();
+  await expect.poll(() => writes).toEqual(["read lift"]);
+
+  const issue = page.getByRole("article", { name: LIFT.title });
+
+  await issue.getByRole("button", { name: "Status: To do" }).click();
+  await page.getByRole("menuitem", { name: "Done" }).click();
+
+  await expect.element(issue.getByRole("alert")).toBeVisible();
+  await expect.element(issue.getByRole("button", { name: "Status: To do" })).toBeVisible();
+});
+
+it("shows a new issue even when the list was filtered to something else, ready for the next", async () => {
+  await drawIssuesPage({ issues: [{ ...LIFT, status: IssueStatus.DONE }] });
+
+  await page.getByText("Done", { exact: true }).click({ force: true });
+
+  const line = page.getByRole("textbox", { name: "New issue" });
+
+  await line.fill("Fix the pool gate");
+  await expect.element(page.getByText("Goes to Casey Example")).toBeVisible();
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+
+  await expect.element(page.getByText("Fix the pool gate")).toBeVisible();
+  await expect.element(line).toHaveValue("");
+  await expect.element(line).toHaveFocus();
+});
+
+it("keeps the title typed when it couldn't be added", async () => {
+  await drawIssuesPage({ issues: [], answers: { "issue.create": refuse } });
+
+  const line = page.getByRole("textbox", { name: "New issue" });
+
+  await line.fill("Fix the pool gate");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+
+  await expect.element(page.getByRole("alert")).toBeVisible();
+  await expect.element(line).toHaveValue("Fix the pool gate");
+});
+
+it("saves a due date only once Save is pressed", async () => {
+  const { writes } = await drawIssuesPage({ issues: [LIFT], address: "/issues?issue=42" });
+
+  await page.getByRole("button", { name: "Add a due date" }).click();
+  await page.getByLabelText("Due", { exact: true }).last().fill("2027-01-20");
+  expect(writes).toEqual([]);
+  await page.getByRole("button", { name: "Save" }).click();
+
+  await expect.poll(() => writes).toEqual(['{"dueOn":"2027-01-20"}']);
+  await expect
+    .element(page.getByRole("article").getByRole("button", { name: "Jan 20, 2027" }))
+    .toBeVisible();
+});
+
+it("offers to erase a deleted comment only to an admin, and to edit only its writer's own", async () => {
+  await drawIssuesPage({
+    issues: [LIFT],
+    address: "/issues?issue=42",
+    isAdmin: true,
+    entries: [
+      makeEntry({ id: "gone", text: "Unit 5 owes money", deletedBy: OTHER.name }),
+      makeEntry({ id: "kept", text: "They come on Tuesday" }),
+    ],
+  });
+
+  await expect.element(page.getByText(/Only admins see this: “Unit 5 owes money”/)).toBeVisible();
+  await page.getByRole("button", { name: "More for Casey Example’s deleted comment" }).click();
+  await expect.element(page.getByRole("menuitem", { name: "Erase its words…" })).toBeVisible();
+  await page.getByRole("menuitem", { name: "Erase its words…" }).click();
+  await expect.element(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+
+  await page.getByRole("button", { name: "More for Casey Example’s comment" }).click();
+  await expect.element(page.getByRole("menuitem", { name: "Delete…" })).toBeVisible();
+  await expect.element(page.getByRole("menuitem", { name: "Edit" })).not.toBeInTheDocument();
+});
+
+it("shows only the open issue where there's no room for the list, with a way back", async () => {
+  const before = { width: window.innerWidth, height: window.innerHeight };
+
+  onTestFinished(async () => await page.viewport(before.width, before.height));
+  await page.viewport(700, 800);
+  await drawIssuesPage({ issues: [LIFT], address: "/issues?issue=42" });
+
+  const list = page.getByRole("textbox", { name: "New issue" });
+
+  await expect.element(page.getByRole("article", { name: LIFT.title })).toBeVisible();
+  await expect.element(list).not.toBeInTheDocument();
+  await page.getByRole("button", { name: "Back to Issues" }).click();
+  await expect.element(list).toBeVisible();
+});

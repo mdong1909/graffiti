@@ -1,10 +1,12 @@
+import type { IssueStatus } from "@graffiti/shared/records/enums.ts";
+import { ISSUE_STATUS_NAMES } from "@graffiti/ui/issues/IssueStatusPicker";
 import { useState } from "react";
 
 import { formatShortDay, joinNames } from "../../../estate/days";
 import { VIEWER } from "../../../estate/settings/people";
 import { TODAY } from "../../files/parts/filed-contracts";
 import { DEFAULT_OWNER, ISSUES } from "./estate-issues";
-import type { Issue, IssueEntry, IssueStatus } from "./estate-issues";
+import type { Issue, IssueEntry } from "./estate-issues";
 
 export type IssueDraft = Pick<
   Issue,
@@ -14,8 +16,8 @@ export type IssueDraft = Pick<
 export type Issues = ReturnType<typeof useIssues>;
 
 /** The estate's issues and what can be done to them. Nothing is kept once the page is left. */
-export const useIssues = () => {
-  const [issues, setIssues] = useState(ISSUES);
+export const useIssues = (startsWith: ReadonlyArray<Issue> = ISSUES) => {
+  const [issues, setIssues] = useState(startsWith);
 
   const change = (number: number, getChanges: (issue: Issue) => Partial<Issue>) =>
     setIssues((every) =>
@@ -36,7 +38,7 @@ export const useIssues = () => {
           ? {}
           : {
               status,
-              entries: [...issue.entries, did(`moved it to ${STATUS_NAMES[status]}`, true)],
+              entries: [...issue.entries, did(`moved it to ${ISSUE_STATUS_NAMES[status]}`, true)],
             },
       ),
 
@@ -45,6 +47,9 @@ export const useIssues = () => {
         owner,
         entries: [...entries, did(describeOwner(owner), false)],
       })),
+
+    setCategories: (number: number, categories: ReadonlyArray<string>) =>
+      change(number, () => ({ categories })),
 
     setDueOn: (number: number, dueOn: string) => change(number, () => ({ dueOn })),
 
@@ -98,7 +103,7 @@ export const useIssues = () => {
 
         return {
           visit: { ...issue.visit, items },
-          status: items.every((item) => item.doneOn !== "") ? "done" : "doing",
+          status: items.every((item) => item.doneOn !== "") ? "DONE" : "DOING",
           files: [...issue.files, ...files],
           entries: [...issue.entries, { ...did(text, true), files }],
         };
@@ -112,7 +117,7 @@ export const useIssues = () => {
         {
           ...draft,
           number,
-          status: "todo",
+          status: "TODO",
           followers: draft.owner === VIEWER ? [] : [VIEWER],
           links: [],
           visit: null,
@@ -124,12 +129,6 @@ export const useIssues = () => {
       return number;
     },
   };
-};
-
-export const STATUS_NAMES: Record<IssueStatus, string> = {
-  todo: "To do",
-  doing: "In progress",
-  done: "Done",
 };
 
 export const EMPTY_DRAFT: IssueDraft = {

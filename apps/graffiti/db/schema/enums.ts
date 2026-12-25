@@ -43,4 +43,5 @@ export const fileCategoryStatusEnum = pgEnum(
   toTuple(enums.FileCategoryStatus),
 );
 export const filedValueSetByEnum = pgEnum("FiledValueSetBy", toTuple(enums.FiledValueSetBy));
+export const issueStatusEnum = pgEnum("IssueStatus", toTuple(enums.IssueStatus));
 export const fileVersionKindEnum = pgEnum("FileVersionKind", toTuple(enums.FileVersionKind));
