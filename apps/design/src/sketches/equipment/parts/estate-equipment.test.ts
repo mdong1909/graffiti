@@ -1,14 +1,8 @@
+import type { FoundEquipment } from "@graffiti/shared/equipment/equipment.ts";
 import { describe, expect, it } from "vite-plus/test";
 
 import { ISSUES } from "../../issues/parts/estate-issues";
-import type { FoundEquipment } from "./estate-equipment";
-import {
-  describeEquipment,
-  findEquipment,
-  getLastServiced,
-  listFiles,
-  splitIssues,
-} from "./estate-equipment";
+import { findEquipment, getLastServiced, splitIssues } from "./estate-equipment";
 
 const find = (id: string): FoundEquipment => {
   const found = findEquipment(id);
@@ -37,30 +31,9 @@ describe("splitIssues", () => {
   });
 });
 
-const listNames = (id: string) => listFiles(find(id)).map(({ name }) => name);
-
-describe("listFiles", () => {
-  it("gives an item its tile's files with its own, and none of another item's", () => {
-    expect(listNames("lift-2")).toEqual([
-      "Lift maintenance contract",
-      "Lift 2 door motor warranty",
-      "Lift 2 certificate 2026",
-      "Riser 5 manual",
-    ]);
-    expect(listNames("lift-1")).toEqual(["Lift maintenance contract", "Riser 5 manual"]);
-  });
-});
-
 describe("getLastServiced", () => {
   it("takes the latest recorded visit and leaves out ones still to come", () => {
     expect(getLastServiced(ISSUES, find("lift-2"))).toBe("2026-12-07");
     expect(getLastServiced(ISSUES, find("lounge-chairs"))).toBe("");
-  });
-});
-
-describe("describeEquipment", () => {
-  it("says how many only when there are several", () => {
-    expect(describeEquipment({ count: 3, location: "Gym" })).toBe("3 · Gym");
-    expect(describeEquipment({ count: 1, location: "Gym" })).toBe("Gym");
   });
 });

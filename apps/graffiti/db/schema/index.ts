@@ -2,6 +2,7 @@ export * from "./enums";
 export * from "./auth-tables";
 export * from "./documents";
 export * from "./envelopes";
+export * from "./equipment";
 export * from "./events";
 export * from "./feedback";
 export * from "./fields";

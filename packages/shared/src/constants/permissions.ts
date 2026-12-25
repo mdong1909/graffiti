@@ -26,6 +26,10 @@ export type Permission =
   | "map.annotate"
   /** Import the estate's map, or replace it. */
   | "map.manage"
+  /** See the equipment, with its files. */
+  | "equipment.view"
+  /** Add, change, replace and retire equipment, and link files to it. */
+  | "equipment.update"
   /** Read what happened across the estate. Each tool's events also need the permission that shows the tool. */
   | "feed.view"
   /** See the estate and who belongs to it. */
@@ -57,6 +61,8 @@ const ROLE_PERMISSIONS = {
     "tenders.manage",
     "map.view",
     "map.annotate",
+    "equipment.view",
+    "equipment.update",
     "feed.view",
     "estate.view",
   ],
@@ -68,6 +74,8 @@ const ROLE_PERMISSIONS = {
     "tenders.view",
     "map.view",
     "map.annotate",
+    "equipment.view",
+    "equipment.update",
     "feed.view",
     "estate.view",
   ],

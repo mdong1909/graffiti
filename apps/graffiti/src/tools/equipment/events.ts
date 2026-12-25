@@ -1,0 +1,34 @@
+import { LINE_ACTOR, LINE_TARGET } from "@graffiti/shared/lines/lineSentence.ts";
+import { z } from "zod";
+
+import { defineEvent, defineToolEvents } from "../define-events";
+
+const ZEquipmentEventSchema = z.object({
+  title: z.string(),
+});
+
+const ZItemsEventSchema = ZEquipmentEventSchema.extend({
+  count: z.number(),
+});
+
+export const equipmentEvents = defineToolEvents({
+  permission: "equipment.view",
+  thingType: "equipment",
+  kinds: {
+    "equipment.added": defineEvent(ZEquipmentEventSchema, () => ({
+      sentence: `${LINE_ACTOR} added ${LINE_TARGET}`,
+    })),
+    "equipment.itemsAdded": defineEvent(ZItemsEventSchema, ({ count }) => ({
+      sentence: `${LINE_ACTOR} added ${count} to ${LINE_TARGET}`,
+    })),
+    "equipment.replaced": defineEvent(ZEquipmentEventSchema, () => ({
+      sentence: `${LINE_ACTOR} replaced ${LINE_TARGET}`,
+    })),
+    "equipment.retired": defineEvent(ZEquipmentEventSchema, () => ({
+      sentence: `${LINE_ACTOR} retired ${LINE_TARGET}`,
+    })),
+    "equipment.returned": defineEvent(ZEquipmentEventSchema, () => ({
+      sentence: `${LINE_ACTOR} put ${LINE_TARGET} back in use`,
+    })),
+  },
+});

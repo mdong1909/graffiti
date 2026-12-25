@@ -1,0 +1,13 @@
+import { ToolboxIcon } from "@phosphor-icons/react";
+
+import { defineTool } from "../define";
+import { EQUIPMENT_PATH } from "./paths";
+
+export default defineTool({
+  name: "Equipment",
+  href: EQUIPMENT_PATH,
+  icon: ToolboxIcon,
+  color: "green",
+  description: "Everything the estate looks after, with its files.",
+  permission: "equipment.view",
+});

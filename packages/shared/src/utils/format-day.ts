@@ -1,4 +1,4 @@
-import { formatDate } from "@graffiti/shared/utils/format-date.ts";
+import { formatDate } from "./format-date.ts";
 
 /** A day has no time zone, so it reads the same wherever it's opened. */
 export const formatDay = (day: string) =>

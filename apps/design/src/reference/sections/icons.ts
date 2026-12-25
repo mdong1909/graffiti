@@ -70,6 +70,7 @@ import {
   UsersIcon,
   UsersThreeIcon,
   WaveSineIcon,
+  ToolboxIcon,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 
@@ -141,6 +142,7 @@ export const SECTION_ICONS: Record<SectionId, Icon> = {
   connect: PlugIcon,
   loading: SpinnerIcon,
   uploads: UploadSimpleIcon,
+  equipment: ToolboxIcon,
   "estate-map": MapTrifoldIcon,
   files: FilesIcon,
   signing: SignatureIcon,

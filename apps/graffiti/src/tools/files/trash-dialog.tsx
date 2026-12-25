@@ -1,4 +1,5 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
+import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { ListRow } from "@graffiti/ui/ListRow";
@@ -8,7 +9,6 @@ import { TrashIcon } from "@phosphor-icons/react";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
-import { formatDay } from "./format-day";
 import { TRASH_DAYS } from "./trash";
 import type { FileRow } from "./views";
 import { FileView } from "./views";

@@ -1,4 +1,5 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import { Badge } from "@graffiti/ui/Badge";
 import { FactGrid } from "@graffiti/ui/FactGrid";
 import { NoValue } from "@graffiti/ui/tables/NoValue";
@@ -6,7 +7,6 @@ import { Button, Group, Stack, Text } from "@mantine/core";
 import { DownloadSimpleIcon, TagIcon } from "@phosphor-icons/react";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
-import { formatDay } from "./format-day";
 import { formatDownloadPath } from "./paths";
 import type { FileRow } from "./views";
 

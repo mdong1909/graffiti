@@ -1,5 +1,6 @@
 import type { z } from "zod";
 
+import { equipmentEvents } from "./equipment/events";
 import { esignatureEvents } from "./esignature/events";
 import { filesEvents } from "./files/events";
 import { mapEvents } from "./map/events";
@@ -10,6 +11,7 @@ import { tendersEvents } from "./tenders/events";
  * where `import.meta.glob` does not exist.
  */
 export const TOOL_EVENTS = {
+  equipment: equipmentEvents,
   esignature: esignatureEvents,
   files: filesEvents,
   map: mapEvents,
@@ -19,6 +21,7 @@ export const TOOL_EVENTS = {
 export type ReportingTool = keyof typeof TOOL_EVENTS;
 
 const EVENT_KINDS = {
+  ...equipmentEvents.kinds,
   ...esignatureEvents.kinds,
   ...filesEvents.kinds,
   ...mapEvents.kinds,
@@ -30,6 +33,7 @@ export type EventKind = keyof typeof EVENT_KINDS;
 export type EventDataOf<Kind extends EventKind> = z.infer<(typeof EVENT_KINDS)[Kind]["data"]>;
 
 export const REPORTING_TOOLS: ReadonlyArray<ReportingTool> = [
+  "equipment",
   "esignature",
   "files",
   "map",

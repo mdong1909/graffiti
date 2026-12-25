@@ -1,10 +1,10 @@
+import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import { Badge } from "@graffiti/ui/Badge";
 import { Text } from "@mantine/core";
 
 import { formatDaysLeft } from "./file-needs";
 import type { FileNeed } from "./file-needs";
 import { getShownStatus } from "./file-status";
-import { formatDay } from "./format-day";
 import type { FileRow } from "./views";
 
 /** What stands out about a file. Most contracts are ongoing, so that goes unsaid and it says until when. */

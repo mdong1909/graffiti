@@ -1,7 +1,7 @@
 ---
 date: 2026-12-26
 title: Keep the estate's equipment in one place
-status: proposed
+status: building
 ---
 
 ## Goal
@@ -136,8 +136,8 @@ The app doesn't know the law. A schedule marked as a legal deadline asks for the
 
 Each is one pull request with its tests, and the app works after every one. Steps 1 and 2 don't need Issues. The rest need steps 2 and 3 of `0024`.
 
-1. **Sketch it** in `apps/design`: the tiles, several of one thing, one of them, and a servicing issue, on desktop and phone. Still to sketch: adding equipment, and where a schedule is set up.
-2. **Equipment.** Tables, permissions, events, the tiles, a tile's and an item's page with files, adding several at once, replacing a unit, and retiring. Tests: a replaced unit keeps its files, a tile's file shows on its items and an item's on no other, another estate's equipment or file can't be linked, and a retired item still opens.
+1. **Sketch it** in `apps/design`: the tiles, several of one thing, one of them, and a servicing issue, on desktop and phone. Built. Still to sketch: where a schedule is set up.
+2. **Equipment.** Built, in `apps/graffiti/src/tools/equipment`. Tables, permissions, events, the tiles, a tile's and an item's page with files, adding several at once, replacing a unit, and retiring. Tests: a replaced unit keeps its files, a tile's file shows on its items and an item's on no other, another estate's equipment or file can't be linked, and a retired item still opens.
 3. **Issues about equipment.** Linking an issue to a tile or an item, and open and past issues on its page. Tests: an issue about the tile shows on each item, and another estate's equipment can't be linked.
 4. **Schedules and visits.** Schedules, the daily cron, the servicing issue, recording a visit, missed ones, and the "repeats" mark and filter. Tests: the last day of the month, running the cron twice, a late visit that doesn't move the next date, some items left unticked, a missed visit, a schedule without equipment, no weekly reminder before the due date, and "Found a problem" linking the item.
 5. **QR codes.** Stickers to print, named or blank, the page a scan opens, and saying what a blank one is on. Try printed ones first, outdoors and on something curved, to settle their size and material. Tests: a signed-out scan coming back to the item, another estate's sticker, one that was stopped, two people claiming the same blank one, and a visit recorded from a scan.

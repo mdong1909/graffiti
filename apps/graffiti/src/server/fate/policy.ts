@@ -35,6 +35,9 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
 
   EstateMap: "map.view",
 
+  Equipment: "equipment.view",
+  EquipmentPage: "equipment.view",
+
   FeedEvent: "feed.view",
   Feed: "feed.view",
 
@@ -102,6 +105,15 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "estateMap.addPin": "map.annotate",
   "estateMap.updatePin": "map.annotate",
   "estateMap.removePin": "map.annotate",
+
+  "equipment.create": "equipment.update",
+  "equipment.update": "equipment.update",
+  "equipment.addItems": "equipment.update",
+  "equipment.updateItem": "equipment.update",
+  "equipment.replaceUnit": "equipment.update",
+  "equipment.setRetired": "equipment.update",
+  "equipment.linkFile": "equipment.update",
+  "equipment.unlinkFile": "equipment.update",
 
   "team.update": "estate.manage",
   "team.updateSettings": "estate.manage",

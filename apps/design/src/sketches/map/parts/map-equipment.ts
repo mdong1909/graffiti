@@ -33,7 +33,7 @@ const describeOpen = (count: number) => {
 /** Everything that has a place of its own: each item where they're told apart, and otherwise the whole tile. */
 export const MAP_EQUIPMENT: ReadonlyArray<EquipmentItem> = EQUIPMENT.flatMap(
   ({ id, name, items }): ReadonlyArray<Pick<EquipmentItem, "id" | "name">> =>
-    items.length > 0 ? items : [{ id, name }],
+    items.length > 1 ? items : [{ id, name }],
 ).map(({ id, name }) => {
   const openIssues = describePinned(id)?.openIssues ?? [];
 

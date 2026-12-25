@@ -10,6 +10,7 @@ import {
   PaperPlaneTiltIcon,
   ProhibitIcon,
   SignatureIcon,
+  ToolboxIcon,
   TrashIcon,
   UserSwitchIcon,
   XCircleIcon,
@@ -27,6 +28,29 @@ type EventLook = {
 };
 
 const EVENT_LOOKS: Record<EventKind, EventLook> = {
+  "equipment.added": {
+    icon: ToolboxIcon,
+    color: "green",
+    routine: { one: "piece of equipment added", many: "pieces of equipment added" },
+  },
+  "equipment.itemsAdded": {
+    icon: ToolboxIcon,
+    color: "green",
+  },
+  "equipment.replaced": {
+    icon: ToolboxIcon,
+    color: "green",
+  },
+  "equipment.retired": {
+    icon: ToolboxIcon,
+    color: "gray",
+    state: { label: "Retired", tone: "neutral" },
+  },
+  "equipment.returned": {
+    icon: ToolboxIcon,
+    color: "green",
+    state: { label: "In use", tone: "positive" },
+  },
   "esignature.sent": {
     icon: PaperPlaneTiltIcon,
     color: "violet",

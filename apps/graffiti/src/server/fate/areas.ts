@@ -1,3 +1,5 @@
+import equipmentTypes from "../../tools/equipment/fate.server";
+import { equipmentMutations } from "../../tools/equipment/mutations.server";
 import envelopeTypes from "../../tools/esignature/documents/fate.server";
 import { envelopeMutations } from "../../tools/esignature/documents/mutations.server";
 import recipientSuggestionsTypes from "../../tools/esignature/documents/recipient-suggestions.fate.server";
@@ -28,6 +30,8 @@ import viewerTypes from "./viewer/types";
 export * from "./admin/mutations";
 export * from "./admin/types";
 export * from "./app-version/types";
+export * from "../../tools/equipment/mutations.server";
+export * from "../../tools/equipment/fate.server";
 export * from "../../tools/esignature/editor/mutations.server";
 export * from "../../tools/esignature/editor/fate.server";
 export * from "../../tools/esignature/documents/mutations.server";
@@ -55,6 +59,7 @@ export const AREA_TYPES = [
   ...envelopeEditorTypes,
   ...adminTypes,
   ...appVersionTypes,
+  ...equipmentTypes,
   ...feedTypes,
   ...filesTypes,
   ...fileSearchTypes,
@@ -71,6 +76,7 @@ export const AREA_MUTATIONS = {
   ...envelopeMutations,
   ...envelopeEditorMutations,
   ...adminMutations,
+  ...equipmentMutations,
   ...feedbackMutations,
   ...filesMutations,
   ...mapMutations,

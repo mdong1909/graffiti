@@ -80,6 +80,7 @@
     "./EditVeil": "./src/EditVeil.tsx",
     "./Elapsed": "./src/Elapsed.tsx",
     "./EmptyNote": "./src/EmptyNote.tsx",
+    "./equipment/EquipmentBrowser": "./src/equipment/EquipmentBrowser.tsx",
     "./estate-map/EstateMap": "./src/estate-map/EstateMap.tsx",
     "./estate-map/MapLocked": "./src/estate-map/MapLocked.tsx",
     "./estate-map/MapSection": "./src/estate-map/MapSection.tsx",
@@ -402,6 +403,7 @@
     "@graffiti/client": "workspace:*",
     "@graffiti/shared": "workspace:*",
     "@hello-pangea/dnd": "^18.0.1",
+    "@hookform/resolvers": "^5",
     "@mantine/core": "9.9.0",
     "@mantine/hooks": "9.9.0",
     "@nkzw/fate": "3.2.1",
@@ -427,6 +429,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-fate": "3.2.1",
+    "react-hook-form": "^7.66.1",
     "simple-icons": "16.40.0"
   },
   "devDependencies": {

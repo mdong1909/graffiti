@@ -29,6 +29,7 @@ import {
   users,
 } from "../schema/index";
 import { seedPendingDocument } from "./documents";
+import { seedEquipment } from "./equipment";
 import { seedItemFile } from "./files";
 import { insertSeedPassword } from "./insert-user";
 import { seedMap } from "./maps";
@@ -278,6 +279,7 @@ export const seedDatabase = async () => {
   );
 
   await seedMap(owner.id);
+  await seedEquipment(owner.id, estate.id);
 
   const [agent] = await seedTeamMembers({
     teamId: estate.id,

@@ -1,5 +1,5 @@
 import { usePhone } from "@graffiti/client/phone.ts";
-import { ActionIcon, Drawer, Group, Stack, Text, Tooltip } from "@mantine/core";
+import { ActionIcon, Drawer, Fieldset, Group, Stack, Text, Tooltip } from "@mantine/core";
 import { useClickOutside, useHotkeys, useWindowEvent } from "@mantine/hooks";
 import {
   ArrowsInSimpleIcon,
@@ -145,6 +145,39 @@ export const SidePanel = ({
 /** A panel's text, facts and rows, in one readable column that scrolls. */
 export const SidePanelContent = ({ children }: { children: ReactNode }) => (
   <div className={classes.content}>{children}</div>
+);
+
+type SidePanelFormProps = {
+  onSubmit: () => void;
+  /** It's being saved, so its fields can't change: what's typed now would be lost. */
+  isSaving?: boolean;
+  /** An `OverlayFooter`, which stays under the fields while they scroll. */
+  footer: ReactNode;
+  /** `FormSection`s. */
+  children: ReactNode;
+};
+
+/** A form that fills a panel. */
+export const SidePanelForm = ({
+  onSubmit,
+  isSaving = false,
+  footer,
+  children,
+}: SidePanelFormProps) => (
+  <form
+    className={classes.form}
+    onSubmit={(event) => {
+      event.preventDefault();
+      onSubmit();
+    }}
+  >
+    <div className={classes.fields}>
+      <Fieldset variant="unstyled" className={classes.lock} disabled={isSaving}>
+        {children}
+      </Fieldset>
+    </div>
+    {footer}
+  </form>
 );
 
 const MENUS_AND_POPOVERS = "[role='menu'], .mantine-Popover-dropdown";

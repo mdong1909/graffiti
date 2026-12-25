@@ -61,7 +61,7 @@ export function Files() {
       <Entry
         name="SidePanel"
         from="@graffiti/ui/SidePanel"
-        purpose="What’s open from a page of tiles, beside them or over the whole window. A click outside or Esc closes it. For a form it dims the page, and stays open once something is typed."
+        purpose="What’s open from a page of tiles, beside them or over the whole window. A click outside or Esc closes it. For a form it dims the page, and stays open once something is typed: `SidePanelForm` scrolls the fields over an `OverlayFooter`."
       >
         <PanelDemo />
       </Entry>

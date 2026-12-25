@@ -15,6 +15,8 @@ type EntryListProps<Entry extends { id: string | number }> = {
   onAdd: () => void;
   /** The fewest it can hold. */
   min?: number;
+  /** The most it can hold. Without it there's no limit. */
+  max?: number;
   /** The fields' widths side by side, as `grid-template-columns`. They stack on a phone. */
   columns: string;
   /** Their order means nothing, so they aren't numbered and can't be moved. */
@@ -34,6 +36,7 @@ export const EntryList = <Entry extends { id: string | number }>({
   onChange,
   onAdd,
   min = 1,
+  max = Infinity,
   columns,
   isUnordered = false,
   action,
@@ -94,6 +97,7 @@ export const EntryList = <Entry extends { id: string | number }>({
           size="compact-sm"
           variant="subtle"
           leftSection={<PlusIcon size={14} />}
+          disabled={entries.length >= max}
           onClick={onAdd}
         >
           Add {noun}

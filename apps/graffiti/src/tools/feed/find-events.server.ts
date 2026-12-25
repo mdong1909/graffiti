@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { db } from "../../../db/client";
 import { events } from "../../../db/schema/index";
+import { findEquipmentLinks } from "../equipment/find-equipment.server";
 import { findContractLinks } from "../esignature/documents/find-contract-links.server";
 import { findEventKind, REPORTING_TOOLS, TOOL_EVENTS } from "../events";
 import type { ReportingTool } from "../events";
@@ -128,6 +129,7 @@ const findLinks = async (teamId: number, found: ReadonlyArray<ReadableEvent>) =>
   ];
 
   return {
+    equipment: await findEquipmentLinks(teamId, idsOf("equipment")),
     esignature: await findContractLinks(teamId, idsOf("esignature")),
     files: await findFileLinks(teamId, idsOf("files")),
     map: await findMapLinks(teamId, idsOf("map")),

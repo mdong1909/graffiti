@@ -20,6 +20,11 @@ describe("getRolesWithPermission", () => {
     expect(getRolesWithPermission("map.manage")).toEqual([]);
   });
 
+  it("lets both roles see and change equipment", () => {
+    expect(getRolesWithPermission("equipment.view")).toEqual(["AGENT", "COUNCIL"]);
+    expect(getRolesWithPermission("equipment.update")).toEqual(["AGENT", "COUNCIL"]);
+  });
+
   it("lets both roles read the feed", () => {
     expect(getRolesWithPermission("feed.view")).toEqual(["AGENT", "COUNCIL"]);
   });

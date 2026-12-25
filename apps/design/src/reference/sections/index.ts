@@ -19,6 +19,7 @@ import { DebuggingCharts } from "./DebuggingCharts.tsx";
 import { DistributionCharts } from "./DistributionCharts.tsx";
 import { Editor } from "./Editor.tsx";
 import { EngineeringCharts } from "./EngineeringCharts.tsx";
+import { EquipmentTiles } from "./EquipmentTiles.tsx";
 import { EstateMaps } from "./EstateMaps.tsx";
 import { Feedback } from "./Feedback.tsx";
 import { Files } from "./Files.tsx";
@@ -102,6 +103,7 @@ export const SECTION_COMPONENTS: Record<SectionId, ComponentType> = {
   keyboard: Keyboard,
   loading: Loading,
   uploads: Uploads,
+  equipment: EquipmentTiles,
   "estate-map": EstateMaps,
   signing: Signing,
   files: Files,

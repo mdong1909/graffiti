@@ -520,6 +520,11 @@ export const SECTION_GROUPS = [
         entries: ["EstateMap", "MapSection", "MapLocked"],
       },
       {
+        id: "equipment",
+        label: "Equipment",
+        entries: ["EquipmentBrowser"],
+      },
+      {
         id: "files",
         label: "Files",
         entries: ["FileTile", "FilePile", "FileCategoriesDialog", "CategoriesSection"],

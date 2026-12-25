@@ -1,64 +1,42 @@
-import type { Icon } from "@phosphor-icons/react";
-import {
-  BarbellIcon,
-  BarricadeIcon,
-  BellRingingIcon,
-  ChairIcon,
-  DropIcon,
-  ElevatorIcon,
-  EngineIcon,
-  FireExtinguisherIcon,
-  HeartbeatIcon,
-  LightningIcon,
-  PersonSimpleRunIcon,
-  SwimmingPoolIcon,
-  UmbrellaIcon,
-  WavesIcon,
-} from "@phosphor-icons/react";
+import { findEquipment as findIn } from "@graffiti/shared/equipment/equipment.ts";
+import type { Equipment, FoundEquipment } from "@graffiti/shared/equipment/equipment.ts";
+import type { EquipmentIconName } from "@graffiti/shared/equipment/icons.ts";
 
 import { TODAY } from "../../files/parts/filed-contracts";
 import { isOverdue } from "../../issues/parts/estate-issues";
 import type { Issue } from "../../issues/parts/estate-issues";
 
-/** One tile: a single thing, or several of the same. */
-export type Equipment = {
+type ListedEquipment = {
   id: string;
   name: string;
-  icon: Icon;
+  icon: EquipmentIconName;
   location: string;
   /** How many there are. */
   count: number;
   /** The ones that are told apart. Empty for a single thing, and for ones that are only counted. */
-  items: ReadonlyArray<EquipmentItem>;
+  items: ReadonlyArray<ListedItem>;
   vendor?: string;
   model?: string;
   serial?: string;
   notes?: string;
 };
 
-type EquipmentItem = {
+type ListedItem = {
   id: string;
   name: string;
   location: string;
   serial?: string;
 };
 
-/** What a panel is about: all of a tile, or one of its items. */
-export type FoundEquipment = {
-  equipment: Equipment;
-  item: EquipmentItem | null;
-};
-
-type EquipmentFile = {
+type ListedFile = {
   name: string;
-  kind: "contract" | "warranty" | "certificate" | "manual";
-  /** Empty when it doesn't end. */
-  endsOn: string;
+  /** Null when it doesn't end. */
+  endsOn: string | null;
   /** Tiles or items. */
   equipmentIds: ReadonlyArray<string>;
 };
 
-const listExtinguishers = (): Array<EquipmentItem> =>
+const listExtinguishers = (): Array<ListedItem> =>
   ["A", "B", "C"].flatMap((block) =>
     Array.from({ length: 8 }, (_, index) => ({
       id: `extinguisher-${block.toLowerCase()}-${index + 1}`,
@@ -67,11 +45,11 @@ const listExtinguishers = (): Array<EquipmentItem> =>
     })),
   );
 
-const EVERYTHING: ReadonlyArray<Equipment> = [
+const EVERYTHING: ReadonlyArray<ListedEquipment> = [
   {
     id: "barrier",
     name: "Car park barrier",
-    icon: BarricadeIcon,
+    icon: "barrier",
     location: "Main gate",
     count: 1,
     items: [],
@@ -81,7 +59,7 @@ const EVERYTHING: ReadonlyArray<Equipment> = [
   {
     id: "defibrillators",
     name: "Defibrillators",
-    icon: HeartbeatIcon,
+    icon: "defibrillator",
     location: "Guardhouse and gym",
     count: 2,
     items: [
@@ -92,7 +70,7 @@ const EVERYTHING: ReadonlyArray<Equipment> = [
   {
     id: "extinguishers",
     name: "Fire extinguishers",
-    icon: FireExtinguisherIcon,
+    icon: "extinguisher",
     location: "Every level",
     count: 24,
     items: listExtinguishers(),
@@ -101,7 +79,7 @@ const EVERYTHING: ReadonlyArray<Equipment> = [
   {
     id: "fire-alarm",
     name: "Fire alarm panel",
-    icon: BellRingingIcon,
+    icon: "alarm",
     location: "Guardhouse",
     count: 1,
     items: [],
@@ -112,7 +90,7 @@ const EVERYTHING: ReadonlyArray<Equipment> = [
   {
     id: "generator",
     name: "Standby generator",
-    icon: LightningIcon,
+    icon: "power",
     location: "Basement 1",
     count: 1,
     items: [],
@@ -123,7 +101,7 @@ const EVERYTHING: ReadonlyArray<Equipment> = [
   {
     id: "lifts",
     name: "Lifts",
-    icon: ElevatorIcon,
+    icon: "elevator",
     location: "Every block",
     count: 3,
     items: [
@@ -137,7 +115,7 @@ const EVERYTHING: ReadonlyArray<Equipment> = [
   {
     id: "lounge-chairs",
     name: "Lounge chairs",
-    icon: ChairIcon,
+    icon: "chair",
     location: "Pool deck",
     count: 16,
     items: [],
@@ -147,7 +125,7 @@ const EVERYTHING: ReadonlyArray<Equipment> = [
   {
     id: "parasols",
     name: "Parasols",
-    icon: UmbrellaIcon,
+    icon: "umbrella",
     location: "Pool deck",
     count: 8,
     items: [],
@@ -155,7 +133,7 @@ const EVERYTHING: ReadonlyArray<Equipment> = [
   {
     id: "pool",
     name: "Pool filter",
-    icon: SwimmingPoolIcon,
+    icon: "pool",
     location: "Pool deck",
     count: 1,
     items: [],
@@ -164,7 +142,7 @@ const EVERYTHING: ReadonlyArray<Equipment> = [
   {
     id: "pumps",
     name: "Water pumps",
-    icon: EngineIcon,
+    icon: "engine",
     location: "Basement 1",
     count: 2,
     items: [
@@ -177,7 +155,7 @@ const EVERYTHING: ReadonlyArray<Equipment> = [
   {
     id: "tanks",
     name: "Water tanks",
-    icon: WavesIcon,
+    icon: "water",
     location: "Roof",
     count: 2,
     items: [],
@@ -186,7 +164,7 @@ const EVERYTHING: ReadonlyArray<Equipment> = [
   {
     id: "treadmills",
     name: "Treadmills",
-    icon: PersonSimpleRunIcon,
+    icon: "treadmill",
     location: "Gym",
     count: 3,
     items: [
@@ -200,7 +178,7 @@ const EVERYTHING: ReadonlyArray<Equipment> = [
   {
     id: "water-coolers",
     name: "Water coolers",
-    icon: DropIcon,
+    icon: "water",
     location: "Gym and pool deck",
     count: 2,
     items: [],
@@ -208,7 +186,7 @@ const EVERYTHING: ReadonlyArray<Equipment> = [
   {
     id: "weights",
     name: "Weights bench",
-    icon: BarbellIcon,
+    icon: "barbell",
     location: "Gym",
     count: 1,
     items: [],
@@ -216,82 +194,104 @@ const EVERYTHING: ReadonlyArray<Equipment> = [
   },
 ];
 
-/** From A to Z. */
-export const EQUIPMENT = EVERYTHING.toSorted((a, b) => a.name.localeCompare(b.name));
-
-const EQUIPMENT_FILES: ReadonlyArray<EquipmentFile> = [
+const EQUIPMENT_FILES: ReadonlyArray<ListedFile> = [
   {
     name: "Lift maintenance contract",
-    kind: "contract",
     endsOn: "2027-01-09",
     equipmentIds: ["lifts"],
   },
   {
     name: "Lift 2 door motor warranty",
-    kind: "warranty",
     endsOn: "2027-01-30",
     equipmentIds: ["lift-2"],
   },
   {
     name: "Lift 2 certificate 2026",
-    kind: "certificate",
-    endsOn: "",
+    endsOn: null,
     equipmentIds: ["lift-2"],
   },
   {
     name: "Riser 5 manual",
-    kind: "manual",
-    endsOn: "",
+    endsOn: null,
     equipmentIds: ["lifts"],
   },
   {
     name: "Treadmill warranty",
-    kind: "warranty",
     endsOn: "2028-03-01",
     equipmentIds: ["treadmills"],
   },
   {
     name: "Jog 200 manual",
-    kind: "manual",
-    endsOn: "",
+    endsOn: null,
     equipmentIds: ["treadmills"],
   },
   {
     name: "Fire alarm testing",
-    kind: "contract",
     endsOn: "2027-05-31",
     equipmentIds: ["fire-alarm", "extinguishers"],
   },
   {
     name: "Pool servicing contract",
-    kind: "contract",
     endsOn: "2027-06-30",
     equipmentIds: ["pool"],
   },
   {
     name: "Water pump 1 warranty",
-    kind: "warranty",
     endsOn: "2027-08-14",
     equipmentIds: ["pump-1"],
   },
 ];
 
-/** A tile or one of its items, by its id. */
-export const findEquipment = (id: string | null | undefined): FoundEquipment | null => {
-  for (const equipment of EQUIPMENT) {
-    if (equipment.id === id) {
-      return { equipment, item: null };
-    }
+const toItem = ({ id, name, location, serial = "" }: ListedItem) => ({
+  id,
+  name,
+  location,
+  retiredOn: null,
+  units: [{ id: `${id}-unit`, serialNumber: serial, installedOn: null, replacedOn: null }],
+});
 
-    const item = equipment.items.find((each) => each.id === id);
+const toEquipment = (listed: ListedEquipment): Equipment => {
+  const { id, name, icon, location, count, items, vendor = null, model = "", notes = "" } = listed;
+  const isCounted = count > 1 && items.length === 0;
 
-    if (item) {
-      return { equipment, item };
-    }
-  }
-
-  return null;
+  return {
+    id,
+    name,
+    icon,
+    location,
+    vendor,
+    model,
+    notes,
+    count: isCounted ? count : null,
+    retiredOn: null,
+    items:
+      count === 1
+        ? [toItem({ id: `${id}-only`, name, location: "", serial: listed.serial })]
+        : items.map(toItem),
+    files: EQUIPMENT_FILES.flatMap((file) =>
+      file.equipmentIds
+        .filter((about) => about === id || items.some((item) => item.id === about))
+        .map((about) => ({
+          id: `${file.name} ${about}`,
+          fileId: file.name,
+          name: file.name,
+          endsOn: file.endsOn,
+          itemId: about === id ? null : about,
+          unitId: null,
+        })),
+    ),
+  };
 };
+
+/** From A to Z. */
+export const EQUIPMENT = EVERYTHING.map(toEquipment).toSorted((a, b) =>
+  a.name.localeCompare(b.name),
+);
+
+export const LINKABLE_FILES = EQUIPMENT_FILES.map(({ name }) => ({ id: name, name }));
+
+/** A tile or one of its items, by its id. */
+export const findEquipment = (id: string | null | undefined) => findIn(EQUIPMENT, id ?? null);
 
 /**
  * The ids that something about it can name. What covers a whole tile covers each item, and a tile has what is
@@ -317,9 +317,6 @@ export const splitIssues = (issues: ReadonlyArray<Issue>, found: FoundEquipment)
   };
 };
 
-export const listFiles = (found: FoundEquipment) =>
-  EQUIPMENT_FILES.filter(({ equipmentIds }) => isAbout(found, equipmentIds));
-
 /** The day it was last serviced, or empty. */
 export const getLastServiced = (issues: ReadonlyArray<Issue>, found: FoundEquipment) => {
   const ids = listIds(found);
@@ -332,21 +329,6 @@ export const getLastServiced = (issues: ReadonlyArray<Issue>, found: FoundEquipm
 
 export const hasOverdue = (issues: ReadonlyArray<Issue>) =>
   issues.some((issue) => isOverdue(issue, TODAY));
-
-/** "3 · Gym", or only the place of a single thing. */
-export const describeEquipment = ({ count, location }: Pick<Equipment, "count" | "location">) =>
-  [count > 1 ? String(count) : "", location].filter((part) => part !== "").join(" · ");
-
-export const matchesWords = ({ name, location, vendor = "", items }: Equipment, words: string) =>
-  [
-    name,
-    location,
-    vendor,
-    ...items.flatMap((item) => [item.name, item.location, item.serial ?? ""]),
-  ]
-    .join(" ")
-    .toLowerCase()
-    .includes(words.trim().toLowerCase());
 
 /** The visit's day for servicing, and otherwise its last entry's. */
 const getClosedOn = ({ visit, entries }: Issue) =>

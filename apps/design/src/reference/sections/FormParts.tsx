@@ -140,6 +140,7 @@ export const FormParts = () => (
         ["isUnordered", "their order means nothing: no numbers, and none can be moved"],
         ["action", "another way to add them, beside the button"],
         ["min", "the fewest it can hold, 1 unless given"],
+        ["max", "the most it can hold, no limit unless given"],
         ["note", "after the button that adds one"],
       ]}
       wide

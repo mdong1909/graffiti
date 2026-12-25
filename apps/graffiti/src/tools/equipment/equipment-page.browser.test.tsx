@@ -1,0 +1,203 @@
+import type { Equipment, EquipmentItem } from "@graffiti/shared/equipment/equipment.ts";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
+import { describe, expect, it, vi } from "vite-plus/test";
+import { page } from "vite-plus/test/browser";
+
+import { createAnsweredFate } from "../../client/fate/answer-fate";
+import { TeamProvider } from "../../client/team/team-provider";
+import { PageWithoutServer } from "../esignature/testing/browser-page";
+import { TEAM } from "../esignature/testing/draw-editor";
+import { EquipmentPage } from "./equipment-page";
+
+const makeItem = (number: number, changes: Partial<EquipmentItem> = {}): EquipmentItem => ({
+  id: `treadmill-${number}`,
+  name: `Treadmill ${number}`,
+  location: "",
+  retiredOn: null,
+  units: [
+    { id: `unit-${number}`, serialNumber: `SN-${number}`, installedOn: null, replacedOn: null },
+  ],
+  ...changes,
+});
+
+const TREADMILLS: Equipment = {
+  id: "treadmills",
+  name: "Treadmills",
+  icon: "treadmill",
+  location: "Gym",
+  vendor: "Runwell Example",
+  model: "",
+  notes: "",
+  count: null,
+  retiredOn: null,
+  items: [makeItem(1), makeItem(2)],
+  files: [
+    { id: "all", fileId: "file_1", name: "Contract", endsOn: null, itemId: null, unitId: null },
+    {
+      id: "first",
+      fileId: "file_2",
+      name: "Warranty",
+      endsOn: null,
+      itemId: "treadmill-1",
+      unitId: "unit-1",
+    },
+  ],
+};
+
+const CHAIRS: Equipment = {
+  ...TREADMILLS,
+  id: "chairs",
+  name: "Lounge chairs",
+  location: "Pool",
+  vendor: null,
+  count: 12,
+  items: [],
+  files: [],
+};
+
+type Answers = Parameters<typeof createAnsweredFate>[0];
+
+const drawEquipment = async (answers: Answers = {}, address = "/equipment") =>
+  await renderPageInBrowser(
+    <PageWithoutServer fate={createAnsweredFate(answers)} address={address}>
+      <TeamProvider
+        team={{
+          ...TEAM,
+          access: {
+            role: TeamMemberRole.COUNCIL,
+            isAdmin: false,
+          },
+        }}
+      >
+        <EquipmentPage
+          equipment={[
+            CHAIRS,
+            TREADMILLS,
+            { ...CHAIRS, id: "old", name: "Old pump", retiredOn: "2026-01-02" },
+          ]}
+          files={[{ id: "file_1", name: "Contract" }]}
+          today="2026-12-26"
+          onAdded={async () => {}}
+        />
+      </TeamProvider>
+    </PageWithoutServer>,
+  );
+
+const tileOf = (name: RegExp) => page.getByRole("button", { name });
+const panelOf = (name: string) => page.getByRole("dialog", { name });
+
+describe("EquipmentPage", () => {
+  it("finds a tile by an item's serial number, and keeps retired ones apart", async () => {
+    await drawEquipment();
+
+    expect(tileOf(/Old pump/).query()).toBeNull();
+    await page.getByRole("searchbox", { name: "Find equipment" }).fill("sn-2");
+    await expect.element(tileOf(/Lounge chairs/)).not.toBeInTheDocument();
+    await expect.element(tileOf(/Treadmills/)).toBeVisible();
+
+    await page.getByRole("searchbox", { name: "Find equipment" }).fill("");
+    await page.getByRole("button", { name: "Retired" }).click();
+    await tileOf(/Old pump/).click();
+    await expect
+      .element(panelOf("Old pump").getByRole("button", { name: "Put back in use" }))
+      .toBeVisible();
+  });
+
+  it("opens an item from a link, with its files and not another's, and goes back to its tile", async () => {
+    await drawEquipment({}, "/equipment?open=treadmill-2");
+
+    const item = panelOf("Treadmill 2");
+
+    await expect.element(item.getByText("Contract")).toBeVisible();
+    expect(item.getByText("Warranty").query()).toBeNull();
+
+    await item.getByRole("button", { name: "Treadmills" }).click();
+    await expect.element(panelOf("Treadmills").getByText("Warranty")).toBeVisible();
+  });
+
+  it("names several at once after what they are, and sends each one", async () => {
+    const create = vi.fn(() => ({ ...TREADMILLS, id: "chairs" }));
+
+    await drawEquipment({ "equipment.create": create });
+    await page.getByRole("button", { name: "Add equipment" }).click();
+
+    const form = panelOf("Add equipment");
+
+    await form.getByRole("textbox", { name: "Name" }).fill("Defibrillators");
+    await form.getByRole("textbox", { name: "How many" }).fill("2");
+    await form.getByRole("textbox", { name: "Where" }).last().fill("Guardhouse");
+    await form.getByRole("button", { name: "Add equipment" }).click();
+    await expect.element(form).not.toBeInTheDocument();
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: "Defibrillators",
+        count: null,
+        items: [
+          { name: "Defibrillator 1", location: "", serialNumber: "" },
+          { name: "Defibrillator 2", location: "Guardhouse", serialNumber: "" },
+        ],
+      }),
+    );
+  });
+
+  it("keeps what was typed about the first one when the number goes up from one and back down", async () => {
+    const create = vi.fn(() => ({ ...TREADMILLS, id: "pump" }));
+
+    await drawEquipment({ "equipment.create": create });
+    await page.getByRole("button", { name: "Add equipment" }).click();
+
+    const form = panelOf("Add equipment");
+    const serialNumber = form.getByRole("textbox", { name: "Serial number" });
+
+    await form.getByRole("textbox", { name: "Name" }).fill("Pumps");
+    await serialNumber.fill("SN-9");
+    await form.getByRole("textbox", { name: "How many" }).fill("2");
+    await expect.element(serialNumber.first()).toHaveValue("SN-9");
+
+    await form.getByRole("textbox", { name: "Name" }).nth(1).fill("Main pump");
+    await form.getByRole("textbox", { name: "Where" }).nth(1).fill("Basement");
+    await form
+      .getByRole("button", { name: /^(Remove|Delete)/ })
+      .last()
+      .click();
+    await expect.element(serialNumber).toHaveValue("SN-9");
+    await form.getByRole("button", { name: "Add equipment" }).click();
+    await expect.element(form).not.toBeInTheDocument();
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        location: "Basement",
+        count: null,
+        items: [{ name: "Main pump", location: "Basement", serialNumber: "SN-9" }],
+      }),
+    );
+  });
+
+  it("can't add a row past the most that can be listed at once", async () => {
+    await drawEquipment();
+    await page.getByRole("button", { name: "Add equipment" }).click();
+
+    const form = panelOf("Add equipment");
+    const add = form.getByRole("button", { name: "Add item" });
+
+    await form.getByRole("textbox", { name: "How many" }).fill("199");
+    await add.click();
+    await expect.element(form.getByRole("textbox", { name: "How many" })).toHaveValue("200");
+    await expect.element(add).toBeDisabled();
+  });
+
+  it("keeps the form and says so when it can't be saved", async () => {
+    await drawEquipment();
+    await page.getByRole("button", { name: "Add equipment" }).click();
+
+    const form = panelOf("Add equipment");
+
+    await form.getByRole("textbox", { name: "Name" }).fill("Pump");
+    await form.getByRole("button", { name: "Add equipment" }).click();
+
+    await expect.element(form.getByText("Couldn’t save it. Try again.")).toBeVisible();
+    await expect.element(form.getByRole("textbox", { name: "Name" })).toHaveValue("Pump");
+  });
+});

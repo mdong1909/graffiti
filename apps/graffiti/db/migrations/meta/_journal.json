@@ -99,6 +99,13 @@
       "when": 1798217548062,
       "tag": "20261225165228_file_text",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798219482315,
+      "tag": "20261225172442_equipment",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,6 @@
+import { formatDay } from "@graffiti/shared/utils/format-day.ts";
+
 import { getStatusWords } from "./file-status";
-import { formatDay } from "./format-day";
 import type { FileRow } from "./views";
 
 /**
