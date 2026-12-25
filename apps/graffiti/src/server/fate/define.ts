@@ -46,6 +46,17 @@ export type FateType<Item extends FateRecord = FateRecord> = {
   };
 };
 
+type FateTypeOptions<Item extends FateRecord> = {
+  view: DataViewOf<Item>;
+  byIds: FateType<Item>["byIds"];
+  root?: FateType<Item>["root"];
+  /**
+   * For a record whose lists load a page at a time: the most rows a page may have. `byIds` then reads each list's
+   * window (`plan.root.relations.get(list)?.window`) and puts only the `take` rows after its cursor on the record.
+   */
+  maxPageSize?: number;
+};
+
 /**
  * One fate type: its data view, how its records load by id (checking the viewer's access, and leaving out what
  * they may not see), and the root a page asks for it by, if any.
@@ -57,13 +68,16 @@ export const fateType = <Item extends FateRecord>({
   view,
   byIds,
   root,
-}: {
-  view: DataViewOf<Item>;
-  byIds: FateType<Item>["byIds"];
-  root?: FateType<Item>["root"];
-}): FateType<Item> => ({
+  maxPageSize,
+}: FateTypeOptions<Item>): FateType<Item> => ({
   name: view.typeName,
-  source: sourceFor(view),
+  source: {
+    ...sourceFor(view),
+    ...(maxPageSize !== undefined && {
+      maxPageSize,
+      nestedCursorApplied: true,
+    }),
+  },
   byIds: (options) => withAppErrors(() => byIds(options)),
   root,
 });

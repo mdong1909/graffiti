@@ -1,6 +1,6 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { GraffitiLogo } from "@graffiti/ui/GraffitiLogo";
-import { Stack, Title } from "@mantine/core";
+import { Box, Stack, Title } from "@mantine/core";
 import type { ReactNode } from "react";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
@@ -50,7 +50,9 @@ export const Home = ({ files, areas, onChanged, children }: HomeProps) => {
             {groups.length > 0 && (
               <ActionItems groups={groups} renderTile={renderTile} onOpenFile={openFile} />
             )}
-            <section aria-label="Activity">{children}</section>
+            <Box component="section" aria-label="Activity" w="100%" maw={688} mx="auto">
+              {children}
+            </Box>
           </Stack>
         </>
       )}

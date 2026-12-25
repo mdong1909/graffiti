@@ -22,12 +22,31 @@
 /* A group's heading stays while its rows do, and the next group pushes it away. */
 .heading {
   position: sticky;
-  top: 0;
+  /* Under a bar that covers the top of the page, where there is one. */
+  top: var(--graffiti-sticky-top, 0px);
   z-index: 1;
   background: var(--graffiti-color-canvas, var(--mantine-color-body));
   user-select: none;
 }
 
+/* A card for each group, as far apart as a page's sections, under a heading of its own. The heading
+   keeps 6px over it, so it isn't against the top of the screen while it stays there. */
+.list[data-cards] > section {
+  margin-bottom: calc(var(--graffiti-section-gap, 20px) - 6px);
+}
+
+.list[data-cards] > section:last-child {
+  margin-bottom: 0;
+}
+
+.list[data-cards] .heading {
+  padding-block: 6px 12px;
+}
+
 .end {
   padding: var(--graffiti-row-padding);
+}
+
+[data-undivided] > .end {
+  padding-inline: 0;
 }

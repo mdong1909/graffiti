@@ -1,7 +1,8 @@
 import { view } from "react-fate";
 
-import type { FeedEvent, FeedPage } from "../../server/fate/server";
-import { DEFAULT_PER_PAGE } from "./page-id";
+import type { Feed, FeedEvent } from "../../server/fate/server";
+
+const PAGE_SIZE = 20;
 
 export const FeedEventView = view<FeedEvent>()({
   id: true,
@@ -16,31 +17,24 @@ export const FeedEventView = view<FeedEvent>()({
 });
 
 export const FeedEventListView = {
+  args: {
+    first: PAGE_SIZE,
+  },
   items: {
     node: FeedEventView,
   },
 } as const;
 
-export const FeedPageView = view<FeedPage>()({
+export const FeedView = view<Feed>()({
   id: true,
   events: FeedEventListView,
-  total: true,
 });
 
-type FeedFilters = {
-  page: number | null;
-  perPage: number | null;
-};
-
-/** A page of the feed. */
-export const feedRequest = ({ page, perPage }: FeedFilters) =>
+/** The feed, from the latest event. */
+export const feedRequest = () =>
   ({
     feed: {
-      args: {
-        page: page ?? 1,
-        perPage: perPage ?? DEFAULT_PER_PAGE,
-      },
-      view: FeedPageView,
+      view: FeedView,
     },
   }) as const;
 

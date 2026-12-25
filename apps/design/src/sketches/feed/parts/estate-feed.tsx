@@ -1,18 +1,20 @@
+import { toolColorVars } from "@graffiti/shared/theme/color.ts";
 import { splitByDay } from "@graffiti/shared/time/time.ts";
 import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
 import { DayGroup } from "@graffiti/ui/DayGroup";
-import { EventLine } from "@graffiti/ui/EventLine";
+import { EventLine, EventLinePlaceholder } from "@graffiti/ui/EventLine";
 import { InlineReference } from "@graffiti/ui/InlineReference";
 import { LineSentence } from "@graffiti/ui/lines/LineSentence";
+import { LongList } from "@graffiti/ui/LongList";
 import { Mark } from "@graffiti/ui/Mark";
 import { RelativeTime } from "@graffiti/ui/RelativeTime";
-import { TablePages } from "@graffiti/ui/tables/TablePages";
-import { useTablePages } from "@graffiti/ui/tables/useTablePages";
+import { useRowPlace } from "@graffiti/ui/rowPlace";
+import { HeadingDay } from "@graffiti/ui/timePlace";
 import { useNow, useTimeClock } from "@graffiti/ui/TimeProvider";
 import { Avatar } from "@mantine/core";
 import { FolderIcon, SignatureIcon } from "@phosphor-icons/react";
-
-import classes from "./estate-feed.module.css";
+import { useCallback, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 
 const TOOLS = {
   esignature: { icon: SignatureIcon, color: "violet" },
@@ -32,7 +34,7 @@ type FeedEvent = {
 
 const DAY = 24 * 60;
 
-const EVENTS: ReadonlyArray<FeedEvent> = [
+const LATEST: ReadonlyArray<FeedEvent> = [
   {
     id: 8,
     tool: "esignature",
@@ -92,36 +94,85 @@ const EVENTS: ReadonlyArray<FeedEvent> = [
   },
 ];
 
-/** What happened, a line each under its day. */
+const EARLIER: ReadonlyArray<FeedEvent> = Array.from({ length: 80 }, (_, index) => ({
+  id: -index,
+  tool: "files",
+  actorName: index % 3 === 0 ? "Pat Placeholder" : "Namey McFakerson",
+  title: `Meeting notes ${80 - index}`,
+  sentence: "{actor} uploaded {target}",
+  minutesAgo: 3 * DAY + index * 400,
+}));
+
+const EVENTS = [...LATEST, ...EARLIER];
+
+const PAGE_SIZE = 20;
+
+/** What happened, a line each, in a card for each day. Earlier events load as the end comes near. */
 export const EstateFeed = () => {
   const now = useNow();
   const { timeZone } = useTimeClock();
-  const pages = useTablePages(EVENTS.length);
+  const [shown, setShown] = useState(PAGE_SIZE);
 
-  const events = EVENTS.slice((pages.page - 1) * pages.perPage, pages.page * pages.perPage).map(
-    (event) => ({
-      ...event,
-      at: (now ?? 0) - event.minutesAgo * 60_000,
-    }),
+  const events = useMemo(
+    () =>
+      EVENTS.slice(0, shown).map((event) => ({
+        ...event,
+        at: (now ?? 0) - event.minutesAgo * 60_000,
+      })),
+    [now, shown],
   );
+
+  const days = useMemo(
+    () =>
+      splitByDay(events, ({ at }) => at, timeZone).map(({ day, at, items }) => ({
+        id: day ?? "",
+        rows: items.length,
+        at,
+      })),
+    [events, timeZone],
+  );
+
+  const loadMore = useCallback(async () => {
+    await new Promise((resolve) => {
+      setTimeout(resolve, 400);
+    });
+    setShown((count) => count + PAGE_SIZE);
+  }, []);
 
   return (
-    <div>
-      <ul className={classes.list}>
-        {splitByDay(events, ({ at }) => at, timeZone).map(({ day, at, items }) => (
-          <DayGroup key={day} at={at}>
-            {items.map((event) => (
-              <li key={event.id} className={classes.row}>
-                <Line event={event} />
-              </li>
-            ))}
-          </DayGroup>
-        ))}
-      </ul>
-      <TablePages {...pages} />
-    </div>
+    <LongList
+      label="Activity"
+      rows={events}
+      rowKey={({ id }) => String(id)}
+      typicalHeight={30}
+      bordered
+      divided={false}
+      groups={days}
+      groupHeading={({ id }) => (
+        <DayGroup at={days.find((day) => day.id === id)?.at ?? null} heading={2} />
+      )}
+      loadAfter={shown < EVENTS.length ? loadMore : null}
+      placeholder={{
+        rows: 3,
+        row: (
+          <li>
+            <EventLinePlaceholder />
+          </li>
+        ),
+      }}
+    >
+      {(event) => (
+        <Row>
+          <HeadingDay value={event.at}>
+            <Line event={event} />
+          </HeadingDay>
+        </Row>
+      )}
+    </LongList>
   );
 };
+
+const Row = ({ children }: { children: ReactNode }) => <li {...useRowPlace()}>{children}</li>;
 
 const Line = ({ event }: { event: FeedEvent & { at: number } }) => {
   const { tool, actorName, title, sentence, detail, at } = event;
@@ -129,6 +180,7 @@ const Line = ({ event }: { event: FeedEvent & { at: number } }) => {
 
   return (
     <EventLine
+      quiet
       mark={
         actorName === null ? (
           <Mark icon={ToolIcon} color={color} size="xs" />
@@ -146,7 +198,8 @@ const Line = ({ event }: { event: FeedEvent & { at: number } }) => {
         target={
           <InlineReference
             mark={<ToolIcon weight="bold" />}
-            markColor={`var(--mantine-color-${color}-6)`}
+            markColor="var(--tool-color)"
+            style={toolColorVars(color)}
             label={title}
           />
         }

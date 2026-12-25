@@ -76,6 +76,7 @@ export function LongLists() {
             "groups, groupHeading",
             "headings that stay while their rows do; 0 rows is a closed one",
           ],
+          ["divided", "false for plain lines, such as EventLines, with no hairlines between them"],
           ["rowText", "a row as text, to copy and find past the screen"],
         ]}
         insteadOf="a Show more button under a page of rows"

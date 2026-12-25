@@ -53,6 +53,8 @@ type FateOperation =
       name: string;
       args?: unknown;
       select: Array<string>;
+      /** The arguments of the fields selected, by their path: a list's page. */
+      selectionArgs?: Record<string, { first?: number; after?: string }>;
     }
   | {
       kind: "mutation";

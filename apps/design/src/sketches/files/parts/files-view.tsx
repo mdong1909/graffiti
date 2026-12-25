@@ -4,6 +4,7 @@ import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
 import { GraffitiLogo } from "@graffiti/ui/GraffitiLogo";
 import {
   ActionIcon,
+  Box,
   Button,
   CloseButton,
   FileButton,
@@ -160,9 +161,9 @@ export const FilesView = ({
         )}
 
         {isHome ? (
-          <section aria-label="Activity">
+          <Box component="section" aria-label="Activity" w="100%" maw={688} mx="auto">
             <EstateFeed />
-          </section>
+          </Box>
         ) : (
           <Stack gap="lg">
             <Group justify="space-between">

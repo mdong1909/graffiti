@@ -300,6 +300,7 @@ export class LongListController<Row> {
       window.clearTimeout(this.#restTimer);
       this.#stopIdle?.();
       this.#stopIdle = null;
+      this.#ends.changed();
       this.#draw = null;
     };
   }

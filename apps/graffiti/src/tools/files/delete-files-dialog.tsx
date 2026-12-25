@@ -10,10 +10,17 @@ type DeleteFilesDialogProps = {
   /** At least one. */
   files: ReadonlyArray<FileRow>;
   onDeleted?: () => void;
+  /** At least one is gone, so the page is out of date. */
+  onChanged: () => Promise<void>;
   onClose: () => void;
 };
 
-export const DeleteFilesDialog = ({ files, onDeleted, onClose }: DeleteFilesDialogProps) => {
+export const DeleteFilesDialog = ({
+  files,
+  onDeleted,
+  onChanged,
+  onClose,
+}: DeleteFilesDialogProps) => {
   const fate = useFateClient();
   const isOne = files.length === 1;
 
@@ -25,15 +32,19 @@ export const DeleteFilesDialog = ({ files, onDeleted, onClose }: DeleteFilesDial
       action="Delete"
       onConfirm={async () => {
         // One at a time, so if one is refused the ones before it are gone and the rest stay picked.
-        for (const { id } of files) {
-          await unwrapMutation(
-            fate.mutations.file.trash({
-              input: {
-                id,
-              },
-              view: FileView,
-            }),
-          );
+        try {
+          for (const { id } of files) {
+            await unwrapMutation(
+              fate.mutations.file.trash({
+                input: {
+                  id,
+                },
+                view: FileView,
+              }),
+            );
+          }
+        } finally {
+          void onChanged();
         }
 
         onDeleted?.();

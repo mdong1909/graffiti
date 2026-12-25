@@ -70,3 +70,24 @@
     line-height: var(--mantine-line-height-sm);
   }
 }
+
+/* A feed's line: 30px tall, with only what it's about at full strength. */
+.line[data-quiet] {
+  padding-block: 4px;
+  font-size: var(--mantine-font-size-xs);
+  line-height: 22px;
+  color: var(--mantine-color-dimmed);
+}
+
+.line[data-quiet] .mark {
+  margin-inline-end: 8px;
+  vertical-align: middle;
+}
+
+.line[data-quiet] strong {
+  font-weight: 700;
+}
+
+.line[data-quiet] .time {
+  line-height: inherit;
+}

@@ -43,12 +43,15 @@ export function RowList({
   className,
   variant = "card",
   bordered = false,
+  divided = true,
   placeholder,
   children,
   ...props
 }: ComponentPropsWithRef<"ul"> & {
   variant?: "card" | "menu" | undefined;
   bordered?: boolean | undefined;
+  /** `false` for plain lines, such as `EventLine`s: no hairlines, and no room around them but a card's. */
+  divided?: boolean | undefined;
   placeholder?: number | RowListPlaceholder | undefined;
 }) {
   const placeholding =
@@ -58,6 +61,7 @@ export function RowList({
       {...props}
       data-variant={variant === "menu" ? "menu" : undefined}
       data-bordered={bordered ? "" : undefined}
+      data-undivided={divided ? undefined : ""}
       className={className ? `${classes.list} ${className}` : classes.list}
     >
       {placeholding

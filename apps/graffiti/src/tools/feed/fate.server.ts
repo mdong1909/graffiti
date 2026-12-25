@@ -1,10 +1,12 @@
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
 import { fateType } from "../../server/fate/define";
 import { findEvents } from "./find-events.server";
 import type { FeedEventRecord } from "./find-events.server";
-import { feedPageId, parseFeedPageId } from "./page-id";
+
+const MAX_PAGE_SIZE = 50;
 
 export const feedEventDataView = dataView<FeedEventRecord>("FeedEvent")({
   id: true,
@@ -20,64 +22,67 @@ export const feedEventDataView = dataView<FeedEventRecord>("FeedEvent")({
 
 export type FeedEvent = Entity<typeof feedEventDataView, "FeedEvent">;
 
-type FeedPageRecord = {
+type FeedRecord = {
+  /** The team's. */
   id: string;
   events: Array<FeedEventRecord>;
-  total: number;
 };
 
-export const feedPageDataView = dataView<FeedPageRecord>("FeedPage")({
+export const feedDataView = dataView<FeedRecord>("Feed")({
   id: true,
   events: list(feedEventDataView),
-  total: true,
 });
 
-export type FeedPage = Entity<typeof feedPageDataView, "FeedPage", { events: Array<FeedEvent> }>;
+export type Feed = Entity<typeof feedDataView, "Feed", { events: Array<FeedEvent> }>;
 
-/** Read only as part of a page. */
+/** Read only as part of the feed. */
 export const feedEventType = fateType<FeedEventRecord>({
   view: feedEventDataView,
   byIds: async () => [],
 });
 
-/** Pages of what happened in the viewer's team. An id naming another team loads nothing. */
-export const feedPageType = fateType<FeedPageRecord>({
-  view: feedPageDataView,
-  byIds: async ({ ctx, ids }) => {
+/** What happened in the viewer's team, a page of events at a time. An id naming another team loads nothing. */
+export const feedType = fateType<FeedRecord>({
+  view: feedDataView,
+  maxPageSize: MAX_PAGE_SIZE,
+  byIds: async ({ ctx, ids, plan }) => {
     const membership = await ctx.getMembership();
+    const id = String(membership?.teamId);
 
-    if (!membership) {
+    if (!membership || !ids.includes(id)) {
       return [];
     }
 
-    const pages = await Promise.all(
-      ids.map(async (id) => {
-        const filters = parseFeedPageId(id);
+    const window = plan.root.relations.get("events")?.window;
 
-        if (!filters || filters.teamId !== membership.teamId) {
-          return null;
-        }
+    if (window?.direction === "backward") {
+      throw new AppError(AppErrorCode.INVALID_REQUEST, {
+        message: "The feed only goes back in time",
+      });
+    }
 
-        return {
-          id,
-          ...(await findEvents({
-            ...filters,
-            role: membership.role,
-          })),
-        };
-      }),
-    );
-
-    return pages.filter((page) => page !== null);
+    return [
+      {
+        id,
+        events: window
+          ? await findEvents({
+              teamId: membership.teamId,
+              role: membership.role,
+              after: window.cursor,
+              take: window.take,
+            })
+          : [],
+      },
+    ];
   },
   root: {
     name: "feed",
-    id: async (ctx, args) => {
+    id: async (ctx) => {
       const membership = await ctx.getMembership();
 
-      return membership ? feedPageId(membership.teamId, args) : null;
+      return membership ? String(membership.teamId) : null;
     },
   },
 });
 
-export default [feedEventType, feedPageType];
+export default [feedEventType, feedType];

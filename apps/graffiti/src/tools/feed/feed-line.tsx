@@ -1,4 +1,5 @@
 import { lineText } from "@graffiti/shared/lines/lineSentence.ts";
+import { toolColorVars } from "@graffiti/shared/theme/color.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
 import { AppLink } from "@graffiti/ui/AppLink";
@@ -25,6 +26,7 @@ export const FeedLine = ({ event, tool }: FeedLineProps) => {
 
   return (
     <EventLine
+      quiet
       mark={
         actorName === null ? (
           <Mark icon={tool.icon} color={tool.color} size="xs" />
@@ -45,7 +47,8 @@ export const FeedLine = ({ event, tool }: FeedLineProps) => {
             href={href ?? undefined}
             component={href === null ? undefined : AppLink}
             mark={<tool.icon weight="bold" />}
-            markColor={`var(--mantine-color-${tool.color}-6)`}
+            markColor="var(--tool-color)"
+            style={toolColorVars(tool.color)}
             label={title}
           />
         }

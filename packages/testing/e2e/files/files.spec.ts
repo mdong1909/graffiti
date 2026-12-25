@@ -5,6 +5,7 @@ import { db } from "@db/client";
 import {
   envelopeItems,
   envelopes,
+  events,
   fields,
   files,
   fileVersions,
@@ -593,5 +594,62 @@ test("[FILES]: home lists what happened to files and contracts", async ({ page }
   ).toBeVisible();
   await expect(
     activity.getByRole("listitem").filter({ hasText: "cancelled Roof repairs" }),
+  ).toBeVisible();
+});
+
+test("[FILES]: home loads earlier activity as it is scrolled, down to the first", async ({
+  page,
+}) => {
+  const { user, team } = await seedUser();
+  const now = Date.now();
+
+  await db.insert(events).values(
+    Array.from({ length: 90 }, (_, index) => ({
+      teamId: team.id,
+      kind: "files.uploaded",
+      actorId: user.id,
+      actorName: "Namey McFakerson",
+      thingType: "file",
+      thingId: `file_${index + 1}`,
+      data: { title: `Report ${index + 1}` },
+      createdAt: new Date(now - (90 - index) * 60 * 60 * 1000),
+    })),
+  );
+  await apiSignin({ page, email: user.email, redirectPath: "/" });
+
+  const activity = page.getByRole("region", { name: "Activity" });
+  const lineOf = (title: string) =>
+    activity.getByRole("listitem").filter({ has: page.getByText(title, { exact: true }) });
+
+  await expect(lineOf("Report 90")).toBeVisible();
+  await expect(lineOf("Report 1")).toHaveCount(0);
+
+  await expect(async () => {
+    await page.mouse.wheel(0, 2000);
+    await expect(lineOf("Report 1")).toBeInViewport({ timeout: 500 });
+  }).toPass();
+
+  await expect(activity.getByText(/^Report \d+$/)).toHaveCount(90);
+});
+
+test("[FILES]: home's activity says a file was deleted as soon as it is", async ({ page }) => {
+  const { user, team } = await seedUser();
+
+  await seedDraftDocument(user, team.id, [], { createDocumentOptions: { title: "Roof repairs" } });
+  await seedDraftDocument(user, team.id, [], { createDocumentOptions: { title: "Gate repairs" } });
+  await apiSignin({ page, email: user.email, redirectPath: "/" });
+  await waitForHydration(page, "main h1");
+
+  await page.getByRole("button", { name: /^Drafts/ }).click();
+  await tileOf(page, "Roof repairs").hover();
+  await page.getByRole("button", { name: "More for Roof repairs" }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+
+  await expect(
+    page
+      .getByRole("region", { name: "Activity" })
+      .getByRole("listitem")
+      .filter({ hasText: "moved Roof repairs to the trash" }),
   ).toBeVisible();
 });

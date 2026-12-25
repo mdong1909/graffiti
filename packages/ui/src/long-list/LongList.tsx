@@ -68,8 +68,10 @@ export type LongListProps<Row> = LongListBehavior &
      * plain elements with a `role="grid"`, and each row draws its own `role="row"`.
      */
     role?: "list" | "grid" | undefined;
-    /** Draws the list as a card of its own, as `RowList` does. */
+    /** Draws the list as a card of its own, as `RowList` does; with `groups`, a card for each. */
     bordered?: boolean | undefined;
+    /** `false` for plain lines without hairlines between them, as `RowList` takes it. */
+    divided?: boolean | undefined;
     /** How many rows it usually shows, and what they hold, as `RowList` takes it. */
     placeholder?: number | RowListPlaceholder | undefined;
     /**
@@ -98,11 +100,11 @@ export type LongListProps<Row> = LongListBehavior &
  * not. Going back to the page returns to the row at the top of the screen.
  */
 export function LongList<Row>(props: LongListProps<Row>) {
-  const { rows, bordered, placeholder, label } = props;
+  const { rows, bordered, divided, placeholder, label } = props;
   const placeholding = usePlaceholder();
   if (rows === undefined) {
     return placeholding ? (
-      <RowList bordered={bordered} placeholder={placeholder} aria-label={label} />
+      <RowList bordered={bordered} divided={divided} placeholder={placeholder} aria-label={label} />
     ) : null;
   }
   return <DrawnList {...props} rows={rows} />;
@@ -113,6 +115,7 @@ function DrawnList<Row>({
   rows = NO_ROWS,
   children,
   bordered,
+  divided,
   role = "list",
   placeholder = 10,
   groupHeading,
@@ -222,6 +225,7 @@ function DrawnList<Row>({
         ref={list.nodes.containerRef}
         aria-label={label}
         bordered={bordered}
+        divided={divided}
         className={classes.list}
       >
         {end("before", Boolean(loadBefore))}
@@ -231,8 +235,18 @@ function DrawnList<Row>({
     );
   }
   return (
-    <div ref={list.nodes.containerRef} className={classes.list} role="group" aria-label={label}>
-      {loadBefore && <RowList bordered={bordered}>{end("before", true)}</RowList>}
+    <div
+      ref={list.nodes.containerRef}
+      className={classes.list}
+      data-cards={bordered ? "" : undefined}
+      role="group"
+      aria-label={label}
+    >
+      {loadBefore && (
+        <RowList bordered={bordered} divided={divided}>
+          {end("before", true)}
+        </RowList>
+      )}
       {parts.map((part) => {
         if (part.kind !== "group") {
           return part.kind === "gap" ? space(part, "div") : null;
@@ -247,7 +261,7 @@ function DrawnList<Row>({
           >
             {(heading) =>
               part.parts.length > 0 && (
-                <RowList bordered={bordered} aria-labelledby={heading}>
+                <RowList bordered={bordered} divided={divided} aria-labelledby={heading}>
                   {part.parts.map((inside) =>
                     draw(inside, layout.firstRow(part.group), group.rows),
                   )}
@@ -257,7 +271,11 @@ function DrawnList<Row>({
           </ListGroupSection>
         );
       })}
-      {loadAfter && <RowList bordered={bordered}>{end("after", true)}</RowList>}
+      {loadAfter && (
+        <RowList bordered={bordered} divided={divided}>
+          {end("after", true)}
+        </RowList>
+      )}
     </div>
   );
 }

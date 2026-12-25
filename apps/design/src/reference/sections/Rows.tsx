@@ -6,6 +6,7 @@ import { DayDivider } from "@graffiti/ui/DayDivider";
 import { DayGroup } from "@graffiti/ui/DayGroup";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { EventLine, LineFace } from "@graffiti/ui/EventLine";
+import { InlineReference } from "@graffiti/ui/InlineReference";
 import { ListRow } from "@graffiti/ui/ListRow";
 import { Mark } from "@graffiti/ui/Mark";
 import { PriorityMark } from "@graffiti/ui/PriorityMark";
@@ -770,6 +771,7 @@ export function Rows() {
               ["mark", "what kind of thing happened, a Mark at xs"],
               ["face", "who did it, an avatar at 20px"],
               ["time", "how long ago, short"],
+              ["quiet", "a feed's look: smaller, and dimmed but for what it's about"],
             ]}
             insteadOf="a Group with a truncated Text that cuts the sentence off on a phone"
           >
@@ -807,6 +809,25 @@ export function Rows() {
                   Fakey chose “Allow once” for Run git push origin example-branch
                 </EventLine>
               </Stack>
+            </Variant>
+            <Variant label="Quiet, in a feed">
+              <EventLine
+                quiet
+                mark={
+                  <PersonAvatar
+                    person={{ name: "Namey McFakerson", email: null, hasPhoto: false }}
+                    size={20}
+                  />
+                }
+                time="18m"
+              >
+                <strong>Namey McFakerson</strong> landed{" "}
+                <InlineReference
+                  mark={<GitMergeIcon weight="bold" />}
+                  markColor="var(--mantine-color-grape-text)"
+                  label="namey/retry-uploads"
+                />
+              </EventLine>
             </Variant>
           </Entry>
 

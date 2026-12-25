@@ -24,7 +24,7 @@ type OpenFileProps = {
   vendors: ReadonlyArray<string>;
   /** One of the page's own dialogs is over it. */
   isBehindDialog: boolean;
-  /** Its request changed, so what the page says of it is out of date. */
+  /** It or its request changed, so what the page says of it is out of date. */
   onChanged: () => Promise<void>;
   /** Left out at the first and last file. */
   onPrevious?: () => void;
@@ -97,8 +97,12 @@ export const OpenFile = ({
       {dialog === "edit" && (
         <EditFileDialog file={file} areas={areas} vendors={vendors} onClose={onCloseDialog} />
       )}
-      {dialog === "end" && <EndContractDialog file={file} onClose={onCloseDialog} />}
-      {dialog === "delete" && <DeleteFilesDialog files={[file]} onClose={onCloseDialog} />}
+      {dialog === "end" && (
+        <EndContractDialog file={file} onChanged={onChanged} onClose={onCloseDialog} />
+      )}
+      {dialog === "delete" && (
+        <DeleteFilesDialog files={[file]} onChanged={onChanged} onClose={onCloseDialog} />
+      )}
     </>
   );
 };

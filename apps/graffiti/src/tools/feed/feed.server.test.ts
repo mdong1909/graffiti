@@ -16,7 +16,6 @@ import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
 import { completeDocumentWithToken } from "../esignature/signing/complete-document-with-token.server";
 import { rejectDocumentWithToken } from "../esignature/signing/reject-document-with-token.server";
 import { addUploadedPdf } from "../files/add-file.server";
-import { feedPageId } from "./page-id";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
@@ -45,7 +44,7 @@ const uploadFile = async (userId: number, name: string) =>
   await addUploadedPdf(userId, { name: `${name}.pdf`, bytes: new Uint8Array([1]), preview: null });
 
 const SELECT = [
-  "total",
+  "events.id",
   "events.tool",
   "events.actorName",
   "events.title",
@@ -55,10 +54,10 @@ const SELECT = [
 ];
 
 const ZFeed = z.object({
-  total: z.number(),
   events: z.object({
     items: z.array(
       z.object({
+        cursor: z.string(),
         node: z.object({
           tool: z.string(),
           actorName: z.string().nullable(),
@@ -69,25 +68,35 @@ const ZFeed = z.object({
         }),
       }),
     ),
+    pagination: z.object({
+      hasNext: z.boolean(),
+    }),
   }),
 });
 
-const readFeed = async (userId: number, args: object = {}) => {
+const readFeed = async (userId: number, page: { first?: number; after?: string } = {}) => {
   const result = await callFateAs(userId, {
     kind: "query",
     name: "feed",
-    args,
     select: SELECT,
+    selectionArgs: { events: page },
   });
 
   if (!result.ok) {
     throw new Error(result.error.code);
   }
 
-  const { total, events: list } = ZFeed.parse(result.data);
+  const { items, pagination } = ZFeed.parse(result.data).events;
 
-  return { total, events: list.items.map(({ node }) => node) };
+  return {
+    events: items.map(({ node }) => node),
+    hasNext: pagination.hasNext,
+    lastCursor: items.at(-1)?.cursor,
+  };
 };
+
+const titlesOf = (feed: Awaited<ReturnType<typeof readFeed>>) =>
+  feed.events.map(({ title }) => title);
 
 const change = async (userId: number, name: string, id: string) => {
   const result = await callFateAs(userId, {
@@ -133,9 +142,8 @@ describe("the feed", () => {
 
     await change(owner.id, "file.restore", id);
 
-    const { total, events: shown } = await readFeed(council.id);
+    const { events: shown } = await readFeed(council.id);
 
-    expect(total).toBe(3);
     expect(shown.map(({ sentence }) => sentence)).toEqual([
       "{actor} restored {target} from the trash",
       "{actor} moved {target} to the trash",
@@ -187,44 +195,93 @@ describe("the feed", () => {
     });
   });
 
-  it("comes in pages, and a page past the end is the last one", async () => {
-    const estate = await seedEstate();
+  it("carries on after the last event shown, though newer ones came in since, until there are no more", async () => {
+    const { owner } = await seedEstate();
 
-    await uploadFile(estate.owner.id, "First");
-    await uploadFile(estate.owner.id, "Second");
-    await uploadFile(estate.owner.id, "Third");
+    await uploadFile(owner.id, "First");
+    await uploadFile(owner.id, "Second");
+    await uploadFile(owner.id, "Third");
 
-    const second = await readFeed(estate.owner.id, { page: 2, perPage: 2 });
+    const latest = await readFeed(owner.id, { first: 2 });
 
-    expect(second.total).toBe(3);
-    expect(second.events.map(({ title }) => title)).toEqual(["First"]);
+    expect(titlesOf(latest)).toEqual(["Third", "Second"]);
+    expect(latest.hasNext).toBe(true);
 
-    const pastTheEnd = await readFeed(estate.owner.id, { page: 9, perPage: 2 });
+    await uploadFile(owner.id, "Fourth");
 
-    expect(pastTheEnd.events).toEqual(second.events);
+    const earlier = await readFeed(owner.id, { first: 2, after: latest.lastCursor });
+
+    expect(titlesOf(earlier)).toEqual(["First"]);
+    expect(earlier.hasNext).toBe(false);
   });
 
-  it("shows nothing of another team, even to someone who asks for its page by id", async () => {
+  it("goes on past events it can't read", async () => {
+    const { owner, team } = await seedEstate();
+
+    await uploadFile(owner.id, "First");
+    await db.insert(events).values(
+      ["file_1", "file_2", "file_3"].map((thingId) => ({
+        teamId: team.id,
+        kind: "files.uploaded",
+        thingType: "file",
+        thingId,
+        data: { broken: true },
+      })),
+    );
+    await uploadFile(owner.id, "Last");
+
+    const latest = await readFeed(owner.id, { first: 1 });
+
+    expect(titlesOf(latest)).toEqual(["Last"]);
+    expect(latest.hasNext).toBe(true);
+
+    const earlier = await readFeed(owner.id, { first: 1, after: latest.lastCursor });
+
+    expect(titlesOf(earlier)).toEqual(["First"]);
+    expect(earlier.hasNext).toBe(false);
+  });
+
+  it("gives nothing after a cursor that isn't one of the team's events", async () => {
+    const theirs = await seedEstate();
+    const { owner } = await seedEstate();
+
+    await uploadFile(owner.id, "Ours");
+    await uploadFile(theirs.owner.id, "Theirs");
+
+    const { lastCursor } = await readFeed(theirs.owner.id);
+
+    expect((await readFeed(owner.id, { first: 5, after: lastCursor })).events).toEqual([]);
+    expect((await readFeed(owner.id, { first: 5, after: "not an id" })).events).toEqual([]);
+    expect((await readFeed(owner.id, { first: 5, after: "99999999999" })).events).toEqual([]);
+  });
+
+  it("refuses a page of more than 50", async () => {
+    const { owner } = await seedEstate();
+
+    await expect(readFeed(owner.id, { first: 51 })).rejects.toThrow("BAD_REQUEST");
+  });
+
+  it("shows nothing of another team, even to someone who asks for its feed by id", async () => {
     const theirs = await seedEstate();
     const { owner: outsider } = await seedEstate();
 
     await uploadFile(theirs.owner.id, "Private");
 
-    expect((await readFeed(outsider.id)).total).toBe(0);
+    expect((await readFeed(outsider.id)).events).toEqual([]);
 
     const readById = async (userId: number) => {
       const result = await callFateAs(userId, {
         kind: "byId",
-        type: "FeedPage",
-        ids: [feedPageId(theirs.team.id, {})],
-        select: ["total"],
+        type: "Feed",
+        ids: [String(theirs.team.id)],
+        select: ["events.title"],
       });
 
       return JSON.stringify(result);
     };
 
-    expect(await readById(theirs.owner.id)).toContain('"total":1');
-    expect(await readById(outsider.id)).not.toContain('"total"');
+    expect(await readById(theirs.owner.id)).toContain("Private");
+    expect(await readById(outsider.id)).not.toContain("Private");
   });
 });
 
@@ -246,7 +303,7 @@ describe("events", () => {
       })
       .catch(() => null);
 
-    expect((await readFeed(owner.id)).total).toBe(0);
+    expect((await readFeed(owner.id)).events).toEqual([]);
   });
 
   it("can't be changed or deleted, except with their whole team", async () => {

@@ -8,10 +8,12 @@ import { FileView } from "./views";
 
 type EndContractDialogProps = {
   file: FileRow;
+  /** It ended, so the page is out of date. */
+  onChanged: () => Promise<void>;
   onClose: () => void;
 };
 
-export const EndContractDialog = ({ file, onClose }: EndContractDialogProps) => {
+export const EndContractDialog = ({ file, onChanged, onClose }: EndContractDialogProps) => {
   const fate = useFateClient();
 
   return (
@@ -30,6 +32,8 @@ export const EndContractDialog = ({ file, onClose }: EndContractDialogProps) => 
             view: FileView,
           }),
         );
+
+        void onChanged();
       }}
     >
       {file.name} moves to Ended from today. Its file stays here.

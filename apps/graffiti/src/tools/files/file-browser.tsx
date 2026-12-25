@@ -147,6 +147,7 @@ export const FileBrowser = ({
         <DeleteFilesDialog
           files={dialogFiles}
           onDeleted={() => setPickedIds((ids) => ids.filter((id) => !dialog.ids.includes(id)))}
+          onChanged={onChanged}
           onClose={onCloseDialog}
         />
       )}

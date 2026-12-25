@@ -26,7 +26,8 @@ A sketch is one file, `src/sketches/<tool>/<name>.tsx`, with two exports: `sketc
 - Draw with the shared components in `@graffiti/ui`. Something new starts in the sketch and moves to `packages/ui` when it's built, never into both apps.
 - Draw each sketch as one answer to the question, and say in `tradeOff` what it gives up.
 - Give the mirror and its alternatives the same `alternativesFor`, named after the question ("Filters", not "Documents list"), and the same made-up data. They take one place in the lists, with an A, B, C toggle between them, in `order`. The mirror has the lowest `order`, so it's A, and the title "In the app".
-- Check it in light, dark and at a phone's width.
+- Give it a max width, in the middle of the window: `PageColumn`, a page layout from `packages/shell`, or the app's own column in a mirror. Nothing stretches across a wide window.
+- Check it in light, dark, at a phone's width and in a wide window.
 - Use obviously made-up people and companies ("Namey McFakerson").
 - `status` goes from `draft` to `proposed` to `approved`, and only the owner approves. `approved` marks the one picked. The mirror is `mirror`.
 - **Never delete the approved version**, even after its page is built: it becomes the mirror. Delete its alternatives, whatever only they used, and its `alternativesFor` when the page resets, not before it's built.
