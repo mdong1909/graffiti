@@ -79,11 +79,7 @@ type EnvelopeEditorProviderValue = {
   setRecipientsDebounced: (recipients: SetRecipientsPayload) => void;
   setRecipientsAsync: (recipients: SetRecipientsPayload) => Promise<void>;
 
-  /**
-   * Every rename of the PDF must go through here so they share one save queue.
-   */
   renamePdf: (title: string) => void;
-  renamePdfAsync: (title: string) => Promise<void>;
 
   getRecipientColorKey: (recipientId: number) => TRecipientColor;
 
@@ -109,8 +105,6 @@ type EnvelopeEditorProviderValue = {
   finishEditingRecipients: () => Promise<void>;
 
   syncEnvelope: () => Promise<void>;
-
-  registerPendingMutation: (promise: Promise<unknown>) => void;
 };
 
 interface EnvelopeEditorProviderProps {
@@ -174,8 +168,6 @@ export const EnvelopeEditorProvider = ({
 
   const [isPlacingItem, setIsPlacingItem] = useState(false);
 
-  const pendingMutationsRef = useRef<Set<Promise<unknown>>>(new Set());
-
   /**
    * Server-assigned ids for signers created during this session, keyed by
    * their stable formId. The recipients form only learns real ids on a form
@@ -211,14 +203,6 @@ export const EnvelopeEditorProvider = ({
         recipientIdByFormIdRef.current.set(recipient.clientId, recipient.id);
       }
     }
-  };
-
-  const registerPendingMutation = (promise: Promise<unknown>) => {
-    pendingMutationsRef.current.add(promise);
-
-    void promise.finally(() => {
-      pendingMutationsRef.current.delete(promise);
-    });
   };
 
   const editorFields = useEditorFields({
@@ -373,11 +357,6 @@ export const EnvelopeEditorProvider = ({
     renamePdfDebounced(() => getEnvelope().envelopeItems[0]);
   };
 
-  const renamePdfAsync = async (title: string) => {
-    renamePdf(title);
-    await flushRenamePdf();
-  };
-
   const updateEnvelopeAsync = async (envelopeUpdates: UpdateEnvelopePayload) => {
     updateEnvelopeDebounced(envelopeUpdates);
     await flushUpdateEnvelope();
@@ -451,12 +430,6 @@ export const EnvelopeEditorProvider = ({
       flushRenamePdf(),
     ]);
 
-    // Await all registered pending mutations (e.g., in-flight creates/deletes).
-    // Use allSettled so a single failed mutation doesn't prevent awaiting the rest.
-    if (pendingMutationsRef.current.size > 0) {
-      await Promise.allSettled(Array.from(pendingMutationsRef.current));
-    }
-
     return getEnvelope();
   };
 
@@ -473,7 +446,6 @@ export const EnvelopeEditorProvider = ({
         setRecipientsDebounced,
         setRecipientsAsync,
         renamePdf,
-        renamePdfAsync,
         editorFields,
         editorRecipients,
         isPlacingItem,
@@ -483,7 +455,6 @@ export const EnvelopeEditorProvider = ({
         isAutosaving,
         syncEnvelope,
         finishEditingRecipients,
-        registerPendingMutation,
       }}
     >
       {children}

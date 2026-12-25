@@ -1,5 +1,6 @@
 import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
 import { sendFile } from "@graffiti/shared/upload/sendFile.ts";
+import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { FileDropZone } from "@graffiti/ui/FileDropZone";
 import { ListRow } from "@graffiti/ui/ListRow";
@@ -13,7 +14,6 @@ import { FileTextIcon, LinkBreakIcon, LockSimpleIcon } from "@phosphor-icons/rea
 import { useState } from "react";
 import { z } from "zod";
 
-import { StatusPage } from "../../client/ui/status-page";
 import { createRunInOrder } from "./run-in-order";
 
 import classes from "./tenders.module.css";

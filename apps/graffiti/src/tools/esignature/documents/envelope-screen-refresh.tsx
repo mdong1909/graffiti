@@ -42,6 +42,6 @@ export const useEnvelopeScreenRefresh = () => useContext(EnvelopeScreenRefreshCo
 
 /**
  * Goes up after every screen refresh, for a part of the screen that loads outside the screen's own request (the
- * document page's recent activity) and must reload with it.
+ * document page's audit logs) and must reload with it.
  */
 export const useEnvelopeScreenRefreshCount = () => useContext(EnvelopeScreenRefreshCountContext);

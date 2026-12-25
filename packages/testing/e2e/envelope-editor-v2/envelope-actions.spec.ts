@@ -6,16 +6,10 @@ import { assertFound } from "@db/seed/utils";
 import { and, desc, eq, ne } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
-import { findFileEditPath, findFilePath } from "../fixtures/file-paths";
+import { findFileEditPath } from "../fixtures/file-paths";
 import { clickDropdownMenuItem } from "../fixtures/generic";
+import { waitForHydration } from "../fixtures/hydration";
 import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
-
-/** What can be done with a contract besides setting it up is in the menu on its file. */
-const chooseFileAction = async (page: Page, envelopeId: string, action: string) => {
-  await page.goto(await findFilePath(envelopeId));
-  await clickDropdownMenuItem(page, page.getByTestId("document-page-view-action-btn"), action);
-};
 
 test.describe("document editor", () => {
   test("duplicate document without recipients excludes recipients and fields", async ({ page }) => {
@@ -29,10 +23,16 @@ test.describe("document editor", () => {
     await apiSignin({
       page,
       email: user.email,
-      redirectPath: null,
+      redirectPath: "/files",
     });
 
-    await chooseFileAction(page, document.id, "Duplicate");
+    await waitForHydration(page, "main h1");
+    await page.getByRole("article").hover();
+    await clickDropdownMenuItem(
+      page,
+      page.getByRole("article").getByRole("button", { name: /^More for/ }),
+      "Duplicate",
+    );
     await expect(page.getByRole("heading", { name: "Duplicate Document" })).toBeVisible();
 
     // Uncheck "Include Recipients" — this also disables and unchecks "Include Fields".

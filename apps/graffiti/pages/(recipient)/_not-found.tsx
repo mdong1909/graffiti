@@ -1,8 +1,7 @@
+import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { Button } from "@mantine/core";
 import { HouseIcon, LinkBreakIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
-
-import { StatusPage } from "~/client/ui/status-page";
 
 export default function RecipientNotFoundPage() {
   return (

@@ -1,46 +1,5 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { ZFieldSchema } from "@graffiti/shared/types/field.ts";
 import { z } from "zod";
-
-import { readUpload } from "../../files/read-upload";
-
-/**
- * Replaces an envelope item's PDF through `routes/api/files/envelope/[envelopeId]/envelopeItem/[envelopeItemId]/replace-pdf.ts`.
- * `fields` is the envelope's whole list, only when the replacement changed it. Throws the library's `AppError`.
- */
-export const replaceEnvelopeItemPdf = async ({
-  teamId,
-  envelopeId,
-  envelopeItemId,
-  file,
-  title,
-}: {
-  teamId: number;
-  envelopeId: string;
-  envelopeItemId: string;
-  file: File;
-  title?: string;
-}) => {
-  const form = new FormData();
-
-  form.append("teamId", String(teamId));
-  form.append("file", file);
-  await appendUploadParts(form, file);
-
-  if (title !== undefined) {
-    form.append("title", title);
-  }
-
-  const response = await fetch(
-    `/api/files/envelope/${encodeURIComponent(envelopeId)}/envelopeItem/${encodeURIComponent(envelopeItemId)}/replace-pdf`,
-    {
-      method: "POST",
-      body: form,
-    },
-  );
-
-  return await readResponse(response, ZReplaceEnvelopeItemPdfResponseSchema);
-};
 
 /**
  * An envelope's signing certificate as a PDF, with the file name the server gave it. Throws the library's `AppError`.
@@ -89,34 +48,6 @@ export const parseContentDispositionFilename = (header: string | null): string |
   const plain = /filename="?([^";]+)"?/i.exec(header);
 
   return plain ? plain[1] : null;
-};
-
-/** What goes with a PDF: its picture, and what the AI reads of it. */
-const appendUploadParts = async (form: FormData, file: File) => {
-  for (const [name, part] of Object.entries(await readUpload(file))) {
-    form.append(name, part);
-  }
-};
-
-const ZReplaceEnvelopeItemPdfResponseSchema = z.object({
-  data: z.object({
-    id: z.string(),
-    title: z.string(),
-    envelopeId: z.string(),
-    documentDataId: z.string(),
-  }),
-  fields: ZFieldSchema.array().optional(),
-});
-
-const readResponse = async <Schema extends z.ZodType>(
-  response: Response,
-  schema: Schema,
-): Promise<z.output<Schema>> => {
-  if (!response.ok) {
-    return await throwResponseError(response);
-  }
-
-  return schema.parse(await response.json());
 };
 
 /**

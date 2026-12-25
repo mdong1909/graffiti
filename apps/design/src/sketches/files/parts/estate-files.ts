@@ -21,6 +21,8 @@ export type Signer = {
 export type Signing = {
   status: "draft" | "sent" | "refused" | "cancelled" | "signed";
   signers: ReadonlyArray<Signer>;
+  /** The agent shares the links, so nobody is emailed. */
+  isByLinks?: boolean;
   /** Why someone refused. */
   reason?: string;
   /** The requests before this one, the newest first. */
@@ -303,6 +305,7 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
     addedBy: AGENT,
     signing: {
       status: "sent",
+      isByLinks: true,
       signers: [
         makeVendor("Dusty Fakename", "dusty@example.com"),
         {

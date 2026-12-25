@@ -15,4 +15,9 @@
     font-size: var(--mantine-font-size-xs);
     pointer-events: none;
   }
+
+  .held[data-handwritten] {
+    font-family: var(--font-signature);
+    font-size: 20px;
+  }
 }

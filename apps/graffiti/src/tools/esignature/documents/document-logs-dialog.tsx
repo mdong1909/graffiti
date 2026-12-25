@@ -2,8 +2,8 @@ import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { ScrollIcon } from "@phosphor-icons/react";
 
+import { DocumentAuditLogs } from "./document-audit-logs";
 import { DocumentCertificateDownloadButton } from "./document-certificate-download-button";
-import { DocumentLogsTable } from "./document-logs-table";
 import type { TDocumentPageEnvelope } from "./records";
 
 type DocumentLogsDialogProps = {
@@ -13,7 +13,7 @@ type DocumentLogsDialogProps = {
   onOpenChange: (open: boolean) => void;
 };
 
-/** Everything that happened to a request, with where it came from, and its certificate once it's signed. */
+/** Everything that happened to an earlier request, with where it came from, and its certificate once it's signed. */
 export const DocumentLogsDialog = ({
   envelope,
   userId,
@@ -24,9 +24,9 @@ export const DocumentLogsDialog = ({
     opened={open}
     onClose={() => onOpenChange(false)}
     icon={ScrollIcon}
-    title="Audit logs"
+    title="Audit Logs"
     description={`Document ID ${envelope.id}`}
-    size="xl"
+    size="lg"
     footer={
       <DocumentCertificateDownloadButton
         envelopeId={envelope.id}
@@ -35,7 +35,7 @@ export const DocumentLogsDialog = ({
     }
   >
     <FormSection>
-      <DocumentLogsTable envelopeId={envelope.id} userId={userId} />
+      <DocumentAuditLogs envelopeId={envelope.id} userId={userId} />
     </FormSection>
   </Dialog>
 );

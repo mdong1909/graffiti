@@ -3,7 +3,7 @@ import { DocumentDistributionMethod } from "@graffiti/shared/records/enums.ts";
 import { hasOverlappingFields } from "@graffiti/shared/utils/fields-overlap.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
-import { isCcRecipient } from "@graffiti/shared/utils/recipients.ts";
+import { formatSigningLink, isCcRecipient } from "@graffiti/shared/utils/recipients.ts";
 import {
   describeMissingForSigning,
   getRecipientLabel,
@@ -13,6 +13,7 @@ import { FormSection } from "@graffiti/ui/FormSection";
 import { SkeletonBlock, SkeletonLine } from "@graffiti/ui/loading/Skeletons";
 import { Notice } from "@graffiti/ui/Notice";
 import { RequestSignaturesButton } from "@graffiti/ui/signing/FieldsPanel";
+import { ShareLinksDialog } from "@graffiti/ui/signing/ShareLinksDialog";
 import { SignerDot } from "@graffiti/ui/signing/SignerDot";
 import { Button, Fieldset, Group, SegmentedControl, Stack, Text, Textarea } from "@mantine/core";
 import { PaperPlaneTiltIcon } from "@phosphor-icons/react";
@@ -62,6 +63,9 @@ export const RequestSignatures = ({ isDisabled }: RequestSignaturesProps) => {
 
   const [isOpen, setIsOpen] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
+  /** The file whose links were just made, until they're copied and its page opens. */
+  const [linkedFileId, setLinkedFileId] = useState<string | null>(null);
+  const [isLeaving, setIsLeaving] = useState(false);
 
   const form = useForm<TRequestSignaturesFormSchema>({
     defaultValues: {
@@ -115,6 +119,24 @@ export const RequestSignatures = ({ isDisabled }: RequestSignaturesProps) => {
     })),
   );
 
+  const openFile = async (fileId: string) => {
+    await router.visit(toHref(formatFilePath(fileId)));
+  };
+
+  const onLinksShared = async () => {
+    if (linkedFileId === null || isLeaving) {
+      return;
+    }
+
+    setIsLeaving(true);
+
+    try {
+      await openFile(linkedFileId);
+    } finally {
+      setIsLeaving(false);
+    }
+  };
+
   const onSubmit = async ({ meta }: TRequestSignaturesFormSchema) => {
     try {
       const { fileId } = await unwrapMutation(
@@ -128,15 +150,11 @@ export const RequestSignatures = ({ isDisabled }: RequestSignaturesProps) => {
         }),
       );
 
-      const filePath = formatFilePath(`${fileId}`);
-
-      await router.visit(
-        toHref(
-          meta.distributionMethod === DocumentDistributionMethod.NONE
-            ? `${filePath}&action=copy-links`
-            : filePath,
-        ),
-      );
+      if (meta.distributionMethod === DocumentDistributionMethod.NONE) {
+        setLinkedFileId(`${fileId}`);
+      } else {
+        await openFile(`${fileId}`);
+      }
 
       setIsOpen(false);
     } catch (error_) {
@@ -257,6 +275,19 @@ export const RequestSignatures = ({ isDisabled }: RequestSignaturesProps) => {
           )}
         </FormSection>
       </Dialog>
+      <ShareLinksDialog
+        opened={linkedFileId !== null}
+        isLeaving={isLeaving}
+        onClose={() => void onLinksShared()}
+        signers={recipients
+          .filter((recipient) => !isCcRecipient(recipient))
+          .map((recipient) => ({
+            id: recipient.id,
+            label: getRecipientLabel(recipient, recipients),
+            color: getRecipientColorKey(recipient.id),
+            link: formatSigningLink(recipient.token),
+          }))}
+      />
     </>
   );
 };

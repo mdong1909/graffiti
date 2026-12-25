@@ -1,7 +1,9 @@
 import type { TRecipientColor } from "@graffiti/shared/recipient-colors.ts";
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { Badge } from "@graffiti/ui/Badge";
+import { RowList } from "@graffiti/ui/RowList";
 import { DocumentFrame } from "@graffiti/ui/signing/DocumentFrame";
+import { DocumentName } from "@graffiti/ui/signing/DocumentName";
 import {
   FieldButtons,
   FieldsPanel,
@@ -9,12 +11,14 @@ import {
 } from "@graffiti/ui/signing/FieldsPanel";
 import type { FieldKind } from "@graffiti/ui/signing/FieldsPanel";
 import { RecipientRoleSelect } from "@graffiti/ui/signing/RecipientRoleSelect";
+import { RecipientRow, ResendButton } from "@graffiti/ui/signing/RecipientRow";
+import { ShareLinksDialog } from "@graffiti/ui/signing/ShareLinksDialog";
 import { SignerDot } from "@graffiti/ui/signing/SignerDot";
 import { SignerList } from "@graffiti/ui/signing/SignerList";
 import { SignerMenu } from "@graffiti/ui/signing/SignerMenu";
 import type { MenuSigner } from "@graffiti/ui/signing/SignerMenu";
 import { SignerRow } from "@graffiti/ui/signing/SignerRow";
-import { Center, Group, Stack, Text, TextInput } from "@mantine/core";
+import { Button, Center, Group, Stack, Text, TextInput } from "@mantine/core";
 import { CalendarIcon, SignatureIcon, TextAlignLeftIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
@@ -70,7 +74,55 @@ const SignerListDemo = ({ isInOrder }: { isInOrder: boolean }) => {
   );
 };
 
+const RecipientsDemo = () => {
+  const [isSent, setIsSent] = useState(false);
+
+  return (
+    <RowList bordered>
+      <RecipientRow
+        email="namey@example.com"
+        role="Signer"
+        status={<Badge tone="positive">Signed</Badge>}
+      />
+      <RecipientRow
+        email="pat@example.com"
+        role="Signer"
+        status={<Badge tone="info">Pending</Badge>}
+        action={<ResendButton isSent={isSent} onResend={() => setIsSent(true)} />}
+      />
+      <RecipientRow
+        email="mo@example.com"
+        role="Signer"
+        status={<Badge tone="info">Pending</Badge>}
+        action={<ResendButton isSent={false} onResend={ignore} />}
+        error="The email could not be sent."
+      />
+    </RowList>
+  );
+};
+
+const ShareLinksDemo = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="default" onClick={() => setIsOpen(true)}>
+        Create links
+      </Button>
+      <ShareLinksDialog
+        opened={isOpen}
+        onClose={() => setIsOpen(false)}
+        signers={SIGNERS.map((signer) => ({
+          ...signer,
+          link: `https://graffiti.example/sign/${signer.id}`,
+        }))}
+      />
+    </>
+  );
+};
+
 const FrameDemo = () => {
+  const [name, setName] = useState("Pool maintenance contract");
   const [activeId, setActiveId] = useState<MenuSigner["id"]>("pat");
   const [picked, setPicked] = useState<DemoField | null>(null);
 
@@ -86,11 +138,7 @@ const FrameDemo = () => {
       <DocumentFrame
         backHref="/ui"
         backLabel="Back to Graffiti UI"
-        title={
-          <Text size="sm" fw={600} truncate>
-            Pool maintenance contract
-          </Text>
-        }
+        title={<DocumentName name={name} isEditable onRename={setName} />}
         status={<Badge tone="warning">Draft</Badge>}
       >
         <Center flex={1} mih={120}>
@@ -137,6 +185,36 @@ export function Signing() {
       >
         <Variant label="With a FieldsPanel">
           <FrameDemo />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="DocumentName"
+        from="@graffiti/ui/signing/DocumentName"
+        purpose="A document’s name in its window’s header, renamed in place: click it, or the pencil after it. Enter or leaving the field saves, and Esc puts it back. Shown in the frame above."
+      >
+        <Variant label="Can’t be renamed">
+          <DocumentName name="Pool maintenance contract" isEditable={false} onRename={ignore} />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="ShareLinksDialog"
+        from="@graffiti/ui/signing/ShareLinksDialog"
+        purpose="Everyone’s own signing link, to copy straight after they’re made, when nobody is emailed."
+      >
+        <Variant label="From a button">
+          <ShareLinksDemo />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="RecipientRow"
+        from="@graffiti/ui/signing/RecipientRow"
+        purpose="Someone asked to sign, in a RowList: how far they have got, level with the one thing to do about them. ResendButton emails them again, and then says it did."
+      >
+        <Variant label="Signed, waiting, and an email that failed">
+          <RecipientsDemo />
         </Variant>
       </Entry>
 

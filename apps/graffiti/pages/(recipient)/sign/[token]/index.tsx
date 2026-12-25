@@ -1,9 +1,9 @@
+import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { Anchor, Button, Text } from "@mantine/core";
 import { FileXIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 
 import { useOptionalSession } from "~/client/auth/session";
-import { StatusPage } from "~/client/ui/status-page";
 import { DocumentSigningAuthPageView } from "~/tools/esignature/signing/auth/document-signing-auth-page";
 import { PasskeyNeededPage } from "~/tools/esignature/signing/auth/passkey-needed-page";
 import { CscRecipientBlockedPage } from "~/tools/esignature/signing/csc/csc-recipient-blocked-page";

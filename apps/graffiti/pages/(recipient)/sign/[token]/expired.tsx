@@ -1,9 +1,9 @@
+import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { Button } from "@mantine/core";
 import { HourglassSimpleLowIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 
 import { useOptionalSession } from "~/client/auth/session";
-import { StatusPage } from "~/client/ui/status-page";
 import { DocumentSigningAuthPageView } from "~/tools/esignature/signing/auth/document-signing-auth-page";
 import { SigningDocumentName } from "~/tools/esignature/signing/signing-document-name";
 

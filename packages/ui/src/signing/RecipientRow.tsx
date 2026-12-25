@@ -1,0 +1,53 @@
+import { Avatar, Button, Group } from "@mantine/core";
+import { CheckIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
+
+import { ControlNote } from "../ControlNote.tsx";
+import { ListRow } from "../ListRow.tsx";
+
+type RecipientRowProps = {
+  email: string;
+  role: string;
+  /** How far they have got, as a `Badge`. */
+  status?: ReactNode;
+  /** The one thing to do about them: a small button. */
+  action?: ReactNode;
+  /** Why that didn't work. */
+  error?: string | null | undefined;
+};
+
+/** Someone asked to sign, in a `RowList`: how far they have got, level with what can be done about them. */
+export const RecipientRow = ({ email, role, status, action, error }: RecipientRowProps) => (
+  <ListRow
+    mark={<Avatar size={28}>{email.slice(0, 1).toUpperCase()}</Avatar>}
+    title={email}
+    summary={role}
+    end={
+      <Group gap="xs" wrap="nowrap">
+        {status}
+        {action}
+      </Group>
+    }
+    detail={error && <ControlNote>{error}</ControlNote>}
+  />
+);
+
+type ResendButtonProps = {
+  isSending?: boolean;
+  isSent: boolean;
+  onResend: () => void;
+};
+
+/** Emails someone their request again, and then says it did. */
+export const ResendButton = ({ isSending = false, isSent, onResend }: ResendButtonProps) => (
+  <Button
+    size="xs"
+    variant="default"
+    leftSection={isSent ? <CheckIcon size={14} /> : <PaperPlaneTiltIcon size={14} />}
+    loading={isSending}
+    disabled={isSent}
+    onClick={onResend}
+  >
+    {isSent ? "Sent" : "Resend"}
+  </Button>
+);

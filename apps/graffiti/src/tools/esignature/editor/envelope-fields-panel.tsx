@@ -1,3 +1,4 @@
+import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { canRecipientHaveFields } from "@graffiti/shared/utils/recipients.ts";
 import { getRecipientLabel } from "@graffiti/shared/utils/signing-request.ts";
 import { FieldButtons, FieldsPanel } from "@graffiti/ui/signing/FieldsPanel";
@@ -72,6 +73,8 @@ export const EnvelopeFieldsPanel = () => {
       {placement.held && (
         <div
           className={classes.held}
+          data-held-field
+          data-handwritten={HANDWRITTEN.has(placement.held.type) || undefined}
           style={{
             ...signerColorStyle(color),
             ...placement.held.size,
@@ -87,3 +90,6 @@ export const EnvelopeFieldsPanel = () => {
     </>
   );
 };
+
+/** Drawn in the signature's handwriting once they're on the page. */
+const HANDWRITTEN = new Set<FieldType>([FieldType.SIGNATURE, FieldType.INITIALS]);

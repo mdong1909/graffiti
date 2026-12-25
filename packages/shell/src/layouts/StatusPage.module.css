@@ -1,0 +1,71 @@
+.status {
+  width: 100%;
+  max-width: 520px;
+  padding-block: 24px;
+}
+
+.mark {
+  margin-bottom: 20px;
+}
+
+.eyebrow {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+  margin-bottom: 8px;
+}
+
+.title {
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.message {
+  text-wrap: balance;
+}
+
+.message > * + * {
+  margin-top: var(--mantine-spacing-xs);
+}
+
+.actions {
+  margin-top: 24px;
+}
+
+/* A page may pass actions that all turn out to be nothing. */
+.actions:empty {
+  display: none;
+}
+
+/* An action's icon sits a small gap before its label, as a button's left section does. */
+.actions :global(.mantine-Button-label) {
+  gap: 6px;
+}
+
+.footer {
+  width: 100%;
+  margin-top: 32px;
+}
+
+/* On the estate: Graffiti's logo, then what happened on a card. */
+.logo {
+  width: auto;
+  height: 44px;
+  margin-bottom: 36px;
+}
+
+.card {
+  width: 100%;
+  max-width: 520px;
+  padding: 8px 20px;
+}
+
+@media (min-width: 48em) {
+  .logo {
+    height: 56px;
+  }
+
+  .card {
+    padding: 16px 32px;
+  }
+}

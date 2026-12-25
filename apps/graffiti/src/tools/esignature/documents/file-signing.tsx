@@ -12,9 +12,9 @@ import { useCurrentTeam } from "~/client/team/team-provider";
 
 import { formatFileEditPath } from "../../files/paths";
 import { documentRendererRequest } from "../editor/views";
+import { DocumentAuditLogsSection } from "./document-audit-logs";
 import { DocumentPageViewButton } from "./document-page-view-button";
 import { DocumentPageViewDropdown } from "./document-page-view-dropdown";
-import { DocumentPageViewRecentActivity } from "./document-page-view-recent-activity";
 import { DocumentPageViewRecipients } from "./document-page-view-recipients";
 import { EnvelopeScreenRefreshProvider } from "./envelope-screen-refresh";
 import { useDocumentEnvelope } from "./use-document-envelope";
@@ -33,7 +33,7 @@ type FileSigningProviderProps = {
   children: ReactNode;
 };
 
-/** Around the whole panel, so an action beside the tabs also reloads the activity under Details. */
+/** Around the whole panel, so an action beside the tabs also reloads the logs under Details. */
 export const FileSigningProvider = ({
   envelopeId,
   onChanged,
@@ -72,7 +72,7 @@ const FileSigningContent = ({ envelopeId }: FileSigningProps) => {
   return (
     <Stack gap="lg">
       <DocumentPageViewRecipients envelope={envelope} />
-      <DocumentPageViewRecentActivity envelopeId={envelope.id} userId={user.id} />
+      <DocumentAuditLogsSection envelope={envelope} userId={user.id} />
     </Stack>
   );
 };

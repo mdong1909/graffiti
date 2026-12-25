@@ -9,7 +9,7 @@ type EstatePlanProps = {
 
 /**
  * An estate from straight above, as an architect draws it: faint lines behind a page, clear of its middle
- * column. It's one size on every screen, so a narrow one shows its middle. `EstateWordmark` draws it.
+ * column. It's one size on every screen, so a narrow one shows its middle. `EstateBackdrop` draws it.
  */
 export function EstatePlan({ planted = [] }: EstatePlanProps) {
   return (

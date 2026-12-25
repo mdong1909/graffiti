@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 
 import type { TEnvelopeEditorSurface } from "./envelope-editor";
 
-export const getPageCanvas = (root: Page) => root.locator(".konva-container canvas").first();
+const getPageCanvas = (root: Page) => root.locator(".konva-container canvas").first();
 
 export const getCanvasBox = async (root: Page) => {
   const canvasBox = await getPageCanvas(root).boundingBox();

@@ -38,7 +38,6 @@ export const ZDocumentAuditLogsPageFiltersSchema = z.object({
   page: ZPageSchema,
   perPage: ZPerPageSchema,
   cursor: z.string().optional(),
-  filterForRecentActivity: z.boolean().optional(),
   orderByColumn: z.enum(["createdAt", "type"]).optional(),
   orderByDirection: z.enum(["asc", "desc"]).optional(),
 });

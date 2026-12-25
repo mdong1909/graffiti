@@ -301,16 +301,8 @@ const documentAuditLogsPageType = fateType<DocumentAuditLogsPageRecord>({
           return null;
         }
 
-        const {
-          teamId,
-          envelopeId,
-          page,
-          perPage,
-          cursor,
-          filterForRecentActivity,
-          orderByColumn,
-          orderByDirection,
-        } = filters;
+        const { teamId, envelopeId, page, perPage, cursor, orderByColumn, orderByDirection } =
+          filters;
 
         const result = await findDocumentAuditLogs({
           userId: viewer.id,
@@ -319,7 +311,6 @@ const documentAuditLogsPageType = fateType<DocumentAuditLogsPageRecord>({
           page,
           perPage,
           cursor,
-          filterForRecentActivity,
           orderBy: orderByColumn
             ? {
                 column: orderByColumn,

@@ -13,7 +13,10 @@
     flex-direction: column;
   }
 
+  /* Holds the plan of the estate behind the page once someone has signed, below the header. */
   .main[data-padded] {
+    position: relative;
+    isolation: isolate;
     padding: 2rem 1rem;
   }
 

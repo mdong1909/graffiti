@@ -1,5 +1,6 @@
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
+import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { Notice } from "@graffiti/ui/Notice";
 import { Button } from "@mantine/core";
 import { CheckCircleIcon, ClockIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
@@ -8,7 +9,6 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { match } from "ts-pattern";
 
 import { useOptionalSession } from "~/client/auth/session";
-import { StatusPage } from "~/client/ui/status-page";
 import { toHref } from "~/client/url/href";
 import { EnvelopeDownloadDialog } from "~/tools/esignature/documents/envelope-download-dialog";
 import { DocumentSigningAuthPageView } from "~/tools/esignature/signing/auth/document-signing-auth-page";
@@ -61,6 +61,7 @@ const CompletedSigning = (props: AllowedProps) => {
 
   return (
     <StatusPage
+      isOnEstate
       icon={CheckCircleIcon}
       color="positive"
       eyebrow={<SigningDocumentName title={document.title} />}

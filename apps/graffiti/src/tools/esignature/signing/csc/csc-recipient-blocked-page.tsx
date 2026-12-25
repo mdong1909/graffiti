@@ -1,9 +1,8 @@
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { Button } from "@mantine/core";
 import { WarningCircleIcon } from "@phosphor-icons/react";
 import { match } from "ts-pattern";
-
-import { StatusPage } from "~/client/ui/status-page";
 
 export type CscRecipientBlockedPageProps = {
   code: string;

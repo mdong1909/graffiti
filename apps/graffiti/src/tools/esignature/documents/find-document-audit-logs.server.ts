@@ -1,10 +1,9 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { DocumentAuditLog } from "@graffiti/shared/records/rows.ts";
-import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import type { FindResultResponse } from "@graffiti/shared/types/search-params.ts";
 import { parseDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import type { SQL } from "drizzle-orm";
-import { and, asc, desc, eq, gt, gte, inArray, lt, lte, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, lt, lte, or } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { documentAuditLogs } from "../../../../db/schema/index";
@@ -21,7 +20,6 @@ export interface FindDocumentAuditLogsOptions {
     direction: "asc" | "desc";
   };
   cursor?: string;
-  filterForRecentActivity?: boolean;
 }
 
 export const findDocumentAuditLogs = async ({
@@ -32,7 +30,6 @@ export const findDocumentAuditLogs = async ({
   perPage = 30,
   orderBy,
   cursor,
-  filterForRecentActivity,
 }: FindDocumentAuditLogsOptions) => {
   const orderByColumn = orderBy?.column ?? "createdAt";
   const orderByDirection = orderBy?.direction ?? "desc";
@@ -55,28 +52,7 @@ export const findDocumentAuditLogs = async ({
     throw new AppError(AppErrorCode.NOT_FOUND);
   }
 
-  const whereClause = and(
-    eq(documentAuditLogs.envelopeId, envelope.id),
-    // Filter events down to what we consider recent activity.
-    filterForRecentActivity
-      ? or(
-          inArray(documentAuditLogs.type, [
-            DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_COMPLETED,
-            DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_CREATED,
-            DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_OPENED,
-            DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED,
-            DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_REJECTED,
-            DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENT,
-            DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_SENDER_CHANGED,
-            DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_REPLACED,
-          ]),
-          and(
-            eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT),
-            sql`${documentAuditLogs.data} #> '{isResending}' = 'true'::jsonb`,
-          ),
-        )
-      : undefined,
-  );
+  const whereClause = eq(documentAuditLogs.envelopeId, envelope.id);
 
   const orderColumn = documentAuditLogs[orderByColumn];
   const isDescending = orderByDirection === "desc";

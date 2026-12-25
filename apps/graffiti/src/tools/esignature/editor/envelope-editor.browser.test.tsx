@@ -5,11 +5,14 @@ import {
   RecipientRole,
 } from "@graffiti/shared/records/enums.ts";
 import type { TSetEnvelopeRecipientsRequest } from "@graffiti/shared/types/envelope/set-envelope-recipients.ts";
+import { mouse } from "@graffiti/testing/mouse";
 import { describe, expect, it } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { loadExamplePdf, makeGate } from "../testing/browser-page";
-import { drawEditor, makeEnvelope, makeField, makeRecipient } from "../testing/draw-editor";
+import { createAnsweredFate } from "../../../client/fate/answer-fate";
+import { makeGate } from "../testing/browser-page";
+import { drawEditor, makeEnvelope, makeField } from "../testing/draw-editor";
+import { makeRecipient } from "../testing/make-recipient";
 import {
   emailInputs,
   nameInputs,
@@ -20,125 +23,105 @@ import {
 import { countFields } from "../testing/page-canvas";
 
 describe("the editor's title", () => {
-  it("offers to rename the file too, and keeps offering while the editor is used", async () => {
+  it("is renamed in place, with the PDF", async () => {
     const { readSaved } = await drawEditor();
 
-    await titleInput().fill("Tenancy");
-    await userEvent.keyboard("{Enter}");
-
-    await expect.element(renamePrompt().getByText("Lease.pdf")).toBeVisible();
-    await expect.element(renamePrompt().getByText("Tenancy.pdf")).toBeVisible();
-
-    await page.getByTitle("Zoom in").click();
-    await expect.element(renamePrompt()).toBeVisible();
-
-    await renamePrompt().getByRole("button", { name: "Rename file" }).click();
-    await expect.element(renamePrompt()).not.toBeInTheDocument();
-
-    expect(readTitles(await readSaved())).toEqual(["Tenancy", "Tenancy"]);
-  });
-
-  it("doesn't double a .pdf typed in the title", async () => {
-    const { readSaved } = await drawEditor();
-
+    await renameButton().click();
     await titleInput().fill("Tenancy.pdf");
     await userEvent.keyboard("{Enter}");
 
-    await expect.element(renamePrompt().getByText("Tenancy.pdf", { exact: true })).toBeVisible();
-    await renamePrompt().getByRole("button", { name: "Rename file" }).click();
-
+    await expect.element(titleInput()).not.toBeInTheDocument();
+    await expect.element(page.getByRole("button", { name: "Tenancy.pdf" })).toBeVisible();
+    // Emails add `.pdf` to the file name themselves.
     expect(readTitles(await readSaved())).toEqual(["Tenancy.pdf", "Tenancy"]);
   });
 
-  it("keeps the file's name when told to, and doesn't ask again", async () => {
+  it("saves when the field is left, and puts the name back on Esc or when it's emptied", async () => {
     const { readSaved } = await drawEditor();
 
-    await titleInput().fill("Tenancy");
-    await userEvent.tab();
-    await renamePrompt().getByRole("button", { name: "Keep file name" }).click();
-    await expect.element(renamePrompt()).not.toBeInTheDocument();
-
-    await titleInput().click();
-    await userEvent.tab();
-
-    expect(readTitles(await readSaved())).toEqual(["Tenancy", "Lease"]);
-    expect(renamePrompt().query()).toBeNull();
-  });
-
-  it("still offers once a dialog opened by the click that ended the edit is closed", async () => {
-    await drawEditor();
-
-    await titleInput().fill("Tenancy");
-    await openEditPdf();
-
+    await page.getByRole("button", { name: "Lease" }).click();
+    await titleInput().fill("Thrown away");
     await userEvent.keyboard("{Escape}");
+    await expect.element(renameButton()).toHaveFocus();
 
-    await expect.element(editPdfDialog()).not.toBeInTheDocument();
-    await expect.element(renamePrompt()).toBeVisible();
-  });
-
-  it("keeps a file name typed while an earlier rename is being saved", async () => {
-    const save = makeGate();
-    const renames: Array<string | undefined> = [];
-
-    const { readSaved } = await drawEditor({}, ({ renameEnvelopeItem }) => ({
-      renameEnvelopeItem: async (request) => {
-        renames.push(request.title);
-
-        if (renames.length === 1) {
-          await save.opened;
-        }
-
-        await renameEnvelopeItem(request);
-      },
-    }));
-
-    await titleInput().fill("Tenancy");
+    await renameButton().click();
+    await titleInput().fill("  ");
     await userEvent.keyboard("{Enter}");
-    await renamePrompt().getByRole("button", { name: "Rename file" }).click();
-    await expect.poll(() => renames).toEqual(["Tenancy"]);
+    expect(readTitles(await readSaved())).toEqual(["Lease", "Lease"]);
 
-    await openEditPdf();
-    await editPdfDialog().getByLabelText("File name").fill("Typed later");
-    await editPdfDialog().getByRole("button", { name: "Update" }).click();
-    save.open();
-
-    await expect.element(editPdfDialog()).not.toBeInTheDocument();
-    expect(readTitles(await readSaved())).toEqual(["Tenancy", "Typed later"]);
+    await renameButton().click();
+    await titleInput().fill("Tenancy");
+    await userEvent.tab();
+    expect(readTitles(await readSaved())).toEqual(["Tenancy", "Tenancy"]);
   });
 
-  it("says when a rename wasn't saved", async () => {
+  it("says when the PDF's rename wasn't saved", async () => {
     await drawEditor({}, () => ({
       renameEnvelopeItem: async () => await Promise.reject(new Error("Offline")),
     }));
 
+    await renameButton().click();
     await titleInput().fill("Tenancy");
     await userEvent.keyboard("{Enter}");
-    await renamePrompt().getByRole("button", { name: "Rename file" }).click();
 
     await expect.element(page.getByText("Changes not saved")).toBeVisible();
   });
 });
 
-describe("the editor's Edit PDF dialog", () => {
-  it("lets go of a picked file", async () => {
-    const pdf = await loadExamplePdf();
-
+describe("a field dragged from its button", () => {
+  it("is in handwriting for a signature, as on the page, and plain for a text", async () => {
     await drawEditor();
-    await openEditPdf();
 
-    const dropzone = page.getByTestId("envelope-item-edit-dropzone");
-    const input = dropzone.element().querySelector("input");
+    expect(await readHeldFont("Signature")).toContain("Caveat");
+    expect(await readHeldFont("Text")).not.toContain("Caveat");
+  });
+});
 
-    await userEvent.upload(input!, new File([pdf], "other.pdf", { type: "application/pdf" }));
+describe("a request shared by links", () => {
+  it("shows each signer's link before leaving the editor", async () => {
+    await drawEditor(
+      {
+        recipients: [
+          makeRecipient({ id: 1, name: "Ann", email: "ann@example.com" }),
+          makeRecipient({ id: 2, name: "Bob", email: "bob@example.com" }),
+          makeRecipient({
+            id: 3,
+            name: "Cat",
+            email: "cat@example.com",
+            role: RecipientRole.CC,
+          }),
+        ],
+        fields: [
+          makeField({ id: "field_1", type: FieldType.SIGNATURE, recipientId: 1 }),
+          makeField({ id: "field_2", type: FieldType.SIGNATURE, recipientId: 2 }),
+        ],
+      },
+      undefined,
+      createAnsweredFate({
+        "envelope.distribute": ({ envelopeId }) => ({
+          id: `1:${String(envelopeId)}`,
+          envelopeId,
+          fileId: "file_1",
+        }),
+      }),
+    );
 
-    await expect.element(editPdfDialog().getByText("other.pdf")).toBeVisible();
-    await expect.element(dropzone).not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Request signatures" }).click();
+    await page.getByText("I’ll share the links").click();
+    await page.getByRole("button", { name: "Create links" }).click();
 
-    await page.getByTestId("envelope-item-edit-clear-file").click();
+    const links = page.getByRole("dialog", { name: "Share the signing links" });
 
-    await expect.element(dropzone).toBeVisible();
-    await expect.element(editPdfDialog().getByText("other.pdf")).not.toBeInTheDocument();
+    await expect
+      .element(links.getByRole("group", { name: "Ann" }))
+      .toMatchTextContent(/\/sign\/token_1/);
+    await expect
+      .element(links.getByRole("group", { name: "Bob" }))
+      .toMatchTextContent(/\/sign\/token_2/);
+    expect(links.getByText("Cat").query()).toBeNull();
+
+    await links.getByRole("button", { name: "Done" }).click();
+    await expect.element(page.getByTestId("address")).toHaveTextContent("/files?file=file_1");
   });
 });
 
@@ -150,10 +133,9 @@ describe("the editor of a sent document", () => {
     });
 
     await expect.element(page.getByText(/^This document has been sent/)).toBeVisible();
-    await expect.element(titleInput()).toBeDisabled();
     await expect.poll(countFields).toBe(1);
     expect(page.getByRole("complementary", { name: "Fields" }).query()).toBeNull();
-    expect(page.getByRole("button", { name: "Edit PDF" }).query()).toBeNull();
+    expect(renameButton().query()).toBeNull();
   });
 });
 
@@ -288,16 +270,26 @@ describe("managing signers", () => {
   });
 });
 
-const titleInput = () => page.getByTestId("envelope-title-input");
-const renamePrompt = () => page.getByRole("dialog", { name: "Rename the file too?" });
-const editPdfDialog = () => page.getByRole("dialog", { name: "Edit PDF" });
+const titleInput = () => page.getByRole("textbox", { name: "Document title" });
+const renameButton = () => page.getByRole("button", { name: "Rename" });
 const stepCards = () => page.getByTestId("recipient-step-card");
 
-const openEditPdf = async () => {
-  await page.getByRole("button", { name: "Edit PDF" }).click();
-  await expect.element(editPdfDialog()).toBeVisible();
-  // Until it has the focus, a key goes to what's under it.
-  await expect.poll(() => editPdfDialog().element().contains(document.activeElement)).toBe(true);
+/** The font a field is drawn in while it's dragged from its button, then thrown away. */
+const readHeldFont = async (name: string) => {
+  const button = page.getByRole("button", { name, exact: true });
+  const { x, y } = button.element().getBoundingClientRect();
+
+  await mouse.move(x + 8, y + 8);
+  await mouse.down();
+  await mouse.move(x - 200, y + 120, { steps: 5 });
+
+  const held = document.querySelector("[data-held-field]");
+  const font = held ? getComputedStyle(held).fontFamily : null;
+
+  await userEvent.keyboard("{Escape}");
+  await mouse.up();
+
+  return font;
 };
 
 const readTitles = ({ title, envelopeItems }: ReturnType<typeof makeEnvelope>) => [

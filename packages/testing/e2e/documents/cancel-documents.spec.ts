@@ -37,7 +37,9 @@ const seedCancelDocumentsTestRequirements = async () => {
 };
 
 const cancelDocumentViaUi = async (page: Page, documentTitle: string, reason?: string) => {
-  await clickDropdownMenuItem(page, await openDocument(page, documentTitle), "Cancel");
+  const panel = await openDocument(page, documentTitle);
+
+  await clickDropdownMenuItem(page, panel.getByTestId("document-page-view-action-btn"), "Cancel");
 
   await expect(page.getByRole("heading", { name: "Are you sure?" })).toBeVisible();
 
@@ -62,8 +64,7 @@ test("[DOCUMENTS]: cancelling a pending document keeps its file as cancelled", a
   await cancelDocumentViaUi(page, "Document 1 - Pending", "No longer required");
 
   // It stays on record, so it can't be deleted.
-  await page.getByTestId("document-page-view-action-btn").click();
-  await expect(page.getByRole("menuitem")).toHaveText(["Audit Logs", "Duplicate"]);
+  await expect(page.getByTestId("document-page-view-action-btn")).toHaveCount(0);
 
   await page.goto("/files");
 

@@ -1,9 +1,8 @@
+import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { Code, Text, Button } from "@mantine/core";
 import { HouseIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import type { ErrorPageProps } from "@void/react";
 import { Link } from "@void/react";
-
-import { StatusPage } from "~/client/ui/status-page";
 
 export default function RecipientErrorPage({ error }: ErrorPageProps) {
   return (

@@ -1,0 +1,27 @@
+.input {
+  max-width: 100%;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--mantine-radius-sm);
+  background: transparent;
+  color: var(--mantine-color-text);
+  font: inherit;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  outline: 1px solid var(--mantine-color-dimmed);
+  field-sizing: content;
+}
+
+.name {
+  overflow: hidden;
+  padding: 4px;
+  border-radius: var(--mantine-radius-sm);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.name:hover {
+  background: var(--mantine-color-default-hover);
+}

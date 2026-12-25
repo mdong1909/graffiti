@@ -142,12 +142,13 @@
   }
 
   .ghost .label {
-    font-size: 13px;
+    font-family: inherit;
+    font-size: 12px;
   }
 
-  .ghost .label[data-type="signature"],
-  .ghost .label[data-type="initials"] {
-    font-size: 24px;
+  .ghost .label:is([data-type="signature"], [data-type="initials"]) {
+    font-family: "Caveat", cursive;
+    font-size: 20px;
   }
 
   .bar {

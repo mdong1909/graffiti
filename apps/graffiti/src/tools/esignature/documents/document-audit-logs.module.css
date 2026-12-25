@@ -1,0 +1,14 @@
+@layer app {
+  /* A record is read in full, so it wraps where a row's lines would be cut short. */
+  .wrapped {
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .fileHash {
+    color: var(--mantine-color-dimmed);
+    font-size: var(--mantine-font-size-xs);
+    overflow-wrap: anywhere;
+  }
+}

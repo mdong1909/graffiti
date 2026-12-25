@@ -56,6 +56,9 @@ export const PageWithoutServer = ({
       }}
     >
       <FateClient client={fate}>{children}</FateClient>
+      <output data-testid="address" hidden>
+        {url.pathname + url.search}
+      </output>
     </RouterContext>
   );
 };

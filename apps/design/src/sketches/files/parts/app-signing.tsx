@@ -1,34 +1,30 @@
 import { AppLink } from "@graffiti/ui/AppLink";
 import { Badge } from "@graffiti/ui/Badge";
 import type { BadgeTone } from "@graffiti/ui/Badge";
+import { CopyButton } from "@graffiti/ui/CopyButton";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
-import { EventLine } from "@graffiti/ui/EventLine";
 import { ListRow } from "@graffiti/ui/ListRow";
-import { Mark } from "@graffiti/ui/Mark";
 import { RowList } from "@graffiti/ui/RowList";
 import { Section } from "@graffiti/ui/Section";
-import { ActionIcon, Avatar, Button, Group, Menu, Stack, Text, Tooltip } from "@mantine/core";
+import { RecipientRow, ResendButton } from "@graffiti/ui/signing/RecipientRow";
+import { ActionIcon, Button, Group, Menu, Stack, Text, Tooltip } from "@mantine/core";
 import {
-  CheckIcon,
-  ClockCounterClockwiseIcon,
   ClockIcon,
-  CopyIcon,
   DotsThreeIcon,
   DownloadSimpleIcon,
-  GearIcon,
-  LinkSimpleIcon,
   PencilSimpleIcon,
-  ProhibitIcon,
   ScrollIcon,
   SignatureIcon,
   UserMinusIcon,
   UsersIcon,
   WarningIcon,
+  XCircleIcon,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
+import { useState } from "react";
 
 import { getMainAction } from "./estate-files";
-import type { EarlierRequest, EstateFile, MainAction, Signer, Signing } from "./estate-files";
+import type { EarlierRequest, EstateFile, MainAction, Signer } from "./estate-files";
 import { formatDay } from "./filed-contracts";
 
 type AppSigningProps = {
@@ -38,7 +34,6 @@ type AppSigningProps = {
 /** Who signs a file and what has happened to its request, as the app's panel has them. */
 export const AppSigning = ({ file }: AppSigningProps) => {
   const signers = file.signing?.signers ?? [];
-  const activity = getActivity(file);
 
   return (
     <Stack gap="lg">
@@ -53,34 +48,13 @@ export const AppSigning = ({ file }: AppSigningProps) => {
               <SignerRow
                 key={signer.email}
                 signer={signer}
-                canCopyLink={
-                  file.signing?.status === "sent" && ["asked", "later"].includes(signer.state)
-                }
+                action={getSignerAction(file, signer)}
               />
             ))}
           </RowList>
         )}
       </Section>
-      <Section title="Recent activity">
-        {activity.length === 0 ? (
-          <EmptyNote icon={ClockCounterClockwiseIcon} flush>
-            No recent activity
-          </EmptyNote>
-        ) : (
-          <Stack gap={10}>
-            {activity.map(({ what, on }) => (
-              <EventLine
-                key={what}
-                mark={<Mark size="xs" color="gray" icon={CheckIcon} />}
-                title={what}
-                time={formatDay(on)}
-              >
-                {what}
-              </EventLine>
-            ))}
-          </Stack>
-        )}
-      </Section>
+      <AuditLogs file={file} />
       {file.signing?.earlier && (
         <Section title="Earlier requests">
           <Stack gap="lg">
@@ -94,17 +68,6 @@ export const AppSigning = ({ file }: AppSigningProps) => {
   );
 };
 
-/** Oldest first. The upload is under Added. */
-const getActivity = ({ addedOn, signing }: EstateFile) => [
-  ...(signing && signing.signers.length > 0 ? [{ what: "Sent for signatures", on: addedOn }] : []),
-  ...(signing?.signers ?? [])
-    .filter(({ on }) => on !== "")
-    .map(({ name, state, on }) => ({
-      what: `${name} ${state === "refused" ? "refused" : "signed"}`,
-      on,
-    })),
-];
-
 const Earlier = ({ request }: { request: EarlierRequest }) => (
   <Stack gap="xs">
     <Group gap="xs" wrap="nowrap">
@@ -116,7 +79,7 @@ const Earlier = ({ request }: { request: EarlierRequest }) => (
       <Text size="sm" c="dimmed" truncate>
         Started {formatDay(request.startedOn)} by {request.startedBy}
       </Text>
-      <Tooltip label="Audit logs">
+      <Tooltip label="Audit Logs">
         <ActionIcon variant="subtle" color="gray" ml="auto" aria-label="Audit logs of this request">
           <ScrollIcon size={16} />
         </ActionIcon>
@@ -124,38 +87,123 @@ const Earlier = ({ request }: { request: EarlierRequest }) => (
     </Group>
     <RowList bordered>
       {request.signers.map((signer) => (
-        <SignerRow key={signer.email} signer={signer} canCopyLink={false} />
+        <SignerRow key={signer.email} signer={signer} action={null} />
       ))}
     </RowList>
   </Stack>
 );
 
-const SignerRow = ({ signer, canCopyLink }: { signer: Signer; canCopyLink: boolean }) => {
+/** What can be done about one recipient, or null once they have signed or refused. */
+const getSignerAction = ({ signing }: EstateFile, { state }: Signer): SignerAction | null => {
+  if (state === "left") {
+    return "replace";
+  }
+
+  if (signing?.status !== "sent" || (state !== "asked" && state !== "later")) {
+    return null;
+  }
+
+  if (signing.isByLinks) {
+    return "copy";
+  }
+
+  // Someone whose turn hasn't come has had no email to send again.
+  return state === "asked" ? "resend" : null;
+};
+
+type SignerRowProps = {
+  signer: Signer;
+  action: SignerAction | null;
+};
+
+const SignerRow = ({ signer, action }: SignerRowProps) => {
   const { label, tone, icon: StateIcon } = SIGNER_STATES[signer.state];
 
   return (
-    <ListRow
-      mark={<Avatar size={28}>{signer.email.slice(0, 1).toUpperCase()}</Avatar>}
-      title={signer.email}
-      summary="Signer"
+    <RecipientRow
+      email={signer.email}
+      role="Signer"
       status={
         <Badge tone={tone} icon={<StateIcon size={12} weight="bold" />}>
           {label}
         </Badge>
       }
-      end={
-        canCopyLink ? (
-          <ActionIcon variant="subtle" color="gray" aria-label={`Copy ${signer.email}’s link`}>
-            <CopyIcon size={16} />
-          </ActionIcon>
-        ) : signer.state === "left" ? (
-          <Button size="xs" variant="default">
-            Replace
-          </Button>
-        ) : undefined
-      }
+      action={action && <SignerButton signer={signer} action={action} />}
     />
   );
+};
+
+const SignerButton = ({ signer, action }: { signer: Signer; action: SignerAction }) => {
+  const [isResent, setIsResent] = useState(false);
+
+  switch (action) {
+    case "replace":
+      return (
+        <Button size="xs" variant="default">
+          Replace
+        </Button>
+      );
+    case "copy":
+      return (
+        <CopyButton
+          withText
+          label="Copy link"
+          value={`https://graffiti.example/sign/${signer.email}`}
+        />
+      );
+    case "resend":
+      return <ResendButton isSent={isResent} onResend={() => setIsResent(true)} />;
+  }
+};
+
+/** Everything that happened to a request, with who did it and where from, the newest first. */
+const AuditLogs = ({ file }: { file: EstateFile }) => (
+  <Section
+    title="Audit Logs"
+    action={
+      file.signing?.status === "signed" && (
+        <Button size="xs" variant="default" leftSection={<DownloadSimpleIcon size={14} />}>
+          Download Certificate
+        </Button>
+      )
+    }
+  >
+    <RowList bordered>
+      {getLogs(file).map(({ what, who, from, on }) => (
+        <ListRow
+          key={what}
+          title={what}
+          summary={[who, from].filter(Boolean).join(" · ")}
+          time={formatDay(on)}
+        />
+      ))}
+    </RowList>
+  </Section>
+);
+
+const getLogs = ({ addedOn, addedBy, signing }: EstateFile) => {
+  const signers = signing?.signers ?? [];
+
+  const created = { what: "Request created", who: addedBy, from: AGENT_DEVICE, on: addedOn };
+  const sent = {
+    what: signing?.isByLinks ? "Signing links created" : "Sent for signatures",
+    who: addedBy,
+    from: AGENT_DEVICE,
+    on: addedOn,
+  };
+  const answers = signers
+    .filter(({ on }) => on !== "")
+    .flatMap(({ name, email, state, on }) => [
+      { what: `${name} opened the document`, who: email, from: SIGNER_DEVICE, on },
+      {
+        what: `${name} ${state === "refused" ? "refused" : "signed"}`,
+        who: email,
+        from: SIGNER_DEVICE,
+        on,
+      },
+    ]);
+
+  return [created, ...(signers.length > 0 ? [sent] : []), ...answers].toReversed();
 };
 
 /** Beside the panel's tabs: the next thing to do about its signatures, and a menu with the rest. */
@@ -163,6 +211,8 @@ export const AppSigningActions = ({ file }: AppSigningProps) => {
   const main = getMainAction(file);
   const mainButton =
     file.signing?.status === "signed" ? DOWNLOAD_BUTTON : main && MAIN_BUTTONS[main];
+
+  const menuItems = file.signing?.status === "sent" ? MENU_ITEMS : [];
 
   return (
     <>
@@ -175,7 +225,7 @@ export const AppSigningActions = ({ file }: AppSigningProps) => {
           {mainButton.label}
         </Button>
       )}
-      {file.signing && (
+      {menuItems.length > 0 && (
         <Menu position="bottom-end" width={208}>
           <Menu.Target>
             <ActionIcon variant="default" size="input-sm" aria-label="More actions">
@@ -183,8 +233,7 @@ export const AppSigningActions = ({ file }: AppSigningProps) => {
             </ActionIcon>
           </Menu.Target>
           <Menu.Dropdown>
-            <Menu.Label>Action</Menu.Label>
-            {MENU_ITEMS[file.signing.status].map(({ label, icon: ItemIcon }) => (
+            {menuItems.map(({ label, icon: ItemIcon }) => (
               <Menu.Item key={label} leftSection={<ItemIcon size={14} />}>
                 {label}
               </Menu.Item>
@@ -200,7 +249,7 @@ type Action = { label: string; icon?: Icon };
 
 const DOWNLOAD_BUTTON: Action = { label: "Download", icon: DownloadSimpleIcon };
 
-// Reminding someone is only in the menu.
+// Reminding someone is in their own row.
 const MAIN_BUTTONS: Record<MainAction, Action | null> = {
   request: { label: "Request signatures", icon: SignatureIcon },
   continue: { label: "Continue draft" },
@@ -208,25 +257,16 @@ const MAIN_BUTTONS: Record<MainAction, Action | null> = {
   resend: null,
 };
 
-const DOWNLOAD = { label: "Download", icon: DownloadSimpleIcon };
-const LOGS = { label: "Audit Logs", icon: ScrollIcon };
-const DUPLICATE = { label: "Duplicate", icon: CopyIcon };
+/** Only while it's out for signing. At any other status everything is a button in the panel already. */
+const MENU_ITEMS: ReadonlyArray<{ label: string; icon: Icon }> = [
+  { label: "Download", icon: DownloadSimpleIcon },
+  { label: "Cancel", icon: XCircleIcon },
+];
 
-const MENU_ITEMS: Record<Signing["status"], ReadonlyArray<{ label: string; icon: Icon }>> = {
-  draft: [DOWNLOAD, LOGS, DUPLICATE],
-  sent: [
-    { label: "Resend", icon: ClockCounterClockwiseIcon },
-    { label: "Signing Links", icon: LinkSimpleIcon },
-    { label: "View setup", icon: GearIcon },
-    DOWNLOAD,
-    LOGS,
-    DUPLICATE,
-    { label: "Cancel", icon: ProhibitIcon },
-  ],
-  signed: [DOWNLOAD, LOGS, DUPLICATE],
-  refused: [LOGS, DUPLICATE],
-  cancelled: [LOGS, DUPLICATE],
-};
+const AGENT_DEVICE = "Chrome on macOS · 192.0.2.10";
+const SIGNER_DEVICE = "Safari on iOS · 198.51.100.24";
+
+type SignerAction = "replace" | "copy" | "resend";
 
 const SIGNER_STATES: Record<Signer["state"], { label: string; tone: BadgeTone; icon: Icon }> = {
   signed: { label: "Signed", tone: "positive", icon: SignatureIcon },

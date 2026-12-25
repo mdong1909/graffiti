@@ -23,8 +23,6 @@ type FilePanelProps = {
   file: FileRow;
   /** One of its dialogs is open, so a click or Esc there isn't meant for the panel. */
   isBehindDialog: boolean;
-  /** The tab it opens on. */
-  startsOn?: PanelTab;
   /** In place of the plain PDF: one with the fields to sign. */
   pdf?: ReactNode;
   /** Beside the tabs: what to do about its signatures. */
@@ -43,7 +41,6 @@ type FilePanelProps = {
 export const FilePanel = ({
   file,
   isBehindDialog,
-  startsOn = "pdf",
   pdf,
   actions,
   signing,
@@ -54,7 +51,7 @@ export const FilePanel = ({
   onClose,
 }: FilePanelProps) => {
   const isPhone = usePhone() === true;
-  const [tab, setTab] = useState(startsOn);
+  const [tab, setTab] = useState<PanelTab>("pdf");
   const [isExpanded, setIsExpanded] = useState(false);
   const fillsWindow = isPhone || isExpanded;
 

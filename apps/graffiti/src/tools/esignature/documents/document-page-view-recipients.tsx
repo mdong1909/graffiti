@@ -1,15 +1,17 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/shared/constants/recipient-roles.ts";
+import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { isEnvelopeEditable } from "@graffiti/shared/utils/envelope.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { formatSigningLink, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
 import { Badge } from "@graffiti/ui/Badge";
+import { CopyButton } from "@graffiti/ui/CopyButton";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
-import { ListRow } from "@graffiti/ui/ListRow";
 import { RowList } from "@graffiti/ui/RowList";
 import { Section } from "@graffiti/ui/Section";
-import { ActionIcon, Avatar, Tooltip } from "@mantine/core";
+import { RecipientRow, ResendButton } from "@graffiti/ui/signing/RecipientRow";
+import { ActionIcon, Button } from "@mantine/core";
 import {
   CheckIcon,
   ClockIcon,
@@ -23,50 +25,31 @@ import {
 } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { DateTime } from "luxon";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useFateClient } from "react-fate";
 import { match } from "ts-pattern";
 
+import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { useCurrentTeam } from "~/client/team/team-provider";
-import { CopyTextButton } from "~/client/ui/copy-text-button";
 import { toHref } from "~/client/url/href";
 import { formatFileEditPath } from "~/tools/files/paths";
 
-import { useSearchParams } from "../../../client/url/use-search-params";
+import { useEnvelopeScreenRefresh } from "./envelope-screen-refresh";
+import { getDistributeErrorMessage } from "./error-messages";
+import { getRecipientAction } from "./recipient-action";
 import type { TDocumentPageEnvelope } from "./records";
 import { ReplaceSignerDialog } from "./replace-signer-dialog";
+import { EnvelopeIdView } from "./views";
 
 import classes from "./document-page-view-recipients.module.css";
 
-export type DocumentPageViewRecipientsProps = {
+type DocumentPageViewRecipientsProps = {
   envelope: TDocumentPageEnvelope;
 };
 
 export const DocumentPageViewRecipients = ({ envelope }: DocumentPageViewRecipientsProps) => {
-  const [searchParams, setSearchParams] = useSearchParams();
-
   const team = useCurrentTeam();
   const canSend = hasPermission(team.access, "esignature.send");
-
-  const [shouldHighlightCopyButtons, setShouldHighlightCopyButtons] = useState(false);
-
-  const hasCopyLinksAction = searchParams.get("action") === "copy-links";
-  const [hadCopyLinksAction, setHadCopyLinksAction] = useState(false);
-
-  if (hasCopyLinksAction !== hadCopyLinksAction) {
-    setHadCopyLinksAction(hasCopyLinksAction);
-
-    if (hasCopyLinksAction) {
-      setShouldHighlightCopyButtons(true);
-    }
-  }
-
-  useEffect(() => {
-    if (hasCopyLinksAction) {
-      const params = new URLSearchParams(searchParams);
-      params.delete("action");
-      void setSearchParams(params);
-    }
-  }, [hasCopyLinksAction, searchParams, setSearchParams]);
 
   return (
     <Section
@@ -92,35 +75,18 @@ export const DocumentPageViewRecipients = ({ envelope }: DocumentPageViewRecipie
         )
       }
     >
-      <RecipientList
-        envelope={envelope}
-        shouldHighlightCopyButtons={shouldHighlightCopyButtons}
-        onCopied={() => setShouldHighlightCopyButtons(false)}
-      />
+      <RecipientList envelope={envelope} />
     </Section>
   );
 };
 
 type RecipientListProps = {
   envelope: TDocumentPageEnvelope;
-  /** Points at the signing links, to be copied for people who get no email. */
-  shouldHighlightCopyButtons?: boolean;
-  onCopied?: () => void;
 };
 
-/** Everyone asked to sign, with how far each has got. */
-export const RecipientList = ({
-  envelope,
-  shouldHighlightCopyButtons = false,
-  onCopied,
-}: RecipientListProps) => {
-  const team = useCurrentTeam();
-  const canSend = hasPermission(team.access, "esignature.send");
-
-  const { recipients } = envelope;
-  const hasLeft = (recipientId: number) => envelope.leftRecipientIds.includes(recipientId);
-
-  if (recipients.length === 0) {
+/** Everyone asked to sign, with how far each has got and what can be done about it. */
+export const RecipientList = ({ envelope }: RecipientListProps) => {
+  if (envelope.recipients.length === 0) {
     return (
       <EmptyNote icon={UsersIcon} bordered>
         No recipients
@@ -130,56 +96,95 @@ export const RecipientList = ({
 
   return (
     <RowList bordered>
-      {recipients.map((recipient, i) => (
-        <ListRow
-          key={recipient.id}
-          mark={<Avatar size={28}>{recipient.email.slice(0, 1).toUpperCase()}</Avatar>}
-          title={recipient.email}
-          summary={RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}
-          status={
-            hasLeft(recipient.id) ? (
-              <Badge tone="danger" icon={<UserMinusIcon size={12} weight="bold" />}>
-                Account off
-              </Badge>
-            ) : (
-              <RecipientStatusBadge envelopeStatus={envelope.status} recipient={recipient} />
-            )
-          }
-          end={
-            hasLeft(recipient.id) ? (
-              canSend && <ReplaceSignerDialog envelopeId={envelope.id} recipient={recipient} />
-            ) : recipient.token !== "" &&
-              envelope.status === DocumentStatus.PENDING &&
-              recipient.signingStatus === SigningStatus.NOT_SIGNED &&
-              recipient.role !== RecipientRole.CC &&
-              !isRecipientExpired(recipient) ? (
-              <Tooltip
-                label="Copy Signing Links"
-                opened={shouldHighlightCopyButtons && i === 0}
-                offset={2}
-              >
-                <div
-                  className={classes.copy}
-                  data-highlight={shouldHighlightCopyButtons || undefined}
-                  onClick={onCopied}
-                >
-                  <CopyTextButton
-                    value={formatSigningLink(recipient.token)}
-                    onCopySuccess={onCopied}
-                  />
-                </div>
-              </Tooltip>
-            ) : undefined
-          }
-        />
+      {envelope.recipients.map((recipient) => (
+        <Recipient key={recipient.id} envelope={envelope} recipient={recipient} />
       ))}
     </RowList>
   );
 };
 
-type RecipientStatusBadgeProps = {
-  envelopeStatus: TDocumentPageEnvelope["status"];
+type RecipientProps = {
+  envelope: TDocumentPageEnvelope;
   recipient: TDocumentPageEnvelope["recipients"][number];
+};
+
+const Recipient = ({ envelope, recipient }: RecipientProps) => {
+  const fate = useFateClient();
+  const team = useCurrentTeam();
+  const refresh = useEnvelopeScreenRefresh();
+
+  const [isSending, setIsSending] = useState(false);
+  const [isSent, setIsSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const resend = async () => {
+    setIsSending(true);
+    setError(null);
+
+    try {
+      await unwrapMutation(
+        fate.mutations.envelope.redistribute({
+          input: {
+            teamId: team.id,
+            envelopeId: envelope.id,
+            recipients: [recipient.id],
+          },
+          view: EnvelopeIdView,
+        }),
+      );
+
+      setIsSent(true);
+      void refresh();
+    } catch (error_) {
+      setError(getDistributeErrorMessage(AppError.parseError(error_).code).description);
+    }
+
+    setIsSending(false);
+  };
+
+  const action = getRecipientAction({
+    envelope,
+    recipient,
+    canSend: hasPermission(team.access, "esignature.send"),
+  });
+
+  return (
+    <RecipientRow
+      email={recipient.email}
+      role={RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}
+      status={
+        envelope.leftRecipientIds.includes(recipient.id) ? (
+          <Badge tone="danger" icon={<UserMinusIcon size={12} weight="bold" />}>
+            Account off
+          </Badge>
+        ) : (
+          <RecipientStatusBadge envelopeStatus={envelope.status} recipient={recipient} />
+        )
+      }
+      action={match(action)
+        .with("replace", () => (
+          <ReplaceSignerDialog envelopeId={envelope.id} recipient={recipient} />
+        ))
+        .with("resend", () => (
+          <ResendButton isSending={isSending} isSent={isSent} onResend={() => void resend()} />
+        ))
+        .with("copy-link", () => (
+          <CopyButton withText label="Copy link" value={formatSigningLink(recipient.token)} />
+        ))
+        .with("renew-link", () => (
+          <Button size="xs" variant="default" loading={isSending} onClick={() => void resend()}>
+            Renew link
+          </Button>
+        ))
+        .with(null, () => null)
+        .exhaustive()}
+      error={error}
+    />
+  );
+};
+
+type RecipientStatusBadgeProps = Pick<RecipientProps, "recipient"> & {
+  envelopeStatus: TDocumentPageEnvelope["status"];
 };
 
 const RecipientStatusBadge = ({ envelopeStatus, recipient }: RecipientStatusBadgeProps) => {

@@ -5,7 +5,6 @@ import { logger } from "@graffiti/shared/utils/logger.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { Stack, Button } from "@mantine/core";
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
-import { clsx } from "clsx";
 import { useState } from "react";
 
 import { useCurrentTeam } from "~/client/team/team-provider";
@@ -13,16 +12,12 @@ import { useCurrentTeam } from "~/client/team/team-provider";
 import { fetchCertificatePdf } from "./envelope-files";
 import { usePendingAction } from "./use-pending-action";
 
-import classes from "./download-button.module.css";
-
 export type DocumentCertificateDownloadButtonProps = {
-  className?: string;
   envelopeId: string;
   documentStatus: DocumentStatus;
 };
 
 export const DocumentCertificateDownloadButton = ({
-  className,
   envelopeId,
   documentStatus,
 }: DocumentCertificateDownloadButtonProps) => {
@@ -52,16 +47,19 @@ export const DocumentCertificateDownloadButton = ({
     }
   });
 
+  if (!isDocumentCompleted(documentStatus)) {
+    return null;
+  }
+
   return (
-    <Stack gap={6} className={clsx(classes.root, className)}>
+    <Stack gap={6}>
       <Button
-        className={classes.button}
+        size="xs"
         loading={isPending}
         variant="default"
-        disabled={!isDocumentCompleted(documentStatus)}
+        leftSection={<DownloadSimpleIcon size={14} />}
         onClick={() => void onDownloadCertificatesClick()}
       >
-        {!isPending && <DownloadSimpleIcon size={16} className={classes.icon} />}
         Download Certificate
       </Button>
 

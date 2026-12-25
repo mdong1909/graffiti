@@ -3,7 +3,6 @@ import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
 import { useState } from "react";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
-import { useSearchParams } from "../../client/url/use-search-params";
 import { EarlierRequests } from "../esignature/documents/earlier-requests";
 import {
   FileSigning,
@@ -44,10 +43,6 @@ export const OpenFile = ({
   const team = useCurrentTeam();
   const canSend = hasPermission(team.access, "esignature.send");
 
-  const [searchParams] = useSearchParams();
-  // Sent without emails, so the signing links under Details are what comes next.
-  const hasLinksToCopy = searchParams.get("action") === "copy-links";
-
   const categoryActions = useCategoryActions(onChanged);
   const [dialog, setDialog] = useState<"end" | "categories" | null>(null);
   // Not behind a dialog, where the arrow keys would change which file it is about.
@@ -59,7 +54,6 @@ export const OpenFile = ({
         <FilePanel
           file={file}
           isBehindDialog={!canStep}
-          startsOn={hasLinksToCopy ? "details" : "pdf"}
           pdf={
             file.envelopeId && isBeingSigned(file) ? (
               <FileSigningPdf pdfId={file.pdfId} envelopeId={file.envelopeId} />

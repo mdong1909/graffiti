@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const DOCUMENT_TITLE_MAX_LENGTH = 255;
+export const DOCUMENT_TITLE_MAX_LENGTH = 255;
 
 export const ZDocumentTitleSchema = z
   .string()

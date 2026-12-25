@@ -28,6 +28,7 @@ import {
   ToolHomeEmpty,
 } from "@graffiti/shell/layouts/index.ts";
 import type { EntityPageAction } from "@graffiti/shell/layouts/index.ts";
+import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { PagePart } from "@graffiti/shell/PagePart.tsx";
 import { PhoneMenu } from "@graffiti/shell/PhoneMenu.tsx";
 import { GO_TO_ANYTHING } from "@graffiti/shell/search/SearchDialog.tsx";
@@ -1526,6 +1527,20 @@ export function Pages() {
               urls: ["/cdn-cgi/access/get-identity"],
             }}
           />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="StatusPage"
+        from="@graffiti/shell/layouts/StatusPage.tsx"
+        purpose="A whole page that says where things stand: a mark, a title, the message and what to do next. isOnEstate puts it on a card under Graffiti’s logo, over the plan of the estate, for someone who may not know whose page it is."
+      >
+        <Variant label="A link that no longer works">
+          <Frame>
+            <StatusPage icon={ClockIcon} title="Signing deadline expired">
+              Ask the sender for a new link.
+            </StatusPage>
+          </Frame>
         </Variant>
       </Entry>
 

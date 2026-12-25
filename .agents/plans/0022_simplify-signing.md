@@ -14,7 +14,7 @@ Don't reopen these without the owner.
 
 **Stays**
 
-- One PDF per contract. Replacing a draft's PDF, and duplicating a contract.
+- One PDF per contract, and duplicating a contract. No screen replaces a draft's PDF any more: start again from the new file.
 - Fields: signature, initials, name, email, date, text and checkbox. A checkbox can be marked with an X or a check mark. A field can be required, and has a font size.
 - Several signers, the signing order, and several signers in one step. CC, default recipients, and replacing a signer who left.
 - A custom message, sending without email by copying links, resending, cancelling, status and history.

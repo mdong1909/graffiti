@@ -100,11 +100,15 @@ export const SigningPages = ({ draft }: SigningPagesProps) => {
   );
 };
 
+type PlacingFieldProps = SigningPagesProps & {
+  type: FieldType;
+};
+
 /**
  * Follows the pointer with the field about to be placed. Letting go over a page places it, so a drag
  * works; letting go on the button it came from keeps it, so a click and then a click on the page does too.
  */
-const PlacingField = ({ type, draft }: { type: FieldType; draft: SigningDraft }) => {
+const PlacingField = ({ type, draft }: PlacingFieldProps) => {
   const [point, setPoint] = useState<Point | null>(null);
   const isPickedUp = useRef(false);
 

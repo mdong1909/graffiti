@@ -30,10 +30,10 @@ test("[ROLES]: a council member's screens offer reading and nothing else", async
   await showFileDetails(page);
   await expect(page.getByText(VENDOR)).toBeVisible();
   // Someone else's signing link would let them sign in that person's place.
-  await expect(page.getByRole("button", { name: /copy/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /copy|resend/i })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Continue draft" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Modify recipients" })).toHaveCount(0);
 
   await openDropdownMenu(page, page.getByTestId("document-page-view-action-btn"));
-  await expect(page.getByRole("menuitem")).toHaveText(["Download", "Audit Logs"]);
+  await expect(page.getByRole("menuitem")).toHaveText(["Download"]);
 });

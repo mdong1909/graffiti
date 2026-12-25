@@ -5,6 +5,10 @@ import type {
   SendStatus,
   SigningStatus,
 } from "@graffiti/shared/records/enums.ts";
+import {
+  DocumentDistributionMethod,
+  DocumentSigningOrder,
+} from "@graffiti/shared/records/enums.ts";
 import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
 import { ZDocumentAuditLogSchema } from "@graffiti/shared/types/document-audit-logs.ts";
 import { ZRecipientAuthOptionsSchema } from "@graffiti/shared/types/document-auth.ts";
@@ -88,6 +92,11 @@ export const toDocumentAuditLog = (log: DocumentAuditLogData): TDocumentAuditLog
   return parsed.success ? parsed.data : null;
 };
 
+const ZDocumentMetaSchema = z.object({
+  signingOrder: z.enum(DocumentSigningOrder),
+  distributionMethod: z.enum(DocumentDistributionMethod),
+});
+
 /**
  * An envelope as the document page shows it.
  */
@@ -113,6 +122,7 @@ export type TDocumentPageEnvelope = {
   recipients: Array<TRecipientLite>;
   /** Who still has to act and whose account is switched off. */
   leftRecipientIds: Array<number>;
+  documentMeta: z.infer<typeof ZDocumentMetaSchema>;
   envelopeItems: Array<{
     id: string;
     envelopeId: string;
@@ -135,6 +145,7 @@ type DocumentPageEnvelopeData = {
   completedAt: string | null;
   deletedAt: string | null;
   leftRecipientIds: string;
+  documentMeta: string;
 };
 
 export const toDocumentPageEnvelope = (
@@ -164,6 +175,7 @@ export const toDocumentPageEnvelope = (
   leftRecipientIds: ZJsonTextSchema.pipe(z.array(z.number()))
     .catch([])
     .parse(envelope.leftRecipientIds),
+  documentMeta: ZJsonTextSchema.pipe(ZDocumentMetaSchema).parse(envelope.documentMeta),
   envelopeItems: [...envelopeItems],
 });
 

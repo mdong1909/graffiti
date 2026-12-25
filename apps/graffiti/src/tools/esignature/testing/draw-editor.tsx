@@ -2,15 +2,11 @@ import {
   DocumentDistributionMethod,
   DocumentSigningOrder,
   DocumentStatus,
-  ReadStatus,
-  RecipientRole,
-  SendStatus,
-  SigningStatus,
   TeamMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import type { TEditorEnvelope } from "@graffiti/shared/types/envelope-editor.ts";
-import type { TRecipientLite } from "@graffiti/shared/types/recipient.ts";
 import { renderInBrowser } from "@graffiti/ui/browser-testing";
+import type { ComponentProps } from "react";
 import { expect, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
@@ -22,6 +18,7 @@ import { EnvelopeEditorProvider } from "../editor/envelope-editor-provider";
 import type { EnvelopeEditorTransport } from "../editor/envelope-editor-provider";
 import { EnvelopeEditorRenderProviderWrapper } from "../editor/envelope-editor-renderer-provider-wrapper";
 import { PageWithoutServer, loadExamplePdf } from "./browser-page";
+import { makeRecipient } from "./make-recipient";
 import { waitForPage } from "./page-canvas";
 
 /** The whole editor, on an envelope kept in the test's memory. */
@@ -30,6 +27,8 @@ export const drawEditor = async (
   transportOverrides: (
     transport: EnvelopeEditorTransport,
   ) => Partial<EnvelopeEditorTransport> = () => ({}),
+  /** Answers what the editor asks of the server itself, such as sending the document. */
+  fate?: ComponentProps<typeof PageWithoutServer>["fate"],
 ) => {
   let saved = makeEnvelope(envelopeOverrides);
   let nextRecipientId = 100;
@@ -93,7 +92,7 @@ export const drawEditor = async (
   vi.stubGlobal("fetch", async () => new Response(pdf));
 
   renderInBrowser(
-    <PageWithoutServer>
+    <PageWithoutServer fate={fate}>
       <SessionProvider
         initialSession={SESSION}
         loadSession={async () => SESSION}
@@ -157,27 +156,6 @@ export const makeEnvelope = (overrides: Partial<TEditorEnvelope> = {}): TEditorE
   team: { id: TEAM.id },
   user: { id: SESSION.user.id, name: SESSION.user.name, email: SESSION.user.email },
   ...overrides,
-});
-
-export const makeRecipient = (
-  recipient: Pick<TRecipientLite, "id"> & Partial<TRecipientLite>,
-): TRecipientLite => ({
-  envelopeId: ENVELOPE_ID,
-  email: "",
-  name: "",
-  role: RecipientRole.SIGNER,
-  signingOrder: 1,
-  token: `token_${recipient.id}`,
-  readStatus: ReadStatus.NOT_OPENED,
-  signingStatus: SigningStatus.NOT_SIGNED,
-  sendStatus: SendStatus.NOT_SENT,
-  documentDeletedAt: null,
-  expiresAt: null,
-  expirationNotifiedAt: null,
-  signedAt: null,
-  authOptions: null,
-  rejectionReason: null,
-  ...recipient,
 });
 
 type EditorField = TEditorEnvelope["fields"][number];

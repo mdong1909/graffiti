@@ -1,0 +1,21 @@
+@layer app {
+  .window {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    min-height: 620px;
+  }
+
+  .switch {
+    align-self: center;
+    margin-top: 12px;
+  }
+
+  .notice {
+    margin-top: 8px;
+    text-align: left;
+    text-wrap: pretty;
+  }
+}

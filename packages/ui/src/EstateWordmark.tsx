@@ -1,7 +1,8 @@
 import { Title, UnstyledButton } from "@mantine/core";
 import { useRef, useState } from "react";
 
-import { EstatePlan, plantTree } from "./EstatePlan.tsx";
+import { EstateBackdrop } from "./EstateBackdrop.tsx";
+import { plantTree } from "./EstatePlan.tsx";
 import type { PlanTree } from "./EstatePlan.tsx";
 import { GraffitiLogo } from "./GraffitiLogo.tsx";
 import { prefersReducedMotion } from "./theme/reducedMotion.ts";
@@ -29,9 +30,7 @@ export function EstateWordmark() {
 
   return (
     <>
-      <div ref={background} className={classes.background} aria-hidden>
-        <EstatePlan planted={planted} />
-      </div>
+      <EstateBackdrop ref={background} planted={planted} className={classes.background} />
 
       <div className={classes.wordmark}>
         <div

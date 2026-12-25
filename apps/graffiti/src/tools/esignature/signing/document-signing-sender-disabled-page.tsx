@@ -1,9 +1,9 @@
+import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { Button } from "@mantine/core";
 import { ShieldSlashIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 
 import { useOptionalSession } from "~/client/auth/session";
-import { StatusPage } from "~/client/ui/status-page";
 
 /**
  * Intentionally shows no title or sender since the content itself may be the abuse.

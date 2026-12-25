@@ -2,6 +2,7 @@ import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { RequestSignaturesButton } from "@graffiti/ui/signing/FieldsPanel";
+import { ShareLinksDialog } from "@graffiti/ui/signing/ShareLinksDialog";
 import { SignerDot } from "@graffiti/ui/signing/SignerDot";
 import { Button, Group, SegmentedControl, Stack, Text, Textarea } from "@mantine/core";
 import { PaperPlaneTiltIcon } from "@phosphor-icons/react";
@@ -10,9 +11,14 @@ import { useState } from "react";
 import { countFields, getSignerColor, signerLabel } from "./signing-draft";
 import type { SigningDraft } from "./use-signing-draft";
 
+type RequestSignaturesProps = {
+  draft: SigningDraft;
+};
+
 /** Finishes the document, with a last look before it goes: who gets it, and what the email says. */
-export const RequestSignatures = ({ draft }: { draft: SigningDraft }) => {
+export const RequestSignatures = ({ draft }: RequestSignaturesProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [hasLinks, setHasLinks] = useState(false);
   const [delivery, setDelivery] = useState("email");
 
   const onClose = () => setIsOpen(false);
@@ -29,6 +35,13 @@ export const RequestSignatures = ({ draft }: { draft: SigningDraft }) => {
         onSubmit={(event) => {
           event.preventDefault();
           onClose();
+
+          if (delivery === "links") {
+            setHasLinks(true);
+
+            return;
+          }
+
           draft.send();
         }}
         footer={
@@ -77,6 +90,18 @@ export const RequestSignatures = ({ draft }: { draft: SigningDraft }) => {
           </Stack>
         </FormSection>
       </Dialog>
+      <ShareLinksDialog
+        opened={hasLinks}
+        onClose={draft.send}
+        signers={draft.signers
+          .filter(({ role }) => role === RecipientRole.SIGNER)
+          .map((signer) => ({
+            id: signer.id,
+            label: signerLabel(signer, draft.signers),
+            color: getSignerColor(signer),
+            link: `https://graffiti.example/sign/${signer.id}`,
+          }))}
+      />
     </>
   );
 };

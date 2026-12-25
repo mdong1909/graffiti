@@ -1,3 +1,4 @@
+import { EstateBackdrop } from "@graffiti/ui/EstateBackdrop";
 import { EstateWordmark } from "@graffiti/ui/EstateWordmark";
 import { GraffitiLogo } from "@graffiti/ui/GraffitiLogo";
 import { GraffitiMark } from "@graffiti/ui/GraffitiMark";
@@ -14,7 +15,7 @@ export function BrandSection() {
       <SectionHeader
         title="Brand"
         description="Graffiti’s own mark and logo, and the wordmark on its home page."
-        entries={["GraffitiMark", "GraffitiLogo", "EstateWordmark"]}
+        entries={["GraffitiMark", "GraffitiLogo", "EstateWordmark", "EstateBackdrop"]}
       />
 
       <Entry
@@ -65,6 +66,19 @@ export function BrandSection() {
         <Variant label="Press the icon">
           <div className={classes.page}>
             <EstateWordmark />
+          </div>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="EstateBackdrop"
+        from="@graffiti/ui/EstateBackdrop"
+        purpose="The faint plan of the estate on its own, behind a page such as the one a signer ends on. The page around it has to be positioned and isolated, and the plan covers all of it."
+        props={[]}
+      >
+        <Variant label="Behind a page">
+          <div className={classes.page}>
+            <EstateBackdrop />
           </div>
         </Variant>
       </Entry>

@@ -4,13 +4,16 @@ import { expect } from "@playwright/test";
 import { EDITOR_PATH } from "./file-paths";
 import { waitForHydration } from "./hydration";
 
-/** Opens a contract from home, on its file. The menu there has what can be done with it. */
+/** Opens a contract from home, on its file. */
 export const openDocument = async (page: Page, title: string) => {
   await waitForHydration(page, "main h1");
   await page.locator("main [data-opens-file]").filter({ hasText: title }).first().click();
-  await expect(page.getByTestId("document-page-view-action-btn")).toBeVisible();
 
-  return page.getByTestId("document-page-view-action-btn");
+  const panel = page.getByRole("dialog", { name: title });
+
+  await expect(panel).toBeVisible();
+
+  return panel;
 };
 
 /** Uploads a PDF on the files page and asks for signatures on it, which opens the editor. */

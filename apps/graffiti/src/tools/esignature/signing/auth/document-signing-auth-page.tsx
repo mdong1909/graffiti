@@ -1,11 +1,10 @@
 import { formatPath } from "@graffiti/shared/constants/app.ts";
+import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { Button, Stack } from "@mantine/core";
 import { LockSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { auth } from "void/client";
-
-import { StatusPage } from "~/client/ui/status-page";
 
 export type DocumentSigningAuthPageViewProps = {
   reason: "SIGN_IN" | "WRONG_ACCOUNT";

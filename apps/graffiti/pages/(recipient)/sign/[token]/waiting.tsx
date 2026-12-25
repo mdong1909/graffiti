@@ -1,8 +1,8 @@
+import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { Button } from "@mantine/core";
 import { HourglassMediumIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 
-import { StatusPage } from "~/client/ui/status-page";
 import { toHref } from "~/client/url/href";
 import { DocumentSigningAuthPageView } from "~/tools/esignature/signing/auth/document-signing-auth-page";
 

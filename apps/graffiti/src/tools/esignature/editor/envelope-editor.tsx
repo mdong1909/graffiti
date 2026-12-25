@@ -3,8 +3,8 @@ import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { Badge } from "@graffiti/ui/Badge";
 import { Notice } from "@graffiti/ui/Notice";
 import { DocumentFrame } from "@graffiti/ui/signing/DocumentFrame";
-import { ActionIcon, Button, Tooltip } from "@mantine/core";
-import { LockSimpleIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import { Button } from "@mantine/core";
+import { LockSimpleIcon } from "@phosphor-icons/react";
 import { useRef } from "react";
 import type { ComponentProps } from "react";
 
@@ -16,7 +16,6 @@ import { EnvelopeEditorFieldsPageRenderer } from "./envelope-editor-fields-page-
 import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 import { EnvelopeEditorTitle } from "./envelope-editor-title";
 import { EnvelopeFieldsPanel } from "./envelope-fields-panel";
-import { EnvelopeItemEditDialog } from "./envelope-item-edit-dialog";
 
 import classes from "./envelope-editor.module.css";
 
@@ -25,7 +24,6 @@ export const EnvelopeEditor = ({ fileId }: { fileId: string }) => {
 
   const scrollerRef = useRef<HTMLDivElement>(null);
 
-  const [envelopeItem] = envelope.envelopeItems;
   const status = STATUSES[envelope.status];
 
   return (
@@ -44,16 +42,6 @@ export const EnvelopeEditor = ({ fileId }: { fileId: string }) => {
             </>
           ) : (
             <Badge tone={status.tone}>{status.label}</Badge>
-          )
-        }
-        actions={
-          isEditable && (
-            <EnvelopeItemEditDialog
-              envelopeItem={envelopeItem}
-              trigger={
-                <EditPdfButton data-testid={`envelope-item-edit-button-${envelopeItem.id}`} />
-              }
-            />
           )
         }
       >
@@ -87,14 +75,6 @@ export const EnvelopeEditor = ({ fileId }: { fileId: string }) => {
     </div>
   );
 };
-
-const EditPdfButton = (props: ComponentProps<"button">) => (
-  <Tooltip label="Edit PDF">
-    <ActionIcon variant="subtle" color="gray" aria-label="Edit PDF" {...props}>
-      <PencilSimpleIcon size={18} />
-    </ActionIcon>
-  </Tooltip>
-);
 
 const STATUSES: Record<
   DocumentStatus,

@@ -1,10 +1,9 @@
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { Badge } from "@graffiti/ui/Badge";
 import { DocumentFrame } from "@graffiti/ui/signing/DocumentFrame";
+import { DocumentName } from "@graffiti/ui/signing/DocumentName";
 import { FieldButtons, FieldsPanel } from "@graffiti/ui/signing/FieldsPanel";
 import { SignerMenu } from "@graffiti/ui/signing/SignerMenu";
-import { ActionIcon, Text, Tooltip } from "@mantine/core";
-import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import type { SketchInfo } from "../sketch";
@@ -24,7 +23,7 @@ import type { SigningDraft } from "./parts/use-signing-draft";
 export const sketch: SketchInfo = {
   title: "In the app",
   summary:
-    "One page: the PDF, with a panel beside it, or under it on a phone. Pick who the fields are for, then drag them onto the page, or click one and then the page. Manage signers is the last choice in that menu, and there people can be dragged into another order, or together into a group that signs in any order. Request signatures says what's still missing. Edit PDF does nothing in this copy.",
+    "One page: the PDF, with a panel beside it, or under it on a phone. Pick who the fields are for, then drag them onto the page, or click one and then the page. Manage signers is the last choice in that menu, and there people can be dragged into another order, or together into a group that signs in any order. Request signatures says what's still missing. Creating links shows each signer's, to copy before leaving. The name is renamed in place, by the pencil after it.",
   tradeOff:
     "Only one signer shows at a time, so you open the menu to see who else there is, and adding someone takes a dialog.",
   hasOwnShell: true,
@@ -34,27 +33,15 @@ export const sketch: SketchInfo = {
 
 export const Sketch = () => {
   const draft = useSigningDraft();
+  const [name, setName] = useState(DOCUMENT.title);
 
   return (
     <DocumentFrame
       backHref="/tools/files"
       backLabel="Back to file"
-      title={
-        <Text fw={600} size="sm" truncate component="h1">
-          {DOCUMENT.title}
-        </Text>
-      }
+      title={<DocumentName name={name} isEditable={!draft.isSent} onRename={setName} />}
       status={
         <Badge tone={draft.isSent ? "info" : "warning"}>{draft.isSent ? "Pending" : "Draft"}</Badge>
-      }
-      actions={
-        !draft.isSent && (
-          <Tooltip label="Edit PDF">
-            <ActionIcon variant="subtle" color="gray" aria-label="Edit PDF">
-              <PencilSimpleIcon size={18} />
-            </ActionIcon>
-          </Tooltip>
-        )
       }
     >
       <SigningPages draft={draft} />

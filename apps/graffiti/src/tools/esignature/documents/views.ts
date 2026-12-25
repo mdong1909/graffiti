@@ -65,6 +65,8 @@ export const DocumentPageEnvelopeView = view<Envelope>()({
   deletedAt: true,
   recipients: RecipientListView,
   leftRecipientIds: true,
+  /** How it was sent, and in what order they sign. */
+  documentMeta: true,
   envelopeItems: EnvelopeItemListView,
 });
 
@@ -124,7 +126,6 @@ export type TDocumentAuditLogsRequestFilters = {
   page?: number;
   perPage?: number;
   cursor?: string;
-  filterForRecentActivity?: boolean;
   orderByColumn?: "createdAt" | "type";
   orderByDirection?: "asc" | "desc";
 };

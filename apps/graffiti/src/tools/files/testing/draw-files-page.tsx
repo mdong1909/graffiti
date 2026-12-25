@@ -1,4 +1,5 @@
 import {
+  DocumentDistributionMethod,
   DocumentStatus,
   ReadStatus,
   RecipientRole,
@@ -6,6 +7,7 @@ import {
   SigningStatus,
   TeamMemberRole,
 } from "@graffiti/shared/records/enums.ts";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
 import { Box } from "@mantine/core";
 import { Suspense } from "react";
@@ -31,6 +33,8 @@ type SignatureRequest = {
   id: string;
   fileId: string;
   status: DocumentStatus;
+  /** The agent shares the links, so nobody is emailed. */
+  isByLinks?: boolean;
   recipient?: Partial<RecipientData>;
 };
 
@@ -54,6 +58,7 @@ export const drawFilesPage = async ({
 }: FilesPageOptions) => {
   let savedFiles = files.map(makeFile);
   let savedRequests = [...requests];
+  const resentIn = new Set<string>();
 
   const readFiles = () =>
     savedFiles.map((file): FileRow => {
@@ -87,7 +92,12 @@ export const drawFilesPage = async ({
       categories: listOf([...categories]),
     }),
     envelope: ({ id }) => readRequest(id),
-    documentAuditLogs: ({ envelopeId }) => makeAuditLogsPage(String(envelopeId)),
+    documentAuditLogs: ({ envelopeId }) => makeAuditLogsPage(String(envelopeId), resentIn),
+    "envelope.redistribute": ({ envelopeId }) => {
+      resentIn.add(String(envelopeId));
+
+      return readRequest(envelopeId);
+    },
     "file.end": ({ id }) =>
       changeFile(id, { status: "ended", endedOn: TODAY, endedBy: SESSION.user.name }),
     "file.trash": ({ id }) =>
@@ -212,7 +222,7 @@ const makeFile = (file: NamedFile): FileRow => ({
   ...file,
 });
 
-const makeEnvelopeRecord = ({ id, fileId, status, recipient }: SignatureRequest) => ({
+const makeEnvelopeRecord = ({ id, fileId, status, isByLinks, recipient }: SignatureRequest) => ({
   id: `${TEAM.id}:${id}`,
   envelopeId: id,
   fileId,
@@ -228,7 +238,12 @@ const makeEnvelopeRecord = ({ id, fileId, status, recipient }: SignatureRequest)
   deletedAt: null,
   leftRecipientIds: "[]",
   authOptions: "null",
-  documentMeta: JSON.stringify(makeEnvelope({ recipients: [], fields: [] }).documentMeta),
+  documentMeta: JSON.stringify({
+    ...makeEnvelope({ recipients: [], fields: [] }).documentMeta,
+    distributionMethod: isByLinks
+      ? DocumentDistributionMethod.NONE
+      : DocumentDistributionMethod.EMAIL,
+  }),
   fields: listOf([]),
   fieldSignatures: listOf([]),
   recipients: listOf([makeRecipient(id, recipient)]),
@@ -262,12 +277,36 @@ const makeRecipient = (envelopeId: string, recipient?: Partial<RecipientData>): 
   ...recipient,
 });
 
-const makeAuditLogsPage = (envelopeId: string) => ({
-  id: envelopeId,
-  count: 0,
+/** Only resends are kept. */
+const makeAuditLogsPage = (envelopeId: string, resentIn: ReadonlySet<string>) => ({
+  id: `${envelopeId}:${resentIn.size}`,
+  count: resentIn.has(envelopeId) ? 1 : 0,
   currentPage: 1,
   perPage: 10,
   totalPages: 1,
   nextCursor: null,
-  logs: listOf([]),
+  logs: listOf(resentIn.has(envelopeId) ? [makeResendLog(envelopeId)] : []),
 });
+
+const makeResendLog = (envelopeId: string) => ({
+  id: `log_${envelopeId}`,
+  envelopeId,
+  type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_SENT,
+  data: JSON.stringify({
+    emailType: "SIGNING_REQUEST",
+    recipientEmail: "ann@example.com",
+    recipientName: "Ann",
+    recipientRole: RecipientRole.SIGNER,
+    recipientId: 1,
+    isResending: true,
+  }),
+  name: SESSION.user.name,
+  email: SESSION.user.email,
+  userId: SESSION.user.id,
+  userAgent: CHROME,
+  ipAddress: "192.0.2.1",
+  createdAt: LONG_AGO,
+});
+
+const CHROME =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";

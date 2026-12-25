@@ -104,30 +104,54 @@ describe("a file's request for signatures", () => {
   };
 
   it.each([
-    { status: DocumentStatus.DRAFT, actions: ["Download", "Audit Logs", "Duplicate"] },
-    {
-      status: DocumentStatus.PENDING,
-      actions: [
-        "Resend",
-        "Signing Links",
-        "View setup",
-        "Download",
-        "Audit Logs",
-        "Duplicate",
-        "Cancel",
-      ],
-    },
-    { status: DocumentStatus.COMPLETED, actions: ["Download", "Audit Logs", "Duplicate"] },
-    { status: DocumentStatus.REJECTED, actions: ["Audit Logs", "Duplicate"] },
-    { status: DocumentStatus.CANCELLED, actions: ["Audit Logs", "Duplicate"] },
-  ])("offers what a $status one allows", async ({ status, actions }) => {
-    await drawFilesPage({ files: [LIFT], requests: [{ ...pending, status }] });
+    { role: TeamMemberRole.AGENT, actions: ["Download", "Cancel"] },
+    { role: TeamMemberRole.COUNCIL, actions: ["Download"] },
+  ])("has a menu while it's out, for a $role", async ({ role, actions }) => {
+    await drawFilesPage({ files: [LIFT], requests: [pending], role });
 
     const panel = await openPanel(LIFT.name);
 
     await panel.getByRole("button", { name: "More actions" }).click();
-    await expect.element(page.getByRole("menuitem", { name: "Audit Logs" })).toBeVisible();
+    await expect.element(page.getByRole("menuitem", { name: "Download" })).toBeVisible();
     expect(readMenu()).toEqual(actions);
+  });
+
+  it.each([
+    DocumentStatus.DRAFT,
+    DocumentStatus.COMPLETED,
+    DocumentStatus.REJECTED,
+    DocumentStatus.CANCELLED,
+  ])("has no menu when it's %s, where every action is a button", async (status) => {
+    await drawFilesPage({ files: [LIFT], requests: [{ ...pending, status }] });
+
+    const panel = await openDetails(LIFT.name);
+
+    await expect.element(panel.getByText("ann@example.com")).toBeVisible();
+    expect(panel.getByRole("button", { name: "More actions" }).query()).toBeNull();
+  });
+
+  it("is emailed again from its signer's row, which the audit logs then say", async () => {
+    await drawFilesPage({ files: [LIFT], requests: [pending] });
+
+    const panel = await openDetails(LIFT.name);
+    const logs = panel.getByRole("region", { name: "Audit Logs" });
+
+    await expect.element(logs.getByText("Nothing has happened yet")).toBeVisible();
+    expect(panel.getByRole("button", { name: "Copy link" }).query()).toBeNull();
+
+    await panel.getByRole("button", { name: "Resend" }).click();
+    await expect.element(panel.getByRole("button", { name: "Sent" })).toBeDisabled();
+    await expect.element(logs.getByText("You resent an email to ann@example.com")).toBeVisible();
+    await expect.element(logs.getByText("Me · me@example.com · Chrome · 192.0.2.1")).toBeVisible();
+  });
+
+  it("offers its signer's link instead when it was shared by links", async () => {
+    await drawFilesPage({ files: [LIFT], requests: [{ ...pending, isByLinks: true }] });
+
+    const panel = await openDetails(LIFT.name);
+
+    await expect.element(panel.getByRole("button", { name: "Copy link" })).toBeVisible();
+    expect(panel.getByRole("button", { name: "Resend" }).query()).toBeNull();
   });
 
   it("downloads the PDF as it was sent, or with what's signed so far", async () => {
@@ -181,9 +205,8 @@ describe("a file's request for signatures", () => {
     await expect.element(tileOf(LIFT.name)).toMatchTextContent(/Cancelled/);
 
     await tileOf(LIFT.name).click();
-    await menu.click();
-    await expect.element(page.getByRole("menuitem", { name: "Audit Logs" })).toBeVisible();
-    expect(readMenu()).toEqual(["Audit Logs", "Duplicate"]);
+    await expect.element(panel.getByRole("button", { name: "Request signatures" })).toBeVisible();
+    await expect.element(menu).not.toBeInTheDocument();
   });
 
   it("says why a signer refused, without closing the panel", async () => {
@@ -217,7 +240,7 @@ describe("a file's request for signatures", () => {
 
     await earlier.getByRole("button", { name: "Audit logs of this request" }).click();
     await expect
-      .element(page.getByRole("dialog", { name: "Audit logs" }))
+      .element(page.getByRole("dialog", { name: "Audit Logs" }))
       .toMatchTextContent(/envelope_1/);
   });
 });

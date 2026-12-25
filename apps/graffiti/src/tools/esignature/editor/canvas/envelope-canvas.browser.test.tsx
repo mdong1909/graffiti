@@ -4,7 +4,8 @@ import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { makeGate } from "../../testing/browser-page";
-import { drawEditor, makeRecipient } from "../../testing/draw-editor";
+import { drawEditor } from "../../testing/draw-editor";
+import { makeRecipient } from "../../testing/make-recipient";
 import { chooseSigner, closeManageSigners, openManageSigners } from "../../testing/manage-signers";
 import {
   clickAt,

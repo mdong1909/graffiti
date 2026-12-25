@@ -1,9 +1,8 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { Button } from "@mantine/core";
 import { SignatureIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
-
-import { StatusPage } from "~/client/ui/status-page";
 
 import { signEnvelopeWithCsc } from "../sign-routes";
 

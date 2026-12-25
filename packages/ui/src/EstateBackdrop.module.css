@@ -1,0 +1,10 @@
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  color: light-dark(rgb(18 131 75 / 0.2), rgb(110 200 145 / 0.15));
+  pointer-events: none;
+}
