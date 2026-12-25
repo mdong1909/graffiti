@@ -9,9 +9,11 @@ import {
   CaretRightIcon,
 } from "@phosphor-icons/react";
 import { useState } from "react";
+import type { ReactNode } from "react";
 
 import { FileDetails, hasUncheckedDates } from "./file-details";
 import { getMissing } from "./get-missing";
+import { hasDialogOver } from "./has-dialog-over";
 import { PdfReader } from "./pdf-reader";
 import type { FileRow } from "./views";
 
@@ -21,6 +23,10 @@ type FilePanelProps = {
   file: FileRow;
   /** One of its dialogs is open, so a click or Esc there isn't meant for the panel. */
   isBehindDialog: boolean;
+  /** Beside the tabs: what to do about its signatures. */
+  actions?: ReactNode;
+  /** Under its details: who signs it. */
+  signing?: ReactNode;
   onEdit: () => void;
   onEnd: () => void;
   onDelete: () => void;
@@ -34,6 +40,8 @@ type FilePanelProps = {
 export const FilePanel = ({
   file,
   isBehindDialog,
+  actions,
+  signing,
   onEdit,
   onEnd,
   onDelete,
@@ -49,8 +57,8 @@ export const FilePanel = ({
 
   const panel = useClickOutside<HTMLDivElement>(
     ({ target }) => {
-      // A row opens itself in the panel, or closes it if it's the one open.
-      if (target instanceof Element && target.closest("tbody tr")) {
+      // A row opens itself in the panel, or closes it if it's the one open. Menus and popovers are drawn outside the panel.
+      if (hasDialogOver() || (target instanceof Element && target.closest(STAYS_OPEN_FOR))) {
         return;
       }
 
@@ -64,7 +72,12 @@ export const FilePanel = ({
   return (
     <Drawer.Root
       opened
-      onClose={onClose}
+      onClose={() => {
+        // Esc reaches the panel as well as the dialog it was meant for.
+        if (!hasDialogOver()) {
+          onClose();
+        }
+      }}
       closeOnEscape={!isBehindDialog}
       position="right"
       size={fillsWindow ? "100%" : "55vw"}
@@ -109,31 +122,36 @@ export const FilePanel = ({
           </Group>
         </Drawer.Header>
         <Drawer.Body className={classes.body}>
-          <SegmentedControl<"pdf" | "details">
-            size="xs"
-            mx="md"
-            mb="sm"
-            aria-label="What to show"
-            data={[
-              { value: "pdf", label: "PDF" },
-              {
-                value: "details",
-                label: (
-                  <Group gap={6} wrap="nowrap" justify="center">
-                    Details
-                    <CountBadge count={isUnchecked ? 1 : 0} tone="warning" />
-                  </Group>
-                ),
-              },
-            ]}
-            value={tab}
-            onChange={setTab}
-          />
+          <Group mx="md" mb="sm" gap="xs" justify="space-between">
+            <SegmentedControl<"pdf" | "details">
+              size="xs"
+              flex={actions ? undefined : 1}
+              aria-label="What to show"
+              data={[
+                { value: "pdf", label: "PDF" },
+                {
+                  value: "details",
+                  label: (
+                    <Group gap={6} wrap="nowrap" justify="center">
+                      Details
+                      <CountBadge count={isUnchecked ? 1 : 0} tone="warning" />
+                    </Group>
+                  ),
+                },
+              ]}
+              value={tab}
+              onChange={setTab}
+            />
+            {actions && <Group gap="xs">{actions}</Group>}
+          </Group>
           {tab === "pdf" ? (
             <PdfReader key={file.pdfId} pdfId={file.pdfId} />
           ) : (
             <div className={classes.details}>
-              <FileDetails file={file} onEdit={onEdit} onEnd={onEnd} onDelete={onDelete} />
+              <Stack gap="xl">
+                <FileDetails file={file} onEdit={onEdit} onEnd={onEnd} onDelete={onDelete} />
+                {signing}
+              </Stack>
             </div>
           )}
         </Drawer.Body>
@@ -142,10 +160,12 @@ export const FilePanel = ({
   );
 };
 
+const STAYS_OPEN_FOR = "tbody tr, [role='menu'], .mantine-Popover-dropdown";
+
 const Stepper = ({ onPrevious, onNext }: Pick<FilePanelProps, "onPrevious" | "onNext">) => {
   useHotkeys([
-    ["ArrowLeft", () => onPrevious?.()],
-    ["ArrowRight", () => onNext?.()],
+    ["ArrowLeft", () => !hasDialogOver() && onPrevious?.()],
+    ["ArrowRight", () => !hasDialogOver() && onNext?.()],
   ]);
 
   return (

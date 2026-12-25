@@ -47,10 +47,10 @@ export const ReadingPanel = ({
 
   const panel = useClickOutside<HTMLDivElement>(
     ({ target }) => {
-      // A row or tile opens itself in the panel, and the panel's own menu is drawn outside it.
+      // A row or tile opens itself in the panel, and the panel's own menus and popovers are drawn outside it.
       if (
         target instanceof Element &&
-        target.closest("tbody tr, [data-opens-file], [role='menu']")
+        target.closest("tbody tr, [data-opens-file], [role='menu'], .mantine-Popover-dropdown")
       ) {
         return;
       }

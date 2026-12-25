@@ -3,7 +3,6 @@ import { FactGrid } from "@graffiti/ui/FactGrid";
 import { Notice } from "@graffiti/ui/Notice";
 import { NoValue } from "@graffiti/ui/tables/NoValue";
 import { Button, Group, Stack, Text } from "@mantine/core";
-import type { ReactNode } from "react";
 
 import { getFileStatus } from "./estate-files";
 import type { EstateFile } from "./estate-files";
@@ -12,10 +11,6 @@ import { canDeleteFile } from "./trash";
 
 type FileDetailsProps = {
   file: EstateFile;
-  /** What to do about its signatures, above everything else to do with it. */
-  action?: ReactNode;
-  /** The way to its signing history, below. */
-  history?: ReactNode;
   onEdit: () => void;
   onEnd: () => void;
   onDelete: () => void;
@@ -23,15 +18,7 @@ type FileDetailsProps = {
 };
 
 /** What's known about one file. Anything can be left empty until it's a contract. */
-export const FileDetails = ({
-  file,
-  action,
-  history,
-  onEdit,
-  onEnd,
-  onDelete,
-  onConfirm,
-}: FileDetailsProps) => {
+export const FileDetails = ({ file, onEdit, onEnd, onDelete, onConfirm }: FileDetailsProps) => {
   const missing = getMissing(file);
 
   return (
@@ -39,7 +26,6 @@ export const FileDetails = ({
       {file.description !== "" && <Text size="sm">{file.description}</Text>}
       <FactGrid groups={getFacts(file)} />
       <Stack gap="sm">
-        {action}
         {missing.length > 0 && (
           <Notice tone="warning">Still missing: {WORDS.format(missing)}</Notice>
         )}
@@ -70,7 +56,6 @@ export const FileDetails = ({
             </Button>
           )}
         </Group>
-        {history}
       </Stack>
     </Stack>
   );

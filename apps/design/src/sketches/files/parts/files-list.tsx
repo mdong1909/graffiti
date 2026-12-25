@@ -1,14 +1,13 @@
 import { usePhone } from "@graffiti/client/phone.ts";
 import type { TableSort } from "@graffiti/shared/table/rows.ts";
 import { sortRows } from "@graffiti/shared/table/rows.ts";
-import { AppLink } from "@graffiti/ui/AppLink";
 import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { DataTable } from "@graffiti/ui/tables/DataTable";
+import type { TableColumn } from "@graffiti/ui/tables/DataTable";
 import { TablePages } from "@graffiti/ui/tables/TablePages";
 import { useTablePages } from "@graffiti/ui/tables/useTablePages";
 import {
-  Anchor,
   Box,
   Button,
   CloseButton,
@@ -21,6 +20,7 @@ import {
 import { FlagCheckeredIcon, MagnifyingGlassIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
+import { AppSigning, AppSigningActions } from "./app-signing";
 import { EditContractDialog } from "./edit-contract-dialog";
 import { ESTATE_FILES, makeUpload, matchesFile } from "./estate-files";
 import type { EstateFile } from "./estate-files";
@@ -41,7 +41,7 @@ export const FilesList = ({ startsAt }: FilesListProps) => {
   const isPhone = usePhone() === true;
   const pdfText = usePdfText(SAMPLES);
 
-  const [all, setAll] = useState(FILES);
+  const [all, setAll] = useState(ESTATE_FILES);
   const files = all.filter(({ deletedOn }) => deletedOn === "");
   const trashed = all.filter(({ deletedOn }) => deletedOn !== "");
 
@@ -53,7 +53,7 @@ export const FilesList = ({ startsAt }: FilesListProps) => {
 
   const found = sortRows(
     files.filter((file) => matchesFile(file, pdfText.get(file.sample) ?? "", words)),
-    getFileSortBy(sort.key),
+    getSortBy(sort.key),
     sort.isDescending,
   );
   const pages = useTablePages(found.length);
@@ -113,7 +113,7 @@ export const FilesList = ({ startsAt }: FilesListProps) => {
 
         <DataTable
           label="Files"
-          columns={isPhone ? PHONE_FILE_COLUMNS : FILE_COLUMNS}
+          columns={isPhone ? PHONE_COLUMNS : COLUMNS}
           rows={found.slice((pages.page - 1) * pages.perPage, pages.page * pages.perPage)}
           getName={({ name }) => name}
           sort={sort}
@@ -135,28 +135,18 @@ export const FilesList = ({ startsAt }: FilesListProps) => {
         <ReadingPanel
           file={open}
           isBehindDialog={dialog !== null}
+          actions={<AppSigningActions file={open} />}
           details={
-            <FileDetails
-              file={open}
-              action={
-                open.signing === null && (
-                  <Button component={AppLink} href="/tools/esignature">
-                    Request signatures
-                  </Button>
-                )
-              }
-              history={
-                open.signing && (
-                  <Anchor component={AppLink} href="/tools/esignature" size="sm">
-                    Signing history
-                  </Anchor>
-                )
-              }
-              onEdit={() => setDialog("edit")}
-              onEnd={() => setDialog("end")}
-              onDelete={() => setDialog("delete")}
-              onConfirm={() => onChange(open.id, { confirmedBy: "You" })}
-            />
+            <Stack gap="xl">
+              <FileDetails
+                file={open}
+                onEdit={() => setDialog("edit")}
+                onEnd={() => setDialog("end")}
+                onDelete={() => setDialog("delete")}
+                onConfirm={() => onChange(open.id, { confirmedBy: "You" })}
+              />
+              {open.signing && <AppSigning file={open} />}
+            </Stack>
           }
           onPrevious={previous && (() => setOpenId(previous.id))}
           onNext={next && (() => setOpenId(next.id))}
@@ -211,6 +201,24 @@ export const FilesList = ({ startsAt }: FilesListProps) => {
   );
 };
 
-// The app shows nothing yet about a request that is still out.
-const FILES = ESTATE_FILES.filter(({ signing }) => signing === null || signing.status === "signed");
+// The app's table says nothing yet about a request that's still out.
+const isUnsignedRequest = ({ signing }: EstateFile) =>
+  signing !== null && signing.status !== "signed";
+
+const hideRequestStatus = (columns: ReadonlyArray<TableColumn<EstateFile>>) =>
+  columns.map((column) =>
+    column.key === "status"
+      ? {
+          ...column,
+          render: (file: EstateFile) => (isUnsignedRequest(file) ? null : column.render(file)),
+        }
+      : column,
+  );
+
+const COLUMNS = hideRequestStatus(FILE_COLUMNS);
+const PHONE_COLUMNS = hideRequestStatus(PHONE_FILE_COLUMNS);
+
+const getSortBy = (key: string) => (file: EstateFile) =>
+  key === "status" && isUnsignedRequest(file) ? "" : getFileSortBy(key)(file);
+
 const SAMPLES = FILED_CONTRACTS.map(({ id }) => ({ id, files: ["PDF"] }));

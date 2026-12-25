@@ -13,6 +13,12 @@ import { useState } from "react";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { useSearchParams } from "../../client/url/use-search-params";
+import {
+  FileSigning,
+  FileSigningActions,
+  FileSigningProvider,
+} from "../esignature/documents/file-signing";
+import { RequestSignaturesButton } from "../esignature/documents/request-signatures-button";
 import { DeleteFileDialog } from "./delete-file-dialog";
 import { EditFileDialog } from "./edit-file-dialog";
 import { EndContractDialog } from "./end-contract-dialog";
@@ -29,17 +35,18 @@ type FilesListProps = {
   files: ReadonlyArray<FileRow>;
   /** The areas of work a file can be given. */
   areas: ReadonlyArray<string>;
-  /** Files were uploaded, so the list is out of date. */
-  onUploaded: () => void;
+  /** Files were uploaded or a request changed, so the list is out of date. */
+  onChanged: () => Promise<void>;
 };
 
 /** Every file of the estate, to upload, search and sort. A row opens its PDF beside the table. */
-export const FilesList = ({ files: all, areas, onUploaded }: FilesListProps) => {
+export const FilesList = ({ files: all, areas, onChanged }: FilesListProps) => {
   const isPhone = usePhone() === true;
 
   const team = useCurrentTeam();
+  const canSend = hasPermission(team.currentTeamRole, "esignature.send");
   const canUpload = hasPermission(team.currentTeamRole, "files.upload");
-  const uploads = useEstateFileUploads(onUploaded);
+  const uploads = useEstateFileUploads(() => void onChanged());
 
   const files = all.filter(({ deletedOn }) => deletedOn === null);
   const trashed = all.filter(({ deletedOn }) => deletedOn !== null);
@@ -136,16 +143,27 @@ export const FilesList = ({ files: all, areas, onUploaded }: FilesListProps) => 
       )}
 
       {open && (
-        <FilePanel
-          file={open}
-          isBehindDialog={dialog !== null}
-          onEdit={() => setDialog("edit")}
-          onEnd={() => setDialog("end")}
-          onDelete={() => setDialog("delete")}
-          onPrevious={previous && (() => setOpenId(previous.id))}
-          onNext={next && (() => setOpenId(next.id))}
-          onClose={() => setOpenId(null)}
-        />
+        <FileSigningProvider envelopeId={open.envelopeId} onChanged={onChanged}>
+          <FilePanel
+            file={open}
+            isBehindDialog={dialog !== null}
+            actions={
+              <>
+                {canSend && canRequestSignatures(open) && (
+                  <RequestSignaturesButton fileId={open.id} />
+                )}
+                {open.envelopeId && <FileSigningActions envelopeId={open.envelopeId} />}
+              </>
+            }
+            signing={open.envelopeId && <FileSigning envelopeId={open.envelopeId} />}
+            onEdit={() => setDialog("edit")}
+            onEnd={() => setDialog("end")}
+            onDelete={() => setDialog("delete")}
+            onPrevious={previous && (() => setOpenId(previous.id))}
+            onNext={next && (() => setOpenId(next.id))}
+            onClose={() => setOpenId(null)}
+          />
+        </FileSigningProvider>
       )}
 
       {open && dialog === "edit" && (
@@ -169,6 +187,11 @@ export const FilesList = ({ files: all, areas, onUploaded }: FilesListProps) => 
     </Box>
   );
 };
+
+/** It isn't signed, and its last request, if there was one, was refused or cancelled. */
+const canRequestSignatures = ({ signedOn, envelopeStatus }: FileRow) =>
+  signedOn === null &&
+  (envelopeStatus === null || envelopeStatus === "REJECTED" || envelopeStatus === "CANCELLED");
 
 /** The file that's open: the one the address names, until another is opened or it's closed. */
 const useLinkedFileId = () => {

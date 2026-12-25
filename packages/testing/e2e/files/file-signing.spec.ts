@@ -1,0 +1,122 @@
+import { db } from "@db/client";
+import { envelopes, recipients } from "@db/schema/index";
+import { seedPendingDocument } from "@db/seed/documents";
+import { seedTeamMember } from "@db/seed/teams";
+import { seedUser } from "@db/seed/users";
+import { DocumentStatus, SigningStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { eq } from "drizzle-orm";
+
+import { apiSignin } from "../fixtures/authentication";
+import { waitForHydration } from "../fixtures/hydration";
+import { expect, test } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
+
+test.describe.configure({ mode: "parallel" });
+
+const seedRequest = async () => {
+  const { user: owner, team } = await seedUser();
+  const { user: signer } = await seedUser();
+
+  const envelope = await seedPendingDocument(owner, team.id, [signer], {
+    createDocumentOptions: { title: "Roof repairs" },
+  });
+
+  return { owner, signer, team, envelope };
+};
+
+const openPanel = async (page: Page, email: string) => {
+  await apiSignin({ page, email, redirectPath: "/files" });
+  await waitForHydration(page, "tbody tr");
+  await page.getByRole("row").filter({ hasText: "Roof repairs" }).click();
+
+  const panel = page.getByRole("dialog", { name: "Roof repairs" });
+
+  await panel.locator("label").filter({ hasText: "Details" }).click();
+
+  return panel;
+};
+
+test("[FILES]: a request is cancelled from its file's panel, which Esc leaves open behind the dialog", async ({
+  page,
+}) => {
+  const { owner, signer } = await seedRequest();
+  const panel = await openPanel(page, owner.email);
+  const confirmation = page.getByRole("dialog", { name: "Are you sure?" });
+  const openCancel = async () => {
+    await panel.getByLabel("More actions").click();
+    await page.getByRole("menuitem", { name: "Cancel" }).click();
+    await expect(confirmation).toBeVisible();
+  };
+
+  await expect(panel.getByText(signer.email)).toBeVisible();
+
+  await openCancel();
+  await page.keyboard.press("Escape");
+  await expect(confirmation).toHaveCount(0);
+  await expect(panel).toBeVisible();
+
+  await openCancel();
+  await confirmation.getByRole("button", { name: "Cancel document" }).click();
+  await expect(confirmation).toHaveCount(0);
+
+  // The file can be asked about again, and the panel knows without a reload.
+  await expect(panel.getByRole("button", { name: "Request signatures" })).toBeVisible();
+});
+
+test("[FILES]: a reminder sent from the panel shows in its activity without a reload", async ({
+  page,
+}) => {
+  const { owner, signer } = await seedRequest();
+  const panel = await openPanel(page, owner.email);
+  const reminder = panel.getByText(`You resent an email to ${signer.email}`);
+
+  await expect(panel.getByText("No recent activity")).toBeVisible();
+
+  await panel.getByLabel("More actions").click();
+  await page.getByRole("menuitem", { name: "Resend" }).click();
+  await page.getByLabel(signer.email).click();
+  await page.getByRole("button", { name: "Send reminder" }).click();
+
+  await expect(reminder).toBeVisible();
+});
+
+test("[FILES]: reading why a signer refused leaves the panel open", async ({ page }) => {
+  const { owner, envelope } = await seedRequest();
+
+  await db
+    .update(recipients)
+    .set({
+      signingStatus: SigningStatus.REJECTED,
+      rejectionReason: "The price is wrong",
+    })
+    .where(eq(recipients.envelopeId, envelope.id));
+  await db
+    .update(envelopes)
+    .set({
+      status: DocumentStatus.REJECTED,
+    })
+    .where(eq(envelopes.id, envelope.id));
+
+  const panel = await openPanel(page, owner.email);
+  const reason = page.getByText("The price is wrong");
+
+  await panel.getByRole("button", { name: "Rejected" }).click();
+  await reason.click();
+
+  await expect(reason).toBeVisible();
+  await expect(panel).toBeVisible();
+});
+
+test("[FILES]: a council member sees who signs a file, without their link or a way to change it", async ({
+  page,
+}) => {
+  const { signer, team } = await seedRequest();
+  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+  const panel = await openPanel(page, council.email);
+
+  await expect(panel.getByText(signer.email)).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Copy" })).toHaveCount(0);
+
+  await panel.getByLabel("More actions").click();
+  await expect(page.getByRole("menuitem")).toHaveText(["Download", "Audit Logs"]);
+});

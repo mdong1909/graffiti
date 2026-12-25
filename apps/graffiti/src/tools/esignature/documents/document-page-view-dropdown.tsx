@@ -36,9 +36,14 @@ import type { TDocumentPageEnvelope } from "./records";
 
 export type DocumentPageViewDropdownProps = {
   envelope: TDocumentPageEnvelope;
+  /** Actions the screen offers some other way. */
+  hidden?: ReadonlyArray<DocumentAction>;
 };
 
-export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownProps) => {
+export const DocumentPageViewDropdown = ({
+  envelope,
+  hidden = [],
+}: DocumentPageViewDropdownProps) => {
   const { user } = useSession();
 
   const router = useRouter();
@@ -60,7 +65,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
     (envelope.userId === user.id || isEstateDocument);
 
   const actions = getDocumentActions({ status: envelope.status, canManage });
-  const has = (action: DocumentAction) => actions.includes(action);
+  const has = (action: DocumentAction) => actions.includes(action) && !hidden.includes(action);
 
   return (
     <>

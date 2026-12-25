@@ -107,7 +107,7 @@ const History = ({ file }: { file: EstateFile }) => (
 );
 
 /** The last thing first. */
-const getHistory = ({ addedBy, addedOn, signing }: EstateFile) => [
+export const getHistory = ({ addedBy, addedOn, signing }: EstateFile) => [
   ...(signing?.signers ?? [])
     .filter(({ on }) => on !== "")
     .map(({ name, state, on }) => ({

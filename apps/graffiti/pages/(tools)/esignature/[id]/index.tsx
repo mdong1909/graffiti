@@ -11,7 +11,7 @@ import { Button, Card, Group } from "@mantine/core";
 import { FileTextIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { useMemo } from "react";
-import { useListView, useRefetch, useView, useViews } from "react-fate";
+import { useRefetch, useView } from "react-fate";
 import { match } from "ts-pattern";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
@@ -19,16 +19,8 @@ import type { FatePageMode } from "void-fate/react";
 import { useSession } from "~/client/auth/session";
 import { AppFatePage } from "~/client/fate/app-fate-page";
 import { EnvelopeScreenRefreshProvider } from "~/tools/esignature/documents/envelope-screen-refresh";
-import { toDocumentPageEnvelope } from "~/tools/esignature/documents/records";
 import type { TDocumentPageEnvelope } from "~/tools/esignature/documents/records";
-import {
-  DocumentPageEnvelopeView,
-  EnvelopeItemListView,
-  EnvelopeItemView,
-  RecipientListView,
-  RecipientView,
-  envelopeRequest,
-} from "~/tools/esignature/documents/views";
+import { useDocumentEnvelope } from "~/tools/esignature/documents/use-document-envelope";
 import { DocumentRendererView, documentRendererRequest } from "~/tools/esignature/editor/views";
 import { ESIGNATURE_PATH } from "~/tools/esignature/paths";
 import { EnvelopeRenderProvider } from "~/tools/esignature/viewer/envelope-render-provider";
@@ -62,29 +54,10 @@ export default function DocumentPage({ envelopeId, ...page }: Props) {
 const DocumentPageContent = ({ envelopeId, mode }: { envelopeId: string; mode: FatePageMode }) => {
   const { user } = useSession();
 
-  const request = envelopeRequest(envelopeId);
-
-  const { envelope: envelopeRef } = usePageRequest(request, { mode });
-  const refetchEnvelope = useRefetch(request);
+  const { envelope, refetch: refetchEnvelope } = useDocumentEnvelope(envelopeId, { mode });
   const refetchRenderer = useRefetch(documentRendererRequest(envelopeId));
 
   const refetch = async () => await Promise.all([refetchEnvelope(), refetchRenderer()]);
-
-  const envelopeRecord = useView(DocumentPageEnvelopeView, envelopeRef);
-  const [recipientItems = []] = useListView(RecipientListView, envelopeRecord?.recipients);
-  const recipients = useViews(
-    RecipientView,
-    recipientItems.map(({ node }) => node),
-  );
-  const [envelopeItemItems = []] = useListView(EnvelopeItemListView, envelopeRecord?.envelopeItems);
-  const envelopeItems = useViews(
-    EnvelopeItemView,
-    envelopeItemItems.map(({ node }) => node),
-  );
-
-  const envelope = envelopeRecord
-    ? toDocumentPageEnvelope(envelopeRecord, recipients, [...envelopeItems])
-    : null;
 
   if (!envelope) {
     return <DocumentNotFound />;

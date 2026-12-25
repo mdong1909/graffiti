@@ -30,5 +30,13 @@ const FilesPageContent = ({ mode }: { mode: FatePageMode }) => {
     items.map(({ node }) => node),
   );
 
-  return <FilesList files={rows} areas={page?.areas ?? []} onUploaded={() => void refetch()} />;
+  return (
+    <FilesList
+      files={rows}
+      areas={page?.areas ?? []}
+      onChanged={async () => {
+        await refetch();
+      }}
+    />
+  );
 };
