@@ -84,12 +84,27 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "tenders.opened": {
     icon: GavelIcon,
     color: "teal",
-    state: { label: "Taking bids", tone: "info" },
+    state: { label: "Accepting", tone: "info" },
+  },
+  "tenders.invited": {
+    icon: GavelIcon,
+    color: "teal",
+    routine: { one: "later invite", many: "later invites" },
+  },
+  "tenders.resent": {
+    icon: GavelIcon,
+    color: "teal",
+    routine: { one: "invite resent", many: "invites resent" },
   },
   "tenders.bid": {
     icon: GavelIcon,
     color: "teal",
     routine: { one: "sealed bid", many: "sealed bids" },
+  },
+  "tenders.declined": {
+    icon: GavelIcon,
+    color: "gray",
+    routine: { one: "vendor declined", many: "vendors declined" },
   },
 };
 

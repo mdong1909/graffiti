@@ -137,6 +137,8 @@ export const FormParts = () => (
         ["noun", "what one is, for the buttons’ names"],
         ["entries, onChange", "each with an id; onChange gives the new order"],
         ["columns", "the fields’ widths side by side; they stack on a phone"],
+        ["isUnordered", "their order means nothing: no numbers, and none can be moved"],
+        ["action", "another way to add them, beside the button"],
         ["min", "the fewest it can hold, 1 unless given"],
         ["note", "after the button that adds one"],
       ]}

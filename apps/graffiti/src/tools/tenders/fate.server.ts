@@ -6,7 +6,7 @@ import { fateType } from "../../server/fate/define";
 import { findTenders } from "./find-tenders.server";
 import type { TenderRecord } from "./find-tenders.server";
 
-/** Times are ISO. A vendor's `bid` is null until the tender closes, whether or not they sent one. */
+/** Times are ISO. A vendor's `hasBid` says whether they sent one, and their `bid` is null until the tender closes. */
 export const tenderDataView = dataView<TenderRecord>("Tender")({
   id: true,
   title: true,
@@ -16,6 +16,7 @@ export const tenderDataView = dataView<TenderRecord>("Tender")({
   createdBy: true,
   bidCount: true,
   vendors: true,
+  activity: true,
 });
 
 export type Tender = Entity<typeof tenderDataView, "Tender">;

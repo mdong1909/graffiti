@@ -394,6 +394,9 @@ export function Uploads() {
         </Variant>
         <Variant label="Files over it, sending, and a file it refused">
           <Stack gap="sm">
+            <FileDropZone onFiles={() => {}} action="Upload PDF">
+              Send your quote as one PDF
+            </FileDropZone>
             <FileDropZone onFiles={() => {}} previewOver={3}>
               Drop files here
             </FileDropZone>

@@ -104,8 +104,9 @@ export const waitForDevInboxMessage = async ({
 const decodeQuotedPrintable = (value: string) =>
   value
     .replaceAll(/=\r?\n/g, "")
-    .replaceAll(/=([0-9A-F]{2})/g, (_match, hex: string) =>
-      String.fromCharCode(Number.parseInt(hex, 16)),
+    // A whole run at a time, since a character outside ASCII takes several.
+    .replaceAll(/(?:=[0-9A-F]{2})+/g, (run) =>
+      Buffer.from(run.replaceAll("=", ""), "hex").toString("utf8"),
     );
 
 const decodeBase64Parts = (raw: string) =>

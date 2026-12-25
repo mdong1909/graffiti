@@ -1,0 +1,216 @@
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
+import { TimeProvider } from "@graffiti/ui/TimeProvider";
+import { Box } from "@mantine/core";
+import { unzipSync } from "fflate";
+import { describe, expect, it, vi } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
+
+import { createAnsweredFate } from "../../client/fate/answer-fate";
+import { TeamProvider } from "../../client/team/team-provider";
+import { loadExamplePdf, PageWithoutServer } from "../esignature/testing/browser-page";
+import { TEAM } from "../esignature/testing/draw-editor";
+import { TenderList } from "./tender-list";
+import type { TenderRow } from "./views";
+
+type Vendor = TenderRow["vendors"][number];
+
+const makeVendor = (vendor: Pick<Vendor, "id" | "name"> & Partial<Vendor>): Vendor => ({
+  email: `${vendor.id}@example.com`,
+  isInviteSent: true,
+  hasDeclined: false,
+  hasBid: false,
+  bid: null,
+  ...vendor,
+});
+
+const LIFTS: TenderRow = {
+  id: "lifts",
+  title: "Lift maintenance",
+  description: "",
+  closesAt: "2099-01-31T09:00:00.000Z",
+  isClosed: false,
+  createdBy: "Ann",
+  bidCount: 1,
+  activity: [
+    { id: "1", kind: "tenders.opened", text: "Ann opened a tender", at: 0 },
+    { id: "2", kind: "tenders.declined", text: "Down Example declined to bid", at: 1 },
+  ],
+  vendors: [
+    makeVendor({ id: "up", name: "Up Example", hasBid: true }),
+    makeVendor({ id: "down", name: "Down Example", hasDeclined: true }),
+    makeVendor({ id: "level", name: "Level Example" }),
+  ],
+};
+
+const GARDEN: TenderRow = {
+  ...LIFTS,
+  id: "garden",
+  title: "Garden upkeep",
+  bidCount: 2,
+  closesAt: "2026-01-01T09:00:00.000Z",
+  isClosed: true,
+  vendors: [
+    makeVendor({
+      id: "leafy",
+      name: "Leafy Example",
+      hasBid: true,
+      bid: {
+        id: "bid_1",
+        fileName: "price.pdf",
+        size: 1,
+        sha256: null,
+        uen: "201912345K",
+        acraName: "UP EXAMPLE PTE. LTD.",
+        acraStatus: "registered",
+        submittedAt: "2025-12-31T09:00:00.000Z",
+      },
+    }),
+    makeVendor({
+      id: "shady",
+      name: "Shady Example",
+      hasBid: true,
+      bid: {
+        id: "bid_2",
+        fileName: "price.pdf",
+        size: 1,
+        sha256: null,
+        uen: null,
+        acraName: null,
+        acraStatus: null,
+        submittedAt: "2025-12-31T10:00:00.000Z",
+      },
+    }),
+  ],
+};
+
+const drawTenders = async () => {
+  const pdf = await loadExamplePdf();
+
+  vi.stubGlobal("fetch", async () => new Response(pdf));
+
+  await renderPageInBrowser(
+    <PageWithoutServer fate={createAnsweredFate({})} address="/tenders">
+      <TeamProvider
+        team={{
+          ...TEAM,
+          access: {
+            role: TeamMemberRole.AGENT,
+            isAdmin: false,
+          },
+        }}
+      >
+        <TimeProvider clock={{ timeZone: "UTC" }} renderedAt={0}>
+          <Box component="main" p="md">
+            <TenderList tenders={[LIFTS, GARDEN]} onChanged={async () => {}} />
+          </Box>
+        </TimeProvider>
+      </TeamProvider>
+    </PageWithoutServer>,
+  );
+};
+
+const tileOf = (name: string) => page.getByRole("article", { name });
+const panelOf = (name: string) => page.getByRole("dialog", { name });
+
+describe("the tenders page", () => {
+  it("shows who has bid and who declined before the deadline, with nothing to open", async () => {
+    await drawTenders();
+    await tileOf(LIFTS.title).click();
+
+    const rows = panelOf(LIFTS.title).getByRole("listitem");
+
+    await expect.element(rows.filter({ hasText: "Up Example" })).toMatchTextContent(/Bid sent/);
+    await expect.element(rows.filter({ hasText: "Down Example" })).toMatchTextContent(/Declined/);
+    await expect.element(rows.filter({ hasText: "Level Example" })).toMatchTextContent(/Invited/);
+    expect(
+      panelOf(LIFTS.title)
+        .getByRole("button", { name: /Up Example$/ })
+        .query(),
+    ).toBeNull();
+  });
+
+  it("opens a closed tender's bid in the panel, and goes back to them all", async () => {
+    await drawTenders();
+    await tileOf(GARDEN.title).click();
+
+    const panel = panelOf(GARDEN.title);
+
+    await panel.getByText("Leafy Example").click();
+    await expect
+      .element(panel.getByRole("link", { name: "Download" }))
+      .toHaveAttribute("href", "/api/tenders/bids/bid_1");
+    await panel.getByRole("button", { name: "All bids" }).click();
+    await expect.element(panel.getByText(/price\.pdf/).first()).toBeVisible();
+  });
+
+  it("says under Details what has happened to it", async () => {
+    await drawTenders();
+    await tileOf(LIFTS.title).click();
+
+    const panel = panelOf(LIFTS.title);
+
+    await panel.getByText("Details", { exact: true }).click();
+    await expect.element(panel.getByText("Down Example declined to bid")).toBeVisible();
+  });
+
+  it("saves every bid in one zip, each under its vendor's name", async () => {
+    const createObjectURL = vi.spyOn(URL, "createObjectURL");
+
+    await drawTenders();
+    await tileOf(GARDEN.title).click();
+    await panelOf(GARDEN.title).getByRole("button", { name: "Download all bids" }).click();
+
+    const zip = await vi.waitFor(() => {
+      const saved = createObjectURL.mock.calls.find(
+        ([data]) => data instanceof Blob && data.type === "application/zip",
+      )?.[0];
+
+      if (!(saved instanceof Blob)) {
+        throw new Error("Nothing was saved yet");
+      }
+
+      return saved;
+    });
+    const files = unzipSync(new Uint8Array(await zip.arrayBuffer()));
+
+    expect(Object.keys(files)).toEqual(["Leafy Example - price.pdf", "Shady Example - price.pdf"]);
+    expect(new TextDecoder().decode(files["Leafy Example - price.pdf"].slice(0, 5))).toBe("%PDF-");
+  });
+
+  it("adds vendors from a CSV, and leaves the list alone when a row is wrong", async () => {
+    await drawTenders();
+    await page.getByRole("button", { name: "New tender" }).click();
+
+    const form = panelOf("New tender");
+    const upload = async (text: string) =>
+      await userEvent.upload(
+        form.element().querySelector<HTMLInputElement>('input[type="file"]')!,
+        new File([text], "vendors.csv", { type: "text/csv" }),
+      );
+    const emails = form.getByRole("textbox", { name: "Vendor email" });
+
+    await upload("Company,Email\nUp Example,up@example.com\nLeafy Example,leafy@example.com\n");
+    await expect.element(emails.nth(1)).toHaveValue("leafy@example.com");
+    await upload("Down Example,\n");
+    await expect.element(form.getByText(/check row 1/)).toBeVisible();
+    expect(emails.all()).toHaveLength(2);
+  });
+
+  it("closes an untouched new tender on Esc, and keeps one with something typed", async () => {
+    await drawTenders();
+
+    const form = panelOf("New tender");
+
+    await page.getByRole("button", { name: "New tender" }).click();
+    await expect.element(form).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(form).not.toBeInTheDocument();
+
+    await page.getByRole("button", { name: "New tender" }).click();
+    await form.getByRole("textbox", { name: "Title" }).fill("Roof repair");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(document.body, { position: { x: 8, y: 300 }, force: true });
+    await expect.element(form.getByRole("textbox", { name: "Title" })).toHaveValue("Roof repair");
+  });
+});

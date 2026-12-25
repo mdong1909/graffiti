@@ -17,13 +17,17 @@ type EntryListProps<Entry extends { id: string | number }> = {
   min?: number;
   /** The fields' widths side by side, as `grid-template-columns`. They stack on a phone. */
   columns: string;
+  /** Their order means nothing, so they aren't numbered and can't be moved. */
+  isUnordered?: boolean;
+  /** Beside the button that adds one: another way to add them. */
+  action?: ReactNode;
   /** After the button that adds one, "2 to sign". */
   note?: ReactNode;
   /** One entry's fields, each with an `aria-label`. */
   children: (entry: Entry, index: number) => ReactNode;
 };
 
-/** Things asked for more than once, like who signs, each in a row of open fields that can be moved or removed. */
+/** Things asked for more than once, like who signs, each in a row of open fields that can be moved, unless their order means nothing, or removed. */
 export const EntryList = <Entry extends { id: string | number }>({
   noun,
   entries,
@@ -31,6 +35,8 @@ export const EntryList = <Entry extends { id: string | number }>({
   onAdd,
   min = 1,
   columns,
+  isUnordered = false,
+  action,
   note,
   children,
 }: EntryListProps<Entry>) => (
@@ -39,32 +45,37 @@ export const EntryList = <Entry extends { id: string | number }>({
       <div
         key={entry.id}
         className={classes.entry}
+        data-unordered={isUnordered || undefined}
         role="group"
         aria-label={`${noun} ${index + 1}`}
       >
-        <span className={classes.number}>{index + 1}</span>
+        {!isUnordered && <span className={classes.number}>{index + 1}</span>}
         <div className={classes.fields} style={{ "--entry-columns": columns }}>
           {children(entry, index)}
         </div>
         <Group gap={0} wrap="nowrap" mt={4}>
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            aria-label={`Move ${noun} ${index + 1} up`}
-            disabled={index === 0}
-            onClick={() => onChange(moveEntry(entries, index, -1))}
-          >
-            <ArrowUpIcon size={16} />
-          </ActionIcon>
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            aria-label={`Move ${noun} ${index + 1} down`}
-            disabled={index === entries.length - 1}
-            onClick={() => onChange(moveEntry(entries, index, 1))}
-          >
-            <ArrowDownIcon size={16} />
-          </ActionIcon>
+          {!isUnordered && (
+            <>
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                aria-label={`Move ${noun} ${index + 1} up`}
+                disabled={index === 0}
+                onClick={() => onChange(moveEntry(entries, index, -1))}
+              >
+                <ArrowUpIcon size={16} />
+              </ActionIcon>
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                aria-label={`Move ${noun} ${index + 1} down`}
+                disabled={index === entries.length - 1}
+                onClick={() => onChange(moveEntry(entries, index, 1))}
+              >
+                <ArrowDownIcon size={16} />
+              </ActionIcon>
+            </>
+          )}
           <ActionIcon
             variant="subtle"
             color="gray"
@@ -78,14 +89,17 @@ export const EntryList = <Entry extends { id: string | number }>({
       </div>
     ))}
     <Group className={classes.add} justify="space-between">
-      <Button
-        size="compact-sm"
-        variant="subtle"
-        leftSection={<PlusIcon size={14} />}
-        onClick={onAdd}
-      >
-        Add {noun}
-      </Button>
+      <Group gap="xs">
+        <Button
+          size="compact-sm"
+          variant="subtle"
+          leftSection={<PlusIcon size={14} />}
+          onClick={onAdd}
+        >
+          Add {noun}
+        </Button>
+        {action}
+      </Group>
       {note && (
         <Text size="xs" c="dimmed">
           {note}

@@ -14,18 +14,26 @@ import { formatDownloadPath, formatPdfPath } from "./paths";
 import classes from "./pdf-reader.module.css";
 
 type PdfReaderProps = {
-  /** The id of the version to show. */
-  pdfId: string;
+  /** Where the PDF is. */
+  url: string;
+  /** Where to download it, when that's another address. */
+  downloadUrl?: string;
   /** The address of a picture of its first page, to show until the PDF is there. */
   picture?: string;
-  /** What to draw instead of that version, or null while that isn't known yet. Download still gives the version. */
+  /** What to draw instead of it, or null while that isn't known yet. Download still gives the one at the address. */
   data?: Uint8Array | string | null;
   /** Drawn over each page. */
   pageRenderer?: ComponentProps<typeof PdfViewer>["customPageRenderer"];
 };
 
 /** A PDF to read: every page down the middle, under a bar to zoom and download. */
-export const PdfReader = ({ pdfId, picture, data, pageRenderer }: PdfReaderProps) => {
+export const PdfReader = ({
+  url,
+  downloadUrl = url,
+  picture,
+  data,
+  pageRenderer,
+}: PdfReaderProps) => {
   const scroller = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
 
@@ -61,7 +69,7 @@ export const PdfReader = ({ pdfId, picture, data, pageRenderer }: PdfReaderProps
           <Tooltip label="Download">
             <ActionIcon
               component="a"
-              href={formatDownloadPath(pdfId)}
+              href={downloadUrl}
               download
               variant="subtle"
               color="gray"
@@ -82,7 +90,7 @@ export const PdfReader = ({ pdfId, picture, data, pageRenderer }: PdfReaderProps
           />
         ) : (
           <PdfViewer
-            data={data ?? formatPdfPath(pdfId)}
+            data={data ?? url}
             scrollParentRef={scroller}
             zoom={zoom}
             maxPageWidth={MAX_PAGE_WIDTH}
@@ -94,6 +102,16 @@ export const PdfReader = ({ pdfId, picture, data, pageRenderer }: PdfReaderProps
     </div>
   );
 };
+
+type FilePdfReaderProps = Omit<PdfReaderProps, "url" | "downloadUrl"> & {
+  /** The id of the version to show. */
+  pdfId: string;
+};
+
+/** One version of a file, to read. */
+export const FilePdfReader = ({ pdfId, ...props }: FilePdfReaderProps) => (
+  <PdfReader {...props} url={formatPdfPath(pdfId)} downloadUrl={formatDownloadPath(pdfId)} />
+);
 
 const MAX_PAGE_WIDTH = 780;
 

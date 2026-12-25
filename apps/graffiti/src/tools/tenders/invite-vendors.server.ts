@@ -16,7 +16,7 @@ import { getEmailContext } from "../../server/email/get-email-context";
 import { recordEvent } from "../../server/events/record-event";
 import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
 import { isClosed } from "./is-closed.server";
-import { formatBidPath } from "./paths";
+import { formatBidPath, formatDeclinePath } from "./paths";
 import { requireTendersTeam } from "./require-tenders-team.server";
 import type {
   CreateTenderInput,
@@ -76,7 +76,22 @@ export const inviteVendors = async (userId: number, { id, vendors }: InviteVendo
   try {
     await sendInvites(
       tender,
-      await db.transaction(async (tx) => await insertInvites(tx, tender.id, vendors)),
+      await db.transaction(async (tx) => {
+        await recordEvent(tx, {
+          kind: "tenders.invited",
+          teamId: tender.teamId,
+          actor: {
+            userId,
+          },
+          thingId: tender.id,
+          data: {
+            title: tender.title,
+            vendors: vendors.map(({ name }) => name),
+          },
+        });
+
+        return await insertInvites(tx, tender.id, vendors);
+      }),
     );
   } catch (error) {
     if (isUniqueViolation(error)) {
@@ -92,20 +107,37 @@ export const resendInvite = async (userId: number, { id, inviteId }: ResendInvit
   const tender = await requireOpenTender(userId, id);
   const token = nanoid(TOKEN_LENGTH);
 
-  const [invite] = await db
-    .update(tenderInvites)
-    .set({
-      tokenHash: hashString(token),
-      sentAt: null,
-    })
-    .where(and(eq(tenderInvites.id, inviteId), eq(tenderInvites.tenderId, tender.id)))
-    .returning();
+  const invite = await db.transaction(async (tx) => {
+    const [invite] = await tx
+      .update(tenderInvites)
+      .set({
+        tokenHash: hashString(token),
+        sentAt: null,
+      })
+      .where(and(eq(tenderInvites.id, inviteId), eq(tenderInvites.tenderId, tender.id)))
+      .returning();
 
-  if (!invite) {
-    throw new AppError(AppErrorCode.NOT_FOUND, {
-      message: "Invite not found",
+    if (!invite) {
+      throw new AppError(AppErrorCode.NOT_FOUND, {
+        message: "Invite not found",
+      });
+    }
+
+    await recordEvent(tx, {
+      kind: "tenders.resent",
+      teamId: tender.teamId,
+      actor: {
+        userId,
+      },
+      thingId: tender.id,
+      data: {
+        title: tender.title,
+        vendor: invite.vendorName,
+      },
     });
-  }
+
+    return invite;
+  });
 
   await sendInvites(tender, [{ ...invite, token }]);
 };
@@ -178,6 +210,7 @@ const sendInvites = async (
             title: tender.title,
             closesAt,
             bidLink: `${getAppUrl()}${formatBidPath(token)}`,
+            declineLink: `${getAppUrl()}${formatDeclinePath(token)}`,
           }),
         });
 

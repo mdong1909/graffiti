@@ -12,6 +12,7 @@ export const TenderView = view<Tender>()({
   createdBy: true,
   bidCount: true,
   vendors: true,
+  activity: true,
 });
 
 export const TenderListView = {
@@ -34,20 +35,6 @@ export const tendersRequest = () =>
 
 export const tendersPageRequests = definePageRequests(() => ({
   tenders: tendersRequest(),
-}));
-
-export const tenderRequest = (id: string) =>
-  ({
-    tender: {
-      args: {
-        id,
-      },
-      view: TenderView,
-    },
-  }) as const;
-
-export const tenderPageRequests = definePageRequests((id: string) => ({
-  tender: tenderRequest(id),
 }));
 
 export type TenderRow = Pick<Tender, Exclude<keyof Tender, "__typename">>;

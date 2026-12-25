@@ -1,19 +1,10 @@
-import { usePhone } from "@graffiti/client/phone.ts";
-import { ActionIcon, Drawer, Group, SegmentedControl, Stack, Text, Tooltip } from "@mantine/core";
-import { useClickOutside, useHotkeys } from "@mantine/hooks";
-import {
-  ArrowsInSimpleIcon,
-  ArrowsOutSimpleIcon,
-  CaretLeftIcon,
-  CaretRightIcon,
-} from "@phosphor-icons/react";
+import { SidePanel, SidePanelContent } from "@graffiti/ui/SidePanel";
+import { Group, SegmentedControl } from "@mantine/core";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
 import type { EstateFile } from "./estate-files";
 import { PdfReader } from "./pdf-reader";
-
-import classes from "./panel.module.css";
 
 type ReadingPanelProps = {
   file: EstateFile;
@@ -38,105 +29,42 @@ export const ReadingPanel = ({
   onNext,
   onClose,
 }: ReadingPanelProps) => {
-  const isPhone = usePhone() === true;
   const [tab, setTab] = useState<"pdf" | "details">("pdf");
-  const [isExpanded, setIsExpanded] = useState(false);
-  const fillsWindow = isPhone || isExpanded;
-
-  const panel = useClickOutside<HTMLDivElement>(
-    ({ target }) => {
-      // A tile opens itself in the panel, and the panel's own menus, popovers and notices are drawn outside it.
-      if (
-        target instanceof Element &&
-        target.closest(
-          "[data-opens-file], [data-corner-notice], [role='menu'], .mantine-Popover-dropdown",
-        )
-      ) {
-        return;
-      }
-
-      onClose();
-    },
-    null,
-    undefined,
-    !isBehindDialog,
-  );
 
   return (
-    <Drawer.Root
-      opened
+    <SidePanel
+      title={file.name}
+      description={file.vendor ?? `Added by ${file.addedBy}`}
+      stepsThrough="file"
+      isBehindDialog={isBehindDialog}
+      onPrevious={onPrevious}
+      onNext={onNext}
       onClose={onClose}
-      closeOnEscape={!isBehindDialog}
-      position="right"
-      size={fillsWindow ? "100%" : "55vw"}
-      offset={fillsWindow ? 0 : 12}
-      radius={fillsWindow ? 0 : "lg"}
-      trapFocus={false}
-      lockScroll={false}
-      closeOnClickOutside={false}
     >
-      <Drawer.Content
-        ref={panel}
-        aria-label={file.name}
-        className={classes.panel}
-        data-takes-page-drops
-        data-fills-window={fillsWindow || undefined}
-      >
-        <Drawer.Header>
-          <Stack gap={0} miw={0}>
-            <Drawer.Title fw={600}>{file.name}</Drawer.Title>
-            <Text size="sm" c="dimmed" truncate>
-              {file.vendor ?? `Added by ${file.addedBy}`}
-            </Text>
-          </Stack>
-          <Group gap={2} wrap="nowrap" ml="auto">
-            <Stepper onPrevious={onPrevious} onNext={onNext} />
-            {!isPhone && (
-              <Tooltip label={isExpanded ? "Back to the side" : "Full screen"}>
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  aria-label={isExpanded ? "Back to the side" : "Full screen"}
-                  onClick={() => setIsExpanded(!isExpanded)}
-                >
-                  {isExpanded ? (
-                    <ArrowsInSimpleIcon size={16} />
-                  ) : (
-                    <ArrowsOutSimpleIcon size={16} />
-                  )}
-                </ActionIcon>
-              </Tooltip>
-            )}
-            <Drawer.CloseButton ml={0} aria-label="Close" />
-          </Group>
-        </Drawer.Header>
-        <Drawer.Body className={classes.body}>
-          <Group mx="md" mb="sm" gap="xs" justify="space-between">
-            <SegmentedControl<"pdf" | "details">
-              size="xs"
-              flex={actions ? undefined : 1}
-              aria-label="What to show"
-              data={[
-                { value: "pdf", label: "PDF" },
-                { value: "details", label: "Details" },
-              ]}
-              value={tab}
-              onChange={setTab}
-            />
-            {actions && <Group gap="xs">{actions}</Group>}
-          </Group>
-          {tab === "pdf" ? (
-            <PdfReader
-              key={file.id}
-              contract={{ id: file.sample, name: file.name, files: file.files }}
-              waitingFor={getWaitingFor(file)}
-            />
-          ) : (
-            <div className={classes.details}>{details}</div>
-          )}
-        </Drawer.Body>
-      </Drawer.Content>
-    </Drawer.Root>
+      <Group mx="md" mb="sm" gap="xs" justify="space-between">
+        <SegmentedControl<"pdf" | "details">
+          size="xs"
+          flex={actions ? undefined : 1}
+          aria-label="What to show"
+          data={[
+            { value: "pdf", label: "PDF" },
+            { value: "details", label: "Details" },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
+        {actions && <Group gap="xs">{actions}</Group>}
+      </Group>
+      {tab === "pdf" ? (
+        <PdfReader
+          key={file.id}
+          contract={{ id: file.sample, name: file.name, files: file.files }}
+          waitingFor={getWaitingFor(file)}
+        />
+      ) : (
+        <SidePanelContent>{details}</SidePanelContent>
+      )}
+    </SidePanel>
   );
 };
 
@@ -145,37 +73,3 @@ const getWaitingFor = ({ signing }: EstateFile) =>
   signing?.status === "sent" || signing?.status === "draft"
     ? signing.signers.filter(({ state }) => state !== "signed").map(({ name }) => name)
     : [];
-
-const Stepper = ({ onPrevious, onNext }: Pick<ReadingPanelProps, "onPrevious" | "onNext">) => {
-  useHotkeys([
-    ["ArrowLeft", () => onPrevious?.()],
-    ["ArrowRight", () => onNext?.()],
-  ]);
-
-  return (
-    <>
-      <Tooltip label="Previous (←)">
-        <ActionIcon
-          variant="subtle"
-          color="gray"
-          aria-label="Previous file"
-          disabled={!onPrevious}
-          onClick={onPrevious}
-        >
-          <CaretLeftIcon size={16} />
-        </ActionIcon>
-      </Tooltip>
-      <Tooltip label="Next (→)">
-        <ActionIcon
-          variant="subtle"
-          color="gray"
-          aria-label="Next file"
-          disabled={!onNext}
-          onClick={onNext}
-        >
-          <CaretRightIcon size={16} />
-        </ActionIcon>
-      </Tooltip>
-    </>
-  );
-};

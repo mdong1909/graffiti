@@ -1,3 +1,4 @@
+import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { EstateWordmark } from "@graffiti/ui/EstateWordmark";
 import type { Category } from "@graffiti/ui/files/CategoryDialog";
@@ -134,7 +135,7 @@ export const FilesView = ({
   );
 
   return (
-    <div className={classes.page}>
+    <TilesPage>
       {isHome && <EstateWordmark />}
 
       <Stack gap="var(--graffiti-section-gap)">
@@ -239,7 +240,7 @@ export const FilesView = ({
           })}
         </div>
       )}
-    </div>
+    </TilesPage>
   );
 };
 

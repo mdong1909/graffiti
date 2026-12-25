@@ -4,6 +4,7 @@ import { checkCheckoutDatabase, LOCAL_DATABASE_URL } from "@db/worktree-database
 import { defineConfig, devices } from "@playwright/test";
 
 import {
+  ACRA_REGISTER_URL,
   APP_DIR,
   E2E_BASE_URL,
   E2E_PORT,
@@ -162,6 +163,7 @@ export default defineConfig({
       cwd: APP_DIR,
       env: {
         OIDC_WELL_KNOWN: `${OIDC_PROVIDER_URL}/.well-known/openid-configuration`,
+        ACRA_REGISTER_URL,
         OIDC_CLIENT_ID: "graffiti-e2e",
         OIDC_CLIENT_SECRET: "graffiti-e2e",
         OIDC_PROVIDER_LABEL: "Test Provider",

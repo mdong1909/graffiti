@@ -1,0 +1,7 @@
+/* 880px of tiles, 24px from the edges. */
+.page {
+  width: 100%;
+  max-width: 928px;
+  margin-inline: auto;
+  padding: 16px 24px 24px;
+}

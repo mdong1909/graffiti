@@ -49,8 +49,11 @@ test("[TENDERS]: a vendor's bid stays sealed and replaceable until the deadline,
   await dialog.getByLabel("Vendor email").fill(vendorEmail);
   await dialog.getByRole("button", { name: "Open tender" }).click();
 
-  await expect(page.getByRole("heading", { name: "Lift maintenance" })).toBeVisible();
-  await expect(page.getByText("0 of 1 vendor has bid")).toBeVisible();
+  const panel = page.getByRole("dialog", { name: "Lift maintenance" });
+
+  await expect(panel.getByText("0 of 1 vendor has bid")).toBeVisible();
+
+  const tile = page.getByRole("article", { name: "Lift maintenance" });
 
   const link = await getDevInboxLink({ to: vendorEmail, pathIncludes: "/bid/" });
   const vendorContext = await browser.newContext({ storageState: { cookies: [], origins: [] } });
@@ -60,6 +63,21 @@ test("[TENDERS]: a vendor's bid stays sealed and replaceable until the deadline,
   await waitForHydration(vendorPage, "h1");
   await expect(vendorPage.getByText("You haven’t sent a bid yet")).toBeVisible();
 
+  await vendorPage.goto(await getDevInboxLink({ to: vendorEmail, pathIncludes: "decline=1" }));
+  await waitForHydration(vendorPage, "h1");
+  await vendorPage
+    .getByRole("dialog", { name: "Decline to bid?" })
+    .getByRole("button", { name: "Decline" })
+    .click();
+  await expect(vendorPage.getByText("You declined to bid")).toBeVisible();
+
+  await page.reload();
+  await waitForHydration(page, "main h1");
+  await tile.click();
+  await expect(panel.getByText("Declined", { exact: true })).toBeVisible();
+
+  await vendorPage.getByLabel("UEN").fill("201912345K");
+  await expect(vendorPage.getByText("Registered as UPWARD LIFTS PTE. LTD.")).toBeVisible();
   await vendorPage.locator('input[type="file"]').setInputFiles(pdf("first.pdf"));
   await expect(vendorPage.getByRole("link", { name: /first\.pdf/ })).toBeVisible();
 
@@ -75,7 +93,10 @@ test("[TENDERS]: a vendor's bid stays sealed and replaceable until the deadline,
   const bidPath = `/api/tenders/bids/${bid.id}`;
 
   await page.reload();
-  await expect(page.getByText("1 of 1 vendor has bid")).toBeVisible();
+  await waitForHydration(page, "main h1");
+  await tile.click();
+  await expect(panel.getByText("1 of 1 vendor has bid")).toBeVisible();
+  await expect(panel.getByText("Bid sent")).toBeVisible();
   await expect(page.getByText("second.pdf")).toHaveCount(0);
   expect((await page.request.get(bidPath)).status()).toBe(404);
 
@@ -83,7 +104,7 @@ test("[TENDERS]: a vendor's bid stays sealed and replaceable until the deadline,
 
   const late = await vendorContext.request.post(`/api${new URL(link).pathname}`, {
     headers: WEBAPP_ORIGIN_HEADERS,
-    multipart: { file: pdf("late.pdf") },
+    multipart: { file: pdf("late.pdf"), uen: "201912345K" },
   });
 
   expect(late.status()).toBe(403);
@@ -93,7 +114,10 @@ test("[TENDERS]: a vendor's bid stays sealed and replaceable until the deadline,
   await expect(vendorPage.locator('input[type="file"]')).toHaveCount(0);
 
   await page.reload();
-  await expect(page.getByRole("link", { name: /second\.pdf/ })).toBeVisible();
+  await waitForHydration(page, "main h1");
+  await tile.click();
+  await expect(panel.getByText(/second\.pdf/)).toBeVisible();
+  await expect(panel.getByText(/UPWARD LIFTS PTE\. LTD\. \(UEN 201912345K\)/)).toBeVisible();
 
   const opened = await page.request.get(bidPath);
 

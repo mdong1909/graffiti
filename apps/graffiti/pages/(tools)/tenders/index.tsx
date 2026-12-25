@@ -1,5 +1,5 @@
 import { TimeProvider } from "@graffiti/ui/TimeProvider";
-import { useListView, useView, useViews } from "react-fate";
+import { useListView, useRefetch, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 
@@ -28,6 +28,7 @@ export default function TendersPage({ timeZone, renderedAt, ...page }: Props) {
 
 const TendersContent = ({ mode }: { mode: FatePageMode }) => {
   const { tenders } = usePageRequest(tendersRequest(), { mode });
+  const refetch = useRefetch(tendersRequest());
   const page = useView(TendersPageView, tenders);
   const [items = []] = useListView(TenderListView, page?.tenders);
   const rows = useViews(
@@ -35,5 +36,12 @@ const TendersContent = ({ mode }: { mode: FatePageMode }) => {
     items.map(({ node }) => node),
   );
 
-  return <TenderList tenders={rows} />;
+  return (
+    <TenderList
+      tenders={rows}
+      onChanged={async () => {
+        await refetch();
+      }}
+    />
+  );
 };

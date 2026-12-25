@@ -13,6 +13,9 @@ export const formatZonedTime = (closesAt: Date, timeZone: string) => {
   return `${dateText(at, clock, { weekday: "short", year: true })} at ${timeOfDayLabel(at, clock)} (${timeZone})`;
 };
 
+/** "2027-01-22 09:00:05 UTC", to the second, for a record that has to be exact. */
+export const formatUtcTime = (at: Date) => `${at.toISOString().slice(0, 19).replace("T", " ")} UTC`;
+
 /** The moment a `datetime-local` input's value is in `timeZone`, whatever zone the browser is in. Null for no value, and for a time the clocks skip. */
 export const readZonedTime = (value: string, timeZone: string) => {
   const asUtc = Date.parse(`${value}Z`);

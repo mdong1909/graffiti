@@ -6,7 +6,7 @@ import { Suspense, useMemo } from "react";
 import { useView } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 
-import { PdfReader } from "../../files/pdf-reader";
+import { FilePdfReader } from "../../files/pdf-reader";
 import { DocumentRendererView, documentRendererRequest } from "../editor/views";
 import { EnvelopeGenericPageRenderer } from "../viewer/envelope-generic-page-renderer";
 import {
@@ -28,7 +28,7 @@ export const FileSigningPdf = (props: FileSigningPdfProps) => (
   <Suspense
     key={props.envelopeId}
     // Not the plain PDF, which would be fetched only to be replaced by signing's copy.
-    fallback={<PdfReader pdfId={props.pdfId} picture={props.picture} data={null} />}
+    fallback={<FilePdfReader pdfId={props.pdfId} picture={props.picture} data={null} />}
   >
     <FileSigningPdfContent {...props} />
   </Suspense>
@@ -52,7 +52,7 @@ const FileSigningPdfContent = ({ pdfId, picture, envelopeId }: FileSigningPdfPro
   );
 
   if (!rendered) {
-    return <PdfReader pdfId={pdfId} picture={picture} />;
+    return <FilePdfReader pdfId={pdfId} picture={picture} />;
   }
 
   const { envelope, signatures } = rendered;
@@ -88,7 +88,7 @@ const PdfWithFields = ({ pdfId, picture }: Pick<FileSigningPdfProps, "pdfId" | "
   }
 
   return (
-    <PdfReader
+    <FilePdfReader
       key={currentEnvelopeItem?.id}
       pdfId={pdfId}
       picture={picture}

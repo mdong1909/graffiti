@@ -4,8 +4,9 @@ import { CategoryDialog } from "@graffiti/ui/files/CategoryDialog";
 import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
 import { FilePile, FilePiles } from "@graffiti/ui/files/FilePiles";
 import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
-import { ActionIcon, Button, Group, Stack, Text } from "@mantine/core";
-import { DotsThreeVerticalIcon } from "@phosphor-icons/react";
+import { SidePanel, SidePanelContent } from "@graffiti/ui/SidePanel";
+import { ActionIcon, Avatar, Button, Group, Stack, Text } from "@mantine/core";
+import { DotsThreeVerticalIcon, UsersIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { ESTATE_CATEGORIES } from "../../sketches/files/parts/estate-categories";
@@ -29,6 +30,22 @@ export function Files() {
           <Variant label="Short, for a page of files, with their categories">
             <TilesDemo size="short" />
           </Variant>
+          <Variant label="Short, for something that isn’t a file, with what stands for it in the middle">
+            <FileTiles>
+              <FileTile
+                name="Lift maintenance"
+                preview={<Avatar name="Upward Lifts" color="initials" size={28} />}
+                category="2 of 4 have bid"
+                categoryIcon={UsersIcon}
+                about={
+                  <Badge tone="info" size="xs">
+                    Accepting
+                  </Badge>
+                }
+                onOpen={() => {}}
+              />
+            </FileTiles>
+          </Variant>
           <Variant label="Bare, for a few files that belong together, with a box to pick them">
             <TilesDemo size="bare" />
           </Variant>
@@ -40,6 +57,13 @@ export function Files() {
         purpose="Files that need the same thing. A pile lays its files out below it, and a pile of one opens its file. Lay them out in FilePiles."
       >
         <PilesDemo />
+      </Entry>
+      <Entry
+        name="SidePanel"
+        from="@graffiti/ui/SidePanel"
+        purpose="What’s open from a page of tiles, beside them or over the whole window. A click outside or Esc closes it. For a form it dims the page, and stays open once something is typed."
+      >
+        <PanelDemo />
       </Entry>
       <Entry
         name="FileCategoriesDialog"
@@ -127,6 +151,35 @@ function PilesDemo() {
       />
       <FilePile title="Drafts" about="Gate repair" pictures={[null]} onClick={() => {}} />
     </FilePiles>
+  );
+}
+
+function PanelDemo() {
+  const [opened, setOpened] = useState<"beside" | "form" | null>(null);
+  const onClose = () => setOpened(null);
+
+  return (
+    <Group>
+      <Button variant="default" onClick={() => setOpened("beside")}>
+        Beside the page
+      </Button>
+      <Button variant="default" onClick={() => setOpened("form")}>
+        For a form
+      </Button>
+      {opened && (
+        <SidePanel
+          title={opened === "form" ? "New tender" : "Lift maintenance"}
+          description={opened === "form" ? undefined : "Up Example"}
+          stepsThrough={opened === "form" ? undefined : "file"}
+          isModal={opened === "form"}
+          onClose={onClose}
+        >
+          <SidePanelContent>
+            <Text size="sm">What it’s about goes here, and scrolls when it’s long.</Text>
+          </SidePanelContent>
+        </SidePanel>
+      )}
+    </Group>
   );
 }
 

@@ -4,7 +4,7 @@ import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { setConfigSource } from "@graffiti/shared/utils/config.ts";
 import { eq, sql } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 
 import { db } from "../../../db/client";
 import { isTenderClosedError } from "../../../db/errors";
@@ -12,18 +12,30 @@ import { events, teams, tenderBids, tenderInvites, tenders } from "../../../db/s
 import { seedNonAdmin, seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
+import { GET as getCompany } from "../../../routes/api/bid/[token]/company";
+import { POST as postDecline } from "../../../routes/api/bid/[token]/decline";
 import { GET as getOwnBid } from "../../../routes/api/bid/[token]/file";
 import { POST as postBid } from "../../../routes/api/bid/[token]/index";
 import { GET as getBid } from "../../../routes/api/tenders/bids/[id]";
 import { callRouteAs } from "../../server/call-route-as";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
-import { findBidPage, readBid, readOwnBid, submitBid } from "./bids.server";
+import {
+  declineToBid,
+  findBidPage,
+  findLastUen,
+  readBid,
+  readOwnBid,
+  submitBid,
+} from "./bids.server";
+import { findTenders } from "./find-tenders.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
 const stored = new Map<string, Uint8Array>();
 const links = new Map<string, string>();
+const receipts = new Map<string, string>();
 let failingEmail: string | null = null;
+let onFileDeleted = () => {};
 
 beforeAll(async () => {
   testDb = await createTestDb();
@@ -40,15 +52,20 @@ beforeAll(async () => {
     getFile: async (key) => stored.get(key) ?? null,
     deleteFile: async (key) => {
       stored.delete(key);
+      onFileDeleted();
     },
   });
 
-  setEmailSender(async ({ to: [{ email }], html }) => {
+  setEmailSender(async ({ to: [{ email }], subject, html }) => {
     if (email === failingEmail) {
       return { ok: false, error: { code: "DOWN", message: "No email today" } };
     }
 
-    links.set(email, /\/bid\/([\w-]+)/.exec(html)?.[1] ?? "");
+    if (subject.includes("received your bid")) {
+      receipts.set(email, html);
+    } else {
+      links.set(email, /\/bid\/([\w-]+)/.exec(html)?.[1] ?? "");
+    }
 
     return { ok: true };
   });
@@ -60,6 +77,8 @@ afterAll(async () => {
 
 const FIRST = new TextEncoder().encode("%PDF-1.7 first price");
 const SECOND = new TextEncoder().encode("%PDF-1.7 second price");
+
+const UEN = "201912345K";
 
 const SELECT = ["id", "isClosed", "bidCount", "vendors"];
 
@@ -75,6 +94,29 @@ const create = async (userId: number, vendors: Array<{ name: string; email: stri
     },
     select: SELECT,
   });
+
+const registerAnswer = () =>
+  Response.json({
+    success: true,
+    result: { records: [{ entity_name: "UP EXAMPLE PTE. LTD.", uen_status_desc: "Registered" }] },
+  });
+
+/**
+ * Makes ACRA's register answer only once a bid has replaced another, which deletes the earlier file. The database has
+ * one connection here, so asking it whether the bid is in would break into the transaction saving it.
+ */
+const answerOnceReplaced = (beforeAnswer = async () => {}) => {
+  const replaced = new Promise<void>((resolve) => {
+    onFileDeleted = resolve;
+  });
+
+  vi.stubGlobal("fetch", async () => {
+    await replaced;
+    await beforeAnswer();
+
+    return registerAnswer();
+  });
+};
 
 /** A tender one vendor is invited to, with the token from the email they got. */
 const openTender = async () => {
@@ -116,7 +158,7 @@ describe("a sealed bid", () => {
     const { agent, team, tender, invite, token } = await openTender();
     const admin = await seedTeamMember({ teamId: team.id, isAdmin: true });
 
-    await submitBid(token, { name: "price.pdf", bytes: FIRST });
+    await submitBid(token, { name: "price.pdf", bytes: FIRST, uen: UEN });
 
     const { id: bidId } = await findBid(invite.id);
 
@@ -125,7 +167,11 @@ describe("a sealed bid", () => {
     for (const { id } of [agent, admin]) {
       expect(await readBid(id, bidId)).toBeNull();
       expect(await readTender(id, tender.id)).toMatchObject({
-        data: { isClosed: false, bidCount: 1, vendors: [{ name: "Up Example", bid: null }] },
+        data: {
+          isClosed: false,
+          bidCount: 1,
+          vendors: [{ name: "Up Example", hasBid: true, bid: null }],
+        },
       });
     }
 
@@ -141,7 +187,7 @@ describe("a sealed bid", () => {
     const { tender, invite, token } = await openTender();
     const { user: stranger } = await seedUser();
 
-    await submitBid(token, { name: "price.pdf", bytes: FIRST });
+    await submitBid(token, { name: "price.pdf", bytes: FIRST, uen: UEN });
     await closeTender(tender.id);
 
     expect(await readBid(stranger.id, (await findBid(invite.id)).id)).toBeNull();
@@ -151,8 +197,8 @@ describe("a sealed bid", () => {
   it("is encrypted in storage, and its event doesn't say who sent it", async () => {
     const { team, invite, token } = await openTender();
 
-    await submitBid(token, { name: "price.pdf", bytes: FIRST });
-    await submitBid(token, { name: "price.pdf", bytes: SECOND });
+    await submitBid(token, { name: "price.pdf", bytes: FIRST, uen: UEN });
+    await submitBid(token, { name: "price.pdf", bytes: SECOND, uen: UEN });
 
     const { storageKey } = await findBid(invite.id);
     const reported = await db.select().from(events).where(eq(events.teamId, team.id));
@@ -168,11 +214,11 @@ describe("submitBid", () => {
   it("replaces the vendor's earlier file before the deadline", async () => {
     const { invite, token } = await openTender();
 
-    await submitBid(token, { name: "first.pdf", bytes: FIRST });
+    await submitBid(token, { name: "first.pdf", bytes: FIRST, uen: UEN });
 
     const { storageKey: firstKey } = await findBid(invite.id);
 
-    await submitBid(token, { name: "second.pdf", bytes: SECOND });
+    await submitBid(token, { name: "second.pdf", bytes: SECOND, uen: UEN });
 
     expect(await readOwnBid(token)).toEqual({ fileName: "second.pdf", bytes: SECOND });
     expect(stored.has(firstKey)).toBe(false);
@@ -181,22 +227,183 @@ describe("submitBid", () => {
   it("refuses a change after the deadline, and keeps the bid and its file", async () => {
     const { tender, token } = await openTender();
 
-    await submitBid(token, { name: "first.pdf", bytes: FIRST });
+    await submitBid(token, { name: "first.pdf", bytes: FIRST, uen: UEN });
     await closeTender(tender.id);
 
     const filesBefore = stored.size;
 
-    await expect(submitBid(token, { name: "late.pdf", bytes: SECOND })).rejects.toMatchObject({
+    await expect(
+      submitBid(token, { name: "late.pdf", bytes: SECOND, uen: UEN }),
+    ).rejects.toMatchObject({
       code: AppErrorCode.FORBIDDEN,
     });
     expect(await readOwnBid(token)).toEqual({ fileName: "first.pdf", bytes: FIRST });
     expect(stored.size).toBe(filesBefore);
   });
 
+  it("emails the vendor the file's name, time and fingerprint, and no link to the bid", async () => {
+    const { invite, email, token } = await openTender();
+
+    expect(await submitBid(token, { name: "first.pdf", bytes: FIRST, uen: UEN })).toEqual({
+      isReceiptSent: true,
+    });
+
+    const { submittedAt } = await findBid(invite.id);
+    const receipt = receipts.get(email) ?? "";
+
+    expect(receipt).toContain("first.pdf");
+    expect(receipt).toContain(submittedAt.toISOString().slice(0, 19).replace("T", " "));
+    expect(receipt).toContain("7931d54bdae311c1ea7b6a7d7092710da1c2219d52385ed2e82290089a06fa71");
+    expect(receipt).not.toContain(token);
+
+    await submitBid(token, { name: "second.pdf", bytes: SECOND, uen: UEN });
+
+    expect(receipts.get(email)).toContain(
+      "e1b3af9ba111d0d38cb09767c465b12459d753a29040b024473c95d66575d1df",
+    );
+    expect(receipts.get(email)).toContain("took the place of");
+  });
+
+  it("takes a bid while ACRA's register is down, and marks its UEN as not checked", async () => {
+    const { invite, token } = await openTender();
+
+    await submitBid(token, { name: "first.pdf", bytes: FIRST, uen: UEN });
+
+    expect(await findBid(invite.id)).toMatchObject({ uen: UEN, acraName: null, acraStatus: null });
+  });
+
+  it("saves the bid before ACRA's register answers, then adds its answer", async () => {
+    const { invite, token } = await openTender();
+
+    await submitBid(token, { name: "first.pdf", bytes: FIRST, uen: UEN });
+    answerOnceReplaced();
+    await submitBid(token, { name: "second.pdf", bytes: SECOND, uen: UEN });
+
+    expect(await findBid(invite.id)).toMatchObject({
+      acraName: "UP EXAMPLE PTE. LTD.",
+      acraStatus: "registered",
+    });
+  });
+
+  it("keeps a bid when the tender closes before ACRA's register answers, as not checked", async () => {
+    const { tender, invite, email, token } = await openTender();
+
+    await submitBid(token, { name: "first.pdf", bytes: FIRST, uen: UEN });
+    answerOnceReplaced(async () => await closeTender(tender.id));
+
+    expect(await submitBid(token, { name: "second.pdf", bytes: SECOND, uen: UEN })).toEqual({
+      isReceiptSent: true,
+    });
+    expect(await readOwnBid(token)).toEqual({ fileName: "second.pdf", bytes: SECOND });
+    expect((await findBidPage(token))?.isClosed).toBe(true);
+    expect(await findBid(invite.id)).toMatchObject({ uen: UEN, acraName: null, acraStatus: null });
+    expect(receipts.get(email)).toContain("not checked with ACRA");
+  });
+
+  it("keeps a bid whose receipt can't be emailed, and says so", async () => {
+    const { email, token } = await openTender();
+
+    failingEmail = email;
+
+    expect(await submitBid(token, { name: "first.pdf", bytes: FIRST, uen: UEN })).toEqual({
+      isReceiptSent: false,
+    });
+    expect(await readOwnBid(token)).toEqual({ fileName: "first.pdf", bytes: FIRST });
+  });
+
   it("refuses a link nobody was sent", async () => {
-    await expect(submitBid("wrong", { name: "a.pdf", bytes: FIRST })).rejects.toMatchObject({
+    await expect(
+      submitBid("wrong", { name: "a.pdf", bytes: FIRST, uen: UEN }),
+    ).rejects.toMatchObject({
       code: AppErrorCode.NOT_FOUND,
     });
+  });
+});
+
+describe("a tender's activity", () => {
+  it("says what happened in order, with who declined but not whose bid came in", async () => {
+    const { agent, tender, invite, token } = await openTender();
+    const ask = async (name: string, input: object) =>
+      await callFateAs(agent.id, {
+        kind: "mutation",
+        name,
+        input: { id: tender.id, ...input },
+        select: SELECT,
+      });
+
+    await declineToBid(token);
+    await submitBid(token, { name: "price.pdf", bytes: FIRST, uen: UEN });
+    await ask("tender.inviteVendors", {
+      vendors: [{ name: "Leafy Example", email: "leafy-activity@example.com" }],
+    });
+    await ask("tender.resendInvite", { inviteId: invite.id });
+
+    const [record] = await findTenders(tender.teamId, [tender.id]);
+
+    expect(record.activity.map(({ text }) => text)).toEqual([
+      `${agent.name} opened a tender`,
+      "Up Example declined to bid",
+      "A sealed bid came in",
+      `${agent.name} invited Leafy Example to bid`,
+      `${agent.name} resent Up Example their invite`,
+    ]);
+  });
+});
+
+describe("findLastUen", () => {
+  it("is what the vendor last gave the same estate, and never another", async () => {
+    const { team, email, token } = await openTender();
+    const other = await openTender();
+
+    expect(await findLastUen(team.id, email)).toBeNull();
+
+    await submitBid(token, { name: "first.pdf", bytes: FIRST, uen: UEN });
+
+    expect(await findLastUen(team.id, email)).toBe(UEN);
+    expect(await findLastUen(other.team.id, email)).toBeNull();
+    expect(await findLastUen(team.id, other.email)).toBeNull();
+  });
+});
+
+describe("declineToBid", () => {
+  it("tells the estate who declined, and reports it once", async () => {
+    const { agent, team, tender, token } = await openTender();
+
+    await declineToBid(token);
+    await declineToBid(token);
+
+    expect(await readTender(agent.id, tender.id)).toMatchObject({
+      data: { bidCount: 0, vendors: [{ name: "Up Example", hasDeclined: true, hasBid: false }] },
+    });
+
+    const reported = await db.select().from(events).where(eq(events.teamId, team.id));
+
+    expect(reported.filter(({ kind }) => kind === "tenders.declined")).toMatchObject([
+      { actorId: null, data: { title: "Lift maintenance", vendor: "Up Example" } },
+    ]);
+  });
+
+  it("is taken back by a bid sent afterwards", async () => {
+    const { agent, tender, token } = await openTender();
+
+    await declineToBid(token);
+    await submitBid(token, { name: "price.pdf", bytes: FIRST, uen: UEN });
+
+    expect(await readTender(agent.id, tender.id)).toMatchObject({
+      data: { bidCount: 1, vendors: [{ hasDeclined: false, hasBid: true }] },
+    });
+  });
+
+  it("refuses a vendor who has bid, one whose tender has closed, and a link nobody was sent", async () => {
+    const { token: bidder } = await openTender();
+    const { tender, token: late } = await openTender();
+
+    await submitBid(bidder, { name: "price.pdf", bytes: FIRST, uen: UEN });
+    await closeTender(tender.id);
+
+    await expect(declineToBid(bidder)).rejects.toMatchObject({ code: AppErrorCode.FORBIDDEN });
+    await expect(declineToBid(late)).rejects.toMatchObject({ code: AppErrorCode.FORBIDDEN });
+    await expect(declineToBid("wrong")).rejects.toMatchObject({ code: AppErrorCode.NOT_FOUND });
   });
 });
 
@@ -205,7 +412,7 @@ describe("the database", () => {
     const { tender, invite, token } = await openTender();
     const { tender: empty, invite: emptyInvite } = await openTender();
 
-    await submitBid(token, { name: "first.pdf", bytes: FIRST });
+    await submitBid(token, { name: "first.pdf", bytes: FIRST, uen: UEN });
     await closeTender(tender.id);
     await closeTender(empty.id);
 
@@ -245,7 +452,7 @@ describe("the database", () => {
   it("still lets a whole team go, with its closed tenders", async () => {
     const { team, tender, token } = await openTender();
 
-    await submitBid(token, { name: "first.pdf", bytes: FIRST });
+    await submitBid(token, { name: "first.pdf", bytes: FIRST, uen: UEN });
     await closeTender(tender.id);
     await db.delete(teams).where(eq(teams.id, team.id));
 
@@ -280,7 +487,7 @@ describe("a vendor's link", () => {
   it("is replaced by a new one, sent to the same address, that keeps the bid", async () => {
     const { agent, tender, invite, email, token } = await openTender();
 
-    await submitBid(token, { name: "first.pdf", bytes: FIRST });
+    await submitBid(token, { name: "first.pdf", bytes: FIRST, uen: UEN });
 
     const resent = await callFateAs(agent.id, {
       kind: "mutation",
@@ -295,15 +502,15 @@ describe("a vendor's link", () => {
     expect(await readOwnBid(newToken)).toEqual({ fileName: "first.pdf", bytes: FIRST });
   });
 
-  it("shows the vendor their bid for 30 days after the deadline, then stops", async () => {
+  it("shows the vendor their bid for 14 days after the deadline, then stops", async () => {
     const { tender, token } = await openTender();
 
-    await submitBid(token, { name: "first.pdf", bytes: FIRST });
-    await closeTender(tender.id, 29);
+    await submitBid(token, { name: "first.pdf", bytes: FIRST, uen: UEN });
+    await closeTender(tender.id, 13);
 
     expect(await readOwnBid(token)).not.toBeNull();
 
-    await closeTender(tender.id, 30);
+    await closeTender(tender.id, 14);
 
     expect(await readOwnBid(token)).toBeNull();
   });
@@ -370,12 +577,20 @@ const pdf = (name: string, bytes = FIRST) => new File([bytes], name, { type: "ap
 const send = async (
   token: string,
   file: File | string | null,
-  { origin = "http://localhost", ipAddress }: { origin?: string | null; ipAddress?: string } = {},
+  {
+    origin = "http://localhost",
+    ipAddress,
+    uen = UEN,
+  }: { origin?: string | null; ipAddress?: string; uen?: string | null } = {},
 ) => {
   const body = new FormData();
 
   if (file !== null) {
     body.append("file", file);
+  }
+
+  if (uen !== null) {
+    body.append("uen", uen);
   }
 
   return await callRouteAs(
@@ -391,6 +606,13 @@ const openOwn = async (token: string) =>
     null,
     { pattern: "/api/bid/:token/file", route: getOwnBid },
     `/api/bid/${token}/file`,
+  );
+
+const lookUp = async (token: string, uen: string) =>
+  await callRouteAs(
+    null,
+    { pattern: "/api/bid/:token/company", route: getCompany },
+    `/api/bid/${token}/company?uen=${uen}`,
   );
 
 const openAs = async (userId: number | null, bidId: string) =>
@@ -427,6 +649,31 @@ describe("the bid routes", () => {
     expect(stored.size).toBe(filesBefore);
   });
 
+  it("need a UEN, and tell the estate it and its name at ACRA once the tender closes", async () => {
+    const { agent, tender, invite: invited, email, token } = await openTender();
+
+    vi.stubGlobal("fetch", async () => registerAnswer());
+
+    expect((await send(token, pdf("a.pdf"), { uen: "2019" })).status).toBe(400);
+    expect((await send(token, pdf("a.pdf"), { uen: null })).status).toBe(400);
+    expect(await findBid(invited.id)).toBeUndefined();
+
+    expect((await send(token, pdf("a.pdf"), { uen: " 201912345k " })).status).toBe(200);
+    expect(await findBid(invited.id)).toMatchObject({
+      uen: "201912345K",
+      acraName: "UP EXAMPLE PTE. LTD.",
+      acraStatus: "registered",
+    });
+    expect(receipts.get(email)).toContain("UP EXAMPLE PTE. LTD. (UEN 201912345K)");
+    expect(JSON.stringify(await readTender(agent.id, tender.id))).not.toContain("201912345K");
+
+    await closeTender(tender.id);
+
+    expect(await readTender(agent.id, tender.id)).toMatchObject({
+      data: { vendors: [{ bid: { uen: "201912345K", acraName: "UP EXAMPLE PTE. LTD." } }] },
+    });
+  });
+
   it("refuse a bid sent from another site, or from no known one", async () => {
     const { invite, token } = await openTender();
 
@@ -435,6 +682,24 @@ describe("the bid routes", () => {
     }
 
     expect(await findBid(invite.id)).toBeUndefined();
+  });
+
+  it("decline for a vendor, but not from another site", async () => {
+    const { invite, token } = await openTender();
+    const decline = async (origin: string) =>
+      await callRouteAs(
+        null,
+        { pattern: "/api/bid/:token/decline", route: postDecline },
+        `/api/bid/${token}/decline`,
+        { method: "POST", headers: { origin } },
+      );
+    const findDecline = async () =>
+      (await db.select().from(tenderInvites).where(eq(tenderInvites.id, invite.id)))[0].declinedAt;
+
+    expect((await decline("https://evil.example.net")).status).toBe(403);
+    expect(await findDecline()).toBeNull();
+    expect((await decline("http://localhost")).status).toBe(200);
+    expect(await findDecline()).not.toBeNull();
   });
 
   it("limit how often one address can send", async () => {
@@ -449,6 +714,24 @@ describe("the bid routes", () => {
     expect(limited.status).toBe(429);
     expect(limited.headers.get("retry-after")).not.toBeNull();
     expect((await send("unknown", pdf("a.pdf"))).status).toBe(404);
+  });
+
+  it("look up a UEN only for someone with a link to a tender that's open", async () => {
+    const { tender, token } = await openTender();
+    const register = vi.fn(async () => Response.json({ success: true, result: { records: [] } }));
+
+    vi.stubGlobal("fetch", register);
+
+    expect((await lookUp("wrong", UEN)).status).toBe(404);
+    expect((await lookUp(token, "2019")).status).toBe(400);
+    expect(register).not.toHaveBeenCalled();
+    expect(await (await lookUp(token, UEN)).json()).toEqual({
+      entry: { acraStatus: "not-found", acraName: null },
+    });
+
+    await closeTender(tender.id);
+
+    expect((await lookUp(token, UEN)).status).toBe(404);
   });
 
   it("give a vendor their own bid, uncached, and nothing for a link nobody was sent", async () => {

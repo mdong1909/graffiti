@@ -25,6 +25,7 @@ export type AppConfig = {
   readonly GOOGLE_CLIENT_SECRET?: string;
   readonly MICROSOFT_CLIENT_ID?: string;
   readonly MICROSOFT_CLIENT_SECRET?: string;
+  readonly ACRA_REGISTER_URL?: string;
   readonly OIDC_WELL_KNOWN?: string;
   readonly OIDC_CLIENT_ID?: string;
   readonly OIDC_CLIENT_SECRET?: string;

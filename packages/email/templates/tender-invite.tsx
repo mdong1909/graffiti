@@ -1,4 +1,4 @@
-import { Body, Button, Container, Head, Html, Preview, Section, Text } from "../components";
+import { Body, Button, Container, Head, Html, Link, Preview, Section, Text } from "../components";
 import { TemplateBrandingLogo } from "../template-components/template-branding-logo";
 import { TemplateImage } from "../template-components/template-image";
 
@@ -10,6 +10,8 @@ export type TenderInviteEmailProps = {
   /** With its time zone. */
   closesAt: string;
   bidLink: string;
+  /** Asks the vendor whether to decline. Opening it changes nothing. */
+  declineLink: string;
 };
 
 export const TenderInviteEmailTemplate = ({
@@ -19,6 +21,7 @@ export const TenderInviteEmailTemplate = ({
   title = "Tender",
   closesAt = "",
   bidLink = "https://example.com",
+  declineLink = "https://example.com",
 }: TenderInviteEmailProps) => (
   <Html>
     <Head />
@@ -59,8 +62,16 @@ export const TenderInviteEmailTemplate = ({
               </Button>
             </Section>
 
+            <Text className="mt-0 mb-6 text-center text-base">
+              Not bidding?{" "}
+              <Link className="text-foreground underline" href={declineLink}>
+                Decline
+              </Link>
+            </Text>
+
             <Text className="my-1 text-center text-sm">
-              Nobody else can open your bid until the tender closes. You can replace it until then.
+              Your bid is encrypted. Nobody at {teamName}, managers included, can open it in
+              Graffiti before the deadline. You can replace it until then.
             </Text>
 
             <Text className="my-1 text-center text-sm">

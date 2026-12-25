@@ -4,9 +4,9 @@ import { FileTiles } from "@graffiti/ui/files/FileTile";
 import { FilterButtons } from "@graffiti/ui/FilterButtons";
 import { Button, Group, Stack, Text, VisuallyHidden } from "@mantine/core";
 import { FolderIcon, MagnifyingGlassIcon, TagIcon, TrashIcon } from "@phosphor-icons/react";
-import { useRef, useState } from "react";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
+import { usePickedParam } from "../../client/url/use-picked-param";
 import { useSearchParams } from "../../client/url/use-search-params";
 import { FileBrowser } from "./file-browser";
 import { filterByCategories, getCategoryOptions } from "./file-categories";
@@ -36,41 +36,19 @@ export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
   const kept = files.filter(({ deletedOn }) => deletedOn === null);
   const found = isSearch ? kept.filter((file) => matchesWords(file, words)) : kept;
 
-  const linkedIds = searchParams.get(CATEGORY_PARAM)?.split(",") ?? [];
-  // The address only changes once its page has loaded, and the next pick can come before that. Not `useOptimistic`:
-  // its transition would wait for the visit, which waits for a render that the transition holds back.
-  const [unsavedIds, setUnsavedIds] = useState<ReadonlyArray<string> | null>(null);
-  const lastChange = useRef<ReadonlyArray<string> | null>(null);
-  const pickedIds = unsavedIds ?? linkedIds;
+  const [pickedIds, setPickedIds] = usePickedParam(CATEGORY_PARAM);
   const picked = categories.filter(({ id }) => pickedIds.includes(id));
   const shown = filterByCategories(found, picked);
 
-  const setParam = async (name: string, value: string | undefined) =>
+  const clearSearch = async () =>
     await setSearchParams(
       (params) => {
-        params.delete(name);
-
-        if (value !== undefined) {
-          params.set(name, value);
-        }
+        params.delete(SEARCH_PARAM);
 
         return params;
       },
       { preserveScroll: true },
     );
-
-  const onCategoriesChange = async (ids: ReadonlyArray<string>) => {
-    lastChange.current = ids;
-    setUnsavedIds(ids);
-
-    try {
-      await setParam(CATEGORY_PARAM, ids.length > 0 ? ids.join(",") : undefined);
-    } finally {
-      if (lastChange.current === ids) {
-        setUnsavedIds(null);
-      }
-    }
-  };
 
   return (
     <FileBrowser files={files} categories={categories} shown={shown} onChanged={onChanged}>
@@ -91,7 +69,7 @@ export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
                   icon: TagIcon,
                   options: getCategoryOptions(categories, found),
                   value: picked.map(({ id }) => id),
-                  onChange: (ids) => void onCategoriesChange(ids),
+                  onChange: (ids) => void setPickedIds(ids),
                   isMultiple: true,
                 },
               ]}
@@ -102,7 +80,7 @@ export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
                 color="gray"
                 size="compact-sm"
                 ml="auto"
-                onClick={() => void setParam(SEARCH_PARAM, undefined)}
+                onClick={() => void clearSearch()}
               >
                 Clear search
               </Button>

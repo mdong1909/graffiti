@@ -58,7 +58,7 @@ export type RowLinkComponent = ComponentType<{
  * a second belongs only when it says something else that matters.
  *
  * Every row is as tall as its title and summary make it, whatever ends it: `time` sits on the
- * title's line and `status` under it on the summary's, each a line of fixed height, so a row with
+ * title's line and `status` under it on the summary's (or, without a time, in the middle of the row), each a line of fixed height, so a row with
  * a status is as tall as one without and a list's placeholder rows are exactly as tall as the
  * rows that replace them.
  */
@@ -105,7 +105,7 @@ export function ListRow({
   /** On the title's line, at the row's end: `RelativeTime`, `LiveFor`, `CalendarDate`. */
   time?: ReactNode | undefined;
   /**
-   * Under the time, on the summary's line: why the row is listed, as a kind (`RowStatus`), or
+   * Under the time, on the summary's line, or in the middle of the row without a time: why the row is listed, as a kind (`RowStatus`), or
    * `unread` for a red dot, or a `Badge` for a state of its own. One at most; never stack another into `time`.
    */
   status?: ListRowStatus | ReactElement | undefined;
@@ -161,14 +161,20 @@ export function ListRow({
         )}
       </span>
       {(time || status) && (
-        <span className={classes.time} data-status={status ? "" : undefined}>
-          <span className={classes.when}>
-            <span>
-              <TimePlace value="column">
-                <PermalinkTime value={timeHref}>{time}</PermalinkTime>
-              </TimePlace>
+        <span
+          className={classes.time}
+          data-status={status ? "" : undefined}
+          data-alone={time ? undefined : ""}
+        >
+          {time && (
+            <span className={classes.when}>
+              <span>
+                <TimePlace value="column">
+                  <PermalinkTime value={timeHref}>{time}</PermalinkTime>
+                </TimePlace>
+              </span>
             </span>
-          </span>
+          )}
           {status && (
             <span className={classes.status}>
               {status === "unread" ? (

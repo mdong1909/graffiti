@@ -1,6 +1,7 @@
 import { useRouter } from "@void/react";
 
 import { BidPage, BidLinkEnded } from "../../../src/tools/tenders/bid-page";
+import { DECLINE_PARAM } from "../../../src/tools/tenders/paths";
 import type { Props } from "./[token].server";
 
 export default function VendorBidPage(props: Props) {
@@ -13,7 +14,8 @@ export default function VendorBidPage(props: Props) {
   return (
     <BidPage
       {...props}
-      onSent={async () => {
+      asksToDecline={router.query.has(DECLINE_PARAM)}
+      onChanged={async () => {
         await router.refresh();
       }}
     />

@@ -19,3 +19,5 @@ export const E2E_BASE_URL = `http://localhost:${E2E_PORT}`;
 /** The stand-in for an organisation's identity provider (`oidc-provider.ts`). */
 export const OIDC_PROVIDER_PORT = E2E_PORT + 1000;
 export const OIDC_PROVIDER_URL = `http://localhost:${OIDC_PROVIDER_PORT}`;
+/** Stands in for ACRA's register, on the same test server. */
+export const ACRA_REGISTER_URL = `${OIDC_PROVIDER_URL}/acra`;

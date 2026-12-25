@@ -6,13 +6,14 @@ import { defineHandler } from "void";
 import { rateLimitMiddleware } from "~/server/rate-limit";
 import { submitBidRateLimit } from "~/server/rate-limit/rate-limits";
 import { findBidPage, submitBid } from "~/tools/tenders/bids.server";
+import { findUenProblem, normalizeUen } from "~/tools/tenders/uen";
 
 const PDF_MAGIC = "%PDF-";
 
 // What a multipart body holds besides the file.
 const FORM_OVERHEAD_BYTES = megabytesToBytes(1);
 
-/** Sends a vendor's bid, one PDF in `file`, in place of any earlier one. The token in the link is all they need. */
+/** Sends a vendor's bid, one PDF in `file` with their UEN in `uen`, in place of any earlier one. The token in the link is all they need. */
 export const POST = defineHandler(rateLimitMiddleware(submitBidRateLimit), async (c) => {
   const token = c.req.param("token") ?? "";
 
@@ -45,8 +46,21 @@ export const POST = defineHandler(rateLimitMiddleware(submitBidRateLimit), async
     return c.json({ error: "Only PDFs can be sent" }, 415);
   }
 
+  const uen = typeof body?.uen === "string" ? body.uen : "";
+  const uenProblem = findUenProblem(uen);
+
+  if (uenProblem) {
+    return c.json({ error: uenProblem }, 400);
+  }
+
   try {
-    await submitBid(token, { name: file.name, bytes });
+    const { isReceiptSent } = await submitBid(token, {
+      name: file.name,
+      bytes,
+      uen: normalizeUen(uen),
+    });
+
+    return c.json({ isReceiptSent });
   } catch (error) {
     // `sendFile` shows a refusal's `error`.
     if (error instanceof AppError) {
@@ -55,6 +69,4 @@ export const POST = defineHandler(rateLimitMiddleware(submitBidRateLimit), async
 
     throw error;
   }
-
-  return c.json({ ok: true });
 });

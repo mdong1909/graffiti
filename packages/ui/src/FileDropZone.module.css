@@ -6,7 +6,7 @@
   width: 100%;
   min-height: 72px;
   padding: var(--graffiti-row-padding);
-  border: 1.5px dashed var(--mantine-color-default-border);
+  border: 1.5px dashed light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-3));
   border-radius: var(--mantine-radius-lg);
   color: var(--mantine-color-dimmed);
   font-size: var(--mantine-font-size-sm);
@@ -34,6 +34,11 @@
 
 .zone[data-state="sending"] {
   border-style: solid;
+}
+
+.action {
+  flex: none;
+  margin-inline-start: auto;
 }
 
 .icon {

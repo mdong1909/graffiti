@@ -6,6 +6,10 @@
   padding: 12px 14px;
 }
 
+.entry[data-unordered] {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .number {
   color: var(--mantine-color-dimmed);
   font-size: var(--mantine-font-size-sm);

@@ -157,6 +157,10 @@
   margin-top: -5%;
 }
 
+.centered {
+  place-self: center;
+}
+
 .noPicture {
   place-self: center;
   color: var(--mantine-color-dimmed);
@@ -179,6 +183,7 @@
 .about {
   display: flex;
   align-items: center;
+  gap: 6px;
   min-width: 0;
   min-height: 20px;
 }

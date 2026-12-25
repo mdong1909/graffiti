@@ -1,5 +1,6 @@
 import { whenIdle } from "@graffiti/client/long-list/idle.ts";
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { FileTile } from "@graffiti/ui/files/FileTile";
 import { useTimeout } from "@mantine/hooks";
 import { useEffect, useState } from "react";
@@ -7,7 +8,7 @@ import type { ReactNode } from "react";
 import { useFateClient } from "react-fate";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
-import { useSearchParams } from "../../client/url/use-search-params";
+import { useLinkedId } from "../../client/url/use-linked-id";
 import { EnvelopeCancelDialog } from "../esignature/documents/envelope-cancel-dialog";
 import { EnvelopeDuplicateDialog } from "../esignature/documents/envelope-duplicate-dialog";
 import { EnvelopeScreenRefreshProvider } from "../esignature/documents/envelope-screen-refresh";
@@ -28,8 +29,6 @@ import { formatPdfPath, OPEN_FILE_PARAM } from "./paths";
 import { PickedFiles } from "./picked-files";
 import { TrashDialog } from "./trash-dialog";
 import type { CategoryRow, FileRow } from "./views";
-
-import classes from "./file-browser.module.css";
 
 type FileBrowserProps = {
   /** With the ones in the trash that the viewer can put back. */
@@ -87,7 +86,7 @@ export const FileBrowser = ({
   const files = all.filter(({ deletedOn }) => deletedOn === null);
   const trashed = all.filter(({ deletedOn }) => deletedOn !== null);
 
-  const [openId, setOpenId] = useLinkedFileId();
+  const [openId, setOpenId] = useLinkedId(OPEN_FILE_PARAM, ["action"]);
   const [pickedIds, setPickedIds] = useState<ReadonlyArray<string>>([]);
   const [dialog, setDialog] = useState<Dialog | null>(null);
 
@@ -155,7 +154,7 @@ export const FileBrowser = ({
 
   return (
     <EnvelopeScreenRefreshProvider refresh={refresh}>
-      <div className={classes.page}>
+      <TilesPage>
         {children({ renderTile, openFile: setOpenId, openTrash })}
 
         {picked.length > 0 && (
@@ -167,7 +166,7 @@ export const FileBrowser = ({
             onClear={() => setPickedIds([])}
           />
         )}
-      </div>
+      </TilesPage>
 
       {open && (
         <OpenFile
@@ -220,39 +219,4 @@ type Dialog = {
   kind: "delete" | "duplicate" | "cancel" | "cancel-picked" | "trash";
   /** The files it's about. */
   ids: ReadonlyArray<string>;
-};
-
-/** The file that's open: the one the address names, until another is opened or it's closed. */
-const useLinkedFileId = () => {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const linkedId = searchParams.get(OPEN_FILE_PARAM);
-  const [openId, setOpenId] = useState(linkedId);
-  const [followedId, setFollowedId] = useState(linkedId);
-
-  if (linkedId !== followedId) {
-    setFollowedId(linkedId);
-
-    if (linkedId !== null) {
-      setOpenId(linkedId);
-    }
-  }
-
-  const open = (id: string | null) => {
-    setOpenId(id);
-
-    // Dropped from the address, so searching for the same file opens it again.
-    if (linkedId !== null) {
-      void setSearchParams(
-        (params) => {
-          params.delete(OPEN_FILE_PARAM);
-          params.delete("action");
-
-          return params;
-        },
-        { replace: true, preserveScroll: true },
-      );
-    }
-  };
-
-  return [openId, open] as const;
 };

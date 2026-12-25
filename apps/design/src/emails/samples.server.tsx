@@ -1,4 +1,5 @@
 import { AccessAuth2FAEmailTemplate } from "@graffiti/email/templates/access-auth-2fa";
+import { BidReceiptEmailTemplate } from "@graffiti/email/templates/bid-receipt";
 import { ConfirmEmailTemplate } from "@graffiti/email/templates/confirm-email";
 import { ConfirmTeamEmailTemplate } from "@graffiti/email/templates/confirm-team-email";
 import { DocumentCancelTemplate } from "@graffiti/email/templates/document-cancel";
@@ -366,6 +367,31 @@ export const EMAIL_SAMPLES: ReadonlyArray<EmailSample> = [
         title="Lift maintenance"
         closesAt="31 January 2027 at 17:00 GMT+8"
         bidLink={`${APP}/bid/sample`}
+        declineLink={`${APP}/bid/sample?decline=1`}
+      />
+    ),
+  },
+  {
+    slug: "bid-receipt",
+    group: "Tenders",
+    title: "Bid received",
+    subject: "Riverside Estate received your bid: Lift maintenance",
+    to: "Vendor",
+    when: "A vendor sends a bid, or replaces the one they sent.",
+    template: "bid-receipt",
+    sentFrom: "apps/graffiti/src/tools/tenders/send-bid-receipt.server.ts",
+    react: (
+      <BidReceiptEmailTemplate
+        assetBaseUrl={ASSETS}
+        teamName="Riverside Estate"
+        vendorName="Up Example"
+        company="UP EXAMPLE PTE. LTD. (UEN 201912345K)"
+        title="Lift maintenance"
+        fileName="price.pdf"
+        receivedAt="Fri, Jan 22, 2027 at 5:00 PM (Asia/Singapore)"
+        receivedAtUtc="2027-01-22 09:00:05 UTC"
+        sha256="9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+        isReplacement={false}
       />
     ),
   },

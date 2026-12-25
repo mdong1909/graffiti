@@ -1,6 +1,7 @@
 import { usePartRetry } from "@graffiti/client/errors/usePartRetry.ts";
 import { ROW_STATUS_KINDS, ROW_STATUS_LOOKS } from "@graffiti/shared/rowStatuses.ts";
 import type { Action } from "@graffiti/ui/actions";
+import { ActivityLog, ActivityLogLine } from "@graffiti/ui/ActivityLog";
 import { Badge } from "@graffiti/ui/Badge";
 import { DayDigest } from "@graffiti/ui/DayDigest";
 import { DayDivider } from "@graffiti/ui/DayDivider";
@@ -43,10 +44,12 @@ import {
   CheckCircleIcon,
   FolderSimpleIcon,
   GitMergeIcon,
+  GavelIcon,
   GearSixIcon,
   KanbanIcon,
   NewspaperIcon,
   PlugsConnectedIcon,
+  ProhibitIcon,
   PushPinIcon,
   QuotesIcon,
   RocketLaunchIcon,
@@ -116,6 +119,7 @@ export function Rows() {
           "StoryByline",
           "DayDivider",
           "DayGroup",
+          "ActivityLog",
           "EventLine",
           "DayDigest",
           "SentenceRow",
@@ -490,6 +494,19 @@ export function Rows() {
             ]}
             insteadOf="a plain ul, or a list borrowing the homepage’s card CSS"
           >
+            <Variant label="With a status and no time: the status is centered">
+              <RowList bordered>
+                <ListRow
+                  title="Up Example"
+                  summary="up@example.com"
+                  status={
+                    <Badge tone="positive" size="xs">
+                      Bid sent
+                    </Badge>
+                  }
+                />
+              </RowList>
+            </Variant>
             <Variant label="With View all">
               <RowList bordered>
                 <ListRow
@@ -763,6 +780,21 @@ export function Rows() {
                 </DayGroup>
               </Stack>
             </Variant>
+          </Entry>
+
+          <Entry
+            name="ActivityLog"
+            from="@graffiti/ui/ActivityLog"
+            purpose="What has happened to one thing, a line each with the latest last, in its Details: a file’s request for signatures, a tender."
+          >
+            <ActivityLog>
+              <ActivityLogLine icon={GavelIcon} color="teal" time="3d">
+                Namey McFakerson opened a tender
+              </ActivityLogLine>
+              <ActivityLogLine icon={ProhibitIcon} color="red" time="2h">
+                Up Example declined to bid
+              </ActivityLogLine>
+            </ActivityLog>
           </Entry>
 
           <Entry

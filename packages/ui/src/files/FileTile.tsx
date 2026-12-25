@@ -1,6 +1,7 @@
 import { useNearScreen } from "@graffiti/client/hooks/use-near-screen.ts";
 import { Checkbox, Text, UnstyledButton } from "@mantine/core";
 import { FileIcon, TagIcon } from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
 import { Children, createContext, use, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
@@ -20,10 +21,14 @@ interface FileTileProps {
   name: string;
   /** Its first page, as wide as what it's in. An icon stands in for a file without one. */
   picture?: ReactNode;
+  /** In place of its first page, in the middle: what stands for something that isn't a file, like a tender's vendors. */
+  preview?: ReactNode;
   /** Under its name: a badge, or a line of small text. */
   about: ReactNode;
   /** What it's filed under, on a line of its own that is cut short. */
   category?: string | undefined;
+  /** Leads that line, when it says something else. */
+  categoryIcon?: Icon | undefined;
   size?: TileSize | undefined;
   /** Gives it a box to pick it with. Left out where files are only opened. */
   selection?: FileTileSelection | undefined;
@@ -41,8 +46,10 @@ interface FileTileProps {
 export function FileTile({
   name,
   picture,
+  preview,
   about,
   category,
+  categoryIcon: CategoryIcon = TagIcon,
   size = "short",
   selection,
   onOpen,
@@ -79,14 +86,19 @@ export function FileTile({
       </div>
 
       <div className={classes.preview} aria-hidden="true">
-        {isNear && <FirstPage picture={picture} />}
+        {isNear &&
+          (preview ? (
+            <div className={classes.centered}>{preview}</div>
+          ) : (
+            <FirstPage picture={picture} />
+          ))}
       </div>
 
       {category !== undefined && (
         <div className={classes.category}>
           {isNear && (
             <>
-              <TagIcon size={14} className={classes.categoryIcon} />
+              <CategoryIcon size={14} className={classes.categoryIcon} />
               <Text span size="xs" truncate title={category}>
                 {category}
               </Text>

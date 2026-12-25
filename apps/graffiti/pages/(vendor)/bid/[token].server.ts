@@ -4,7 +4,8 @@ import type { InferProps } from "void";
 import { rateLimitMiddleware } from "../../../src/server/rate-limit";
 import { bidTokenRateLimit } from "../../../src/server/rate-limit/rate-limits";
 import { getEstateTimeZone } from "../../../src/server/team/get-estate-time-zone";
-import { findBidPage } from "../../../src/tools/tenders/bids.server";
+import { findBidPage, findLastUen } from "../../../src/tools/tenders/bids.server";
+import { formatBidCompany } from "../../../src/tools/tenders/company";
 import { formatZonedTime } from "../../../src/tools/tenders/zoned-time";
 
 export type Props = InferProps<typeof loader>;
@@ -19,7 +20,7 @@ export const loader = defineHandler(rateLimitMiddleware(bidTokenRateLimit), asyn
     } as const;
   }
 
-  const { tender, teamName, vendorName, isClosed, bid } = page;
+  const { tender, teamName, vendorName, email, isClosed, declinedAt, bid } = page;
   const timeZone = await getEstateTimeZone(tender.teamId);
 
   return {
@@ -32,8 +33,12 @@ export const loader = defineHandler(rateLimitMiddleware(bidTokenRateLimit), asyn
       closesAt: formatZonedTime(tender.closesAt, timeZone),
       isClosed,
     },
+    uen: bid?.uen ?? (await findLastUen(tender.teamId, email)),
+    hasDeclined: declinedAt !== null,
     bid: bid && {
       fileName: bid.fileName,
+      sha256: bid.sha256,
+      company: formatBidCompany(bid),
       submittedAt: formatZonedTime(bid.submittedAt, timeZone),
     },
   };

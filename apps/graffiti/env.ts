@@ -17,6 +17,9 @@ export default defineEnv({
   // seeded files, which the dev server does as it starts. A build ignores it.
   AUTH_TRUSTED_KEY: string().optional(),
 
+  // E2E only: a stand-in for ACRA's register on data.gov.sg, which is asked who has a vendor's UEN.
+  ACRA_REGISTER_URL: url().optional(),
+
   // Encrypts 2FA secrets, backup codes and CSC tokens at rest.
   ENCRYPTION_KEY: string().optional(),
   // A separate key for `encryptSecondaryData`.

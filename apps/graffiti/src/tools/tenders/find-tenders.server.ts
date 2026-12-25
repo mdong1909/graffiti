@@ -1,7 +1,8 @@
-import { asc, count, desc, eq, and, inArray } from "drizzle-orm";
+import { asc, desc, eq, and, inArray, isNotNull, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { tenderBids, tenderInvites, tenders, users } from "../../../db/schema/index";
+import { findTenderActivity } from "./find-tender-activity.server";
 import { isClosed } from "./is-closed.server";
 import { formatTenderPath } from "./paths";
 
@@ -22,25 +23,28 @@ export const findTenders = async (teamId: number, ids?: ReadonlyArray<string>) =
     .orderBy(desc(tenders.closesAt), desc(tenders.id));
 
   const tenderIds = rows.map(({ id }) => id);
-  const [invites, bids, bidCounts] = await Promise.all([
+  const [invites, bids, activity] = await Promise.all([
     findInvites(tenderIds),
     findOpenedBids(tenderIds),
-    countBids(tenderIds),
+    findTenderActivity(teamId, tenderIds),
   ]);
 
   return rows.map((tender) => ({
     ...tender,
     closesAt: tender.closesAt.toISOString(),
-    bidCount: bidCounts.get(tender.id) ?? 0,
+    bidCount: invites.filter(({ tenderId, hasBid }) => tenderId === tender.id && hasBid).length,
     vendors: invites
       .filter(({ tenderId }) => tenderId === tender.id)
-      .map(({ id, name, email, sentAt }) => ({
+      .map(({ id, name, email, sentAt, declinedAt, hasBid }) => ({
         id,
         name,
         email,
         isInviteSent: sentAt !== null,
+        hasDeclined: declinedAt !== null,
+        hasBid,
         bid: bids.get(id) ?? null,
       })),
+    activity: activity.get(tender.id) ?? [],
   }));
 };
 
@@ -66,12 +70,15 @@ const findInvites = async (tenderIds: ReadonlyArray<string>) =>
       name: tenderInvites.vendorName,
       email: tenderInvites.email,
       sentAt: tenderInvites.sentAt,
+      declinedAt: tenderInvites.declinedAt,
+      hasBid: sql<boolean>`${isNotNull(tenderBids.id)}`,
     })
     .from(tenderInvites)
+    .leftJoin(tenderBids, eq(tenderBids.inviteId, tenderInvites.id))
     .where(inArray(tenderInvites.tenderId, [...tenderIds]))
     .orderBy(asc(tenderInvites.vendorName), asc(tenderInvites.id));
 
-/** The bids of the tenders that have closed, by invite. A sealed one is never read, not even who it is from. */
+/** The bids of the tenders that have closed, by invite. Of a sealed one, the estate learns only that it is there. */
 const findOpenedBids = async (tenderIds: ReadonlyArray<string>) => {
   const rows = await db
     .select({
@@ -79,6 +86,10 @@ const findOpenedBids = async (tenderIds: ReadonlyArray<string>) => {
       id: tenderBids.id,
       fileName: tenderBids.fileName,
       size: tenderBids.size,
+      sha256: tenderBids.sha256,
+      uen: tenderBids.uen,
+      acraName: tenderBids.acraName,
+      acraStatus: tenderBids.acraStatus,
       submittedAt: tenderBids.submittedAt,
     })
     .from(tenderBids)
@@ -95,18 +106,4 @@ const findOpenedBids = async (tenderIds: ReadonlyArray<string>) => {
       },
     ]),
   );
-};
-
-const countBids = async (tenderIds: ReadonlyArray<string>) => {
-  const rows = await db
-    .select({
-      tenderId: tenderInvites.tenderId,
-      bids: count(),
-    })
-    .from(tenderBids)
-    .innerJoin(tenderInvites, eq(tenderInvites.id, tenderBids.inviteId))
-    .where(inArray(tenderInvites.tenderId, [...tenderIds]))
-    .groupBy(tenderInvites.tenderId);
-
-  return new Map(rows.map(({ tenderId, bids }) => [tenderId, bids]));
 };

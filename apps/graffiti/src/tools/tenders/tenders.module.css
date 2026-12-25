@@ -3,4 +3,30 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
+
+  .fingerprint {
+    overflow-wrap: anywhere;
+  }
+
+  .decline {
+    align-self: flex-start;
+  }
+
+  /* The fields scroll, and the buttons stay under them. */
+  .form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .fields {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--graffiti-section-gap);
+    min-height: 0;
+    overflow-y: auto;
+    padding-block: 8px 20px;
+  }
 }

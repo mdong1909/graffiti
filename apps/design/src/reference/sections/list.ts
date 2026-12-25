@@ -116,6 +116,7 @@ export const SECTION_GROUPS = [
           "StoryByline",
           "DayDivider",
           "DayGroup",
+          "ActivityLog",
           "EventLine",
           "DayDigest",
           "SentenceRow",

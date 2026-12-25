@@ -42,6 +42,13 @@ export const bidTokenRateLimit = createRateLimit({
   window: "1m",
 });
 
+// Each one asks a public register that takes only a few requests at a time from us.
+export const lookUpUenRateLimit = createRateLimit({
+  action: "tender.look-up-uen",
+  max: 20,
+  window: "1m",
+});
+
 export const submitBidRateLimit = createRateLimit({
   action: "tender.submit-bid",
   max: 20,

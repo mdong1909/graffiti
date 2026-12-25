@@ -2,7 +2,7 @@ import { isNode } from "@graffiti/shared/dom.ts";
 import { numberFormats } from "@graffiti/shared/format/format.js";
 import { acceptsType } from "@graffiti/shared/upload/accept.ts";
 import type { FileUploads } from "@graffiti/shared/upload/fileUploads.ts";
-import { UnstyledButton } from "@mantine/core";
+import { Button, UnstyledButton } from "@mantine/core";
 import { UploadSimpleIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 import type { DragEvent, ReactNode } from "react";
@@ -29,6 +29,7 @@ export function FileDropZone({
   accept,
   multiple = true,
   children,
+  action,
   cover = false,
   className,
   problem,
@@ -42,6 +43,8 @@ export function FileDropZone({
   accept?: string | undefined;
   multiple?: boolean | undefined;
   children: ReactNode;
+  /** What clicking does, "Upload a PDF", drawn as a button at the zone's end. For where people come to send a file. */
+  action?: string | undefined;
   cover?: boolean | undefined;
   /** The covered area's own class, so it needn't be wrapped in another element. */
   className?: string | undefined;
@@ -155,6 +158,16 @@ export function FileDropZone({
         </>
       ) : (
         children
+      )}
+      {action && !drag && state !== "sending" && (
+        <Button
+          component="span"
+          size="sm"
+          className={classes.action}
+          leftSection={<UploadSimpleIcon size={16} />}
+        >
+          {action}
+        </Button>
       )}
     </UnstyledButton>
   );

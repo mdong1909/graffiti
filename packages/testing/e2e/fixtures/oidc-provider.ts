@@ -5,10 +5,18 @@ import { OIDC_PROVIDER_PORT, OIDC_PROVIDER_URL } from "./dev-server.ts";
 // An identity provider that says whatever the test asks: `/authorize` takes the person to sign in as from its
 // `email` and `email_verified` query, or from its form when a browser opens it. It keeps nothing, because the
 // profile travels in the code and the access token.
+//
+// `/acra` answers as ACRA's register on data.gov.sg does.
 
 type Profile = {
   email: string;
   isVerified: boolean;
+};
+
+/** The only ones in the test's ACRA register. */
+const COMPANIES: Record<string, string> = {
+  "201912345K": "UPWARD LIFTS PTE. LTD.",
+  "53312345X": "LEVEL BEST ELEVATORS",
 };
 
 const encodeProfile = (profile: Profile) =>
@@ -108,6 +116,20 @@ createServer((request, response) => {
         name: "Provider Person",
         email,
         email_verified: isVerified,
+      });
+
+      return;
+    }
+
+    if (url.pathname === "/acra") {
+      const { uen } = JSON.parse(url.searchParams.get("filters") ?? "{}") as { uen?: string };
+      const name = uen && COMPANIES[uen];
+
+      sendJson({
+        success: true,
+        result: {
+          records: name ? [{ entity_name: name, uen_status_desc: "Registered" }] : [],
+        },
       });
 
       return;

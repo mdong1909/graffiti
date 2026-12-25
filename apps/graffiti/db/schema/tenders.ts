@@ -2,6 +2,7 @@ import { generateDatabaseId } from "@graffiti/shared/id.ts";
 import { sql } from "drizzle-orm";
 import { index, integer, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
+import type { AcraStatus } from "../../src/tools/tenders/company";
 import { users } from "./auth-tables";
 import { teams } from "./teams";
 
@@ -46,6 +47,8 @@ export const tenderInvites = pgTable(
     tokenHash: text().notNull(),
     // Null until an email with the link has gone out.
     sentAt: timestamp({ precision: 3, mode: "date" }),
+    // When the vendor said they won't bid. Null again once they send a bid after all.
+    declinedAt: timestamp({ precision: 3, mode: "date" }),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
   },
   (t) => [
@@ -68,6 +71,13 @@ export const tenderBids = pgTable(
     storageKey: text().notNull(),
     fileName: text().notNull(),
     size: integer().notNull(),
+    // Of the PDF as it was sent, in hex. Null for a bid sent before receipts were.
+    sha256: text(),
+    // Null for a bid sent before it was asked for.
+    uen: text(),
+    // What ACRA's register said when the bid was sent. The status is null when the register couldn't be asked.
+    acraName: text(),
+    acraStatus: text().$type<AcraStatus>(),
     submittedAt: timestamp({ precision: 3, mode: "date", withTimezone: true }).notNull(),
   },
   (t) => [uniqueIndex("TenderBid_inviteId_key").on(t.inviteId)],

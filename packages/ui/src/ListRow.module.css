@@ -243,6 +243,11 @@ li[data-unread] .summary {
   align-items: flex-end;
 }
 
+/* A status without a time over it is centered on the row. */
+.time[data-alone] {
+  align-self: center;
+}
+
 .when {
   display: inline-flex;
   align-items: center;

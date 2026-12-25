@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-const ZVendorSchema = z.object({
+/** In one go. More can be invited after. */
+export const MAX_VENDORS = 50;
+
+export const ZVendorSchema = z.object({
   name: z.string().trim().min(1).max(255),
   email: z.email().trim().toLowerCase().max(254),
 });
@@ -8,7 +11,7 @@ const ZVendorSchema = z.object({
 const ZVendorsSchema = z
   .array(ZVendorSchema)
   .min(1)
-  .max(50)
+  .max(MAX_VENDORS)
   .refine((vendors) => new Set(vendors.map(({ email }) => email)).size === vendors.length, {
     message: "Two vendors have the same email",
   });

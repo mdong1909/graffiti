@@ -7,16 +7,36 @@ const ZTenderEventSchema = z.object({
   title: z.string(),
 });
 
+const ZVendorEventSchema = ZTenderEventSchema.extend({
+  vendor: z.string(),
+});
+
+const ZVendorsEventSchema = ZTenderEventSchema.extend({
+  vendors: z.array(z.string()),
+});
+
+/** How every sentence ends, for the tender's own activity to leave out. */
+export const FOR_TENDER = ` for ${LINE_TARGET}`;
+
 export const tendersEvents = defineToolEvents({
   permission: "tenders.view",
   thingType: "tender",
   kinds: {
     "tenders.opened": defineEvent(ZTenderEventSchema, () => ({
-      sentence: `${LINE_ACTOR} opened a tender for ${LINE_TARGET}`,
+      sentence: `${LINE_ACTOR} opened a tender${FOR_TENDER}`,
     })),
-    // Reported without an actor: who has bid is sealed until the tender closes, and an event can't be changed then.
+    "tenders.invited": defineEvent(ZVendorsEventSchema, ({ vendors }) => ({
+      sentence: `${LINE_ACTOR} invited ${vendors.length === 1 ? vendors[0] : `${vendors.length} vendors`} to bid${FOR_TENDER}`,
+    })),
+    "tenders.resent": defineEvent(ZVendorEventSchema, ({ vendor }) => ({
+      sentence: `${LINE_ACTOR} resent ${vendor} their invite${FOR_TENDER}`,
+    })),
+    // Reported without saying who, since an event can never be changed or deleted. The tender says who has bid.
     "tenders.bid": defineEvent(ZTenderEventSchema, () => ({
-      sentence: `A sealed bid came in for ${LINE_TARGET}`,
+      sentence: `A sealed bid came in${FOR_TENDER}`,
+    })),
+    "tenders.declined": defineEvent(ZVendorEventSchema, ({ vendor }) => ({
+      sentence: `${vendor} declined to bid${FOR_TENDER}`,
     })),
   },
 });
