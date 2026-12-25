@@ -12,9 +12,10 @@ import {
   teamMembers,
   teams,
 } from "../../../db/schema/index";
+import { seedDraftDocument, seedPendingDocument } from "../../../db/seed/documents";
 import { seedFile } from "../../../db/seed/files";
 import { seedTeamMember } from "../../../db/seed/teams";
-import { seedUser } from "../../../db/seed/users";
+import { seedTestEmail, seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
 import { addUploadedPdf } from "./add-file.server";
@@ -94,6 +95,60 @@ describe("reading files", () => {
       data: {
         files: {
           items: [{ node: { name: "Newer" } }, { node: { name: "Older" } }],
+        },
+      },
+    });
+  });
+
+  it("tells a council member how far each request is, and which waits for them", async () => {
+    const { owner, council, teamId } = await seedEstate();
+
+    await seedPendingDocument(owner, teamId, [council], {
+      createDocumentOptions: { title: "Roof repairs" },
+    });
+    await seedPendingDocument(owner, teamId, [seedTestEmail()], {
+      createDocumentOptions: { title: "Garden repairs" },
+    });
+    await seedDraftDocument(owner, teamId, [], {
+      createDocumentOptions: { title: "Gate repairs" },
+    });
+
+    const fields = ["name", "envelopeStatus", "signedCount", "signerCount", "isYourTurn"];
+    const result = await listFiles(
+      council.id,
+      fields.map((field) => `files.${field}`),
+    );
+
+    expect(result).toMatchObject({
+      data: {
+        files: {
+          items: expect.arrayContaining([
+            {
+              cursor: expect.any(String),
+              node: expect.objectContaining({
+                name: "Roof repairs",
+                envelopeStatus: "PENDING",
+                isYourTurn: true,
+              }),
+            },
+            {
+              cursor: expect.any(String),
+              node: expect.objectContaining({
+                name: "Garden repairs",
+                signedCount: 0,
+                signerCount: 1,
+                isYourTurn: false,
+              }),
+            },
+            {
+              cursor: expect.any(String),
+              node: expect.objectContaining({
+                name: "Gate repairs",
+                envelopeStatus: "DRAFT",
+                isYourTurn: false,
+              }),
+            },
+          ]),
         },
       },
     });

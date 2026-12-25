@@ -1,12 +1,8 @@
-import { seedPendingDocument } from "@db/seed/documents";
 import { seedFile } from "@db/seed/files";
-import { seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { nanoid } from "nanoid";
 
 import { apiSignin } from "../fixtures/authentication";
-import { findFilePath } from "../fixtures/file-paths";
 import { waitForHydration } from "../fixtures/hydration";
 import { openSearch } from "../fixtures/search";
 import { expect, test } from "../fixtures/test";
@@ -37,19 +33,6 @@ test("[SEARCH]: Enter opens the file it found, and finds it again once it's clos
   await (await openSearch(page)).fill(name);
   await page.getByRole("option", { name }).click();
   await expect(panel).toBeVisible();
-});
-
-test("[SEARCH]: a council member finds a contract by who has to sign it", async ({ page }) => {
-  const { user: owner, team } = await seedUser();
-  const { user: signer } = await seedUser();
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
-  const document = await seedPendingDocument(owner, team.id, [signer]);
-
-  await apiSignin({ page, email: council.email, redirectPath: "/" });
-  await (await openSearch(page)).fill(signer.email);
-  await page.getByRole("option", { name: document.title }).click();
-
-  await page.waitForURL(await findFilePath(document.id));
 });
 
 test("[SEARCH]: the shortcut puts the cursor in the box, and a phone gives the box the whole header while it is used and keeps the page shortcuts", async ({

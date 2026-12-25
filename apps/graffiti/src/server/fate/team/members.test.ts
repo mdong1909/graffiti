@@ -1,14 +1,15 @@
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import { teamMembers } from "../../../../db/schema/index";
+import { teamMemberInvites, teamMembers } from "../../../../db/schema/index";
 import { seedInvite, seedTeamMember } from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
 import { assertFound } from "../../../../db/seed/utils";
 import { createTestDb } from "../../../../db/testing/test-db";
 import { runJobsInProcess } from "../../jobs/run-jobs-in-process";
+import { acceptTeamInvitation } from "../../team/accept-team-invitation";
 import { callFateAs, refusalCodeOf } from "../call-fate-as";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -148,6 +149,60 @@ describe("managing the estate's people", () => {
     await mutate(owner.id, "team.deleteMembers", { teamId: team.id, memberIds: [memberId] });
 
     expect((await findMember(memberId)).endedAt).toBeNull();
+  });
+});
+
+const findInvite = async (email: string) =>
+  assertFound(
+    await db.query.teamMemberInvites.findFirst({
+      where: eq(teamMemberInvites.email, email),
+    }),
+    "invite",
+  );
+
+describe("team.inviteMembers", () => {
+  it("emails each person a link, which they join with unless the invite was taken back", async () => {
+    const { emailsTo } = runJobsInProcess({ hold: ["internal.seal-document"] });
+    const { user: owner, team } = await seedUser();
+    const { user: invited } = await seedUser();
+    const { user: uninvited } = await seedUser();
+    const emails = [invited.email, uninvited.email];
+
+    expect(
+      await mutate(owner.id, "team.inviteMembers", {
+        teamId: team.id,
+        invitations: emails.map((email) => ({
+          email,
+          role: TeamMemberRole.AGENT,
+          isAdmin: false,
+        })),
+      }),
+    ).toMatchObject({ ok: true });
+    expect(emails.map((email) => emailsTo(email).length)).toEqual([1, 1]);
+
+    const { token } = await findInvite(invited.email);
+    const takenBack = await findInvite(uninvited.email);
+
+    expect(
+      await mutate(owner.id, "team.deleteInvites", {
+        teamId: team.id,
+        invitationIds: [takenBack.id],
+      }),
+    ).toMatchObject({ ok: true });
+
+    await acceptTeamInvitation({ token });
+    await expect(acceptTeamInvitation({ token: takenBack.token })).rejects.toThrow();
+
+    const joined = await db.query.teamMembers.findMany({
+      where: and(
+        eq(teamMembers.teamId, team.id),
+        inArray(teamMembers.userId, [invited.id, uninvited.id]),
+      ),
+    });
+
+    expect(joined).toMatchObject([
+      { userId: invited.id, role: TeamMemberRole.AGENT, isAdmin: false },
+    ]);
   });
 });
 

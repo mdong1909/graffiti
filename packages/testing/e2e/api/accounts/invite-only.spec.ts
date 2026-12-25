@@ -3,14 +3,12 @@ import { teamMemberInvites, teamMembers, users } from "@db/schema/index";
 import { seedInvite } from "@db/seed/teams";
 import { seedTestEmail, seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { TeamMemberInviteStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import type { APIRequestContext } from "@playwright/test";
 import { eq, sql } from "drizzle-orm";
 
-import { newAdminApi, newAnonymousApi } from "../../fixtures/api-contexts";
+import { newAnonymousApi } from "../../fixtures/api-contexts";
 import { authHeaders } from "../../fixtures/authentication";
-import { callFate } from "../../fixtures/fate";
 import { readJson } from "../../fixtures/json";
 import { signInWithOidc } from "../../fixtures/oidc";
 import { expect, test } from "../../fixtures/test";
@@ -18,35 +16,6 @@ import { expect, test } from "../../fixtures/test";
 test.describe.configure({ mode: "parallel" });
 
 const PASSWORD = "Password123#";
-const INVITE_REQUIRED = {
-  path: "/signin",
-  error: "INVITE_REQUIRED",
-};
-
-const anHourAgo = () => new Date(Date.now() - 60 * 60 * 1000);
-
-// The invites that must not let anyone in, each made for the given email.
-const UNUSABLE_INVITES = [
-  {
-    name: "a declined invite",
-    values: {
-      status: TeamMemberInviteStatus.DECLINED,
-    },
-  },
-  {
-    name: "a used invite",
-    values: {
-      status: TeamMemberInviteStatus.ACCEPTED,
-    },
-  },
-  {
-    name: "an expired invite",
-    values: {
-      expiresAt: anHourAgo(),
-    },
-  },
-];
-
 test.describe("[INVITE_ONLY]: registering with a password", () => {
   test("the account gets the invited email, the invite's role and a session", async () => {
     const { team } = await seedUser();
@@ -81,31 +50,6 @@ test.describe("[INVITE_ONLY]: registering with a password", () => {
     expect(await getInviteStatus(invite.id)).toBe(TeamMemberInviteStatus.ACCEPTED);
   });
 
-  test("an unknown token creates nothing", async () => {
-    const email = seedTestEmail();
-    const response = await register(await newAnonymousApi(), "not-a-token", { email });
-
-    expect(response.status()).toBe(404);
-    expect(await findUser(email)).toBeUndefined();
-  });
-
-  for (const { name, values } of UNUSABLE_INVITES) {
-    test(`${name} is refused`, async () => {
-      const { team } = await seedUser();
-      const email = seedTestEmail();
-      const invite = await seedInvite({
-        email,
-        teamId: team.id,
-        ...values,
-      });
-
-      const response = await register(await newAnonymousApi(), invite.token);
-
-      expect(response.status()).toBe(404);
-      expect(await findUser(email)).toBeUndefined();
-    });
-  }
-
   test("two people using one invite at once make one account", async () => {
     const { team } = await seedUser();
     const email = seedTestEmail();
@@ -133,24 +77,6 @@ test.describe("[INVITE_ONLY]: registering with a password", () => {
     expect(accounts).toHaveLength(1);
     expect(await db.$count(teamMembers, eq(teamMembers.userId, accounts[0].id))).toBe(1);
   });
-
-  test("an invite for someone who has an account cannot set a new password for it", async () => {
-    const { user } = await seedUser();
-    const { team } = await seedUser();
-    const invite = await seedInvite({
-      email: user.email.toUpperCase(),
-      teamId: team.id,
-    });
-
-    const api = await newAnonymousApi();
-    const response = await register(api, invite.token);
-
-    expect(await readJson(response)).toMatchObject({
-      code: AppErrorCode.ALREADY_EXISTS,
-    });
-    expect(await getSessionEmail(api)).toBeNull();
-    expect((await signInWithPassword(api, user.email, PASSWORD)).status()).toBe(401);
-  });
 });
 
 test.describe("[INVITE_ONLY]: other ways to make an account", () => {
@@ -176,94 +102,9 @@ test.describe("[INVITE_ONLY]: other ways to make an account", () => {
     expect(response.ok()).toBe(false);
     expect(await findUser(email)).toBeUndefined();
   });
-
-  test("an admin cannot create an account or a team", async () => {
-    const admin = await newAdminApi();
-    const email = seedTestEmail();
-
-    const created = await admin.post("/api/auth/admin/create-user", {
-      headers: authHeaders(),
-      data: {
-        name: "Uninvited",
-        email,
-        password: PASSWORD,
-      },
-    });
-
-    expect(created.status()).toBe(404);
-
-    for (const { name, input } of [
-      {
-        name: "adminUser.create",
-        input: {
-          name: "Uninvited",
-          email,
-        },
-      },
-      {
-        name: "team.create",
-        input: {
-          teamName: "Second estate",
-          teamUrl: "second-estate",
-        },
-      },
-    ]) {
-      const result = await callFate(admin, {
-        kind: "mutation",
-        name,
-        input,
-        select: ["id"],
-      });
-
-      expect(result.ok, name).toBe(false);
-    }
-
-    expect(await findUser(email)).toBeUndefined();
-  });
 });
 
 test.describe("[INVITE_ONLY]: signing in through an identity provider", () => {
-  test("someone nobody invited is refused and gets no account", async () => {
-    const api = await newAnonymousApi();
-    const email = seedTestEmail();
-
-    expect(await signInWithOidc(api, { email })).toEqual(INVITE_REQUIRED);
-    expect(await findUser(email)).toBeUndefined();
-    expect(await getSessionEmail(api)).toBeNull();
-  });
-
-  for (const { name, values } of UNUSABLE_INVITES) {
-    test(`${name} is refused`, async () => {
-      const { team } = await seedUser();
-      const email = seedTestEmail();
-
-      await seedInvite({
-        email,
-        teamId: team.id,
-        ...values,
-      });
-
-      expect(await signInWithOidc(await newAnonymousApi(), { email })).toEqual(INVITE_REQUIRED);
-      expect(await findUser(email)).toBeUndefined();
-    });
-  }
-
-  test("a different email from the invited one is refused", async () => {
-    const { team } = await seedUser();
-    const invitedEmail = seedTestEmail();
-
-    await seedInvite({
-      email: invitedEmail,
-      teamId: team.id,
-    });
-
-    // A tag makes it another address, though many providers deliver both to one inbox.
-    const email = invitedEmail.replace("@", "+other@");
-
-    expect(await signInWithOidc(await newAnonymousApi(), { email })).toEqual(INVITE_REQUIRED);
-    expect(await findUser(email)).toBeUndefined();
-  });
-
   test("an email the provider has not verified is refused, and the invite stays usable", async () => {
     const { team } = await seedUser();
     const email = seedTestEmail();
@@ -348,15 +189,6 @@ const register = async (
       name: "Invited Person",
       password: PASSWORD,
       ...values,
-    },
-  });
-
-const signInWithPassword = async (api: APIRequestContext, email: string, password: string) =>
-  await api.post("/api/auth/sign-in/email", {
-    headers: authHeaders(),
-    data: {
-      email,
-      password,
     },
   });
 

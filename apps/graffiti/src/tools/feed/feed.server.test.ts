@@ -191,6 +191,27 @@ describe("the feed", () => {
     });
   });
 
+  it("says who cancelled a contract", async () => {
+    const estate = await seedEstate();
+    const { id, title } = await sendContract(estate);
+
+    await callFateAs(estate.owner.id, {
+      kind: "mutation",
+      name: "envelope.cancel",
+      input: { teamId: estate.team.id, envelopeId: id.id },
+      select: ["id"],
+    });
+
+    const { events: shown } = await readFeed(estate.owner.id);
+
+    expect(shown[0]).toMatchObject({
+      kind: "esignature.cancelled",
+      actorName: "Namey McFakerson",
+      title,
+      sentence: "{actor} cancelled {target}",
+    });
+  });
+
   it("keeps what a signer typed out of the sentence, so it can't name someone else", async () => {
     const estate = await seedEstate();
     const { id, signer } = await sendContract(estate);

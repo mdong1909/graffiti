@@ -5,14 +5,22 @@ import {
   SigningStatus,
 } from "@graffiti/shared/records/enums.ts";
 import { PDF } from "@libpdf/core";
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import { envelopes, recipients, teamGlobalSettings, teams } from "../../../../db/schema/index";
+import {
+  envelopeItems,
+  envelopes,
+  fileVersions,
+  recipients,
+  teamGlobalSettings,
+  teams,
+} from "../../../../db/schema/index";
 import { seedTestEmail, seedUser } from "../../../../db/seed/users";
 import { assertFound } from "../../../../db/seed/utils";
 import { createTestDb } from "../../../../db/testing/test-db";
+import { jobs } from "../../../server/jobs/client";
 import { runJobsInProcess } from "../../../server/jobs/run-jobs-in-process";
 import {
   assertAccepted,
@@ -114,9 +122,25 @@ const signAndSeal = async (asset: string, { hasCertificate = true } = {}) => {
   });
 
   return {
+    envelopeId,
     uploaded,
     sealed: await pageSizesOf(envelopeId),
   };
+};
+
+const findVersionKinds = async (envelopeId: string) => {
+  const { fileId } = assertFound(
+    await db.query.envelopeItems.findFirst({
+      where: eq(envelopeItems.envelopeId, envelopeId),
+    }),
+    "envelope item",
+  );
+  const versions = await db.query.fileVersions.findMany({
+    where: eq(fileVersions.fileId, fileId),
+    orderBy: asc(fileVersions.createdAt),
+  });
+
+  return versions.map(({ kind }) => kind);
 };
 
 describe("sealing a document", () => {
@@ -135,5 +159,34 @@ describe("sealing a document", () => {
     const { uploaded, sealed } = await signAndSeal("letter-size.pdf", { hasCertificate: false });
 
     expect(sealed).toEqual(uploaded);
+  });
+
+  it("adds a newer signed PDF to the file when it is sealed again", async () => {
+    const { envelopeId, sealed } = await signAndSeal("letter-size.pdf");
+
+    expect(await findVersionKinds(envelopeId)).toEqual(["UPLOADED", "SIGNED"]);
+
+    // As the sweep finds one whose sealing stopped before it was completed.
+    await db
+      .update(envelopes)
+      .set({
+        status: DocumentStatus.PENDING,
+      })
+      .where(eq(envelopes.id, envelopeId));
+    await jobs.triggerJob({
+      name: "internal.seal-document",
+      payload: {
+        envelopeId,
+        isResealing: true,
+      },
+    });
+
+    expect(await findVersionKinds(envelopeId)).toEqual(["UPLOADED", "SIGNED", "SIGNED"]);
+    expect(await pageSizesOf(envelopeId)).toEqual(sealed);
+    expect(
+      await db.query.envelopes.findFirst({
+        where: eq(envelopes.id, envelopeId),
+      }),
+    ).toMatchObject({ status: DocumentStatus.COMPLETED });
   });
 });

@@ -2,30 +2,19 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { db } from "@db/client";
-import {
-  envelopeItems,
-  envelopes,
-  events,
-  fields,
-  files,
-  fileVersions,
-  recipients,
-  teamMembers,
-} from "@db/schema/index";
+import { envelopeItems, events, files, fileVersions } from "@db/schema/index";
 import { seedDraftDocument, seedPendingDocument } from "@db/seed/documents";
 import { seedFile } from "@db/seed/files";
 import { seedTeamMember } from "@db/seed/teams";
 import { seedTestEmail, seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import { SigningStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { asc, eq } from "drizzle-orm";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { eq } from "drizzle-orm";
 
 import { newAnonymousApi } from "../fixtures/api-contexts";
 import { apiSignin } from "../fixtures/authentication";
 import { callFate } from "../fixtures/fate";
-import { EDITOR_PATH } from "../fixtures/file-paths";
 import { waitForHydration } from "../fixtures/hydration";
-import { triggerScheduled } from "../fixtures/scheduled";
 import { openSearch } from "../fixtures/search";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
@@ -248,32 +237,6 @@ test("[FILES]: a PDF whose picture takes too long goes up without one, and the d
   expect(version).toEqual({ previewKey: null });
 });
 
-test("[FILES]: an agent uploads a PDF and starts a request for signatures on it", async ({
-  page,
-}) => {
-  const { team } = await seedUser();
-  const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
-
-  await apiSignin({ page, email: agent.email, redirectPath: "/files" });
-  await waitForHydration(page, "main h1");
-  await page.locator("input[type=file]").setInputFiles(EXAMPLE_PDF_PATH);
-  await tileOf(page, "example").click();
-
-  const panel = page.getByRole("dialog", { name: "example" });
-
-  await panel.locator("label").filter({ hasText: "Details" }).click();
-  await panel.getByRole("button", { name: "Request signatures" }).click();
-  await page.waitForURL(EDITOR_PATH);
-  await expect(page.getByRole("button", { name: "Add who signs" })).toBeVisible();
-
-  await page.goto("/");
-  await waitForHydration(page, "main h1");
-  await page.getByRole("button", { name: "Drafts example" }).click();
-  await panel.locator("label").filter({ hasText: "Details" }).click();
-  await expect(panel.getByRole("link", { name: "Continue draft" })).toBeVisible();
-  await expect(panel.getByRole("button", { name: "Request signatures" })).toHaveCount(0);
-});
-
 test("[FILES]: two people asking for signatures on one file at once start one request", async ({
   page,
 }) => {
@@ -313,53 +276,6 @@ test("[FILES]: two people asking for signatures on one file at once start one re
       where: eq(envelopeItems.fileId, file.id),
     }),
   ).toHaveLength(1);
-});
-
-test("[FILES]: sealing a contract signs its file, and sealing it again shows the newer PDF", async () => {
-  const { user: admin, team } = await seedUser();
-  const contract = await seedPendingDocument(admin, team.id, [seedTestEmail()]);
-  const { fileId } = contract.envelopeItems[0];
-
-  await db.delete(fields).where(eq(fields.envelopeId, contract.id));
-  await db
-    .update(recipients)
-    .set({
-      signingStatus: SigningStatus.SIGNED,
-      signedAt: new Date(Date.now() - 60 * 60 * 1000),
-    })
-    .where(eq(recipients.envelopeId, contract.id));
-
-  // The sweep seals what everyone has signed but is still pending.
-  const seal = async () => {
-    await db
-      .update(envelopes)
-      .set({
-        status: "PENDING",
-      })
-      .where(eq(envelopes.id, contract.id));
-    await triggerScheduled({ cron: "*/15 * * * *" });
-  };
-
-  const findKinds = async () => {
-    const versions = await db.query.fileVersions.findMany({
-      where: eq(fileVersions.fileId, fileId),
-      orderBy: asc(fileVersions.createdAt),
-    });
-
-    return versions.map(({ kind }) => kind);
-  };
-
-  await seal();
-  await expect.poll(findKinds, { timeout: 30_000 }).toEqual(["UPLOADED", "SIGNED"]);
-
-  const sealed = await db.query.envelopes.findFirst({
-    where: eq(envelopes.id, contract.id),
-  });
-
-  expect(sealed?.status).toBe("COMPLETED");
-
-  await seal();
-  await expect.poll(findKinds, { timeout: 30_000 }).toEqual(["UPLOADED", "SIGNED", "SIGNED"]);
 });
 
 test("[FILES]: a deleted file goes to the trash, and comes back when it's restored", async ({
@@ -408,46 +324,6 @@ test("[FILES]: a deleted file goes to the trash, and comes back when it's restor
 
   await page.reload();
   await expect(tileOf(page, "Old minutes")).toBeVisible();
-});
-
-test("[FILES]: home shows a council member what waits for them, only when it's their turn, and files shows every file", async ({
-  page,
-}) => {
-  const { user: owner, team } = await seedUser();
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
-
-  await seedPendingDocument(owner, team.id, [council], {
-    createDocumentOptions: { title: "Roof repairs" },
-  });
-  await seedPendingDocument(owner, team.id, [seedTestEmail()], {
-    createDocumentOptions: { title: "Garden repairs" },
-  });
-  await seedDraftDocument(owner, team.id, [], {
-    createDocumentOptions: { title: "Gate repairs" },
-  });
-  await openFiles(page, council.email);
-
-  await expect(page.getByRole("article")).toHaveCount(3);
-  await expect(tileOf(page, "Garden repairs")).toContainText("0 of 1 signed");
-  await expect(tileOf(page, "Gate repairs")).toContainText("Draft");
-
-  await tileOf(page, "Garden repairs").hover();
-  await page.getByRole("button", { name: "More for Garden repairs" }).click();
-  await expect(page.getByRole("menuitem")).toHaveText(["Download"]);
-  await page.keyboard.press("Escape");
-
-  await page.goto("/");
-  await waitForHydration(page, "main h1");
-
-  const waiting = page.getByRole("region", { name: "Waiting for you" });
-
-  await expect(waiting.getByRole("button")).toHaveCount(1);
-  await waiting.getByRole("button", { name: "To sign Roof repairs" }).click();
-  await page
-    .getByRole("dialog", { name: "Roof repairs" })
-    .getByRole("link", { name: "Sign" })
-    .click();
-  await page.waitForURL(/\/sign\//);
 });
 
 test("[FILES]: a pile lays its files out, and picked ones are deleted or cancelled together", async ({
@@ -528,32 +404,6 @@ test("[FILES]: deleting what's picked leaves a picked file that a search hides",
   await expect(tileOf(page, "Garden minutes")).toBeVisible();
 });
 
-test("[FILES]: home points an agent at a contract whose signer left, and the panel replaces them", async ({
-  page,
-}) => {
-  const { user, team } = await seedUser();
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
-
-  await seedPendingDocument(user, team.id, [council], {
-    createDocumentOptions: { title: "Roof repairs" },
-  });
-  await db
-    .update(teamMembers)
-    .set({
-      endedAt: new Date(),
-    })
-    .where(eq(teamMembers.userId, council.id));
-  await apiSignin({ page, email: user.email, redirectPath: "/" });
-  await waitForHydration(page, "main h1");
-
-  await page.getByRole("button", { name: "Signer left Roof repairs" }).click();
-
-  const panel = page.getByRole("dialog", { name: "Roof repairs" });
-
-  await panel.locator("label").filter({ hasText: "Details" }).click();
-  await expect(panel.getByRole("button", { name: /replace/i })).toBeVisible();
-});
-
 test("[FILES]: a request cancelled from its tile is cancelled in the panel that had shown it", async ({
   page,
 }) => {
@@ -583,54 +433,6 @@ test("[FILES]: a request cancelled from its tile is cancelled in the panel that 
   await tileOf(page, "Roof repairs").click();
   await menu.click();
   await expect(page.getByRole("menuitem")).toHaveText(["Audit Logs", "Duplicate"]);
-});
-
-test("[FILES]: links from when the files were home still open them", async ({ page }) => {
-  const { user, team } = await seedUser();
-
-  const contract = await seedPendingDocument(user, team.id, [seedTestEmail()], {
-    createDocumentOptions: { title: "Roof repairs" },
-  });
-
-  await apiSignin({
-    page,
-    email: user.email,
-    redirectPath: `/?file=${contract.envelopeItems[0].fileId}`,
-  });
-  await expect(page.getByRole("dialog", { name: "Roof repairs" })).toBeVisible();
-
-  await page.goto("/?q=roof");
-  await expect(page).toHaveURL("/files?q=roof");
-  await expect(tileOf(page, "Roof repairs")).toBeVisible();
-});
-
-test("[FILES]: home lists what happened to files and contracts", async ({ page }) => {
-  const { user, team } = await seedUser();
-
-  await seedPendingDocument(user, team.id, [seedTestEmail()], {
-    createDocumentOptions: { title: "Roof repairs" },
-  });
-  await openFiles(page, user.email);
-  await page.locator("input[type=file]").setInputFiles(EXAMPLE_PDF_PATH);
-  await expect(tileOf(page, "example")).toBeVisible();
-
-  await tileOf(page, "Roof repairs").hover();
-  await page.getByRole("button", { name: "More for Roof repairs" }).click();
-  await page.getByRole("menuitem", { name: "Cancel request" }).click();
-  await page.getByRole("button", { name: "Cancel document" }).click();
-  await expect(tileOf(page, "Roof repairs")).toContainText("Cancelled");
-
-  await page.goto("/");
-
-  const activity = page.getByRole("region", { name: "Activity" });
-
-  await expect(
-    activity.getByRole("link", { name: "Roof repairs" }).filter({ hasText: "cancelled it" }),
-  ).toBeVisible();
-
-  // The contract's own file, and the one uploaded here.
-  await activity.getByRole("button", { name: "2 files uploaded" }).click();
-  await expect(activity.getByTitle("uploaded example")).toBeVisible();
 });
 
 test("[FILES]: home loads earlier activity as it is scrolled, and counts a day once all of it is in", async ({

@@ -40,20 +40,3 @@ test("[SECTIONS]: an old admin link opens the team's settings, at its people for
   await expect(page).toHaveURL("/settings/team#members");
   await expect(page.getByRole("region", { name: "Members" })).toBeInViewport();
 });
-
-test("[SECTIONS]: a settings page's old address opens its section", async ({ page }) => {
-  const { user } = await seedUser();
-
-  await apiSignin({ page, email: user.email, redirectPath: null });
-
-  for (const [from, to] of [
-    ["/settings/security", "/settings#security"],
-    ["/settings/members", "/settings/team#members"],
-  ]) {
-    await page.goto(from);
-
-    await expect(page).toHaveURL(to);
-  }
-
-  await expect(page.getByRole("region", { name: "Members" })).toBeInViewport();
-});

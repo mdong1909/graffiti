@@ -1,11 +1,10 @@
 import { seedPendingDocument } from "@db/seed/documents";
-import { seedNonAdmin, seedTeamMember } from "@db/seed/teams";
+import { seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 
 import { apiSignin } from "../fixtures/authentication";
 import { openDocument, showFileDetails } from "../fixtures/documents";
-import { findFileEditPath, findFilePath } from "../fixtures/file-paths";
 import { openDropdownMenu } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 
@@ -37,31 +36,4 @@ test("[ROLES]: a council member's screens offer reading and nothing else", async
 
   await openDropdownMenu(page, page.getByTestId("document-page-view-action-btn"));
   await expect(page.getByRole("menuitem")).toHaveText(["Download", "Audit Logs"]);
-});
-
-test("[ROLES]: a council member who opens the editor lands on the document", async ({ page }) => {
-  const { user: owner, team } = await seedUser();
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
-  const document = await seedPendingDocument(owner, team.id, [VENDOR]);
-
-  await apiSignin({ page, email: council.email, redirectPath: null });
-  await page.goto(await findFileEditPath(document.id));
-
-  await expect(page).toHaveURL(await findFilePath(document.id));
-  await expect(page.getByRole("heading", { name: document.title })).toBeVisible();
-});
-
-test("[ROLES]: agents and council members are turned away from the estate's settings", async ({
-  page,
-}) => {
-  for (const role of [TeamMemberRole.AGENT, TeamMemberRole.COUNCIL]) {
-    const { user } = await seedNonAdmin(role);
-
-    await apiSignin({ page, email: user.email, redirectPath: null });
-
-    for (const path of ["/settings/team", "/settings/members", "/admin/users"]) {
-      await page.goto(path);
-      await expect(page, `${role} ${path}`).not.toHaveURL(/\/(settings|admin)/);
-    }
-  }
 });

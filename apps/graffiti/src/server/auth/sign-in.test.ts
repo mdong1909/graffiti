@@ -1,8 +1,13 @@
+import { and, eq, like } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
+import { verificationTable } from "../../../.void/better-auth-schema";
+import { db } from "../../../db/client";
+import { accounts } from "../../../db/schema/index";
 import { seedNonAdmin } from "../../../db/seed/teams";
 import { seedTestEmail, seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
+import { runJobsInProcess } from "../jobs/run-jobs-in-process";
 import { callAuth, cookieOf, sessionEmailOf } from "./call-auth";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -28,6 +33,42 @@ describe("signing in with a password", () => {
     expect(refused.status).toBe(401);
     expect(await sessionEmailOf(cookieOf(refused))).toBeNull();
     expect(await sessionEmailOf(cookieOf(accepted))).toBe(user.email);
+  });
+});
+
+describe("asking for a link to set a password", () => {
+  it("lets someone who has none set one", async () => {
+    const { emailsTo } = runJobsInProcess();
+    const { user } = await seedNonAdmin();
+
+    await db
+      .delete(accounts)
+      .where(and(eq(accounts.userId, user.id), eq(accounts.providerId, "credential")));
+
+    const request = await callAuth("/request-password-reset", {
+      body: { email: user.email, redirectTo: "/reset-password" },
+    });
+
+    expect(request.status).toBe(200);
+    expect(emailsTo(user.email)).toMatchObject([{ subject: "Forgot Password?" }]);
+
+    const [reset] = await db
+      .select()
+      .from(verificationTable)
+      .where(
+        and(
+          eq(verificationTable.value, String(user.id)),
+          like(verificationTable.identifier, "reset-password:%"),
+        ),
+      );
+
+    await callAuth("/reset-password", {
+      body: { token: reset.identifier.split(":")[1], newPassword: "Password123#" },
+    });
+
+    expect(await sessionEmailOf(cookieOf(await signIn(user.email, "Password123#")))).toBe(
+      user.email,
+    );
   });
 });
 

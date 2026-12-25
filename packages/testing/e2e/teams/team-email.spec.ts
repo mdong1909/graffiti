@@ -6,7 +6,6 @@ import { eq } from "drizzle-orm";
 
 import { getAppUrl } from "../fixtures/app-url";
 import { apiSignin } from "../fixtures/authentication";
-import { clickDropdownMenuItem } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 
 test("[TEAMS]: send team email request", async ({ page }) => {
@@ -58,58 +57,4 @@ test("[TEAMS]: accept team email request", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Team email verified!" })).toBeVisible();
 
   expect(await getTeamEmail()).toBeDefined();
-});
-
-test("[TEAMS]: team email verification link is invalid once completed", async ({ page }) => {
-  const { team } = await seedUser();
-
-  const teamEmailVerification = await seedTeamEmailVerification({
-    email: `team-email-verification--${team.url}@test.graffiti.test`,
-    teamId: team.id,
-  });
-
-  await page.goto(`${getAppUrl()}/team/verify/email/${teamEmailVerification.token}`);
-  await page.getByRole("button", { name: "Verify email" }).click();
-  await expect(page.getByRole("heading", { name: "Team email verified!" })).toBeVisible();
-
-  await page.goto(`${getAppUrl()}/team/verify/email/${teamEmailVerification.token}`);
-  await expect(page.getByRole("heading", { name: "Team email already verified!" })).toBeVisible();
-});
-
-test("[TEAMS]: delete team email", async ({ page }) => {
-  const { user } = await seedUser({
-    setTeamEmailAsOwner: true,
-  });
-
-  await apiSignin({
-    page,
-    email: user.email,
-    redirectPath: "/settings/team",
-  });
-
-  const settingsBtn = page.getByRole("button", { name: "Team email actions" });
-  await clickDropdownMenuItem(page, settingsBtn, "Remove");
-
-  await page.getByRole("button", { name: "Remove" }).click();
-
-  await expect(page.getByText("No email yet")).toBeVisible();
-});
-
-test("[TEAMS]: team email owner removes access", async ({ page }) => {
-  const teamEmailOwner = await seedUser();
-
-  await seedUser({
-    teamEmail: teamEmailOwner.user.email,
-  });
-
-  await apiSignin({
-    page,
-    email: teamEmailOwner.user.email,
-    redirectPath: "/settings",
-  });
-
-  await page.getByRole("button", { name: "Revoke access" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Revoke" }).click();
-
-  await expect(page.getByRole("button", { name: "Revoke access" })).toBeHidden();
 });

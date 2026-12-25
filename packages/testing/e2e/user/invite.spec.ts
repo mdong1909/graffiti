@@ -100,20 +100,6 @@ test("[INVITE]: declining creates no account", async ({ page }) => {
   ).toBeUndefined();
 });
 
-test("[INVITE]: an expired invite offers no account", async ({ page }) => {
-  const { team } = await seedUser();
-  const invite = await seedInvite({
-    email: seedTestEmail(),
-    teamId: team.id,
-    expiresAt: new Date(Date.now() - 1000),
-  });
-
-  await page.goto(`/team/invite/${invite.token}`);
-
-  await expect(page.getByText("invalid or has expired", { exact: false })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Create account" })).toHaveCount(0);
-});
-
 test("[INVITE]: there is no sign-up page and no link to one", async ({ page }) => {
   const response = await page.goto("/signup");
 

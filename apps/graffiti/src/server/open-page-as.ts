@@ -12,10 +12,13 @@ type PageModule = {
 
 const PAGES_DIR = "../../pages";
 
-const pages = Object.entries(import.meta.glob<PageModule>("../../pages/**/*.server.ts"))
-  .map(([file, load]) => ({
+// Loaded with this file, so that no test's own time limit has to cover it.
+const pages = Object.entries(
+  import.meta.glob<PageModule>("../../pages/**/*.server.ts", { eager: true }),
+)
+  .map(([file, { loader }]) => ({
     pattern: toPattern(file),
-    load,
+    loader,
   }))
   // Void prefers a page's own name to a parameter, and Hono takes the first that matches.
   .toSorted((a, b) => a.pattern.split(":").length - b.pattern.split(":").length);
@@ -37,11 +40,10 @@ export const openPageAs = async (userId: number | null, path: string) =>
       )
       .use(sections);
 
-    for (const { pattern, load } of pages) {
+    for (const { pattern, loader } of pages) {
       app.get(
         pattern,
         defineMiddleware(async (c) => {
-          const { loader } = await load();
           const answer: unknown = await loader?.(c);
 
           return answer instanceof Response ? answer : Response.json(answer ?? null);
@@ -51,6 +53,27 @@ export const openPageAs = async (userId: number | null, path: string) =>
 
     return await app.request(path);
   });
+
+/** Where opening `path` ends up, following redirects as a browser does. */
+export const landOnPageAs = async (userId: number | null, path: string) => {
+  let url = new URL(path, "http://localhost");
+
+  for (let redirects = 0; redirects < 5; redirects += 1) {
+    const response = await openPageAs(userId, url.pathname + url.search);
+    const location = response.headers.get("location");
+
+    if (!location) {
+      return {
+        status: response.status,
+        path: url.pathname + url.search,
+      };
+    }
+
+    url = new URL(location, url);
+  }
+
+  throw new Error(`${path} keeps redirecting.`);
+};
 
 /** `../../pages/(tools)/files/[id]/edit.server.ts` is served at `/files/:id/edit`. */
 function toPattern(file: string) {

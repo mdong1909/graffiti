@@ -9,6 +9,7 @@ import { seedFile } from "../../../db/seed/files";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
+import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
 import { searchFiles } from "./search-files.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -28,6 +29,14 @@ const search = async (userId: number, words: string) =>
 
 const searchNames = async (userId: number, words: string) =>
   (await search(userId, words)).files.map(({ name }) => name).sort();
+
+const searchAs = async (userId: number | null) =>
+  await callFateAs(userId, {
+    kind: "query",
+    name: "fileSearch",
+    args: { query: "lease" },
+    select: ["total"],
+  });
 
 describe("searchFiles", () => {
   it("finds a file for every role by its vendor, status, date and signer", async () => {
@@ -119,7 +128,10 @@ describe("searchFiles", () => {
     expect(found[0].name).toBe("Minutes 9");
   });
 
-  it("refuses someone who belongs to no estate", async () => {
+  it("refuses someone who belongs to no estate, or is signed out", async () => {
+    const { user } = await seedUser();
     await expect(search(0, "lease")).rejects.toThrow("Not authorized");
+    expect(refusalCodeOf(await searchAs(null))).toBe("UNAUTHORIZED");
+    expect(await searchAs(user.id)).toMatchObject({ ok: true, data: { total: 0 } });
   });
 });

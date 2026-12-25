@@ -37,7 +37,7 @@ import { readJson } from "./json";
 
 const WEBAPP_BASE_URL = getAppUrl();
 
-export const examplePdfBuffer = fs.readFileSync(
+const examplePdfBuffer = fs.readFileSync(
   path.join(import.meta.dirname, "../../../../assets/example.pdf"),
 );
 
@@ -91,7 +91,7 @@ type ApiSeedContext = {
   api: APIRequestContext;
 };
 
-export type ApiSeedEnvelopeOptions = {
+type ApiSeedEnvelopeOptions = {
   title?: string;
   globalAccessAuth?: Array<string>;
   pdfFile?: { name: string; data: Buffer };
@@ -136,7 +136,7 @@ export const apiSignInAs = async (
 /**
  * The team a context signed in with, which the upload routes and fate take explicitly.
  */
-export const apiTeamId = (api: APIRequestContext): number => {
+const apiTeamId = (api: APIRequestContext): number => {
   const teamId = API_TEAM_IDS.get(api);
 
   if (teamId === undefined) {
@@ -187,7 +187,7 @@ const apiCreateTestContext = async (): Promise<ApiSeedContext> => {
  * This is the lowest-level envelope creation function. It creates the
  * envelope with optional inline recipients and fields in a single call.
  */
-export const apiCreateEnvelope = async (
+const apiCreateEnvelope = async (
   api: APIRequestContext,
   options: ApiSeedEnvelopeOptions = {},
 ): Promise<{ id: string }> => {
@@ -267,7 +267,7 @@ export const apiCreateEnvelope = async (
 /**
  * Posts a create upload (`routes/api/files/envelope/create.ts`) in the context's team and returns the raw response.
  */
-export const apiUploadEnvelopeRaw = async (
+const apiUploadEnvelopeRaw = async (
   api: APIRequestContext,
   payload: unknown,
   file: { name: string; data: Buffer; type?: string },
@@ -290,7 +290,7 @@ export const apiUploadEnvelopeRaw = async (
 /**
  * The JSON an upload route answered with, failing the test with the body when it refused.
  */
-export const apiReadUpload = async <T>(res: APIResponse, label: string): Promise<T> => {
+const apiReadUpload = async <T>(res: APIResponse, label: string): Promise<T> => {
   expect(res.ok(), `${label} failed: ${await res.text()}`).toBeTruthy();
 
   return await readJson<T>(res);

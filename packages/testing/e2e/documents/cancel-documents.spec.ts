@@ -1,7 +1,6 @@
 import { db } from "@db/client";
 import { envelopes } from "@db/schema/index";
 import { seedPendingDocument } from "@db/seed/documents";
-import { seedTeam, seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
@@ -89,38 +88,4 @@ test("[DOCUMENTS]: cancelling a pending document keeps its file as cancelled", a
   expect(envelope.status).toBe(DocumentStatus.CANCELLED);
   expect(envelope.completedAt).not.toBeNull();
   expect(envelope.deletedAt).toBeNull();
-});
-
-test("[DOCUMENTS]: an admin sees and can use the Cancel action on a document they do not own", async ({
-  page,
-}) => {
-  const { team, owner } = await seedTeam();
-
-  const adminUser = await seedTeamMember({ teamId: team.id, isAdmin: true });
-
-  const { user: recipient } = await seedUser();
-
-  const document = await seedPendingDocument(owner, team.id, [recipient], {
-    createDocumentOptions: { title: "Admin Cancellable Document" },
-  });
-
-  await apiSignin({
-    page,
-    email: adminUser.email,
-    redirectPath: "/files",
-  });
-
-  await cancelDocumentViaUi(page, "Admin Cancellable Document");
-
-  const envelope = assertFound(
-    await db.query.envelopes.findFirst({
-      where: eq(envelopes.id, document.id),
-      columns: {
-        status: true,
-      },
-    }),
-    "envelope",
-  );
-
-  expect(envelope.status).toBe(DocumentStatus.CANCELLED);
 });
