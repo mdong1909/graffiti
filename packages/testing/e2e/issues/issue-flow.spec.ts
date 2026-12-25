@@ -1,13 +1,19 @@
 import { db } from "@db/client";
-import { tenders } from "@db/schema/index";
-import { seedPendingDocument } from "@db/seed/documents";
+import { envelopeItems, issueFiles, issues, tenders } from "@db/schema/index";
+import { seedPendingDocument, seedPendingDocumentWithFullFields } from "@db/seed/documents";
 import { seedTeamMember } from "@db/seed/teams";
-import { seedUser } from "@db/seed/users";
+import { seedTestEmail, seedUser } from "@db/seed/users";
+import { assertFound } from "@db/seed/utils";
+import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { eq, sql } from "drizzle-orm";
 
+import { newAnonymousApi } from "../fixtures/api-contexts";
 import { apiSignin } from "../fixtures/authentication";
 import { callFate } from "../fixtures/fate";
 import { waitForHydration } from "../fixtures/hydration";
+import { requestWhileHeld } from "../fixtures/races";
+import { postSignRoute } from "../fixtures/signing";
 import { expect, test } from "../fixtures/test";
 
 test("[ISSUES]: a council member opens one and updates it with a photo, and it's still there after a reload", async ({
@@ -140,4 +146,60 @@ test("[ISSUES]: issues opened at once each get a number of their own", async ({ 
   expect(numbers).toEqual(
     expect.arrayContaining([1, 2, 3, 4, 5, 6].map((number) => expect.objectContaining({ number }))),
   );
+});
+
+test("[ISSUES]: a contract refused as it's taken off an issue is no news to the issue", async () => {
+  const { user: owner, team } = await seedUser();
+  const { document, recipients } = await seedPendingDocumentWithFullFields({
+    owner,
+    teamId: team.id,
+    recipients: [seedTestEmail()],
+    fields: [],
+  });
+  const { fileId } = assertFound(
+    await db.query.envelopeItems.findFirst({
+      where: eq(envelopeItems.envelopeId, document.id),
+    }),
+    "envelope item",
+  );
+  const lastUpdateAt = new Date("2026-01-01T00:00:00Z");
+  const [issue] = await db
+    .insert(issues)
+    .values({
+      teamId: team.id,
+      number: 1,
+      title: "Choose a painter",
+      createdById: owner.id,
+      ownerId: owner.id,
+      lastUpdateAt,
+      createdAt: lastUpdateAt,
+    })
+    .returning();
+
+  await db.insert(issueFiles).values({
+    issueId: issue.id,
+    fileId,
+    createdAt: lastUpdateAt,
+  });
+
+  const anonymous = await newAnonymousApi();
+  const response = await requestWhileHeld(
+    sql`SELECT 1 FROM "Issue" WHERE "id" = ${issue.id} FOR UPDATE`,
+    async () =>
+      await postSignRoute(anonymous, recipients[0].token, "reject", {
+        envelopeId: document.id,
+        reason: "Wrong price",
+        agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
+      }),
+    async (tx) => {
+      await tx.delete(issueFiles).where(eq(issueFiles.issueId, issue.id));
+    },
+  );
+
+  expect(response.ok()).toBe(true);
+  expect(
+    await db.query.issues.findFirst({
+      where: eq(issues.id, issue.id),
+    }),
+  ).toMatchObject({ lastUpdateAt });
 });

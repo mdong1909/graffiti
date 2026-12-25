@@ -39,26 +39,23 @@ export const reportProgress = async (tx: Tx, { kind, teamId, thingId }: Progress
     .for("key share");
 
   const now = new Date();
-  const linked = await tx
+  const linkedIds = kind.startsWith("tenders.")
+    ? selectTenderIssues(tx, thingId)
+    : selectContractIssues(tx, thingId);
+  const locked = await tx
     .select({
       id: issues.id,
       title: issues.title,
       status: issues.status,
     })
     .from(issues)
-    .where(
-      and(
-        eq(issues.teamId, teamId),
-        inArray(
-          issues.id,
-          kind.startsWith("tenders.")
-            ? selectTenderIssues(tx, thingId)
-            : selectContractIssues(tx, thingId),
-        ),
-      ),
-    )
+    .where(and(eq(issues.teamId, teamId), inArray(issues.id, linkedIds)))
     .orderBy(asc(issues.id))
     .for("no key update");
+
+  // Asked again under the locks: one that was being unlinked had its link when the query above began.
+  const stillLinked = new Set((await linkedIds).map(({ id }) => id));
+  const linked = locked.filter(({ id }) => stillLinked.has(id));
 
   if (linked.length === 0) {
     return [];

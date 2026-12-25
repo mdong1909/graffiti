@@ -20,47 +20,25 @@ import { apiSignin } from "../fixtures/authentication";
 import { showFileDetails } from "../fixtures/documents";
 import { callFate } from "../fixtures/fate";
 import { findFilePath } from "../fixtures/file-paths";
+import { requestWhileHeld } from "../fixtures/races";
+import type { Tx } from "../fixtures/races";
 import { confirmSigningViaApi, getSignRoute, postSignRoute } from "../fixtures/signing";
 import { appErrorCodeOf } from "../fixtures/teams";
 import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
 
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
-
-/**
- * Starts `request` while another transaction holds the envelope, makes `change` once the request is waiting for it, and
- * commits: the request has read the old state and gets the lock on the new one.
- */
+/** Starts `request` while another transaction holds the envelope, which then makes `change` and commits. */
 const requestDuring = async <T>(
   envelopeId: string,
   request: () => Promise<T>,
   change: (tx: Tx) => Promise<void>,
-) => {
-  const { waiting } = await db.transaction(async (tx) => {
-    await tx.execute(sql`SELECT 1 FROM "Envelope" WHERE "id" = ${envelopeId} FOR UPDATE`);
-
-    const { rows: own } = await tx.execute<{ pid: number }>(sql`SELECT pg_backend_pid() AS "pid"`);
-    // In an object, so that returning it doesn't wait for the answer before the commit.
-    const pending = { waiting: request() };
-
-    await expect
-      .poll(async () => {
-        const { rows } = await db.execute(
-          sql`SELECT 1 FROM pg_stat_activity WHERE ${own[0].pid} = ANY(pg_blocking_pids(pid))`,
-        );
-
-        return rows.length;
-      })
-      .toBeGreaterThan(0);
-
-    await change(tx);
-
-    return pending;
-  });
-
-  return await waiting;
-};
+) =>
+  await requestWhileHeld(
+    sql`SELECT 1 FROM "Envelope" WHERE "id" = ${envelopeId} FOR UPDATE`,
+    request,
+    change,
+  );
 
 const findRecipient = async (id: number) =>
   assertFound(
