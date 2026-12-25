@@ -324,3 +324,58 @@ it("says how a tender and a contract stand, and leaves the contract out of the f
   await expect.element(page.getByText("Quote")).toBeVisible();
   expect(page.getByText("Lift contract").elements()).toHaveLength(1);
 });
+
+it("posts only the drafts someone confirms, corrected first", async () => {
+  const saved: Array<string> = [];
+
+  await drawIssuesPage({
+    issues: [LIFT],
+    answers: {
+      "issue.draft": () => ({
+        id: "drafts",
+        drafts: JSON.stringify([
+          { issueId: LIFT.id, title: "", text: "The sensor comes on Tuesday." },
+          { issueId: null, title: "Repair the swing", text: "A chain broke." },
+        ]),
+      }),
+      "issue.comment": ({ id, text }) => {
+        saved.push(`${String(id)}: ${String(text)}`);
+
+        return { id };
+      },
+      "issue.create": ({ title }) => {
+        saved.push(String(title));
+
+        return { id: "new" };
+      },
+    },
+  });
+
+  await page.getByRole("button", { name: "Paste an email or chat" }).click();
+  await page.getByRole("textbox", { name: "Email or chat" }).fill("Hi all, the sensor…");
+  await page.getByRole("button", { name: "Draft updates" }).click();
+
+  const update = page.getByRole("group", { name: LIFT.title });
+
+  await update.getByRole("textbox", { name: "Update" }).fill("The sensor comes on Friday.");
+  expect(saved).toEqual([]);
+  await update.getByRole("button", { name: "Post" }).click();
+  await expect.poll(() => saved).toEqual([`${LIFT.id}: The sensor comes on Friday.`]);
+
+  await page.getByRole("button", { name: "Leave out" }).click();
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+  expect(saved).toHaveLength(1);
+});
+
+it("keeps what was pasted when the AI couldn't read it", async () => {
+  await drawIssuesPage({ issues: [LIFT], answers: { "issue.draft": refuse } });
+
+  await page.getByRole("button", { name: "Paste an email or chat" }).click();
+
+  const pasted = page.getByRole("textbox", { name: "Email or chat" });
+
+  await pasted.fill("Hi all, the sensor…");
+  await page.getByRole("button", { name: "Draft updates" }).click();
+  await expect.element(page.getByRole("dialog").getByRole("alert")).toBeVisible();
+  await expect.element(pasted).toHaveValue("Hi all, the sensor…");
+});

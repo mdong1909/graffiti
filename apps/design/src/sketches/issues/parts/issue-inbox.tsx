@@ -2,12 +2,18 @@ import { ToolHomePage } from "@graffiti/shell/layouts/ToolHomePage.tsx";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { DayDivider } from "@graffiti/ui/DayDivider";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { IssuePasteDialog } from "@graffiti/ui/issues/IssuePasteDialog";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
 import { ListHeader } from "@graffiti/ui/ListHeader";
 import { RowList } from "@graffiti/ui/RowList";
 import { SplitView } from "@graffiti/ui/SplitView";
 import { ActionIcon, Tooltip } from "@mantine/core";
-import { CheckCircleIcon, ChecksIcon, ListChecksIcon } from "@phosphor-icons/react";
+import {
+  CheckCircleIcon,
+  ChecksIcon,
+  ClipboardTextIcon,
+  ListChecksIcon,
+} from "@phosphor-icons/react";
 import { Fragment, useState } from "react";
 
 import { PEOPLE } from "../../../estate/settings/people";
@@ -36,6 +42,8 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
   const [categories, setCategories] = useState<ReadonlyArray<string>>([]);
   const [unread, setUnread] = useState(() => UNREAD_NUMBERS.filter((each) => each !== startsAt));
 
+  const [isPasting, setIsPasting] = useState(false);
+
   const picked = desk.issues.filter(
     (issue) =>
       (owners.length === 0 || owners.includes(issue.owner)) &&
@@ -52,6 +60,7 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
         ]
   ).filter(({ issues }) => issues.length > 0);
 
+  const unfinished = desk.issues.filter(({ status }) => status !== "DONE");
   const open = desk.issues.find(({ number }) => number === openNumber);
 
   const clearFilters = () => {
@@ -128,16 +137,28 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
                 ],
               }}
               actions={
-                <Tooltip label="Mark all read">
-                  <ActionIcon
-                    variant="subtle"
-                    color="gray"
-                    aria-label="Mark all read"
-                    onClick={() => setUnread([])}
-                  >
-                    <ChecksIcon size={18} />
-                  </ActionIcon>
-                </Tooltip>
+                <>
+                  <Tooltip label="Paste an email or chat">
+                    <ActionIcon
+                      variant="subtle"
+                      color="gray"
+                      aria-label="Paste an email or chat"
+                      onClick={() => setIsPasting(true)}
+                    >
+                      <ClipboardTextIcon size={18} />
+                    </ActionIcon>
+                  </Tooltip>
+                  <Tooltip label="Mark all read">
+                    <ActionIcon
+                      variant="subtle"
+                      color="gray"
+                      aria-label="Mark all read"
+                      onClick={() => setUnread([])}
+                    >
+                      <ChecksIcon size={18} />
+                    </ActionIcon>
+                  </Tooltip>
+                </>
               }
             />
             <div className={classes.newLine}>
@@ -179,12 +200,46 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
           )
         }
       />
+      {isPasting && (
+        <IssuePasteDialog
+          issues={unfinished.map(({ number, title }) => ({ id: String(number), number, title }))}
+          maxPaste={20_000}
+          maxTitle={255}
+          maxText={5000}
+          error={null}
+          onDraft={async () => await Promise.resolve(draftFor(unfinished))}
+          onPost={async ({ issueId, title, text }) => {
+            if (issueId === null) {
+              desk.create({ ...EMPTY_DRAFT, title, description: text });
+            } else {
+              desk.comment(Number(issueId), text, []);
+            }
+
+            return await Promise.resolve(true);
+          }}
+          onClose={() => setIsPasting(false)}
+        />
+      )}
     </ToolHomePage>
   );
 };
 
 /** The app has no regular servicing yet. */
 const APP_ISSUES = ISSUES.filter(({ visit }) => !visit);
+
+/** No AI reads the paste here, so every one gets the same drafts. */
+const draftFor = (issues: ReadonlyArray<Issue>) => [
+  ...issues.slice(0, 1).map(({ number }) => ({
+    issueId: String(number),
+    title: "",
+    text: "The vendor can come on Tuesday morning and will send the price first.",
+  })),
+  {
+    issueId: null,
+    title: "Repair the playground swing",
+    text: "A resident says a chain has come off.",
+  },
+];
 
 const countUnfinished = (issues: ReadonlyArray<Issue>, matches: (issue: Issue) => boolean) =>
   issues.filter((issue) => issue.status !== "DONE" && matches(issue)).length;

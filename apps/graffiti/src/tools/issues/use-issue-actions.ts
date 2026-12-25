@@ -4,7 +4,14 @@ import { useState } from "react";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
-import type { CommentIssueInput, EditCommentInput, UpdateIssueInput } from "./schema";
+import { ZIssueDraftsSchema } from "./schema";
+import type {
+  CommentIssueInput,
+  CreateIssueInput,
+  EditCommentInput,
+  IssueDraft,
+  UpdateIssueInput,
+} from "./schema";
 import { IssuesPageView, IssueView } from "./views";
 import type { IssueMemberRow } from "./views";
 
@@ -43,13 +50,30 @@ export const useIssueActions = (onCreated: () => Promise<void>) => {
   return {
     error,
     clearError: () => setError(null),
-    create: async (title: string) =>
+    /** What the AI drafts from an email or chat, or null when it didn't work. Nothing is saved. */
+    draft: async (text: string) => {
+      let drafts: Array<IssueDraft> | null = null;
+
+      await settle(async () => {
+        const result: { drafts: string } = await unwrapMutation(
+          fate.mutations.issue.draft({
+            input: {
+              text,
+            },
+            view: DRAFTS_SELECTION,
+          }),
+        );
+
+        drafts = ZIssueDraftsSchema.parse(JSON.parse(result.drafts));
+      });
+
+      return drafts;
+    },
+    create: async (input: CreateIssueInput) =>
       await settle(async () => {
         await unwrapMutation(
           fate.mutations.issue.create({
-            input: {
-              title,
-            },
+            input,
             view: IssueView,
           }),
         );
@@ -176,3 +200,8 @@ export const useIssueActions = (onCreated: () => Promise<void>) => {
 };
 
 export type IssueActions = ReturnType<typeof useIssueActions>;
+
+const DRAFTS_SELECTION = {
+  id: true,
+  drafts: true,
+} as const;

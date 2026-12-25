@@ -6,6 +6,7 @@ import { IssueLinkChoices, IssueLinkDialog } from "@graffiti/ui/issues/IssueLink
 import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
 import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
 import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
+import { IssuePasteDialog } from "@graffiti/ui/issues/IssuePasteDialog";
 import { IssueStatusMark, IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
@@ -89,6 +90,15 @@ export function Issues() {
       >
         <Group>
           <LinkDialogDemo />
+        </Group>
+      </Entry>
+      <Entry
+        name="IssuePasteDialog"
+        from="@graffiti/ui/issues/IssuePasteDialog"
+        purpose="Turns a pasted email or chat into drafts to correct and post, or leave out. Nothing is posted by itself, and what was pasted stays when it couldn’t be read."
+      >
+        <Group>
+          <PasteDialogDemo />
         </Group>
       </Entry>
       <Entry
@@ -209,6 +219,39 @@ const LinkDialogDemo = () => {
             onPick={() => setIsOpen(false)}
           />
         </IssueLinkDialog>
+      )}
+    </>
+  );
+};
+
+const PasteDialogDemo = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="default" onClick={() => setIsOpen(true)}>
+        Paste an email or chat
+      </Button>
+      {isOpen && (
+        <IssuePasteDialog
+          issues={[{ id: "lift", number: 12, title: "Replace lift 2’s door sensor" }]}
+          maxPaste={20_000}
+          maxTitle={255}
+          maxText={5000}
+          error={null}
+          onDraft={async () =>
+            await Promise.resolve([
+              { issueId: "lift", title: "", text: "The sensor arrives on Tuesday, Jan 5." },
+              {
+                issueId: null,
+                title: "Repair the playground swing",
+                text: "A resident says a chain has come off.",
+              },
+            ])
+          }
+          onPost={async () => await Promise.resolve(true)}
+          onClose={() => setIsOpen(false)}
+        />
       )}
     </>
   );

@@ -1,3 +1,4 @@
+import { askGemma } from "@graffiti/server/ai/gemma.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 
 import type { FateContext } from "../../server/fate/context";
@@ -5,6 +6,8 @@ import { readRecord, viewerMutation } from "../../server/fate/define";
 import type { FateSelection } from "../../server/fate/define";
 import { createIssue, followIssue, readIssues, updateIssue } from "./change-issue.server";
 import { commentOnIssue, deleteComment, editComment, eraseComment } from "./comments.server";
+import { draftUpdates } from "./draft-updates.server";
+import { issueDraftsDataView } from "./drafts.fate.server";
 import {
   findIssueRecords,
   findIssuesPageRecord,
@@ -16,6 +19,7 @@ import {
   ZCommentIssueSchema,
   ZCommentSchema,
   ZCreateIssueSchema,
+  ZDraftIssuesSchema,
   ZEditCommentSchema,
   ZFollowIssueSchema,
   ZIssueFileSchema,
@@ -31,6 +35,23 @@ export const issuesMutations = {
     input: ZCreateIssueSchema,
     resolve: async ({ ctx, viewer, input, selection }) =>
       await readIssueRecord(ctx, await createIssue(viewer.id, input), selection),
+  }),
+
+  "issue.draft": viewerMutation({
+    type: "IssueDrafts",
+    input: ZDraftIssuesSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readRecord(
+        ctx,
+        issueDraftsDataView,
+        {
+          id: crypto.randomUUID(),
+          drafts: JSON.stringify(
+            await draftUpdates({ userId: viewer.id, text: input.text, ask: askGemma }),
+          ),
+        },
+        selection,
+      ),
   }),
 
   "issue.update": viewerMutation({

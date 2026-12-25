@@ -9,15 +9,18 @@ export const MAX_COMMENT_FILES = 20;
 
 const ZTitleSchema = z.string().trim().min(1).max(MAX_ISSUE_TITLE);
 
+const ZDescriptionSchema = z.string().trim().max(5000);
+
 export const ZCreateIssueSchema = z.object({
   title: ZTitleSchema,
+  description: ZDescriptionSchema.optional(),
 });
 
 /** Only what is given changes. */
 export const ZUpdateIssueSchema = z.object({
   id: z.string(),
   title: ZTitleSchema.optional(),
-  description: z.string().trim().max(5000).optional(),
+  description: ZDescriptionSchema.optional(),
   status: z.enum(IssueStatus).optional(),
   ownerId: z.number().int().optional(),
   /** `YYYY-MM-DD`. */
@@ -65,6 +68,27 @@ export const ZIssueTenderSchema = z.object({
   tenderId: z.string(),
 });
 
+/** A long email with its replies, and what the AI can read at once with the open issues. */
+export const MAX_PASTE = 20_000;
+
+export const ZDraftIssuesSchema = z.object({
+  text: z.string().trim().min(1).max(MAX_PASTE),
+});
+
+/** What the AI drafted: an update to an open issue, or a new issue. */
+export const ZIssueDraftsSchema = z.array(
+  z.object({
+    /** Null for a new issue. */
+    issueId: z.string().nullable(),
+    /** A new issue's. */
+    title: z.string(),
+    text: z.string(),
+  }),
+);
+
+export type IssueDraft = z.infer<typeof ZIssueDraftsSchema>[number];
+
+export type CreateIssueInput = z.infer<typeof ZCreateIssueSchema>;
 export type UpdateIssueInput = z.infer<typeof ZUpdateIssueSchema>;
 export type CommentIssueInput = z.infer<typeof ZCommentIssueSchema>;
 export type EditCommentInput = z.infer<typeof ZEditCommentSchema>;

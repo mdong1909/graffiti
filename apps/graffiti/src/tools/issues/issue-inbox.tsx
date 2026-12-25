@@ -2,13 +2,19 @@ import { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import { ToolHomePage } from "@graffiti/shell/layouts/ToolHomePage.tsx";
 import { DayDivider } from "@graffiti/ui/DayDivider";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { IssuePasteDialog } from "@graffiti/ui/issues/IssuePasteDialog";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
 import { ListHeader } from "@graffiti/ui/ListHeader";
 import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
 import { SplitView } from "@graffiti/ui/SplitView";
 import { ActionIcon, Tooltip } from "@mantine/core";
-import { CheckCircleIcon, ChecksIcon, ListChecksIcon } from "@phosphor-icons/react";
+import {
+  CheckCircleIcon,
+  ChecksIcon,
+  ClipboardTextIcon,
+  ListChecksIcon,
+} from "@phosphor-icons/react";
 import { Fragment, useState } from "react";
 
 import { useLinkedId } from "../../client/url/use-linked-id";
@@ -17,7 +23,7 @@ import { IssueListRow } from "./issue-list-row";
 import { IssuePane } from "./issue-pane";
 import { OPEN_ISSUE_PARAM } from "./paths";
 import { IssueMembersContext, PersonFace } from "./person-face";
-import { MAX_ISSUE_TITLE } from "./schema";
+import { MAX_COMMENT, MAX_ISSUE_TITLE, MAX_PASTE } from "./schema";
 import { useIssueActions } from "./use-issue-actions";
 import type { IssueMemberRow, IssueRow } from "./views";
 
@@ -61,6 +67,7 @@ export const IssueInbox = ({ issues, members, categories, onCreated }: IssueInbo
         ]
   ).filter((part) => part.issues.length > 0);
 
+  const [isPasting, setIsPasting] = useState(false);
   const open = issues.find(({ number }) => String(number) === openNumber);
 
   const onOpen = (number: number | null) => {
@@ -128,16 +135,31 @@ export const IssueInbox = ({ issues, members, categories, onCreated }: IssueInbo
                   ],
                 }}
                 actions={
-                  <Tooltip label="Mark all read">
-                    <ActionIcon
-                      variant="subtle"
-                      color="gray"
-                      aria-label="Mark all read"
-                      onClick={() => void actions.readAll()}
-                    >
-                      <ChecksIcon size={18} />
-                    </ActionIcon>
-                  </Tooltip>
+                  <>
+                    <Tooltip label="Paste an email or chat">
+                      <ActionIcon
+                        variant="subtle"
+                        color="gray"
+                        aria-label="Paste an email or chat"
+                        onClick={() => {
+                          actions.clearError();
+                          setIsPasting(true);
+                        }}
+                      >
+                        <ClipboardTextIcon size={18} />
+                      </ActionIcon>
+                    </Tooltip>
+                    <Tooltip label="Mark all read">
+                      <ActionIcon
+                        variant="subtle"
+                        color="gray"
+                        aria-label="Mark all read"
+                        onClick={() => void actions.readAll()}
+                      >
+                        <ChecksIcon size={18} />
+                      </ActionIcon>
+                    </Tooltip>
+                  </>
                 }
               />
               <div className={classes.newLine}>
@@ -145,7 +167,7 @@ export const IssueInbox = ({ issues, members, categories, onCreated }: IssueInbo
                   maxLength={MAX_ISSUE_TITLE}
                   ownerName={members.find(({ isDefaultOwner }) => isDefaultOwner)?.name}
                   onCreate={async (title) => {
-                    const isCreated = await actions.create(title);
+                    const isCreated = await actions.create({ title });
 
                     if (isCreated) {
                       // Shows it, whatever the list was showing.
@@ -157,7 +179,7 @@ export const IssueInbox = ({ issues, members, categories, onCreated }: IssueInbo
                   }}
                 />
               </div>
-              {actions.error && !open && (
+              {actions.error && !open && !isPasting && (
                 <div className={classes.problem}>
                   <Notice tone="danger">{actions.error}</Notice>
                 </div>
@@ -201,6 +223,25 @@ export const IssueInbox = ({ issues, members, categories, onCreated }: IssueInbo
           }
         />
       </ToolHomePage>
+      {isPasting && (
+        <IssuePasteDialog
+          issues={unfinished}
+          maxPaste={MAX_PASTE}
+          maxTitle={MAX_ISSUE_TITLE}
+          maxText={MAX_COMMENT}
+          error={actions.error}
+          onDraft={actions.draft}
+          onPost={async ({ issueId, title, text }) =>
+            issueId === null
+              ? await actions.create({ title, description: text })
+              : await actions.comment({ id: issueId, text, fileIds: [] })
+          }
+          onClose={() => {
+            actions.clearError();
+            setIsPasting(false);
+          }}
+        />
+      )}
     </IssueMembersContext>
   );
 };

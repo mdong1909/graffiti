@@ -103,6 +103,7 @@
     "./issues/IssueLinkDialog": "./src/issues/IssueLinkDialog.tsx",
     "./issues/IssueLinks": "./src/issues/IssueLinks.tsx",
     "./issues/IssueOwnerMenu": "./src/issues/IssueOwnerMenu.tsx",
+    "./issues/IssuePasteDialog": "./src/issues/IssuePasteDialog.tsx",
     "./issues/IssueStatusPicker": "./src/issues/IssueStatusPicker.tsx",
     "./issues/IssueTicket": "./src/issues/IssueTicket.tsx",
     "./issues/NewIssueLine": "./src/issues/NewIssueLine.tsx",

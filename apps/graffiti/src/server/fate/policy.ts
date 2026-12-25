@@ -35,6 +35,7 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
 
   Issue: "issues.view",
   IssuesPage: "issues.view",
+  IssueDrafts: "issues.update",
 
   EstateMap: "map.view",
 
@@ -105,6 +106,7 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "tender.resendInvite": "tenders.manage",
 
   "issue.create": "issues.update",
+  "issue.draft": "issues.update",
   "issue.update": "issues.update",
   "issue.follow": "issues.view",
   "issue.read": "issues.view",

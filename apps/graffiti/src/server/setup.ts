@@ -1,6 +1,7 @@
 import { setEmailSender } from "@graffiti/email/mailer";
 import { setHarfbuzzWasm } from "@graffiti/pdf-canvas";
 import { setClefFlash } from "@graffiti/server/ai/clef-flash.ts";
+import { setGemma } from "@graffiti/server/ai/gemma.ts";
 import { setDevAuthSecret } from "@graffiti/server/auth/auth-secret.ts";
 import { setSiteSettingsCache } from "@graffiti/server/site-settings/cache.ts";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
@@ -60,6 +61,12 @@ jobs.setProvider(voidJobProvider);
 setClefFlash({
   isOn: () => !import.meta.env.DEV || env.CATEGORIZE_UPLOADS_IN_DEV,
   run: async (request) => JSON.stringify(await ai.run("@cf/cloudflare/clef-flash", request)),
+});
+
+setGemma({
+  isOn: () => !import.meta.env.DEV || env.DRAFT_ISSUES_IN_DEV,
+  run: async (request, signal) =>
+    JSON.stringify(await ai.run("@cf/google/gemma-4-26b-a4b-it", request, { signal })),
 });
 
 setHarfbuzzWasm(harfbuzzWasm);

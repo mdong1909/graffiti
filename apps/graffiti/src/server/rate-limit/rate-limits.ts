@@ -115,6 +115,13 @@ export const feedbackRateLimit = createRateLimit({
   window: "1d",
 });
 
+// Counted per person, since each one costs a call to the AI.
+export const pasteRateLimit = createRateLimit({
+  action: "issues.paste",
+  max: 30,
+  window: "1d",
+});
+
 export const feedbackFileRateLimit = createRateLimit({
   action: "api.feedback-file",
   max: 100,

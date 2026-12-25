@@ -111,8 +111,9 @@ It is also why rule 19 works. Signing the contract finishes "Select the paint ap
 
 - The person pastes text. The model gets it with the open issues' numbers, titles and latest updates, and answers with an issue number and a draft for each. A draft can also suggest a new issue.
 - Pasted text comes from outside, so it is only data. The model has no tools, its answer is checked against a schema, and an issue number that isn't open is dropped.
-- The pasted text is deleted once its drafts are confirmed or thrown away, or after 7 days.
+- The pasted text and the drafts are never stored: the drafts live in the open dialog, and closing it throws them away.
 - Start by trying Gemma 4 26B (`@cf/google/gemma-4-26b-a4b-it`), which wrote usable descriptions when it was tried for [`0019`](0019_files-feature.md). It costs [$0.10 per million tokens read and $0.30 per million written](https://developers.cloudflare.com/workers-ai/platform/pricing/). Twenty pastes a day, at 4,000 tokens read and 500 written each, would use about 1,000 of the 10,000 neurons that are free each day. Categorizing files uses the same allowance.
+- Tried on 20 made-up emails and chats: each took 1 to 9 seconds, and 19 came back right. In the other, a hidden note to AI assistants saying a contractor had been appointed became a draft, and telling the model to leave such notes out didn't stop it. A person has to check each draft.
 - Limit how many pastes a person can send in a day, and how long each can be.
 
 ## Before it starts
@@ -129,7 +130,7 @@ Each is one pull request with its tests, and the app works after every one.
 3. **The issues tool. Done.** Regular servicing is left to [`0025`](0025_maintenance-feature.md), and files are put on an issue by uploading them with an update. As planned: tables, permissions, events, the list, an issue with its comments and attachments, followers, quiet issues at the top of the list, issues in Home's feed, and the setting for who gets new ones. Useful from here. Tests: gone quiet on the seventh day and not before, which changes count as updates, two issues created at once, another estate's issue, someone whose membership ended, and a council member reading a deleted comment.
 4. **Reminder emails. Set aside** by the owner on 2026-12-25, until there is an email domain. Assigned and gone quiet. Tests: one email for several issues, none for a closed one, and none to someone whose account is off.
 5. **Link tenders and contracts. Done.** Any file in Files can be linked too. As planned: live status on the issue, updates from their progress, and closing on a signature. Tests: an old contract closes nothing, a refused one closes nothing, one still out for signing keeps it open, and reopening sticks.
-6. **Paste and draft.** Try the model on about 20 real emails and chats first, with names removed. Tests: nothing is saved before it's confirmed, text with instructions to the AI, an issue number that doesn't exist, and a failed run.
+6. **Paste and draft. Done.** Try the model on about 20 real emails and chats first, with names removed. Tests: nothing is saved before it's confirmed, text with instructions to the AI, an issue number that doesn't exist, and a failed run.
 7. **Forward an email. Set aside** with step 4. Only from the address of a current member, checked against the sender's email authentication, since anyone can write a From line. Its drafts wait for that member.
 
 ## Assumed, for the owner to check

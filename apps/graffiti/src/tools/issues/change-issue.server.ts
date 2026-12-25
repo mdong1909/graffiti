@@ -19,10 +19,10 @@ import { isActiveMember } from "../../server/team/active-member";
 import { findDefaultOwner } from "./default-owner.server";
 import { getStatusKind } from "./events";
 import { requireIssuesTeam } from "./require-issues-team.server";
-import type { UpdateIssueInput } from "./schema";
+import type { CreateIssueInput, UpdateIssueInput } from "./schema";
 
 /** Opens an issue, which goes to whoever gets new ones. Whoever opened it follows it. */
-export const createIssue = async (userId: number, { title }: { title: string }) => {
+export const createIssue = async (userId: number, { title, description }: CreateIssueInput) => {
   const teamId = await requireIssuesTeam(userId, "issues.update");
   const now = new Date();
 
@@ -44,6 +44,7 @@ export const createIssue = async (userId: number, { title }: { title: string }) 
         teamId,
         number: (last ?? 0) + 1,
         title,
+        description,
         ownerId,
         createdById: userId,
         createdAt: now,
