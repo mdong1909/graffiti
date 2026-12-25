@@ -1,0 +1,409 @@
+import { addDays, daysBetween, formatShortDay, joinNames } from "../../../estate/days";
+import { TODAY } from "../../files/parts/filed-contracts";
+
+export type IssueStatus = "todo" | "doing" | "done";
+
+export type IssueEntry = {
+  id: string;
+  kind: "comment" | "event";
+  by: string;
+  on: string;
+  /** A comment's words, or the whole sentence of what happened. */
+  text: string;
+  /** Says something about progress, which a new title or owner doesn't. */
+  isUpdate: boolean;
+  files?: ReadonlyArray<string>;
+  isEdited?: boolean;
+  isDeleted?: boolean;
+};
+
+/** One piece of equipment a visit covers. */
+export type VisitItem = {
+  id: string;
+  name: string;
+  /** The day it was done, or empty. */
+  doneOn: string;
+};
+
+type IssueLink = {
+  kind: "tender" | "contract";
+  name: string;
+  /** How it stands. */
+  about: string;
+  state: string;
+};
+
+export type Issue = {
+  number: number;
+  title: string;
+  description: string;
+  status: IssueStatus;
+  owner: string;
+  /** Empty without one. */
+  dueOn: string;
+  categories: ReadonlyArray<string>;
+  followers: ReadonlyArray<string>;
+  files: ReadonlyArray<string>;
+  links: ReadonlyArray<IssueLink>;
+  /** The oldest first. */
+  entries: ReadonlyArray<IssueEntry>;
+  /** The equipment it's about. */
+  equipmentIds: ReadonlyArray<string>;
+  /** Only for regular servicing, which a schedule opens. */
+  visit: {
+    items: ReadonlyArray<VisitItem>;
+    /** When the one after this is due. */
+    nextOn: string;
+  } | null;
+};
+
+const QUIET_DAYS = 7;
+
+export const getLastUpdate = ({ entries }: Pick<Issue, "entries">) =>
+  entries.findLast(({ isUpdate, isDeleted }) => isUpdate && !isDeleted);
+
+/** The day its week without an update counts from. Servicing needs none until it's due. */
+const getWaitingSince = (issue: Issue) => {
+  const updatedOn = getLastUpdate(issue)?.on ?? issue.entries[0]?.on ?? TODAY;
+
+  return issue.visit && issue.dueOn > updatedOn ? issue.dueOn : updatedOn;
+};
+
+export const getQuietDays = (issue: Issue, today: string) =>
+  daysBetween(getWaitingSince(issue), today);
+
+export const isQuiet = (issue: Issue, today: string) =>
+  issue.status !== "done" && getQuietDays(issue, today) >= QUIET_DAYS;
+
+export const isOverdue = ({ status, dueOn }: Pick<Issue, "status" | "dueOn">, today: string) =>
+  status !== "done" && dueOn !== "" && dueOn < today;
+
+/** The list's parts, in its order. Each issue is in one. */
+export const groupIssues = (issues: ReadonlyArray<Issue>, today: string) => {
+  const unfinished = issues.filter(({ status }) => status !== "done");
+  const moving = unfinished.filter((issue) => !isQuiet(issue, today));
+
+  return {
+    quiet: unfinished
+      .filter((issue) => isQuiet(issue, today))
+      .toSorted((a, b) => getQuietDays(b, today) - getQuietDays(a, today)),
+    open: moving
+      .filter(({ visit }) => visit === null)
+      .toSorted((a, b) => getWaitingSince(b).localeCompare(getWaitingSince(a))),
+    servicing: moving
+      .filter(({ visit }) => visit !== null)
+      .toSorted((a, b) => a.dueOn.localeCompare(b.dueOn)),
+    done: issues
+      .filter(({ status }) => status === "done")
+      .toSorted((a, b) => getWaitingSince(b).localeCompare(getWaitingSince(a))),
+  };
+};
+
+/** The latest news, in a line. */
+export const getNews = (issue: Issue) => {
+  const last = getLastUpdate(issue);
+
+  if (!last && issue.visit) {
+    return joinNames(issue.visit.items.map(({ name }) => name));
+  }
+
+  const update = last ?? issue.entries[0];
+
+  if (!update) {
+    return "No updates yet";
+  }
+
+  return update.kind === "comment" ? `${getFirstName(update.by)}: ${update.text}` : update.text;
+};
+
+const getFirstName = (name: string) => name.split(" ")[0] ?? name;
+
+const NAMEY = "Namey McFakerson";
+const CASEY = "Casey Example";
+const TESTY = "Testy Placeholder";
+
+/** The agent picked in the estate settings, who gets every new issue. */
+export const DEFAULT_OWNER = TESTY;
+
+const SAMPLE = "Sample von Demo";
+
+/** The ones with news since the viewer last opened them. */
+export const UNREAD_NUMBERS = [45, 46];
+
+const ago = (days: number) => addDays(TODAY, -days);
+
+const said = (
+  by: string,
+  days: number,
+  text: string,
+  files?: ReadonlyArray<string>,
+): IssueEntry => ({
+  id: `${by}-${days}-${text}`,
+  kind: "comment",
+  by,
+  on: ago(days),
+  text,
+  isUpdate: true,
+  files,
+});
+
+const did = (by: string, days: number, what: string, isUpdate = false): IssueEntry => ({
+  id: `${by}-${days}-${what}`,
+  kind: "event",
+  by,
+  on: ago(days),
+  text: `${by} ${what}`,
+  isUpdate,
+});
+
+const scheduled = (dueOn: string, opened: number): IssueEntry => ({
+  id: `schedule-${dueOn}`,
+  kind: "event",
+  by: "",
+  on: ago(opened),
+  text: `Opened by the schedule, due ${formatShortDay(dueOn, TODAY)}`,
+  isUpdate: false,
+});
+
+const EMPTY = {
+  description: "",
+  dueOn: "",
+  categories: [],
+  followers: [],
+  files: [],
+  links: [],
+  equipmentIds: [],
+  visit: null,
+} satisfies Partial<Issue>;
+
+export const ISSUES: ReadonlyArray<Issue> = [
+  {
+    ...EMPTY,
+    number: 31,
+    title: "Get the car park barrier to read season passes",
+    status: "doing",
+    owner: TESTY,
+    categories: ["Security"],
+    followers: [CASEY],
+    equipmentIds: ["barrier"],
+    entries: [
+      did(CASEY, 34, "opened it"),
+      did(TESTY, 30, "moved it to In progress", true),
+      said(TESTY, 16, "The vendor will send someone to look at the reader"),
+    ],
+  },
+  {
+    ...EMPTY,
+    number: 38,
+    title: "Choose a painter for the lobbies",
+    description: "Three lobbies, over a weekend. The council picks from the bids.",
+    status: "doing",
+    owner: NAMEY,
+    categories: ["R&R 2027"],
+    followers: [CASEY, SAMPLE],
+    files: ["Paint colours.pdf"],
+    links: [
+      {
+        kind: "tender",
+        name: "Lobby painting",
+        about: "Closed Dec 12",
+        state: "3 bids",
+      },
+    ],
+    entries: [
+      did(CASEY, 25, "opened it"),
+      said(NAMEY, 11, "All three bids are open. I’ll put the prices side by side for the council"),
+    ],
+  },
+  {
+    ...EMPTY,
+    number: 42,
+    title: "Replace lift 2’s door sensor",
+    description: "The doors reopen two or three times before they close, mostly in the evening.",
+    status: "doing",
+    owner: NAMEY,
+    dueOn: "2027-01-08",
+    categories: ["Lifts"],
+    followers: [CASEY, TESTY, SAMPLE],
+    files: ["Door sensor.jpg", "Quote for the sensor.pdf"],
+    links: [
+      {
+        kind: "contract",
+        name: "Lift 2 sensor replacement",
+        about: "Closes this issue once everyone has signed",
+        state: "1 of 2 signed",
+      },
+    ],
+    equipmentIds: ["lift-2"],
+    entries: [
+      did(CASEY, 12, "opened it"),
+      said(CASEY, 12, "It closed on someone’s trolley this evening", ["Door sensor.jpg"]),
+      did(CASEY, 12, "gave it to Namey McFakerson"),
+      did(NAMEY, 10, "moved it to In progress", true),
+      said(NAMEY, 6, "The quote is in, and it’s under the limit so it needs no tender", [
+        "Quote for the sensor.pdf",
+      ]),
+      {
+        ...said(SAMPLE, 5, ""),
+        isDeleted: true,
+      },
+      did(NAMEY, 2, "sent Lift 2 sensor replacement to 2 signers", true),
+      said(CASEY, 1, "Signed. Can they come before New Year?"),
+    ],
+  },
+  {
+    ...EMPTY,
+    number: 45,
+    title: "Fix the leak over the Block C stairs",
+    status: "todo",
+    owner: DEFAULT_OWNER,
+    categories: ["Building repairs"],
+    followers: [SAMPLE],
+    files: ["Ceiling stain.jpg"],
+    entries: [
+      did(SAMPLE, 3, "opened it"),
+      said(SAMPLE, 3, "The stain has doubled since last week", ["Ceiling stain.jpg"]),
+    ],
+  },
+  {
+    ...EMPTY,
+    number: 46,
+    title: "Replace the lights at the drop-off",
+    status: "todo",
+    owner: DEFAULT_OWNER,
+    followers: [CASEY],
+    entries: [did(CASEY, 1, "opened it")],
+  },
+  {
+    ...EMPTY,
+    number: 40,
+    title: "Agree the pool’s opening hours for the holidays",
+    status: "todo",
+    owner: CASEY,
+    dueOn: "2026-12-21",
+    followers: [NAMEY],
+    entries: [
+      did(NAMEY, 14, "opened it"),
+      said(CASEY, 4, "Two of us have answered. Waiting for the rest"),
+    ],
+  },
+  {
+    ...EMPTY,
+    number: 41,
+    title: "Service the water pumps",
+    status: "todo",
+    owner: TESTY,
+    dueOn: "2026-12-10",
+    equipmentIds: ["pump-1", "pump-2"],
+    visit: {
+      items: [
+        { id: "pump-1", name: "Water pump 1", doneOn: "" },
+        { id: "pump-2", name: "Water pump 2", doneOn: "" },
+      ],
+      nextOn: "2027-03-10",
+    },
+    entries: [scheduled("2026-12-10", 27)],
+  },
+  {
+    ...EMPTY,
+    number: 43,
+    title: "Service the pool filter",
+    status: "todo",
+    owner: TESTY,
+    dueOn: "2026-12-20",
+    equipmentIds: ["pool"],
+    visit: {
+      items: [{ id: "pool", name: "Pool filter", doneOn: "" }],
+      nextOn: "2027-01-20",
+    },
+    entries: [scheduled("2026-12-20", 17)],
+  },
+  {
+    ...EMPTY,
+    number: 44,
+    title: "Service the lifts",
+    status: "todo",
+    owner: NAMEY,
+    dueOn: "2027-01-05",
+    equipmentIds: ["lift-1", "lift-2", "lift-3"],
+    visit: {
+      items: [
+        { id: "lift-1", name: "Lift 1", doneOn: "" },
+        { id: "lift-2", name: "Lift 2", doneOn: "" },
+        { id: "lift-3", name: "Lift 3", doneOn: "" },
+      ],
+      nextOn: "2027-02-05",
+    },
+    entries: [scheduled("2027-01-05", 1)],
+  },
+  {
+    ...EMPTY,
+    number: 39,
+    title: "Inspect the fire extinguishers",
+    status: "todo",
+    owner: TESTY,
+    dueOn: "2027-02-10",
+    equipmentIds: ["extinguishers"],
+    visit: {
+      items: [{ id: "extinguishers", name: "Extinguishers, Block A", doneOn: "" }],
+      nextOn: "2028-02-10",
+    },
+    entries: [scheduled("2027-02-10", 13)],
+  },
+  {
+    ...EMPTY,
+    number: 36,
+    title: "Repair the playground swing",
+    status: "done",
+    owner: TESTY,
+    followers: [SAMPLE],
+    entries: [
+      did(SAMPLE, 26, "opened it"),
+      said(TESTY, 9, "New chains are on and tested", ["Swing.jpg"]),
+      did(TESTY, 9, "moved it to Done", true),
+    ],
+  },
+  {
+    ...EMPTY,
+    number: 33,
+    title: "Service the lifts",
+    status: "done",
+    owner: NAMEY,
+    dueOn: "2026-12-05",
+    equipmentIds: ["lift-1", "lift-2", "lift-3"],
+    visit: {
+      items: [
+        { id: "lift-1", name: "Lift 1", doneOn: "2026-12-07" },
+        { id: "lift-2", name: "Lift 2", doneOn: "2026-12-07" },
+        { id: "lift-3", name: "Lift 3", doneOn: "2026-12-07" },
+      ],
+      nextOn: "2027-01-05",
+    },
+    entries: [
+      scheduled("2026-12-05", 32),
+      did(NAMEY, 16, "recorded Lift 1, Lift 2 and Lift 3 as done on Dec 7", true),
+    ],
+  },
+  {
+    ...EMPTY,
+    number: 29,
+    title: "Renew the pest control contract",
+    status: "done",
+    owner: NAMEY,
+    links: [
+      {
+        kind: "contract",
+        name: "Pest control contract",
+        about: "Signed Dec 21",
+        state: "Signed",
+      },
+    ],
+    entries: [
+      did(NAMEY, 40, "opened it"),
+      {
+        ...did("", 2, "", true),
+        text: "Closed because everyone signed Pest control contract",
+      },
+    ],
+  },
+];

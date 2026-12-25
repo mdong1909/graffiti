@@ -29,7 +29,7 @@ Don't reopen these without the owner.
 
 7. Only council members and agents use it, and all of them see every issue.
 8. Any of them can create, assign, update, close and reopen an issue. Council can assign one to an agent.
-9. An issue with no owner shows on every agent's Home until someone takes it.
+9. A new issue goes to one agent, the condo manager, picked in the estate settings, until it is given to someone else. So every issue has an owner.
 10. Nobody can delete an issue.
 11. People can edit and delete their own comments, and an admin can delete anyone's. A deleted comment leaves a line saying so, and only admins can read what it said. An admin can erase text that exposes personal data for good.
 
@@ -38,7 +38,9 @@ Don't reopen these without the owner.
 12. Every unfinished issue needs an update each week. After 7 days without one it has gone quiet, and nobody can pause that. The one exception is regular servicing, which needs no update until its due date has passed.
 13. Comments, status changes, new attachments and progress on a linked tender or contract are updates. Changing the title, owner or due date isn't, because it says nothing about progress.
 14. The owner gets an email when an issue is assigned to them and when it goes quiet. Followers get none until there are notifications.
-15. The list opens with what has gone quiet, then the rest, with done out of the way. Regular servicing comes below problems, with a filter to hide it. Quiet issues also show on every council member's Home.
+15. The list opens with what has gone quiet, then the rest, with done out of the way. Regular servicing comes below problems, with a filter to hide it. On Home, issues are part of the activity feed, not a section of their own.
+    A new issue is added by typing its title into the list.
+    The page is laid out like Gravity's Inbox: the list down the left with the open issue beside it, one at a time on a phone.
 
 **Tenders, contracts and files**
 
@@ -92,7 +94,6 @@ It is also why rule 19 works. Signing the contract finishes "Select the paint ap
 | --------------- | ---------------------------------------------------------- | ---------------------- |
 | `issues.view`   | See every issue                                            | Admin, agents, council |
 | `issues.update` | Create, change, close, reopen and comment                  | Admin, agents, council |
-| `issues.triage` | Be shown the ones without an owner on Home                 | Agents                 |
 | `issues.erase`  | Delete anyone's comment, read deleted ones, and erase text | Admin                  |
 
 ### What tenders and signing report
@@ -123,9 +124,9 @@ It is also why rule 19 works. Signing the contract finishes "Select the paint ap
 
 Each is one pull request with its tests, and the app works after every one.
 
-1. **Sketch it** in `apps/design`: the list, an issue, a new issue, Home, and all of them on a phone. The owner picks.
+1. **Sketch it** in `apps/design`: the list, an issue, a new issue, Home, and all of them on a phone. The owner picks. Picked so far: the list laid out like Gravity's Inbox (`list-inbox`), one issue like Gravity's tickets (`issue-ticket`), a new issue typed in the list, and issues in Home's feed.
 2. **Photos in Files.** JPEG, PNG, WebP and the iPhone's HEIC, which browsers other than Safari can't show, so it is converted while uploading. Remove the location a phone stores in a photo. Signing keeps taking only PDFs. Update `SECURITY.md`. Tests: a file that isn't what its name says is refused, the location is gone, and a photo can't be sent for signing.
-3. **The issues tool.** Tables, permissions, events, the list, an issue with its comments and attachments, followers, and quiet issues at the top of the list and on Home. Useful from here. Tests: gone quiet on the seventh day and not before, which changes count as updates, two issues created at once, another estate's issue, someone whose membership ended, and a council member reading a deleted comment.
+3. **The issues tool.** Tables, permissions, events, the list, an issue with its comments and attachments, followers, quiet issues at the top of the list, issues in Home's feed, and the setting for who gets new ones. Useful from here. Tests: gone quiet on the seventh day and not before, which changes count as updates, two issues created at once, another estate's issue, someone whose membership ended, and a council member reading a deleted comment.
 4. **Reminder emails.** Assigned and gone quiet. Tests: one email for several issues, none for a closed one, and none to someone whose account is off.
 5. **Link tenders and contracts.** Live status on the issue, updates from their progress, and closing on a signature. Tests: an old contract closes nothing, a refused one closes nothing, one still out for signing keeps it open, and reopening sticks.
 6. **Paste and draft.** Try the model on about 20 real emails and chats first, with names removed. Tests: nothing is saved before it's confirmed, text with instructions to the AI, an issue number that doesn't exist, and a failed run.
@@ -138,6 +139,9 @@ These came up while writing and weren't asked:
 - An edited comment keeps its earlier text for admins, like a deleted one. Otherwise editing a comment to nothing gets around rule 11.
 - The reminder repeats every week, not only the first time.
 - Whoever creates an issue follows it.
+- An issue with news someone hasn't seen shows as unread to them until they open it, so the app keeps when each person last opened each issue.
+- An issue that has gone quiet is a row in the feed, and comes back each week it stays quiet.
+- When the agent who gets new issues leaves, an admin picks another as part of removing them, and their open issues go to the new one.
 - A due date that has passed shows as overdue and does nothing else.
 - Agents and admins keep the list of categories, as in Files. Council can put them on an issue.
 

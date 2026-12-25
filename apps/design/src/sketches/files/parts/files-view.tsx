@@ -20,6 +20,7 @@ import { FolderIcon, MagnifyingGlassIcon, TagIcon, UploadSimpleIcon } from "@pho
 import { useState } from "react";
 
 import { EstateFeed } from "../../feed/parts/estate-feed";
+import type { ExtraEvent } from "../../feed/parts/estate-feed";
 import { ACTION_KINDS, getActionKind } from "./estate-files";
 import type { ActionKind, EstateFile } from "./estate-files";
 import { FILE_ACTIONS, FileMenu, getFileActions } from "./file-actions";
@@ -43,6 +44,8 @@ type FilesViewProps = {
   /** What was searched for, or empty for every file. */
   searched: string;
   hasTrash: boolean;
+  /** What a sketch adds to the activity on home. */
+  feedExtra?: ReadonlyArray<ExtraEvent>;
   onOpen: (id: string) => void;
   onAction: (action: FileAction, files: ReadonlyArray<EstateFile>) => void;
   onUpload: (files: ReadonlyArray<File>) => void;
@@ -59,6 +62,7 @@ export const FilesView = ({
   onPickedChange,
   searched,
   hasTrash,
+  feedExtra,
   onOpen,
   onAction,
   onUpload,
@@ -175,7 +179,7 @@ export const FilesView = ({
 
         {isHome ? (
           <Box component="section" aria-label="Activity" w="100%" maw={688} mx="auto">
-            <EstateFeed />
+            <EstateFeed extra={feedExtra} />
           </Box>
         ) : (
           <Stack gap="lg">

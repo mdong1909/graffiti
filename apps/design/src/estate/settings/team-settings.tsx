@@ -1,0 +1,164 @@
+import { CategoriesSection } from "@graffiti/ui/files/CategoriesSection";
+import { FormRow } from "@graffiti/ui/FormRow";
+import { FormBar } from "@graffiti/ui/forms/FormBar";
+import { Section } from "@graffiti/ui/Section";
+import { SettingsRow } from "@graffiti/ui/SettingsRow";
+import { Avatar, Button } from "@mantine/core";
+import { TagIcon, UserPlusIcon, UsersIcon } from "@phosphor-icons/react";
+import { Fragment, useState } from "react";
+
+import { ESTATE_CATEGORIES } from "../../sketches/files/parts/estate-categories";
+import type { MemberChanges } from "./member-list";
+import { applyMemberChanges, MemberList } from "./member-list";
+import { PEOPLE } from "./people";
+import { isWideSetting, SettingControl } from "./setting-control";
+import type { Setting, SettingsArea, SettingValue } from "./settings";
+import { getInitialValues, isSameValue, TEAM_NAME } from "./settings";
+import { SettingsPage } from "./settings-page";
+
+type TeamSettingsProps = {
+  areas: ReadonlyArray<SettingsArea>;
+};
+
+/** The estate's settings, with one bar that saves them all. */
+export const TeamSettings = ({ areas }: TeamSettingsProps) => {
+  const settings = areas.flatMap((area) => area.settings);
+  const [saved, setSaved] = useState(() => getInitialValues(settings));
+  const [values, setValues] = useState(saved);
+  const [people, setPeople] = useState(PEOPLE);
+  const [memberChanges, setMemberChanges] = useState<MemberChanges>({});
+
+  const changedCount =
+    settings.filter(({ key }) => !isSameValue(values[key] ?? null, saved[key] ?? null)).length +
+    Object.keys(memberChanges).length;
+
+  const onUndo = () => {
+    setValues(saved);
+    setMemberChanges({});
+  };
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSaved(values);
+        setPeople(applyMemberChanges(people, memberChanges));
+        setMemberChanges({});
+      }}
+    >
+      <SettingsPage
+        title={`${TEAM_NAME} settings`}
+        scope="team"
+        sections={[
+          ...areas.flatMap((area) => (area.id === "general" ? [area, MEMBERS_LINK] : [area])),
+          CATEGORIES_LINK,
+        ]}
+      >
+        {areas.map((area) => (
+          <Fragment key={area.id}>
+            <Section
+              id={area.id}
+              title={area.label}
+              icon={area.icon}
+              description={area.description}
+              card
+            >
+              {area.id === "general" && <TeamPicture />}
+              {area.settings.map((setting) => (
+                <OpenSetting
+                  key={setting.key}
+                  setting={setting}
+                  value={values[setting.key] ?? setting.initial}
+                  onChange={(value) => setValues({ ...values, [setting.key]: value })}
+                />
+              ))}
+            </Section>
+            {area.id === "general" && (
+              <Section
+                id="members"
+                title="Members"
+                icon={UsersIcon}
+                description="Everyone with an account, past members included. Open one to manage it."
+                action={
+                  <Button variant="default" size="xs" leftSection={<UserPlusIcon size={14} />}>
+                    Invite
+                  </Button>
+                }
+              >
+                <MemberList people={people} changes={memberChanges} onChange={setMemberChanges} />
+              </Section>
+            )}
+          </Fragment>
+        ))}
+        <Categories />
+        {changedCount > 0 && (
+          <FormBar
+            status={changedCount === 1 ? "1 unsaved change" : `${changedCount} unsaved changes`}
+          >
+            <Button variant="default" size="xs" onClick={onUndo}>
+              Undo
+            </Button>
+            <Button type="submit" size="xs">
+              Save changes
+            </Button>
+          </FormBar>
+        )}
+      </SettingsPage>
+    </form>
+  );
+};
+
+/** Each saves on its own, apart from the page's bar. */
+const Categories = () => {
+  const [categories, setCategories] = useState(ESTATE_CATEGORIES);
+
+  return (
+    <CategoriesSection
+      categories={categories}
+      onCreate={async (draft) => {
+        setCategories((every) =>
+          [...every, { id: crypto.randomUUID(), ...draft }].toSorted((a, b) =>
+            a.name.localeCompare(b.name),
+          ),
+        );
+      }}
+      onUpdate={async (id, draft) =>
+        setCategories((every) => every.map((each) => (each.id === id ? { id, ...draft } : each)))
+      }
+    />
+  );
+};
+
+const MEMBERS_LINK = { id: "members", label: "Members", icon: UsersIcon };
+
+const CATEGORIES_LINK = { id: "categories", label: "Categories", icon: TagIcon };
+
+const TeamPicture = () => (
+  <SettingsRow
+    label="Picture"
+    value={<Avatar name={TEAM_NAME} color="initials" size={32} />}
+    actions={
+      <Button variant="default" size="xs">
+        Upload
+      </Button>
+    }
+  />
+);
+
+type OpenSettingProps = {
+  setting: Setting;
+  value: SettingValue;
+  onChange: (value: SettingValue) => void;
+};
+
+const OpenSetting = ({ setting, value, onChange }: OpenSettingProps) => {
+  const control = <SettingControl setting={setting} value={value} onChange={onChange} />;
+
+  return isWideSetting(setting) ? (
+    <SettingsRow label={setting.label} description={setting.description} value={control} />
+  ) : (
+    <FormRow label={setting.label} description={setting.description}>
+      {control}
+    </FormRow>
+  );
+};

@@ -70,7 +70,7 @@ Don't reopen these without the owner.
 - A visit is done when every item is ticked. With some left, the issue stays open for those, and only those count as missed.
 - A servicing issue can only be closed by recording the visit, because closing it without a date would leave a hole in the history.
 - Correcting a date later is recorded, like any other change.
-- When a schedule's owner has left, its issues open without an owner.
+- When a schedule's owner has left, its issues go to the agent who gets new issues ([`0024`](0024_issues-feature.md)).
 
 ### With the other tools
 

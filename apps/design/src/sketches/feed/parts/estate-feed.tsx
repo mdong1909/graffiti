@@ -50,6 +50,9 @@ const LOOKS = {
   },
 } satisfies Record<string, Pick<DigestEvent, "icon" | "color" | "state" | "routine">>;
 
+/** What a sketch adds to the feed. */
+export type ExtraEvent = Omit<DigestEvent, "at"> & { minutesAgo: number };
+
 type FeedEvent = {
   id: number;
   look: keyof typeof LOOKS;
@@ -132,26 +135,33 @@ const EARLIER: ReadonlyArray<FeedEvent> = Array.from({ length: 80 }, (_, index) 
   minutesAgo: 3 * DAY + index * 400,
 }));
 
-const EVENTS = [...LATEST, ...EARLIER];
+const EVENTS = [...LATEST, ...EARLIER].map(({ id, look, detail = null, ...event }): ExtraEvent => ({
+  ...event,
+  ...LOOKS[look],
+  id: String(id),
+  detail,
+  href: null,
+}));
+
+const NONE: ReadonlyArray<ExtraEvent> = [];
 
 const PAGE_SIZE = 20;
 
 /** What happened, digested by day. Earlier events load as the end comes near. */
-export const EstateFeed = () => {
+export const EstateFeed = ({ extra = NONE }: { extra?: ReadonlyArray<ExtraEvent> }) => {
   const now = useNow();
   const [shown, setShown] = useState(PAGE_SIZE);
 
   const events = useMemo(
     () =>
-      EVENTS.slice(0, shown).map(({ id, look, minutesAgo, detail = null, ...event }) => ({
-        ...event,
-        ...LOOKS[look],
-        id: String(id),
-        detail,
-        href: null,
-        at: (now ?? 0) - minutesAgo * 60_000,
-      })),
-    [now, shown],
+      [...EVENTS, ...extra]
+        .toSorted((a, b) => a.minutesAgo - b.minutesAgo)
+        .slice(0, shown)
+        .map(({ minutesAgo, ...event }) => ({
+          ...event,
+          at: (now ?? 0) - minutesAgo * 60_000,
+        })),
+    [extra, now, shown],
   );
 
   const loadMore = useCallback(async () => {
@@ -165,7 +175,7 @@ export const EstateFeed = () => {
     <DayDigest
       label="Activity"
       events={events}
-      loadMore={shown < EVENTS.length ? loadMore : null}
+      loadMore={shown < EVENTS.length + extra.length ? loadMore : null}
     />
   );
 };

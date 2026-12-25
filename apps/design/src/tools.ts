@@ -7,7 +7,9 @@ import {
   GavelIcon,
   GearSixIcon,
   HouseIcon,
+  ListChecksIcon,
   SignatureIcon,
+  WrenchIcon,
 } from "@phosphor-icons/react";
 
 export type Tool = {
@@ -47,7 +49,25 @@ export const TOOLS: ReadonlyArray<Tool> = [
     icon: CheckSquareIcon,
     color: "blue",
     description: "What is waiting on you.",
+    isTab: false,
+  },
+  {
+    slug: "issues",
+    name: "Issues",
+    href: "/tools/issues",
+    icon: ListChecksIcon,
+    color: "indigo",
+    description: "Everything that needs following up, and what has gone quiet.",
     isTab: true,
+  },
+  {
+    slug: "maintenance",
+    name: "Maintenance",
+    href: "/tools/maintenance",
+    icon: WrenchIcon,
+    color: "green",
+    description: "The estate’s equipment, its history, and what is due next.",
+    isTab: false,
   },
   {
     slug: "esignature",
