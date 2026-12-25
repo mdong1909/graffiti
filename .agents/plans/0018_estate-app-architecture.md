@@ -145,7 +145,7 @@ Steps 5 to 7 work without tenders. Until that tool exists, the agent starts at s
 ### Notes for each later plan
 
 - **Files** has no folders: people find things by search. Signing's own `Folder` is removed. Files also needs a way to export everything, since the estate owns its data.
-- **Attendance** records are never edited. A correction is a new entry with a reason and who made it. Location is personal data: take it only at the moment of clocking in, and say so on the screen.
+- **Attendance** is planned in [`0026`](0026_attendance-feature.md). Its records are never edited. A correction is a new entry with a reason and who made it. Location is personal data: take it only at the moment of clocking in, and say so on the screen.
 - **Tenders** gives outsiders a link that can submit, so it needs the protections signing links have: hard to guess, limited to one tender, expiring and rate-limited. Bids stay sealed until the tender closes, for the agent too.
 - **Feed** is one page over events. If it needs its own table, something has gone wrong.
 
@@ -176,6 +176,6 @@ None of these block `esignature`. Each has a recommendation to use if there's no
 
 1. **How does a council vote pass?** Recommended: the admin sets how many votes are needed for each tender, members see each other's votes once voting closes, and anyone with a link to a vendor abstains.
 2. **Can the council pick no one?** Recommended: yes. The tender closes without an award and the reason is recorded.
-3. **How is a clock-in checked?** Recommended: the phone's location at that moment, with entries outside the estate marked rather than blocked.
+3. **How is a clock-in checked?** Settled on 2026-12-26: a poster to scan and the phone's location at that moment, with entries outside the estate marked rather than blocked ([`0026`](0026_attendance-feature.md)).
 4. **Can a contract be deleted once it's sent?** Today the sender can erase one that is still being signed and hide a completed one, and an admin can erase either. Recommended: only drafts can be deleted. A sent contract can be cancelled but stays on record, and a completed one stays for good. The copy filed in Files can't be deleted either way.
 5. **How long are records kept?** Recommended: contracts and filed documents always, clock-ins for a set period. Ask the managing agent what the estate is required to keep, and what the rules are for tenders and council votes. This plan hasn't checked the law on either.

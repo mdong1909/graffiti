@@ -41,6 +41,15 @@ Don't reopen these without the owner.
 15. Maintenance opens on a timeline of what is overdue and what is coming: servicing, inspections, and the days contracts and warranties end. The equipment list is its second view. The owner has seen a rough mockup and wants to see it properly before settling this.
 16. Servicing issues are in the same list as the others, with a "repeats" mark and a filter to hide them. Problems come above routine servicing.
 
+**QR codes (2026-12-26)**
+
+17. Each item can have a sticker. Scanning it with the phone's own camera opens the item's page, where Record visit and Report a problem come first.
+18. The sticker belongs to the place, so it stays when what is there is replaced.
+19. Only signed-in council members and agents can open one. Anyone else gets the sign-in page.
+20. Stickers can be printed from the equipment list, or blank: stick them on, then scan each one to say what it is.
+21. A visit recorded from a scan says so in the history. It is a hint, not proof, and nobody has to scan.
+22. They wait until Issues is built.
+
 ## How it works
 
 ### Records
@@ -54,6 +63,7 @@ Don't reopen these without the owner.
 | `ScheduleEquipment` | A schedule and an item it covers                                                                                |
 | `Visit`             | One cycle: its schedule, its due date, its issue, the day it was done, and whether it was missed                |
 | `VisitEquipment`    | A visit, an item and the unit that was there, and whether it was done                                           |
+| `EquipmentTag`      | A sticker's code, the item it is on once someone has said, and when it was stopped                              |
 | `IssueEquipment`    | Any other issue and the item it is about                                                                        |
 
 - Every table reaches a `teamId`, and nothing cascades from a person.
@@ -71,6 +81,17 @@ Don't reopen these without the owner.
 - A servicing issue can only be closed by recording the visit, because closing it without a date would leave a hole in the history.
 - Correcting a date later is recorded, like any other change.
 - When a schedule's owner has left, its issues go to the agent who gets new issues ([`0024`](0024_issues-feature.md)).
+
+### Stickers
+
+- The code is a link to `/e/[code]`, where the code is random. It says nothing about the item and can't be guessed.
+- **Settle the app's address before printing any.** Every sticker holds it, so if it changes, the old one has to keep forwarding for as long as the stickers are up.
+- Someone signed out signs in and lands on the item, which `returnTo` already does.
+- A blank sticker opens a short form: pick an item or name a new one. One already in use can only be moved from the item's page, so scanning it can't change what it is on.
+- A code that doesn't exist and one from another estate give the same answer.
+- An item can have more than one sticker, so a torn one is replaced without stopping anything. A retired item's sticker still opens its history.
+- Opening the page records nothing. "Recorded from the sticker" is saved with the visit, and since anyone could open the link without being there, it never counts as proof.
+- Codes are drawn with `uqr`, which the app already uses, on a sheet of labels to print.
 
 ### With the other tools
 
@@ -101,9 +122,10 @@ Each is one pull request with its tests, and the app works after every one. Step
 1. **Sketch it** in `apps/design`: the timeline, the equipment list, an item's page, and a servicing issue, on desktop and phone. The timeline and what Maintenance opens on are the questions to settle.
 2. **Equipment.** Tables, permissions, events, the list and an item's page with its files, replacing a unit, and retiring an item. Tests: a replaced unit keeps its history and files, another estate's equipment or file can't be linked, and a retired item still opens.
 3. **Schedules and visits.** Schedules, the daily cron, the servicing issue, recording a visit, missed ones, and the "repeats" mark and filter in Issues. Tests: the last day of the month, running the cron twice, a late visit that doesn't move the next date, some items left unticked, a missed visit, no weekly reminder before the due date, and "Found a problem" linking the item.
-4. **The timeline.** What is overdue, open and planned, with the days contracts and warranties end. Tests: a file in the trash, a contract with no end date, and one contract covering several items showing once.
-5. **Many items at once.** Add a numbered set, such as 24 extinguishers, and split an entry into items: the old entry is retired with its history and the new items take its place in its schedules.
-6. **Let the AI read.** From a contract, suggest the equipment, dates and schedule. From a service report, suggest which items were done and what was found. As in Issues, a person confirms before anything is saved. Try it on real contracts and reports first.
+4. **QR codes.** Stickers to print, named or blank, the page a scan opens, and saying what a blank one is on. Try printed ones first, outdoors and on something curved, to settle their size and material. Tests: a signed-out scan coming back to the item, another estate's sticker, one that was stopped, two people claiming the same blank one, and a visit recorded from a scan.
+5. **The timeline.** What is overdue, open and planned, with the days contracts and warranties end. Tests: a file in the trash, a contract with no end date, and one contract covering several items showing once.
+6. **Many items at once.** Add a numbered set, such as 24 extinguishers, and split an entry into items: the old entry is retired with its history and the new items take its place in its schedules.
+7. **Let the AI read.** From a contract, suggest the equipment, dates and schedule. From a service report, suggest which items were done and what was found. As in Issues, a person confirms before anything is saved. Try it on real contracts and reports first.
 
 ## Assumed, for the owner to check
 
@@ -119,5 +141,6 @@ These came up while writing and weren't asked:
 - Accounts for vendors, or letting them record their own visits.
 - Costs, spare parts, meter readings and sensors.
 - Booking the vendor from the app.
-- QR codes on equipment.
+- Residents scanning a sticker to report a problem. It could answer how they raise issues later.
+- Inspection checklists, which would open from the same stickers.
 - Starting a tender when a contract is about to end. The timeline shows the date.
