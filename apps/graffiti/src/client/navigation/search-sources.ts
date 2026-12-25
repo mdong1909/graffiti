@@ -1,12 +1,17 @@
+import { formatMemberAccess } from "@graffiti/shared/constants/teams-translations.ts";
 import type { SearchResultBase } from "@graffiti/shared/shell/search/source.ts";
+import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
+import { matchesSearch } from "@graffiti/shared/utils/search-match.ts";
 import type { BadgeTone } from "@graffiti/ui/Badge";
 import type { MarkColor } from "@graffiti/ui/Mark";
-import { FilePdfIcon, ImageIcon } from "@phosphor-icons/react";
+import { FilePdfIcon, ImageIcon, UserIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import type { useFateClient } from "react-fate";
 
 import { FILE_SEARCH_LIMIT, ZFoundFilesSchema } from "~/tools/files/search-results";
 import { fileSearchRequest, FileSearchView } from "~/tools/files/views";
+import { formatPersonPath } from "~/tools/people/paths";
+import { PeoplePageView, peopleRequest, PersonRowView } from "~/tools/people/views";
 
 export type SearchResult = SearchResultBase & {
   /** The heading it's listed under. */
@@ -14,16 +19,19 @@ export type SearchResult = SearchResultBase & {
   icon: Icon;
   color: MarkColor;
   status?: { label: string; tone: BadgeTone } | null;
+  /** For a person, drawn in the icon's place. */
+  avatar?: { name: string; src: string | undefined };
 };
 
 type FateClient = ReturnType<typeof useFateClient>;
 
 type SearchSource = {
-  id: "files";
+  id: "files" | "people";
   filters: ReadonlyArray<string>;
 };
 
 export const FILES_SOURCE: SearchSource = { id: "files", filters: [] };
+export const PEOPLE_SOURCE: SearchSource = { id: "people", filters: [] };
 
 export const searchFiles = async (
   fate: FateClient,
@@ -52,4 +60,37 @@ export const searchFiles = async (
     color: isPhoto ? "blue" : "red",
     status,
   }));
+};
+
+/** The estate has few enough people to match them here. */
+export const searchPeople = async (
+  fate: FateClient,
+  query: string,
+): Promise<Array<SearchResult>> => {
+  const { people: page } = await fate.request(peopleRequest());
+
+  if (!page) {
+    throw new Error("The people search didn't answer");
+  }
+
+  const { data } = await fate.readView(PeoplePageView, page);
+  const people = await Promise.all(
+    data.people.items.map(async ({ node }) => (await fate.readView(PersonRowView, node)).data),
+  );
+
+  return people
+    .filter(({ name, email }) => matchesSearch(query, [name, email]))
+    .map((person) => ({
+      id: `person-${person.id}`,
+      title: person.name,
+      subtitle: formatMemberAccess(person),
+      href: formatPersonPath(person.id),
+      group: "People",
+      icon: UserIcon,
+      color: "blue",
+      avatar: {
+        name: person.name,
+        src: formatAvatarUrl(person.avatarImageId),
+      },
+    }));
 };

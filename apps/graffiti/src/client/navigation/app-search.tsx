@@ -7,6 +7,7 @@ import {
   SearchOption,
 } from "@graffiti/shell/search/SearchBox.tsx";
 import { useRemoteSearch } from "@graffiti/shell/search/useRemoteSearch.ts";
+import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { Badge } from "@graffiti/ui/Badge";
 import { SkeletonRows } from "@graffiti/ui/loading/Skeletons";
 import { Mark } from "@graffiti/ui/Mark";
@@ -36,12 +37,12 @@ import { formatSearchPath } from "~/tools/files/paths";
 import { getVisibleTools, isToolLocked } from "~/tools/registry";
 
 import { getSearchedPlaces } from "./app-places";
-import { FILES_SOURCE, searchFiles } from "./search-sources";
+import { FILES_SOURCE, PEOPLE_SOURCE, searchFiles, searchPeople } from "./search-sources";
 import type { SearchResult } from "./search-sources";
 
 import classes from "./app-search.module.css";
 
-/** The one search, in the bar of every signed-in page: the estate's files and the app's pages. */
+/** The one search, in the bar of every signed-in page: the estate's files and people, and the app's pages. */
 export const AppSearch = () => {
   const { team } = useSession();
   const access = team?.access ?? null;
@@ -59,30 +60,35 @@ export const AppSearch = () => {
   const remote = useRemoteSearch({
     query: words,
     scope: null,
-    sources: access === null ? [] : [FILES_SOURCE],
-    search: async (_source, asked) => ({
+    sources: access === null ? [] : [FILES_SOURCE, PEOPLE_SOURCE],
+    search: async ({ id }, asked) => ({
       status: "ok" as const,
-      results: await searchFiles(fate, asked),
+      results: await (id === "people" ? searchPeople(fate, asked) : searchFiles(fate, asked)),
     }),
   });
 
   // An answer to what was typed before is no answer: Enter would open a file that doesn't match.
   const answers = remote.loading ? [] : remote.groups;
-  const files = answers.flatMap(({ response }) =>
+  const found = answers.flatMap(({ response }) =>
     response.status === "ok" ? response.results : [],
+  );
+  const fileCount = answers.reduce(
+    (count, { source, response }) =>
+      source.id === "files" && response.status === "ok" ? count + response.results.length : count,
+    0,
   );
   const places = words === "" ? [] : rankBySearch(getPlaces(team), words, ({ title }) => title);
   const themes = words === "" ? [] : rankBySearch(THEMES, words, ({ title }) => `${title} mode`);
 
   const sections = [
-    ...groupResults(files),
+    ...groupResults(found),
     { label: "Go to", items: places },
     { label: "Theme", items: themes },
   ].filter(({ items }) => items.length > 0);
 
   const onOptionSubmit = (id: string) => {
     const theme = themes.find((item) => item.id === id);
-    const item = [...files, ...places].find((option) => option.id === id);
+    const item = [...found, ...places].find((option) => option.id === id);
 
     if (theme) {
       updateAppearance({ mode: theme.mode });
@@ -111,7 +117,7 @@ export const AppSearch = () => {
     <SearchBox
       store={store}
       label="Search"
-      placeholder="Search files and settings"
+      placeholder="Search files, people and settings"
       query={query}
       onQueryChange={(next) => {
         setQuery(next);
@@ -130,7 +136,7 @@ export const AppSearch = () => {
           </Box>
         )}
 
-        {files.length > 1 && (
+        {fileCount > 1 && (
           <SearchOption value={ALL_FILES}>
             <ResultRow
               icon={<Mark color="gray" icon={MagnifyingGlassIcon} />}
@@ -166,12 +172,21 @@ export const AppSearch = () => {
 const ALL_FILES = "all-files";
 
 type ResultOptionProps = Pick<SearchResult, "id" | "title" | "subtitle" | "icon" | "color"> &
-  Partial<Pick<SearchResult, "href" | "status">>;
+  Partial<Pick<SearchResult, "href" | "status" | "avatar">>;
 
-const ResultOption = ({ id, title, subtitle, icon, color, href, status }: ResultOptionProps) => {
+const ResultOption = ({
+  id,
+  title,
+  subtitle,
+  icon,
+  color,
+  href,
+  status,
+  avatar,
+}: ResultOptionProps) => {
   const row = (
     <ResultRow
-      icon={<Mark color={color} icon={icon} />}
+      icon={avatar ? <AccountAvatar {...avatar} size={28} /> : <Mark color={color} icon={icon} />}
       title={title}
       subtitle={subtitle}
       label={

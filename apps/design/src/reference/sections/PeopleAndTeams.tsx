@@ -26,6 +26,7 @@ import { fewPeopleText } from "@graffiti/ui/people/fewPeopleText";
 import type { IdentityPerson } from "@graffiti/ui/people/identity";
 import { IdentityProvider } from "@graffiti/ui/people/identity";
 import { MembersFact } from "@graffiti/ui/people/MembersFact";
+import { PeopleDirectory } from "@graffiti/ui/people/PeopleDirectory";
 import { PersonAvatar as SharedPersonAvatar } from "@graffiti/ui/people/PersonAvatar";
 import { PersonMention as PlainPersonMention } from "@graffiti/ui/people/PersonMention";
 import { PersonName as SharedPersonName } from "@graffiti/ui/people/PersonName";
@@ -902,6 +903,54 @@ import { permalinkId, usePermalinkTarget } from "@graffiti/ui/permalink"`}
         </Variant>
         <Variant label="Loading">
           <ChatButton href={null} pending name="Namey McFakerson" />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="PeopleDirectory"
+        from="packages/ui/src/people/PeopleDirectory.tsx"
+        imports={`import { PeopleDirectory } from "@graffiti/ui/people/PeopleDirectory"`}
+        purpose="Everyone in an estate, in columns under a heading for each group. Each row is one link to the person’s page. A group with nobody in it is left out."
+        props={[
+          ["groups", "each group’s title and people, in the order they show"],
+          ["caption", "a person’s second line: their role, or how to reach them"],
+          ["detail", "a third line, for what sets them apart, such as “Admin”"],
+        ]}
+      >
+        <Variant label="Two groups">
+          <PeopleDirectory
+            groups={[
+              {
+                title: "Managing agents",
+                people: [
+                  {
+                    id: "1",
+                    name: "Namey McFakerson",
+                    href: "/tools/people/person",
+                    caption: "namey@example.com",
+                    detail: "Admin",
+                  },
+                  {
+                    id: "2",
+                    name: "Testy Placeholder",
+                    href: "/tools/people/person",
+                    caption: "testy@example.com",
+                  },
+                ],
+              },
+              {
+                title: "Council",
+                people: [
+                  {
+                    id: "3",
+                    name: "Casey Example",
+                    href: "/tools/people/person",
+                    caption: "casey@example.com",
+                  },
+                ],
+              },
+            ]}
+          />
         </Variant>
       </Entry>
 

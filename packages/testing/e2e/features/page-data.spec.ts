@@ -8,6 +8,7 @@ const PAGES = [
   { name: "Files", path: "/files", reads: "files" },
   { name: "Map", path: "/map", reads: "estateMap" },
   { name: "Equipment", path: "/equipment", reads: "equipment" },
+  { name: "People", path: "/people", reads: "people" },
   { name: "Tenders", path: "/tenders", reads: "tenders" },
   { name: "Settings", path: "/settings", reads: "viewerTeamEmail" },
 ];

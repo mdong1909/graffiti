@@ -45,6 +45,10 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   FeedEvent: "feed.view",
   Feed: "feed.view",
 
+  // Their issues and what they did also ask for `issues.view` and `feed.view`, or are left empty.
+  Person: "estate.view",
+  PeoplePage: "estate.view",
+
   Team: "estate.view",
   TeamMember: "estate.view",
   TeamMembersPage: "estate.view",

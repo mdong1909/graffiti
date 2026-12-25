@@ -23,13 +23,15 @@ const ZCursorSchema = z.coerce.number().int().min(1).max(2_147_483_647);
 type FindEventsOptions = {
   teamId: number;
   access: MemberAccess;
+  /** Only what this person did. */
+  actorId?: number;
   /** The id of the event these come after, further back in time. From the latest when left out. */
   after?: string;
   take: number;
 };
 
 /** What happened in the team, the latest first, from the tools the person may see. */
-export const findEvents = async ({ teamId, access, after, take }: FindEventsOptions) => {
+export const findEvents = async ({ teamId, access, actorId, after, take }: FindEventsOptions) => {
   const cursor = after === undefined ? null : ZCursorSchema.safeParse(after);
 
   if (cursor && !cursor.success) {
@@ -42,7 +44,7 @@ export const findEvents = async ({ teamId, access, after, take }: FindEventsOpti
   // Fewer events than asked for means the feed has ended, so ones that can't be read are made up for.
   while (found.length < take) {
     const missing = take - found.length;
-    const rows = await findRows({ teamId, access, afterId, take: missing });
+    const rows = await findRows({ teamId, access, actorId, afterId, take: missing });
 
     found.push(...rows.flatMap(readRow));
     afterId = rows.at(-1)?.id;
@@ -72,11 +74,12 @@ export type FeedEventRecord = Awaited<ReturnType<typeof findEvents>>[number];
 type FindRowsOptions = {
   teamId: number;
   access: MemberAccess;
+  actorId: number | undefined;
   afterId: number | undefined;
   take: number;
 };
 
-const findRows = async ({ teamId, access, afterId, take }: FindRowsOptions) => {
+const findRows = async ({ teamId, access, actorId, afterId, take }: FindRowsOptions) => {
   const kinds = REPORTING_TOOLS.filter((tool) =>
     hasPermission(access, TOOL_EVENTS[tool].permission),
   ).flatMap((tool) => Object.keys(TOOL_EVENTS[tool].kinds));
@@ -88,6 +91,7 @@ const findRows = async ({ teamId, access, afterId, take }: FindRowsOptions) => {
       and(
         eq(events.teamId, teamId),
         inArray(events.kind, kinds),
+        actorId === undefined ? undefined : eq(events.actorId, actorId),
         // Another team's event, or none, gives no row to compare with, and so no events.
         afterId === undefined
           ? undefined

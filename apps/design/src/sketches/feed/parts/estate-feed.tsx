@@ -147,21 +147,35 @@ const NONE: ReadonlyArray<ExtraEvent> = [];
 
 const PAGE_SIZE = 20;
 
+type EstateFeedProps = {
+  extra?: ReadonlyArray<ExtraEvent>;
+  /** Only what this person did. */
+  actorName?: string;
+};
+
 /** What happened, digested by day. Earlier events load as the end comes near. */
-export const EstateFeed = ({ extra = NONE }: { extra?: ReadonlyArray<ExtraEvent> }) => {
+export const EstateFeed = ({ extra = NONE, actorName }: EstateFeedProps) => {
   const now = useNow();
   const [shown, setShown] = useState(PAGE_SIZE);
 
+  const all = useMemo(
+    () =>
+      [...EVENTS, ...extra].filter(
+        (event) => actorName === undefined || event.actorName === actorName,
+      ),
+    [extra, actorName],
+  );
+
   const events = useMemo(
     () =>
-      [...EVENTS, ...extra]
+      all
         .toSorted((a, b) => a.minutesAgo - b.minutesAgo)
         .slice(0, shown)
         .map(({ minutesAgo, ...event }) => ({
           ...event,
           at: (now ?? 0) - minutesAgo * 60_000,
         })),
-    [extra, now, shown],
+    [all, now, shown],
   );
 
   const loadMore = useCallback(async () => {
@@ -172,10 +186,6 @@ export const EstateFeed = ({ extra = NONE }: { extra?: ReadonlyArray<ExtraEvent>
   }, []);
 
   return (
-    <DayDigest
-      label="Activity"
-      events={events}
-      loadMore={shown < EVENTS.length + extra.length ? loadMore : null}
-    />
+    <DayDigest label="Activity" events={events} loadMore={shown < all.length ? loadMore : null} />
   );
 };

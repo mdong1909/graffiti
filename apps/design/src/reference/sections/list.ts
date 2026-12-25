@@ -146,6 +146,7 @@ export const SECTION_GROUPS = [
           "Byline",
           "TeamMark",
           "ChatButton",
+          "PeopleDirectory",
           "Read from fate",
         ],
       },
