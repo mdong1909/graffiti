@@ -1,6 +1,7 @@
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { SkeletonRows } from "@graffiti/ui/loading/Skeletons";
 import { Section } from "@graffiti/ui/Section";
+import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { ActionIcon, Group, Stack, Text, Tooltip } from "@mantine/core";
 import { ScrollIcon } from "@phosphor-icons/react";
 import { Suspense, useState } from "react";
@@ -35,6 +36,7 @@ export const EarlierRequests = ({ envelopeIds }: EarlierRequestsProps) => (
 
 const EarlierRequest = ({ envelopeId }: { envelopeId: string }) => {
   const { user } = useSession();
+  const { timeZone } = useTimeClock();
   const { envelope } = useDocumentEnvelope(envelopeId);
   const [isLogsOpen, setIsLogsOpen] = useState(false);
 
@@ -47,7 +49,8 @@ const EarlierRequest = ({ envelopeId }: { envelopeId: string }) => {
       <Group gap="xs" wrap="nowrap">
         <DocumentStatusBadge status={envelope.status} />
         <Text size="sm" c="dimmed" truncate>
-          Started {formatDate(envelope.createdAt)} by {envelope.user.name || envelope.user.email}
+          Started {formatDate(envelope.createdAt, { timeZone })} by{" "}
+          {envelope.user.name || envelope.user.email}
         </Text>
         <Tooltip label="Audit logs">
           <ActionIcon

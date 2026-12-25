@@ -5,6 +5,7 @@ import { ListRow } from "@graffiti/ui/ListRow";
 import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
 import { Section } from "@graffiti/ui/Section";
+import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { ActionIcon, Avatar, Menu, Text } from "@mantine/core";
 import { ClockCounterClockwiseIcon, DotsThreeIcon, TrashIcon } from "@phosphor-icons/react";
 import { Suspense, useState } from "react";
@@ -35,6 +36,7 @@ const TeamMemberInvitesTableContent = () => {
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
   const team = useCurrentTeam();
+  const { timeZone } = useTimeClock();
 
   const [feedback, setFeedback] = useState<{ tone: "positive" | "danger"; message: string } | null>(
     null,
@@ -67,7 +69,7 @@ const TeamMemberInvitesTableContent = () => {
 
       setFeedback({
         tone: "positive",
-        message: `Invitation resent on ${formatDate(new Date())}`,
+        message: `Invitation resent on ${formatDate(new Date(), { timeZone })}`,
       });
     } catch {
       setFeedback({
@@ -136,14 +138,14 @@ const TeamMemberInvitesTableContent = () => {
               <>
                 {formatMemberAccess(invite)}
                 <Text component="span" inherit hiddenFrom="sm">
-                  {` · ${formatSent(invite)}`}
+                  {` · ${formatSent(invite, timeZone)}`}
                 </Text>
               </>
             }
             end={
               <>
                 <Text size="xs" visibleFrom="sm">
-                  {formatSent(invite)}
+                  {formatSent(invite, timeZone)}
                 </Text>
                 <Menu position="bottom-end" width={208}>
                   <Menu.Target>
@@ -203,5 +205,10 @@ const TeamMemberInvitesTableContent = () => {
   );
 };
 
-const formatSent = ({ createdAt, resentAt }: { createdAt: string; resentAt: string | null }) =>
-  resentAt ? `Resent on ${formatDate(resentAt)}` : `Invited on ${formatDate(createdAt)}`;
+const formatSent = (
+  { createdAt, resentAt }: { createdAt: string; resentAt: string | null },
+  timeZone: string,
+) =>
+  resentAt
+    ? `Resent on ${formatDate(resentAt, { timeZone })}`
+    : `Invited on ${formatDate(createdAt, { timeZone })}`;

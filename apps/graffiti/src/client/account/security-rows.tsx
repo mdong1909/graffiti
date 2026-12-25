@@ -3,6 +3,7 @@ import { getOidcProviderLabel } from "@graffiti/shared/constants/auth.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { SkeletonLine } from "@graffiti/ui/loading/Skeletons";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
+import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { Button, Text } from "@mantine/core";
 import { Link } from "@void/react";
 import { useState } from "react";
@@ -147,6 +148,7 @@ export const AccessRows = () => {
 
 const PasswordRow = ({ changedAt }: { changedAt: Date | null }) => {
   const { user } = useSession();
+  const { timeZone } = useTimeClock();
   const [isEditing, setIsEditing] = useState(false);
   const updated = useFlash(5000);
 
@@ -158,7 +160,7 @@ const PasswordRow = ({ changedAt }: { changedAt: Date | null }) => {
         updated.isOn ? (
           <span role="status">Password updated</span>
         ) : (
-          changedAt && `Last changed on ${formatDate(changedAt)}`
+          changedAt && `Last changed on ${formatDate(changedAt, { timeZone })}`
         )
       }
       actions={

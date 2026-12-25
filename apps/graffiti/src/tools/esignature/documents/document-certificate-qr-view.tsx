@@ -2,8 +2,10 @@ import type { DocumentData } from "@db/types";
 import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/shared/constants/pdf-viewer-i18n.ts";
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import type { EnvelopeItem } from "@graffiti/shared/records/rows.ts";
+import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { Button, Text } from "@mantine/core";
 import { DownloadSimpleIcon, FileTextIcon } from "@phosphor-icons/react";
 import { DateTime } from "luxon";
@@ -42,13 +44,14 @@ export const DocumentCertificateQRView = ({
   token,
 }: DocumentCertificateQRViewProps) => {
   const fate = useFateClient();
+  const { timeZone } = useTimeClock();
 
   const [envelopeRef, setEnvelopeRef] = useState<ViewRef<"Envelope"> | null>(null);
   const envelopeInAccount = useView(EnvelopeIdView, envelopeRef);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const formattedDate = completedDate
-    ? DateTime.fromJSDate(completedDate).toLocaleString(DateTime.DATETIME_MED)
+    ? formatDate(completedDate, { ...DateTime.DATETIME_MED, timeZone })
     : "";
 
   useEffect(() => {

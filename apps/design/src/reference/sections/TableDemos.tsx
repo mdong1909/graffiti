@@ -64,7 +64,7 @@ const ENDS: TableColumn<Contract> = {
   label: "Ends",
   isSortable: true,
   width: 130,
-  render: (contract) => formatDate(contract.endsOn),
+  render: (contract) => formatDate(contract.endsOn, { timeZone: "UTC" }),
 };
 
 const YEARLY: TableColumn<Contract> = {
@@ -251,7 +251,7 @@ export const RowDetailsDemo = () => {
           contract
             ? [
                 [
-                  { label: "Ends", value: formatDate(contract.endsOn) },
+                  { label: "Ends", value: formatDate(contract.endsOn, { timeZone: "UTC" }) },
                   { label: "A year", value: formatMoney(contract.yearly) },
                 ],
                 [

@@ -7,6 +7,7 @@ import { DataTable } from "@graffiti/ui/tables/DataTable";
 import { NoValue } from "@graffiti/ui/tables/NoValue";
 import { PersonCell } from "@graffiti/ui/tables/PersonCell";
 import { RowDetails } from "@graffiti/ui/tables/RowDetails";
+import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { ActionIcon, Button, Group, Select, Stack, Switch, Text } from "@mantine/core";
 import { TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -167,7 +168,7 @@ export const MemberList = ({ people, changes, onChange }: MemberListProps) => {
                   { label: "Documents", value: person.documents },
                 ],
                 [
-                  { label: "Joined", value: formatDate(person.joinedAt) },
+                  { label: "Joined", value: <ShortDate at={person.joinedAt} /> },
                   { label: "Last signed in", value: <LastSeen person={person} /> },
                 ],
               ]
@@ -187,7 +188,13 @@ export const MemberList = ({ people, changes, onChange }: MemberListProps) => {
 };
 
 const LastSeen = ({ person }: { person: Person }) =>
-  person.lastSeenAt ? formatDate(person.lastSeenAt) : <NoValue>Never</NoValue>;
+  person.lastSeenAt ? <ShortDate at={person.lastSeenAt} /> : <NoValue>Never</NoValue>;
+
+const ShortDate = ({ at }: { at: Date }) => {
+  const { timeZone } = useTimeClock();
+
+  return formatDate(at, { timeZone });
+};
 
 type MemberControlProps = {
   person: Person;

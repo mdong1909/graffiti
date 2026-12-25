@@ -10,6 +10,7 @@ import { SkeletonRows } from "@graffiti/ui/loading/Skeletons";
 import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
 import { Section } from "@graffiti/ui/Section";
+import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { Box, Button, Stack } from "@mantine/core";
 import { ScrollIcon } from "@phosphor-icons/react";
 import { DateTime } from "luxon";
@@ -203,6 +204,7 @@ export const DocumentAuditLogs = ({ envelopeId, userId }: DocumentAuditLogsProps
 type AuditLogsPageRef = ViewRef<"DocumentAuditLogsPage">;
 
 const AuditLogsPage = ({ page, userId }: { page: AuditLogsPageRef; userId: number }) => {
+  const { timeZone } = useTimeClock();
   const auditLogsPage = useView(DocumentAuditLogsPageView, page);
   const [items = []] = useListView(DocumentAuditLogListView, auditLogsPage?.logs);
   const logs = useViews(
@@ -228,7 +230,7 @@ const AuditLogsPage = ({ page, userId }: { page: AuditLogsPageRef; userId: numbe
           summary={source && <span className={classes.wrapped}>{source}</span>}
           time={
             <time dateTime={log.createdAt.toISOString()}>
-              {formatDate(log.createdAt, DateTime.DATETIME_MED)}
+              {formatDate(log.createdAt, { ...DateTime.DATETIME_MED, timeZone })}
             </time>
           }
           detail={fileHash && <span className={classes.fileHash}>SHA-256: {fileHash}</span>}

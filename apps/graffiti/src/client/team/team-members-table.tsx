@@ -15,6 +15,7 @@ import { NoValue } from "@graffiti/ui/tables/NoValue";
 import { PersonCell } from "@graffiti/ui/tables/PersonCell";
 import { RowDetails } from "@graffiti/ui/tables/RowDetails";
 import { TablePages } from "@graffiti/ui/tables/TablePages";
+import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { ActionIcon, Button, Group, Select, Stack, Switch, Text } from "@mantine/core";
 import { TrashIcon } from "@phosphor-icons/react";
 import { Suspense, useDeferredValue, useMemo, useState } from "react";
@@ -294,7 +295,7 @@ const MemberRows = ({
                   { label: "Documents", value: person.documentCount },
                 ],
                 [
-                  { label: "Joined", value: formatDate(person.createdAt) },
+                  { label: "Joined", value: <ShortDate at={person.createdAt} /> },
                   { label: "Last signed in", value: <LastSignedIn person={person} /> },
                 ],
               ]
@@ -407,7 +408,13 @@ const Role = ({ person: { role, isAdmin } }: { person: Person }) =>
   );
 
 const LastSignedIn = ({ person: { lastSignedIn } }: { person: Person }) =>
-  lastSignedIn ? formatDate(lastSignedIn) : <NoValue>Never</NoValue>;
+  lastSignedIn ? <ShortDate at={lastSignedIn} /> : <NoValue>Never</NoValue>;
+
+const ShortDate = ({ at }: { at: string }) => {
+  const { timeZone } = useTimeClock();
+
+  return formatDate(at, { timeZone });
+};
 
 const Whatsapp = ({ person: { whatsappNumber } }: { person: Person }) =>
   whatsappNumber ? formatPhoneText(whatsappNumber) : <NoValue>None yet</NoValue>;

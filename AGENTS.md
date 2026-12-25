@@ -170,7 +170,7 @@ Never merge a PR that ports changes from gravity without the owner's express per
 ## Text and pages
 
 - The app is English-only: write UI text as plain strings and JSX text, with no translation layer
-- Format dates with `formatDate` from `@graffiti/shared/utils/format-date.ts` (en-US)
+- Format dates with `formatDate` from `@graffiti/shared/utils/format-date.ts` (en-US). A component passes it `useTimeClock().timeZone` (`@graffiti/ui/TimeProvider`), the viewer's zone, which the server knows from a cookie, so a date is the same before and after the page loads. A day with no time is formatted in `UTC`
 - A page's loader lives in the `.server.ts` file beside it and returns its data directly; the page takes `Props = InferProps<typeof loader>`. Void keeps dates, bigints, maps and sets across SSR and navigation, so no serialisation helper is needed. [`apps/graffiti/AGENTS.md`](apps/graffiti/AGENTS.md) has the rest
 
 ## Testing

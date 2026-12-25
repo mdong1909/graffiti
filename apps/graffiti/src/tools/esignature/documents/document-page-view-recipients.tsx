@@ -11,6 +11,7 @@ import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { RowList } from "@graffiti/ui/RowList";
 import { Section } from "@graffiti/ui/Section";
 import { RecipientRow, ResendButton } from "@graffiti/ui/signing/RecipientRow";
+import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { ActionIcon, Button } from "@mantine/core";
 import {
   CheckIcon,
@@ -188,6 +189,8 @@ type RecipientStatusBadgeProps = Pick<RecipientProps, "recipient"> & {
 };
 
 const RecipientStatusBadge = ({ envelopeStatus, recipient }: RecipientStatusBadgeProps) => {
+  const { timeZone } = useTimeClock();
+
   if (envelopeStatus === DocumentStatus.DRAFT) {
     return null;
   }
@@ -243,7 +246,8 @@ const RecipientStatusBadge = ({ envelopeStatus, recipient }: RecipientStatusBadg
       tone="info"
       icon={<ClockIcon size={12} weight="bold" />}
       tip={
-        recipient.expiresAt && `Expires ${formatDate(recipient.expiresAt, DateTime.DATETIME_MED)}`
+        recipient.expiresAt &&
+        `Expires ${formatDate(recipient.expiresAt, { ...DateTime.DATETIME_MED, timeZone })}`
       }
     >
       Pending

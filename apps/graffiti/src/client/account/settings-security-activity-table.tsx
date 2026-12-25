@@ -1,7 +1,7 @@
-import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
 import { USER_SECURITY_AUDIT_LOG_MAP } from "@graffiti/shared/constants/auth.ts";
 import { ZUrlSearchParamsSchema } from "@graffiti/shared/types/search-params.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
+import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { useRouter } from "@void/react";
 import { DateTime } from "luxon";
 import type { DateTimeFormatOptions } from "luxon";
@@ -38,7 +38,7 @@ export const SettingsSecurityActivityTable = ({ mode }: SettingsSecurityActivity
   const pathname = router.path;
   const [searchParams] = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
-  const isMounted = useIsMounted();
+  const { timeZone } = useTimeClock();
 
   const parsedSearchParams = ZUrlSearchParamsSchema.parse(Object.fromEntries(searchParams ?? []));
 
@@ -77,8 +77,7 @@ export const SettingsSecurityActivityTable = ({ mode }: SettingsSecurityActivity
     {
       header: "Date",
       accessorKey: "createdAt",
-      // The server does not know the browser's time zone, so the date waits for hydration.
-      cell: ({ row }) => (isMounted ? formatDate(row.original.createdAt, dateFormat) : null),
+      cell: ({ row }) => formatDate(row.original.createdAt, { ...dateFormat, timeZone }),
     },
     {
       header: "Device",

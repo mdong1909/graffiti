@@ -1,4 +1,3 @@
-import { TimeProvider } from "@graffiti/ui/TimeProvider";
 import { useListView, useRefetch, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
@@ -16,13 +15,11 @@ import type { Props } from "./index.server";
 
 export const prefetch = tendersPageRequests.prefetch();
 
-export default function TendersPage({ timeZone, renderedAt, ...page }: Props) {
+export default function TendersPage(page: Props) {
   return (
-    <TimeProvider clock={{ timeZone }} renderedAt={renderedAt}>
-      <AppFatePage {...page} record="tenders">
-        {(mode) => <TendersContent mode={mode} />}
-      </AppFatePage>
-    </TimeProvider>
+    <AppFatePage {...page} record="tenders">
+      {(mode) => <TendersContent mode={mode} />}
+    </AppFatePage>
   );
 }
 

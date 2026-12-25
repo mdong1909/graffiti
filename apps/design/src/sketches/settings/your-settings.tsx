@@ -2,6 +2,7 @@ import { formatPhoneText } from "@graffiti/shared/phone.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { Section } from "@graffiti/ui/Section";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
+import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { Avatar, Button, Group, PasswordInput, Stack } from "@mantine/core";
 import { LockSimpleIcon, SignatureIcon, SignInIcon, UserIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -112,13 +113,14 @@ export const Sketch = () => (
 );
 
 const PasswordRow = () => {
+  const { timeZone } = useTimeClock();
   const [isEditing, setIsEditing] = useState(false);
 
   return (
     <SettingsRow
       label="Password"
       value="Set"
-      caption={`Last changed on ${formatDate(ACCOUNT.passwordChangedAt)}`}
+      caption={`Last changed on ${formatDate(ACCOUNT.passwordChangedAt, { timeZone })}`}
       actions={
         !isEditing && (
           <Button variant="default" size="xs" onClick={() => setIsEditing(true)}>

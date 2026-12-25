@@ -2,6 +2,7 @@ import "../src/app.css";
 import { DEFAULT_APPEARANCE } from "@graffiti/shared/theme/appearance.ts";
 import type { Appearance, ColorMode } from "@graffiti/shared/theme/appearance.ts";
 import { AppProvider } from "@graffiti/ui/AppProvider";
+import { TimeProvider } from "@graffiti/ui/TimeProvider";
 import { useNonce, useRouter, useShared } from "@void/react";
 import { useEffect, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
@@ -13,9 +14,10 @@ import { SessionProvider } from "~/client/auth/session";
 import { loadSession } from "../src/client/auth/load-session";
 import { applyPublicConfig } from "../src/client/public-config";
 import { loadTeam } from "../src/client/team/load-team";
+import { CLOCK_COOKIE } from "../src/shared/clock-cookie";
 
 export default function Layout({ children }: { children: ReactNode }) {
-  const { colorMode, disableAnimations, session, config } = useShared();
+  const { colorMode, disableAnimations, session, config, clock, renderedAt } = useShared();
 
   applyPublicConfig(config);
 
@@ -41,9 +43,11 @@ export default function Layout({ children }: { children: ReactNode }) {
           durableMutations={NO_DURABLE_MUTATIONS}
           userId={session ? String(session.user.id) : null}
         >
-          <AppSessionProvider initialSession={session} pathname={router.path}>
-            {children}
-          </AppSessionProvider>
+          <TimeProvider clock={clock} renderedAt={renderedAt} cookie={CLOCK_COOKIE}>
+            <AppSessionProvider initialSession={session} pathname={router.path}>
+              {children}
+            </AppSessionProvider>
+          </TimeProvider>
         </VoidFateClient>
       </SavedAppProvider>
     </>

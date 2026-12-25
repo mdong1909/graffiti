@@ -608,7 +608,8 @@ export function timeZoneId(zone: string | null | undefined): string | null {
 /**
  * The reader's zone as the server knows it, so dates read the same in the server's HTML as in
  * their browser. `TimeProvider` saves the browser's zone in a cookie (`clockCookie`), which the
- * server reads on each request with `readClockCookie`; before it's set, the server goes by UTC.
+ * server reads on each request with `readClockCookie`; before it's set, the server goes by a zone
+ * the app picks, or UTC.
  */
 export interface ServerClock {
   timeZone: string;
@@ -620,10 +621,14 @@ export function clockCookie(name: string, clock: ServerClock): string {
 }
 
 /**
- * The zone in a request's cookie `name` when it's one the runtime knows, otherwise UTC. A value
+ * The zone in a request's cookie `name` when it's one the runtime knows, otherwise `fallback`. A value
  * holding `locale|timeZone`, as Graffiti's cookie once did, reads its last part.
  */
-export function readClockCookie(cookieHeader: string | null, name: string): ServerClock {
+export function readClockCookie(
+  cookieHeader: string | null | undefined,
+  name: string,
+  fallback = "UTC",
+): ServerClock {
   const raw = cookieHeader
     ?.split(";")
     .map((part) => part.trim())
@@ -635,7 +640,7 @@ export function readClockCookie(cookieHeader: string | null, name: string): Serv
   } catch {
     // A mangled cookie counts as none.
   }
-  return { timeZone: timeZoneId(decoded.split("|").at(-1)) ?? "UTC" };
+  return { timeZone: timeZoneId(decoded.split("|").at(-1)) ?? fallback };
 }
 
 /** Every zone the runtime lists, by canonical name only ("Asia/Calcutta", not "Asia/Kolkata"). */
