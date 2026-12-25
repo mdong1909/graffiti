@@ -1,11 +1,12 @@
-import { Box, Group, SimpleGrid, Text } from "@mantine/core";
+import { lineText, withoutActor } from "@graffiti/shared/lines/lineSentence.ts";
 
 import { AccountAvatar } from "../AccountAvatar.tsx";
-import { AppLink } from "../AppLink.tsx";
+import { Badge } from "../Badge.tsx";
+import { ListRow } from "../ListRow.tsx";
+import { RelativeTime } from "../RelativeTime.tsx";
+import { RowList } from "../RowList.tsx";
 import { Section } from "../Section.tsx";
 import { Sections } from "../Sections.tsx";
-
-import rowClasses from "./LinkedRow.module.css";
 
 export type DirectoryPerson = {
   id: string;
@@ -14,10 +15,10 @@ export type DirectoryPerson = {
   src?: string | undefined;
   /** Their own page. */
   href: string;
-  /** Under the name: their role, or how to reach them. */
-  caption: string;
-  /** A third line, for what sets them apart: "Admin". */
-  detail?: string | undefined;
+  isAdmin: boolean;
+  isViewer: boolean;
+  /** The latest thing they did, or null for nothing yet. */
+  lastEvent: { title: string; sentence: string; at: number } | null;
 };
 
 type PeopleDirectoryProps = {
@@ -28,40 +29,31 @@ type PeopleDirectoryProps = {
   }>;
 };
 
-/** Everyone, in columns under a heading for each group. Each row is one link to the person's page. */
+/** Everyone, in a card for each group, with the last thing each did. A row opens the person's log. */
 export const PeopleDirectory = ({ groups }: PeopleDirectoryProps) => (
   <Sections>
     {groups
       .filter(({ people }) => people.length > 0)
       .map(({ title, people }) => (
         <Section key={title} title={title}>
-          <SimpleGrid cols={{ base: 1, xs: 2, lg: 3 }} spacing="md" verticalSpacing="md">
-            {people.map((person) => (
-              <PersonRow key={person.id} {...person} />
+          <RowList bordered>
+            {people.map(({ id, name, src, href, isAdmin, isViewer, lastEvent }) => (
+              <ListRow
+                key={id}
+                href={href}
+                mark={<AccountAvatar name={name} src={src} size={36} />}
+                title={isViewer ? `${name} (you)` : name}
+                summary={
+                  lastEvent
+                    ? lineText(withoutActor(lastEvent.sentence), { target: lastEvent.title })
+                    : "Nothing yet"
+                }
+                time={lastEvent ? <RelativeTime at={lastEvent.at} /> : undefined}
+                status={isAdmin ? <Badge size="xs">Admin</Badge> : undefined}
+              />
             ))}
-          </SimpleGrid>
+          </RowList>
         </Section>
       ))}
   </Sections>
-);
-
-const PersonRow = ({ name, src, href, caption, detail }: DirectoryPerson) => (
-  <Group gap="sm" wrap="nowrap" w="fit-content" maw="100%" className={rowClasses.row}>
-    <AccountAvatar name={name} src={src} size={36} />
-    <Box miw={0} lh={1.3}>
-      <Text size="sm" truncate>
-        <AppLink href={href} className={rowClasses.name}>
-          {name}
-        </AppLink>
-      </Text>
-      <Text size="xs" c="dimmed" truncate title={caption}>
-        {caption}
-      </Text>
-      {detail && (
-        <Text size="xs" c="dimmed" truncate>
-          {detail}
-        </Text>
-      )}
-    </Box>
-  </Group>
 );

@@ -12,6 +12,7 @@ export const PersonRowView = view<Person>()({
   avatarImageId: true,
   role: true,
   isAdmin: true,
+  lastEvent: true,
 });
 
 export const PersonListView = {
@@ -35,7 +36,6 @@ export const PersonView = view<Person>()({
   role: true,
   isAdmin: true,
   joinedAt: true,
-  openIssues: true,
   events: FeedEventListView,
 });
 
@@ -66,6 +66,9 @@ export const personPageRequests = definePageRequests((id: string) => ({
 
 export type PersonRow = Pick<
   Person,
-  "id" | "name" | "email" | "avatarImageId" | "role" | "isAdmin"
+  "id" | "name" | "email" | "avatarImageId" | "role" | "isAdmin" | "lastEvent"
 >;
-export type PersonProfileRow = Pick<Person, Exclude<keyof Person, "__typename" | "events">>;
+export type PersonProfileRow = Pick<
+  Person,
+  Exclude<keyof Person, "__typename" | "events" | "lastEvent">
+>;

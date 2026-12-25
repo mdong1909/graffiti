@@ -7,19 +7,19 @@ import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
 import { feedEventDataView } from "../feed/fate.server";
 import type { FeedEvent } from "../feed/fate.server";
-import { findEvents } from "../feed/find-events.server";
+import { findEvents, findLastEvents } from "../feed/find-events.server";
 import type { FeedEventRecord } from "../feed/find-events.server";
-import { findOpenIssues } from "../issues/find-open-issues.server";
-import type { OpenIssue } from "../issues/find-open-issues.server";
 import { findPeople } from "./find-people.server";
 import type { PersonDetails } from "./find-people.server";
 
 const MAX_PAGE_SIZE = 50;
 
+type LastEvent = Pick<FeedEventRecord, "title" | "sentence" | "at">;
+
 /** Someone in the estate, by their account's id. */
 type PersonRecord = PersonDetails & {
-  /** Empty for a viewer who may not see issues, and in the list of people. */
-  openIssues: Array<OpenIssue>;
+  /** The latest thing they did. Only in the list of people, since their own page has every event. */
+  lastEvent?: LastEvent | null;
   /** What they did, the latest first, from the tools the viewer may see. Empty in the list of people. */
   events: Array<FeedEventRecord>;
 };
@@ -33,7 +33,7 @@ export const personDataView = dataView<PersonRecord>("Person")({
   role: true,
   isAdmin: true,
   joinedAt: true,
-  openIssues: true,
+  lastEvent: true,
   events: list(feedEventDataView),
 });
 
@@ -83,38 +83,22 @@ export const personType = fateType<PersonRecord>({
       });
     }
 
-    const withIssues =
-      plan.selectedPaths.has("openIssues") && hasPermission(membership, "issues.view");
     const people = await findPeopleFor(ctx, ids);
 
     return await Promise.all(
-      people.map(async (person) => {
-        const userId = Number(person.id);
-        const [openIssues, events] = await Promise.all([
-          withIssues
-            ? findOpenIssues({
-                teamId,
-                ownerId: userId,
-                now: new Date(),
-              })
-            : [],
+      people.map(async (person) => ({
+        ...person,
+        events:
           window && hasPermission(membership, "feed.view")
-            ? findEvents({
+            ? await findEvents({
                 teamId,
                 access: membership,
-                actorId: userId,
+                actorId: Number(person.id),
                 after: window.cursor,
                 take: window.take,
               })
             : [],
-        ]);
-
-        return {
-          ...person,
-          openIssues,
-          events,
-        };
-      }),
+      })),
     );
   },
   root: {
@@ -133,14 +117,19 @@ export const peoplePageType = fateType<PeoplePageRecord>({
       return [];
     }
 
-    const people = await findPeopleFor(ctx);
+    const [people, lastEvents] = await Promise.all([
+      findPeopleFor(ctx),
+      hasPermission(membership, "feed.view")
+        ? findLastEvents({ teamId: membership.teamId, access: membership })
+        : null,
+    ]);
 
     return [
       {
         id,
         people: people.map((person) => ({
           ...person,
-          openIssues: [],
+          lastEvent: lastEvents?.get(Number(person.id)) ?? null,
           events: [],
         })),
       },

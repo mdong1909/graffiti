@@ -26,15 +26,19 @@ afterAll(async () => {
 const ZPerson = z.object({
   name: z.string(),
   whatsappNumber: z.string().nullable(),
-  openIssues: z.array(z.object({ title: z.string(), isOverdue: z.boolean() })),
   events: z.object({
     items: z.array(z.object({ node: z.object({ title: z.string(), sentence: z.string() }) })),
     pagination: z.object({ hasNext: z.boolean() }),
   }),
 });
 
+const ZListedPerson = z.object({
+  name: z.string(),
+  lastEvent: z.object({ title: z.string() }).nullable(),
+});
+
 const ZPeople = z.object({
-  people: z.object({ items: z.array(z.object({ node: z.object({ name: z.string() }) })) }),
+  people: z.object({ items: z.array(z.object({ node: ZListedPerson })) }),
 });
 
 const seedEstate = async () => {
@@ -54,7 +58,7 @@ const readPerson = async (viewerId: number, id: number | string, first = 20) => 
     kind: "query",
     name: "person",
     args: { id: String(id) },
-    select: ["name", "whatsappNumber", "openIssues", "events.title", "events.sentence"],
+    select: ["name", "whatsappNumber", "events.title", "events.sentence"],
     selectionArgs: { events: { first } },
   });
 
@@ -65,33 +69,33 @@ const readPerson = async (viewerId: number, id: number | string, first = 20) => 
   return result.data === null ? null : ZPerson.parse(result.data);
 };
 
-const readNames = async (viewerId: number) => {
+const readPeople = async (viewerId: number) => {
   const result = await callFateAs(viewerId, {
     kind: "query",
     name: "people",
-    select: ["people.name"],
+    select: ["people.name", "people.lastEvent"],
   });
 
   if (!result.ok) {
     throw new Error(result.error.code);
   }
 
-  return ZPeople.parse(result.data).people.items.map(({ node }) => node.name);
+  return ZPeople.parse(result.data).people.items.map(({ node }) => node);
 };
 
-const mutateIssue = async (userId: number, verb: string, input: object) => {
+const readNames = async (viewerId: number) => (await readPeople(viewerId)).map(({ name }) => name);
+
+const openIssue = async (userId: number, title: string) => {
   const result = await callFateAs(userId, {
     kind: "mutation",
-    name: `issue.${verb}`,
-    input,
+    name: "issue.create",
+    input: { title },
     select: ["id"],
   });
 
   if (!result.ok) {
     throw new Error(result.error.code);
   }
-
-  return z.object({ id: z.string() }).parse(result.data).id;
 };
 
 const endMembership = async (userId: number) =>
@@ -116,6 +120,22 @@ describe("people", () => {
     expect(await readNames(admin.id)).toEqual(["Ada Admin", "Cy Council"]);
     expect(await readPerson(admin.id, agent.id)).toBeNull();
   });
+
+  it("come with the latest thing each did", async () => {
+    const { admin, agent, council } = await seedEstate();
+
+    await openIssue(agent.id, "Earlier");
+    await openIssue(agent.id, "Latest");
+    await openIssue(admin.id, "By Ada");
+
+    expect(
+      (await readPeople(council.id)).map(({ name, lastEvent }) => [name, lastEvent?.title]),
+    ).toEqual([
+      ["Ada Admin", "By Ada"],
+      ["Bo Agent", "Latest"],
+      ["Cy Council", undefined],
+    ]);
+  });
 });
 
 describe("a person", () => {
@@ -134,36 +154,21 @@ describe("a person", () => {
     expect((await readPerson(council.id, agent.id))?.whatsappNumber).toBeNull();
   });
 
-  it("shows only their own unfinished issues and what they did", async () => {
+  it("has everything they did and nothing anyone else did, a page at a time", async () => {
     const { admin, agent, council } = await seedEstate();
 
-    for (const { title, ownerId, dueOn, isDone } of [
-      { title: "No date", ownerId: agent.id, dueOn: null, isDone: false },
-      { title: "Late", ownerId: agent.id, dueOn: "2020-01-02", isDone: false },
-      { title: "Finished", ownerId: agent.id, dueOn: null, isDone: true },
-      { title: "Someone else's", ownerId: admin.id, dueOn: null, isDone: false },
-    ]) {
-      const id = await mutateIssue(admin.id, "create", { title });
-
-      await mutateIssue(admin.id, "update", {
-        id,
-        ownerId,
-        dueOn,
-        ...(isDone && { status: "DONE" }),
-      });
-    }
-
-    await mutateIssue(agent.id, "create", { title: "Opened by Bo" });
+    await openIssue(agent.id, "First by Bo");
+    await openIssue(admin.id, "By Ada");
+    await openIssue(agent.id, "Second by Bo");
 
     const person = await readPerson(council.id, agent.id);
 
-    expect(person?.openIssues.filter(({ title }) => title !== "Opened by Bo")).toEqual([
-      { title: "Late", isOverdue: true },
-      { title: "No date", isOverdue: false },
+    expect(person?.events.items.map(({ node }) => node.title)).toEqual([
+      "Second by Bo",
+      "First by Bo",
     ]);
-    expect(person?.events.items.map(({ node }) => node.title)).toEqual(["Opened by Bo"]);
 
-    const firstPage = await readPerson(council.id, admin.id, 1);
+    const firstPage = await readPerson(council.id, agent.id, 1);
 
     expect(firstPage?.events.items).toHaveLength(1);
     expect(firstPage?.events.pagination.hasNext).toBe(true);

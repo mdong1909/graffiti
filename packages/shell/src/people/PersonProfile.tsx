@@ -23,7 +23,7 @@ type PersonProfileProps = {
   /** In ms since the epoch. */
   joinedAt: number;
   actions: ReadonlyArray<EntityPageAction>;
-  /** The page's sections: what they have and what they did. */
+  /** The page's sections: what they did. */
   children: ReactNode;
 };
 

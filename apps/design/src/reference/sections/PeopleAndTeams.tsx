@@ -910,14 +910,13 @@ import { permalinkId, usePermalinkTarget } from "@graffiti/ui/permalink"`}
         name="PeopleDirectory"
         from="packages/ui/src/people/PeopleDirectory.tsx"
         imports={`import { PeopleDirectory } from "@graffiti/ui/people/PeopleDirectory"`}
-        purpose="Everyone in an estate, in columns under a heading for each group. Each row is one link to the person’s page. A group with nobody in it is left out."
+        purpose="Everyone in an estate, a card for each group, with the last thing each person did. Each row opens the person’s log. A group with nobody in it is left out."
         props={[
           ["groups", "each group’s title and people, in the order they show"],
-          ["caption", "a person’s second line: their role, or how to reach them"],
-          ["detail", "a third line, for what sets them apart, such as “Admin”"],
+          ["lastEvent", "a person’s latest event, or null for nothing yet"],
         ]}
       >
-        <Variant label="Two groups">
+        <Variant label="One group">
           <PeopleDirectory
             groups={[
               {
@@ -927,25 +926,21 @@ import { permalinkId, usePermalinkTarget } from "@graffiti/ui/permalink"`}
                     id: "1",
                     name: "Namey McFakerson",
                     href: "/tools/people/person",
-                    caption: "namey@example.com",
-                    detail: "Admin",
+                    isAdmin: true,
+                    isViewer: true,
+                    lastEvent: {
+                      title: "Example contract",
+                      sentence: "{actor} signed {target}",
+                      at: Date.parse("2026-12-01T09:00:00+08:00"),
+                    },
                   },
                   {
                     id: "2",
                     name: "Testy Placeholder",
                     href: "/tools/people/person",
-                    caption: "testy@example.com",
-                  },
-                ],
-              },
-              {
-                title: "Council",
-                people: [
-                  {
-                    id: "3",
-                    name: "Casey Example",
-                    href: "/tools/people/person",
-                    caption: "casey@example.com",
+                    isAdmin: false,
+                    isViewer: false,
+                    lastEvent: null,
                   },
                 ],
               },

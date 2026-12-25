@@ -1,21 +1,17 @@
 import { PersonProfile } from "@graffiti/shell/people/PersonProfile.tsx";
-import { EmptyNote } from "@graffiti/ui/EmptyNote";
-import { ISSUE_STATUS_NAMES } from "@graffiti/ui/issues/IssueStatusPicker";
-import { ListRow } from "@graffiti/ui/ListRow";
-import { RowList } from "@graffiti/ui/RowList";
+import { PersonLog } from "@graffiti/ui/PersonLog";
 import { Section } from "@graffiti/ui/Section";
-import { UsersThreeIcon } from "@phosphor-icons/react";
+import { useNow } from "@graffiti/ui/TimeProvider";
+import { PencilSimpleIcon, UsersThreeIcon } from "@phosphor-icons/react";
 
-import { PEOPLE } from "../../estate/settings/people";
-import { EstateFeed } from "../feed/parts/estate-feed";
-import { ISSUES } from "../issues/parts/estate-issues";
-import { IssueDue } from "../issues/parts/issue-rows";
+import { PEOPLE, VIEWER } from "../../estate/settings/people";
+import { EVENTS } from "../feed/parts/estate-feed";
 import type { SketchInfo } from "../sketch";
 
 export const sketch: SketchInfo = {
   title: "A person",
   summary:
-    "Gravity’s profile for one estate: role and how to reach them at the side, then their open issues and what they did.",
+    "One person’s log: everything they did, a line each with its time, day by day. Who they are and how to reach them is at the side.",
   tradeOff: "People edit their own profile in their settings, not here.",
   status: "mirror",
   order: 2,
@@ -32,38 +28,40 @@ export const Sketch = () =>
       joinedAt={PERSON.joinedAt.getTime()}
       actions={[
         {
-          label: "Manage members",
+          label: "Edit profile",
+          icon: PencilSimpleIcon,
+          group: "primary",
+          href: "/tools/settings",
+        },
+        {
+          label: "Members",
           icon: UsersThreeIcon,
           group: "other",
           href: "/tools/settings",
         },
       ]}
     >
-      <Section title="Open issues">
-        {OPEN_ISSUES.length === 0 ? (
-          <EmptyNote bordered>No open issues</EmptyNote>
-        ) : (
-          <RowList bordered>
-            {OPEN_ISSUES.map((issue) => (
-              <ListRow
-                key={issue.number}
-                href="/tools/issues/issues"
-                title={issue.title}
-                summary={`#${issue.number} · ${ISSUE_STATUS_NAMES[issue.status]}`}
-                status={issue.dueOn === "" ? undefined : <IssueDue issue={issue} />}
-              />
-            ))}
-          </RowList>
-        )}
-      </Section>
       <Section title="Activity">
-        <EstateFeed actorName={PERSON.name} />
+        <Log />
       </Section>
     </PersonProfile>
   );
 
-const PERSON = PEOPLE.find(({ name }) => name === "Casey Example");
+const PERSON = PEOPLE.find(({ name }) => name === VIEWER);
 
-const OPEN_ISSUES = ISSUES.filter(
-  ({ owner, status }) => owner === PERSON?.name && status !== "DONE",
-);
+const Log = () => {
+  const now = useNow() ?? 0;
+
+  return (
+    <PersonLog
+      label="Activity"
+      loadMore={null}
+      events={EVENTS.filter(({ actorName }) => actorName === PERSON?.name).map(
+        ({ minutesAgo, ...event }) => ({
+          ...event,
+          at: now - minutesAgo * 60_000,
+        }),
+      )}
+    />
+  );
+};

@@ -14,6 +14,7 @@ import { ListRow } from "@graffiti/ui/ListRow";
 import { Mark } from "@graffiti/ui/Mark";
 import { MissingSources } from "@graffiti/ui/MissingSources";
 import { PartlyLoadedRow } from "@graffiti/ui/PartlyLoadedRow";
+import { PersonLog } from "@graffiti/ui/PersonLog";
 import { PriorityMark } from "@graffiti/ui/PriorityMark";
 import { ProgressLabel } from "@graffiti/ui/ProgressLabel";
 import { QuotedNote } from "@graffiti/ui/QuotedNote";
@@ -179,6 +180,7 @@ export function Rows() {
           "ActivityLog",
           "EventLine",
           "DayDigest",
+          "PersonLog",
           "SentenceRow",
           "RowList in a menu",
           "Highlight",
@@ -1143,6 +1145,34 @@ export function Rows() {
                     routine: { one: "file uploaded", many: "files uploaded" },
                   })),
                 ]}
+              />
+            </Variant>
+          </Entry>
+
+          <Entry
+            name="PersonLog"
+            from="@graffiti/ui/PersonLog"
+            purpose="Everything one person did, a card for each day and a line for each thing with its time. Nothing is folded, and no line names them. Earlier events load as it's scrolled."
+            props={[
+              ["events", "the latest first"],
+              ["loadMore", "loads earlier events, null once there are none"],
+            ]}
+            insteadOf="a DayDigest, which counts the routine instead of listing it"
+          >
+            <Variant label="One day">
+              <PersonLog
+                label="Example log"
+                loadMore={null}
+                events={["Example report", "Example plan"].map((title, index) => ({
+                  id: title,
+                  at: now - (5 + index) * 60_000,
+                  icon: GitMergeIcon,
+                  color: "orange",
+                  title,
+                  sentence: "{actor} uploaded {target}",
+                  detail: null,
+                  href: null,
+                }))}
               />
             </Variant>
           </Entry>

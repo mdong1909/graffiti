@@ -14,10 +14,10 @@ test("[PEOPLE]: someone is found in the list and in the search, and their page o
   await apiSignin({ page, email: user.email, redirectPath: "/people" });
   await waitForHydration(page, "main h1");
 
-  await page.getByRole("link", { name: "Bo Findable" }).click();
+  await page.getByRole("link", { name: /Bo Findable/ }).click();
   await expect(page).toHaveURL(`/people/${agent.id}`);
   await expect(page.getByRole("heading", { level: 1, name: "Bo Findable" })).toBeVisible();
-  await expect(page.getByText("No open issues")).toBeVisible();
+  await expect(page.getByText("Nothing yet")).toBeVisible();
 
   await page.goto("/people");
   await waitForHydration(page, "main h1");

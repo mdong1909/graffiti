@@ -1,7 +1,7 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "../../../db/client";
@@ -79,18 +79,45 @@ type FindRowsOptions = {
   take: number;
 };
 
-const findRows = async ({ teamId, access, actorId, afterId, take }: FindRowsOptions) => {
-  const kinds = REPORTING_TOOLS.filter((tool) =>
-    hasPermission(access, TOOL_EVENTS[tool].permission),
-  ).flatMap((tool) => Object.keys(TOOL_EVENTS[tool].kinds));
+const listReadableKinds = (access: MemberAccess) =>
+  REPORTING_TOOLS.filter((tool) => hasPermission(access, TOOL_EVENTS[tool].permission)).flatMap(
+    (tool) => Object.keys(TOOL_EVENTS[tool].kinds),
+  );
 
-  return await db
+/** The latest thing each person did in the team, by their account's id, from the tools the viewer may see. */
+export const findLastEvents = async ({
+  teamId,
+  access,
+}: Pick<FindEventsOptions, "teamId" | "access">) => {
+  const rows = await db
+    .selectDistinctOn([events.actorId])
+    .from(events)
+    .where(
+      and(
+        eq(events.teamId, teamId),
+        inArray(events.kind, listReadableKinds(access)),
+        isNotNull(events.actorId),
+      ),
+    )
+    .orderBy(events.actorId, desc(events.createdAt), desc(events.id));
+
+  return new Map(
+    rows.flatMap((row) =>
+      readRow(row).map(
+        ({ title, sentence, at }) => [row.actorId, { title, sentence, at }] as const,
+      ),
+    ),
+  );
+};
+
+const findRows = async ({ teamId, access, actorId, afterId, take }: FindRowsOptions) =>
+  await db
     .select()
     .from(events)
     .where(
       and(
         eq(events.teamId, teamId),
-        inArray(events.kind, kinds),
+        inArray(events.kind, listReadableKinds(access)),
         actorId === undefined ? undefined : eq(events.actorId, actorId),
         // Another team's event, or none, gives no row to compare with, and so no events.
         afterId === undefined
@@ -103,7 +130,6 @@ const findRows = async ({ teamId, access, actorId, afterId, take }: FindRowsOpti
     )
     .orderBy(desc(events.createdAt), desc(events.id))
     .limit(take);
-};
 
 type EventRow = Awaited<ReturnType<typeof findRows>>[number];
 

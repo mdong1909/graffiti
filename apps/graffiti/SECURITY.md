@@ -209,9 +209,9 @@ What people sign is fixed when the contract is sent, for every role. To change i
 
 ### People
 
-| Protection                                                                                                                                                                | Code                                                                        | Status                                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| A person is shown only to members of the same estate, and only while they belong to it. What they did and the issues they have also ask for `feed.view` and `issues.view` | `src/tools/people/find-people.server.ts`, `src/tools/people/fate.server.ts` | Tested: "are only the viewer's own estate's, without those who left", "shows only their own unfinished issues and what they did" |
+| Protection                                                                                                                                                                   | Code                                                                        | Status                                                                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| A person is shown only to members of the same estate, and only while they belong to it. What they did also asks for `feed.view`, and leaves out tools the viewer may not see | `src/tools/people/find-people.server.ts`, `src/tools/people/fate.server.ts` | Tested: "are only the viewer's own estate's, without those who left", "has everything they did and nothing anyone else did, a page at a time" |
 
 ### Tenders
 

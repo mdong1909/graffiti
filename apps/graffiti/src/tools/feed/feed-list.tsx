@@ -29,7 +29,8 @@ export const FeedList = ({ events, loadMore }: FeedListProps) => {
   return <DayDigest label="Activity" events={digested} loadMore={loadMore} />;
 };
 
-const toDigestEvent = (event: FeedEventRow): DigestEvent => {
+/** An event with its look. */
+export const toDigestEvent = (event: FeedEventRow): DigestEvent => {
   const { id, kind, actorName, title, sentence, detail, href, at } = event;
   const look = findEventLook(kind);
 

@@ -121,6 +121,7 @@ export const SECTION_GROUPS = [
           "ActivityLog",
           "EventLine",
           "DayDigest",
+          "PersonLog",
           "SentenceRow",
           "RowList in a menu",
           "Highlight",

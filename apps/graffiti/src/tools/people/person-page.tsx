@@ -4,19 +4,16 @@ import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import type { EntityPageAction } from "@graffiti/shell/layouts/EntityPageActions.tsx";
 import { PersonProfile } from "@graffiti/shell/people/PersonProfile.tsx";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
-import { ISSUE_STATUS_NAMES } from "@graffiti/ui/issues/IssueStatusPicker";
-import { ListRow } from "@graffiti/ui/ListRow";
-import { RowList } from "@graffiti/ui/RowList";
+import { PersonLog } from "@graffiti/ui/PersonLog";
 import { Section } from "@graffiti/ui/Section";
-import { PencilSimpleIcon, UsersThreeIcon } from "@phosphor-icons/react";
+import { PencilSimpleIcon, PulseIcon, UsersThreeIcon } from "@phosphor-icons/react";
+import { useMemo } from "react";
 
 import { useSession } from "../../client/auth/session";
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { ESTATE_SETTINGS_PATH } from "../../shared/estate-settings";
-import { FeedList } from "../feed/feed-list";
+import { toDigestEvent } from "../feed/feed-list";
 import type { FeedEventRow } from "../feed/views";
-import { DueNote } from "../issues/due-note";
-import { formatIssuePath } from "../issues/paths";
 import type { PersonProfileRow } from "./views";
 
 type PersonPageProps = {
@@ -30,9 +27,9 @@ type PersonPageProps = {
 export const PersonPage = ({ person, events, loadMore }: PersonPageProps) => {
   const { user } = useSession();
   const { access } = useCurrentTeam();
-  const { name, avatarImageId, role, isAdmin, email, whatsappNumber, joinedAt, openIssues } =
-    person;
+  const { name, avatarImageId, role, isAdmin, email, whatsappNumber, joinedAt } = person;
 
+  const logged = useMemo(() => events.map(toDigestEvent), [events]);
   const actions: Array<EntityPageAction> = [];
 
   if (Number(person.id) === user.id) {
@@ -46,7 +43,7 @@ export const PersonPage = ({ person, events, loadMore }: PersonPageProps) => {
 
   if (hasPermission(access, "people.manage")) {
     actions.push({
-      label: "Manage members",
+      label: "Members",
       icon: UsersThreeIcon,
       group: "other",
       href: `${ESTATE_SETTINGS_PATH}#members`,
@@ -64,33 +61,17 @@ export const PersonPage = ({ person, events, loadMore }: PersonPageProps) => {
       joinedAt={joinedAt}
       actions={actions}
     >
-      {hasPermission(access, "issues.view") && (
-        <Section title="Open issues">
-          <OpenIssues issues={openIssues} />
-        </Section>
-      )}
       {hasPermission(access, "feed.view") && (
         <Section title="Activity">
-          <FeedList events={events} loadMore={loadMore} />
+          {events.length === 0 ? (
+            <EmptyNote icon={PulseIcon} bordered>
+              Nothing yet
+            </EmptyNote>
+          ) : (
+            <PersonLog label="Activity" events={logged} loadMore={loadMore} />
+          )}
         </Section>
       )}
     </PersonProfile>
   );
 };
-
-const OpenIssues = ({ issues }: { issues: PersonProfileRow["openIssues"] }) =>
-  issues.length === 0 ? (
-    <EmptyNote bordered>No open issues</EmptyNote>
-  ) : (
-    <RowList bordered>
-      {issues.map(({ id, number, title, status, dueOn, isOverdue }) => (
-        <ListRow
-          key={id}
-          href={formatIssuePath(number)}
-          title={title}
-          summary={`#${number} · ${ISSUE_STATUS_NAMES[status]}`}
-          status={dueOn ? <DueNote dueOn={dueOn} isOverdue={isOverdue} /> : undefined}
-        />
-      ))}
-    </RowList>
-  );
