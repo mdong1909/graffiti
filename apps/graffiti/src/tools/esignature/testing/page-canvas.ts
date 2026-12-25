@@ -36,6 +36,12 @@ const isPageReady = () => {
 
 export const countFields = () => getStage()?.find(".field-group").length ?? 0;
 
+/** Which boxes the fields are drawn as. A field drawn again has a new one. */
+export const readDrawnBoxes = () =>
+  (getStage()?.find<Konva.Rect>(".field-rect") ?? [])
+    .map(({ _id }) => _id)
+    .toSorted((a, b) => a - b);
+
 const getTransformer = () => getStage()?.findOne<Konva.Transformer>("Transformer");
 
 export const countSelected = () => getTransformer()?.nodes().length ?? 0;

@@ -1,5 +1,5 @@
 import { DEFAULT_APPEARANCE } from "@graffiti/shared/theme/appearance.ts";
-import { cleanup, render as renderInDocument } from "@testing-library/react";
+import { act, cleanup, render as renderInDocument } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { onTestFinished } from "vite-plus/test";
 
@@ -27,6 +27,10 @@ export const renderInBrowser = (ui: ReactNode) => {
     ),
   });
 };
+
+/** Draws a page that first waits for its data. React only goes on from there when the drawing is awaited. */
+export const renderPageInBrowser = async (ui: ReactNode) =>
+  await act(async () => renderInBrowser(ui));
 
 const APPEARANCE = {
   value: { ...DEFAULT_APPEARANCE, mode: "light" as const },

@@ -19,6 +19,15 @@ import {
   tick,
 } from "../testing/page-canvas";
 
+it("offers every way of signing", async () => {
+  await drawSigningPage([SIGNATURE]);
+  await page.getByTestId("signature-pad-dialog-button").click();
+
+  for (const name of ["Type", "Upload", "Draw"]) {
+    await expect.element(page.getByRole("tab", { name })).toBeVisible();
+  }
+});
+
 describe("ticking a checkbox field", () => {
   // Konva only counts a click whose press and release land on one shape, and a tick is drawn over its box.
   it.each([
@@ -132,7 +141,7 @@ describe("the count of fields left", () => {
     await expect.poll(() => isTicked("required", 0)).toBe(true);
     await expectFieldsLeft("1 Field Remaining");
     expect(completeButton().query()).toBeNull();
-    await nextFieldButton().click();
+    await goToNextField();
     await expect.element(page.getByText("Select at least 2 options")).toBeVisible();
 
     await tick("required", 1);
@@ -142,7 +151,7 @@ describe("the count of fields left", () => {
     await tick("optional", 0);
     await tick("optional", 1);
     await expectFieldsLeft("1 Field Remaining");
-    await nextFieldButton().click();
+    await goToNextField();
     await expect.element(page.getByText("Select exactly 1 option")).toBeVisible();
 
     await tick("optional", 1);
@@ -171,7 +180,7 @@ describe("the tint of a field under the pointer", () => {
     await expect.poll(() => readFieldBox("a").fill).toBe(resting.fill);
 
     // With what's left pointed out, every field has a reason to be drawn again.
-    await nextFieldButton().click();
+    await goToNextField();
     await expect.element(page.getByText("Click to insert field")).toBeVisible();
 
     const other = readFieldBox("b");
@@ -346,6 +355,25 @@ const checkbox = (
 
 const completeButton = () => page.getByRole("button", { name: "Complete", exact: true }).first();
 const nextFieldButton = () => page.getByRole("button", { name: "Next Field", exact: true }).first();
+
+/** Next Field scrolls to the field 50 ms after it's pressed, and a click aimed before then would miss. */
+const goToNextField = async () => {
+  await nextFieldButton().click();
+  await wait(100);
+
+  let top: number | undefined;
+
+  while (top !== getPageBox().top) {
+    top = getPageBox().top;
+    await wait(50);
+  }
+};
+
+const wait = async (ms: number) =>
+  await new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+
 const completeDialog = () => page.getByRole("dialog", { name: "Are you sure?" });
 const textInput = () => page.getByRole("dialog").getByRole("textbox");
 const dialogButton = (name: string) => page.getByRole("dialog").getByRole("button", { name });

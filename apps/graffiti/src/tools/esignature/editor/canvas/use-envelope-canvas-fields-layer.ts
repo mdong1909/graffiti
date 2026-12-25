@@ -86,6 +86,10 @@ export const useEnvelopeCanvasFieldsLayer = ({
     return formIds;
   }, [debouncedPageFields]);
 
+  // Drawing the fields again replaces their shapes, and a click made just then is lost, so it takes a change in which
+  // fields overlap and not only a new set.
+  const overlapKey = [...overlappingFieldFormIds].toSorted().join();
+
   const handleResizeOrMove = (event: KonvaEventObject<Event>) => {
     const isDragEvent = event.type === "dragend";
 
@@ -349,7 +353,7 @@ export const useEnvelopeCanvasFieldsLayer = ({
   }, [
     localPageFields,
     selectedGroups,
-    overlappingFieldFormIds,
+    overlapKey,
     isTransforming,
     selectedField?.formId,
     areFieldsVisible,

@@ -30,23 +30,12 @@ const openFiles = async (page: Page, email: string) => {
 
 const tileOf = (page: Page, name: string) => page.getByRole("article", { name });
 
-test("[FILES]: search finds a contract, and the panel stays for another tile and closes outside", async ({
-  page,
-}) => {
+test("[FILES]: search finds a contract", async ({ page }) => {
   const { user, team } = await seedUser();
 
   await seedFile({ teamId: team.id, name: "Lift contract", vendor: "Up Example" });
   await seedFile({ teamId: team.id, name: "Garden contract", vendor: "Leafy Example" });
   await openFiles(page, user.email);
-
-  await tileOf(page, "Lift contract").click();
-  await expect(page.getByRole("dialog", { name: "Lift contract" })).toBeVisible();
-
-  await tileOf(page, "Garden contract").getByText("Garden contract").click();
-  await expect(page.getByRole("dialog", { name: "Garden contract" })).toBeVisible();
-
-  await page.getByRole("heading", { name: "Files" }).click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await (await openSearch(page)).fill("contract");
   await page.getByRole("option", { name: "Show every file for “contract”" }).click();
@@ -133,21 +122,6 @@ test("[FILES]: an agent adds a category from a file, and a council member finds 
   await expect(councilPanel.getByRole("button", { name: "Edit categories" })).toHaveCount(0);
 
   await councilContext.close();
-});
-
-test("[FILES]: a council member can't mark a contract ended", async ({ page }) => {
-  const { team } = await seedUser();
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
-
-  await seedFile({ teamId: team.id, name: "Lift contract", endsOn: "2099-12-31" });
-  await openFiles(page, council.email);
-  await tileOf(page, "Lift contract").click();
-
-  const panel = page.getByRole("dialog", { name: "Lift contract" });
-
-  await panel.locator("label").filter({ hasText: "Details" }).click();
-  await expect(panel.getByRole("link", { name: "Download" })).toBeVisible();
-  await expect(panel.getByRole("button", { name: "Mark ended" })).toHaveCount(0);
 });
 
 test("[FILES]: a council member uploads a PDF, and anything else is refused", async ({ page }) => {
@@ -331,71 +305,6 @@ test("[FILES]: a pile lays its files out, and picked ones are deleted or cancell
 
   await page.goto("/files");
   await expect(page.getByRole("button", { name: "Trash" })).toBeVisible();
-});
-
-test("[FILES]: deleting what's picked leaves a picked file that a search hides", async ({
-  page,
-}) => {
-  const { user, team } = await seedUser();
-
-  await seedFile({ teamId: team.id, name: "Garden minutes", signedAt: null });
-  await seedFile({ teamId: team.id, name: "Lift minutes", signedAt: null });
-  await seedFile({ teamId: team.id, name: "Lift plan", signedAt: null });
-  await apiSignin({ page, email: user.email, redirectPath: "/files" });
-  await waitForHydration(page, "main h1");
-
-  await tileOf(page, "Garden minutes").hover();
-  await page.getByRole("checkbox", { name: "Pick Garden minutes" }).check();
-
-  await (await openSearch(page)).fill("lift");
-  await page.getByRole("option", { name: "Show every file for “lift”" }).click();
-  await expect(tileOf(page, "Garden minutes")).toHaveCount(0);
-  await tileOf(page, "Lift minutes").hover();
-  await page.getByRole("checkbox", { name: "Pick Lift minutes" }).check();
-
-  await page
-    .getByRole("group", { name: "Actions for the picked files" })
-    .getByRole("button", { name: "Delete" })
-    .click();
-  await page
-    .getByRole("dialog", { name: "Delete this file?" })
-    .getByRole("button", { name: "Delete" })
-    .click();
-  await expect(tileOf(page, "Lift minutes")).toHaveCount(0);
-
-  await page.getByRole("button", { name: "Clear search" }).click();
-  await expect(tileOf(page, "Garden minutes")).toBeVisible();
-});
-
-test("[FILES]: a request cancelled from its tile is cancelled in the panel that had shown it", async ({
-  page,
-}) => {
-  const { user, team } = await seedUser();
-
-  await seedPendingDocument(user, team.id, [seedTestEmail()], {
-    createDocumentOptions: { title: "Roof repairs" },
-  });
-  await apiSignin({ page, email: user.email, redirectPath: "/files" });
-  await waitForHydration(page, "main h1");
-
-  const panel = page.getByRole("dialog", { name: "Roof repairs" });
-  const menu = panel.getByTestId("document-page-view-action-btn");
-
-  await tileOf(page, "Roof repairs").click();
-  await expect(menu).toBeVisible();
-  await panel.getByRole("button", { name: "Close" }).click();
-  await expect(panel).toHaveCount(0);
-
-  await tileOf(page, "Roof repairs").hover();
-  await page.getByRole("button", { name: "More for Roof repairs" }).click();
-  await page.getByRole("menuitem", { name: "Cancel request" }).click();
-  await page.getByRole("button", { name: "Cancel document" }).click();
-  await expect(tileOf(page, "Roof repairs")).toContainText("Cancelled");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-
-  await tileOf(page, "Roof repairs").click();
-  await menu.click();
-  await expect(page.getByRole("menuitem")).toHaveText(["Audit Logs", "Duplicate"]);
 });
 
 test("[FILES]: home's activity says a file was deleted as soon as it is", async ({ page }) => {

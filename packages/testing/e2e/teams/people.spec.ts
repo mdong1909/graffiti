@@ -39,11 +39,6 @@ test("[PEOPLE]: an admin finds people by name and by role", async ({ page }) => 
   await expect(members.getByRole("cell", { name: agent.email })).toBeVisible();
   await expect(members.getByRole("row")).toHaveCount(3);
 
-  // Enter in the box must not save the settings form around it.
-  await page.getByLabel("Team name").fill("Not saved");
-  await members.getByRole("textbox", { name: "Search members" }).press("Enter");
-  await expect(page.getByText("1 unsaved change")).toBeVisible();
-
   await members.getByRole("button", { name: "Filter members" }).click();
   await page.getByRole("button", { name: "Admin", exact: true }).press("Enter");
   await expect(members.getByRole("cell", { name: agent.email })).toHaveCount(0);

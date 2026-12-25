@@ -1,5 +1,6 @@
 import { RouterContext } from "@void/react";
-import type { ReactNode } from "react";
+import { useState } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { FateClient, createClient } from "react-fate";
 
 import examplePdf from "../../../../../../assets/example.pdf?url";
@@ -18,27 +19,57 @@ export const makeGate = () => {
   return { opened, open: () => open?.() };
 };
 
-/** A page's surroundings, without a server: nothing leaves the page, and every fate request fails. */
-export const PageWithoutServer = ({ children }: { children: ReactNode }) => (
-  <RouterContext value={ROUTER}>
-    <FateClient client={fate}>{children}</FateClient>
-  </RouterContext>
-);
+type PageWithoutServerProps = {
+  /** Answers what the page reads and writes. Every fate request fails when left out. */
+  fate?: ComponentProps<typeof FateClient>["client"];
+  /** The address the page opens on. Links and searches change it, and draw the same page. */
+  address?: string;
+  children: ReactNode;
+};
 
-const fate = createClient({
+/** A page's surroundings, without a server: nothing leaves the page. */
+export const PageWithoutServer = ({
+  fate = NO_FATE,
+  address = "/",
+  children,
+}: PageWithoutServerProps) => {
+  const [url, setUrl] = useState(() => new URL(address, "http://localhost"));
+
+  const visit = async (to: object | string) => {
+    if (typeof to !== "string") {
+      throw new Error("Only an address can be opened here");
+    }
+
+    setUrl((current) => new URL(to, current));
+
+    return null;
+  };
+
+  return (
+    <RouterContext
+      value={{
+        ...ROUTER,
+        url,
+        path: url.pathname,
+        query: url.searchParams,
+        visit,
+      }}
+    >
+      <FateClient client={fate}>{children}</FateClient>
+    </RouterContext>
+  );
+};
+
+const NO_FATE = createClient({
   roots: {},
   types: [],
   transport: { fetchById: async () => await Promise.reject(new Error("There is no server")) },
 });
 
 const ROUTER = {
-  url: new URL("http://localhost/"),
-  path: "/",
-  query: new URLSearchParams(),
   params: {},
   page: null,
   _hoverDelay: 0,
-  visit: async () => null,
   refresh: async () => null,
   prefetch: async () => null,
   flush: () => {},

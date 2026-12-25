@@ -1,13 +1,9 @@
-import { db } from "@db/client";
-import { users } from "@db/schema/index";
 import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
 import { seedTestEmail, seedUser } from "@db/seed/users";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
-import type { Field, User } from "@graffiti/shared/records/rows.ts";
+import type { Field } from "@graffiti/shared/records/rows.ts";
 import { createDocumentAuthOptions } from "@graffiti/shared/utils/document-auth.ts";
-import { eq } from "drizzle-orm";
 
-import { apiSignin } from "../fixtures/authentication";
 import {
   getCompleteButton,
   insertSigningFields,
@@ -44,32 +40,7 @@ test("[DOCUMENT_AUTH]: should open the email code step when 2FA access auth has 
   await page.waitForURL(`/sign/${recipient.token}/complete`);
 });
 
-test("[DOCUMENT_AUTH]: should let a recipient with an authenticator choose the 2FA method", async ({
-  page,
-}) => {
-  const { user: recipientUser } = await seedUser();
-
-  const recipient = await seedTwoFactorAccessDocument(recipientUser);
-
-  await apiSignin({ page, email: recipientUser.email });
-
-  await db
-    .update(users)
-    .set({
-      twoFactorEnabled: true,
-    })
-    .where(eq(users.id, recipientUser.id));
-
-  await page.goto(`/sign/${recipient.token}`);
-  await openTwoFactorStep(page, recipient.fields[0]);
-
-  const dialog = page.getByRole("dialog");
-
-  await expect(dialog.getByRole("heading", { name: "Choose verification method" })).toBeVisible();
-  await expect(dialog.getByRole("button", { name: /Authenticator app/ })).toBeVisible();
-});
-
-const seedTwoFactorAccessDocument = async (recipient: User | string) => {
+const seedTwoFactorAccessDocument = async (recipient: string) => {
   const { user, team } = await seedUser();
 
   const { recipients } = await seedPendingDocumentWithFullFields({

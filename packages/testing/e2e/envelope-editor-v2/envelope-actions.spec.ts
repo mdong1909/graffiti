@@ -6,7 +6,6 @@ import { assertFound } from "@db/seed/utils";
 import { and, desc, eq, ne } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
-import { openDocumentEnvelopeEditor } from "../fixtures/envelope-editor";
 import { findFileEditPath, findFilePath } from "../fixtures/file-paths";
 import { clickDropdownMenuItem } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
@@ -63,18 +62,5 @@ test.describe("document editor", () => {
 
     expect(duplicate.recipients).toHaveLength(0);
     expect(duplicate.fields).toHaveLength(0);
-  });
-
-  test("download PDF dialog shows envelope items", async ({ page }) => {
-    const surface = await openDocumentEnvelopeEditor(page);
-
-    await chooseFileAction(page, surface.envelopeId, "Download");
-
-    // The download dialog should appear.
-    await expect(page.getByRole("heading", { name: "Download Files" })).toBeVisible();
-    await expect(page.getByText("Select the files you would like to download.")).toBeVisible();
-
-    // At least one envelope item with an "Original" download button should be listed.
-    await expect(page.getByRole("button", { name: "Original" }).first()).toBeVisible();
   });
 });

@@ -3,7 +3,6 @@ import path from "node:path";
 
 import { db } from "@db/client";
 import { files, fileVersions } from "@db/schema/index";
-import { seedFile } from "@db/seed/files";
 import { seedUser } from "@db/seed/users";
 import { eq } from "drizzle-orm";
 
@@ -20,20 +19,6 @@ type DroppedFile = {
 const examplePdf = fs
   .readFileSync(path.join(import.meta.dirname, "../../../../assets/example.pdf"))
   .toString("base64");
-
-const openDocuments = async (page: Page) => {
-  const { user, team } = await seedUser();
-
-  await apiSignin({
-    page,
-    email: user.email,
-    redirectPath: "/files",
-  });
-
-  await waitForHydration(page, "main h1");
-
-  return { team };
-};
 
 const dragFiles = async (page: Page, files: Array<DroppedFile>) =>
   await page.evaluateHandle(
@@ -86,28 +71,5 @@ test("[DOCUMENTS]: a PDF dropped away from the files page becomes a file, and th
   ]);
 
   await page.getByRole("link", { name: "Show files" }).click();
-  await expect(page.getByRole("article", { name: "lease" })).toBeVisible();
-});
-
-test("[DOCUMENTS]: a PDF dropped while a file is open is uploaded, and the file stays open", async ({
-  page,
-}) => {
-  const { team } = await openDocuments(page);
-
-  await seedFile({ teamId: team.id, name: "Lift contract" });
-  await page.reload();
-  await waitForHydration(page, "main h1");
-  await page.getByRole("article", { name: "Lift contract" }).click();
-
-  const panel = page.getByRole("dialog", { name: "Lift contract" });
-  const dataTransfer = await dragFiles(page, [{ name: "lease.pdf", type: "application/pdf" }]);
-
-  await panel.dispatchEvent("dragover", { dataTransfer });
-  await panel.dispatchEvent("drop", { dataTransfer });
-  await expect(page.getByText("1 file uploaded")).toBeVisible();
-  await page.getByRole("button", { name: "Dismiss" }).click();
-
-  await expect(page.getByText("1 file uploaded")).toHaveCount(0);
-  await expect(panel).toBeVisible();
   await expect(page.getByRole("article", { name: "lease" })).toBeVisible();
 });

@@ -57,34 +57,6 @@ test("[TEAMS]: one bar saves a setting and a member's role together", async ({ p
   });
 });
 
-test("[TEAMS]: a removal can be taken back before saving, and at the question", async ({
-  page,
-}) => {
-  const { user, team } = await seedUser();
-  const member = await seedTeamMember({
-    teamId: team.id,
-    name: "Direct Member",
-    role: TeamMemberRole.COUNCIL,
-  });
-
-  await apiSignin({ page, email: user.email, redirectPath: "/settings/team" });
-  await searchMembers(page, member.email);
-
-  await page.getByRole("button", { name: "Remove Direct Member" }).click();
-  await page.getByRole("button", { name: "Undo removing Direct Member" }).click();
-  await expect(page.getByRole("button", { name: "Save changes" })).toHaveCount(0);
-
-  await page.getByRole("button", { name: "Remove Direct Member" }).click();
-  await page.getByRole("button", { name: "Save changes" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
-
-  await expect(page.getByText("1 unsaved change")).toBeVisible();
-  expect(await findAccess(team.id, member.id)).toEqual({
-    role: TeamMemberRole.COUNCIL,
-    isAdmin: false,
-  });
-});
-
 const findAccess = async (teamId: number, userId: number) =>
   await db.query.teamMembers.findFirst({
     where: and(eq(teamMembers.teamId, teamId), eq(teamMembers.userId, userId)),

@@ -201,7 +201,7 @@ export const makeField = ({
   ...field,
 });
 
-const TEAM = {
+export const TEAM = {
   id: 1,
   name: "Estate",
   createdAt: LONG_AGO,
@@ -212,7 +212,7 @@ const TEAM = {
   teamEmail: null,
 };
 
-const SESSION = {
+export const SESSION = {
   session: { id: 1, expiresAt: LONG_AGO },
   user: {
     id: 1,

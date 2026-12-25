@@ -16,6 +16,7 @@ import {
   getPageBox,
   getSelectionBox,
   onPage,
+  readDrawnBoxes,
   shiftClickPage,
 } from "../../testing/page-canvas";
 
@@ -44,6 +45,20 @@ describe("the editor's canvas", () => {
 
     const { fields } = await readSaved();
     expect(fields.map(({ type }) => type)).toEqual([FieldType.NAME]);
+  });
+
+  // A click on a shape that is replaced before the button is let go is lost.
+  it("leaves the fields as drawn when the check for overlaps finds nothing new", async () => {
+    await drawEditor();
+    await placeField("Signature", { x: 150, y: 120 });
+    await placeField("Text", { x: 150, y: 260 });
+    await wait(100);
+
+    const drawn = readDrawnBoxes();
+
+    // The check runs 300 ms after a field last changed.
+    await wait(400);
+    expect(readDrawnBoxes()).toEqual(drawn);
   });
 
   it("puts a field on the page for the signer it was picked for, and takes it off with them", async () => {
@@ -257,6 +272,11 @@ describe("placing a field", () => {
 });
 
 const fieldButton = (name: string) => page.getByRole("button", { name, exact: true });
+
+const wait = async (ms: number) =>
+  await new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
 
 const placeField = async (name: string, point: { x: number; y: number }) => {
   const before = countFields();

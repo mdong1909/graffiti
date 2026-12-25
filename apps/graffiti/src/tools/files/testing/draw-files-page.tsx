@@ -1,0 +1,268 @@
+import {
+  DocumentStatus,
+  ReadStatus,
+  RecipientRole,
+  SendStatus,
+  SigningStatus,
+  TeamMemberRole,
+} from "@graffiti/shared/records/enums.ts";
+import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
+import { Suspense } from "react";
+import { expect, vi } from "vite-plus/test";
+import { page } from "vite-plus/test/browser";
+
+import { SessionProvider } from "../../../client/auth/session";
+import { createAnsweredFate, listOf } from "../../../client/fate/answer-fate";
+import { TeamProvider } from "../../../client/team/team-provider";
+import { useSearchParams } from "../../../client/url/use-search-params";
+import type { RecipientData } from "../../esignature/documents/records";
+import { loadExamplePdf, PageWithoutServer } from "../../esignature/testing/browser-page";
+import { makeEnvelope, SESSION, TEAM } from "../../esignature/testing/draw-editor";
+import { EstateUploads, EstateUploadsNotice } from "../file-upload";
+import { FilesList } from "../files-list";
+import { SEARCH_PARAM } from "../paths";
+import { useFilesPage } from "../use-files-page";
+import type { FileRow } from "../views";
+
+type NamedFile = Partial<FileRow> & Pick<FileRow, "id" | "name">;
+
+type SignatureRequest = {
+  id: string;
+  fileId: string;
+  status: DocumentStatus;
+  recipient?: Partial<RecipientData>;
+};
+
+type FilesPageOptions = {
+  files: ReadonlyArray<NamedFile>;
+  /** The files' requests for signatures, a file's last one last. */
+  requests?: ReadonlyArray<SignatureRequest>;
+  role?: TeamMemberRole;
+};
+
+/**
+ * The Files page, with the panel a file opens in, on files kept in the test's memory. Every answer is what the server
+ * would say after the writes so far; what each write does there is tested beside it.
+ */
+export const drawFilesPage = async ({
+  files,
+  requests = [],
+  role = TeamMemberRole.AGENT,
+}: FilesPageOptions) => {
+  let savedFiles = files.map(makeFile);
+  let savedRequests = [...requests];
+
+  const readFiles = () =>
+    savedFiles.map((file): FileRow => {
+      const ids = savedRequests.filter(({ fileId }) => fileId === file.id).map(({ id }) => id);
+      const last = savedRequests.findLast(({ fileId }) => fileId === file.id);
+
+      return {
+        ...file,
+        envelopeId: last?.id ?? null,
+        envelopeStatus: last?.status ?? null,
+        earlierEnvelopeIds: ids.slice(0, -1),
+      };
+    });
+
+  const readRequest = (id: unknown) => {
+    const request = savedRequests.find((candidate) => candidate.id === id);
+
+    return request ? makeEnvelopeRecord(request) : null;
+  };
+
+  const changeFile = (id: unknown, change: Partial<FileRow>) => {
+    savedFiles = savedFiles.map((file) => (file.id === id ? { ...file, ...change } : file));
+
+    return readFiles().find((file) => file.id === id);
+  };
+
+  const fate = createAnsweredFate({
+    files: () => ({
+      id: "files",
+      files: listOf(readFiles()),
+      categories: listOf([]),
+    }),
+    envelope: ({ id }) => readRequest(id),
+    documentAuditLogs: ({ envelopeId }) => makeAuditLogsPage(String(envelopeId)),
+    "file.end": ({ id }) =>
+      changeFile(id, { status: "ended", endedOn: TODAY, endedBy: SESSION.user.name }),
+    "file.trash": ({ id }) =>
+      changeFile(id, { deletedOn: TODAY, deletedBy: SESSION.user.name, goneOn: "2026-02-01" }),
+    "envelope.cancel": ({ envelopeId }) => {
+      savedRequests = savedRequests.map((request) =>
+        request.id === envelopeId ? { ...request, status: DocumentStatus.CANCELLED } : request,
+      );
+
+      return readRequest(envelopeId);
+    },
+  });
+
+  const pdf = await loadExamplePdf();
+
+  vi.stubGlobal("fetch", async () => new Response(pdf));
+
+  const team = {
+    ...TEAM,
+    access: {
+      role,
+      isAdmin: false,
+    },
+  };
+  const session = {
+    ...SESSION,
+    team,
+  };
+
+  await renderPageInBrowser(
+    <PageWithoutServer fate={fate} address="/files">
+      <SessionProvider
+        initialSession={session}
+        loadSession={async () => session}
+        loadTeam={async () => team}
+        pathname="/files"
+      >
+        <TeamProvider team={team}>
+          <EstateUploads takesDrops>
+            <HeaderSearch />
+            <Suspense>
+              <FilesAfterFullLoad />
+            </Suspense>
+            <EstateUploadsNotice />
+          </EstateUploads>
+        </TeamProvider>
+      </SessionProvider>
+    </PageWithoutServer>,
+  );
+
+  await expect.element(page.getByRole("heading", { name: "Files" })).toBeVisible();
+};
+
+/**
+ * Reads what's in the cache, as on a full page load. After a navigation the panel reads everything again as it opens,
+ * which would hide what a change forgot to read again.
+ */
+const FilesAfterFullLoad = () => {
+  const { files, categories, refetch } = useFilesPage("cache-first");
+
+  return (
+    <FilesList
+      files={files}
+      categories={categories}
+      onChanged={async () => {
+        await refetch();
+      }}
+    />
+  );
+};
+
+/** Stands in for the search in the app's header, which puts its words in the address. */
+const HeaderSearch = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  return (
+    <input
+      aria-label="Search files"
+      value={searchParams.get(SEARCH_PARAM) ?? ""}
+      onChange={(event) => void setSearchParams({ [SEARCH_PARAM]: event.currentTarget.value })}
+    />
+  );
+};
+
+const TODAY = "2026-01-02";
+const LONG_AGO = "2026-01-01T00:00:00.000Z";
+
+/** An uploaded file nobody was asked to sign. */
+const makeFile = (file: NamedFile): FileRow => ({
+  description: "",
+  vendor: null,
+  categories: [],
+  unsureCategories: [],
+  areCategoriesChecked: true,
+  addedOn: "2026-01-01",
+  addedBy: SESSION.user.name,
+  signedOn: null,
+  startsOn: null,
+  endsOn: null,
+  status: null,
+  areDatesConfirmed: false,
+  datesConfirmedBy: null,
+  endedOn: null,
+  endedBy: null,
+  deletedOn: null,
+  deletedBy: null,
+  goneOn: null,
+  canDelete: true,
+  pdfId: `pdf_${file.id}`,
+  hasPreview: false,
+  daysLeft: null,
+  envelopeId: null,
+  envelopeStatus: null,
+  earlierEnvelopeIds: [],
+  signedCount: 0,
+  signerCount: 1,
+  isYourTurn: false,
+  hasSignerLeft: false,
+  signers: [],
+  ...file,
+});
+
+const makeEnvelopeRecord = ({ id, fileId, status, recipient }: SignatureRequest) => ({
+  id: `${TEAM.id}:${id}`,
+  envelopeId: id,
+  fileId,
+  teamId: TEAM.id,
+  title: "Lease",
+  status,
+  userId: SESSION.user.id,
+  ownerName: SESSION.user.name,
+  ownerEmail: SESSION.user.email,
+  createdAt: LONG_AGO,
+  updatedAt: LONG_AGO,
+  completedAt: null,
+  deletedAt: null,
+  leftRecipientIds: "[]",
+  authOptions: "null",
+  documentMeta: JSON.stringify(makeEnvelope({ recipients: [], fields: [] }).documentMeta),
+  fields: listOf([]),
+  fieldSignatures: listOf([]),
+  recipients: listOf([makeRecipient(id, recipient)]),
+  envelopeItems: listOf([
+    {
+      id: `item_${id}`,
+      envelopeId: id,
+      title: "Lease",
+      documentDataId: "data_1",
+    },
+  ]),
+});
+
+const makeRecipient = (envelopeId: string, recipient?: Partial<RecipientData>): RecipientData => ({
+  id: 1,
+  envelopeId,
+  email: "ann@example.com",
+  name: "Ann",
+  role: RecipientRole.SIGNER,
+  token: `token_${envelopeId}`,
+  readStatus: ReadStatus.NOT_OPENED,
+  signingStatus: SigningStatus.NOT_SIGNED,
+  sendStatus: SendStatus.SENT,
+  signingOrder: 1,
+  rejectionReason: null,
+  authOptions: "null",
+  signedAt: null,
+  expiresAt: null,
+  expirationNotifiedAt: null,
+  documentDeletedAt: null,
+  ...recipient,
+});
+
+const makeAuditLogsPage = (envelopeId: string) => ({
+  id: envelopeId,
+  count: 0,
+  currentPage: 1,
+  perPage: 10,
+  totalPages: 1,
+  nextCursor: null,
+  logs: listOf([]),
+});
