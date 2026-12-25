@@ -1,29 +1,58 @@
-import { toolColorVars } from "@graffiti/shared/theme/color.ts";
-import { splitByDay } from "@graffiti/shared/time/time.ts";
-import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
-import { DayGroup } from "@graffiti/ui/DayGroup";
-import { EventLine, EventLinePlaceholder } from "@graffiti/ui/EventLine";
-import { InlineReference } from "@graffiti/ui/InlineReference";
-import { LineSentence } from "@graffiti/ui/lines/LineSentence";
-import { LongList } from "@graffiti/ui/LongList";
-import { Mark } from "@graffiti/ui/Mark";
-import { RelativeTime } from "@graffiti/ui/RelativeTime";
-import { useRowPlace } from "@graffiti/ui/rowPlace";
-import { HeadingDay } from "@graffiti/ui/timePlace";
-import { useNow, useTimeClock } from "@graffiti/ui/TimeProvider";
-import { Avatar } from "@mantine/core";
-import { FolderIcon, SignatureIcon } from "@phosphor-icons/react";
+import { DayDigest } from "@graffiti/ui/DayDigest";
+import type { DigestEvent } from "@graffiti/ui/DayDigest";
+import { useNow } from "@graffiti/ui/TimeProvider";
+import {
+  CheckCircleIcon,
+  FolderIcon,
+  PaperPlaneTiltIcon,
+  SignatureIcon,
+  TrashIcon,
+  XCircleIcon,
+} from "@phosphor-icons/react";
 import { useCallback, useMemo, useState } from "react";
-import type { ReactNode } from "react";
 
-const TOOLS = {
-  esignature: { icon: SignatureIcon, color: "violet" },
-  files: { icon: FolderIcon, color: "orange" },
-} as const;
+const LOOKS = {
+  completed: {
+    icon: CheckCircleIcon,
+    color: "positive",
+    state: { label: "Completed", tone: "positive" },
+    routine: null,
+  },
+  signed: {
+    icon: SignatureIcon,
+    color: "violet",
+    state: { label: "Out for signing", tone: "info" },
+    routine: null,
+  },
+  refused: {
+    icon: XCircleIcon,
+    color: "red",
+    state: { label: "Refused", tone: "danger" },
+    routine: null,
+  },
+  sent: {
+    icon: PaperPlaneTiltIcon,
+    color: "violet",
+    state: { label: "Out for signing", tone: "info" },
+    routine: null,
+  },
+  uploaded: {
+    icon: FolderIcon,
+    color: "orange",
+    state: null,
+    routine: { one: "file uploaded", many: "files uploaded" },
+  },
+  trashed: {
+    icon: TrashIcon,
+    color: "gray",
+    state: null,
+    routine: { one: "file moved to the trash", many: "files moved to the trash" },
+  },
+} satisfies Record<string, Pick<DigestEvent, "icon" | "color" | "state" | "routine">>;
 
 type FeedEvent = {
   id: number;
-  tool: keyof typeof TOOLS;
+  look: keyof typeof LOOKS;
   /** Null when the app itself did it. */
   actorName: string | null;
   title: string;
@@ -37,7 +66,7 @@ const DAY = 24 * 60;
 const LATEST: ReadonlyArray<FeedEvent> = [
   {
     id: 8,
-    tool: "esignature",
+    look: "completed",
     actorName: null,
     title: "Housekeeping contract 2027",
     sentence: "Everyone has signed {target}",
@@ -45,7 +74,7 @@ const LATEST: ReadonlyArray<FeedEvent> = [
   },
   {
     id: 7,
-    tool: "esignature",
+    look: "signed",
     actorName: "Casey Example",
     title: "Housekeeping contract 2027",
     sentence: "{actor} signed {target}",
@@ -53,7 +82,7 @@ const LATEST: ReadonlyArray<FeedEvent> = [
   },
   {
     id: 6,
-    tool: "files",
+    look: "uploaded",
     actorName: "Namey McFakerson",
     title: "Lift inspection report",
     sentence: "{actor} uploaded {target}",
@@ -61,7 +90,7 @@ const LATEST: ReadonlyArray<FeedEvent> = [
   },
   {
     id: 5,
-    tool: "esignature",
+    look: "refused",
     actorName: "Casey Example",
     title: "Landscaping contract",
     sentence: "{actor} refused to sign {target}",
@@ -70,7 +99,7 @@ const LATEST: ReadonlyArray<FeedEvent> = [
   },
   {
     id: 4,
-    tool: "esignature",
+    look: "sent",
     actorName: "Namey McFakerson",
     title: "Housekeeping contract 2027",
     sentence: "{actor} sent {target} to 2 signers",
@@ -78,7 +107,7 @@ const LATEST: ReadonlyArray<FeedEvent> = [
   },
   {
     id: 3,
-    tool: "files",
+    look: "trashed",
     actorName: "Namey McFakerson",
     title: "Old parking plan",
     sentence: "{actor} moved {target} to the trash",
@@ -86,7 +115,7 @@ const LATEST: ReadonlyArray<FeedEvent> = [
   },
   {
     id: 2,
-    tool: "files",
+    look: "uploaded",
     actorName: "Pat Placeholder",
     title: "Landscaping contract",
     sentence: "{actor} uploaded {target}",
@@ -96,7 +125,7 @@ const LATEST: ReadonlyArray<FeedEvent> = [
 
 const EARLIER: ReadonlyArray<FeedEvent> = Array.from({ length: 80 }, (_, index) => ({
   id: -index,
-  tool: "files",
+  look: "uploaded",
   actorName: index % 3 === 0 ? "Pat Placeholder" : "Namey McFakerson",
   title: `Meeting notes ${80 - index}`,
   sentence: "{actor} uploaded {target}",
@@ -107,29 +136,22 @@ const EVENTS = [...LATEST, ...EARLIER];
 
 const PAGE_SIZE = 20;
 
-/** What happened, a line each, in a card for each day. Earlier events load as the end comes near. */
+/** What happened, digested by day. Earlier events load as the end comes near. */
 export const EstateFeed = () => {
   const now = useNow();
-  const { timeZone } = useTimeClock();
   const [shown, setShown] = useState(PAGE_SIZE);
 
   const events = useMemo(
     () =>
-      EVENTS.slice(0, shown).map((event) => ({
+      EVENTS.slice(0, shown).map(({ id, look, minutesAgo, detail = null, ...event }) => ({
         ...event,
-        at: (now ?? 0) - event.minutesAgo * 60_000,
+        ...LOOKS[look],
+        id: String(id),
+        detail,
+        href: null,
+        at: (now ?? 0) - minutesAgo * 60_000,
       })),
     [now, shown],
-  );
-
-  const days = useMemo(
-    () =>
-      splitByDay(events, ({ at }) => at, timeZone).map(({ day, at, items }) => ({
-        id: day ?? "",
-        rows: items.length,
-        at,
-      })),
-    [events, timeZone],
   );
 
   const loadMore = useCallback(async () => {
@@ -140,71 +162,10 @@ export const EstateFeed = () => {
   }, []);
 
   return (
-    <LongList
+    <DayDigest
       label="Activity"
-      rows={events}
-      rowKey={({ id }) => String(id)}
-      typicalHeight={30}
-      bordered
-      divided={false}
-      groups={days}
-      groupHeading={({ id }) => (
-        <DayGroup at={days.find((day) => day.id === id)?.at ?? null} heading={2} />
-      )}
-      loadAfter={shown < EVENTS.length ? loadMore : null}
-      placeholder={{
-        rows: 3,
-        row: (
-          <li>
-            <EventLinePlaceholder />
-          </li>
-        ),
-      }}
-    >
-      {(event) => (
-        <Row>
-          <HeadingDay value={event.at}>
-            <Line event={event} />
-          </HeadingDay>
-        </Row>
-      )}
-    </LongList>
-  );
-};
-
-const Row = ({ children }: { children: ReactNode }) => <li {...useRowPlace()}>{children}</li>;
-
-const Line = ({ event }: { event: FeedEvent & { at: number } }) => {
-  const { tool, actorName, title, sentence, detail, at } = event;
-  const { icon: ToolIcon, color } = TOOLS[tool];
-
-  return (
-    <EventLine
-      quiet
-      mark={
-        actorName === null ? (
-          <Mark icon={ToolIcon} color={color} size="xs" />
-        ) : (
-          <Avatar size={20} alt="">
-            {extractInitials(actorName)}
-          </Avatar>
-        )
-      }
-      time={<RelativeTime at={at} />}
-    >
-      <LineSentence
-        sentence={sentence}
-        actor={<strong>{actorName}</strong>}
-        target={
-          <InlineReference
-            mark={<ToolIcon weight="bold" />}
-            markColor="var(--tool-color)"
-            style={toolColorVars(color)}
-            label={title}
-          />
-        }
-      />
-      {detail && `: “${detail}”`}
-    </EventLine>
+      events={events}
+      loadMore={shown < EVENTS.length ? loadMore : null}
+    />
   );
 };

@@ -2,6 +2,7 @@ import { usePartRetry } from "@graffiti/client/errors/usePartRetry.ts";
 import { ROW_STATUS_KINDS, ROW_STATUS_LOOKS } from "@graffiti/shared/rowStatuses.ts";
 import type { Action } from "@graffiti/ui/actions";
 import { Badge } from "@graffiti/ui/Badge";
+import { DayDigest } from "@graffiti/ui/DayDigest";
 import { DayDivider } from "@graffiti/ui/DayDivider";
 import { DayGroup } from "@graffiti/ui/DayGroup";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
@@ -116,6 +117,7 @@ export function Rows() {
           "DayDivider",
           "DayGroup",
           "EventLine",
+          "DayDigest",
           "SentenceRow",
           "RowList in a menu",
           "Highlight",
@@ -828,6 +830,52 @@ export function Rows() {
                   label="namey/retry-uploads"
                 />
               </EventLine>
+            </Variant>
+          </Entry>
+
+          <Entry
+            name="DayDigest"
+            from="@graffiti/ui/DayDigest"
+            purpose="A feed's events, a card for each day: a row for what matters, and one line that counts the routine and opens to list it. Earlier events load as it's scrolled."
+            props={[
+              ["events", "the latest first; ones with routine words fold into the day's line"],
+              ["loadMore", "loads earlier events, null once there are none"],
+            ]}
+            insteadOf="a line for every event, where uploads bury a refusal"
+          >
+            <Variant label="One day">
+              <DayDigest
+                label="Example activity"
+                loadMore={null}
+                events={[
+                  {
+                    id: "signed",
+                    at: now - 4 * 60_000,
+                    icon: CheckCircleIcon,
+                    color: "positive",
+                    actorName: "Namey McFakerson",
+                    title: "Example contract",
+                    sentence: "{actor} signed {target}",
+                    detail: null,
+                    href: null,
+                    state: { label: "Completed", tone: "positive" },
+                    routine: null,
+                  },
+                  ...["Example report", "Example plan"].map((title, index) => ({
+                    id: title,
+                    at: now - (5 + index) * 60_000,
+                    icon: GitMergeIcon,
+                    color: "orange" as const,
+                    actorName: "Fakey McFakeface",
+                    title,
+                    sentence: "{actor} uploaded {target}",
+                    detail: null,
+                    href: null,
+                    state: null,
+                    routine: { one: "file uploaded", many: "files uploaded" },
+                  })),
+                ]}
+              />
             </Variant>
           </Entry>
 

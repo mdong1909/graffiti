@@ -2,11 +2,13 @@ import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { SavedSettingsRow } from "@graffiti/ui/SavedSettingsRow";
 import { useState } from "react";
 
-import { NOW } from "../events";
 import { VIEWER } from "./people";
 import { SettingControl } from "./setting-control";
 import type { Setting, SettingChange, SettingValue } from "./settings";
 import { formatSettingValue } from "./settings";
+
+/** The moment the sketches are drawn at, so they look the same whenever they're opened. */
+const NOW = new Date("2026-12-23T15:10:00+08:00");
 
 /** A setting that says its value, who changed it and when, and is changed and saved on its own. */
 export const SavedSetting = ({ setting }: { setting: Setting }) => {

@@ -46,6 +46,7 @@ const uploadFile = async (userId: number, name: string) =>
 const SELECT = [
   "events.id",
   "events.tool",
+  "events.kind",
   "events.actorName",
   "events.title",
   "events.sentence",
@@ -60,6 +61,7 @@ const ZFeed = z.object({
         cursor: z.string(),
         node: z.object({
           tool: z.string(),
+          kind: z.string(),
           actorName: z.string().nullable(),
           title: z.string(),
           sentence: z.string(),
@@ -151,6 +153,7 @@ describe("the feed", () => {
     ]);
     expect(shown[2]).toEqual({
       tool: "files",
+      kind: "files.uploaded",
       actorName: "Namey McFakerson",
       title: "Lift contract",
       sentence: "{actor} uploaded {target}",
@@ -169,6 +172,7 @@ describe("the feed", () => {
 
     expect(shown[0]).toEqual({
       tool: "esignature",
+      kind: "esignature.signed",
       actorName: signer.name || signer.email,
       title,
       sentence: "{actor} signed {target}",

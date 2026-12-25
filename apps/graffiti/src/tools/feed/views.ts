@@ -6,9 +6,8 @@ const PAGE_SIZE = 20;
 
 export const FeedEventView = view<FeedEvent>()({
   id: true,
-  tool: true,
+  kind: true,
   actorName: true,
-  avatarImageId: true,
   title: true,
   sentence: true,
   detail: true,
@@ -38,5 +37,5 @@ export const feedRequest = () =>
     },
   }) as const;
 
-/** An event as the page draws it. */
-export type FeedEventRow = Pick<FeedEvent, Exclude<keyof FeedEvent, "__typename">>;
+/** An event as the page draws it: its kind already says which tool it came from. */
+export type FeedEventRow = Pick<FeedEvent, Exclude<keyof FeedEvent, "__typename" | "tool">>;

@@ -1,6 +1,0 @@
-@layer app {
-  /* Under the title, past the row's mark and its gap. */
-  .history {
-    padding: 2px 0 6px 40px;
-  }
-}

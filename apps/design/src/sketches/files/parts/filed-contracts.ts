@@ -17,7 +17,7 @@ export type FiledContract = {
 
 export type ContractStatus = "ongoing" | "ended";
 
-// The day the sketches are drawn at, as in `estate/events.ts`.
+// The day the sketches are drawn at.
 export const TODAY = "2026-12-23";
 
 export const CONTRACT_STATUSES = {

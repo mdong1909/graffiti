@@ -61,6 +61,7 @@
     "./CountBadge": "./src/CountBadge.tsx",
     "./CountBar": "./src/CountBar.tsx",
     "./CountBarKey": "./src/CountBarKey.tsx",
+    "./DayDigest": "./src/DayDigest.tsx",
     "./DayDivider": "./src/DayDivider.tsx",
     "./DayGroup": "./src/DayGroup.tsx",
     "./Depiction": "./src/Depiction.tsx",

@@ -1,18 +1,10 @@
-import { splitByDay } from "@graffiti/shared/time/time.ts";
-import { DayGroup } from "@graffiti/ui/DayGroup";
+import { DayDigest } from "@graffiti/ui/DayDigest";
+import type { DigestEvent } from "@graffiti/ui/DayDigest";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
-import { EventLinePlaceholder } from "@graffiti/ui/EventLine";
-import { LongList } from "@graffiti/ui/LongList";
-import { useRowPlace } from "@graffiti/ui/rowPlace";
-import { HeadingDay } from "@graffiti/ui/timePlace";
-import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { PulseIcon } from "@phosphor-icons/react";
 import { useMemo } from "react";
-import type { ReactNode } from "react";
 
-import { FILES_PATH } from "../files/paths";
-import { getToolForPath } from "../registry";
-import { FeedLine } from "./feed-line";
+import { findEventLook } from "./event-looks";
 import type { FeedEventRow } from "./views";
 
 type FeedListProps = {
@@ -22,19 +14,9 @@ type FeedListProps = {
   loadMore: (() => Promise<void>) | null;
 };
 
-/** What happened, a line each, in a card for each day. Earlier events load as the end comes near. */
+/** What happened, digested by day. */
 export const FeedList = ({ events, loadMore }: FeedListProps) => {
-  const { timeZone } = useTimeClock();
-
-  const days = useMemo(
-    () =>
-      splitByDay(events, ({ at }) => at, timeZone).map(({ day, at, items }) => ({
-        id: day ?? "",
-        rows: items.length,
-        at,
-      })),
-    [events, timeZone],
-  );
+  const digested = useMemo(() => events.map(toDigestEvent), [events]);
 
   if (events.length === 0) {
     return (
@@ -44,44 +26,24 @@ export const FeedList = ({ events, loadMore }: FeedListProps) => {
     );
   }
 
-  return (
-    <LongList
-      label="Activity"
-      rows={events}
-      rowKey={({ id }) => String(id)}
-      typicalHeight={30}
-      bordered
-      divided={false}
-      groups={days}
-      groupHeading={({ id }) => (
-        <DayGroup at={days.find((day) => day.id === id)?.at ?? null} heading={2} />
-      )}
-      loadAfter={loadMore}
-      placeholder={{
-        rows: 3,
-        row: (
-          <li>
-            <EventLinePlaceholder />
-          </li>
-        ),
-      }}
-    >
-      {(event) => {
-        // Signing has no pages of its own: a contract opens on its file.
-        const tool = getToolForPath(`/${event.tool}`) ?? getToolForPath(FILES_PATH);
-
-        return (
-          tool && (
-            <FeedRow>
-              <HeadingDay value={event.at}>
-                <FeedLine event={event} tool={tool} />
-              </HeadingDay>
-            </FeedRow>
-          )
-        );
-      }}
-    </LongList>
-  );
+  return <DayDigest label="Activity" events={digested} loadMore={loadMore} />;
 };
 
-const FeedRow = ({ children }: { children: ReactNode }) => <li {...useRowPlace()}>{children}</li>;
+const toDigestEvent = (event: FeedEventRow): DigestEvent => {
+  const { id, kind, actorName, title, sentence, detail, href, at } = event;
+  const look = findEventLook(kind);
+
+  return {
+    id: String(id),
+    at,
+    actorName,
+    title,
+    sentence,
+    detail,
+    href,
+    icon: look?.icon ?? PulseIcon,
+    color: look?.color ?? "gray",
+    state: look?.state ?? null,
+    routine: look?.routine ?? null,
+  };
+};

@@ -1,0 +1,100 @@
+import type { RoutineWords } from "@graffiti/shared/lines/dayDigest.ts";
+import type { DigestEvent } from "@graffiti/ui/DayDigest";
+import type { Icon } from "@phosphor-icons/react";
+import {
+  CheckCircleIcon,
+  ClockCounterClockwiseIcon,
+  FolderIcon,
+  GavelIcon,
+  PaperPlaneTiltIcon,
+  ProhibitIcon,
+  SignatureIcon,
+  TrashIcon,
+  UserSwitchIcon,
+  XCircleIcon,
+} from "@phosphor-icons/react";
+
+import type { EventKind } from "../events";
+
+type EventLook = {
+  icon: Icon;
+  color: DigestEvent["color"];
+  /** Where the thing stands once this has happened. */
+  state?: NonNullable<DigestEvent["state"]>;
+  /** Happens often and rarely matters by itself, so a day's fold into one line. */
+  routine?: RoutineWords;
+};
+
+const EVENT_LOOKS: Record<EventKind, EventLook> = {
+  "esignature.sent": {
+    icon: PaperPlaneTiltIcon,
+    color: "violet",
+    state: { label: "Out for signing", tone: "info" },
+  },
+  "esignature.signed": {
+    icon: SignatureIcon,
+    color: "violet",
+    state: { label: "Out for signing", tone: "info" },
+  },
+  "esignature.refused": {
+    icon: XCircleIcon,
+    color: "red",
+    state: { label: "Refused", tone: "danger" },
+  },
+  "esignature.completed": {
+    icon: CheckCircleIcon,
+    color: "positive",
+    state: { label: "Completed", tone: "positive" },
+  },
+  "esignature.cancelled": {
+    icon: ProhibitIcon,
+    color: "gray",
+    state: { label: "Cancelled", tone: "neutral" },
+  },
+  "esignature.signerReplaced": {
+    icon: UserSwitchIcon,
+    color: "violet",
+    state: { label: "Out for signing", tone: "info" },
+  },
+  "files.uploaded": {
+    icon: FolderIcon,
+    color: "orange",
+    routine: { one: "file uploaded", many: "files uploaded" },
+  },
+  "files.replaced": {
+    icon: FolderIcon,
+    color: "orange",
+    routine: { one: "new version uploaded", many: "new versions uploaded" },
+  },
+  "files.ended": {
+    icon: FolderIcon,
+    color: "orange",
+    state: { label: "Ended", tone: "neutral" },
+  },
+  "files.trashed": {
+    icon: TrashIcon,
+    color: "gray",
+    routine: { one: "file moved to the trash", many: "files moved to the trash" },
+  },
+  "files.restored": {
+    icon: ClockCounterClockwiseIcon,
+    color: "orange",
+    routine: { one: "file restored", many: "files restored" },
+  },
+  "tenders.opened": {
+    icon: GavelIcon,
+    color: "teal",
+    state: { label: "Taking bids", tone: "info" },
+  },
+  "tenders.bid": {
+    icon: GavelIcon,
+    color: "teal",
+    routine: { one: "sealed bid", many: "sealed bids" },
+  },
+};
+
+const isEventKind = (kind: string): kind is EventKind => Object.hasOwn(EVENT_LOOKS, kind);
+
+/** Null for a kind this page is too old to know, reported by a newer server. */
+export const findEventLook = (kind: string): EventLook | null =>
+  isEventKind(kind) ? EVENT_LOOKS[kind] : null;

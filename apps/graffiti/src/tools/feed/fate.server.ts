@@ -11,8 +11,8 @@ const MAX_PAGE_SIZE = 50;
 export const feedEventDataView = dataView<FeedEventRecord>("FeedEvent")({
   id: true,
   tool: true,
+  kind: true,
   actorName: true,
-  avatarImageId: true,
   title: true,
   sentence: true,
   detail: true,

@@ -572,18 +572,20 @@ test("[FILES]: home lists what happened to files and contracts", async ({ page }
   const activity = page.getByRole("region", { name: "Activity" });
 
   await expect(
-    activity.getByRole("listitem").filter({ hasText: "uploaded example" }),
+    activity.getByRole("link", { name: "Roof repairs" }).filter({ hasText: "cancelled it" }),
   ).toBeVisible();
-  await expect(
-    activity.getByRole("listitem").filter({ hasText: "cancelled Roof repairs" }),
-  ).toBeVisible();
+
+  // The contract's own file, and the one uploaded here.
+  await activity.getByRole("button", { name: "2 files uploaded" }).click();
+  await expect(activity.getByTitle("uploaded example")).toBeVisible();
 });
 
-test("[FILES]: home loads earlier activity as it is scrolled, down to the first", async ({
+test("[FILES]: home loads earlier activity as it is scrolled, and counts a day once all of it is in", async ({
   page,
 }) => {
   const { user, team } = await seedUser();
   const now = Date.now();
+  const longDay = now - 30 * 24 * 60 * 60 * 1000;
 
   await db.insert(events).values(
     Array.from({ length: 90 }, (_, index) => ({
@@ -594,24 +596,23 @@ test("[FILES]: home loads earlier activity as it is scrolled, down to the first"
       thingType: "file",
       thingId: `file_${index + 1}`,
       data: { title: `Report ${index + 1}` },
-      createdAt: new Date(now - (90 - index) * 60 * 60 * 1000),
+      // The first 60 happened at once, so their day takes several pages to load.
+      createdAt: new Date(index < 60 ? longDay + index : now - (90 - index) * 60 * 60 * 1000),
     })),
   );
   await apiSignin({ page, email: user.email, redirectPath: "/" });
 
   const activity = page.getByRole("region", { name: "Activity" });
-  const lineOf = (title: string) =>
-    activity.getByRole("listitem").filter({ has: page.getByText(title, { exact: true }) });
-
-  await expect(lineOf("Report 90")).toBeVisible();
-  await expect(lineOf("Report 1")).toHaveCount(0);
+  const longDayCount = activity.getByRole("button", { name: "60 files uploaded" });
 
   await expect(async () => {
     await page.mouse.wheel(0, 2000);
-    await expect(lineOf("Report 1")).toBeInViewport({ timeout: 500 });
+    await expect(longDayCount).toBeInViewport({ timeout: 500 });
   }).toPass();
 
-  await expect(activity.getByText(/^Report \d+$/)).toHaveCount(90);
+  await longDayCount.click();
+  await expect(activity.getByText(/^Report \d+$/)).toHaveCount(60);
+  await expect(activity.getByText("Report 1", { exact: true })).toHaveCount(1);
 });
 
 test("[FILES]: home's activity says a file was deleted as soon as it is", async ({ page }) => {
@@ -628,10 +629,8 @@ test("[FILES]: home's activity says a file was deleted as soon as it is", async 
   await page.getByRole("menuitem", { name: "Delete" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
 
-  await expect(
-    page
-      .getByRole("region", { name: "Activity" })
-      .getByRole("listitem")
-      .filter({ hasText: "moved Roof repairs to the trash" }),
-  ).toBeVisible();
+  const activity = page.getByRole("region", { name: "Activity" });
+
+  await activity.getByRole("button", { name: "1 file moved to the trash" }).click();
+  await expect(activity.getByTitle("moved Roof repairs to the trash")).toBeVisible();
 });

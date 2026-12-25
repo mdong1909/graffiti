@@ -5,7 +5,7 @@ import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "../../../db/client";
-import { events, users } from "../../../db/schema/index";
+import { events } from "../../../db/schema/index";
 import { findContractLinks } from "../esignature/documents/find-contract-links.server";
 import { findEventKind, REPORTING_TOOLS, TOOL_EVENTS } from "../events";
 import type { ReportingTool } from "../events";
@@ -40,7 +40,7 @@ export const findEvents = async ({ teamId, role, after, take }: FindEventsOption
     const rows = await findRows({ teamId, role, afterId, take: missing });
 
     found.push(...rows.flatMap(readRow));
-    afterId = rows.at(-1)?.event.id;
+    afterId = rows.at(-1)?.id;
 
     if (rows.length < missing) {
       break;
@@ -70,12 +70,8 @@ const findRows = async ({ teamId, role, afterId, take }: FindRowsOptions) => {
   ).flatMap((tool) => Object.keys(TOOL_EVENTS[tool].kinds));
 
   return await db
-    .select({
-      event: events,
-      avatarImageId: users.avatarImageId,
-    })
+    .select()
     .from(events)
-    .leftJoin(users, eq(users.id, events.actorId))
     .where(
       and(
         eq(events.teamId, teamId),
@@ -95,7 +91,7 @@ const findRows = async ({ teamId, role, afterId, take }: FindRowsOptions) => {
 
 type EventRow = Awaited<ReturnType<typeof findRows>>[number];
 
-const readRow = ({ event, avatarImageId }: EventRow) => {
+const readRow = (event: EventRow) => {
   const found = findEventKind(event.kind);
   const text = found?.definition.read(event.data);
 
@@ -109,8 +105,8 @@ const readRow = ({ event, avatarImageId }: EventRow) => {
     {
       id: event.id,
       tool: found.tool,
+      kind: event.kind,
       actorName: event.actorName || event.actorEmail,
-      avatarImageId,
       ...text,
       at: event.createdAt.getTime(),
       thingType: event.thingType,
