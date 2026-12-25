@@ -4,21 +4,20 @@ import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { FileTextIcon } from "@phosphor-icons/react";
 import { clsx } from "clsx";
 import pMap from "p-map";
-import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
-import pdfjsWorker from "pdfjs-dist/legacy/build/pdf.worker.mjs?url";
+import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type React from "react";
 
 import type { ImageLoadingState, PageRenderData } from "./envelope-render-provider";
+import { takePdf } from "./pdf-bytes";
 import { PdfViewerPageImage } from "./pdf-viewer-page-image";
 import { PdfViewerErrorState, PdfViewerLoadingState } from "./pdf-viewer-states";
+import { openPdf } from "./pdfjs";
 import { useScrollToPage } from "./use-scroll-to-page";
 import { useVirtualList } from "./use-virtual-list";
 import type { ScrollTarget } from "./use-virtual-list";
 
 import classes from "./pdf-viewer.module.css";
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
 
 type PageMeta = {
   width: number;
@@ -66,6 +65,9 @@ export type PDFViewerProps = {
 
   maxPageWidth?: number;
 
+  /** The address of a picture of the first page, shown until that page is drawn. */
+  firstPagePicture?: string;
+
   /**
    * Additional component to render next to the image, such as a Konva canvas
    * for rendering fields.
@@ -80,6 +82,7 @@ export default function PDFViewer({
   onDocumentLoad,
   zoom = 1,
   maxPageWidth,
+  firstPagePicture,
   customPageRenderer,
   ...props
 }: PDFViewerProps) {
@@ -88,8 +91,8 @@ export default function PDFViewer({
   const [loadingState, setLoadingState] = useState<LoadingState>("loading");
 
   // The ref is what the effect destroys; the state is what renders.
-  const pdfRef = useRef<pdfjsLib.PDFDocumentProxy | null>(null);
-  const [pdf, setPdf] = useState<pdfjsLib.PDFDocumentProxy | null>(null);
+  const pdfRef = useRef<PDFDocumentProxy | null>(null);
+  const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
 
   const [pages, setPages] = useState<Array<PageMeta>>([]);
 
@@ -109,24 +112,13 @@ export default function PDFViewer({
           return;
         }
 
-        let result: Uint8Array | null = typeof data === "string" ? null : new Uint8Array(data);
+        const bytes = typeof data === "string" ? await takePdf(data) : new Uint8Array(data);
 
-        if (typeof data === "string") {
-          const response = await fetch(data);
-
-          if (!response.ok) {
-            throw new Error(`Failed to fetch PDF data: ${response.status}`);
-          }
-
-          result = new Uint8Array(await response.arrayBuffer());
-        }
-
-        if (isCancelled || !result) {
+        if (isCancelled) {
           return;
         }
 
-        const loadedPdf = await pdfjsLib.getDocument({ data: result, cMapUrl: "/static/cmaps/" })
-          .promise;
+        const loadedPdf = await openPdf(bytes);
 
         if (isCancelled) {
           await loadedPdf.destroy();
@@ -207,7 +199,13 @@ export default function PDFViewer({
   return (
     <div ref={$el} className={clsx(classes.root, className)} {...props}>
       {/* Loading State */}
-      {isLoading && <PdfViewerLoadingState />}
+      {isLoading && (
+        <PdfViewerLoadingState
+          firstPagePicture={firstPagePicture}
+          zoom={zoom}
+          maxPageWidth={maxPageWidth}
+        />
+      )}
 
       {/* Error State */}
       {hasError && <PdfViewerErrorState />}
@@ -222,6 +220,7 @@ export default function PDFViewer({
           pdf={pdf}
           zoom={zoom}
           maxPageWidth={maxPageWidth}
+          firstPagePicture={firstPagePicture}
           customPageRenderer={customPageRenderer}
         />
       )}
@@ -234,9 +233,10 @@ type VirtualizedPageListProps = {
   constraintRef: React.RefObject<HTMLDivElement | null>;
   pages: Array<PageMeta>;
   numPages: number;
-  pdf: pdfjsLib.PDFDocumentProxy;
+  pdf: PDFDocumentProxy;
   zoom: number;
   maxPageWidth?: number;
+  firstPagePicture?: string;
   customPageRenderer?: React.FunctionComponent<{ pageData: PageRenderData }>;
 };
 
@@ -248,6 +248,7 @@ const VirtualizedPageList = ({
   pdf,
   zoom,
   maxPageWidth,
+  firstPagePicture,
   customPageRenderer,
 }: VirtualizedPageListProps) => {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -371,6 +372,7 @@ const VirtualizedPageList = ({
               pageNumber={pageNumber}
               pdf={pdf}
               scale={scale}
+              picture={index === 0 ? firstPagePicture : undefined}
               customPageRenderer={customPageRenderer}
             />
 
@@ -421,12 +423,14 @@ const computePageMetrics = (pages: Array<PageMeta>, displayWidth: number) => {
 
 type PdfViewerPageProps = {
   pageNumber: number;
-  pdf: pdfjsLib.PDFDocumentProxy;
+  pdf: PDFDocumentProxy;
   unscaledWidth: number;
   unscaledHeight: number;
   scaledWidth: number;
   scaledHeight: number;
   scale: number;
+  /** Shown until the page is drawn. */
+  picture?: string;
   customPageRenderer?: React.FunctionComponent<{ pageData: PageRenderData }>;
 };
 
@@ -438,6 +442,7 @@ const PdfViewerPage = ({
   scaledWidth,
   scaledHeight,
   scale,
+  picture,
   customPageRenderer: CustomPageRenderer,
 }: PdfViewerPageProps) => {
   const { imageProps, imageLoadingState } = usePdfPageImage({
@@ -465,7 +470,11 @@ const PdfViewerPage = ({
         />
       )}
 
-      <PdfViewerPageImage imageLoadingState={imageLoadingState} imageProps={imageProps} />
+      <PdfViewerPageImage
+        imageLoadingState={imageLoadingState}
+        imageProps={imageProps}
+        picture={picture}
+      />
     </div>
   );
 };
@@ -483,12 +492,12 @@ const usePdfPageImage = ({
   const [imageLoadingState, setImageLoadingState] = useState<ImageLoadingState>("loading");
 
   const [imageUrl, setImageUrl] = useState("");
-  const renderTaskRef = useRef<pdfjsLib.RenderTask | null>(null);
+  const renderTaskRef = useRef<RenderTask | null>(null);
   const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const renderedResolutionRef = useRef<number | null>(null);
   const renderedPageNumberRef = useRef<number | null>(null);
-  const renderedPdfRef = useRef<pdfjsLib.PDFDocumentProxy | null>(null);
+  const renderedPdfRef = useRef<PDFDocumentProxy | null>(null);
 
   useEffect(() => {
     let isCancelled = false;
@@ -517,7 +526,7 @@ const usePdfPageImage = ({
     };
 
     const renderAtResolution = async (resolution: number) => {
-      let currentTask: pdfjsLib.RenderTask | null = null;
+      let currentTask: RenderTask | null = null;
 
       try {
         if (isCancelled) {
@@ -581,11 +590,20 @@ const usePdfPageImage = ({
       }
     };
 
-    void renderAtResolution(LOW_RENDER_RESOLUTION);
+    const render = async () => {
+      await renderAtResolution(LOW_RENDER_RESOLUTION);
 
-    idleTimerRef.current = setTimeout(() => {
-      void renderAtResolution(HIGH_RENDER_RESOLUTION);
-    }, IDLE_RENDER_DELAY);
+      if (isCancelled) {
+        return;
+      }
+
+      // Only once the quick one is there: the sharp one cancels it, and a slow page would show nothing until then.
+      idleTimerRef.current = setTimeout(() => {
+        void renderAtResolution(HIGH_RENDER_RESOLUTION);
+      }, IDLE_RENDER_DELAY);
+    };
+
+    void render();
 
     return () => {
       isCancelled = true;

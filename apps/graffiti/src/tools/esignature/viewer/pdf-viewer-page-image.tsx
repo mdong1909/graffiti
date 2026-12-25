@@ -8,16 +8,27 @@ import classes from "./pdf-viewer.module.css";
 type PdfViewerPageImageProps = {
   imageLoadingState: ImageLoadingState;
 
+  /** Stands in for the page until it is drawn. */
+  picture?: string;
+
   imageProps: React.ImgHTMLAttributes<HTMLImageElement> & { alt: ""; "data-page-number": number };
 };
 
-export const PdfViewerPageImage = ({ imageLoadingState, imageProps }: PdfViewerPageImageProps) => {
+export const PdfViewerPageImage = ({
+  imageLoadingState,
+  imageProps,
+  picture,
+}: PdfViewerPageImageProps) => {
   return (
     <>
       {/* Loading State */}
       {imageLoadingState === "loading" && (
         <div className={classes.pageOverlay} data-testid="page-loader">
-          <SkeletonBlock height="100%" />
+          {picture ? (
+            <img src={picture} alt="" className={classes.pagePicture} data-first-page-picture />
+          ) : (
+            <SkeletonBlock height="100%" />
+          )}
         </div>
       )}
 

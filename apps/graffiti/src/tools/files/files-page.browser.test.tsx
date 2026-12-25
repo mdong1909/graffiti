@@ -1,7 +1,9 @@
 import { DocumentStatus, SigningStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { describe, expect, it } from "vite-plus/test";
+import { mouse } from "@graffiti/testing/mouse";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { preparePdfViewer } from "../esignature/viewer/pdf-viewer-lazy";
 import { drawFilesPage } from "./testing/draw-files-page";
 
 const tileOf = (name: string) => page.getByRole("article", { name });
@@ -89,6 +91,67 @@ describe("the panel of an open file", () => {
     await page.getByRole("button", { name: "Dismiss" }).click();
     await expect.element(page.getByText("Lease.pdf")).not.toBeInTheDocument();
     await expect.element(panel).toBeVisible();
+  });
+});
+
+describe("the PDF of an open file", () => {
+  it("is fetched while the pointer rests on its tile, and not again when it opens", async () => {
+    // Where the last test left the pointer, a tile would be under it at once.
+    await mouse.move(0, 0);
+    await drawFilesPage({ files: [GARDEN] });
+
+    const fetched = watchPdfFetches();
+
+    await tileOf(GARDEN.name).getByRole("button", { name: GARDEN.name, exact: true }).hover();
+    await expect.poll(() => fetched()).toEqual(["/api/files/pdf/pdf_garden"]);
+
+    const panel = await openPanel(GARDEN.name);
+
+    await expect.poll(() => panel.element().querySelector("[data-pdf-content] img")).not.toBeNull();
+    expect(fetched()).toEqual(["/api/files/pdf/pdf_garden"]);
+  });
+
+  it("is fetched once when its tile is clicked before the pointer has rested on it", async () => {
+    const lease = { id: "lease", name: "Lease" };
+
+    // A viewer that's already loaded takes the PDF at once, before the pointer has rested.
+    await preparePdfViewer();
+    await mouse.move(0, 0);
+    await drawFilesPage({ files: [lease] });
+
+    const fetched = watchPdfFetches();
+    const panel = await openPanel(lease.name);
+
+    await expect.poll(() => panel.element().querySelector("[data-pdf-content] img")).not.toBeNull();
+    await new Promise((resolve) => {
+      setTimeout(resolve, 200);
+    });
+    expect(fetched()).toEqual(["/api/files/pdf/pdf_lease"]);
+  });
+
+  it("is only signing's copy while it's being signed", async () => {
+    await drawFilesPage({
+      files: [LIFT],
+      requests: [{ id: "envelope_1", fileId: LIFT.id, status: DocumentStatus.PENDING }],
+    });
+
+    const fetched = watchPdfFetches();
+    const panel = await openPanel(LIFT.name);
+
+    await expect.poll(() => panel.element().querySelector("[data-pdf-content] img")).not.toBeNull();
+    expect(fetched()).toHaveLength(1);
+    expect(fetched()[0]).toContain("envelope_1");
+  });
+
+  it("shows the picture of its first page until it's there", async () => {
+    await drawFilesPage({ files: [{ ...LIFT, hasPreview: true }] });
+    vi.stubGlobal("fetch", async () => await new Promise<Response>(() => {}));
+
+    const panel = await openPanel(LIFT.name);
+
+    await expect
+      .poll(() => panel.element().querySelector("[data-first-page-picture]")?.getAttribute("src"))
+      .toBe("/api/files/preview/pdf_lift");
   });
 });
 
@@ -284,4 +347,11 @@ const drop = (target: Element, file: File) => {
   for (const type of ["dragover", "drop"]) {
     target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer }));
   }
+};
+
+/** The addresses fetched from here on, answered as before. */
+const watchPdfFetches = () => {
+  const spy = vi.spyOn(globalThis, "fetch");
+
+  return () => spy.mock.calls.map(([input]) => String(input));
 };

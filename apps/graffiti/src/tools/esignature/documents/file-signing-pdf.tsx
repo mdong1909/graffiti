@@ -17,18 +17,24 @@ import {
 type FileSigningPdfProps = {
   /** The version of the file people see, which is what they download. */
   pdfId: string;
+  /** The address of a picture of its first page, to show until the PDF is there. */
+  picture?: string;
   /** Its request for signatures, a draft or out for signing. */
   envelopeId: string;
 };
 
 /** A file's PDF with the fields its signers fill in, and the signatures there are so far. */
 export const FileSigningPdf = (props: FileSigningPdfProps) => (
-  <Suspense key={props.envelopeId} fallback={<PdfReader pdfId={props.pdfId} />}>
+  <Suspense
+    key={props.envelopeId}
+    // Not the plain PDF, which would be fetched only to be replaced by signing's copy.
+    fallback={<PdfReader pdfId={props.pdfId} picture={props.picture} data={null} />}
+  >
     <FileSigningPdfContent {...props} />
   </Suspense>
 );
 
-const FileSigningPdfContent = ({ pdfId, envelopeId }: FileSigningPdfProps) => {
+const FileSigningPdfContent = ({ pdfId, picture, envelopeId }: FileSigningPdfProps) => {
   const { envelope: envelopeRef } = usePageRequest(documentRendererRequest(envelopeId));
   const record = useView(DocumentRendererView, envelopeRef);
 
@@ -46,7 +52,7 @@ const FileSigningPdfContent = ({ pdfId, envelopeId }: FileSigningPdfProps) => {
   );
 
   if (!rendered) {
-    return <PdfReader pdfId={pdfId} />;
+    return <PdfReader pdfId={pdfId} picture={picture} />;
   }
 
   const { envelope, signatures } = rendered;
@@ -65,12 +71,12 @@ const FileSigningPdfContent = ({ pdfId, envelopeId }: FileSigningPdfProps) => {
         showRecipientTooltip: true,
       }}
     >
-      <PdfWithFields pdfId={pdfId} />
+      <PdfWithFields pdfId={pdfId} picture={picture} />
     </EnvelopeRenderProvider>
   );
 };
 
-const PdfWithFields = ({ pdfId }: Pick<FileSigningPdfProps, "pdfId">) => {
+const PdfWithFields = ({ pdfId, picture }: Pick<FileSigningPdfProps, "pdfId" | "picture">) => {
   const { currentEnvelopeItem, renderError } = useCurrentEnvelopeRender();
 
   if (renderError) {
@@ -85,6 +91,7 @@ const PdfWithFields = ({ pdfId }: Pick<FileSigningPdfProps, "pdfId">) => {
     <PdfReader
       key={currentEnvelopeItem?.id}
       pdfId={pdfId}
+      picture={picture}
       // The fields were placed on signing's own copy, which a draft can replace.
       data={currentEnvelopeItem?.data}
       pageRenderer={EnvelopeGenericPageRenderer}

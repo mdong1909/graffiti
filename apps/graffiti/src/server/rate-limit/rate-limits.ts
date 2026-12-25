@@ -121,8 +121,9 @@ export const filePreviewRateLimit = createRateLimit({
   window: "1m",
 });
 
+// A tile the pointer rests on fetches its PDF before it is opened, and an office shares one address.
 export const filePdfRateLimit = createRateLimit({
   action: "api.file-pdf",
-  max: 100,
+  max: 300,
   window: "1m",
 });

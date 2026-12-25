@@ -3,7 +3,37 @@ import { clsx } from "clsx";
 
 import classes from "./pdf-viewer.module.css";
 
-export const PdfViewerLoadingState = () => {
+type PdfViewerLoadingStateProps = {
+  /** The address of a picture of the first page. A grey block stands in for a PDF without one. */
+  firstPagePicture?: string;
+  zoom?: number;
+  maxPageWidth?: number;
+};
+
+export const PdfViewerLoadingState = ({
+  firstPagePicture,
+  zoom = 1,
+  maxPageWidth,
+}: PdfViewerLoadingStateProps) => {
+  if (firstPagePicture) {
+    return (
+      <div
+        className={classes.page}
+        style={{
+          width: `calc(${maxPageWidth === undefined ? "100%" : `min(100%, ${maxPageWidth}px)`} * ${zoom})`,
+          margin: "0 auto",
+        }}
+      >
+        <img
+          src={firstPagePicture}
+          alt=""
+          className={classes.pagePicture}
+          data-first-page-picture
+        />
+      </div>
+    );
+  }
+
   return (
     <div className={classes.state}>
       <SkeletonBlock height="100%" />

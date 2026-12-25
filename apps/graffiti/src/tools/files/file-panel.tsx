@@ -11,6 +11,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { FileDetails } from "./file-details";
+import { getFilePicturePath } from "./file-picture";
 import { hasDialogOver } from "./has-dialog-over";
 import { PdfReader } from "./pdf-reader";
 import type { FileRow } from "./views";
@@ -149,7 +150,9 @@ export const FilePanel = ({
             {actions && <Group gap="xs">{actions}</Group>}
           </Group>
           {tab === "pdf" ? (
-            (pdf ?? <PdfReader key={file.pdfId} pdfId={file.pdfId} />)
+            (pdf ?? (
+              <PdfReader key={file.pdfId} pdfId={file.pdfId} picture={getFilePicturePath(file)} />
+            ))
           ) : (
             <div className={classes.details}>
               <Stack gap="xl">

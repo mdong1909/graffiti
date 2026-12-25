@@ -1,7 +1,8 @@
+import { whenIdle } from "@graffiti/client/long-list/idle.ts";
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { FileTile } from "@graffiti/ui/files/FileTile";
 import { useTimeout } from "@mantine/hooks";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useFateClient } from "react-fate";
 
@@ -12,15 +13,18 @@ import { EnvelopeDuplicateDialog } from "../esignature/documents/envelope-duplic
 import { EnvelopeScreenRefreshProvider } from "../esignature/documents/envelope-screen-refresh";
 import { EnvelopesBulkCancelDialog } from "../esignature/documents/envelopes-bulk-cancel-dialog";
 import { envelopeRequest } from "../esignature/documents/views";
+import { preparePdf } from "../esignature/viewer/pdf-bytes";
+import { preparePdfViewer } from "../esignature/viewer/pdf-viewer-lazy";
 import { DeleteFilesDialog } from "./delete-files-dialog";
 import { formatCategories } from "./file-categories";
 import type { FileNeed } from "./file-needs";
 import { getFilePicture } from "./file-picture";
+import { isBeingSigned } from "./file-status";
 import { FileNeedAbout, FileTileAbout } from "./file-tile-about";
 import { FileTileMenu } from "./file-tile-menu";
 import { useFilesUploaded } from "./file-upload";
 import { OpenFile } from "./open-file";
-import { OPEN_FILE_PARAM } from "./paths";
+import { formatPdfPath, OPEN_FILE_PARAM } from "./paths";
 import { PickedFiles } from "./picked-files";
 import { TrashDialog } from "./trash-dialog";
 import type { CategoryRow, FileRow } from "./views";
@@ -66,6 +70,19 @@ export const FileBrowser = ({
     void onChanged();
     refreshLater();
   });
+
+  const hasFiles = all.length > 0;
+
+  useEffect(
+    () =>
+      hasFiles
+        ? whenIdle(() => {
+            // Opening a file loads it again, and says when that fails.
+            preparePdfViewer().catch(() => {});
+          })
+        : undefined,
+    [hasFiles],
+  );
 
   const files = all.filter(({ deletedOn }) => deletedOn === null);
   const trashed = all.filter(({ deletedOn }) => deletedOn !== null);
@@ -116,6 +133,8 @@ export const FileBrowser = ({
             }
           : undefined
       }
+      // One being signed shows signing's own copy instead.
+      onAboutToOpen={isBeingSigned(file) ? undefined : () => preparePdf(formatPdfPath(file.pdfId))}
       onOpen={() => setOpenId(file.id)}
       menu={
         <FileTileMenu

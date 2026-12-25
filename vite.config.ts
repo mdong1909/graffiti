@@ -297,7 +297,7 @@ export default defineConfig({
         // The browser viewer and what an upload draws and reads load the legacy pdf.js build on purpose: it
         // runs in older browsers that lack the newer JS features the modern build needs.
         files: [
-          "apps/graffiti/src/tools/esignature/viewer/pdf-viewer.tsx",
+          "apps/graffiti/src/tools/esignature/viewer/pdfjs.ts",
           "apps/graffiti/src/tools/files/read-upload.ts",
         ],
         rules: {

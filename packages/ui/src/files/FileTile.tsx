@@ -1,5 +1,6 @@
 import { Checkbox, Text, UnstyledButton } from "@mantine/core";
 import { FileIcon, TagIcon } from "@phosphor-icons/react";
+import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 import classes from "./FileTile.module.css";
@@ -26,6 +27,8 @@ interface FileTileProps {
   /** Gives it a box to pick it with. Left out where files are only opened. */
   selection?: FileTileSelection | undefined;
   onOpen: () => void;
+  /** The pointer rests on it or presses it, so what it opens can start loading. */
+  onAboutToOpen?: (() => void) | undefined;
   /** A small button that opens what else can be done with it. */
   menu?: ReactNode;
 }
@@ -39,8 +42,11 @@ export function FileTile({
   size = "short",
   selection,
   onOpen,
+  onAboutToOpen,
   menu,
 }: FileTileProps) {
+  const rest = usePointerRest(onAboutToOpen);
+
   return (
     <article
       aria-label={name}
@@ -60,7 +66,7 @@ export function FileTile({
             />
           </span>
         )}
-        <UnstyledButton className={classes.open} title={name} onClick={onOpen}>
+        <UnstyledButton className={classes.open} title={name} onClick={onOpen} {...rest}>
           {name}
         </UnstyledButton>
         {menu && <span className={classes.menu}>{menu}</span>}
@@ -105,3 +111,31 @@ export function FirstPage({ picture }: { picture?: ReactNode }) {
     <FileIcon size={24} className={classes.noPicture} />
   );
 }
+
+/** Long enough that a pointer passing over many tiles on its way loads none of them. */
+const REST_MS = 100;
+
+const usePointerRest = (onRest: (() => void) | undefined) => {
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const stop = () => clearTimeout(timer.current);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  return {
+    onPointerEnter: ({ pointerType }: { pointerType: string }) => {
+      // A finger only enters as it presses, and may be scrolling.
+      if (onRest && pointerType === "mouse") {
+        stop();
+        timer.current = setTimeout(onRest, REST_MS);
+      }
+    },
+    onPointerLeave: stop,
+    onPointerDown: ({ pointerType }: { pointerType: string }) => {
+      if (pointerType === "mouse") {
+        // Else it is told again once the pointer has rested, after what it loaded was already used.
+        stop();
+        onRest?.();
+      }
+    },
+  };
+};

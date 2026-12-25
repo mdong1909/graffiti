@@ -23,7 +23,7 @@ export function Files() {
       <Entry
         name="FileTile"
         from="@graffiti/ui/files/FileTile"
-        purpose="A file as its name, its first page and one thing about it. All of it opens the file, and its menu shows when it’s pointed at. It can also say its category, and have a box to pick it with. Lay them out in FileTiles."
+        purpose="A file as its name, its first page and one thing about it. All of it opens the file, and its menu shows when it’s pointed at. It can also say its category, and have a box to pick it with. Rest the pointer on one or press it, and it says so, for what it opens to start loading. Lay them out in FileTiles."
       >
         <Stack gap="lg">
           <Variant label="Short, for a page of files, with their categories">
@@ -65,38 +65,45 @@ export function Files() {
 
 function TilesDemo({ size }: { size: "short" | "bare" }) {
   const [picked, setPicked] = useState<ReadonlyArray<string>>([]);
+  const [loading, setLoading] = useState<string | null>(null);
 
   return (
-    <FileTiles size={size}>
-      {FILES.map(({ name, sample, category, about }) => (
-        <FileTile
-          key={name}
-          name={name}
-          picture={sample && drawPage(sample)}
-          about={about}
-          size={size}
-          category={size === "short" ? category : undefined}
-          selection={
-            size === "bare"
-              ? {
-                  isSelected: picked.includes(name),
-                  isSelecting: picked.length > 0,
-                  onChange: (isPicked) =>
-                    setPicked((names) =>
-                      isPicked ? [...names, name] : names.filter((n) => n !== name),
-                    ),
-                }
-              : undefined
-          }
-          onOpen={() => {}}
-          menu={
-            <ActionIcon variant="subtle" color="gray" size="sm" aria-label={`More for ${name}`}>
-              <DotsThreeVerticalIcon size={18} weight="bold" />
-            </ActionIcon>
-          }
-        />
-      ))}
-    </FileTiles>
+    <Stack gap="xs">
+      <FileTiles size={size}>
+        {FILES.map(({ name, sample, category, about }) => (
+          <FileTile
+            key={name}
+            name={name}
+            picture={sample && drawPage(sample)}
+            about={about}
+            size={size}
+            category={size === "short" ? category : undefined}
+            selection={
+              size === "bare"
+                ? {
+                    isSelected: picked.includes(name),
+                    isSelecting: picked.length > 0,
+                    onChange: (isPicked) =>
+                      setPicked((names) =>
+                        isPicked ? [...names, name] : names.filter((n) => n !== name),
+                      ),
+                  }
+                : undefined
+            }
+            onAboutToOpen={() => setLoading(name)}
+            onOpen={() => {}}
+            menu={
+              <ActionIcon variant="subtle" color="gray" size="sm" aria-label={`More for ${name}`}>
+                <DotsThreeVerticalIcon size={18} weight="bold" />
+              </ActionIcon>
+            }
+          />
+        ))}
+      </FileTiles>
+      <Text size="xs" c="dimmed">
+        {loading === null ? "Rest the pointer on a file" : `Starts loading: ${loading}`}
+      </Text>
+    </Stack>
   );
 }
 

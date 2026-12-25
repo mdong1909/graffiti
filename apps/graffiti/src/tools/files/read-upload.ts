@@ -58,7 +58,7 @@ const readPages = async (file: File, read: UploadProgress, signal: AbortSignal) 
   // Loaded here because it only runs in a browser, and only an upload needs it.
   const [pdfjs, { default: workerSrc }] = await Promise.all([
     import("pdfjs-dist/legacy/build/pdf.mjs"),
-    import("pdfjs-dist/legacy/build/pdf.worker.mjs?url"),
+    import("pdfjs-dist/legacy/build/pdf.worker.min.mjs?url"),
   ]);
   const data = await file.arrayBuffer();
 

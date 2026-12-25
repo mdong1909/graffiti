@@ -18,7 +18,10 @@ export const formatSearchPath = (words: string) =>
 /** Where its request for signatures is written. */
 export const formatFileEditPath = (fileId: string) => `${FILES_PATH}/${fileId}/edit`;
 
+/** One version of a file, as a PDF to read. */
+export const formatPdfPath = (pdfId: string) => `/api/files/pdf/${pdfId}`;
+
 /** One version of a file, as a PDF to keep. */
-export const formatDownloadPath = (pdfId: string) => `/api/files/pdf/${pdfId}?download=1`;
+export const formatDownloadPath = (pdfId: string) => `${formatPdfPath(pdfId)}?download=1`;
 
 export const formatPreviewPath = (pdfId: string) => `/api/files/preview/${pdfId}`;

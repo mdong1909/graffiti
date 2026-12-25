@@ -13,6 +13,7 @@ import { FileSigningPdf } from "../esignature/documents/file-signing-pdf";
 import { RequestSignaturesButton } from "../esignature/documents/request-signatures-button";
 import { EndContractDialog } from "./end-contract-dialog";
 import { FilePanel } from "./file-panel";
+import { getFilePicturePath } from "./file-picture";
 import { canRequestSignatures, isBeingSigned } from "./file-status";
 import { useCategoryActions } from "./use-category-actions";
 import type { CategoryRow, FileRow } from "./views";
@@ -56,7 +57,11 @@ export const OpenFile = ({
           isBehindDialog={!canStep}
           pdf={
             file.envelopeId && isBeingSigned(file) ? (
-              <FileSigningPdf pdfId={file.pdfId} envelopeId={file.envelopeId} />
+              <FileSigningPdf
+                pdfId={file.pdfId}
+                picture={getFilePicturePath(file)}
+                envelopeId={file.envelopeId}
+              />
             ) : undefined
           }
           actions={
