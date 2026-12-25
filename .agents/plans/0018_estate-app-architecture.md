@@ -97,7 +97,7 @@ type WaitingItem = {
 A stored "sign this" task would be a second copy of the contract's state, and the two would drift apart. Worked out this way, it appears when it's your turn, disappears when you sign or the contract is cancelled, and can't be ticked off by hand. Its history is the contract's events.
 
 - Something waiting on a person whose account is off shows in the admin's list, to be given to someone else.
-- Tasks people type in themselves need a table. Add it when they're wanted, as one more source beside the tools.
+- Tasks people type in themselves are issues, planned in [`0024_issues-feature.md`](0024_issues-feature.md). They're one more source beside the tools.
 - Notifications store one thing for each person: when they last looked.
 - Email goes out when something starts waiting on you, and when a contract is refused or completed.
 - A contract's signer needs a link to their account, since `Recipient` holds only an email today. Step 8 of the esignature plan adds it.
@@ -116,13 +116,15 @@ Unchanged: one Workflow runs every job, and each job lives with its tool. Emails
 
 ## The tools
 
-| Tool         | Owns                                                                                    | Reads or calls                                          |
-| ------------ | --------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `tasks`      | Nothing at first                                                                        | Every tool's waiting list                               |
-| `files`      | Every file, areas of work and vendors; signing's requests, signers, fields and evidence | Nothing                                                 |
-| `attendance` | Clock-ins, clock-outs and corrections                                                   | Nothing                                                 |
-| `tenders`    | Tenders, bids, votes and the award                                                      | Files, for bid files and to draft the winner's contract |
-| `feed`       | Nothing                                                                                 | Events                                                  |
+| Tool          | Owns                                                                                    | Reads or calls                                                               |
+| ------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `tasks`       | Nothing at first                                                                        | Every tool's waiting list                                                    |
+| `files`       | Every file, areas of work and vendors; signing's requests, signers, fields and evidence | Nothing                                                                      |
+| `attendance`  | Clock-ins, clock-outs and corrections                                                   | Nothing                                                                      |
+| `tenders`     | Tenders, bids, votes and the award                                                      | Files, for bid files and to draft the winner's contract                      |
+| `issues`      | Issues, their comments, followers and links ([`0024`](0024_issues-feature.md))          | Files and tenders, to show how the linked ones stand                         |
+| `maintenance` | Equipment, schedules and visits ([`0025`](0025_maintenance-feature.md))                 | Issues, to open and close servicing, and files, for contracts and warranties |
+| `feed`        | Nothing                                                                                 | Events                                                                       |
 
 Notifications aren't a tool: they're a bell on every page, in `src/client` and `src/server`. Calls between tools only go in the direction shown, so there are no loops.
 
