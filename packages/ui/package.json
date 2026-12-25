@@ -235,6 +235,7 @@
     "./people/ZoneTime": "./src/people/ZoneTime.tsx",
     "./permalink": "./src/permalink.ts",
     "./PersonShortName": "./src/PersonShortName.tsx",
+    "./PhoneSheet": "./src/PhoneSheet.tsx",
     "./PhotoUploadOverlay": "./src/PhotoUploadOverlay.tsx",
     "./pierreFileIcon": "./src/pierreFileIcon.tsx",
     "./pierreFileIconToken": "./src/pierreFileIconToken.ts",

@@ -5,7 +5,13 @@ import { RowList } from "@graffiti/ui/RowList";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 
 import type { Issue } from "../../issues/parts/estate-issues";
-import { EQUIPMENT, formatEventDay, getEventBadge, listNext } from "./estate-equipment";
+import {
+  EQUIPMENT,
+  formatEventDay,
+  getEventBadge,
+  listNext,
+  listProblems,
+} from "./estate-equipment";
 import type { TimelineEvent } from "./estate-equipment";
 
 type EquipmentRowsProps = {
@@ -76,10 +82,3 @@ const EquipmentState = ({ next, problems }: EquipmentStateProps) => {
     )
   );
 };
-
-/** Its open issues, apart from regular servicing. */
-export const listProblems = (issues: ReadonlyArray<Issue>, equipmentId: string) =>
-  issues.filter(
-    ({ status, visit, equipmentIds }) =>
-      status !== "done" && visit === null && equipmentIds.includes(equipmentId),
-  );

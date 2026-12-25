@@ -437,6 +437,13 @@ export const listNext = (events: ReadonlyArray<TimelineEvent>, equipmentId: stri
   });
 };
 
+/** Its open issues, apart from regular servicing. */
+export const listProblems = (issues: ReadonlyArray<Issue>, equipmentId: string) =>
+  issues.filter(
+    ({ status, visit, equipmentIds }) =>
+      status !== "done" && visit === null && equipmentIds.includes(equipmentId),
+  );
+
 /** Its own history, with the visits recorded here on top. */
 export const listHistory = (
   equipment: Equipment,

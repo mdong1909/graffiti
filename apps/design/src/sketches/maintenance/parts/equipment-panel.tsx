@@ -19,8 +19,13 @@ import { formatShortDay } from "../../../estate/days";
 import { TODAY } from "../../files/parts/filed-contracts";
 import { IssueRows } from "../../issues/parts/issue-rows";
 import type { Issues } from "../../issues/parts/use-issues";
-import { listProblems } from "./equipment-rows";
-import { EQUIPMENT_FILES, listEvents, listHistory, listNext } from "./estate-equipment";
+import {
+  EQUIPMENT_FILES,
+  listEvents,
+  listHistory,
+  listNext,
+  listProblems,
+} from "./estate-equipment";
 import type { Equipment, TimelineEvent } from "./estate-equipment";
 import { EventRows } from "./event-rows";
 

@@ -8,6 +8,7 @@ import {
   GearSixIcon,
   HouseIcon,
   ListChecksIcon,
+  MapTrifoldIcon,
   SignatureIcon,
   WrenchIcon,
 } from "@phosphor-icons/react";
@@ -103,6 +104,15 @@ export const TOOLS: ReadonlyArray<Tool> = [
     icon: ClockIcon,
     color: "cyan",
     description: "When the agent’s employees clocked in and out.",
+    isTab: false,
+  },
+  {
+    slug: "map",
+    name: "Map",
+    href: "/tools/map",
+    icon: MapTrifoldIcon,
+    color: "green",
+    description: "The estate’s plan, with what is going on at each place.",
     isTab: false,
   },
   {
