@@ -53,12 +53,14 @@ export interface BaseTool {
   sidebar?: SidebarPosition | undefined;
   /** Not built yet: shown everywhere tools are, marked Soon, after the tools that work. */
   comingSoon?: ComingSoon | undefined;
-  /** Works, but isn't polished: shown in its usual place, marked Alpha, with its reasons. */
-  alpha?: AlphaStage | undefined;
+  /**
+   * Works, but isn't polished: shown in its usual place, marked Alpha, with its reasons, or `true` for only the word.
+   */
+  alpha?: AlphaStage | true | undefined;
 }
 
 /** A tool's stage, or null once it's ready. Coming soon wins if a tool sets both. */
-export function toolStage(tool: BaseTool): ToolStage | null {
+export function toolStage(tool: Pick<BaseTool, "comingSoon" | "alpha">): ToolStage | null {
   if (tool.comingSoon) {
     return "soon";
   }

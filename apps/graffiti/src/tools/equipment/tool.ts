@@ -10,4 +10,5 @@ export default defineTool({
   color: "green",
   description: "Everything the estate looks after, with its files.",
   permission: "equipment.view",
+  alpha: true,
 });

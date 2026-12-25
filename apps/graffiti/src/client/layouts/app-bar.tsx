@@ -1,5 +1,5 @@
 import { AppHeader } from "@graffiti/shell/AppHeader.tsx";
-import type { AppHeaderTool } from "@graffiti/shell/AppHeader.tsx";
+import { ToolStageBadge } from "@graffiti/shell/ToolStageBadge.tsx";
 import { GraffitiMark } from "@graffiti/ui/GraffitiMark";
 import { useNavigation } from "@void/react";
 
@@ -9,12 +9,13 @@ import { AccountMenu } from "../navigation/account-menu";
 import { AppSearch } from "../navigation/app-search";
 import { AppShortcuts } from "../navigation/app-shortcuts";
 import { AppPhoneMenu } from "../navigation/phone-menu";
+import type { HeaderTool } from "./header-tool";
 
 import classes from "./app-bar.module.css";
 
 type AppBarProps = {
   /** The tool or place the page is in, named after the mark. */
-  tool?: AppHeaderTool | null;
+  tool?: HeaderTool | null;
 };
 
 /** The bar across the top of every signed-in page: the mark, where the page is, search and the account menu. */
@@ -29,6 +30,7 @@ export const AppBar = ({ tool }: AppBarProps) => {
         app={APP}
         brand={<GraffitiMark swayOnHover />}
         tool={tool ?? undefined}
+        toolAside={tool && <ToolStageBadge tool={tool} />}
         center={
           <div className={classes.search}>
             <AppSearch />

@@ -7,9 +7,9 @@ import type { BaseTool } from "./tools.ts";
 /**
  * How far along a tool is, beside its name wherever it's listed and in the header: "Soon" for
  * one that isn't built, "Alpha" for one that works but isn't polished. A quiet note, the same
- * badge either way, so only the word differs; draws nothing for a ready tool. Alpha ends in an
- * info icon and opens the tool's reasons like any info icon (on hover, focus, or tap), without
- * following the link it usually sits in. `explains={false}` leaves that out where the badge is
+ * badge either way, so only the word differs; draws nothing for a ready tool. Alpha with
+ * reasons ends in an info icon and opens them like any info icon (on hover, focus, or tap),
+ * without following the link it usually sits in. `explains={false}` leaves that out where the badge is
  * inside a control that can't hold another, like an option in Search, or has no room for it.
  */
 export function ToolStageBadge({
@@ -17,7 +17,7 @@ export function ToolStageBadge({
   explains = true,
   className,
 }: {
-  tool: BaseTool;
+  tool: Pick<BaseTool, "name" | "comingSoon" | "alpha">;
   explains?: boolean | undefined;
   className?: string | undefined;
 }) {
@@ -29,19 +29,20 @@ export function ToolStageBadge({
       </Badge>
     );
   }
-  if (stage === "alpha" && tool.alpha) {
+  if (stage === "alpha") {
+    const reasons = typeof tool.alpha === "object" ? tool.alpha.reasons : undefined;
     return (
       <Badge
         size="xs"
         className={className}
         details={
-          explains
+          explains && reasons
             ? {
                 label: `Why ${tool.name()} is in alpha`,
                 title: `${tool.name()} is in alpha`,
                 content: (
                   <List size="sm" spacing={4} c="dimmed">
-                    {tool.alpha.reasons.map((reason) => {
+                    {reasons.map((reason) => {
                       const worded = reason();
                       return <List.Item key={worded}>{worded}</List.Item>;
                     })}

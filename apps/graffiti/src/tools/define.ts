@@ -29,6 +29,11 @@ export type Tool = {
   needs?: "map";
 
   /**
+   * Works, but isn't finished: marked Alpha beside its name in the navigation, the header and search.
+   */
+  alpha?: true;
+
+  /**
    * The keys that open its home, as `react-hotkeys-hook` reads them.
    */
   shortcut?: string;
