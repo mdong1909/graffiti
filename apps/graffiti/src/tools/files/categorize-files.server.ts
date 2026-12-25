@@ -4,6 +4,7 @@ import {
   FiledValueSetBy,
   FileVersionKind,
 } from "@graffiti/shared/records/enums.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, asc, desc, eq, gt, inArray, isNull, ne, notExists } from "drizzle-orm";
 
 import { db } from "../../../db/client";
@@ -15,16 +16,24 @@ import { readSample } from "./sample.server";
 
 type CategorizeFileOptions = {
   fileId: string;
-  /** Only these. Every one the estate has, when left out. */
+  /** Only these. Every one the estate has, when left out or when the AI never got through them all. */
   categoryIds?: ReadonlyArray<string>;
+  /** `categoryIds` are what is left of a run whose other answers are saved. */
+  isRest?: boolean;
   ask: AskClefFlash;
 };
 
 /** Has the AI say which categories a file is in, from the sample of its newest upload. What a person decided stays. */
-export const categorizeFile = async ({ fileId, categoryIds, ask }: CategorizeFileOptions) => {
+export const categorizeFile = async ({
+  fileId,
+  categoryIds,
+  isRest = false,
+  ask,
+}: CategorizeFileOptions) => {
   const [file] = await db
     .select({
       teamId: files.teamId,
+      checkedAt: files.categoriesCheckedAt,
     })
     .from(files)
     .where(and(eq(files.id, fileId), isNull(files.deletedAt)));
@@ -36,7 +45,10 @@ export const categorizeFile = async ({ fileId, categoryIds, ask }: CategorizeFil
     return;
   }
 
-  const asked = await findCategories(file.teamId, categoryIds);
+  const asked = await findCategories(
+    file.teamId,
+    file.checkedAt || isRest ? categoryIds : undefined,
+  );
 
   if (asked.length === 0) {
     return;
@@ -45,7 +57,17 @@ export const categorizeFile = async ({ fileId, categoryIds, ask }: CategorizeFil
   const scores = await ask({
     ...sample,
     questions: new Map(asked.map((category) => [category.id, buildQuestion(category)])),
+  }).catch((error: unknown) => {
+    // Nobody is told, and the file looks like one that fits nowhere.
+    logger.error({ err: error, fileId }, "The AI failed to categorize a file");
+
+    throw error;
   });
+
+  logger.info(
+    { fileId, scores: Object.fromEntries(asked.map(({ id, name }) => [name, scores.get(id)])) },
+    "The AI scored a file's categories",
+  );
 
   const reworded = await db.transaction(async (tx) => {
     // The same lock a person's change takes, so neither writes over what the other hasn't seen.
@@ -77,12 +99,22 @@ export const categorizeFile = async ({ fileId, categoryIds, ask }: CategorizeFil
       });
     }
 
-    return asked.filter((category) => !isCurrent(category)).map(({ id }) => id);
+    const left = asked.filter((category) => !isCurrent(category)).map(({ id }) => id);
+
+    // Not checked until the reworded ones are answered too, which can fail.
+    await tx
+      .update(files)
+      .set({
+        categoriesCheckedAt: left.length > 0 ? null : new Date(),
+      })
+      .where(eq(files.id, fileId));
+
+    return left;
   });
 
   // Asked again here, because the check that rewording starts skips a file this run put in another category.
   if (reworded.length > 0) {
-    await categorizeFile({ fileId, categoryIds: reworded, ask });
+    await categorizeFile({ fileId, categoryIds: reworded, isRest: true, ask });
   }
 };
 

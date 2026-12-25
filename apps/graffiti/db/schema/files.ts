@@ -92,6 +92,8 @@ export const files = pgTable(
     vendorSetBy: filedValueSetByEnum(),
     areaId: text().references(() => workAreas.id, { onUpdate: "cascade" }),
     areaSetBy: filedValueSetByEnum(),
+    // When the AI last answered which categories its newest upload is in. Null when it hasn't, or couldn't.
+    categoriesCheckedAt: timestamp({ precision: 3, mode: "date" }),
     // When the last person signed it here. Null for a file that wasn't.
     signedAt: timestamp({ precision: 3, mode: "date" }),
     startsOn: date({ mode: "string" }),

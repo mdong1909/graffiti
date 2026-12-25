@@ -38,6 +38,8 @@ export type EarlierRequest = {
 export type EstateFile = FiledContract & {
   /** The ones the AI isn't sure of. */
   unsureCategories: ReadonlyArray<string>;
+  /** The AI has read it, so having no category means that none fit. */
+  areCategoriesChecked: boolean;
   /** Which sample PDF is drawn for it. */
   sample: string;
   addedOn: string;
@@ -216,6 +218,7 @@ export const makeUpload = (id: string, name: string, sample = "scan"): EstateFil
   vendor: null,
   categories: [],
   unsureCategories: [],
+  areCategoriesChecked: true,
   signedOn: "",
   startsOn: "",
   endsOn: "",
@@ -230,6 +233,7 @@ export const makeUpload = (id: string, name: string, sample = "scan"): EstateFil
 const SIGNED_FILES = FILED_CONTRACTS.map((contract): EstateFile => ({
   ...contract,
   unsureCategories: [],
+  areCategoriesChecked: true,
   sample: contract.id,
   files: ["PDF"],
   addedOn: contract.signedOn,

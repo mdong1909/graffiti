@@ -57,7 +57,7 @@ const getFacts = (file: EstateFile) => [
             ))}
           </Group>
         ) : (
-          <NoValue>None</NoValue>
+          <NoValue>{file.areCategoriesChecked ? "None fit" : "None"}</NoValue>
         ),
     },
     { label: "Added", value: `${formatDay(file.addedOn)} by ${file.addedBy}` },

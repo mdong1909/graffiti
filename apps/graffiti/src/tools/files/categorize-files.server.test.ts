@@ -118,7 +118,7 @@ const readFile = async (userId: number, id: string) => {
     kind: "byId",
     type: "File",
     ids: [id],
-    select: ["id", "categories", "unsureCategories"],
+    select: ["id", "categories", "unsureCategories", "areCategoriesChecked"],
   });
 
   return result.ok ? result.data : null;
@@ -256,6 +256,9 @@ describe("categorizeFile", () => {
 
     expect(await findCategoriesOf(fileId)).toEqual(["Finance APPLIED AI"]);
     expect(asked).toEqual([12, 1]);
+    expect(await readFile(user.id, fileId)).toEqual([
+      expect.objectContaining({ areCategoriesChecked: true }),
+    ]);
   });
 
   it("asks nothing about a file whose sample is missing or isn't one, which is still added", async () => {
@@ -278,7 +281,92 @@ describe("categorizeFile", () => {
   });
 });
 
+describe("areCategoriesChecked", () => {
+  it("tells a file that fits nowhere from one the AI hasn't read", async () => {
+    const { user } = await seedUser();
+    const fileId = await upload(user.id);
+
+    expect(await readFile(user.id, fileId)).toEqual([
+      expect.objectContaining({ areCategoriesChecked: false }),
+    ]);
+
+    await categorizeFile({ fileId, ask: answerWith({}) });
+
+    expect(await readFile(user.id, fileId)).toEqual([
+      expect.objectContaining({ categories: [], areCategoriesChecked: true }),
+    ]);
+
+    await replaceWithoutSample(user.id, fileId);
+
+    expect(await readFile(user.id, fileId)).toEqual([
+      expect.objectContaining({ areCategoriesChecked: false }),
+    ]);
+  });
+
+  it("stays false when the AI fails", async () => {
+    const { user } = await seedUser();
+    const fileId = await upload(user.id);
+
+    await expect(
+      categorizeFile({
+        fileId,
+        ask: async () => {
+          throw new Error("Unavailable");
+        },
+      }),
+    ).rejects.toThrow("Unavailable");
+
+    expect(await readFile(user.id, fileId)).toEqual([
+      expect.objectContaining({ areCategoriesChecked: false }),
+    ]);
+  });
+});
+
+describe("a category reworded while the AI read", () => {
+  it("leaves the file unchecked when asking about it again fails", async () => {
+    const { user, team } = await seedUser();
+    const fileId = await upload(user.id);
+    let runs = 0;
+
+    const run = categorizeFile({
+      fileId,
+      ask: async (request) => {
+        runs += 1;
+
+        if (runs > 1) {
+          throw new Error("Unavailable");
+        }
+
+        await db
+          .update(categories)
+          .set({
+            description: "Only the yearly lift inspection",
+          })
+          .where(and(eq(categories.teamId, team.id), eq(categories.name, "Lifts")));
+
+        return await answerWith({})(request);
+      },
+    });
+
+    await expect(run).rejects.toThrow("Unavailable");
+    expect(await readFile(user.id, fileId)).toEqual([
+      expect.objectContaining({ areCategoriesChecked: false }),
+    ]);
+  });
+});
+
 describe("a new or reworded category", () => {
+  it("has a file the AI never read asked about every category", async () => {
+    const { user } = await seedUser();
+    const fileId = await upload(user.id);
+
+    turnOn({ Finance: 0.9 });
+
+    await save(user.id, "category.create", { name: "Parking", description: "Season parking" });
+
+    expect(await findCategoriesOf(fileId)).toEqual(["Finance APPLIED AI"]);
+  });
+
   it("is asked of the estate's uncategorized files, and of no other's", async () => {
     const { user } = await seedUser();
     const { user: stranger } = await seedUser();

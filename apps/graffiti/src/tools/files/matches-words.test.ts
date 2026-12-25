@@ -10,6 +10,7 @@ const LIFTS: FileRow = {
   vendor: "Up and Down Example",
   categories: ["Finance", "Lifts"],
   unsureCategories: [],
+  areCategoriesChecked: true,
   addedOn: "2025-01-06",
   addedBy: "Lorem Agent",
   signedOn: "2025-01-06",

@@ -95,6 +95,8 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
       categories: categoryNames.get(file.id)?.applied ?? [],
       /** The ones the AI isn't sure of, for whoever can say. */
       unsureCategories: (viewer.canManage && categoryNames.get(file.id)?.unsure) || [],
+      /** The AI has read it, so having no category means that none fit. */
+      areCategoriesChecked: file.categoriesCheckedAt !== null,
       addedOn: getDay(file.createdAt, timeZone),
       addedBy,
       signedOn: file.signedAt && getDay(file.signedAt, timeZone),

@@ -57,6 +57,13 @@
       "when": 1798182815021,
       "tag": "20261225071335_admin_on_top_of_role",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798186440706,
+      "tag": "20261225081400_categories_checked",
+      "breakpoints": true
     }
   ]
 }

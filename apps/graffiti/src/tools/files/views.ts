@@ -9,6 +9,7 @@ export const FileView = view<FileRecord>()({
   vendor: true,
   categories: true,
   unsureCategories: true,
+  areCategoriesChecked: true,
   addedOn: true,
   addedBy: true,
   signedOn: true,

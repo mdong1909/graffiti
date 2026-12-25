@@ -1,0 +1,1 @@
+ALTER TABLE "File" ADD COLUMN "categoriesCheckedAt" timestamp (3);

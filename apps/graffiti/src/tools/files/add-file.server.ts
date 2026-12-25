@@ -165,6 +165,13 @@ export const replaceUploadedFile = async (
     .delete(fileCategories)
     .where(and(eq(fileCategories.fileId, fileId), eq(fileCategories.setBy, FiledValueSetBy.AI)));
 
+  await tx
+    .update(files)
+    .set({
+      categoriesCheckedAt: null,
+    })
+    .where(eq(files.id, fileId));
+
   await recordEvent(tx, {
     kind: "files.replaced",
     teamId: file.teamId,
