@@ -1,10 +1,14 @@
 import { Badge } from "@graffiti/ui/Badge";
+import { CategoriesDialog } from "@graffiti/ui/files/CategoriesDialog";
+import { CategoryDialog } from "@graffiti/ui/files/CategoryDialog";
+import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
 import { FilePile, FilePiles } from "@graffiti/ui/files/FilePiles";
 import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
-import { ActionIcon, Stack, Text } from "@mantine/core";
+import { ActionIcon, Button, Group, Stack, Text } from "@mantine/core";
 import { DotsThreeVerticalIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
+import { ESTATE_CATEGORIES } from "../../sketches/files/parts/estate-categories";
 import { getPdfPath } from "../../sketches/files/parts/filed-contracts";
 import { PdfPage } from "../../sketches/files/parts/pdf-page";
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
@@ -36,6 +40,13 @@ export function Files() {
         purpose="Files that need the same thing. A pile lays its files out below it, and a pile of one opens its file. Lay them out in FilePiles."
       >
         <PilesDemo />
+      </Entry>
+      <Entry
+        name="FileCategoriesDialog"
+        from="@graffiti/ui/files/FileCategoriesDialog"
+        purpose="Picks what one file is about, and adds a category when none fits. CategoriesDialog lists them all to change, and both open CategoryDialog for one."
+      >
+        <CategoriesDemo />
       </Entry>
     </Stack>
   );
@@ -90,6 +101,47 @@ function PilesDemo() {
       />
       <FilePile title="Drafts" about="Gate repair" pictures={[null]} onClick={() => {}} />
     </FilePiles>
+  );
+}
+
+function CategoriesDemo() {
+  const [opened, setOpened] = useState<"file" | "list" | "one" | null>(null);
+  const onClose = () => setOpened(null);
+  const saveNothing = async () => {};
+
+  return (
+    <Group>
+      <Button variant="default" onClick={() => setOpened("file")}>
+        A file’s categories
+      </Button>
+      <Button variant="default" onClick={() => setOpened("list")}>
+        Every category
+      </Button>
+      <Button variant="default" onClick={() => setOpened("one")}>
+        One category
+      </Button>
+      {opened === "file" && (
+        <FileCategoriesDialog
+          fileName="Lift maintenance"
+          categories={ESTATE_CATEGORIES}
+          current={["Lifts"]}
+          onSave={saveNothing}
+          onCreate={saveNothing}
+          onClose={onClose}
+        />
+      )}
+      {opened === "list" && (
+        <CategoriesDialog
+          categories={ESTATE_CATEGORIES}
+          onCreate={saveNothing}
+          onUpdate={saveNothing}
+          onClose={onClose}
+        />
+      )}
+      {opened === "one" && (
+        <CategoryDialog category={ESTATE_CATEGORIES[0]} onSave={saveNothing} onClose={onClose} />
+      )}
+    </Group>
   );
 }
 

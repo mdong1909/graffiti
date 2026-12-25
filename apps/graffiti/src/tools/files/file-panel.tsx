@@ -31,6 +31,7 @@ type FilePanelProps = {
   actions?: ReactNode;
   /** Under its details: who signs it. */
   signing?: ReactNode;
+  onEditCategories: () => void;
   onEnd: () => void;
   /** Leave one out at the end of the list. */
   onPrevious?: () => void;
@@ -46,6 +47,7 @@ export const FilePanel = ({
   pdf,
   actions,
   signing,
+  onEditCategories,
   onEnd,
   onPrevious,
   onNext,
@@ -154,7 +156,7 @@ export const FilePanel = ({
           ) : (
             <div className={classes.details}>
               <Stack gap="xl">
-                <FileDetails file={file} onEnd={onEnd} />
+                <FileDetails file={file} onEditCategories={onEditCategories} onEnd={onEnd} />
                 {signing}
               </Stack>
             </div>

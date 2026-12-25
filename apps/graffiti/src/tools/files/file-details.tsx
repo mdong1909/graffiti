@@ -1,8 +1,9 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { Badge } from "@graffiti/ui/Badge";
 import { FactGrid } from "@graffiti/ui/FactGrid";
 import { NoValue } from "@graffiti/ui/tables/NoValue";
 import { Button, Group, Stack, Text } from "@mantine/core";
-import { DownloadSimpleIcon } from "@phosphor-icons/react";
+import { DownloadSimpleIcon, TagIcon } from "@phosphor-icons/react";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { formatDay } from "./format-day";
@@ -11,11 +12,12 @@ import type { FileRow } from "./views";
 
 type FileDetailsProps = {
   file: FileRow;
+  onEditCategories: () => void;
   onEnd: () => void;
 };
 
 /** What's known about one file, with its PDF to keep. */
-export const FileDetails = ({ file, onEnd }: FileDetailsProps) => {
+export const FileDetails = ({ file, onEditCategories, onEnd }: FileDetailsProps) => {
   const team = useCurrentTeam();
   const canManage = hasPermission(team.currentTeamRole, "files.manage");
 
@@ -33,6 +35,11 @@ export const FileDetails = ({ file, onEnd }: FileDetailsProps) => {
         >
           Download
         </Button>
+        {canManage && (
+          <Button variant="default" leftSection={<TagIcon size={16} />} onClick={onEditCategories}>
+            Edit categories
+          </Button>
+        )}
         {canManage && file.status === "ongoing" && (
           <Button variant="default" onClick={onEnd}>
             Mark ended
@@ -46,7 +53,19 @@ export const FileDetails = ({ file, onEnd }: FileDetailsProps) => {
 const getFacts = (file: FileRow) => [
   [
     { label: "Vendor", value: file.vendor ?? <NoValue>Not known</NoValue> },
-    { label: "Area", value: file.area ?? <NoValue>Not known</NoValue> },
+    {
+      label: "Categories",
+      value:
+        file.categories.length > 0 ? (
+          <Group gap={6}>
+            {file.categories.map((name) => (
+              <Badge key={name}>{name}</Badge>
+            ))}
+          </Group>
+        ) : (
+          <NoValue>None</NoValue>
+        ),
+    },
     { label: "Added", value: `${formatDay(file.addedOn)} by ${file.addedBy ?? "someone"}` },
     { label: "Signed", value: file.signedOn && formatDay(file.signedOn) },
     {

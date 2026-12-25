@@ -23,7 +23,7 @@ type DatabaseIdPrefix =
   | "member"
   | "member_invite"
   | "admin_tag"
-  | "work_area"
+  | "category"
   | "vendor"
   | "file"
   | "file_version"

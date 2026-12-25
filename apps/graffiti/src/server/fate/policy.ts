@@ -27,6 +27,7 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
 
   File: "files.view",
   FilesPage: "files.view",
+  Category: "files.view",
   FileSearch: "files.view",
 
   Tender: "tenders.view",
@@ -103,6 +104,9 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   // `updateFile` asks for `files.manage` as well when it is given dates.
   "file.update": "files.tag",
   "file.confirmDates": "files.manage",
+  "file.setCategories": "files.manage",
+  "category.create": "files.manage",
+  "category.update": "files.manage",
   "file.end": "files.manage",
   // `files.manage` as well for a file someone else uploaded.
   "file.trash": "files.upload",

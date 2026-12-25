@@ -7,13 +7,14 @@ import { useCurrentTeam } from "../../client/team/team-provider";
 import { ActionItems } from "../files/action-items";
 import { FileBrowser } from "../files/file-browser";
 import { groupByNeed } from "../files/file-needs";
-import type { FileRow } from "../files/views";
+import type { CategoryRow, FileRow } from "../files/views";
 
 import classes from "./home.module.css";
 
 type HomeProps = {
   /** With the ones in the trash that the viewer can put back. */
   files: ReadonlyArray<FileRow>;
+  categories: ReadonlyArray<CategoryRow>;
   /** A file or its request changed, so the page is out of date. */
   onChanged: () => Promise<void>;
   /** What happened across the estate. */
@@ -21,7 +22,7 @@ type HomeProps = {
 };
 
 /** The wordmark, the files that need something from the viewer, then what happened. */
-export const Home = ({ files, onChanged, children }: HomeProps) => {
+export const Home = ({ files, categories, onChanged, children }: HomeProps) => {
   const team = useCurrentTeam();
   const groups = groupByNeed(
     files.filter(({ deletedOn }) => deletedOn === null),
@@ -35,6 +36,7 @@ export const Home = ({ files, onChanged, children }: HomeProps) => {
     <div className={classes.home}>
       <FileBrowser
         files={files}
+        categories={categories}
         shown={groups.flatMap((group) => group.files)}
         onChanged={onChanged}
       >

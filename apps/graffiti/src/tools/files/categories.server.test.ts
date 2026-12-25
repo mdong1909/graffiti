@@ -1,0 +1,205 @@
+import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { and, eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+
+import { db } from "../../../db/client";
+import { categories, fileCategories, files } from "../../../db/schema/index";
+import { seedFile } from "../../../db/seed/files";
+import { seedTeamMember } from "../../../db/seed/teams";
+import { seedUser } from "../../../db/seed/users";
+import { assertFound } from "../../../db/seed/utils";
+import { createTestDb } from "../../../db/testing/test-db";
+import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
+
+let testDb: Awaited<ReturnType<typeof createTestDb>>;
+
+beforeAll(async () => {
+  testDb = await createTestDb();
+});
+
+afterAll(async () => {
+  await testDb.dispose();
+});
+
+const seedEstate = async () => {
+  const { user: owner, team } = await seedUser();
+  const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+  const { id: fileId } = await seedFile({ teamId: team.id });
+
+  const idOf = async (name: string) =>
+    assertFound(
+      await db.query.categories.findFirst({
+        where: and(eq(categories.teamId, team.id), eq(categories.name, name)),
+      }),
+      name,
+    ).id;
+
+  return { owner, agent, council, fileId, idOf };
+};
+
+const setOnFile = async (
+  userId: number,
+  id: string,
+  { add = [], remove = [] }: { add?: Array<string>; remove?: Array<string> },
+) =>
+  await callFateAs(userId, {
+    kind: "mutation",
+    name: "file.setCategories",
+    input: { id, add, remove },
+    select: ["id", "categories"],
+  });
+
+const save = async (userId: number, name: "create" | "update", input: object) =>
+  await callFateAs(userId, {
+    kind: "mutation",
+    name: `category.${name}`,
+    input,
+    select: ["id", "name", "description"],
+  });
+
+const findDecisions = async (fileId: string) =>
+  await db
+    .select({
+      categoryId: fileCategories.categoryId,
+      status: fileCategories.status,
+      setBy: fileCategories.setBy,
+    })
+    .from(fileCategories)
+    .where(eq(fileCategories.fileId, fileId));
+
+const RR = { name: "R&R", description: "The repairs and repainting project" };
+
+describe("a file's categories", () => {
+  it("can be several, set by an agent, and a council member sees them", async () => {
+    const { agent, council, fileId, idOf } = await seedEstate();
+
+    expect(
+      await setOnFile(agent.id, fileId, { add: [await idOf("Lifts"), await idOf("Finance")] }),
+    ).toMatchObject({
+      ok: true,
+      data: { categories: ["Finance", "Lifts"] },
+    });
+
+    expect(
+      await callFateAs(council.id, {
+        kind: "query",
+        name: "files",
+        select: ["files.categories", "categories.name"],
+      }),
+    ).toMatchObject({
+      data: {
+        files: {
+          items: [{ node: { categories: ["Finance", "Lifts"] } }],
+        },
+      },
+    });
+  });
+
+  it("remembers one a person took off, and leaves the AI's others as the AI's", async () => {
+    const { owner, fileId, idOf } = await seedEstate();
+    const [lifts, finance] = [await idOf("Lifts"), await idOf("Finance")];
+
+    await db.insert(fileCategories).values(
+      [lifts, finance].map((categoryId) => ({
+        fileId,
+        categoryId,
+        status: "APPLIED" as const,
+        setBy: "AI" as const,
+      })),
+    );
+
+    expect(await setOnFile(owner.id, fileId, { remove: [finance] })).toMatchObject({
+      data: { categories: ["Lifts"] },
+    });
+    expect(await findDecisions(fileId)).toEqual(
+      expect.arrayContaining([
+        { categoryId: lifts, status: "APPLIED", setBy: "AI" },
+        { categoryId: finance, status: "REMOVED", setBy: "PERSON" },
+      ]),
+    );
+  });
+
+  it("refuses a council member, another estate's file or category, and a file in the trash", async () => {
+    const { owner, council, fileId, idOf } = await seedEstate();
+    const other = await seedEstate();
+    const lifts = await idOf("Lifts");
+
+    expect(refusalCodeOf(await setOnFile(council.id, fileId, { add: [lifts] }))).toBe(
+      AppErrorCode.UNAUTHORIZED,
+    );
+    expect(refusalCodeOf(await setOnFile(owner.id, other.fileId, { add: [lifts] }))).toBe(
+      AppErrorCode.NOT_FOUND,
+    );
+    expect(
+      refusalCodeOf(
+        await setOnFile(owner.id, fileId, { add: [lifts, await other.idOf("Finance")] }),
+      ),
+    ).toBe(AppErrorCode.NOT_FOUND);
+
+    await db
+      .update(files)
+      .set({ signedAt: null, deletedAt: new Date(), deletedById: owner.id })
+      .where(eq(files.id, fileId));
+
+    expect(refusalCodeOf(await setOnFile(owner.id, fileId, { add: [lifts] }))).toBe(
+      AppErrorCode.NOT_FOUND,
+    );
+    expect([...(await findDecisions(fileId)), ...(await findDecisions(other.fileId))]).toEqual([]);
+  });
+});
+
+describe("the list of categories", () => {
+  it("takes a new one from an agent, and a file keeps one that is renamed", async () => {
+    const { agent, fileId } = await seedEstate();
+    const created = await save(agent.id, "create", RR);
+
+    expect(created).toMatchObject({ ok: true, data: RR });
+
+    const { id } = assertFound(
+      await db.query.categories.findFirst({
+        where: eq(categories.name, RR.name),
+      }),
+      RR.name,
+    );
+
+    await setOnFile(agent.id, fileId, { add: [id] });
+    await save(agent.id, "update", { id, ...RR, name: "Repairs and repainting" });
+
+    expect(await setOnFile(agent.id, fileId, {})).toMatchObject({
+      data: { categories: ["Repairs and repainting"] },
+    });
+  });
+
+  it("refuses a name that is taken, however it is typed, and an empty description", async () => {
+    const { owner, idOf } = await seedEstate();
+
+    expect(refusalCodeOf(await save(owner.id, "create", { ...RR, name: "lifts" }))).toBe(
+      AppErrorCode.ALREADY_EXISTS,
+    );
+    expect(
+      refusalCodeOf(
+        await save(owner.id, "update", { id: await idOf("Finance"), ...RR, name: "LIFTS" }),
+      ),
+    ).toBe(AppErrorCode.ALREADY_EXISTS);
+    expect(await save(owner.id, "create", { ...RR, description: " " })).toMatchObject({
+      ok: false,
+    });
+  });
+
+  it("refuses a council member, and another estate", async () => {
+    const { council, idOf } = await seedEstate();
+    const other = await seedEstate();
+    const id = await idOf("Lifts");
+
+    expect(refusalCodeOf(await save(council.id, "create", RR))).toBe(AppErrorCode.UNAUTHORIZED);
+    expect(refusalCodeOf(await save(council.id, "update", { id, ...RR }))).toBe(
+      AppErrorCode.UNAUTHORIZED,
+    );
+    expect(refusalCodeOf(await save(other.owner.id, "update", { id, ...RR }))).toBe(
+      AppErrorCode.NOT_FOUND,
+    );
+    expect(await idOf("Lifts")).toBe(id);
+  });
+});

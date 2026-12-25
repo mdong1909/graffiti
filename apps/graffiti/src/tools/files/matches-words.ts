@@ -12,7 +12,7 @@ export const matchesWords = (file: FileRow, words: string) => {
     file.name,
     file.description,
     file.vendor,
-    file.area,
+    ...file.categories,
     ...getStatusWords(file),
     file.addedBy,
     file.datesConfirmedBy,

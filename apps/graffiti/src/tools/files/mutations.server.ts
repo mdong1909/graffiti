@@ -3,9 +3,22 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { FateContext } from "../../server/fate/context";
 import { readRecord, viewerMutation } from "../../server/fate/define";
 import type { FateSelection } from "../../server/fate/define";
+import { createCategory, setFileCategories, updateCategory } from "./categories.server";
 import { confirmFileDates, endFile, updateFile } from "./change-file.server";
-import { fileDataView, findFileRecords } from "./fate.server";
-import { ZConfirmFileDatesSchema, ZFileIdSchema, ZUpdateFileSchema } from "./schema";
+import {
+  categoryDataView,
+  fileDataView,
+  findCategoryRecords,
+  findFileRecords,
+} from "./fate.server";
+import {
+  ZConfirmFileDatesSchema,
+  ZCreateCategoryInputSchema,
+  ZFileIdSchema,
+  ZSetFileCategoriesInputSchema,
+  ZUpdateCategoryInputSchema,
+  ZUpdateFileSchema,
+} from "./schema";
 import { restoreFile, trashFile } from "./trash.server";
 
 export const filesMutations = {
@@ -26,6 +39,36 @@ export const filesMutations = {
       await confirmFileDates(viewer.id, input);
 
       return await readFileRecord(ctx, input.id, selection);
+    },
+  }),
+
+  "file.setCategories": viewerMutation({
+    type: "File",
+    input: ZSetFileCategoriesInputSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      await setFileCategories(viewer.id, input);
+
+      return await readFileRecord(ctx, input.id, selection);
+    },
+  }),
+
+  "category.create": viewerMutation({
+    type: "Category",
+    input: ZCreateCategoryInputSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      const id = await createCategory(viewer.id, input);
+
+      return await readCategoryRecord(ctx, id, selection);
+    },
+  }),
+
+  "category.update": viewerMutation({
+    type: "Category",
+    input: ZUpdateCategoryInputSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      await updateCategory(viewer.id, input);
+
+      return await readCategoryRecord(ctx, input.id, selection);
     },
   }),
 
@@ -58,6 +101,18 @@ export const filesMutations = {
       return await readFileRecord(ctx, input.id, selection);
     },
   }),
+};
+
+const readCategoryRecord = async (ctx: FateContext, id: string, selection: FateSelection) => {
+  const [record] = await findCategoryRecords(ctx, [id]);
+
+  if (!record) {
+    throw new AppError(AppErrorCode.NOT_FOUND, {
+      message: "Category not found",
+    });
+  }
+
+  return await readRecord(ctx, categoryDataView, record, selection);
 };
 
 const readFileRecord = async (ctx: FateContext, id: string, selection: FateSelection) => {

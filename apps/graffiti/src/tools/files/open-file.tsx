@@ -1,4 +1,5 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
 import { useState } from "react";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
@@ -14,10 +15,12 @@ import { RequestSignaturesButton } from "../esignature/documents/request-signatu
 import { EndContractDialog } from "./end-contract-dialog";
 import { FilePanel } from "./file-panel";
 import { canRequestSignatures, isBeingSigned } from "./file-status";
-import type { FileRow } from "./views";
+import { useCategoryActions } from "./use-category-actions";
+import type { CategoryRow, FileRow } from "./views";
 
 type OpenFileProps = {
   file: FileRow;
+  categories: ReadonlyArray<CategoryRow>;
   /** One of the page's own dialogs is over it. */
   isBehindDialog: boolean;
   /** It or its request changed, so what the page says of it is out of date. */
@@ -31,6 +34,7 @@ type OpenFileProps = {
 /** The panel with the file that's open, and the dialog it opens. */
 export const OpenFile = ({
   file,
+  categories,
   isBehindDialog,
   onChanged,
   onPrevious,
@@ -44,9 +48,10 @@ export const OpenFile = ({
   // Sent without emails, so the signing links under Details are what comes next.
   const hasLinksToCopy = searchParams.get("action") === "copy-links";
 
-  const [isEnding, setIsEnding] = useState(false);
+  const categoryActions = useCategoryActions(onChanged);
+  const [dialog, setDialog] = useState<"end" | "categories" | null>(null);
   // Not behind a dialog, where the arrow keys would change which file it is about.
-  const canStep = !isEnding && !isBehindDialog;
+  const canStep = dialog === null && !isBehindDialog;
 
   return (
     <>
@@ -78,15 +83,26 @@ export const OpenFile = ({
               </>
             )
           }
-          onEnd={() => setIsEnding(true)}
+          onEditCategories={() => setDialog("categories")}
+          onEnd={() => setDialog("end")}
           onPrevious={canStep ? onPrevious : undefined}
           onNext={canStep ? onNext : undefined}
           onClose={onClose}
         />
       </FileSigningProvider>
 
-      {isEnding && (
-        <EndContractDialog file={file} onChanged={onChanged} onClose={() => setIsEnding(false)} />
+      {dialog === "end" && (
+        <EndContractDialog file={file} onChanged={onChanged} onClose={() => setDialog(null)} />
+      )}
+      {dialog === "categories" && (
+        <FileCategoriesDialog
+          fileName={file.name}
+          categories={categories}
+          current={file.categories}
+          onSave={async (changes) => await categoryActions.setOnFile(file.id, changes)}
+          onCreate={categoryActions.create}
+          onClose={() => setDialog(null)}
+        />
       )}
     </>
   );

@@ -1,15 +1,8 @@
-import { useListView, useRefetch, useView, useViews } from "react-fate";
-import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 
 import { AppFatePage } from "../../../src/client/fate/app-fate-page";
 import { FilesList } from "../../../src/tools/files/files-list";
-import {
-  FileListView,
-  FileView,
-  filesRequest,
-  FilesPageView,
-} from "../../../src/tools/files/views";
+import { useFilesPage } from "../../../src/tools/files/use-files-page";
 import type { Props } from "./index.server";
 
 export default function FilesPage(page: Props) {
@@ -21,18 +14,12 @@ export default function FilesPage(page: Props) {
 }
 
 const FilesContent = ({ mode }: { mode: FatePageMode }) => {
-  const { files } = usePageRequest(filesRequest(), { mode });
-  const refetch = useRefetch(filesRequest());
-  const page = useView(FilesPageView, files);
-  const [items = []] = useListView(FileListView, page?.files);
-  const rows = useViews(
-    FileView,
-    items.map(({ node }) => node),
-  );
+  const { files, categories, refetch } = useFilesPage(mode);
 
   return (
     <FilesList
-      files={rows}
+      files={files}
+      categories={categories}
       onChanged={async () => {
         await refetch();
       }}

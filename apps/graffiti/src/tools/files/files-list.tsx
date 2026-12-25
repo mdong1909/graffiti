@@ -2,7 +2,7 @@ import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { FileTiles } from "@graffiti/ui/files/FileTile";
 import { Button, Group, Stack, Title } from "@mantine/core";
-import { FolderIcon, MagnifyingGlassIcon, TrashIcon } from "@phosphor-icons/react";
+import { FolderIcon, MagnifyingGlassIcon, TagIcon, TrashIcon } from "@phosphor-icons/react";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { useSearchParams } from "../../client/url/use-search-params";
@@ -10,18 +10,20 @@ import { FileBrowser } from "./file-browser";
 import { FileUploadButton } from "./file-upload";
 import { matchesWords } from "./matches-words";
 import { SEARCH_PARAM } from "./paths";
-import type { FileRow } from "./views";
+import type { CategoryRow, FileRow } from "./views";
 
 type FilesListProps = {
   /** With the ones in the trash that the viewer can put back. */
   files: ReadonlyArray<FileRow>;
+  categories: ReadonlyArray<CategoryRow>;
   /** A file or its request changed, so the list is out of date. */
   onChanged: () => Promise<void>;
 };
 
 /** Every file as a tile. With words in the address, only the files that match them. */
-export const FilesList = ({ files, onChanged }: FilesListProps) => {
+export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
   const team = useCurrentTeam();
+  const canManage = hasPermission(team.currentTeamRole, "files.manage");
   const canUpload = hasPermission(team.currentTeamRole, "files.upload");
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -33,8 +35,8 @@ export const FilesList = ({ files, onChanged }: FilesListProps) => {
   const shown = isSearch ? kept.filter((file) => matchesWords(file, words)) : kept;
 
   return (
-    <FileBrowser files={files} shown={shown} onChanged={onChanged}>
-      {({ renderTile, openTrash }) => (
+    <FileBrowser files={files} categories={categories} shown={shown} onChanged={onChanged}>
+      {({ renderTile, openTrash, openCategories }) => (
         <Stack gap="lg">
           <Group justify="space-between">
             <Title order={1}>
@@ -62,6 +64,17 @@ export const FilesList = ({ files, onChanged }: FilesListProps) => {
                     onClick={openTrash}
                   >
                     Trash
+                  </Button>
+                )}
+                {canManage && (
+                  <Button
+                    variant="subtle"
+                    color="gray"
+                    size="compact-sm"
+                    leftSection={<TagIcon size={14} />}
+                    onClick={openCategories}
+                  >
+                    Categories
                   </Button>
                 )}
                 {canUpload && <FileUploadButton />}

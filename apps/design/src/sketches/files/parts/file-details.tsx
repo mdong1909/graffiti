@@ -1,7 +1,8 @@
+import { Badge } from "@graffiti/ui/Badge";
 import { FactGrid } from "@graffiti/ui/FactGrid";
 import { NoValue } from "@graffiti/ui/tables/NoValue";
 import { Button, Group, Stack, Text } from "@mantine/core";
-import { DownloadSimpleIcon } from "@phosphor-icons/react";
+import { DownloadSimpleIcon, TagIcon } from "@phosphor-icons/react";
 
 import { getFileStatus } from "./estate-files";
 import type { EstateFile } from "./estate-files";
@@ -9,17 +10,21 @@ import { formatDay } from "./filed-contracts";
 
 type FileDetailsProps = {
   file: EstateFile;
+  onEditCategories: () => void;
   onEnd: () => void;
 };
 
 /** What's known about one file, with its PDF to keep. */
-export const FileDetails = ({ file, onEnd }: FileDetailsProps) => (
+export const FileDetails = ({ file, onEditCategories, onEnd }: FileDetailsProps) => (
   <Stack gap="lg">
     {file.description !== "" && <Text size="sm">{file.description}</Text>}
     <FactGrid groups={getFacts(file)} />
     <Group grow gap="sm">
       <Button variant="default" leftSection={<DownloadSimpleIcon size={16} />}>
         Download
+      </Button>
+      <Button variant="default" leftSection={<TagIcon size={16} />} onClick={onEditCategories}>
+        Edit categories
       </Button>
       {getFileStatus(file)?.label === "Ongoing" && (
         <Button variant="default" onClick={onEnd}>
@@ -33,7 +38,19 @@ export const FileDetails = ({ file, onEnd }: FileDetailsProps) => (
 const getFacts = (file: EstateFile) => [
   [
     { label: "Vendor", value: file.vendor ?? <NoValue>Not known</NoValue> },
-    { label: "Area", value: file.area || <NoValue>Not known</NoValue> },
+    {
+      label: "Categories",
+      value:
+        file.categories.length > 0 ? (
+          <Group gap={6}>
+            {file.categories.map((name) => (
+              <Badge key={name}>{name}</Badge>
+            ))}
+          </Group>
+        ) : (
+          <NoValue>None</NoValue>
+        ),
+    },
     { label: "Added", value: `${formatDay(file.addedOn)} by ${file.addedBy}` },
     { label: "Signed", value: file.signedOn !== "" && formatDay(file.signedOn) },
     { label: "Ended by", value: file.endedBy },

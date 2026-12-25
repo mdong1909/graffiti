@@ -67,7 +67,7 @@ const change = async (userId: number, name: string, input: object) =>
     kind: "mutation",
     name: `file.${name}`,
     input,
-    select: ["id", "vendor", "area", "status", "datesConfirmedBy", "endedBy"],
+    select: ["id", "vendor", "categories", "status", "datesConfirmedBy", "endedBy"],
   });
 
 const findStored = async (id: string) =>
@@ -252,17 +252,15 @@ describe("changing a file", () => {
     const result = await change(council.id, "update", {
       id,
       vendor: "Up and Down Example",
-      area: "Lifts",
     });
 
     expect(result).toMatchObject({
       ok: true,
-      data: { vendor: "Up and Down Example", area: "Lifts" },
+      data: { vendor: "Up and Down Example" },
     });
     expect(await findStored(id)).toMatchObject({
       name: "Lift contract",
       vendorSetBy: "PERSON",
-      areaSetBy: "PERSON",
       descriptionSetBy: null,
       datesSetBy: null,
     });
@@ -316,7 +314,7 @@ describe("changing a file", () => {
     });
   });
 
-  it("refuses dates in the wrong order, an unknown area, and another estate's contract", async () => {
+  it("refuses dates in the wrong order and another estate's contract", async () => {
     const { owner, teamId } = await seedEstate();
     const other = await seedEstate();
     const { id } = await seedFile({ teamId });
@@ -325,13 +323,12 @@ describe("changing a file", () => {
 
     const results = [
       await change(owner.id, "confirmDates", { id, dates: backwards }),
-      await change(owner.id, "update", { id, area: "Space travel" }),
       await change(other.owner.id, "update", { id, vendor: "Taken over" }),
       await change(other.owner.id, "confirmDates", { id, dates: DATES }),
       await change(other.owner.id, "end", { id }),
     ];
 
-    expect(results.map(({ ok }) => ok)).toEqual(Array(5).fill(false));
+    expect(results.map(({ ok }) => ok)).toEqual(Array(4).fill(false));
     expect(await findStored(id)).toEqual(before);
   });
 });

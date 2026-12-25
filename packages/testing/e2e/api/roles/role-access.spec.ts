@@ -60,6 +60,7 @@ const documentMutations = ({ team, pending, draft }: Estate) => {
       input: { ...target, envelopeId: pending.id, recipients: [pending.recipients[0].id] },
     },
     { name: "envelope.delete", input: { teamId: team.id, id: `${team.id}:${draft.id}` } },
+    { name: "category.create", input: { name: "Planted", description: "Planted" } },
     { name: "envelope.bulkCancel", input: { teamId: team.id, envelopeIds: [pending.id] } },
   ];
 };
@@ -290,7 +291,7 @@ test("[ROLES]: an open session does nothing once the membership has ended, whate
     await expectMutationsRefused(api, [...documentMutations(estate), ...estateMutations(estate)]);
 
     for (const read of [
-      { name: "files", args: {}, select: ["areas"] },
+      { name: "files", args: {}, select: ["categories.name"] },
       { name: "envelope", args: { id: draft.id }, select: ["title"] },
       { name: "teamMembers", args: { teamId: team.id }, select: ["count"] },
       ...ADMIN_READS,

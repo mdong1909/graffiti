@@ -12,7 +12,7 @@ import {
   feedRequest,
   FeedView,
 } from "../../src/tools/feed/views";
-import { FileListView, FileView, filesRequest, FilesPageView } from "../../src/tools/files/views";
+import { useFilesPage } from "../../src/tools/files/use-files-page";
 import type { Props } from "./index.server";
 
 export default function HomePage({ timeZone, renderedAt, ...page }: Props) {
@@ -26,19 +26,13 @@ export default function HomePage({ timeZone, renderedAt, ...page }: Props) {
 }
 
 const HomeContent = ({ mode }: { mode: FatePageMode }) => {
-  const { files } = usePageRequest(filesRequest(), { mode });
-  const refetchFiles = useRefetch(filesRequest());
+  const { files, categories, refetch: refetchFiles } = useFilesPage(mode);
   const refetchFeed = useRefetch(feedRequest());
-  const page = useView(FilesPageView, files);
-  const [items = []] = useListView(FileListView, page?.files);
-  const rows = useViews(
-    FileView,
-    items.map(({ node }) => node),
-  );
 
   return (
     <Home
-      files={rows}
+      files={files}
+      categories={categories}
       onChanged={async () => {
         // What was done to a file is news too.
         await Promise.all([refetchFiles(), refetchFeed()]);

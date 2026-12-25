@@ -1,4 +1,5 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { CategoriesDialog } from "@graffiti/ui/files/CategoriesDialog";
 import { FileTile } from "@graffiti/ui/files/FileTile";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -21,13 +22,15 @@ import { OpenFile } from "./open-file";
 import { OPEN_FILE_PARAM } from "./paths";
 import { PickedFiles } from "./picked-files";
 import { TrashDialog } from "./trash-dialog";
-import type { FileRow } from "./views";
+import { useCategoryActions } from "./use-category-actions";
+import type { CategoryRow, FileRow } from "./views";
 
 import classes from "./file-browser.module.css";
 
 type FileBrowserProps = {
   /** With the ones in the trash that the viewer can put back. */
   files: ReadonlyArray<FileRow>;
+  categories: ReadonlyArray<CategoryRow>;
   /** The ones the page shows, in its order, for going from one to the next and picking several. */
   shown: ReadonlyArray<FileRow>;
   /** A file was uploaded, or one or its request changed, so the page is out of date. */
@@ -40,13 +43,22 @@ type Browser = {
   renderTile: (file: FileRow, need?: FileNeed) => ReactNode;
   openFile: (id: string) => void;
   openTrash: () => void;
+  openCategories: () => void;
 };
 
 /** A page that shows files: their tiles, what can be done to one or several, and the panel with the one that's open. */
-export const FileBrowser = ({ files: all, shown, onChanged, children }: FileBrowserProps) => {
+export const FileBrowser = ({
+  files: all,
+  categories,
+  shown,
+  onChanged,
+  children,
+}: FileBrowserProps) => {
   const fate = useFateClient();
   const team = useCurrentTeam();
   const canSend = hasPermission(team.currentTeamRole, "esignature.send");
+
+  const categoryActions = useCategoryActions(onChanged);
 
   useFilesUploaded(() => void onChanged());
 
@@ -109,10 +121,15 @@ export const FileBrowser = ({ files: all, shown, onChanged, children }: FileBrow
     setDialog({ kind: "trash", ids: [] });
   };
 
+  const openCategories = () => {
+    setOpenId(null);
+    setDialog({ kind: "categories", ids: [] });
+  };
+
   return (
     <EnvelopeScreenRefreshProvider refresh={refresh}>
       <div className={classes.page}>
-        {children({ renderTile, openFile: setOpenId, openTrash })}
+        {children({ renderTile, openFile: setOpenId, openTrash, openCategories })}
 
         {picked.length > 0 && (
           <PickedFiles
@@ -128,6 +145,7 @@ export const FileBrowser = ({ files: all, shown, onChanged, children }: FileBrow
       {open && (
         <OpenFile
           file={open}
+          categories={categories}
           isBehindDialog={dialog !== null}
           onChanged={onChanged}
           onPrevious={previous && (() => setOpenId(previous.id))}
@@ -163,13 +181,21 @@ export const FileBrowser = ({ files: all, shown, onChanged, children }: FileBrow
           onSuccess={() => setPickedIds([])}
         />
       )}
+      {dialog?.kind === "categories" && (
+        <CategoriesDialog
+          categories={categories}
+          onCreate={categoryActions.create}
+          onUpdate={categoryActions.update}
+          onClose={onCloseDialog}
+        />
+      )}
       {dialog?.kind === "trash" && <TrashDialog files={trashed} onClose={onCloseDialog} />}
     </EnvelopeScreenRefreshProvider>
   );
 };
 
 type Dialog = {
-  kind: "delete" | "duplicate" | "cancel" | "cancel-picked" | "trash";
+  kind: "delete" | "duplicate" | "cancel" | "cancel-picked" | "categories" | "trash";
   /** The files it's about. */
   ids: ReadonlyArray<string>;
 };

@@ -5,7 +5,7 @@ export type FiledContract = {
   name: string;
   description: string;
   vendor: string | null;
-  area: string;
+  categories: ReadonlyArray<string>;
   signedOn: string;
   /** Days as `YYYY-MM-DD`, or empty when the contract doesn't say. */
   startsOn: string;
@@ -47,7 +47,7 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     name: "Housekeeping contract 2027",
     description: "Daily cleaning of lobbies, corridors and the bin centre, with six cleaners.",
     vendor: "Spotless Example Cleaning",
-    area: "Cleaning",
+    categories: ["Cleaning"],
     signedOn: "2026-12-23",
     startsOn: "2027-01-01",
     endsOn: "2027-12-31",
@@ -59,7 +59,7 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     name: "Scan_0042.pdf",
     description: "Servicing of the pool pumps and the gym equipment every two months.",
     vendor: "Splash Sample Services",
-    area: "Other",
+    categories: [],
     signedOn: "2026-12-21",
     startsOn: "2026-12-15",
     endsOn: "2027-12-14",
@@ -71,7 +71,7 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     name: "Pest control contract",
     description: "Monthly treatment for mosquitoes, termites and rodents.",
     vendor: "Bugs Begone Example",
-    area: "Pest control",
+    categories: ["Pest control"],
     signedOn: "2026-12-21",
     startsOn: "2027-01-01",
     endsOn: "",
@@ -83,7 +83,7 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     name: "Roof waterproofing, Block C",
     description: "Repair of the leaking roof over the top floor of Block C, with a warranty.",
     vendor: null,
-    area: "Building repairs",
+    categories: ["Building repairs"],
     signedOn: "2026-12-10",
     startsOn: "2026-12-14",
     endsOn: "2027-02-26",
@@ -95,7 +95,7 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     name: "Lift maintenance contract",
     description: "Monthly servicing of all eight lifts, with a two-hour call-out.",
     vendor: "Up and Down Lifts Example",
-    area: "Lifts",
+    categories: ["Lifts"],
     signedOn: "2025-01-06",
     startsOn: "2025-01-10",
     endsOn: "2027-01-09",
@@ -107,7 +107,7 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     name: "Guardhouse services 2026",
     description: "Two guards by day and two by night, with patrols every three hours.",
     vendor: "Watchful Placeholder Security",
-    area: "Security",
+    categories: ["Security"],
     signedOn: "2026-03-20",
     startsOn: "2026-04-01",
     endsOn: "2027-03-31",
@@ -119,7 +119,7 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     name: "Fire alarm testing",
     description: "Yearly test of the alarms, hose reels and dry risers, with the certificate.",
     vendor: "Extinguish Example Engineering",
-    area: "Fire safety",
+    categories: ["Fire safety"],
     signedOn: "2026-05-28",
     startsOn: "2026-06-01",
     endsOn: "2027-05-31",
@@ -131,7 +131,7 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     name: "Managing agent appointment",
     description: "Appointment of the managing agent, until either side gives notice.",
     vendor: "Example Estate Management",
-    area: "Managing agent",
+    categories: ["Managing agent"],
     signedOn: "2025-08-30",
     startsOn: "2025-09-01",
     endsOn: "",
@@ -143,7 +143,7 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     name: "Landscaping contract 2025",
     description: "Weekly grass cutting, pruning and replanting along the main drive.",
     vendor: "Leafy Lorem Gardens",
-    area: "Landscaping",
+    categories: ["Landscaping"],
     signedOn: "2025-10-22",
     startsOn: "2025-11-01",
     endsOn: "2026-10-31",
@@ -155,7 +155,7 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     name: "Housekeeping contract 2026",
     description: "Daily cleaning of lobbies and corridors. Ended early after complaints.",
     vendor: "Dusty Sample Cleaners",
-    area: "Cleaning",
+    categories: ["Cleaning"],
     signedOn: "2025-12-18",
     startsOn: "2026-01-01",
     endsOn: "2026-12-31",

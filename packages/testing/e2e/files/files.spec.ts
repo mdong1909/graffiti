@@ -89,6 +89,62 @@ test("[FILES]: an agent marks a contract ended", async ({ page }) => {
   await expect(tileOf(page, "Lift contract")).toContainText("Ended");
 });
 
+test("[FILES]: an agent adds a category from a file, and a council member finds the file by it", async ({
+  page,
+  browser,
+}) => {
+  const { team } = await seedUser();
+  const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+
+  await seedFile({ teamId: team.id, name: "Tender report" });
+  await openFiles(page, agent.email);
+  await tileOf(page, "Tender report").click();
+
+  const panel = page.getByRole("dialog", { name: "Tender report" });
+
+  await panel.locator("label").filter({ hasText: "Details" }).click();
+  await panel.getByRole("button", { name: "Edit categories" }).click();
+
+  const editor = page.getByRole("dialog", { name: "Edit categories" });
+
+  await editor.getByRole("checkbox", { name: "Finance" }).check();
+  await editor.getByRole("button", { name: "New category" }).click();
+
+  const creator = page.getByRole("dialog", { name: "New category" });
+
+  await creator.getByLabel("Name").fill("Repainting");
+  await creator.getByLabel("What belongs in it").fill("The project to repaint the estate");
+  await creator.getByRole("button", { name: "Create" }).click();
+  await expect(creator).toHaveCount(0);
+  await expect(editor.getByRole("checkbox", { name: "Repainting" })).toBeChecked();
+  await editor.getByRole("button", { name: "Save" }).click();
+  await expect(editor).toHaveCount(0);
+  await expect(panel.getByRole("definition").filter({ hasText: "Finance" })).toContainText(
+    "Repainting",
+  );
+
+  const councilContext = await browser.newContext();
+  const councilPage = await councilContext.newPage();
+
+  await apiSignin({
+    page: councilPage,
+    email: council.email,
+    redirectPath: "/files?q=repainting",
+  });
+  await waitForHydration(councilPage, "main h1");
+  await expect(councilPage.getByRole("button", { name: "Categories" })).toHaveCount(0);
+  await tileOf(councilPage, "Tender report").click();
+
+  const councilPanel = councilPage.getByRole("dialog", { name: "Tender report" });
+
+  await councilPanel.locator("label").filter({ hasText: "Details" }).click();
+  await expect(councilPanel.getByText("Repainting")).toBeVisible();
+  await expect(councilPanel.getByRole("button", { name: "Edit categories" })).toHaveCount(0);
+
+  await councilContext.close();
+});
+
 test("[FILES]: a council member can't mark a contract ended", async ({ page }) => {
   const { team } = await seedUser();
   const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });

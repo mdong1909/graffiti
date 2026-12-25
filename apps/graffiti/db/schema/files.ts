@@ -6,21 +6,44 @@ import {
   index,
   integer,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 import { users } from "./auth-tables";
-import { filedValueSetByEnum, fileVersionKindEnum, suggestionStatusEnum } from "./enums";
+import {
+  fileCategoryStatusEnum,
+  filedValueSetByEnum,
+  fileVersionKindEnum,
+  suggestionStatusEnum,
+} from "./enums";
 import { teams } from "./teams";
 
-export const workAreas = pgTable(
-  "WorkArea",
+/** What a file can be about, "Finance" or "Lifts". The estate's admins and agents keep the list. */
+export const categories = pgTable(
+  "Category",
   {
     id: text()
       .primaryKey()
-      .$defaultFn(() => generateDatabaseId("work_area")),
+      .$defaultFn(() => generateDatabaseId("category")),
+    teamId: integer()
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    name: text().notNull(),
+    // Which files belong in it, in a sentence or two.
+    description: text().notNull(),
+    createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("Category_teamId_name_key").on(t.teamId, sql`lower(${t.name})`)],
+);
+
+/** What categories were before. Nothing reads it: it stays until its table, and the area columns of `files`, are dropped. */
+export const workAreas = pgTable(
+  "WorkArea",
+  {
+    id: text().primaryKey(),
     teamId: integer()
       .notNull()
       .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
@@ -110,6 +133,26 @@ export const files = pgTable(
     check("File_ended_check", sql`(${t.endedAt} IS NULL) = (${t.endedById} IS NULL)`),
     check("File_deleted_check", sql`(${t.deletedAt} IS NULL) = (${t.deletedById} IS NULL)`),
     check("File_signedStays_check", sql`${t.deletedAt} IS NULL OR ${t.signedAt} IS NULL`),
+  ],
+);
+
+/** What was decided about one category for one file. No row means nobody has said. */
+export const fileCategories = pgTable(
+  "FileCategory",
+  {
+    fileId: text()
+      .notNull()
+      .references(() => files.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    categoryId: text()
+      .notNull()
+      .references(() => categories.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    // One a person took off keeps its row, so nothing puts it back.
+    status: fileCategoryStatusEnum().notNull(),
+    setBy: filedValueSetByEnum().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.fileId, t.categoryId] }),
+    index("FileCategory_categoryId_idx").on(t.categoryId),
   ],
 );
 

@@ -13,7 +13,7 @@ import {
   Text,
   Title,
 } from "@mantine/core";
-import { FolderIcon, MagnifyingGlassIcon, UploadSimpleIcon } from "@phosphor-icons/react";
+import { FolderIcon, MagnifyingGlassIcon, TagIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { EstateFeed } from "../../feed/parts/estate-feed";
@@ -39,6 +39,7 @@ type FilesViewProps = {
   onOpen: (id: string) => void;
   onAction: (action: FileAction, files: ReadonlyArray<EstateFile>) => void;
   onUpload: (files: ReadonlyArray<File>) => void;
+  onOpenCategories: () => void;
   onOpenTrash: () => void;
   onClearSearch: () => void;
 };
@@ -52,6 +53,7 @@ export const FilesView = ({
   onOpen,
   onAction,
   onUpload,
+  onOpenCategories,
   onOpenTrash,
   onClearSearch,
 }: FilesViewProps) => {
@@ -90,6 +92,15 @@ export const FilesView = ({
   ) : (
     <Group gap="xs">
       {hasTrash && <TrashButton isCompact onClick={onOpenTrash} />}
+      <Button
+        variant="subtle"
+        color="gray"
+        size="compact-sm"
+        leftSection={<TagIcon size={14} />}
+        onClick={onOpenCategories}
+      >
+        Categories
+      </Button>
       <FileButton multiple accept="application/pdf" onChange={onUpload}>
         {(props) => (
           <>

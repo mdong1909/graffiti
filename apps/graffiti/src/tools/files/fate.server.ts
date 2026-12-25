@@ -4,7 +4,9 @@ import type { Entity } from "@nkzw/fate/server";
 
 import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
-import { findAreaNames, findFiles } from "./find-files.server";
+import { findCategories } from "./categories.server";
+import type { CategoryDetails } from "./categories.server";
+import { findFiles } from "./find-files.server";
 import type { FileDetailsRecord } from "./find-files.server";
 
 /** Days are `YYYY-MM-DD`, in the estate's time zone. */
@@ -13,7 +15,7 @@ export const fileDataView = dataView<FileDetailsRecord>("File")({
   name: true,
   description: true,
   vendor: true,
-  area: true,
+  categories: true,
   addedOn: true,
   addedBy: true,
   signedOn: true,
@@ -43,20 +45,33 @@ export const fileDataView = dataView<FileDetailsRecord>("File")({
 
 export type FileRecord = Entity<typeof fileDataView, "File">;
 
+/** What files can be about, from the estate's own list. */
+export const categoryDataView = dataView<CategoryDetails>("Category")({
+  id: true,
+  name: true,
+  description: true,
+});
+
+export type CategoryRecord = Entity<typeof categoryDataView, "Category">;
+
 type FilesPageRecord = {
   /** The team's id. */
   id: string;
   files: Array<FileDetailsRecord>;
-  areas: Array<string>;
+  categories: Array<CategoryDetails>;
 };
 
 export const filesPageDataView = dataView<FilesPageRecord>("FilesPage")({
   id: true,
   files: list(fileDataView),
-  areas: true,
+  categories: list(categoryDataView),
 });
 
-export type FilesPage = Entity<typeof filesPageDataView, "FilesPage", { files: Array<FileRecord> }>;
+export type FilesPage = Entity<
+  typeof filesPageDataView,
+  "FilesPage",
+  { files: Array<FileRecord>; categories: Array<CategoryRecord> }
+>;
 
 /** The viewer's files, with the ones in the trash that they may put back. */
 export const findFileRecords = async (ctx: FateContext, ids?: ReadonlyArray<string>) => {
@@ -83,6 +98,17 @@ export const fileType = fateType<FileDetailsRecord>({
   byIds: async ({ ctx, ids }) => await findFileRecords(ctx, ids),
 });
 
+export const findCategoryRecords = async (ctx: FateContext, ids: ReadonlyArray<string>) => {
+  const membership = await ctx.getMembership();
+
+  return membership ? await findCategories(membership.teamId, ids) : [];
+};
+
+export const categoryType = fateType<CategoryDetails>({
+  view: categoryDataView,
+  byIds: async ({ ctx, ids }) => await findCategoryRecords(ctx, ids),
+});
+
 /** Every file of the viewer's team at once: an estate has few enough so far to search and sort in the browser. */
 export const filesPageType = fateType<FilesPageRecord>({
   view: filesPageDataView,
@@ -99,7 +125,7 @@ export const filesPageType = fateType<FilesPageRecord>({
       {
         id: String(teamId),
         files: await findFileRecords(ctx),
-        areas: await findAreaNames(teamId),
+        categories: await findCategories(teamId),
       },
     ];
   },
@@ -113,4 +139,4 @@ export const filesPageType = fateType<FilesPageRecord>({
   },
 });
 
-export default [fileType, filesPageType];
+export default [fileType, categoryType, filesPageType];

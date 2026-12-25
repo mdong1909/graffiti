@@ -8,7 +8,7 @@ const LIFTS: FileRow = {
   name: "Maintenance contract",
   description: "Monthly servicing, with a two-hour call-out.",
   vendor: "Up and Down Example",
-  area: "Lifts",
+  categories: ["Finance", "Lifts"],
   addedOn: "2025-01-06",
   addedBy: "Lorem Agent",
   signedOn: "2025-01-06",
@@ -40,7 +40,7 @@ describe("matchesWords", () => {
   it.each([
     ["nothing typed", " "],
     ["the vendor", "up and down"],
-    ["the area and status, in any order", "ONGOING lifts"],
+    ["a category and status, in any order", "ONGOING lifts"],
     ["a day as it is shown", "Jan 9, 2027"],
     ["who added it", "lorem"],
     ["words from different places", "call-out namey 2025"],

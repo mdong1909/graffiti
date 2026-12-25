@@ -67,8 +67,8 @@ Everyone in the estate has one of three roles, kept on their membership (`TeamMe
 | `esignature.send`  | Create, edit, send, cancel and delete documents, and read the signing links of the people asked to sign | Yes   | Yes   | No      |
 | `files.view`       | See and open every file                                                                                 | Yes   | Yes   | Yes     |
 | `files.upload`     | Upload PDFs                                                                                             | Yes   | Yes   | Yes     |
-| `files.tag`        | Fix a file's name, description, vendor or area of work                                                  | Yes   | Yes   | Yes     |
-| `files.manage`     | Confirm a file's dates and mark a contract ended                                                        | Yes   | Yes   | No      |
+| `files.tag`        | Fix a file's name, description or vendor                                                                | Yes   | Yes   | Yes     |
+| `files.manage`     | Confirm a file's dates, mark a contract ended, and change categories                                    | Yes   | Yes   | No      |
 | `estate.view`      | See the estate and who belongs to it                                                                    | Yes   | Yes   | Yes     |
 | `estate.manage`    | Change the estate's name, picture, email and settings                                                   | Yes   | No    | No      |
 | `estate.analytics` | Read how much each person sends                                                                         | Yes   | No    | No      |

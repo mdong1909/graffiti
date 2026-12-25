@@ -1,13 +1,13 @@
 import { view } from "react-fate";
 
-import type { FileRecord, FileSearch, FilesPage } from "../../server/fate/server";
+import type { CategoryRecord, FileRecord, FileSearch, FilesPage } from "../../server/fate/server";
 
 export const FileView = view<FileRecord>()({
   id: true,
   name: true,
   description: true,
   vendor: true,
-  area: true,
+  categories: true,
   addedOn: true,
   addedBy: true,
   signedOn: true,
@@ -41,12 +41,25 @@ export const FileListView = {
   },
 } as const;
 
+export const CategoryView = view<CategoryRecord>()({
+  id: true,
+  name: true,
+  description: true,
+});
+
+export const CategoryListView = {
+  items: {
+    node: CategoryView,
+  },
+} as const;
+
 export const FilesPageView = view<FilesPage>()({
   id: true,
   files: FileListView,
+  categories: CategoryListView,
 });
 
-/** Every file of the viewer's team. */
+/** Every file of the viewer's team, and the categories they can be in. */
 export const filesRequest = () =>
   ({
     files: {
@@ -73,3 +86,5 @@ export const fileSearchRequest = (query: string) =>
 
 /** A file as the page uses it. Days are `YYYY-MM-DD`. */
 export type FileRow = Pick<FileRecord, Exclude<keyof FileRecord, "__typename">>;
+
+export type CategoryRow = Pick<CategoryRecord, Exclude<keyof CategoryRecord, "__typename">>;

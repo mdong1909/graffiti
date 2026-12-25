@@ -74,6 +74,7 @@ export const DropWindow = ({ renderOver }: DropWindowProps) => {
               onOpen={doNothing}
               onAction={doNothing}
               onUpload={doNothing}
+              onOpenCategories={() => undefined}
               onOpenTrash={doNothing}
               onClearSearch={doNothing}
             />

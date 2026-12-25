@@ -1,10 +1,9 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { FiledValueSetBy, SuggestionStatus } from "@graffiti/shared/records/enums.ts";
+import { FiledValueSetBy } from "@graffiti/shared/records/enums.ts";
 import { and, eq, isNull } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import type { Tx } from "../../../db/client";
-import { files, workAreas } from "../../../db/schema/index";
+import { files } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { findOrCreateVendor } from "./add-file.server";
 import { requireFilesTeam } from "./require-files-team.server";
@@ -13,7 +12,7 @@ import type { ConfirmFileDatesInput, UpdateFileInput } from "./schema";
 /** Changes what a person gave a value for. Giving dates confirms them, so it takes `files.manage`. */
 export const updateFile = async (
   userId: number,
-  { id, name, description, vendor, area, dates }: UpdateFileInput,
+  { id, name, description, vendor, dates }: UpdateFileInput,
 ) => {
   const teamId = await requireFilesTeam(userId, "files.tag");
 
@@ -35,10 +34,6 @@ export const updateFile = async (
         ...(vendor !== undefined && {
           vendorId: vendor === null ? null : await findOrCreateVendor(tx, teamId, vendor),
           vendorSetBy: FiledValueSetBy.PERSON,
-        }),
-        ...(area !== undefined && {
-          areaId: await findAreaId(tx, teamId, area),
-          areaSetBy: FiledValueSetBy.PERSON,
         }),
         ...(dates && confirmedDates(userId, dates)),
       })
@@ -112,29 +107,6 @@ const confirmedDates = (userId: number, dates: ConfirmFileDatesInput["dates"]) =
 
 const isTeamDocument = (teamId: number, id: string) =>
   and(eq(files.id, id), eq(files.teamId, teamId), isNull(files.deletedAt));
-
-const findAreaId = async (tx: Tx, teamId: number, name: string) => {
-  const [area] = await tx
-    .select({
-      id: workAreas.id,
-    })
-    .from(workAreas)
-    .where(
-      and(
-        eq(workAreas.teamId, teamId),
-        eq(workAreas.name, name),
-        eq(workAreas.status, SuggestionStatus.APPROVED),
-      ),
-    );
-
-  if (!area) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: "The estate has no such area of work.",
-    });
-  }
-
-  return area.id;
-};
 
 const notFound = () =>
   new AppError(AppErrorCode.NOT_FOUND, {

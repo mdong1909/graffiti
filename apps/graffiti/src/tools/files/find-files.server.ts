@@ -1,14 +1,15 @@
-import { FileVersionKind, SuggestionStatus } from "@graffiti/shared/records/enums.ts";
+import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
 import { and, asc, desc, eq, gt, inArray, isNull, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import { db } from "../../../db/client";
-import { fileVersions, files, users, vendors, workAreas } from "../../../db/schema/index";
+import { fileVersions, files, users, vendors } from "../../../db/schema/index";
 import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
 import { findFileEnvelopes } from "../esignature/documents/find-file-envelopes.server";
 import { findFileSigners } from "../esignature/documents/find-file-signers.server";
 import { findSigningProgress } from "../esignature/documents/find-signing-progress.server";
 import { findSignerLeftIds } from "../esignature/signing/find-left-signers.server";
+import { findFileCategoryNames } from "./categories.server";
 import { getDay, getDaysBetween, getFileStatus } from "./file-status";
 import { getTrashCutoff, getTrashEnd } from "./trash";
 
@@ -35,7 +36,6 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
       pdfId: shownVersions.id,
       previewKey: shownVersions.previewKey,
       vendor: vendors.name,
-      area: workAreas.name,
       addedBy: uploaders.name,
       datesConfirmedBy: confirmers.name,
       endedBy: enders.name,
@@ -45,7 +45,6 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
     .innerJoin(shownVersions, eq(shownVersions.fileId, files.id))
     .innerJoin(uploaders, eq(uploaders.id, files.uploadedById))
     .leftJoin(vendors, eq(vendors.id, files.vendorId))
-    .leftJoin(workAreas, eq(workAreas.id, files.areaId))
     .leftJoin(confirmers, eq(confirmers.id, files.datesConfirmedById))
     .leftJoin(enders, eq(enders.id, files.endedById))
     .leftJoin(deleters, eq(deleters.id, files.deletedById))
@@ -65,9 +64,10 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
     .orderBy(desc(files.createdAt), asc(files.id));
 
   const fileIds = rows.map(({ file }) => file.id);
-  const [requests, signers] = await Promise.all([
+  const [requests, signers, categoryNames] = await Promise.all([
     findFileEnvelopes(fileIds),
     findFileSigners(fileIds),
+    findFileCategoryNames(fileIds),
   ]);
   const envelopeIds = [...requests.values()].map(({ envelopeId }) => envelopeId);
   const [progress, stuckIds] = await Promise.all([
@@ -82,7 +82,7 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
   const today = getDay(now, timeZone);
 
   return rows.map((row) => {
-    const { file, deletedBy, pdfId, vendor, area, addedBy, datesConfirmedBy, endedBy } = row;
+    const { file, deletedBy, pdfId, vendor, addedBy, datesConfirmedBy, endedBy } = row;
     const request = requests.get(file.id);
     const signing = request && progress.get(request.envelopeId);
 
@@ -91,7 +91,8 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
       name: file.name,
       description: file.description,
       vendor,
-      area,
+      /** The names of the ones it is in. */
+      categories: categoryNames.get(file.id) ?? [],
       addedOn: getDay(file.createdAt, timeZone),
       addedBy,
       signedOn: file.signedAt && getDay(file.signedAt, timeZone),
@@ -131,19 +132,6 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
 };
 
 export type FileDetailsRecord = Awaited<ReturnType<typeof findFiles>>[number];
-
-/** The names of the areas of work a file can be given. */
-export const findAreaNames = async (teamId: number) => {
-  const areas = await db
-    .select({
-      name: workAreas.name,
-    })
-    .from(workAreas)
-    .where(and(eq(workAreas.teamId, teamId), eq(workAreas.status, SuggestionStatus.APPROVED)))
-    .orderBy(asc(workAreas.name));
-
-  return areas.map(({ name }) => name);
-};
 
 /** The version of each file that people see: its newest signed one, else its newest upload. */
 const selectShownVersions = () =>

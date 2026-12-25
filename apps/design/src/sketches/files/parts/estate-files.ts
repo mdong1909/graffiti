@@ -34,7 +34,7 @@ export type EarlierRequest = {
   signers: ReadonlyArray<Signer>;
 };
 
-/** One PDF, from the day it's uploaded. A plain upload has no signing, and empty days and area. */
+/** One PDF, from the day it's uploaded. A plain upload has no signing, and empty days. */
 export type EstateFile = FiledContract & {
   /** Which sample PDF is drawn for it. */
   sample: string;
@@ -137,7 +137,7 @@ export const matchesFile = (file: EstateFile, pdfText: string, words: string) =>
     file.name,
     file.description,
     file.vendor ?? "",
-    file.area,
+    ...file.categories,
     file.addedBy,
     getFileStatus(file)?.label ?? "",
     ...(file.signing?.signers.map(({ name }) => name) ?? []),
@@ -208,7 +208,7 @@ export const makeUpload = (id: string, name: string, sample = "scan"): EstateFil
   sample,
   description: "",
   vendor: null,
-  area: "",
+  categories: [],
   signedOn: "",
   startsOn: "",
   endsOn: "",
@@ -249,7 +249,7 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
     ...makeUpload("pool", "Pool maintenance contract", "scan"),
     description: "Weekly cleaning of the pool and a monthly check of the pumps.",
     vendor: "Splash Sample Services",
-    area: "Other",
+    categories: [],
     addedOn: "2026-12-22",
     addedBy: AGENT,
     signing: {
@@ -268,7 +268,7 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
   {
     ...makeUpload("cctv", "Camera upgrade, Block A", "guards"),
     vendor: "Watchful Placeholder Security",
-    area: "Security",
+    categories: ["Security"],
     addedOn: "2026-12-20",
     addedBy: AGENT,
     signing: {
@@ -286,7 +286,7 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
   {
     ...makeUpload("water", "Water tank cleaning", "cleaning-old"),
     vendor: "Dusty Sample Cleaners",
-    area: "Cleaning",
+    categories: ["Cleaning"],
     addedOn: "2026-12-21",
     addedBy: AGENT,
     signing: {
@@ -343,7 +343,7 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
   {
     ...makeUpload("paint", "Repainting, Blocks A and B", "roof"),
     vendor: "Drippy Demo Painters",
-    area: "Building repairs",
+    categories: ["Building repairs"],
     addedOn: "2026-12-11",
     addedBy: AGENT,
     signing: {
@@ -362,7 +362,7 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
   {
     ...makeUpload("pumps", "Pump servicing 2027", "lifts"),
     vendor: "Leaky Sample Pumps",
-    area: "Building repairs",
+    categories: ["Building repairs"],
     addedOn: "2026-12-09",
     addedBy: AGENT,
     signing: {
@@ -381,7 +381,7 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
   {
     ...makeUpload("housekeeping-prices", "Housekeeping price schedule 2027", "housekeeping"),
     vendor: "Spotless Example Cleaning",
-    area: "Cleaning",
+    categories: ["Cleaning"],
     addedOn: "2026-12-23",
     addedBy: AGENT,
     signedOn: "2026-12-23",
