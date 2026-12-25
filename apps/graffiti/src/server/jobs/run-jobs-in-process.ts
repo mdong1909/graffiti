@@ -12,6 +12,10 @@ type StartedJob = {
 type SentEmail = {
   to: Array<string>;
   subject: string;
+  text: string;
+  replyTo: string | undefined;
+  /** Each attachment's file name. */
+  attachments: Array<string>;
 };
 
 /**
@@ -49,10 +53,13 @@ export const runJobsInProcess = ({ hold = [] }: { hold?: Array<string> } = {}) =
     triggerJob: startJob,
   });
 
-  setEmailSender(async ({ to, subject }) => {
+  setEmailSender(async ({ to, subject, text, replyTo, attachments = [] }) => {
     sentEmails.push({
       to: to.map(({ email }) => email),
       subject,
+      text,
+      replyTo: replyTo?.email,
+      attachments: attachments.map(({ filename }) => filename),
     });
 
     return { ok: true };

@@ -23,6 +23,8 @@ export type SendMailOptions = {
    * domains with `INVALID_FROM`.
    */
   from?: MailAddress;
+  /** Who a reply goes to, when it isn't the sender. */
+  replyTo?: MailAddress;
   headers?: Record<string, string>;
   attachments?: Array<MailAttachment>;
   /**
@@ -41,6 +43,7 @@ export type SendMailOptions = {
 
 type OutboundEmail = {
   from?: EmailAddress;
+  replyTo?: EmailAddress;
   to: Array<EmailAddress>;
   subject: string;
   text: string;
@@ -116,6 +119,7 @@ export const sendMail = async (options: SendMailOptions) => {
 
   const result = await emailSender({
     from: options.from ? toEmailAddress(options.from) : undefined,
+    replyTo: options.replyTo ? toEmailAddress(options.replyTo) : undefined,
     to: recipients,
     subject: options.subject,
     html,

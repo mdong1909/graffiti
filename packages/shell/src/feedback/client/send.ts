@@ -92,5 +92,6 @@ export function sendInput(
     section: draft.section,
     context,
     sameAs: [...draft.sameAs],
+    fileCount: draft.shots.length + draft.files.length,
   };
 }

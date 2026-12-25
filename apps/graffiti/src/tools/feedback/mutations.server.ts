@@ -3,6 +3,8 @@ import { dataView } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
 import { readRecord, viewerMutation } from "../../server/fate/define";
+import { jobs } from "../../server/jobs/client";
+import { SEND_FEEDBACK_EMAIL_JOB_DEFINITION } from "./send-feedback-email.server";
 import { sendFeedback } from "./storage.server";
 
 type SentFeedbackRecord = {
@@ -25,6 +27,17 @@ export const feedbackMutations = {
     input: feedbackReportSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       const id = await sendFeedback(viewer.id, input);
+
+      // The job's id keeps this to one email when the same feedback is sent again after a lost answer.
+      await jobs.triggerJob({
+        id: `feedback-email-${id}`,
+        name: SEND_FEEDBACK_EMAIL_JOB_DEFINITION.trigger.name,
+        payload: {
+          feedbackId: id,
+          fileCount: input.fileCount,
+        },
+      });
+
       return await readRecord(
         ctx,
         sentFeedbackDataView,

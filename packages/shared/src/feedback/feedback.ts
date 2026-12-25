@@ -143,6 +143,8 @@ export const feedbackReportSchema = z.object({
   context: feedbackContextSchema,
   /** Similar feedback the sender said "Same for me" to before sending theirs. */
   sameAs: z.array(z.string().regex(FEEDBACK_ID)).max(3).default([]),
+  /** How many files follow it, so whoever passes it on knows when it has them all. */
+  fileCount: z.number().int().min(0).max(MAX_FEEDBACK_FILES).default(0),
 });
 export type FeedbackReport = z.infer<typeof feedbackReportSchema>;
 

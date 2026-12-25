@@ -1,3 +1,4 @@
+import type { JobRunIO } from "@graffiti/server/jobs/_internal/job.ts";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { eq } from "drizzle-orm";
@@ -8,11 +9,18 @@ import { feedback, feedbackFiles } from "../../../db/schema/index";
 import { seedNonAdmin } from "../../../db/seed/teams";
 import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
+import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
+import { FEEDBACK_EMAIL, groupFilesForEmails, run } from "./send-feedback-email.handler.server";
 import { addFeedbackFile, deleteOldFeedbackFiles } from "./storage.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
 const stored = new Map<string, Uint8Array>();
+
+const { emailsTo } = runJobsInProcess();
+
+const findEmails = (words: string) =>
+  emailsTo(FEEDBACK_EMAIL).filter(({ text }) => text.includes(words));
 
 beforeAll(async () => {
   testDb = await createTestDb();
@@ -201,6 +209,87 @@ describe("addFeedbackFile", () => {
 
     await expect(add(user.id, { feedbackId: "jjjjjj", isScreenshot: true })).rejects.toMatchObject({
       message: "Feedback can have 4 screenshots.",
+    });
+  });
+});
+
+const createJobIo = (onWait: () => Promise<void>): JobRunIO => ({
+  runTask: async (_key, callback) => await callback(),
+  triggerJob: async () => {},
+  wait: onWait,
+  logger: console,
+});
+
+describe("send.feedback.email", () => {
+  it("emails feedback without files straight away, with who sent it and what went with it", async () => {
+    const { user } = await seedNonAdmin();
+
+    await send(user.id, report("nnnnnn", "The menu is hard to find"));
+
+    const emails = findEmails("The menu is hard to find");
+
+    expect(emails).toHaveLength(1);
+    expect(emails[0]).toMatchObject({
+      subject: `Bug from ${user.name}`,
+      replyTo: user.email,
+      attachments: [],
+    });
+    expect(emails[0]?.text).toContain("TypeError: x is undefined");
+  });
+
+  it("waits for its files and attaches them", async () => {
+    const { user } = await seedNonAdmin();
+    await send(user.id, report("pppppp", "Has a late file"));
+    const before = findEmails("Has a late file").length;
+    let waits = 0;
+
+    await run({
+      payload: {
+        feedbackId: "pppppp",
+        fileCount: 1,
+      },
+      io: createJobIo(async () => {
+        waits += 1;
+
+        if (waits === 2) {
+          await add(user.id, { feedbackId: "pppppp", name: "late\nshot.png" });
+        }
+      }),
+    });
+
+    const emails = findEmails("Has a late file").slice(before);
+
+    expect(waits).toBe(2);
+    expect(emails.map(({ attachments }) => attachments)).toEqual([["late shot.png"]]);
+  });
+
+  it("still sends the message when a file never arrives, and says so", async () => {
+    const { user } = await seedNonAdmin();
+
+    await send(user.id, { ...report("qqqqqq", "Lost its file"), fileCount: 1 });
+
+    const [email] = findEmails("Lost its file");
+
+    expect(email?.text).toContain("1 file didn’t finish uploading");
+  });
+});
+
+describe("groupFilesForEmails", () => {
+  const MIB = 1024 * 1024;
+
+  it("sends one email when there are no files", () => {
+    expect(groupFilesForEmails([])).toEqual({ groups: [[]], tooLarge: [] });
+  });
+
+  it("splits files over 5 MB in all between emails, and leaves out one no email can hold", () => {
+    const first = { size: 2 * MIB };
+    const second = { size: 2 * MIB };
+    const small = { size: 0.5 * MIB };
+    const video = { size: 20 * MIB };
+
+    expect(groupFilesForEmails([first, video, second, small])).toEqual({
+      groups: [[first, small], [second]],
+      tooLarge: [video],
     });
   });
 });

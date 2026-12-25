@@ -59,7 +59,7 @@ const listDevInboxMessages = async (): Promise<Array<DevInboxMessage>> => {
 };
 
 /** The full `.eml`: headers, the text and html parts, and any attachments. */
-const getDevInboxRawMessage = async (id: string) => {
+export const getDevInboxRawMessage = async (id: string) => {
   const response = await fetchInbox(`/${id}/raw`);
 
   if (!response.ok) {

@@ -10,6 +10,7 @@ import { DocumentRejectedEmail } from "@graffiti/email/templates/document-reject
 import { DocumentRejectionConfirmedEmail } from "@graffiti/email/templates/document-rejection-confirmed";
 import { DocumentReminderEmailTemplate } from "@graffiti/email/templates/document-reminder";
 import { DocumentSuperDeleteEmailTemplate } from "@graffiti/email/templates/document-super-delete";
+import { FeedbackEmailTemplate } from "@graffiti/email/templates/feedback";
 import { ForgotPasswordTemplate } from "@graffiti/email/templates/forgot-password";
 import { PasskeyCodeTemplate } from "@graffiti/email/templates/passkey-code";
 import { RecipientExpiredTemplate } from "@graffiti/email/templates/recipient-expired";
@@ -26,7 +27,7 @@ import type { ReactElement } from "react";
 export type EmailSample = {
   /** Its address, `/emails/<slug>`. */
   slug: string;
-  group: "Signing" | "Tenders" | "Account" | "Team";
+  group: "Signing" | "Tenders" | "Account" | "Team" | "Feedback";
   title: string;
   subject: string;
   to: string;
@@ -542,6 +543,35 @@ export const EMAIL_SAMPLES: ReadonlyArray<EmailSample> = [
         assetBaseUrl={ASSETS}
         teamEmail="office@example.com"
         teamName={TEAM}
+      />
+    ),
+  },
+  {
+    slug: "feedback",
+    group: "Feedback",
+    title: "Feedback sent",
+    subject: `Bug from ${SIGNER}`,
+    to: "Whoever runs Graffiti, at a fixed address",
+    when: "Someone sends feedback and its files are in. Files past 5 MB go in further emails.",
+    template: "feedback",
+    sentFrom: "apps/graffiti/src/tools/feedback/send-feedback-email.handler.server.ts",
+    react: (
+      <FeedbackEmailTemplate
+        assetBaseUrl={ASSETS}
+        kind="Bug"
+        message={
+          "The preview of a contract stays blank after I upload it. I expected to see its first page.\n\nIt shows up if I reload, so the file itself is fine."
+        }
+        senderName={SIGNER}
+        senderEmail={SIGNER_EMAIL}
+        page={{ title: "Files", url: `${APP}/files` }}
+        section={DOCUMENT}
+        trail={["Home", "Files"]}
+        device={["Chrome 142.0.7444.59", "macOS 15.6", "1440×900 @2x", "Light"]}
+        errors={["Failed to load the preview: the request timed out."]}
+        version="0a1b2c3"
+        missingFileCount={0}
+        tooLargeFiles={["screen-recording.mp4 (18.2 MB)"]}
       />
     ),
   },

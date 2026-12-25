@@ -19,8 +19,9 @@ export const SendFeedback = () => {
     () => ({
       app: "Graffiti",
       company: "Graffiti",
-      audience: "It’s saved with its screenshots, files and what’s sent with it.",
-      sentNote: "It’s saved.",
+      audience:
+        "It’s emailed to the person who runs Graffiti, with its screenshots, files and what’s sent with it.",
+      sentNote: "It’s on its way to the person who runs Graffiti, who can reply to you by email.",
       send: async (report) => {
         try {
           const sent = await unwrapMutation(
