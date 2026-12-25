@@ -8,6 +8,8 @@ import { feedbackMutations } from "../../tools/feedback/mutations.server";
 import filesTypes from "../../tools/files/fate.server";
 import { filesMutations } from "../../tools/files/mutations.server";
 import fileSearchTypes from "../../tools/files/search.fate.server";
+import mapTypes from "../../tools/map/fate.server";
+import { mapMutations } from "../../tools/map/mutations.server";
 import tendersTypes from "../../tools/tenders/fate.server";
 import { tendersMutations } from "../../tools/tenders/mutations.server";
 import { adminMutations } from "./admin/mutations";
@@ -36,6 +38,8 @@ export * from "../../tools/feedback/mutations.server";
 export * from "../../tools/files/mutations.server";
 export * from "../../tools/files/fate.server";
 export * from "../../tools/files/search.fate.server";
+export * from "../../tools/map/mutations.server";
+export * from "../../tools/map/fate.server";
 export * from "../../tools/tenders/mutations.server";
 export * from "../../tools/tenders/fate.server";
 export * from "./team-analytics/types";
@@ -54,6 +58,7 @@ export const AREA_TYPES = [
   ...feedTypes,
   ...filesTypes,
   ...fileSearchTypes,
+  ...mapTypes,
   ...recipientSuggestionsTypes,
   ...teamAnalyticsTypes,
   ...teamEmailTypes,
@@ -68,6 +73,7 @@ export const AREA_MUTATIONS = {
   ...adminMutations,
   ...feedbackMutations,
   ...filesMutations,
+  ...mapMutations,
   ...teamEmailMutations,
   ...teamMutations,
   ...tendersMutations,

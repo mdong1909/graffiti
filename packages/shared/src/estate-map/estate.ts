@@ -1,6 +1,6 @@
-import type { Estate, Marker, MarkerKind, Place, Stack, Tower } from "./map-file";
-import { isInside } from "./shapes";
-import type { Point } from "./shapes";
+import type { Estate, Marker, MarkerKind, Place, Stack, Tower } from "./map-file.ts";
+import { isInside } from "./shapes.ts";
+import type { Point } from "./shapes.ts";
 
 export type Picked =
   | { kind: "stack"; id: string; name: string; stack: Stack; tower: Tower }
@@ -8,27 +8,64 @@ export type Picked =
   | { kind: "place"; id: string; name: string; place: Place }
   | { kind: "marker"; id: string; name: string; marker: ShownMarker };
 
-/** A marker with what it's called, which for equipment is up to Maintenance. */
+/** A marker with what it's called. */
 export type ShownMarker = Marker & {
   label: string;
+  summary?: string | undefined;
   /** Its servicing should have been done by now. */
   isOverdue: boolean;
 };
 
-type EstateRecord = {
-  /** An issue's title, and where in the place it is or how it stands. */
-  issues?: ReadonlyArray<{ id: number; title: string; note: string }>;
-  files?: ReadonlyArray<string>;
+/** An item that can be put on the map. Another tool keeps them, and says how each stands. */
+export type EquipmentItem = {
+  id: string;
+  name: string;
+  /** What to say under its name, such as when it's due. */
+  summary?: string | undefined;
+  isOverdue: boolean;
 };
 
-/** What the other tools know about a tower, stack or place, by its id. */
-export type EstateRecords = Readonly<Record<string, EstateRecord>>;
+export const describeMarker = (
+  marker: Marker,
+  equipment: ReadonlyArray<EquipmentItem> = [],
+): ShownMarker => {
+  switch (marker.kind) {
+    case "camera":
+      return { ...marker, label: marker.name ?? "Camera", summary: marker.note, isOverdue: false };
+    case "note":
+      return { ...marker, label: marker.note ?? "Note", isOverdue: false };
+    case "equipment": {
+      const item = equipment.find(({ id }) => id === marker.equipmentId);
+
+      return {
+        ...marker,
+        label: item?.name ?? "Equipment that isn’t listed any more",
+        summary: item?.summary,
+        isOverdue: item?.isOverdue === true,
+      };
+    }
+  }
+};
+
+/** The items that aren't on the map yet, and the one being changed. */
+export const listEquipmentToAdd = (
+  equipment: ReadonlyArray<EquipmentItem>,
+  markers: ReadonlyArray<Pick<Marker, "equipmentId">>,
+  currentId: string | undefined,
+) => {
+  const placed = new Set(markers.map(({ equipmentId }) => equipmentId));
+
+  return equipment.filter(({ id }) => id === currentId || !placed.has(id));
+};
 
 export const MARKER_KINDS: Record<MarkerKind, { name: string; plural: string }> = {
   camera: { name: "Camera", plural: "Cameras" },
   equipment: { name: "Equipment", plural: "Equipment" },
   note: { name: "Note", plural: "Notes" },
 };
+
+/** As lists and menus name them. */
+export const MARKER_KIND_ORDER: ReadonlyArray<MarkerKind> = ["note", "equipment", "camera"];
 
 export const findPicked = (
   { towers, places }: Estate,

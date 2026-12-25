@@ -6,6 +6,7 @@ import {
   ClockCounterClockwiseIcon,
   FolderIcon,
   GavelIcon,
+  MapTrifoldIcon,
   PaperPlaneTiltIcon,
   ProhibitIcon,
   SignatureIcon,
@@ -80,6 +81,14 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
     icon: ClockCounterClockwiseIcon,
     color: "orange",
     routine: { one: "file restored", many: "files restored" },
+  },
+  "map.imported": {
+    icon: MapTrifoldIcon,
+    color: "green",
+  },
+  "map.replaced": {
+    icon: MapTrifoldIcon,
+    color: "green",
   },
   "tenders.opened": {
     icon: GavelIcon,

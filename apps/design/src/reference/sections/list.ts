@@ -515,6 +515,11 @@ export const SECTION_GROUPS = [
         ],
       },
       {
+        id: "estate-map",
+        label: "Estate map",
+        entries: ["EstateMap", "MapPreview", "MapFileDrop"],
+      },
+      {
         id: "files",
         label: "Files",
         entries: ["FileTile", "FilePile", "FileCategoriesDialog", "CategoriesSection"],

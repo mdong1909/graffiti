@@ -10,6 +10,7 @@ export * from "./schema/feedback";
 export * from "./schema/fields";
 export * from "./schema/files";
 export * from "./schema/identity-confirmations";
+export * from "./schema/maps";
 export * from "./schema/misc";
 export * from "./schema/recipients";
 export * from "./schema/teams";

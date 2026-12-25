@@ -1,11 +1,19 @@
+import { getTypeColor, listPoints } from "@graffiti/shared/estate-map/estate.ts";
+import type { ShownMarker } from "@graffiti/shared/estate-map/estate.ts";
+import type { Estate, Floor } from "@graffiti/shared/estate-map/map-file.ts";
+import {
+  getBayLines,
+  getBounds,
+  getCentre,
+  getMiddle,
+  getView,
+  toLine,
+  toPath,
+} from "@graffiti/shared/estate-map/shapes.ts";
+import type { Point } from "@graffiti/shared/estate-map/shapes.ts";
 import type { MouseEvent } from "react";
 
-import { getTypeColor, listPoints } from "./estate";
-import type { ShownMarker } from "./estate";
-import type { Estate, Floor } from "./map-file";
-import { MapShape, Pin, PlaceName, TowerLabel } from "./map-shape";
-import { getBayLines, getBounds, getCentre, getMiddle, getView, toLine, toPath } from "./shapes";
-import type { Point } from "./shapes";
+import { MapShape, Pin, PlaceName, TowerLabel } from "./MapShape.tsx";
 
 import classes from "./estate-map.module.css";
 

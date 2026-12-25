@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { getBounds, getInsidePoint, isInside } from "./shapes";
-import type { Shape } from "./shapes";
+import { getBounds, getInsidePoint, isInside } from "./shapes.ts";
+import type { Shape } from "./shapes.ts";
 
 const SQUARE: Shape = [
   [0, 0],

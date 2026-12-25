@@ -1,8 +1,7 @@
+import type { MarkerKind } from "@graffiti/shared/estate-map/map-file.ts";
+import type { Point } from "@graffiti/shared/estate-map/shapes.ts";
 import { NoteIcon, SecurityCameraIcon, WrenchIcon } from "@phosphor-icons/react";
 import type { KeyboardEvent, ReactNode } from "react";
-
-import type { MarkerKind } from "./map-file";
-import type { Point } from "./shapes";
 
 import classes from "./estate-map.module.css";
 

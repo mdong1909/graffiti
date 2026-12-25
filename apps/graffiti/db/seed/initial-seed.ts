@@ -31,6 +31,7 @@ import {
 import { seedPendingDocument } from "./documents";
 import { seedItemFile } from "./files";
 import { insertSeedPassword } from "./insert-user";
+import { seedMap } from "./maps";
 import { repoPath } from "./repo-path";
 import { seedStorageKey } from "./storage-objects";
 import { seedTeamMembers } from "./teams";
@@ -275,6 +276,8 @@ export const seedDatabase = async () => {
         password: "password",
       }),
   );
+
+  await seedMap(owner.id);
 
   const [agent] = await seedTeamMembers({
     teamId: estate.id,

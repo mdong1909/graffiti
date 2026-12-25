@@ -20,6 +20,12 @@ export type Permission =
   | "tenders.view"
   /** Open a tender and invite vendors to it. */
   | "tenders.manage"
+  /** See the estate's map, with the notes and cameras on it. */
+  | "map.view"
+  /** Add, change and remove notes and cameras on the map. */
+  | "map.annotate"
+  /** Import the estate's map, or replace it. */
+  | "map.manage"
   /** Read what happened across the estate. Each tool's events also need the permission that shows the tool. */
   | "feed.view"
   /** See the estate and who belongs to it. */
@@ -49,6 +55,8 @@ const ROLE_PERMISSIONS = {
     "files.manage",
     "tenders.view",
     "tenders.manage",
+    "map.view",
+    "map.annotate",
     "feed.view",
     "estate.view",
   ],
@@ -58,6 +66,8 @@ const ROLE_PERMISSIONS = {
     "files.upload",
     "files.tag",
     "tenders.view",
+    "map.view",
+    "map.annotate",
     "feed.view",
     "estate.view",
   ],

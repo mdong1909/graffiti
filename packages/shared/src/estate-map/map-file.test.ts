@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import kestrelGardens from "./kestrel-gardens.json";
-import { parseMapFile } from "./map-file";
+import exampleEstate from "./example-estate.json";
+import { checkMap, parseMapFile, writeMapFile } from "./map-file.ts";
 
 const SQUARE = [
   [0, 0],
@@ -46,7 +46,7 @@ const CAMERA = { id: "gate", kind: "camera", name: "Gate", floorId: "ground", at
 
 describe("parseMapFile", () => {
   it("reads the example estate", () => {
-    expect(parseMapFile(JSON.stringify(kestrelGardens)).estate?.name).toBe("Kestrel Gardens");
+    expect(parseMapFile(JSON.stringify(exampleEstate)).estate?.name).toBe("Kestrel Gardens");
   });
 
   it("refuses a file that isn't JSON", () => {
@@ -121,5 +121,45 @@ describe("parseMapFile", () => {
     expect(findProblems({ towers: [{ ...tower, levels: 3 }] })).toEqual([
       "Stack 01 has levels that Tower 1 doesn’t",
     ]);
+  });
+});
+
+describe("checkMap", () => {
+  const { estate } = parseMapFile(JSON.stringify(createFile()));
+
+  const checkWithNotes = (count: number, note: string) => {
+    if (!estate) {
+      throw new Error("The test's own map can't be read");
+    }
+
+    const markers = Array.from({ length: count }, (_, index) => ({
+      id: `note-${index}`,
+      kind: "note" as const,
+      floorId: "ground",
+      at: [1, 1] as [number, number],
+      note,
+    }));
+
+    return checkMap({ ...estate, markers });
+  };
+
+  it("refuses a map that would be too large to import again", () => {
+    expect(checkWithNotes(1000, "a".repeat(500)).problems).toEqual([
+      "It’s over 500 KB, which is more than a map can hold",
+    ]);
+  });
+
+  it("counts bytes, as a file's size does", () => {
+    expect(checkWithNotes(500, "a".repeat(500)).problems).toBeNull();
+    expect(checkWithNotes(500, "水".repeat(500)).problems).toEqual([
+      "It’s over 500 KB, which is more than a map can hold",
+    ]);
+  });
+
+  it("lets a nearly full map be written and read again", () => {
+    const full = checkWithNotes(850, "a".repeat(500)).estate;
+
+    expect(full && parseMapFile(writeMapFile(full)).estate).toEqual(full);
+    expect(full?.markers).toHaveLength(850);
   });
 });

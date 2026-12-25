@@ -19,6 +19,7 @@ import { DebuggingCharts } from "./DebuggingCharts.tsx";
 import { DistributionCharts } from "./DistributionCharts.tsx";
 import { Editor } from "./Editor.tsx";
 import { EngineeringCharts } from "./EngineeringCharts.tsx";
+import { EstateMaps } from "./EstateMaps.tsx";
 import { Feedback } from "./Feedback.tsx";
 import { Files } from "./Files.tsx";
 import { FormFields } from "./FormFields.tsx";
@@ -101,6 +102,7 @@ export const SECTION_COMPONENTS: Record<SectionId, ComponentType> = {
   keyboard: Keyboard,
   loading: Loading,
   uploads: Uploads,
+  "estate-map": EstateMaps,
   signing: Signing,
   files: Files,
   forms: Forms,

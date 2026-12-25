@@ -1,9 +1,27 @@
-import type { EstateRecords } from "./estate";
-import kestrelGardens from "./kestrel-gardens.json";
-import { parseMapFile } from "./map-file";
+import exampleEstate from "@graffiti/shared/estate-map/example-estate.json";
+import { parseMapFile } from "@graffiti/shared/estate-map/map-file.ts";
 
-/** A made-up estate, read from the same kind of file an estate would import. */
-export const KESTREL_GARDENS = parseMapFile(JSON.stringify(kestrelGardens)).estate;
+import equipmentPins from "./equipment-pins.json";
+
+/** The made-up estate that the app's seed imports too. */
+export const KESTREL_GARDENS = parseMapFile(JSON.stringify(exampleEstate)).estate;
+
+/** With equipment on it, which the app can't have yet. */
+export const KESTREL_WITH_EQUIPMENT = parseMapFile(
+  JSON.stringify({
+    ...exampleEstate,
+    markers: [...exampleEstate.markers, ...equipmentPins],
+  }),
+).estate;
+
+type EstateRecord = {
+  /** An issue's title, and where in the place it is or how it stands. */
+  issues?: ReadonlyArray<{ id: number; title: string; note: string }>;
+  files?: ReadonlyArray<string>;
+};
+
+/** What the other tools know about a tower, stack or place, by its id. */
+export type EstateRecords = Readonly<Record<string, EstateRecord>>;
 
 /** Issues aren't built yet: these follow plan 0024. */
 export const KESTREL_RECORDS: EstateRecords = {

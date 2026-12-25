@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { findSpot, listPoints } from "./estate";
-import type { Estate } from "./map-file";
-import type { Shape } from "./shapes";
+import { describeMarker, findSpot, listEquipmentToAdd, listPoints } from "./estate.ts";
+import type { Estate } from "./map-file.ts";
+import type { Shape } from "./shapes.ts";
 
 const drawSquare = (left: number): Array<Shape[number]> => [
   [left, 0],
@@ -93,5 +93,38 @@ describe("listPoints", () => {
 
     expect(points).toContainEqual([30, 10]);
     expect(points).toContainEqual([-40, 5]);
+  });
+});
+
+const POOL = { id: "pool", name: "Pool filter", isOverdue: true };
+
+describe("describeMarker", () => {
+  const pin = {
+    id: "pin",
+    kind: "equipment",
+    equipmentId: "pool",
+    floorId: "ground",
+    at: [0, 0],
+  } as const;
+
+  it("takes equipment's name and whether it's overdue from the item", () => {
+    expect(describeMarker(pin, [POOL])).toMatchObject({ label: "Pool filter", isOverdue: true });
+  });
+
+  it("still names a pin whose item is gone", () => {
+    expect(describeMarker(pin, [])).toMatchObject({
+      label: "Equipment that isn’t listed any more",
+      isOverdue: false,
+    });
+  });
+});
+
+describe("listEquipmentToAdd", () => {
+  it("leaves out what is on the map, except the item being changed", () => {
+    const items = [POOL, { id: "gate", name: "Gate", isOverdue: false }];
+    const placed = [{ equipmentId: "pool" }];
+
+    expect(listEquipmentToAdd(items, placed, undefined)).toEqual([items[1]]);
+    expect(listEquipmentToAdd(items, placed, "pool")).toEqual(items);
   });
 });

@@ -29,7 +29,9 @@ type DatabaseIdPrefix =
   | "file_version"
   | "tender"
   | "tender_invite"
-  | "tender_bid";
+  | "tender_bid"
+  | "estate_map"
+  | "map_pin";
 
 export const generateDatabaseId = (prefix: DatabaseIdPrefix) => prefixedId(prefix, 16);
 

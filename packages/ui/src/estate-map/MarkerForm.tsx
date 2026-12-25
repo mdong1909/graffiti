@@ -1,4 +1,12 @@
 import {
+  findPicked,
+  listEquipmentToAdd,
+  MARKER_KINDS,
+} from "@graffiti/shared/estate-map/estate.ts";
+import type { EquipmentItem } from "@graffiti/shared/estate-map/estate.ts";
+import type { Estate, Marker } from "@graffiti/shared/estate-map/map-file.ts";
+import type { Point } from "@graffiti/shared/estate-map/shapes.ts";
+import {
   Button,
   Group,
   Input,
@@ -10,10 +18,7 @@ import {
   TextInput,
 } from "@mantine/core";
 
-import { findPicked, MARKER_KINDS } from "./estate";
-import { listEquipmentToAdd } from "./map-equipment";
-import type { Estate, Marker } from "./map-file";
-import type { Point } from "./shapes";
+import { Notice } from "../Notice.tsx";
 
 /** A marker being added or changed, which has no spot until the map is pressed. */
 export type MarkerDraft = Omit<Marker, "at"> & { at: Point | null };
@@ -24,6 +29,11 @@ type MarkerFormProps = {
   markers: ReadonlyArray<Marker>;
   draft: MarkerDraft;
   isNew: boolean;
+  /** What there is to choose from. */
+  equipment: ReadonlyArray<EquipmentItem>;
+  isSaving: boolean;
+  /** Why it couldn't be saved. */
+  error: string | null;
   onChange: (changes: Partial<MarkerDraft>) => void;
   onSave: () => void;
   onCancel: () => void;
@@ -35,6 +45,9 @@ export const MarkerForm = ({
   markers,
   draft,
   isNew,
+  equipment,
+  isSaving,
+  error,
   onChange,
   onSave,
   onCancel,
@@ -67,13 +80,12 @@ export const MarkerForm = ({
         {draft.kind === "equipment" && (
           <Select
             label="Equipment"
-            description="From Maintenance, where new equipment is added."
             placeholder="Pick what’s here"
             required
             searchable
             data-autofocus
             nothingFoundMessage="Nothing by that name is left to add"
-            data={listEquipmentToAdd(markers, draft.equipmentId).map(({ id, name }) => ({
+            data={listEquipmentToAdd(equipment, markers, draft.equipmentId).map(({ id, name }) => ({
               value: id,
               label: name,
             }))}
@@ -141,18 +153,25 @@ export const MarkerForm = ({
           </Input.Wrapper>
         )}
 
+        {error !== null && <Notice tone="danger">{error}</Notice>}
+
         <Group gap="xs">
-          <Button type="submit" size="xs" disabled={!isComplete(draft)}>
+          <Button type="submit" size="xs" disabled={!isComplete(draft)} loading={isSaving}>
             {isNew ? `Add ${MARKER_KINDS[draft.kind].name.toLowerCase()}` : "Save"}
           </Button>
-          <Button variant="default" size="xs" onClick={onCancel}>
+          <Button variant="default" size="xs" onClick={onCancel} disabled={isSaving}>
             Cancel
           </Button>
-          <Button variant="default" size="xs" onClick={() => onChange({ at: null })}>
+          <Button
+            variant="default"
+            size="xs"
+            onClick={() => onChange({ at: null })}
+            disabled={isSaving}
+          >
             Move
           </Button>
           {!isNew && (
-            <Button variant="subtle" color="red" size="xs" onClick={onRemove}>
+            <Button variant="subtle" color="red" size="xs" onClick={onRemove} disabled={isSaving}>
               Remove
             </Button>
           )}

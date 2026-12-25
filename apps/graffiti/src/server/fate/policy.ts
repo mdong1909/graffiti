@@ -33,6 +33,8 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   Tender: "tenders.view",
   TendersPage: "tenders.view",
 
+  EstateMap: "map.view",
+
   FeedEvent: "feed.view",
   Feed: "feed.view",
 
@@ -95,6 +97,11 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "tender.create": "tenders.manage",
   "tender.inviteVendors": "tenders.manage",
   "tender.resendInvite": "tenders.manage",
+
+  "estateMap.import": "map.manage",
+  "estateMap.addPin": "map.annotate",
+  "estateMap.updatePin": "map.annotate",
+  "estateMap.removePin": "map.annotate",
 
   "team.update": "estate.manage",
   "team.updateSettings": "estate.manage",

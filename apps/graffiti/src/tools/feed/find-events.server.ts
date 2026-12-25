@@ -10,6 +10,7 @@ import { findContractLinks } from "../esignature/documents/find-contract-links.s
 import { findEventKind, REPORTING_TOOLS, TOOL_EVENTS } from "../events";
 import type { ReportingTool } from "../events";
 import { findFileLinks } from "../files/find-file-links.server";
+import { findMapLinks } from "../map/find-map.server";
 import { findTenderLinks } from "../tenders/find-tenders.server";
 
 // The size of the id's column, past which Postgres refuses the comparison.
@@ -129,6 +130,7 @@ const findLinks = async (teamId: number, found: ReadonlyArray<ReadableEvent>) =>
   return {
     esignature: await findContractLinks(teamId, idsOf("esignature")),
     files: await findFileLinks(teamId, idsOf("files")),
+    map: await findMapLinks(teamId, idsOf("map")),
     tenders: await findTenderLinks(teamId, idsOf("tenders")),
   };
 };

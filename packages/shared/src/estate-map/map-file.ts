@@ -73,11 +73,11 @@ const ZPlaceSchema = z.object({
   outline: ZShapeSchema,
 });
 
-const ZMarkerSchema = z.object({
+export const ZMarkerSchema = z.object({
   id: ZIdSchema,
   kind: z.enum(["camera", "equipment", "note"]),
   /** What a camera is called. */
-  name: ZNameSchema.optional(),
+  name: z.string().trim().min(1).max(120).optional(),
   /** The item in Maintenance, which has everything else about it. */
   equipmentId: ZIdSchema.optional(),
   floorId: ZIdSchema,
@@ -89,7 +89,7 @@ const ZMarkerSchema = z.object({
   /** Which way a camera looks, in degrees clockwise from the top of the plan. */
   facing: z.number().min(0).max(360).optional(),
   /** What a note says, or more about a camera. */
-  note: z.string().max(500).optional(),
+  note: z.string().trim().max(500).optional(),
 });
 
 const ZMapFileShapeSchema = z.object({
@@ -207,14 +207,36 @@ const ZMapFileTextSchema = z
   })
   .pipe(ZMapFileSchema);
 
+/** Without what people put on it, which changes one at a time. */
+export type Drawing = Omit<Estate, "markers">;
+
+/** About ten times what a large estate needs. */
+/**
+ * In bytes, without spaces between its parts. Fate takes 1 MB in a request, and quoting a file inside one can double
+ * its length.
+ */
+export const MAX_MAP_FILE_LENGTH = 500 * 1024;
+
+export const MAP_TOO_LARGE = "It’s over 500 KB, which is more than a map can hold";
+
 type MapFileResult =
   | { estate: Estate; problems: null }
   | { estate: null; problems: ReadonlyArray<string> };
 
 /** Reads a map file, or says what's wrong with it in words the person importing it can act on. */
-export const parseMapFile = (text: string): MapFileResult => {
-  const result = ZMapFileTextSchema.safeParse(text);
+export const parseMapFile = (text: string): MapFileResult =>
+  readResult(ZMapFileTextSchema.safeParse(text));
 
+/** The same checks for a map that has just been changed, so what's saved could always be imported again. */
+export const checkMap = (estate: Estate): MapFileResult =>
+  readResult(ZMapFileSchema.safeParse(estate));
+
+/** Without spaces, which is how its size is checked, so a map that could be saved is never too large to import. */
+export const writeMapFile = (estate: Estate) => JSON.stringify(estate);
+
+const getByteLength = (text: string) => new TextEncoder().encode(text).length;
+
+const readResult = (result: z.ZodSafeParseResult<Estate>): MapFileResult => {
   if (!result.success) {
     return {
       estate: null,
@@ -222,6 +244,10 @@ export const parseMapFile = (text: string): MapFileResult => {
         code === "custom" ? message : describeProblem(path.map(String)),
       ),
     };
+  }
+
+  if (getByteLength(writeMapFile(result.data)) > MAX_MAP_FILE_LENGTH) {
+    return { estate: null, problems: [MAP_TOO_LARGE] };
   }
 
   return { estate: result.data, problems: null };

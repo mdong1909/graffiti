@@ -15,6 +15,11 @@ describe("getRolesWithPermission", () => {
     expect(getRolesWithPermission("files.manage")).toEqual(["AGENT"]);
   });
 
+  it("lets both roles put things on the map and keeps importing it to admins", () => {
+    expect(getRolesWithPermission("map.annotate")).toEqual(["AGENT", "COUNCIL"]);
+    expect(getRolesWithPermission("map.manage")).toEqual([]);
+  });
+
   it("lets both roles read the feed", () => {
     expect(getRolesWithPermission("feed.view")).toEqual(["AGENT", "COUNCIL"]);
   });
