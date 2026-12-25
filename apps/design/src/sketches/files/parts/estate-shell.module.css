@@ -29,8 +29,10 @@
     min-height: 0;
   }
 
+  /* Isolated, so the plan behind home sits under the page's content and nothing else. */
   .main {
     position: relative;
+    isolation: isolate;
     display: flex;
     flex: 1;
     flex-direction: column;

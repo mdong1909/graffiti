@@ -1,21 +1,10 @@
 @layer app {
-  /* Gravity's homepage: one 880px column, 24px from the edges, with the same room round the wordmark. */
+  /* Gravity's homepage: one 880px column, 24px from the edges. */
   .page {
     width: 100%;
     max-width: 928px;
     margin-inline: auto;
     padding: 16px 24px 24px;
-  }
-
-  .wordmark {
-    display: flex;
-    justify-content: center;
-    padding-block: clamp(24px, 7vh, 64px) 32px;
-  }
-
-  .logo {
-    width: auto;
-    height: clamp(44px, 13vw, 63px);
   }
 
   /* Over the tiles, so picking more never moves them. */
@@ -39,11 +28,5 @@
   .count {
     margin-inline-end: 8px;
     white-space: nowrap;
-  }
-
-  @media (min-width: 640.02px) {
-    .logo {
-      height: 73px;
-    }
   }
 }

@@ -1,7 +1,7 @@
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { EstateWordmark } from "@graffiti/ui/EstateWordmark";
 import { FilePile, FilePiles } from "@graffiti/ui/files/FilePiles";
 import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
-import { GraffitiLogo } from "@graffiti/ui/GraffitiLogo";
 import {
   ActionIcon,
   Box,
@@ -119,11 +119,7 @@ export const FilesView = ({
 
   return (
     <div className={classes.page}>
-      {isHome && (
-        <Title order={1} className={classes.wordmark}>
-          <GraffitiLogo className={classes.logo} />
-        </Title>
-      )}
+      {isHome && <EstateWordmark />}
 
       <Stack gap="var(--graffiti-section-gap)">
         {groups.length > 0 && (

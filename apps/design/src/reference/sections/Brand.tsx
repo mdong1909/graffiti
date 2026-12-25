@@ -1,3 +1,4 @@
+import { EstateWordmark } from "@graffiti/ui/EstateWordmark";
 import { GraffitiLogo } from "@graffiti/ui/GraffitiLogo";
 import { GraffitiMark } from "@graffiti/ui/GraffitiMark";
 import { Stack } from "@mantine/core";
@@ -12,8 +13,8 @@ export function BrandSection() {
     <Stack gap={48}>
       <SectionHeader
         title="Brand"
-        description="Graffiti’s own mark and logo."
-        entries={["GraffitiMark", "GraffitiLogo"]}
+        description="Graffiti’s own mark and logo, and the wordmark on its home page."
+        entries={["GraffitiMark", "GraffitiLogo", "EstateWordmark"]}
       />
 
       <Entry
@@ -52,6 +53,19 @@ export function BrandSection() {
         </Variant>
         <Variant label="56px">
           <GraffitiLogo className={classes.large} />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="EstateWordmark"
+        from="@graffiti/ui/EstateWordmark"
+        purpose="The logo as the heading of the page that introduces the app, over a faint plan of the estate. Pressing its icon plants a tree on the plan. The page around it has to be positioned and isolated, and the plan covers all of it."
+        props={[]}
+      >
+        <Variant label="Press the icon">
+          <div className={classes.page}>
+            <EstateWordmark />
+          </div>
         </Variant>
       </Entry>
     </Stack>

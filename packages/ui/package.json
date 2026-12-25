@@ -76,6 +76,7 @@
     "./EditVeil": "./src/EditVeil.tsx",
     "./Elapsed": "./src/Elapsed.tsx",
     "./EmptyNote": "./src/EmptyNote.tsx",
+    "./EstateWordmark": "./src/EstateWordmark.tsx",
     "./EventLine": "./src/EventLine.tsx",
     "./EvidenceChip": "./src/EvidenceChip.tsx",
     "./EvidenceRequirements": "./src/EvidenceRequirements.tsx",

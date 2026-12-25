@@ -1,0 +1,61 @@
+/* All of the page it's in, which is wider than the column the wordmark is in. */
+.background {
+  /* The middle of the wordmark's icon, from the middle of the page and its top. */
+  --icon-x: 122px;
+  --icon-y: 42px;
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  color: light-dark(rgb(18 131 75 / 0.2), rgb(110 200 145 / 0.15));
+  pointer-events: none;
+}
+
+.wordmark {
+  display: flex;
+  justify-content: center;
+  height: 90px;
+  padding-top: 4px;
+}
+
+.lockup {
+  position: relative;
+  height: fit-content;
+}
+
+.title {
+  display: flex;
+}
+
+.logo {
+  width: auto;
+  height: clamp(44px, 13vw, 63px);
+}
+
+/* Over the logo's arch, which is the last seventh of its drawing. */
+.icon {
+  position: absolute;
+  top: -4%;
+  right: -2%;
+  width: 15.5%;
+  height: 90%;
+  border-radius: var(--mantine-radius-md);
+}
+
+@media (min-width: 640.02px) {
+  .background {
+    --icon-x: 175px;
+    --icon-y: 52px;
+  }
+
+  .wordmark {
+    height: 112px;
+  }
+
+  .logo {
+    height: 73px;
+  }
+}

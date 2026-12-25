@@ -1,19 +1,13 @@
 @layer app {
-  /* The same room round it as on Gravity's homepage. */
-  .wordmark {
-    display: flex;
-    justify-content: center;
-    padding-block: clamp(24px, 7vh, 64px) 32px;
-  }
-
-  .logo {
-    width: auto;
-    height: clamp(44px, 13vw, 63px);
-  }
-
-  @media (min-width: 640.02px) {
-    .logo {
-      height: 73px;
-    }
+  /*
+   * The whole of the shell's main area, its padding included, so the plan behind the page reaches its edges.
+   * Isolated, so the plan is behind this page's content and nothing else.
+   */
+  .home {
+    position: relative;
+    isolation: isolate;
+    min-height: calc(100dvh - var(--graffiti-header-height) - var(--graffiti-tab-bar-height));
+    margin-block: -2rem;
+    padding-bottom: 2rem;
   }
 }

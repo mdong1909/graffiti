@@ -24,7 +24,7 @@ export const sketch: SketchInfo = {
   title: "Daily digest",
   summary: "What matters each day gets a row. Clock-ins, bids and filing fold into one line.",
   tradeOff: "The quickest to read, but someone has to decide which events count as routine.",
-  status: "draft",
+  status: "approved",
   order: 3,
 };
 

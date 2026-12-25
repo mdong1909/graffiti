@@ -1,6 +1,6 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import { GraffitiLogo } from "@graffiti/ui/GraffitiLogo";
-import { Box, Stack, Title } from "@mantine/core";
+import { EstateWordmark } from "@graffiti/ui/EstateWordmark";
+import { Box, Stack } from "@mantine/core";
 import type { ReactNode } from "react";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
@@ -32,23 +32,27 @@ export const Home = ({ files, onChanged, children }: HomeProps) => {
   );
 
   return (
-    <FileBrowser files={files} shown={groups.flatMap((group) => group.files)} onChanged={onChanged}>
-      {({ renderTile, openFile }) => (
-        <>
-          <Title order={1} className={classes.wordmark}>
-            <GraffitiLogo className={classes.logo} />
-          </Title>
+    <div className={classes.home}>
+      <FileBrowser
+        files={files}
+        shown={groups.flatMap((group) => group.files)}
+        onChanged={onChanged}
+      >
+        {({ renderTile, openFile }) => (
+          <>
+            <EstateWordmark />
 
-          <Stack gap="var(--graffiti-section-gap)">
-            {groups.length > 0 && (
-              <ActionItems groups={groups} renderTile={renderTile} onOpenFile={openFile} />
-            )}
-            <Box component="section" aria-label="Activity" w="100%" maw={688} mx="auto">
-              {children}
-            </Box>
-          </Stack>
-        </>
-      )}
-    </FileBrowser>
+            <Stack gap="var(--graffiti-section-gap)">
+              {groups.length > 0 && (
+                <ActionItems groups={groups} renderTile={renderTile} onOpenFile={openFile} />
+              )}
+              <Box component="section" aria-label="Activity" w="100%" maw={688} mx="auto">
+                {children}
+              </Box>
+            </Stack>
+          </>
+        )}
+      </FileBrowser>
+    </div>
   );
 };
