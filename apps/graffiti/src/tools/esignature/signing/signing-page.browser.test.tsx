@@ -62,8 +62,8 @@ describe("ticking a checkbox field", () => {
     save.open();
 
     await expect.poll(() => readSaved("boxes")).toBe("[0,2]");
-    await expect.poll(() => isTicked("boxes", 2)).toBe(true);
-    expect(isTicked("boxes", 1)).toBe(false);
+    await expect.poll(() => isTicked("boxes", 1)).toBe(false);
+    expect(isTicked("boxes", 2)).toBe(true);
   });
 
   it("completes only once a tick is saved", async () => {

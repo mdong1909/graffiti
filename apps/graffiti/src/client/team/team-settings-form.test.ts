@@ -68,12 +68,10 @@ describe("getTeamSettingsChanges", () => {
   });
 
   it("still sends a time zone set back to the signer's own", () => {
-    const inHongKong = {
+    const { settings } = getTeamSettingsChanges(saved, {
       ...saved,
-      documentTimezone: "Asia/Hong_Kong",
-    };
-
-    const { settings } = getTeamSettingsChanges(inHongKong, saved);
+      documentTimezone: null,
+    });
 
     expect(settings).toEqual({ documentTimezone: null });
     expect(ZUpdateTeamSettingsRequestSchema.shape.data.parse(settings)).toEqual({

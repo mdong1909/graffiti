@@ -180,32 +180,6 @@ export const TeamSettingsEditor = ({
           </Section>
 
           <Section
-            id="documents"
-            title="Documents"
-            icon={FileTextIcon}
-            description="What a new document starts with. Existing ones keep what they have."
-            action={
-              <ResetToDefaults
-                changed={getTeamSettingsChanges({ ...values, ...defaults }, values).count > 0}
-                onReset={() => form.reset({ ...values, ...defaults }, { keepDefaultValues: true })}
-              />
-            }
-            card
-          >
-            <DocumentRows control={form.control} teamId={team.id} />
-          </Section>
-
-          {categories}
-
-          <Section id="email" title="Email" icon={EnvelopeSimpleIcon} card>
-            <EmailRows control={form.control} />
-          </Section>
-
-          <Section id="certificates" title="Certificates" icon={SealCheckIcon} card>
-            <CertificateRows control={form.control} />
-          </Section>
-
-          <Section
             id="members"
             title="Members"
             icon={UsersIcon}
@@ -229,6 +203,32 @@ export const TeamSettingsEditor = ({
           </Section>
 
           <TeamMemberInvitesTable />
+
+          <Section id="email" title="Email" icon={EnvelopeSimpleIcon} card>
+            <EmailRows control={form.control} />
+          </Section>
+
+          <Section id="certificates" title="Certificates" icon={SealCheckIcon} card>
+            <CertificateRows control={form.control} />
+          </Section>
+
+          <Section
+            id="documents"
+            title="Documents"
+            icon={FileTextIcon}
+            description="What a new document starts with. Existing ones keep what they have."
+            action={
+              <ResetToDefaults
+                changed={getTeamSettingsChanges({ ...values, ...defaults }, values).count > 0}
+                onReset={() => form.reset({ ...values, ...defaults }, { keepDefaultValues: true })}
+              />
+            }
+            card
+          >
+            <DocumentRows control={form.control} teamId={team.id} />
+          </Section>
+
+          {categories}
 
           {count > 0 && (
             <FormBar

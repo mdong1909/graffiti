@@ -42,7 +42,7 @@ test("[TEAMS]: one bar saves a setting and a member's role together", async ({ p
   await page.getByRole("switch", { name: "Admin: Direct Member" }).press("Space");
   await expect(page.getByText("2 unsaved changes")).toBeVisible();
 
-  // The members are the last thing on the page, and the bar is still there beside them.
+  // The bar stays in view beside the members, wherever the page is scrolled.
   await expect(saveButton).toBeInViewport();
   await saveButton.click();
 

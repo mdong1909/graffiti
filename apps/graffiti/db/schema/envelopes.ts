@@ -77,7 +77,7 @@ export const documentMetas = pgTable("DocumentMeta", {
     .primaryKey()
     .$defaultFn(() => nanoid()),
   message: text(),
-  timezone: text().default("Etc/UTC"),
+  timezone: text().default("Asia/Singapore"),
   dateFormat: text().default("yyyy-MM-dd hh:mm a"),
   signingOrder: documentSigningOrderEnum().notNull().default("PARALLEL"),
   distributionMethod: documentDistributionMethodEnum().notNull().default("EMAIL"),

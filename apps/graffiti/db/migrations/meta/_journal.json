@@ -64,6 +64,13 @@
       "when": 1798186440706,
       "tag": "20261225081400_categories_checked",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798192866329,
+      "tag": "20261225100106_singapore_time_zone",
+      "breakpoints": true
     }
   ]
 }

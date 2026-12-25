@@ -60,10 +60,8 @@ export const Sketch = () => {
         title={`${TEAM_NAME} settings`}
         scope="team"
         sections={[
-          ...TEAM_AREAS.flatMap((area) =>
-            area.id === "documents" ? [area, CATEGORIES_LINK] : [area],
-          ),
-          { id: "members", label: "Members", icon: UsersIcon },
+          ...TEAM_AREAS.flatMap((area) => (area.id === "general" ? [area, MEMBERS_LINK] : [area])),
+          CATEGORIES_LINK,
         ]}
       >
         {TEAM_AREAS.map((area) => (
@@ -85,22 +83,24 @@ export const Sketch = () => {
                 />
               ))}
             </Section>
-            {area.id === "documents" && <Categories />}
+            {area.id === "general" && (
+              <Section
+                id="members"
+                title="Members"
+                icon={UsersIcon}
+                description="Everyone with an account, past members included. Open one to manage it."
+                action={
+                  <Button variant="default" size="xs" leftSection={<UserPlusIcon size={14} />}>
+                    Invite
+                  </Button>
+                }
+              >
+                <MemberList people={people} changes={memberChanges} onChange={setMemberChanges} />
+              </Section>
+            )}
           </Fragment>
         ))}
-        <Section
-          id="members"
-          title="Members"
-          icon={UsersIcon}
-          description="Everyone with an account, past members included. Open one to manage it."
-          action={
-            <Button variant="default" size="xs" leftSection={<UserPlusIcon size={14} />}>
-              Invite
-            </Button>
-          }
-        >
-          <MemberList people={people} changes={memberChanges} onChange={setMemberChanges} />
-        </Section>
+        <Categories />
         {changedCount > 0 && (
           <FormBar
             status={changedCount === 1 ? "1 unsaved change" : `${changedCount} unsaved changes`}
@@ -138,6 +138,8 @@ const Categories = () => {
     />
   );
 };
+
+const MEMBERS_LINK = { id: "members", label: "Members", icon: UsersIcon };
 
 const CATEGORIES_LINK = { id: "categories", label: "Categories", icon: TagIcon };
 

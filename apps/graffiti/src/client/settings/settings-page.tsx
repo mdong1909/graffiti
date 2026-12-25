@@ -109,9 +109,9 @@ const LINKED_YOUR_SECTIONS = YOUR_SECTIONS.map((section) => ({
 
 const ESTATE_SECTIONS: ReadonlyArray<SettingsNavItem & { permission: Permission }> = [
   { id: "general", label: "General", icon: IdentificationCardIcon, permission: "estate.manage" },
-  { id: "documents", label: "Documents", icon: FileTextIcon, permission: "estate.manage" },
-  { id: "categories", label: "Categories", icon: TagIcon, permission: "files.manage" },
+  { id: "members", label: "Members", icon: UsersIcon, permission: "estate.manage" },
   { id: "email", label: "Email", icon: EnvelopeSimpleIcon, permission: "estate.manage" },
   { id: "certificates", label: "Certificates", icon: SealCheckIcon, permission: "estate.manage" },
-  { id: "members", label: "Members", icon: UsersIcon, permission: "estate.manage" },
+  { id: "documents", label: "Documents", icon: FileTextIcon, permission: "estate.manage" },
+  { id: "categories", label: "Categories", icon: TagIcon, permission: "files.manage" },
 ];
