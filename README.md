@@ -108,7 +108,7 @@ That admin has no password yet and asks for a link at `/forgot-password` to choo
 
 ## Deployment
 
-Every merge to `main` deploys to https://graffiti.mdong.fyi once CI passes, applying pending database migrations (the `deploy` job in `.github/workflows/ci.yml`). Any other deploy, secrets and other cloud resources need the owner's go-ahead.
+Every merge to `main` deploys to https://graffiti.mdong.fyi straight away, applying pending database migrations; the checks run only on pull requests (the `deploy` job in `.github/workflows/ci.yml`). Any other deploy, secrets and other cloud resources need the owner's go-ahead.
 
 The job uses a deploy token that works for this project only, kept as `VOID_TOKEN` in GitHub's `production` environment. It lasts at most 90 days. To replace it, run these in `apps/graffiti`:
 

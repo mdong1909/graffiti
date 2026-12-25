@@ -107,7 +107,7 @@ The layout follows gravity's: a package for each place code runs, and a folder f
 2. Turn on Auto-fix for the PR as soon as it's open, without asking, where the client has it (the Claude desktop app does). It's on by default for every PR.
 3. Fix what CI and Codex find, and push. Reply to a finding you don't fix with the reason, and resolve it.
 4. Codex reviews a PR when it opens, not on later pushes. After pushing, comment `@codex review` on the PR, without asking, and repeat steps 3 and 4 until its review of the latest commit finds nothing.
-5. Squash-merge once Codex has finished its reviews with no finding left open and every CI check has passed, both on the latest commit. No need to ask first. Don't use GitHub's auto-merge, which doesn't wait for Codex.
+5. Squash-merge once Codex has finished its reviews with no finding left open and every CI check has passed, both on the latest commit, with the branch up to date with `main`. If `main` has moved on, merge it in and wait for CI again: merging deploys without running the checks a second time. No need to ask first. Don't use GitHub's auto-merge, which doesn't wait for Codex.
 
 ## Code style
 

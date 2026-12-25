@@ -10,12 +10,15 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # On main a run ends in a deploy, which must not be cut off. A newer merge waits for it instead.
+  # On main a run is a deploy, which must not be cut off. A newer merge waits for it instead.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
     name: Lint, typecheck and unit tests
+    # Main only deploys: a pull request is up to date with main when it merges, so its own run
+    # already tested the same code.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -46,6 +49,7 @@ jobs:
     # shard gets its own runner, database and server. `--shard` splits by test count in project order,
     # so sharding both projects together leaves some shards with only the slow UI tests.
     name: E2E (${{ matrix.name }})
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -118,7 +122,6 @@ jobs:
 
   deploy:
     name: Deploy to production
-    needs: [check, e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
