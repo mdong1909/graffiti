@@ -1,3 +1,4 @@
+import { formatPhoneText } from "@graffiti/shared/phone.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { ListFilters } from "@graffiti/ui/ListFilters";
@@ -155,6 +156,14 @@ export const MemberList = ({ people, changes, onChange }: MemberListProps) => {
             ? [
                 [
                   { label: "Role", value: person.isAdmin ? `${person.role}, admin` : person.role },
+                  {
+                    label: "WhatsApp",
+                    value: person.whatsappNumber ? (
+                      formatPhoneText(person.whatsappNumber)
+                    ) : (
+                      <NoValue>None yet</NoValue>
+                    ),
+                  },
                   { label: "Documents", value: person.documents },
                 ],
                 [

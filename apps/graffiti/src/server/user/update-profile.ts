@@ -12,14 +12,17 @@ export type UpdateProfileOptions = {
   name?: string;
   /** Left as it is when undefined. */
   signature?: string;
+  /** Left as it is when undefined. */
+  whatsappNumber?: string;
   requestMetadata?: ApiRequestMetadata;
 };
 
-/** Changes the person's name, signature or both, and gives the name they have now. */
+/** Changes what's given of the person's name, signature and WhatsApp number, and gives the name they have now. */
 export const updateProfile = async ({
   userId,
   name,
   signature,
+  whatsappNumber,
   requestMetadata,
 }: UpdateProfileOptions) => {
   const user = await db.query.users.findFirst({
@@ -46,6 +49,7 @@ export const updateProfile = async ({
       .set({
         name,
         signature,
+        whatsappNumber,
       })
       .where(eq(users.id, userId))
       .returning({

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { getPhoneError, parsePhone } from "./phone";
+import { formatPhone, formatPhoneText, getPhoneError, parsePhone, readPhone } from "./phone";
 
 describe("parsePhone", () => {
   it("spaces a number for the country already picked and drops extra digits", () => {
@@ -37,5 +37,15 @@ describe("getPhoneError", () => {
 
   it("says nothing about an empty number", () => {
     expect(getPhoneError({ countryId: "SG", number: "" })).toBeUndefined();
+  });
+});
+
+describe("formatPhone", () => {
+  it("is read back as the same number, spaced for its country", () => {
+    const phone = { countryId: "GB", number: "2000 000000" };
+
+    expect(formatPhone(phone)).toBe("+442000000000");
+    expect(readPhone("+442000000000")).toEqual(phone);
+    expect(formatPhoneText("+442000000000")).toBe("+44 2000 000000");
   });
 });

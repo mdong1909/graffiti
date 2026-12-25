@@ -1,17 +1,18 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
+import { formatPhone, formatPhoneText, readPhone } from "@graffiti/shared/phone.ts";
 import { ZNameSchema } from "@graffiti/shared/types/name.ts";
+import { ZPhoneNumberSchema } from "@graffiti/shared/types/phone-number.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
+import { PhoneInput } from "@graffiti/ui/forms/PhoneInput";
 import { SavedSettingsRow } from "@graffiti/ui/SavedSettingsRow";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
 import { Button, TextInput } from "@mantine/core";
-import { useFateClient } from "react-fate";
 
 import { useSession } from "~/client/auth/session";
-import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { SignaturePadDialog } from "~/client/ui/signature-pad/signature-pad-dialog";
 import { SignatureRender } from "~/client/ui/signature-pad/signature-render";
 
-import { ViewerProfileView } from "./views";
+import { useUpdateProfile } from "./use-update-profile";
 
 import classes from "./profile-rows.module.css";
 
@@ -40,6 +41,38 @@ export const NameRow = () => {
 
         await updateProfile({
           name: name.data,
+        });
+      }}
+    />
+  );
+};
+
+export const WhatsappRow = () => {
+  const { user } = useSession();
+  const updateProfile = useUpdateProfile();
+
+  return (
+    <SavedSettingsRow
+      label="WhatsApp"
+      description="For the estate’s admins to reach you."
+      value={user.whatsappNumber ?? ""}
+      format={(value) => (value ? formatPhoneText(value) : "None yet")}
+      renderControl={({ value, onChange }) => (
+        <PhoneInput
+          label="WhatsApp number"
+          value={readPhone(value)}
+          onChange={(phone) => onChange(formatPhone(phone))}
+        />
+      )}
+      onSave={async (value) => {
+        const whatsappNumber = ZPhoneNumberSchema.safeParse(value);
+
+        if (!whatsappNumber.success) {
+          return whatsappNumber.error.issues[0].message;
+        }
+
+        await updateProfile({
+          whatsappNumber: whatsappNumber.data,
         });
       }}
     />
@@ -85,21 +118,4 @@ export const SignatureRow = () => {
       detail={save.error && <ControlNote>{save.error}</ControlNote>}
     />
   );
-};
-
-/** Saves the name or the signature, and leaves the other as it is. */
-const useUpdateProfile = () => {
-  const { refreshSession } = useSession();
-  const fate = useFateClient();
-
-  return async (input: { name?: string; signature?: string }) => {
-    await unwrapMutation(
-      fate.mutations.viewer.updateProfile({
-        input,
-        view: ViewerProfileView,
-      }),
-    );
-
-    await refreshSession();
-  };
 };

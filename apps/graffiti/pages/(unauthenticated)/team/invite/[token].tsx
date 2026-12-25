@@ -16,7 +16,7 @@ export default function AcceptInvitationPage(data: Props) {
   if (data.state === "InvalidLink") {
     return (
       <AuthMessage
-        title="Invalid token"
+        title="This invitation no longer works"
         action={
           <Button component={Link} href="/">
             Return
@@ -24,7 +24,7 @@ export default function AcceptInvitationPage(data: Props) {
         }
       >
         <Text c="dimmed" size="sm">
-          This token is invalid or has expired. Please contact your team for a new invitation.
+          It has expired or been replaced by a newer one. Ask whoever invited you to send it again.
         </Text>
       </AuthMessage>
     );
@@ -136,7 +136,7 @@ const PendingInvitation = ({
         }
       >
         <Text c="dimmed" size="sm">
-          You have accepted an invitation from <strong>{teamName}</strong> to join their team.
+          You have joined <strong>{teamName}</strong>.
         </Text>
       </AuthMessage>
     );
@@ -167,7 +167,7 @@ const PendingInvitation = ({
 
   return (
     <AuthMessage
-      title="Team invitation"
+      title="Estate invitation"
       action={
         <Group gap="md">
           <Button
@@ -201,7 +201,7 @@ const PendingInvitation = ({
       {hasAcceptFailed && (
         <Text c="red" size="sm">
           We were unable to add you to <strong>{teamName}</strong> at this time. Please try again
-          later, or contact the team administrator.
+          later, or contact whoever invited you.
         </Text>
       )}
 
@@ -216,7 +216,7 @@ const InvitationDeclined = ({ teamName }: { teamName: string }) => {
   return (
     <AuthMessage title="Invitation declined">
       <Text c="dimmed" size="sm">
-        You have declined the invitation from <strong>{teamName}</strong> to join their team.
+        You have declined the invitation to join <strong>{teamName}</strong>.
       </Text>
     </AuthMessage>
   );

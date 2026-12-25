@@ -14,10 +14,10 @@ export const TeamInviteEmailTemplate = ({
   assetBaseUrl = "http://localhost:3002",
   baseUrl = "https://example.com",
   senderName = "John Doe",
-  teamName = "Team Name",
+  teamName = "Estate name",
   token = "",
 }: TeamInviteEmailProps) => {
-  const previewText = "Accept invitation to join a team on Graffiti";
+  const previewText = "Accept invitation to join an estate on Graffiti";
 
   return (
     <Html>
@@ -43,7 +43,7 @@ export const TeamInviteEmailTemplate = ({
               </Text>
 
               <Text className="my-1 text-center text-base">
-                You have been invited to join the following team
+                You have been invited to join the following estate
               </Text>
 
               <div className="mx-auto my-2 w-fit rounded-lg bg-muted px-4 py-2 font-medium text-base text-muted-foreground">

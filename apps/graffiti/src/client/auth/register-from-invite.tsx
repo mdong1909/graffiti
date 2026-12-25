@@ -1,7 +1,9 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { formatPhone, readPhone } from "@graffiti/shared/phone.ts";
 import { ZRegisterFromInviteSchema } from "@graffiti/shared/types/auth/register-from-invite.ts";
 import type { TRegisterFromInvite } from "@graffiti/shared/types/auth/register-from-invite.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
+import { PhoneInput } from "@graffiti/ui/forms/PhoneInput";
 import { Notice } from "@graffiti/ui/Notice";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -59,6 +61,7 @@ export const RegisterFromInvite = ({
   const form = useForm<TRegisterFromInvite>({
     defaultValues: {
       name: "",
+      whatsappNumber: "",
       password: "",
     },
     resolver: zodResolver(ZRegisterFromInviteSchema),
@@ -135,6 +138,21 @@ export const RegisterFromInvite = ({
                   type="text"
                   autoComplete="name"
                   {...field}
+                />
+              )}
+            />
+
+            <Controller
+              control={form.control}
+              name="whatsappNumber"
+              render={({ field, fieldState }) => (
+                <PhoneInput
+                  name={field.name}
+                  label="WhatsApp number"
+                  description="For the estate’s admins to reach you."
+                  error={fieldState.error?.message}
+                  value={readPhone(field.value)}
+                  onChange={(phone) => field.onChange(formatPhone(phone))}
                 />
               )}
             />

@@ -65,7 +65,7 @@ export const TeamEmailAddDialog = ({ teamId, trigger }: TeamEmailAddDialogProps)
       if (error.code === AppErrorCode.ALREADY_EXISTS) {
         form.setError("email", {
           type: "manual",
-          message: "This email is already being used by another team.",
+          message: "This email is already in use.",
         });
 
         return;
@@ -97,7 +97,7 @@ export const TeamEmailAddDialog = ({ teamId, trigger }: TeamEmailAddDialogProps)
         opened={open}
         onClose={() => !form.formState.isSubmitting && setOpen(false)}
         icon={EnvelopeSimpleIcon}
-        title="Add team email"
+        title="Add estate email"
         description="A verification email will be sent to the provided email."
         onSubmit={form.handleSubmit(onFormSubmit)}
         error={form.formState.errors.root?.message}

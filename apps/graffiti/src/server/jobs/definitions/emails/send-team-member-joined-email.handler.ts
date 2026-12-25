@@ -82,7 +82,7 @@ export const run = async ({
 
         await sendMail({
           to: member.user.email,
-          subject: "A new member has joined your team",
+          subject: "A new member has joined your estate",
           react: emailContent,
         });
       },

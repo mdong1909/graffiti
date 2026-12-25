@@ -41,6 +41,7 @@ export const UserSchema = z.object({
   avatarImageId: z.string().nullable(),
   lastSignedIn: z.date().nullable(),
   source: z.string().nullable(),
+  whatsappNumber: z.string().nullable(),
 });
 
 export const TeamSchema = z.object({

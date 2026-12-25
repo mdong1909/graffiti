@@ -71,7 +71,7 @@ test("[PEOPLE]: an admin renames someone, removes them and turns their account b
 
   // A control in the row does its own job, without opening the row.
   await members.getByRole("combobox", { name: `Role for ${token} Renamed` }).click();
-  await page.getByRole("option", { name: "Council member" }).click();
+  await page.getByRole("option", { name: "Council", exact: true }).click();
   await expect(page.getByText("1 unsaved change")).toBeVisible();
   await members.getByRole("button", { name: `Remove ${token} Renamed` }).click();
   await expect(page.getByRole("button", { name: "Change name" })).toHaveCount(0);

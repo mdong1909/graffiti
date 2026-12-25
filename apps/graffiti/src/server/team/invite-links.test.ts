@@ -33,6 +33,7 @@ const answerInvite = async (
   action: keyof typeof ROUTES,
   token: string,
   origin = "http://localhost",
+  values: { whatsappNumber?: string } = {},
 ) =>
   await callRouteAs(
     null,
@@ -43,7 +44,15 @@ const answerInvite = async (
       headers: {
         origin,
       },
-      body: action === "register" ? JSON.stringify({ name: "Invited", password: PASSWORD }) : null,
+      body:
+        action === "register"
+          ? JSON.stringify({
+              name: "Invited",
+              whatsappNumber: "+6500000001",
+              password: PASSWORD,
+              ...values,
+            })
+          : null,
     },
   );
 
@@ -101,6 +110,22 @@ describe("accepting or declining an invite", () => {
 });
 
 describe("registering from an invite", () => {
+  it.each([
+    { name: "missing", whatsappNumber: undefined },
+    { name: "wrong", whatsappNumber: "+65000" },
+  ])("makes no account when the WhatsApp number is $name", async ({ whatsappNumber }) => {
+    const email = seedTestEmail();
+    const { token } = await seedInviteTo(email);
+
+    const response = await answerInvite("register", token, "http://localhost", {
+      whatsappNumber,
+    });
+
+    expect(await response.json()).toMatchObject({ code: "INVALID_BODY" });
+    expect(await statusOf(token)).toBe(TeamMemberInviteStatus.PENDING);
+    expect(await findUser(email)).toBeUndefined();
+  });
+
   it("creates nothing for an unknown token", async () => {
     const before = await db.$count(users);
 

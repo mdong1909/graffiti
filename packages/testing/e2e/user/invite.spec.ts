@@ -38,10 +38,19 @@ test("[INVITE]: an invited person creates their account from the emailed link an
   await expect(page.getByLabel("Email")).not.toBeEditable();
 
   await page.getByLabel("Full name").fill("Invited Person");
+  await page.getByRole("combobox", { name: "WhatsApp number", exact: true }).fill("00000001");
   await page.getByLabel("Password", { exact: true }).fill("Password123#");
   await page.getByRole("button", { name: "Create account" }).click();
 
   await page.waitForURL("/");
+
+  expect(
+    await db.query.users.findFirst({
+      where: eq(users.email, email),
+    }),
+  ).toMatchObject({
+    whatsappNumber: "+6500000001",
+  });
 
   // The link is spent.
   await page.goto(link);
@@ -63,7 +72,13 @@ test("[INVITE]: an invited person joins through the identity provider from the i
   await page.getByLabel("Provider account").fill(email);
   await page.getByRole("button", { name: "Continue" }).click();
 
-  await page.waitForURL("/");
+  // The provider skips the form that asks for a number.
+  await page.waitForURL(/\/welcome/);
+  await page.goto("/files");
+  await page.getByRole("combobox", { name: "WhatsApp number", exact: true }).fill("00000001");
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  await page.waitForURL("/files");
 });
 
 test("[INVITE]: the sign-in page explains that an invitation is needed", async ({ page }) => {

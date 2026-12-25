@@ -14,13 +14,19 @@ type RegisterFromInviteOptions = {
   token: string;
   name: string;
   password: string;
+  whatsappNumber: string;
 };
 
 /**
  * Creates the account an invite is for and makes it a member, both or neither. The token was mailed to the invited
  * address, so holding it proves the address, and the account's email comes from the invite alone.
  */
-export const registerFromInvite = async ({ token, name, password }: RegisterFromInviteOptions) => {
+export const registerFromInvite = async ({
+  token,
+  name,
+  password,
+  whatsappNumber,
+}: RegisterFromInviteOptions) => {
   // Hashing is slow on purpose, so it happens before the invite is locked.
   const passwordHash = hashPassword(password);
 
@@ -67,6 +73,7 @@ export const registerFromInvite = async ({ token, name, password }: RegisterFrom
           email,
           emailVerified: true,
           role: "user",
+          whatsappNumber,
           createdAt: now,
           updatedAt: now,
         })

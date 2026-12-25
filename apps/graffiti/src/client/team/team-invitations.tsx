@@ -140,7 +140,7 @@ const AcceptTeamInvitationButton = ({ token, onError }: InvitationActionButtonPr
         await refreshSession();
         await refresh();
       },
-      onError: () => onError("Unable to join this team at this time."),
+      onError: () => onError("Unable to join this estate at this time."),
     },
   );
 

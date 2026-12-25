@@ -15,9 +15,9 @@ export const TeamJoinEmailTemplate = ({
   baseUrl = "https://example.com",
   memberName = "John Doe",
   memberEmail = "johndoe@example.com",
-  teamName = "Team Name",
+  teamName = "Estate name",
 }: TeamJoinEmailProps) => {
-  const previewText = "A member has joined your team on Graffiti";
+  const previewText = "A member has joined your estate on Graffiti";
 
   return (
     <Html>
@@ -39,7 +39,7 @@ export const TeamJoinEmailTemplate = ({
 
             <Section className="p-2 text-muted-foreground">
               <Text className="text-center font-medium text-foreground text-lg">
-                A new member has joined your team {teamName}
+                A new member has joined your estate {teamName}
               </Text>
 
               <div className="mx-auto my-2 w-fit rounded-lg bg-muted px-4 py-2 font-medium text-base text-muted-foreground">

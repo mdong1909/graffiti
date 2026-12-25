@@ -21,7 +21,7 @@ export default function VerifyTeamEmailPage(data: Props) {
         }
       >
         <Text c="dimmed" size="sm">
-          This link is invalid or has expired. Please contact your team to resend a verification.
+          This link is invalid or has expired. Please ask the estate’s admins to send it again.
         </Text>
       </AuthMessage>
     );
@@ -30,7 +30,7 @@ export default function VerifyTeamEmailPage(data: Props) {
   if (data.state === "AlreadyCompleted") {
     return (
       <AuthMessage
-        title="Team email already verified!"
+        title="Estate email already verified!"
         action={
           <Button component={Link} href="/">
             Continue
@@ -81,7 +81,7 @@ const PendingTeamEmailVerification = ({
 
       if (error.code === AppErrorCode.ALREADY_EXISTS) {
         setVerifyError(
-          "This email is already being used as a team email. Please contact your team for assistance.",
+          "This email is already being used as an estate email. Please contact the estate’s admins.",
         );
 
         return;
@@ -96,7 +96,7 @@ const PendingTeamEmailVerification = ({
   if (isVerified) {
     return (
       <AuthMessage
-        title="Team email verified!"
+        title="Estate email verified!"
         action={
           <Button component={Link} href="/">
             Continue
@@ -112,7 +112,7 @@ const PendingTeamEmailVerification = ({
 
   return (
     <AuthMessage
-      title="Verify team email"
+      title="Verify estate email"
       action={
         <Button loading={isPending} onClick={completeTeamEmailVerification}>
           Verify email
@@ -120,7 +120,7 @@ const PendingTeamEmailVerification = ({
       }
     >
       <Text c="dimmed" size="sm">
-        <strong>{teamName}</strong> would like to use <strong>{email}</strong> as their team email.
+        <strong>{teamName}</strong> would like to use <strong>{email}</strong> as its estate email.
       </Text>
 
       <Text c="dimmed" size="sm">

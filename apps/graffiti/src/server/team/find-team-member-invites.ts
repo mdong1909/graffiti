@@ -60,6 +60,7 @@ export const findTeamMemberInvites = async ({
         teamId: true,
         email: true,
         createdAt: true,
+        resentAt: true,
         role: true,
         isAdmin: true,
         status: true,

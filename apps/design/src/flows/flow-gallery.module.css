@@ -1,0 +1,34 @@
+@layer app {
+  .toolbar[data-has-comments] {
+    position: sticky;
+    top: var(--mantine-spacing-xs);
+    z-index: 1;
+    /* Only the button covers the pictures it passes over. */
+    width: fit-content;
+  }
+
+  .pictures {
+    display: grid;
+    /* The two pictures' own proportions, so they come out the same height. */
+    grid-template-columns: minmax(0, 1440fr) minmax(0, 415.9fr);
+    gap: 12px;
+  }
+
+  .picture {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-md);
+    cursor: zoom-in;
+  }
+
+  .picture img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1440 / 900;
+  }
+
+  .picture[data-device="phone"] img {
+    aspect-ratio: 390 / 844;
+  }
+}

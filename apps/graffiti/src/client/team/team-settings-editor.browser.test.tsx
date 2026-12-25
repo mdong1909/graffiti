@@ -50,6 +50,7 @@ const drawTeamSettings = async () => {
               documentCount: 0,
               createdAt: MEMBER.createdAt,
               lastSignedIn: null,
+              whatsappNumber: null,
             },
           ]),
         }),
@@ -104,7 +105,7 @@ it("doesn't save the page on Enter in the members' search", async () => {
   onTestFinished(() => document.removeEventListener("submit", onSubmit));
   await drawTeamSettings();
 
-  await page.getByRole("textbox", { name: "Team name" }).fill("Not saved");
+  await page.getByRole("textbox", { name: "Estate name" }).fill("Not saved");
   await expect.element(page.getByRole("button", { name: "Save changes" })).toBeVisible();
   await page.getByRole("textbox", { name: "Search members" }).click();
   await userEvent.keyboard("{Enter}");

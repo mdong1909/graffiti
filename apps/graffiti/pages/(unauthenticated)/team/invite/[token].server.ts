@@ -17,7 +17,7 @@ import { getOptionalSessionState } from "../../../../src/server/require-session"
 
 export type Props = InferProps<typeof loader>;
 
-export const head = defineHead(() => ({ title: "Team invitation" }));
+export const head = defineHead(() => ({ title: "Estate invitation" }));
 
 export const loader = defineHandler(async (c) => {
   const token = c.req.param("token");

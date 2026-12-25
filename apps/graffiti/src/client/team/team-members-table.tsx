@@ -1,6 +1,7 @@
 import { useDebouncedValue } from "@graffiti/client/hooks/use-debounced-value.ts";
 import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
+import { formatPhoneText } from "@graffiti/shared/phone.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
@@ -289,6 +290,7 @@ const MemberRows = ({
             ? [
                 [
                   { label: "Role", value: <Role person={person} /> },
+                  { label: "WhatsApp", value: <Whatsapp person={person} /> },
                   { label: "Documents", value: person.documentCount },
                 ],
                 [
@@ -407,6 +409,9 @@ const Role = ({ person: { role, isAdmin } }: { person: Person }) =>
 const LastSignedIn = ({ person: { lastSignedIn } }: { person: Person }) =>
   lastSignedIn ? formatDate(lastSignedIn) : <NoValue>Never</NoValue>;
 
+const Whatsapp = ({ person: { whatsappNumber } }: { person: Person }) =>
+  whatsappNumber ? formatPhoneText(whatsappNumber) : <NoValue>None yet</NoValue>;
+
 const NAME_COLUMN: TableColumn<Person> = {
   key: "name",
   label: "Person",
@@ -449,6 +454,7 @@ type Person = {
   documentCount: number;
   createdAt: string;
   lastSignedIn: string | null;
+  whatsappNumber: string | null;
   /** Null once their membership has ended. */
   member: TeamMemberItem | null;
   /** Not saved yet: their new access, or null to remove them. */

@@ -22,6 +22,8 @@ const PDFJS_LEGACY_PATTERNS = [
 const TEST_SUITE_FILES = [
   "packages/testing/constants/**",
   "packages/testing/e2e/**",
+  "packages/testing/flows/**",
+  "packages/testing/flows.config.ts",
   "packages/testing/scripts/**",
   "packages/testing/playwright.config.ts",
 ];

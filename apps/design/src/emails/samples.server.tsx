@@ -27,7 +27,7 @@ import type { ReactElement } from "react";
 export type EmailSample = {
   /** Its address, `/emails/<slug>`. */
   slug: string;
-  group: "Signing" | "Tenders" | "Account" | "Team" | "Feedback";
+  group: "Signing" | "Tenders" | "Account" | "Estate" | "Feedback";
   title: string;
   subject: string;
   to: string;
@@ -84,7 +84,7 @@ export const EMAIL_SAMPLES: ReadonlyArray<EmailSample> = [
     title: "Signing request, with sender details",
     subject: `${TEAM} invited you to sign a document`,
     to: "Signer",
-    when: "The same, when the team’s setting to include sender details is on.",
+    when: "The same, when the estate’s setting to include sender details is on.",
     template: "document-invite",
     sentFrom: "apps/graffiti/src/tools/esignature/emails/send-signing-email.handler.server.ts",
     react: (
@@ -454,8 +454,8 @@ export const EMAIL_SAMPLES: ReadonlyArray<EmailSample> = [
   },
   {
     slug: "team-invite",
-    group: "Team",
-    title: "Team invite",
+    group: "Estate",
+    title: "Estate invite",
     subject: `You have been invited to join ${TEAM} on Graffiti`,
     to: "Invited person",
     when: "A member is invited, or the invite is resent.",
@@ -473,11 +473,11 @@ export const EMAIL_SAMPLES: ReadonlyArray<EmailSample> = [
   },
   {
     slug: "member-joined",
-    group: "Team",
+    group: "Estate",
     title: "Member joined",
-    subject: "A new member has joined your team",
-    to: "Team managers",
-    when: "Someone joins the team.",
+    subject: "A new member has joined your estate",
+    to: "Estate admins",
+    when: "Someone joins the estate.",
     template: "team-join",
     sentFrom:
       "apps/graffiti/src/server/jobs/definitions/emails/send-team-member-joined-email.handler.ts",
@@ -493,10 +493,10 @@ export const EMAIL_SAMPLES: ReadonlyArray<EmailSample> = [
   },
   {
     slug: "member-left",
-    group: "Team",
+    group: "Estate",
     title: "Member left",
-    subject: "A member has left your team",
-    to: "Team managers",
+    subject: "A member has left your estate",
+    to: "Estate admins",
     when: "A membership ends.",
     template: "team-leave",
     sentFrom:
@@ -513,11 +513,11 @@ export const EMAIL_SAMPLES: ReadonlyArray<EmailSample> = [
   },
   {
     slug: "confirm-team-email",
-    group: "Team",
-    title: "Confirm a team email",
+    group: "Estate",
+    title: "Confirm an estate email",
     subject: `A request to use your email has been initiated by ${TEAM} on Graffiti`,
     to: "The address being added",
-    when: "Someone adds a team email address.",
+    when: "Someone adds an estate email address.",
     template: "confirm-team-email",
     sentFrom: "apps/graffiti/src/server/team/create-team-email-verification.ts",
     react: (
@@ -531,11 +531,11 @@ export const EMAIL_SAMPLES: ReadonlyArray<EmailSample> = [
   },
   {
     slug: "team-email-removed",
-    group: "Team",
-    title: "Team email removed",
-    subject: `Team email has been revoked for ${TEAM}`,
-    to: "Team owner",
-    when: "The team email address is removed.",
+    group: "Estate",
+    title: "Estate email removed",
+    subject: `Estate email has been revoked for ${TEAM}`,
+    to: "Estate owner",
+    when: "The estate email address is removed.",
     template: "team-email-removed",
     sentFrom: "apps/graffiti/src/server/team/delete-team-email.ts",
     react: (

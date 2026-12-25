@@ -17,6 +17,7 @@ type AuthStateLike = {
     avatarImageId?: string | null;
     twoFactorEnabled?: boolean | null;
     signature?: string | null;
+    whatsappNumber?: string | null;
     banned?: boolean | null;
   };
 };
@@ -44,6 +45,7 @@ export const toSessionState = (state: AuthStateLike | null): SessionState | null
       avatarImageId: user.avatarImageId ?? null,
       twoFactorEnabled: user.twoFactorEnabled ?? false,
       signature: user.signature ?? null,
+      whatsappNumber: user.whatsappNumber ?? null,
       banned: user.banned ?? false,
     },
   };

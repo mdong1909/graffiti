@@ -34,6 +34,12 @@ A sketch is one file, `src/sketches/<tool>/<name>.tsx`, with two exports: `sketc
 
 `src/estate/` holds the made-up estate: its events follow the events table in `.agents/plans/0018_estate-app-architecture.md`, so a feed drawn from them can be built from the real ones.
 
+## User flows
+
+A flow page shows every screen of one thing people do, photographed in the real app on desktop and phone, with a comment under each for the owner to copy back into a chat. "Create a user flow" means one of these: follow [`.agents/skills/user-flow/SKILL.md`](../../.agents/skills/user-flow/SKILL.md). `/tools/settings/invite-flow` is the example, and `src/flows/` is what they share.
+
+A flow's pictures don't follow the app, so take them again when its screens change.
+
 ## Emails
 
 `/emails` shows every email the app sends, drawn by the real templates in `packages/email` with made-up data. A template's changes show by themselves. A new template, or a changed subject, recipient or trigger, needs its entry in `src/emails/samples.server.tsx` updated in the same PR.

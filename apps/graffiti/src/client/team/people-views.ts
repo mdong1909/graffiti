@@ -55,6 +55,7 @@ export const AdminUserRowView = view<AdminUserRow>()({
   documentCount: true,
   createdAt: true,
   lastSignedIn: true,
+  whatsappNumber: true,
 });
 
 export const AdminUserRowListView = {

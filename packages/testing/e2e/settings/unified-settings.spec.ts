@@ -31,7 +31,7 @@ test.describe("Settings", () => {
         .click({ timeout: 1000 });
       await expect(page).toHaveURL("/settings/estate", { timeout: 2000 });
     }).toPass();
-    await expect(page.getByLabel("Team name")).toBeVisible();
+    await expect(page.getByLabel("Estate name")).toBeVisible();
     await expect(teamSwitch).toBeChecked();
     await expect(adminsOnly).toBeVisible();
 

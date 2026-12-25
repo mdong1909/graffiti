@@ -124,6 +124,19 @@ const getDevInboxBodies = async (waitOptions: WaitForDevInboxMessageOptions) => 
   return [decodeQuotedPrintable(raw), ...decodeBase64Parts(raw)];
 };
 
+/** Waits for the email and returns its HTML, to show it as a mail app would. */
+export const getDevInboxHtml = async (waitOptions: WaitForDevInboxMessageOptions) => {
+  for (const body of await getDevInboxBodies(waitOptions)) {
+    const html = /<!DOCTYPE html[\s\S]*<\/html>/i.exec(body)?.[0];
+
+    if (html) {
+      return html;
+    }
+  }
+
+  throw new Error(`The email to ${waitOptions.to} has no HTML`);
+};
+
 /** Waits for the email and returns the six-digit code in it. */
 export const getDevInboxCode = async (waitOptions: WaitForDevInboxMessageOptions) => {
   for (const body of await getDevInboxBodies(waitOptions)) {

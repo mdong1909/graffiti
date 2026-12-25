@@ -88,6 +88,13 @@ describe("managing the estate's people", () => {
       await mutate(admin.id, "team.resendInvite", { teamId: team.id, invitationId }),
     ).toMatchObject({ ok: true });
     expect(emailsTo("new-admin@test.graffiti.test")).toHaveLength(1);
+    expect(
+      await db.query.teamMemberInvites.findFirst({
+        where: eq(teamMemberInvites.id, invitationId),
+      }),
+    ).toMatchObject({
+      resentAt: expect.any(Date),
+    });
 
     expect(
       await mutate(admin.id, "team.deleteMembers", { teamId: team.id, memberIds: [memberId] }),

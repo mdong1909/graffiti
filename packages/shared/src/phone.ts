@@ -52,6 +52,20 @@ export const parsePhone = (text: string, countryId: string): Phone => {
   return { countryId: country.id, number: spaceDigits(local, country.groups) };
 };
 
+/** A number as it's stored, without spaces: "+6500000001". Only the code when nothing is typed yet. */
+export const formatPhone = ({ countryId, number }: Phone) =>
+  `+${getPhoneCountry(countryId).code}${number.replaceAll(" ", "")}`;
+
+/** A stored number, or nothing yet, for a field to edit. */
+export const readPhone = (stored: string) => parsePhone(stored, SINGAPORE.id);
+
+/** A stored number spaced to read: "+65 0000 0001". */
+export const formatPhoneText = (stored: string) => {
+  const { countryId, number } = readPhone(stored);
+
+  return `+${getPhoneCountry(countryId).code} ${number}`;
+};
+
 /** What's wrong with a number. An empty one isn't wrong yet. */
 export const getPhoneError = ({ countryId, number }: Phone) => {
   const { name, groups, minDigits } = getPhoneCountry(countryId);

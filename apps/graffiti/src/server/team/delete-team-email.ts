@@ -72,7 +72,7 @@ export const deleteTeamEmail = async ({ userId, userEmail, teamId }: DeleteTeamE
         address: team.owner.email,
         name: team.owner.name ?? "",
       },
-      subject: `Team email has been revoked for ${team.name}`,
+      subject: `Estate email has been revoked for ${team.name}`,
       react: template,
     });
   } catch {

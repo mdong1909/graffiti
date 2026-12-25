@@ -6,7 +6,7 @@ import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 
 import { AvatarRow } from "~/client/account/avatar-image";
-import { NameRow, SignatureRow } from "~/client/account/profile-rows";
+import { NameRow, SignatureRow, WhatsappRow } from "~/client/account/profile-rows";
 import { AccessRows, SecurityRows } from "~/client/account/security-rows";
 import { useSession } from "~/client/auth/session";
 import { AppFatePage } from "~/client/fate/app-fate-page";
@@ -34,6 +34,7 @@ export default function SettingsPage({ userId, hasPassword, passwordChangedAt, .
               description="You sign in with it. It can’t be changed here."
               value={user.email}
             />
+            <WhatsappRow />
             <SignatureRow />
           </Section>
 

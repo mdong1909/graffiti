@@ -187,6 +187,7 @@ const register = async (
   await api.post(`/api/invite/${token}/register`, {
     data: {
       name: "Invited Person",
+      whatsappNumber: "+6500000001",
       password: PASSWORD,
       ...values,
     },

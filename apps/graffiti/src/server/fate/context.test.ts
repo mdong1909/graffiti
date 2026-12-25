@@ -22,6 +22,7 @@ const sessionFor = ({ banned = false }: { banned?: boolean } = {}): SessionState
     avatarImageId: null,
     twoFactorEnabled: false,
     signature: null,
+    whatsappNumber: null,
     banned,
   },
 });

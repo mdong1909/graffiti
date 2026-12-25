@@ -208,6 +208,7 @@ export type TeamMemberInviteRecord = {
   teamId: number;
   email: string;
   createdAt: string;
+  resentAt: string | null;
   role: TeamMemberRole;
   isAdmin: boolean;
   status: TeamMemberInviteStatus;
@@ -218,6 +219,7 @@ export const teamMemberInviteDataView = dataView<TeamMemberInviteRecord>("TeamMe
   teamId: true,
   email: true,
   createdAt: true,
+  resentAt: true,
   role: true,
   isAdmin: true,
   status: true,
@@ -285,6 +287,7 @@ export const teamMemberInvitesPageType = fateType<TeamMemberInvitesPageRecord>({
               teamId: invite.teamId,
               email: invite.email,
               createdAt: invite.createdAt.toISOString(),
+              resentAt: invite.resentAt?.toISOString() ?? null,
               role: invite.role,
               isAdmin: invite.isAdmin,
               status: invite.status,

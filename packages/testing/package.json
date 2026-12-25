@@ -14,6 +14,7 @@
     "typecheck": "tsrs --noEmit",
     "test": "vp test run",
     "test:dev": "NODE_OPTIONS='--import vite-plus/register' playwright test",
+    "flow": "NODE_OPTIONS='--import vite-plus/register' playwright test --config flows.config.ts",
     "test-ui:dev": "NODE_OPTIONS='--import vite-plus/register' playwright test --ui",
     "test:e2e": "NODE_OPTIONS='--import vite-plus/register' playwright test $E2E_TEST_PATH $E2E_PLAYWRIGHT_ARGS"
   },

@@ -82,6 +82,7 @@ export const teamMemberInvites = pgTable(
       .notNull()
       .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
     expiresAt: timestamp({ precision: 3, mode: "date" }).notNull(),
+    resentAt: timestamp({ precision: 3, mode: "date" }),
   },
   (t) => [index("TeamMemberInvite_teamId_idx").on(t.teamId)],
 );

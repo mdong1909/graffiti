@@ -69,7 +69,7 @@ export const DocumentRows = ({ control, teamId }: RowsProps & { teamId: number }
       control={control}
       name="delegateDocumentOwnership"
       label="Delegate ownership"
-      description="Lets the team’s API tokens hand a document to another member."
+      description="Lets the estate’s API tokens hand a document to another member."
     />
 
     <Controller
@@ -136,7 +136,7 @@ export const EmailRows = ({ control }: RowsProps) => (
     control={control}
     name="includeSenderDetails"
     label="Sender’s name"
-    description="Shows who sent it beside the team’s name in an invitation to sign."
+    description="Shows who sent it beside the estate’s name in an invitation to sign."
   />
 );
 

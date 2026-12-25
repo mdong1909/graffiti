@@ -1,3 +1,4 @@
+import { formatPhoneText } from "@graffiti/shared/phone.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { Section } from "@graffiti/ui/Section";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
@@ -35,6 +36,16 @@ export const Sketch = () => (
         label="Email"
         description="You sign in with it. It can’t be changed here."
         value={ACCOUNT.email}
+      />
+      <SettingsRow
+        label="WhatsApp"
+        description="For the estate’s admins to reach you."
+        value={formatPhoneText(ACCOUNT.whatsappNumber)}
+        actions={
+          <Button variant="default" size="xs">
+            Change
+          </Button>
+        }
       />
       <SettingsRow
         label="Signature"

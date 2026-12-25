@@ -1,5 +1,6 @@
 import { ZPasskeyProofRequestSchema } from "@graffiti/shared/types/identity-confirmation.ts";
 import { ZNameSchema } from "@graffiti/shared/types/name.ts";
+import { ZPhoneNumberSchema } from "@graffiti/shared/types/phone-number.ts";
 import { dataView } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 import { z } from "zod";
@@ -33,8 +34,9 @@ export const ZUpdateProfileInputSchema = z
   .object({
     name: ZNameSchema.optional(),
     signature: z.string().optional(),
+    whatsappNumber: ZPhoneNumberSchema.optional(),
   })
-  .refine(({ name, signature }) => name !== undefined || signature !== undefined, {
+  .refine((input) => Object.values(input).some((value) => value !== undefined), {
     message: "Nothing to change",
   });
 

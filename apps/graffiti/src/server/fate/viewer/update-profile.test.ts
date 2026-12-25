@@ -17,7 +17,10 @@ afterAll(async () => {
   await testDb.dispose();
 });
 
-const update = async (userId: number, input: { name?: string; signature?: string }) =>
+const update = async (
+  userId: number,
+  input: { name?: string; signature?: string; whatsappNumber?: string },
+) =>
   await callFateAs(userId, {
     kind: "mutation",
     name: "viewer.updateProfile",
@@ -41,6 +44,17 @@ describe("viewer.updateProfile", () => {
       name: "John Doe",
       signature: "J. Doe",
     });
+  });
+
+  it("saves a WhatsApp number, and refuses a wrong one or none", async () => {
+    const { user } = await seedUser();
+    const readNumber = async () =>
+      (await db.query.users.findFirst({ where: eq(users.id, user.id) }))?.whatsappNumber;
+
+    expect(await update(user.id, { whatsappNumber: "+6500000001" })).toMatchObject({ ok: true });
+    expect(await update(user.id, { whatsappNumber: "+65000" })).toMatchObject({ ok: false });
+    expect(await update(user.id, { whatsappNumber: "" })).toMatchObject({ ok: false });
+    expect(await readNumber()).toBe("+6500000001");
   });
 
   it("refuses a change with nothing in it", async () => {

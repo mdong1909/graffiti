@@ -172,7 +172,7 @@ export const TeamMemberInviteDialog = ({ trigger }: TeamMemberInviteDialogProps)
     } catch {
       form.setError("root", {
         message:
-          "We encountered an unknown error while attempting to invite team members. Please try again later.",
+          "We encountered an unknown error while attempting to invite members. Please try again later.",
       });
     }
   };
@@ -232,7 +232,7 @@ export const TeamMemberInviteDialog = ({ trigger }: TeamMemberInviteDialogProps)
         onClose={() => onOpenChange(false)}
         size="md"
         icon={UserPlusIcon}
-        title="Invite team members"
+        title="Invite members"
         description="An email containing an invitation will be sent to each member."
         onSubmit={form.handleSubmit(onFormSubmit)}
         error={isBulkImport ? csvError : form.formState.errors.root?.message}

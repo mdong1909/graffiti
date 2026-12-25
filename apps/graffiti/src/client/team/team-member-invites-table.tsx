@@ -5,7 +5,7 @@ import { ListRow } from "@graffiti/ui/ListRow";
 import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
 import { Section } from "@graffiti/ui/Section";
-import { ActionIcon, Avatar, Menu } from "@mantine/core";
+import { ActionIcon, Avatar, Menu, Text } from "@mantine/core";
 import { ClockCounterClockwiseIcon, DotsThreeIcon, TrashIcon } from "@phosphor-icons/react";
 import { Suspense, useState } from "react";
 import { useFateClient, useRequest, useView } from "react-fate";
@@ -63,9 +63,11 @@ const TeamMemberInvitesTableContent = () => {
         }),
       );
 
+      await refetch();
+
       setFeedback({
         tone: "positive",
-        message: "Invitation has been resent",
+        message: `Invitation resent on ${formatDate(new Date())}`,
       });
     } catch {
       setFeedback({
@@ -130,44 +132,59 @@ const TeamMemberInvitesTableContent = () => {
             key={invite.id}
             mark={<Avatar size={28}>{invite.email.slice(0, 1).toUpperCase()}</Avatar>}
             title={invite.email}
-            summary={formatMemberAccess(invite)}
-            time={`Invited ${formatDate(invite.createdAt)}`}
+            summary={
+              <>
+                {formatMemberAccess(invite)}
+                <Text component="span" inherit hiddenFrom="sm">
+                  {` · ${formatSent(invite)}`}
+                </Text>
+              </>
+            }
             end={
-              <Menu position="bottom-end" width={208}>
-                <Menu.Target>
-                  <ActionIcon variant="subtle" color="gray" aria-label={`More for ${invite.email}`}>
-                    <DotsThreeIcon size={18} weight="bold" />
-                  </ActionIcon>
-                </Menu.Target>
+              <>
+                <Text size="xs" visibleFrom="sm">
+                  {formatSent(invite)}
+                </Text>
+                <Menu position="bottom-end" width={208}>
+                  <Menu.Target>
+                    <ActionIcon
+                      variant="subtle"
+                      color="gray"
+                      aria-label={`More for ${invite.email}`}
+                    >
+                      <DotsThreeIcon size={18} weight="bold" />
+                    </ActionIcon>
+                  </Menu.Target>
 
-                <Menu.Dropdown>
-                  <Menu.Label>Actions</Menu.Label>
+                  <Menu.Dropdown>
+                    <Menu.Label>Actions</Menu.Label>
 
-                  <Menu.Item
-                    leftSection={<ClockCounterClockwiseIcon size={14} />}
-                    onClick={async () =>
-                      resendTeamMemberInvite({
-                        teamId: team.id,
-                        invitationId: invite.id,
-                      })
-                    }
-                  >
-                    Resend
-                  </Menu.Item>
+                    <Menu.Item
+                      leftSection={<ClockCounterClockwiseIcon size={14} />}
+                      onClick={async () =>
+                        resendTeamMemberInvite({
+                          teamId: team.id,
+                          invitationId: invite.id,
+                        })
+                      }
+                    >
+                      Resend
+                    </Menu.Item>
 
-                  <Menu.Item
-                    leftSection={<TrashIcon size={14} />}
-                    onClick={async () =>
-                      deleteTeamMemberInvites({
-                        teamId: team.id,
-                        invitationIds: [invite.id],
-                      })
-                    }
-                  >
-                    Remove
-                  </Menu.Item>
-                </Menu.Dropdown>
-              </Menu>
+                    <Menu.Item
+                      leftSection={<TrashIcon size={14} />}
+                      onClick={async () =>
+                        deleteTeamMemberInvites({
+                          teamId: team.id,
+                          invitationIds: [invite.id],
+                        })
+                      }
+                    >
+                      Remove
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
+              </>
             }
           />
         ))}
@@ -185,3 +202,6 @@ const TeamMemberInvitesTableContent = () => {
     </Section>
   );
 };
+
+const formatSent = ({ createdAt, resentAt }: { createdAt: string; resentAt: string | null }) =>
+  resentAt ? `Resent on ${formatDate(resentAt)}` : `Invited on ${formatDate(createdAt)}`;

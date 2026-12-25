@@ -3,6 +3,7 @@ import { requireAuth } from "void/auth";
 
 import { getPageRedirect, getSection } from "../src/server/sections";
 import { getSignInPath } from "../src/server/sign-in-path";
+import { needsWhatsappNumber } from "../src/server/user/needs-whatsapp-number";
 import { findMovedDocument } from "../src/tools/esignature/documents/find-moved-document.server";
 
 // Guards whole page sections by path, so a page that forgets its own check is still closed. Void
@@ -32,6 +33,15 @@ export default defineMiddleware(async (c, next) => {
   const user = requireAuth(c, {
     throwRedirect: getSignInPath(c.req),
   });
+
+  if (c.req.method === "GET" && (await needsWhatsappNumber(Number(user.id)))) {
+    const { pathname, search } = new URL(c.req.url);
+
+    return Response.redirect(
+      new URL(`/welcome?returnTo=${encodeURIComponent(`${pathname}${search}`)}`, c.req.url),
+      302,
+    );
+  }
 
   const movedPath =
     c.req.method === "GET" ? await findMovedDocument(Number(user.id), new URL(c.req.url)) : null;

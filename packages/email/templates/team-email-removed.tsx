@@ -11,9 +11,9 @@ export type TeamEmailRemovedTemplateProps = {
 export const TeamEmailRemovedTemplate = ({
   assetBaseUrl = "http://localhost:3002",
   teamEmail = "example@example.com",
-  teamName = "Team Name",
+  teamName = "Estate name",
 }: TeamEmailRemovedTemplateProps) => {
-  const previewText = `Team email removed for ${teamName} on Graffiti`;
+  const previewText = `Estate email removed for ${teamName} on Graffiti`;
 
   return (
     <Html>
@@ -35,12 +35,12 @@ export const TeamEmailRemovedTemplate = ({
 
             <Section className="p-2 text-muted-foreground">
               <Text className="text-center font-medium text-foreground text-lg">
-                Team email removed
+                Estate email removed
               </Text>
 
               <Text className="my-1 text-center text-base">
-                The team email <span className="font-bold">{teamEmail}</span> has been removed from
-                the following team
+                The estate email <span className="font-bold">{teamEmail}</span> has been removed
+                from the following estate
               </Text>
 
               <div className="mx-auto mt-2 mb-6 w-fit rounded-lg bg-muted px-4 py-2 font-medium text-base text-muted-foreground">

@@ -24,25 +24,26 @@ Graffiti is a document signing app on Void, and its UI follows gravity's design 
 
 The layout follows gravity's: a package for each place code runs, and a folder for each tool in the app. Take the first row that fits:
 
-| What you're adding                                               | Where                                                                   |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| A type, Zod schema, constant or pure function that runs anywhere | `packages/shared/src`                                                   |
-| A hook or browser helper that renders nothing                    | `packages/client/src`                                                   |
-| A component that can take what it needs as props                 | `packages/ui/src`                                                       |
-| A chart                                                          | `packages/charts/src`                                                   |
-| The frame around pages: header, sidebar, tab bar, page layouts   | `packages/shell/src`                                                    |
-| Worker code that doesn't touch the tables                        | `packages/server/src`                                                   |
-| An email template                                                | `packages/email`                                                        |
-| Code only one tool needs, browser and Worker together            | `apps/graffiti/src/tools/<tool>`, Worker-only files ending `.server.ts` |
-| Browser code the app or several tools need                       | `apps/graffiti/src/client/<area>`                                       |
-| Worker code or queries the app or several tools need             | `apps/graffiti/src/server/<area>`                                       |
-| App code used on both sides, by the app or several tools         | `apps/graffiti/src/shared`                                              |
-| A sketch of a new screen, or the design app's copy of one        | `apps/design/src/sketches/<tool>`                                       |
-| A demo of a shared component                                     | `apps/design/src/reference/sections`, shown at `/ui`                    |
-| A unit test                                                      | Beside the code it tests, as `x.test.ts`                                |
-| A browser test of a component                                    | Beside the component, as `x.browser.test.tsx`                           |
-| A Playwright test                                                | `packages/testing/e2e`                                                  |
-| A plan                                                           | `.agents/plans/0000_name.md`, with the next number                      |
+| What you're adding                                               | Where                                                                           |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| A type, Zod schema, constant or pure function that runs anywhere | `packages/shared/src`                                                           |
+| A hook or browser helper that renders nothing                    | `packages/client/src`                                                           |
+| A component that can take what it needs as props                 | `packages/ui/src`                                                               |
+| A chart                                                          | `packages/charts/src`                                                           |
+| The frame around pages: header, sidebar, tab bar, page layouts   | `packages/shell/src`                                                            |
+| Worker code that doesn't touch the tables                        | `packages/server/src`                                                           |
+| An email template                                                | `packages/email`                                                                |
+| Code only one tool needs, browser and Worker together            | `apps/graffiti/src/tools/<tool>`, Worker-only files ending `.server.ts`         |
+| Browser code the app or several tools need                       | `apps/graffiti/src/client/<area>`                                               |
+| Worker code or queries the app or several tools need             | `apps/graffiti/src/server/<area>`                                               |
+| App code used on both sides, by the app or several tools         | `apps/graffiti/src/shared`                                                      |
+| A sketch of a new screen, or the design app's copy of one        | `apps/design/src/sketches/<tool>`                                               |
+| A user flow, photographed on desktop and phone for comments      | Follow [`.agents/skills/user-flow/SKILL.md`](.agents/skills/user-flow/SKILL.md) |
+| A demo of a shared component                                     | `apps/design/src/reference/sections`, shown at `/ui`                            |
+| A unit test                                                      | Beside the code it tests, as `x.test.ts`                                        |
+| A browser test of a component                                    | Beside the component, as `x.browser.test.tsx`                                   |
+| A Playwright test                                                | `packages/testing/e2e`                                                          |
+| A plan                                                           | `.agents/plans/0000_name.md`, with the next number                              |
 
 [`apps/graffiti/AGENTS.md`](apps/graffiti/AGENTS.md#where-things-go) has the rest of the app: pages, routes, tables, jobs, crons and environment keys.
 

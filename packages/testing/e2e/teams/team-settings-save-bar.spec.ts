@@ -26,7 +26,7 @@ test("[TEAMS]: one bar saves a setting and a member's role together", async ({ p
   await expect(saveButton).toHaveCount(0);
 
   const updatedName = `team-${Date.now()}`;
-  const nameField = page.getByLabel("Team name");
+  const nameField = page.getByLabel("Estate name");
 
   await nameField.fill(updatedName);
   await expect(page.getByText("1 unsaved change")).toBeVisible();

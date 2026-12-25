@@ -75,7 +75,7 @@ export const TeamEmailUpdateDialog = ({
     } catch {
       form.setError("root", {
         message:
-          "We encountered an unknown error while attempting update the team email. Please try again later.",
+          "We encountered an unknown error while attempting to update the estate email. Please try again later.",
       });
     }
   };
@@ -89,13 +89,13 @@ export const TeamEmailUpdateDialog = ({
   return (
     <>
       <DialogTrigger onOpen={() => !form.formState.isSubmitting && setIsOpen(true)}>
-        {trigger ?? (isControlled ? null : <Button variant="default">Update team email</Button>)}
+        {trigger ?? (isControlled ? null : <Button variant="default">Update estate email</Button>)}
       </DialogTrigger>
       <Dialog
         opened={isOpen}
         onClose={() => !form.formState.isSubmitting && setIsOpen(false)}
         icon={PencilSimpleIcon}
-        title="Update team email"
+        title="Update estate email"
         description="To change the email you must remove and add a new email address."
         onSubmit={form.handleSubmit(onFormSubmit)}
         error={form.formState.errors.root?.message}

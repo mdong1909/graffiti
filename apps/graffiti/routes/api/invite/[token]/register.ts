@@ -18,12 +18,13 @@ export const POST = defineHandler(rateLimitMiddleware(teamInviteTokenRateLimit),
       throw new AppError(AppErrorCode.INVALID_BODY);
     }
 
-    const { name, password } = body.data;
+    const { name, password, whatsappNumber } = body.data;
 
     const user = await registerFromInvite({
       token: c.req.param("token") ?? "",
       name,
       password,
+      whatsappNumber,
     });
 
     await getAuth(c).api.signInEmail({

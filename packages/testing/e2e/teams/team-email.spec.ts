@@ -49,12 +49,12 @@ test("[TEAMS]: accept team email request", async ({ page }) => {
 
   // Visiting the page (GET) must not verify the team email. An automated email link
   // scanner or prefetcher must not be able to complete the verification.
-  await expect(page.getByRole("heading", { name: "Verify team email" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Verify estate email" })).toBeVisible();
   expect(await getTeamEmail()).toBeUndefined();
 
   await page.getByRole("button", { name: "Verify email" }).click();
 
-  await expect(page.getByRole("heading", { name: "Team email verified!" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Estate email verified!" })).toBeVisible();
 
   expect(await getTeamEmail()).toBeDefined();
 });

@@ -32,6 +32,7 @@ const contextFor = (viewer: Viewer) =>
               avatarImageId: null,
               twoFactorEnabled: false,
               signature: null,
+              whatsappNumber: null,
               banned: false,
             },
           },

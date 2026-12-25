@@ -55,7 +55,7 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
   return (
     <SettingsRow
       tone="danger"
-      label="Team email"
+      label="Estate email"
       actions={
         <>
           <DialogTrigger onOpen={() => !isDeletingTeamEmail && setOpen(true)}>
@@ -92,7 +92,7 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
           >
             <FormSection>
               <Text size="sm">
-                You are about to revoke access for team{" "}
+                You are about to revoke access for{" "}
                 <Text component="span" inherit fw={600}>
                   {teamEmail.teamName}
                 </Text>{" "}
@@ -105,7 +105,7 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
       description={
         <>
           <p>
-            Your email is currently being used by team{" "}
+            Your email is currently being used by{" "}
             <Text component="span" inherit fw={600}>
               {teamEmail.teamName}
             </Text>

@@ -28,6 +28,7 @@ export const users = pgTable("user", {
   avatarImageId: text("avatarImageId"),
   lastSignedIn: timestampColumn("lastSignedIn"),
   source: text("source"),
+  whatsappNumber: text("whatsappNumber"),
 });
 
 export const sessions = pgTable(

@@ -75,6 +75,7 @@ export const findUsers = async ({
         )`,
       createdAt: users.createdAt,
       lastSignedIn: users.lastSignedIn,
+      whatsappNumber: users.whatsappNumber,
     })
     .from(users)
     .where(where)

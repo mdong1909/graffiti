@@ -12,10 +12,10 @@ export type ConfirmTeamEmailProps = {
 export const ConfirmTeamEmailTemplate = ({
   assetBaseUrl = "http://localhost:3002",
   baseUrl = "https://example.com",
-  teamName = "Team Name",
+  teamName = "Estate name",
   token = "",
 }: ConfirmTeamEmailProps) => {
-  const previewText = `Accept team email request for ${teamName} on Graffiti`;
+  const previewText = `Accept estate email request for ${teamName} on Graffiti`;
 
   return (
     <Html>
@@ -37,12 +37,12 @@ export const ConfirmTeamEmailTemplate = ({
 
             <Section className="p-2 text-muted-foreground">
               <Text className="text-center font-medium text-foreground text-lg">
-                Verify your team email address
+                Verify your estate email address
               </Text>
 
               <Text className="text-center text-base">
                 <span className="font-bold">{teamName}</span> has requested to use your email
-                address for their team on Graffiti.
+                address for the estate on Graffiti.
               </Text>
 
               <Section className="mt-6">
@@ -59,12 +59,12 @@ export const ConfirmTeamEmailTemplate = ({
                     Allow document recipients to reply directly to this email address
                   </li>
                   <li className="mt-1 text-sm">
-                    Send documents on behalf of the team using the email address
+                    Send documents on behalf of the estate using the email address
                   </li>
                 </ul>
 
                 <Text className="mt-2 text-sm">
-                  You can revoke access at any time in your team settings on Graffiti{" "}
+                  You can revoke access at any time in your estate settings on Graffiti{" "}
                   <Link href={`${baseUrl}/settings`}>here</Link>.
                 </Text>
               </Section>

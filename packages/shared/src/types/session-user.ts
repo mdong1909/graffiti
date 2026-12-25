@@ -11,6 +11,7 @@ export type SessionUser = {
   avatarImageId: string | null;
   twoFactorEnabled: boolean;
   signature: string | null;
+  whatsappNumber: string | null;
   banned: boolean;
 };
 

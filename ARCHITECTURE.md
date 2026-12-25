@@ -99,7 +99,7 @@ Void runs `middleware/` in filename order on every request:
 
 1. `00.request.ts` prepares the request: it imports `src/server/setup.ts` (which registers the package implementations once per isolate), hands packages the Images binding and the static-asset font loader, records the client IP (from `cf-connecting-ip` only) and user agent for audit logs and rate limits, and adds `worker-src 'self' blob:` to Void's CSP so the PDF viewer can start its worker.
 2. `01.same-site.ts` refuses a cross-origin `POST` to `/fate` and the cookie-authenticated `/api` prefixes in `GUARDED_PREFIXES` (`src/server/same-site.ts`).
-3. `02.sections.ts` sends signed-out visitors to `/settings` or a tool's pages to sign in, with the page they asked for in `returnTo`, and a page's old address to where it is now.
+3. `02.sections.ts` sends signed-out visitors to `/settings` or a tool's pages to sign in, with the page they asked for in `returnTo`, and a page's old address to where it is now. Someone who joined through a provider goes to `/welcome` first, until they have given a WhatsApp number.
 4. `03.shared.ts` loads what every page needs (session with the user's team and their role in it, theme, site banner, public config).
 5. `04.password-change-two-factor.ts` requires a current 2FA code before Better Auth changes a password.
 

@@ -59,7 +59,7 @@ export const TeamEmailDeleteDialog = ({
         }),
       );
     } catch {
-      return "Unable to remove team email at this time. Please try again.";
+      return "Unable to remove estate email at this time. Please try again.";
     }
   };
 
@@ -119,14 +119,14 @@ export const TeamEmailDeleteDialog = ({
   return (
     <>
       <DialogTrigger onOpen={() => setIsOpen(true)}>
-        {trigger ?? (isControlled ? null : <Button color="red">Remove team email</Button>)}
+        {trigger ?? (isControlled ? null : <Button color="red">Remove estate email</Button>)}
       </DialogTrigger>
       <Dialog
         opened={isOpen}
         onClose={() => !confirm.pending && setIsOpen(false)}
         size="xs"
         icon={TrashIcon}
-        title="Remove team email?"
+        title="Remove estate email?"
         error={confirm.error}
         footer={
           <>

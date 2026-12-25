@@ -164,11 +164,11 @@ export const TeamSettingsEditor = ({
               name="name"
               render={({ field, fieldState }) => (
                 <SettingsRow
-                  label="Team name"
+                  label="Estate name"
                   panel={false}
                   value={
                     <TextInput
-                      aria-label="Team name"
+                      aria-label="Estate name"
                       error={fieldState.error?.message}
                       {...field}
                     />

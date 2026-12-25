@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../db/client";
-import { envelopeItems, teamMembers } from "../../db/schema/index";
+import { accounts, envelopeItems, teamMembers, users } from "../../db/schema/index";
 import {
   seedBlankDocument,
   seedCompletedDocument,
@@ -99,6 +99,37 @@ const allLandOn = (paths: Array<string>, destination: string) =>
   Object.fromEntries(paths.map((path) => [path, destination]));
 
 const allStay = (paths: Array<string>) => Object.fromEntries(paths.map((path) => [path, path]));
+
+describe("someone who joined through a provider", () => {
+  it("gives a WhatsApp number before opening any page, then goes on to the one they asked for", async () => {
+    const { user } = await seedUser();
+
+    await db.update(accounts).set({ providerId: "google" }).where(eq(accounts.userId, user.id));
+
+    const welcome = "/welcome?returnTo=%2Ffiles%3Fquery%3Dlift";
+
+    expect((await landOnPageAs(user.id, "/files?query=lift")).path).toBe(welcome);
+    expect((await landOnPageAs(user.id, "/settings")).path).toBe("/welcome?returnTo=%2Fsettings");
+
+    await db
+      .update(users)
+      .set({
+        whatsappNumber: "+6500000001",
+      })
+      .where(eq(users.id, user.id));
+
+    expect((await landOnPageAs(user.id, welcome)).path).toBe("/files?query=lift");
+  });
+
+  it("isn't asked with a password, or when signed out, and never sent to another site", async () => {
+    const { user } = await seedUser();
+
+    expect((await landOnPageAs(user.id, "/welcome?returnTo=https%3A%2F%2Fevil.example")).path).toBe(
+      "/",
+    );
+    expect(await signInFrom("/welcome")).toBe("/signin?returnTo=%2Fwelcome");
+  });
+});
 
 describe("opening a page", () => {
   it("gives each role the page, or sends them where they may go", async () => {

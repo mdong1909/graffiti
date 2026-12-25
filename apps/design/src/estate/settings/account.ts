@@ -4,6 +4,7 @@ import type { Setting } from "./settings";
 export const ACCOUNT = {
   name: VIEWER,
   email: PEOPLE.find(({ name }) => name === VIEWER)?.email ?? "",
+  whatsappNumber: "+6500000001",
   passwordChangedAt: new Date("2026-08-14T09:00:00+08:00"),
   passkeys: ["MacBook Air", "iPhone"],
   sessionCount: 3,

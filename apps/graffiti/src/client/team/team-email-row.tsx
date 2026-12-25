@@ -56,7 +56,7 @@ export const TeamEmailRow = ({ teamEmail, emailVerification }: TeamEmailRowProps
     <>
       {teamEmail || emailVerification ? (
         <SettingsRow
-          label="Team email"
+          label="Estate email"
           description={DESCRIPTION}
           detail={
             resendResult && (
@@ -77,7 +77,7 @@ export const TeamEmailRow = ({ teamEmail, emailVerification }: TeamEmailRowProps
           actions={
             <Menu position="bottom-end">
               <Menu.Target>
-                <ActionIcon variant="subtle" color="gray" aria-label="Team email actions">
+                <ActionIcon variant="subtle" color="gray" aria-label="Estate email actions">
                   <DotsThreeIcon size={18} weight="bold" />
                 </ActionIcon>
               </Menu.Target>
@@ -118,7 +118,7 @@ export const TeamEmailRow = ({ teamEmail, emailVerification }: TeamEmailRowProps
         />
       ) : (
         <SettingsRow
-          label="Team email"
+          label="Estate email"
           description={DESCRIPTION}
           value="No email yet"
           actions={<TeamEmailAddDialog teamId={team.id} />}
@@ -157,7 +157,7 @@ const getStatus = (teamEmail: TeamEmail | null, emailVerification: EmailVerifica
     : "Awaiting email confirmation";
 };
 
-const DESCRIPTION = "Shown to recipients, and used to find the team’s documents.";
+const DESCRIPTION = "Shown to recipients, and used to find the estate’s documents.";
 
 type TeamEmail = {
   email: string;

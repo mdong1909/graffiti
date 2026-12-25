@@ -66,6 +66,7 @@ export type AdminUserRowRecord = {
    * ISO time, or null for someone who never has.
    */
   lastSignedIn: string | null;
+  whatsappNumber: string | null;
 };
 
 export const adminUserRowDataView = dataView<AdminUserRowRecord>("AdminUserRow")({
@@ -77,6 +78,7 @@ export const adminUserRowDataView = dataView<AdminUserRowRecord>("AdminUserRow")
   documentCount: true,
   createdAt: true,
   lastSignedIn: true,
+  whatsappNumber: true,
 });
 
 export type AdminUserRow = Entity<typeof adminUserRowDataView, "AdminUserRow">;

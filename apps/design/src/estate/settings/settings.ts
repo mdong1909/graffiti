@@ -50,17 +50,17 @@ export const TEAM_AREAS: ReadonlyArray<SettingsArea> = [
     settings: [
       {
         key: "name",
-        label: "Team name",
+        label: "Estate name",
         kind: "text",
-        placeholder: "Team name",
+        placeholder: "Estate name",
         empty: "No name",
         initial: TEAM_NAME,
         standard: null,
       },
       {
         key: "email",
-        label: "Team email",
-        description: "Shown to recipients, and used to find the team’s documents.",
+        label: "Estate email",
+        description: "Shown to recipients, and used to find the estate’s documents.",
         kind: "text",
         placeholder: "office@example.com",
         empty: "No email yet",
@@ -77,7 +77,7 @@ export const TEAM_AREAS: ReadonlyArray<SettingsArea> = [
       {
         key: "sender",
         label: "Sender’s name",
-        description: "Shows who sent it beside the team’s name in an invitation to sign.",
+        description: "Shows who sent it beside the estate’s name in an invitation to sign.",
         kind: "switch",
         words: { on: "Shown", off: "Hidden" },
         initial: true,
@@ -136,7 +136,7 @@ export const TEAM_AREAS: ReadonlyArray<SettingsArea> = [
       {
         key: "delegate",
         label: "Delegate ownership",
-        description: "Lets the team’s API tokens hand a document to another member.",
+        description: "Lets the estate’s API tokens hand a document to another member.",
         kind: "switch",
         words: { on: "Allowed", off: "Not allowed" },
         initial: false,

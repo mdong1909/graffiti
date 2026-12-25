@@ -15,9 +15,9 @@ export const TeamLeaveEmailTemplate = ({
   baseUrl = "https://example.com",
   memberName = "John Doe",
   memberEmail = "johndoe@example.com",
-  teamName = "Team Name",
+  teamName = "Estate name",
 }: TeamLeaveEmailProps) => {
-  const previewText = "A member has left your team on Graffiti";
+  const previewText = "A member has left your estate on Graffiti";
 
   return (
     <Html>
@@ -39,7 +39,7 @@ export const TeamLeaveEmailTemplate = ({
 
             <Section className="p-2 text-muted-foreground">
               <Text className="text-center font-medium text-foreground text-lg">
-                A member has left your team {teamName}
+                A member has left your estate {teamName}
               </Text>
 
               <div className="mx-auto my-2 w-fit rounded-lg bg-muted px-4 py-2 font-medium text-base text-muted-foreground">

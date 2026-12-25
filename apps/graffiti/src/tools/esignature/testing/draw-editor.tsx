@@ -200,6 +200,7 @@ export const SESSION = {
     avatarImageId: null,
     twoFactorEnabled: false,
     signature: null,
+    whatsappNumber: null,
     banned: false,
   },
   team: TEAM,

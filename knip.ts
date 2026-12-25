@@ -49,7 +49,7 @@ const config: KnipConfig = {
       ignoreDependencies: ["oxc-transform-react"],
     },
     "packages/testing": {
-      entry: ["e2e/**/*.spec.ts", "**/*.test.ts", "scripts/*.{ts,mjs}"],
+      entry: ["e2e/**/*.spec.ts", "flows/*.flow.ts", "**/*.test.ts", "scripts/*.{ts,mjs}"],
       project: ["**/*.{ts,mjs,css}"],
     },
     "packages/email": {

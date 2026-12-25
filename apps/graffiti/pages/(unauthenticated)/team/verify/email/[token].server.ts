@@ -7,7 +7,7 @@ import { defineHandler, defineHead } from "void";
 
 export type Props = InferProps<typeof loader>;
 
-export const head = defineHead(() => ({ title: "Verify team email" }));
+export const head = defineHead(() => ({ title: "Verify estate email" }));
 
 export const loader = defineHandler(async (c) => {
   const token = c.req.param("token");

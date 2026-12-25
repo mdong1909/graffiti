@@ -71,6 +71,7 @@ export const resendTeamMemberInvite = async ({
     .set({
       token: nanoid(32),
       expiresAt: getInviteExpiry(),
+      resentAt: new Date(),
     })
     .where(
       and(

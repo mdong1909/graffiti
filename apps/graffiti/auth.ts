@@ -144,6 +144,12 @@ export default defineAuth(({ defaults, env }) => {
           required: false,
           input: false,
         },
+        // Set when registering and by `viewer.updateProfile`, which check it. Never through Better Auth.
+        whatsappNumber: {
+          type: "string",
+          required: false,
+          input: false,
+        },
       },
     },
     plugins: [
