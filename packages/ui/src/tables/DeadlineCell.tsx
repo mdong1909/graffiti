@@ -33,7 +33,7 @@ const getColor = (daysLeft: number) => {
     return "var(--mantine-color-red-text)";
   }
 
-  return daysLeft <= CLOSE_DAYS ? "var(--mantine-color-yellow-text)" : "dimmed";
+  return daysLeft <= CLOSE_DAYS ? "var(--mantine-color-orange-text)" : "dimmed";
 };
 
 const describeDaysLeft = (daysLeft: number) => {

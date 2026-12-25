@@ -30,6 +30,7 @@ export const ROW_STATUS_ICONS: Readonly<Record<RowStatusKind, { icon: Icon; fill
   mentioned: { icon: AtIcon },
   replied: { icon: ArrowBendUpLeftIcon },
   limit: { icon: LimitIcon },
+  atLimit: { icon: LimitIcon, filled: true },
   offline: { icon: CloudSlashIcon },
   stopped: { icon: StopCircleIcon },
   failed: { icon: XCircleIcon, filled: true },

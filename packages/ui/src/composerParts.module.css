@@ -1,0 +1,57 @@
+/* The parts a composer is given: its chips, the lines over its field, and its usage. */
+
+:where(.chip) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--mantine-radius-md);
+  background: none;
+  color: var(--mantine-color-dimmed);
+  font: inherit;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+:where(.chip) > :where(:not(.chipLabel)) {
+  flex: none;
+}
+
+:where(.chipLabel) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:where(.chip:hover) {
+  background: var(--mantine-color-default-hover);
+  color: var(--mantine-color-text);
+}
+
+:where(.line) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: var(--mantine-radius-md);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+  font-size: var(--mantine-font-size-xs);
+}
+
+:where(.lineText) {
+  flex: 1;
+  min-width: 0;
+}
+
+:where(.usage) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 260px;
+}

@@ -86,6 +86,11 @@ export const ICON_LOADERS = {
   ChartPie: () => import("@phosphor-icons/react/ChartPie").then((module) => module.ChartPie),
   Gauge: () => import("@phosphor-icons/react/Gauge").then((module) => module.Gauge),
   Pulse: () => import("@phosphor-icons/react/Pulse").then((module) => module.Pulse),
+  CircleDashed: () =>
+    import("@phosphor-icons/react/CircleDashed").then((module) => module.CircleDashed),
+  CircleHalf: () => import("@phosphor-icons/react/CircleHalf").then((module) => module.CircleHalf),
+  CheckCircle: () =>
+    import("@phosphor-icons/react/CheckCircle").then((module) => module.CheckCircle),
   Kanban: () => import("@phosphor-icons/react/Kanban").then((module) => module.Kanban),
   ListChecks: () => import("@phosphor-icons/react/ListChecks").then((module) => module.ListChecks),
   CheckSquare: () =>

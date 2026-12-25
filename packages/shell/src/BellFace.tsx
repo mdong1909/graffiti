@@ -30,6 +30,9 @@ export function BellFace({
   return (
     <>
       <Indicator
+        inline
+        // As a block, the bell sits on a line of text and the room under it pushes it up.
+        display="inline-flex"
         disabled={count === 0}
         label={bellCount(count)}
         size={12}

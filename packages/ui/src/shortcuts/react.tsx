@@ -1,3 +1,4 @@
+import { keepInMemory } from "@graffiti/shared/cache/memory.ts";
 import type { Shortcut } from "@graffiti/shared/shortcuts/define.ts";
 import { ariaKeys, displayPress } from "@graffiti/shared/shortcuts/keys.ts";
 import type { PressDisplay } from "@graffiti/shared/shortcuts/keys.ts";
@@ -37,6 +38,9 @@ function contextFor(event: Event): PressContext {
 
 /** Whether a key has been pressed on this page, for devices that report no fine pointer. */
 let keyboardSeen = false;
+keepInMemory(() => {
+  keyboardSeen = false;
+});
 const keyboardListeners = new Set<() => void>();
 
 /**

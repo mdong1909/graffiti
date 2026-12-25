@@ -1,5 +1,6 @@
 import { findCountLabel, findRanges } from "@graffiti/client/find.ts";
 import type { LongListHandle, RowMatch } from "@graffiti/client/long-list/index.ts";
+import { untilReaderMoves } from "@graffiti/client/settling.ts";
 import { ActionIcon, Group, Stack, Text, TextInput, Tooltip } from "@mantine/core";
 import { CaretDownIcon, CaretUpIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
@@ -58,8 +59,11 @@ export function FindBar({
   /** What it finds in: "Find in this thread". */
   placeholder: string;
   initialQuery?: string | undefined;
-  /** Under the field: what it doesn't look in, such as messages that aren't loaded. */
-  note?: ReactNode | undefined;
+  /**
+   * Under the field: what it doesn't look in, such as messages that aren't loaded. A function says it
+   * for what's typed.
+   */
+  note?: ReactNode | ((query: string) => ReactNode);
   /** Called as it opens and closes, for a page that draws more of its content for it to find. */
   onOpened?: ((opened: boolean) => void) | undefined;
 }) {
@@ -83,7 +87,7 @@ export function FindBar({
       list={list}
       input={input}
       placeholder={placeholder}
-      note={note}
+      note={typeof note === "function" ? note(query) : note}
       query={query}
       onQuery={setQuery}
       onClose={() => setOpened(false)}
@@ -126,6 +130,11 @@ function FindRow({
   const { matches } = found;
   // Scrolls to the current match when someone moves to it, not when the content changes under it.
   const scrollTo = useRef(true);
+  // For a moment after going to a match, it's gone to again as the page around it settles: content
+  // that arrives draws its part of the page again, closed and somewhere else.
+  const settling = useRef(false);
+  const stopSettling = useRef<() => void>(() => {});
+  useEffect(() => () => stopSettling.current(), []);
   // Marks the current match in a long list's row, once the row is drawn.
   const markRow = useRef<(found: ReadonlyArray<Range>) => void>(() => {});
   const at = matches.length === 0 ? -1 : Math.min(found.current, matches.length - 1);
@@ -149,7 +158,7 @@ function FindRow({
           ? { query, matches: next, current: 0 }
           : now.matches === next
             ? now
-            : { ...now, matches: next },
+            : { ...now, matches: next, current: placeAfter(now, next) },
       );
       CSS.highlights.set(ALL, new Highlight(...ranges));
       markRow.current(ranges);
@@ -175,7 +184,14 @@ function FindRow({
     if (match === undefined || element === null) {
       return;
     }
-    const scroll = scrollTo.current;
+    const scroll = scrollTo.current || settling.current;
+    if (scrollTo.current) {
+      settling.current = true;
+      stopSettling.current();
+      stopSettling.current = untilReaderMoves(() => {
+        settling.current = false;
+      }, SETTLE_MS);
+    }
     scrollTo.current = false;
     if ("range" in match) {
       CSS.highlights.set(CURRENT, new Highlight(match.range));
@@ -274,6 +290,41 @@ function FindRow({
     </Stack>
   );
 }
+
+/**
+ * Where the current match is among `next`, found again after the content changed: content that
+ * arrives before it moves it along. Content drawn again has new text, so when the match itself is
+ * gone its place is counted from the nearest one that isn't.
+ */
+function placeAfter({ matches, current }: FoundMatches, next: ReadonlyArray<FoundMatch>): number {
+  const places = new Map<Node | string, Map<number, number>>();
+  next.forEach((match, place) => {
+    const [where, nth] = whereOf(match);
+    const there = places.get(where) ?? new Map<number, number>();
+    places.set(where, there.set(nth, place));
+  });
+  for (let away = 0; away < matches.length; away += 1) {
+    for (const by of [away, -away]) {
+      const near = matches[current + by];
+      const [where, nth] = near === undefined ? [undefined, 0] : whereOf(near);
+      const place = where === undefined ? undefined : places.get(where)?.get(nth);
+      if (place !== undefined) {
+        return Math.min(Math.max(place - by, 0), next.length - 1);
+      }
+    }
+  }
+  return 0;
+}
+
+/** The text or the row a match is in, and where in it. */
+function whereOf(match: FoundMatch): readonly [Node | string, number] {
+  return "range" in match
+    ? [match.range.startContainer, match.range.startOffset]
+    : [match.key, match.nth];
+}
+
+/** How long a match is gone to again as the page settles around it. */
+const SETTLE_MS = 5000;
 
 /** Scrolls a match to the middle, opening any `<details>` it's in. */
 function reveal(range: Range): void {

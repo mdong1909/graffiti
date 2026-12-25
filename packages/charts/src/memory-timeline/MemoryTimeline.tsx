@@ -15,23 +15,18 @@ import { copyAction, zoomToAction } from "../core/actions.ts";
 import { VALUE_TICK_GAP, linearTicks } from "../core/axes.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame, ChartTip } from "../core/Chart.tsx";
-import { crosshairMark } from "../core/crosshair.ts";
-import { chartFont, drawInsideText } from "../core/draw.ts";
-import { formatBytes, formatElapsed } from "../core/format.ts";
+import { formatBytes, formatElapsed, formatPercent } from "../core/format.ts";
+import { crosshairMark } from "../core/internal/crosshair.ts";
+import { drawCursorDots } from "../core/internal/cursorDots.ts";
+import { chartFont, drawInsideText } from "../core/internal/draw.ts";
 import { paintCss } from "../core/paint.ts";
 import { useSameTop } from "../core/sameScale.tsx";
 import type { ChartMark } from "../core/scene.ts";
 import type { TimeClock, TimeRange } from "../core/time.tsx";
 import { useScopedTimeView } from "../core/time.tsx";
 import { TimeScope } from "../core/TimeScope.tsx";
-import {
-  MEGABYTE,
-  allocationRates,
-  gcRadius,
-  heapTotal,
-  stackHeap,
-  summarizeGcs,
-} from "./memory.ts";
+import { stackBands } from "../internal/stack.ts";
+import { MEGABYTE, allocationRates, gcRadius, heapTotal, summarizeGcs } from "./memory.ts";
 import type { GcEvent, HeapSample, HeapSpace } from "./memory.ts";
 
 export type { GcEvent, HeapSample, HeapSpace } from "./memory.ts";
@@ -121,7 +116,17 @@ function MemoryTimelineCard({
   const [showAllocation, setShowAllocation] = useState(initialAllocation);
   const [majorOnly, setMajorOnly] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
-  const bands = useMemo(() => stackHeap(samples, spaces), [samples, spaces]);
+  const bands = useMemo(
+    () =>
+      stackBands(
+        spaces.map((space) => ({
+          id: space.id,
+          values: samples.map((sample) => sample.used[space.id] ?? 0),
+        })),
+        "stacked",
+      ),
+    [samples, spaces],
+  );
   const totals = useMemo(() => samples.map((each) => heapTotal(each, spaces)), [samples, spaces]);
   const rates = useMemo(() => allocationRates(samples, spaces, gcs), [samples, spaces, gcs]);
   const summary = useMemo(() => summarizeGcs(gcs), [gcs]);
@@ -295,7 +300,7 @@ function MemoryTimelineCard({
         {
           id: "total",
           label: "Heap used",
-          value: `${formatBytes(totals[datum.index] ?? 0)}${limit ? `, ${Math.round(((totals[datum.index] ?? 0) / limit) * 100)}% of the limit` : ""}`,
+          value: `${formatBytes(totals[datum.index] ?? 0)}${limit ? `, ${formatPercent((totals[datum.index] ?? 0) / limit, reader.region)} of the limit` : ""}`,
         },
         ...(rate !== null && rate !== undefined
           ? [{ id: "rate", label: "Allocating", value: `${formatBytes(rate)}/s` }]
@@ -414,22 +419,20 @@ function MemoryTimelineCard({
         onSelect={onSelect}
         onHover={(datum) => setHovered(datum?.kind === "sample" ? datum.index : null)}
         overlay={(ctx, transform, theme) => {
-          const sample = hovered === null ? undefined : samples[hovered];
+          const at = hovered ?? -1;
+          const sample = samples[at];
           if (sample) {
             const x = transform.x(sample.at);
-            for (const space of spaces) {
-              const value = bands.get(space.id)?.[hovered ?? 0]?.[1];
-              if (value === undefined) {
-                continue;
-              }
-              ctx.beginPath();
-              ctx.arc(x, transform.y(yOf(value)), 3, 0, Math.PI * 2);
-              ctx.fillStyle = theme.paint({ color: space.color });
-              ctx.fill();
-              ctx.lineWidth = 1.5;
-              ctx.strokeStyle = theme.paint("panel");
-              ctx.stroke();
-            }
+            drawCursorDots(
+              ctx,
+              theme,
+              spaces.flatMap((space) => {
+                const value = bands.get(space.id)?.[at]?.[1];
+                return value === undefined
+                  ? []
+                  : [{ x, y: transform.y(yOf(value)), paint: { color: space.color } }];
+              }),
+            );
           }
           // The heap's sizes and the lanes' names along the left, over the marks.
           ctx.font = chartFont(theme);

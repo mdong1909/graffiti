@@ -24,27 +24,31 @@ import { VALUE_TICK_GAP, linearTicks, roundTop } from "../core/axes.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame, ChartPointer, ChartTip } from "../core/Chart.tsx";
 import { formatCount, formatPercent } from "../core/format.ts";
+import { useChartSelection } from "../core/internal/chartState.ts";
+import { crosshairMark } from "../core/internal/crosshair.ts";
+import { markId } from "../core/internal/markId.ts";
 import { ChartLinkSource, timeLink, useChartLink } from "../core/link.tsx";
 import type { LinkedThing } from "../core/link.tsx";
-import { markId } from "../core/markId.ts";
 import { paintCss, chartSeriesColor } from "../core/paint.ts";
 import type { ChartPaint } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
 import type { TimeRange } from "../core/time.tsx";
 import { TimeScope } from "../core/TimeScope.tsx";
+import { valueExtent } from "../internal/scale.ts";
+import type { ChartInterval } from "../internal/scale.ts";
+import { stackBands } from "../internal/stack.ts";
+import type { StackBand } from "../internal/stack.ts";
 import { pointAt } from "../lines-and-areas/series.ts";
-import { valueExtent } from "../scale.ts";
 import {
   CHURN_OTHER,
   ageSeries,
   ageShares,
-  churnBands,
   churnFolderOf,
   churnSeries,
   churnTrail,
   measureChurn,
 } from "./churn.ts";
-import type { ChurnBand, ChurnFolder, ChurnMeasured, ChurnSeries } from "./churn.ts";
+import type { ChurnFolder, ChurnMeasured, ChurnSeries } from "./churn.ts";
 
 export type { ChurnFolder } from "./churn.ts";
 
@@ -56,12 +60,12 @@ export interface ChurnPeriod {
 
 type ChurnShape = "stacked" | "stream";
 
-/** What the churn plot's pointer can be on: a week's column, or a folder's band. */
+/** What the churn plot's pointer can be on: a week, or a folder's band. */
 type ChurnDatum =
   | { readonly kind: "week"; readonly index: number }
   | { readonly kind: "series"; readonly series: ChurnSeries };
 
-/** What the age plot's pointer can be on: a week's column, or a period's band. */
+/** What the age plot's pointer can be on: a week, or a period's band. */
 type AgeDatum =
   | { readonly kind: "week"; readonly index: number }
   | { readonly kind: "period"; readonly period: number };
@@ -163,8 +167,7 @@ function CodeChurnCharts({
   const [shape, setShape] = useState<ChurnShape>("stacked");
   const [shares, setShares] = useState(false);
   const named = resolveChartCard(props, { icon: WavesIcon, color: "teal" });
-  const [ownPicked, setPicked] = useState<string | null>(initialSelected);
-  const picked = selected === undefined ? ownPicked : selected;
+  const [picked, setPicked] = useChartSelection(selected, initialSelected);
   const folder = byId.get(at) ?? byId.get(root.id);
 
   // A file or folder another chart picked opens the folder holding it, with it picked. Its own
@@ -182,7 +185,7 @@ function CodeChurnCharts({
   }
 
   const series = useMemo(() => (folder ? churnSeries(folder, MAX_SERIES) : []), [folder]);
-  const bands = useMemo(() => churnBands(series, shape), [series, shape]);
+  const bands = useMemo(() => stackBands(series, shape), [series, shape]);
   const stream = shape === "stream";
   const churnMax = useMemo(
     () => Math.max(1, valueExtent(folder?.churn ?? [], (value) => (stream ? value / 2 : value))[1]),
@@ -199,7 +202,7 @@ function CodeChurnCharts({
     [folder, shares],
   );
   const ageBands = useMemo(
-    () => churnBands(ageSeries(age, periods.length), "stacked"),
+    () => [...stackBands(ageSeries(age, periods.length), "stacked").values()],
     [age, periods.length],
   );
   const ageMax = Math.max(1, valueExtent(ageBands.flat(), ([, top]) => top)[1]);
@@ -213,24 +216,22 @@ function CodeChurnCharts({
   const percent = (share: number) => formatPercent(share, clock.region);
   const ageValue = (value: number) => (shares ? percent(value) : amount(value));
 
-  const columns = useCallback(
-    <D,>(top: number, bottom: number, datum: (index: number) => D): Array<ChartMark<D>> =>
-      Array.from({ length: weeks }, (_, index) => ({
-        kind: "rect",
-        id: `week:${index}`,
-        datum: datum(index),
-        x: start + (index - 0.5) * step,
-        w: step,
-        y: bottom,
-        h: top - bottom,
-        fades: false,
-        layer: "back",
-      })),
+  // Pointing anywhere, and the keys, read a week.
+  const weekMarks = useCallback(
+    <D,>(y: ChartInterval, datum: (index: number) => D): ChartMark<D> =>
+      crosshairMark({
+        steps: Array.from({ length: weeks }, (_, index) => ({
+          at: start + index * step,
+          id: `week:${index}`,
+          datum: datum(index),
+        })),
+        y,
+      }),
     [weeks, start, step],
   );
   const bandMarks = useCallback(
     <D,>(
-      band: ChurnBand,
+      band: StackBand,
       id: string,
       datum: D,
       paint: ChartPaint,
@@ -265,13 +266,13 @@ function CodeChurnCharts({
 
   const churnLayout = useCallback(
     (_frame: ChartFrame): ReadonlyArray<ChartMark<ChurnDatum>> => [
-      ...columns<ChurnDatum>(churnTop, stream ? -churnTop : 0, (index) => ({
+      weekMarks<ChurnDatum>([stream ? -churnTop : 0, churnTop], (index) => ({
         kind: "week",
         index,
       })),
       ...series.flatMap((each, index) =>
         bandMarks<ChurnDatum>(
-          bands[index] ?? [],
+          bands.get(each.id) ?? [],
           `series:${each.id}`,
           { kind: "series", series: each },
           seriesPaint(each, index),
@@ -279,12 +280,12 @@ function CodeChurnCharts({
         ),
       ),
     ],
-    [columns, stream, churnTop, series, bands, bandMarks, picked],
+    [weekMarks, stream, churnTop, series, bands, bandMarks, picked],
   );
 
   const ageLayout = useCallback(
     (_frame: ChartFrame): ReadonlyArray<ChartMark<AgeDatum>> => [
-      ...columns<AgeDatum>(ageTop, 0, (index) => ({ kind: "week", index })),
+      weekMarks<AgeDatum>([0, ageTop], (index) => ({ kind: "week", index })),
       ...ageBands.flatMap((band, period) =>
         bandMarks<AgeDatum>(
           band,
@@ -296,7 +297,7 @@ function CodeChurnCharts({
         ),
       ),
     ],
-    [columns, ageTop, ageBands, bandMarks, periods.length],
+    [weekMarks, ageTop, ageBands, bandMarks, periods.length],
   );
 
   const open = (measured: ChurnMeasured | null | undefined) => {

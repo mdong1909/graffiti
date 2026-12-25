@@ -4,15 +4,25 @@
  * whatever order the CSS loads in.
  */
 
+/* The room the tiles have, which beside a page's side column is less than the window's. */
+.frame {
+  container-type: inline-size;
+}
+
 .tiles {
   display: grid;
   grid-template-columns: repeat(var(--tiles-columns), minmax(0, 1fr));
   gap: var(--mantine-spacing-sm);
 }
 
-@media (max-width: 640px) {
+@container (max-width: 560px) {
   .tiles {
     grid-template-columns: repeat(var(--tiles-phone-columns), minmax(0, 1fr));
+  }
+
+  /* An odd tile fills its row, so nothing beside it is empty. */
+  .tiles[data-odd] > :last-child {
+    grid-column: 1 / -1;
   }
 }
 

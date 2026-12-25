@@ -1,8 +1,8 @@
 import { logSpace, roundTop } from "../core/axes.ts";
 import type { ChartColor, ChartPaint } from "../core/paint.ts";
 import type { ChartBox, ChartMark } from "../core/scene.ts";
-import type { ChartInterval } from "../scale.ts";
-import { scatterInRegion } from "./scatterLayout.ts";
+import type { ChartInterval } from "../internal/scale.ts";
+import { scatterInRegion } from "./internal/scatterLayout.ts";
 
 /** One thing that took time: a request, a command, a job. */
 export interface ScatterEvent {

@@ -38,6 +38,11 @@ const DURATIONS = [
     use: "How long placeholders wait before showing",
   },
   {
+    token: "--graffiti-delay-busy",
+    value: "300ms",
+    use: "How long a pressed button waits before it looks busy, so a quick action never flashes it",
+  },
+  {
     token: "--graffiti-duration-glide",
     value: "90ms",
     use: "Someone else’s cursor or caret easing between their updates",
@@ -484,7 +489,7 @@ export function Motion() {
         name="Durations"
         from={FROM}
         imports="transition: opacity var(--graffiti-duration-base) var(--graffiti-ease)"
-        purpose="How long a transition takes. Under reduced motion, moves take no time. Where Mantine wants a number, MOTION_MS from @graffiti/ui/theme holds the same durations."
+        purpose="How long a transition takes. Under reduced motion, moves take no time. Where Mantine wants a number, MOTION_MS from @graffiti/ui/theme/theme.ts holds the same durations."
         insteadOf="a duration in milliseconds"
       >
         {DURATIONS.map(({ token, value, use }) => (
@@ -513,7 +518,7 @@ export function Motion() {
         name="Presets"
         from={FROM}
         imports="animation: var(--graffiti-motion-enter)"
-        purpose="Whole animation values. Under reduced motion each lands on its last frame at once, and loops stop. Any prefers-reduced-motion query follows the Motion setting too: Reduce turns it on and Full turns it off, whatever the device says. Code that animates checks useReducedMotion or prefersReducedMotion from @graffiti/ui/theme/reducedMotion, never the media query."
+        purpose="Whole animation values. Under reduced motion each lands on its last frame at once, and loops stop. Any prefers-reduced-motion query follows the Motion setting too: Reduce turns it on and Full turns it off, whatever the device says. Code that animates checks useReducedMotion or prefersReducedMotion from @graffiti/ui/theme/reducedMotion.ts, never the media query."
         insteadOf="keyframes of your own"
       >
         {PRESETS.map((preset) => (

@@ -140,7 +140,7 @@ function NameLink({
     );
   const withCard =
     person.id && hoverCard ? (
-      <PersonCardOn id={person.id} name={person.name}>
+      <PersonCardOn id={person.id} name={person.name} handle={person.handle}>
         {name}
       </PersonCardOn>
     ) : (
@@ -170,7 +170,7 @@ function ShortName({
   presence: boolean;
   named: boolean;
 }) {
-  const status = useOnline(presence ? person.id : null)?.status ?? "offline";
+  const status = useOnline(presence ? (person.handle ?? null) : null)?.status ?? "offline";
   return (
     <PersonShortName
       name={person.name}

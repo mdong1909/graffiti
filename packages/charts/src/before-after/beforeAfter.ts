@@ -1,4 +1,4 @@
-import type { ChartInterval } from "../scale.ts";
+import type { ChartInterval } from "../internal/scale.ts";
 
 /** What a benchmark did between two runs: got faster, got slower, or stayed within its noise. */
 export type BenchmarkVerdict = "faster" | "slower" | "same";

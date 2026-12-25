@@ -2,33 +2,28 @@ import { timeOfDayLabel, timeRangeLabel } from "@graffiti/shared/time/time.ts";
 import type { Action } from "@graffiti/ui/actions";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { Box, Stack, Text, useMatches } from "@mantine/core";
-import {
-  ChartLineIcon,
-  ChartLineUpIcon,
-  CopyIcon,
-  EyeIcon,
-  EyeSlashIcon,
-  TimerIcon,
-} from "@phosphor-icons/react";
+import { CopyIcon, EyeIcon, EyeSlashIcon, TimerIcon } from "@phosphor-icons/react";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 
 import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { ChartLegend } from "../ChartLegend.tsx";
-import { resetZoomAction, zoomToAction } from "../core/actions.ts";
+import { resetZoomAction, scaleAction, zoomToAction } from "../core/actions.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame, ChartTip } from "../core/Chart.tsx";
 import { formatElapsed } from "../core/format.ts";
+import { drawCursorDots } from "../core/internal/cursorDots.ts";
+import type { ChartTheme } from "../core/internal/theme.ts";
+import type { ChartTransform } from "../core/internal/transform.ts";
 import { timeLink } from "../core/link.tsx";
 import { paintCss } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
-import type { ChartTheme } from "../core/theme.ts";
 import { useScopedTimeView } from "../core/time.tsx";
 import type { TimeRange } from "../core/time.tsx";
 import { TimeAxis } from "../core/TimeAxis.tsx";
 import { TimeScope } from "../core/TimeScope.tsx";
-import type { ChartTransform } from "../core/transform.ts";
+import { percentileLayout } from "./internal/percentileLayout.ts";
 import {
   PERCENTILES,
   latencyDomain,
@@ -43,7 +38,6 @@ import type {
   PercentileSample,
   PercentileScale,
 } from "./percentileBands.ts";
-import { percentileLayout } from "./percentileLayout.ts";
 
 export type PercentileBandsProps = ChartCardOrLabel & {
   /** Samples at a steady step across the range, oldest first. */
@@ -68,7 +62,6 @@ const ZOOM_AROUND = 15 * 60_000;
 function values(sample: PercentileSample): string {
   return PERCENTILES.map((line) => `${line.id} ${formatElapsed(sample[line.id])}`).join(", ");
 }
-const DOT_RADIUS = 3.5;
 
 /**
  * Latency as p50, p90, and p99 lines over a band from the median to the tail, on a log scale so
@@ -169,12 +162,7 @@ function PercentileBandsBody({
   };
 
   const options = (): Array<Action> => [
-    {
-      group: "other",
-      label: scale === "log" ? "Use a linear scale" : "Use a log scale",
-      icon: scale === "log" ? ChartLineIcon : ChartLineUpIcon,
-      onSelect: () => setScale(scale === "log" ? "linear" : "log"),
-    },
+    scaleAction(scale, setScale),
     {
       group: "other",
       label: band ? "Hide the band" : "Show the band",
@@ -195,21 +183,15 @@ function PercentileBandsBody({
     if (!cursorSample) {
       return;
     }
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = theme.paint("panel");
-    for (const line of PERCENTILES) {
-      ctx.beginPath();
-      ctx.arc(
-        t.x(cursorSample.at),
-        t.y(latencyY(cursorSample[line.id], scale)),
-        DOT_RADIUS,
-        0,
-        Math.PI * 2,
-      );
-      ctx.fillStyle = theme.paint({ color: line.color });
-      ctx.fill();
-      ctx.stroke();
-    }
+    drawCursorDots(
+      ctx,
+      theme,
+      PERCENTILES.map((line) => ({
+        x: t.x(cursorSample.at),
+        y: t.y(latencyY(cursorSample[line.id], scale)),
+        paint: { color: line.color },
+      })),
+    );
   };
 
   const summary = useMemo(() => {

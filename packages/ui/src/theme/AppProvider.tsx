@@ -67,7 +67,7 @@ const HYDRATED_MARK = "app:hydrated";
  * root layout, and import this module before anything with CSS of its own, so these styles come
  * first.
  *
- * The color scheme is applied before first paint by `colorSchemeScript` (`@graffiti/tooling/void`'s
+ * The color scheme is applied before first paint by `colorSchemeScript` (`@graffiti/tooling/void.js`'s
  * `appHead`), which assumes `defaultColorScheme="auto"`. With an `appearance` store, the person's
  * base, mode, and code settings come from it (`useAppearance`), Mantine's color scheme included,
  * and the app's middleware draws them on the server with `appearanceHtmlAttrs`. Without one,
@@ -78,7 +78,7 @@ const HYDRATED_MARK = "app:hydrated";
  * `appHead`) and marks `app:hydrated` on the performance timeline, once per page load. Suspense
  * boundaries inside may still be hydrating at that point.
  *
- * It also installs the page’s one keyboard shortcut listener (`@graffiti/ui/shortcuts`). The app
+ * It also installs the page’s one keyboard shortcut listener (`@graffiti/ui/shortcuts/index.ts`). The app
  * applies the person’s keymap with `useShortcutKeymap` wherever it reads their settings.
  */
 export function AppProvider({

@@ -15,18 +15,21 @@ export function CountBadge({
   count,
   tone = "neutral",
   more = false,
+  size = "sm",
   label,
 }: {
   count: number;
-  tone?: "neutral" | "warning" | "danger" | undefined;
+  tone?: "neutral" | "asks" | "warning" | "danger" | undefined;
   more?: boolean | undefined;
+  /** `xs` fits inside a small control, like a tab, without making it taller. */
+  size?: "xs" | "sm" | undefined;
   label?: string | undefined;
 }) {
   if (count <= 0) {
     return null;
   }
   return (
-    <Badge tone={tone} style={FIGURES}>
+    <Badge tone={tone} size={size} style={FIGURES}>
       {more ? `${count}+` : count}
       {label && <VisuallyHidden> {label}</VisuallyHidden>}
     </Badge>

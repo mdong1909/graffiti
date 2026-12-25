@@ -52,7 +52,7 @@ export function GlyphComparison({
             <Text fz="sm" fw={600}>
               {label}
             </Text>
-            <Badge size="xs" tone="accent">
+            <Badge size="xs" tone="info">
               Own glyph
             </Badge>
           </Group>

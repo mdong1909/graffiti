@@ -19,11 +19,10 @@ import {
 } from "react";
 import type { KeyboardEvent, MouseEvent, ReactElement, ReactNode, Ref, UIEvent } from "react";
 
-import type { ChartInterval } from "../scale.ts";
-import { useElementHeight, useElementWidth } from "./canvas.ts";
+import type { ChartInterval } from "../internal/scale.ts";
 import { Chart } from "./Chart.tsx";
 import type { ChartAxis, ChartFrame, ChartHandle, ChartProps } from "./Chart.tsx";
-import type { ChartToken } from "./paint.ts";
+import { useElementHeight, useElementWidth } from "./internal/canvas.ts";
 import {
   ROW_INDENT,
   ROW_NAME_LINE,
@@ -31,20 +30,25 @@ import {
   rowGeometry,
   chartRowsViewport,
   chartRowWindow,
-} from "./rows.ts";
-import type { ChartRowGeometry } from "./rows.ts";
+} from "./internal/rows.ts";
+import type { ChartRowGeometry } from "./internal/rows.ts";
+import { createChartStore } from "./internal/store.ts";
+import type { ChartStore } from "./internal/store.ts";
+import { chartTransform } from "./internal/transform.ts";
+import type { ChartTransform } from "./internal/transform.ts";
+import type { ChartRowTree } from "./internal/tree.ts";
+import type { ChartToken } from "./paint.ts";
 import type { ChartBox, ChartMark } from "./scene.ts";
-import { createChartStore } from "./store.ts";
-import type { ChartStore } from "./store.ts";
-import type { ChartTransform } from "./transform.ts";
-import type { ChartRowTree } from "./tree.ts";
 
 import classes from "./ChartRows.module.css";
 
-export { flattenChartTree } from "./rows.ts";
-export type { ChartTreeRow } from "./rows.ts";
-export { useChartTree } from "./tree.ts";
-export type { ChartRowTree, ChartTree, ChartTreeSource } from "./tree.ts";
+export { flattenChartTree } from "./internal/rows.ts";
+export type { ChartTreeRow } from "./internal/rows.ts";
+export { useChartTree } from "./internal/tree.ts";
+export type { ChartRowTree, ChartTree, ChartTreeSource } from "./internal/tree.ts";
+
+/** The transform of a plot with no size yet. */
+const NO_PLOT = chartTransform({ x: [0, 1], y: [0, 1] }, 0, 0, false);
 
 /** How rows lay out their marks: the rows on screen, from row `first`, at `rowHeight` pixels each. */
 export type ChartRowsLayout<R, D> = (
@@ -146,6 +150,8 @@ export interface ChartRowsProps<R, D> extends Omit<
    * headings placed in plot pixels: give it a box of the height it needs.
    */
   header?: ReactNode | ((transform: ChartTransform) => ReactNode) | undefined;
+  /** What the names' column is, beside the header's last line: "Cohort". */
+  nameHeader?: ReactNode | undefined;
   /** Under the rows, over the marks like the header: a legend. */
   footer?: ReactNode | undefined;
   /** Told which rows are on screen as they scroll, `to` not included. */
@@ -466,6 +472,7 @@ export function ChartRows<R, D>(props: ChartRowsProps<R, D>): ReactElement {
     linkedRows: _linkedRows,
     onHover: _onHover,
     header,
+    nameHeader,
     footer,
     maxHeight: _maxHeight,
     rowHeight: _rowHeight,
@@ -596,14 +603,26 @@ export function ChartRows<R, D>(props: ChartRowsProps<R, D>): ReactElement {
         })
       : null;
 
-  // A header that follows the plot reads its transform from a store only it renders from.
-  const [plotTransform] = useState(() => createChartStore<ChartTransform | null>(null));
+  // A header that follows the plot reads its transform from a store only it renders from. Until
+  // there's a plot it's drawn for an empty one, so it keeps its height from the first paint.
+  const [plotTransform] = useState(() => createChartStore<ChartTransform>(NO_PLOT));
   const follows = typeof header === "function";
   const edges = { marginLeft: nameWidth, marginRight: fills ? undefined : fixedColumns };
   return (
     <div ref={box}>
       {header ? (
-        <div ref={headerBox} style={{ ...edges, width: fills ? plotWidth : undefined }}>
+        <div
+          ref={headerBox}
+          style={{ ...edges, position: "relative", width: fills ? plotWidth : undefined }}
+        >
+          {nameHeader && nameWidth > 0 ? (
+            <div
+              className={classes.cell}
+              style={{ bottom: 0, left: -nameWidth, width: nameWidth, height: rowHeight }}
+            >
+              {nameHeader}
+            </div>
+          ) : null}
           {typeof header === "function" ? (
             <FollowingHeader transform={plotTransform} render={header} />
           ) : (
@@ -691,13 +710,11 @@ function FollowingHeader({
   transform,
   render,
 }: {
-  transform: ChartStore<ChartTransform | null>;
+  transform: ChartStore<ChartTransform>;
   render: (transform: ChartTransform) => ReactNode;
 }): ReactNode {
   const current = useSyncExternalStore(transform.subscribe, transform.get, transform.get);
-  return current ? (
-    <div style={{ position: "relative", overflow: "hidden" }}>{render(current)}</div>
-  ) : null;
+  return <div style={{ position: "relative", overflow: "hidden" }}>{render(current)}</div>;
 }
 
 /**

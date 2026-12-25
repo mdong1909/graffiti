@@ -42,7 +42,7 @@
  *   unit 1024 of the one before: "512 bytes", "38 kB", "14.2 MB", "1.4 GB" (kilobytes whole, then
  *   one place).
  * @property {(sent: number, total: number) => string} fileProgress How much of a file is sent, in
- *   the total's unit: "4.1 of 14.2 MB", "120 of 400 kB".
+ *   the total's unit, or its own while it's smaller: "4.1 of 14.2 MB", "25 MB of 1.5 GB".
  */
 
 /**
@@ -181,6 +181,10 @@ function makeNumberFormats(numbers) {
     fileSize: (bytes) => write(sizeText(bytes, sizeUnitOf(bytes))),
     fileProgress: (sent, total) => {
       const unit = sizeUnitOf(total);
+      // A small part of something large would read as 0 of it.
+      if (sent > 0 && sizeUnitOf(sent) !== unit) {
+        return `${write(sizeText(sent, sizeUnitOf(sent)))} of ${write(sizeText(total, unit))}`;
+      }
       const part = number(sent / KIBI ** unit, { max: sizeDigitsOf(unit) });
       return `${part} of ${write(sizeText(total, unit))}`;
     },
@@ -255,6 +259,20 @@ export function listParts(items) {
     const item = items[index];
     return part.type === "element" && item !== undefined ? { item, index } : { text: part.value };
   });
+}
+
+const order = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+
+/**
+ * Compares two names for sorting, the same on the server and in every browser: accents and case
+ * don't count, and "file 9" comes before "file 10".
+ *
+ * @param {string} a
+ * @param {string} b
+ * @returns {number}
+ */
+export function compareText(a, b) {
+  return order.compare(a, b);
 }
 
 const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });

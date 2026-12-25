@@ -6,6 +6,7 @@ import { WhatsNewMenuItem } from "@graffiti/shell/whats-new/WhatsNewMenuItem.tsx
 import type { WhatsNewLook } from "@graffiti/shell/whats-new/WhatsNewRow.tsx";
 import { WhatsNewRow } from "@graffiti/shell/whats-new/WhatsNewRow.tsx";
 import { WhatsNewSection } from "@graffiti/shell/whats-new/WhatsNewSection.tsx";
+import { Badge } from "@graffiti/ui/Badge";
 import { Button, Group, Menu, Paper, Stack } from "@mantine/core";
 import {
   AppWindowIcon,
@@ -98,6 +99,7 @@ export function WhatsNew() {
         purpose="Every entry, newest first: Help’s What’s new topic and an app’s What’s new page."
         props={[
           ["entries, look, since, onSeen", "as WhatsNewSection takes them"],
+          ["beside", "given an entry, what follows its title: badges for what runs a release"],
           ["card", "false inside a panel that’s already a card"],
         ]}
       >
@@ -122,12 +124,13 @@ export function WhatsNew() {
           ["entry", "a WhatsNewEntry"],
           ["look", "the entry’s icon and color"],
           ["isNew", "draws the blue dot"],
+          ["beside", "after the title and version: badges for what runs the release"],
         ]}
       >
         <Variant label="New">
           {newest && <WhatsNewRow entry={newest} look={DEMO_LOOK} isNew />}
         </Variant>
-        <Variant label="With a version">
+        <Variant label="With a version, and the computer that runs it">
           <WhatsNewRow
             entry={{
               id: "host-0.4.1",
@@ -139,6 +142,11 @@ export function WhatsNew() {
             }}
             look={() => ({ icon: LaptopIcon, color: "teal" })}
             isNew={false}
+            beside={
+              <Badge size="xs" variant="outline" icon={<LaptopIcon size={11} />}>
+                MacBook Pro
+              </Badge>
+            }
           />
         </Variant>
       </Entry>

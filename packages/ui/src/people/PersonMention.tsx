@@ -36,7 +36,7 @@ export function PersonMention({
     />
   );
   return carded && person.id ? (
-    <PersonCardOn id={person.id} name={person.name}>
+    <PersonCardOn id={person.id} name={person.name} handle={person.handle}>
       {reference}
     </PersonCardOn>
   ) : (

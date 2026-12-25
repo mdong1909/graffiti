@@ -49,4 +49,4 @@ export function renderToHtml(ui: ReactNode): string {
   return renderToString(createElement(AppTestProviders, null, ui));
 }
 
-export { fireEvent, screen, within } from "@testing-library/react";
+export { act, fireEvent, screen, within } from "@testing-library/react";

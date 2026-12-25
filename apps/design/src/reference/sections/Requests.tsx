@@ -42,6 +42,7 @@ import {
   PlugsIcon,
   ScalesIcon,
   ShieldCheckIcon,
+  RocketLaunchIcon,
   SlidersHorizontalIcon,
   TerminalIcon,
   TreeStructureIcon,
@@ -270,7 +271,7 @@ export function RequestsSection() {
         name="RequestCard"
         from="@graffiti/ui/RequestCard"
         wide
-        purpose="An approval, a question, or a form, where it was asked. Each kind has its own mark, and the head is washed by a tone from what’s already sent: yellow when it can’t be undone, red when cautious, neutral otherwise. Under the title, who’s asking and whose turn it is; then the reason, the command or diff whole, facts as chips, and whether it can be undone. Each answer that widens what the agent may do gets its own warning. A coordinator may only deny it with a reason; a viewer sees who may answer."
+        purpose="An approval, a question, or a form, where it was asked. Each kind has its own mark, and the head is washed by a tone from what’s already sent: orange when it can’t be undone, red when cautious, neutral otherwise. Under the title, who’s asking and whose turn it is; then the reason, the command or diff whole, facts as chips, and whether it can be undone. Each answer that widens what the agent may do gets its own warning. A coordinator may only deny it with a reason; a viewer sees who may answer."
       >
         <Variant label="a command, waiting with a clock, Enter and Esc on the main answers">
           <div style={{ maxWidth: 680 }}>
@@ -308,7 +309,7 @@ export function RequestsSection() {
             </pre>
           </RequestCard>
         </Variant>
-        <Variant label="A network call, which can’t be undone: a yellow head">
+        <Variant label="A network call, which can’t be undone: an orange head">
           <RequestCard
             icon={GlobeIcon}
             color="blue"
@@ -421,9 +422,25 @@ export function RequestsSection() {
                 <AgentRequestButton keys={["Esc"]}>Deny</AgentRequestButton>
               </>
             }
-            answering={{ role: "maintainer", owner: "Maya Chen", project: "mobile-api" }}
+            answering={{ role: "maintainer", project: "mobile-api" }}
           >
             <pre className={classes.code}>aube run test -- --filter login --env staging</pre>
+          </RequestCard>
+        </Variant>
+        <Variant label="Its own thread’s, where only a maintainer can allow it">
+          <RequestCard
+            icon={RocketLaunchIcon}
+            color="orange"
+            title="Deploy with void"
+            from={<Asker thread="Ship the login fix" />}
+            waiting={<Waiting on="a maintainer" minutes={4} />}
+            reason="Claude wants to put the fix on staging."
+            facts={[{ icon: FolderIcon, value: "In ~/repos/mobile-api" }]}
+            undo={{ possible: true, how: "Deploying the last version again brings it back." }}
+            actions={<AgentRequestButton keys={["Esc"]}>Not now</AgentRequestButton>}
+            answering={{ role: "member", project: "mobile-api" }}
+          >
+            <pre className={classes.code}>void deploy --env staging</pre>
           </RequestCard>
         </Variant>
         <Variant label="A two-admin setting: the change, and the chain of approvals">
@@ -690,6 +707,7 @@ export function RequestsSection() {
         <Variant label="Seen, attached, and stale">
           <Group gap="xs">
             <EvidenceChip evidence={{ kind: "tests", label: "212 passed", seen: true }} />
+            <EvidenceChip evidence={{ kind: "table", label: "4 measures" }} />
             <EvidenceChip evidence={{ kind: "code", label: "summary.ts:58" }} />
             <EvidenceChip evidence={{ kind: "benchmark", label: "10 cold starts", stale: true }} />
           </Group>

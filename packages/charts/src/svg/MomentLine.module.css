@@ -1,0 +1,12 @@
+.line {
+  display: block;
+  /* The first and last dots reach past the range's ends by their size. */
+  width: calc(100% - 14px);
+  height: 16px;
+  margin-inline: 7px;
+  overflow: visible;
+}
+
+.gap {
+  fill: var(--mantine-color-default);
+}

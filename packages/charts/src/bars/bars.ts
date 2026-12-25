@@ -1,4 +1,4 @@
-import { valueExtent } from "../scale.ts";
+import { valueExtent } from "../internal/scale.ts";
 
 /** How a bar chart lays out its series: side by side, on top of each other, or as rows. */
 export type BarLayout = "grouped" | "stacked" | "horizontal";

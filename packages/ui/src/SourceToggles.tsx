@@ -15,7 +15,7 @@ export type SourceToggleOption = {
   value: string;
   label: string;
   icon: Icon;
-  color: ToolColor;
+  color: ToolColor | "gray";
   /** Options with the same group sit together, set apart from the next. */
   group?: string | undefined;
 };

@@ -12,14 +12,19 @@ import {
 import { useCallback, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 
-import { ChartButton } from "../ChartButton.tsx";
 import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { resetZoomAction, zoomToAction } from "../core/actions.ts";
 import type { ChartTip } from "../core/Chart.tsx";
 import { formatChange, formatElapsed, formatPercent } from "../core/format.ts";
+import { useChartSelection, useOutsidePick } from "../core/internal/chartState.ts";
 import { useChartLink, useLinked } from "../core/link.tsx";
 import { easedHeat, paintCss } from "../core/paint.ts";
+import {
+  profileColorByAction,
+  profileFunctionActions,
+} from "../flame-chart/internal/profileActions.ts";
+import { ProfileLegend } from "../flame-chart/internal/ProfileLegend.tsx";
 import {
   ALL_STACKS,
   colorByChoices,
@@ -30,13 +35,12 @@ import {
   nodesByKey,
 } from "../flame-chart/profile.ts";
 import type { FlameNode, FramePaint, Profile, ProfileColorBy } from "../flame-chart/profile.ts";
-import { profileColorByAction, profileFunctionActions } from "../flame-chart/profileActions.ts";
-import { ProfileLegend } from "../flame-chart/ProfileLegend.tsx";
+import { ChartButton } from "../internal/ChartButton.tsx";
 import { flameDiff, summarizeFlameDiff } from "./flameDiff.ts";
 import type { FlameDiffSize } from "./flameDiff.ts";
-import { nodeName } from "./flameGraphLayout.ts";
-import type { FlameSort } from "./flameGraphLayout.ts";
-import { FlameGraphPlot } from "./FlameGraphPlot.tsx";
+import { nodeName } from "./internal/flameGraphLayout.ts";
+import type { FlameSort } from "./internal/flameGraphLayout.ts";
+import { FlameGraphPlot } from "./internal/FlameGraphPlot.tsx";
 
 /**
  * A flame graph, named by a `card` (what was profiled, as its title: "GET /threads/:thread, after
@@ -147,18 +151,9 @@ export function FlameGraph({
   const [sort, setSort] = useState<FlameSort>("name");
   const [rootOnTop, setRootOnTop] = useState(initialIcicle);
   const [focusKey, setFocusKey] = useState(initialSelected ?? ALL_STACKS);
-  const [ownSelected, setOwnSelected] = useState<string | null>(initialSelected);
-  const selectedKey = pageSelected === undefined ? ownSelected : pageSelected;
-  // A node the page selects zooms in as a click does. A pick here sets `ownSelected` too, so it
-  // zooms only once.
-  const outside = selectedKey !== ownSelected ? selectedKey : null;
-  const [seenOutside, setSeenOutside] = useState<string | null>(null);
-  if (outside !== seenOutside) {
-    setSeenOutside(outside);
-    if (outside !== null) {
-      setFocusKey(outside);
-    }
-  }
+  const [selectedKey, setOwnSelected, outside] = useChartSelection(pageSelected, initialSelected);
+  // A node the page selects zooms in as a click does.
+  useOutsidePick(outside, setFocusKey);
   const focus = byKey.get(focusKey) ?? root;
   const paint = useCallback(
     (node: FlameNode): FramePaint => {

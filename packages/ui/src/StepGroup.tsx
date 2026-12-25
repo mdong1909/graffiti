@@ -1,3 +1,4 @@
+import type { ToolColor } from "@graffiti/shared/theme/color.ts";
 import { Tooltip } from "@mantine/core";
 import { CaretRightIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
@@ -15,10 +16,23 @@ export interface StepTally {
   label: string;
 }
 
+/** One thing that came of a group's steps, said in its head after the title. */
+export interface StepFact {
+  /** Names it among the others. */
+  key: string;
+  icon: Icon;
+  /** The icon's color, its kind's own. Left out, it's the head's gray. */
+  color?: ToolColor | undefined;
+  /** What it says: "3 files" and a `DiffSize`, "2 commits". */
+  words: ReactNode;
+}
+
 /**
  * A frame around a run of `StepRow`s between messages, with lines between them. With a `title`
- * it gets a head saying how long the turn worked ("Worked for 1m 12s", after its `icon`) and a tally by kind, and
- * folds to that one line, so a finished turn takes one row. Like a `StepRow` that opens, it's a
+ * it gets a head saying how long the turn worked ("Worked for 1m 12s", after its `icon`), and folds
+ * to that line, so a finished turn takes one row. `facts` say what has come of it, wrapping to a second
+ * line where they don't fit, `failed` draws the title in red, and a `tally` counts what the group holds
+ * by kind, at the line's end. Like a `StepRow` that opens, it's a
  * native `details`, so folded rows stay in the page: the browser's find and an app's own search
  * see them, and setting `open` on the element unfolds it; with `DrawClosedSteps`, a folded group
  * draws its rows once it unfolds. Without a title it's just the frame, for a row on its own like an
@@ -27,19 +41,27 @@ export interface StepTally {
 export function StepGroup({
   icon: TitleIcon,
   title,
+  failed = false,
+  facts = [],
   tally = [],
   open: startOpen = true,
+  onOpened,
   children,
 }: {
   /** What the title is about, such as `SHARED_CONCEPTS.duration`'s stopwatch before how long. */
   icon?: Icon | undefined;
   title?: ReactNode | undefined;
+  /** Whether the title says that it failed. */
+  failed?: boolean | undefined;
+  facts?: ReadonlyArray<StepFact> | undefined;
   tally?: ReadonlyArray<StepTally> | undefined;
   /** Starts open; setup and finished turns start folded. */
   open?: boolean | undefined;
+  /** Called as it opens and folds, for something outside it that shows only while it's folded. */
+  onOpened?: ((opened: boolean) => void) | undefined;
   children: ReactNode;
 }) {
-  const { drawn, onToggle, onOpen } = useClosedStep(startOpen);
+  const { drawn, onToggle, onOpen } = useClosedStep(startOpen, onOpened);
   if (title === undefined) {
     return <div className={classes.group}>{children}</div>;
   }
@@ -49,9 +71,21 @@ export function StepGroup({
         <span className={classes.caret}>
           <CaretRightIcon size={12} />
         </span>
-        <span className={classes.title}>
-          {TitleIcon === undefined ? null : <TitleIcon size={12} className={classes.titleIcon} />}
-          {title}
+        <span className={classes.facts}>
+          <span className={classes.title} data-failed={failed || undefined}>
+            {TitleIcon === undefined ? null : <TitleIcon size={13} className={classes.titleIcon} />}
+            {title}
+          </span>
+          {facts.map(({ key, icon: FactIcon, color, words }) => (
+            <span key={key} className={classes.fact}>
+              <FactIcon
+                size={13}
+                color={color === undefined ? "currentColor" : `var(--mantine-color-${color}-text)`}
+                aria-hidden
+              />
+              {words}
+            </span>
+          ))}
         </span>
         {tally.length > 0 && (
           <span className={classes.tallies}>

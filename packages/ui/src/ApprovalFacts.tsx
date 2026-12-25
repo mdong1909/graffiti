@@ -31,7 +31,7 @@ export interface ApprovalGate {
 
 const TONE_COLOR: Readonly<Record<ApprovalFactTone, string>> = {
   danger: tintText("red"),
-  warning: tintText("yellow"),
+  warning: tintText("orange"),
   positive: tintText("positive"),
   neutral: "var(--mantine-color-dimmed)",
 };

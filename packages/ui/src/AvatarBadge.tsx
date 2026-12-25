@@ -13,7 +13,8 @@ import classes from "./AvatarBadge.module.css";
  * a mask, so the page shows through the gap on any background and nothing is painted around it
  * (`AvatarBadge.module.css`). Its `kind` sets its shape and size (`avatarBadgeSize` in
  * `/ui/avatarBadgeSize`): a `dot` is round, about a fifth of the avatar, and a `logo` sits in a
- * squircle, about a third, so it stays legible. The badge fills its corner, so an `<img>` of any
+ * squircle, about a third, so it stays legible. A `change` is round, two fifths of the avatar, and hangs
+ * 3px out of the corner, so what a change does to a thing covers less of the thing. The badge fills its corner, so an `<img>` of any
  * size fits. `color` tints a logo drawn in the current color (Phosphor, `simpleIcon`) the way a
  * tool's icon is (`tintText`), so the mark reads as its color in both schemes; never pass a shade
  * of your own.
@@ -52,7 +53,8 @@ export function AvatarBadge({
   return (
     <span
       className={classes.badged}
-      data-shape={hidden || isFlush ? undefined : kind === "dot" ? "circle" : "squircle"}
+      data-shape={hidden || isFlush ? undefined : kind === "logo" ? "squircle" : "circle"}
+      data-hangs={kind === "change" || undefined}
       data-avatar-badge={hidden ? undefined : ""}
       style={style}
     >

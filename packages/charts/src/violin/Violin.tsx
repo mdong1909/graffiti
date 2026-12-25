@@ -7,7 +7,6 @@ import {
   GitDiffIcon,
   ListMagnifyingGlassIcon,
   RowsIcon,
-  RulerIcon,
   TimerIcon,
   WaveSineIcon,
 } from "@phosphor-icons/react";
@@ -18,10 +17,10 @@ import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardMark, ChartCardOrLabel } from "../ChartCard.tsx";
 import { ChartLegend } from "../ChartLegend.tsx";
 import type { ChartTooltipItem } from "../ChartTooltip.tsx";
-import { copyAction, zoomToAction } from "../core/actions.ts";
+import { copyAction, scaleAction, zoomToAction } from "../core/actions.ts";
 import type { ChartFrame, ChartMarkZoom, ChartTip } from "../core/Chart.tsx";
-import { squircle } from "../core/draw.ts";
 import { formatCount, formatElapsed } from "../core/format.ts";
+import { squircle } from "../core/internal/draw.ts";
 import { paintCss } from "../core/paint.ts";
 import type { ChartColor } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
@@ -42,14 +41,14 @@ import {
   distributionSampleRange,
   distributionSpace,
   distributionValueDomain,
-} from "../distribution/distributionScale.ts";
-import { GroupChart } from "../distribution/GroupChart.tsx";
+} from "../distribution/internal/distributionScale.ts";
+import { GroupChart } from "../distribution/internal/GroupChart.tsx";
 import { boxSummary, densityAt, quantile, sortedSample } from "../distribution/stats.ts";
 import type { BoxSummary } from "../distribution/stats.ts";
-import { valueExtent } from "../scale.ts";
+import { valueExtent } from "../internal/scale.ts";
+import { insideViolin, traceViolin } from "./internal/violinTrace.ts";
 import { violinGroupOf, violinId, violinShape } from "./violin.ts";
 import type { ViolinDatum, ViolinShape, ViolinSide } from "./violin.ts";
-import { insideViolin, traceViolin } from "./violinTrace.ts";
 
 /** One of the two samples a split violin compares: its name, the id linked charts know it by, and its color. */
 export interface ViolinSplitSide {
@@ -242,7 +241,7 @@ export function Violin({
                 // A slim box: the whiskers' reach as a line, the middle half as a bar, the median a dot.
                 ctx.beginPath();
                 place.along(ctx, t, center, 0, space(summary.low), space(summary.high));
-                ctx.strokeStyle = theme.paint({ color: paint });
+                ctx.strokeStyle = theme.paint({ color: paint, part: "line" });
                 ctx.stroke();
                 const box = place.rect(t, center, space(summary.q1), space(summary.q3), BOX_WIDTH);
                 ctx.beginPath();
@@ -379,12 +378,7 @@ export function Violin({
       icon: orientation === "horizontal" ? ColumnsIcon : RowsIcon,
       onSelect: () => setOrientation(orientation === "horizontal" ? "vertical" : "horizontal"),
     },
-    {
-      group: "other",
-      label: scale === "log" ? "Use a linear scale" : "Use a log scale",
-      icon: RulerIcon,
-      onSelect: () => setScale(scale === "log" ? "linear" : "log"),
-    },
+    scaleAction(scale, setScale),
     {
       group: "other",
       label: boxes ? "Hide the boxes" : "Show the boxes",

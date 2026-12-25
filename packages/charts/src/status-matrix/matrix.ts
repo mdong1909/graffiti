@@ -1,6 +1,6 @@
 import type { Icon } from "@phosphor-icons/react";
 
-import { markId } from "../core/markId.ts";
+import { markId } from "../core/internal/markId.ts";
 import type { ChartPaint } from "../core/paint.ts";
 
 /** A state a cell can be in: its name, its color, and how much attention it needs. */

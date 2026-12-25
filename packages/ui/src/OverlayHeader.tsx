@@ -12,6 +12,7 @@ import classes from "./Overlay.module.css";
 export function OverlayHeader({
   icon: HeaderIcon,
   leading,
+  tone,
   title,
   titleId,
   titleComponent: Title = "h2",
@@ -22,6 +23,8 @@ export function OverlayHeader({
   icon?: Icon | undefined;
   /** In place of the icon, such as a back button. */
   leading?: ReactNode | undefined;
+  /** Red all across, for something dangerous someone is about to allow (`DangerConsentDialog`). */
+  tone?: "danger" | undefined;
   title: ReactNode;
   /** The title's id, for the overlay's `aria-labelledby`. */
   titleId?: string | undefined;
@@ -35,15 +38,22 @@ export function OverlayHeader({
   description?: ReactNode | undefined;
   /** Icon buttons before `close`. */
   actions?: ReactNode | undefined;
-  /** The close button. */
-  close: ReactNode;
+  /** The close button. A card on the page has none. */
+  close?: ReactNode | undefined;
 }) {
   return (
-    <div className={classes.header} data-actions={actions ? true : undefined}>
+    <div className={classes.header} data-tone={tone} data-actions={actions ? true : undefined}>
       {leading ? (
         <div className={classes.leading}>{leading}</div>
       ) : (
-        HeaderIcon && <HeaderIcon size={16} className={classes.icon} aria-hidden />
+        HeaderIcon && (
+          <HeaderIcon
+            size={tone ? 20 : 16}
+            {...(tone && { weight: "fill" })}
+            className={classes.icon}
+            aria-hidden
+          />
+        )
       )}
       <div className={classes.heading}>
         <Title id={titleId} className={classes.title}>

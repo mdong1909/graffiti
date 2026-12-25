@@ -11,10 +11,9 @@ import {
   PathIcon,
   TreeStructureIcon,
 } from "@phosphor-icons/react";
-import { Fragment, useCallback, useMemo, useState } from "react";
+import { Fragment, useCallback, useMemo } from "react";
 import type { ReactElement } from "react";
 
-import { ChartButton } from "../ChartButton.tsx";
 import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { ChartLegend } from "../ChartLegend.tsx";
@@ -22,14 +21,15 @@ import { copyAction } from "../core/actions.ts";
 import type { ChartTip } from "../core/Chart.tsx";
 import { ChartRows } from "../core/ChartRows.tsx";
 import type { ChartRowsLayout } from "../core/ChartRows.tsx";
-import { useChartState } from "../core/chartState.ts";
 import { formatBytes } from "../core/format.ts";
+import { useChartSelection, useOutsidePick } from "../core/internal/chartState.ts";
+import { ROW_INDENT } from "../core/internal/rows.ts";
+import type { ChartTreeRow } from "../core/internal/rows.ts";
+import { durationLabel } from "../core/internal/timelineBar.ts";
+import { useChartTree } from "../core/internal/tree.ts";
 import { inkOn, paintCss } from "../core/paint.ts";
-import { ROW_INDENT } from "../core/rows.ts";
-import type { ChartTreeRow } from "../core/rows.ts";
 import type { ChartMark } from "../core/scene.ts";
-import { useChartTree } from "../core/tree.ts";
-import { durationLabel } from "../trace-waterfall/durationLabel.ts";
+import { ChartButton } from "../internal/ChartButton.tsx";
 import {
   HEAP_KINDS,
   HEAP_OBJECT_KINDS,
@@ -109,18 +109,15 @@ export function RetainerTree(props: RetainerTreeProps): ReactElement {
       return closed;
     },
   });
-  const [ownSelected, setOwnSelected] = useChartState<string | null>(initialSelected, [roots]);
-  const selected = props.selected === undefined ? ownSelected : props.selected;
-  // An object the page selects opens the path down to it. A pick here sets `ownSelected` too, so
-  // it opens nothing more.
-  const outside = selected !== ownSelected ? selected : null;
-  const [seenOutside, setSeenOutside] = useState<string | null>(null);
-  if (outside !== seenOutside) {
-    setSeenOutside(outside);
-    if (outside !== null && index.objects.has(outside)) {
-      tree.reveal(outside);
+  const [selected, setOwnSelected, outside] = useChartSelection(props.selected, initialSelected, [
+    roots,
+  ]);
+  // An object the page selects opens the path down to it.
+  useOutsidePick(outside, (id) => {
+    if (index.objects.has(id)) {
+      tree.reveal(id);
     }
-  }
+  });
   const { rows } = tree;
   const path = useMemo(() => (selected ? pathToRoot(index, selected) : []), [index, selected]);
   // The path's rows, so the names column can draw it down the tree.
@@ -438,7 +435,7 @@ function ObjectName({
           <AnchorSimpleIcon
             size={12}
             weight="bold"
-            color={paintCss({ color: kind.color })}
+            color={paintCss({ color: kind.color, part: "line" })}
             style={{ flex: "none" }}
             aria-label={kind.label}
           />

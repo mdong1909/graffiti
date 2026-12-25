@@ -16,8 +16,15 @@ import { copyAction } from "../core/actions.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartTip } from "../core/Chart.tsx";
 import { formatPercent } from "../core/format.ts";
+import { useChartSelection } from "../core/internal/chartState.ts";
 import { paintCss } from "../core/paint.ts";
-import { LIMIT_HEIGHT, RING_SIZE, limitLayout, partsLayout, ringLayout } from "./meterLayout.ts";
+import {
+  LIMIT_HEIGHT,
+  RING_SIZE,
+  limitLayout,
+  partsLayout,
+  ringLayout,
+} from "./internal/meterLayout.ts";
 import { limitShare, meterShare, meterState, meterUsed } from "./meters.ts";
 import type { LimitMeter, Meter, MeterDatum, MeterPart, MeterShow, PartsMeter } from "./meters.ts";
 
@@ -70,8 +77,8 @@ function meterWords(region: Clock["region"]): MeterWords {
 const NUMBER: CSSProperties = { fontVariantNumeric: "tabular-nums" };
 
 /**
- * How much of something is used against its limit, and the pace it should keep: a line with
- * thresholds and a pace mark, segments for a limit filled by parts, or small rings for tiles. Each
+ * How much of something is used against its limit, and the pace it should keep: a line that
+ * marks where it nears it and its pace, segments for a limit filled by parts, or small rings for tiles. Each
  * meter's marks draw through the canvas core; its name and numbers stay text people can copy.
  */
 export function Meters({
@@ -84,12 +91,12 @@ export function Meters({
   onSelect,
   ...props
 }: MetersProps): ReactElement {
-  const named = resolveChartCard(props, { icon: GaugeIcon, color: "plum" });
-  const [ownSelected, setOwnSelected] = useState<string | null>(initialSelected ?? null);
+  const named = resolveChartCard(props, { icon: GaugeIcon, color: "blue" });
+  const [picked, pick] = useChartSelection(selected, initialSelected);
   const selection: MeterSelection = {
-    selected: selected !== undefined ? selected : ownSelected,
+    selected: picked,
     onSelect: (datum) => {
-      setOwnSelected(datum?.id ?? null);
+      pick(datum?.id ?? null);
       onSelect?.(datum);
     },
   };
@@ -261,15 +268,14 @@ function MeterMenu({
   );
 }
 
+/** A meter's name with its numbers right after it, so they're read together however wide it is. */
 function MeterHeading({ name, children }: { name: string; children: ReactNode }): ReactElement {
   return (
-    <Group gap={8} wrap="nowrap" justify="space-between">
+    <Group gap="0 8px" align="baseline">
       <Text fz="sm" fw={500}>
         {name}
       </Text>
-      <Group gap={8} wrap="nowrap">
-        {children}
-      </Group>
+      {children}
     </Group>
   );
 }
@@ -312,10 +318,10 @@ function LimitRow({
     <MeterMenu meter={meter} words={words} actions={actions}>
       <Stack gap={6}>
         <MeterHeading name={meter.name}>
-          {meter.resetsAt === undefined ? null : <ResetsAt at={meter.resetsAt} />}
           <Text fz="sm" fw={600} style={NUMBER}>
             {words.value(meter, show)}
           </Text>
+          {meter.resetsAt === undefined ? null : <ResetsAt at={meter.resetsAt} />}
         </MeterHeading>
         <Chart<MeterDatum>
           label={meter.name}

@@ -4,12 +4,9 @@ import classes from "./Settings.module.css";
 
 /**
  * One setting in a `SettingsSection`. Its name with its `badges`, and a line on what it does;
- * then a panel with the `value`, the thing to see at a glance, a `caption` under it (where the
- * value comes from: who changed it and when), and the `actions` that change it beside it.
- * `tone` colors the panel by where the value stands. `detail` opens under it, for its editor.
- *
- * `panel={false}` leaves the panel out, for a row whose value is its controls (a switch with its
- * own label, menus) rather than something to read, so they line up with the text above them.
+ * then the `value`, the thing to see at a glance, a `caption` under it (where the value comes from:
+ * who changed it and when), and the `actions` that change it beside it. `tone` puts them in a panel
+ * in its color, when where the value stands is the news. `detail` opens under it, for its editor.
  */
 export function SettingsRow({
   id,
@@ -21,7 +18,6 @@ export function SettingsRow({
   caption,
   captionTone,
   tone,
-  panel = true,
   actions,
   detail,
   "data-testid": testId,
@@ -40,10 +36,8 @@ export function SettingsRow({
   caption?: ReactNode | undefined;
   /** `warning` for a caption that says something's wrong. */
   captionTone?: "warning" | undefined;
-  /** `danger` for a row whose action can't be undone, `accent` for a value someone changed, `warning` for one waiting on someone or not applying. */
-  tone?: "accent" | "warning" | "danger" | undefined;
-  /** Whether the value sits in a panel. */
-  panel?: boolean | undefined;
+  /** `danger` for a row whose action can't be undone, `info` for a value someone changed, `warning` for one waiting on someone or not applying. */
+  tone?: "info" | "warning" | "danger" | undefined;
   actions?: ReactNode | undefined;
   detail?: ReactNode | undefined;
   "data-testid"?: string | undefined;
@@ -68,7 +62,7 @@ export function SettingsRow({
       ) : (
         <>
           {head}
-          <div className={classes.value} data-tone={tone} data-plain={panel ? undefined : true}>
+          <div className={classes.value} data-tone={tone}>
             <div className={classes.valueMain}>
               {value}
               {caption && (

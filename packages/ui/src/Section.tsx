@@ -64,7 +64,10 @@ export function Section(
      * until it's known.
      */
     count?: number | undefined;
-    /** After the title and its count: a state of the whole section, like New. */
+    /**
+     * After the title and its count: a state of the whole section, like New, or whose it is. It's
+     * beside the heading and not in it, so it can hold links of its own.
+     */
     badge?: ReactNode;
     /** Before the title, as the section's entry in a list of them shows it. */
     icon?: Icon | undefined;
@@ -115,20 +118,17 @@ export function Section(
   // Inside a `Placeholder`, a count passed as `undefined` is one not known yet: a short bar.
   const countPending = placeholder && count === undefined && "count" in props;
   const text =
-    count === undefined && !countPending && !badge ? (
+    count === undefined && !countPending ? (
       title
     ) : (
       <span>
         {title}
-        {(count !== undefined || countPending) && (
-          <span className={classes.count}>
-            <PlaceholderText width="2ch">{count}</PlaceholderText>
-          </span>
-        )}
-        {badge && <span className={classes.badge}>{badge}</span>}
+        <span className={classes.count}>
+          <PlaceholderText width="2ch">{count}</PlaceholderText>
+        </span>
       </span>
     );
-  const heading = title !== undefined && (
+  const named = title !== undefined && (
     <AnchorHeading
       order={2}
       size="h6"
@@ -145,6 +145,16 @@ export function Section(
       {text}
     </AnchorHeading>
   );
+  const heading =
+    named && badge ? (
+      // A linked heading ends in the room its mark takes on hover.
+      <Group gap={link ? 0 : 8} wrap="nowrap" className={classes.badged}>
+        {named}
+        {badge}
+      </Group>
+    ) : (
+      named
+    );
   const head =
     action || source ? (
       <Group justify="space-between" gap="sm" wrap="nowrap">

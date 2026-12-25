@@ -1,7 +1,9 @@
+import { DEMO_PEOPLE } from "@graffiti/shared/demo/people.ts";
 import type { ListDateRange } from "@graffiti/shared/listDates.ts";
 import { tintText } from "@graffiti/shared/theme/color.ts";
 import type { ToolColor } from "@graffiti/shared/theme/color.ts";
 import { ListFilters } from "@graffiti/ui/ListFilters";
+import { PersonAvatar } from "@graffiti/ui/people/PersonAvatar";
 import { ScopeSwitch } from "@graffiti/ui/ScopeSwitch";
 import type { ListScope } from "@graffiti/ui/ScopeSwitch";
 import {
@@ -27,8 +29,12 @@ export function ListFiltersEntry() {
       props={[
         ["lead", "a ScopeSwitch, then SourceToggles, before the rest"],
         ["search", "only when the app’s own search can’t look through the list"],
-        ["dates", "its presets and the one it opens on; onDays offers a first and last day too"],
+        [
+          "dates",
+          "its presets and the one it opens on; exact says whether any two days or times can be picked too",
+        ],
         ["choices", "a list for any number, or a string with initial for one"],
+        ["choices[].leave", "offers All but these beside Only these, where people rule things out"],
         ["onClear", "puts the dates and choices back in one change"],
       ]}
       insteadOf="a TimeWindow and a menu for each facet, spaced by hand"
@@ -36,6 +42,9 @@ export function ListFiltersEntry() {
     >
       <Variant label="Search, dates, and two choices applied">
         <SessionsDemo />
+      </Variant>
+      <Variant label="Everything but one noisy person: open Filter to switch back">
+        <AuditDemo />
       </Variant>
       <Variant label="After whose, with nothing applied">
         <FeedbackDemo />
@@ -49,7 +58,7 @@ function demoMark(Mark: Icon, color?: ToolColor) {
 }
 
 const FOLDERS = [
-  "edge-router",
+  "infrastructure/network/europe/lisbon/edge-router-configuration",
   "storefront",
   "payments-client",
   "health-checks",
@@ -79,7 +88,7 @@ function SessionsDemo() {
         initial: "30d",
         value: dates,
         onChange: setDates,
-        onDays: setDates,
+        exact: "days",
       }}
       choices={[
         {
@@ -112,6 +121,7 @@ function SessionsDemo() {
         },
         {
           title: "Folder",
+          find: "Find a folder",
           value: folders,
           onChange: setFolders,
           options: FOLDERS.map((folder, index) => ({
@@ -130,6 +140,30 @@ function SessionsDemo() {
   );
 }
 
+function AuditDemo() {
+  const [people, setPeople] = useState({ picked: ["namey"], leave: true });
+  return (
+    <ListFilters
+      title="Filter the audit log"
+      choices={[
+        {
+          title: "People",
+          value: people.picked,
+          leave: people.leave,
+          onChange: (picked, leave) => setPeople({ picked, leave }),
+          options: DEMO_PEOPLE.slice(0, 5).map(({ id, name, avatar }, index) => ({
+            value: id,
+            label: name,
+            mark: <PersonAvatar person={{ id, name }} photo={avatar} size={14} linked={false} />,
+            count: index === 0 ? 25 : 6 - index,
+          })),
+        },
+      ]}
+      onClear={() => setPeople({ picked: [], leave: false })}
+    />
+  );
+}
+
 function FeedbackDemo() {
   const [scope, setScope] = useState<ListScope>("team");
   const [window, setWindow] = useState<"1d" | "7d" | "30d">("1d");
@@ -138,7 +172,13 @@ function FeedbackDemo() {
     <ListFilters
       title="Filter feedback"
       lead={<ScopeSwitch choices={["you", "team", "all"]} value={scope} onChange={setScope} />}
-      dates={{ presets: ["1d", "7d", "30d"], initial: "1d", value: window, onChange: setWindow }}
+      dates={{
+        presets: ["1d", "7d", "30d"],
+        initial: "1d",
+        exact: false,
+        value: window,
+        onChange: setWindow,
+      }}
       choices={[
         {
           title: "Kind",

@@ -25,6 +25,7 @@
 
 /* A clock or a calendar before the words, centered on their digits. */
 .mark {
+  display: inline;
   margin-inline-end: 4px;
   vertical-align: -0.25em;
 }

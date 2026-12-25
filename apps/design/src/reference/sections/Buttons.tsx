@@ -2,9 +2,11 @@ import { CopyButton } from "@graffiti/ui/CopyButton";
 import { Disclosure } from "@graffiti/ui/Disclosure";
 import { KeyCaps } from "@graffiti/ui/KeyCaps";
 import { MenuFileItem } from "@graffiti/ui/MenuFileItem";
+import { TerminalCommand } from "@graffiti/ui/TerminalCommand";
 import {
   Accordion,
   ActionIcon,
+  Box,
   Button,
   CloseButton,
   Code,
@@ -53,6 +55,7 @@ export function Buttons() {
           "Button states",
           "ActionIcon",
           "CopyButton",
+          "TerminalCommand",
           "Disclosure",
           "FileButton",
           "Menu",
@@ -249,6 +252,25 @@ export function Buttons() {
         </Variant>
         <Variant label="With text">
           <CopyButton value=":example:" label="Copy name" withText />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="TerminalCommand"
+        from="@graffiti/ui/TerminalCommand"
+        purpose="A command to run in a terminal, copied whole. A long one scrolls."
+        props={[["copies", "false for a command that doesn’t work yet"]]}
+        insteadOf="a Code block with a copy button beside it"
+      >
+        <Variant label="One line">
+          <Box w={340}>
+            <TerminalCommand command="cfi graffiti search pillar --filter service:component:default/salt" />
+          </Box>
+        </Variant>
+        <Variant label="Not ready to run">
+          <Box w={240}>
+            <TerminalCommand copies={false} command="cfi search rate limits" />
+          </Box>
         </Variant>
       </Entry>
 

@@ -1,6 +1,7 @@
 import { choiceColumns } from "@graffiti/shared/form.ts";
 import { Radio, SimpleGrid } from "@mantine/core";
 import type { Icon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
 
 import classes from "./ChoiceCards.module.css";
 
@@ -8,8 +9,8 @@ import classes from "./ChoiceCards.module.css";
 export type ChoiceCard<T extends string> = {
   value: T;
   label: string;
-  /** One line on what it is. */
-  description: string;
+  /** One line on what it is, or marks that say it, like the faces of who it includes. */
+  description: ReactNode;
   icon: Icon;
 };
 
@@ -21,18 +22,21 @@ export type ChoiceCard<T extends string> = {
  */
 export function ChoiceCards<T extends string>({
   label,
+  isLabelHidden = false,
   value,
   onChange,
   options,
 }: {
   label: string;
+  /** Only read out, where a heading over it says the same. */
+  isLabelHidden?: boolean | undefined;
   value: T;
   onChange: (value: T) => void;
   options: ReadonlyArray<ChoiceCard<T>>;
 }) {
   return (
     <Radio.Group
-      label={label}
+      {...(isLabelHidden ? { "aria-label": label } : { label })}
       value={value}
       onChange={(next) => {
         const option = options.find((candidate) => candidate.value === next);

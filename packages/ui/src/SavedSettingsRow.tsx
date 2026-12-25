@@ -75,7 +75,7 @@ export const SavedSettingsRow = <Value extends string | boolean | ReadonlyArray<
       label={label}
       description={description}
       value={format(value)}
-      tone={isChanged ? "accent" : undefined}
+      tone={isChanged ? "info" : undefined}
       caption={
         isChanged && (
           <>

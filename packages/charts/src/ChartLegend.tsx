@@ -3,9 +3,9 @@ import { Group, Table, Text, Tooltip } from "@mantine/core";
 import type { Icon } from "@phosphor-icons/react";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 
-import { ChartButton } from "./ChartButton.tsx";
-import { DIFF_STEPS, HEAT_STEPS, paintCss, rowBarPaint } from "./core/paint.ts";
+import { DIFF_STEPS, HEAT_STEPS, linePaint, paintCss, rowBarPaint } from "./core/paint.ts";
 import type { ChartColor, ChartPaint } from "./core/paint.ts";
+import { ChartButton } from "./internal/ChartButton.tsx";
 
 import classes from "./ChartLegend.module.css";
 
@@ -285,7 +285,7 @@ function Note({ note }: { note: NonNullable<ChartLegendItem["note"]> }): ReactEl
           size={14}
           aria-hidden
           style={{ flex: "none" }}
-          color={paintCss(note.paint ?? "axis")}
+          color={paintCss(linePaint(note.paint ?? "axis"))}
         />
       ) : null}
       <Text span size="xs" c="dimmed">
@@ -379,7 +379,7 @@ function Swatch({ item, off }: { item: ChartLegendItem; off: boolean }): ReactEl
     );
   }
   if (mark.kind === "line") {
-    const stroke = paintCss(mark.paint);
+    const stroke = paintCss(linePaint(mark.paint));
     return (
       <svg aria-hidden width={20} height={8} viewBox="0 0 20 8" className={classes.line}>
         <line
@@ -408,7 +408,7 @@ function Swatch({ item, off }: { item: ChartLegendItem; off: boolean }): ReactEl
       <span
         className={classes.outline}
         style={{
-          outline: `2px ${mark.dashed ? "dashed" : "solid"} ${paintCss(mark.paint)}`,
+          outline: `2px ${mark.dashed ? "dashed" : "solid"} ${paintCss(linePaint(mark.paint))}`,
         }}
       />
     );
@@ -421,7 +421,10 @@ function Swatch({ item, off }: { item: ChartLegendItem; off: boolean }): ReactEl
           boxShadow: `inset 0 0 0 1px ${paintCss({ color, part: "edge" })}`,
           color: paintCss({ color, part: "ink" }),
         }
-      : { background: paintCss({ color }), color: paintCss({ color, part: "fill" }) };
+      : {
+          background: paintCss({ color, part: style === "dot" ? "solid" : "line" }),
+          color: paintCss({ color, part: "fill" }),
+        };
   return (
     <span className={style === "dot" ? classes.dot : classes.point} style={look}>
       {style !== "dot" && MarkIcon ? <MarkIcon size={9} weight="bold" /> : null}

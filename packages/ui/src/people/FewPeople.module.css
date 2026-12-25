@@ -1,24 +1,35 @@
-/* A few people by face and name, in the line around them. */
+/*
+ * A few people by face and name, in the line around them. Where the words don't fit after the marks
+ * they wrap under them, and that line is cut off, so a name never is.
+ */
 .root {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 24px 6px;
   min-width: 0;
+  max-height: max(var(--few-people-size), 1lh);
+  overflow: clip;
+  /* The marks' own edges and focus rings. */
+  overflow-clip-margin: 4px;
 }
 
-/* The names give way before "and 2 others" does. */
-.words {
+.marks {
   display: inline-flex;
-  align-items: baseline;
-  min-width: 0;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  color: inherit;
+}
+
+.words {
+  flex: none;
   white-space: pre;
 }
 
-.name {
-  flex: 0 1 auto;
-  min-width: 2ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.root[data-marks-alone] .words {
+  visibility: hidden;
 }
 
 .others {
@@ -34,6 +45,20 @@
 /* Read out only where the words aren't drawn. */
 .read {
   display: none;
+}
+
+.root[data-marks-alone] .read {
+  display: inline;
+}
+
+.names {
+  white-space: pre-line;
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .list {

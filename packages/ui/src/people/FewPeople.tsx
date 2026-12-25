@@ -1,6 +1,7 @@
-import { UnstyledButton, VisuallyHidden } from "@mantine/core";
+import { Tooltip, UnstyledButton, VisuallyHidden } from "@mantine/core";
 import { fbs } from "fbtee";
-import type { ReactNode } from "react";
+import { useCallback, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { useInsideLink } from "../InsideLink.tsx";
 import { OverlapStack } from "../OverlapStack.tsx";
@@ -11,6 +12,10 @@ import { PersonAvatar } from "./PersonAvatar.tsx";
 import { PersonName } from "./PersonName.tsx";
 
 import classes from "./FewPeople.module.css";
+
+const rootVars = (size: number): CSSProperties & Record<"--few-people-size", string> => ({
+  "--few-people-size": `${size}px`,
+});
 
 /** How many faces show before the rest are +N. */
 const FACES = 3;
@@ -28,8 +33,9 @@ export interface FewPeopleGroup {
  * Who, in a few words after their faces, where a bare count would say only how many: "Hiroshi",
  * "Hiroshi and SamSample", "Hiroshi and 2 others", or a `group` first, "Traffic Flow and 2 people".
  * Each name links to its page with its card, and "2 others" lists everyone on hover or a tap. A
- * name too long for its place is cut before the count is. On a phone only the marks show, and the
- * words are read out. It takes the text around it, so a chip or a line sets its size and color.
+ * name is never cut: where the words don't fit, and on a phone, only the marks show, the words are
+ * read out, and the marks list everyone. It takes the text around it, so a chip or a line sets its
+ * size and color.
  */
 export function FewPeople({
   people,
@@ -42,30 +48,52 @@ export function FewPeople({
   /** Each face, in pixels. */
   size?: number;
 }) {
+  const [marksAlone, watch] = useMarksAlone();
+  const insideLink = useInsideLink();
   const [first, second] = people;
   const named = group === undefined ? first : undefined;
   const rest = people.length - (named === undefined ? 0 : 1);
   const next = group === undefined ? second : first;
-  const lead = (
-    <Name>
-      {group === undefined
-        ? named !== undefined && <ShortName person={named} />
-        : (group.label ?? group.name)}
-    </Name>
-  );
-  return (
-    <span className={classes.root}>
+  const lead =
+    group === undefined
+      ? named !== undefined && <ShortName person={named} />
+      : (group.label ?? group.name);
+  const marks = (
+    <>
       {group?.mark}
       <OverlapStack
         size={size}
         max={FACES}
+        aria-hidden
         items={people.map((person) => ({
           key: person.id ?? person.name,
           name: person.name,
           mark: <PersonAvatar person={person} size={size} />,
-          label: <PersonName person={person} avatar={false} size="sm" />,
         }))}
       />
+      <VisuallyHidden component="span" className={classes.read}>
+        {fewPeopleText(people, group?.name)}
+      </VisuallyHidden>
+    </>
+  );
+  return (
+    <span
+      ref={watch}
+      className={classes.root}
+      data-marks-alone={marksAlone || undefined}
+      style={rootVars(size)}
+    >
+      {!marksAlone ? (
+        <span className={classes.marks}>{marks}</span>
+      ) : insideLink ? (
+        <Tooltip label={<Names people={people} group={group} />}>
+          <span className={classes.marks}>{marks}</span>
+        </Tooltip>
+      ) : (
+        <TipPopover variant="card" content={<Everyone people={people} group={group} />}>
+          <UnstyledButton className={classes.marks}>{marks}</UnstyledButton>
+        </TipPopover>
+      )}
       <span className={classes.words}>
         {rest > 1 ? (
           <fbt desc="Three people or more, or a team and two or more, such as who something is shared with. first: the first person's or the team's name; others: how many more, like 2 others or 2 people">
@@ -88,25 +116,36 @@ export function FewPeople({
           <fbt desc="Two people, or a team and a person, named together, such as who something is shared with">
             <fbt:param name="first">{lead}</fbt:param> and{" "}
             <fbt:param name="second">
-              <Name>
-                <ShortName person={next} />
-              </Name>
+              <ShortName person={next} />
             </fbt:param>
           </fbt>
         ) : (
           lead
         )}
       </span>
-      <VisuallyHidden component="span" className={classes.read}>
-        {fewPeopleText(people, group?.name)}
-      </VisuallyHidden>
     </span>
   );
 }
 
-/** A name that's cut before what follows it is. */
-function Name({ children }: { children: ReactNode }) {
-  return <span className={classes.name}>{children}</span>;
+/**
+ * Whether only the marks show: the words wrapped under them, where the style hides them, or aren't
+ * drawn on a phone. The style does both by itself, so this only gives the marks their list.
+ */
+function useMarksAlone() {
+  const [alone, setAlone] = useState(false);
+  const watch = useCallback((root: HTMLSpanElement) => {
+    const words = root.querySelector<HTMLElement>(":scope > :last-child");
+    if (words === null) {
+      return undefined;
+    }
+    const observer = new ResizeObserver(() =>
+      setAlone(words.offsetHeight === 0 || words.offsetTop >= root.offsetTop + root.offsetHeight),
+    );
+    observer.observe(root);
+    observer.observe(words);
+    return () => observer.disconnect();
+  }, []);
+  return [alone, watch] as const;
 }
 
 function ShortName({ person }: { person: IdentityPerson }) {
@@ -134,9 +173,36 @@ function Others({
   );
 }
 
-function Everyone({ people }: { people: ReadonlyArray<IdentityPerson> }) {
+/** Everyone by name, a line each, where a link can't hold more of them. */
+function Names({
+  people,
+  group,
+}: {
+  people: ReadonlyArray<IdentityPerson>;
+  group: FewPeopleGroup | undefined;
+}) {
+  return (
+    <span className={classes.names}>
+      {[...(group === undefined ? [] : [group]), ...people].map(({ name }) => name).join("\n")}
+    </span>
+  );
+}
+
+function Everyone({
+  people,
+  group,
+}: {
+  people: ReadonlyArray<IdentityPerson>;
+  group?: FewPeopleGroup | undefined;
+}) {
   return (
     <ul className={classes.list}>
+      {group === undefined ? null : (
+        <li className={classes.group}>
+          {group.mark}
+          {group.label ?? group.name}
+        </li>
+      )}
       {people.map((person) => (
         <li key={person.id ?? person.name}>
           <PersonName person={person} size="sm" />

@@ -17,10 +17,11 @@ import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { ChartLegend } from "../ChartLegend.tsx";
 import type { ChartLegendItem } from "../ChartLegend.tsx";
 import { colorByAction, copyAction, zoomToAction } from "../core/actions.ts";
-import { useElementWidth } from "../core/canvas.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame, ChartMarkZoom } from "../core/Chart.tsx";
 import { formatElapsed } from "../core/format.ts";
+import { useElementWidth } from "../core/internal/canvas.ts";
+import { useChartSelection } from "../core/internal/chartState.ts";
 import type { LinkedKind } from "../core/link.tsx";
 import { chartVar, paintCss } from "../core/paint.ts";
 import type { ChartPaint } from "../core/paint.ts";
@@ -35,7 +36,7 @@ import {
   neighborBox,
   useGraphView,
 } from "../graph/graph.ts";
-import { valueExtent } from "../scale.ts";
+import { valueExtent } from "../internal/scale.ts";
 import { TASK_SIZE, layoutTaskGraph, longestChain, nextTask, relatedTo } from "./taskGraph.ts";
 import type {
   TaskGraphDirection,
@@ -113,8 +114,7 @@ export function TaskGraph({
   const [colorBy, setColorBy] = useState<ColorBy>("status");
   const [only, setOnly] = useState<{ id: string; way: "up" | "down" } | null>(null);
   // Kept here as well as passed to the chart, since the view opens on the selected task.
-  const [ownSelected, setSelected] = useState<string | null>(initialSelected ?? null);
-  const selected = selectedProp !== undefined ? selectedProp : ownSelected;
+  const [selected, setSelected] = useChartSelection(selectedProp, initialSelected);
 
   const graph = useMemo(() => layoutTaskGraph(nodes, edges, direction), [nodes, edges, direction]);
   const chain = useMemo(() => longestChain(nodes, edges), [nodes, edges]);

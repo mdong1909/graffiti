@@ -1,22 +1,32 @@
+/* As tall as the shell's bar over the open item beside it (`Panes.module.css`), so one line runs under both. */
 .root {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 10px 12px;
+  min-height: calc(3.25rem * var(--mantine-scale));
+  padding: 10px var(--graffiti-row-padding-inline);
   border-bottom: 1px solid var(--mantine-color-default-border);
 }
 
+/* A phone's may not fit every control beside the views, which would cut the last view's name off. */
 .row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
 }
 
+/* A block of its own: inline, an icon first would set the baseline and lift the words. */
 .view {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
+}
+
+/* A long label narrows its own words, never its mark. */
+.view > svg {
+  flex: none;
 }
 
 .end {
@@ -25,4 +35,11 @@
   align-items: center;
   gap: 2px;
   margin-inline-start: auto;
+}
+
+/* A wider window has search in the app's header, so the list's own would be the second one. */
+@media (min-width: 640.02px) {
+  .search {
+    display: none;
+  }
 }

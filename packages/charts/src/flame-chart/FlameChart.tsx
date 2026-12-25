@@ -13,35 +13,39 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactElement } from "react";
 
-import { ChartButton } from "../ChartButton.tsx";
 import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { copyAction, resetZoomAction, zoomToAction } from "../core/actions.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame, ChartTip } from "../core/Chart.tsx";
-import { useChartState } from "../core/chartState.ts";
 import { formatChange, formatElapsed } from "../core/format.ts";
+import { useChartSelection } from "../core/internal/chartState.ts";
+import { markId } from "../core/internal/markId.ts";
+import { isZoomed, padInterval } from "../core/internal/transform.ts";
+import type { ChartView } from "../core/internal/transform.ts";
 import { ChartLinkSource, useChartLink, useLinked } from "../core/link.tsx";
 import type { LinkedThing } from "../core/link.tsx";
-import { markId } from "../core/markId.ts";
 import { easedHeat, paintCss } from "../core/paint.ts";
 import type { ChartColor } from "../core/paint.ts";
 import { useScopedTimeView } from "../core/time.tsx";
 import { TimeAxis } from "../core/TimeAxis.tsx";
 import { TimeScope } from "../core/TimeScope.tsx";
-import { isZoomed, padInterval } from "../core/transform.ts";
-import type { ChartView } from "../core/transform.ts";
-import type { ChartInterval } from "../scale.ts";
+import { ChartButton } from "../internal/ChartButton.tsx";
+import type { ChartInterval } from "../internal/scale.ts";
+import { ValueBar } from "../internal/ValueBar.tsx";
 import {
-  FRAME_ROW,
   OVERVIEW_HEIGHT,
   flameChartMarks,
   flameDetail,
   longTaskMarks,
   mergeBelow,
   overviewMarks,
-} from "./flameChartLayout.ts";
-import type { OverviewTask } from "./flameChartLayout.ts";
+} from "./internal/flameChartLayout.ts";
+import type { OverviewTask } from "./internal/flameChartLayout.ts";
+import { FRAME_ROW } from "./internal/frameBars.ts";
+import { profileColorByAction, profileFunctionActions } from "./internal/profileActions.ts";
+import { ProfileLegend } from "./internal/ProfileLegend.tsx";
+import { LONG_TASK, longTasks, profileActivity, profileTracks } from "./internal/tracks.ts";
 import {
   ALL_STACKS,
   callersOfFrame,
@@ -65,9 +69,6 @@ import type {
   ProfileIndex,
   ProfileThread,
 } from "./profile.ts";
-import { profileColorByAction, profileFunctionActions } from "./profileActions.ts";
-import { ProfileLegend } from "./ProfileLegend.tsx";
-import { LONG_TASK, longTasks, profileActivity, profileTracks } from "./tracks.ts";
 
 /**
  * A flame chart, named by a `card` (what was profiled, as its title: "GET /threads/:thread, CPU";
@@ -271,8 +272,7 @@ function FlameChartCard({
   const named = resolveChartCard(props, { icon: FireIcon, color: "orange" });
   const title = named.label;
   // A frame picked in one profile means nothing in the next.
-  const [ownSelected, setOwnSelected] = useChartState<string | null>(initialSelected, [tracks]);
-  const selectedId = pageSelected === undefined ? ownSelected : pageSelected;
+  const [selectedId, setOwnSelected] = useChartSelection(pageSelected, initialSelected, [tracks]);
   const selected = useMemo(() => frameById(tracks, selectedId), [tracks, selectedId]);
   const [highlight, setHighlight] = useState<string | null>(initialHighlight ?? null);
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
@@ -899,14 +899,7 @@ function HottestFunctions({
                     {formatElapsed(each.self)}
                   </Text>
                 </Group>
-                <Box
-                  h={3}
-                  style={{
-                    borderRadius: "var(--graffiti-chart-radius)",
-                    background: paintCss({ heat: easedHeat(share) }),
-                    width: `${share * 100}%`,
-                  }}
-                />
+                <ValueBar share={share} color={paintCss({ heat: easedHeat(share) })} />
               </Stack>
             </ChartButton>
           </ContextMenu>

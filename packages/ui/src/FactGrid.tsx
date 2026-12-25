@@ -1,20 +1,26 @@
-import type { PointerEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { PlaceholderText, usePlaceholder } from "./loading/Placeholder.tsx";
+import { nameWhenCut } from "./nameWhenCut.ts";
 import { TimePlace } from "./timePlace.ts";
 
 import classes from "./FactGrid.module.css";
 
 /** One row of a `FactGrid`: what the fact is, then the thing itself. */
 export interface LabeledFact {
-  /** One or two words: "Lead", "Based in". Each is used once in a grid. */
-  label: string;
+  /**
+   * One or two words: "Lead", "Based in". Each is used once in a grid. `null` for a line about all of
+   * them, such as that they didn't load, which takes the whole row.
+   */
+  label: string | null;
   /**
    * A value led by its mark: `PersonName`, `TeamName mark`, `TeamPlaceLine`, or a `PageFact`. With
    * nothing known (`null`, `false`) its row is left out; `undefined` inside a `Placeholder` (not
    * known yet) draws a bar.
    */
   value: ReactNode;
+  /** The label in full, on hover, where one or two words can't say all of it. */
+  tip?: string | undefined;
   /** The row's `data-tour` name, for a tour that points at it. */
   tour?: string | undefined;
 }
@@ -56,11 +62,15 @@ export function FactGrid({ groups }: { groups: ReadonlyArray<FactGroup> }) {
     <div className={classes.grid} data-fact-grid>
       {shown.map((rows) => (
         <dl key={rows[0]?.label} className={classes.group}>
-          {rows.map(({ label, value, tour }) => (
+          {rows.map(({ label, tip, value, tour }) => (
             <div key={label} className={classes.row} data-tour={tour}>
-              <dt>
-                <span className={classes.label}>{label}</span>
-              </dt>
+              {label !== null && (
+                <dt>
+                  <span className={classes.label} title={tip}>
+                    {label}
+                  </span>
+                </dt>
+              )}
               <dd onPointerEnter={nameWhenCut}>
                 <TimePlace value="fact">
                   {value === undefined ? <PlaceholderText width={120} /> : value}
@@ -72,19 +82,4 @@ export function FactGrid({ groups }: { groups: ReadonlyArray<FactGroup> }) {
       ))}
     </div>
   );
-}
-
-/** Says a value in full while pointed at, when its line is too narrow for it. */
-function nameWhenCut({ currentTarget: value }: PointerEvent<HTMLElement>): void {
-  const cut = [...value.querySelectorAll("*")].some(
-    (part) =>
-      part.clientWidth > 0 &&
-      part.scrollWidth > part.clientWidth &&
-      getComputedStyle(part).textOverflow === "ellipsis",
-  );
-  if (cut) {
-    value.title = value.textContent;
-  } else {
-    value.removeAttribute("title");
-  }
 }

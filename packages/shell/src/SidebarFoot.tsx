@@ -377,7 +377,7 @@ export function SidebarFootSection({
         )}
         {summary !== undefined && <span className={classes.summary}>{summary}</span>}
       </button>
-      {open && children}
+      {open && <div className={classes.sectionRows}>{children}</div>}
     </section>
   );
 }

@@ -7,7 +7,8 @@ import {
 } from "@graffiti/shared/time/time.ts";
 import type { Clock } from "@graffiti/shared/time/time.ts";
 
-import { valueExtent } from "../scale.ts";
+import { linearTicks, roundTop } from "../core/axes.ts";
+import { valueExtent } from "../internal/scale.ts";
 
 /** A series as a page hands it over: an id, its words, a registry color, and a count per slot. */
 export type TimeChartSeries = {
@@ -27,7 +28,28 @@ export type TimeChartMarker = { at: number; label: string; color?: ToolColor | "
 /** Slot indexes, inclusive, oldest first. */
 export type TimeChartSelection = { from: number; to: number };
 
+/** What's usual in a slot, from the least to the most. */
+export type TimeChartUsual = { low: number; high: number };
+
+/** A stretch of the chart's time, in ms. */
+export type TimeChartStretch = { from: number; to: number };
+
+/** A stretch nothing was read of, and why: "Not loaded yet". */
+export type TimeChartMissing = TimeChartStretch & { why: string };
+
 const DAY_MS = 24 * 60 * 60_000;
+
+/** The most steps up the side. */
+const COUNT_STEPS = 5;
+
+/**
+ * The counts up the side for a tallest column of `peak`: round steps from zero, as every other chart
+ * takes, and whole ones, so a single thing in a slot is a short column and not a full one.
+ */
+export function countTicks(peak: number): Array<number> {
+  const top = Math.max(COUNT_STEPS - 1, roundTop(peak, COUNT_STEPS));
+  return linearTicks([0, top], COUNT_STEPS, 1);
+}
 
 /** What a slot is called: `name` in the tooltip, and `tick` on the axis, where it starts. */
 export interface TimeChartSlotLabel {
@@ -94,6 +116,56 @@ export function markerSlots(
       ? [{ slot, label: marker.label, color: marker.color ?? "gray" }]
       : [];
   });
+}
+
+/** Why a slot isn't the whole of its time, and whether nothing of it was read. */
+export type TimeChartGap = { why: string; whole: boolean };
+
+/** Each slot's gap, or null for one that was read whole. */
+export function slotGaps(
+  missing: ReadonlyArray<TimeChartMissing>,
+  from: number,
+  step: number,
+  slots: number,
+): Array<TimeChartGap | null> {
+  return Array.from({ length: slots }, (_, slot) => {
+    const start = from + slot * step;
+    const end = start + step;
+    const gap = missing.find((each) => each.from < end && each.to > start);
+    return gap ? { why: gap.why, whole: gap.from <= start && gap.to >= end } : null;
+  });
+}
+
+/** Runs of slots that `match` says are alike, each from its first to its last. */
+export function slotRuns(
+  slots: number,
+  match: (slot: number) => boolean,
+): Array<TimeChartSelection> {
+  const runs: Array<TimeChartSelection> = [];
+  for (let slot = 0; slot < slots; slot += 1) {
+    const open = runs.at(-1);
+    if (!match(slot)) {
+      continue;
+    }
+    if (open?.to === slot - 1) {
+      open.to = slot;
+    } else {
+      runs.push({ from: slot, to: slot });
+    }
+  }
+  return runs;
+}
+
+/** The slots a stretch of time reaches into, kept inside the chart; null for one outside it. */
+export function stretchSlots(
+  { from: start, to: end }: TimeChartStretch,
+  from: number,
+  step: number,
+  slots: number,
+): TimeChartSelection | null {
+  const first = Math.max(0, Math.floor((start - from) / step));
+  const last = Math.min(slots - 1, Math.ceil((end - from) / step) - 1);
+  return first <= last ? { from: first, to: last } : null;
 }
 
 /** A box inside the chart, in pixels from its top left. */

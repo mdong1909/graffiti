@@ -8,7 +8,6 @@ import {
   ListMagnifyingGlassIcon,
   ListNumbersIcon,
   RowsIcon,
-  RulerIcon,
   SortAscendingIcon,
   SortDescendingIcon,
   ArrowsDownUpIcon,
@@ -21,10 +20,11 @@ import type { ReactElement } from "react";
 import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import type { ChartTooltipItem } from "../ChartTooltip.tsx";
-import { copyAction, zoomToAction } from "../core/actions.ts";
+import { copyAction, scaleAction, zoomToAction } from "../core/actions.ts";
 import type { ChartFrame, ChartMarkZoom, ChartTip } from "../core/Chart.tsx";
-import { squircle } from "../core/draw.ts";
 import { formatCount, formatElapsed } from "../core/format.ts";
+import { useChartSelection } from "../core/internal/chartState.ts";
+import { squircle } from "../core/internal/draw.ts";
 import { paintCss } from "../core/paint.ts";
 import type { ChartColor } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
@@ -47,10 +47,10 @@ import {
   distributionSampleRange,
   distributionSpace,
   distributionValueDomain,
-} from "../distribution/distributionScale.ts";
-import { GroupChart } from "../distribution/GroupChart.tsx";
+} from "../distribution/internal/distributionScale.ts";
+import { GroupChart } from "../distribution/internal/GroupChart.tsx";
 import { boxSummary, percentileName, shareAtOrUnder, sortedSample } from "../distribution/stats.ts";
-import { valueExtent } from "../scale.ts";
+import { valueExtent } from "../internal/scale.ts";
 import { boxGroupOf, boxStep, outlierId, outlierOffset } from "./boxPlot.ts";
 import type { BoxPlotDatum } from "./boxPlot.ts";
 
@@ -131,8 +131,7 @@ export function BoxPlot({
   const [orientation, setOrientation] = useState<GroupOrientation>(initialOrientation);
   const [outliersShown, setOutliersShown] = useState(true);
   const [sort, setSort] = useState<GroupSort>("given");
-  const [ownSelected, setSelected] = useState<string | null>(initialSelected ?? null);
-  const selected = selectedProp !== undefined ? selectedProp : ownSelected;
+  const [selected, setSelected] = useChartSelection(selectedProp, initialSelected);
   const place = useMemo(() => groupPlacement(orientation), [orientation]);
   const space = useMemo(() => distributionSpace(scale), [scale]);
 
@@ -190,7 +189,7 @@ export function BoxPlot({
           draw: (ctx, t, theme) => {
             const size = thickness(place.band(t));
             ctx.lineWidth = 1;
-            ctx.strokeStyle = theme.paint({ color: paint });
+            ctx.strokeStyle = theme.paint({ color: paint, part: "line" });
             ctx.beginPath();
             place.along(ctx, t, center, 0, low, space(summary.q1));
             place.along(ctx, t, center, 0, space(summary.q3), high);
@@ -342,12 +341,7 @@ export function BoxPlot({
       icon: orientation === "horizontal" ? ColumnsIcon : RowsIcon,
       onSelect: () => setOrientation(orientation === "horizontal" ? "vertical" : "horizontal"),
     },
-    {
-      group: "other",
-      label: scale === "log" ? "Use a linear scale" : "Use a log scale",
-      icon: RulerIcon,
-      onSelect: () => setScale(scale === "log" ? "linear" : "log"),
-    },
+    scaleAction(scale, setScale),
     {
       group: "other",
       label: outliersShown ? "Hide outliers" : "Show outliers",

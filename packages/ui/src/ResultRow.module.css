@@ -13,3 +13,17 @@
 .link:focus-visible {
   background-color: var(--mantine-color-default-hover);
 }
+
+/* One on its way, as tall as a result with a subtitle. */
+.placeholder {
+  padding: 8px;
+}
+
+/* It says in code what the title says in words, so it gives way first. */
+.code {
+  flex: 0 9999 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

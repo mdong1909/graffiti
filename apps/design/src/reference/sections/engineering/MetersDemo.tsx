@@ -83,7 +83,7 @@ export function MetersDemo() {
       name="Meters"
       from="@graffiti/charts/meters/Meters.tsx"
       wide
-      purpose="How much of something is used against its limit and the pace it should keep. A line marks its thresholds and where even use would be by now, segments show the parts of a limit like a context window, and small rings fit on tiles. The fill turns orange ahead of pace and red when nearly out."
+      purpose="How much of something is used against its limit and the pace it should keep. A line marks where it nears the limit and where even use would be by now, segments show the parts of a limit like a context window, and small rings fit on tiles. The fill turns amber ahead of pace or from 75%, and red from 90%."
     >
       <Variant label="rows, in cards">
         <SimpleGrid cols={{ base: 1, md: 2 }} spacing="var(--graffiti-section-gap)">

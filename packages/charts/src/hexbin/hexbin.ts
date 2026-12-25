@@ -1,6 +1,7 @@
+import type { ChartView } from "../core/internal/transform.ts";
+import { logHeat } from "../core/paint.ts";
 import type { ChartBox } from "../core/scene.ts";
-import type { ChartView } from "../core/transform.ts";
-import type { ChartInterval } from "../scale.ts";
+import type { ChartInterval } from "../internal/scale.ts";
 
 /**
  * Points to bin, as columns: a million fit in two typed arrays, with no object per point. Values
@@ -578,8 +579,5 @@ export function robustExtent(values: ArrayLike<number>, sample = 20_000): ChartI
 
 /** A count's share of the busiest bin, from 0 to 1, on a log scale or a linear one. */
 export function hexAmount(count: number, max: number, log: boolean): number {
-  if (count <= 0 || max <= 0) {
-    return 0;
-  }
-  return log ? Math.log1p(count) / Math.log1p(max) : count / max;
+  return log ? logHeat(count, max) : max <= 0 ? 0 : Math.max(0, count) / max;
 }

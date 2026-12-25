@@ -14,18 +14,18 @@ import type { ReactElement, ReactNode } from "react";
 import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { copyAction } from "../core/actions.ts";
-import { useElementWidth } from "../core/canvas.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame, ChartTip } from "../core/Chart.tsx";
-import { useChartState } from "../core/chartState.ts";
-import { chartFont, drawInsideText, fitText, squircle } from "../core/draw.ts";
 import { formatCount, formatPercent } from "../core/format.ts";
-import { inkOn } from "../core/paint.ts";
+import { useElementWidth } from "../core/internal/canvas.ts";
+import { useChartSelection, useChartState } from "../core/internal/chartState.ts";
+import { chartFont, drawInsideText, fitText, squircle } from "../core/internal/draw.ts";
+import type { ChartTheme } from "../core/internal/theme.ts";
+import type { ChartTransform, ChartView } from "../core/internal/transform.ts";
+import { inkOn, linePaint } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
-import type { ChartTheme } from "../core/theme.ts";
-import type { ChartTransform, ChartView } from "../core/transform.ts";
 import { useKeptView } from "../graph/graph.ts";
-import { initials } from "../person.ts";
+import { initials } from "../internal/person.ts";
 import {
   THUMBNAIL_SPACING,
   TREEMAP_BADGE_COLORS,
@@ -153,8 +153,7 @@ export function Treemap({
     },
     [marks, markHost],
   );
-  const [ownSelected, setOwnSelected] = useState<string | null>(initialSelected ?? null);
-  const selectedId = selected === undefined ? ownSelected : selected;
+  const [selectedId, setOwnSelected] = useChartSelection(selected, initialSelected);
   // The view someone zoomed to, kept with the tiles it was made for.
   const [view, setView] = useKeptView(FULL_VIEW, tiles);
   const trail = useMemo(() => zoomTrail(tiles, view), [tiles, view]);
@@ -528,7 +527,7 @@ function drawTile(
     ctx.beginPath();
     squircle(ctx, x + 1.5, y + 1.5, w - 3, h - 3, theme.radius);
     ctx.setLineDash(outline.dashed ? [4, 3] : []);
-    ctx.strokeStyle = theme.paint(outline.paint);
+    ctx.strokeStyle = theme.paint(linePaint(outline.paint));
     ctx.lineWidth = look.thumbnail ? 1.5 : 2;
     ctx.globalAlpha = Math.max(fade, 0.5);
     ctx.stroke();

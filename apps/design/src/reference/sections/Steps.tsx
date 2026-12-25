@@ -1,10 +1,13 @@
+import type { AgentLook } from "@graffiti/shared/agentLook.ts";
 import { DrawClosedSteps } from "@graffiti/ui/closedSteps";
 import { SHARED_CONCEPTS } from "@graffiti/ui/concepts";
 import { DiffSize } from "@graffiti/ui/DiffSize";
 import { Elapsed } from "@graffiti/ui/Elapsed";
+import { AgentLine } from "@graffiti/ui/people/AgentLine";
 import { usePermalink } from "@graffiti/ui/permalink";
 import { ScreenshotTile } from "@graffiti/ui/ScreenshotTile";
 import type { ScreenshotDevice, ScreenshotScheme } from "@graffiti/ui/ScreenshotTile";
+import { simpleIcon } from "@graffiti/ui/simpleIcon";
 import { StepGroup } from "@graffiti/ui/StepGroup";
 import { StepMark } from "@graffiti/ui/StepMark";
 import { StepRow } from "@graffiti/ui/StepRow";
@@ -12,18 +15,24 @@ import { ActionIcon, Button, Group, Stack, Text, Tooltip } from "@mantine/core";
 import {
   ArrowSquareOutIcon,
   BrainIcon,
+  ClipboardTextIcon,
   FileTextIcon,
+  GitCommitIcon,
   GlobeIcon,
+  HammerIcon,
   MagnifyingGlassIcon,
+  NoteIcon,
   PencilSimpleIcon,
   PlugsIcon,
   ScrollIcon,
   StopIcon,
   TerminalIcon,
   TreeStructureIcon,
+  XCircleIcon,
 } from "@phosphor-icons/react";
 import type { ComponentProps } from "react";
 import { useState } from "react";
+import { siClaude } from "simple-icons";
 
 import { serviceLook } from "../../app/client/services/serviceLook.ts";
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
@@ -31,6 +40,8 @@ import { Entry, SectionHeader, Variant } from "../Reference.tsx";
 import classes from "./Steps.module.css";
 
 const GitHubIcon = serviceLook("github").icon;
+
+const CLAUDE: AgentLook = { icon: simpleIcon(siClaude), color: "orange", label: "Claude" };
 
 /** A step with a permalink: right-click for Copy link; opening its link opens it, scrolls to it and lights it. */
 function LinkedStep({ id, ...step }: ComponentProps<typeof StepRow> & { id: string }) {
@@ -48,6 +59,16 @@ const KIND = {
   agent: "indigo",
   setup: "gray",
 } as const;
+
+/** Words a person pasted, and notes a harness wrote, for rows of words. */
+const PASTED = [
+  "The upload stops at 4 MB on the office network.",
+  "It finishes from a phone, so the proxy may be cutting it off.",
+];
+const NOTES = [
+  "The file src/upload.ts changed since it was read. Read it again before editing it.",
+  "The task list hasn’t been updated recently. Ignore this if it isn’t relevant to the work.",
+];
 
 /** A drawn page standing in for a screenshot: a header, a heading, and two cards. */
 function drawnPage(device: ScreenshotDevice, scheme: ScreenshotScheme): string {
@@ -99,6 +120,42 @@ export function Steps() {
                 182 passed
               </Text>
             </LinkedStep>
+          </StepGroup>
+        </Variant>
+        <Variant label="words, whose preview gives way to them once it’s open: with a name, and in a group that names them all">
+          <Stack gap="xs">
+            <StepGroup>
+              <StepRow
+                icon={ClipboardTextIcon}
+                color="lime"
+                name="Pasted text"
+                preview={PASTED[0]}
+                status="done"
+                note="2 lines"
+              >
+                <Text size="sm">{PASTED.join(" ")}</Text>
+              </StepRow>
+            </StepGroup>
+            <StepGroup title="Added by the harness">
+              {NOTES.map((words) => (
+                <StepRow key={words} icon={NoteIcon} color="gray" preview={words} status="done">
+                  <Text size="sm">{words}</Text>
+                </StepRow>
+              ))}
+            </StepGroup>
+          </Stack>
+        </Variant>
+        <Variant label="another agent’s work: by, an AgentLine">
+          <StepGroup>
+            <StepRow
+              icon={HammerIcon}
+              color="indigo"
+              name="Worker"
+              by={<AgentLine name="Opus 5.5" look={CLAUDE} />}
+              summary="Retry failed uploads"
+              status="done"
+              took="9m"
+            />
           </StepGroup>
         </Variant>
         <Variant label="every status, an MCP tool, and a diff">
@@ -165,6 +222,13 @@ export function Steps() {
               status="unfinished"
             />
             <StepRow
+              icon={TreeStructureIcon}
+              color={KIND.agent}
+              name="Agent"
+              summary="Read every caller of the retry helper"
+              status="stopped"
+            />
+            <StepRow
               icon={GitHubIcon}
               color={KIND.web}
               name="Create pull request"
@@ -188,7 +252,7 @@ export function Steps() {
       <Entry
         name="StepGroup"
         from="@graffiti/ui/StepGroup"
-        purpose="A frame around a run of steps between messages: how long the turn worked and a tally by kind, folding to that one line. Setup (instructions, commands, rules, tools, MCP servers) is one folded group at the top of a thread. Without a title it’s just the frame, for one row on its own."
+        purpose="A frame around a run of steps between messages: how long the turn worked, folding to that one line, with what has come of it. Setup (instructions, commands, rules, tools, MCP servers) is one folded group at the top of a thread. Without a title it’s just the frame, for one row on its own."
       >
         <Variant label="a run where every step can be linked to">
           <StepGroup>
@@ -234,12 +298,7 @@ export function Steps() {
         </Variant>
         <Variant label="on a page of hundreds, drawing what it holds only once it opens">
           <DrawClosedSteps value={false}>
-            <StepGroup
-              open={false}
-              icon={SHARED_CONCEPTS.duration.icon}
-              title="Worked for 3m 40s"
-              tally={[{ icon: TerminalIcon, count: 1, label: "1 command" }]}
-            >
+            <StepGroup open={false} icon={SHARED_CONCEPTS.duration.icon} title="Worked for 3m 40s">
               <StepRow
                 icon={TerminalIcon}
                 color={KIND.shell}
@@ -275,15 +334,62 @@ export function Steps() {
             />
           </StepGroup>
         </Variant>
-        <Variant label="a turn, with a failure opened to its output">
+        <Variant label="turns that are over: one that changed files and committed them, and one that failed">
+          <Stack gap="xs">
+            <StepGroup
+              open={false}
+              icon={SHARED_CONCEPTS.duration.icon}
+              title="Worked for 14m 12s"
+              facts={[
+                {
+                  key: "files",
+                  icon: PencilSimpleIcon,
+                  color: KIND.edit,
+                  words: (
+                    <>
+                      3 files <DiffSize added={1204} removed={87} />
+                    </>
+                  ),
+                },
+                { key: "commits", icon: GitCommitIcon, words: "2 commits" },
+              ]}
+            >
+              <StepRow
+                icon={TerminalIcon}
+                color={KIND.shell}
+                name="Shell"
+                summary="git commit"
+                status="done"
+                took="0.2s"
+              />
+            </StepGroup>
+            <StepGroup open={false} icon={XCircleIcon} title="Failed after 8m 3s" failed>
+              <StepRow
+                icon={TerminalIcon}
+                color={KIND.shell}
+                name="Shell"
+                summary="aube run lint"
+                status="done"
+                took="9s"
+              />
+            </StepGroup>
+          </Stack>
+        </Variant>
+        <Variant label="a turn at work, with a failure opened to its output">
           <StepGroup
             icon={SHARED_CONCEPTS.duration.icon}
-            title="Worked for 1m 12s"
-            tally={[
-              { icon: FileTextIcon, count: 3, label: "3 files read" },
-              { icon: MagnifyingGlassIcon, count: 1, label: "1 search" },
-              { icon: TerminalIcon, count: 2, label: "2 commands" },
-              { icon: PencilSimpleIcon, count: 2, label: "2 edits" },
+            title="Working for 1m 12s"
+            facts={[
+              {
+                key: "files",
+                icon: PencilSimpleIcon,
+                color: KIND.edit,
+                words: (
+                  <>
+                    1 file <DiffSize added={62} removed={1} />
+                  </>
+                ),
+              },
             ]}
           >
             <StepRow
@@ -343,14 +449,7 @@ export function Steps() {
           </StepGroup>
         </Variant>
         <Variant label="a coordinator’s turn: a worker it started, linking to its thread">
-          <StepGroup
-            icon={SHARED_CONCEPTS.duration.icon}
-            title="Working for 24s"
-            tally={[
-              { icon: TerminalIcon, count: 1, label: "1 command" },
-              { icon: TreeStructureIcon, count: 1, label: "1 worker thread" },
-            ]}
-          >
+          <StepGroup icon={SHARED_CONCEPTS.duration.icon} title="Working for 24s">
             <StepRow icon={BrainIcon} color={KIND.think} name="Thought" status="done" took="4s">
               <Text size="sm" c="dimmed">
                 Every caller goes through uploadParts, so one check there covers them.

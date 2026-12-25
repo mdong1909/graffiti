@@ -1,12 +1,10 @@
-import { isPaletteColor } from "@graffiti/shared/theme/color.ts";
 import { Tooltip, VisuallyHidden } from "@mantine/core";
 import { useState } from "react";
 import type { KeyboardEvent, PointerEvent } from "react";
 
-import { paintCss } from "../core/paint.ts";
 import type { ChartColor } from "../core/paint.ts";
-import { areaPath, monotonePath } from "../curve.ts";
-import { valueExtent } from "../scale.ts";
+import { valueExtent } from "../internal/scale.ts";
+import { SparklinePlot, sparkPaint } from "./internal/SparklinePlot.tsx";
 import { anchorAt, labelSide, nearestPoint, SPARK_INSET, stepPoint } from "./sparkPoints.ts";
 import type { SparkDomain } from "./sparkPoints.ts";
 
@@ -35,6 +33,12 @@ export type SparklineProps = {
    * outside the box instead.
    */
   flush?: boolean | undefined;
+  /** The same points a period before, dashed in gray behind the line and on its scale. */
+  before?: ReadonlyArray<number> | undefined;
+  /** How many points at the end are still filling: the line is dotted from the one before them. */
+  filling?: number | undefined;
+  /** Leaves out the wash under the line, for one that runs along the edge of a tile. */
+  area?: boolean | undefined;
   /** What one point says: its value and when ("12 commits · Tue 9 Dec"). */
   describe: (index: number) => string;
   /** What the whole line says: "48 changes in the last 24 hours". */
@@ -54,13 +58,16 @@ export function Sparkline({
   max: sharedMax,
   domain: span,
   flush = false,
+  before,
+  filling,
+  area,
   describe,
   label,
 }: SparklineProps) {
   const [active, setActive] = useState<number | null>(null);
   const last = Math.max(0, data.length - 1);
   const domain = span ?? [0, last];
-  const max = sharedMax ?? Math.max(1, valueExtent(data)[1]);
+  const max = sharedMax ?? Math.max(1, valueExtent([...data, ...(before ?? [])])[1]);
   const pick = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     const fraction = (event.clientX - box.left - SPARK_INSET) / (box.width - 2 * SPARK_INSET);
@@ -101,7 +108,15 @@ export function Sparkline({
       onBlur={() => setActive(null)}
       onKeyDown={step}
     >
-      <SparklinePlot data={data} color={color} max={max} domain={domain} />
+      <SparklinePlot
+        data={data}
+        color={color}
+        max={max}
+        domain={domain}
+        before={before}
+        filling={filling}
+        area={area}
+      />
       {active !== null && (
         <SparklinePoint
           active={active}
@@ -111,54 +126,11 @@ export function Sparkline({
           domain={domain}
           height={box.height}
           said={said}
+          atEdge={flush}
         />
       )}
       <VisuallyHidden aria-live="polite">{said}</VisuallyHidden>
     </div>
-  );
-}
-
-/** The stroke a sparkline draws in: a palette color as the charts draw it, or the CSS color given. */
-function sparkStroke(color: string): string {
-  return isPaletteColor(color) ? paintCss({ color }) : color;
-}
-
-/**
- * The line and the area under it, drawn in the points' own units (position across, value up)
- * and stretched to the box less its inset. A monotone curve stretched is the same curve drawn
- * through the stretched points, so it needs no measuring, and the stroke keeps its width.
- */
-function SparklinePlot({
-  data,
-  color,
-  max,
-  domain,
-}: {
-  data: ReadonlyArray<number>;
-  color: string;
-  max: number;
-  domain: SparkDomain;
-}) {
-  const stroke = sparkStroke(color);
-  const top = Math.max(1, max);
-  const span = Math.max(1, domain[1] - domain[0]);
-  const points = data.map((value, index) => [index, top - value] as const);
-  return (
-    <svg
-      className={classes.plot}
-      viewBox={`${domain[0]} 0 ${span} ${top}`}
-      preserveAspectRatio="none"
-      aria-hidden
-    >
-      <path d={areaPath(points, top)} fill={stroke} fillOpacity={0.1} stroke="none" />
-      <path
-        d={monotonePath(points)}
-        fill="none"
-        stroke={stroke}
-        strokeWidth={2}
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
   );
 }
 
@@ -171,6 +143,7 @@ function SparklinePoint({
   domain,
   height,
   said,
+  atEdge,
 }: {
   active: number;
   value: number;
@@ -179,13 +152,22 @@ function SparklinePoint({
   domain: SparkDomain;
   height: number;
   said: string;
+  /** Whether its first and last points are on its box's own edges. */
+  atEdge: boolean;
 }) {
   const anchor = anchorAt(active, value, domain, max, height);
   return (
     <>
       <span className={classes.crosshair} style={{ left: anchor.left }} />
-      <span className={classes.dot} style={{ ...anchor, background: sparkStroke(color) }} />
-      <Tooltip label={said} opened position={labelSide(active, domain)} offset={6}>
+      <span className={classes.dot} style={{ ...anchor, background: sparkPaint(color, "solid") }} />
+      <Tooltip
+        label={said}
+        opened
+        position={labelSide(active, domain)}
+        offset={6}
+        // A tile that clips its line there would otherwise hide the label of the point at its edge.
+        hideDetached={!atEdge}
+      >
         <span className={classes.anchor} style={anchor} />
       </Tooltip>
     </>

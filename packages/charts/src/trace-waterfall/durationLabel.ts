@@ -1,4 +1,4 @@
-import { chartFont } from "../core/draw.ts";
+import { chartFont } from "../core/internal/draw.ts";
 import type { ChartPaint } from "../core/paint.ts";
 import type { ChartCustom } from "../core/scene.ts";
 

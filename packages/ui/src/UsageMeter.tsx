@@ -1,11 +1,13 @@
+import { limitLevel } from "@graffiti/shared/limitLevel.ts";
 import { RingProgress, Text } from "@mantine/core";
 import type { ReactNode } from "react";
 
 import { ComposerChip } from "./ComposerChip.tsx";
+import { LIMIT_COLORS } from "./limitColors.ts";
 import { Popover } from "./Popover.tsx";
 import { ProgressLabel } from "./ProgressLabel.tsx";
 
-import classes from "./Composer.module.css";
+import classes from "./composerParts.module.css";
 
 /** One limit an account is measured against, and how much of it is used. */
 export interface UsageWindow {
@@ -17,13 +19,12 @@ export interface UsageWindow {
   value: number;
 }
 
-/** How full a window is before the meter warns. */
-const NEAR = 80;
+const windowColor = ({ value }: UsageWindow) => LIMIT_COLORS[limitLevel(value / 100)];
 
 /**
  * How close an agent is to its limits, as a chip in a `Composer`'s bar: a small ring and the
- * percentage for the tightest window only, so it stays quiet until a limit matters, yellow near
- * one. Clicking it opens every window as a `ProgressLabel`, with a `note` under them (the plan and
+ * percentage for the tightest window only, so it stays quiet until a limit matters, then amber
+ * and red (`limitLevel`). Clicking it opens every window as a `ProgressLabel`, with a `note` under them (the plan and
  * account).
  */
 export function UsageMeter({
@@ -54,7 +55,7 @@ export function UsageMeter({
               size={18}
               thickness={3}
               roundCaps
-              sections={[{ value: used, color: used >= NEAR ? "yellow" : "plum" }]}
+              sections={[{ value: used, color: windowColor(tightest) }]}
             />
           }
         >
@@ -68,6 +69,7 @@ export function UsageMeter({
               key={each.name}
               label={each.name}
               value={each.value}
+              color={windowColor(each)}
               captions={each.detail ? [{ text: each.detail }] : undefined}
             />
           ))}

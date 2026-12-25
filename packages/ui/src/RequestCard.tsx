@@ -1,9 +1,10 @@
-import { firstName } from "@graffiti/shared/firstName.ts";
 import type { RowStatusKind } from "@graffiti/shared/rowStatuses.ts";
+import { ASKS_COLOR } from "@graffiti/shared/theme/color.ts";
 import type { ToolColor } from "@graffiti/shared/theme/color.ts";
 import { ThemeIcon } from "@mantine/core";
 import {
   ArrowCounterClockwiseIcon,
+  HandPalmIcon,
   LockSimpleIcon,
   ProhibitIcon,
   ShieldIcon,
@@ -20,7 +21,7 @@ import { permalinkMenu, PermalinkTime } from "./permalink.ts";
 import type { Permalink } from "./permalink.ts";
 import { RedactedText } from "./RedactedSecret.tsx";
 import { RowStatus } from "./RowStatus.tsx";
-import { StatusDot } from "./StatusDot.tsx";
+import { StatusIcon } from "./StatusIcon.tsx";
 
 import classes from "./RequestCard.module.css";
 
@@ -41,21 +42,36 @@ export type RequestCardUndo = { possible: boolean; how?: ReactNode };
 /**
  * Someone other than its owner looking at a request: a coordinator, who may only deny it with a
  * reason; a maintainer of the project it runs in, who may answer it in full, as its owner; or a
- * viewer, who may not answer at all.
+ * viewer, who may not answer at all. Or its owner, a member of the project who doesn't maintain it,
+ * looking at what only a maintainer allows.
  */
-export type RequestCardAnswering = {
-  /** Who may answer it: "Sam Okafor". */
-  owner: string;
-  /** Their photo, at 20px; their initials without. */
-  ownerAvatar?: ReactNode | undefined;
-} & (
-  | { role: "coordinator" | "viewer" }
+export type RequestCardAnswering =
+  | {
+      role: "coordinator" | "viewer";
+      /** Who may answer it: "Sam Okafor". */
+      owner: string;
+      /** Their photo, at 20px; their initials without. None for `null`, when it's no one person. */
+      ownerAvatar?: ReactNode | undefined;
+    }
+  | {
+      /** Whose thread it is, who may only deny what a maintainer of `project` has to allow. */
+      role: "member";
+      project: string;
+    }
+  | {
+      /** The viewer may read it and say what they think, and only its owner goes ahead. */
+      role: "lands";
+      owner: string;
+      /** Their photo, at 20px; their initials without. */
+      ownerAvatar?: ReactNode | undefined;
+    }
   | {
       role: "maintainer";
       /** The project the viewer maintains, which lets them answer: "mobile-api". */
       project: string;
-    }
-);
+      /** Whether that's only to refuse it, where saying yes is its owner's alone. */
+      denies?: boolean | undefined;
+    };
 
 /**
  * Something an agent or a person can't go on without you: an approval (a command, an edit, a
@@ -63,9 +79,9 @@ export type RequestCardAnswering = {
  *
  * The head leads with the kind's mark (`icon` and `color`, its own per kind) or the asker's
  * photo (`author`), the action as `title`, who's asking as `from` ("Claude in Retry uploads", or
- * a face and a name), and whose turn it is with a pulsing clock
- * (`waiting`). It's washed in the request's tone, never a colored edge: red with a Destructive
- * badge when `cautious` (no answer is picked first), yellow when `undo` says it can't be undone,
+ * a face and a name), and whose turn it is (`waiting`) beside a hand: filled and yellow when it's the
+ * viewer's, hollow and gray when it's someone else's (`yours`). It's washed in the request's tone, never a colored edge: red with a Destructive
+ * badge when `cautious` (no answer is picked first), orange when `undo` says it can't be undone,
  * and neutral otherwise, questions and forms included. Nothing new is scored: the tone comes from
  * what's already sent.
  * Beside the title, one `status` from the shared vocabulary (`RowStatus`) says why it's yours
@@ -79,12 +95,16 @@ export type RequestCardAnswering = {
  * viewer isn't its owner: a coordinator gets only Deny with a reason, a maintainer of its project
  * the full buttons, and a viewer none. Once answered, show a `StepRow` with the outcome in its
  * place.
+ *
+ * A page that opens one card at a time sets `--request-card-actions-bottom: 0px` around it, so the
+ * answers of one taller than the window stay in view until its end.
  */
 export function RequestCard({
   title,
   from,
   reason,
   waiting,
+  yours,
   time,
   cautious = false,
   status,
@@ -130,6 +150,8 @@ export function RequestCard({
    * you, expires in 24 minutes".
    */
   waiting?: ReactNode | undefined;
+  /** Whether `waiting` is on the viewer. By default, when `answering` names nobody else. */
+  yours?: boolean | undefined;
   /** When it was asked, dimmed, for a request with no clock, like a proposed message: "3m". */
   time?: ReactNode | undefined;
   /** Destructive: no answer is picked first, and the head is red. */
@@ -139,7 +161,7 @@ export function RequestCard({
    * text. One at most: `cautious` draws Destructive in its place.
    */
   status?: RowStatusKind | undefined;
-  /** Whether it can be taken back. One that can't washes the head yellow. */
+  /** Whether it can be taken back. One that can't washes the head orange. */
   undo?: RequestCardUndo | undefined;
   facts?: ReadonlyArray<RequestCardFact> | undefined;
   /** What each widening answer unlocks: "Always allow aube lets Claude run any aube command…". */
@@ -165,6 +187,7 @@ export function RequestCard({
 }) {
   const tone = cautious ? "danger" : undo?.possible === false ? "caution" : undefined;
   const badge = cautious ? "destructive" : status;
+  const onViewer = yours ?? answering === undefined;
   const lit = permalink?.target;
   const menuActions = permalinkMenu(permalink, menu);
   const card = (
@@ -200,7 +223,12 @@ export function RequestCard({
           {from && <div className={classes.from}>{from}</div>}
           {waiting && (
             <span className={classes.waiting}>
-              <StatusDot color="yellow" pulse size={8} />
+              <StatusIcon
+                icon={HandPalmIcon}
+                color={onViewer ? ASKS_COLOR : "gray"}
+                weight={onViewer ? "fill" : "bold"}
+                size={12}
+              />
               <span>{waiting}</span>
             </span>
           )}
@@ -254,7 +282,11 @@ export function RequestCard({
         )}
         {chain}
         {note}
-        {actions && <div className={classes.actions}>{actions}</div>}
+        {actions && (
+          <div className={classes.actions} data-after-note={note ? "" : undefined}>
+            {actions}
+          </div>
+        )}
         {warnings?.map((text, index) => (
           <ControlNote key={index} tone="warning">
             {text}
@@ -267,7 +299,9 @@ export function RequestCard({
                 <LockSimpleIcon size={12} weight="bold" />
               </ThemeIcon>
             )}
-            {answering.ownerAvatar ?? <AccountAvatar size={20} name={answering.owner} />}
+            {"owner" in answering &&
+              answering.ownerAvatar !== null &&
+              (answering.ownerAvatar ?? <AccountAvatar size={20} name={answering.owner} />)}
             <span>{answeringNote(answering)}</span>
           </div>
         )}
@@ -288,7 +322,11 @@ function answeringNote(answering: RequestCardAnswering): string {
     case "coordinator":
       return `Only ${answering.owner} can allow it. As the coordinator, you can deny it with a reason.`;
     case "maintainer":
-      return `This is ${firstName(answering.owner)}’s request, and you can answer it as a maintainer of ${answering.project}.`;
+      return `You can ${answering.denies === true ? "deny" : "answer"} it as a maintainer of ${answering.project}.`;
+    case "member":
+      return `Only a maintainer of ${answering.project} can allow it. You can deny it.`;
+    case "lands":
+      return `Only ${answering.owner} can land it.`;
     case "viewer":
       return `Only ${answering.owner} can answer it. You’re viewing this thread.`;
   }

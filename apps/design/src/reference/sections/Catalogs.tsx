@@ -186,7 +186,7 @@ export function Catalogs() {
           ["noun", "what it lists, plural: “skills” makes All skills and Search skills"],
           ["categories", "id, label, icon, and color each, in the rail’s order"],
           ["renderEntry", "a Tile with metaLines={2} and a footer of facts"],
-          ["filters", "a SegmentedControl or FilterMenu beside the search box"],
+          ["filters", "a SegmentedControl beside the search box"],
         ]}
         insteadOf="a page drawing its own category list, chips, and card grid"
       >

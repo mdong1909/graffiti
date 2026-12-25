@@ -5,6 +5,7 @@ import type { Icon } from "@phosphor-icons/react";
 import { fbs } from "fbtee";
 import type { FormEvent, ReactNode } from "react";
 
+import { Notice } from "./Notice.tsx";
 import { OverlayFooter } from "./OverlayFooter.tsx";
 import { OverlayHeader } from "./OverlayHeader.tsx";
 
@@ -25,6 +26,7 @@ import classes from "./Overlay.module.css";
 export function Dialog({
   opened,
   onClose,
+  tone,
   icon,
   title,
   description,
@@ -32,13 +34,17 @@ export function Dialog({
   size = "sm",
   note,
   error,
+  alert,
   footer,
   onSubmit,
   onExited,
+  keepMounted = false,
   children,
 }: {
   opened: boolean;
   onClose: () => void;
+  /** Its header red all across, for something dangerous (`DangerConsentDialog` draws the rest). */
+  tone?: "danger" | undefined;
   /** What it's about, drawn bare in the header. */
   icon: Icon;
   title: ReactNode;
@@ -50,11 +56,18 @@ export function Dialog({
   /** A line at the footer's start, like what happens on save. An `error` replaces it. */
   note?: ReactNode | undefined;
   error?: ReactNode | undefined;
+  /**
+   * Why its write failed, over the body, from `useDialogWrite`. A dialog that opens again because
+   * of it starts there, so it's seen and read out before the form it's about.
+   */
+  alert?: ReactNode | undefined;
   /** The footer's buttons, Cancel first and the main one last. */
   footer?: ReactNode | undefined;
   onSubmit?: ((event: FormEvent<HTMLFormElement>) => void) | undefined;
   /** Once it has closed and its exit has played, to reset what it showed. */
   onExited?: (() => void) | undefined;
+  /** Keeps what was filled in while it's closed, for one that may open again (`useDialogWrite`). */
+  keepMounted?: boolean | undefined;
   /**
    * `FormSection`s or rows, or a component holding the form's state that renders a `<form>` with
    * them and an `OverlayFooter` last (then leave out `footer`, `note`, and `error`).
@@ -70,6 +83,11 @@ export function Dialog({
         data-fills={fills || undefined}
         data-full={full || undefined}
       >
+        {alert === null || alert === undefined ? null : (
+          <div className={classes.alert} data-autofocus tabIndex={-1}>
+            <Notice tone="danger">{alert}</Notice>
+          </div>
+        )}
         {children}
       </Modal.Body>
       <OverlayFooter note={note} error={error}>
@@ -82,6 +100,7 @@ export function Dialog({
       {...(fills && { variant: "form" })}
       opened={opened}
       onClose={onClose}
+      keepMounted={keepMounted}
       // Modal.Root reads its defaults from `ModalRoot`, not the theme's `Modal`.
       centered
       radius="lg"
@@ -92,6 +111,7 @@ export function Dialog({
       <Modal.Overlay />
       <Modal.Content className={classes.content} data-full={full || undefined}>
         <OverlayHeader
+          tone={tone}
           icon={icon}
           title={title}
           titleComponent={Modal.Title}

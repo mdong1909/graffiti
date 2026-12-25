@@ -8,7 +8,7 @@
  * on its final frame at once (or stops, for loops), and moves take no time. Scene changes are the
  * exception: they still fade. Code using a preset needs no media query of its own. The query
  * follows the person's Motion setting (`data-graffiti-motion` on <html>), like every stylesheet's:
- * `@graffiti/tooling/vite` rewrites it so Reduce turns it on and Full off, whatever the device says.
+ * `@graffiti/tooling/vite.js` rewrites it so Reduce turns it on and Full off, whatever the device says.
  */
 :root {
   /* Hovers, color changes, and small fades. */
@@ -21,6 +21,8 @@
   --graffiti-duration-move: 420ms;
   /* How long placeholders wait before showing, so a quick load never flashes them. */
   --graffiti-delay-appear: 150ms;
+  /* How long a pressed button waits before it looks busy, so a quick action never flashes it. */
+  --graffiti-delay-busy: 300ms;
   /* Easing someone else's cursor or caret between their throttled updates, linear. */
   --graffiti-duration-glide: 90ms;
   /* A cursor's tag folding to its avatar once its person stops moving, on --graffiti-ease-settle. */

@@ -16,8 +16,11 @@ interface ClosedStep {
   onOpen: () => void;
 }
 
-/** What a `details` of steps spreads on itself, and on its `summary`, and whether to draw its body. */
-export function useClosedStep(open: boolean): ClosedStep {
+/**
+ * What a `details` of steps spreads on itself, and on its `summary`, and whether to draw its body.
+ * `onOpened` hears as it opens and closes, with a click before the browser draws it open.
+ */
+export function useClosedStep(open: boolean, onOpened?: (opened: boolean) => void): ClosedStep {
   const all = useContext(DrawClosedSteps);
   const [opened, setOpened] = useState(open);
   return {
@@ -25,6 +28,7 @@ export function useClosedStep(open: boolean): ClosedStep {
     onToggle: (event) => {
       if (event.target === event.currentTarget) {
         setOpened(event.currentTarget.open);
+        onOpened?.(event.currentTarget.open);
       }
     },
     // A click draws the body before the browser opens to it, so it never opens empty.

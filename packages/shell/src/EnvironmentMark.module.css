@@ -19,10 +19,10 @@
 }
 
 .mark[data-environment="demo"] {
-  background: var(--mantine-color-plum-filled);
+  background: var(--mantine-color-blue-filled);
 }
 
-/* Orange, as a development build's menu bar icon and favicon are (docs/desktop.md). */
+/* Orange, as a development build's menu bar icon and favicon are. */
 .mark[data-environment="development"] {
   background: var(--mantine-color-orange-6);
 }

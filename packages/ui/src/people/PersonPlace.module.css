@@ -4,8 +4,20 @@
   gap: 6px;
 }
 
+/* What doesn't fit goes to the next line whole, so a place's name never splits. */
+.placeLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+
+  /* The gap is what's between them, so what follows brings no margin (`FactDetail`'s own). */
+  & > .placeName ~ * {
+    margin: 0;
+  }
+}
+
 .placeName {
-  display: inline;
   color: var(--mantine-color-text);
 }
 

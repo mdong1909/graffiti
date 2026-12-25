@@ -30,16 +30,18 @@ import { ChartLegend } from "../ChartLegend.tsx";
 import { copyAction } from "../core/actions.ts";
 import { axisTicks } from "../core/axes.ts";
 import type { ChartAxisSpec } from "../core/axes.ts";
-import { useElementWidth } from "../core/canvas.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame } from "../core/Chart.tsx";
 import { ChartRows } from "../core/ChartRows.tsx";
 import type { ChartRowStackedName, ChartRowsLayout } from "../core/ChartRows.tsx";
 import { formatChange, formatElapsed } from "../core/format.ts";
+import { AxisTickLabels } from "../core/internal/AxisTickLabels.tsx";
+import { useElementWidth } from "../core/internal/canvas.ts";
+import { useChartSelection } from "../core/internal/chartState.ts";
 import { paintCss } from "../core/paint.ts";
 import type { ChartColor, ChartPaint } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
-import { valueExtent } from "../scale.ts";
+import { valueExtent } from "../internal/scale.ts";
 import {
   beforeAfterRows,
   CHANGE_TICKS,
@@ -125,8 +127,7 @@ export function BeforeAfter<B extends BeforeAfterBenchmark>({
   const [sort, setSort] = useState<BeforeAfterSort>("change");
   const [group, setGroup] = useState(true);
   const [hidden, setHidden] = useState<ReadonlySet<BenchmarkVerdict>>(new Set());
-  const [ownSelected, setSelectedId] = useState<string | null>(initialSelected ?? null);
-  const selectedId = selectedProp !== undefined ? selectedProp : ownSelected;
+  const [selectedId, setSelectedId] = useChartSelection(selectedProp, initialSelected);
   const [header, headerWidth] = useElementWidth<HTMLDivElement>();
 
   const compared = useMemo(
@@ -295,7 +296,7 @@ export function BeforeAfter<B extends BeforeAfterBenchmark>({
                 key={verdict}
                 gap={2}
                 wrap="nowrap"
-                style={{ color: paintCss({ color: look.color }), flex: "none" }}
+                style={{ color: paintCss({ color: look.color, part: "line" }), flex: "none" }}
                 aria-label={`${numbers.number(row.counts[verdict])} ${look.label.toLowerCase()}`}
               >
                 <VerdictIcon size={12} weight="bold" />
@@ -338,7 +339,7 @@ export function BeforeAfter<B extends BeforeAfterBenchmark>({
             color:
               comparison.verdict === "same"
                 ? "var(--graffiti-chart-axis)"
-                : paintCss({ color: look.color }),
+                : paintCss({ color: look.color, part: "line" }),
           }}
         >
           {columnPercent(comparison.ratio)}
@@ -347,33 +348,19 @@ export function BeforeAfter<B extends BeforeAfterBenchmark>({
     );
   };
 
-  const ticks = headerWidth > 0 ? axisTicks(changeAxis, domain, headerWidth, TICK_GAP, clock) : [];
   const axis = (
     <div ref={header} style={{ position: "relative", height: 36, userSelect: "none" }}>
       <Group justify="space-between" wrap="nowrap" style={{ height: 16 }}>
         <Direction icon={ArrowLeftIcon} label="Faster" color={VERDICTS.faster.color} />
         <Direction icon={ArrowRightIcon} label="Slower" color={VERDICTS.slower.color} end />
       </Group>
-      {ticks.map((tick) => {
-        const left = ((tick.at - domain[0]) / (domain[1] - domain[0])) * headerWidth;
-        return (
-          <span
-            key={tick.at}
-            style={{
-              position: "absolute",
-              top: 18,
-              left,
-              transform: "translateX(-50%)",
-              whiteSpace: "nowrap",
-              fontSize: "var(--graffiti-chart-font-size)",
-              fontVariantNumeric: "tabular-nums",
-              color: "var(--graffiti-chart-axis)",
-            }}
-          >
-            {tick.label}
-          </span>
-        );
-      })}
+      <AxisTickLabels
+        spec={changeAxis}
+        domain={domain}
+        width={headerWidth}
+        gap={TICK_GAP}
+        top={18}
+      />
     </div>
   );
 
@@ -497,7 +484,7 @@ function Direction({
       wrap="nowrap"
       style={{
         flexDirection: end ? "row-reverse" : "row",
-        color: paintCss({ color }),
+        color: paintCss({ color, part: "line" }),
         fontSize: "var(--graffiti-chart-font-size)",
       }}
     >
@@ -602,7 +589,7 @@ function BenchmarkSamples<B extends BeforeAfterBenchmark>({
       <Stack gap="var(--graffiti-section-heading-gap)">
         <Group gap={8} wrap="wrap" justify="space-between">
           <Group gap={8} wrap="nowrap" style={{ minWidth: 0 }}>
-            <Box style={{ color: paintCss({ color: look.color }), display: "flex" }}>
+            <Box style={{ color: paintCss({ color: look.color, part: "line" }), display: "flex" }}>
               <VerdictIcon size={16} weight="bold" />
             </Box>
             <Text fz="sm" fw={600} ff="monospace" truncate>
@@ -616,7 +603,7 @@ function BenchmarkSamples<B extends BeforeAfterBenchmark>({
             </Badge>
           </Group>
           <Group gap={12} wrap="nowrap">
-            <Text fz="xs" fw={600} style={{ color: paintCss({ color: look.color }) }}>
+            <Text fz="xs" fw={600} style={{ color: paintCss({ color: look.color, part: "line" }) }}>
               {percent(comparison.ratio)}
             </Text>
             <Text fz="xs" c="dimmed">

@@ -9,14 +9,15 @@ import type { ReactNode } from "react";
  */
 export interface IdentityPerson {
   /**
-   * Their id in the app: whatever its records and rooms know them by, which their hover card and
-   * the online room are keyed on. Null for someone the app has no record of, like an outside
-   * sender, who gets their name as plain text with no link, card, or online dot.
+   * Their id in the app: whatever its records know them by, which their hover card is keyed on. Null for
+   * someone the app has no record of, like an outside sender, who gets their name as plain text with no link
+   * or card.
    */
   id: string | null;
   /**
    * The username their page's address uses (`~handle`), which `personHref` builds their link
-   * from. Leave it out for someone with no page, whose name draws with no link.
+   * from, and which every app knows who's online by. Leave it out for someone with no page, whose name draws with
+   * no link or online dot.
    */
   handle?: string | null | undefined;
   name: string;
@@ -61,7 +62,10 @@ export interface IdentityCard {
 export interface IdentityApp {
   /** Their page's address, from their `handle`. */
   personHref?: ((handle: string) => string) | undefined;
-  personCard?: ((person: { id: string; name: string }) => IdentityCard) | undefined;
+  /** `handle` is their page's (`IdentityPerson.handle`), where they have one. */
+  personCard?:
+    | ((person: { id: string; name: string; handle?: string | null | undefined }) => IdentityCard)
+    | undefined;
   teamHref?: ((id: string) => string) | undefined;
   teamCard?: ((team: { id: string; name: string }) => IdentityCard) | undefined;
 }

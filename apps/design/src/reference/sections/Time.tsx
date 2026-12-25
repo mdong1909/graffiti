@@ -1,5 +1,6 @@
 import { Sparkline } from "@graffiti/charts/svg/Sparkline.tsx";
 import { windowDomain } from "@graffiti/client/timeWindow.ts";
+import { deadlinePresets } from "@graffiti/shared/schedules/deadline.ts";
 import type { JobOutcome, Schedule } from "@graffiti/shared/schedules/index.ts";
 import { CalendarDate } from "@graffiti/ui/CalendarDate";
 import { ClockTime } from "@graffiti/ui/ClockTime";
@@ -14,6 +15,7 @@ import { RelativeTime } from "@graffiti/ui/RelativeTime";
 import { RowList } from "@graffiti/ui/RowList";
 import { JobList, SchedulePicker } from "@graffiti/ui/schedules";
 import type { JobListItem } from "@graffiti/ui/schedules";
+import { DeadlinePerson, DeadlinePicker } from "@graffiti/ui/schedules/DeadlinePicker";
 import { StepGroup } from "@graffiti/ui/StepGroup";
 import { StepRow } from "@graffiti/ui/StepRow";
 import { TimeAxis } from "@graffiti/ui/TimeAxis";
@@ -25,6 +27,7 @@ import { Box, Group, Stack, Text, Timeline } from "@mantine/core";
 import { ArrowRightIcon, ChatTextIcon, PlusIcon, TerminalIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
+import { PersonAvatar } from "../../app/client/identity/PersonAvatar.tsx";
 import { TimeZoneTimeline } from "../../app/client/identity/TimeZoneTimeline.tsx";
 import { ZoneLabel } from "../../app/client/identity/ZoneLabel.tsx";
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
@@ -77,6 +80,7 @@ export function Time() {
           "TimeTrack",
           "TimeAxis",
           "SchedulePicker",
+          "DeadlinePicker",
           "JobList",
           "ZoneLabel",
           "TimeZoneTimeline",
@@ -475,9 +479,25 @@ function TimeWindows({ now }: { now: number }) {
       </Entry>
 
       <Entry
+        name="DeadlinePicker"
+        from="@graffiti/ui/schedules/DeadlinePicker"
+        purpose="When something has to be done by, once: the usual times with a click, two weeks of days, or any time typed. DeadlinePerson under it says when that is for each person it’s asked of, and stands out outside their working hours."
+        props={[
+          ["value, onChange", "a moment, in ms; start from the last of deadlinePresets"],
+          ["label", "what happens then"],
+          ["children", "a DeadlinePerson for each person: at, face, name, place, timeZone"],
+        ]}
+        insteadOf="a select of times"
+      >
+        <Variant label="With two people’s local times">
+          <PickedDeadline />
+        </Variant>
+      </Entry>
+
+      <Entry
         name="JobList"
         from="@graffiti/ui/schedules"
-        purpose="An app’s crons on its admin page: each job’s latest runs as dots, oldest first, and its hold, naming who held it, why and when. Admins hold a job with a reason, which skips its runs, and resume it. The app reads the rows with createJobs from @graffiti/server/schedules."
+        purpose="An app’s crons on its admin page: each job’s latest runs as dots, oldest first, and its hold, naming who held it, why and when. Admins hold a job with a reason, which skips its runs, and resume it. The app reads the rows with createJobs from @graffiti/server/schedules/server.ts."
         props={[
           ["jobs", "each job’s status, label and description"],
           ["person", "draws someone from their email"],
@@ -520,6 +540,43 @@ function PickedSchedule() {
       value={{ ...schedule, timeZone }}
       onChange={({ timeZone: _zone, ...picked }) => setSchedule(picked)}
     />
+  );
+}
+
+function PickedDeadline() {
+  const now = useNow();
+  const { timeZone } = useTimeClock();
+  const [picked, setPicked] = useState<number | null>(null);
+  const at = picked ?? deadlinePresets(now ?? 0, timeZone).at(-1) ?? 0;
+  return (
+    <Box maw={360}>
+      <DeadlinePicker label="Closes" value={at} onChange={setPicked}>
+        <DeadlinePerson
+          at={at}
+          face={
+            <PersonAvatar
+              person={{ name: "Ada Lovelace", email: null, hasPhoto: false }}
+              size={18}
+            />
+          }
+          name="Ada Lovelace"
+          place="Berlin"
+          timeZone="Europe/Berlin"
+        />
+        <DeadlinePerson
+          at={at}
+          face={
+            <PersonAvatar
+              person={{ name: "Alan Turing", email: null, hasPhoto: false }}
+              size={18}
+            />
+          }
+          name="Alan Turing"
+          place="Austin"
+          timeZone="America/Chicago"
+        />
+      </DeadlinePicker>
+    </Box>
   );
 }
 

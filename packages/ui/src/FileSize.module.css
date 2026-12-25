@@ -1,0 +1,17 @@
+.size {
+  font-variant-numeric: tabular-nums;
+  color: var(--mantine-color-text);
+  white-space: nowrap;
+}
+
+.unit {
+  color: var(--mantine-color-dimmed);
+}
+
+/* As wide as "MB", so those end where the column does and their numbers line up. The few in bytes run
+   past it, to the left. */
+.unit[data-column] {
+  display: inline-block;
+  min-width: 1.75em;
+  text-align: end;
+}

@@ -8,9 +8,9 @@ import {
 } from "react";
 import type { ReactElement, ReactNode } from "react";
 
-import { createChartStore } from "./store.ts";
-import type { ChartStore } from "./store.ts";
-import { isZoomed } from "./transform.ts";
+import { createChartStore } from "./internal/store.ts";
+import type { ChartStore } from "./internal/store.ts";
+import { isZoomed } from "./internal/transform.ts";
 
 /** A span of time in milliseconds. */
 export interface TimeRange {

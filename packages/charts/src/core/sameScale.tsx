@@ -9,9 +9,9 @@ import {
 } from "react";
 import type { ReactElement, ReactNode } from "react";
 
-import type { ChartInterval } from "../scale.ts";
-import { createChartStore } from "./store.ts";
-import type { ChartStore } from "./store.ts";
+import type { ChartInterval } from "../internal/scale.ts";
+import { createChartStore } from "./internal/store.ts";
+import type { ChartStore } from "./internal/store.ts";
 
 /** What one chart measures along one axis, and what it spans by itself. */
 interface ChartScale {

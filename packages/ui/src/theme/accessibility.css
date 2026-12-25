@@ -5,13 +5,13 @@
  * drawn in another setting than the page's: `<div data-graffiti-density="compact">`.
  *
  * Contrast is drawn with the bases (`bases.ts`), and motion by `motion.css` and every stylesheet's
- * `prefers-reduced-motion` queries, which `@graffiti/tooling/vite` makes follow the setting.
+ * `prefers-reduced-motion` queries, which `@graffiti/tooling/vite.js` makes follow the setting.
  */
 
 /*
- * Text size: Large and Larger raise each of the theme's font sizes (`theme.ts`) by 1px and 2px,
- * headings included, so everything drawn at a theme size grows together and keeps its order.
- * Code keeps its own size (`--graffiti-code-font-size`).
+ * Text size: Small lowers each of the theme's font sizes (`theme.ts`) by 1px, and Large and Larger
+ * raise them by 1px and 2px, headings included, so everything drawn at a theme size changes together.
+ * The smallest stays 12px in Small, since anything under that is hard to read. Code keeps its own size (`--graffiti-code-font-size`).
  */
 [data-graffiti-text="default"] {
   --mantine-font-size-xs: calc(0.75rem * var(--mantine-scale));
@@ -25,6 +25,21 @@
   --mantine-h4-font-size: calc(0.9375rem * var(--mantine-scale));
   --mantine-h5-font-size: calc(0.9375rem * var(--mantine-scale));
   --mantine-h6-font-size: calc(0.8125rem * var(--mantine-scale));
+}
+
+:root[data-graffiti-text="small"],
+[data-graffiti-text="small"] {
+  --mantine-font-size-xs: calc(0.75rem * var(--mantine-scale));
+  --mantine-font-size-sm: calc(0.75rem * var(--mantine-scale));
+  --mantine-font-size-md: calc(0.8125rem * var(--mantine-scale));
+  --mantine-font-size-lg: calc(0.9375rem * var(--mantine-scale));
+  --mantine-font-size-xl: calc(1.1875rem * var(--mantine-scale));
+  --mantine-h1-font-size: calc(1.4375rem * var(--mantine-scale));
+  --mantine-h2-font-size: calc(1.4375rem * var(--mantine-scale));
+  --mantine-h3-font-size: calc(1.0625rem * var(--mantine-scale));
+  --mantine-h4-font-size: calc(0.875rem * var(--mantine-scale));
+  --mantine-h5-font-size: calc(0.875rem * var(--mantine-scale));
+  --mantine-h6-font-size: calc(0.75rem * var(--mantine-scale));
 }
 
 :root[data-graffiti-text="large"],
@@ -55,6 +70,40 @@
   --mantine-h4-font-size: calc(1.0625rem * var(--mantine-scale));
   --mantine-h5-font-size: calc(1.0625rem * var(--mantine-scale));
   --mantine-h6-font-size: calc(0.9375rem * var(--mantine-scale));
+}
+
+/*
+ * A long conversation with an agent is read, not scanned, so its words are larger than the page's:
+ * what people and agents say, the steps between, and the small notes beside them. It moves by 2px a
+ * step, since a pixel is hard to see at this size. Its column holds about 105 characters a line at any
+ * of them, with 24px at each side, and is restated since it's worked out where it's set.
+ */
+[data-graffiti-text="default"] {
+  --graffiti-conversation-words: calc(1rem * var(--mantine-scale));
+  --graffiti-conversation-steps: calc(0.875rem * var(--mantine-scale));
+  --graffiti-conversation-notes: calc(0.78125rem * var(--mantine-scale));
+  --graffiti-conversation-column: calc(48 * var(--graffiti-conversation-words) + 120px);
+}
+
+[data-graffiti-text="small"] {
+  --graffiti-conversation-words: calc(0.875rem * var(--mantine-scale));
+  --graffiti-conversation-steps: calc(0.8125rem * var(--mantine-scale));
+  --graffiti-conversation-notes: calc(0.75rem * var(--mantine-scale));
+  --graffiti-conversation-column: calc(48 * var(--graffiti-conversation-words) + 120px);
+}
+
+[data-graffiti-text="large"] {
+  --graffiti-conversation-words: calc(1.125rem * var(--mantine-scale));
+  --graffiti-conversation-steps: calc(0.9375rem * var(--mantine-scale));
+  --graffiti-conversation-notes: calc(0.8125rem * var(--mantine-scale));
+  --graffiti-conversation-column: calc(48 * var(--graffiti-conversation-words) + 120px);
+}
+
+[data-graffiti-text="larger"] {
+  --graffiti-conversation-words: calc(1.25rem * var(--mantine-scale));
+  --graffiti-conversation-steps: calc(1rem * var(--mantine-scale));
+  --graffiti-conversation-notes: calc(0.875rem * var(--mantine-scale));
+  --graffiti-conversation-column: calc(48 * var(--graffiti-conversation-words) + 120px);
 }
 
 /*

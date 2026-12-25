@@ -10,7 +10,7 @@ import classes from "./PersonPlace.module.css";
 
 /**
  * Where someone is and what time it is there, as two lines on one icon column: their country's
- * flag and the place ("Austin, United States", or "Japan" with a quieter "Remote" after it for
+ * flag and the place ("Austin, US", or "Japan" with a quieter "Remote" after it for
  * someone who works remotely, since that's how they work and not where), then their time of day
  * and their time ended by how far ahead or behind the reader they are (`ZoneTime`: "6:19 PM
  * [15h ahead]"), with their zone's name in the time's tip, since the place line already says

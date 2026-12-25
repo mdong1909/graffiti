@@ -13,7 +13,7 @@ export interface ShortcutGroup {
   /** How lists title it: “Anywhere”, “In Inbox”. */
   label: string;
   icon: Icon;
-  color: ToolColor;
+  color: ToolColor | "gray";
   /**
    * `anywhere`: works on every page, so it clashes with every other group. `place`: one page or
    * part of one. `field`: keys a text field or editor handles itself, listed but never bound.

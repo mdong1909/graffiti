@@ -36,6 +36,18 @@ export function Navigation() {
             </Text>
           </Tabs.Panel>
         </Tabs>
+        <Text size="sm" c="dimmed" mt="xl" mb="xs">
+          A row that doesn’t fit scrolls sideways and opens on its active tab
+        </Text>
+        <Tabs defaultValue="storage" maw={360}>
+          <Tabs.List>
+            <Tabs.Tab value="harnesses">Harnesses</Tabs.Tab>
+            <Tabs.Tab value="projects">Projects</Tabs.Tab>
+            <Tabs.Tab value="servers">MCP servers</Tabs.Tab>
+            <Tabs.Tab value="accounts">Connected accounts</Tabs.Tab>
+            <Tabs.Tab value="storage">Storage</Tabs.Tab>
+          </Tabs.List>
+        </Tabs>
       </Demo>
     </Stack>
   );

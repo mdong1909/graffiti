@@ -120,8 +120,7 @@
  * then turns into a mention. This draws the label as the mention it's about to be, at its size.
  */
 .undrawnMentions :global([data-words-island="person"]) > :global([data-words-island-fallback]) {
-  padding: 0.12em 0.15em;
-  margin: 0 -0.15em;
+  padding: 0.12em 0.25em;
   border-radius: 0.4em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;

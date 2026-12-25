@@ -29,18 +29,20 @@ import type { ChartTip } from "../core/Chart.tsx";
 import { ChartRows } from "../core/ChartRows.tsx";
 import type { ChartRowsLayout } from "../core/ChartRows.tsx";
 import { formatElapsed } from "../core/format.ts";
+import { useChartSelection } from "../core/internal/chartState.ts";
+import type { ChartTreeRow } from "../core/internal/rows.ts";
+import { timelineBar, timelineBarColors, timelineBarHeat } from "../core/internal/timelineBar.ts";
+import type { TimelineBarColors } from "../core/internal/timelineBar.ts";
+import { padInterval } from "../core/internal/transform.ts";
+import { useChartTree } from "../core/internal/tree.ts";
 import { useChartLink, useLinked } from "../core/link.tsx";
 import type { LinkedThing } from "../core/link.tsx";
-import { inkOn, paintCss, rowBarPaint } from "../core/paint.ts";
+import { paintCss } from "../core/paint.ts";
 import type { ChartPaint } from "../core/paint.ts";
-import type { ChartTreeRow } from "../core/rows.ts";
 import type { ChartMark } from "../core/scene.ts";
 import { useScopedTime } from "../core/time.tsx";
 import { TimeAxis } from "../core/TimeAxis.tsx";
 import { TimeScope } from "../core/TimeScope.tsx";
-import { padInterval } from "../core/transform.ts";
-import { useChartTree } from "../core/tree.ts";
-import { durationLabel } from "../trace-waterfall/durationLabel.ts";
 import {
   criticalJobs,
   ganttChildren,
@@ -211,47 +213,20 @@ function compareAction(comparing: boolean, onSelect: () => void): Action {
   };
 }
 
-/** A job's bar: its fill, its outline, the edge it gets on the critical path instead, and its label's ink. */
-interface JobColors {
-  readonly fill: ChartPaint;
-  readonly outline: ChartPaint | undefined;
-  readonly edge: ChartPaint;
-  readonly ink: ChartPaint;
-}
-
-/** A job's fill, edge, and ink, by what color means right now. Failed jobs are always red. */
+/** A job's colors, by what color means right now. Failed jobs are always red. */
 function jobColors(
   job: PipelineJob,
   colorBy: JobColorBy,
   stage: PipelineStage | undefined,
   longest: number,
-): JobColors {
+): TimelineBarColors {
   if (job.state === "failed" || colorBy === "stage") {
-    const color = job.state === "failed" ? "red" : (stage?.color ?? "gray");
-    const bar = rowBarPaint(color);
-    return {
-      fill: bar.fill,
-      outline: bar.stroke,
-      edge: { color, part: "edge" },
-      ink: inkOn(bar.fill),
-    };
+    return timelineBarColors(job.state === "failed" ? "red" : (stage?.color ?? "gray"));
   }
   if (colorBy === "status") {
-    const bar = rowBarPaint("gray");
-    return {
-      fill: bar.fill,
-      outline: bar.stroke,
-      edge: JOB_STATES[job.state].paint,
-      ink: "text",
-    };
+    return { ...timelineBarColors("gray"), edge: JOB_STATES[job.state].paint };
   }
-  const amount = longest > 0 ? (job.end - job.start) / longest : 0;
-  return {
-    fill: { heat: amount },
-    outline: undefined,
-    edge: "focus",
-    ink: inkOn({ heat: amount }),
-  };
+  return timelineBarHeat(longest > 0 ? (job.end - job.start) / longest : 0, "focus");
 }
 
 function Gantt({
@@ -291,8 +266,7 @@ function Gantt({
   const sync = useScopedTime();
   const link = useChartLink();
   const numbers = numberFormats(useTimeClock().region);
-  const [ownSelected, setOwnSelected] = useState<string | null>(initialSelected ?? null);
-  const selected = props.selected !== undefined ? props.selected : ownSelected;
+  const [selected, setOwnSelected] = useChartSelection(props.selected, initialSelected);
   // Jobs start folded, but for those asked to start open and the one selected to start with.
   const tree = useChartTree({
     roots: useMemo(() => ganttTree(stages, jobs), [stages, jobs]),
@@ -362,7 +336,6 @@ function Gantt({
         }
         const top = y + (frame.rowHeight - BAR) / 2;
         const onPath = showCritical && critical.has(job.id);
-        const colors = jobColors(job, colorBy, stage, longest);
         if (showQueued && job.start > job.queued) {
           marks.push({
             kind: "rect",
@@ -375,22 +348,21 @@ function Gantt({
             opacity,
           });
         }
-        marks.push({
-          kind: "rect",
-          id: node.key,
-          datum: node,
-          x: job.start,
-          w: job.end - job.start,
-          y: top,
-          h: BAR,
-          radius: 3,
-          minWidth: 2,
-          fill: colors.fill,
-          stroke: onPath ? colors.edge : colors.outline,
-          lineWidth: onPath ? 1.5 : 1,
-          opacity,
-          fades: false,
-        });
+        marks.push(
+          ...timelineBar({
+            id: node.key,
+            datum: node,
+            from: job.start,
+            to: job.end,
+            top,
+            height: BAR,
+            text: formatElapsed(job.end - job.start),
+            colors: jobColors(job, colorBy, stage, longest),
+            onPath,
+            opacity,
+            before: job.queued,
+          }),
+        );
         const before = previous?.get(job.id);
         if (compare && before !== undefined) {
           marks.push({
@@ -407,29 +379,6 @@ function Gantt({
             opacity,
           });
         }
-        if (onPath) {
-          marks.push({
-            kind: "rect",
-            x: job.start,
-            w: job.end - job.start,
-            y: top + BAR - 3,
-            h: 3,
-            minWidth: 2,
-            fill: { color: "grape" },
-          });
-        }
-        marks.push(
-          durationLabel({
-            text: formatElapsed(job.end - job.start),
-            from: job.start,
-            to: job.end,
-            top,
-            height: BAR,
-            ink: colors.ink,
-            before: job.queued,
-            opacity,
-          }),
-        );
       });
       return marks;
     },

@@ -4,6 +4,7 @@ import {
   CopyIcon,
   MagnifyingGlassPlusIcon,
   PaletteIcon,
+  RulerIcon,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 
@@ -30,6 +31,21 @@ export function colorByAction<T extends string>(
       current: option.value === current,
       onSelect: () => onChange(option.value),
     })),
+  };
+}
+
+/** Switches between a log and a linear scale. `what` names it when it isn't an axis ("color scale"). */
+export function scaleAction(
+  current: "log" | "linear",
+  onChange: (scale: "log" | "linear") => void,
+  what = "scale",
+): Action {
+  const next = current === "log" ? "linear" : "log";
+  return {
+    group: "other",
+    label: `Use a ${next} ${what}`,
+    icon: RulerIcon,
+    onSelect: () => onChange(next),
   };
 }
 

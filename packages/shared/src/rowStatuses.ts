@@ -14,6 +14,7 @@ export const ROW_STATUS_KINDS = [
   "mentioned",
   "replied",
   "limit",
+  "atLimit",
   "offline",
   "stopped",
   "failed",
@@ -33,29 +34,30 @@ export interface RowStatusLook {
 }
 
 /**
- * Each kind's words, tone, and meaning. Yellow (`warning`) needs the viewer or will soon; blue
- * (`info`) is an update for them; red (`danger`) is something broken or that can't be undone.
+ * Each kind's words, tone, and meaning. Yellow (`asks`) needs the viewer; blue (`info`) is an update
+ * for them; orange (`warning`) is about to go wrong; red (`danger`) is broken or can't be undone; and
+ * gray (`neutral`) is nothing they need to do.
  * `added` and `removed` mark a change staged in a form, like Manage access, until it's saved.
  */
 export const ROW_STATUS_LOOKS: Readonly<Record<RowStatusKind, RowStatusLook>> = {
   assigned: {
     label: "Assigned to you",
-    tone: "warning",
+    tone: "asks",
     meaning: "It’s yours to do until it’s done. Not for work someone started and passed on.",
   },
   review: {
     label: "Review",
-    tone: "warning",
+    tone: "asks",
     meaning: "Someone asked you to review or approve their work. Not for work that’s yours to do.",
   },
   handed: {
     label: "Handed to you",
-    tone: "warning",
+    tone: "asks",
     meaning: "Someone passed you work they started, to carry on. Not for a question or a new task.",
   },
   waiting: {
     label: "Waiting on you",
-    tone: "warning",
+    tone: "asks",
     meaning: "It’s paused until you answer a question or decide. Not for work to carry on.",
   },
   mentioned: {
@@ -73,15 +75,20 @@ export const ROW_STATUS_LOOKS: Readonly<Record<RowStatusKind, RowStatusLook>> = 
     tone: "warning",
     meaning: "It’s close to a usage limit or quota and stops when it reaches it.",
   },
+  atLimit: {
+    label: "At limit",
+    tone: "danger",
+    meaning: "It reached a usage limit or quota, so nothing more starts until there’s room.",
+  },
   offline: {
     label: "Offline",
-    tone: "warning",
+    tone: "neutral",
     meaning:
       "It can’t run until a machine or service it depends on is back. Not halted on purpose.",
   },
   stopped: {
     label: "Stopped",
-    tone: "warning",
+    tone: "neutral",
     meaning: "Halted by someone or by policy, and can be resumed. Not offline or failed.",
   },
   failed: {

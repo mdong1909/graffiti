@@ -7,12 +7,12 @@ import {
 } from "@graffiti/shared/time/time.ts";
 import type { Clock } from "@graffiti/shared/time/time.ts";
 
-import type { ChartInterval } from "../scale.ts";
-import type { ChartCategorySpec } from "./category.ts";
+import type { ChartInterval } from "../internal/scale.ts";
 import { formatCount, formatElapsed } from "./format.ts";
+import type { ChartCategorySpec } from "./internal/category.ts";
 import type { TimeClock } from "./time.tsx";
 
-export type { ChartCategory, ChartCategorySpec } from "./category.ts";
+export type { ChartCategory, ChartCategorySpec } from "./internal/category.ts";
 
 /**
  * How an axis reads its data space: as time (a wall clock or time since a start), as numbers, as

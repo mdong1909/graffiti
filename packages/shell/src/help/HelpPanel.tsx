@@ -1,3 +1,4 @@
+import { PHONE_QUERY } from "@graffiti/client/phone.ts";
 import { FloatingPanel } from "@graffiti/ui/FloatingPanel";
 import { useShortcut } from "@graffiti/ui/shortcuts";
 import { ActionIcon, Stack, Text, Tooltip } from "@mantine/core";
@@ -7,7 +8,6 @@ import { Link, useRouter } from "@void/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-import { SectionFailure } from "../errors/SectionFailure.tsx";
 import { PagePart } from "../PagePart.tsx";
 import type { HelpStore } from "./helpStore.ts";
 import { CLOSE_HELP, OPEN_HELP } from "./shortcuts.ts";
@@ -47,7 +47,8 @@ export function helpFromParam<Topic extends string>(
 /**
  * The Help panel: a `FloatingPanel` at the bottom right, wider than most for reading, over the
  * page without dimming it, and filling the screen on a phone. It stays open while you use the
- * page behind it, so a click away doesn't close it. `?` toggles it at the app's shortcuts topic;
+ * page behind it, so a click away doesn't close it, but on a phone going to a page does, since there
+ * it would cover it. `?` toggles it at the app's shortcuts topic;
  * anything else opens it through the store. `?help=<topic>` on any address opens it there, and
  * the address follows the panel while it's open, so it can be shared. `children` draws a topic's
  * body under its description, or Help's home for `null`, in a `PagePart`, so it can load lazily.
@@ -81,6 +82,18 @@ export function HelpPanel<Topic extends string>({
       openHelp(asked === "home" ? null : asked);
     }
   }, [openHelp, topics, href]);
+
+  const { path } = router;
+  const shownPath = useRef(path);
+  useEffect(() => {
+    if (shownPath.current === path) {
+      return;
+    }
+    shownPath.current = path;
+    if (window.matchMedia(PHONE_QUERY).matches && !new URL(href).searchParams.has(HELP_PARAM)) {
+      closeHelp();
+    }
+  }, [closeHelp, href, path]);
 
   // The address says where Help is open, without a navigation, so the page behind stays as it is.
   useEffect(() => {
@@ -171,7 +184,6 @@ export function HelpPanel<Topic extends string>({
         fallback={null}
         detail="none"
         missing={heading}
-        failed={(failure) => <SectionFailure name={heading} failure={failure} />}
       >
         {current ? (
           <Stack gap="md">

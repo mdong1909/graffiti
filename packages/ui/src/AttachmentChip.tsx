@@ -6,6 +6,7 @@ import { CheckIcon, XIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
+import { FileSize } from "./FileSize.tsx";
 import { Mark } from "./Mark.tsx";
 import { useTimeClock } from "./TimeProvider.tsx";
 import { UploadRing } from "./UploadRing.tsx";
@@ -96,7 +97,7 @@ function UploadThumb({ upload, icon: KindIcon }: { upload: FileUpload | undefine
   );
 }
 
-function uploadMeta(upload: FileUpload, numbers: NumberFormats): string {
+function uploadMeta(upload: FileUpload, numbers: NumberFormats): ReactNode {
   switch (upload.stage) {
     case "waiting":
       return `Waiting to send ${numbers.fileSize(upload.totalBytes)}`;
@@ -107,6 +108,6 @@ function uploadMeta(upload: FileUpload, numbers: NumberFormats): string {
     case "failed":
       return upload.error ?? "Couldn’t send it.";
     case "sent":
-      return numbers.fileSize(upload.totalBytes);
+      return <FileSize bytes={upload.totalBytes} />;
   }
 }

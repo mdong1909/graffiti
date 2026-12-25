@@ -1,7 +1,7 @@
 import { logSpace, roundTop } from "../core/axes.ts";
 import type { ChartColor } from "../core/paint.ts";
-import type { ChartInterval } from "../scale.ts";
-import { timeMarkerKeyStep } from "../timeMarkerKeys.ts";
+import type { ChartInterval } from "../internal/scale.ts";
+import { timeMarkerKeyStep } from "../internal/timeMarkerKeys.ts";
 
 /** A moment's latency: half of requests finished within p50, 90% within p90, 99% within p99, in ms. */
 export interface PercentileSample {

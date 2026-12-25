@@ -3,7 +3,7 @@ import { Badge } from "@graffiti/ui/Badge";
 import { CountBadge } from "@graffiti/ui/CountBadge";
 import { OnLeaveBadge } from "@graffiti/ui/people/OnLeaveBadge";
 import { RelationshipBadge } from "@graffiti/ui/people/RelationshipBadge";
-import { Box, Group, List, Stack } from "@mantine/core";
+import { Group, List, Stack } from "@mantine/core";
 import { CubeIcon, SealCheckIcon } from "@phosphor-icons/react";
 
 import { CatalogBadges } from "../../app/client/catalog/CatalogBadges.tsx";
@@ -52,7 +52,7 @@ export function BadgesSection() {
         from="@graffiti/ui/Badge"
         purpose="A short sentence-case label, neutral unless it needs someone: Merged stays gray, Needs review gets color. A badge that explains itself ends in an info icon and opens like every info icon: on hover, keyboard focus, or tap, and pinned by a click until Esc or a click outside. Never explain a badge any other way."
         props={[
-          ["tone", "neutral, accent, info, positive, warning, or danger"],
+          ["tone", "neutral, asks, info, positive, warning, or danger"],
           ["variant", "soft or outline"],
           ["size", "xs or sm"],
           ["icon", "before the word"],
@@ -64,7 +64,7 @@ export function BadgesSection() {
         <Variant label="Soft, the default">
           <Group gap="xs">
             <Badge>Merged</Badge>
-            <Badge tone="warning">Needs review</Badge>
+            <Badge tone="asks">Needs review</Badge>
             <Badge tone="danger">Failed</Badge>
           </Group>
         </Variant>
@@ -79,7 +79,7 @@ export function BadgesSection() {
         <Variant label="Small, in a row">
           <Group gap="xs">
             <Badge size="xs">In progress</Badge>
-            <Badge size="xs" tone="warning">
+            <Badge size="xs" tone="asks">
               Needs review
             </Badge>
           </Group>
@@ -119,10 +119,10 @@ export function BadgesSection() {
       <Entry
         name="CountBadge"
         from="@graffiti/ui/CountBadge"
-        purpose="How many things wait, beside a menu item, tab, or heading: the number alone in tabular figures, and nothing at zero. Neutral for a plain count, warning when they wait on the viewer, danger when one is urgent."
+        purpose="How many things wait, beside a menu item, tab, or heading: the number alone in tabular figures, and nothing at zero. Neutral for a plain count, asks when they wait on the viewer, danger when one is urgent."
         props={[
           ["count", "nothing at 0"],
-          ["tone", "neutral, warning, or danger"],
+          ["tone", "neutral, asks, warning, or danger"],
           ["more", "says there are at least that many, when the rest can’t be counted"],
           ["label", "the rest of the sentence for screen readers: to connect"],
         ]}
@@ -132,7 +132,7 @@ export function BadgesSection() {
           <CountBadge count={12} />
         </Variant>
         <Variant label="Waiting on you">
-          <CountBadge count={3} tone="warning" label="to connect" />
+          <CountBadge count={3} tone="asks" label="to connect" />
         </Variant>
         <Variant label="Urgent">
           <CountBadge count={2} tone="danger" label="to review" />
@@ -146,7 +146,7 @@ export function BadgesSection() {
         name="RelationshipBadge"
         from="@graffiti/ui/people/RelationshipBadge"
         imports={`import { RelationshipBadge } from "@graffiti/ui/people/RelationshipBadge"`}
-        purpose="How a person or team relates to you, on their profile and hover card. Your own chain, reports, and team get the accent tone."
+        purpose="How a person or team relates to you, on their profile and hover card. Your own chain, reports, and team get the info tone."
         props={[
           ["relationship", "kind and label, from fate"],
           ["size", "xs or sm"],
@@ -163,13 +163,6 @@ export function BadgesSection() {
         </Variant>
         <Variant label="Small">
           <RelationshipBadge relationship={{ kind: "teammate", label: "Teammate" }} size="xs" />
-        </Variant>
-        <Variant label="With no room, on two lines">
-          <Box maw={180}>
-            <RelationshipBadge
-              relationship={{ kind: "org", label: "You both report up to Namey McFakerson" }}
-            />
-          </Box>
         </Variant>
       </Entry>
 

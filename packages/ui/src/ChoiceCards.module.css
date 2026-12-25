@@ -1,4 +1,7 @@
 .card {
+  /* Cards beside a taller one start their words where it does. */
+  display: flex;
+  align-items: flex-start;
   padding: var(--mantine-spacing-sm);
   border-radius: var(--mantine-radius-md);
 }

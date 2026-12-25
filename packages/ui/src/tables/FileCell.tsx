@@ -10,7 +10,7 @@ type FileCellProps = {
 export const FileCell = ({ name, problem }: FileCellProps) => (
   <Group gap={8} wrap="nowrap">
     {problem ? (
-      <WarningIcon size={16} weight="fill" color="var(--mantine-color-yellow-text)" />
+      <WarningIcon size={16} weight="fill" color="var(--mantine-color-orange-text)" />
     ) : (
       <FileTextIcon size={16} />
     )}

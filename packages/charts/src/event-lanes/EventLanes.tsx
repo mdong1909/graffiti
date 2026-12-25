@@ -34,8 +34,10 @@ import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame, ChartTip } from "../core/Chart.tsx";
 import { ChartRows } from "../core/ChartRows.tsx";
 import type { ChartRowStackedName, ChartRowsLayout } from "../core/ChartRows.tsx";
-import { squircle } from "../core/draw.ts";
 import { formatElapsed } from "../core/format.ts";
+import { useChartSelection } from "../core/internal/chartState.ts";
+import { squircle } from "../core/internal/draw.ts";
+import type { ChartRowTree } from "../core/internal/tree.ts";
 import { useChartLink, useLinked } from "../core/link.tsx";
 import type { LinkedKind, LinkedThing } from "../core/link.tsx";
 import { paintCss, rowBarPaint, chartSeriesColor } from "../core/paint.ts";
@@ -45,8 +47,7 @@ import { useScopedTime } from "../core/time.tsx";
 import type { TimeClock, TimeControls, TimeRange } from "../core/time.tsx";
 import { TimeAxis } from "../core/TimeAxis.tsx";
 import { TimeScope } from "../core/TimeScope.tsx";
-import type { ChartRowTree } from "../core/tree.ts";
-import { initials, personAvatarTint, personColor } from "../person.ts";
+import { initials, personAvatarTint, personColor } from "../internal/person.ts";
 import {
   DEFAULT_LANE_OPTIONS,
   STEP_ROWS,
@@ -80,7 +81,7 @@ export type {
   LaneSection,
   LaneStep,
 } from "./laneRows.ts";
-import { ChartButton } from "../ChartButton.tsx";
+import { ChartButton } from "../internal/ChartButton.tsx";
 
 /** An item and the lane it's in: what each mark points at. */
 interface LaneHit {
@@ -206,8 +207,7 @@ function Lanes({
     ...DEFAULT_LANE_OPTIONS,
     colorBy: colorModes[0]?.value ?? "kind",
   }));
-  const [ownSelected, setOwnSelected] = useState<string | null>(initialSelected ?? null);
-  const selectedId = pageSelected === undefined ? ownSelected : pageSelected;
+  const [selectedId, setOwnSelected] = useChartSelection(pageSelected, initialSelected);
   const [filter, setFilter] = useState<LinkedThing | null>(null);
   const keep = useMemo(
     () => (filter ? (lane: EventLane) => touches(lane, filter.id) : undefined),
@@ -517,7 +517,11 @@ function Lanes({
     if (row.kind === "detail") {
       return row.line === 0 ? (
         <Group gap={6} wrap="nowrap" pr="xs" style={{ width: "100%" }}>
-          <ScrollIcon size={14} color={paintCss({ color: "cyan" })} style={{ flex: "none" }} />
+          <ScrollIcon
+            size={14}
+            color={paintCss({ color: "cyan", part: "line" })}
+            style={{ flex: "none" }}
+          />
           <Text fz="xs" c="dimmed" truncate style={{ userSelect: "text" }}>
             {row.item.label}, {formatElapsed((row.item.end ?? row.item.start) - row.item.start)}
           </Text>
@@ -848,7 +852,7 @@ function Fact({
 }): ReactElement {
   return (
     <Group gap={6} wrap="nowrap">
-      <FactIcon size={14} weight="bold" color={paintCss({ color })} />
+      <FactIcon size={14} weight="bold" color={paintCss({ color, part: "line" })} />
       <Text fz="xs" c="dimmed">
         {children}
       </Text>

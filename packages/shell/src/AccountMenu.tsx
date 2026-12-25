@@ -50,6 +50,8 @@ export interface AccountMenuProps {
   placement?: "header" | "sidebar" | undefined;
   /** In the sidebar, whether it's open: the name and email show beside the avatar. */
   expanded?: boolean | undefined;
+  /** The menu's width in pixels, for an app whose `children` are more than items. */
+  width?: number | undefined;
 }
 
 /**
@@ -73,6 +75,7 @@ export function AccountMenu({
   tourTarget,
   placement = "header",
   expanded = false,
+  width = 236,
 }: AccountMenuProps) {
   const [opened, setOpened] = useState(false);
   const close = () => setOpened(false);
@@ -115,7 +118,7 @@ export function AccountMenu({
         onChange={setOpened}
         position={inSidebar ? "right-end" : "bottom-end"}
         offset={inSidebar ? 12 : 8}
-        width={236}
+        width={width}
         shadow="md"
       >
         <Menu.Target>
@@ -149,7 +152,7 @@ export function AccountMenu({
           )}
         </Menu.Target>
 
-        <Menu.Dropdown>
+        <Menu.Dropdown className={classes.dropdown}>
           {user && (
             <>
               <div className={classes.summaryRow}>

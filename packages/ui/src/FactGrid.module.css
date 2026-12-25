@@ -1,7 +1,7 @@
-/* Labels in 72px, or as wide as the grid's longest, then the values. */
+/* Labels in 60px, which the usual ones fit, or as wide as the grid's longest, then the values. */
 :where(.grid) {
   display: grid;
-  grid-template-columns: minmax(72px, max-content) minmax(0, 1fr);
+  grid-template-columns: minmax(60px, max-content) minmax(0, 1fr);
   gap: 10px 8px;
   font-size: var(--mantine-font-size-md);
   font-weight: 500;
@@ -46,6 +46,10 @@
   margin: 0;
 }
 
+:where(.row) > dd:only-child {
+  grid-column: 1 / -1;
+}
+
 :where(.row) > dd > * {
   max-width: 100%;
 }
@@ -53,6 +57,12 @@
 /* So the first of a value's lines is level with its label. */
 :where(.row) > dd > :first-child {
   min-height: 28px;
+}
+
+/* A badge keeps its own height, centered on that line, rather than filling it. */
+:where(.row) > dd > :global(.mantine-Badge-root):first-child {
+  min-height: 0;
+  margin-block: 4px;
 }
 
 /* What a value loads can turn out to be nothing, which only the page knows. */

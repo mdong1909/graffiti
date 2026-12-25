@@ -1,6 +1,6 @@
 /*
- * Every alert is a note in its tone's tint, as `Notice` draws one: a compact block with the
- * tone's icon beside the words, never a colored edge. The words read as body text and stay
+ * Every alert is a note on the page's own surface, as `Notice` draws one: a compact block with the
+ * tone's icon beside the words, and no other color. The words read as body text and stay
  * selectable; the icon is chrome.
  */
 .root {
@@ -46,5 +46,5 @@
 .closeButton {
   margin-top: 2px;
   margin-inline-start: 8px;
-  color: var(--alert-color);
+  color: var(--mantine-color-dimmed);
 }

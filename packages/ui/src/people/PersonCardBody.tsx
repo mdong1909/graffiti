@@ -8,8 +8,10 @@ import { PageFact } from "../PageFact.tsx";
 import { IdentityCardLayout } from "./IdentityCardLayout.tsx";
 import { OnLeaveBadge } from "./OnLeaveBadge.tsx";
 import { PersonAvatar } from "./PersonAvatar.tsx";
+import { PersonName } from "./PersonName.tsx";
 import { RelationshipBadge } from "./RelationshipBadge.tsx";
 import type { PeopleRelationship } from "./RelationshipBadge.tsx";
+import { bothUnder, SharedManagerFact } from "./SharedManagerFact.tsx";
 import { TeamName } from "./TeamName.tsx";
 
 /** Someone as their card draws them: plain data, from an app's records or a Graffiti card. */
@@ -26,6 +28,8 @@ export interface PersonCardPerson {
   /** Their team, after the title: its mark and name, linking to its page with its hover card. */
   team?: { slug: string; name: string } | null | undefined;
   relationship?: PeopleRelationship | null | undefined;
+  /** The manager they and the reader both report up to, when nothing relates them more closely. */
+  sharedManager?: { username: string; name: string; photo?: string | null } | null | undefined;
   onLeave?: boolean | undefined;
   /** Workday's time zone ("GMT-06:00 Central Time (Chicago)") or an IANA zone. */
   timeZone?: string | null | undefined;
@@ -124,14 +128,28 @@ export function PersonCardBody({
   );
 }
 
-/** Their location and time zone, one fact each, or nothing when neither is known. */
+/** The manager they share with the reader, their location and time zone, a fact each, or nothing. */
 function PersonCardFacts({ person }: { person: PersonCardPerson }) {
   const zone = person.timeZone ? parseWorkdayTimeZone(person.timeZone) : null;
-  if (!zone && !person.location) {
+  const { sharedManager } = person;
+  if (!zone && !person.location && !sharedManager) {
     return null;
   }
   return (
     <>
+      {sharedManager && (
+        <SharedManagerFact name={sharedManager.name}>
+          <PersonName
+            before={bothUnder()}
+            person={{
+              id: sharedManager.username,
+              handle: sharedManager.username,
+              name: sharedManager.name,
+              photo: sharedManager.photo,
+            }}
+          />
+        </SharedManagerFact>
+      )}
       {person.location && <PageFact icon={MapPinIcon}>{person.location}</PageFact>}
       {zone && <PageFact icon={ClockIcon}>{zone.name}</PageFact>}
     </>

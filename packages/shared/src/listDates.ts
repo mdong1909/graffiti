@@ -1,4 +1,5 @@
 import { zonedTime } from "./schedules/schedule.ts";
+import type { MomentRange } from "./time/momentRange.ts";
 import { calendarDayAt } from "./time/time.ts";
 
 /** How far back a list goes, as the address and the toolbar write it: 7 days, or `any` time. */
@@ -24,19 +25,48 @@ const WINDOW_MS: Record<Exclude<ListWindow, "any">, number> = {
   "90d": 90 * DAY,
 };
 
-/** `range` as days, or null when an end isn't a date or they're the wrong way around. */
+/** `range` as days, or null when an end isn't a day there is or they're the wrong way around. */
 export function listDateRange(from: string, to: string): ListDateRange | null {
-  return calendarDayAt(from, "UTC") !== null && calendarDayAt(to, "UTC") !== null && from <= to
-    ? { from, to }
-    : null;
+  return isDay(from) && isDay(to) && from <= to ? { from, to } : null;
 }
 
-/** A list's dates as its address writes them: `7d`, or `2026-12-01..2026-12-18`. */
-export function listDatesText(dates: ListWindow | ListDateRange): string {
-  return typeof dates === "string" ? dates : `${dates.from}..${dates.to}`;
+/** Whether `text` is a day that exists. JavaScript reads February 31 as March 3, so it has to read back as itself. */
+function isDay(text: string): boolean {
+  const at = calendarDayAt(text, "UTC") === null ? Number.NaN : Date.parse(text);
+  return !Number.isNaN(at) && new Date(at).toISOString().startsWith(text);
 }
 
-/** The dates an address asks for: one of `presets` or a range; null for anything else. */
+/**
+ * A list's dates as its address writes them: `7d`, `2026-12-01..2026-12-18` for days, and
+ * `2026-12-18T15:12Z..2026-12-18T16:04Z` for exact times, which are the same for everyone who opens
+ * the link.
+ */
+export function listDatesText(dates: ListWindow | ListDateRange | MomentRange): string {
+  if (typeof dates === "string") {
+    return dates;
+  }
+  return "to" in dates
+    ? `${dates.from}..${dates.to}`
+    : `${stampOf(dates.from)}..${stampOf(dates.before)}`;
+}
+
+/** A moment in UTC, without the seconds and milliseconds it has none of. */
+function stampOf(at: number): string {
+  return new Date(at).toISOString().replace(/(?::00)?\.000Z$/, "Z");
+}
+
+/** The exact times an address asks for, or one of `presets`; null for anything else. */
+export function parseListTimes<T extends ListWindow>(
+  text: string | null,
+  presets: ReadonlyArray<T>,
+): T | MomentRange | null {
+  const [from = Number.NaN, before = Number.NaN] = (text ?? "")
+    .split("..")
+    .map((stamp) => (/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(stamp) ? Date.parse(stamp) : Number.NaN));
+  return presets.find((preset) => preset === text) ?? (from < before ? { from, before } : null);
+}
+
+/** The dates an address asks for: one of `presets` or a range of days; null for anything else. */
 export function parseListDates<T extends ListWindow>(
   text: string | null,
   presets: ReadonlyArray<T>,
@@ -56,12 +86,15 @@ export interface ListDatesSpan {
  * midnight to the next, however long the clocks make it.
  */
 export function listDatesSpan(
-  dates: ListWindow | ListDateRange,
+  dates: ListWindow | ListDateRange | MomentRange,
   now: number,
   timeZone: string,
 ): ListDatesSpan {
   if (typeof dates === "string") {
     return { from: dates === "any" ? null : now - WINDOW_MS[dates], before: null };
+  }
+  if ("before" in dates) {
+    return dates;
   }
   return { from: midnight(dates.from, 0, timeZone), before: midnight(dates.to, 1, timeZone) };
 }

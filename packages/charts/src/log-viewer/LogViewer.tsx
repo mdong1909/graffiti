@@ -29,19 +29,19 @@ import type { MouseEvent, ReactElement } from "react";
 import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { colorByAction } from "../core/actions.ts";
-import { useElementWidth } from "../core/canvas.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame } from "../core/Chart.tsx";
 import { ChartRows } from "../core/ChartRows.tsx";
 import type { ChartRowSource, ChartRowsHandle, ChartRowsLayout } from "../core/ChartRows.tsx";
-import { useChartState } from "../core/chartState.ts";
-import { squircle } from "../core/draw.ts";
+import { useElementWidth } from "../core/internal/canvas.ts";
+import { useChartState } from "../core/internal/chartState.ts";
+import { squircle } from "../core/internal/draw.ts";
 import { useChartLink, useLinked } from "../core/link.tsx";
 import type { LinkedThing } from "../core/link.tsx";
 import { paintCss } from "../core/paint.ts";
 import type { ChartColor } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
-import { personColor } from "../person.ts";
+import { personColor } from "../internal/person.ts";
 import {
   LOG_LEVELS,
   isLogLevel,
@@ -461,7 +461,9 @@ export function LogViewer(props: LogViewerProps): ReactElement {
           <span className={classes.time}>{stamp(line)}</span>
           <span
             className={classes.level}
-            style={{ color: paintCss({ color: line.level === "error" ? "red" : look.color }) }}
+            style={{
+              color: paintCss({ color: line.level === "error" ? "red" : look.color, part: "line" }),
+            }}
           >
             {line.level}
           </span>
@@ -471,7 +473,7 @@ export function LogViewer(props: LogViewerProps): ReactElement {
               style={{
                 color:
                   colorBy === "source"
-                    ? paintCss({ color: sourceColor(line.source, sourceColors) })
+                    ? paintCss({ color: sourceColor(line.source, sourceColors), part: "line" })
                     : paintCss("axis"),
               }}
             >
@@ -572,7 +574,7 @@ export function LogViewer(props: LogViewerProps): ReactElement {
                     id: "level",
                     label: LEVELS[row.line.level].label,
                     icon: LEVELS[row.line.level].icon,
-                    color: paintCss({ color: colorOf(row.line) }),
+                    color: paintCss({ color: colorOf(row.line), part: "line" }),
                     value: row.line.source,
                   },
                   ...(row.line.span
@@ -699,7 +701,7 @@ function LineDetail({
         <Group gap={6} wrap="nowrap" align="flex-start">
           <LevelIcon
             size={16}
-            color={paintCss({ color: line.level === "error" ? "red" : look.color })}
+            color={paintCss({ color: line.level === "error" ? "red" : look.color, part: "line" })}
             style={{ flex: "none" }}
           />
           <Text fz="sm" ff="monospace" fw={600} className={classes.message}>

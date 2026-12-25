@@ -1,9 +1,9 @@
 import { createContext, useContext, useId, useMemo, useState, useSyncExternalStore } from "react";
 import type { ReactElement, ReactNode } from "react";
 
-import { markId } from "./markId.ts";
-import { createChartStore } from "./store.ts";
-import type { ChartStore } from "./store.ts";
+import { markId } from "./internal/markId.ts";
+import { createChartStore } from "./internal/store.ts";
+import type { ChartStore } from "./internal/store.ts";
 import type { TimeRange } from "./time.tsx";
 
 /** What kind of thing a chart points at, so another chart knows whether it can match it. */

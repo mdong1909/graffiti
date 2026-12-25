@@ -1,0 +1,68 @@
+.weeks {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 300px;
+}
+
+.weekday,
+.day {
+  font-size: var(--mantine-font-size-xs);
+  text-align: center;
+  user-select: none;
+}
+
+.weekday {
+  color: var(--mantine-color-dimmed);
+}
+
+.day {
+  padding-block: 4px;
+  border-radius: var(--mantine-radius-sm);
+  font-variant-numeric: tabular-nums;
+
+  &:hover {
+    background: var(--mantine-color-default-hover);
+  }
+
+  &:disabled {
+    background: none;
+    color: var(--mantine-color-dimmed);
+    opacity: 0.45;
+  }
+
+  &[data-today] {
+    font-weight: 600;
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--mantine-primary-color-filled);
+    color: var(--mantine-primary-color-contrast);
+    font-weight: 600;
+  }
+}
+
+/* Someone, where they are, and when it is for them. */
+.person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--mantine-font-size-xs);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.local {
+  flex: none;
+  color: var(--mantine-color-dimmed);
+
+  &[data-late] {
+    color: var(--mantine-color-orange-text);
+  }
+}

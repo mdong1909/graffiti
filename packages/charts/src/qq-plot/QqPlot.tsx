@@ -5,7 +5,6 @@ import {
   EqualsIcon,
   EyeIcon,
   GitDiffIcon,
-  RulerIcon,
   ScalesIcon,
   TrendDownIcon,
   TrendUpIcon,
@@ -19,7 +18,7 @@ import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { ChartLegend } from "../ChartLegend.tsx";
 import type { ChartTooltipItem } from "../ChartTooltip.tsx";
-import { copyAction } from "../core/actions.ts";
+import { copyAction, scaleAction } from "../core/actions.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartTip } from "../core/Chart.tsx";
 import { formatCount, formatElapsed } from "../core/format.ts";
@@ -34,7 +33,7 @@ import {
   valueAxisSpec,
 } from "../distribution/distribution.ts";
 import type { DistributionGroup, DistributionScale } from "../distribution/distribution.ts";
-import { distributionSpace } from "../distribution/distributionScale.ts";
+import { distributionSpace } from "../distribution/internal/distributionScale.ts";
 import {
   normalQuantile,
   normalShare,
@@ -359,12 +358,7 @@ export function QqPlot({
           : []),
       ],
     },
-    {
-      group: "other",
-      label: scale === "log" ? "Use a linear scale" : "Use a log scale",
-      icon: RulerIcon,
-      onSelect: () => setScale(scale === "log" ? "linear" : "log"),
-    },
+    scaleAction(scale, setScale),
     copyAction("as a table", pointsTable()),
   ];
 

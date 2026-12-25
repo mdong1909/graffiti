@@ -1,0 +1,348 @@
+/* The control: the switch of windows (Mantine's SegmentedControl, in `theme.css`) with one more
+   segment, which holds the exact range and so can't be one of its radios. */
+.control {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  height: 36px;
+  padding: 4px;
+  border-radius: var(--mantine-radius-default);
+  background: light-dark(
+    var(--graffiti-color-bone),
+    color-mix(in srgb, var(--mantine-color-text) 8%, transparent)
+  );
+  user-select: none;
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 28px;
+  padding-inline: 10px;
+  border-radius: calc(var(--mantine-radius-default) - 2px);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  /* As SegmentedControl draws a choice that isn't picked. */
+  color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+}
+
+.segment:hover {
+  color: var(--mantine-color-text);
+}
+
+.window[data-lit],
+.exact[data-lit] {
+  background: light-dark(var(--mantine-color-white), var(--mantine-color-dark-4));
+  box-shadow: var(--mantine-shadow-xs);
+  color: var(--mantine-color-text);
+}
+
+.exact[data-lit] .segment {
+  color: inherit;
+}
+
+/* What was asked for, while the page shows something shorter. */
+.window[data-asked] {
+  outline: 1px dashed var(--mantine-color-dimmed);
+  outline-offset: -1px;
+}
+
+.exact {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  border-radius: calc(var(--mantine-radius-default) - 2px);
+}
+
+.words {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+/* The switch says which window it is. */
+.words[data-window] {
+  display: none;
+}
+
+.zone {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.shortened {
+  color: var(--mantine-color-orange-text);
+}
+
+.quiet {
+  flex: none;
+  color: var(--mantine-color-dimmed);
+}
+
+/* A dashed line, as a chart draws the period before. */
+.dashes {
+  flex: none;
+  width: 16px;
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--mantine-color-dimmed) 0 4px,
+    transparent 4px 6px
+  );
+}
+
+/* A phone, `PHONE_QUERY`: one button with the range's words, which opens a sheet. */
+@media (max-width: 640px) {
+  .window {
+    display: none;
+  }
+
+  .words[data-window] {
+    display: inline-flex;
+  }
+}
+
+/* The panel, inset as a popover panel's title is once its own 4px are added. */
+.part {
+  padding: 12px var(--mantine-spacing-sm);
+}
+
+.part + .part {
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.pick {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 20px;
+}
+
+/* Days alone need less room, so the panel fits beside a list's Filter button. */
+.pick[data-days] {
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 14px;
+}
+
+.presets {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-inline-start: -8px;
+}
+
+.preset {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding-inline: 8px;
+  border-radius: var(--mantine-radius-sm);
+  font-size: var(--mantine-font-size-sm);
+  user-select: none;
+}
+
+.preset:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.preset[data-lit] {
+  background: var(--mantine-primary-color-light);
+  color: var(--mantine-primary-color-light-color);
+  font-weight: 600;
+}
+
+.preset:disabled {
+  background: none;
+  color: var(--mantine-color-dimmed);
+}
+
+.end {
+  margin-inline-start: auto;
+}
+
+/* The picker's own sheet, on the inset its title has. A list's filters have theirs. */
+.sheet {
+  padding: 4px var(--mantine-spacing-sm) var(--mantine-spacing-sm);
+}
+
+.panel[data-phone] {
+  .part {
+    padding-inline: 0;
+  }
+
+  .part:first-child {
+    padding-top: 0;
+  }
+
+  .pick {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .presets {
+    flex-flow: row wrap;
+    gap: 6px;
+    margin: 0;
+  }
+
+  .preset {
+    border: 1px solid var(--mantine-color-default-border);
+  }
+
+  .fields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .fields > :last-child {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+}
+
+/* A month. */
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  row-gap: 2px;
+}
+
+.weekday {
+  height: 22px;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  text-align: center;
+  user-select: none;
+}
+
+.day {
+  height: 30px;
+  font-size: var(--mantine-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  user-select: none;
+}
+
+.day:hover {
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-default-hover);
+}
+
+.day[data-in] {
+  border-radius: 0;
+  background: var(--mantine-primary-color-light);
+}
+
+.day[data-first] {
+  border-start-start-radius: var(--mantine-radius-sm);
+  border-end-start-radius: var(--mantine-radius-sm);
+}
+
+.day[data-last] {
+  border-start-end-radius: var(--mantine-radius-sm);
+  border-end-end-radius: var(--mantine-radius-sm);
+}
+
+.day:is([data-first], [data-last]) {
+  background: var(--mantine-primary-color-filled);
+  color: var(--mantine-primary-color-contrast);
+  font-weight: 600;
+}
+
+.day:disabled {
+  background: none;
+  color: var(--mantine-color-dimmed);
+  opacity: 0.45;
+}
+
+.day[data-gone] {
+  text-decoration: line-through;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content;
+  gap: 10px;
+}
+
+/* The button lines up with the boxes, wherever an error under one of them ends. */
+.fields > :last-child {
+  margin-top: calc(var(--mantine-font-size-xs) * var(--mantine-line-height) + 4px);
+}
+
+/* How far back there's anything to see, and where in it the range is. */
+.strip {
+  position: relative;
+  overflow: hidden;
+  height: 40px;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-default-hover);
+}
+
+.bars {
+  position: absolute;
+  inset: auto 0 0 var(--kept-from);
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 34px;
+}
+
+.bar {
+  flex: 1;
+  height: var(--bar-height);
+  background: color-mix(in srgb, var(--mantine-color-text) 22%, transparent);
+}
+
+.gone {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--kept-from);
+  border-inline-end: 1px solid var(--mantine-color-default-border);
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 5px,
+    color-mix(in srgb, var(--mantine-color-text) 9%, transparent) 5px 7px
+  );
+  color: var(--mantine-color-dimmed);
+}
+
+.range,
+.before {
+  position: absolute;
+  inset-block: 0;
+  left: var(--from);
+  width: calc(var(--to) - var(--from));
+  min-width: 6px;
+}
+
+.range {
+  border: 1.5px solid var(--mantine-primary-color-filled);
+  border-radius: var(--mantine-radius-xs);
+  background: var(--graffiti-accent-wash-active);
+}
+
+.before {
+  border: 1.5px dashed var(--mantine-color-dimmed);
+  border-inline-end: 0;
+  border-start-start-radius: var(--mantine-radius-xs);
+  border-end-start-radius: var(--mantine-radius-xs);
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0 0 var(--kept-from);
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  user-select: none;
+}

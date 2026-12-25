@@ -1,10 +1,10 @@
 import type { ChartAxisSpec } from "../core/axes.ts";
 import { formatElapsed } from "../core/format.ts";
+import type { ChartTransform } from "../core/internal/transform.ts";
 import type { LinkedThing } from "../core/link.tsx";
 import { chartSeriesColor } from "../core/paint.ts";
 import type { ChartColor } from "../core/paint.ts";
 import type { ChartBox } from "../core/scene.ts";
-import type { ChartTransform } from "../core/transform.ts";
 import type { BoxSummary } from "./stats.ts";
 
 /**

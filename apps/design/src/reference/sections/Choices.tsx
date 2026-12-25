@@ -1,8 +1,5 @@
-import { ToolHomeToolbar } from "@graffiti/shell/layouts/index.ts";
 import { ChoiceCards } from "@graffiti/ui/ChoiceCards";
 import type { ChoiceCard } from "@graffiti/ui/ChoiceCards";
-import { FilterMenu } from "@graffiti/ui/FilterMenu";
-import type { FilterMenuOption } from "@graffiti/ui/FilterMenu";
 import { openingScope } from "@graffiti/ui/listScope";
 import { ScopeSwitch } from "@graffiti/ui/ScopeSwitch";
 import type { ListScope } from "@graffiti/ui/ScopeSwitch";
@@ -12,16 +9,10 @@ import { TimeWindow } from "@graffiti/ui/TimeWindow";
 import type { ListWindow } from "@graffiti/ui/TimeWindow";
 import { Checkbox, Group, SegmentedControl, Stack, Switch } from "@mantine/core";
 import {
-  BellRingingIcon,
   BookmarkSimpleIcon,
   BookOpenTextIcon,
-  BugIcon,
-  CalendarIcon,
-  ChatsCircleIcon,
-  FileTextIcon,
   FolderSimpleIcon,
   GitBranchIcon,
-  HandWavingIcon,
   KanbanIcon,
   LinkSimpleIcon,
   MegaphoneIcon,
@@ -29,7 +20,6 @@ import {
   RocketLaunchIcon,
   SirenIcon,
 } from "@phosphor-icons/react";
-import type { Icon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
@@ -37,6 +27,8 @@ import { FilterButtonsEntry } from "./FilterButtonsEntry.tsx";
 import { ListFiltersEntry } from "./ListFiltersEntry.tsx";
 import { ListHeaderEntry } from "./ListHeaderEntry.tsx";
 import { SettingChoices } from "./SettingChoices.tsx";
+import { SortMenuEntry } from "./SortMenuEntry.tsx";
+import { TimeRangePickerEntry } from "./TimeRangePickerEntry.tsx";
 
 /** Picking among a few things you can see at once, and how a tool page narrows a list. */
 export function Choices() {
@@ -58,9 +50,10 @@ export function Choices() {
           "ScopeSwitch",
           "SourceToggles",
           "TimeWindow",
-          "FilterMenu",
+          "TimeRangePicker",
           "ListFilters",
           "FilterButtons",
+          "SortMenu",
           "ListHeader",
         ]}
       />
@@ -99,7 +92,7 @@ export function Choices() {
         insteadOf="a Checkbox for something that applies at once"
       >
         <Variant label="On">
-          <Switch label="Show when online" defaultChecked />
+          <Switch label="Play sounds" defaultChecked />
         </Variant>
         <Variant label="Off, with a description">
           <Switch
@@ -152,24 +145,9 @@ export function Choices() {
 
       <ListControls />
 
-      <Entry
-        name="FilterMenu"
-        from="@graffiti/ui/FilterMenu"
-        purpose="Picks any number of a list’s sources or kinds when there are too many for a row of toggles: a button saying how many are picked, grouped checkboxes with Only beside each, and a sheet on phones. A search box appears past ten options, and an option that can’t be picked right now says why."
-        props={[
-          ["options", "value, label, icon, group, and unavailable"],
-          ["allLabel", "what picking none means"],
-        ]}
-        insteadOf="a MultiSelect, or pills built by hand"
-      >
-        <Variant label="Two of twelve picked">
-          <ToolHomeToolbar>
-            <FilterMenuDemo />
-          </ToolHomeToolbar>
-        </Variant>
-      </Entry>
-
+      <TimeRangePickerEntry />
       <ListFiltersEntry />
+      <SortMenuEntry />
 
       <FilterButtonsEntry />
 
@@ -250,8 +228,8 @@ const DEMO_SOURCES: ReadonlyArray<SourceToggleOption> = [
 ];
 
 /**
- * ScopeSwitch, SourceToggles, and TimeWindow: how a tool page narrows a list, in its
- * ToolHomeToolbar, always in that order.
+ * ScopeSwitch, SourceToggles, and TimeWindow: how a tool's page narrows a list, in a `ToolHomeToolbar`,
+ * which always draws them in that order.
  */
 function ListControls() {
   const [scope, setScope] = useState<ListScope>("all");
@@ -266,7 +244,7 @@ function ListControls() {
       <Entry
         name="ScopeSwitch"
         from="@graffiti/ui/ScopeSwitch"
-        purpose="Whose list it is: You, Your team, or Everyone, in those words, first in a tool page’s ToolHomeToolbar, then sources, then how far back. Someone else’s list shows them as a pill after it. A list whose default scope has nothing opens wider, with a note saying why (openingScope); a scope someone picked holds even when it’s empty."
+        purpose="Whose list it is: You, Your team, or Everyone, in those words, first in a ToolHomeToolbar, then sources, then how far back. Someone else’s list shows them as a pill after it. A list whose default scope has nothing opens wider, with a note saying why (openingScope); a scope someone picked holds even when it’s empty."
         props={[
           ["choices", "the scopes this list offers"],
           ["value", "the scope shown, or null while it isn’t known yet"],
@@ -332,7 +310,7 @@ function ListControls() {
       <Entry
         name="TimeWindow"
         from="@graffiti/ui/TimeWindow"
-        purpose="How far back a list goes, at the end of the toolbar. A list with one window says it as a phrase."
+        purpose="How far back a list goes, at the end of a ToolHomeToolbar. A list with one window says it as a phrase."
         props={[
           ["choices", "the windows this list offers"],
           ["onChange", "left out with one window"],
@@ -344,82 +322,7 @@ function ListControls() {
         <Variant label="One window">
           <TimeWindow choices={["2w"]} value="2w" />
         </Variant>
-        <Variant label="All three in a toolbar">
-          <ToolHomeToolbar>
-            <ScopeSwitch choices={["you", "team", "all"]} value={scope} onChange={setScope} />
-            <SourceToggles
-              label="Sources"
-              options={DEMO_SOURCES.slice(0, 3)}
-              value={sources}
-              onChange={setSources}
-            />
-            <TimeWindow
-              choices={["1d", "3d"]}
-              value={window === "3d" ? "3d" : "1d"}
-              onChange={setWindow}
-            />
-          </ToolHomeToolbar>
-        </Variant>
       </Entry>
     </>
-  );
-}
-
-function demoIcon(Mark: Icon, color: string) {
-  return <Mark size={16} weight="bold" color={`var(--mantine-color-${color}-text)`} />;
-}
-
-const FILTER_OPTIONS: ReadonlyArray<FilterMenuOption> = [
-  { value: "news", label: "News", icon: demoIcon(NewspaperIcon, "yellow"), group: "Company" },
-  { value: "hires", label: "New people", icon: demoIcon(HandWavingIcon, "teal"), group: "Company" },
-  {
-    value: "chat",
-    label: "Chat spaces",
-    icon: demoIcon(ChatsCircleIcon, "cyan"),
-    group: "Company",
-  },
-  { value: "events", label: "Events", icon: demoIcon(CalendarIcon, "pink"), group: "Company" },
-  { value: "wiki", label: "Wiki", icon: demoIcon(BookOpenTextIcon, "blue"), group: "Work" },
-  { value: "jira", label: "Jira", icon: demoIcon(KanbanIcon, "indigo"), group: "Work" },
-  {
-    value: "docs",
-    label: "Docs",
-    icon: demoIcon(FileTextIcon, "blue"),
-    group: "Work",
-    unavailable: "Pick a person or team",
-  },
-  { value: "bugs", label: "Bugs", icon: demoIcon(BugIcon, "red"), group: "Work" },
-  { value: "incidents", label: "Incidents", icon: demoIcon(SirenIcon, "red"), group: "Production" },
-  {
-    value: "deploys",
-    label: "Deploys",
-    icon: demoIcon(RocketLaunchIcon, "violet"),
-    group: "Production",
-  },
-  {
-    value: "changes",
-    label: "Changes",
-    icon: demoIcon(GitBranchIcon, "grape"),
-    group: "Production",
-  },
-  {
-    value: "pages",
-    label: "Pages",
-    icon: demoIcon(BellRingingIcon, "orange"),
-    group: "Production",
-  },
-];
-
-function FilterMenuDemo() {
-  const [value, setValue] = useState<Array<string>>(["news", "incidents"]);
-  return (
-    <FilterMenu
-      label="Sources"
-      allLabel="All sources"
-      searchPlaceholder="Find a source"
-      options={FILTER_OPTIONS}
-      value={value}
-      onChange={setValue}
-    />
   );
 }

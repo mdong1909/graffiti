@@ -4,7 +4,7 @@ import { LinesAndAreas } from "@graffiti/charts/lines-and-areas/LinesAndAreas.ts
 import { permalinkHref } from "@graffiti/shared/permalinks.ts";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { Stack } from "@mantine/core";
-import { CoinsIcon, GlobeIcon } from "@phosphor-icons/react";
+import { CoinsIcon, GlobeIcon, LaptopIcon } from "@phosphor-icons/react";
 import { useMemo } from "react";
 
 import { Entry, Variant, entryAnchor } from "../../Reference.tsx";
@@ -13,6 +13,7 @@ import {
   MINUTE,
   SIX_HOURS,
   TOKEN_NOTES,
+  laptopUse,
   requestsByStatus,
   tokensByKind,
 } from "./linesAndAreasData.ts";
@@ -21,6 +22,7 @@ import {
 export function LinesAndAreasDemo() {
   const requests = useMemo(() => requestsByStatus(), []);
   const tokens = useMemo(() => tokensByKind(), []);
+  const laptop = useMemo(() => laptopUse(), []);
   const { region } = useTimeClock();
   const count = (value: number) => formatCount(value, region);
   return (
@@ -66,6 +68,18 @@ export function LinesAndAreasDemo() {
             />
           </Stack>
         </TimeSync>
+      </Variant>
+      <Variant label="a laptop that slept: its lines break where a value is null">
+        <LinesAndAreas
+          card={{ title: "Laptop", icon: LaptopIcon, color: "gray" }}
+          start={SIX_HOURS.from}
+          step={5 * MINUTE}
+          series={laptop}
+          format={(value) => `${Math.round(value)}%`}
+          unit="percent used"
+          initialMode="overlaid"
+          initialShape="line"
+        />
       </Variant>
     </Entry>
   );

@@ -251,7 +251,7 @@ function WorkerLanes(): ReactElement {
                   {model.mark}
                 </Box>
               ) : (
-                <model.icon size={14} color={paintCss({ color: model.color })} />
+                <model.icon size={14} color={paintCss({ color: model.color, part: "line" })} />
               )}
               <Text fz="xs">{worker.label}</Text>
               <Text fz="xs" c="dimmed">

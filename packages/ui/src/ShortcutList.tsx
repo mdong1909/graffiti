@@ -45,17 +45,17 @@ export function ShortcutList({ shortcuts }: { shortcuts: ReadonlyArray<Shortcut>
       </Group>
       {here.map((entry) => (
         <ListSection key={entry.group.id} title={entry.group.label} live>
-          <ShortcutRows shortcuts={entry.shortcuts} />
+          <ShortcutRows level shortcuts={entry.shortcuts} />
         </ListSection>
       ))}
       {anywhere.map((entry) => (
         <ListSection key={entry.group.id} title={entry.group.label}>
-          <ShortcutRows shortcuts={entry.shortcuts} />
+          <ShortcutRows level shortcuts={entry.shortcuts} />
         </ListSection>
       ))}
       {elsewhere.length > 0 && (
         <ListSection title="Elsewhere">
-          <RowList>
+          <RowList level>
             {elsewhere.map((entry) => (
               <PlaceRow
                 key={entry.group.id}
@@ -100,9 +100,15 @@ function ListSection({
   );
 }
 
-function ShortcutRows({ shortcuts }: { shortcuts: ReadonlyArray<Shortcut> }) {
+function ShortcutRows({
+  shortcuts,
+  level,
+}: {
+  shortcuts: ReadonlyArray<Shortcut>;
+  level?: boolean | undefined;
+}) {
   return (
-    <RowList>
+    <RowList level={level}>
       {shortcuts.map((shortcut) => (
         <ListRow
           key={shortcut.id}
@@ -151,7 +157,7 @@ function PlaceRow({
           <Caret size={12} className={classes.noteIcon} />
         </Group>
       }
-      detail={open ? <ShortcutRows shortcuts={shortcuts} /> : undefined}
+      detail={open ? <ShortcutRows shortcuts={shortcuts} level /> : undefined}
     />
   );
 }

@@ -38,7 +38,7 @@ export function catalogBadges({
   if (availabilityTier !== null) {
     badges.push({
       label: `Tier ${availabilityTier}`,
-      tone: availabilityTier <= 1 ? "accent" : "neutral",
+      tone: availabilityTier <= 1 ? "info" : "neutral",
       tip: `Availability tier ${availabilityTier}, on a scale from 0 (most critical) to 4.`,
     });
   }

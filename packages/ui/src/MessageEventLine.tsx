@@ -17,7 +17,7 @@ export function MessageEventLine({
 }: {
   mark: ReactNode;
   /** The gutter of the `MessageRow`s around it. */
-  size?: 28 | 36 | undefined;
+  size?: 28 | 32 | 36 | undefined;
   children: ReactNode;
 }) {
   return (

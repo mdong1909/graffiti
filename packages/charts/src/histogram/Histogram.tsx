@@ -6,7 +6,6 @@ import {
   ChartBarIcon,
   GitDiffIcon,
   ListMagnifyingGlassIcon,
-  RulerIcon,
 } from "@phosphor-icons/react";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
@@ -15,21 +14,21 @@ import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { ChartLegend } from "../ChartLegend.tsx";
 import type { ChartTooltipItem } from "../ChartTooltip.tsx";
-import { copyAction, zoomToAction } from "../core/actions.ts";
+import { copyAction, scaleAction, zoomToAction } from "../core/actions.ts";
 import { logSpace, roundTop } from "../core/axes.ts";
-import { useElementWidth } from "../core/canvas.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame, ChartMarkZoom, ChartTip } from "../core/Chart.tsx";
 import { formatCount, formatPercent } from "../core/format.ts";
+import { useElementWidth } from "../core/internal/canvas.ts";
+import { markId } from "../core/internal/markId.ts";
+import type { ChartTheme } from "../core/internal/theme.ts";
+import type { ChartTransform } from "../core/internal/transform.ts";
 import { useChartLink } from "../core/link.tsx";
 import type { LinkedThing } from "../core/link.tsx";
-import { markId } from "../core/markId.ts";
 import { paintCss } from "../core/paint.ts";
 import type { ChartColor } from "../core/paint.ts";
 import type { ChartBox, ChartMark } from "../core/scene.ts";
-import type { ChartTheme } from "../core/theme.ts";
-import type { ChartTransform } from "../core/transform.ts";
-import { valueExtent } from "../scale.ts";
+import { valueExtent } from "../internal/scale.ts";
 import {
   HISTOGRAM_PERCENTILES,
   bucketTotals,
@@ -40,7 +39,7 @@ import {
   scaledCounts,
 } from "./histogram.ts";
 import type { BucketRange } from "./histogram.ts";
-import { histogramCountIn, histogramLabelRows } from "./histogramLayout.ts";
+import { histogramCountIn, histogramLabelRows } from "./internal/histogramLayout.ts";
 
 /** One series' count in each bucket: requests that were answered, turns in one harness. */
 export interface HistogramSeries {
@@ -411,12 +410,7 @@ export function Histogram({
   };
 
   const chartActions = (): ReadonlyArray<Action> => [
-    {
-      group: "other",
-      label: log ? "Linear scale" : "Log scale",
-      icon: RulerIcon,
-      onSelect: () => setLog(!log),
-    },
+    scaleAction(log ? "log" : "linear", (next) => setLog(next === "log")),
     ...(compare
       ? [
           {

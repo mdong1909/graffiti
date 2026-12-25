@@ -2,9 +2,15 @@ import { ChartLegend } from "@graffiti/charts/ChartLegend.tsx";
 import { paintCss } from "@graffiti/charts/core/paint.ts";
 import { BarList } from "@graffiti/charts/svg/BarList.tsx";
 import { CalendarHeatmap } from "@graffiti/charts/svg/CalendarHeatmap.tsx";
+import { MomentLine } from "@graffiti/charts/svg/MomentLine.tsx";
 import { Sparkline } from "@graffiti/charts/svg/Sparkline.tsx";
 import { TimeChart } from "@graffiti/charts/svg/TimeChart.tsx";
-import type { TimeChartSelection, TimeChartSeries } from "@graffiti/charts/svg/TimeChart.tsx";
+import type {
+  TimeChartSelection,
+  TimeChartSeries,
+  TimeChartUsual,
+} from "@graffiti/charts/svg/TimeChart.tsx";
+import { TrendNumber } from "@graffiti/charts/svg/TrendNumber.tsx";
 import { numberFormats } from "@graffiti/shared/format/format.js";
 import {
   dateText,
@@ -16,7 +22,15 @@ import {
 import type { Clock } from "@graffiti/shared/time/time.ts";
 import { Placeholder } from "@graffiti/ui/loading/Placeholder";
 import { useNow, useTimeClock } from "@graffiti/ui/TimeProvider";
-import { Button, Group, Paper, Stack, Text } from "@mantine/core";
+import { Button, Group, Paper, SimpleGrid, Stack, Text } from "@mantine/core";
+import {
+  CubeIcon,
+  GitMergeIcon,
+  HandPalmIcon,
+  RobotIcon,
+  UsersThreeIcon,
+  WarningIcon,
+} from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
@@ -117,6 +131,72 @@ function TimeChartDemo({ now }: { now: number }) {
   );
 }
 
+/** Fires a little for three hours every night, and more than ever in the last hour. */
+const nightly = (slot: number) => slot >= 19 && slot < 25;
+const USUAL_FIRING: ReadonlyArray<TimeChartUsual> = Array.from({ length: SLOTS }, (_, slot) =>
+  nightly(slot) ? { low: 2, high: 4 } : { low: 0, high: 1 },
+);
+const TOO_MANY_FIRING: ReadonlyArray<TimeChartSeries> = [
+  {
+    id: "firing",
+    label: "Firing",
+    color: "orange",
+    values: USUAL_FIRING.map((_, slot) =>
+      slot >= SLOTS - 2 ? 3 * slot - 132 : nightly(slot) ? 3 : slot % 7 === 5 ? 1 : 0,
+    ),
+  },
+];
+
+/** The first slots of a list cut short, with nothing read, and the last with a third of it in. */
+const UNREAD_SLOTS = 9;
+const PARTLY_READ: ReadonlyArray<TimeChartSeries> = SERIES.map((each) => ({
+  ...each,
+  values: each.values.map((value, slot) =>
+    slot < UNREAD_SLOTS ? 0 : slot === SLOTS - 1 ? Math.ceil(value / 3) : value,
+  ),
+}));
+
+/** What a chart says of its own data: what's usual, what isn't, and what's missing. */
+function UsualDemo({ now }: { now: number }) {
+  const from = Math.floor((now - 24 * HOUR) / STEP) * STEP;
+  const [selection, setSelection] = useState<TimeChartSelection | null>(null);
+  return (
+    <>
+      <Variant label="usual: it fires a little every night, and never like this">
+        <TimeChart
+          from={from}
+          step={STEP}
+          series={TOO_MANY_FIRING}
+          usual={USUAL_FIRING}
+          label="Firing alerts in the last 24 hours, by half hour"
+        />
+      </Variant>
+      <Variant label="unusual: the same, for a page that can tell when it began">
+        <TimeChart
+          from={from}
+          step={STEP}
+          series={TOO_MANY_FIRING}
+          usual={USUAL_FIRING}
+          unusual={[{ from: from + (SLOTS - 2) * STEP, to: from + SLOTS * STEP }]}
+          label="Firing alerts in the last 24 hours, by half hour, with what’s unusual"
+        />
+      </Variant>
+      <Variant label="missing and filling: the oldest weren’t read, and this half hour isn’t over">
+        <TimeChart
+          from={from}
+          step={STEP}
+          series={PARTLY_READ}
+          missing={[{ from, to: from + UNREAD_SLOTS * STEP, why: "Not loaded yet" }]}
+          filling
+          selection={selection}
+          onSelect={setSelection}
+          label="Changes loaded of the last 24 hours, by half hour"
+        />
+      </Variant>
+    </>
+  );
+}
+
 /** The start of today in the reader's clock. */
 function localMidnight(now: number) {
   const day = new Date(now);
@@ -138,6 +218,37 @@ function slotStart(at: number, clock: Clock) {
 
 function commits(n: number) {
   return `${n} ${n === 1 ? "commit" : "commits"}`;
+}
+
+const DAY = 24 * HOUR;
+
+/** Days ago each was released, made up: one that ships often, and one that woke up yesterday. */
+const RELEASE_DAYS = [
+  {
+    name: "Ships often",
+    days: Array.from({ length: 40 }, (_, index) => index * 9 + ((index * 5) % 7)),
+  },
+  { name: "Quiet until yesterday", days: [1, 214, 330] },
+];
+
+function MomentLineDemo({ now }: { now: number }) {
+  return (
+    <Variant label="releases over a year">
+      <Stack gap="sm">
+        {RELEASE_DAYS.map(({ name, days }) => (
+          <Stack key={name} gap={4}>
+            <Text size="sm">{name}</Text>
+            <MomentLine
+              at={days.map((day) => now - day * DAY)}
+              range={{ from: now - 365 * DAY, to: now }}
+              color="teal"
+              label={`${name}: ${days.length} releases in the last year`}
+            />
+          </Stack>
+        ))}
+      </Stack>
+    </Variant>
+  );
 }
 
 function SparklineDemo({ now }: { now: number }) {
@@ -179,6 +290,141 @@ function SparklineDemo({ now }: { now: number }) {
         </Stack>
       </Paper>
     </Variant>
+  );
+}
+
+/** Made-up requests a half hour, today's and yesterday's, and how many failed. */
+const REQUESTS = wave(400, 4);
+const REQUESTS_BEFORE = wave(410, 5);
+const FAILED = wave(3, 0).map((value, slot) => (slot > 34 && slot < 39 ? 40 : value % 3));
+const FILLING = REQUESTS.map((value, slot) => (slot === SLOTS - 1 ? Math.round(value / 3) : value));
+
+const todaysLine = (label: string, values: ReadonlyArray<number>) => ({
+  label,
+  values,
+  describe: (index: number) => `${values[index] ?? 0} in half hour ${index + 1}`,
+});
+
+function TrendNumberDemo() {
+  const [picked, setPicked] = useState<"requests" | "failed">("requests");
+  const requests = todaysLine("Requests today", REQUESTS);
+  const failed = todaysLine("Failed requests today", FAILED);
+  return (
+    <>
+      <Variant label="four in a row, as on a page: against yesterday, and one with no history">
+        <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="sm">
+          <TrendNumber
+            name="Agents working"
+            icon={RobotIcon}
+            color="teal"
+            value="41"
+            change={{ from: 34, to: 41, than: "yesterday" }}
+            line={todaysLine("Agents working today", wave(18, 20))}
+          />
+          <TrendNumber name="Waiting on someone" icon={HandPalmIcon} color="gray" value="6">
+            <Text size="xs" c="dimmed">
+              The longest, for 14 minutes
+            </Text>
+          </TrendNumber>
+          <TrendNumber
+            name="Landed today"
+            icon={GitMergeIcon}
+            color="grape"
+            value="68"
+            change={{ from: 74, to: 68, than: "yesterday" }}
+            line={{ ...todaysLine("Landed today", wave(3, 14)), filling: 1 }}
+          />
+          <TrendNumber
+            name="People with agents running"
+            icon={UsersThreeIcon}
+            color="blue"
+            value="27"
+            change={{ from: 27, to: 27, than: "yesterday" }}
+            line={todaysLine("People with agents running today", wave(12, 22))}
+          />
+        </SimpleGrid>
+      </Variant>
+      <Variant label="worse: more of it is bad news, so a rise is red and a fall is good">
+        <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="sm">
+          <TrendNumber
+            name="Failed requests"
+            icon={WarningIcon}
+            color="red"
+            value="15%"
+            change={{ from: 0.03, to: 0.15, worse: true }}
+            line={failed}
+          />
+          <TrendNumber
+            name="Failed requests"
+            icon={WarningIcon}
+            color="red"
+            value="2%"
+            change={{ from: 0.03, to: 0.02, worse: true }}
+            line={failed}
+          />
+        </SimpleGrid>
+      </Variant>
+      <Variant label="before, dashed behind it; the last point still filling; and nothing kept to compare with">
+        <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="sm">
+          <TrendNumber
+            name="Requests"
+            icon={CubeIcon}
+            color="blue"
+            value="55.3M"
+            change={{ from: 55, to: 55.3 }}
+            line={{ ...requests, before: REQUESTS_BEFORE }}
+          />
+          <TrendNumber
+            name="Requests"
+            icon={CubeIcon}
+            color="blue"
+            value="2.5M"
+            change={{ from: 2.9, to: 2.5 }}
+            line={{ ...requests, values: FILLING, filling: 1 }}
+          />
+          <TrendNumber
+            name="Requests"
+            icon={CubeIcon}
+            color="blue"
+            value="1B"
+            change={{ from: null, to: 1 }}
+            line={requests}
+          />
+        </SimpleGrid>
+      </Variant>
+      <Variant label="onPick: buttons, for a chart that draws the one picked">
+        <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="sm">
+          <TrendNumber
+            name="Requests"
+            icon={CubeIcon}
+            color="blue"
+            value="61.8M"
+            change={{ from: 55.2, to: 61.8 }}
+            line={requests}
+            picked={picked === "requests"}
+            onPick={() => setPicked("requests")}
+          />
+          <TrendNumber
+            name="Failed requests"
+            icon={WarningIcon}
+            color="red"
+            value="15%"
+            change={{ from: 0.03, to: 0.15, worse: true }}
+            line={failed}
+            picked={picked === "failed"}
+            onPick={() => setPicked("failed")}
+          />
+        </SimpleGrid>
+      </Variant>
+      <Variant label="Loading, inside a Placeholder: value undefined">
+        <Placeholder>
+          <SimpleGrid cols={{ base: 2, sm: 4 }} spacing="sm">
+            <TrendNumber name="Requests" icon={CubeIcon} color="blue" value={undefined} />
+            <TrendNumber name="Failed requests" icon={WarningIcon} color="red" value={undefined} />
+          </SimpleGrid>
+        </Placeholder>
+      </Variant>
+    </>
   );
 }
 
@@ -247,9 +493,10 @@ export function Charts() {
       <Entry
         name="TimeChart"
         from="@graffiti/charts/svg/TimeChart.tsx"
-        purpose="Counts over a window of time, as columns stacked by series. Each series takes a ToolColor from its registry (a kind, a service, a feed source), never a hex. The tooltip lists every series at a slot, zeros included. Two or more series get a legend under the plot in stack order, and markers are a line with their name on top: dashed gray by default, or solid in a color that matches the same moment elsewhere on the page. The format prop sets how counts read on the axis and in the tooltip, and legendTotals puts each series’ total for the window beside its name, for a chart whose totals matter while nothing is hovered. With onSelect, a drag or a click selects slots and clicking the selection again clears it: narrow what the page lists, and keep the axis on the whole window. It draws its empty grid until the browser has measured its width, and the same grid inside a Placeholder while its series are undefined."
+        purpose="Counts over a window of time, as columns stacked by series. Each series takes a ToolColor from its registry (a kind, a service, a feed source), never a hex. The tooltip lists every series at a slot, zeros included. Two or more series get a legend under the plot in stack order, and markers are a line with their name on top: dashed gray by default, or solid in a color that matches the same moment elsewhere on the page. The format prop sets how counts read on the axis and in the tooltip, and legendTotals puts each series’ total for the window beside its name, for a chart whose totals matter while nothing is hovered. With onSelect, a drag or a click selects slots and clicking the selection again clears it: narrow what the page lists, and keep the axis on the whole window. It draws its empty grid until the browser has measured its width, and the same grid inside a Placeholder while its series are undefined. It can also say what its data can’t: usual is a gray band of what each slot usually holds, only from history the page can read; unusual tints and names a stretch; missing stripes one nothing was read of, whose slots can’t be picked; and filling stripes the last column while its slot isn’t over. The legend and tooltip name each."
       >
         {now === null ? null : <TimeChartDemo now={now} />}
+        {now === null ? null : <UsualDemo now={now} />}
         <Variant label="Loading, inside a Placeholder: series undefined">
           <Placeholder>
             <TimeChart
@@ -269,6 +516,21 @@ export function Charts() {
         {now === null ? null : <SparklineDemo now={now} />}
       </Entry>
       <Entry
+        name="MomentLine"
+        from="@graffiti/charts/svg/MomentLine.tsx"
+        purpose="When something happened over a range, a dot each on one line, with the newest ringed. It says how often and how lately, never how much: for amounts over time use a Sparkline. It renders on the server."
+      >
+        {now === null ? null : <MomentLineDemo now={now} />}
+      </Entry>
+      <Entry
+        name="TrendNumber"
+        from="@graffiti/charts/svg/TrendNumber.tsx"
+        wide
+        purpose="A number that says whether it’s more or less than before, and how it got there. change is what it was and is, counted the same way: today so far is compared with yesterday up to the same time, never with all of it. Set worse only where more is bad news, since otherwise neither way has a color. than says what it’s compared with where the page doesn’t. The line reads each point out as Sparkline does, and its end is dotted while it’s filling. For counts that lead to a list, use StatTiles."
+      >
+        <TrendNumberDemo />
+      </Entry>
+      <Entry
         name="CalendarHeatmap"
         from="@graffiti/charts/svg/CalendarHeatmap.tsx"
         purpose="Days in a calendar grid, a column per week from the reader’s first day, shaded by amount. fill returns each day’s color: a step on the heat scale, paintCss({ heat }), for a day’s shade from 1 to 4 (quartiles of the busy days, so one huge day doesn’t wash out the rest), or undefined for a day with nothing. Say what happened in the tooltip. To color each day by where the work was, as a profile’s Activity does, return that color instead and name the colors in a ChartLegend. It renders on the server."
@@ -278,15 +540,10 @@ export function Charts() {
       <Entry
         name="BarList"
         from="@graffiti/charts/svg/BarList.tsx"
-        purpose="Things ranked by a count, one bar each in a tint of a ToolColor, as long as its share of the largest, with its name on the bar and its count beside it. Sort the items largest first. labels heads the two columns."
+        purpose="Things ranked by a count, one bar each in a tint of a ToolColor, as long as its share of the largest, with its name on the bar and its count right after it. Sort the items largest first."
       >
         <Variant label="alerts by region">
-          <BarList
-            items={REGIONS}
-            color="red"
-            barHeight={28}
-            labels={{ name: "Region", value: "Alerts" }}
-          />
+          <BarList items={REGIONS} color="red" barHeight={28} label="Regions" />
         </Variant>
       </Entry>
       <Entry

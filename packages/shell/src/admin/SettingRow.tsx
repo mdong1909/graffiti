@@ -404,7 +404,7 @@ export function SettingRow({
         value={<SettingValue settingKey={setting.key} value={setting.value} />}
         caption={<SettingCaption setting={setting} proposal={proposal} />}
         captionTone={setting.state === "invalid" ? "warning" : undefined}
-        tone={setting.state === "invalid" ? "warning" : isDefault(setting) ? undefined : "accent"}
+        tone={setting.state === "invalid" ? "warning" : isDefault(setting) ? undefined : "info"}
         actions={
           open ? undefined : (
             <>

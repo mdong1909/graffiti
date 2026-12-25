@@ -1,0 +1,92 @@
+/* A bar for each message people sent, in the empty space beside a conversation (`ConversationBars`). */
+.frame {
+  position: absolute;
+  inset-block: 16px 110px;
+  inset-inline-start: 10px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  /* About 25 of them. */
+  max-height: min(100%, 350px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+
+/* More past an end fades out there. */
+.bars[data-above] {
+  --above: 42px;
+}
+
+.bars[data-below] {
+  --below: 42px;
+}
+
+.bars:is([data-above], [data-below]) {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--above, 0px) calc(100% - var(--below, 0px)),
+    transparent
+  );
+}
+
+.bar {
+  flex: none;
+  height: 14px;
+  width: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.bar::before {
+  content: "";
+  width: 12px;
+  height: 3px;
+  border-radius: var(--mantine-radius-xs);
+  background: light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-3));
+  transition: width var(--graffiti-duration-fast) ease;
+}
+
+/* The bars beside the one that's pointed at, or that has the focus, reach out too. */
+.bar:is(:hover, :focus-visible) + .bar::before,
+.bar:has(+ .bar:is(:hover, :focus-visible))::before {
+  width: 20px;
+}
+
+.bar:is(:hover, :focus-visible, [aria-current])::before {
+  width: 28px;
+}
+
+.bar[aria-current]::before {
+  background: var(--mantine-color-text);
+}
+
+.bar:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -1px;
+  border-radius: var(--mantine-radius-xs);
+}
+
+.card {
+  position: absolute;
+  /* Level with its bar, and whole at either end. */
+  top: clamp(56px, var(--at), calc(100% - 56px));
+  inset-inline-start: 52px;
+  translate: 0 -50%;
+  width: 320px;
+  padding: var(--graffiti-card-padding);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-md);
+}

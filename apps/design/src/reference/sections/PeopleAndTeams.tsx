@@ -2,6 +2,7 @@ import { RecipientStatusType } from "@graffiti/client/recipient-type.ts";
 import { UNKNOWN_AGENT } from "@graffiti/shared/agentLook.ts";
 import type { AgentLook } from "@graffiti/shared/agentLook.ts";
 import { LINE_ACTOR, LINE_TARGET } from "@graffiti/shared/lines/lineSentence.ts";
+import { defaultProfileColor } from "@graffiti/shared/people/profile-color.ts";
 import { teamPlace } from "@graffiti/shared/people/teamPlace.ts";
 import { parseWorkdayTimeZone } from "@graffiti/shared/people/timeZone.ts";
 import type { TimeZone } from "@graffiti/shared/people/timeZone.ts";
@@ -66,7 +67,6 @@ import { TeamRow } from "../../app/client/identity/TeamRow.tsx";
 import { PersonRowView } from "../../app/client/identity/views.ts";
 import { personWhereabouts } from "../../app/client/identity/whereabouts.tsx";
 import { googleChatDmUrl } from "../../app/shared/google-chat.ts";
-import { defaultProfileColor } from "../../app/shared/profile-color.ts";
 import { ProfileActions } from "../../app/tools/people/ProfileActions.tsx";
 import {
   DemoNameView,
@@ -89,7 +89,11 @@ const ClaudeLogo = simpleIcon(siClaude);
 const GeminiLogo = simpleIcon(siGooglegemini);
 
 /** Looks as an app's model catalog gives them: a logo or a letter, the family's color, its name. */
-const CLAUDE: AgentLook = { icon: ClaudeLogo, color: "orange", label: "Claude" };
+const CLAUDE: AgentLook = {
+  icon: ClaudeLogo,
+  color: "orange",
+  label: "Claude",
+};
 const GEMINI: AgentLook = { icon: GeminiLogo, color: "blue", label: "Gemini" };
 const GLM: AgentLook = { letter: "Z", color: "teal", label: "GLM" };
 const KIMI: AgentLook = { letter: "K", color: "yellow", label: "Kimi" };
@@ -344,7 +348,7 @@ const FEW_PEOPLE: ReadonlyArray<{
   { label: "A team", people: [], team: "Traffic Flow" },
   { label: "A team, with someone", people: NAMED_FEW.slice(0, 1), team: "Traffic Flow" },
   { label: "A team, with people", people: NAMED_FEW, team: "Traffic Flow" },
-  { label: "A name too long for its place", people: [INVITED, ...NAMED_FEW], width: 240 },
+  { label: "Words too long for their place", people: [INVITED, ...NAMED_FEW], width: 240 },
 ];
 
 export function PeopleAndTeams() {
@@ -637,7 +641,7 @@ export function PeopleAndTeams() {
                 </Group>
                 <Group gap={8} wrap="nowrap">
                   <AgentFace look={CLAUDE} size={size} />
-                  <AgentName name="Opus 5.5" look={CLAUDE} />
+                  <AgentName name="Opus 5.5" />
                 </Group>
               </Group>
             ))}
@@ -667,7 +671,7 @@ export function PeopleAndTeams() {
             {AGENTS.map(({ name, look }) => (
               <Group key={name} gap={8} wrap="nowrap">
                 <AgentFace look={look} size={20} />
-                <AgentName name={name} look={look} />
+                <AgentName name={name} />
               </Group>
             ))}
           </Stack>
@@ -733,6 +737,7 @@ import { AgentOwner } from "@graffiti/ui/people/AgentOwner"`}
         props={[
           ["name, look", "the agent, as AgentFace and AgentName take it"],
           ["owner", "an AgentOwner, where owners mix; left out where every agent is the reader’s"],
+          ["card", "an AgentCardBody, which its face and name open"],
         ]}
         insteadOf="the harness’s logo, the model’s, the name, and the effort’s pie in a washed chip"
       >
@@ -1070,7 +1075,7 @@ import { permalinkId, usePermalinkTarget } from "@graffiti/ui/permalink"`}
         props={[
           [
             "person",
-            "a fate ref carrying PersonNameView, or plain data for people who aren’t records; a username alone gets their photo",
+            "a fate ref carrying PersonView, or plain data for people who aren’t records; a username alone gets their photo",
           ],
           [
             "avatar",
@@ -1174,7 +1179,7 @@ import { permalinkId, usePermalinkTarget } from "@graffiti/ui/permalink"`}
             </Group>
           </DemoFate>
         </Variant>
-        <Variant label="From an app’s own people, with @graffiti/ui/people’s PersonName: linked where the app has pages, plain where it has none">
+        <Variant label="From an app’s own people, with @graffiti/ui/people/react.ts’s PersonName: linked where the app has pages, plain where it has none">
           <Stack gap="xs">
             <Text size="sm">
               Reviewed by{" "}
@@ -1229,7 +1234,7 @@ import { permalinkId, usePermalinkTarget } from "@graffiti/ui/permalink"`}
       <Entry
         name="FewPeople"
         from="@graffiti/ui/people/FewPeople"
-        purpose="Who, by face and name, where a bare count would say only how many, such as who something is shared with. Each name links with its card, and “2 others” lists everyone. A phone shows the marks alone. fewPeopleText (@graffiti/ui/people/fewPeopleText) says the same in words, for a button or a tip."
+        purpose="Who, by face and name, where a bare count would say only how many, such as who something is shared with. Each name links with its card, and “2 others” lists everyone. A name is never cut: where the words don’t fit, and on a phone, the marks show alone and list everyone. fewPeopleText (@graffiti/ui/people/fewPeopleText.ts) says the same in words, for a button or a tip."
         props={[
           ["people", "whoever matters most first; an invited person’s name is their email"],
           ["group", "a team or a project named before them, with its mark"],

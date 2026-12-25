@@ -1,4 +1,4 @@
-import { Box, Group, Highlight, Text, UnstyledButton } from "@mantine/core";
+import { Box, Code, Group, Highlight, Text, UnstyledButton } from "@mantine/core";
 import type { ReactNode } from "react";
 
 import { AppLink } from "./AppLink.tsx";
@@ -23,6 +23,8 @@ export interface ResultRowProps {
   badge?: ReactNode | undefined;
   /** What the result is, or how to get it, at the row's end. */
   label?: ReactNode | undefined;
+  /** What types it, like `:fire:`, at the row's end in code type. It's cut before the title is. */
+  code?: string | undefined;
   /** Something to do with the result, at the row's end. */
   action?: ReactNode | undefined;
   /** More about the result under its title and subtitle, like the lines of code it matched. */
@@ -61,6 +63,7 @@ export function ResultRow({
   meta,
   badge,
   label,
+  code,
   action,
   detail,
   href,
@@ -79,7 +82,7 @@ export function ResultRow({
     <ReferenceLengthProvider length="compact">
       <Group gap="sm" wrap="nowrap">
         {icon}
-        <Box miw={0} style={{ flex: 1 }}>
+        <Box miw={0} style={{ flex: code === undefined ? 1 : "1 1 auto" }}>
           <Group gap={6} wrap="nowrap" align="baseline">
             <Highlight highlight={[...highlight]} size="sm" fw={500} lh={1.3} truncate>
               {title}
@@ -102,6 +105,11 @@ export function ResultRow({
           </Text>
         ) : (
           <TimePlace value="column">{label}</TimePlace>
+        )}
+        {code !== undefined && (
+          <Code fz="xs" className={classes.code}>
+            {code}
+          </Code>
         )}
         {action}
       </Group>

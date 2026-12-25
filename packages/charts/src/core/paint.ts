@@ -6,11 +6,12 @@ import { contrastRatio } from "@graffiti/shared/theme/oklch.ts";
 export type ChartColor = ToolColor | "gray";
 
 /**
- * The five parts of a palette color: solid for lines and dots, fill for a bar holding text, ink for
- * the text on a fill, edge for a fill that's hovered or selected, and outline for a row's bar, so
- * its pale fill reads on a light card (none on a dark one, where the fill reads alone).
+ * The six parts of a palette color: solid for bars, areas, and dots, line for what's too thin to
+ * read in it (a line, an icon, a word), fill for a bar holding text, ink for the text on a fill, edge
+ * for a fill that's hovered or selected, and outline for a row's bar, so its pale fill reads on a
+ * light card (none on a dark one, where the fill reads alone).
  */
-export type ChartColorPart = "solid" | "fill" | "ink" | "edge" | "outline";
+export type ChartColorPart = "solid" | "line" | "fill" | "ink" | "edge" | "outline";
 
 /** The chart tokens that aren't a palette color or a step on a scale, each `--graffiti-chart-<name>` in the theme. */
 export type ChartToken =
@@ -35,7 +36,7 @@ export type ChartToken =
 
 /**
  * What a mark is filled or stroked with, resolved at draw time so a canvas follows the theme: a
- * token, a palette color's part (solid by default), a step on the heat scale (0 to 1, in plum or
+ * token, a palette color's part (solid by default, or line for a stroke), a step on the heat scale (0 to 1, in blue or
  * another hue), or a step on the diff scale (-1, better, to 1, worse).
  */
 export type ChartPaint =
@@ -65,12 +66,12 @@ export interface ChartRowBarPaint {
 
 /**
  * The paint for a row's bar in `color`: its fill, outlined so it reads on a light card, or striped
- * and edged when it's `hatched` (waiting, paused). Every row primitive's bars and their legend's
- * swatches paint through this, so they look alike.
+ * and edged when it's `hatched` (waiting, paused). Yellow's stripes are on gray, since its
+ * own dark fill is brown. Every row primitive's bars and their legend's swatches paint through this, so they look alike.
  */
 export function rowBarPaint(color: ChartColor, hatched = false): ChartRowBarPaint {
   return {
-    fill: { color, part: "fill" },
+    fill: { color: hatched && color === "yellow" ? "gray" : color, part: "fill" },
     stroke: { color, part: hatched ? "edge" : "outline" },
     hatch: hatched,
   };
@@ -151,6 +152,17 @@ export function inkOn(fill: ChartPaint | undefined, quiet?: boolean): ChartPaint
   return { on: fill, quiet };
 }
 
+/**
+ * A paint as something thin takes it: a palette color without a part is its darker shade, since a
+ * bright yellow or teal can't be read a pixel or two wide on a light card. A mark's stroke, its icon,
+ * and text in a color all go through it.
+ */
+export function linePaint(paint: ChartPaint): ChartPaint {
+  return typeof paint !== "string" && "color" in paint && paint.part === undefined
+    ? { color: paint.color, part: "line" }
+    : paint;
+}
+
 /** A chart token as a CSS value: `chartVar("grid")` is `var(--graffiti-chart-grid)`. */
 export function chartVar(name: string): string {
   return `var(--graffiti-chart-${name})`;
@@ -158,7 +170,7 @@ export function chartVar(name: string): string {
 
 const EMPTY = chartVar("empty");
 
-/** A step on a hue's heat scale as CSS, mixed like plum's tokens are. */
+/** A step on a hue's heat scale as CSS, mixed like blue's tokens are. */
 function heatOf(hue: ChartColor, step: number): string {
   if (step === 0) {
     return EMPTY;
@@ -187,9 +199,9 @@ export function paintCss(paint: ChartPaint): string {
   }
   if ("heat" in paint) {
     const step = heatStep(paint.heat);
-    return (paint.hue ?? "plum") === "plum"
+    return (paint.hue ?? "blue") === "blue"
       ? chartVar(`heat-${step}`)
-      : heatOf(paint.hue ?? "plum", step);
+      : heatOf(paint.hue ?? "blue", step);
   }
   return chartVar(`diff-${diffStep(paint.diff)}`);
 }
@@ -209,7 +221,7 @@ export function paintKey(paint: ChartPaint): string {
     return `${paint.color}-${paint.part ?? "solid"}`;
   }
   if ("heat" in paint) {
-    return `heat-${paint.hue ?? "plum"}-${heatStep(paint.heat)}`;
+    return `heat-${paint.hue ?? "blue"}-${heatStep(paint.heat)}`;
   }
   return `diff-${diffStep(paint.diff)}`;
 }

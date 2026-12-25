@@ -25,21 +25,24 @@ import { copyAction, zoomToAction } from "../core/actions.ts";
 import { VALUE_TICK_GAP, linearTicks, roundTop } from "../core/axes.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame, ChartPointer, ChartTip } from "../core/Chart.tsx";
-import { crosshairMark } from "../core/crosshair.ts";
+import { useChartSelection } from "../core/internal/chartState.ts";
+import { crosshairMark } from "../core/internal/crosshair.ts";
+import { drawCursorDots } from "../core/internal/cursorDots.ts";
+import type { ChartTheme } from "../core/internal/theme.ts";
+import type { ChartTransform } from "../core/internal/transform.ts";
 import { timeLink } from "../core/link.tsx";
 import { paintCss } from "../core/paint.ts";
 import type { ChartColor, ChartPaint } from "../core/paint.ts";
 import { useSameTop } from "../core/sameScale.tsx";
 import type { ChartMark } from "../core/scene.ts";
-import type { ChartTheme } from "../core/theme.ts";
 import { useScopedTimeView } from "../core/time.tsx";
 import type { TimeRange } from "../core/time.tsx";
 import { TimeAxis } from "../core/TimeAxis.tsx";
 import { TimeScope } from "../core/TimeScope.tsx";
-import type { ChartTransform } from "../core/transform.ts";
-import { valueExtent } from "../scale.ts";
-import { timeMarkerKeyStep } from "../timeMarkerKeys.ts";
-import { bandsMax, pointAt, seriesBands, seriesCsv, seriesExtremes } from "./series.ts";
+import { valueExtent } from "../internal/scale.ts";
+import { stackBands } from "../internal/stack.ts";
+import { timeMarkerKeyStep } from "../internal/timeMarkerKeys.ts";
+import { bandsMax, measuredRuns, pointAt, seriesCsv, seriesExtremes } from "./series.ts";
 import type { SeriesPoint } from "./series.ts";
 
 /** One line over time: a value every `step` from `start`. */
@@ -47,7 +50,8 @@ export interface LineSeries {
   readonly id: string;
   readonly label: string;
   readonly color: ChartPaint;
-  readonly values: ReadonlyArray<number>;
+  /** `null` for a point nothing measured, such as while a machine slept: the line breaks there. */
+  readonly values: ReadonlyArray<number | null>;
 }
 
 /** Something that happened at a moment, marked where it did: a deploy, a rollback, an alert. */
@@ -172,11 +176,13 @@ function LinesAndAreasChart({
   const [mode, setMode] = useState<LinesMode>(initialMode);
   const [shape, setShape] = useState<LinesShape>(initialShape);
   const [showMarkers, setShowMarkers] = useState(true);
-  const [ownSelected, setSelected] = useState<string | null>(props.initialSelected ?? null);
-  const selected = props.selected !== undefined ? props.selected : ownSelected;
+  const [selected, setSelected] = useChartSelection(props.selected, props.initialSelected);
   const stacked = mode === "stacked";
   const visible = useMemo(() => series.filter((each) => !hidden.has(each.id)), [series, hidden]);
-  const bands = useMemo(() => seriesBands(visible, stacked), [visible, stacked]);
+  const bands = useMemo(
+    () => stackBands(visible, stacked ? "stacked" : "overlaid"),
+    [visible, stacked],
+  );
   // Room over the highest line, for the markers and notes along the top, or for its name.
   const headroom = namesAtEnds
     ? Math.max(1.15, height / Math.max(1, height - END_NAME.gap - END_NAME.size))
@@ -224,6 +230,7 @@ function LinesAndAreasChart({
         const id = `series:${each.id}`;
         const datum: LinesDatum = { kind: "series", id, series: each };
         const tops = band.map(([, value], index) => [start + index * step, value] as const);
+        const stretches = measuredRuns(each.values);
         if (shape === "area") {
           const bottoms = band.map(([value], index) => [start + index * step, value] as const);
           marks.push({
@@ -232,6 +239,7 @@ function LinesAndAreasChart({
             // Overlaid areas cover each other, so only their lines are pointed at.
             datum: stacked ? datum : undefined,
             points: tops,
+            stretches,
             curve: "monotone",
             close: stacked ? { along: bottoms } : { baseline: 0 },
             fill: each.color,
@@ -245,6 +253,7 @@ function LinesAndAreasChart({
           id,
           datum: stacked && shape === "area" ? undefined : datum,
           points: tops,
+          stretches,
           curve: "monotone",
           stroke: each.color,
           lineWidth: 1.5,
@@ -252,18 +261,28 @@ function LinesAndAreasChart({
         });
       }
       if (formatEnd) {
-        const at = start + (count - 1) * step;
         const ends = visible
-          .map((each) => ({ each, value: bands.get(each.id)?.at(-1)?.[1] ?? 0 }))
+          .flatMap((each) => {
+            const last = measuredRuns(each.values).at(-1)?.[1];
+            const value = last === undefined ? undefined : bands.get(each.id)?.[last]?.[1];
+            return last === undefined || value === undefined
+              ? []
+              : [{ each, at: start + last * step, value }];
+          })
           .toSorted((a, b) => b.value - a.value);
-        ends.forEach(({ each, value }, index) => {
-          const above = ends[index - 1];
-          const room = above ? ((above.value - value) / (y1 - y0)) * frame.height : Infinity;
+        let above = -Infinity;
+        ends.forEach(({ each, at, value }) => {
+          const line = ((y1 - value) / (y1 - y0)) * frame.height;
+          const isClear = line - END_NAME.gap >= above + END_NAME.gap * 2;
+          const name = isClear
+            ? line - END_NAME.gap
+            : Math.max(line + END_NAME.gap, above + END_NAME.gap * 2);
+          above = name;
           marks.push({
             kind: "text",
             x: at,
             y: value,
-            dy: room < END_NAME.gap * 2 ? END_NAME.gap : -END_NAME.gap,
+            dy: name - line,
             align: "right",
             size: END_NAME.size,
             weight: 600,
@@ -307,12 +326,15 @@ function LinesAndAreasChart({
 
   const time = (index: number) => timeOfDayLabel(start + index * step, clock);
   const valuesAt = (index: number): Array<ChartTooltipItem> => {
-    const items: Array<ChartTooltipItem> = [...visible].reverse().map((each) => ({
-      id: each.id,
-      label: each.label,
-      value: format(each.values[index] ?? 0),
-      color: paintCss(each.color),
-    }));
+    const items: Array<ChartTooltipItem> = [...visible].reverse().flatMap((each) => {
+      const value = each.values[index] ?? null;
+      return value === null
+        ? []
+        : [{ id: each.id, label: each.label, value: format(value), color: paintCss(each.color) }];
+    });
+    if (items.length === 0) {
+      return [{ id: "none", label: "No data" }];
+    }
     if (stacked && visible.length > 1) {
       const total = visible.reduce((sum, each) => sum + (each.values[index] ?? 0), 0);
       items.push({ id: "total", label: "Total", value: format(total) });
@@ -340,11 +362,14 @@ function LinesAndAreasChart({
     switch (datum.kind) {
       case "moment":
         return `${time(datum.index)}: ${valuesAt(datum.index)
-          .map((item) => `${item.label} ${item.value ?? ""}`)
+          .map((item) => (item.value === undefined ? item.label : `${item.label} ${item.value}`))
           .join(", ")}`;
       case "series": {
-        const [low, high] = valueExtent(datum.series.values);
-        return `${datum.series.label}, from ${format(low)} to ${format(high)}`;
+        const known = datum.series.values.filter((value) => value !== null);
+        const [low, high] = valueExtent(known);
+        return known.length === 0
+          ? `${datum.series.label}, no data`
+          : `${datum.series.label}, from ${format(low)} to ${format(high)}`;
       }
       case "marker":
         return [datum.marker.title, timeOfDayLabel(datum.marker.at, clock), datum.marker.by]
@@ -478,19 +503,16 @@ function LinesAndAreasChart({
     const cursorPoint = pointUnder(cursor);
     if (cursorPoint !== null) {
       const x = transform.x(start + cursorPoint * step);
-      for (const each of visible) {
-        const value = bands.get(each.id)?.[cursorPoint]?.[1];
-        if (value === undefined) {
-          continue;
-        }
-        ctx.beginPath();
-        ctx.arc(x, transform.y(value), 3, 0, Math.PI * 2);
-        ctx.fillStyle = theme.paint(each.color);
-        ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = theme.paint("panel");
-        ctx.stroke();
-      }
+      drawCursorDots(
+        ctx,
+        theme,
+        visible.flatMap((each) => {
+          const value = bands.get(each.id)?.[cursorPoint]?.[1];
+          return value === undefined || (each.values[cursorPoint] ?? null) === null
+            ? []
+            : [{ x, y: transform.y(value), paint: each.color }];
+        }),
+      );
     }
   };
 

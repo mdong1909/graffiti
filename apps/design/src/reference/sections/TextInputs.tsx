@@ -1,7 +1,11 @@
 import { ControlNote } from "@graffiti/ui/ControlNote";
+import { WhyOff, WhyOffRow, WithWhyOff } from "@graffiti/ui/WhyOff";
+import type { OffReason } from "@graffiti/ui/WhyOff";
 import {
+  Anchor,
   Button,
   ColorInput,
+  Group,
   NumberInput,
   Stack,
   Switch,
@@ -9,8 +13,21 @@ import {
   Textarea,
   TextInput,
 } from "@mantine/core";
+import { CloudSlashIcon, GitDiffIcon, ProhibitIcon } from "@phosphor-icons/react";
 
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
+
+const HOST_OFFLINE: OffReason = {
+  icon: CloudSlashIcon,
+  words: (
+    <>
+      <Anchor href="/ui/text-inputs" inherit>
+        example-laptop
+      </Anchor>{" "}
+      is offline
+    </>
+  ),
+};
 
 /** Fields people type into, and the note under a control that says what went wrong. */
 export function TextInputs() {
@@ -19,7 +36,15 @@ export function TextInputs() {
       <SectionHeader
         title="Text inputs"
         description="Fields people type into, and the note that says what went wrong."
-        entries={["TextInput", "Textarea", "NumberInput", "TagsInput", "ColorInput", "ControlNote"]}
+        entries={[
+          "TextInput",
+          "Textarea",
+          "NumberInput",
+          "TagsInput",
+          "ColorInput",
+          "ControlNote",
+          "WhyOff",
+        ]}
       />
 
       <Entry
@@ -163,6 +188,58 @@ export function TextInputs() {
                 "Couldn’t sync with example.com.\nexample-sync: error: token rejected (invalid_grant)\nSign in to example.com again, then try again."
               }
             </ControlNote>
+          </Stack>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="WhyOff"
+        from="@graffiti/ui/WhyOff"
+        purpose="Why something can’t be used now, in words, since a phone never shows a tip. It’s gray, because nothing went wrong. The name in it links to where it’s fixed, and a person’s face takes the icon’s place, so it says whom to ask. What someone may never do isn’t shown at all."
+        props={[
+          ["reason", "an icon or a person, the words, when it began, and a note"],
+          ["WithWhyOff", "a control with its reason beside it, or under it where it doesn’t fit"],
+          ["WhyOffRow", "in place of a part of a page, with its fix as a button"],
+          ["off on an Action", "the same in a menu, under the item"],
+        ]}
+        insteadOf="a tip on a disabled button, or a dimmed sentence where a list would be"
+      >
+        <Variant label="Beside a button">
+          <WithWhyOff reason={HOST_OFFLINE}>
+            <Button size="xs" variant="default" disabled>
+              Add project
+            </Button>
+          </WithWhyOff>
+        </Variant>
+        <Variant label="On its own, under several buttons">
+          <Stack gap={8}>
+            <Group gap={6}>
+              <Button size="xs">Land</Button>
+              <Button size="xs" variant="default" disabled>
+                Bring to my checkout
+              </Button>
+            </Group>
+            <WhyOff
+              reason={{ icon: GitDiffIcon, words: "Commit your changes on main to bring it here" }}
+            />
+          </Stack>
+        </Variant>
+        <Variant label="In place of a part of a page">
+          <Stack gap={8} maw={520}>
+            <WhyOffRow
+              reason={{
+                icon: ProhibitIcon,
+                who: { id: "namey", name: "Namey McFakerson" },
+                words: "Namey turned off Press",
+                note: "Its feed repeats every story. Back once that’s fixed.",
+              }}
+              action={
+                <Button size="compact-sm" variant="default">
+                  Turn on
+                </Button>
+              }
+            />
+            <WhyOffRow reason={HOST_OFFLINE} />
           </Stack>
         </Variant>
       </Entry>

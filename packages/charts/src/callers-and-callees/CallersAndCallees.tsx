@@ -7,14 +7,18 @@ import type { Icon } from "@phosphor-icons/react";
 import { useCallback, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, ReactElement } from "react";
 
-import { ChartButton } from "../ChartButton.tsx";
 import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import type { ChartTip } from "../core/Chart.tsx";
-import { useChartState } from "../core/chartState.ts";
 import { formatChange, formatElapsed, formatPercent } from "../core/format.ts";
+import { useChartState } from "../core/internal/chartState.ts";
 import { paintCss } from "../core/paint.ts";
 import type { ChartPaint } from "../core/paint.ts";
+import {
+  profileColorByAction,
+  profileFunctionActions,
+} from "../flame-chart/internal/profileActions.ts";
+import { ProfileLegend } from "../flame-chart/internal/ProfileLegend.tsx";
 import {
   callersOf,
   calleesOf,
@@ -27,12 +31,12 @@ import {
   indexProfile,
 } from "../flame-chart/profile.ts";
 import type { FlameNode, FunctionTotal, Profile, ProfileColorBy } from "../flame-chart/profile.ts";
-import { profileColorByAction, profileFunctionActions } from "../flame-chart/profileActions.ts";
-import { ProfileLegend } from "../flame-chart/ProfileLegend.tsx";
-import { FlameGraphPlot } from "../flame-graph/FlameGraphPlot.tsx";
-import { valueExtent } from "../scale.ts";
-import { sortFunctions } from "./functionTable.ts";
-import type { FunctionSort } from "./functionTable.ts";
+import { FlameGraphPlot } from "../flame-graph/internal/FlameGraphPlot.tsx";
+import { ChartButton } from "../internal/ChartButton.tsx";
+import { valueExtent } from "../internal/scale.ts";
+import { ValueBar } from "../internal/ValueBar.tsx";
+import { sortFunctions } from "./internal/functionTable.ts";
+import type { FunctionSort } from "./internal/functionTable.ts";
 
 /**
  * The table and its graphs, named by a `card` (what was profiled, as its title: "GET
@@ -306,11 +310,7 @@ function TimeCell({
         <Text fz="xs" style={{ fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
           {formatElapsed(value)}
         </Text>
-        <Box
-          h={3}
-          w={`${Math.max(2, (value / Math.max(Number.EPSILON, most)) * 100)}%`}
-          style={{ background: color, borderRadius: "var(--graffiti-chart-radius)" }}
-        />
+        <ValueBar share={value / Math.max(Number.EPSILON, most)} color={color} />
       </Stack>
     </Table.Td>
   );

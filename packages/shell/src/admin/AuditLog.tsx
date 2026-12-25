@@ -347,6 +347,7 @@ function Toolbar({
                   ? AUDIT_WINDOWS
                   : [...AUDIT_WINDOWS, AUDIT_ANY_TIME],
               initial: AUDIT_DEFAULT_WINDOW,
+              exact: false,
               value: since,
               onChange: (window) => apply({ since: window }),
             }

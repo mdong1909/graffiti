@@ -1,8 +1,8 @@
 import type { Icon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
+import { flattenChartTree } from "../core/internal/rows.ts";
 import type { ChartColor } from "../core/paint.ts";
-import { flattenChartTree } from "../core/rows.ts";
 
 /** A person on the lanes: whose a lane is, or who answered a request or merged. */
 export interface LanePerson {

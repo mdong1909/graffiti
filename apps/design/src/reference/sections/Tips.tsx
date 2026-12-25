@@ -84,7 +84,7 @@ export function Tips() {
       <Entry
         name="AuditButton"
         from="@graffiti/ui/AuditButton"
-        purpose="A button for an audited action: its mark, its label, and a fingerprint inside, with what happens as its tooltip on hover and focus. The tooltip can’t open on touch, since a tap is the action, so repeat the words where the action lands or keep it easy to undo."
+        purpose="A button for an audited action: its mark and its label, with what happens as its tooltip on hover and focus. The tooltip can’t open on touch, since a tap is the action, so repeat the words where the action lands or keep it easy to undo."
       >
         <Group gap="xs">
           <AuditButton

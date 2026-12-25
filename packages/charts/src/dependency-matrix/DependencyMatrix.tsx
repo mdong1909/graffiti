@@ -21,23 +21,26 @@ import {
 import { useCallback, useMemo, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 
-import { ChartButton } from "../ChartButton.tsx";
 import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { ChartLegend } from "../ChartLegend.tsx";
 import { copyAction } from "../core/actions.ts";
 import type { ChartCategorySpec } from "../core/axes.ts";
-import { useElementWidth } from "../core/canvas.ts";
-import { categoryBand } from "../core/category.ts";
-import { ChartCategoryNames } from "../core/ChartCategoryNames.tsx";
-import { ChartCategoryPill } from "../core/ChartCategoryPill.tsx";
 import { ChartRows } from "../core/ChartRows.tsx";
 import type { ChartRowsLayout } from "../core/ChartRows.tsx";
+import { useElementWidth } from "../core/internal/canvas.ts";
+import { categoryBand } from "../core/internal/category.ts";
+import { ChartCategoryNames } from "../core/internal/ChartCategoryNames.tsx";
+import { ChartCategoryPill } from "../core/internal/ChartCategoryPill.tsx";
+import { ChartRowName } from "../core/internal/ChartRowName.tsx";
+import { useChartSelection } from "../core/internal/chartState.ts";
+import { drawMatrixCrosshair } from "../core/internal/matrixCrosshair.ts";
 import type { LinkedThing } from "../core/link.tsx";
 import { paintCss } from "../core/paint.ts";
 import type { ChartPaint } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
-import type { ChartInterval } from "../scale.ts";
+import { ChartButton } from "../internal/ChartButton.tsx";
+import type { ChartInterval } from "../internal/scale.ts";
 import { dependencyCycles, dsmCellKey, dsmColumnView, dsmShade, layoutDsm } from "./dsm.ts";
 import type { DsmCell, DsmDependency, DsmItem, DsmModule, DsmOrder } from "./dsm.ts";
 
@@ -68,11 +71,7 @@ interface DsmHit {
   readonly column: DsmItem;
 }
 
-/** A row of the chart: a line of the header over the grid, or one of the matrix's slots. */
-type DsmRow =
-  | { readonly kind: "header"; readonly line: number }
-  | { readonly kind: "slot"; readonly slot: number };
-
+/** The header's lines: the folders' names, and the hovered column's under them. */
 const HEADER_LINES = 2;
 /** The largest a cell gets, and the shortest a row, so names stay readable. */
 const MAX_CELL = 20;
@@ -146,8 +145,7 @@ export function DependencyMatrix({
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set(initialCollapsed));
   const [showCounts, setShowCounts] = useState(false);
   const [hovered, setHovered] = useState<DsmHit | null>(null);
-  const [ownSelected, setOwnSelected] = useState<string | null>(initialSelected);
-  const selectedKey = pageSelected === undefined ? ownSelected : pageSelected;
+  const [selectedKey, setOwnSelected] = useChartSelection(pageSelected, initialSelected);
   const [panned, setPanned] = useState<ChartInterval | null>(null);
 
   const matrix = useMemo(
@@ -212,13 +210,7 @@ export function DependencyMatrix({
   const columnView = narrow ? dsmColumnView(panned, room / MIN_CELL, slots.length) : undefined;
   const counted = showCounts && cell >= 18;
 
-  const rows = useMemo(
-    (): ReadonlyArray<DsmRow> => [
-      ...Array.from({ length: HEADER_LINES }, (_, line): DsmRow => ({ kind: "header", line })),
-      ...slots.map((_, slot): DsmRow => ({ kind: "slot", slot })),
-    ],
-    [slots],
-  );
+  const rows = useMemo(() => slots.map((_, slot) => slot), [slots]);
   // Each folder's span of slots, for its block on the diagonal and its name over the columns.
   const spans = useMemo(() => {
     const found: Array<{ group: string; from: number; to: number; open: boolean }> = [];
@@ -243,17 +235,16 @@ export function DependencyMatrix({
     [spans],
   );
 
-  const layout: ChartRowsLayout<DsmRow, DsmHit> = useCallback(
+  const layout: ChartRowsLayout<number, DsmHit> = useCallback(
     (laidOut, first, frame) => {
       const marks: Array<ChartMark<DsmHit>> = [];
-      const top = (slot: number) => (HEADER_LINES + slot) * frame.rowHeight;
       // An open folder's block along the diagonal, behind its cells.
       for (const span of spans) {
         if (span.open) {
           marks.push({
             kind: "rect",
             x: span.from,
-            y: top(span.from),
+            y: span.from * frame.rowHeight,
             w: span.to - span.from,
             h: (span.to - span.from) * frame.rowHeight,
             stroke: "grid",
@@ -264,11 +255,8 @@ export function DependencyMatrix({
           });
         }
       }
-      laidOut.forEach((line, offset) => {
-        if (line.kind === "header") {
-          return;
-        }
-        const slot = slots[line.slot];
+      laidOut.forEach((at, offset) => {
+        const slot = slots[at];
         if (!slot || slot.item === null) {
           return;
         }
@@ -276,7 +264,7 @@ export function DependencyMatrix({
         // The diagonal: a module against itself.
         marks.push({
           kind: "rect",
-          x: line.slot,
+          x: at,
           y,
           w: 1,
           h: frame.rowHeight,
@@ -416,15 +404,8 @@ export function DependencyMatrix({
     hovered?.cell.column === item ||
     selected?.cell.row === item ||
     selected?.cell.column === item;
-  const name = (line: DsmRow): ReactNode => {
-    if (line.kind === "header") {
-      return line.line === 1 ? (
-        <Text c="dimmed" truncate style={{ fontSize: "var(--graffiti-chart-font-size)" }}>
-          Rows depend on columns
-        </Text>
-      ) : null;
-    }
-    const slot = slots[line.slot];
+  const name = (at: number): ReactNode => {
+    const slot = slots[at];
     if (!slot) {
       return null;
     }
@@ -439,37 +420,32 @@ export function DependencyMatrix({
           onClick={() => toggleGroup(slot.group)}
           aria-expanded={open}
           aria-label={`${open ? "Collapse" : "Expand"} ${slot.group}, ${numbers.count(members.length, "module")}`}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 4,
-            width: "100%",
-            height: "100%",
-            paddingInline: 4,
-            marginInlineEnd: 8,
-            borderRadius: "var(--graffiti-chart-radius)",
-            cornerShape: "squircle",
-            background: slot.item !== null && lit(slot.item) ? paintCss("hover") : undefined,
-          }}
+          style={{ display: "flex", width: "100%", height: "100%" }}
         >
-          <Caret size={10} weight="bold" style={{ flex: "none" }} />
-          <FolderSimpleIcon
-            size={12}
-            weight="bold"
-            color="var(--graffiti-chart-axis)"
-            style={{ flex: "none" }}
-          />
-          <Text
-            fw={600}
-            truncate
-            style={{ flex: 1, minWidth: 0, fontSize: "var(--graffiti-chart-font-size)" }}
+          <ChartRowName
+            lit={slot.item !== null && lit(slot.item) ? "hover" : undefined}
+            gap={4}
+            padding="4px"
           >
-            {slot.group}
-          </Text>
-          {looping > 0 ? <CycleCount count={looping} /> : null}
-          <Text c="dimmed" style={{ flex: "none", fontSize: "var(--graffiti-chart-font-size)" }}>
-            {numbers.number(members.length)}
-          </Text>
+            <Caret size={10} weight="bold" style={{ flex: "none" }} />
+            <FolderSimpleIcon
+              size={12}
+              weight="bold"
+              color="var(--graffiti-chart-axis)"
+              style={{ flex: "none" }}
+            />
+            <Text
+              fw={600}
+              truncate
+              style={{ flex: 1, minWidth: 0, fontSize: "var(--graffiti-chart-font-size)" }}
+            >
+              {slot.group}
+            </Text>
+            {looping > 0 ? <CycleCount count={looping} /> : null}
+            <Text c="dimmed" style={{ flex: "none", fontSize: "var(--graffiti-chart-font-size)" }}>
+              {numbers.number(members.length)}
+            </Text>
+          </ChartRowName>
         </ChartButton>
       );
     }
@@ -484,19 +460,10 @@ export function DependencyMatrix({
     ];
     return (
       <ContextMenu actions={moduleActions} label="Module">
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-            width: "100%",
-            height: "100%",
-            paddingInline: "22px 4px",
-            marginInlineEnd: 8,
-            borderRadius: "var(--graffiti-chart-radius)",
-            cornerShape: "squircle",
-            background: slot.item !== null && lit(slot.item) ? paintCss("hover") : undefined,
-          }}
+        <ChartRowName
+          lit={slot.item !== null && lit(slot.item) ? "hover" : undefined}
+          gap={6}
+          padding="22px 4px"
         >
           <Text
             ff="monospace"
@@ -533,7 +500,7 @@ export function DependencyMatrix({
               {numbers.number(ups)}
             </Text>
           ) : null}
-        </div>
+        </ChartRowName>
       </ContextMenu>
     );
   };
@@ -586,11 +553,11 @@ export function DependencyMatrix({
         ]}
       />
       <div ref={box}>
-        <ChartRows<DsmRow, DsmHit>
+        <ChartRows<number, DsmHit>
           label={named.label}
           summary={summary}
           rows={rows}
-          rowKey={(line) => (line.kind === "header" ? `header:${line.line}` : `slot:${line.slot}`)}
+          rowKey={String}
           rowHeight={rowHeight}
           maxHeight={maxHeight}
           width={plotWidth}
@@ -617,13 +584,40 @@ export function DependencyMatrix({
               setPanned([to, to + columnView[1] - columnView[0]]);
             }
           }}
+          // The folders over their columns, and the hovered column's name, kept in view as the
+          // rows scroll.
+          header={(transform) => (
+            <Box style={{ position: "relative", height: HEADER_LINES * rowHeight }}>
+              <ChartCategoryNames
+                axis="x"
+                spec={folderNames}
+                transform={transform}
+                size={rowHeight}
+              />
+              {hovered ? (
+                <ChartCategoryPill
+                  center={transform.x(hovered.column.slot + 0.5)}
+                  top={rowHeight}
+                  width={transform.width}
+                  edge={40}
+                >
+                  {hovered.column.label}
+                </ChartCategoryPill>
+              ) : null}
+            </Box>
+          )}
+          nameHeader={
+            <Text c="dimmed" truncate style={{ fontSize: "var(--graffiti-chart-font-size)" }}>
+              Rows depend on columns
+            </Text>
+          }
           layout={layout}
           name={name}
           nameWidth={names}
           stackNames={false}
           rowOf={(id) => {
             const hit = byKey.get(id);
-            return hit ? HEADER_LINES + hit.row.slot : -1;
+            return hit ? hit.row.slot : -1;
           }}
           selected={selected ? selectedKey : null}
           onSelect={select}
@@ -689,30 +683,19 @@ export function DependencyMatrix({
             if (!focus) {
               return;
             }
-            // The crosshair: everything outside the cell's row and column fades back.
-            const top = transform.y(HEADER_LINES * rowHeight);
-            const bottom = transform.y((HEADER_LINES + slots.length) * rowHeight);
-            const rowTop = transform.y((HEADER_LINES + focus.row.slot) * rowHeight);
-            const rowBottom = transform.y((HEADER_LINES + focus.row.slot + 1) * rowHeight);
-            const left = transform.x(focus.column.slot);
-            const right = transform.x(focus.column.slot + 1);
             if (hovered) {
-              ctx.fillStyle = theme.paint("panel");
-              ctx.globalAlpha = 0.5;
-              for (const [y0, y1] of [
-                [top, rowTop],
-                [rowBottom, bottom],
-              ] as const) {
-                ctx.fillRect(0, y0, left, y1 - y0);
-                ctx.fillRect(right, y0, transform.width - right, y1 - y0);
-              }
-              ctx.globalAlpha = 1;
+              const { row, column } = hovered;
+              drawMatrixCrosshair(ctx, transform, theme, {
+                x: [column.slot, column.slot + 1],
+                y: [row.slot * rowHeight, (row.slot + 1) * rowHeight],
+                end: slots.length * rowHeight,
+              });
             }
             // The cell the other way round, mirrored across the diagonal, dashed.
             const reverse = reverseOf(focus);
             if (reverse) {
               const x0 = transform.x(reverse.column.slot);
-              const y0 = transform.y((HEADER_LINES + reverse.row.slot) * rowHeight);
+              const y0 = transform.y(reverse.row.slot * rowHeight);
               ctx.strokeStyle = theme.paint("text");
               ctx.lineWidth = 1.5;
               ctx.setLineDash([3, 2]);
@@ -725,29 +708,7 @@ export function DependencyMatrix({
               ctx.setLineDash([]);
             }
           }}
-        >
-          {(transform) => (
-            <Box style={{ pointerEvents: "none" }}>
-              <ChartCategoryNames
-                axis="x"
-                spec={folderNames}
-                transform={transform}
-                size={rowHeight}
-                style={{ position: "absolute", top: transform.y(0) }}
-              />
-              {hovered ? (
-                <ChartCategoryPill
-                  center={transform.x(hovered.column.slot + 0.5)}
-                  top={transform.y(rowHeight)}
-                  width={transform.width}
-                  edge={40}
-                >
-                  {hovered.column.label}
-                </ChartCategoryPill>
-              ) : null}
-            </Box>
-          )}
-        </ChartRows>
+        />
       </div>
       {selected ? (
         <DependencyDetail

@@ -5,6 +5,11 @@
   user-select: none;
 }
 
+/* A subtle button's words end where the section's rows do; its padding goes past them. */
+.action {
+  margin-inline-end: -7px;
+}
+
 .foot {
   padding-top: var(--mantine-spacing-xs);
   border-top: 1px solid var(--mantine-color-default-border);

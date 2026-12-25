@@ -1,18 +1,24 @@
 import { usePhone } from "@graffiti/client/phone.ts";
-import { listDateRange } from "@graffiti/shared/listDates.ts";
-import type { ListDateRange, ListWindow } from "@graffiti/shared/listDates.ts";
+import type { ListWindow } from "@graffiti/shared/listDates.ts";
 import { toolColorVars } from "@graffiti/shared/theme/color.ts";
 import type { ToolColor } from "@graffiti/shared/theme/color.ts";
-import { calendarDayAt, dayRangeLabel } from "@graffiti/shared/time/time.ts";
-import { ActionIcon, Button, CloseButton, TextInput, Tooltip, UnstyledButton } from "@mantine/core";
-import { CalendarBlankIcon, FunnelSimpleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { Button, CloseButton, SegmentedControl, TextInput, UnstyledButton } from "@mantine/core";
+import {
+  CalendarBlankIcon,
+  FunnelSimpleIcon,
+  MagnifyingGlassIcon,
+  MinusCircleIcon,
+} from "@phosphor-icons/react";
 import { fbs } from "fbtee";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 
 import { CountBadge } from "./CountBadge.tsx";
+import { PlaceholderShape } from "./loading/Placeholder.tsx";
 import { PopoverPanel } from "./PopoverPanel.tsx";
-import { useNow, useTimeClock } from "./TimeProvider.tsx";
+import { useTimeClock } from "./TimeProvider.tsx";
+import { TimeRangePicker, TimeRangeSheet, useTimeRangeLabel } from "./TimeRangePicker.tsx";
+import type { TimeRangePickerProps } from "./TimeRangePicker.tsx";
 import { TimeWindow, listWindowSentence } from "./TimeWindow.tsx";
 
 import classes from "./ListFilters.module.css";
@@ -24,7 +30,7 @@ export interface ListFilterOption {
   /** Its mark at 14px: a kind's icon in its color, an app's logo, a face. */
   mark?: ReactNode | undefined;
   /** Its color once picked; gray without one. */
-  color?: ToolColor | undefined;
+  color?: ToolColor | "gray" | undefined;
   /** How many things it has. */
   count?: number | undefined;
   /** What its chip says, when the label only reads under its heading: "Sent by you" for "You". */
@@ -34,31 +40,52 @@ export interface ListFilterOption {
 /**
  * One heading's choices in a filter panel. Any number of them with `value` as a list, empty for
  * all. Exactly one with `initial`, the one a list starts with, which gets no chip; or, where
- * `initial` is null, one at most. Past ten choices, a heading gets a box that finds one.
+ * `initial` is null, one at most. Past ten choices, a heading gets a box that finds one, which
+ * `find` words: "Find a repository".
  */
 export type ListFilterGroup = {
   title: string;
+  /** What the box over a long group says, for a group that can grow past ten choices. */
+  find?: string | undefined;
+  /** With `load`, only what names the picks before the panel has opened, or nothing. */
   options: ReadonlyArray<ListFilterOption>;
+  /** Reads the choices once the panel is open, for ones that cost a query, as counts do. */
+  load?: LoadFilterOptions | undefined;
 } & (
   | {
       value: ReadonlyArray<string>;
       initial?: undefined;
-      onChange: (value: Array<string>) => void;
+      /**
+       * Whether the list is everything but what's picked. Passing it at all offers the switch
+       * between "Only these" and "All but these", for a list people rule things out of.
+       */
+      leave?: boolean | undefined;
+      onChange: (value: Array<string>, leave: boolean) => void;
     }
   | { value: string; initial: string; onChange: (value: string) => void }
   | { value: string | null; initial: null; onChange: (value: string | null) => void }
 );
 
-/** How far back a list goes: one of a few windows, or any two days where it takes `onDays`. */
-export interface ListFilterDates<T extends ListWindow> {
-  presets: ReadonlyArray<T>;
-  /** The window the page opens on. */
-  initial: NoInfer<T>;
-  value: NoInfer<T> | ListDateRange;
-  onChange: (window: NoInfer<T>) => void;
-  /** Offers a first and last day too, and takes them. */
-  onDays?: ((days: ListDateRange) => void) | undefined;
-}
+/**
+ * A part that reads a group's choices (a `PagePart`): it shows `waiting` until they're in, then
+ * what `draw` makes of them. Whatever's picked is listed too, though the read left it out.
+ */
+export type LoadFilterOptions = (group: {
+  waiting: ReactNode;
+  draw: (options: ReadonlyArray<ListFilterOption>) => ReactNode;
+}) => ReactNode;
+
+/**
+ * How far back a list goes: one of a few windows (`exact: false`), or any two days or times as well,
+ * picked in a `TimeRangePicker`.
+ */
+export type ListFilterDates<T extends ListWindow> =
+  | TimeRangePickerProps<T>
+  | (Pick<TimeRangePickerProps<T>, "presets" | "initial"> & {
+      exact: false;
+      value: NoInfer<T>;
+      onChange: (window: NoInfer<T>) => void;
+    });
 
 /**
  * How a page narrows its list, in one row and one order: whose and which sources (`lead`), text
@@ -74,7 +101,7 @@ export interface ListFilterDates<T extends ListWindow> {
  * <ListFilters
  *   title="Filter sessions"
  *   search={{ label: "Search sessions", value: words, onChange: setWords }}
- *   dates={{ presets: ["7d", "30d", "any"], initial: "30d", value: dates, onChange: setDates, onDays: setDates }}
+ *   dates={{ presets: ["7d", "30d", "any"], initial: "30d", exact: "days", value: dates, onChange: setDates }}
  *   choices={[{ title: "Harness", options: harnesses, value: picked, onChange: setPicked }]}
  *   onClear={clear}
  * />
@@ -86,6 +113,8 @@ export function ListFilters<T extends ListWindow>({
   search,
   dates,
   choices = [],
+  changed = false,
+  nothing = false,
   onClear,
 }: {
   /** What the button opens: "Filter sessions". */
@@ -96,84 +125,60 @@ export function ListFilters<T extends ListWindow>({
   dates?: ListFilterDates<T> | undefined;
   /** What the button opens. A group with nothing to pick yet is left out of the panel. */
   choices?: ReadonlyArray<ListFilterGroup> | undefined;
+  /**
+   * Whether `lead` or the dates narrow the list too, for a page whose `onClear` puts those back:
+   * Clear then follows `lead` while no chip is there to have it.
+   */
+  changed?: boolean | undefined;
+  /** Whether the list is empty under these filters, and says so with a Clear of its own. */
+  nothing?: boolean | undefined;
   /** Puts the dates and every choice back as the page opens, in one change. The words stay. */
   onClear: () => void;
 }) {
   const phone = usePhone() === true;
   const [open, setOpen] = useState(false);
-  const [picking, setPicking] = useState(false);
-  const range = useDateRangeLabel(dates?.value);
-  const windows = dates && windowGroup(dates);
-
-  const applied: Array<AppliedFilter> = appliedFilters(choices);
-  const past = windows ? appliedFilters([windows]).map((each) => ({ ...each, onPhone: true })) : [];
-  if (dates && range) {
-    applied.unshift({
-      key: "dates",
-      option: { value: "dates", label: range, mark: <CalendarBlankIcon size={14} /> },
-      remove: () => dates.onChange(dates.initial),
-    });
-  }
-  const chips = [...past, ...applied];
-  const count = phone ? chips.length : applied.length;
-  const onDays = dates?.onDays;
-  const days =
-    dates && onDays ? (
-      <DateRangeFields
-        value={typeof dates.value === "string" ? null : dates.value}
-        onApply={(next) => {
-          setPicking(false);
-          setOpen(false);
-          onDays(next);
-        }}
-      />
-    ) : null;
+  // The choices picked from groups that load, which name their chips until the page does.
+  const [met, setMet] = useState<ReadonlyMap<string, ListFilterOption>>(new Map());
+  const applied = appliedFilters(choices, met);
+  const past = useAppliedDates(dates);
+  const count = applied.length + (phone && past ? 1 : 0);
 
   return (
     <div className={classes.root}>
       <div className={classes.row}>
         {lead}
+        {changed && !nothing && applied.length === 0 && (
+          <span className={classes.leadClear} data-wide={past !== null || undefined}>
+            <ClearButton size="compact-sm" onClear={onClear} />
+          </span>
+        )}
         {search && <SearchBox {...search} />}
         <div className={classes.end}>
           {dates && (
             <div className={classes.dates}>
-              <TimeWindow
-                choices={dates.presets}
-                value={typeof dates.value === "string" ? dates.value : null}
-                onChange={(next) => dates.onChange(next)}
-              />
-              {days && (
-                <PopoverPanel
-                  label={pickDates()}
-                  title={pickDates()}
-                  opened={picking}
-                  onChange={setPicking}
-                  position="bottom-end"
-                  // Two dates and Apply on one line.
-                  width={390}
-                  trapFocus
-                  target={
-                    <DatesButton
-                      picked={range !== null}
-                      opened={picking}
-                      onClick={() => setPicking(!picking)}
-                    />
-                  }
-                >
-                  <div className={classes.panel}>{days}</div>
-                </PopoverPanel>
+              {dates.exact ? (
+                <TimeRangePicker {...dates} />
+              ) : (
+                <TimeWindow
+                  choices={dates.presets}
+                  value={dates.value}
+                  onChange={(next) => dates.onChange(next)}
+                />
               )}
             </div>
           )}
           {(dates || choices.length > 0) && (
             <FilterPanel
               title={title}
-              choices={phone && windows ? [windows, ...choices] : choices}
-              days={phone ? days : null}
+              choices={choices}
+              dates={phone && dates && <SheetDates dates={dates} onDone={() => setOpen(false)} />}
               applied={count}
               opened={open}
               onOpened={setOpen}
               onClear={onClear}
+              onPick={(title, option) =>
+                setMet((before) => new Map(before).set(metKey(title, option.value), option))
+              }
               target={
                 <Button
                   variant="default"
@@ -195,9 +200,9 @@ export function ListFilters<T extends ListWindow>({
         </div>
       </div>
       <FilterChips
-        applied={chips}
-        onOpen={(key) => (key === "dates" && !phone ? setPicking(true) : setOpen(true))}
-        onClear={onClear}
+        applied={past ? [past, ...applied] : applied}
+        onOpen={() => setOpen(true)}
+        onClear={nothing ? undefined : onClear}
       />
     </div>
   );
@@ -213,36 +218,58 @@ export function filterButtonName(title: string, applied: number): string {
       );
 }
 
-function pickDates(): string {
-  return fbs("Pick dates", "Button and panel that narrow a list to the days between two dates");
-}
-
-/** "Dec 1–18" for days picked by hand; null for a window. */
-function useDateRangeLabel(dates: ListWindow | ListDateRange | undefined): string | null {
-  const now = useNow();
+/** The dates a list is narrowed to, as a phone's chip: anywhere wider, the control says them. */
+function useAppliedDates<T extends ListWindow>(
+  dates: ListFilterDates<T> | undefined,
+): AppliedFilter | null {
   const clock = useTimeClock();
-  if (dates === undefined || typeof dates === "string") {
-    return null;
-  }
-  const from = calendarDayAt(dates.from, clock.timeZone);
-  const to = calendarDayAt(dates.to, clock.timeZone);
-  return from === null || to === null ? null : dayRangeLabel(from, to, now ?? to, clock);
+  const label = useTimeRangeLabel(dates?.value ?? "any", clock);
+  return dates && dates.value !== dates.initial
+    ? {
+        key: "dates",
+        option: { value: "dates", label, mark: <CalendarBlankIcon size={14} /> },
+        remove: () => dates.onChange(dates.initial),
+        onPhone: true,
+      }
+    : null;
 }
 
-/** The windows as a heading's choices, for a phone's sheet. None is picked while days are. */
-function windowGroup<T extends ListWindow>(dates: ListFilterDates<T>): ListFilterGroup {
-  return {
-    title: fbs("Dates", "Heading of how far back a list goes, in its filters"),
-    options: dates.presets.map((preset) => ({ value: preset, label: listWindowSentence(preset) })),
-    value: typeof dates.value === "string" ? dates.value : "",
-    initial: dates.initial,
-    onChange: (next) => {
-      const preset = dates.presets.find((each) => each === next);
-      if (preset) {
-        dates.onChange(preset);
-      }
-    },
-  };
+/** The dates in a phone's sheet, before the choices. */
+function SheetDates<T extends ListWindow>({
+  dates,
+  onDone,
+}: {
+  dates: ListFilterDates<T>;
+  onDone: () => void;
+}) {
+  const title = fbs("Dates", "Heading of how far back a list goes, in its filters");
+  if (dates.exact) {
+    return (
+      <div role="group" aria-label={title} className={classes.group}>
+        <span className={classes.groupTitle}>{title}</span>
+        <TimeRangeSheet {...dates} onDone={onDone} />
+      </div>
+    );
+  }
+  return (
+    <FilterGroup
+      group={{
+        title,
+        options: dates.presets.map((preset) => ({
+          value: preset,
+          label: listWindowSentence(preset),
+        })),
+        value: dates.value,
+        initial: dates.initial,
+        onChange: (next) => {
+          const preset = dates.presets.find((each) => each === next);
+          if (preset) {
+            dates.onChange(preset);
+          }
+        },
+      }}
+    />
+  );
 }
 
 function SearchBox({
@@ -275,74 +302,6 @@ function SearchBox({
   );
 }
 
-/** The popover gives it its ref and `aria-*` attributes, which the tooltip would otherwise take. */
-function DatesButton({
-  picked,
-  opened,
-  ...props
-}: {
-  picked: boolean;
-  opened: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <Tooltip label={pickDates()} disabled={opened}>
-      <ActionIcon
-        variant={picked ? "light" : "default"}
-        size="input-sm"
-        aria-label={pickDates()}
-        {...props}
-      >
-        <CalendarBlankIcon size={16} />
-      </ActionIcon>
-    </Tooltip>
-  );
-}
-
-/** Two days, applied together, since a list between one new day and one old one is never asked for. */
-function DateRangeFields({
-  value,
-  onApply,
-}: {
-  value: ListDateRange | null;
-  onApply: (range: ListDateRange) => void;
-}) {
-  const [from, setFrom] = useState(value?.from ?? "");
-  const [to, setTo] = useState(value?.to ?? "");
-  const range = listDateRange(from, to);
-  return (
-    <form
-      className={classes.days}
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (range) {
-          onApply(range);
-        }
-      }}
-    >
-      <TextInput
-        type="date"
-        size="xs"
-        label={fbs("From", "First day of the dates a list is narrowed to")}
-        value={from}
-        max={to || undefined}
-        onChange={(event) => setFrom(event.currentTarget.value)}
-      />
-      <TextInput
-        type="date"
-        size="xs"
-        label={fbs("To", "Last day of the dates a list is narrowed to")}
-        value={to}
-        min={from || undefined}
-        onChange={(event) => setTo(event.currentTarget.value)}
-      />
-      <Button type="submit" size="xs" disabled={!range}>
-        <fbt desc="Button that narrows a list to the two dates picked">Apply</fbt>
-      </Button>
-    </form>
-  );
-}
-
 /** A choice that narrows or reorders the list, and how to take it off. */
 export interface AppliedFilter {
   key: string;
@@ -352,17 +311,25 @@ export interface AppliedFilter {
   onPhone?: boolean | undefined;
 }
 
-/** Each choice that's applied, in the panel's order. */
-export function appliedFilters(choices: ReadonlyArray<ListFilterGroup>): Array<AppliedFilter> {
+const metKey = (title: string, value: string) => `${title}:${value}`;
+
+/**
+ * Each choice that's applied, in the panel's order. One the group doesn't list is named as `met`
+ * has it, or else by its value: a link can ask for something the list has nothing of.
+ */
+export function appliedFilters(
+  choices: ReadonlyArray<ListFilterGroup>,
+  met: ReadonlyMap<string, ListFilterOption> = new Map(),
+): Array<AppliedFilter> {
   return choices.flatMap((group) =>
-    group.options
-      .filter(({ value }) => isPicked(group, value) && value !== group.initial)
+    pickedOptions(group, met)
+      .filter(({ value }) => value !== group.initial)
       .map((option) => ({
-        key: `${group.title}:${option.value}`,
-        option,
+        key: metKey(group.title, option.value),
+        option: isLeft(group) ? leftOut(option) : option,
         remove: () => {
           if (group.initial === undefined) {
-            toggle(group, option.value);
+            toggle(group, option.value, isLeft(group));
           } else if (group.initial === null) {
             group.onChange(null);
           } else {
@@ -371,6 +338,21 @@ export function appliedFilters(choices: ReadonlyArray<ListFilterGroup>): Array<A
         },
       })),
   );
+}
+
+/** What's picked in a group: what it lists in its own order, then anything it doesn't list. */
+function pickedOptions(
+  group: ListFilterGroup,
+  met: ReadonlyMap<string, ListFilterOption>,
+): Array<ListFilterOption> {
+  const picked =
+    group.initial === undefined ? group.value : group.value === null ? [] : [group.value];
+  const listed = group.options.filter(({ value }) => picked.includes(value));
+  const unlisted = picked.filter((value) => !listed.some((option) => option.value === value));
+  return [
+    ...listed,
+    ...unlisted.map((value) => met.get(metKey(group.title, value)) ?? { value, label: value }),
+  ];
 }
 
 /**
@@ -383,8 +365,9 @@ export function FilterChips({
   onClear,
 }: {
   applied: ReadonlyArray<AppliedFilter>;
-  onOpen: (key: string) => void;
-  onClear: () => void;
+  onOpen: () => void;
+  /** Left out while something else on the page has the way back. */
+  onClear?: (() => void) | undefined;
 }) {
   if (applied.length === 0) {
     return null;
@@ -398,7 +381,7 @@ export function FilterChips({
           data-phone={onPhone}
           style={option.color && toolColorVars(option.color)}
         >
-          <UnstyledButton className={classes.chipLabel} onClick={() => onOpen(key)}>
+          <UnstyledButton className={classes.chipLabel} onClick={onOpen}>
             {option.mark}
             {option.chip ?? option.label}
           </UnstyledButton>
@@ -412,7 +395,7 @@ export function FilterChips({
           />
         </span>
       ))}
-      <ClearButton size="compact-sm" onClear={onClear} />
+      {onClear && <ClearButton size="compact-sm" onClear={onClear} />}
     </div>
   );
 }
@@ -424,25 +407,28 @@ export function FilterChips({
 export function FilterPanel({
   title,
   choices,
-  days = null,
+  dates = null,
   applied,
   opened,
   onOpened,
   onClear,
+  onPick = () => {},
   target,
 }: {
   title: string;
   choices: ReadonlyArray<ListFilterGroup>;
-  /** The fields for days picked by hand, under the first group. */
-  days?: ReactNode | undefined;
+  /** How far back the list goes, before the groups. */
+  dates?: ReactNode | undefined;
   applied: number;
   opened: boolean;
   onOpened: (opened: boolean) => void;
   onClear: () => void;
+  /** Told of each choice picked in a group that loads, with the group's title. */
+  onPick?: ((title: string, option: ListFilterOption) => void) | undefined;
   /** The button, which toggles it. */
   target: ReactElement;
 }) {
-  const groups = choices.filter(({ options }) => options.length > 0);
+  const groups = choices.filter(({ options, load }) => options.length > 0 || load);
   return (
     <PopoverPanel
       label={title}
@@ -455,18 +441,25 @@ export function FilterPanel({
       target={target}
     >
       <div className={classes.panel}>
-        {groups.map((group, index) => (
-          <FilterGroup key={group.title} group={group}>
-            {index === 0 && days}
-          </FilterGroup>
-        ))}
-        {groups.length === 0 && (
-          <span className={classes.rest}>
-            <fbt desc="In a list's filters while the list has nothing to narrow">
-              Nothing to filter yet
-            </fbt>
-          </span>
+        {dates}
+        {groups.map((group) =>
+          group.load ? (
+            <Fragment key={group.title}>
+              {group.load({
+                waiting: <FilterGroup group={{ ...group, options: [] }} loading />,
+                draw: (options) => (
+                  <FilterGroup
+                    group={{ ...group, options: withPicked(options, group) }}
+                    onPick={(option) => onPick(group.title, option)}
+                  />
+                ),
+              })}
+            </Fragment>
+          ) : (
+            <FilterGroup key={group.title} group={group} />
+          ),
         )}
+        {groups.length === 0 && !dates && <NothingYet />}
       </div>
     </PopoverPanel>
   );
@@ -476,8 +469,42 @@ export function FilterPanel({
 const FIND_AFTER = 10;
 const SHOWN_UNFOUND = 8;
 
-function FilterGroup({ group, children }: { group: ListFilterGroup; children?: ReactNode }) {
+/** What a group's `options` lists, with whatever's picked in `group` that they don't have. */
+function withPicked(
+  options: ReadonlyArray<ListFilterOption>,
+  group: ListFilterGroup,
+): Array<ListFilterOption> {
+  const listed = new Set(options.map(({ value }) => value));
+  return [...options, ...pickedOptions(group, new Map()).filter(({ value }) => !listed.has(value))];
+}
+
+function NothingYet() {
+  return (
+    <span className={classes.rest}>
+      <fbt desc="In a list's filters while the list has nothing to narrow">
+        Nothing to filter yet
+      </fbt>
+    </span>
+  );
+}
+
+/** How wide a group's placeholders are, about a name each. */
+const LOADING_WIDTHS = [104, 132, 88, 120];
+
+function FilterGroup({
+  group,
+  loading = false,
+  onPick,
+}: {
+  group: ListFilterGroup;
+  /** Draws placeholders for the choices. */
+  loading?: boolean | undefined;
+  onPick?: ((option: ListFilterOption) => void) | undefined;
+}) {
   const [words, setWords] = useState("");
+  // Chosen before any choice is picked, there's nothing yet for the page to keep it with.
+  const [ready, setReady] = useState(false);
+  const leave = group.initial === undefined && group.value.length > 0 ? isLeft(group) : ready;
   const [all, setAll] = useState(false);
   const needle = words.trim().toLowerCase();
   const long = group.options.length > FIND_AFTER;
@@ -486,13 +513,28 @@ function FilterGroup({ group, children }: { group: ListFilterGroup; children?: R
     long && !needle && !all
       ? matching.filter((option, index) => index < SHOWN_UNFOUND || isPicked(group, option.value))
       : matching;
-  const find = fbs(
-    ["Find in ", fbs.param("group", group.title)],
-    "Box over a long group of a list's filters, like Projects, that finds one by name",
-  );
+  const find =
+    group.find ??
+    fbs(
+      "Find one",
+      "Box over a long group of a list's filters that finds one of its choices by name, when the group has no words of its own for it",
+    );
   return (
     <div role="group" aria-label={group.title} className={classes.group}>
-      <span className={classes.groupTitle}>{group.title}</span>
+      <div className={classes.groupHead}>
+        <span className={classes.groupTitle}>{group.title}</span>
+        {group.initial === undefined && group.leave !== undefined && (
+          <KeepOrLeave
+            title={group.title}
+            leave={leave}
+            disabled={loading}
+            onChange={(next) => {
+              setReady(next);
+              group.onChange([...group.value], next);
+            }}
+          />
+        )}
+      </div>
       {long && (
         <TextInput
           size="xs"
@@ -504,6 +546,10 @@ function FilterGroup({ group, children }: { group: ListFilterGroup; children?: R
         />
       )}
       <div className={classes.options}>
+        {loading &&
+          LOADING_WIDTHS.map((width) => (
+            <PlaceholderShape key={width} width={width} height={30} radius="sm" />
+          ))}
         {shown.map((option) => {
           const picked = isPicked(group, option.value);
           return (
@@ -512,11 +558,15 @@ function FilterGroup({ group, children }: { group: ListFilterGroup; children?: R
               className={classes.option}
               aria-pressed={picked}
               data-picked={picked || undefined}
+              data-left={(picked && leave) || undefined}
               style={option.color && toolColorVars(option.color)}
-              onClick={() => toggle(group, option.value)}
+              onClick={() => {
+                onPick?.(option);
+                toggle(group, option.value, leave);
+              }}
             >
-              {option.mark}
-              <span className={classes.optionLabel}>{option.label}</span>
+              {picked && leave ? <MinusCircleIcon size={14} /> : option.mark}
+              <OptionLabel label={option.label} />
               {option.count !== undefined && (
                 <span className={classes.optionCount}>{option.count}</span>
               )}
@@ -531,14 +581,61 @@ function FilterGroup({ group, children }: { group: ListFilterGroup; children?: R
             )}
           </UnstyledButton>
         )}
-        {matching.length === 0 && (
+        {!loading && group.options.length === 0 && <NothingYet />}
+        {group.options.length > 0 && matching.length === 0 && (
           <span className={classes.rest}>
             <fbt desc="In a list's filters, when no choice matches the words typed">No matches</fbt>
           </span>
         )}
       </div>
-      {children}
     </div>
+  );
+}
+
+/** Whether a group shows only what's picked in it or everything else. */
+function KeepOrLeave({
+  title,
+  leave,
+  disabled,
+  onChange,
+}: {
+  title: string;
+  leave: boolean;
+  disabled: boolean;
+  onChange: (leave: boolean) => void;
+}) {
+  return (
+    <SegmentedControl
+      size="xs"
+      disabled={disabled}
+      aria-label={fbs(
+        [fbs.param("group", title), ": keep or leave out"],
+        "Names the switch beside a heading in a list's filters, like People, between showing only what's picked and everything but it",
+      )}
+      data={[
+        {
+          value: "keep",
+          label: fbs("Only these", "In a list's filters: show only the choices picked"),
+        },
+        {
+          value: "leave",
+          label: fbs("All but these", "In a list's filters: hide the choices picked"),
+        },
+      ]}
+      value={leave ? "leave" : "keep"}
+      onChange={(next) => onChange(next === "leave")}
+    />
+  );
+}
+
+/** A choice's name on one line. A path too long for it loses its folders first, never its last part. */
+function OptionLabel({ label }: { label: string }) {
+  const end = label.lastIndexOf("/") + 1;
+  return (
+    <span className={classes.optionLabel} title={label}>
+      {end > 0 && <span className={classes.folders}>{label.slice(0, end)}</span>}
+      <span className={classes.name}>{label.slice(end)}</span>
+    </span>
   );
 }
 
@@ -560,16 +657,38 @@ function isPicked(group: ListFilterGroup, value: string): boolean {
   return group.initial === undefined ? group.value.includes(value) : group.value === value;
 }
 
+/** Whether a group's picks are what the list leaves out. */
+function isLeft(group: ListFilterGroup): boolean {
+  return group.initial === undefined && group.leave === true;
+}
+
+/** A choice left out, as its chip: "Not Ada". */
+export function leftOut(option: ListFilterOption): ListFilterOption {
+  return {
+    value: option.value,
+    label: option.label,
+    mark: <MinusCircleIcon size={14} />,
+    chip: fbs(
+      ["Not ", fbs.param("choice", option.chip ?? option.label)],
+      "A filter applied to a list that leaves something out, like Not Ada",
+    ),
+  };
+}
+
 /** Picks a choice, or takes it off where a group can do without it. */
-function toggle(group: ListFilterGroup, value: string): void {
+function toggle(group: ListFilterGroup, value: string, leave: boolean): void {
   if (group.initial === undefined) {
-    // In the order listed, whatever order they're picked in.
+    const next = group.value.includes(value)
+      ? group.value.filter((each) => each !== value)
+      : [...group.value, value];
+    // In the order listed, whatever order they're picked in, then any the group doesn't list.
+    const listed = group.options.map((option) => option.value);
     group.onChange(
-      group.options
-        .map((option) => option.value)
-        .filter((each) =>
-          each === value ? !group.value.includes(each) : group.value.includes(each),
-        ),
+      [
+        ...listed.filter((each) => next.includes(each)),
+        ...next.filter((each) => !listed.includes(each)),
+      ],
+      leave,
     );
   } else if (group.initial === null) {
     group.onChange(group.value === value ? null : value);

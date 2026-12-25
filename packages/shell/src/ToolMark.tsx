@@ -1,4 +1,5 @@
 import { BRAND_COLOR } from "@graffiti/shared/theme/color.ts";
+import type { ToolColor } from "@graffiti/shared/theme/color.ts";
 import { Mark } from "@graffiti/ui/Mark";
 import type { MarkSize } from "@graffiti/ui/Mark";
 
@@ -13,7 +14,7 @@ export function ToolMark({
   size,
   unread,
 }: {
-  tool: Pick<BaseTool, "icon" | "color">;
+  tool: Pick<BaseTool, "icon"> & { color?: ToolColor | "gray" | undefined };
   size?: MarkSize | undefined;
   /** The bell's red dot on its corner. */
   unread?: boolean | undefined;

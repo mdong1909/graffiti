@@ -108,7 +108,7 @@ button.tile[data-layout]:focus-visible,
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 6px;
+  gap: 4px 6px;
   min-width: 0;
   font-size: var(--mantine-font-size-sm);
   font-weight: 500;
@@ -125,6 +125,11 @@ button.tile[data-layout]:focus-visible,
 .meta {
   font-size: var(--mantine-font-size-xs);
   color: var(--mantine-color-dimmed);
+}
+
+/* It may start with a face or a badge, which would touch the name a line of text sits under. */
+.name + .meta {
+  margin-top: 3px;
 }
 
 /* A tile that opens a dialog is a button, drawn like the links; Card brings its edge and fill. */

@@ -57,7 +57,7 @@
   font-weight: 500;
   padding: 0.12em 0.25em;
   border-radius: 0.4em;
-  color: var(--agent-text);
+  color: var(--mantine-color-text);
   background: var(--agent-tint);
   white-space: nowrap;
   box-decoration-break: clone;

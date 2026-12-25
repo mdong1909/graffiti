@@ -19,7 +19,7 @@ export const SKETCH_STATUS_LOOKS: Record<
   draft: { label: "Draft", icon: NotePencilIcon, tone: "neutral" },
   proposed: { label: "Proposed", icon: PaperPlaneTiltIcon, tone: "info" },
   approved: { label: "Approved", icon: SealCheckIcon, tone: "positive" },
-  building: { label: "Building", icon: HammerIcon, tone: "accent" },
+  building: { label: "Building", icon: HammerIcon, tone: "info" },
   deferred: { label: "Deferred", icon: PauseCircleIcon, tone: "warning" },
   declined: { label: "Declined", icon: ProhibitIcon, tone: "danger" },
 };

@@ -178,6 +178,19 @@ export function tokensByKind(): ReadonlyArray<LineSeries> {
   ];
 }
 
+/** How hard a laptop worked every five minutes, which slept for a while in the middle. */
+export function laptopUse(): ReadonlyArray<LineSeries> {
+  const points = Math.round((SIX_HOURS.to - SIX_HOURS.from) / (5 * MINUTE));
+  const wave = (base: number, swing: number, pace: number) =>
+    Array.from({ length: points }, (_, index) =>
+      index > 30 && index < 44 ? null : base + swing * Math.sin(index / pace) ** 2,
+    );
+  return [
+    { id: "cpu", label: "CPU", color: { color: "blue" }, values: wave(8, 62, 5) },
+    { id: "memory", label: "Memory", color: { color: "grape" }, values: wave(34, 18, 11) },
+  ];
+}
+
 export const TOKEN_NOTES: ReadonlyArray<TimeNote> = [
   { id: "compacted", at: SIX_HOURS.from + 74 * MINUTE, label: "Context compacted on 6 threads" },
   { id: "workers", at: SIX_HOURS.from + 262 * MINUTE, label: "Coordinator started 9 workers" },

@@ -27,20 +27,21 @@ import type { ChartTip } from "../core/Chart.tsx";
 import { ChartRows } from "../core/ChartRows.tsx";
 import type { ChartRowsHandle, ChartRowsLayout } from "../core/ChartRows.tsx";
 import { formatElapsed } from "../core/format.ts";
+import { useChartSelection, useOutsidePick } from "../core/internal/chartState.ts";
+import type { ChartTreeRow } from "../core/internal/rows.ts";
+import { timelineBar, timelineBarColors, timelineBarHeat } from "../core/internal/timelineBar.ts";
+import type { TimelineBarColors } from "../core/internal/timelineBar.ts";
+import { padInterval } from "../core/internal/transform.ts";
+import { useChartTree } from "../core/internal/tree.ts";
+import type { ChartTree } from "../core/internal/tree.ts";
 import { useChartLink, useLinked } from "../core/link.tsx";
 import type { LinkedThing } from "../core/link.tsx";
-import { inkOn, logHeat, paintCss } from "../core/paint.ts";
-import type { ChartPaint } from "../core/paint.ts";
-import type { ChartTreeRow } from "../core/rows.ts";
+import { logHeat, paintCss } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
 import { useScopedTime } from "../core/time.tsx";
 import type { TimeRange } from "../core/time.tsx";
 import { TimeAxis } from "../core/TimeAxis.tsx";
 import { TimeScope } from "../core/TimeScope.tsx";
-import { padInterval } from "../core/transform.ts";
-import { useChartTree } from "../core/tree.ts";
-import type { ChartTree } from "../core/tree.ts";
-import { durationLabel } from "./durationLabel.ts";
 import { criticalPath, selfTimes, traceChildren } from "./trace.ts";
 import type { SpanColorBy, TraceService, TraceSpan } from "./trace.ts";
 
@@ -88,11 +89,6 @@ export interface TraceWaterfallProps {
   chartActions?: (() => ReadonlyArray<Action>) | undefined;
   /** The tallest the whole waterfall grows, its axis and legend included, before its rows scroll. */
   maxHeight?: number | undefined;
-  /**
-   * Draws the spans alone, every one in full: no summary, total, or critical path, for a picture whose
-   * words say them.
-   */
-  spansOnly?: boolean | undefined;
 }
 
 /**
@@ -116,8 +112,10 @@ export function TraceWaterfall(props: TraceWaterfallProps): ReactElement {
     id: spanId,
     initialCollapsed: () => new Set(props.initialCollapsed ?? []),
   });
-  const [ownSelected, setOwnSelected] = useState<string | null>(props.initialSelected ?? null);
-  const selected = props.selected === undefined ? ownSelected : props.selected;
+  const [selected, setOwnSelected, pageSelected] = useChartSelection(
+    props.selected,
+    props.initialSelected,
+  );
   const [mode, setMode] = useState<"critical" | "all">("critical");
   const [colorBy, setColorBy] = useState<SpanColorBy>("service");
   const root = children.get(null)?.[0];
@@ -134,19 +132,15 @@ export function TraceWaterfall(props: TraceWaterfallProps): ReactElement {
   };
 
   // A span picked from outside, in a linked chart or by the page's `selected`, opens its parents
-  // and scrolls its row into view. A pick here sets `ownSelected` too, so it doesn't move.
-  const outside =
-    (link.selected?.span !== selected ? link.selected?.span : undefined) ??
-    (selected !== ownSelected ? selected : null);
-  const [seenOutside, setSeenOutside] = useState<string | null>(null);
+  // and scrolls its row into view.
+  const linkedSpan = link.selected?.span !== selected ? link.selected?.span : undefined;
   const [reveal, setReveal] = useState<{ id: string } | null>(null);
-  if (outside !== seenOutside) {
-    setSeenOutside(outside);
-    if (outside !== null && byId.has(outside)) {
-      tree.reveal(outside);
-      setReveal({ id: outside });
+  useOutsidePick(linkedSpan ?? pageSelected, (id) => {
+    if (byId.has(id)) {
+      tree.reveal(id);
+      setReveal({ id });
     }
-  }
+  });
   const rowsHandle = useRef<ChartRowsHandle | null>(null);
   // Once per pick, so folding and expanding afterward don't scroll back to it.
   const revealed = useRef<{ id: string } | null>(null);
@@ -185,28 +179,24 @@ export function TraceWaterfall(props: TraceWaterfallProps): ReactElement {
         card={named.card}
         actions={menu}
         end={
-          props.spansOnly ? null : (
-            <>
-              <Text fz="xs" c="dimmed" style={{ fontVariantNumeric: "tabular-nums" }}>
-                {formatElapsed(end)}
-              </Text>
-              <SegmentedControl
-                size="xs"
-                aria-label="Spans shown"
-                value={mode}
-                onChange={(value) => setMode(value === "all" ? "all" : "critical")}
-                data={[
-                  { value: "critical", label: "Critical path" },
-                  { value: "all", label: "All spans" },
-                ]}
-              />
-            </>
-          )
+          <>
+            <Text fz="xs" c="dimmed" style={{ fontVariantNumeric: "tabular-nums" }}>
+              {formatElapsed(end)}
+            </Text>
+            <SegmentedControl
+              size="xs"
+              aria-label="Spans shown"
+              value={mode}
+              onChange={(value) => setMode(value === "all" ? "all" : "critical")}
+              data={[
+                { value: "critical", label: "Critical path" },
+                { value: "all", label: "All spans" },
+              ]}
+            />
+          </>
         }
       >
-        {props.spansOnly ? null : (
-          <TraceSummary spans={spans} services={services} critical={critical} colorBy={colorBy} />
-        )}
+        <TraceSummary spans={spans} services={services} critical={critical} colorBy={colorBy} />
         <Group gap="var(--graffiti-section-gap)" wrap="nowrap" align="flex-start">
           <Box style={{ flex: 1, minWidth: 0 }}>
             <Waterfall
@@ -215,7 +205,7 @@ export function TraceWaterfall(props: TraceWaterfallProps): ReactElement {
               end={end}
               critical={critical}
               selves={selves}
-              showCritical={!props.spansOnly && mode === "critical"}
+              showCritical={mode === "critical"}
               colorBy={colorBy}
               selected={selected}
               onPick={pick}
@@ -237,32 +227,19 @@ export function TraceWaterfall(props: TraceWaterfallProps): ReactElement {
   );
 }
 
-/** A span's bar: its fill, the edge it gets on the critical path, and its label's ink. */
-interface SpanColors {
-  readonly fill: ChartPaint;
-  readonly edge: ChartPaint;
-  readonly ink: ChartPaint;
-}
-
-/** A row's fill, edge, and ink, by what color means right now. Errors are always red. */
+/** A span's colors, by what color means right now. Errors are always red. */
 function spanColors(
   span: TraceSpan,
   colorBy: SpanColorBy,
   service: TraceService | undefined,
   longest: number,
   self: number,
-): SpanColors {
+): TimelineBarColors {
   if (span.error || colorBy === "service") {
-    const color = span.error ? "red" : (service?.color ?? "gray");
-    const fill: ChartPaint = { color, part: "fill" };
-    return { fill, edge: { color, part: "edge" }, ink: inkOn(fill) };
+    return timelineBarColors(span.error ? "red" : (service?.color ?? "gray"));
   }
   const share = logHeat(colorBy === "duration" ? span.end - span.start : self, longest);
-  return {
-    fill: { heat: share },
-    edge: { color: "plum", part: "edge" },
-    ink: inkOn({ heat: share }),
-  };
+  return timelineBarHeat(share, { color: "blue", part: "edge" });
 }
 
 function Waterfall({
@@ -328,53 +305,25 @@ function Waterfall({
       const marks: Array<ChartMark<TraceSpan>> = [];
       slice.forEach((row, offset) => {
         const span = row.node;
-        const top = (first + offset) * frame.rowHeight + (frame.rowHeight - BAR) / 2;
         const onPath = critical.has(span.id);
-        const opacity = showCritical && !onPath ? 0.35 : 1;
-        const colors = spanColors(
-          span,
-          colorBy,
-          services[span.service],
-          longest,
-          selves.get(span.id) ?? 0,
-        );
-        marks.push({
-          kind: "rect",
-          id: span.id,
-          datum: span,
-          x: span.start,
-          w: span.end - span.start,
-          y: top,
-          h: BAR,
-          radius: 3,
-          minWidth: 2,
-          fill: colors.fill,
-          stroke: showCritical && onPath ? colors.edge : undefined,
-          lineWidth: 1.25,
-          opacity,
-          fades: false,
-        });
-        if (showCritical && onPath) {
-          marks.push({
-            kind: "rect",
-            x: span.start,
-            w: span.end - span.start,
-            y: top + BAR - 3,
-            h: 3,
-            radius: 1.5,
-            minWidth: 2,
-            fill: { color: "grape" },
-          });
-        }
         marks.push(
-          durationLabel({
-            text: formatElapsed(span.end - span.start),
+          ...timelineBar({
+            id: span.id,
+            datum: span,
             from: span.start,
             to: span.end,
-            top,
+            top: (first + offset) * frame.rowHeight + (frame.rowHeight - BAR) / 2,
             height: BAR,
-            ink: colors.ink,
-            opacity,
+            text: formatElapsed(span.end - span.start),
+            colors: spanColors(
+              span,
+              colorBy,
+              services[span.service],
+              longest,
+              selves.get(span.id) ?? 0,
+            ),
+            onPath: showCritical && onPath,
+            opacity: showCritical && !onPath ? 0.35 : 1,
           }),
         );
       });
@@ -574,7 +523,7 @@ function SpanDetail({
         {critical || span.error ? (
           <Group gap={6}>
             {critical ? (
-              <Badge size="xs" tone="accent" icon={<PathIcon size={10} weight="bold" />}>
+              <Badge size="xs" tone="info" icon={<PathIcon size={10} weight="bold" />}>
                 Critical path
               </Badge>
             ) : null}
@@ -658,7 +607,7 @@ function TraceSummary({
         </Text>
       </Group>
       <Group gap={6} wrap="nowrap">
-        <PathIcon size={14} color={paintCss({ color: "grape" })} />
+        <PathIcon size={14} color={paintCss({ color: "grape", part: "line" })} />
         <Text fz="xs" c="dimmed">
           {numbers.compact(critical.size)} on the critical path
         </Text>

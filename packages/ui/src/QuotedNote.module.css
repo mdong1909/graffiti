@@ -1,0 +1,58 @@
+/* As wide as its words, up to a comfortable line. The mark hangs beside them, so every line and
+   paragraph starts on one edge. */
+:where(.note) {
+  --quoted-note-line: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: fit-content;
+  max-width: min(100%, 72ch);
+  margin: 0;
+  color: var(--mantine-color-text);
+  font-size: var(--mantine-font-size-sm);
+  line-height: var(--quoted-note-line);
+  text-align: start;
+  /* A page that balances its own lines would narrow the note, too. */
+  text-wrap-style: pretty;
+}
+
+:where(.note[data-size="xs"]) {
+  --quoted-note-line: 18px;
+  gap: 6px;
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* Centered on the first line, however many there are. */
+:where(.mark) {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: var(--quoted-note-line);
+  color: var(--mantine-color-dimmed);
+}
+
+:where(.said) {
+  min-width: 0;
+}
+
+:where(.words) {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+:where(.who) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin-top: 4px;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+/* The marks are in the text, so they're copied with it. */
+:where(.inline) {
+  quotes: none;
+  overflow-wrap: anywhere;
+}

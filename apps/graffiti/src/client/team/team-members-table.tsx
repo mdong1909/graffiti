@@ -400,7 +400,7 @@ const Role = ({ person: { role, isAdmin } }: { person: Person }) =>
   role ? (
     <Group gap={6} wrap="nowrap">
       <Badge>{TEAM_MEMBER_ROLE_MAP[role]}</Badge>
-      {isAdmin && <Badge tone="accent">Admin</Badge>}
+      {isAdmin && <Badge tone="info">Admin</Badge>}
     </Group>
   ) : (
     <NoValue>Past member</NoValue>

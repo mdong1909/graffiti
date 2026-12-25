@@ -5,7 +5,7 @@ import { formatCount } from "../core/format.ts";
 import type { ChartPaint } from "../core/paint.ts";
 import type { ChartBox } from "../core/scene.ts";
 import { graphEdgeId } from "../graph/graph.ts";
-import { valueExtent } from "../scale.ts";
+import { valueExtent } from "../internal/scale.ts";
 
 /** How a service is doing: healthy, degraded, failing, or not reporting. */
 export type ServiceHealth = "ok" | "slow" | "failing" | "idle";

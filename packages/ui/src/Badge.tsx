@@ -1,11 +1,12 @@
 import type { BadgeTone } from "@graffiti/shared/badgeTone.ts";
-import { POSITIVE_COLOR } from "@graffiti/shared/theme/color.ts";
+import { ASKS_COLOR, POSITIVE_COLOR, tintText } from "@graffiti/shared/theme/color.ts";
 import { Badge as MantineBadge, Text } from "@mantine/core";
 import type { MantineColor } from "@mantine/core";
 import { InfoIcon } from "@phosphor-icons/react";
 import { useId } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
+import { useInsideLink } from "./InsideLink.tsx";
 import { usePlaceholder } from "./loading/Placeholder.tsx";
 import { TipPopover } from "./TipPopover.tsx";
 
@@ -13,10 +14,10 @@ export type { BadgeTone } from "@graffiti/shared/badgeTone.ts";
 
 const TONE_COLOR: Record<BadgeTone, MantineColor> = {
   neutral: "gray",
-  accent: "plum",
+  asks: ASKS_COLOR,
   info: "blue",
   positive: POSITIVE_COLOR,
-  warning: "yellow",
+  warning: "orange",
   danger: "red",
 };
 
@@ -84,6 +85,10 @@ export function Badge({
 }) {
   const tipId = useId();
   const placeholder = usePlaceholder();
+  // HTML allows no button inside a link or another button, so there it's drawn as something else.
+  const trigger = useInsideLink()
+    ? ({ component: "span", role: "button", tabIndex: 0 } as const)
+    : ({ component: "button", type: "button" } as const);
   if (placeholder && children === undefined) {
     return (
       <MantineBadge
@@ -102,7 +107,13 @@ export function Badge({
     color: TONE_COLOR[tone],
     variant: variant === "soft" ? "light" : "outline",
     size,
-    leftSection: icon,
+    // On a light page its words are ordinary text, so the icon alone carries the color.
+    leftSection:
+      icon && tone === "asks" ? (
+        <span style={{ display: "contents", color: tintText(ASKS_COLOR) }}>{icon}</span>
+      ) : (
+        icon
+      ),
     rightSection: interactive ? (
       <InfoIcon size={size === "xs" ? 11 : 13} weight="bold" aria-hidden />
     ) : undefined,
@@ -127,7 +138,7 @@ export function Badge({
           </>
         }
       >
-        <MantineBadge {...props} component="button" type="button" aria-label={details.label}>
+        <MantineBadge {...props} {...trigger} aria-label={details.label}>
           {children}
         </MantineBadge>
       </TipPopover>
@@ -137,7 +148,7 @@ export function Badge({
     return (
       <>
         <TipPopover content={tip}>
-          <MantineBadge {...props} component="button" type="button" aria-describedby={tipId}>
+          <MantineBadge {...props} {...trigger} aria-describedby={tipId}>
             {children}
           </MantineBadge>
         </TipPopover>

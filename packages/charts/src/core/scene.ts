@@ -1,10 +1,10 @@
 import type { Icon } from "@phosphor-icons/react";
 
-import type { ChartPoint } from "../curve.ts";
-import type { ChartPictures } from "./draw.ts";
+import type { ChartPoint } from "../internal/curve.ts";
+import type { ChartPictures } from "./internal/draw.ts";
+import type { ChartTheme } from "./internal/theme.ts";
+import type { ChartTransform } from "./internal/transform.ts";
 import type { ChartPaint } from "./paint.ts";
-import type { ChartTheme } from "./theme.ts";
-import type { ChartTransform } from "./transform.ts";
 
 /** A box in data space. */
 export interface ChartBox {
@@ -95,6 +95,11 @@ export interface ChartPath<D> extends MarkBase<D> {
    * stretch, like an edge between two cards (`bendCurve` in `@graffiti/charts/graph/graph.ts`).
    */
   readonly points: ReadonlyArray<ChartPoint>;
+  /**
+   * The parts of `points` it runs through, each from its first point's index to its last's, for a
+   * line with gaps; all of them by default. With `close`, the second line has a point for each.
+   */
+  readonly stretches?: ReadonlyArray<PathStretch> | undefined;
   readonly curve?: "linear" | "monotone" | "step" | "bezier" | undefined;
   /** How far from its line, in pixels, the pointer still finds it; half its width by default. */
   readonly reach?: number | undefined;
@@ -112,6 +117,23 @@ export interface ChartPath<D> extends MarkBase<D> {
    * it when it loops back to where it started. Pointing at the text points at the path.
    */
   readonly label?: ChartPathLabel | undefined;
+}
+
+/** The indexes of the first and the last of a path's points that it runs through without a gap. */
+export type PathStretch = readonly [first: number, last: number];
+
+/** A path's line and its way back in pixels, for each stretch it runs through without a gap. */
+export function pathStretches(
+  mark: ChartPath<unknown>,
+  line: ReadonlyArray<ChartPoint>,
+  back: ReadonlyArray<ChartPoint>,
+): ReadonlyArray<{ line: ReadonlyArray<ChartPoint>; back: ReadonlyArray<ChartPoint> }> {
+  return mark.stretches === undefined
+    ? [{ line, back }]
+    : mark.stretches.map(([first, last]) => ({
+        line: line.slice(first, last + 1),
+        back: back.slice(first, last + 1),
+      }));
 }
 
 /** A line across the whole plot at one value: a marker in time, a threshold, a gridline. */

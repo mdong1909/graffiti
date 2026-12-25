@@ -1,0 +1,5 @@
+/* What failed is the point of the row, so in a narrow place (the bell, a side column) it wraps where
+   another row's title would be cut short. */
+.whole {
+  white-space: normal;
+}

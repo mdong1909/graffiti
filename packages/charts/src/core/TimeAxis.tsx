@@ -4,24 +4,14 @@ import { ActionIcon, Tooltip } from "@mantine/core";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import type { CSSProperties, PointerEvent, ReactElement } from "react";
 
-import { axisTicks } from "./axes.ts";
-import { useElementWidth } from "./canvas.ts";
 import { formatElapsed } from "./format.ts";
+import { AXIS_LABEL, AxisTickLabels } from "./internal/AxisTickLabels.tsx";
+import { useElementWidth } from "./internal/canvas.ts";
 import { useTimeCursor, useTimeSync } from "./time.tsx";
 import type { TimeSyncValue } from "./time.tsx";
 
-const LABEL: CSSProperties = {
-  position: "absolute",
-  top: 4,
-  whiteSpace: "nowrap",
-  fontSize: "var(--graffiti-chart-font-size)",
-  color: "var(--graffiti-chart-axis)",
-  fontVariantNumeric: "tabular-nums",
-  userSelect: "none",
-};
-
 const CURSOR: CSSProperties = {
-  ...LABEL,
+  ...AXIS_LABEL,
   top: 2,
   padding: "1px 6px",
   background: "var(--graffiti-chart-cursor-label)",
@@ -39,15 +29,12 @@ const CURSOR: CSSProperties = {
  */
 export function TimeAxis({ height = 22 }: { height?: number | undefined }): ReactElement | null {
   const sync = useTimeSync();
-  const clock = useTimeClock();
   const [box, width] = useElementWidth<HTMLDivElement>();
   if (!sync) {
     return null;
   }
   const span = sync.view.to - sync.view.from || 1;
-  const x = (at: number) => ((at - sync.view.from) / span) * width;
   const spec = { type: "time", clock: sync.clock, origin: sync.full.from } as const;
-  const ticks = width > 0 ? axisTicks(spec, [sync.view.from, sync.view.to], width, 90, clock) : [];
   const zoomed = span < (sync.full.to - sync.full.from) * 0.999;
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -62,23 +49,13 @@ export function TimeAxis({ height = 22 }: { height?: number | undefined }): Reac
       onPointerLeave={() => sync.cursor.set(null)}
       style={{ position: "relative", height }}
     >
-      {ticks.map((tick) => {
-        const left = x(tick.at);
-        return (
-          <span
-            key={tick.at}
-            aria-hidden
-            style={{
-              ...LABEL,
-              left,
-              transform:
-                left < 20 ? "none" : left > width - 30 ? "translateX(-100%)" : "translateX(-50%)",
-            }}
-          >
-            {tick.label}
-          </span>
-        );
-      })}
+      <AxisTickLabels
+        spec={spec}
+        domain={[sync.view.from, sync.view.to]}
+        width={width}
+        gap={90}
+        top={4}
+      />
       <TimeAxisCursor sync={sync} width={width} />
       {zoomed ? (
         <Tooltip label="Show the whole range">

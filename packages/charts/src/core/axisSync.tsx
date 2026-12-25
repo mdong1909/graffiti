@@ -1,8 +1,8 @@
 import { createContext, useContext, useMemo, useSyncExternalStore } from "react";
 import type { ReactElement, ReactNode } from "react";
 
-import type { ChartInterval } from "../scale.ts";
-import type { ChartStore } from "./store.ts";
+import type { ChartInterval } from "../internal/scale.ts";
+import type { ChartStore } from "./internal/store.ts";
 import { useTimeModel } from "./time.tsx";
 import type { TimeSyncValue } from "./time.tsx";
 

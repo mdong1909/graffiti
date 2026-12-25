@@ -42,6 +42,15 @@ export const POSITIVE_COLOR = "positive";
 export type PositiveColor = typeof POSITIVE_COLOR;
 
 /**
+ * The color of what needs the viewer, and of nothing else: something waits until they answer, decide,
+ * review, or do it. It's yellow's shades under a name of its own, on the page's own surface and never a
+ * tint. A warning is orange, and what waits on someone else is gray.
+ */
+export const ASKS_COLOR = "asks";
+
+export type AsksColor = typeof ASKS_COLOR;
+
+/**
  * @deprecated An agent's name and mark take the color of its look (`AgentLook`), and an unknown
  * model's are plain text and a gray robot, so nothing in Graffiti reads this. Kept for apps that
  * still do until they switch.
@@ -87,9 +96,12 @@ export function seriesColor(color: ToolColor | "gray"): string {
   return `${color}.${color === "orange" ? 7 : 6}`;
 }
 
-/** `seriesColor` as a CSS variable, for marks drawn outside a chart: a legend's or a row's swatch. */
+/**
+ * What a chart fills a bar, an area, or a dot in this color with, as CSS, for marks drawn outside one:
+ * a legend's or a row's swatch.
+ */
 export function seriesSwatch(color: ToolColor | "gray"): string {
-  return `var(--mantine-color-${seriesColor(color).replace(".", "-")})`;
+  return `var(--graffiti-chart-${color}-solid)`;
 }
 
 /** A style setting `--tool-color` (for icons and text) and `--tool-tint` (for backgrounds). */
@@ -99,7 +111,7 @@ export type ToolColorStyle = CSSProperties & { "--tool-color": string; "--tool-t
  * CSS variables for a color, drawn the way tools' own colors are: a readable shade for text and
  * icons in each scheme, and a faint tint behind them. Falls back to the brand's.
  */
-export function toolColorVars(color: ToolColor | BrandColor | undefined): ToolColorStyle {
+export function toolColorVars(color: ToolColor | BrandColor | "gray" | undefined): ToolColorStyle {
   const name = color ?? BRAND_COLOR;
   return { "--tool-color": tintText(name), "--tool-tint": tint(name) };
 }
@@ -117,8 +129,12 @@ export function tintText(name: string): string {
 
 /** `tintText` for one scheme, for CSS that's already per scheme. */
 export function tintTextIn(name: string, scheme: "light" | "dark"): string {
-  return scheme === "dark"
-    ? `var(--mantine-color-${name}-4)`
+  if (scheme === "dark") {
+    return `var(--mantine-color-${name}-4)`;
+  }
+  // The clearest amber that keeps 3:1 on every base: black mixed into yellow turns it ochre.
+  return name === ASKS_COLOR
+    ? "#b47500"
     : `color-mix(in srgb, var(--mantine-color-${name}-7) 75%, black)`;
 }
 
@@ -138,6 +154,10 @@ export function readableTextIn(name: string, scheme: "light" | "dark"): string {
   if (scheme === "dark") {
     return `var(--mantine-color-${name}-4)`;
   }
+  // No yellow reads as words on a light page, so beside its mark they're ordinary text.
+  if (name === ASKS_COLOR) {
+    return "var(--mantine-color-black)";
+  }
   return name === "yellow"
     ? "var(--mantine-color-orange-8)"
     : `color-mix(in srgb, var(--mantine-color-${name}-9) 80%, black)`;
@@ -151,7 +171,7 @@ export function tint(name: string, percent = 16): string {
 /**
  * The class that gives an element, and everything inside, an accent of its own: every control
  * without a `color` takes it. Pair it with `accentStyle(color)`. A page sets its accent with
- * `PageAccent` (`@graffiti/ui/PageAccent`) rather than this.
+ * `PageAccent` (`@graffiti/ui/PageAccent.tsx`) rather than this.
  */
 export const ACCENT_CLASS = "graffiti-accent";
 
@@ -205,7 +225,7 @@ export const ACCENT_SEEDS: Record<Exclude<IdentityAccent, ToolColor>, Oklch> = {
  * shades (`toolColorVars`, `tint`, `Mark`) stay `ToolColor`, since the identity accents the
  * palette lacks (coral, amber, citron, aqua, sky, purple, magenta) have no shades there.
  */
-export type AccentColor = ToolColor | IdentityAccent;
+export type AccentColor = ToolColor | IdentityAccent | "gray";
 
 /** An accent wash's chroma cap, for one wash in one scheme. */
 type AccentWashChroma = {

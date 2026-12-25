@@ -18,14 +18,14 @@ import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { ChartLegend } from "../ChartLegend.tsx";
 import type { ChartLegendItem } from "../ChartLegend.tsx";
 import { copyAction, zoomToAction } from "../core/actions.ts";
-import { useElementWidth } from "../core/canvas.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame, ChartTip } from "../core/Chart.tsx";
 import { formatElapsed } from "../core/format.ts";
+import { useElementWidth } from "../core/internal/canvas.ts";
+import type { ChartView } from "../core/internal/transform.ts";
 import type { LinkedThing } from "../core/link.tsx";
 import { paintCss } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
-import type { ChartView } from "../core/transform.ts";
 import { layOutSequence, stepMessage } from "./sequence.ts";
 import type {
   SequencePlacedMessage,

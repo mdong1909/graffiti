@@ -69,13 +69,18 @@ export function formatBytes(bytes: number): string {
 /**
  * A share of a whole (0 to 1) as a percentage in the reader's region, with the digits its size
  * needs: 61%, 4.2%, 0.4%, 0.004%, 99.2%, 99.95%. A part never reads as 0% or 100%: near either
- * end it keeps digits until its first that isn't 0 or 9.
+ * end it keeps digits until its first that isn't 0 or 9. `fine` keeps one more (61.3%, 4.21%), for
+ * a tooltip that says exactly what a mark rounds.
  */
-export function formatPercent(share: number, region: Clock["region"]): string {
+export function formatPercent(
+  share: number,
+  region: Pick<Clock["region"], "numbers">,
+  { fine = false }: { readonly fine?: boolean } = {},
+): string {
   const percent = share * 100;
   const tail = Math.min(percent, 100 - percent);
-  const digits = tail <= 0 ? 0 : tail >= 10 ? 0 : tail >= 1 ? 1 : 1 - Math.floor(Math.log10(tail));
-  return `${numberFormats(region).number(percent, { max: digits })}%`;
+  const digits = tail >= 10 ? 0 : tail >= 1 ? 1 : 1 - Math.floor(Math.log10(tail));
+  return `${numberFormats(region).number(percent, { max: tail <= 0 ? 0 : digits + (fine ? 1 : 0) })}%`;
 }
 
 /**
@@ -93,4 +98,10 @@ export function formatChange(
   const sign = percent >= 0.05 ? "+" : percent <= -0.05 ? "−" : "";
   const digits = size < 100 ? 1 : 0;
   return `${sign}${numberFormats(region).number(size, { min: fixed ? digits : 0, max: digits })}%`;
+}
+
+/** How many times one amount is another, in the reader's region, to two digits: 1.4×, 3×, 12×, 270×, 1,200×. */
+export function formatTimes(ratio: number, region: Pick<Clock["region"], "numbers">): string {
+  const rounded = ratio < 99.5 ? ratio.toFixed(ratio < 9.95 ? 1 : 0) : ratio.toPrecision(2);
+  return `${numberFormats(region).number(Number(rounded))}×`;
 }

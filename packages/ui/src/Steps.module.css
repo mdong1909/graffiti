@@ -10,10 +10,11 @@
 
 :where(.head) {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  height: 34px;
-  padding: 0 var(--graffiti-row-padding-inline);
+  min-height: 34px;
+  padding: 8px var(--graffiti-row-padding-inline);
+  line-height: 18px;
   font-size: var(--mantine-font-size-xs);
   color: var(--mantine-color-dimmed);
   cursor: pointer;
@@ -39,8 +40,34 @@
   color: var(--mantine-color-text);
 }
 
+/* The caret stays on the first line when what the head says takes two. */
+:where(.head > .caret) {
+  align-items: center;
+  height: 1lh;
+}
+
 :where(details[open] > .head .caret) {
   rotate: 90deg;
+}
+
+/* How long it took and what came of it, on a second line where they don't fit on one. */
+:where(.facts) {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  min-width: 0;
+}
+
+:where(.fact) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+:where(.title[data-failed]) {
+  color: var(--mantine-color-red-text);
 }
 
 :where(.title) {
@@ -51,8 +78,9 @@
 }
 
 :where(.titleIcon) {
-  margin-inline-end: 5px;
-  vertical-align: -2px;
+  display: inline;
+  margin-inline-end: 6px;
+  vertical-align: -2.5px;
 }
 
 :where(.tallies) {
@@ -75,8 +103,8 @@
 }
 
 /*
- * The command keeps room for a few words: when the line is too narrow for it and the note and
- * status beside it (a phone, a narrow pane), they wrap under it, still at the end.
+ * The command keeps room for a few words: when the line is too narrow for it and the note, action
+ * and status beside it (a phone, a narrow pane), they wrap under it, still at the end.
  */
 :where(.line) {
   display: flex;
@@ -135,6 +163,12 @@
   user-select: none;
 }
 
+:where(.by) {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
 :where(.summary) {
   flex: 1 1 16ch;
   min-width: 0;
@@ -144,6 +178,37 @@
   font-family: var(--mantine-font-family-monospace);
   font-size: var(--mantine-font-size-xs);
   color: var(--mantine-color-dimmed);
+}
+
+/* After an agent's name there's less room, so on a phone a summary goes under it in every row alike,
+   rather than only in those whose name is long. */
+:where(.by + .summary) {
+  flex-basis: 26ch;
+}
+
+/* With only its state at the end, a row keeps that on its first line, as its neighbors do, however
+   little of the command there's room for. */
+:where(.line:not([data-beside])) :where(.summary) {
+  flex-basis: 4ch;
+}
+
+/* A row named by its group: its summary is words to read, not a command. Open, the words it holds
+   start in their place, so the first aren't said twice, and leave the caret its room. */
+:where(.step[data-words] > .line) :where(.summary) {
+  font-family: inherit;
+  font-size: var(--mantine-font-size-sm);
+  color: var(--mantine-color-text);
+}
+
+/* A preview gives way to the words it's the start of, and keeps its room. */
+:where(.step[data-preview][open] > .line) :where(.summary) {
+  visibility: hidden;
+}
+
+:where(.step[data-words][open] > .body) {
+  margin-block-start: -31px;
+  margin-inline-end: 34px;
+  padding-inline-end: 0;
 }
 
 :where(.end) {
@@ -163,7 +228,7 @@
   align-items: center;
   gap: 6px;
   font-weight: 600;
-  color: var(--mantine-color-yellow-text);
+  color: var(--mantine-color-asks-text);
   white-space: nowrap;
 }
 

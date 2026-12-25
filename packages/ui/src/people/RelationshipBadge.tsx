@@ -1,17 +1,15 @@
 import { Badge } from "../Badge.tsx";
 
-import classes from "./RelationshipBadge.module.css";
-
 /** How someone or a team relates to whoever is looking: "Your skip manager", "On your team". */
 export interface PeopleRelationship {
   kind: string;
   label: string;
 }
 
-/** The closest relationships (your own chain, reports and team) get the accent color. */
+/** The closest relationships (your own chain, reports and team) are blue. */
 const ACCENTED = new Set(["manager", "skip-manager", "direct-report", "org", "teammate", "team"]);
 
-/** "Your skip manager", "On your team", "Your department", … as a badge, never cut short. */
+/** "Your skip manager", "On your team", "Your department", … as a badge. */
 export function RelationshipBadge({
   relationship,
   size = "sm",
@@ -20,11 +18,7 @@ export function RelationshipBadge({
   size?: "xs" | "sm" | undefined;
 }) {
   return (
-    <Badge
-      tone={ACCENTED.has(relationship.kind) ? "accent" : "neutral"}
-      size={size}
-      className={classes.root}
-    >
+    <Badge tone={ACCENTED.has(relationship.kind) ? "info" : "neutral"} size={size}>
       {relationship.label}
     </Badge>
   );

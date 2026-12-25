@@ -30,7 +30,7 @@ export function RowSummary({
   id?: string | null | undefined;
   /** A `PersonName` or a `TeamName mark`, at size `xs`; two when the row has both. */
   who?: ReactNode;
-  /** Likes, comments, votes: each a small icon with its number. */
+  /** Likes, comments, votes: each an `IconCount`. */
   counts?: ReactNode;
   /** The one fact in words. */
   text?: ReactNode;

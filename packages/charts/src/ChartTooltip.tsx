@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef } from "react";
 import type { ReactElement, RefObject } from "react";
 import { createPortal } from "react-dom";
 
-import { placeTooltip } from "./tooltip.ts";
+import { placeTooltip } from "./internal/tooltip.ts";
 
 import classes from "./ChartTooltip.module.css";
 

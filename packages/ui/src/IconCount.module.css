@@ -1,0 +1,13 @@
+/* The number gives the baseline. An icon first in a centered row would give its own bottom edge,
+   which lifts the number off the line. */
+:where(.root) {
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.root) > svg {
+  align-self: center;
+}

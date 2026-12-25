@@ -105,9 +105,13 @@ export function PersonAvatar({
   const href =
     person.handle && (linked ?? !insideLink) ? app.personHref?.(person.handle) : undefined;
   const withPresence =
-    presence && person.id ? (
+    presence && person.handle ? (
       // A link can't hold the dot's tip, which is focusable; its hover card says the same.
-      <AvatarPresence id={person.id} avatar={pixels} tip={insideLink || href ? false : undefined}>
+      <AvatarPresence
+        id={person.handle}
+        avatar={pixels}
+        tip={insideLink || href ? false : undefined}
+      >
         {avatar}
       </AvatarPresence>
     ) : (
@@ -118,7 +122,7 @@ export function PersonAvatar({
     return shown;
   }
   return (
-    <PersonCardOn id={person.id} name={person.name} position="right-start">
+    <PersonCardOn id={person.id} name={person.name} handle={person.handle} position="right-start">
       <Anchor
         component={Link}
         href={href}
@@ -142,16 +146,19 @@ export function PersonAvatar({
 export function PersonCardOn({
   id,
   name,
+  handle,
   position,
   children,
 }: {
   id: string;
   /** Shown while the card loads. */
   name: string;
+  /** Their page's, which an app may read the card by. */
+  handle?: string | null | undefined;
   position?: "bottom-start" | "right-start" | undefined;
   children: ReactNode;
 }) {
-  const card = useIdentity().personCard?.({ id, name });
+  const card = useIdentity().personCard?.({ id, name, handle });
   return card ? (
     <ReferenceHoverCard card={card.card} request={card.request} position={position}>
       {children}

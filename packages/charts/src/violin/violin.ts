@@ -1,4 +1,4 @@
-import { markId, markIdParts } from "../core/markId.ts";
+import { markId, markIdParts } from "../core/internal/markId.ts";
 import type { DistributionGroup } from "../distribution/distribution.ts";
 import { kernelDensity } from "../distribution/stats.ts";
 

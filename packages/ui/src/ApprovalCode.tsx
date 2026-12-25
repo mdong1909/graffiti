@@ -1,11 +1,11 @@
 import { tint, tintText } from "@graffiti/shared/theme/color.ts";
 import { Stack, Text } from "@mantine/core";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 /** One line an approval card quotes: an added (`+`) or removed (`-`) line, or a command (`$`). */
 export interface ApprovalCodeLine {
   readonly sign?: "+" | "-" | "$" | undefined;
-  readonly text: string;
+  readonly text: ReactNode;
 }
 
 const SIGN_COLOR = {

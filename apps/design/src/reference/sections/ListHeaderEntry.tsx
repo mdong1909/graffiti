@@ -30,12 +30,15 @@ export function ListHeaderEntry() {
     <Entry
       name="ListHeader"
       from="@graffiti/ui/ListHeader"
-      purpose="The header of a list column (a SplitView’s listTop): its views on the left with their news counts, search and one filter button on the right, and a removable chip for everything applied. Whose, which kinds and sources, and the order go in the panel, which stays open while someone picks and is a sheet on phones."
+      purpose="The header of a list column (a SplitView’s listTop): its views on the left with their news counts, one filter button on the right, with search beside it on a phone, and a removable chip for everything applied. Whose, which kinds and sources, and the order go in the panel, which stays open while someone picks and is a sheet on phones."
       props={[
         ["views", "two to four, each with an icon, and a count only when it’s news"],
         ["filter", "its title, its choices, and onClear"],
         ["choices", "value as a list for any number, or a string with initial for exactly one"],
-        ["search", "opens the app’s search on this list’s things"],
+        [
+          "search",
+          "the app’s search page for this list’s things, linked on a phone, whose header has no search box",
+        ],
         ["actions", "icon buttons for the whole list"],
       ]}
       insteadOf="a ToolHomeToolbar in a list column, which wraps to several rows there"
@@ -88,7 +91,7 @@ function FeedbackDemo() {
         ]}
         view={view}
         onView={setView}
-        search={{ label: "Search feedback", onOpen: () => {} }}
+        search={{ label: "Search feedback", href: "/search?in=feedback" }}
         filter={{
           title: "Filter feedback",
           onClear: () => {
@@ -171,7 +174,7 @@ function InboxDemo() {
         ]}
         view={view}
         onView={setView}
-        search={{ label: "Search the Inbox", onOpen: () => {} }}
+        search={{ label: "Search the Inbox", href: "/search?in=inbox" }}
         filter={{
           title: "Filter the Inbox",
           onClear: () => setTools([]),
@@ -224,7 +227,7 @@ function ChatDemo() {
         ]}
         view={view}
         onView={setView}
-        search={{ label: "Search messages", onOpen: () => {} }}
+        search={{ label: "Search messages", href: "/search?in=chat" }}
       />
     </DemoColumn>
   );

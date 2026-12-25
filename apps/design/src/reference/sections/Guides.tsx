@@ -13,7 +13,7 @@ import { HelpFigure } from "../../app/tools/help/parts/HelpFigure.tsx";
 import { HelpKeyCard } from "../../app/tools/help/parts/HelpKeyCard.tsx";
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
 
-const SOME_CONNECTED: ReadonlySet<string> = new Set(["backstage", "people", "confluence"]);
+const SOME_CONNECTED: ReadonlySet<string> = new Set(["backstage", "jira", "confluence"]);
 
 export function Guides() {
   return (

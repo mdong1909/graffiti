@@ -5,7 +5,6 @@ import {
   ChartLineIcon,
   ChartLineUpIcon,
   CopyIcon,
-  RulerIcon,
 } from "@phosphor-icons/react";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactElement } from "react";
@@ -13,18 +12,19 @@ import type { ReactElement } from "react";
 import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { ChartLegend } from "../ChartLegend.tsx";
-import { zoomToAction } from "../core/actions.ts";
+import { scaleAction, zoomToAction } from "../core/actions.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame, ChartMarkZoom, ChartTip } from "../core/Chart.tsx";
-import { crosshairMark } from "../core/crosshair.ts";
 import { formatCount, formatElapsed, formatPercent } from "../core/format.ts";
+import { crosshairMark } from "../core/internal/crosshair.ts";
+import { drawCursorDots } from "../core/internal/cursorDots.ts";
+import { markId } from "../core/internal/markId.ts";
+import type { ChartTheme } from "../core/internal/theme.ts";
+import type { ChartTransform } from "../core/internal/transform.ts";
 import { useChartLink } from "../core/link.tsx";
-import { markId } from "../core/markId.ts";
 import { paintCss } from "../core/paint.ts";
 import type { ChartColor } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
-import type { ChartTheme } from "../core/theme.ts";
-import type { ChartTransform } from "../core/transform.ts";
 import {
   groupColor,
   groupLink,
@@ -37,7 +37,7 @@ import {
   distributionSpace,
   distributionValueDomain,
   fromDistributionSpace,
-} from "../distribution/distributionScale.ts";
+} from "../distribution/internal/distributionScale.ts";
 import {
   LATENCY_PERCENTILES,
   cdfPoints,
@@ -46,7 +46,7 @@ import {
   shareAtOrUnder,
   sortedSample,
 } from "../distribution/stats.ts";
-import { valueExtent } from "../scale.ts";
+import { valueExtent } from "../internal/scale.ts";
 import { cdfColumns, cdfY, tailDomain } from "./cdf.ts";
 import type { CdfDatum, CdfView } from "./cdf.ts";
 
@@ -211,7 +211,7 @@ export function CumulativeDistribution({
             });
             ctx.lineWidth = 2;
             ctx.lineJoin = "round";
-            ctx.strokeStyle = theme.paint({ color: paint });
+            ctx.strokeStyle = theme.paint({ color: paint, part: "line" });
             ctx.stroke();
           },
           // The columns read every curve at once, so a curve itself is never what's pointed at.
@@ -355,12 +355,7 @@ export function CumulativeDistribution({
       icon: view === "cdf" ? ChartLineUpIcon : ChartLineIcon,
       onSelect: () => setView(view === "cdf" ? "tail" : "cdf"),
     },
-    {
-      group: "other",
-      label: scale === "log" ? "Use a linear scale" : "Use a log scale",
-      icon: RulerIcon,
-      onSelect: () => setScale(scale === "log" ? "linear" : "log"),
-    },
+    scaleAction(scale, setScale),
     {
       group: "other",
       label: marked ? "Hide percentiles" : "Show percentiles",
@@ -375,19 +370,22 @@ export function CumulativeDistribution({
     if (reading === null) {
       return;
     }
-    for (const index of shown) {
-      const share = shareAtOrUnder(samples[index] ?? [], reading);
-      if (view === "tail" && share >= 1) {
-        continue;
-      }
-      ctx.beginPath();
-      ctx.arc(t.x(space(reading)), t.y(cdfY(share, view, floor)), DOT_RADIUS, 0, Math.PI * 2);
-      ctx.fillStyle = theme.paint({ color: colors[index] ?? "gray" });
-      ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = theme.paint("panel");
-      ctx.stroke();
-    }
+    drawCursorDots(
+      ctx,
+      theme,
+      shown.flatMap((index) => {
+        const share = shareAtOrUnder(samples[index] ?? [], reading);
+        return view === "tail" && share >= 1
+          ? []
+          : [
+              {
+                x: t.x(space(reading)),
+                y: t.y(cdfY(share, view, floor)),
+                paint: { color: colors[index] ?? "gray" },
+              },
+            ];
+      }),
+    );
   };
 
   const summary = useMemo(() => {

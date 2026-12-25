@@ -75,14 +75,14 @@ const AGENT_STATES: ReadonlyArray<{
   {
     label: "Needs your approval",
     icon: ShieldWarningIcon,
-    color: "yellow",
+    color: "asks",
     weight: "fill",
     live: false,
   },
   {
     label: "Waiting on a teammate",
     icon: ShieldWarningIcon,
-    color: "yellow",
+    color: "asks",
     weight: "bold",
     live: false,
   },
@@ -275,11 +275,11 @@ export function StatusSection() {
       <Entry
         name="StatusIcon"
         from="@graffiti/ui/StatusIcon"
-        purpose="What something is doing, like an agent asking for approval or running a command, as an icon in a status color. While it’s live, Graffiti’s orbit turns around the icon. Presence stays a StatusDot."
+        purpose="What something is doing, like an agent asking for approval or running a command, as an icon in a status color. It holds still. The one thing a page is about is live, with Graffiti’s orbit turning around the icon. Presence stays a StatusDot."
         props={[
           [
             "icon",
-            "a Phosphor icon for what it’s doing; leave it out while live for the orbit alone",
+            "a Phosphor icon for what it’s doing; leave it out for a dot, or while live for the orbit alone",
           ],
           ["color", "yellow, blue, positive, gray, or red"],
           ["size", "28 in a row, 16 in a sidebar entry, 12 in a dense strip"],
@@ -309,10 +309,10 @@ export function StatusSection() {
         <Variant label="Filled and hollow">
           <Group gap="lg">
             <Dotted words="Yours">
-              <StatusIcon icon={ShieldWarningIcon} color="yellow" weight="fill" />
+              <StatusIcon icon={ShieldWarningIcon} color="asks" weight="fill" />
             </Dotted>
             <Dotted words="A teammate’s">
-              <StatusIcon icon={ShieldWarningIcon} color="yellow" />
+              <StatusIcon icon={ShieldWarningIcon} color="asks" />
             </Dotted>
           </Group>
         </Variant>

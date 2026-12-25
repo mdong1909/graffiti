@@ -1,11 +1,12 @@
 /*
- * A popover panel's parts (`@graffiti/ui/PopoverPanel`), drawn like a `Menu`'s so the two
+ * A popover panel's parts (`@graffiti/ui/PopoverPanel.tsx`), drawn like a `Menu`'s so the two
  * read as one family: 4px around the content, a 12px inset shared by the title, rows, and
  * footer, and items rounded and lit on hover like `Menu.Item`s.
  */
 .dropdown {
   max-width: calc(100vw - 16px);
   padding: 4px;
+  overflow-y: auto;
 }
 
 /* The panel's name, with an action at its end: the same inset as the rows under it. */

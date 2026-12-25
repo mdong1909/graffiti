@@ -1,6 +1,6 @@
 import { logSpace } from "../core/axes.ts";
 import type { DistributionGroup } from "../distribution/distribution.ts";
-import type { ChartInterval } from "../scale.ts";
+import type { ChartInterval } from "../internal/scale.ts";
 
 /**
  * What a cumulative distribution's mark is, as `onSelect` and `actions` hand it back: a reading of

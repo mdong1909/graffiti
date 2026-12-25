@@ -2,9 +2,9 @@ import type { BadgeTone } from "@graffiti/shared/badgeTone.ts";
 import type { Icon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
+import type { ChartView } from "../core/internal/transform.ts";
 import type { ChartColor, ChartPaint } from "../core/paint.ts";
-import type { ChartView } from "../core/transform.ts";
-import { valueExtent } from "../scale.ts";
+import { valueExtent } from "../internal/scale.ts";
 
 /**
  * A tile's fill: a palette color, or a step on a shared scale: `step` from 0 (none) to 5 on the
@@ -39,10 +39,10 @@ export interface TreemapBadge {
 /** Each badge tone's palette color on canvas. */
 export const TREEMAP_BADGE_COLORS = {
   neutral: "gray",
-  accent: "plum",
+  asks: "yellow",
   info: "blue",
   positive: "teal",
-  warning: "yellow",
+  warning: "orange",
   danger: "red",
 } as const satisfies Record<BadgeTone, ChartColor>;
 

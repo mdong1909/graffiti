@@ -10,10 +10,10 @@ import classes from "./StatusDot.module.css";
 
 export type DotState = "operational" | "degraded" | "outage";
 
-/** Up in `positive` (teal, or blue under color-blind safe status colors), then yellow and red. */
+/** Up in `positive` (teal, or blue under color-blind safe status colors), then orange and red. */
 const STATE_COLOR: Record<DotState, MantineColor> = {
   operational: POSITIVE_COLOR,
-  degraded: "yellow",
+  degraded: "orange",
   outage: "red",
 };
 

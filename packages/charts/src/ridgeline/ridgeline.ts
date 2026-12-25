@@ -1,8 +1,8 @@
-import type { ChartDirection } from "../core/sceneIndex.ts";
+import type { ChartDirection } from "../core/internal/sceneIndex.ts";
 import { kernelDensity } from "../distribution/stats.ts";
 import type { DensityCurve } from "../distribution/stats.ts";
-import type { ChartInterval } from "../scale.ts";
-import { valueExtent } from "../scale.ts";
+import type { ChartInterval } from "../internal/scale.ts";
+import { valueExtent } from "../internal/scale.ts";
 
 /** How ridges are scaled: each to the same height, or all to one so their areas compare. */
 export type RidgeScaling = "height" | "area";

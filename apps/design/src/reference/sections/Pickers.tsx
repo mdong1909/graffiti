@@ -50,7 +50,7 @@ export function Pickers() {
       <Entry
         name="MultiSelect"
         from="@mantine/core"
-        purpose="Picks any number from a long list, each picked one shown as a pill in the field. A few sources or kinds to narrow a list by are a FilterMenu instead."
+        purpose="Picks any number from a long list, each picked one shown as a pill in the field. A few sources or kinds to narrow a list by go in ListFilters instead."
         props={[
           ["data", "value and label pairs"],
           ["searchable", "past ten or so"],

@@ -17,11 +17,16 @@
   height: fit-content;
   flex: none;
   --avatar-badge-gap: 2px;
+  --avatar-badge-out: 0px;
+}
+
+.badged[data-hangs] {
+  --avatar-badge-out: 3px;
 }
 
 .badged[data-shape="circle"] > :not(.badge) {
   --notch: calc(var(--avatar-badge-size) / 2 + var(--avatar-badge-gap));
-  --at: calc(100% - var(--avatar-badge-size) / 2);
+  --at: calc(100% - var(--avatar-badge-size) / 2 + var(--avatar-badge-out));
   mask: radial-gradient(
     circle at var(--at) var(--at),
     transparent var(--notch),
@@ -47,8 +52,8 @@
 /* The badge fills its corner whatever size its content was drawn at, so an `<img>` logo fits. */
 .badge {
   position: absolute;
-  right: 0;
-  bottom: 0;
+  right: calc(var(--avatar-badge-out) * -1);
+  bottom: calc(var(--avatar-badge-out) * -1);
   display: grid;
   width: var(--avatar-badge-size);
   height: var(--avatar-badge-size);

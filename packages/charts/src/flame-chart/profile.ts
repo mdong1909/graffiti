@@ -1,7 +1,7 @@
 import type { ChartTooltipItem } from "../ChartTooltip.tsx";
 import { easedHeat, inkOn, paintCss } from "../core/paint.ts";
 import type { ChartColor, ChartPaint } from "../core/paint.ts";
-import { valueExtent } from "../scale.ts";
+import { valueExtent } from "../internal/scale.ts";
 
 /**
  * One call in a CPU profile: a function running from `start` to `end` (milliseconds from the

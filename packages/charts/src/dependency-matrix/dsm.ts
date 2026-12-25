@@ -1,6 +1,6 @@
-import { markId } from "../core/markId.ts";
+import { markId } from "../core/internal/markId.ts";
 import { logHeat } from "../core/paint.ts";
-import type { ChartInterval } from "../scale.ts";
+import type { ChartInterval } from "../internal/scale.ts";
 
 /** A module in the matrix: its id (a path), its name, and the folder it's grouped under. */
 export interface DsmModule {

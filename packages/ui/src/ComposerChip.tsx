@@ -2,7 +2,7 @@ import { Tooltip } from "@mantine/core";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 
-import classes from "./Composer.module.css";
+import classes from "./composerParts.module.css";
 
 /**
  * A setting in a `Composer`'s bar, as a quiet chip that reads as something to change in one

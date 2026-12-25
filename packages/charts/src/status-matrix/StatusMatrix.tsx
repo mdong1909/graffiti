@@ -11,18 +11,21 @@ import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { ChartLegend } from "../ChartLegend.tsx";
 import { colorByAction, copyAction } from "../core/actions.ts";
 import type { ChartCategorySpec } from "../core/axes.ts";
-import { useElementWidth } from "../core/canvas.ts";
-import { categoryBand } from "../core/category.ts";
-import { ChartCategoryNames } from "../core/ChartCategoryNames.tsx";
-import { ChartCategoryPill } from "../core/ChartCategoryPill.tsx";
 import { ChartRows } from "../core/ChartRows.tsx";
 import type { ChartRowsLayout } from "../core/ChartRows.tsx";
-import { useChartState } from "../core/chartState.ts";
+import { useElementWidth } from "../core/internal/canvas.ts";
+import { categoryBand } from "../core/internal/category.ts";
+import { ChartCategoryNames } from "../core/internal/ChartCategoryNames.tsx";
+import { ChartCategoryPill } from "../core/internal/ChartCategoryPill.tsx";
+import { ChartRowName } from "../core/internal/ChartRowName.tsx";
+import { useChartSelection } from "../core/internal/chartState.ts";
+import { markIdParts } from "../core/internal/markId.ts";
+import { drawMatrixCrosshair } from "../core/internal/matrixCrosshair.ts";
 import { ChartLinkSource, useChartLink } from "../core/link.tsx";
 import type { LinkedThing } from "../core/link.tsx";
-import { markIdParts } from "../core/markId.ts";
 import { paintCss } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
+import { statusColumnLayout } from "./internal/statusColumns.ts";
 import { rowOrder, rowTrouble, stateCounts, statusCellId } from "./matrix.ts";
 import type {
   StatusCell,
@@ -32,7 +35,6 @@ import type {
   StatusRow,
   MatrixCellState,
 } from "./matrix.ts";
-import { statusColumnLayout } from "./statusColumns.ts";
 
 export type {
   StatusCell,
@@ -155,8 +157,7 @@ export function StatusMatrix<C extends StatusCell>({
   const [byName, setByName] = useState(false);
   const [hovered, setHovered] = useState<MatrixHit<C> | null>(null);
   // Which cell is picked, by its id, so its detail reads the cells as they are now.
-  const [ownPicked, setPicked] = useChartState<string | null>(initialSelected, [rows, columns]);
-  const picked = pageSelected === undefined ? ownPicked : pageSelected;
+  const [picked, setPicked] = useChartSelection(pageSelected, initialSelected);
 
   const rowHeight = roomy ? ROOMY_ROW : DENSE_ROW;
   // The header's lines: the groups and the hovered column's name, or each column's name when roomy.
@@ -315,22 +316,9 @@ export function StatusMatrix<C extends StatusCell>({
       return null;
     }
     const trouble = rowTrouble(cells[line.index] ?? [], states);
-    const lit = hovered?.r === line.r || selected?.row.id === row.id || otherRows.has(row.id);
+    const lit = selected?.row.id === row.id || otherRows.has(row.id);
     return (
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          width: "100%",
-          height: "100%",
-          paddingInline: 6,
-          marginInlineEnd: 8,
-          borderRadius: "var(--graffiti-chart-radius)",
-          cornerShape: "squircle",
-          background: lit ? paintCss(hovered?.r === line.r ? "hover" : "selection") : undefined,
-        }}
-      >
+      <ChartRowName lit={hovered?.r === line.r ? "hover" : lit ? "selection" : undefined}>
         <Text
           ff="monospace"
           truncate
@@ -350,7 +338,7 @@ export function StatusMatrix<C extends StatusCell>({
             {numbers.number(trouble.count)}
           </Text>
         ) : null}
-      </div>
+      </ChartRowName>
     );
   };
 
@@ -449,23 +437,12 @@ export function StatusMatrix<C extends StatusCell>({
               if (!hovered) {
                 return;
               }
-              // The crosshair: everything outside the hovered cell's row and column fades back.
-              const top = transform.y(0);
-              const bottom = transform.y(rows.length * rowHeight);
-              const rowTop = transform.y(hovered.r * rowHeight);
-              const rowBottom = rowTop + rowHeight;
-              const left = transform.x(placed.x[hovered.c] ?? 0);
-              const right = transform.x((placed.x[hovered.c] ?? 0) + 1);
-              ctx.fillStyle = theme.paint("panel");
-              ctx.globalAlpha = 0.55;
-              for (const [y0, y1] of [
-                [top, rowTop],
-                [rowBottom, bottom],
-              ] as const) {
-                ctx.fillRect(0, y0, left, y1 - y0);
-                ctx.fillRect(right, y0, transform.width - right, y1 - y0);
-              }
-              ctx.globalAlpha = 1;
+              const column = placed.x[hovered.c] ?? 0;
+              drawMatrixCrosshair(ctx, transform, theme, {
+                x: [column, column + 1],
+                y: [hovered.r * rowHeight, (hovered.r + 1) * rowHeight],
+                end: rows.length * rowHeight,
+              });
             }}
           />
         </div>

@@ -26,10 +26,11 @@ import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardMark, ChartCardOrLabel } from "../ChartCard.tsx";
 import { ChartLegend } from "../ChartLegend.tsx";
 import { colorByAction, copyAction } from "../core/actions.ts";
-import { useElementWidth } from "../core/canvas.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame } from "../core/Chart.tsx";
-import { formatElapsed } from "../core/format.ts";
+import { formatElapsed, formatPercent } from "../core/format.ts";
+import { useElementWidth } from "../core/internal/canvas.ts";
+import { useChartSelection } from "../core/internal/chartState.ts";
 import { paintCss } from "../core/paint.ts";
 import type { ChartPaint } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
@@ -44,7 +45,7 @@ import {
   useGraphView,
 } from "../graph/graph.ts";
 import type { GraphKeys } from "../graph/graph.ts";
-import { valueExtent } from "../scale.ts";
+import { valueExtent } from "../internal/scale.ts";
 import {
   SERVICE_HEALTH,
   edgeState,
@@ -80,10 +81,6 @@ const COLOR_OPTIONS = [
 const MAX_SCALE = 3;
 /** The room around the map inside its box, in pixels. */
 const MAP_PAD = 16;
-
-function formatErrors(errors: number, digits = 2): string {
-  return `${(errors * 100).toFixed(digits)}%`;
-}
 
 function describeNode(node: ServiceMapNode, region: Clock["region"]): string {
   return `${node.label}, ${SERVICE_HEALTH[node.state].label}, ${formatRate(node.rate, region)}, p99 ${formatElapsed(node.p99)}`;
@@ -130,8 +127,7 @@ export function ServiceMap({
   const [colorBy, setColorBy] = useState<ServiceMapColorBy>("health");
   const [widthBy, setWidthBy] = useState<ServiceMapWidthBy>("rate");
   const [only, setOnly] = useState<string | null>(null);
-  const [ownSelected, setOwnSelected] = useState<string | null>(initialSelected ?? null);
-  const selectedId = selected === undefined ? ownSelected : selected;
+  const [selectedId, setOwnSelected] = useChartSelection(selected, initialSelected);
   const select = (node: ServiceMapNode | null) => {
     setOwnSelected(node?.id ?? null);
     onSelect?.(node);
@@ -354,7 +350,7 @@ export function ServiceMap({
             describe={(thing) =>
               thing.kind === "node"
                 ? describeNode(thing.node, region)
-                : `${edgeName(thing.edge)}, ${formatRate(thing.edge.rate, region)}, ${formatErrors(thing.edge.errors)} errors`
+                : `${edgeName(thing.edge)}, ${formatRate(thing.edge.rate, region)}, ${formatPercent(thing.edge.errors, region, { fine: true })} errors`
             }
             tooltip={(thing) =>
               thing.kind === "edge"
@@ -365,7 +361,7 @@ export function ServiceMap({
                       {
                         id: "errors",
                         label: "Errors",
-                        value: formatErrors(thing.edge.errors),
+                        value: formatPercent(thing.edge.errors, region, { fine: true }),
                         color: paintCss(edgePaint(thing.edge, "health")),
                       },
                     ],
@@ -497,7 +493,7 @@ function NodeDetail({
             </Badge>
             <Badge size="xs">{formatRate(node.rate, region)}</Badge>
             <Badge size="xs">p99 {formatElapsed(node.p99)}</Badge>
-            <Badge size="xs">{formatErrors(errors, 1)} errors</Badge>
+            <Badge size="xs">{formatPercent(errors, region)} errors</Badge>
           </Group>
         </Stack>
       </Card>
@@ -528,7 +524,7 @@ function NodeDetail({
                     <Text fz="xs">{other?.label}</Text>
                   </Group>
                   <Group gap={8} wrap="nowrap">
-                    <CallState edge={edge} paint={edgePaint(edge, "health")} />
+                    <CallState edge={edge} paint={edgePaint(edge, "health")} region={region} />
                     <Text fz="xs" c="dimmed" style={{ fontVariantNumeric: "tabular-nums" }}>
                       {formatRate(edge.rate, region)}
                     </Text>
@@ -547,9 +543,11 @@ function NodeDetail({
 function CallState({
   edge,
   paint,
+  region,
 }: {
   edge: ServiceMapEdge;
   paint: ChartPaint;
+  region: Clock["region"];
 }): ReactElement | null {
   const state = edgeState(edge.errors);
   if (state === "ok" || state === "idle") {
@@ -560,7 +558,7 @@ function CallState({
     <Group gap={4} wrap="nowrap">
       <StateIcon size={12} color={paintCss(paint)} aria-hidden />
       <Text fz="xs" c="dimmed" style={{ fontVariantNumeric: "tabular-nums" }}>
-        {formatErrors(edge.errors, 1)} errors
+        {formatPercent(edge.errors, region)} errors
       </Text>
     </Group>
   );

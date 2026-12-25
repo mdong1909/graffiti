@@ -79,7 +79,6 @@ export const DocumentRows = ({ control, teamId }: RowsProps & { teamId: number }
         <SettingsRow
           label="Default recipients"
           description="Added to every new document."
-          panel={false}
           value={
             <Stack gap="sm">
               <DefaultRecipientsMultiSelectCombobox

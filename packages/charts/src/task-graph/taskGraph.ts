@@ -1,5 +1,5 @@
 import { graphEdgeId, graphReach } from "../graph/graph.ts";
-import { valueExtent } from "../scale.ts";
+import { valueExtent } from "../internal/scale.ts";
 
 /** Where a task stands: done, broken, under way, waiting on someone, or not started. */
 export type TaskGraphState = "passed" | "failed" | "running" | "waiting" | "queued";

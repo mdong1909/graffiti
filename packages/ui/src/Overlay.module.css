@@ -15,6 +15,22 @@
   user-select: none;
 }
 
+/* Solid, with everything on it in white, so it can't be taken for a form. */
+.header[data-tone="danger"] {
+  align-items: center;
+  padding-block: 14px;
+  background: var(--mantine-color-red-9);
+  color: var(--mantine-color-white);
+}
+
+.header[data-tone="danger"] :is(.icon, button) {
+  color: inherit;
+}
+
+.header[data-tone="danger"] button:hover {
+  background: color-mix(in srgb, var(--mantine-color-white) 16%, transparent);
+}
+
 /* Room for an icon button, which is taller than the title's line and the close button. */
 .header[data-actions] {
   min-height: 44px;
@@ -85,6 +101,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--graffiti-section-gap);
+}
+
+/* Why a write failed, on the body's inset, before the form it's about. */
+.alert {
+  padding-inline: var(--graffiti-overlay-padding);
+  outline: none;
 }
 
 /* A footer rendered inside the body reaches the bottom edge, past the body's padding. */

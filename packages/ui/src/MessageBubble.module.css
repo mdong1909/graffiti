@@ -1,0 +1,169 @@
+/*
+ * A person's message in a bubble (`MessageBubble`). Its columns are `MessageRow`'s, so the words of
+ * each start on one line down: `--message-gutter-gap` after the mark, then `--message-words-inset`.
+ */
+.root {
+  --bubble-inset: var(--message-words-inset, 15px);
+
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: var(--message-gutter-gap, 4px);
+  width: fit-content;
+  max-width: 82%;
+  min-width: 0;
+}
+
+.root[data-self] {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: end;
+  margin-inline-start: auto;
+}
+
+@media (max-width: 640px) {
+  .root {
+    max-width: 92%;
+  }
+}
+
+.face {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.by {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin-bottom: 4px;
+  padding-inline: var(--bubble-inset);
+  line-height: 1.4;
+  user-select: none;
+}
+
+.name {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 650;
+  user-select: text;
+}
+
+.when,
+.under {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+.aloud {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bubble {
+  /* The words fill the bubble, so what they'd be inset by outside one is its padding. */
+  --message-words-inset: 0;
+
+  grid-column: 2;
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  padding: 10px var(--bubble-inset);
+  border-radius: var(--mantine-radius-md);
+  border-start-start-radius: var(--mantine-radius-xs);
+  background: light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+  overflow-wrap: anywhere;
+}
+
+.root[data-self] :is(.bubble, .with, .under) {
+  grid-column: 1;
+}
+
+.root[data-self] .bubble {
+  border-start-start-radius: var(--mantine-radius-md);
+  border-end-end-radius: var(--mantine-radius-xs);
+}
+
+.root[data-self]:not([data-waits]) .bubble {
+  background: light-dark(
+    var(--mantine-color-electric-1),
+    color-mix(in srgb, var(--mantine-color-electric-6) 34%, var(--mantine-color-dark-6))
+  );
+}
+
+/* Not sent yet, so not filled in yet. */
+.root[data-waits] .bubble {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--mantine-color-default-border);
+}
+
+/* Its menu, beside the bubble while it's pointed at or holds the focus. */
+.more {
+  opacity: 0;
+}
+
+.bubble > .more {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: calc(100% + 6px);
+  translate: 0 -50%;
+}
+
+.root[data-self] .bubble > .more {
+  inset-inline: auto calc(100% + 6px);
+}
+
+.actions {
+  display: inline-flex;
+  gap: 2px;
+  opacity: 0;
+}
+
+.root:is(:hover, :focus-within) :is(.more, .actions) {
+  opacity: 1;
+}
+
+/* What came with the words. */
+.with {
+  --message-words-inset: 0;
+
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 100%;
+  margin-top: 6px;
+}
+
+.with:empty {
+  display: none;
+}
+
+.root[data-self] .with {
+  align-items: flex-end;
+}
+
+.under {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  /* As tall as a button in it, so one that shows on hover moves nothing. */
+  min-height: 22px;
+  margin-top: 4px;
+}
+
+.root:not([data-self]) .under {
+  padding-inline-start: var(--bubble-inset);
+}
+
+/* Its parts are apart by clearly more than what's inside each, which is 6px. */
+.note {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}

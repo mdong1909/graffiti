@@ -30,11 +30,17 @@ export function listWindowSentence(window: ListWindow): string {
 
 const ORDER: ReadonlyArray<ListWindow> = ["1h", "6h", "1d", "3d", "7d", "2w", "30d", "90d", "any"];
 
+/** `windows`, shortest first. */
+export function inWindowOrder<T extends ListWindow>(windows: ReadonlyArray<T>): Array<T> {
+  return windows.toSorted((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+}
+
 /**
  * How far back a list goes, last in a tool page's `ToolHomeToolbar`: Mantine's
  * `SegmentedControl` over the windows the page offers, shortest first. A list with one window
  * shows it as a quiet phrase ("Last 2 weeks") in the same place, so how far back a list goes is
- * always found at the toolbar's end.
+ * always found at the toolbar's end. Where any two days or times can be picked too, it's a
+ * `TimeRangePicker`.
  */
 export function TimeWindow<T extends ListWindow>({
   choices,
@@ -46,7 +52,7 @@ export function TimeWindow<T extends ListWindow>({
   value: T | null;
   onChange?: ((window: T) => void) | undefined;
 }) {
-  const shown = ORDER.flatMap((window) => choices.filter((choice) => choice === window));
+  const shown = inWindowOrder(choices);
   if (shown.length <= 1) {
     return (
       <Text size="sm" c="dimmed" ml="auto" style={{ userSelect: "none", whiteSpace: "nowrap" }}>

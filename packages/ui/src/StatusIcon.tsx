@@ -1,5 +1,5 @@
 import { tintText } from "@graffiti/shared/theme/color.ts";
-import type { PositiveColor } from "@graffiti/shared/theme/color.ts";
+import type { AsksColor, PositiveColor } from "@graffiti/shared/theme/color.ts";
 import type { Icon, IconWeight } from "@phosphor-icons/react";
 
 import { Mark } from "./Mark.tsx";
@@ -8,10 +8,10 @@ import classes from "./StatusIcon.module.css";
 
 /**
  * A status icon's color: `StatusDot`'s `positive` (something done well, which color-blind safe
- * status colors draw in blue), yellow, and red, plus blue for something working and gray for
- * something quiet.
+ * status colors draw in blue), orange for something about to go wrong, and red, plus `asks` for what
+ * needs the viewer, blue for something working, and gray for something quiet.
  */
-export type StatusIconColor = "yellow" | "blue" | PositiveColor | "gray" | "red";
+export type StatusIconColor = AsksColor | "orange" | "blue" | PositiveColor | "gray" | "red";
 
 /** A row's mark tile (28), a sidebar entry's icon (16), or a dense strip's (12). */
 export type StatusIconSize = 28 | 16 | 12;
@@ -38,10 +38,11 @@ export function statusIconColor(color: StatusIconColor): string {
 }
 
 /**
- * What something is doing, as an icon in a status color, with Graffiti's orbit turning around it
- * while it's `live`: an agent asking for approval, running a command, finished, or failed. At 28px
- * it's a row's `Mark`; at 16 and 12 it's a bare icon, for a sidebar entry and a dense strip. Only
- * live icons move, and under reduced motion the orbit turns slowly and evenly instead.
+ * What something is doing, as an icon in a status color: an agent asking for approval, running a
+ * command, finished, or failed. At 28px it's a row's `Mark`; at 16 and 12 it's a bare icon, for a
+ * sidebar entry and a dense strip. It holds still, since something is nearly always working. Only the
+ * one thing a page is about is `live`, with Graffiti's orbit turning around it, and at most one is on a
+ * page. Under reduced motion the orbit turns slowly and evenly.
  *
  * For whether something is up or online, use `StatusDot`: a dot is on or off, an icon says what.
  */
@@ -53,11 +54,11 @@ export function StatusIcon({
   weight = "bold",
   label,
 }: {
-  /** What it's doing. Leave it out only while live, for the orbit alone. */
+  /** What it's doing. Without one it's a dot, for something at work, or the orbit alone while `live`. */
   icon?: Icon | undefined;
   color: StatusIconColor;
   size?: StatusIconSize | undefined;
-  /** Something is happening: Graffiti's orbit turns around the icon. */
+  /** This page is about it and it's happening now: Graffiti's orbit turns around the icon. */
   live?: boolean | undefined;
   /** `fill` when the next move is the viewer's, `bold` (hollow) when it's someone else's. */
   weight?: IconWeight | undefined;
@@ -68,7 +69,9 @@ export function StatusIcon({
     <Orbit icon={Glyph} size={size} weight={weight} />
   ) : Glyph ? (
     <Glyph size={STILL_GLYPH[size]} weight={weight} />
-  ) : null;
+  ) : (
+    <Dot size={STILL_GLYPH[size]} />
+  );
 
   if (size === 28) {
     return (
@@ -88,6 +91,15 @@ export function StatusIcon({
     >
       {body}
     </span>
+  );
+}
+
+/** Something at work, held still: big enough to see that it runs, in a list where most things do. */
+function Dot({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16">
+      <circle cx="8" cy="8" r="3.75" fill="currentColor" />
+    </svg>
   );
 }
 

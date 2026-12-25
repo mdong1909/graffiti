@@ -165,12 +165,7 @@ const OpenSetting = ({ setting, value, onChange }: OpenSettingProps) => {
   const control = <SettingControl setting={setting} value={value} onChange={onChange} />;
 
   return isWideSetting(setting) ? (
-    <SettingsRow
-      label={setting.label}
-      description={setting.description}
-      value={control}
-      panel={false}
-    />
+    <SettingsRow label={setting.label} description={setting.description} value={control} />
   ) : (
     <FormRow label={setting.label} description={setting.description}>
       {control}

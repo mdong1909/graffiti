@@ -1,3 +1,4 @@
+import type { ToolColor } from "@graffiti/shared/theme/color.ts";
 import { Group } from "@mantine/core";
 import {
   BrowserIcon,
@@ -8,6 +9,7 @@ import {
   FilmStripIcon,
   FileTextIcon,
   GitDiffIcon,
+  TableIcon,
   TerminalIcon,
   TestTubeIcon,
 } from "@phosphor-icons/react";
@@ -23,23 +25,27 @@ export type EvidenceKind =
   | "embed"
   | "chart"
   | "benchmark"
+  | "table"
   | "tests"
   | "check"
   | "diff"
   | "code";
 
-/** Each kind of evidence a decision can carry, with its mark and name. */
-export const EVIDENCE_KINDS: Readonly<Record<EvidenceKind, { icon: Icon; label: string }>> = {
-  writeup: { icon: FileTextIcon, label: "Write-up" },
-  screenshot: { icon: CameraIcon, label: "Screenshot" },
-  video: { icon: FilmStripIcon, label: "Recording" },
-  embed: { icon: BrowserIcon, label: "Embed" },
-  chart: { icon: ChartBarIcon, label: "Chart" },
-  benchmark: { icon: ChartBarIcon, label: "Benchmark" },
-  tests: { icon: TestTubeIcon, label: "Tests" },
-  check: { icon: TerminalIcon, label: "Check" },
-  diff: { icon: GitDiffIcon, label: "Diff" },
-  code: { icon: CodeIcon, label: "Code" },
+/** Each kind of evidence a decision can carry, with its mark, its color, and its name. */
+export const EVIDENCE_KINDS: Readonly<
+  Record<EvidenceKind, { icon: Icon; color: ToolColor; label: string }>
+> = {
+  writeup: { icon: FileTextIcon, color: "cyan", label: "Write-up" },
+  screenshot: { icon: CameraIcon, color: "pink", label: "Screenshot" },
+  video: { icon: FilmStripIcon, color: "pink", label: "Recording" },
+  embed: { icon: BrowserIcon, color: "teal", label: "Embed" },
+  chart: { icon: ChartBarIcon, color: "blue", label: "Chart" },
+  benchmark: { icon: ChartBarIcon, color: "blue", label: "Benchmark" },
+  table: { icon: TableIcon, color: "blue", label: "Table" },
+  tests: { icon: TestTubeIcon, color: "green", label: "Tests" },
+  check: { icon: TerminalIcon, color: "violet", label: "Check" },
+  diff: { icon: GitDiffIcon, color: "orange", label: "Diff" },
+  code: { icon: CodeIcon, color: "indigo", label: "Code" },
 };
 
 /**

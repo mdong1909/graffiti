@@ -2059,7 +2059,6 @@ export function Pages() {
             <SettingsRow
               label="Email"
               description="A row of controls leaves out the panel, so they line up with the text."
-              panel={false}
               value={<Switch size="sm" defaultChecked label="Send a daily summary" />}
             />
           </Section>

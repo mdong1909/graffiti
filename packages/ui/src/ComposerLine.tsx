@@ -1,7 +1,7 @@
 import type { Icon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
-import classes from "./Composer.module.css";
+import classes from "./composerParts.module.css";
 
 /**
  * A line across the top of a `Composer`, on a quiet wash: the thread's goal, a restored draft.

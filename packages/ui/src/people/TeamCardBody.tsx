@@ -4,6 +4,7 @@ import { Divider, Text } from "@mantine/core";
 import { BuildingsIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
+import { PlaceholderText, usePlaceholder } from "../loading/Placeholder.tsx";
 import { PageFact } from "../PageFact.tsx";
 import { useTimeClock } from "../TimeProvider.tsx";
 import { IdentityCardLayout } from "./IdentityCardLayout.tsx";
@@ -16,7 +17,9 @@ import { TeamPlaceLine } from "./TeamPlaceLine.tsx";
 
 /**
  * A team as its card draws it: plain data, from an app's records or a Graffiti card. Leave out
- * `memberCount` while only its name is known, and the card draws its header alone.
+ * `memberCount` while only its name is known, and the card draws its header, and any `facts` it's given.
+ * Inside a `Placeholder` it's as tall as the loaded card: two lines of what it's about, its size, and
+ * `parent` and `place` where they're passed as `undefined`, as an app whose card shows them does.
  */
 export interface TeamCardTeam {
   slug: string;
@@ -81,6 +84,7 @@ export function TeamCardBody({
 }) {
   const numbers = numberFormats(useTimeClock().region);
   const known = team.memberCount !== undefined;
+  const loading = usePlaceholder() && !known;
   const parentName =
     parent ??
     (team.parent && <TeamName team={{ id: team.parent.slug, name: team.parent.name }} mark />);
@@ -126,9 +130,19 @@ export function TeamCardBody({
         </>
       }
       facts={
-        known && (size || parentName || facts) ? (
+        loading || (known && (size || parentName)) || facts ? (
           <>
-            {size && (
+            {loading && (
+              <PageFact icon={UsersThreeIcon}>
+                <PlaceholderText width={90} />
+              </PageFact>
+            )}
+            {loading && "parent" in team && (
+              <PageFact icon={BuildingsIcon}>
+                <PlaceholderText width={130} />
+              </PageFact>
+            )}
+            {known && size && (
               <PageFact icon={UsersThreeIcon}>
                 {members ??
                   listText([
@@ -137,7 +151,7 @@ export function TeamCardBody({
                   ])}
               </PageFact>
             )}
-            {parentName && (
+            {known && parentName && (
               <PageFact icon={BuildingsIcon}>
                 {kind ? (
                   <>
@@ -153,19 +167,26 @@ export function TeamCardBody({
         ) : null
       }
       footer={
-        known && team.place ? (
+        (known && team.place) || (loading && "place" in team) ? (
           <>
             <Divider />
-            <TeamPlaceLine place={team.place} />
+            <TeamPlaceLine place={team.place ?? undefined} />
           </>
         ) : null
       }
     >
-      {known && team.about && (
-        <Text size="sm" lineClamp={3}>
-          {team.about}
-        </Text>
-      )}
+      {known
+        ? team.about && (
+            <Text size="sm" lineClamp={3}>
+              {team.about}
+            </Text>
+          )
+        : loading && (
+            <Text size="sm">
+              <PlaceholderText width="100%" />
+              <PlaceholderText width="70%" />
+            </Text>
+          )}
     </IdentityCardLayout>
   );
 }

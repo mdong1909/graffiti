@@ -1,5 +1,10 @@
 import { readableText } from "@graffiti/shared/theme/color.ts";
-import type { BrandColor, PositiveColor, ToolColor } from "@graffiti/shared/theme/color.ts";
+import type {
+  AsksColor,
+  BrandColor,
+  PositiveColor,
+  ToolColor,
+} from "@graffiti/shared/theme/color.ts";
 import { Indicator, ThemeIcon } from "@mantine/core";
 import { IconContext } from "@phosphor-icons/react";
 import type { Icon, IconProps } from "@phosphor-icons/react";
@@ -17,8 +22,8 @@ const MARK_SIZES = {
 
 export type MarkSize = keyof typeof MARK_SIZES;
 
-/** A mark's tint: a tool color, gray, `positive`, or the brand's. */
-export type MarkColor = ToolColor | "gray" | PositiveColor | BrandColor;
+/** A mark's tint: a tool color, gray, `positive`, `asks`, or the brand's. */
+export type MarkColor = ToolColor | "gray" | PositiveColor | AsksColor | BrandColor;
 
 /**
  * The icon each size draws, its own and any in its children that sets no weight or size of its
@@ -54,7 +59,7 @@ export function Mark({
   style,
   children,
 }: {
-  /** A tool color, gray, or `positive` for something going well. */
+  /** A tool color, gray, `positive` for something going well, or `asks` for what needs the viewer. */
   color: MarkColor;
   icon?: Icon | undefined;
   size?: MarkSize | undefined;

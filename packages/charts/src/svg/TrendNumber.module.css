@@ -1,0 +1,77 @@
+/*
+ * A number's tile. Mantine's Card brings its edge, corner, and background from the theme, and clips
+ * the line to its corners. Rules carry an attribute or a second class where they'd tie with Card's.
+ *
+ * `clip` and not Card's `hidden`, which still scrolls: tabbing to the line, whose end dots reach past
+ * its edges, moved everything in the tile up.
+ */
+.tile[class] {
+  min-width: 0;
+  overflow: clip;
+  text-align: start;
+}
+
+.tile[type="button"] {
+  cursor: pointer;
+  user-select: none;
+  transition:
+    border-color var(--graffiti-duration-fast) var(--graffiti-ease),
+    background-color var(--graffiti-duration-fast) var(--graffiti-ease);
+}
+
+.tile[type="button"]:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.tile[type="button"]:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+.tile[data-picked] {
+  border-color: var(--mantine-primary-color-filled);
+  box-shadow: inset 0 0 0 1px var(--mantine-primary-color-filled);
+}
+
+.name,
+.change {
+  display: flex;
+  gap: 6px;
+}
+
+.name {
+  user-select: none;
+}
+
+/* Level with the first line of the words it leads, which wrap in a narrow tile. */
+.icon {
+  flex: none;
+}
+
+.change > svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.stat {
+  margin-block: 4px 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * The line runs from edge to edge along the bottom, at the same height in every tile of a row
+ * however many lines the words over it take.
+ */
+.line {
+  margin: auto calc(-1 * var(--mantine-spacing-sm)) calc(-1 * var(--mantine-spacing-sm));
+  padding-top: 6px;
+}
+
+/* Inside the tile, which would cut it off, since the line reaches its edges. */
+.line [tabindex]:focus-visible {
+  outline-offset: -6px;
+}
+
+.drawn {
+  position: relative;
+}

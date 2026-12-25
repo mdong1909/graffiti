@@ -6,7 +6,6 @@ import {
   EyeSlashIcon,
   ListMagnifyingGlassIcon,
   MountainsIcon,
-  RulerIcon,
   WaveSineIcon,
 } from "@phosphor-icons/react";
 import { useCallback, useMemo, useState } from "react";
@@ -14,12 +13,12 @@ import type { ReactElement } from "react";
 
 import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
-import { copyAction, zoomToAction } from "../core/actions.ts";
+import { copyAction, scaleAction, zoomToAction } from "../core/actions.ts";
 import type { ChartFrame, ChartMarkZoom, ChartTip } from "../core/Chart.tsx";
 import { formatCount, formatElapsed } from "../core/format.ts";
+import type { ChartTransform } from "../core/internal/transform.ts";
 import { paintCss } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
-import type { ChartTransform } from "../core/transform.ts";
 import {
   groupColor,
   groupLink,
@@ -31,8 +30,8 @@ import {
   distributionSampleRange,
   distributionSpace,
   distributionValueDomain,
-} from "../distribution/distributionScale.ts";
-import { GroupChart } from "../distribution/GroupChart.tsx";
+} from "../distribution/internal/distributionScale.ts";
+import { GroupChart } from "../distribution/internal/GroupChart.tsx";
 import { boxSummary, quantile, sortedSample } from "../distribution/stats.ts";
 import type { DensityCurve } from "../distribution/stats.ts";
 import { densityAt } from "../distribution/stats.ts";
@@ -171,7 +170,7 @@ export function Ridgeline({
               ctx.fillStyle = theme.paint({ color: paint, part: "fill" });
               ctx.fill();
               ctx.lineWidth = 1.5;
-              ctx.strokeStyle = theme.paint({ color: paint });
+              ctx.strokeStyle = theme.paint({ color: paint, part: "line" });
               ctx.stroke();
               // The median from the baseline up to the crest, and the quartiles dashed.
               const mark = (value: number, width: number) => {
@@ -267,12 +266,7 @@ export function Ridgeline({
   };
 
   const chartActions = (): ReadonlyArray<Action> => [
-    {
-      group: "other",
-      label: scale === "log" ? "Use a linear scale" : "Use a log scale",
-      icon: RulerIcon,
-      onSelect: () => setScale(scale === "log" ? "linear" : "log"),
-    },
+    scaleAction(scale, setScale),
     {
       group: "other",
       label: scaling === "height" ? "Scale ridges by area" : "Scale ridges to one height",

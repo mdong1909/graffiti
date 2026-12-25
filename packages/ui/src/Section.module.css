@@ -14,12 +14,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-.badge {
-  margin-left: 8px;
-  vertical-align: middle;
+/* The heading gives way before what's beside it. */
+.badged {
+  min-width: 0;
 }
 
-.card > * + * {
+/* A row in a `ContextMenu` has the line itself, since the menu's area has no box to draw one on. */
+.card > * + *,
+.card > * + [data-menu-area] > :first-child {
   border-top: 1px solid var(--mantine-color-default-border);
 }
 

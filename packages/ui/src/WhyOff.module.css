@@ -1,0 +1,60 @@
+/* One line in a small button's own size, its mark on the first line when the words wrap. */
+.line {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 18px;
+
+  & a {
+    color: var(--mantine-color-text);
+    font-weight: 500;
+  }
+}
+
+.mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 18px;
+}
+
+/* The reason comes first in reading order, and goes under the control where they don't fit on a line. */
+.beside {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
+.row {
+  container-type: inline-size;
+}
+
+.rowLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: var(--graffiti-row-padding);
+}
+
+.rowWords {
+  flex: 1;
+  min-width: 0;
+}
+
+/* On a phone the button goes under the words, so neither is squeezed. */
+@container (max-width: 480px) {
+  .rowWords {
+    flex-basis: calc(100% - 40px);
+  }
+
+  .rowAction {
+    margin-inline-start: 40px;
+  }
+}

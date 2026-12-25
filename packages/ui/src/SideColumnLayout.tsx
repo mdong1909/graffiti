@@ -83,6 +83,7 @@ export function SideColumnLayout({
   placement = "start",
   gap = "var(--mantine-spacing-xl)",
   narrow = "stack",
+  stackBelow = 640,
   sticky = true,
   fill = false,
   sideHeading,
@@ -102,6 +103,11 @@ export function SideColumnLayout({
    * (start) or below (end) the main column, or `hide`, for a list the page links to another way.
    */
   narrow?: "stack" | "hide" | undefined;
+  /**
+   * How narrow the layout gets before a column that stacks does. 860 for one beside text, whose
+   * lines would otherwise get too short to read well on a tablet.
+   */
+  stackBelow?: 640 | 860 | undefined;
   /**
    * Off while an `EditVeil` covers the page: a sticky column is a stacking context of its own,
    * so `EditSurface`s inside it couldn't rise above the veil.
@@ -225,6 +231,7 @@ export function SideColumnLayout({
         className={classes.columns}
         data-placement={placement}
         data-narrow={narrow}
+        data-stack-below={stackBelow}
         data-collapsed={collapsed || undefined}
         style={style}
       >

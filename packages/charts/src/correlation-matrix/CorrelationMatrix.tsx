@@ -19,10 +19,11 @@ import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { ChartLegend } from "../ChartLegend.tsx";
 import { copyAction } from "../core/actions.ts";
 import type { ChartCategorySpec } from "../core/axes.ts";
-import { useElementWidth } from "../core/canvas.ts";
-import { categoryBand } from "../core/category.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame, ChartTip } from "../core/Chart.tsx";
+import { useElementWidth } from "../core/internal/canvas.ts";
+import { categoryBand } from "../core/internal/category.ts";
+import { useChartSelection } from "../core/internal/chartState.ts";
 import { inkOn, paintCss } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
 import type { ScatterEvent } from "../scatter/scatter.ts";
@@ -142,8 +143,7 @@ export function CorrelationMatrix({
   );
   const placeOf = useMemo(() => new Map(order.map((metric, place) => [metric, place])), [order]);
   // The strongest pair shows until another is picked, so the scatter is never empty.
-  const [ownPicked, setPicked] = useState<string | null>(initialSelected ?? null);
-  const pickedId = selectedProp !== undefined ? selectedProp : ownPicked;
+  const [pickedId, setPicked] = useChartSelection(selectedProp, initialSelected);
   const picked = useMemo(() => {
     const [row, column] = pickedId?.split("|") ?? [];
     const at = (id: string | undefined) => metrics.findIndex((metric) => metric.id === id);

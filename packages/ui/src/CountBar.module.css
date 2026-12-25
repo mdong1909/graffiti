@@ -1,0 +1,20 @@
+/* A pale track the length of the whole scale, with flat parts and near-square ends. The classes
+   repeat to win over the theme's groove and sheen. */
+.track.track {
+  border-radius: var(--mantine-radius-xs);
+  corner-shape: squircle;
+  background: var(--mantine-color-default-hover);
+  box-shadow: none;
+}
+
+.part.part.part {
+  border-radius: 0;
+  background-image: none;
+  box-shadow: none;
+}
+
+/* Its key's swatches, square like the ends. */
+.square.square,
+.square.square * {
+  corner-shape: squircle;
+}

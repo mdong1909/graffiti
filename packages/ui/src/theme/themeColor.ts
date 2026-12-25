@@ -1,4 +1,9 @@
-import { readableTextIn, tintTextIn, TOOL_COLORS } from "@graffiti/shared/theme/color.ts";
+import {
+  ASKS_COLOR,
+  readableTextIn,
+  tintTextIn,
+  TOOL_COLORS,
+} from "@graffiti/shared/theme/color.ts";
 import { DEFAULT_THEME, mergeMantineTheme } from "@mantine/core";
 
 import { theme as appTheme } from "./theme.ts";
@@ -62,7 +67,7 @@ function mix(from: string, to: string, amount: number): string {
 }
 
 function isPaletteText(name: string): boolean {
-  return TOOL_COLORS.some((color) => color === name);
+  return name === ASKS_COLOR || TOOL_COLORS.some((color) => color === name);
 }
 
 /**
@@ -87,6 +92,10 @@ export function resolveThemeColor(value: string, scheme: "light" | "dark"): stri
   const mark = /^var\(--graffiti-color-([a-z]+)-mark\)$/.exec(trimmed)?.[1];
   if (mark && isPaletteText(mark)) {
     return resolveThemeColor(tintTextIn(mark, scheme), scheme);
+  }
+  const ink = INKS.find(({ css }) => css === trimmed);
+  if (ink) {
+    return ink.hex;
   }
   const variable = /^var\(--mantine-color-([a-z]+)-(\d)\)$/.exec(trimmed);
   if (variable?.[1] && variable[2]) {

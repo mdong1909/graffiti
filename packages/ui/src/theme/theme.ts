@@ -1,5 +1,6 @@
 import { VOID_DARK, VOID_GRAY, VOID_INK, VOID_SURFACES } from "@graffiti/shared/theme/bases.ts";
 import {
+  ASKS_COLOR,
   BRAND_COLOR,
   POSITIVE_COLOR,
   readableText,
@@ -45,6 +46,7 @@ import {
   parseThemeColor,
   Stepper,
   Switch,
+  TabsList,
   Tooltip,
   virtualColor,
 } from "@mantine/core";
@@ -56,6 +58,8 @@ import type {
 } from "@mantine/core";
 import { CaretRightIcon } from "@phosphor-icons/react";
 import { createElement } from "react";
+
+import { TABS_ROW } from "./tabsRow.ts";
 
 import alertClasses from "./Alert.module.css";
 import buttonClasses from "./Button.module.css";
@@ -207,6 +211,15 @@ function variantColors(input: Parameters<VariantColorsResolver>[0]) {
     return defaultVariantColorsResolver(input);
   }
   const name = parsed.color;
+  // Yellow over a dark page turns olive, so what needs the viewer is yellow words on the page's own surface.
+  if (input.variant === "light" && name === ASKS_COLOR) {
+    return {
+      background: "var(--mantine-color-default)",
+      hover: "var(--mantine-color-default-hover)",
+      color: tintText(name),
+      border: `${rem(1)} solid var(--mantine-color-default-border)`,
+    };
+  }
   if (input.variant === "light") {
     return {
       background: tint(name),
@@ -276,6 +289,9 @@ const QUIET_WASH = "light-dark(var(--mantine-color-gray-0), var(--mantine-color-
 const TIP_BG = "light-dark(var(--mantine-color-gray-9), var(--mantine-color-dark-4))";
 const TIP_COLOR = "light-dark(var(--mantine-color-white), var(--mantine-color-dark-0))";
 
+/** The space a menu keeps from the window's edges, in pixels. */
+const MENU_ROOM = { padding: 8 };
+
 const NO_ARROW = {
   defaultProps: { withArrow: false },
   styles: { arrow: { display: "none" } },
@@ -296,6 +312,8 @@ export const theme = createTheme({
     // Something going well, in teal's shades under a name of its own, so the color-blind safe
     // status colors can redraw it without touching teal (`accessibility.css`).
     [POSITIVE_COLOR]: DEFAULT_THEME.colors.teal,
+    // What needs the viewer (`ASKS_COLOR`), in yellow's shades, which nothing else is drawn in.
+    [ASKS_COLOR]: DEFAULT_THEME.colors.yellow,
     // The page's accent, which every control without a `color` takes: the brand's spruce, unless the
     // page sets a seed (`PageAccent`, and `.graffiti-accent` in `theme.css`, which derives these
     // shades from it).
@@ -358,6 +376,17 @@ export const theme = createTheme({
         chevronSize: 14,
         chevronPosition: "right",
       },
+      // On the page's gray, whether each item is a card of its own (`separated`) or they share one
+      // with a line between them (`contained`), they take a card's surface.
+      styles: (_, { variant }) =>
+        variant === "separated" || variant === "contained"
+          ? {
+              item: {
+                backgroundColor: "var(--mantine-color-body)",
+                borderColor: "var(--mantine-color-default-border)",
+              },
+            }
+          : {},
     }),
     // Hover and press lay the button's own words over it (`buttonStates`). Filled is set rather
     // than left to Mantine's default, so a plain Button gets the theme's hover too.
@@ -381,7 +410,7 @@ export const theme = createTheme({
         root: { "--ai-press": buttonStates(mantineTheme, color, variant).press },
       }),
     }),
-    // Alerts are notes in their tone's tint, as `@graffiti/ui/Notice` draws them: compact, the
+    // Alerts are notes in their tone's tint, as `@graffiti/ui/Notice.tsx` draws them: compact, the
     // icon in the tone's ink beside body-colored words (Alert.module.css), on the palette's own
     // `-light` wash, a step stronger than a badge's tint so a note stands out from the page. A
     // gray one is a quiet aside: the faint panel wash and dimmed marks rather than a gray tint,
@@ -399,8 +428,9 @@ export const theme = createTheme({
         }
         return {
           root: {
-            "--alert-bg": `var(--mantine-color-${color}-light)`,
-            "--alert-color": `var(--mantine-color-${color}-light-color)`,
+            "--alert-bg": "var(--mantine-color-default)",
+            "--alert-bd": "1px solid var(--mantine-color-default-border)",
+            "--alert-color": tintText(color),
           },
         };
       },
@@ -410,7 +440,7 @@ export const theme = createTheme({
     // Avatars are squircles like everything else, not circles.
     Avatar: Avatar.extend({ defaultProps: { radius: "md" } }),
     // Badges are short sentence-case labels with a squircle corner and the shared tint, sized to
-    // sit in a line of text (`@graffiti/ui/Badge` picks the color from a set of tones).
+    // sit in a line of text (`@graffiti/ui/Badge.tsx` picks the color from a set of tones).
     Badge: Badge.extend({
       defaultProps: { variant: "light", radius: "sm" },
       vars: (_theme, props) => {
@@ -436,7 +466,7 @@ export const theme = createTheme({
             },
           };
         }
-        // A fact in a page's header (`@graffiti/ui/HeaderFact`): 26px, with room for a mark
+        // A fact in a page's header (`@graffiti/ui/HeaderFact.tsx`): 26px, with room for a mark
         // before the words, on the same hairline as cards rather than a control's edge.
         if (props.size === "md") {
           return {
@@ -453,7 +483,6 @@ export const theme = createTheme({
       },
       styles: (_theme, props) => ({
         root: {
-          flexShrink: 0,
           maxWidth: "100%",
           // A header's facts are read as plain words; labels stand out a little.
           fontWeight: props.size === "md" ? 400 : 500,
@@ -464,6 +493,8 @@ export const theme = createTheme({
           // row beside a title does the same with `align="baseline"`.
           verticalAlign: "baseline",
         },
+        // Its words' baseline, not that of the icon before them, which sits 2px higher.
+        label: { alignSelf: "baseline" },
       }),
     }),
     Card: Card.extend({ defaultProps: { withBorder: true, radius: "lg" } }),
@@ -595,7 +626,15 @@ export const theme = createTheme({
       defaultProps: NO_ARROW.defaultProps,
       styles: { tooltip: { boxShadow: "var(--mantine-shadow-sm)" }, arrow: NO_ARROW.styles.arrow },
     }),
-    Menu: Menu.extend(NO_ARROW),
+    TabsList: TabsList.extend({ defaultProps: TABS_ROW }),
+    // No taller than the window has room for, like a popover panel: the rest of a long one scrolls
+    // inside it, so its first items can always be reached.
+    Menu: Menu.extend({
+      defaultProps: { ...NO_ARROW.defaultProps, middlewares: { size: MENU_ROOM } },
+      styles: { ...NO_ARROW.styles, dropdown: { overflowY: "auto" } },
+    }),
+    // Mantine's own middlewares for a submenu, and the same room.
+    MenuSub: { defaultProps: { middlewares: { shift: { crossAxis: true }, size: MENU_ROOM } } },
     // `variant="tip"` (`TipPopover`) is a popover drawn as a tooltip, for an explanation the
     // pointer can move onto.
     Popover: Popover.extend({
@@ -681,7 +720,7 @@ export const MOTION_MS = { fast: 120, base: 240, move: 420 } as const;
  */
 function paletteText(scheme: "light" | "dark"): Record<string, string> {
   return Object.fromEntries(
-    [...TOOL_COLORS, BRAND_COLOR, POSITIVE_COLOR].flatMap((name) => [
+    [...TOOL_COLORS, BRAND_COLOR, POSITIVE_COLOR, ASKS_COLOR].flatMap((name) => [
       [`--mantine-color-${name}-text`, readableTextIn(name, scheme)],
       [`--graffiti-color-${name}-mark`, tintTextIn(name, scheme)],
     ]),

@@ -18,7 +18,7 @@ Graffiti is a document signing app on Void, and its UI follows gravity's design 
 1. **Share it.** Before writing a component, hook, helper or type, search `packages/` and both apps for one that does the job, then use it or extend it. UI changes go in `packages/*` wherever they can ([Shared UI first](#shared-ui-first)).
 2. **Put code in the lowest place it can run** ([Where files go](#where-files-go)).
 3. **Never deploy, create cloud resources or set secrets without the owner's go-ahead** for that specific action. That covers `void deploy`, `void secret put`, `void secret sync`, `void db set-url`, `void db execute --remote`, `void email domain add` and `void domain add`. The one exception is CI, which deploys every merge to `main` with its migrations, so merge only what is ready for production.
-4. **See a PR through to the merge** ([Pull requests](#pull-requests)).
+4. **See a PR through to the merge** ([Pull requests](#pull-requests)), except one that ports changes from gravity, which waits for the owner's express permission ([Porting from gravity](#porting-from-gravity)).
 
 ## Where files go
 
@@ -110,7 +110,17 @@ The layout follows gravity's: a package for each place code runs, and a folder f
 2. Turn on Auto-fix for the PR as soon as it's open, without asking, where the client has it (the Claude desktop app does). It's on by default for every PR.
 3. Fix what CI and Codex find, and push. Reply to a finding you don't fix with the reason, and resolve it.
 4. Codex reviews a PR when it opens, not on later pushes. After pushing, comment `@codex review` on the PR, without asking, and repeat steps 3 and 4 until its review of the latest commit finds nothing.
-5. Squash-merge once Codex has finished its reviews with no finding left open and every CI check has passed, both on the latest commit, with the branch up to date with `main`. If `main` has moved on, merge it in and wait for CI again: merging deploys without running the checks a second time. No need to ask first. Don't use GitHub's auto-merge, which doesn't wait for Codex.
+5. Squash-merge once Codex has finished its reviews with no finding left open and every CI check has passed, both on the latest commit, with the branch up to date with `main`. If `main` has moved on, merge it in and wait for CI again: merging deploys without running the checks a second time. No need to ask first, except for a [port from gravity](#porting-from-gravity). Don't use GitHub's auto-merge, which doesn't wait for Codex.
+
+## Porting from gravity
+
+Never merge a PR that ports changes from gravity without the owner's express permission for that PR, given after they've seen step 3. Green CI and a clean Codex review are not permission.
+
+1. Read [`.agents/gravity-declined.md`](.agents/gravity-declined.md) first. Leave out everything on it, and don't propose it again.
+2. Check for conflicts, with `main` and with what Graffiti has changed on purpose in the same files, and say what you found.
+3. Show the owner every place the real app (`apps/graffiti`) changes: before and after screenshots side by side, on desktop and phone, each with a line saying what changed. Compare all its screens, not only the ones you expect to change, and fix what the port broke before showing them.
+4. When the owner disagrees with a change, take it out of the port and add it to `.agents/gravity-declined.md` in the same PR.
+5. Ask whether to merge, and wait for the answer.
 
 ## Code style
 

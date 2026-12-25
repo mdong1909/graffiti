@@ -79,7 +79,15 @@ export function PopoverPanel({
     );
   }
   return (
-    <Popover shadow="md" width={width} opened={opened} onChange={onChange} {...props}>
+    <Popover
+      shadow="md"
+      width={width}
+      opened={opened}
+      onChange={onChange}
+      // No taller than the window has room for: the rest of a long one scrolls inside it.
+      middlewares={{ size: { padding: 8 } }}
+      {...props}
+    >
       <Popover.Target>{target}</Popover.Target>
       <Popover.Dropdown className={classes.dropdown}>
         {(title || action) && (

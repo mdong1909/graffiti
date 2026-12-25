@@ -165,7 +165,6 @@ export const TeamSettingsEditor = ({
               render={({ field, fieldState }) => (
                 <SettingsRow
                   label="Estate name"
-                  panel={false}
                   value={
                     <TextInput
                       aria-label="Estate name"

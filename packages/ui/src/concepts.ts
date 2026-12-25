@@ -1,5 +1,6 @@
 import type { BrandColor, ToolColor } from "@graffiti/shared/theme/color.ts";
 import {
+  BuildingsIcon,
   CalendarBlankIcon,
   CalendarPlusIcon,
   ChatTeardropDotsIcon,
@@ -11,10 +12,12 @@ import {
   GlobeHemisphereWestIcon,
   GlobeIcon,
   HourglassIcon,
+  KeyIcon,
   KeyboardIcon,
   LinkSimpleIcon,
   LockSimpleIcon,
   MegaphoneIcon,
+  NotebookIcon,
   PencilRulerIcon,
   PencilSimpleLineIcon,
   ScrollIcon,
@@ -23,6 +26,7 @@ import {
   TableIcon,
   TimerIcon,
   TreeStructureIcon,
+  UserPlusIcon,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 
@@ -49,7 +53,7 @@ export interface Concept extends ConceptLook {
 /** Something that owns its own look: a tool, a feed source, or a service. */
 interface ConceptOwner {
   icon: Icon;
-  color: ToolColor;
+  color: ToolColor | "gray";
 }
 
 /**
@@ -112,6 +116,7 @@ export const SHARED_CONCEPTS = defineConcepts({
   link: { label: "Link", icon: LinkSimpleIcon, color: "gray", use: "Copy link" },
   private: { label: "Private", icon: LockSimpleIcon, color: "gray", use: "Only you" },
 
+  secret: { label: "Secret", icon: KeyIcon, color: "yellow", use: "A project’s secrets" },
   removedSecret: {
     label: "Removed secret",
     icon: RemovedSecretIcon,
@@ -119,6 +124,19 @@ export const SHARED_CONCEPTS = defineConcepts({
     use: "Secrets taken out of threads",
   },
 
+  join: { label: "Join", icon: UserPlusIcon, color: "cyan", use: "Projects to ask to join" },
+  company: {
+    label: "Company",
+    icon: BuildingsIcon,
+    color: "indigo",
+    use: "What admins set for everyone",
+  },
+  required: {
+    label: "Required",
+    icon: NotebookIcon,
+    color: "yellow",
+    use: "Instructions that win",
+  },
   setting: { label: "Setting", icon: GearSixIcon, color: "blue", use: "Settings" },
   announcement: { label: "Announcement", icon: MegaphoneIcon, color: "orange", use: "Site banner" },
   proposal: { label: "Proposal", icon: ScrollIcon, color: "blue", use: "Proposed changes" },

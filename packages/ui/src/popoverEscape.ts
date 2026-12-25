@@ -8,7 +8,7 @@ const IN_A_POPOVER = defineShortcutGroup({
   id: "popover",
   label: "In a popover",
   icon: XIcon,
-  color: "plum",
+  color: "gray",
   where: "place",
 });
 

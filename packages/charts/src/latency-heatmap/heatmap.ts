@@ -1,5 +1,5 @@
 import { formatElapsed } from "../core/format.ts";
-import { diffStep, heatStep } from "../core/paint.ts";
+import { diffStep, heatStep, logHeat } from "../core/paint.ts";
 
 /** One column of a latency heatmap: when it starts, and how many requests fell in each bucket. */
 export interface LatencyColumn {
@@ -31,11 +31,6 @@ export function heatmapPeak(columns: ReadonlyArray<LatencyColumn>): number {
     }
   }
   return peak;
-}
-
-/** How strong a count draws, 0 to 1: logarithmic, so a handful of slow requests still shows. */
-export function heatAmount(count: number, peak: number): number {
-  return count <= 0 || peak <= 0 ? 0 : Math.log1p(count) / Math.log1p(peak);
 }
 
 /**
@@ -73,7 +68,7 @@ export function cellSteps(
       const count = column.counts[bucket] ?? 0;
       if (colorBy === "count") {
         if (count > 0) {
-          steps[index * buckets + bucket] = heatStep(heatAmount(count, peak));
+          steps[index * buckets + bucket] = heatStep(logHeat(count, peak));
         }
         continue;
       }

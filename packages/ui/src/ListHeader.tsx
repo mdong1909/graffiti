@@ -4,6 +4,7 @@ import type { Icon } from "@phosphor-icons/react";
 import { useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
+import { AppLink } from "./AppLink.tsx";
 import { CountBadge } from "./CountBadge.tsx";
 import { FilterChips, FilterPanel, appliedFilters, filterButtonName } from "./ListFilters.tsx";
 import type { ListFilterGroup } from "./ListFilters.tsx";
@@ -33,11 +34,12 @@ export interface ListHeaderFilter {
 
 /**
  * The header of a list column (a `SplitView`'s `listTop`): its views on the left with their news
- * counts, search and one filter button on the right, and a chip under them for everything that's
+ * counts, one filter button on the right, and a chip under them for everything that's
  * applied. The filter panel holds whose, which kinds and sources, and the order; it stays open
  * while someone picks, applies each pick at once, and is a sheet on a phone. A chip's × removes
  * it, and the rest of it opens the panel. With nothing applied the header is one row, so lists
- * start at the same height everywhere.
+ * start at the same height everywhere. On a phone, search is beside the filter button; on
+ * anything wider the app's header already has it, narrowed to this list's things.
  */
 export function ListHeader<View extends string>({
   views,
@@ -53,8 +55,8 @@ export function ListHeader<View extends string>({
   onView: (view: View) => void;
   /** What the views are, for screen readers. */
   viewsLabel: string;
-  /** Opens the app's search on this list's things; the column has no box of its own. */
-  search?: { label: string; onOpen: () => void } | undefined;
+  /** The app's search page for this list's things, linked only on a phone, whose header has no search. */
+  search?: { label: string; href: string } | undefined;
   filter?: ListHeaderFilter | undefined;
   /** Icon buttons for the whole list, at the end: Mark all read. */
   actions?: ReactNode | undefined;
@@ -75,23 +77,23 @@ export function ListHeader<View extends string>({
               <span className={classes.view}>
                 <ViewIcon size={14} aria-hidden />
                 {label}
-                <CountBadge count={count} tone={tone} label={countLabel} />
+                <CountBadge size="xs" count={count} tone={tone} label={countLabel} />
               </span>
             ),
           }))}
         />
         <div className={classes.end}>
           {search && (
-            <Tooltip label={search.label}>
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                aria-label={search.label}
-                onClick={search.onOpen}
-              >
-                <MagnifyingGlassIcon size={18} />
-              </ActionIcon>
-            </Tooltip>
+            <ActionIcon
+              component={AppLink}
+              href={search.href}
+              variant="subtle"
+              color="gray"
+              aria-label={search.label}
+              className={classes.search}
+            >
+              <MagnifyingGlassIcon size={18} />
+            </ActionIcon>
           )}
           {filter && (
             <FilterPanel

@@ -1,11 +1,11 @@
 import { logSpace } from "../core/axes.ts";
 import { roundTop } from "../core/axes.ts";
-import { markId } from "../core/markId.ts";
+import { markId } from "../core/internal/markId.ts";
 import type { DistributionGroup, DistributionScale } from "../distribution/distribution.ts";
-import { distributionValueDomain } from "../distribution/distributionScale.ts";
+import { distributionValueDomain } from "../distribution/internal/distributionScale.ts";
 import { normalQuantile } from "../distribution/stats.ts";
 import type { NormalFit, QqPoint } from "../distribution/stats.ts";
-import type { ChartInterval } from "../scale.ts";
+import type { ChartInterval } from "../internal/scale.ts";
 
 /** What a QQ plot compares each group with: a normal fit, a log-normal fit, or its `before` sample. */
 export type QqComparison = "normal" | "lognormal" | "before";

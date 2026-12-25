@@ -19,7 +19,6 @@ import type { Icon } from "@phosphor-icons/react";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 
-import { ChartButton } from "../ChartButton.tsx";
 import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { ChartLegend } from "../ChartLegend.tsx";
@@ -28,15 +27,18 @@ import { AxisSync, useAxisCursor, useAxisSync } from "../core/axisSync.tsx";
 import type { AxisSyncControls } from "../core/axisSync.tsx";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame, ChartTip } from "../core/Chart.tsx";
-import { crosshairMark } from "../core/crosshair.ts";
 import { formatChange } from "../core/format.ts";
+import { useChartSelection } from "../core/internal/chartState.ts";
+import { crosshairMark } from "../core/internal/crosshair.ts";
+import { drawCursorDots } from "../core/internal/cursorDots.ts";
+import type { ChartTheme } from "../core/internal/theme.ts";
+import { isZoomed } from "../core/internal/transform.ts";
+import type { ChartTransform } from "../core/internal/transform.ts";
 import { paintCss } from "../core/paint.ts";
 import type { ChartColor } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
-import type { ChartTheme } from "../core/theme.ts";
-import { isZoomed } from "../core/transform.ts";
-import type { ChartTransform } from "../core/transform.ts";
-import type { ChartInterval } from "../scale.ts";
+import { ChartButton } from "../internal/ChartButton.tsx";
+import type { ChartInterval } from "../internal/scale.ts";
 import {
   changePointLevels,
   detectChangePoints,
@@ -170,8 +172,7 @@ function ChangePointsBody({
 }: ChangePointsProps & { domain: ChartInterval }): ReactElement {
   const named = resolveChartCard(props, { icon: ChartLineIcon, color: "grape" });
   // One selection for every plot, so a commit picked in one is picked in all of them.
-  const [ownSelected, setOwnSelected] = useState<string | null>(initialSelected ?? null);
-  const picked = selected !== undefined ? selected : ownSelected;
+  const [picked, setOwnSelected] = useChartSelection(selected, initialSelected);
   const select = (datum: ChangePointDatum | null) => {
     setOwnSelected(datum?.id ?? null);
     onSelect?.(datum);
@@ -596,13 +597,7 @@ function ChangePointPlot({
     const index = at === null ? null : commitNear(at, commits.length);
     const run = index === null ? null : series.runs[index];
     if (index !== null && run) {
-      ctx.beginPath();
-      ctx.arc(t.x(index), t.y(run.value), 3.5, 0, Math.PI * 2);
-      ctx.fillStyle = theme.paint({ color: line });
-      ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = theme.paint("panel");
-      ctx.stroke();
+      drawCursorDots(ctx, theme, [{ x: t.x(index), y: t.y(run.value), paint: { color: line } }]);
     }
   };
 

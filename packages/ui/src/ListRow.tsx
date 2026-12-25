@@ -39,8 +39,9 @@ export type RowLinkComponent = ComponentType<{
  * href says: another site in a new tab, the app's own page in place (`AppLink`). With `onClick` it's a
  * button, for a list whose rows open beside it (the Inbox). A row with only a summary is a list's
  * last "View all" line. `unread` sets its title in bold and its summary in the text's color.
- * `end` holds a control of its own (a button) beside the link rather than inside it, and `start` one
- * before it (a checkbox, in a list people pick from). `actions`
+ * `end` holds a control of its own (a button) beside the link rather than inside it, `start` one
+ * before it (a checkbox, in a list people pick from), and `under` a small one at the end of the
+ * summary's line. `actions`
  * gives the row a right-click menu and a ⋯ button that open the same list, with Open in new tab
  * and Copy link for its `href`. The ⋯ takes no room where the pointer can right-click: it shows
  * in place of the time when the keyboard reaches it, and always on touch screens, after the time
@@ -57,10 +58,12 @@ export type RowLinkComponent = ComponentType<{
  * is never a status: it goes in `time`. One is the default, since a row of badges is hard to scan;
  * a second belongs only when it says something else that matters.
  *
- * Every row is as tall as its title and summary make it, whatever ends it: `time` sits on the
- * title's line and `status` under it on the summary's (or, without a time, in the middle of the row), each a line of fixed height, so a row with
- * a status is as tall as one without and a list's placeholder rows are exactly as tall as the
- * rows that replace them.
+ * A row is as tall as its words need. Its title and its summary each take up to two lines, so a
+ * narrow list, like one beside an open item, can still be read. `time` ends the title's first line, and
+ * `status` ends the summary's, where it takes no room from the title; with no summary it's under the title.
+ * Without a time, the status is in the middle of the row instead, level with a control at its `end`.
+ * A row with only a title centers on its mark. Placeholder rows can't know which titles will wrap:
+ * `wraps` on a `RowList`'s `placeholder` has some of them take two lines, for a list where many do.
  */
 export function ListRow({
   href,
@@ -79,6 +82,7 @@ export function ListRow({
   hint,
   start,
   end,
+  under,
   actions,
   label,
   detail,
@@ -105,7 +109,7 @@ export function ListRow({
   /** On the title's line, at the row's end: `RelativeTime`, `LiveFor`, `CalendarDate`. */
   time?: ReactNode | undefined;
   /**
-   * Under the time, on the summary's line, or in the middle of the row without a time: why the row is listed, as a kind (`RowStatus`), or
+   * At the end of the summary's line, under the title without one, or in the middle of a row with no time: why the row is listed, as a kind (`RowStatus`),
    * `unread` for a red dot, or a `Badge` for a state of its own. One at most; never stack another into `time`.
    */
   status?: ListRowStatus | ReactElement | undefined;
@@ -126,6 +130,12 @@ export function ListRow({
   start?: ReactNode | undefined;
   /** A control at the row's end, outside its link: Connect. */
   end?: ReactNode | undefined;
+  /**
+   * A small control at the end of the summary's line and outside the row's link: a count that
+   * does something. Instead of a `status`, and left out on a phone, where the summary wraps: say
+   * there what it says in the summary, and keep what it does in `actions`.
+   */
+  under?: ReactNode | undefined;
   /** What can be done to the row, read when its menu opens: see `Action`. */
   actions?: (() => ReadonlyArray<Action>) | undefined;
   /** What the row is, for its ⋯ button's name (“More for EXAMPLE-3920”). */
@@ -140,61 +150,67 @@ export function ListRow({
   const menu = permalinkMenu(permalink, actions, href ? "Copy link to row" : undefined);
   // A time inside a row that's a link or a button can't be a link of its own.
   const timeHref = href || onClick ? undefined : permalink?.href;
+  // Nothing under the title to line up with, so everything on the row centers on one line.
+  // A row with its detail open lends its columns to it, which leaves no room for a status beside the words.
+  const isCentered = Boolean(status) && !time && !detail;
+  const oneLine = !summary && !extra && (!status || isCentered);
+  const state = status && (
+    <span className={classes.status} data-centered={isCentered ? "" : undefined}>
+      {status === "unread" ? (
+        <StatusDot color="red" size={6} label="Unread" />
+      ) : isValidElement(status) ? (
+        status
+      ) : (
+        <RowStatus kind={status} />
+      )}
+    </span>
+  );
+  const when = time && (
+    <span className={classes.when}>
+      <span>
+        <TimePlace value="column">
+          <PermalinkTime value={timeHref}>{time}</PermalinkTime>
+        </TimePlace>
+      </span>
+    </span>
+  );
   const content = (
     <>
       {mark}
       <span className={classes.text}>
         {title && (
-          <span className={classes.title}>
-            <RedactedText text={title} />
+          <span className={classes.first}>
+            <span className={classes.title}>
+              <RedactedText text={title} />
+            </span>
+            {when}
           </span>
         )}
-        {summary && (
-          <span className={classes.summary}>
-            <RedactedText text={summary} />
+        {(summary || (status && !isCentered)) && (
+          <span className={classes.second} data-status={status && !isCentered ? "" : undefined}>
+            {summary && (
+              <span className={classes.summary}>
+                <RedactedText text={summary} />
+              </span>
+            )}
+            {!isCentered && state}
+            {!title && when}
           </span>
         )}
         {extra && (
-          <span className={classes.summary}>
+          <span className={classes.summary} data-extra="">
             <RedactedText text={extra} />
           </span>
         )}
       </span>
-      {(time || status) && (
-        <span
-          className={classes.time}
-          data-status={status ? "" : undefined}
-          data-alone={time ? undefined : ""}
-        >
-          {time && (
-            <span className={classes.when}>
-              <span>
-                <TimePlace value="column">
-                  <PermalinkTime value={timeHref}>{time}</PermalinkTime>
-                </TimePlace>
-              </span>
-            </span>
-          )}
-          {status && (
-            <span className={classes.status}>
-              {status === "unread" ? (
-                <StatusDot color="red" size={6} label="Unread" />
-              ) : isValidElement(status) ? (
-                status
-              ) : (
-                <RowStatus kind={status} />
-              )}
-            </span>
-          )}
-        </span>
-      )}
+      {isCentered && state}
     </>
   );
   let row;
   if (onClick) {
     row = (
       <UnstyledButton className={classes.item} title={hint} onClick={onClick}>
-        {content}
+        <InsideLink>{content}</InsideLink>
       </UnstyledButton>
     );
   } else if (!href) {
@@ -229,9 +245,11 @@ export function ListRow({
       data-selected={selected ? "" : undefined}
       data-unread={unread ? "" : undefined}
       aria-current={selected ? "true" : undefined}
-      data-start={start ? "" : undefined}
+      data-start={start ? (mark ? "mark" : "") : undefined}
       data-end={end ? "" : undefined}
-      data-detail={detail ? "" : undefined}
+      data-under={under ? "" : undefined}
+      data-one-line={oneLine ? "" : undefined}
+      data-detail={detail ? (mark ? "mark" : "") : undefined}
       data-actions-host={menu ? "" : undefined}
     >
       {menu ? (
@@ -239,6 +257,7 @@ export function ListRow({
           {start && <span className={classes.start}>{start}</span>}
           {row}
           {end && <span className={classes.end}>{end}</span>}
+          {under && <span className={classes.under}>{under}</span>}
           <span className={classes.more}>
             <ActionsButton
               actions={menu}
@@ -254,6 +273,7 @@ export function ListRow({
           {start && <span className={classes.start}>{start}</span>}
           {row}
           {end && <span className={classes.end}>{end}</span>}
+          {under && <span className={classes.under}>{under}</span>}
           {detail && <div className={classes.detail}>{detail}</div>}
         </>
       )}

@@ -69,16 +69,21 @@
 }
 
 /*
- * A loading button keeps its label, a little dimmed, with the tree before it (`AppProvider`)
- * rather than over it. Mantine centers its loader over a hidden label; here the loader joins the
- * row instead, so a button with no icon widens by the loader while it works.
+ * A loading button stops taking clicks at once, and only looks busy after `--graffiti-delay-busy`:
+ * most actions are done by then, and a spinner that comes and goes reads as a flicker. The rules say
+ * how a busy one looks, and each animation only holds it at rest until the delay is over, so where
+ * animations are off it looks busy at once.
+ *
+ * It keeps its label, a little dimmed, with the tree before it (`AppProvider`) rather than over
+ * it. Mantine centers its loader over a hidden label; here the loader joins the row instead, so a
+ * button with no icon widens by the loader while it works.
  */
 .mantine-Button-root[data-loading] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: calc(var(--button-height) / 6);
   cursor: progress;
+  animation: graffiti-busy-cursor 1ms var(--graffiti-delay-busy) both;
 }
 
 .mantine-Button-root[data-loading][data-block] {
@@ -97,6 +102,7 @@
 
 .mantine-Button-root[data-loading] .mantine-Button-label {
   opacity: 0.8;
+  animation: graffiti-busy-label 1ms var(--graffiti-delay-busy) both;
 }
 
 /*
@@ -113,9 +119,66 @@
   gap: var(--mantine-spacing-xs);
 }
 
-/* Mantine moves it in and out with an inline transform; in the row it only fades. */
+/* Mantine moves it in and out with an inline transform; in the row it only appears. */
 .mantine-Button-loader {
   position: static;
   display: flex;
+  overflow: hidden;
   transform: none !important;
+  margin-inline-end: calc(var(--button-height) / 6);
+  animation: graffiti-busy-loader 1ms var(--graffiti-delay-busy) both;
+}
+
+/* An icon button has no room beside its icon, so the orbit takes the icon's place. */
+.mantine-ActionIcon-root[data-loading] {
+  cursor: progress;
+  animation: graffiti-busy-cursor 1ms var(--graffiti-delay-busy) both;
+}
+
+.mantine-ActionIcon-root[data-loading] .mantine-ActionIcon-icon {
+  opacity: 0;
+  transform: none;
+  animation: graffiti-busy-icon 1ms var(--graffiti-delay-busy) both;
+}
+
+.mantine-ActionIcon-loader {
+  animation: graffiti-busy-over 1ms var(--graffiti-delay-busy) both;
+}
+
+/* Gone as soon as it's done, so one done just before the delay never flashes on its way out. */
+.mantine-Button-root:not([data-loading]) > .mantine-Button-loader,
+.mantine-ActionIcon-root:not([data-loading]) > .mantine-ActionIcon-loader {
+  display: none;
+}
+
+@keyframes graffiti-busy-cursor {
+  from {
+    cursor: pointer;
+  }
+}
+
+@keyframes graffiti-busy-label {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes graffiti-busy-loader {
+  from {
+    width: 0;
+    margin-inline-end: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes graffiti-busy-icon {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes graffiti-busy-over {
+  from {
+    opacity: 0;
+  }
 }

@@ -4,7 +4,7 @@ import type { Action } from "@graffiti/ui/actions";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { Box, Group, Stack, Text } from "@mantine/core";
 import { HourglassMediumIcon, SirenIcon } from "@phosphor-icons/react";
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import type { CSSProperties, ReactElement } from "react";
 
 import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
@@ -14,8 +14,9 @@ import type { ChartTooltipItem } from "../ChartTooltip.tsx";
 import { zoomToAction } from "../core/actions.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame, ChartPointer } from "../core/Chart.tsx";
-import { crosshairMark } from "../core/crosshair.ts";
-import { formatPercent } from "../core/format.ts";
+import { formatPercent, formatTimes } from "../core/format.ts";
+import { useChartSelection } from "../core/internal/chartState.ts";
+import { crosshairMark } from "../core/internal/crosshair.ts";
 import { useChartLink } from "../core/link.tsx";
 import { timeLink } from "../core/link.tsx";
 import { paintCss } from "../core/paint.ts";
@@ -144,10 +145,10 @@ function BudgetBody({
   const named = resolveChartCard(props, { icon: HourglassMediumIcon, color: "orange" });
   const clock = useTimeClock();
   const percent = (share: number) => formatPercent(share, clock.region);
+  const times = (rate: number) => formatTimes(rate, clock.region);
   const time = useScopedTimeView();
   const shared = useChartLink();
-  const [ownSelected, setOwnSelected] = useState<string | null>(props.initialSelected ?? null);
-  const selectedMark = props.selected !== undefined ? props.selected : ownSelected;
+  const [selectedMark, setOwnSelected] = useChartSelection(props.selected, props.initialSelected);
   const last = samples.at(-1);
   const now = last?.at ?? window.from;
   const value = last?.value ?? (mode === "remaining" ? 1 : 0);
@@ -300,13 +301,13 @@ function BudgetBody({
         {
           id: "hour",
           label: "Burn, last hour",
-          value: `${rate.hour.toFixed(1)}×`,
+          value: times(rate.hour),
           color: paintCss({ color: "orange" }),
         },
         {
           id: "six",
           label: "Burn, six hours",
-          value: `${rate.sixHours.toFixed(1)}×`,
+          value: times(rate.sixHours),
           color: paintCss({ color: "blue" }),
         },
       );
@@ -337,7 +338,7 @@ function BudgetBody({
           label: datum.band.title,
           value: percent(bandUse(samples, datum.band)),
           icon: SirenIcon,
-          color: paintCss({ color: datum.band.color }),
+          color: paintCss({ color: datum.band.color, part: "line" }),
         },
       ],
     };
@@ -437,7 +438,7 @@ function BudgetBody({
                 }
               </Chart>
             </Stack>
-            {burn ? <BurnStrip burn={burn} window={window} when={when} /> : null}
+            {burn ? <BurnStrip burn={burn} window={window} when={when} times={times} /> : null}
           </Stack>
         </Group>
         {burn ? (
@@ -453,7 +454,11 @@ function BudgetBody({
             />
             {selected ? (
               <Group gap={6} wrap="nowrap">
-                <SirenIcon size={14} color={paintCss({ color: selected.color })} weight="bold" />
+                <SirenIcon
+                  size={14}
+                  color={paintCss({ color: selected.color, part: "line" })}
+                  weight="bold"
+                />
                 <Text fz="xs">
                   {selected.title} used <b>{percent(bandUse(samples, selected))}</b> of the budget
                 </Text>
@@ -497,10 +502,12 @@ function BurnStrip({
   burn,
   window,
   when,
+  times,
 }: {
   burn: ReadonlyArray<BudgetBurnSample>;
   window: TimeRange;
   when: (at: number) => string;
+  times: (rate: number) => string;
 }): ReactElement {
   const pad = STRIP_PAD / (STRIP - STRIP_PAD * 2);
   const layout = useCallback(
@@ -539,7 +546,7 @@ function BurnStrip({
       label="Burn rate, over the last hour and the last six"
       summary={
         peak
-          ? `Burn over the last hour peaked at ${peak.hour.toFixed(1)}× at ${when(peak.at)}; ${FAST_BURN}× is fast burn.`
+          ? `Burn over the last hour peaked at ${times(peak.hour)} at ${when(peak.at)}; ${FAST_BURN}× is fast burn.`
           : undefined
       }
       height={STRIP}
@@ -547,7 +554,7 @@ function BurnStrip({
       y={{ domain: [-pad, 1 + pad] }}
       layout={layout}
       describe={(sample) =>
-        `${when(sample.at)}: ${sample.hour.toFixed(1)}× over the last hour, ${sample.sixHours.toFixed(1)}× over six hours`
+        `${when(sample.at)}: ${times(sample.hour)} over the last hour, ${times(sample.sixHours)} over six hours`
       }
       selected={null}
     >

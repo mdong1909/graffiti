@@ -46,7 +46,7 @@
   margin-left: auto;
   font-size: var(--mantine-font-size-xs);
   font-weight: 600;
-  color: var(--mantine-color-yellow-text);
+  color: var(--mantine-color-asks-text);
   white-space: nowrap;
   user-select: none;
 }

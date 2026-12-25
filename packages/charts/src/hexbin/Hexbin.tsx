@@ -1,30 +1,28 @@
 import { numberFormats } from "@graffiti/shared/format/format.js";
 import type { Action } from "@graffiti/ui/actions";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
-import { ActionIcon, Anchor, Group, Text, Tooltip } from "@mantine/core";
-import {
-  ArrowSquareOutIcon,
-  HexagonIcon,
-  MountainsIcon,
-  RulerIcon,
-  SelectionIcon,
-  SelectionPlusIcon,
-  XIcon,
-} from "@phosphor-icons/react";
+import { Text } from "@mantine/core";
+import { HexagonIcon, MountainsIcon, SelectionPlusIcon } from "@phosphor-icons/react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { ReactElement } from "react";
 
 import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { ChartLegend } from "../ChartLegend.tsx";
-import { copyAction, zoomToAction } from "../core/actions.ts";
+import { copyAction, scaleAction, zoomToAction } from "../core/actions.ts";
 import { logSpace } from "../core/axes.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame, ChartTip } from "../core/Chart.tsx";
-import { HEAT_STEPS, heatStep, paintCss } from "../core/paint.ts";
+import { formatPercent } from "../core/format.ts";
+import {
+  ChartRegionLine,
+  chartRegionActions,
+  drawChartRegion,
+} from "../core/internal/chartRegion.tsx";
+import { HEAT_STEPS, heatStep } from "../core/paint.ts";
 import type { ChartBox, ChartMark } from "../core/scene.ts";
-import type { ChartInterval } from "../scale.ts";
-import { scatterValueDomain } from "../scatter/scatterLayout.ts";
+import type { ChartInterval } from "../internal/scale.ts";
+import { scatterValueDomain } from "../scatter/internal/scatterLayout.ts";
 import {
   columnExtent,
   contourBands,
@@ -265,7 +263,7 @@ export function Hexbin({
   onSelect,
   ...props
 }: HexbinProps): ReactElement {
-  const named = resolveChartCard(props, { icon: HexagonIcon, color: "plum" });
+  const named = resolveChartCard(props, { icon: HexagonIcon, color: "cyan" });
   const clock = useTimeClock();
   const numbers = numberFormats(clock.region);
   const nouns = `${noun}s`;
@@ -462,8 +460,7 @@ export function Hexbin({
   );
 
   const picked = useMemo(() => (region ? countInBox(columns, region) : 0), [region, columns]);
-  const share = (value: number) =>
-    `${numbers.number((value / Math.max(1, points.length)) * 100, { max: 1 })}%`;
+  const share = (value: number) => formatPercent(value / Math.max(1, points.length), clock.region);
   const regionRanges = (box: ChartBox) => ({
     x: [raw(x.scale, box.x), raw(x.scale, box.x + box.w)] as const,
     y: [raw(y.scale, box.y), raw(y.scale, box.y + box.h)] as const,
@@ -506,38 +503,14 @@ export function Hexbin({
 
   const link = region && regionLink ? regionLink(regionRanges(region)) : null;
   const chartActions = (): ReadonlyArray<Action> => [
-    ...(region
-      ? [
-          ...(link
-            ? [
-                {
-                  group: "primary" as const,
-                  label: link.label,
-                  icon: ArrowSquareOutIcon,
-                  href: link.href,
-                },
-              ]
-            : []),
-          {
-            group: "other" as const,
-            label: "Clear selection",
-            icon: XIcon,
-            onSelect: () => setRegion(null),
-          },
-        ]
-      : []),
+    ...(region ? chartRegionActions(link, [], () => setRegion(null)) : []),
     {
       group: "other",
       label: show === "hexagons" ? "Show as contours" : "Show as hexagons",
       icon: show === "hexagons" ? MountainsIcon : HexagonIcon,
       onSelect: () => setShow(show === "hexagons" ? "contours" : "hexagons"),
     },
-    {
-      group: "other",
-      label: log ? "Linear color scale" : "Log color scale",
-      icon: RulerIcon,
-      onSelect: () => setLog(!log),
-    },
+    scaleAction(log ? "log" : "linear", (next) => setLog(next === "log"), "color scale"),
   ];
 
   const xExtent = columnExtent(columns.x);
@@ -597,31 +570,14 @@ export function Hexbin({
           return box ? `${count(countInBox(columns, box))} selected` : undefined;
         }}
         overlay={(ctx, t, theme) => {
-          if (!region) {
-            return;
+          if (region) {
+            drawChartRegion(ctx, t, theme, region);
           }
-          const left = t.x(region.x);
-          const right = t.x(region.x + region.w);
-          const top = t.y(region.y + region.h);
-          const bottom = t.y(region.y);
-          ctx.fillStyle = theme.paint("brush");
-          ctx.strokeStyle = theme.paint("focus");
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.rect(
-            Math.min(left, right),
-            Math.min(top, bottom),
-            Math.abs(right - left),
-            Math.abs(bottom - top),
-          );
-          ctx.fill();
-          ctx.stroke();
         }}
         style={{ cursor: "crosshair" }}
       />
       {region ? (
-        <Group gap={12} wrap="wrap">
-          <SelectionIcon size={14} color={paintCss("focus")} />
+        <ChartRegionLine link={link} onClear={() => setRegion(null)}>
           <Text fz="sm">
             {count(picked)}, {share(picked)}
           </Text>
@@ -629,26 +585,7 @@ export function Hexbin({
             {x.label} {range(x, regionRanges(region).x)}, {y.label}{" "}
             {range(y, regionRanges(region).y)}
           </Text>
-          {link ? (
-            <Anchor href={link.href} fz="sm">
-              <Group gap={4} wrap="nowrap">
-                <ArrowSquareOutIcon size={14} />
-                {link.label}
-              </Group>
-            </Anchor>
-          ) : null}
-          <Tooltip label="Clear selection">
-            <ActionIcon
-              size="sm"
-              variant="subtle"
-              color="gray"
-              aria-label="Clear selection"
-              onClick={() => setRegion(null)}
-            >
-              <XIcon size={14} />
-            </ActionIcon>
-          </Tooltip>
-        </Group>
+        </ChartRegionLine>
       ) : null}
     </ChartCardOrBare>
   );

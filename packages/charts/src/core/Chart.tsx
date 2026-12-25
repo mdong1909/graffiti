@@ -26,7 +26,7 @@ import type {
 
 import { ChartTooltip } from "../ChartTooltip.tsx";
 import type { ChartTooltipItem } from "../ChartTooltip.tsx";
-import type { ChartInterval } from "../scale.ts";
+import type { ChartInterval } from "../internal/scale.ts";
 import { resetZoomAction } from "./actions.ts";
 import { axisTicks } from "./axes.ts";
 import type { ChartAxisSpec } from "./axes.ts";
@@ -38,11 +38,27 @@ import {
   useElementWidth,
   usePixelRatio,
   useThemeVersion,
-} from "./canvas.ts";
-import { categoriesLit } from "./category.ts";
-import { ChartCategoryNames } from "./ChartCategoryNames.tsx";
-import { chartFont, drawInsideText, drawMarks, outlineMark, squircle } from "./draw.ts";
-import type { ChartDrawContext } from "./draw.ts";
+} from "./internal/canvas.ts";
+import { categoriesLit } from "./internal/category.ts";
+import { ChartCategoryNames } from "./internal/ChartCategoryNames.tsx";
+import { useChartSelection } from "./internal/chartState.ts";
+import { chartFont, drawInsideText, drawMarks, outlineMark, squircle } from "./internal/draw.ts";
+import type { ChartDrawContext } from "./internal/draw.ts";
+import { buildScene } from "./internal/sceneIndex.ts";
+import type { ChartDirection, ChartScene } from "./internal/sceneIndex.ts";
+import { createChartStore } from "./internal/store.ts";
+import type { ChartStore } from "./internal/store.ts";
+import { readChartTheme } from "./internal/theme.ts";
+import type { ChartTheme } from "./internal/theme.ts";
+import {
+  chartTransform,
+  clampInterval,
+  isZoomed,
+  padInterval,
+  panInterval,
+  zoomInterval,
+} from "./internal/transform.ts";
+import type { ChartTransform, ChartView } from "./internal/transform.ts";
 import {
   linkIndex,
   linkPick,
@@ -55,29 +71,14 @@ import type { ChartLinkState, ChartLinkStore, LinkPicker, LinkedThing } from "./
 import { useSameScale } from "./sameScale.tsx";
 import { warnChart } from "./scene.ts";
 import type { ChartBox, ChartMark } from "./scene.ts";
-import { buildScene } from "./sceneIndex.ts";
-import type { ChartDirection, ChartScene } from "./sceneIndex.ts";
-import { createChartStore } from "./store.ts";
-import type { ChartStore } from "./store.ts";
-import { readChartTheme } from "./theme.ts";
-import type { ChartTheme } from "./theme.ts";
 import { MAX_TIME_ZOOM, useTimeModel, useTimeSync } from "./time.tsx";
-import {
-  chartTransform,
-  clampInterval,
-  isZoomed,
-  padInterval,
-  panInterval,
-  zoomInterval,
-} from "./transform.ts";
-import type { ChartTransform, ChartView } from "./transform.ts";
 
 import chartFocus from "../chartFocus.module.css";
 
-export type { ChartInterval } from "../scale.ts";
-export type { ChartDirection } from "./sceneIndex.ts";
-export type { ChartTheme } from "./theme.ts";
-export type { ChartTransform, ChartView } from "./transform.ts";
+export type { ChartInterval } from "../internal/scale.ts";
+export type { ChartDirection } from "./internal/sceneIndex.ts";
+export type { ChartTheme } from "./internal/theme.ts";
+export type { ChartTransform, ChartView } from "./internal/transform.ts";
 
 /** One axis: how it reads, the data it spans, and whether it zooms and draws labels. */
 export interface ChartAxis {
@@ -477,8 +478,7 @@ export function Chart<D>(props: ChartProps<D>): ReactElement {
   const [focusedId, setFocused] = useState<string | null>(null);
   // Focus lets go of a mark a new layout dropped, unless the host can bring it back.
   const focused = focusedId && (scene.has(focusedId) || props.reveal) ? focusedId : null;
-  const [ownSelected, setOwnSelected] = useState<string | null>(props.initialSelected ?? null);
-  const selected = props.selected !== undefined ? props.selected : ownSelected;
+  const [selected, setOwnSelected] = useChartSelection(props.selected, props.initialSelected);
   const [said, setSaid] = useState("");
   // The region being dragged out, in plot pixels, for `drag: "region"`.
   const [regionDraft, setRegionDraft] = useState<{

@@ -1,4 +1,4 @@
-import { valueExtent } from "../scale.ts";
+import { valueExtent } from "../internal/scale.ts";
 
 /** A group that started together, like everyone who signed up in one week, and how it held up. */
 export interface Cohort {

@@ -16,9 +16,9 @@ import type { ChartColorByOption } from "../core/actions.ts";
 import { logSpace } from "../core/axes.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame } from "../core/Chart.tsx";
-import { formatCount, formatElapsed } from "../core/format.ts";
+import { formatChange, formatCount, formatElapsed } from "../core/format.ts";
 import { timeLink } from "../core/link.tsx";
-import { DIFF_STEPS, HEAT_STEPS, paintCss } from "../core/paint.ts";
+import { DIFF_STEPS, HEAT_STEPS, logHeat, paintCss } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
 import { useScopedTime } from "../core/time.tsx";
 import { TimeAxis } from "../core/TimeAxis.tsx";
@@ -28,7 +28,6 @@ import {
   bucketRange,
   cellChange,
   cellSteps,
-  heatAmount,
   heatmapExtremes,
   heatmapPeak,
 } from "./heatmap.ts";
@@ -298,7 +297,7 @@ function HeatmapBody({
         id: "count",
         label: bucketRange(bounds, cell.bucket),
         value: formatCount(cell.count, clock.region),
-        color: paintCss({ heat: heatAmount(cell.count, peak) }),
+        color: paintCss({ heat: logHeat(cell.count, peak) }),
       },
     ];
     const change = cellChange(columns, cell.column, cell.bucket, back);
@@ -306,7 +305,7 @@ function HeatmapBody({
       items.push({
         id: "change",
         label: "From an hour before",
-        value: `${change > 0 ? "+" : ""}${Math.round(change * 100)}%`,
+        value: formatChange(change, clock.region),
         color: paintCss({ diff: change }),
       });
     }

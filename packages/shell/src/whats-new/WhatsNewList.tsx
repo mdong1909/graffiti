@@ -4,7 +4,7 @@ import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { Paper, Stack } from "@mantine/core";
 import { SparkleIcon } from "@phosphor-icons/react";
 import { fbs } from "fbtee";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import { useWhatsNewSeen } from "./useWhatsNewSeen.ts";
 import { WhatsNewRow } from "./WhatsNewRow.tsx";
@@ -20,6 +20,7 @@ export function WhatsNewList({
   look,
   since,
   onSeen,
+  beside,
   card = true,
 }: {
   entries: ReadonlyArray<WhatsNewEntry>;
@@ -30,6 +31,8 @@ export function WhatsNewList({
    */
   since: number | null;
   onSeen: (at: number) => void;
+  /** What follows an entry's title, as `WhatsNewRow` takes it. */
+  beside?: ((entry: WhatsNewEntry) => ReactNode) | undefined;
   card?: boolean | undefined;
 }): ReactElement {
   const shownSince = useWhatsNewSeen(entries, since, onSeen);
@@ -48,6 +51,7 @@ export function WhatsNewList({
           entry={entry}
           look={look}
           isNew={shownSince !== null && isNewWhatsNew(entry, shownSince)}
+          beside={beside?.(entry)}
           anchor
         />
       ))}

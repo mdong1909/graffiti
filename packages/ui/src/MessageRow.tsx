@@ -11,8 +11,8 @@ import classes from "./MessageRow.module.css";
 /**
  * One message in a conversation: who said it, in a gutter beside the text, then a head with their
  * name, the time and model (`meta`), a state badge, and actions shown on hover, over the body.
- * Messages sit in one column at one width, never as bubbles, so a person's message, an agent's,
- * and the steps between them read as one document. A head too long for its line wraps, its meta
+ * Messages sit in one column at one width, so an agent's words and the steps between them read as
+ * one document. What people say to an agent in a long conversation is a `MessageBubble`. A head too long for its line wraps, its meta
  * moving under the name. Every message names its author, so a handoff
  * from one agent to another shows.
  *

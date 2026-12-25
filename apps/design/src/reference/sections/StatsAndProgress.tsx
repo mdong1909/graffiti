@@ -1,5 +1,6 @@
 import { toneColor } from "@graffiti/ui/Badge";
 import { CountBar } from "@graffiti/ui/CountBar";
+import type { CountBarLook } from "@graffiti/ui/CountBar";
 import { CountBarKey } from "@graffiti/ui/CountBarKey";
 import { ProgressGrid } from "@graffiti/ui/ProgressGrid";
 import { ProgressLabel } from "@graffiti/ui/ProgressLabel";
@@ -59,7 +60,7 @@ export function StatsAndProgress() {
         <Variant label="Needs attention">
           <ProgressLabel
             label="Storage"
-            value={91}
+            value={84}
             color={toneColor("warning")}
             captions={[{ text: "on pace for 104%", tone: "warning" }]}
           />
@@ -78,7 +79,7 @@ export function StatsAndProgress() {
             <ProgressLabel label="Requests" value={34} captions={[{ text: "resets in 3 h" }]} />
             <ProgressLabel
               label="Storage"
-              value={71}
+              value={82}
               color={toneColor("warning")}
               captions={[
                 { text: "resets Mon 9:00" },
@@ -115,31 +116,16 @@ export function StatsAndProgress() {
         props={[
           ["parts", "count, label read after the count (“in review”), and color, in drawing order"],
           ["max", "the largest total among the bars it sits with"],
+          ["look", "track for near-square bars along a pale track, on the bars and their key"],
         ]}
         insteadOf="spans with percentage widths and colors of their own"
         wide
       >
         <Variant label="A column on one scale">
-          <Stack gap="xs">
-            {EXAMPLE_LOADS.map((load) => (
-              <CountBar
-                key={load.join()}
-                max={8}
-                parts={[
-                  { count: load[0], label: "in progress", color: toneColor("info") },
-                  { count: load[1], label: "in review", color: toneColor("accent") },
-                  { count: load[2], label: "to do", color: toneColor("neutral") },
-                ]}
-              />
-            ))}
-            <CountBarKey
-              items={[
-                { label: "In progress", color: toneColor("info") },
-                { label: "In review", color: toneColor("accent") },
-                { label: "To do", color: toneColor("neutral") },
-              ]}
-            />
-          </Stack>
+          <ExampleLoads look="round" />
+        </Variant>
+        <Variant label="Along a track">
+          <ExampleLoads look="track" />
         </Variant>
       </Entry>
     </Stack>
@@ -152,6 +138,34 @@ const EXAMPLE_LOADS: ReadonlyArray<[number, number, number]> = [
   [1, 1, 2],
   [0, 1, 0],
 ];
+
+/** A CountBar for each of them, with their key. */
+function ExampleLoads({ look }: { look: CountBarLook }) {
+  return (
+    <Stack gap="xs">
+      {EXAMPLE_LOADS.map((load) => (
+        <CountBar
+          key={load.join()}
+          look={look}
+          max={8}
+          parts={[
+            { count: load[0], label: "in progress", color: toneColor("info") },
+            { count: load[1], label: "in review", color: "cyan" },
+            { count: load[2], label: "to do", color: toneColor("neutral") },
+          ]}
+        />
+      ))}
+      <CountBarKey
+        look={look}
+        items={[
+          { label: "In progress", color: toneColor("info") },
+          { label: "In review", color: "cyan" },
+          { label: "To do", color: toneColor("neutral") },
+        ]}
+      />
+    </Stack>
+  );
+}
 
 /** A ProgressLabel that moves on with each click, so its fill's motion shows. */
 function AdvancingProgress() {

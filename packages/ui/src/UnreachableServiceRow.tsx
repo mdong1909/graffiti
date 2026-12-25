@@ -7,10 +7,12 @@ import { fbs } from "fbtee";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { AvatarBadge } from "./AvatarBadge.tsx";
 import { ListRow } from "./ListRow.tsx";
 import { RelativeTime } from "./RelativeTime.tsx";
 import { useNow } from "./TimeProvider.tsx";
+import { WarnedMark } from "./WarnedMark.tsx";
+
+import classes from "./UnreachableServiceRow.module.css";
 
 /**
  * Where a section's rows go when the service they come from didn't answer: one row, washed in the
@@ -62,37 +64,30 @@ export function UnreachableServiceRow({
         [fbs.param("service", service ?? ""), " is down"],
         "A row where a section's content goes, saying the service it comes from didn't answer",
       );
+  const often = retrySummary(missing ? service : undefined, every);
   const retryLabel = fbs("Retry", "Button on a row saying a service is down, asking it again");
   return (
     <ListRow
-      tint="yellow"
+      tint="orange"
       mark={
         mark === undefined ? (
           <Center w={28} h={28}>
             <WarningCircleIcon
               size={20}
               weight="fill"
-              style={{ color: "var(--mantine-color-yellow-6)" }}
+              style={{ color: "var(--mantine-color-orange-6)" }}
             />
           </Center>
         ) : (
-          <AvatarBadge
-            avatar={28}
-            kind="logo"
-            badge={
-              <WarningCircleIcon weight="fill" style={{ color: "var(--mantine-color-yellow-6)" }} />
-            }
-          >
-            {mark}
-          </AvatarBadge>
+          <WarnedMark>{mark}</WarnedMark>
         )
       }
-      title={title}
+      title={<span className={classes.whole}>{title}</span>}
       summary={
         retrying ? (
           <fbt desc="A down service's row while it's asking the service again">Retrying…</fbt>
         ) : (
-          retrySummary(missing ? service : undefined, every)
+          often && <span className={classes.whole}>{often}</span>
         )
       }
       time={

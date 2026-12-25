@@ -8,11 +8,15 @@ import { DayDivider } from "@graffiti/ui/DayDivider";
 import { DayGroup } from "@graffiti/ui/DayGroup";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { EventLine, LineFace } from "@graffiti/ui/EventLine";
+import { IconCount } from "@graffiti/ui/IconCount";
 import { InlineReference } from "@graffiti/ui/InlineReference";
 import { ListRow } from "@graffiti/ui/ListRow";
 import { Mark } from "@graffiti/ui/Mark";
+import { MissingSources } from "@graffiti/ui/MissingSources";
+import { PartlyLoadedRow } from "@graffiti/ui/PartlyLoadedRow";
 import { PriorityMark } from "@graffiti/ui/PriorityMark";
 import { ProgressLabel } from "@graffiti/ui/ProgressLabel";
+import { QuotedNote } from "@graffiti/ui/QuotedNote";
 import { RelativeTime } from "@graffiti/ui/RelativeTime";
 import { RowList } from "@graffiti/ui/RowList";
 import { RowStatus } from "@graffiti/ui/RowStatus";
@@ -20,6 +24,8 @@ import { RowSummary } from "@graffiti/ui/RowSummary";
 import { RowSwatch } from "@graffiti/ui/RowSwatch";
 import { Section } from "@graffiti/ui/Section";
 import { SentenceRow } from "@graffiti/ui/SentenceRow";
+import { ShowMoreRow } from "@graffiti/ui/ShowMoreRow";
+import { SlowServiceRow } from "@graffiti/ui/SlowServiceRow";
 import { SplitView } from "@graffiti/ui/SplitView";
 import { StoryByline } from "@graffiti/ui/StoryByline";
 import { useNow } from "@graffiti/ui/TimeProvider";
@@ -40,6 +46,7 @@ import {
   ArrowUpRightIcon,
   BookOpenTextIcon,
   BugIcon,
+  ChatCircleIcon,
   ChatCircleTextIcon,
   CheckCircleIcon,
   FolderSimpleIcon,
@@ -51,10 +58,10 @@ import {
   PlugsConnectedIcon,
   ProhibitIcon,
   PushPinIcon,
-  QuotesIcon,
   RocketLaunchIcon,
   ShieldStarIcon,
   SirenIcon,
+  ThumbsUpIcon,
 } from "@phosphor-icons/react";
 import { useState } from "react";
 
@@ -70,6 +77,32 @@ import { Entry, SectionHeader, Variant } from "../Reference.tsx";
 function UnreachableDeploys(what: { service: string } | { missing: string }) {
   return (
     <UnreachableServiceRow {...what} mark={DEPLOY_MARK} retry={usePartRetry(() => wait(1500))} />
+  );
+}
+
+function PartlyLoadedDemo() {
+  return (
+    <PartlyLoadedRow
+      mark={DEPLOY_MARK}
+      title="7 of 9 sources loaded"
+      reading="Reading 1 more source"
+      missing={[
+        {
+          id: "gitlab",
+          mark: <Mark color="orange" size="xs" icon={GitMergeIcon} />,
+          name: "GitLab",
+          why: "Didn’t answer",
+        },
+        {
+          id: "sentry",
+          mark: <Mark color="grape" size="xs" icon={BugIcon} />,
+          name: "Sentry",
+          why: "You can’t read its projects",
+          again: false,
+        },
+      ]}
+      retry={usePartRetry(() => wait(1500))}
+    />
   );
 }
 
@@ -101,6 +134,28 @@ const WIKI_MARK = (
   </Mark>
 );
 
+/** A list that shows two of its rows until it's asked for the rest. */
+function ShortList({ now }: { now: number }) {
+  const [all, setAll] = useState(false);
+  const titles = ["Example wiki page", "Another example page", "A third page", "A fourth page"];
+  const shown = all ? titles : titles.slice(0, 2);
+  return (
+    <RowList bordered>
+      {shown.map((title, index) => (
+        <ListRow
+          key={title}
+          href="#"
+          mark={WIKI_MARK}
+          title={title}
+          summary="Edited by Namey McFakerson"
+          time={<RelativeTime at={now - (index + 1) * HOUR} verb="Edited" />}
+        />
+      ))}
+      {!all && <ShowMoreRow count={titles.length - shown.length} onShow={() => setAll(true)} />}
+    </RowList>
+  );
+}
+
 /** Bordered lists of things, each row a link: ListRow in a RowList, and the parts around it. */
 export function Rows() {
   // Times are offsets from the page's own clock, so the server and the browser agree.
@@ -112,10 +167,12 @@ export function Rows() {
         description="Bordered lists of things, each row a link."
         entries={[
           "ListRow",
+          "ShowMoreRow",
           "RowStatus",
           "RowList",
           "EmptyNote",
           "RowSummary",
+          "IconCount",
           "StoryByline",
           "DayDivider",
           "DayGroup",
@@ -145,6 +202,7 @@ export function Rows() {
               ["selected", "the one you’re on, among its siblings"],
               ["onClick", "a button instead of a link, for rows that open beside the list"],
               ["unread", "not seen yet: the title bold"],
+              ["under", "a small control at the end of the summary’s line, left out on a phone"],
               ["status", "why it’s listed, as a RowStatus kind, or unread for a dot"],
             ]}
             insteadOf="a hover-highlight row with CSS of its own"
@@ -176,6 +234,16 @@ export function Rows() {
                 />
               </RowList>
             </Variant>
+            <Variant label="Only a title">
+              <RowList bordered>
+                <ListRow
+                  href="#"
+                  mark={WIKI_MARK}
+                  title="Example wiki page"
+                  time={<RelativeTime at={now - 12 * MINUTE} verb="Edited" />}
+                />
+              </RowList>
+            </Variant>
             <Variant label="With a control">
               <RowList bordered>
                 <ListRow
@@ -190,6 +258,33 @@ export function Rows() {
                   end={
                     <Button variant="light" size="compact-sm">
                       Connect
+                    </Button>
+                  }
+                />
+              </RowList>
+            </Variant>
+            <Variant label="With a small control at the end of the summary">
+              <RowList bordered>
+                <ListRow
+                  href="#"
+                  mark={
+                    <Mark color="teal" label="Project">
+                      <FolderSimpleIcon size={16} />
+                    </Mark>
+                  }
+                  title="Example change"
+                  summary="Ready to merge"
+                  time={<RelativeTime at={now - 6 * MINUTE} verb="Active" />}
+                  under={
+                    <Button
+                      variant="subtle"
+                      color="gray"
+                      size="compact-xs"
+                      px={4}
+                      mr={-4}
+                      aria-label="Merge 3 commits"
+                    >
+                      3
                     </Button>
                   }
                 />
@@ -274,7 +369,7 @@ export function Rows() {
                 />
               </RowList>
             </Variant>
-            <Variant label="With a status under the time: no taller than a row without">
+            <Variant label="With a status at the end of the summary, which leaves the title its room">
               <RowList bordered>
                 <ListRow
                   onClick={() => {}}
@@ -357,7 +452,7 @@ export function Rows() {
                 <ListRow
                   href="#"
                   start={<Checkbox aria-label="Select Example wiki page" defaultChecked />}
-                  mark={<BookOpenTextIcon size={18} />}
+                  mark={WIKI_MARK}
                   title="Example wiki page"
                   summary="Edited by Namey McFakerson"
                   time={<RelativeTime at={now - 2 * HOUR} />}
@@ -365,10 +460,17 @@ export function Rows() {
                 <ListRow
                   href="#"
                   start={<Checkbox aria-label="Select Another example page" />}
-                  mark={<BookOpenTextIcon size={18} />}
+                  mark={<Mark icon={BookOpenTextIcon} color="cyan" />}
                   title="Another example page"
                   summary="Edited by Namey McFakerson"
                   time={<RelativeTime at={now - 5 * HOUR} />}
+                />
+                <ListRow
+                  href="#"
+                  start={<Checkbox aria-label="Select Example page with only a title" />}
+                  mark={<Mark icon={BookOpenTextIcon} color="cyan" />}
+                  title="Example page with only a title"
+                  time={<RelativeTime at={now - 2 * DAY} />}
                 />
               </RowList>
             </Variant>
@@ -383,6 +485,85 @@ export function Rows() {
                 />
               </RowList>
             </Variant>
+          </Entry>
+
+          <Entry
+            name="PartlyLoadedRow"
+            from="@graffiti/ui/PartlyLoadedRow"
+            wide
+            purpose="First in a list that’s here only in part: how much of it loaded, then what didn’t and why, with Retry for what asking again can bring. One row however many are missing. For a list with nothing in it because its one service is down, use UnreachableServiceRow."
+            props={[
+              ["mark", "the list’s own mark at 28px"],
+              [
+                "title, reading",
+                "how much loaded: “7 of 9 sources loaded”; the same while it retries",
+              ],
+              [
+                "missing",
+                "each one’s id, name, and why, with its own mark at xs; again: false when retrying can’t help",
+              ],
+              ["retry", "asks again, by itself too: usePartRetry(refetch)"],
+            ]}
+            insteadOf="a row for each one that’s down"
+          >
+            <Variant label="2 of 9 missing">
+              <RowList bordered>
+                <PartlyLoadedDemo />
+              </RowList>
+            </Variant>
+          </Entry>
+
+          <Entry
+            name="MissingSources"
+            from="@graffiti/ui/MissingSources"
+            wide
+            purpose="A PartlyLoadedRow for a list drawn from several sources, such as search results or the Inbox, when some of them didn’t answer. It words the row and counts the sources itself."
+            props={[
+              ["mark", "the list’s own mark at 28px"],
+              ["missing", "each source’s id and name, with its own mark at xs"],
+              ["of", "how many sources the list reads"],
+              ["onRetry", "reads them again"],
+            ]}
+          >
+            <Variant label="1 of 5 missing">
+              <RowList bordered>
+                <MissingSources
+                  mark={DEPLOY_MARK}
+                  missing={[
+                    {
+                      id: "gitlab",
+                      name: "GitLab",
+                      mark: <Mark color="orange" size="xs" icon={GitMergeIcon} />,
+                    },
+                  ]}
+                  of={5}
+                  onRetry={() => wait(1500)}
+                />
+              </RowList>
+            </Variant>
+          </Entry>
+
+          <Entry
+            name="SlowServiceRow"
+            from="@graffiti/ui/SlowServiceRow"
+            wide
+            purpose="First in a list drawn from several services, while one hasn’t answered and the rest have: which one, and that its lines join the list when they arrive. When it doesn’t answer at all, use UnreachableServiceRow."
+            props={[
+              ["mark", "the service’s own mark at 28px"],
+              ["service", "its name: “Jira”"],
+            ]}
+            insteadOf="holding the whole list back for its slowest service"
+          >
+            <RowList bordered>
+              <SlowServiceRow mark={TICKET_MARK} service="Jira" />
+              <ListRow
+                href="#"
+                mark={DEPLOY_MARK}
+                title="example-worker to production"
+                summary="Health checks passed"
+                time={<RelativeTime at={now - 3 * HOUR} />}
+              />
+            </RowList>
           </Entry>
 
           <Entry
@@ -430,6 +611,26 @@ export function Rows() {
             <Variant label="The shared row, given any mark and name">
               <RowList bordered>
                 <UnreachableDeploys service="Deploys" />
+              </RowList>
+            </Variant>
+          </Entry>
+
+          <Entry
+            name="ShowMoreRow"
+            from="@graffiti/ui/ShowMoreRow"
+            purpose="The last row of a list cut short, which shows the rest in place. While more loads it reads “Loading more…”, and after a failure it offers to try again. A list whose rest is on another page ends in a ListRow with an href and only a summary."
+            props={[
+              ["count", "how many more there are, when that’s known"],
+              ["onShow", "shows them, or loads them: return the promise, as fate’s loadNext does"],
+            ]}
+            insteadOf="a Show more button under the list"
+          >
+            <Variant label="The rest is here already">
+              <ShortList now={now} />
+            </Variant>
+            <Variant label="The rest has to load">
+              <RowList bordered>
+                <ShowMoreRow onShow={() => wait(1500)} />
               </RowList>
             </Variant>
           </Entry>
@@ -550,7 +751,7 @@ export function Rows() {
                 icon={ChatCircleTextIcon}
                 action={
                   <Anchor href="#" size="sm" style={{ whiteSpace: "nowrap" }}>
-                    Comment in Jira <ArrowUpRightIcon size={12} />
+                    Comment in Jira <ArrowUpRightIcon size={12} style={{ display: "inline" }} />
                   </Anchor>
                 }
               >
@@ -608,6 +809,41 @@ export function Rows() {
                     />
                   }
                   time={<RelativeTime at={now - 4 * 60 * MINUTE} verb="Deployed" />}
+                />
+              </RowList>
+            </Variant>
+          </Entry>
+
+          <Entry
+            name="IconCount"
+            from="@graffiti/ui/IconCount"
+            purpose="A small icon with how many: likes, comments, votes. The number sits on the line of the words beside it. Goes in a RowSummary’s counts, or in a line of text."
+            props={[
+              ["icon", "what’s counted"],
+              ["count", "how many; leave the whole thing out at zero"],
+              ["label", "the count in words, for screen readers"],
+            ]}
+            insteadOf="an icon and a number in a centered Group, which lifts the number off the line"
+          >
+            <Variant label="On a row, beside a name and words">
+              <RowList bordered>
+                <ListRow
+                  href="#"
+                  mark={<Mark color="grape" icon={BugIcon} />}
+                  title="Checkout retries a declined card twice"
+                  summary={
+                    <RowSummary
+                      who={<NewsAuthorDemo />}
+                      counts={
+                        <>
+                          <IconCount icon={ThumbsUpIcon} count={12} label="12 votes" />
+                          <IconCount icon={ChatCircleIcon} count={3} label="3 comments" />
+                        </>
+                      }
+                      text="Payments"
+                    />
+                  }
+                  time={<RelativeTime at={now - 40 * MINUTE} verb="Updated" />}
                 />
               </RowList>
             </Variant>
@@ -718,7 +954,7 @@ export function Rows() {
             </Variant>
             <Variant label="count, when how many is news">
               <RowList bordered>
-                <DayDivider count={1}>Your turn</DayDivider>
+                <DayDivider count={1}>Waiting on review</DayDivider>
                 <ListRow
                   href="#"
                   mark={WIKI_MARK}
@@ -928,12 +1164,7 @@ export function Rows() {
                 <SentenceRow
                   mark={<Mark color="green" icon={GitMergeIcon} />}
                   sentence="Namey McFakerson landed fix-uploads-when-storage-is-busy into main on example-project"
-                  lines={
-                    <Group gap={6} wrap="nowrap" align="flex-start">
-                      <QuotesIcon size={12} style={{ flex: "none", marginTop: 3 }} />
-                      <Text size="xs">Checked the retries by hand.</Text>
-                    </Group>
-                  }
+                  lines={<QuotedNote size="xs">Checked the retries by hand.</QuotedNote>}
                   end={
                     <Group gap={2} c="dimmed" aria-label="Who can read it">
                       <ShieldStarIcon size={13} />

@@ -1,10 +1,15 @@
 /* The choice that's set now. */
-/* The brand's text shade: the filled one is too dark to read over a dark hover highlight. */
 .check {
-  color: var(--mantine-color-spruce-text);
+  color: var(--mantine-primary-color-light-color);
 }
 
 /* On a phone, the row back from a submenu to the menu, naming the item it came from. */
 .back {
   font-weight: 600;
+}
+
+/* The label fades and the reason under it doesn't, so it can be read. */
+.off {
+  opacity: 1;
+  color: var(--mantine-color-disabled-color);
 }

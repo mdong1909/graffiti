@@ -12,13 +12,14 @@
   overflow: hidden;
 }
 
-/* Marks have no text to sit on the line with, so they center on it instead. */
+/* Marks have no text to sit on the line with, so they center on it instead. Two are as far apart as
+   they are from what follows, so the second never reads as part of the first. */
 .mark {
   flex: none;
   align-self: center;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
 }
 
 /* Monospace runs wide, so it's set a little smaller to match the words beside it. */

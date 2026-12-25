@@ -36,29 +36,6 @@ export function heapTotal(sample: HeapSample, spaces: ReadonlyArray<HeapSpace>):
 }
 
 /**
- * The spaces stacked, first at the bottom: for each space, each sample's floor and top in bytes.
- */
-export function stackHeap(
-  samples: ReadonlyArray<HeapSample>,
-  spaces: ReadonlyArray<HeapSpace>,
-): Map<string, Array<readonly [floor: number, top: number]>> {
-  const floors = samples.map(() => 0);
-  const bands = new Map<string, Array<readonly [number, number]>>();
-  for (const space of spaces) {
-    bands.set(
-      space.id,
-      samples.map((sample, at) => {
-        const floor = floors[at] ?? 0;
-        const top = floor + (sample.used[space.id] ?? 0);
-        floors[at] = top;
-        return [floor, top] as const;
-      }),
-    );
-  }
-  return bands;
-}
-
-/**
  * How fast the program allocated between each sample and the one before, in bytes a second: what
  * the heap grew by, plus what collections in between freed. The first sample has none (null).
  */

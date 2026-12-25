@@ -321,6 +321,7 @@
 }
 
 .tagPencil {
+  display: inline;
   margin-left: 4px;
   vertical-align: -1px;
 }

@@ -16,6 +16,7 @@ import { ControlNote } from "../ControlNote.tsx";
 import { Dialog } from "../Dialog.tsx";
 import { ListRow } from "../ListRow.tsx";
 import { Mark } from "../Mark.tsx";
+import { QuotedNote } from "../QuotedNote.tsx";
 import { RelativeTime } from "../RelativeTime.tsx";
 import { RowList } from "../RowList.tsx";
 import { StatusDots } from "../StatusDots.tsx";
@@ -89,7 +90,7 @@ export function JobList<Job extends string>({
                 key={job.job}
                 mark={
                   <Mark
-                    color={job.hold ? "yellow" : "gray"}
+                    color={job.hold ? "orange" : "gray"}
                     icon={job.hold ? PauseIcon : AlarmIcon}
                     size="sm"
                   />
@@ -100,7 +101,8 @@ export function JobList<Job extends string>({
                     <Group gap={4} wrap="wrap" component="span">
                       Held by {person(job.hold.byEmail)}
                       <span>
-                        <RelativeTime at={job.hold.at} sentence />: {job.hold.reason}
+                        <RelativeTime at={job.hold.at} sentence />.{" "}
+                        <QuotedNote inline>{job.hold.reason}</QuotedNote>
                       </span>
                     </Group>
                   ) : (

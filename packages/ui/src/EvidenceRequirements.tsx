@@ -13,7 +13,7 @@ function RequirementIcon({ state }: { state: EvidenceRequirement["state"] }): Re
   return state === "met" ? (
     <CheckCircleIcon size={14} weight="fill" color="var(--mantine-color-teal-6)" />
   ) : state === "stale" ? (
-    <WarningIcon size={14} color="var(--mantine-color-yellow-6)" />
+    <WarningIcon size={14} color="var(--mantine-color-orange-6)" />
   ) : (
     <CircleDashedIcon size={14} color="var(--mantine-color-dimmed)" />
   );

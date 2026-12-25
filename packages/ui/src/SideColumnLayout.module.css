@@ -91,9 +91,14 @@
   margin-bottom: var(--mantine-spacing-lg);
 }
 
+/* As tall as the buttons beside it, so a heading of one line is level with them. */
 :where(.heading) {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   min-width: 0;
+  min-height: 24px;
 }
 
 :where(.actions) {
@@ -162,5 +167,20 @@
 
   :where(.columns[data-narrow="hide"]) > :where(.side) {
     display: none;
+  }
+}
+
+/* A column beside text stacks sooner, by the same rules. */
+@container side-column (width < 860px) {
+  :where(.columns[data-stack-below="860"]) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--graffiti-section-gap);
+  }
+
+  :where(.columns[data-stack-below="860"]) > :where(.side),
+  :where(.columns[data-stack-below="860"]) > :where(.side) > :where(.content) {
+    display: contents;
   }
 }

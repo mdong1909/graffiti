@@ -23,7 +23,7 @@ export interface AppHeaderTool {
   name: ToolCopy;
   icon: Icon;
   /** Its mark's color, as the sidebar tints the tool's entry. */
-  color?: ToolColor | undefined;
+  color?: ToolColor | "gray" | undefined;
   /** Its home: the name links there. */
   href?: string | undefined;
   /** A tip on the name, so a tool's home needs no line saying what the tool is. */

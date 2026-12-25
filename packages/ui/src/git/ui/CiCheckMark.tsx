@@ -24,7 +24,7 @@ export const CI_CHECK_STATE_LOOKS: Readonly<
   failed: { icon: XIcon, color: "red", label: "Failed" },
   manual: { icon: HandIcon, color: "orange", label: "Waiting on someone" },
   running: { icon: SpinnerGapIcon, color: "blue", label: "Running" },
-  queued: { icon: CircleDashedIcon, color: "yellow", label: "Queued" },
+  queued: { icon: CircleDashedIcon, color: "gray", label: "Queued" },
   canceled: { icon: ProhibitIcon, color: "gray", label: "Canceled" },
   skipped: { icon: SkipForwardIcon, color: "gray", label: "Skipped" },
 };

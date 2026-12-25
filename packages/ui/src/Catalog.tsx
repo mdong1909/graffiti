@@ -67,7 +67,7 @@ export function Catalog<T>({
   searchText: (entry: T) => string;
   entryKey: (entry: T) => string;
   renderEntry: (entry: T) => ReactNode;
-  /** Beside the search box: `SegmentedControl`s or a `FilterMenu`, narrowing `entries` first. */
+  /** Beside the search box: `SegmentedControl`s, narrowing `entries` first. */
   filters?: ReactNode | undefined;
   /** At the end of the search box's row: the page's buttons. */
   actions?: ReactNode | undefined;

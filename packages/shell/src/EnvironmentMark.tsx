@@ -26,7 +26,7 @@ export function environmentTip(environment: AppEnvironment): string {
 }
 
 /**
- * A small mark on a corner of the app's own, saying the app isn't production: a plum play mark for
+ * A small mark on a corner of the app's own, saying the app isn't production: a blue play mark for
  * a demo, an orange bug for development. It sits on the element named `--graffiti-logomark` by
  * `anchor-name`, whatever its size, inside the nearest positioned element around both.
  * `AppHeader` draws it on every app's mark.

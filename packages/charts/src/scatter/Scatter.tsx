@@ -2,17 +2,13 @@ import { numberFormats } from "@graffiti/shared/format/format.js";
 import { timeOfDayLabel, timeRangeLabel } from "@graffiti/shared/time/time.ts";
 import type { Action } from "@graffiti/ui/actions";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
-import { ActionIcon, Anchor, Group, Text, Tooltip } from "@mantine/core";
+import { Text } from "@mantine/core";
 import {
-  ArrowSquareOutIcon,
   ChartScatterIcon,
   ClockIcon,
   FileArrowDownIcon,
   MagnifyingGlassPlusIcon,
-  RulerIcon,
   SealCheckIcon,
-  SelectionIcon,
-  XIcon,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { useCallback, useMemo, useState } from "react";
@@ -22,24 +18,34 @@ import { ChartAxisTitle } from "../ChartAxisTitle.tsx";
 import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { ChartLegend } from "../ChartLegend.tsx";
-import { colorByAction, copyAction, resetZoomAction, zoomToAction } from "../core/actions.ts";
+import {
+  colorByAction,
+  copyAction,
+  resetZoomAction,
+  scaleAction,
+  zoomToAction,
+} from "../core/actions.ts";
 import { BYTE_TICKS } from "../core/axes.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartTip } from "../core/Chart.tsx";
-import { squircle } from "../core/draw.ts";
 import { formatBytes, formatElapsed } from "../core/format.ts";
+import {
+  ChartRegionLine,
+  chartRegionActions,
+  drawChartRegion,
+} from "../core/internal/chartRegion.tsx";
+import type { ChartTheme } from "../core/internal/theme.ts";
+import type { ChartTransform } from "../core/internal/transform.ts";
 import { paintCss } from "../core/paint.ts";
 import type { ChartPaint } from "../core/paint.ts";
 import type { ChartBox, ChartMark } from "../core/scene.ts";
-import type { ChartTheme } from "../core/theme.ts";
 import { useScopedTimeView } from "../core/time.tsx";
 import type { TimeRange } from "../core/time.tsx";
 import { TimeScope } from "../core/TimeScope.tsx";
-import type { ChartTransform } from "../core/transform.ts";
-import { valueExtent } from "../scale.ts";
+import { valueExtent } from "../internal/scale.ts";
+import { scatterValueDomain } from "./internal/scatterLayout.ts";
 import { dotPaint, eventsInRegion, linearTop, logDomain, scatterLayout } from "./scatter.ts";
 import type { ScatterAxis, ScatterEvent, ScatterGroup, ScatterPlot } from "./scatter.ts";
-import { scatterValueDomain } from "./scatterLayout.ts";
 
 /** One way to color the dots, for the Color by submenu: by route, by service. */
 export interface ScatterColoring<D> {
@@ -206,18 +212,9 @@ function ScatterCard<D extends ScatterEvent>({
     [region, picked],
   );
   const regionOverlay = (ctx: CanvasRenderingContext2D, t: ChartTransform, theme: ChartTheme) => {
-    if (!region) {
-      return;
+    if (region) {
+      drawChartRegion(ctx, t, theme, region);
     }
-    const [x0, x1] = [t.x(region.x), t.x(region.x + region.w)];
-    const [y0, y1] = [t.y(region.y), t.y(region.y + region.h)];
-    ctx.beginPath();
-    squircle(ctx, Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0), 3);
-    ctx.fillStyle = theme.paint("selection");
-    ctx.fill();
-    ctx.strokeStyle = theme.paint("focus");
-    ctx.lineWidth = 1;
-    ctx.stroke();
   };
   const pickedWords = (list: ReadonlyArray<D>) =>
     plot
@@ -255,40 +252,28 @@ function ScatterCard<D extends ScatterEvent>({
     ...(plot
       ? []
       : [
-          {
-            group: "other" as const,
-            label: scale === "log" ? "Linear scale" : "Log scale",
-            icon: RulerIcon,
-            onSelect: () => {
-              setScale(scale === "log" ? "linear" : "log");
-              setRegion(null);
-            },
-          },
+          scaleAction(scale, (next) => {
+            setScale(next);
+            setRegion(null);
+          }),
         ]),
   ];
 
+  const link = regionLink && region ? regionLink(picked) : null;
   const regionActions = (): Array<Action> => {
     if (!region) {
       return [];
     }
-    const link = regionLink?.(picked);
-    return [
-      ...(link
-        ? [
-            {
-              group: "primary" as const,
-              label: link.label,
-              icon: ArrowSquareOutIcon,
-              href: link.href,
-            },
-          ]
-        : []),
-      ...(overTime
-        ? [zoomToAction(() => zoomTo(region.x, region.x + region.w), "Zoom to selection")]
-        : []),
-      copyAction(`${noun} IDs`, picked.map((event) => event.id).join("\n")),
-      { group: "other", label: "Clear selection", icon: XIcon, onSelect: () => setRegion(null) },
-    ];
+    return chartRegionActions(
+      link,
+      [
+        ...(overTime
+          ? [zoomToAction(() => zoomTo(region.x, region.x + region.w), "Zoom to selection")]
+          : []),
+        copyAction(`${noun} IDs`, picked.map((event) => event.id).join("\n")),
+      ],
+      () => setRegion(null),
+    );
   };
 
   const eventActions = (event: D): Array<Action> => [
@@ -364,7 +349,6 @@ function ScatterCard<D extends ScatterEvent>({
     return `${count(events.length)} ${timeRangeLabel(range.from, range.to, clock)}, from ${formatElapsed(fastest)} to ${formatElapsed(slowest)}; ${numbers.number(failed)} failed.`;
   })();
 
-  const link = regionLink && region ? regionLink(picked) : null;
   return (
     <ChartCardOrBare
       card={named.card}
@@ -442,29 +426,9 @@ function ScatterCard<D extends ScatterEvent>({
       />
       {plot ? <ChartAxisTitle axis="x">{plot.x.label}</ChartAxisTitle> : null}
       {region ? (
-        <Group gap={12} wrap="nowrap">
-          <SelectionIcon size={14} color={paintCss("focus")} />
+        <ChartRegionLine link={link} onClear={() => setRegion(null)}>
           <Text fz="sm">{pickedWords(picked)}</Text>
-          {link ? (
-            <Anchor href={link.href} fz="sm">
-              <Group gap={4} wrap="nowrap">
-                <ArrowSquareOutIcon size={14} />
-                {link.label}
-              </Group>
-            </Anchor>
-          ) : null}
-          <Tooltip label="Clear selection">
-            <ActionIcon
-              size="sm"
-              variant="subtle"
-              color="gray"
-              aria-label="Clear selection"
-              onClick={() => setRegion(null)}
-            >
-              <XIcon size={14} />
-            </ActionIcon>
-          </Tooltip>
-        </Group>
+        </ChartRegionLine>
       ) : null}
     </ChartCardOrBare>
   );

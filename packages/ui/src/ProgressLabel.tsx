@@ -13,8 +13,8 @@ export interface ProgressCaption {
 }
 
 /**
- * How far along something is, as a row: what's happening on the left, the percentage on the
- * right, over a thin bar. Mantine's `Progress` underneath, with its look from the theme. Fits
+ * How far along something is, as a row: what's happening with the percentage right after it, over
+ * a thin bar. Mantine's `Progress` underneath, with its look from the theme. Fits
  * anywhere a row fits; for a whole area waiting on fate, use `FateLoading`. `captions` are a
  * line or two under the bar ("resets in 3 h"), dimmed, or in the warning tone for one that
  * needs attention. Lay several out with `ProgressGrid`.
@@ -37,11 +37,11 @@ export function ProgressLabel({
   const percent = Math.round(Math.min(100, Math.max(0, value)));
   return (
     <Stack gap={8}>
-      <Group justify="space-between" wrap="nowrap" gap="sm">
+      <Group wrap="nowrap" gap={8} align="baseline">
         <Text id={id} size="sm" fw={500} truncate>
           {label}
         </Text>
-        <Text size="sm" c="dimmed" style={{ fontVariantNumeric: "tabular-nums" }}>
+        <Text size="sm" c="dimmed" style={{ flex: "none", fontVariantNumeric: "tabular-nums" }}>
           {percent}%
         </Text>
       </Group>

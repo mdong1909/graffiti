@@ -1,12 +1,12 @@
 import { useState } from "react";
 
 import type { ChartAxis } from "../core/Chart.tsx";
-import { markId } from "../core/markId.ts";
+import { markId } from "../core/internal/markId.ts";
+import type { ChartDirection } from "../core/internal/sceneIndex.ts";
+import type { ChartView } from "../core/internal/transform.ts";
 import type { ChartBox } from "../core/scene.ts";
-import type { ChartDirection } from "../core/sceneIndex.ts";
-import type { ChartView } from "../core/transform.ts";
-import type { ChartPoint } from "../curve.ts";
-import { valueExtent } from "../scale.ts";
+import type { ChartPoint } from "../internal/curve.ts";
+import { valueExtent } from "../internal/scale.ts";
 
 // What every chart of nodes and the edges between them shares: fitting the graph to its box,
 // keeping a zoom until the box changes, the curves its edges follow, walking its edges, and where

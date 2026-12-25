@@ -1,6 +1,6 @@
 import type { ChartColor } from "../core/paint.ts";
 import type { TimeRange } from "../core/time.tsx";
-import type { ChartPoint } from "../curve.ts";
+import type { ChartPoint } from "../internal/curve.ts";
 
 /**
  * What the line counts: the share of an error budget left, falling toward the window's end, or

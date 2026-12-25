@@ -1,0 +1,5 @@
+/* Holds a check’s room beside the ones that aren’t picked, so every name lines up. */
+.check {
+  display: block;
+  width: 14px;
+}

@@ -1,5 +1,3 @@
-import { valueExtent } from "../scale.ts";
-
 /**
  * A folder of a repository, measured week by week: how many lines changed in it, and how many of
  * its lines were last changed in each period. Folders with children add theirs up; a folder
@@ -159,30 +157,6 @@ export function churnSeries(folder: ChurnMeasured, limit: number): Array<ChurnSe
       ];
 }
 
-/** A band at each week: its bottom and its top. */
-export type ChurnBand = ReadonlyArray<readonly [bottom: number, top: number]>;
-
-/**
- * Stacks series in order from zero, or as a stream: centered on zero so the stack's silhouette is
- * its total and no one series sits on a flat floor.
- */
-export function churnBands(
-  series: ReadonlyArray<{ readonly values: ReadonlyArray<number> }>,
-  shape: "stacked" | "stream",
-): Array<ChurnBand> {
-  const weeks = Math.max(0, valueExtent(series, (each) => each.values.length)[1]);
-  const floor = Array.from({ length: weeks }, (_, week) =>
-    shape === "stream" ? -series.reduce((sum, each) => sum + (each.values[week] ?? 0), 0) / 2 : 0,
-  );
-  return series.map((each) =>
-    floor.map((bottom, week) => {
-      const top = bottom + (each.values[week] ?? 0);
-      floor[week] = top;
-      return [bottom, top] as const;
-    }),
-  );
-}
-
 /** Each week's lines by period as shares of that week's lines, for the age chart's share view. */
 export function ageShares(age: ReadonlyArray<ReadonlyArray<number>>): Array<Array<number>> {
   return age.map((week) => {
@@ -195,8 +169,9 @@ export function ageShares(age: ReadonlyArray<ReadonlyArray<number>>): Array<Arra
 export function ageSeries(
   age: ReadonlyArray<ReadonlyArray<number>>,
   periods: number,
-): Array<{ readonly values: ReadonlyArray<number> }> {
+): Array<{ readonly id: string; readonly values: ReadonlyArray<number> }> {
   return Array.from({ length: periods }, (_, period) => ({
+    id: String(period),
     values: age.map((week) => week[period] ?? 0),
   }));
 }

@@ -133,6 +133,10 @@
   column-gap: 12px;
 }
 
+:where(.event[data-size="32"]) {
+  grid-template-columns: 32px minmax(0, 1fr);
+}
+
 :where(.event[data-size="36"]) {
   grid-template-columns: 36px minmax(0, 1fr);
 }

@@ -24,14 +24,15 @@ import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { ChartLegend } from "../ChartLegend.tsx";
 import { colorByAction, copyAction } from "../core/actions.ts";
-import { useElementWidth } from "../core/canvas.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame, ChartTip } from "../core/Chart.tsx";
 import { formatCount } from "../core/format.ts";
+import { useElementWidth } from "../core/internal/canvas.ts";
+import { useChartSelection } from "../core/internal/chartState.ts";
+import type { ChartTheme } from "../core/internal/theme.ts";
+import type { ChartTransform } from "../core/internal/transform.ts";
 import { heatStep, paintCss } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
-import type { ChartTheme } from "../core/theme.ts";
-import type { ChartTransform } from "../core/transform.ts";
 import {
   brushedAxis,
   colorAmount,
@@ -109,8 +110,7 @@ export function ParallelCoordinates<R extends SweepRun>({
   const lastResult = [...axes].reverse().find((axis) => axis.kind === "result") ?? axes.at(-1);
   const [colorBy, setColorBy] = useState(initialColorBy ?? lastResult?.id ?? "");
   const [brushes, setBrushes] = useState<ReadonlyMap<string, SweepBrush>>(new Map());
-  const [ownSelected, setSelectedId] = useState<string | null>(initialSelected ?? null);
-  const selectedId = selectedProp !== undefined ? selectedProp : ownSelected;
+  const [selectedId, setSelectedId] = useChartSelection(selectedProp, initialSelected);
   // The run under the pointer, kept or not, and the one lit for it, which is kept.
   const [pointedId, setPointedId] = useState<string | null>(null);
 

@@ -1,5 +1,13 @@
 /* A list down the left and the open item beside it, filling the page under the header. */
 
+/* A pane's body, whose width decides what fits. */
+.inPane {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  container: split-view / inline-size;
+}
+
 .root {
   flex: 1;
   min-height: 0;
@@ -8,10 +16,14 @@
 }
 
 .list {
+  /* Its right edge resizes it. */
+  position: relative;
   min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  /* The app's own surface, like the sidebar and the header, so the open item is the page. */
+  background: var(--mantine-color-body);
   border-right: 1px solid var(--mantine-color-default-border);
 }
 
@@ -25,6 +37,14 @@
   flex: 1;
 }
 
+/* A list that scrolls itself, laid out down the column. */
+.listFill {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .pane {
   min-width: 0;
   min-height: 0;
@@ -33,6 +53,11 @@
   scrollbar-width: thin;
   display: flex;
   flex-direction: column;
+}
+
+.root .back {
+  display: none;
+  flex: none;
 }
 
 /* On a phone the list is the page, and an open item takes its place. */
@@ -45,8 +70,40 @@
     border-right: 0;
   }
 
+  .list > [data-resize-handle] {
+    display: none;
+  }
+
   .root[data-open] .list,
   .root:not([data-open]) .pane {
     display: none;
+  }
+
+  .root .back {
+    display: inline-flex;
+  }
+}
+
+/* The same in a pane without room for a list and something to read beside it. */
+@container split-view (max-width: 35em) {
+  .root {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .list {
+    border-right: 0;
+  }
+
+  .list > [data-resize-handle] {
+    display: none;
+  }
+
+  .root[data-open] .list,
+  .root:not([data-open]) .pane {
+    display: none;
+  }
+
+  .root .back {
+    display: inline-flex;
   }
 }

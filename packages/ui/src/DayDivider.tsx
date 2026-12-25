@@ -11,7 +11,7 @@ import classes from "./ListRow.module.css";
  * and it's that day's heading, outside any list, in the same look.
  *
  * `count` follows the label with how many are under it, only when that's news, as a `Section`'s
- * does (the Inbox's Your turn); never write it into the label.
+ * does, and nothing over the list counts something else; never write it into the label.
  */
 export function DayDivider({
   heading,

@@ -1,5 +1,5 @@
 import { avatarInitials } from "@graffiti/shared/initials.ts";
-import { ACCENT_SEEDS, isToolColor } from "@graffiti/shared/theme/color.ts";
+import { ACCENT_SEEDS, isPaletteColor } from "@graffiti/shared/theme/color.ts";
 import type { AccentColor, ToolColor } from "@graffiti/shared/theme/color.ts";
 import { hexToOklch, oklchToHex } from "@graffiti/shared/theme/oklch.ts";
 import { orange, plum } from "@graffiti/shared/theme/palette.ts";
@@ -11,7 +11,7 @@ import { DEFAULT_THEME } from "@mantine/core";
  */
 
 /** A palette color's shade 6 as the theme draws it: Mantine's, or Graffiti's plum and orange. */
-function paletteSix(name: ToolColor): string {
+function paletteSix(name: ToolColor | "gray"): string {
   return (name === "plum" ? plum : name === "orange" ? orange : DEFAULT_THEME.colors[name])[6];
 }
 
@@ -30,7 +30,7 @@ const ACCENT_FILL = {
  * 4.5:1 or more.
  */
 export function accentFill(accent: AccentColor, scheme: "light" | "dark"): string {
-  const seed = isToolColor(accent) ? hexToOklch(paletteSix(accent)) : ACCENT_SEEDS[accent];
+  const seed = isPaletteColor(accent) ? hexToOklch(paletteSix(accent)) : ACCENT_SEEDS[accent];
   const fill = ACCENT_FILL[scheme];
   return oklchToHex({
     l: Math.min(Math.max(seed.l, fill.min), fill.max),

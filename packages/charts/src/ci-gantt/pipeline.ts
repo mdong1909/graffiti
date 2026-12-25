@@ -1,6 +1,6 @@
-import { markId } from "../core/markId.ts";
+import { markId } from "../core/internal/markId.ts";
 import type { ChartColor } from "../core/paint.ts";
-import { valueExtent } from "../scale.ts";
+import { valueExtent } from "../internal/scale.ts";
 
 /** Where a job is: done and green, done and red, on a runner, or waiting for one. */
 export type JobState = "passed" | "failed" | "running" | "queued";

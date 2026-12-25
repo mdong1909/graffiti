@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { MantineProvider } from "@mantine/core";
 import { CopyIcon } from "@phosphor-icons/react";
+import { act } from "react";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
@@ -8,7 +9,8 @@ import { describe, expect, it } from "vite-plus/test";
 import { Badge } from "./Badge.tsx";
 import { ListRow } from "./ListRow.tsx";
 import { RowPlaceContext } from "./rowPlace.ts";
-import { render, screen } from "./testing-library.ts";
+import { ShowMoreRow } from "./ShowMoreRow.tsx";
+import { fireEvent, render, screen } from "./testing-library.ts";
 
 function anchor(href: string) {
   const markup = renderToStaticMarkup(
@@ -79,6 +81,77 @@ describe("ListRow start", () => {
     expect(screen.getByRole("checkbox").closest("a")).toBeNull();
     expect(screen.getByRole("link").textContent).toBe("A row");
   });
+
+  it("centers it on any mark, a placeholder's too", () => {
+    const box = <input type="checkbox" aria-label="Select A row" />;
+    expect(rowMarkup(<ListRow start={box} mark={<span />} title="A row" />)).toContain(
+      'data-start="mark"',
+    );
+    expect(rowMarkup(<ListRow start={box} title="A row" />)).toContain('data-start=""');
+  });
+});
+
+describe("ListRow with only a title", () => {
+  it("is one line, so its title centers on its mark", () => {
+    expect(rowMarkup(<ListRow title="A row" />)).toContain("data-one-line");
+    expect(rowMarkup(<ListRow title="A row" summary="Why" />)).not.toContain("data-one-line");
+    expect(rowMarkup(<ListRow title="A row" extra="A quote" />)).not.toContain("data-one-line");
+  });
+});
+
+describe("ShowMoreRow", () => {
+  it("says how many more there are when that's known", () => {
+    let shown = 0;
+    render(
+      <ul>
+        <ShowMoreRow count={5} onShow={() => void (shown += 1)} />
+        <ShowMoreRow onShow={() => {}} />
+      </ul>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Show 5 more" }));
+    expect(shown).toBe(1);
+    expect(screen.getByRole("button", { name: "Show more" })).toBeTruthy();
+  });
+});
+
+describe("ShowMoreRow while more loads", () => {
+  it("says so, and asks once however often it's pressed", async () => {
+    const asked: Array<() => void> = [];
+    render(
+      <ul>
+        <ShowMoreRow
+          onShow={() => {
+            const { promise, resolve } = Promise.withResolvers<void>();
+            asked.push(resolve);
+            return promise;
+          }}
+        />
+      </ul>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Show more" }));
+    fireEvent.click(screen.getByRole("button", { name: "Loading more…" }));
+    expect(asked).toHaveLength(1);
+    await act(async () => asked[0]?.());
+    expect(screen.getByRole("button", { name: "Show more" })).toBeTruthy();
+  });
+
+  it("says when it didn't load, and asks again when pressed", async () => {
+    let asked = 0;
+    render(
+      <ul>
+        <ShowMoreRow
+          onShow={() => {
+            asked += 1;
+            return Promise.reject(new Error("offline"));
+          }}
+        />
+      </ul>,
+    );
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Show more" })));
+    const retry = screen.getByRole("button", { name: "Couldn’t load more. Try again." });
+    await act(async () => fireEvent.click(retry));
+    expect(asked).toBe(2);
+  });
 });
 
 describe("ListRow status", () => {
@@ -122,4 +195,27 @@ describe("ListRow actions", () => {
     const button = screen.getByRole("button", { name: "More for A row" });
     expect(getComputedStyle(button).position).toBe("absolute");
   });
+});
+
+it("a row you click has one button, with a badge that explains itself in it", async () => {
+  let clicks = 0;
+
+  render(
+    <ul>
+      <ListRow
+        title="Untrusted text"
+        extra={<Badge tip="Levels below can’t turn it off">Required</Badge>}
+        onClick={() => {
+          clicks += 1;
+        }}
+      />
+    </ul>,
+  );
+  const badge = screen.getByRole("button", { name: "Required" });
+
+  expect(document.querySelectorAll("button")).toHaveLength(1);
+
+  await act(async () => void fireEvent.click(badge));
+  expect(screen.getAllByText("Levels below can’t turn it off").length).toBeGreaterThan(1);
+  expect(clicks).toBe(0);
 });

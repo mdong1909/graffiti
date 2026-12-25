@@ -39,11 +39,6 @@
   text-decoration: none;
 }
 
-/* A mark sits a pixel lower, centered on the title's first line. */
-.item > [data-mark] {
-  margin-top: 1px;
-}
-
 /* The whole row, its end control and detail included, not just its link. */
 li[data-tint] {
   background: color-mix(in srgb, var(--row-tint) 7%, transparent);
@@ -71,24 +66,24 @@ li[data-tint] {
   border-bottom-right-radius: calc(var(--mantine-radius-lg) - 1px);
 }
 
-/* A row its link names lights up the same way, without moving: a clear border takes the room the list
-   pads it with. */
-.list:not([data-variant="menu"]) > li[data-permalink-target]:first-child {
+/* A row its link names lights up the same way, and so does the one that's picked, without moving: a
+   clear border takes the room the list pads it with. */
+.list:not([data-variant="menu"]) > li:is([data-permalink-target], [data-selected]):first-child {
   margin-top: -4px;
   border-top: 4px solid transparent;
 }
 
-.list:not([data-variant="menu"]) > li[data-permalink-target]:last-child {
+.list:not([data-variant="menu"]) > li:is([data-permalink-target], [data-selected]):last-child {
   margin-bottom: -4px;
   border-bottom: 4px solid transparent;
 }
 
-.list[data-bordered] > li[data-permalink-target]:first-child {
+.list[data-bordered] > li:is([data-permalink-target], [data-selected]):first-child {
   border-top-left-radius: calc(var(--mantine-radius-lg) - 1px);
   border-top-right-radius: calc(var(--mantine-radius-lg) - 1px);
 }
 
-.list[data-bordered] > li[data-permalink-target]:last-child {
+.list[data-bordered] > li:is([data-permalink-target], [data-selected]):last-child {
   border-bottom-left-radius: calc(var(--mantine-radius-lg) - 1px);
   border-bottom-right-radius: calc(var(--mantine-radius-lg) - 1px);
 }
@@ -105,8 +100,8 @@ li[data-tint] {
   min-width: 0;
 }
 
-/* A control before the mark, as far from it as the mark is from the title, and centered on the
-   title's line as the mark is. */
+/* A control before the row, as far from its mark as the mark is from the title. It's centered on the
+   mark, or on the title's line in a row without one. */
 .start {
   flex: none;
   align-self: flex-start;
@@ -115,6 +110,11 @@ li[data-tint] {
   height: calc(var(--mantine-font-size-sm) * 1.35);
   margin-top: var(--graffiti-row-padding-block);
   padding-left: var(--graffiti-card-padding);
+}
+
+li[data-start="mark"]:not([data-one-line]) .start {
+  /* A mark in a row is an `sm`, 28px. */
+  height: 28px;
 }
 
 li[data-start] .item {
@@ -127,6 +127,42 @@ li[data-start] .item {
   align-items: center;
   gap: 4px;
   padding-right: var(--graffiti-card-padding);
+}
+
+/* A control at the end of the summary's line, laid over the row, as it can't be inside the link. The summary
+   stops before it. */
+.under {
+  display: none;
+}
+
+@media (min-width: 48em) {
+  li[data-under] {
+    position: relative;
+    anchor-scope: --row-second-line;
+  }
+
+  li[data-under] .second {
+    anchor-name: --row-second-line;
+    padding-right: 56px;
+  }
+
+  .under {
+    --under-end: var(--graffiti-card-padding);
+
+    position: absolute;
+    /* Under a title of one line, where the browser can't be asked where the summary is. */
+    top: calc(var(--graffiti-row-padding-block) + var(--mantine-font-size-sm) * 1.35 + 1px);
+    right: var(--under-end);
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+  }
+
+  @supports (top: anchor(top)) {
+    .under {
+      top: calc(anchor(--row-second-line top) + (var(--mantine-font-size-xs) * 1.35 - 22px) / 2);
+    }
+  }
 }
 
 /* A row's ⋯ (see `ActionsButton`) is centered on the title's line, at the row's end. */
@@ -144,7 +180,7 @@ li[data-actions-host] {
     display: contents;
   }
 
-  li:has(.more :is(:focus-visible, [aria-expanded="true"])) :is(.when, .end) {
+  li:has(.more :is(:focus-visible, [aria-expanded="true"])) :is(.when, .end, .under) {
     visibility: hidden;
   }
 }
@@ -172,6 +208,39 @@ li[data-actions-host] {
   .end:has(+ .more) {
     padding-right: 4px;
   }
+
+  /* The ⋯ is 22px, with the card's padding on both sides of it. */
+  .under:has(+ .more) {
+    --under-end: calc(2 * var(--graffiti-card-padding) + 22px);
+  }
+
+  /* What's at the row's end is centered on it, so the ⋯ beside that is too. */
+  .end + .more {
+    align-self: center;
+    padding-top: 0;
+  }
+}
+
+/* With only a title, a row is as tall as its mark, and everything on it centers on that. */
+li[data-one-line] .item {
+  align-items: center;
+}
+
+li[data-one-line] .start {
+  align-self: center;
+  height: auto;
+  margin-top: 0;
+}
+
+li[data-one-line]:not([data-detail]) {
+  --actions-top: calc(50% - 11px);
+}
+
+@media (hover: none) {
+  li[data-one-line] .more {
+    align-self: center;
+    padding-top: 0;
+  }
 }
 
 li[data-dim] .item {
@@ -187,15 +256,17 @@ button.item {
   text-align: left;
 }
 
-:is(a, button).item:hover .title {
+/* A list's last line, "Show 5 more", is all summary. */
+:is(a, button).item:hover :is(.title, .summary:first-child) {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .item {
-  /* The heights of a row's two lines, which its time and status take too. */
+  /* The heights of a line of its title and of its summary, and of a badge. */
   --row-title-line: calc(var(--mantine-font-size-sm) * 1.35);
   --row-summary-line: calc(var(--mantine-font-size-xs) * 1.35);
+  --row-status-height: 20px;
 }
 
 .text {
@@ -205,11 +276,32 @@ button.item {
   min-width: 0;
 }
 
+/* The title, and the time at the end of its first line. */
+.first {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* The summary, and the status at the end of its first line. The space over it is for what a summary often
+   starts with: a face stands taller than the words beside it, and would touch the title. */
+.second {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+/* Up to two lines, then cut short. */
 .title,
 .summary {
+  display: -webkit-box;
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .title {
@@ -222,6 +314,18 @@ button.item {
   font-size: var(--mantine-font-size-xs);
   line-height: var(--row-summary-line);
   color: var(--mantine-color-dimmed);
+
+  &[data-extra] {
+    flex: none;
+    margin-top: 4px;
+  }
+}
+
+/* A badge after a name is as tall as the name's line, so it moves neither the line under it nor the row. */
+.title :global(.mantine-Badge-root) {
+  height: var(--row-title-line);
+  margin-block: -1px;
+  margin-inline-start: 2px;
 }
 
 li[data-unread] .title {
@@ -232,23 +336,9 @@ li[data-unread] .summary {
   color: var(--mantine-color-text);
 }
 
-/* The row's end: the time on the title's line and, with a status, the status under it on the
-   summary's. Each is as tall as the line beside it, whatever it holds, so the pair never makes the
-   row taller: a badge overflows its line a little rather than pushing it down. The time is centered
-   in its line at its own height, so it sits level with the title and never touches the status. */
-.time {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-/* A status without a time over it is centered on the row. */
-.time[data-alone] {
-  align-self: center;
-}
-
+/* Centered in the title's first line at its own height, so it's level with the title. */
 .when {
+  flex: none;
   display: inline-flex;
   align-items: center;
   height: var(--row-title-line);
@@ -256,22 +346,50 @@ li[data-unread] .summary {
   line-height: 1;
 }
 
+/* A badge is taller than a line of the summary. The summary's first line centers on it, so neither reaches
+   into the space over them. */
 .status {
+  flex: none;
   display: inline-flex;
   align-items: center;
-  height: var(--row-summary-line);
+  min-height: var(--row-status-height);
+
+  &[data-centered] {
+    align-self: center;
+  }
 }
 
-/* What opens under a row, inside its li: it wraps onto a line of its own beside an end control,
-   and lines up with the row's padding. */
-li[data-detail]:is([data-start], [data-end]) {
-  flex-wrap: wrap;
+.second[data-status] .summary {
+  padding-top: calc((var(--row-status-height) - var(--row-summary-line)) / 2);
+}
+
+/* What opens under a row, inside its li, starts at its name's left edge, past a mark of any size:
+   the row lends its columns to the li. They are a control before it, its mark, its words, a control
+   after it, and a touch screen's ⋯. */
+li[data-detail] {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+
+  & .item {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 2 / 4;
+    gap: 0;
+  }
+
+  & .text {
+    grid-column: 2;
+  }
+}
+
+li[data-detail="mark"] :is(.text, .detail) {
+  margin-left: 12px;
 }
 
 .detail {
-  flex-basis: 100%;
+  grid-column: 3 / -1;
   min-width: 0;
-  padding: 0 var(--graffiti-card-padding) 12px;
+  padding: 0 var(--graffiti-card-padding) 12px 0;
 }
 
 /* A heading over its group, with a line under it as well as over it, so it never reads as part of
@@ -328,7 +446,7 @@ li[data-detail]:is([data-start], [data-end]) {
   padding: calc(var(--mantine-spacing-xs) / 1.5) var(--mantine-spacing-sm);
 }
 
-.list[data-variant="menu"] a.item:hover .title {
+.list[data-variant="menu"] .item:hover :is(.title, .summary) {
   text-decoration: none;
 }
 
@@ -344,11 +462,19 @@ li[data-detail]:is([data-start], [data-end]) {
 /*
  * On a page about one thing (`EntityPage`), a list with no card around it has no edge to keep its
  * rows away from, so they start level with the heading over them and the grids beside them. A tinted
- * row's wash reaches past its words on both sides instead.
+ * row's wash reaches past its words on both sides instead. `level` asks for the same anywhere else.
+ * The first row's padding doesn't add to the space under the heading either, nor the last row's to
+ * what's below, unless a row is tinted, since its wash would then touch the heading.
  */
+.list[data-level],
 :global([data-level-lists])
   .list:not([data-bordered], [data-variant="menu"], :global(.mantine-Paper-root) *) {
   --day-divider-inset: 0;
+
+  &:not(:has(> li[data-tint])) {
+    margin-block: calc(-1 * var(--graffiti-row-padding-block));
+    padding-block: 0;
+  }
 
   & > li {
     --actions-end: 0;
@@ -360,6 +486,10 @@ li[data-detail]:is([data-start], [data-end]) {
 
   & :is(.end, .more) {
     padding-right: 0;
+  }
+
+  & .under {
+    --under-end: 0px;
   }
 
   & .detail {

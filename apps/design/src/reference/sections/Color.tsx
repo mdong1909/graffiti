@@ -82,8 +82,7 @@ const SEMANTIC = [
 /** Each tone, the state it's for, and a badge saying one. */
 const STATES: ReadonlyArray<{ tone: BadgeTone; label: string; word: string }> = [
   { tone: "neutral", label: "Neutral, for words that only describe", word: "In progress" },
-  { tone: "accent", label: "Accent, for you and yours", word: "Your team" },
-  { tone: "info", label: "Info", word: "Scheduled" },
+  { tone: "info", label: "Info, for an update or what’s yours", word: "Your team" },
   { tone: "positive", label: "Positive", word: "Operational" },
   { tone: "warning", label: "Warning", word: "Needs review" },
   { tone: "danger", label: "Danger", word: "Failed" },

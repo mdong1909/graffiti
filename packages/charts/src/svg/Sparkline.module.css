@@ -13,12 +13,9 @@
   min-width: 0;
 }
 
-/* The line, inside the box's inset, so the dot at either end isn't cut off. */
+/* The line, whose room inside the box (`SPARK_INSET`) keeps the dot at either end whole. */
 .plot {
   position: absolute;
-  inset: 4px;
-  width: calc(100% - 8px);
-  height: calc(100% - 8px);
   overflow: visible;
   pointer-events: none;
 }

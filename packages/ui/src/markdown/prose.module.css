@@ -260,7 +260,7 @@
 }
 
 .prose blockquote.callout[data-callout="warning"] {
-  --callout-color: var(--mantine-color-yellow-text);
+  --callout-color: var(--mantine-color-orange-text);
   --callout-bg: color-mix(in srgb, var(--mantine-color-yellow-filled) 9%, transparent);
 }
 

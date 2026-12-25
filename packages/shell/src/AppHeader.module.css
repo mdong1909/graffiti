@@ -277,6 +277,12 @@
   text-overflow: ellipsis;
 }
 
+/* Short of room, the stage badge after the name gives way first. */
+:where(.toolName ~ *) {
+  flex-shrink: 1000;
+  min-width: 0;
+}
+
 :where(.center) {
   display: flex;
   align-items: center;

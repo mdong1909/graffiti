@@ -8,7 +8,7 @@ import classes from "./ListRow.module.css";
 
 /**
  * The rows a `RowList` draws inside a `Placeholder` while it has none: how many it usually
- * shows, and what its rows hold, so each is exactly as tall as the row it stands in for.
+ * shows, and what its rows hold, so the list is about as tall as the one it stands in for.
  */
 export type RowListPlaceholder = {
   rows: number;
@@ -16,6 +16,8 @@ export type RowListPlaceholder = {
   mark?: number | false | undefined;
   /** Whether its rows have a summary line. They do by default. */
   summary?: boolean | undefined;
+  /** Whether many of its titles take two lines, as sentences in a narrow list do: every other one is drawn so. */
+  wraps?: boolean | undefined;
   /** Whether its rows end in a time. */
   time?: boolean | undefined;
   /** Stand-ins for the controls its rows end in. */
@@ -33,17 +35,20 @@ const TITLE_WIDTHS = ["70%", "55%", "62%", "48%"];
  * draws it as a card of its own, the border, corners, and background a page's list sits in;
  * leave it off inside a `Paper` or a pane that already draws one. In a dropdown (a `Menu` or
  * `Popover`), `variant="menu"` drops the hairlines and lines its rows up with the menu's own
- * items: their padding, corners, and hover.
+ * items: their padding, corners, and hover. `level` drops the padding around its rows, so they start
+ * level with the heading over them, for a list with no edge of its own inside something that's padded
+ * already, like a dialog.
  *
  * `placeholder` is how many rows it usually shows (or a `RowListPlaceholder` saying what they
  * hold): inside a `Placeholder`, with no rows yet, it draws that many placeholder rows, so the
- * list holds its height. Pass it always; a loaded list ignores it.
+ * list holds about its height. Nothing knows which titles will wrap, so a row can differ by a line. Pass it always; a loaded list ignores it.
  */
 export function RowList({
   className,
   variant = "card",
   bordered = false,
   divided = true,
+  level = false,
   placeholder,
   children,
   ...props
@@ -52,6 +57,7 @@ export function RowList({
   bordered?: boolean | undefined;
   /** `false` for plain lines, such as `EventLine`s: no hairlines, and no room around them but a card's. */
   divided?: boolean | undefined;
+  level?: boolean | undefined;
   placeholder?: number | RowListPlaceholder | undefined;
 }) {
   const placeholding =
@@ -62,6 +68,7 @@ export function RowList({
       data-variant={variant === "menu" ? "menu" : undefined}
       data-bordered={bordered ? "" : undefined}
       data-undivided={divided ? undefined : ""}
+      data-level={level ? "" : undefined}
       className={className ? `${classes.list} ${className}` : classes.list}
     >
       {placeholding
@@ -83,11 +90,12 @@ function placeholderRows({ rows, after, ...look }: RowListPlaceholder) {
   );
 }
 
-/** One row of a list before its data is in, as tall as the row it stands in for. */
+/** One row of a list before its data is in. */
 export function PlaceholderRow({
   index,
   mark = 28,
   summary = true,
+  wraps = false,
   time = false,
   end,
   row,
@@ -96,7 +104,19 @@ export function PlaceholderRow({
     row ?? (
       <ListRow
         mark={mark === false ? undefined : <PlaceholderShape width={mark} />}
-        title={<PlaceholderText width={TITLE_WIDTHS[index % TITLE_WIDTHS.length]} />}
+        title={
+          <>
+            <PlaceholderText
+              width={wraps && index % 2 === 0 ? "94%" : TITLE_WIDTHS[index % TITLE_WIDTHS.length]}
+            />
+            {wraps && index % 2 === 0 && (
+              <>
+                <br />
+                <PlaceholderText width={TITLE_WIDTHS[index % TITLE_WIDTHS.length]} />
+              </>
+            )}
+          </>
+        }
         summary={summary ? <PlaceholderText width="40%" /> : undefined}
         time={time ? <PlaceholderText width={22} /> : undefined}
         end={end}

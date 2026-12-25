@@ -21,7 +21,7 @@ export function HelpSection({
       {action ? (
         <Group justify="space-between">
           {heading}
-          {action}
+          <div className={classes.action}>{action}</div>
         </Group>
       ) : (
         heading

@@ -1,7 +1,9 @@
 import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
 import { Badge } from "@graffiti/ui/Badge";
 import { ClockTime } from "@graffiti/ui/ClockTime";
+import { ConversationBars } from "@graffiti/ui/ConversationBars";
 import { Mark } from "@graffiti/ui/Mark";
+import { MessageBubble } from "@graffiti/ui/MessageBubble";
 import { MessageEventLine } from "@graffiti/ui/MessageEventLine";
 import { MessageNote } from "@graffiti/ui/MessageNote";
 import { MessageRow } from "@graffiti/ui/MessageRow";
@@ -245,6 +247,74 @@ export function Messages() {
             >
               <p>Only on multipart uploads, it seems.</p>
             </MessageRow>
+          </div>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="MessageBubble"
+        from="@graffiti/ui/MessageBubble"
+        purpose="What a person said in a long conversation with an agent. Your own is at the right, and anyone else’s at the left with their face, level with their name. The agent’s words between them are MessageRows, at the full width."
+      >
+        <Variant label="someone else’s, sent by the person whose agent it is">
+          <MessageBubble
+            own={false}
+            author="Priya Shah"
+            mark={<Avatar size={28} radius="md" color="initials" name="Priya Shah" />}
+            time={<ClockTime at={SENT} timeOnly />}
+            note="Sent by you"
+            words={<p>Does it retry when the bucket is in another region?</p>}
+          />
+        </Variant>
+        <Variant label="yours, with a file, and rewind, fork, and undo on hover">
+          <MessageBubble
+            own
+            author="You"
+            time={<ClockTime at={SENT} timeOnly />}
+            actions={<TurnActions />}
+            words={<p>Good point. Check it, and add a test for one that is.</p>}
+          >
+            <AttachmentChip icon={ImageIcon} name="r2-503-trace.png" meta="84 KB" />
+          </MessageBubble>
+        </Variant>
+        <Variant label="yours, not sent yet">
+          <MessageBubble
+            own
+            waits
+            author="You"
+            time={<ClockTime at={SENT} timeOnly />}
+            state={
+              <Badge tone="neutral" icon={<ClockIcon size={11} />}>
+                Sends when the agent starts
+              </Badge>
+            }
+            words={<p>Then write it up for the release notes.</p>}
+          />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="ConversationBars"
+        from="@graffiti/ui/ConversationBars"
+        purpose="A bar for each message people sent in a long conversation, in the empty space at its left: where the reader is, and a way to any of them. Point at one, or press the arrow keys, for its start and what came of it. About 25 show at once, around the one being read, and the rest scroll."
+      >
+        <Variant label="twelve messages, reading the ninth">
+          <div style={{ position: "relative", height: 320 }}>
+            <ConversationBars
+              label="Messages in this demo"
+              current="demo-8"
+              bars={Array.from({ length: 12 }, (_, at) => ({
+                id: `demo-${at}`,
+                href: "#message-demo",
+                label: `Message ${at + 1}`,
+              }))}
+              card={(id) => (
+                <Text size="sm" fw={600}>
+                  Does it retry when the bucket is in another region? ({Number(id.slice(5)) + 1} of
+                  12)
+                </Text>
+              )}
+            />
           </div>
         </Variant>
       </Entry>

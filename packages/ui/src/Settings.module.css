@@ -133,29 +133,32 @@
   line-height: 1.45;
 }
 
-/*
- * The value, the thing to see at a glance, in a panel with what changes it beside it. Its tone
- * says where the value stands: neutral for a default, accent for a change someone made, warning
- * for one waiting on someone or not applying.
- */
+/* The value, the thing to see at a glance, under its name, with what changes it beside it. */
 .value {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  /* What changes it sits on the value's first line, however tall the value is. */
+  align-items: baseline;
   justify-content: space-between;
   gap: 10px 16px;
-  padding: 12px var(--graffiti-card-padding);
-  border-radius: var(--mantine-radius-md);
-  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
 }
 
-/* The app's faint wash of a color (`tint` in the theme), the same in light and dark. */
-.value[data-tone="accent"] {
-  background: color-mix(in srgb, var(--mantine-color-plum-6) 13%, transparent);
+/*
+ * In a panel when where it stands is the news: info for a change someone made, warning for one
+ * waiting on someone or not applying. The app's faint wash of a color (`tint` in the theme), the
+ * same in light and dark.
+ */
+.value[data-tone] {
+  padding: 12px var(--graffiti-card-padding);
+  border-radius: var(--mantine-radius-md);
+}
+
+.value[data-tone="info"] {
+  background: color-mix(in srgb, var(--mantine-color-blue-6) 13%, transparent);
 }
 
 .value[data-tone="warning"] {
-  background: color-mix(in srgb, var(--mantine-color-yellow-6) 13%, transparent);
+  background: color-mix(in srgb, var(--mantine-color-orange-6) 13%, transparent);
 }
 
 .valueMain {
@@ -170,14 +173,8 @@
   overflow-wrap: anywhere;
 }
 
-/* No panel: controls line up with the text above them, in the weight they give themselves. */
-.value[data-plain] {
-  padding: 0;
-  border-radius: 0;
-  background: none;
-}
-
-.value[data-plain] .valueMain {
+/* A value that's a control, like a switch, has words of its own, which aren't the value. */
+.valueMain :where(label, input, textarea) {
   font-weight: 400;
 }
 
@@ -204,7 +201,7 @@
 
 .valueActions {
   display: flex;
-  flex: none;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   user-select: none;

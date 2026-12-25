@@ -12,7 +12,11 @@
   font-weight: 500;
   line-height: 18px;
   white-space: nowrap;
-  vertical-align: 1px;
+}
+
+/* The words set its baseline, so they sit level with the sentence around them; an icon first would. */
+.label > span {
+  align-self: baseline;
 }
 
 .label svg {

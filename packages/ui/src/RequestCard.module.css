@@ -5,10 +5,10 @@
  * becomes a quiet `StepRow` with the outcome.
  */
 :where(.card) {
-  overflow: hidden;
+  /* Clipped rather than hidden, which would keep its answers from staying in view. */
+  overflow: clip;
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-lg);
-  box-shadow: var(--mantine-shadow-sm);
   background: var(--mantine-color-body);
 }
 
@@ -22,15 +22,17 @@
 
 /* The app's faint wash of a color (`tint` in the theme), the same in light and dark. */
 :where(.card[data-tone="caution"]) :where(.head) {
-  background: color-mix(in srgb, var(--mantine-color-yellow-6) 12%, transparent);
+  background: color-mix(in srgb, var(--mantine-color-orange-6) 12%, transparent);
 }
 
 :where(.card[data-tone="danger"]) :where(.head) {
   background: color-mix(in srgb, var(--mantine-color-red-6) 12%, transparent);
 }
 
+/* A title alone sits level with the mark. */
 :where(.headText) {
   display: flex;
+  align-self: center;
   min-width: 0;
   flex: 1;
   flex-direction: column;
@@ -59,6 +61,11 @@
   color: var(--mantine-color-dimmed);
 }
 
+/* Who it's from is never the part that's cut off. */
+:where(.from) > :where(:not(:last-child)) {
+  flex: none;
+}
+
 /* The thread's title is the long part: it ends in an ellipsis rather than wrapping the head. */
 :where(.from) > :where(:last-child) {
   min-width: 0;
@@ -73,8 +80,7 @@
   gap: 6px;
   margin-top: 2px;
   font-size: var(--mantine-font-size-xs);
-  font-weight: 600;
-  color: var(--mantine-color-yellow-text);
+  color: var(--mantine-color-dimmed);
   user-select: none;
 }
 
@@ -120,11 +126,11 @@
 
 :where(.fact[data-tone="warning"]) {
   border-color: transparent;
-  background: color-mix(in srgb, var(--mantine-color-yellow-6) 12%, transparent);
+  background: color-mix(in srgb, var(--mantine-color-orange-6) 12%, transparent);
 }
 
 :where(.fact[data-tone="warning"]) :where(svg) {
-  color: var(--mantine-color-yellow-text);
+  color: var(--mantine-color-orange-text);
 }
 
 :where(.factLabel) {
@@ -155,11 +161,26 @@
   color: var(--mantine-color-dimmed);
 }
 
+/*
+ * On a page that sets `--request-card-actions-bottom`, a card taller than the window keeps its answers that far
+ * from the bottom until its end is reached. Its ground is the card's, and shows only over what's under it.
+ */
 :where(.actions) {
+  position: sticky;
+  z-index: 1;
+  bottom: var(--request-card-actions-bottom, auto);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  margin: -10px calc(-1 * var(--graffiti-card-padding));
+  padding: 10px var(--graffiti-card-padding);
+  background: linear-gradient(transparent, var(--mantine-color-body) 10px);
+}
+
+/* 8px under the field that goes with them, which is nearer than the card's other parts. */
+:where(.actions[data-after-note]) {
+  margin-top: -14px;
 }
 
 :where(.key) {

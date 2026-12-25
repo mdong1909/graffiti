@@ -28,7 +28,7 @@ const TONE_ICONS: Record<NoticeTone, Icon> = {
 /** Each tone's palette color; the theme's `Alert` draws its tint and ink. */
 const TONE_COLORS: Record<NoticeTone, MantineColor> = {
   info: "blue",
-  warning: "yellow",
+  warning: "orange",
   danger: "red",
   positive: POSITIVE_COLOR,
   neutral: "gray",
@@ -124,6 +124,7 @@ export function Notice({
             <ActionIcon
               size="sm"
               variant="transparent"
+              className={classes.dismiss}
               c="inherit"
               aria-label={dismissLabel}
               onClick={onDismiss}

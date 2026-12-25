@@ -1,15 +1,14 @@
 import { TIP_TOOLTIP } from "@graffiti/shared/tip.ts";
 import { Button, Tooltip, VisuallyHidden } from "@mantine/core";
 import type { ButtonProps } from "@mantine/core";
-import { FingerprintIcon } from "@phosphor-icons/react";
 import { useId } from "react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
 type NativeButtonProps = Omit<ComponentPropsWithoutRef<"button">, keyof ButtonProps | "children">;
 
 /**
- * A button for an audited action: its mark (Graffiti's admin shield), its label and a fingerprint
- * inside, with what happens as its tooltip on hover and focus and as its accessible description.
+ * A button for an audited action: its mark (Graffiti's admin shield) and its label, with what
+ * happens as its tooltip on hover and focus and as its accessible description.
  * The app writes the words, saying whose action it is and who's told: "Admin: Rosa gets
  * notified, and it’s recorded in the audit log."
  *
@@ -35,21 +34,7 @@ export function AuditButton({
   return (
     <>
       <Tooltip label={note} {...TIP_TOOLTIP} events={{ hover: true, focus: true, touch: false }}>
-        <Button
-          size={size}
-          variant={variant}
-          leftSection={mark}
-          rightSection={
-            <FingerprintIcon
-              size={size === "xs" ? 14 : 16}
-              weight="bold"
-              color="var(--mantine-color-dimmed)"
-              aria-hidden
-            />
-          }
-          aria-describedby={id}
-          {...props}
-        >
+        <Button size={size} variant={variant} leftSection={mark} aria-describedby={id} {...props}>
           {children}
         </Button>
       </Tooltip>

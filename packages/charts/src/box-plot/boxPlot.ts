@@ -1,5 +1,5 @@
-import { markId, markIdParts } from "../core/markId.ts";
-import type { ChartDirection } from "../core/sceneIndex.ts";
+import { markId, markIdParts } from "../core/internal/markId.ts";
+import type { ChartDirection } from "../core/internal/sceneIndex.ts";
 import type { DistributionGroup, GroupOrientation } from "../distribution/distribution.ts";
 import type { BoxSummary } from "../distribution/stats.ts";
 

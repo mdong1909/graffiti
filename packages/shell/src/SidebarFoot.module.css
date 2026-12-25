@@ -111,6 +111,15 @@
   gap: 4px;
 }
 
+/* Scrolls once it's a third of the window, so many rows never push out the sidebar's entries. */
+:where(.sectionRows) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 34dvh;
+  overflow-y: auto;
+}
+
 :where(.sectionHead) {
   display: flex;
   align-items: center;
@@ -138,7 +147,7 @@
 
 :where(.attention) {
   flex: none;
-  color: var(--mantine-color-yellow-text);
+  color: var(--mantine-color-orange-text);
 }
 
 :where(.summary) {

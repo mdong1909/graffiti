@@ -1,3 +1,5 @@
+import { limitLevel } from "@graffiti/shared/limitLevel.ts";
+
 import type { ChartColor, ChartPaint } from "../core/paint.ts";
 
 /** One part of what a meter counts: the system prompt, tools, messages. */
@@ -16,14 +18,12 @@ interface MeterBase {
   readonly format?: ((value: number) => string) | undefined;
 }
 
-/** Something used against a limit, drawn as a line with its thresholds and pace. */
+/** Something used against a limit, drawn as a line with where it nears it and its pace. */
 export interface LimitMeter extends MeterBase {
   readonly kind: "limit";
   readonly used: number;
   /** Where even use would be by now, as a share of the limit. */
   readonly pace?: number | undefined;
-  /** Shares where the track marks a warning; 80% by default. */
-  readonly thresholds?: ReadonlyArray<number> | undefined;
   /** When the limit starts over. */
   readonly resetsAt?: number | undefined;
 }
@@ -70,19 +70,21 @@ export function meterShare(meter: Meter): number {
   return Math.max(0, Math.min(1, limitShare(meter, meterUsed(meter))));
 }
 
-/** What a meter's fill says, by meaning: on pace, ahead of it, or nearly out. */
+/** What a meter's fill says, by meaning: on pace, ahead of it, near its limit, or nearly out. */
 export interface MeterState {
   readonly paint: ChartPaint;
   readonly label: string;
 }
 
 const NEARLY_OUT: MeterState = { paint: "failing", label: "Nearly out" };
+const NEAR: MeterState = { paint: "slow", label: "Near its limit" };
 const AHEAD: MeterState = { paint: "slow", label: "Ahead of pace" };
-const ON_PACE: MeterState = { paint: { color: "plum" }, label: "On pace" };
+const ON_PACE: MeterState = { paint: { color: "blue" }, label: "On pace" };
 
 export function meterState(share: number, pace: number | undefined): MeterState {
-  if (share >= 0.9) {
-    return NEARLY_OUT;
+  const level = limitLevel(share);
+  if (level !== "ok") {
+    return level === "bad" ? NEARLY_OUT : NEAR;
   }
   if (pace !== undefined && share > pace + 0.05) {
     return AHEAD;

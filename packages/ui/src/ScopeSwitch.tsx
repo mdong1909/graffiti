@@ -34,7 +34,7 @@ const ORDER: ReadonlyArray<ListScope> = ["you", "team", "all"];
  * `other` as a pill after it, removed with its ×, and no scope is selected while it's there.
  *
  * A list whose default scope has nothing opens on All of the company instead (`openingScope` in
- * `@graffiti/ui/listScope`), selected here, with `note` under the switch saying why, so it
+ * `@graffiti/ui/listScope.ts`), selected here, with `note` under the switch saying why, so it
  * never changes scope silently. While the list doesn't know its scope yet (it opens on whichever
  * has something), `value` is `null` and no segment is selected, so it never shows one and then
  * flips to another.

@@ -8,16 +8,17 @@ import type { ReactElement } from "react";
 import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { copyAction } from "../core/actions.ts";
-import { useElementWidth } from "../core/canvas.ts";
 import { Chart } from "../core/Chart.tsx";
 import type { ChartFrame } from "../core/Chart.tsx";
 import { formatCount, formatPercent } from "../core/format.ts";
-import { markId } from "../core/markId.ts";
+import { useElementWidth } from "../core/internal/canvas.ts";
+import { useChartSelection } from "../core/internal/chartState.ts";
+import { markId } from "../core/internal/markId.ts";
+import type { ChartDirection } from "../core/internal/sceneIndex.ts";
+import type { ChartTheme } from "../core/internal/theme.ts";
+import type { ChartTransform } from "../core/internal/transform.ts";
 import { paintCss } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
-import type { ChartDirection } from "../core/sceneIndex.ts";
-import type { ChartTheme } from "../core/theme.ts";
-import type { ChartTransform } from "../core/transform.ts";
 import { graphStep } from "../graph/graph.ts";
 import type { GraphKeys } from "../graph/graph.ts";
 import {
@@ -28,7 +29,7 @@ import {
   layoutSankey,
   linkKey,
   litAmounts,
-} from "./layout.ts";
+} from "./internal/layout.ts";
 import type {
   SankeyPlacedLink,
   SankeyColorBy,
@@ -37,7 +38,7 @@ import type {
   SankeyNode,
   SankeyPath,
   SankeyStage,
-} from "./layout.ts";
+} from "./internal/layout.ts";
 
 export type {
   SankeyColorBy,
@@ -46,7 +47,7 @@ export type {
   SankeyNode,
   SankeyPath,
   SankeyStage,
-} from "./layout.ts";
+} from "./internal/layout.ts";
 
 /** How a sankey writes its values: as amounts, or as shares of the whole. */
 export type SankeyValuesAs = "count" | "share";
@@ -160,8 +161,7 @@ export function Sankey({
     [stages],
   );
   const [hovered, setHovered] = useState<SankeyFocus | null>(null);
-  const [ownSelected, setSelected] = useState<string | null>(initialSelected ?? null);
-  const selected = selectedProp !== undefined ? selectedProp : ownSelected;
+  const [selected, setSelected] = useChartSelection(selectedProp, initialSelected);
   // What the selected mark lights, read back from its id so a selection given as one lights too.
   const selectedFocus = useMemo((): SankeyFocus | null => {
     if (selected === null) {

@@ -2,6 +2,8 @@ import { Group, Text, ThemeIcon, Timeline } from "@mantine/core";
 import { ClockIcon, HourglassIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
+import { QuotedNote } from "./QuotedNote.tsx";
+
 import classes from "./ApprovalChain.module.css";
 
 /**
@@ -23,8 +25,8 @@ export function ApprovalChain({
   avatar?: ReactNode | undefined;
   /** When, as a time mark at the line's end: "2h". */
   proposed: ReactNode;
-  /** Their reason, quoted on a quiet wash. */
-  reason?: ReactNode | undefined;
+  /** Their reason, as they wrote it. */
+  reason?: string | undefined;
   /** Who still has to approve: "One more admin, anyone but Rosa. You can approve it." */
   pending: ReactNode;
   /** When it lapses unapproved: "Dec 21". */
@@ -53,11 +55,15 @@ export function ApprovalChain({
             </Text>
           }
         >
-          {reason && <div className={classes.reason}>“{reason}”</div>}
+          {reason && (
+            <div className={classes.reason}>
+              <QuotedNote>{reason}</QuotedNote>
+            </div>
+          )}
         </Timeline.Item>
         <Timeline.Item
           bullet={
-            <ThemeIcon size={24} radius="xl" variant="light" color="yellow" aria-hidden>
+            <ThemeIcon size={24} radius="xl" variant="light" color="gray" aria-hidden>
               <HourglassIcon size={14} weight="bold" />
             </ThemeIcon>
           }

@@ -183,7 +183,7 @@ function DemoWall({
 /** A coworker's vote, shown beside their byline in a decision's discussion. */
 function Voted({ children }: { children: ReactNode }) {
   return (
-    <Badge size="xs" tone="accent" variant="outline">
+    <Badge size="xs" tone="info" variant="outline">
       {children}
     </Badge>
   );

@@ -2,7 +2,7 @@ import { numberFormats } from "@graffiti/shared/format/format.js";
 import { dateText } from "@graffiti/shared/time/time.ts";
 import type { Action } from "@graffiti/ui/actions";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
-import { Box, Group, Text } from "@mantine/core";
+import { Box, Text } from "@mantine/core";
 import {
   GridFourIcon,
   HashIcon,
@@ -17,13 +17,18 @@ import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardMark, ChartCardOrLabel } from "../ChartCard.tsx";
 import { ChartLegend } from "../ChartLegend.tsx";
 import { copyAction } from "../core/actions.ts";
-import { useElementWidth } from "../core/canvas.ts";
+import type { ChartCategorySpec } from "../core/axes.ts";
 import { ChartRows } from "../core/ChartRows.tsx";
 import type { ChartRowsLayout } from "../core/ChartRows.tsx";
-import { formatCount } from "../core/format.ts";
+import { formatCount, formatPercent } from "../core/format.ts";
+import { useElementWidth } from "../core/internal/canvas.ts";
+import { categoryBand } from "../core/internal/category.ts";
+import { ChartCategoryNames } from "../core/internal/ChartCategoryNames.tsx";
+import { ChartRowName } from "../core/internal/ChartRowName.tsx";
+import { useChartSelection } from "../core/internal/chartState.ts";
 import { inkOn, paintCss } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
-import { valueExtent } from "../scale.ts";
+import { valueExtent } from "../internal/scale.ts";
 import { cohortAverages, cohortPeriods, cohortShades, cohortValue } from "./cohort.ts";
 import type { Cohort, CohortShading, CohortShow } from "./cohort.ts";
 
@@ -44,12 +49,6 @@ export interface CohortCell {
   readonly count: number;
   readonly of: number;
 }
-
-/** A row of the table: the period headings, the average, or a cohort. */
-type CohortRow =
-  | { readonly kind: "header" }
-  | { readonly kind: "average" }
-  | { readonly kind: "cohort"; readonly index: number };
 
 export type CohortTableProps = ChartCardOrLabel & {
   /** The cohorts, oldest first, so the periods still to come make a triangle at the bottom right. */
@@ -127,8 +126,7 @@ export function CohortTable({
   const [shading, setShading] = useState<CohortShading>(initialShading);
   const [hovered, setHovered] = useState<CohortCell | null>(null);
   // Which cell is picked, by its id rather than its numbers, so switching to counts reads it again.
-  const [ownSelected, setOwnSelected] = useState<string | null>(initialSelected ?? null);
-  const pickedId = selectedProp !== undefined ? selectedProp : ownSelected;
+  const [pickedId, setOwnSelected] = useChartSelection(selectedProp, initialSelected);
   const setSelected = (cell: CohortCell | null) => {
     setOwnSelected(cell?.id ?? null);
     onSelect?.(cell);
@@ -171,30 +169,30 @@ export function CohortTable({
   const totalSize = cohorts.reduce((sum, cohort) => sum + cohort.size, 0);
   const largestSize = Math.max(1, valueExtent(cohorts, (cohort) => cohort.size)[1]);
 
-  const rows = useMemo(
-    (): ReadonlyArray<CohortRow> => [
-      { kind: "header" },
-      { kind: "average" },
-      ...cohorts.map((_, index): CohortRow => ({ kind: "cohort", index })),
-    ],
-    [cohorts],
+  // The average (null) over the cohorts.
+  const rows = useMemo((): ReadonlyArray<Cohort | null> => [null, ...cohorts], [cohorts]);
+  const periodNames = useMemo(
+    (): ChartCategorySpec => ({
+      type: "category",
+      categories: Array.from({ length: periods }, (_, at) => ({
+        id: String(at),
+        label: String(at),
+      })),
+      side: "top",
+    }),
+    [periods],
   );
 
   const phone = width > 0 && width < PHONE;
   const names = phone ? PHONE_NAMES : NAMES;
-  const cell =
-    width > 0
-      ? Math.max(MIN_CELL, Math.min(MAX_CELL, (width - names) / Math.max(1, periods)))
-      : MAX_CELL;
+  const cell = width > 0 ? categoryBand(width - names, periods, MIN_CELL, MAX_CELL) : MAX_CELL;
   const plotWidth = width > 0 ? cell * periods : undefined;
 
   const valueText = (value: number) =>
-    show === "percent"
-      ? `${numbers.number(value * 100, { max: value < 0.1 ? 1 : 0 })}%`
-      : formatCount(value, clock.region);
+    show === "percent" ? formatPercent(value, clock.region) : formatCount(value, clock.region);
   const fullText = (value: number) =>
     show === "percent"
-      ? `${numbers.number(value * 100, { max: 1 })}%`
+      ? formatPercent(value, clock.region, { fine: true })
       : numbers.number(value, { max: 1 });
   const periodName = (at: number) => `${period.charAt(0).toUpperCase()}${period.slice(1)} ${at}`;
   const cohortName = (cohort: Cohort | null) =>
@@ -202,17 +200,13 @@ export function CohortTable({
       ? `${period.charAt(0).toUpperCase()}${period.slice(1)} of ${dateText(cohort.start, clock)}`
       : "Average";
 
-  const layout: ChartRowsLayout<CohortRow, CohortCell> = useCallback(
+  const layout: ChartRowsLayout<Cohort | null, CohortCell> = useCallback(
     (laidOut, first, frame) => {
       const labeled = frame.width / Math.max(1, periods) >= LABELED_CELL;
       const marks: Array<ChartMark<CohortCell>> = [];
-      laidOut.forEach((row, offset) => {
-        if (row.kind === "header") {
-          return;
-        }
+      laidOut.forEach((cohort, offset) => {
         const top = (first + offset) * frame.rowHeight;
-        const cohort = row.kind === "cohort" ? (cohorts[row.index] ?? null) : null;
-        const lineShades = shades[row.kind === "cohort" ? row.index + 1 : 0] ?? [];
+        const lineShades = shades[first + offset] ?? [];
         for (let at = 0; at < periods; at += 1) {
           const datum = cellAt(cohort, at);
           const base = { kind: "rect", x: at, y: top, w: 1, h: frame.rowHeight, inset: 1 } as const;
@@ -245,7 +239,7 @@ export function CohortTable({
               text: valueText(datum.value),
               align: "center",
               fill: inkOn({ heat: amount }),
-              weight: row.kind === "average" ? 600 : 400,
+              weight: cohort ? 400 : 600,
               layer: "front",
             });
           }
@@ -344,51 +338,14 @@ export function CohortTable({
         }`
       : `No cohorts.`;
 
-  const lit = (row: CohortRow) => {
-    const of =
-      row.kind === "cohort" ? cohorts[row.index] : row.kind === "average" ? null : undefined;
-    return of !== undefined && (hovered?.cohort === of || selected?.cohort === of);
-  };
-
-  const name = (row: CohortRow): ReactNode => {
-    if (row.kind === "header") {
-      return (
-        <Group
-          justify="space-between"
-          wrap="nowrap"
-          h="100%"
-          px={6}
-          style={{ width: "100%", marginInlineEnd: 8, userSelect: "none" }}
-        >
-          <Text fz="var(--graffiti-chart-font-size)" c="var(--graffiti-chart-axis)">
-            Cohort
-          </Text>
-          <Text fz="var(--graffiti-chart-font-size)" c="var(--graffiti-chart-axis)">
-            {capitalized(nouns)}
-          </Text>
-        </Group>
-      );
-    }
-    const cohort = row.kind === "cohort" ? cohorts[row.index] : undefined;
+  const name = (cohort: Cohort | null): ReactNode => {
+    const lit = hovered?.cohort === cohort || selected?.cohort === cohort;
     const size = cohort?.size ?? totalSize;
     return (
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          width: "100%",
-          height: "100%",
-          paddingInline: 6,
-          marginInlineEnd: 8,
-          borderRadius: "var(--graffiti-chart-radius)",
-          cornerShape: "squircle",
-          background: lit(row) ? paintCss("hover") : undefined,
-        }}
-      >
+      <ChartRowName lit={lit ? "hover" : undefined}>
         <Text
           truncate
-          fw={row.kind === "average" ? 600 : 400}
+          fw={cohort ? 400 : 600}
           style={{ flex: 1, minWidth: 0, fontSize: "calc(var(--graffiti-chart-font-size) + 1px)" }}
         >
           {cohort ? dateText(cohort.start, clock) : "Average"}
@@ -418,7 +375,7 @@ export function CohortTable({
           </Box>
         ) : null}
         <Text
-          fw={row.kind === "average" ? 600 : 400}
+          fw={cohort ? 400 : 600}
           ta="end"
           style={{
             flex: "none",
@@ -429,10 +386,12 @@ export function CohortTable({
         >
           {numbers.compact(size)}
         </Text>
-      </div>
+      </ChartRowName>
     );
   };
 
+  const readPeriod = (hovered ?? selected)?.period;
+  const litPeriod = readPeriod === undefined ? undefined : new Set([String(readPeriod)]);
   const selectedText = selected ? describe(selected) : null;
   const selectedAverage = selected ? averages[selected.period] : null;
 
@@ -447,26 +406,42 @@ export function CohortTable({
         }}
       />
       <div ref={box}>
-        <ChartRows<CohortRow, CohortCell>
+        <ChartRows<Cohort | null, CohortCell>
           label={label}
           summary={summary}
           rows={rows}
-          rowKey={(row) => (row.kind === "cohort" ? (cohorts[row.index]?.id ?? "") : row.kind)}
+          rowKey={(cohort) => cohort?.id ?? "average"}
           rowHeight={ROW}
           maxHeight={maxHeight}
           width={plotWidth}
           x={{ domain: [0, Math.max(1, periods)], zoom: true, maxZoom: Math.max(1, periods / 4) }}
+          // The periods, kept over their columns as the rows scroll.
+          header={(transform) => (
+            <ChartCategoryNames
+              axis="x"
+              spec={periodNames}
+              transform={transform}
+              size={ROW}
+              lit={litPeriod}
+            />
+          )}
+          nameHeader={
+            <ChartRowName>
+              <Text flex={1} fz="var(--graffiti-chart-font-size)" c="var(--graffiti-chart-axis)">
+                Cohort
+              </Text>
+              <Text fz="var(--graffiti-chart-font-size)" c="var(--graffiti-chart-axis)">
+                {capitalized(nouns)}
+              </Text>
+            </ChartRowName>
+          }
           layout={layout}
           name={name}
           nameWidth={names}
           stackNames={false}
           rowOf={(id) => {
             const { owner } = cellOf(id);
-            if (owner === "average") {
-              return 1;
-            }
-            const index = cohorts.findIndex((cohort) => cohort.id === owner);
-            return index === -1 ? -1 : index + 2;
+            return owner === "average" ? 0 : rows.findIndex((cohort) => cohort?.id === owner);
           }}
           selected={selected?.id ?? null}
           selectionFades={false}
@@ -477,37 +452,7 @@ export function CohortTable({
           tooltip={tooltip}
           actions={cellActions}
           chartActions={chartActions}
-        >
-          {(transform) => (
-            <Box style={{ pointerEvents: "none" }}>
-              {Array.from({ length: periods }, (_, at) => {
-                const left = transform.x(at);
-                const w = transform.x(at + 1) - left;
-                const lit = hovered?.period === at || (!hovered && selected?.period === at);
-                return w < 14 ? null : (
-                  <Text
-                    key={at}
-                    ta="center"
-                    style={{
-                      position: "absolute",
-                      left,
-                      width: w,
-                      top: transform.y(0),
-                      height: ROW,
-                      lineHeight: `${ROW}px`,
-                      fontSize: "var(--graffiti-chart-font-size)",
-                      color: lit ? "var(--graffiti-chart-text)" : "var(--graffiti-chart-axis)",
-                      fontWeight: lit ? 600 : 400,
-                      userSelect: "none",
-                    }}
-                  >
-                    {at}
-                  </Text>
-                );
-              })}
-            </Box>
-          )}
-        </ChartRows>
+        />
       </div>
       {selected && selectedText ? (
         <Text fz="sm">

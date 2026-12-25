@@ -20,7 +20,7 @@ function isMotionSetting(value: string | null): value is MotionSetting {
 /**
  * Whether motion is reduced: Reduce and Full decide whatever the device says, and Auto follows the
  * device. Every reduced-motion check goes through this, CSS aside (`motionSetting` in
- * `@graffiti/tooling/vite` makes stylesheets' queries follow the same rule).
+ * `@graffiti/tooling/vite.js` makes stylesheets' queries follow the same rule).
  */
 export function motionReduced(setting: MotionSetting, deviceReduces: boolean): boolean {
   return setting === "reduce" || (setting === "auto" && deviceReduces);

@@ -17,20 +17,21 @@ import {
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { ReactElement } from "react";
 
-import { ChartButton } from "../ChartButton.tsx";
 import { ChartCardOrBare, resolveChartCard } from "../ChartCard.tsx";
 import type { ChartCardOrLabel } from "../ChartCard.tsx";
 import { colorByAction, copyAction } from "../core/actions.ts";
-import { useElementWidth } from "../core/canvas.ts";
 import type { ChartTip } from "../core/Chart.tsx";
 import { ChartRows } from "../core/ChartRows.tsx";
 import type { ChartRowsHandle, ChartRowsLayout } from "../core/ChartRows.tsx";
+import { useElementWidth } from "../core/internal/canvas.ts";
+import { useChartSelection } from "../core/internal/chartState.ts";
+import type { ChartTransform } from "../core/internal/transform.ts";
 import type { LinkedThing } from "../core/link.tsx";
 import { chartSeriesColor, inkOn, paintCss } from "../core/paint.ts";
 import type { ChartColor, ChartPaint } from "../core/paint.ts";
 import type { ChartMark } from "../core/scene.ts";
-import type { ChartTransform } from "../core/transform.ts";
-import { personAvatarTint, personColor } from "../person.ts";
+import { ChartButton } from "../internal/ChartButton.tsx";
+import { personAvatarTint, personColor } from "../internal/person.ts";
 import { edgesIn, firstParentLine, layoutCommitGraph, shortSha } from "./commitGraph.ts";
 import type { GraphCommit, CommitGraphEdge, CommitGraphNode, GraphRef } from "./commitGraph.ts";
 
@@ -167,8 +168,7 @@ export function CommitGraph(props: CommitGraphProps): ReactElement {
   const rowsRef = useRef<ChartRowsHandle | null>(null);
   const [box, width] = useElementWidth<HTMLDivElement>();
   const [colorBy, setColorBy] = useState<CommitColorBy>("branch");
-  const [ownSelected, setOwnSelected] = useState<string | null>(props.initialSelected ?? null);
-  const selectedId = selected === undefined ? ownSelected : selected;
+  const [selectedId, setOwnSelected] = useChartSelection(selected, props.initialSelected);
   const graph = useMemo(() => layoutCommitGraph(commits), [commits]);
   const { nodes, edges, rowOf } = graph;
   const line = useMemo(
@@ -206,7 +206,7 @@ export function CommitGraph(props: CommitGraphProps): ReactElement {
           fades: false,
           layer: "back",
           draw: (ctx, t, theme) => {
-            ctx.strokeStyle = theme.paint({ color: chartSeriesColor(edge.color) });
+            ctx.strokeStyle = theme.paint({ color: chartSeriesColor(edge.color), part: "line" });
             ctx.lineWidth = LINE;
             ctx.lineCap = "round";
             drawEdge(ctx, t, edge, lane);
@@ -291,7 +291,10 @@ export function CommitGraph(props: CommitGraphProps): ReactElement {
           id: `ref:${ref.name}`,
           label: ref.name,
           icon: ref.kind === "tag" ? TagIcon : GitBranchIcon,
-          color: paintCss({ color: ref.kind === "tag" ? "gray" : chartSeriesColor(node.color) }),
+          color: paintCss({
+            color: ref.kind === "tag" ? "gray" : chartSeriesColor(node.color),
+            part: "line",
+          }),
         })),
       ],
     };
@@ -600,7 +603,7 @@ function CommitDetail({
       </Group>
       <Stack gap={4}>
         <Group gap={6} wrap="nowrap">
-          <GitCommitIcon size={14} color={paintCss({ color })} />
+          <GitCommitIcon size={14} color={paintCss({ color, part: "line" })} />
           <Text fz="xs" ff="monospace">
             {commit.id}
           </Text>

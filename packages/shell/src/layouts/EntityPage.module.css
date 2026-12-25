@@ -42,6 +42,13 @@
   gap: 2px 8px;
 }
 
+/* A badge is a filled box, so it needs room from the name above it, and from the handle where it wraps
+   under that, that a line of text doesn't. */
+.under[data-badge] {
+  row-gap: 6px;
+  margin-top: 6px;
+}
+
 .about {
   overflow-wrap: anywhere;
 
@@ -60,6 +67,11 @@
 .facts {
   padding-top: 16px;
   border-top: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+
+  /* A heading in a frame of its own (`frame`) is divided enough. */
+  &[data-framed] {
+    border-top-color: transparent;
+  }
 
   &:not(:has(dd:not(:empty))) {
     display: none;
@@ -85,14 +97,15 @@
   min-width: 0;
 }
 
-/* Can't be done here: dashed and quiet, like a tool that isn't built yet, so it never reads as broken. */
+/* With a menu beside them there's room for their words and no more. */
+.actions[data-pair]:has(> :nth-child(3)) > .action {
+  flex-basis: auto;
+}
+
+/* Can't be done here yet. Dashed says so, and its words stay as dark as the button's beside it: it's
+   still pressed, to see why, and a faded one reads as broken. */
 .unavailable {
   border-style: dashed;
-  color: var(--mantine-color-dimmed);
-
-  & svg {
-    opacity: 0.55;
-  }
 }
 
 /* In a frame of its own (`frame`), narrower than the column: the name goes under the mark. */
