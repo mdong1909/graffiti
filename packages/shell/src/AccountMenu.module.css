@@ -127,6 +127,16 @@
   color: var(--mantine-color-dimmed);
 }
 
+/* Its label lines up with the items' and the name above it. */
+:where(.themeRow) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px 4px 10px;
+  font-size: var(--mantine-font-size-sm);
+}
+
 /* In the sidebar, the last row of its foot, as wide as the entries above it. */
 :where(.sidebarRoot) {
   position: relative;

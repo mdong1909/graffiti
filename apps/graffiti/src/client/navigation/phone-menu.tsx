@@ -1,5 +1,6 @@
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
+import { ColorSchemeControl } from "@graffiti/shell/ColorSchemeControl.tsx";
 import { openFeedback } from "@graffiti/shell/feedback/client/index.ts";
 import { PhoneMenu } from "@graffiti/shell/PhoneMenu.tsx";
 import { sidebarItemClasses, SidebarLink } from "@graffiti/shell/Sidebar.tsx";
@@ -12,7 +13,6 @@ import { getVisibleTools } from "~/tools/registry";
 import { useSession } from "../auth/session";
 import { signOut } from "../auth/sign-out";
 import { getAppPlaces } from "./app-places";
-import { ThemeSwitcher } from "./theme-switcher";
 
 /** A phone's menu: every tool and place, then what the account menu holds on wider screens. */
 export const AppPhoneMenu = () => {
@@ -37,7 +37,7 @@ export const AppPhoneMenu = () => {
         <>
           <Group justify="space-between" px="sm" py={6}>
             <Text size="sm">Theme</Text>
-            <ThemeSwitcher />
+            <ColorSchemeControl aria-label="Theme" />
           </Group>
           <NavLink
             component="button"

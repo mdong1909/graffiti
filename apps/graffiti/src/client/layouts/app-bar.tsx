@@ -48,12 +48,11 @@ export const AppBar = ({ tool, place }: AppBarProps) => {
         centerOnPhone
         end={
           <>
-            {/* On a phone the menu opens it. Its form shows from here either way. */}
-            <span className={classes.feedback}>
+            {/* A phone has both in its menu instead. The feedback form shows from here either way. */}
+            <span className={classes.wideOnly}>
               <SendFeedback />
+              <AccountMenu />
             </span>
-
-            <AccountMenu />
 
             <AppPhoneMenu />
           </>

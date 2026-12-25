@@ -1,10 +1,11 @@
 import { Menu, Tooltip } from "@mantine/core";
 import { CaretDownIcon, CaretUpDownIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { ReactNode, Ref } from "react";
 
 import { AppearanceMenuItem } from "./appearance/AppearanceMenuItem.tsx";
+import { ColorSchemeControl } from "./ColorSchemeControl.tsx";
 
 import classes from "./AccountMenu.module.css";
 
@@ -30,6 +31,12 @@ export interface AccountMenuProps {
   summaryAction?: ((close: () => void) => ReactNode) | undefined;
   /** The app's items after the name row, like its connections. Shown only when signed in. */
   children?: ReactNode | undefined;
+  /**
+   * What it offers for how the app looks: `panel` (the default), an item that opens
+   * `AppearancePanel`, or `theme`, a row with light, dark and system, for an app that saves only
+   * those.
+   */
+  appearance?: "panel" | "theme" | undefined;
   /** The app's items after Appearance, like Help. */
   footer?: ReactNode | undefined;
   /** On the root, for the app's own placement, such as hiding it on phones. */
@@ -47,7 +54,7 @@ export interface AccountMenuProps {
 
 /**
  * The account menu: the avatar, and a menu with who's signed in, the app's items, Appearance
- * (which opens `AppearancePanel`), and the app's footer items. The app draws the avatar and its items; the menu draws the rest and
+ * (which opens `AppearancePanel`) or a Theme row, and the app's footer items. The app draws the avatar and its items; the menu draws the rest and
  * closes itself when an item is chosen. In the header by default, or the sidebar's last row.
  */
 export function AccountMenu({
@@ -60,6 +67,7 @@ export function AccountMenu({
   besideAvatar,
   summaryAction,
   children,
+  appearance = "panel",
   footer,
   className,
   tourTarget,
@@ -158,7 +166,7 @@ export function AccountMenu({
               <Menu.Divider />
             </>
           )}
-          <AppearanceMenuItem />
+          {appearance === "theme" ? <ThemeRow /> : <AppearanceMenuItem />}
           {footer && (
             <>
               <Menu.Divider />
@@ -168,6 +176,17 @@ export function AccountMenu({
         </Menu.Dropdown>
       </Menu>
       {inSidebar && besideAvatar?.(opened)}
+    </div>
+  );
+}
+
+/** Light, dark or system, changed without closing the menu. */
+function ThemeRow() {
+  const labelId = useId();
+  return (
+    <div className={classes.themeRow}>
+      <span id={labelId}>Theme</span>
+      <ColorSchemeControl aria-labelledby={labelId} />
     </div>
   );
 }

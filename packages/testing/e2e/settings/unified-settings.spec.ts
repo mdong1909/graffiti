@@ -75,12 +75,42 @@ test.describe("Settings", () => {
     await expect(page).toHaveURL("/");
   });
 
+  test("the header's avatar opens your account, and the menu beside it changes the theme and signs out", async ({
+    page,
+  }) => {
+    const { owner } = await seedTeam();
+
+    await apiSignin({ page, email: owner.email, redirectPath: "/" });
+
+    await page.getByRole("link", { name: /^Your account/ }).click();
+    await expect(page).toHaveURL("/settings");
+
+    await page.getByRole("button", { name: /^Account menu/ }).click();
+
+    const menu = page.getByRole("menu");
+
+    await expect(menu).toContainText(owner.email);
+
+    const themeSaved = page.waitForResponse("**/api/theme");
+
+    await menu.getByText("Dark", { exact: true }).click({ force: true });
+    await themeSaved;
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-mantine-color-scheme", "dark");
+    // The button is there before the page can answer it.
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+
+    await page.getByRole("button", { name: /^Account menu/ }).click();
+    await menu.getByRole("menuitem", { name: "Sign Out" }).click();
+    await expect(page).toHaveURL(/\/signin/);
+  });
+
   test("a phone's menu goes to every place, and signs out", async ({ page }) => {
     const { owner } = await seedTeam();
 
     await page.setViewportSize({ width: 390, height: 844 });
     await apiSignin({ page, email: owner.email, redirectPath: "/" });
-    await expect(page.getByTestId("account-menu")).toBeHidden();
+    await expect(page.getByRole("button", { name: /^Account menu/ })).toBeHidden();
 
     const openMenu = page.getByRole("button", { name: "Menu", exact: true });
     const menu = page.getByRole("dialog", { name: "Menu" });

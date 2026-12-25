@@ -1,12 +1,23 @@
 import { usePhone } from "@graffiti/client/phone.ts";
+import { AccountMenu } from "@graffiti/shell/AccountMenu.tsx";
 import { AppHeader } from "@graffiti/shell/AppHeader.tsx";
 import { useShownUrl } from "@graffiti/shell/navigation.ts";
 import { PhoneMenu } from "@graffiti/shell/PhoneMenu.tsx";
 import { Sidebar, SidebarLink } from "@graffiti/shell/Sidebar.tsx";
 import { TabBar, TabBarLink } from "@graffiti/shell/TabBar.tsx";
+import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { GraffitiMark } from "@graffiti/ui/GraffitiMark";
-import { Avatar, UnstyledButton } from "@mantine/core";
-import { FolderIcon, GearIcon, HouseIcon, ShieldIcon } from "@phosphor-icons/react";
+import { Avatar, Menu, UnstyledButton } from "@mantine/core";
+import {
+  ChatCenteredTextIcon,
+  FolderIcon,
+  GearIcon,
+  HouseIcon,
+  ShieldIcon,
+  SignOutIcon,
+  UserIcon,
+} from "@phosphor-icons/react";
+import { Link } from "@void/react";
 import { useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
@@ -100,7 +111,29 @@ export const EstateShell = ({
                 {entries}
               </PhoneMenu>
             ) : (
-              <Avatar size={32}>YO</Avatar>
+              <AccountMenu
+                user={{ name: "You", email: "you@example.com" }}
+                avatar={<AccountAvatar name="You" size={28} />}
+                profileHref="/tools/settings"
+                avatarLabel="Your account (You)"
+                appearance="theme"
+                footer={
+                  <>
+                    <Menu.Item leftSection={<ChatCenteredTextIcon size={15} />}>
+                      Send feedback
+                    </Menu.Item>
+                    <Menu.Item leftSection={<SignOutIcon size={15} />}>Sign Out</Menu.Item>
+                  </>
+                }
+              >
+                <Menu.Item
+                  component={Link}
+                  href="/tools/settings"
+                  leftSection={<UserIcon size={15} />}
+                >
+                  Account
+                </Menu.Item>
+              </AccountMenu>
             )}
           </>
         }

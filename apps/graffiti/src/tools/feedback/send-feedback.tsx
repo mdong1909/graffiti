@@ -46,7 +46,7 @@ export const SendFeedback = () => {
   return <SendFeedbackButton host={host} shortcut={SEND_FEEDBACK} />;
 };
 
-const SEND_FEEDBACK = defineShortcut({
+export const SEND_FEEDBACK = defineShortcut({
   id: "feedback.open",
   keys: "F",
   does: "Send feedback",

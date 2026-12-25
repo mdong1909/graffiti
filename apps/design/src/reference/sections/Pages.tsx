@@ -1405,7 +1405,7 @@ export function Pages() {
       <Entry
         name="AccountMenu"
         from="@graffiti/shell/AccountMenu.tsx"
-        purpose="The account menu. The app draws the avatar and passes its items; the menu adds who’s signed in, the theme, and closing on choice. In the header, with a profile link the avatar opens the profile and a caret opens the menu; without one, the avatar opens the menu. The sidebar placement makes it the sidebar’s last row instead, for an app with no account in its header: the avatar alone on the rail, with the name and email when open, and the whole row opens the menu up and to the right."
+        purpose="The account menu. The app draws the avatar and passes its items; the menu adds who’s signed in, Appearance (or a Theme row, for an app that saves only light, dark or system), and closing on choice. In the header, with a profile link the avatar opens the profile and a caret opens the menu; without one, the avatar opens the menu. The sidebar placement makes it the sidebar’s last row instead, for an app with no account in its header: the avatar alone on the rail, with the name and email when open, and the whole row opens the menu up and to the right."
       >
         <Variant label="with a profile, app items, and a footer">
           <Group>
@@ -1424,6 +1424,16 @@ export function Pages() {
             <AccountMenu
               user={{ name: "Namey McFakerson", email: "namey@example.com" }}
               avatar={<Avatar name="Namey McFakerson" color="initials" size={30} />}
+            />
+          </Group>
+        </Variant>
+        <Variant label="with a Theme row in place of Appearance">
+          <Group>
+            <AccountMenu
+              user={{ name: "Namey McFakerson", email: "namey@example.com" }}
+              avatar={<Avatar name="Namey McFakerson" color="initials" size={30} />}
+              profileHref="/ui/pages"
+              appearance="theme"
             />
           </Group>
         </Variant>
