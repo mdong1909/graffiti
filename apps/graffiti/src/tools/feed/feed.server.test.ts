@@ -41,7 +41,12 @@ const seedEstate = async () => {
 };
 
 const uploadFile = async (userId: number, name: string) =>
-  await addUploadedPdf(userId, { name: `${name}.pdf`, bytes: new Uint8Array([1]), preview: null });
+  await addUploadedPdf(userId, {
+    name: `${name}.pdf`,
+    bytes: new Uint8Array([1]),
+    preview: null,
+    sample: null,
+  });
 
 const SELECT = [
   "events.id",

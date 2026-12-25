@@ -92,7 +92,9 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
       description: file.description,
       vendor,
       /** The names of the ones it is in. */
-      categories: categoryNames.get(file.id) ?? [],
+      categories: categoryNames.get(file.id)?.applied ?? [],
+      /** The ones the AI isn't sure of, for whoever can say. */
+      unsureCategories: (viewer.canManage && categoryNames.get(file.id)?.unsure) || [],
       addedOn: getDay(file.createdAt, timeZone),
       addedBy,
       signedOn: file.signedAt && getDay(file.signedAt, timeZone),

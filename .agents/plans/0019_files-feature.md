@@ -107,9 +107,9 @@ upload ──▶ listed at once ──▶ Clef-flash, in a job ──▶ categor
 ```
 
 1. **A category is a name and a short description.** Clef-flash decides from the description, so the form asks for one and says what it is for. "Finance: monthly financial statements with any bank statements and ledgers attached, payment listings with their invoices, budgets and audits."
-2. **The browser takes a sample while uploading,** as it draws the preview: the first 300 characters of each page, with less from each when there are too many pages to fit. A PDF with no text, such as a scan, sends pictures of its first four pages instead. The sample is stored with the version, so a file can be checked again without opening it.
+2. **The browser takes a sample while uploading,** as it draws the preview: the first 300 characters of each page, with less from each when there are too many pages to fit. A PDF with under 500 characters of text, such as a scan, sends pictures of its first four pages too. The sample is stored with the version, so a file can be checked again without opening it.
 3. **One request per file.** Clef-flash gets the sample and one yes/no question for each category, about the file as a whole. Asked page by page, a set of accounts would split into bank statements and ledgers.
-4. **The score decides.** A high one applies the category, a middling one is marked for a person to check, and with nothing high the file is uncategorized. The two cutoffs come from the test in step 5.
+4. **The score decides.** A high one applies the category, a middling one is marked for a person to check, and with nothing high the file is uncategorized. It is applied from 0.75 and marked from 0.4, which come from the four files below and need more files to confirm.
 5. **A new or reworded category checks the uncategorized files again.** This is how R&R (repairs and repainting) starts: its first file matches nothing, someone creates the category, and later files match it.
 
 - Only admins and agents change categories, both the list and the ones on a file (owner, 2026-12-25). Council members see them. Today they can set a file's area, so step 5 takes that away.
@@ -127,6 +127,11 @@ Tried on 2026-12-25 with four of the estate's PDFs and three categories, without
 | Tender evaluation, 186 pages | R&R            | 0.92      | 0.09         |
 
 Without R&R, the tender evaluation scored at most 0.06 for the other two. With the ten areas of work added, each described in one line, the right category still came first for all four (0.86 to 0.95). The only other score above 0.31 was the tender evaluation's 0.70 for building repairs, so categories that overlap need descriptions that say which files belong where. Each request took 1 to 2.6 seconds from a laptop, and all four cost about $0.0008.
+
+With the final twelve descriptions, building repairs dropped to 0.15 for the tender evaluation, and no wrong category passed 0.31. Uploaded through the app, the accounts and minutes were categorized 1 to 4 seconds after they were chosen. The payment listing, whose pages are pictures, scored about 0.8, the lowest of the right ones. The tender evaluation is 61 MB, over the 50 MB an upload may be.
+
+- In development the AI is off, so a test or a seed never sends anything. `CATEGORIZE_UPLOADS_IN_DEV=true` in `apps/graffiti/.env` turns it on, with `void cloudflare login`.
+- Files added before this have no sample, so nothing categorizes them.
 
 ### Search
 

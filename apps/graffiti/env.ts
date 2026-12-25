@@ -66,6 +66,10 @@ export default defineEnv({
   VITE_DOCUMENT_SIZE_UPLOAD_LIMIT: number().default(50),
   VITE_CONTENT_IMAGE_SIZE_UPLOAD_LIMIT: number().default(10),
 
+  // "true" has the AI categorize uploads in development too, on the Cloudflare account `void cloudflare login` signed in
+  // to. A build always does.
+  CATEGORIZE_UPLOADS_IN_DEV: boolean().default(false),
+
   // "true" turns every rate limit off. Dev and E2E only: a build ignores it.
   DANGEROUS_BYPASS_RATE_LIMITS: boolean().default(false),
 });

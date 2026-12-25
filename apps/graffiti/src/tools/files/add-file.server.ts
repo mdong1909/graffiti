@@ -1,5 +1,9 @@
 import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
-import { FileVersionKind, SuggestionStatus } from "@graffiti/shared/records/enums.ts";
+import {
+  FiledValueSetBy,
+  FileVersionKind,
+  SuggestionStatus,
+} from "@graffiti/shared/records/enums.ts";
 import { removePdfExtension } from "@graffiti/shared/utils/envelope.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
@@ -9,6 +13,7 @@ import type { Tx } from "../../../db/client";
 import {
   documentDatas,
   envelopeItems,
+  fileCategories,
   files,
   fileVersions,
   vendors,
@@ -17,6 +22,8 @@ import { recordEvent } from "../../server/events/record-event";
 import { putFileServerSide } from "../../server/upload/put-file";
 import { storePreview } from "./preview.server";
 import { requireFilesTeam } from "./require-files-team.server";
+import { storeSample } from "./sample.server";
+import { startCategorizingFile } from "./start-categorizing.server";
 
 const PDF_TYPE = "application/pdf";
 
@@ -26,17 +33,29 @@ export type StoredUpload = {
   storageKey: string;
   /** Null when it has no picture. */
   previewKey: string | null;
+  /** Null when the AI has nothing to read of it. */
+  sampleKey: string | null;
 };
 
-/** Stores a PDF's bytes exactly as they came, and the picture of its first page that came with them. */
+type StoredObjects = Pick<StoredUpload, "storageKey" | "previewKey" | "sampleKey">;
+
+/** What a browser sends with a PDF. */
+export type UploadParts = {
+  /** A picture of its first page. */
+  preview: File | null;
+  /** What the AI reads of it, as `ZFileSampleSchema`. */
+  sample: File | null;
+};
+
+/** Stores a PDF's bytes exactly as they came, and what the browser sent with them. */
 export const storeUpload = async ({
   name,
   bytes,
   preview,
-}: {
+  sample,
+}: UploadParts & {
   name: string;
   bytes: Uint8Array;
-  preview: File | null;
 }): Promise<StoredUpload> => {
   const fileName = toFileName(name);
 
@@ -46,30 +65,37 @@ export const storeUpload = async ({
     arrayBuffer: async () => bytes,
   });
 
-  return { name: fileName, storageKey, previewKey: await storePreview(preview) };
+  const [previewKey, sampleKey] = await Promise.all([storePreview(preview), storeSample(sample)]);
+
+  return { name: fileName, storageKey, previewKey, sampleKey };
 };
 
 /** Adds what someone uploaded to their estate's files. The caller checks it is a PDF. */
 export const addUploadedPdf = async (
   userId: number,
-  upload: { name: string; bytes: Uint8Array; preview: File | null },
+  upload: UploadParts & { name: string; bytes: Uint8Array },
 ) => {
   const teamId = await requireFilesTeam(userId, "files.upload");
   const stored = await storeUpload(upload);
 
-  try {
-    return await db.transaction(async (tx) => ({
-      id: await insertUploadedFile(tx, {
-        ...stored,
-        teamId,
-        uploadedById: userId,
-      }),
-    }));
-  } catch (error) {
-    await deleteUnusedObjects(getStoredKeys(stored));
+  const id = await db
+    .transaction(
+      async (tx) =>
+        await insertUploadedFile(tx, {
+          ...stored,
+          teamId,
+          uploadedById: userId,
+        }),
+    )
+    .catch(async (error: unknown) => {
+      await deleteUnusedObjects(getStoredKeys(stored));
 
-    throw error;
-  }
+      throw error;
+    });
+
+  await startCategorizingFile(id);
+
+  return { id };
 };
 
 /** Adds a stored upload as a file of its own, and gives the file's id. */
@@ -81,6 +107,7 @@ export const insertUploadedFile = async (
     name,
     storageKey,
     previewKey,
+    sampleKey,
   }: StoredUpload & { teamId: number; uploadedById: number },
 ) => {
   const title = toFileName(name);
@@ -97,7 +124,7 @@ export const insertUploadedFile = async (
       id: files.id,
     });
 
-  await addUploadedVersion(tx, id, { storageKey, previewKey });
+  await addUploadedVersion(tx, id, { storageKey, previewKey, sampleKey });
 
   await recordEvent(tx, {
     kind: "files.uploaded",
@@ -114,24 +141,29 @@ export const insertUploadedFile = async (
   return id;
 };
 
-/** Puts a newer upload in place of a file's last one, which is kept. */
+/**
+ * Puts a newer upload in place of a file's last one, which is kept. The AI's categories were read from that one, so
+ * they go. A person's stay.
+ */
 export const replaceUploadedFile = async (
   tx: Tx,
-  {
-    fileId,
-    upload,
-    userId,
-  }: { fileId: string; upload: Pick<StoredUpload, "storageKey" | "previewKey">; userId: number },
+  { fileId, upload, userId }: { fileId: string; upload: StoredObjects; userId: number },
 ) => {
-  await addUploadedVersion(tx, fileId, upload);
-
+  // Locked before the new version is added, so an AI run still reading the last one can't save its answer after this.
   const [file] = await tx
     .select({
       teamId: files.teamId,
       name: files.name,
     })
     .from(files)
-    .where(eq(files.id, fileId));
+    .where(eq(files.id, fileId))
+    .for("no key update");
+
+  await addUploadedVersion(tx, fileId, upload);
+
+  await tx
+    .delete(fileCategories)
+    .where(and(eq(fileCategories.fileId, fileId), eq(fileCategories.setBy, FiledValueSetBy.AI)));
 
   await recordEvent(tx, {
     kind: "files.replaced",
@@ -149,13 +181,14 @@ export const replaceUploadedFile = async (
 const addUploadedVersion = async (
   tx: Tx,
   fileId: string,
-  { storageKey, previewKey }: Pick<StoredUpload, "storageKey" | "previewKey">,
+  { storageKey, previewKey, sampleKey }: StoredObjects,
 ) => {
   await tx.insert(fileVersions).values({
     fileId,
     kind: FileVersionKind.UPLOADED,
     storageKey,
     previewKey,
+    sampleKey,
   });
 };
 
@@ -228,12 +261,9 @@ export const lockFiles = async (tx: Tx, teamId: number, ids: ReadonlyArray<strin
     .orderBy(asc(files.id))
     .for("no key update");
 
-/** Where a version's PDF and its picture are stored. */
-export const getStoredKeys = ({
-  storageKey,
-  previewKey,
-}: Pick<StoredUpload, "storageKey" | "previewKey">) =>
-  previewKey === null ? [storageKey] : [storageKey, previewKey];
+/** Where a version's PDF, its picture and its sample are stored. */
+export const getStoredKeys = ({ storageKey, previewKey, sampleKey }: StoredObjects) =>
+  [storageKey, previewKey, sampleKey].filter((key) => key !== null);
 
 /** The stored objects, out of `storageKeys`, that a version of some file uses. */
 export const findUsedKeys = async (tx: Pick<Tx, "select">, storageKeys: ReadonlyArray<string>) => {
@@ -241,12 +271,14 @@ export const findUsedKeys = async (tx: Pick<Tx, "select">, storageKeys: Readonly
     .select({
       storageKey: fileVersions.storageKey,
       previewKey: fileVersions.previewKey,
+      sampleKey: fileVersions.sampleKey,
     })
     .from(fileVersions)
     .where(
       or(
         inArray(fileVersions.storageKey, [...storageKeys]),
         inArray(fileVersions.previewKey, [...storageKeys]),
+        inArray(fileVersions.sampleKey, [...storageKeys]),
       ),
     );
 

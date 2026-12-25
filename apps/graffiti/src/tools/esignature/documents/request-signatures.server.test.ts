@@ -71,6 +71,7 @@ const seedUpload = async (bytes?: Uint8Array) => {
     name: "Lift contract.pdf",
     bytes: upload,
     preview: null,
+    sample: null,
   });
 
   return { owner, teamId: team.id, fileId: id, upload };
@@ -260,7 +261,7 @@ describe("a draft request's file", () => {
       oldDocumentDataId: item.documentDataId,
       data: {
         file: new File([new Uint8Array(replacement)], "Newer.pdf", { type: "application/pdf" }),
-        preview: null,
+        parts: { preview: null, sample: null },
       },
       user: seeded.owner,
       apiRequestMetadata: { requestMetadata: {}, source: "app", auth: "session" },

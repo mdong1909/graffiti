@@ -17,7 +17,7 @@ import {
   parseUploadTeamId,
   readUploadForm,
 } from "~/tools/esignature/files/upload-form.server";
-import { readPreviewPart } from "~/tools/files/preview.server";
+import { readUploadParts } from "~/tools/files/preview.server";
 
 /**
  * Replaces an envelope item's PDF from a multipart upload: `teamId`, the PDF as `file` and an optional new `title`.
@@ -77,7 +77,7 @@ export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (
       oldDocumentDataId: envelopeItem.documentDataId,
       data: {
         file,
-        preview: readPreviewPart(form.get("preview")),
+        parts: readUploadParts((name) => form.get(name)),
         title,
       },
       user: {

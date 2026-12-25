@@ -346,6 +346,7 @@ export const seedTeamDocumentWithMeta = async (team: Team) => {
           name: "[TEST] Document",
           storageKey: documentData.initialData,
           previewKey: null,
+          sampleKey: null,
         },
       },
     },

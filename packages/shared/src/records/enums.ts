@@ -136,10 +136,11 @@ export const FileVersionKind = {
 
 export type FileVersionKind = (typeof FileVersionKind)[keyof typeof FileVersionKind];
 
-/** Whether a file is in a category, or a person took it out. */
+/** Whether a file is in a category, a person took it out, or the AI isn't sure and a person has to say. */
 export const FileCategoryStatus = {
   APPLIED: "APPLIED",
   REMOVED: "REMOVED",
+  UNSURE: "UNSURE",
 } as const;
 
 export type FileCategoryStatus = (typeof FileCategoryStatus)[keyof typeof FileCategoryStatus];

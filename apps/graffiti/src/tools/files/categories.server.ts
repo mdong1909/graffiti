@@ -1,12 +1,13 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { FileCategoryStatus, FiledValueSetBy } from "@graffiti/shared/records/enums.ts";
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { isUniqueViolation } from "../../../db/errors";
 import { categories, fileCategories, files } from "../../../db/schema/index";
 import { requireFilesTeam } from "./require-files-team.server";
 import type { CreateCategoryInput, SetFileCategoriesInput, UpdateCategoryInput } from "./schema";
+import { startCheckingUncategorized } from "./start-categorizing.server";
 
 /** The team's categories by name. Every one, when `ids` is left out. */
 export const findCategories = async (teamId: number, ids?: ReadonlyArray<string>) =>
@@ -22,27 +23,38 @@ export const findCategories = async (teamId: number, ids?: ReadonlyArray<string>
 
 export type CategoryDetails = Awaited<ReturnType<typeof findCategories>>[number];
 
-/** The names of the categories each file is in, by the file's id. */
+export type FileCategoryNames = {
+  /** The ones it is in. */
+  applied: Array<string>;
+  /** The ones the AI isn't sure of. */
+  unsure: Array<string>;
+};
+
+/** The names of the categories of each file that has some, by the file's id. */
 export const findFileCategoryNames = async (fileIds: ReadonlyArray<string>) => {
   const rows = await db
     .select({
       fileId: fileCategories.fileId,
       name: categories.name,
+      status: fileCategories.status,
     })
     .from(fileCategories)
     .innerJoin(categories, eq(categories.id, fileCategories.categoryId))
     .where(
       and(
         inArray(fileCategories.fileId, [...fileIds]),
-        eq(fileCategories.status, FileCategoryStatus.APPLIED),
+        ne(fileCategories.status, FileCategoryStatus.REMOVED),
       ),
     )
     .orderBy(asc(categories.name));
 
-  const names = new Map<string, Array<string>>();
+  const names = new Map<string, FileCategoryNames>();
 
-  for (const { fileId, name } of rows) {
-    names.set(fileId, [...(names.get(fileId) ?? []), name]);
+  for (const { fileId, name, status } of rows) {
+    const found = names.get(fileId) ?? { applied: [], unsure: [] };
+
+    found[status === FileCategoryStatus.APPLIED ? "applied" : "unsure"].push(name);
+    names.set(fileId, found);
   }
 
   return names;
@@ -63,6 +75,8 @@ export const createCategory = async (userId: number, input: CreateCategoryInput)
           id: categories.id,
         }),
   );
+
+  await startCheckingUncategorized(teamId, category.id);
 
   return category.id;
 };
@@ -90,6 +104,8 @@ export const updateCategory = async (
   if (!updated) {
     throw notFound("Category not found");
   }
+
+  await startCheckingUncategorized(teamId, id);
 };
 
 /** Puts a file in some categories and takes it out of others. The rest stay as they are, and as whoever set them left them. */

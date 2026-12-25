@@ -5,13 +5,14 @@ import { formatDaysLeft, getFileNeed } from "./file-needs";
 const AGENT = { canSend: true, canManage: true };
 const COUNCIL = { canSend: false, canManage: false };
 
-const ONGOING = {
+const ONGOING: Parameters<typeof getFileNeed>[0] = {
   isYourTurn: false,
   hasSignerLeft: false,
   envelopeStatus: "COMPLETED",
   status: "ongoing",
   daysLeft: 200,
-} as const;
+  unsureCategories: [],
+};
 
 describe("getFileNeed", () => {
   it("puts signing first, for anyone whose turn it is", () => {
@@ -50,6 +51,14 @@ describe("getFileNeed", () => {
     expect(getFileNeed({ ...ONGOING, daysLeft: 0 }, AGENT)).toBe("ending");
     expect(getFileNeed({ ...ONGOING, daysLeft: 0 }, COUNCIL)).toBeNull();
     expect(getFileNeed({ ...ONGOING, status: "ended", daysLeft: -1 }, AGENT)).toBeNull();
+  });
+
+  it("asks a manager to say when the AI wasn't sure, after anything more pressing", () => {
+    const unsure = { ...ONGOING, unsureCategories: ["Finance"] };
+
+    expect(getFileNeed(unsure, AGENT)).toBe("category");
+    expect(getFileNeed({ ...unsure, daysLeft: 3 }, AGENT)).toBe("ending");
+    expect(getFileNeed(unsure, COUNCIL)).toBeNull();
   });
 });
 

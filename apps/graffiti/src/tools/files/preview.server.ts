@@ -2,6 +2,7 @@ import { transformImage } from "@graffiti/server/images/images.ts";
 import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 
+import type { UploadParts } from "./add-file.server";
 import { MAX_PREVIEW_BYTES, PREVIEW_WIDTH } from "./preview";
 
 export const PREVIEW_TYPE = "image/webp";
@@ -42,5 +43,14 @@ export const storePreview = async (picture: File | null): Promise<string | null>
   }
 };
 
-/** The `preview` part of an upload, or null when it has none. */
-export const readPreviewPart = (part: unknown): File | null => (part instanceof File ? part : null);
+type FormPart = string | File | Array<string | File> | null | undefined;
+
+/** What came with the PDF in an upload, by its field's name. */
+export const readUploadParts = (getPart: (name: keyof UploadParts) => FormPart): UploadParts => {
+  const [preview, sample] = [getPart("preview"), getPart("sample")];
+
+  return {
+    preview: preview instanceof File ? preview : null,
+    sample: sample instanceof File ? sample : null,
+  };
+};

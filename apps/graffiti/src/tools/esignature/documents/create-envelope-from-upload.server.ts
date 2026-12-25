@@ -11,6 +11,8 @@ import { db } from "../../../../db/client";
 import { teams } from "../../../../db/schema/index";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
 import { deleteUnusedObjects, getStoredKeys, storeUpload } from "../../files/add-file.server";
+import type { UploadParts } from "../../files/add-file.server";
+import { startCategorizingEnvelope } from "../../files/start-categorizing.server";
 import { createEnvelope } from "./create-envelope.server";
 import { canSendInTeam } from "./team-membership.server";
 import { discardWorkingCopies } from "./working-copies.server";
@@ -28,8 +30,8 @@ type CreateEnvelopeFromUploadOptions = {
 
   payload: z.infer<typeof ZCreateEnvelopePayloadSchema>;
   file: File;
-  /** A picture of its first page. */
-  preview: File | null;
+  /** What the browser sent with it. */
+  parts: UploadParts;
   apiRequestMetadata: ApiRequestMetadata;
 };
 
@@ -41,7 +43,7 @@ export const createEnvelopeFromUpload = async ({
   teamId,
   payload,
   file,
-  preview,
+  parts,
   apiRequestMetadata,
 }: CreateEnvelopeFromUploadOptions) => {
   const { title, globalAccessAuth, formValues, recipients, meta, delegatedDocumentOwner } = payload;
@@ -79,7 +81,7 @@ export const createEnvelopeFromUpload = async ({
   const upload = await storeUpload({
     name: file.name,
     bytes: uploaded,
-    preview,
+    ...parts,
   });
 
   const envelope = await createEnvelope({
@@ -105,6 +107,8 @@ export const createEnvelopeFromUpload = async ({
 
     throw error;
   });
+
+  await startCategorizingEnvelope(envelope.id);
 
   return {
     id: envelope.id,

@@ -171,6 +171,8 @@ export const fileVersions = pgTable(
     storageKey: text().notNull(),
     // The R2 object key of a picture of its first page. Null when nobody's browser drew one.
     previewKey: text(),
+    // The R2 object key of what the AI reads of an upload. Null when nobody's browser took one.
+    sampleKey: text(),
     // How many pages come before the certificate and history that sealing adds. Null for an upload, which has none.
     contentPageCount: integer(),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),

@@ -6,14 +6,16 @@ import { requireAuth } from "void/auth";
 import { hasActivePermission } from "~/server/team/get-active-team";
 import { addUploadedPdf } from "~/tools/files/add-file.server";
 import { MAX_PREVIEW_BYTES } from "~/tools/files/preview";
-import { readPreviewPart } from "~/tools/files/preview.server";
+import { readUploadParts } from "~/tools/files/preview.server";
+import { MAX_SAMPLE_BYTES } from "~/tools/files/sample";
 
 const PDF_MAGIC = "%PDF-";
 
-// What a multipart body holds besides the file: the picture of its first page, and the form itself.
-const FORM_OVERHEAD_BYTES = MAX_PREVIEW_BYTES + megabytesToBytes(1);
+// What a multipart body holds besides the file: the picture of its first page, what the AI reads, and the form itself.
+const FORM_OVERHEAD_BYTES = MAX_PREVIEW_BYTES + MAX_SAMPLE_BYTES + megabytesToBytes(1);
 
-/** Adds one PDF to the files of the uploader's estate: `file`, and optionally `preview`, a picture of its first page. */
+/** Adds one PDF to the files of the uploader's estate: `file`, and optionally `preview`, a picture of its first
+ * page, and `sample`, what the AI reads of it. */
 export const POST = defineHandler(async (c) => {
   const user = requireAuth(c);
   const userId = Number(user.id);
@@ -51,7 +53,7 @@ export const POST = defineHandler(async (c) => {
     await addUploadedPdf(userId, {
       name: file.name,
       bytes,
-      preview: readPreviewPart(body?.preview),
+      ...readUploadParts((name) => body?.[name]),
     }),
   );
 });

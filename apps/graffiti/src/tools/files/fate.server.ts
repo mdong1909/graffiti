@@ -16,6 +16,7 @@ export const fileDataView = dataView<FileDetailsRecord>("File")({
   description: true,
   vendor: true,
   categories: true,
+  unsureCategories: true,
   addedOn: true,
   addedBy: true,
   signedOn: true,

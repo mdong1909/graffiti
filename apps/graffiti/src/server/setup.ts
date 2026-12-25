@@ -1,5 +1,6 @@
 import { setEmailSender } from "@graffiti/email/mailer";
 import { setHarfbuzzWasm } from "@graffiti/pdf-canvas";
+import { setClefFlash } from "@graffiti/server/ai/clef-flash.ts";
 import { setDevAuthSecret } from "@graffiti/server/auth/auth-secret.ts";
 import { setSiteSettingsCache } from "@graffiti/server/site-settings/cache.ts";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
@@ -8,6 +9,7 @@ import { setLogSink } from "@graffiti/shared/utils/logger.ts";
 import { setDevCertificateLoader } from "@graffiti/signing/transports/local";
 import type { NodePgClient } from "drizzle-orm/node-postgres";
 import harfbuzzWasm from "harfbuzzjs/dist/harfbuzz.wasm?module";
+import { ai } from "void/ai";
 import { db } from "void/db";
 import { sendEmail } from "void/email";
 import { env } from "void/env";
@@ -53,6 +55,12 @@ setEmailSender(
 setStorageProvider(r2StorageProvider);
 
 jobs.setProvider(voidJobProvider);
+
+// Workers AI has no local version, so in development each upload would go to someone's Cloudflare account.
+setClefFlash({
+  isOn: () => !import.meta.env.DEV || env.CATEGORIZE_UPLOADS_IN_DEV,
+  run: async (request) => JSON.stringify(await ai.run("@cf/cloudflare/clef-flash", request)),
+});
 
 setHarfbuzzWasm(harfbuzzWasm);
 

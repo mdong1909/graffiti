@@ -125,6 +125,7 @@ function CategoriesDemo() {
           fileName="Lift maintenance"
           categories={ESTATE_CATEGORIES}
           current={["Lifts"]}
+          unsure={["Building repairs"]}
           onSave={saveNothing}
           onCreate={saveNothing}
           onClose={onClose}

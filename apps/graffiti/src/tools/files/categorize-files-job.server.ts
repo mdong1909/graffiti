@@ -1,0 +1,83 @@
+import type { JobDefinition } from "@graffiti/server/jobs/_internal/job.ts";
+import { z } from "zod";
+
+const CATEGORIZE_FILE_JOB_ID = "internal.categorize-file";
+
+const ZCategorizeFileSchema = z.object({
+  fileId: z.string(),
+});
+
+/** Has the AI pick a new upload's categories. When it fails, the file stays uncategorized. */
+export const CATEGORIZE_FILE_JOB_DEFINITION = {
+  id: CATEGORIZE_FILE_JOB_ID,
+  name: "Categorize File",
+  version: "1.0.0",
+  trigger: {
+    name: CATEGORIZE_FILE_JOB_ID,
+    schema: ZCategorizeFileSchema,
+  },
+  handler: async ({ payload: { fileId }, io }) => {
+    const { askClefFlash } = await import("@graffiti/server/ai/clef-flash.ts");
+    const { categorizeFile } = await import("./categorize-files.server");
+
+    await io.runTask("categorize", async () => await categorizeFile({ fileId, ask: askClefFlash }));
+  },
+} as const satisfies JobDefinition<
+  typeof CATEGORIZE_FILE_JOB_ID,
+  z.infer<typeof ZCategorizeFileSchema>
+>;
+
+const CHECK_UNCATEGORIZED_FILES_JOB_ID = "internal.check-uncategorized-files";
+
+const ZCheckUncategorizedFilesSchema = z.object({
+  teamId: z.number(),
+  categoryId: z.string(),
+});
+
+const BATCH_SIZE = 10;
+
+/** Asks about one category, new or reworded, for every file of the estate that is in none. */
+export const CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION = {
+  id: CHECK_UNCATEGORIZED_FILES_JOB_ID,
+  name: "Check Uncategorized Files",
+  version: "1.0.0",
+  trigger: {
+    name: CHECK_UNCATEGORIZED_FILES_JOB_ID,
+    schema: ZCheckUncategorizedFilesSchema,
+  },
+  handler: async ({ payload: { teamId, categoryId }, io }) => {
+    const { askClefFlash } = await import("@graffiti/server/ai/clef-flash.ts");
+    const { categorizeFile, findUncategorizedFileIds } = await import("./categorize-files.server");
+
+    let afterId = "";
+    let batch = 0;
+    let fileIds: Array<string>;
+
+    do {
+      batch += 1;
+
+      const from = afterId;
+
+      fileIds = await io.runTask(
+        `find-batch-${batch}`,
+        async () => await findUncategorizedFileIds({ teamId, afterId: from, limit: BATCH_SIZE }),
+      );
+
+      const found = fileIds;
+
+      await io.runTask(`check-batch-${batch}`, async () => {
+        await Promise.all(
+          found.map(
+            async (fileId) =>
+              await categorizeFile({ fileId, categoryIds: [categoryId], ask: askClefFlash }),
+          ),
+        );
+      });
+
+      afterId = fileIds.at(-1) ?? afterId;
+    } while (fileIds.length >= BATCH_SIZE);
+  },
+} as const satisfies JobDefinition<
+  typeof CHECK_UNCATEGORIZED_FILES_JOB_ID,
+  z.infer<typeof ZCheckUncategorizedFilesSchema>
+>;

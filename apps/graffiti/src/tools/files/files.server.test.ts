@@ -155,6 +155,7 @@ describe("uploading a PDF", () => {
       name: "Minutes \u0000 May.PDF",
       bytes,
       preview: null,
+      sample: null,
     });
 
     const result = await listFiles(council.id, [
@@ -202,7 +203,7 @@ describe("uploading a PDF", () => {
     const storedCount = stored.size;
 
     await expect(
-      addUploadedPdf(council.id, { name: "Late.pdf", bytes: PDF, preview: null }),
+      addUploadedPdf(council.id, { name: "Late.pdf", bytes: PDF, preview: null, sample: null }),
     ).rejects.toMatchObject({
       code: AppErrorCode.UNAUTHORIZED,
     });

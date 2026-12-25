@@ -19,6 +19,8 @@ import {
   replaceUploadedFile,
   storeUpload,
 } from "../../files/add-file.server";
+import type { UploadParts } from "../../files/add-file.server";
+import { startCategorizingFile } from "../../files/start-categorizing.server";
 import { lockDraftEnvelope } from "./lock-draft-envelope.server";
 import { discardWorkingCopies } from "./working-copies.server";
 
@@ -41,8 +43,8 @@ type UnsafeReplaceEnvelopeItemPdfOptions = {
   data: {
     title?: string;
     file: File;
-    /** A picture of its first page. */
-    preview: File | null;
+    /** What the browser sent with it. */
+    parts: UploadParts;
   };
 
   user: {
@@ -97,7 +99,7 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
   const upload = await storeUpload({
     name: data.file.name,
     bytes: uploaded,
-    preview: data.preview,
+    ...data.parts,
   });
 
   let didFieldsChange = false;
@@ -171,6 +173,7 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
   });
 
   await discardWorkingCopies([oldDocumentDataId]);
+  await startCategorizingFile(updatedEnvelopeItem.fileId);
 
   let updatedFields: Array<Field> | undefined;
 

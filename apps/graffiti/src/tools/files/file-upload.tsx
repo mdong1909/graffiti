@@ -12,8 +12,8 @@ import type { ReactNode } from "react";
 import { z } from "zod";
 
 import { toHref } from "../../client/url/href";
-import { drawPreview } from "./draw-preview";
 import { FILES_PATH } from "./paths";
+import { readUpload } from "./read-upload";
 
 type EstateUploadsProps = {
   /** PDFs can be dropped anywhere in the window. */
@@ -158,11 +158,9 @@ const sendEstateFile: Parameters<typeof useFileUploads>[0]["send"] = async (
   file,
   { signal, progress },
 ) => {
-  const preview = await drawPreview(file);
-
   await sendFile("/api/files/upload", {
     file,
-    attachments: preview ? { preview } : {},
+    attachments: await readUpload(file),
     signal,
     progress,
     answer: ZUploadAnswerSchema,

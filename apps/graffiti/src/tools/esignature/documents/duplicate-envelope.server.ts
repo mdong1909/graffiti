@@ -24,6 +24,7 @@ import {
 } from "../../../../db/schema/index";
 import { recordTeamUsage } from "../../../server/team/record-team-usage";
 import { assertUserNotDisabledById } from "../../../server/user/assert-user-not-disabled";
+import { startCategorizingEnvelope } from "../../files/start-categorizing.server";
 import { linkRecipientsToAccounts } from "../signing/link-recipients.server";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
 import { linkFile } from "./link-file.server";
@@ -183,6 +184,8 @@ export const duplicateEnvelope = async ({
     return envelope.id;
   });
 
+  await startCategorizingEnvelope(duplicatedId);
+
   await recordTeamUsage({
     teamId: team.id,
     type: "document",
@@ -231,6 +234,7 @@ const copyItem = async (tx: Tx, { item, envelopeId, userId, teamId }: CopyItemOp
     .select({
       storageKey: fileVersions.storageKey,
       previewKey: fileVersions.previewKey,
+      sampleKey: fileVersions.sampleKey,
     })
     .from(fileVersions)
     .where(

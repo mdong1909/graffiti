@@ -40,6 +40,7 @@ describe("getActionKind", () => {
     ["pumps", "replace"],
     ["lifts", "ending"],
     ["gate", "draft"],
+    ["quote", "category"],
     ["water", null],
     ["minutes", null],
   ])("reads %s as %s", (id, kind) => {

@@ -2,7 +2,7 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { ZFieldSchema } from "@graffiti/shared/types/field.ts";
 import { z } from "zod";
 
-import { drawPreview } from "../../files/draw-preview";
+import { readUpload } from "../../files/read-upload";
 
 /**
  * Replaces an envelope item's PDF through `routes/api/files/envelope/[envelopeId]/envelopeItem/[envelopeItemId]/replace-pdf.ts`.
@@ -25,7 +25,7 @@ export const replaceEnvelopeItemPdf = async ({
 
   form.append("teamId", String(teamId));
   form.append("file", file);
-  await appendPreview(form, file);
+  await appendUploadParts(form, file);
 
   if (title !== undefined) {
     form.append("title", title);
@@ -91,11 +91,10 @@ export const parseContentDispositionFilename = (header: string | null): string |
   return plain ? plain[1] : null;
 };
 
-const appendPreview = async (form: FormData, file: File) => {
-  const preview = await drawPreview(file);
-
-  if (preview) {
-    form.append("preview", preview);
+/** What goes with a PDF: its picture, and what the AI reads of it. */
+const appendUploadParts = async (form: FormData, file: File) => {
+  for (const [name, part] of Object.entries(await readUpload(file))) {
+    form.append(name, part);
   }
 };
 

@@ -1,6 +1,7 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { CategoriesDialog } from "@graffiti/ui/files/CategoriesDialog";
 import { FileTile } from "@graffiti/ui/files/FileTile";
+import { useTimeout } from "@mantine/hooks";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useFateClient } from "react-fate";
@@ -60,7 +61,12 @@ export const FileBrowser = ({
 
   const categoryActions = useCategoryActions(onChanged);
 
-  useFilesUploaded(() => void onChanged());
+  const { start: refreshLater } = useTimeout(() => void onChanged(), CATEGORIZED_AFTER_MS);
+
+  useFilesUploaded(() => {
+    void onChanged();
+    refreshLater();
+  });
 
   const files = all.filter(({ deletedOn }) => deletedOn === null);
   const trashed = all.filter(({ deletedOn }) => deletedOn !== null);
@@ -193,6 +199,9 @@ export const FileBrowser = ({
     </EnvelopeScreenRefreshProvider>
   );
 };
+
+/** Long enough for the AI to have picked the categories of most uploads. */
+const CATEGORIZED_AFTER_MS = 8000;
 
 type Dialog = {
   kind: "delete" | "duplicate" | "cancel" | "cancel-picked" | "categories" | "trash";

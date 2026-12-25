@@ -83,6 +83,9 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
       every.map((file) => ({
         ...file,
         categories: file.categories.map((name) => (name === before ? draft.name : name)),
+        unsureCategories: file.unsureCategories.map((name) =>
+          name === before ? draft.name : name,
+        ),
       })),
     );
   };
@@ -286,13 +289,17 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
           fileName={first.name}
           categories={categories}
           current={first.categories}
+          unsure={first.unsureCategories}
           onSave={async ({ add, remove }) => {
             const kept = categories.filter(
               ({ id, name }) =>
                 add.includes(id) || (first.categories.includes(name) && !remove.includes(id)),
             );
 
-            onChange([first.id], { categories: kept.map(({ name }) => name) });
+            onChange([first.id], {
+              categories: kept.map(({ name }) => name),
+              unsureCategories: [],
+            });
           }}
           onCreate={createCategory}
           onClose={onClose}

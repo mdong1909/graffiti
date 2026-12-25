@@ -228,6 +228,7 @@ const KIND_TITLES: Record<ActionKind, string> = {
   sign: "To sign",
   refused: "Refused",
   replace: "Signer left",
+  category: "To check",
   ending: "Ending soon",
   draft: "Drafts",
 };

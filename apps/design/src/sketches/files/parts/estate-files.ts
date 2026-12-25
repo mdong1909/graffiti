@@ -36,6 +36,8 @@ export type EarlierRequest = {
 
 /** One PDF, from the day it's uploaded. A plain upload has no signing, and empty days. */
 export type EstateFile = FiledContract & {
+  /** The ones the AI isn't sure of. */
+  unsureCategories: ReadonlyArray<string>;
   /** Which sample PDF is drawn for it. */
   sample: string;
   addedOn: string;
@@ -79,7 +81,7 @@ export const getFileStatus = (file: EstateFile): { label: string; tone: BadgeTon
 };
 
 /** What a file needs from the admin, the most pressing first. */
-export const ACTION_KINDS = ["sign", "refused", "replace", "ending", "draft"] as const;
+export const ACTION_KINDS = ["sign", "refused", "replace", "ending", "draft", "category"] as const;
 
 export type ActionKind = (typeof ACTION_KINDS)[number];
 
@@ -105,7 +107,11 @@ export const getActionKind = (file: EstateFile): ActionKind | null => {
     getContractStatus(file, TODAY) === "ongoing" &&
     getDaysLeft(file) <= ENDING_SOON_DAYS;
 
-  return isEnding ? "ending" : null;
+  if (isEnding) {
+    return "ending";
+  }
+
+  return file.unsureCategories.length > 0 ? "category" : null;
 };
 
 export const getDaysLeft = ({ endsOn }: Pick<EstateFile, "endsOn">) =>
@@ -209,6 +215,7 @@ export const makeUpload = (id: string, name: string, sample = "scan"): EstateFil
   description: "",
   vendor: null,
   categories: [],
+  unsureCategories: [],
   signedOn: "",
   startsOn: "",
   endsOn: "",
@@ -222,6 +229,7 @@ export const makeUpload = (id: string, name: string, sample = "scan"): EstateFil
 
 const SIGNED_FILES = FILED_CONTRACTS.map((contract): EstateFile => ({
   ...contract,
+  unsureCategories: [],
   sample: contract.id,
   files: ["PDF"],
   addedOn: contract.signedOn,
@@ -337,6 +345,7 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
   {
     ...makeUpload("quote", "Quotation, lobby lights", "fire"),
     vendor: "Extinguish Example Engineering",
+    unsureCategories: ["Plumbing and electrical"],
     addedOn: "2026-12-18",
     addedBy: AGENT,
   },

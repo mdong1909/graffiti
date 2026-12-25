@@ -1,9 +1,10 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import type { PendingActionOutcome } from "@graffiti/client/loading/usePendingAction.ts";
-import { Button, Checkbox, Stack } from "@mantine/core";
+import { Button, Checkbox, Group, Stack } from "@mantine/core";
 import { PlusIcon, TagIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
+import { Badge } from "../Badge.tsx";
 import { Dialog } from "../Dialog.tsx";
 import { FormSection } from "../FormSection.tsx";
 import { CategoryDialog } from "./CategoryDialog.tsx";
@@ -20,6 +21,8 @@ type FileCategoriesDialogProps = {
   categories: ReadonlyArray<Category>;
   /** The names of the ones the file is in. */
   current: ReadonlyArray<string>;
+  /** The names of the ones it may be in, which saving settles. */
+  unsure?: ReadonlyArray<string>;
   /** Each resolves to why it didn't work, or nothing when it did. */
   onSave: (changes: FileCategoryChanges) => Promise<PendingActionOutcome>;
   onCreate: (draft: CategoryDraft) => Promise<PendingActionOutcome>;
@@ -31,19 +34,23 @@ export const FileCategoriesDialog = ({
   fileName,
   categories,
   current,
+  unsure = [],
   onSave,
   onCreate,
   onClose,
 }: FileCategoriesDialogProps) => {
   // Held from when it opened, so one added to the file since isn't taken off again.
-  const [initial] = useState(current);
+  const [initial] = useState({ current, unsure });
   const [picked, setPicked] = useState(current);
   const [isCreating, setIsCreating] = useState(false);
 
   const save = usePendingAction(async () => {
-    const add = categories.filter(({ name }) => picked.includes(name) && !initial.includes(name));
+    const add = categories.filter(
+      ({ name }) => picked.includes(name) && !initial.current.includes(name),
+    );
     const remove = categories.filter(
-      ({ name }) => !picked.includes(name) && initial.includes(name),
+      ({ name }) =>
+        !picked.includes(name) && (initial.current.includes(name) || initial.unsure.includes(name)),
     );
 
     const message =
@@ -86,7 +93,23 @@ export const FileCategoriesDialog = ({
           <Checkbox.Group aria-label="Categories" value={[...picked]} onChange={setPicked}>
             <Stack gap="sm">
               {categories.map(({ id, name, description }) => (
-                <Checkbox key={id} value={name} label={name} description={description} />
+                <Checkbox
+                  key={id}
+                  value={name}
+                  label={
+                    initial.unsure.includes(name) ? (
+                      <Group gap={6}>
+                        {name}
+                        <Badge size="xs" tone="warning">
+                          Not sure
+                        </Badge>
+                      </Group>
+                    ) : (
+                      name
+                    )
+                  }
+                  description={description}
+                />
               ))}
             </Stack>
           </Checkbox.Group>

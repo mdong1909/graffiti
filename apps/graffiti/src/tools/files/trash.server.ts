@@ -176,6 +176,7 @@ export const emptyTrash = async (now: Date, limit: number) => {
       const versions = await tx.delete(fileVersions).where(eq(fileVersions.fileId, id)).returning({
         storageKey: fileVersions.storageKey,
         previewKey: fileVersions.previewKey,
+        sampleKey: fileVersions.sampleKey,
       });
 
       await tx.delete(files).where(eq(files.id, id));

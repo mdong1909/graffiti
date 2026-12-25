@@ -61,4 +61,5 @@ const NEED_TITLES: Record<FileNeed, string> = {
   replace: "Signer left",
   ending: "Ending soon",
   draft: "Drafts",
+  category: "To check",
 };

@@ -9,6 +9,7 @@ const LIFTS: FileRow = {
   description: "Monthly servicing, with a two-hour call-out.",
   vendor: "Up and Down Example",
   categories: ["Finance", "Lifts"],
+  unsureCategories: [],
   addedOn: "2025-01-06",
   addedBy: "Lorem Agent",
   signedOn: "2025-01-06",

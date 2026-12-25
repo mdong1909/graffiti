@@ -56,10 +56,19 @@ const getFacts = (file: FileRow) => [
     {
       label: "Categories",
       value:
-        file.categories.length > 0 ? (
+        file.categories.length + file.unsureCategories.length > 0 ? (
           <Group gap={6}>
             {file.categories.map((name) => (
               <Badge key={name}>{name}</Badge>
+            ))}
+            {file.unsureCategories.map((name) => (
+              <Badge
+                key={name}
+                tone="warning"
+                tip={`It may be ${name}, but the AI isn’t sure. Say which under Edit categories.`}
+              >
+                {`${name}?`}
+              </Badge>
             ))}
           </Group>
         ) : (

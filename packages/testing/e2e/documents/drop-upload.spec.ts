@@ -55,6 +55,7 @@ const findUploads = async (teamId: number) =>
     .select({
       name: files.name,
       previewKey: fileVersions.previewKey,
+      sampleKey: fileVersions.sampleKey,
     })
     .from(files)
     .innerJoin(fileVersions, eq(fileVersions.fileId, files.id))
@@ -83,7 +84,11 @@ for (const target of DROP_TARGETS) {
     await expect(page.getByRole("article", { name: "lease" })).toBeVisible();
 
     expect(await findUploads(team.id)).toEqual([
-      { name: "lease", previewKey: expect.stringContaining("preview.webp") },
+      {
+        name: "lease",
+        previewKey: expect.stringContaining("preview.webp"),
+        sampleKey: expect.stringContaining("sample.json"),
+      },
     ]);
   });
 }

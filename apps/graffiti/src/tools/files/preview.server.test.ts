@@ -66,6 +66,7 @@ const upload = async (userId: number, preview: string | null = PICTURE) => {
     name: "Minutes.pdf",
     bytes: new TextEncoder().encode("%PDF-1.7"),
     preview: preview === null ? null : new File([preview], "preview.jpg"),
+    sample: null,
   });
 
   return { id, version: await findNewestVersion(id) };
@@ -166,6 +167,7 @@ describe("emptyTrash", () => {
         name: "Minutes (copy)",
         storageKey: copied.version.storageKey,
         previewKey: copied.version.previewKey,
+        sampleKey: null,
       });
     });
 

@@ -63,6 +63,7 @@ const upload = async (userId: number) => {
     name: "Minutes.pdf",
     bytes: await createPdf(),
     preview: null,
+    sample: null,
   });
   const version = assertFound(
     await db.query.fileVersions.findFirst({

@@ -99,6 +99,7 @@ export const OpenFile = ({
           fileName={file.name}
           categories={categories}
           current={file.categories}
+          unsure={file.unsureCategories}
           onSave={async (changes) => await categoryActions.setOnFile(file.id, changes)}
           onCreate={categoryActions.create}
           onClose={() => setDialog(null)}
