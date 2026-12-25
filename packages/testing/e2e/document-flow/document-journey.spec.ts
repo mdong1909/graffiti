@@ -51,16 +51,41 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
 
   const envelopeId = await findOpenContractId(page.url());
 
+  const requestButton = page.getByRole("button", { name: "Request signatures" });
+
+  // The button says what's still to do.
+  await expect(requestButton).toBeDisabled();
+  await expect(page.getByText("Add someone who signs")).toBeVisible();
+
   await openManageSigners(page);
   await setRecipientEmail(page, 0, signerEmail);
   await setRecipientName(page, 0, "Journey Signer");
   await closeManageSigners(page);
 
+  await expect(requestButton).toBeDisabled();
+  await expect(page.getByText("Add a signature field for Journey Signer")).toBeVisible();
+
   await placeFieldOnCanvas(page, "Signature", { x: 120, y: 140 });
 
-  await page.getByRole("button", { name: "Request signatures" }).click();
-  await page.getByRole("button", { name: "Send", exact: true }).click();
+  // At once, with the field still on its way to the server.
+  await requestButton.click();
+
+  const requestDialog = page.getByRole("dialog", { name: "Request signatures" });
+
+  await expect(requestDialog.getByText("1 field")).toBeVisible();
+  await requestDialog.getByLabel("Message (optional)").fill("Please sign by Friday");
+  await requestDialog.getByRole("button", { name: "Send", exact: true }).click();
   await page.waitForURL(await findFilePath(envelopeId));
+
+  const sent = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, envelopeId),
+    with: {
+      documentMeta: true,
+    },
+  });
+
+  expect(sent?.status).toBe(DocumentStatus.PENDING);
+  expect(sent?.documentMeta.message).toBe("Please sign by Friday");
 
   const signingLink = await getDevInboxLink({
     to: signerEmail,

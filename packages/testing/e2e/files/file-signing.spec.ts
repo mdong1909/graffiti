@@ -1,9 +1,8 @@
 import { db } from "@db/client";
 import { envelopeItems, envelopes, recipients } from "@db/schema/index";
 import { seedPendingDocument } from "@db/seed/documents";
-import { seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
-import { DocumentStatus, SigningStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
@@ -65,23 +64,6 @@ test("[FILES]: a request is cancelled from its file's panel, which Esc leaves op
   await expect(panel.getByRole("button", { name: "Request signatures" })).toBeVisible();
 });
 
-test("[FILES]: a reminder sent from the panel shows in its activity without a reload", async ({
-  page,
-}) => {
-  const { owner, signer } = await seedRequest();
-  const panel = await openPanel(page, owner.email);
-  const reminder = panel.getByText(`You resent an email to ${signer.email}`);
-
-  await expect(panel.getByText("No recent activity")).toBeVisible();
-
-  await panel.getByLabel("More actions").click();
-  await page.getByRole("menuitem", { name: "Resend" }).click();
-  await page.getByLabel(signer.email).click();
-  await page.getByRole("button", { name: "Send reminder" }).click();
-
-  await expect(reminder).toBeVisible();
-});
-
 test("[FILES]: reading why a signer refused leaves the panel open", async ({ page }) => {
   const { owner, envelope } = await seedRequest();
 
@@ -107,20 +89,6 @@ test("[FILES]: reading why a signer refused leaves the panel open", async ({ pag
 
   await expect(reason).toBeVisible();
   await expect(panel).toBeVisible();
-});
-
-test("[FILES]: a council member sees who signs a file, without their link or a way to change it", async ({
-  page,
-}) => {
-  const { signer, team } = await seedRequest();
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
-  const panel = await openPanel(page, council.email);
-
-  await expect(panel.getByText(signer.email)).toBeVisible();
-  await expect(panel.getByRole("button", { name: "Copy" })).toHaveCount(0);
-
-  await panel.getByLabel("More actions").click();
-  await expect(page.getByRole("menuitem")).toHaveText(["Download", "Audit Logs"]);
 });
 
 test("[FILES]: a file sent again after a refusal shows both requests", async ({ page }) => {

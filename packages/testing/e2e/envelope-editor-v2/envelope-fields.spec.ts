@@ -30,10 +30,6 @@ import {
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 
-type TFieldFlowResult = {
-  recipientEmail: string;
-};
-
 const selectFieldOnCanvas = async (root: Page, position: { x: number; y: number }) => {
   const canvas = root.locator(".konva-container canvas").first();
   await expect(canvas).toBeVisible();
@@ -53,30 +49,6 @@ const shiftClickFieldOnCanvas = async (root: Page, position: { x: number; y: num
   await canvas.click({ position, modifiers: ["Shift"], force: true });
 };
 
-const runAddAndPersistSignatureTextFields = async (
-  surface: TEnvelopeEditorSurface,
-): Promise<TFieldFlowResult> => {
-  await addMyselfAsSigner(surface.root);
-
-  await expect(surface.root.locator(".konva-container canvas").first()).toBeVisible();
-
-  await placeFieldOnCanvas(surface.root, "Signature", { x: 120, y: 140 });
-  let fieldCount = await getKonvaElementCountForPage(surface.root, 1, ".field-group");
-  expect(fieldCount).toBe(1);
-
-  await placeFieldOnCanvas(surface.root, "Text", { x: 220, y: 240 });
-  fieldCount = await getKonvaElementCountForPage(surface.root, 1, ".field-group");
-  expect(fieldCount).toBe(2);
-
-  await reloadEditor(surface);
-  fieldCount = await getKonvaElementCountForPage(surface.root, 1, ".field-group");
-  expect(fieldCount).toBe(2);
-
-  return {
-    recipientEmail: surface.userEmail,
-  };
-};
-
 const getFieldMetaType = (fieldMeta: unknown) => {
   if (!isRecord(fieldMeta)) {
     return null;
@@ -87,50 +59,6 @@ const getFieldMetaType = (fieldMeta: unknown) => {
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
-
-const assertFieldsPersistedInDatabase = async ({
-  surface,
-  recipientEmail,
-}: {
-  surface: TEnvelopeEditorSurface;
-  recipientEmail: string;
-}) => {
-  const envelope = assertFound(
-    await db.query.envelopes.findFirst({
-      where: and(
-        eq(envelopes.id, surface.envelopeId),
-        eq(envelopes.userId, surface.userId),
-        eq(envelopes.teamId, surface.teamId),
-      ),
-      orderBy: desc(envelopes.createdAt),
-      with: {
-        fields: true,
-        recipients: true,
-      },
-    }),
-    "envelope",
-  );
-
-  const recipient = envelope.recipients.find(
-    (currentRecipient) => currentRecipient.email === recipientEmail,
-  );
-
-  expect(recipient).toBeDefined();
-
-  const fieldTypes = envelope.fields.map((field) => field.type).sort();
-  const expectedFieldTypes = [FieldType.SIGNATURE, FieldType.TEXT].sort();
-
-  expect(envelope.fields).toHaveLength(2);
-  expect(fieldTypes).toEqual(expectedFieldTypes);
-  expect(new Set(envelope.fields.map((field) => field.envelopeItemId)).size).toBe(1);
-  expect(envelope.fields.every((field) => field.recipientId === recipient?.id)).toBe(true);
-
-  const signatureField = envelope.fields.find((field) => field.type === FieldType.SIGNATURE);
-  const textField = envelope.fields.find((field) => field.type === FieldType.TEXT);
-
-  expect(getFieldMetaType(signatureField?.fieldMeta)).toBe("signature");
-  expect(getFieldMetaType(textField?.fieldMeta)).toBe("text");
-};
 
 // --- Multi-recipient field flow ---
 
@@ -269,12 +197,23 @@ const assertAllFieldTypesPersistedInDatabase = async ({
         eq(envelopes.teamId, surface.teamId),
       ),
       orderBy: desc(envelopes.createdAt),
-      with: { fields: true },
+      with: {
+        fields: true,
+        recipients: true,
+        envelopeItems: true,
+      },
     }),
     "envelope",
   );
 
   expect(envelope.fields).toHaveLength(7);
+
+  const [recipient] = envelope.recipients;
+  const [item] = envelope.envelopeItems;
+
+  expect(recipient.email).toBe(surface.userEmail);
+  expect(envelope.fields.every(({ recipientId }) => recipientId === recipient.id)).toBe(true);
+  expect(envelope.fields.every(({ envelopeItemId }) => envelopeItemId === item.id)).toBe(true);
 
   const metaTypes = Object.fromEntries(
     envelope.fields.map((field) => [field.type, getFieldMetaType(field.fieldMeta)]),
@@ -566,16 +505,6 @@ test.describe("document editor", () => {
 
     await assertShiftClickMultiSelectPersistedInDatabase({
       surface,
-    });
-  });
-
-  test("add and persist signature/text fields", async ({ page }) => {
-    const surface = await openDocumentEnvelopeEditor(page);
-    const result = await runAddAndPersistSignatureTextFields(surface);
-
-    await assertFieldsPersistedInDatabase({
-      surface,
-      ...result,
     });
   });
 

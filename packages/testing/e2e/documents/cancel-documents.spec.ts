@@ -62,6 +62,10 @@ test("[DOCUMENTS]: cancelling a pending document keeps its file as cancelled", a
 
   await cancelDocumentViaUi(page, "Document 1 - Pending", "No longer required");
 
+  // It stays on record, so it can't be deleted.
+  await page.getByTestId("document-page-view-action-btn").click();
+  await expect(page.getByRole("menuitem")).toHaveText(["Audit Logs", "Duplicate"]);
+
   await page.goto("/files");
 
   // Its file stays, unlike a deleted one.
@@ -85,22 +89,6 @@ test("[DOCUMENTS]: cancelling a pending document keeps its file as cancelled", a
   expect(envelope.status).toBe(DocumentStatus.CANCELLED);
   expect(envelope.completedAt).not.toBeNull();
   expect(envelope.deletedAt).toBeNull();
-});
-
-test("[DOCUMENTS]: a cancelled document stays on record and cannot be deleted", async ({
-  page,
-}) => {
-  const { sender } = await seedCancelDocumentsTestRequirements();
-
-  await apiSignin({
-    page,
-    email: sender.user.email,
-    redirectPath: "/files",
-  });
-
-  await cancelDocumentViaUi(page, "Document 1 - Pending");
-  await page.getByTestId("document-page-view-action-btn").click();
-  await expect(page.getByRole("menuitem")).toHaveText(["Audit Logs", "Duplicate"]);
 });
 
 test("[DOCUMENTS]: an admin sees and can use the Cancel action on a document they do not own", async ({

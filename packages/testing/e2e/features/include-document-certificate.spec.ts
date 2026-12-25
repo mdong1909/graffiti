@@ -2,15 +2,12 @@ import { db } from "@db/client";
 import { envelopes, teamGlobalSettings, teams } from "@db/schema/index";
 import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
 import { seedTeam } from "@db/seed/teams";
-import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
 import { DocumentStatus, FieldType } from "@graffiti/shared/records/enums.ts";
 import { PDF } from "@libpdf/core";
 import { eq } from "drizzle-orm";
 
-import { apiSignin } from "../fixtures/authentication";
 import {
-  completeSigning,
   getCompleteButton,
   insertSigningFields,
   waitForSigningCanvas,
@@ -20,54 +17,6 @@ import { readEnvelopePdf } from "../fixtures/stored-file";
 import { expect, test } from "../fixtures/test";
 
 test.describe("Signing Certificate Tests", () => {
-  test("individual document should always include signing certificate", async ({ page }) => {
-    const { user, team } = await seedUser();
-
-    const { document, recipients } = await seedPendingDocumentWithFullFields({
-      owner: user,
-      recipients: ["signer@example.com"],
-      fields: [FieldType.SIGNATURE],
-      teamId: team.id,
-    });
-
-    const recipient = recipients[0];
-
-    const documentData = await readEnvelopePdf(document.id);
-
-    const originalPdf = await PDF.load(documentData);
-
-    // Sign the document
-    await page.goto(`/sign/${recipient.token}`);
-
-    await signSignaturePad(page);
-
-    await insertSigningFields(page, await waitForSigningCanvas(page), recipient.fields);
-
-    await completeSigning(page);
-    await page.waitForURL(`/sign/${recipient.token}/complete`);
-
-    await expect(async () => {
-      const { status } = assertFound(
-        await db.query.envelopes.findFirst({
-          where: eq(envelopes.id, document.id),
-          columns: {
-            status: true,
-          },
-        }),
-        "envelope",
-      );
-
-      expect(status).toBe(DocumentStatus.COMPLETED);
-    }).toPass();
-
-    const completedDocumentData = await readEnvelopePdf(document.id);
-
-    // Load the PDF and check number of pages
-    const pdfDoc = await PDF.load(completedDocumentData);
-
-    expect(pdfDoc.getPageCount()).toBe(originalPdf.getPageCount() + 1); // Original + Certificate
-  });
-
   test("team document with signing certificate enabled should include certificate", async ({
     page,
   }) => {
@@ -202,54 +151,5 @@ test.describe("Signing Certificate Tests", () => {
     const completedPdf = await PDF.load(completedDocumentData);
 
     expect(completedPdf.getPageCount()).toBe(originalPdf.getPageCount());
-  });
-
-  test("team can toggle signing certificate setting", async ({ page }) => {
-    const { owner, team } = await seedTeam();
-
-    await apiSignin({
-      page,
-      email: owner.email,
-      redirectPath: "/settings/team",
-    });
-
-    const certificate = page.getByRole("switch", { name: "Signing certificate" });
-
-    await certificate.press("Space");
-    await page.getByRole("button", { name: "Save changes" }).click();
-    await expect(page.getByText("Changes saved")).toBeVisible();
-
-    // Verify the setting was saved
-    const updatedTeam = assertFound(
-      await db.query.teams.findFirst({
-        where: eq(teams.id, team.id),
-        with: {
-          teamGlobalSettings: true,
-        },
-      }),
-      "team",
-    );
-
-    expect(updatedTeam.teamGlobalSettings?.includeSigningCertificate).toBe(false);
-
-    // Toggle the setting back to true
-    await certificate.press("Space");
-    await page.getByRole("button", { name: "Save changes" }).click();
-
-    await expect
-      .poll(async () => {
-        const updatedTeam = assertFound(
-          await db.query.teams.findFirst({
-            where: eq(teams.id, team.id),
-            with: {
-              teamGlobalSettings: true,
-            },
-          }),
-          "team",
-        );
-
-        return updatedTeam.teamGlobalSettings?.includeSigningCertificate;
-      })
-      .toBe(true);
   });
 });

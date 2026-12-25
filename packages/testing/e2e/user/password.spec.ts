@@ -2,7 +2,7 @@ import { db } from "@db/client";
 import { seedUser } from "@db/seed/users";
 
 import { getAppUrl } from "../fixtures/app-url";
-import { apiSignin, apiSignout, checkSessionValid } from "../fixtures/authentication";
+import { apiSignin, checkSessionValid } from "../fixtures/authentication";
 import { getDevInboxLink, waitForDevInboxMessage } from "../fixtures/dev-inbox";
 import { openPasswordForm } from "../fixtures/settings";
 import { expect, test } from "../fixtures/test";
@@ -11,102 +11,6 @@ import type { Page } from "../fixtures/test";
 const WEBAPP_BASE_URL = getAppUrl();
 
 test.use({ storageState: { cookies: [], origins: [] } });
-
-test("[USER] can reset password via forgot password", async ({ page }: { page: Page }) => {
-  const oldPassword = "Test123!";
-  const newPassword = "Test124!";
-
-  const { user } = await seedUser({
-    password: oldPassword,
-  });
-
-  await page.goto(`${WEBAPP_BASE_URL}/signin`);
-  await page.getByRole("link", { name: "Forgot your password?" }).click();
-  await expect(page).toHaveURL(`${WEBAPP_BASE_URL}/forgot-password`);
-
-  await page.getByRole("textbox", { name: "Email" }).click();
-  await page.getByRole("textbox", { name: "Email" }).fill(user.email);
-
-  await expect(page.getByRole("button", { name: "Reset Password" })).toBeEnabled();
-  await page.getByRole("button", { name: "Reset Password" }).click();
-
-  await expect(page.locator("body")).toContainText("Email sent!", {
-    timeout: 10_000,
-  });
-
-  // Better Auth's link verifies the token, then redirects to the reset page with it.
-  await page.goto(await getResetLink(user.email));
-
-  await page.getByLabel("Password", { exact: true }).fill(newPassword);
-  await page.getByLabel("Repeat Password").fill(newPassword);
-
-  // Ensure both fields are filled before clicking
-  await expect(page.getByLabel("Password", { exact: true })).toHaveValue(newPassword);
-  await expect(page.getByLabel("Repeat Password")).toHaveValue(newPassword);
-
-  await page.getByRole("button", { name: "Reset Password" }).click();
-  await expect(page.locator("body")).toContainText("Your password has been updated successfully.");
-
-  const resetEvents = await db.query.userSecurityAuditLogs.findMany({
-    where: (table, { and, eq }) => and(eq(table.userId, user.id), eq(table.type, "PASSWORD_RESET")),
-  });
-
-  expect(resetEvents).toHaveLength(1);
-
-  // Assert sign in works.
-  await apiSignin({
-    page,
-    email: user.email,
-    password: newPassword,
-    redirectPath: "/settings",
-  });
-
-  await page.waitForURL("/settings");
-  await expect(page).toHaveURL("/settings");
-});
-
-test("[USER] can reset password via user settings", async ({ page }: { page: Page }) => {
-  const oldPassword = "Test123!";
-  const newPassword = "Test124!";
-
-  const { user } = await seedUser({
-    password: oldPassword,
-  });
-
-  await apiSignin({
-    page,
-    email: user.email,
-    password: oldPassword,
-    redirectPath: "/settings",
-  });
-
-  await openPasswordForm(page);
-  await page.getByLabel("Current password").fill(oldPassword);
-  await page.getByLabel("New password").fill(newPassword);
-  await page.getByLabel("Repeat password").fill(newPassword);
-  await page.getByRole("button", { name: "Update password" }).click();
-  await expect(page.locator("body")).toContainText("Password updated");
-
-  await waitForDevInboxMessage({
-    to: user.email,
-    subject: "Your password was changed",
-  });
-
-  await apiSignout({
-    page,
-  });
-
-  // Assert sign in works.
-  await apiSignin({
-    page,
-    email: user.email,
-    password: newPassword,
-    redirectPath: "/settings",
-  });
-
-  await page.waitForURL("/settings");
-  await expect(page).toHaveURL("/settings");
-});
 
 test("[USER] password reset invalidates all sessions", async ({ page }: { page: Page }) => {
   const oldPassword = "Test123!";
@@ -143,6 +47,12 @@ test("[USER] password reset invalidates all sessions", async ({ page }: { page: 
   await page.getByLabel("Repeat Password").fill(newPassword);
   await page.getByRole("button", { name: "Reset Password" }).click();
   await expect(page.locator("body")).toContainText("Your password has been updated successfully.");
+
+  const resetEvents = await db.query.userSecurityAuditLogs.findMany({
+    where: (table, { and, eq }) => and(eq(table.userId, user.id), eq(table.type, "PASSWORD_RESET")),
+  });
+
+  expect(resetEvents).toHaveLength(1);
 
   await page.context().addCookies(initialCookies);
 
@@ -203,6 +113,11 @@ test("[USER] password update invalidates other sessions but keeps current", asyn
   await page.getByRole("button", { name: "Update password" }).click();
   await expect(page.locator("body")).toContainText("Password updated");
 
+  await waitForDevInboxMessage({
+    to: user.email,
+    subject: "Your password was changed",
+  });
+
   const finalCookies = await page.context().cookies();
 
   await page.context().clearCookies();
@@ -215,6 +130,15 @@ test("[USER] password update invalidates other sessions but keeps current", asyn
   await page.context().addCookies(finalCookies);
   await page.goto(`${WEBAPP_BASE_URL}/settings`);
   await expect(page).toHaveURL(`${WEBAPP_BASE_URL}/settings`);
+  expect(await checkSessionValid(page)).toBe(true);
+
+  await page.context().clearCookies();
+  await apiSignin({
+    page,
+    email: user.email,
+    password: newPassword,
+    redirectPath: "/settings",
+  });
   expect(await checkSessionValid(page)).toBe(true);
 });
 

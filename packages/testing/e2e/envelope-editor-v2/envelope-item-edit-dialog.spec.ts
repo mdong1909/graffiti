@@ -6,7 +6,7 @@ import { envelopes, fields } from "@db/schema/index";
 import { assertFound } from "@db/seed/utils";
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
-import { and, desc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { addMyselfAsSigner, openDocumentEnvelopeEditor } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
@@ -34,9 +34,6 @@ const multiPagePdfBuffer = fs.readFileSync(
 const getEditButton = (root: Page) => root.locator('[data-testid^="envelope-item-edit-button-"]');
 
 const getEditDialog = (root: Page) => root.getByRole("dialog");
-
-const getEditDialogTitleInput = (root: Page) =>
-  root.locator('[data-testid="envelope-item-edit-title-input"]');
 
 const getEditDialogDropzone = (root: Page) =>
   root.locator('[data-testid="envelope-item-edit-dropzone"]');
@@ -66,24 +63,6 @@ const openEditDialog = async (root: Page) => {
 };
 
 // --- Flows ---
-
-const runRenameFlow = async (surface: TEnvelopeEditorSurface) => {
-  // Open edit dialog and change the title.
-  await openEditDialog(surface.root);
-
-  const titleInput = getEditDialogTitleInput(surface.root);
-  await expect(titleInput).toBeVisible();
-
-  // Nothing to update yet.
-  await expect(getEditDialogUpdateButton(surface.root)).toBeDisabled();
-
-  await titleInput.fill("Renamed Document");
-
-  await getEditDialogUpdateButton(surface.root).click();
-
-  // Dialog should close.
-  await expect(getEditDialog(surface.root)).not.toBeVisible({ timeout: 10_000 });
-};
 
 const runReplacePdfFlow = async (surface: TEnvelopeEditorSurface) => {
   // First, assert the page count is 1 (example.pdf has 1 page).
@@ -134,9 +113,14 @@ const runReplaceDropsFieldsFlow = async (surface: TEnvelopeEditorSurface) => {
     "envelope",
   );
 
+  const keptFieldId = generateDatabaseId("field");
+
   await db.insert(fields).values(
-    [1, 3].map((page) => ({
-      id: generateDatabaseId("field"),
+    [
+      { id: keptFieldId, page: 1 },
+      { id: generateDatabaseId("field"), page: 3 },
+    ].map(({ id, page }) => ({
+      id,
       envelopeId: envelope.id,
       envelopeItemId: envelope.envelopeItems[0].id,
       recipientId: envelope.recipients[0].id,
@@ -151,13 +135,16 @@ const runReplaceDropsFieldsFlow = async (surface: TEnvelopeEditorSurface) => {
     })),
   );
 
-  const listFieldPages = async () => {
-    const saved = await db.query.fields.findMany({
+  const listFields = async () =>
+    await db.query.fields.findMany({
       where: eq(fields.envelopeId, envelope.id),
+      columns: {
+        id: true,
+        page: true,
+        type: true,
+        recipientId: true,
+      },
     });
-
-    return saved.map((field) => field.page).sort((a, b) => a - b);
-  };
 
   // Reload so the editor holds both fields.
   await root.reload();
@@ -174,13 +161,20 @@ const runReplaceDropsFieldsFlow = async (surface: TEnvelopeEditorSurface) => {
   await expect(getEditDialog(root)).not.toBeVisible({ timeout: 15_000 });
   await assertPdfPageCount(root, 1);
 
-  await expect.poll(listFieldPages).toEqual([1]);
+  await expect.poll(listFields).toEqual([
+    {
+      id: keptFieldId,
+      page: 1,
+      type: FieldType.SIGNATURE,
+      recipientId: envelope.recipients[0].id,
+    },
+  ]);
 
   await root.getByRole("button", { name: "Signature", exact: true }).click();
   await getPageCanvas(root).click({ position: { x: 200, y: 400 } });
   await waitForEditorAutosave(surface);
 
-  await expect.poll(listFieldPages).toEqual([1, 1]);
+  await expect.poll(async () => (await listFields()).map(({ page }) => page)).toEqual([1, 1]);
 };
 
 const runClearFileSelectionFlow = async (surface: TEnvelopeEditorSurface) => {
@@ -210,47 +204,9 @@ const runClearFileSelectionFlow = async (surface: TEnvelopeEditorSurface) => {
   await expect(getEditDialogSelectedFile(surface.root)).not.toBeVisible();
 };
 
-// --- DB assertion ---
-
-const assertRenamePersistedInDatabase = async ({
-  surface,
-}: {
-  surface: TEnvelopeEditorSurface;
-}) => {
-  const envelope = assertFound(
-    await db.query.envelopes.findFirst({
-      where: and(
-        eq(envelopes.id, surface.envelopeId),
-        eq(envelopes.userId, surface.userId),
-        eq(envelopes.teamId, surface.teamId),
-      ),
-      orderBy: desc(envelopes.createdAt),
-      with: {
-        envelopeItems: true,
-      },
-    }),
-    "envelope",
-  );
-
-  expect(envelope.envelopeItems.length).toBeGreaterThanOrEqual(1);
-  expect(envelope.envelopeItems[0].title).toBe("Renamed Document");
-};
-
 // --- Tests ---
 
 test.describe("document editor", () => {
-  test("should rename an envelope item", async ({ page }) => {
-    const surface = await openDocumentEnvelopeEditor(page);
-    await runRenameFlow(surface);
-
-    await assertRenamePersistedInDatabase({ surface });
-  });
-
-  test("should replace a PDF", async ({ page }) => {
-    const surface = await openDocumentEnvelopeEditor(page);
-    await runReplacePdfFlow(surface);
-  });
-
   test("should not bring back fields on pages a replacement dropped", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     await runReplaceDropsFieldsFlow(surface);

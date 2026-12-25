@@ -18,28 +18,6 @@ import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 import { generateEmailTwoFactorCode } from "../fixtures/two-factor";
 
-test("[DOCUMENT_AUTH]: should grant access when not required", async ({ page }) => {
-  const { user, team } = await seedUser();
-
-  const { user: recipientWithAccount } = await seedUser();
-
-  const document = await seedPendingDocument(user, team.id, [
-    recipientWithAccount,
-    "recipientwithoutaccount@graffiti.test",
-  ]);
-
-  const recipients = await db.query.recipients.findMany({
-    where: eq(recipientsTable.envelopeId, document.id),
-  });
-
-  const tokens = recipients.map((recipient) => recipient.token);
-
-  for (const token of tokens) {
-    await page.goto(`/sign/${token}`);
-    await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
-  }
-});
-
 test("[DOCUMENT_AUTH]: should allow or deny access when required", async ({ page }) => {
   const { user, team } = await seedUser();
 

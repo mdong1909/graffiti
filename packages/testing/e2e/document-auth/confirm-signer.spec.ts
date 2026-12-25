@@ -82,23 +82,6 @@ test.describe("signing on screen", () => {
     await expect(page.locator("body")).not.toContainText(council.email);
   });
 
-  test("a vendor signs with the link alone", async ({ page }) => {
-    const { signers } = await seedContract();
-    const vendor = signers[1];
-
-    await page.goto(`/sign/${vendor.token}`);
-    await waitForSigningCanvas(page);
-    await getCompleteButton(page).click();
-
-    const dialog = page.getByRole("dialog");
-
-    await expect(dialog.getByLabel("Password", { exact: true })).toHaveCount(0);
-    await dialog.getByRole("button", { name: "Sign", exact: true }).click();
-    await page.waitForURL(`/sign/${vendor.token}/complete`);
-
-    expect(await findConfirmations(vendor.envelopeId)).toEqual([null]);
-  });
-
   test("someone without a password sets up a passkey before the contract and signs with it", async ({
     page,
   }) => {

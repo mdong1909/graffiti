@@ -83,6 +83,13 @@ const sendContract = async (
       }),
     accessFor: async (viewerId?: number) =>
       (await findRecipientAccess({ token: recipient.token, viewerId }))?.access,
+    findCompletedLog: async () =>
+      await db.query.documentAuditLogs.findFirst({
+        where: and(
+          eq(documentAuditLogs.envelopeId, document.id),
+          eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED),
+        ),
+      }),
     findRecipient: async () =>
       await db.query.recipients.findFirst({
         where: eq(recipients.id, recipient.id),
@@ -153,14 +160,7 @@ describe("completing as someone with an account", () => {
       userId: estate.council.id,
     });
 
-    const log = await db.query.documentAuditLogs.findFirst({
-      where: and(
-        eq(documentAuditLogs.envelopeId, contract.envelopeId),
-        eq(documentAuditLogs.type, DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED),
-      ),
-    });
-
-    expect(log).toMatchObject({
+    expect(await contract.findCompletedLog()).toMatchObject({
       userId: estate.council.id,
       data: {
         confirmedWith: IdentityConfirmationMethod.PASSWORD,
@@ -319,6 +319,11 @@ describe("a vendor", () => {
         signingStatus: SigningStatus.SIGNED,
         userId: null,
       });
+
+      const log = await contract.findCompletedLog();
+
+      expect(log).toBeDefined();
+      expect(log?.data).not.toHaveProperty("confirmedWith");
     }
   });
 
@@ -328,6 +333,27 @@ describe("a vendor", () => {
     const contract = await sendContract(estate, user.email);
 
     await contract.complete();
+  });
+
+  it("cannot complete once their deadline has passed", async () => {
+    const estate = await seedEstate();
+    const contract = await sendContract(estate, seedTestEmail());
+
+    const setExpiresAt = async (expiresAt: Date) =>
+      await db
+        .update(recipients)
+        .set({
+          expiresAt,
+        })
+        .where(eq(recipients.id, contract.recipient.id));
+
+    await setExpiresAt(new Date(Date.now() - 1000));
+    await expect(contract.complete()).rejects.toMatchObject({ code: "RECIPIENT_EXPIRED" });
+    expect((await contract.findRecipient())?.signingStatus).toBe(SigningStatus.NOT_SIGNED);
+
+    await setExpiresAt(new Date(Date.now() + 60_000));
+    await contract.complete();
+    expect((await contract.findRecipient())?.signingStatus).toBe(SigningStatus.SIGNED);
   });
 
   it("cannot complete without an email, which would hide who they are", async () => {

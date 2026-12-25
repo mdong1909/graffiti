@@ -33,8 +33,13 @@ const openEditPdfDialog = async (page: Page) => {
 const renameFile = async (page: Page, title: string) => {
   const dialog = await openEditPdfDialog(page);
 
+  const updateButton = dialog.getByRole("button", { name: "Update" });
+
+  // Nothing to update yet.
+  await expect(updateButton).toBeDisabled();
+
   await dialog.getByLabel("File name").fill(title);
-  await dialog.getByRole("button", { name: "Update" }).click();
+  await updateButton.click();
 
   return dialog;
 };

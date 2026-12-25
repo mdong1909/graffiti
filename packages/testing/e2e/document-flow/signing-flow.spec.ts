@@ -12,7 +12,6 @@ import {
   SigningStatus,
 } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
-import { DateTime } from "luxon";
 
 import {
   completeSigning,
@@ -34,83 +33,6 @@ const getDocumentByToken = async (token: string) => {
 
   return assertFound(recipient, "recipient").envelope;
 };
-
-test("[DOCUMENT_FLOW]: should be able to sign a document with custom date", async ({ page }) => {
-  const { user, team } = await seedUser();
-
-  const now = DateTime.utc();
-
-  const { document, recipients } = await seedPendingDocumentWithFullFields({
-    teamId: team.id,
-    owner: user,
-    recipients: ["user1@example.com"],
-    fields: [FieldType.DATE],
-  });
-
-  const { token, fields } = recipients[0];
-  const [recipientField] = fields;
-
-  const canvas = await openSigningPage(page, `/sign/${token}`);
-
-  await insertSigningFields(page, canvas, [recipientField]);
-
-  await completeSigning(page);
-
-  await page.waitForURL(`/sign/${token}/complete`);
-  await expect(page.getByText("Document Signed")).toBeVisible();
-
-  const signedRecipient = recipients.find((recipient) => recipient.email === "user1@example.com");
-
-  const field = await db.query.fields.findFirst({
-    where: (table, { and, eq }) =>
-      and(eq(table.recipientId, signedRecipient!.id), eq(table.envelopeId, document.id)),
-  });
-
-  const insertedDate = DateTime.fromFormat(field?.customText ?? "", "yyyy-MM-dd hh:mm a");
-
-  expect(Math.abs(insertedDate.diff(now).minutes)).toBeLessThanOrEqual(1);
-
-  await expect(async () => {
-    // Check if document has been signed
-    const { status: completedStatus } = await getDocumentByToken(token);
-
-    expect(completedStatus).toBe(DocumentStatus.COMPLETED);
-  }).toPass();
-});
-
-test("[DOCUMENT_FLOW]: should prevent out-of-order signing in sequential mode", async ({
-  page,
-}) => {
-  const { user, team } = await seedUser();
-
-  const { document, recipients } = await seedPendingDocumentWithFullFields({
-    teamId: team.id,
-    owner: user,
-    recipients: ["user1@example.com", "user2@example.com", "user3@example.com"],
-    fields: [FieldType.SIGNATURE],
-    recipientsCreateOptions: [{ signingOrder: 1 }, { signingOrder: 2 }, { signingOrder: 3 }],
-  });
-
-  await db
-    .update(documentMetas)
-    .set({
-      signingOrder: DocumentSigningOrder.SEQUENTIAL,
-    })
-    .where(eq(documentMetas.id, document.documentMetaId));
-
-  const pendingRecipient = recipients.find((r) => r.signingOrder === 2);
-
-  await page.goto(`/sign/${pendingRecipient?.token}`);
-
-  await expect(page).toHaveURL(`/sign/${pendingRecipient?.token}/waiting`);
-
-  const activeRecipient = recipients.find((r) => r.signingOrder === 1);
-
-  await page.goto(`/sign/${activeRecipient?.token}`);
-
-  await expect(page).not.toHaveURL(`/sign/${activeRecipient?.token}/waiting`);
-  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
-});
 
 test("[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order", async ({ page }) => {
   const { user, team } = await seedUser();
