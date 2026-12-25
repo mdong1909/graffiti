@@ -1,13 +1,7 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import { EmptyNote } from "@graffiti/ui/EmptyNote";
-import { FilePile, FilePiles } from "@graffiti/ui/files/FilePiles";
-import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
-import { GraffitiLogo } from "@graffiti/ui/GraffitiLogo";
-import { PageDropZone } from "@graffiti/ui/PageDropZone";
-import { Section } from "@graffiti/ui/Section";
-import { Button, Group, Stack, Title } from "@mantine/core";
-import { FolderIcon, MagnifyingGlassIcon, TrashIcon } from "@phosphor-icons/react";
+import { FileTile } from "@graffiti/ui/files/FileTile";
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { useFateClient } from "react-fate";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
@@ -18,57 +12,53 @@ import { EnvelopeScreenRefreshProvider } from "../esignature/documents/envelope-
 import { EnvelopesBulkCancelDialog } from "../esignature/documents/envelopes-bulk-cancel-dialog";
 import { envelopeRequest } from "../esignature/documents/views";
 import { DeleteFilesDialog } from "./delete-files-dialog";
-import { splitByNeed } from "./file-needs";
 import type { FileNeed } from "./file-needs";
 import { getFilePicture } from "./file-picture";
 import { FileNeedAbout, FileTileAbout } from "./file-tile-about";
 import { FileTileMenu } from "./file-tile-menu";
-import { FailedUploads, FileUploadButton, useEstateFileUploads } from "./file-upload";
-import { matchesWords } from "./matches-words";
 import { OpenFile } from "./open-file";
-import { OPEN_FILE_PARAM, SEARCH_PARAM } from "./paths";
+import { OPEN_FILE_PARAM } from "./paths";
 import { PickedFiles } from "./picked-files";
 import { TrashDialog } from "./trash-dialog";
 import type { FileRow } from "./views";
 
-import classes from "./files-home.module.css";
+import classes from "./file-browser.module.css";
 
-type FilesHomeProps = {
+type FileBrowserProps = {
   /** With the ones in the trash that the viewer can put back. */
   files: ReadonlyArray<FileRow>;
+  /** The ones the page shows, in its order, for going from one to the next and picking several. */
+  shown: ReadonlyArray<FileRow>;
   /** The areas of work a file can be given. */
   areas: ReadonlyArray<string>;
-  /** Files were uploaded or a request changed, so the list is out of date. */
+  /** A file or its request changed, so the page is out of date. */
   onChanged: () => Promise<void>;
+  children: (browser: Browser) => ReactNode;
 };
 
-/**
- * The wordmark, what needs something from the viewer in piles, then every other file as a tile. With words in the
- * address, only the files that match them.
- */
-export const FilesHome = ({ files: all, areas, onChanged }: FilesHomeProps) => {
+type Browser = {
+  /** A file's tile. With what it needs, it says that and is drawn as in an open pile. */
+  renderTile: (file: FileRow, need?: FileNeed) => ReactNode;
+  openFile: (id: string) => void;
+  openTrash: () => void;
+};
+
+/** A page that shows files: their tiles, what can be done to one or several, and the panel with the one that's open. */
+export const FileBrowser = ({
+  files: all,
+  shown,
+  areas,
+  onChanged,
+  children,
+}: FileBrowserProps) => {
   const fate = useFateClient();
   const team = useCurrentTeam();
-  const viewer = {
-    canSend: hasPermission(team.currentTeamRole, "esignature.send"),
-    canManage: hasPermission(team.currentTeamRole, "files.manage"),
-  };
-  const canUpload = hasPermission(team.currentTeamRole, "files.upload");
-  const uploads = useEstateFileUploads(() => void onChanged());
-
-  const [searchParams, setSearchParams] = useSearchParams();
-  const words = searchParams.get(SEARCH_PARAM)?.trim() ?? "";
-  const isSearch = words !== "";
+  const canSend = hasPermission(team.currentTeamRole, "esignature.send");
 
   const files = all.filter(({ deletedOn }) => deletedOn === null);
   const trashed = all.filter(({ deletedOn }) => deletedOn !== null);
-  const { needs, others } = isSearch
-    ? { needs: [], others: files.filter((file) => matchesWords(file, words)) }
-    : splitByNeed(files, viewer);
-  const shown = [...needs.flatMap((group) => group.files), ...others];
 
   const [openId, setOpenId] = useLinkedFileId();
-  const [openNeed, setOpenNeed] = useState<FileNeed | null>(null);
   const [pickedIds, setPickedIds] = useState<ReadonlyArray<string>>([]);
   const [dialog, setDialog] = useState<Dialog | null>(null);
 
@@ -77,7 +67,6 @@ export const FilesHome = ({ files: all, areas, onChanged }: FilesHomeProps) => {
   const previous = openIndex === -1 ? undefined : shown[openIndex - 1];
   const next = openIndex === -1 ? undefined : shown[openIndex + 1];
 
-  const opened = needs.find(({ need, files: held }) => need === openNeed && held.length > 1);
   // A search hides some of the picked ones, and nothing may happen to a file that isn't shown.
   const picked = shown.filter(({ id }) => pickedIds.includes(id));
   const shownPickedIds = picked.map(({ id }) => id);
@@ -119,119 +108,27 @@ export const FilesHome = ({ files: all, areas, onChanged }: FilesHomeProps) => {
     />
   );
 
+  const openTrash = () => {
+    // A file just deleted would come back over the trash once it's restored.
+    setOpenId(null);
+    setDialog({ kind: "trash", ids: [] });
+  };
+
   return (
     <EnvelopeScreenRefreshProvider refresh={refresh}>
       <div className={classes.page}>
-        {!isSearch && (
-          <Title order={1} className={classes.wordmark}>
-            <GraffitiLogo className={classes.logo} />
-          </Title>
-        )}
-
-        <Stack gap="var(--graffiti-section-gap)">
-          <FailedUploads uploads={uploads} />
-
-          {needs.length > 0 && (
-            <Stack component="section" aria-label="Waiting for you" gap="md">
-              <FilePiles>
-                {needs.map(({ need, files: held }) => {
-                  const isPile = held.length > 1;
-
-                  return (
-                    <FilePile
-                      key={need}
-                      title={NEED_TITLES[need]}
-                      about={isPile ? `${held.length} files` : held[0].name}
-                      pictures={held.slice(0, 3).map(getFilePicture)}
-                      isOpen={isPile ? opened?.need === need : undefined}
-                      onClick={() => {
-                        if (!isPile) {
-                          setOpenId(held[0].id);
-
-                          return;
-                        }
-
-                        setOpenNeed(openNeed === need ? null : need);
-                      }}
-                    />
-                  );
-                })}
-              </FilePiles>
-              {opened && (
-                <FileTiles size="bare">
-                  {opened.files.map((file) => renderTile(file, opened.need))}
-                </FileTiles>
-              )}
-            </Stack>
-          )}
-
-          <Section
-            id={isSearch ? "results" : undefined}
-            title={
-              isSearch
-                ? `${others.length} ${others.length === 1 ? "file" : "files"} for “${words}”`
-                : "Files"
-            }
-            action={
-              isSearch ? (
-                <Button
-                  variant="subtle"
-                  color="gray"
-                  size="compact-sm"
-                  onClick={() => void setSearchParams({})}
-                >
-                  Clear search
-                </Button>
-              ) : (
-                <Group gap="xs">
-                  {trashed.length > 0 && (
-                    <Button
-                      variant="subtle"
-                      color="gray"
-                      size="compact-sm"
-                      leftSection={<TrashIcon size={14} />}
-                      onClick={() => {
-                        // A file just deleted would come back over the trash once it's restored.
-                        setOpenId(null);
-                        setDialog({ kind: "trash", ids: [] });
-                      }}
-                    >
-                      Trash
-                    </Button>
-                  )}
-                  {canUpload && <FileUploadButton uploads={uploads} />}
-                </Group>
-              )
-            }
-          >
-            {others.length > 0 ? (
-              <FileTiles>{others.map((file) => renderTile(file))}</FileTiles>
-            ) : (
-              <EmptyNote icon={isSearch ? MagnifyingGlassIcon : FolderIcon} bordered>
-                {getEmptyText({ isSearch, hasFiles: files.length > 0, canUpload })}
-              </EmptyNote>
-            )}
-          </Section>
-        </Stack>
+        {children({ renderTile, openFile: setOpenId, openTrash })}
 
         {picked.length > 0 && (
           <PickedFiles
             files={picked}
-            canSend={viewer.canSend}
+            canSend={canSend}
             onCancel={() => setDialog({ kind: "cancel-picked", ids: shownPickedIds })}
             onDelete={() => setDialog({ kind: "delete", ids: shownPickedIds })}
             onClear={() => setPickedIds([])}
           />
         )}
       </div>
-
-      {canUpload && (
-        <PageDropZone
-          accept="application/pdf"
-          onFiles={(dropped) => void uploads.add(dropped)}
-          refusedLabel="Only PDFs can be uploaded here"
-        />
-      )}
 
       {open && (
         <OpenFile
@@ -281,34 +178,6 @@ type Dialog = {
   kind: "delete" | "duplicate" | "cancel" | "cancel-picked" | "trash";
   /** The files it's about. */
   ids: ReadonlyArray<string>;
-};
-
-const NEED_TITLES: Record<FileNeed, string> = {
-  sign: "To sign",
-  refused: "Refused",
-  replace: "Signer left",
-  ending: "Ending soon",
-  draft: "Drafts",
-};
-
-const getEmptyText = ({
-  isSearch,
-  hasFiles,
-  canUpload,
-}: {
-  isSearch: boolean;
-  hasFiles: boolean;
-  canUpload: boolean;
-}) => {
-  if (isSearch) {
-    return "Nothing matches. Try fewer words";
-  }
-
-  if (hasFiles) {
-    return "Every file is above";
-  }
-
-  return canUpload ? "No files yet. Drop a PDF anywhere" : "No files yet";
 };
 
 /** The file that's open: the one the address names, until another is opened or it's closed. */

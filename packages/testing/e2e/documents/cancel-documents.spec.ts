@@ -51,22 +51,20 @@ const cancelDocumentViaUi = async (page: Page, documentTitle: string, reason?: s
   await expect(page.getByRole("button", { name: "Request signatures" })).toBeVisible();
 };
 
-test("[DOCUMENTS]: cancelling a pending document keeps it on home as cancelled", async ({
-  page,
-}) => {
+test("[DOCUMENTS]: cancelling a pending document keeps its file as cancelled", async ({ page }) => {
   const { sender, pendingDocument } = await seedCancelDocumentsTestRequirements();
 
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: "/",
+    redirectPath: "/files",
   });
 
   await cancelDocumentViaUi(page, "Document 1 - Pending", "No longer required");
 
-  await page.goto("/");
+  await page.goto("/files");
 
-  // It stays on home, unlike a deleted file.
+  // Its file stays, unlike a deleted one.
   await expect(page.getByRole("article", { name: "Document 1 - Pending" })).toContainText(
     "Cancelled",
   );
@@ -97,7 +95,7 @@ test("[DOCUMENTS]: a cancelled document stays on record and cannot be deleted", 
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: "/",
+    redirectPath: "/files",
   });
 
   await cancelDocumentViaUi(page, "Document 1 - Pending");
@@ -121,7 +119,7 @@ test("[DOCUMENTS]: an admin sees and can use the Cancel action on a document the
   await apiSignin({
     page,
     email: adminUser.email,
-    redirectPath: "/",
+    redirectPath: "/files",
   });
 
   await cancelDocumentViaUi(page, "Admin Cancellable Document");

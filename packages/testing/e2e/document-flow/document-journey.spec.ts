@@ -43,7 +43,7 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: "/",
+    redirectPath: "/files",
   });
 
   await startRequest(page, { path: EXAMPLE_PDF_PATH, name: "example" });
@@ -109,7 +109,7 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
     });
   }
 
-  await page.goto("/");
+  await page.goto("/files");
   await waitForHydration(page, "article");
   await expect(page.getByRole("article")).toHaveCount(1);
   await expect(page.getByRole("article")).toContainText("No end date");
@@ -125,7 +125,7 @@ test("[DOCUMENT_FLOW]: the sender can sign their own document right after sendin
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: "/",
+    redirectPath: "/files",
   });
 
   await startRequest(page, { path: EXAMPLE_PDF_PATH, name: "example" });
@@ -139,7 +139,7 @@ test("[DOCUMENT_FLOW]: the sender can sign their own document right after sendin
 
   await page.locator('button[title="Send Envelope"]').click();
   await page.getByRole("button", { name: "Send", exact: true }).click();
-  await page.waitForURL(/\/\?file=/);
+  await page.waitForURL(/\/files\?file=/);
 
   await page.getByRole("link", { name: "Sign", exact: true }).first().click();
   await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();

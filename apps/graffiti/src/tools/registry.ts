@@ -8,10 +8,10 @@ const TOOLS: ReadonlyArray<Tool> = Object.values(
     eager: true,
     import: "default",
   }),
-).sort((a, b) => a.name.localeCompare(b.name));
+).sort((a, b) => Number(b.href === "/") - Number(a.href === "/") || a.name.localeCompare(b.name));
 
 /**
- * Every tool, by name. A folder in `src/tools/` with a `tool.ts` is one; there is no list to add it to.
+ * Every tool, home first and the rest by name. A folder in `src/tools/` with a `tool.ts` is one; there is no list to add it to.
  */
 export const getTools = () => TOOLS;
 
@@ -25,5 +25,4 @@ export const getVisibleTools = (role: TeamMemberRole | null): ReadonlyArray<Tool
  * The tool a path belongs to, or null for a page of the app's own.
  */
 export const getToolForPath = (path: string): Tool | null =>
-  TOOLS.find(({ href, pagesUnder = href }) => path === href || path.startsWith(`${pagesUnder}/`)) ??
-  null;
+  TOOLS.find(({ href }) => path === href || path.startsWith(`${href}/`)) ?? null;

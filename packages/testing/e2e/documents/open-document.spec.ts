@@ -46,11 +46,13 @@ const openDocuments = async (page: Page) => {
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: "/",
+    redirectPath: "/files",
   });
 };
 
-test("[OPEN_DOCUMENT]: home opens the contract with what its status allows", async ({ page }) => {
+test("[OPEN_DOCUMENT]: its file opens the contract with what its status allows", async ({
+  page,
+}) => {
   await openDocuments(page);
 
   for (const { title, actions } of [
@@ -76,7 +78,7 @@ test("[OPEN_DOCUMENT]: home opens the contract with what its status allows", asy
     await expect(page.getByRole("dialog", { name: title })).toBeVisible();
     await menu.click();
     await expect(page.getByRole("menuitem")).toHaveText(actions);
-    await page.goto("/");
+    await page.goto("/files");
   }
 });
 
@@ -130,7 +132,7 @@ test("[OPEN_DOCUMENT]: an agent can sign from the contract when the team's addre
   await apiSignin({
     page,
     email: agent.email,
-    redirectPath: "/",
+    redirectPath: "/files",
   });
 
   await openDocument(page, "Team contract");
@@ -149,9 +151,12 @@ test("[OPEN_DOCUMENT]: someone whose signing link ran out isn't offered to sign"
       expiresAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
     })
     .where(eq(recipients.envelopeId, contract.id));
-  await apiSignin({ page, email: user.email, redirectPath: "/" });
+  await apiSignin({ page, email: user.email, redirectPath: "/files" });
 
   await openDocument(page, "Expired contract");
-  await expect(page.getByRole("region", { name: "Waiting for you" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Sign", exact: true })).toHaveCount(0);
+
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Activity" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Waiting for you" })).toHaveCount(0);
 });

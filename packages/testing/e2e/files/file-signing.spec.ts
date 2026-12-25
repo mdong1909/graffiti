@@ -27,9 +27,8 @@ const seedRequest = async () => {
 };
 
 const openPanel = async (page: Page, email: string) => {
-  await apiSignin({ page, email, redirectPath: "/" });
+  await apiSignin({ page, email, redirectPath: "/files" });
   await waitForHydration(page, "main h1");
-  // A file that needs nothing is a tile, and one refused is a pile of its own.
   await page.locator("main [data-opens-file]").filter({ hasText: "Roof repairs" }).click();
 
   const panel = page.getByRole("dialog", { name: "Roof repairs" });

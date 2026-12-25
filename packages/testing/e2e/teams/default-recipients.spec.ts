@@ -64,7 +64,7 @@ test.describe("Default Recipients", () => {
     await apiSignin({
       page,
       email: owner.email,
-      redirectPath: "/",
+      redirectPath: "/files",
     });
 
     await startRequest(page, {

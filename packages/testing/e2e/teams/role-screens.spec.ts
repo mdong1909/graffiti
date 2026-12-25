@@ -21,7 +21,7 @@ test("[ROLES]: a council member's screens offer reading and nothing else", async
   await apiSignin({
     page,
     email: council.email,
-    redirectPath: "/",
+    redirectPath: "/files",
   });
 
   await expect(page.getByRole("article", { name: document.title })).toBeVisible();

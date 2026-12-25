@@ -7,7 +7,6 @@ import { FILES_PATH } from "./paths";
 export default defineTool({
   name: "Files",
   href: FILES_PATH,
-  pagesUnder: "/files",
   icon: FolderIcon,
   color: "orange",
   description: "The estate’s files and contracts.",

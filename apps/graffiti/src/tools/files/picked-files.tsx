@@ -4,7 +4,7 @@ import { DownloadSimpleIcon, ProhibitIcon, TrashIcon } from "@phosphor-icons/rea
 import { downloadFiles } from "./download-files";
 import type { FileRow } from "./views";
 
-import classes from "./files-home.module.css";
+import classes from "./picked-files.module.css";
 
 type PickedFilesProps = {
   /** At least one. */

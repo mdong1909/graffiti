@@ -312,7 +312,7 @@
   }
 
   /* With nothing in the middle, the title takes what it needs and the end gets the rest. */
-  .header:not(:has(> .center[data-wide])) {
+  .header:not([data-center-on-phone], :has(> .center[data-wide])) {
     display: flex;
 
     & .start {
@@ -360,6 +360,37 @@
   :where(.center[data-wide]) {
     width: auto;
     min-width: 0;
+  }
+
+  .header[data-center-on-phone] {
+    & .center {
+      display: flex;
+      width: auto;
+    }
+
+    /* Out of sight, and still what a screen reader calls the link. */
+    & .toolName {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+
+    & .toolLink,
+    & .toolLabel {
+      padding-inline: 4px;
+    }
+
+    /* With the cursor in it, it has the header to itself. */
+    &:has(> .center :focus) {
+      grid-template-columns: minmax(0, 1fr);
+      padding-inline: 12px;
+
+      & .start,
+      & .end {
+        display: none;
+      }
+    }
   }
 }
 

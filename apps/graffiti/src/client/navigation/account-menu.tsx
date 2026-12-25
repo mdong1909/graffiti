@@ -4,9 +4,9 @@ import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
 import { Avatar, Group, Menu, Text, UnstyledButton } from "@mantine/core";
 import { CaretUpDownIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
-import { auth } from "void/client";
 
 import { useSession } from "../auth/session";
+import { signOut } from "../auth/sign-out";
 import { ThemeSwitcher } from "./theme-switcher";
 
 import classes from "./account-menu.module.css";
@@ -53,7 +53,7 @@ export const AccountMenu = () => {
 
         <Menu.Divider />
 
-        <Menu.Item leftSection={<SignOutIcon size={14} />} onClick={async () => auth.signOut()}>
+        <Menu.Item leftSection={<SignOutIcon size={14} />} onClick={signOut}>
           Sign Out
         </Menu.Item>
       </Menu.Dropdown>

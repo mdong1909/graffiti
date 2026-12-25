@@ -1,0 +1,74 @@
+/* Wider, the sidebar and the account menu do its job. */
+@media (min-width: 640.02px) {
+  .button {
+    display: none;
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.user {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px;
+  border-radius: var(--mantine-radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+
+.user:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.userText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name,
+.email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
+
+.email {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}
+
+.close {
+  flex: none;
+  margin-left: auto;
+}
+
+.links,
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.account {
+  padding-top: 12px;
+  border-top: 1px solid var(--mantine-color-default-border);
+}

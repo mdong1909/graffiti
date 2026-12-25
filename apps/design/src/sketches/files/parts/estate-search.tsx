@@ -15,14 +15,12 @@ import {
   UserIcon,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
-import { useEffect } from "react";
 
 import { getFileStatus } from "./estate-files";
 import type { EstateFile } from "./estate-files";
 import { formatDay } from "./filed-contracts";
 
 type EstateSearchProps = {
-  startsFocused: boolean;
   words: string;
   onWordsChange: (words: string) => void;
   find: (words: string) => ReadonlyArray<EstateFile>;
@@ -32,7 +30,6 @@ type EstateSearchProps = {
 
 /** The one search: files first, then the app's pages and people. Enter shows every file it found. */
 export const EstateSearch = ({
-  startsFocused,
   words,
   onWordsChange,
   find,
@@ -45,12 +42,6 @@ export const EstateSearch = ({
   const focus = () => targetRef.current?.focus();
 
   useHotkeys([["mod+K", focus]], []);
-
-  useEffect(() => {
-    if (startsFocused) {
-      targetRef.current?.focus();
-    }
-  }, [startsFocused, targetRef]);
 
   const typed = words.trim();
   const files = typed === "" ? [] : find(typed);

@@ -1,0 +1,19 @@
+@layer app {
+  /* The same room round it as on Gravity's homepage. */
+  .wordmark {
+    display: flex;
+    justify-content: center;
+    padding-block: clamp(24px, 7vh, 64px) 32px;
+  }
+
+  .logo {
+    width: auto;
+    height: clamp(44px, 13vw, 63px);
+  }
+
+  @media (min-width: 640.02px) {
+    .logo {
+      height: 73px;
+    }
+  }
+}

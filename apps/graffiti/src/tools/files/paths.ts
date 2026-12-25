@@ -1,7 +1,7 @@
-/** Home, which is every file. */
-export const FILES_PATH = "/";
+/** Every file. */
+export const FILES_PATH = "/files";
 
-/** The words home shows the matches of. */
+/** The words the page shows the matches of. */
 export const SEARCH_PARAM = "q";
 
 /** The query parameter naming the file that's open. */
@@ -13,7 +13,7 @@ export const formatSearchPath = (words: string) =>
   `${FILES_PATH}?${new URLSearchParams({ [SEARCH_PARAM]: words }).toString()}`;
 
 /** Where its request for signatures is written. */
-export const formatFileEditPath = (fileId: string) => `/files/${fileId}/edit`;
+export const formatFileEditPath = (fileId: string) => `${FILES_PATH}/${fileId}/edit`;
 
 /** One version of a file, as a PDF to keep. */
 export const formatDownloadPath = (pdfId: string) => `/api/files/pdf/${pdfId}?download=1`;

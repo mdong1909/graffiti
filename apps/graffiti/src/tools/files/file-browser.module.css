@@ -1,0 +1,9 @@
+@layer app {
+  /* Gravity's homepage: one 880px column, 24px from the edges. */
+  .page {
+    width: 100%;
+    max-width: 928px;
+    margin-inline: auto;
+    padding: 16px 24px 24px;
+  }
+}

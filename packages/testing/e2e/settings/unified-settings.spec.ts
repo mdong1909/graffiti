@@ -69,7 +69,50 @@ test.describe("Settings", () => {
     await expect(sidebar.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
 
     await sidebar.getByRole("link", { name: "Files" }).click();
+    await expect(page).toHaveURL("/files");
+
+    await sidebar.getByRole("link", { name: "Home" }).click();
     await expect(page).toHaveURL("/");
+  });
+
+  test("a phone's menu goes to every place, and signs out", async ({ page }) => {
+    const { owner } = await seedTeam();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await apiSignin({ page, email: owner.email, redirectPath: "/" });
+    await expect(page.getByTestId("account-menu")).toBeHidden();
+
+    const openMenu = page.getByRole("button", { name: "Menu", exact: true });
+    const menu = page.getByRole("dialog", { name: "Menu" });
+
+    // The button is there before the page can answer it.
+    await expect(async () => {
+      await openMenu.click({ timeout: 1000 });
+      await expect(menu).toBeVisible({ timeout: 1000 });
+    }).toPass();
+
+    await menu.getByRole("link", { name: "Files" }).click();
+    await expect(page).toHaveURL("/files");
+    await expect(menu).toHaveCount(0);
+
+    await page.goBack();
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("region", { name: "Activity" })).toBeVisible();
+    await expect(openMenu).toHaveAttribute("aria-expanded", "false");
+    await expect(menu).toHaveCount(0);
+
+    await openMenu.click();
+    await menu.getByRole("button", { name: "Send feedback" }).click();
+    await expect(menu).toHaveCount(0);
+
+    const form = page.getByRole("dialog", { name: "Send feedback" });
+
+    await expect(form).toBeVisible();
+    await form.getByRole("button", { name: "Close and keep the draft" }).click();
+
+    await openMenu.click();
+    await menu.getByRole("button", { name: "Sign Out" }).click();
+    await expect(page).toHaveURL(/\/signin/);
   });
 
   test("a phone gets tabs instead of the app sidebar", async ({ page }) => {

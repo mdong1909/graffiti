@@ -11,7 +11,6 @@ import { AppFatePage } from "~/client/fate/app-fate-page";
 import { EnvelopeEditorProvider } from "~/tools/esignature/editor/envelope-editor-provider";
 import { useEnvelopeEditorTransport } from "~/tools/esignature/editor/use-envelope-editor-transport";
 import { EditorEnvelopeView, editorEnvelopeRequest } from "~/tools/esignature/editor/views";
-import { FILES_PATH } from "~/tools/files/paths";
 
 import { GenericErrorLayout } from "../../../../src/client/layouts/generic-error-layout";
 import { useCurrentTeam } from "../../../../src/client/team/team-provider";
@@ -104,7 +103,7 @@ const EnvelopeNotFound = () => (
       },
     }}
     primaryButton={
-      <Button component={Link} href={FILES_PATH}>
+      <Button component={Link} href="/">
         Go home
       </Button>
     }

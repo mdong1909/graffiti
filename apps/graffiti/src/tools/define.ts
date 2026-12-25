@@ -13,10 +13,6 @@ export type Tool = {
    */
   href: string;
 
-  /**
-   * Where the rest of its pages are, when that isn't under its home.
-   */
-  pagesUnder?: string;
   icon: Icon;
   color: ToolColor;
   description: string;

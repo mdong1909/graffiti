@@ -59,10 +59,15 @@ export interface AppHeaderProps {
   tool?: AppHeaderTool | undefined;
   /** After the tool's name, inside its link: a stage badge. */
   toolAside?: ReactNode | undefined;
-  /** The middle, usually search. Hidden on phones, where search is in the menu, unless `centerWide`. */
+  /** The middle, usually search. Hidden on phones, unless `centerWide` or `centerOnPhone`. */
   center?: ReactNode | undefined;
   /** A wider middle that stays on phones, like a homepage's status strip. */
   centerWide?: boolean | undefined;
+  /**
+   * On phones the middle stays and takes all the room it can: the tool is only its icon, and while
+   * the cursor is in the middle, as in a search box, it has the whole header.
+   */
+  centerOnPhone?: boolean | undefined;
   /**
    * The title takes all the room the middle and the right end don't use, and the middle sits
    * beside the right end instead of centered: for an app whose titles are long paths, like a
@@ -108,6 +113,7 @@ export function AppHeader({
   toolAside,
   center,
   centerWide,
+  centerOnPhone,
   wideTitle,
   end,
   spare,
@@ -129,6 +135,7 @@ export function AppHeader({
       data-loading={loading ? "true" : undefined}
       data-transparent={transparent ? "true" : undefined}
       data-wide-title={wideTitle ? "true" : undefined}
+      data-center-on-phone={centerOnPhone ? "true" : undefined}
     >
       {accent !== undefined && (
         <span

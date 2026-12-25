@@ -12,4 +12,4 @@ export const sketch: SketchInfo = {
   order: 11,
 };
 
-export const Sketch = () => <EstateApp startsAt="pool" />;
+export const Sketch = () => <EstateApp startsOn="files" startsAt="pool" />;

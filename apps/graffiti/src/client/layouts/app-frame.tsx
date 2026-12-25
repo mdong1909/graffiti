@@ -4,7 +4,7 @@ import { TabBar, TabBarLink } from "@graffiti/shell/TabBar.tsx";
 import { useRouter, useShared } from "@void/react";
 import type { ReactNode } from "react";
 
-import { toHref } from "~/client/url/href";
+import { getActiveMatch, toHref } from "~/client/url/href";
 import { SIDEBAR_COOKIE } from "~/shared/sidebar-cookie";
 import { getToolForPath, getVisibleTools } from "~/tools/registry";
 
@@ -49,7 +49,7 @@ export const AppFrame = ({ role, banners, children }: AppFrameProps) => {
               }
             : undefined
         }
-        title={getPlaceForPath(path)?.name}
+        place={getPlaceForPath(path)}
       />
 
       <div className={classes.body}>
@@ -77,6 +77,7 @@ export const AppFrame = ({ role, banners, children }: AppFrameProps) => {
                 icon={icon}
                 color={color}
                 expanded={isExpanded}
+                activeMatch={getActiveMatch(href)}
               />
             ))}
           </Sidebar>
@@ -91,7 +92,14 @@ export const AppFrame = ({ role, banners, children }: AppFrameProps) => {
 
       <TabBar className={classes.tabs} aria-label="Main">
         {tools.slice(0, TAB_LIMIT - places.length).map(({ href, name, icon, color }) => (
-          <TabBarLink key={href} href={toHref(href)} name={name} icon={icon} color={color} />
+          <TabBarLink
+            key={href}
+            href={toHref(href)}
+            name={name}
+            icon={icon}
+            color={color}
+            activeMatch={getActiveMatch(href)}
+          />
         ))}
 
         {places.map(({ href, name, icon }) => (

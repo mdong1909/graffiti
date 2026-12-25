@@ -26,7 +26,7 @@ const openDocuments = async (page: Page) => {
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: "/",
+    redirectPath: "/files",
   });
 
   await waitForHydration(page, "main h1");
@@ -130,6 +130,6 @@ test("[DOCUMENTS]: files dragged over an open dialog aren't uploaded", async ({ 
   await dialog.dispatchEvent("drop", { dataTransfer });
 
   await expect(page.getByText("Drop to upload")).toHaveCount(0);
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/files");
   expect(await findUploads(team.id)).toHaveLength(0);
 });

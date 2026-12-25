@@ -2,7 +2,6 @@ import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { FilePile, FilePiles } from "@graffiti/ui/files/FilePiles";
 import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
 import { GraffitiLogo } from "@graffiti/ui/GraffitiLogo";
-import { Section } from "@graffiti/ui/Section";
 import {
   ActionIcon,
   Button,
@@ -16,6 +15,7 @@ import {
 import { FolderIcon, MagnifyingGlassIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
+import { EstateFeed } from "../../feed/parts/estate-feed";
 import { ACTION_KINDS, getActionKind } from "./estate-files";
 import type { ActionKind, EstateFile } from "./estate-files";
 import { FILE_ACTIONS, FileMenu, getFileActions } from "./file-actions";
@@ -23,12 +23,16 @@ import type { FileAction } from "./file-actions";
 import { FileState, getPicture, NeedState } from "./file-tile";
 import { TrashButton } from "./trash";
 
-import classes from "./files-home.module.css";
+import classes from "./files-view.module.css";
 
-type FilesHomeProps = {
+export type Place = "home" | "files";
+
+type FilesViewProps = {
+  /** Home shows only what needs something from you, over what happened. */
+  place: Place;
   /** The newest first, or only what the search found. */
   files: ReadonlyArray<EstateFile>;
-  /** What was searched for, or empty at home. */
+  /** What was searched for, or empty for every file. */
   searched: string;
   hasTrash: boolean;
   onOpen: (id: string) => void;
@@ -38,8 +42,9 @@ type FilesHomeProps = {
   onClearSearch: () => void;
 };
 
-/** The wordmark, what needs something from you, then every other file. After a search, only the tiles it found. */
-export const FilesHome = ({
+/** Home: the wordmark, what needs something from you, then what happened. Or every file, or the ones a search found. */
+export const FilesView = ({
+  place,
   files,
   searched,
   hasTrash,
@@ -48,12 +53,13 @@ export const FilesHome = ({
   onUpload,
   onOpenTrash,
   onClearSearch,
-}: FilesHomeProps) => {
+}: FilesViewProps) => {
   const [selectedIds, setSelectedIds] = useState<ReadonlyArray<string>>([]);
   const selected = files.filter(({ id }) => selectedIds.includes(id));
 
   const isSearch = searched !== "";
-  const { groups, others } = splitFiles(files, isSearch);
+  const isHome = place === "home";
+  const groups = isHome ? groupFiles(files) : [];
   const [openKind, setOpenKind] = useState<ActionKind | null>(null);
   const opened = groups.find(({ kind, files: held }) => kind === openKind && held.length > 1);
 
@@ -112,7 +118,7 @@ export const FilesHome = ({
 
   return (
     <div className={classes.page}>
-      {!isSearch && (
+      {isHome && (
         <Title order={1} className={classes.wordmark}>
           <GraffitiLogo className={classes.logo} />
         </Title>
@@ -153,23 +159,31 @@ export const FilesHome = ({
           </Stack>
         )}
 
-        <Section
-          id={isSearch ? "results" : undefined}
-          title={
-            isSearch
-              ? `${files.length} ${files.length === 1 ? "file" : "files"} for “${searched}”`
-              : "Files"
-          }
-          action={actions}
-        >
-          {others.length > 0 ? (
-            <FileTiles>{others.map((file) => renderTile(file))}</FileTiles>
-          ) : (
-            <EmptyNote icon={isSearch ? MagnifyingGlassIcon : FolderIcon} bordered>
-              {getEmptyText(isSearch, files.length > 0)}
-            </EmptyNote>
-          )}
-        </Section>
+        {isHome ? (
+          <section aria-label="Activity">
+            <EstateFeed />
+          </section>
+        ) : (
+          <Stack gap="lg">
+            <Group justify="space-between">
+              <Title order={1}>
+                {isSearch
+                  ? `${files.length} ${files.length === 1 ? "file" : "files"} for “${searched}”`
+                  : "Files"}
+              </Title>
+              {actions}
+            </Group>
+            {files.length > 0 ? (
+              <FileTiles>{files.map((file) => renderTile(file))}</FileTiles>
+            ) : (
+              <EmptyNote icon={isSearch ? MagnifyingGlassIcon : FolderIcon} bordered>
+                {isSearch
+                  ? "Nothing matches. Try fewer words"
+                  : "No files yet. Drop a PDF anywhere"}
+              </EmptyNote>
+            )}
+          </Stack>
+        )}
       </Stack>
 
       {selected.length > 0 && (
@@ -202,14 +216,6 @@ export const FilesHome = ({
 
 const BULK_ACTIONS = ["download", "cancel", "delete"] as const;
 
-const getEmptyText = (isSearch: boolean, hasActionItems: boolean) => {
-  if (isSearch) {
-    return "Nothing matches. Try fewer words";
-  }
-
-  return hasActionItems ? "Every file is above" : "No files yet. Drop a PDF anywhere";
-};
-
 const KIND_TITLES: Record<ActionKind, string> = {
   sign: "To sign",
   refused: "Refused",
@@ -218,21 +224,13 @@ const KIND_TITLES: Record<ActionKind, string> = {
   draft: "Drafts",
 };
 
-/** A search shows what it found as one list, so it has no piles. */
-const splitFiles = (files: ReadonlyArray<EstateFile>, isSearch: boolean) => ({
-  groups: isSearch
-    ? []
-    : ACTION_KINDS.flatMap((kind) => {
-        const held = files.filter((file) => getActionKind(file) === kind);
+const groupFiles = (files: ReadonlyArray<EstateFile>) =>
+  ACTION_KINDS.flatMap((kind) => {
+    const held = files.filter((file) => getActionKind(file) === kind);
 
-        return held.length > 0 ? [{ kind, files: held }] : [];
-      }),
-  others: isSearch ? files : files.filter((file) => getActionKind(file) === null),
-});
+    return held.length > 0 ? [{ kind, files: held }] : [];
+  });
 
-/** The files in the order they show, for going from one to the next. */
-export const sortAsShown = (files: ReadonlyArray<EstateFile>, isSearch: boolean) => {
-  const { groups, others } = splitFiles(files, isSearch);
-
-  return [...groups.flatMap((group) => group.files), ...others];
-};
+/** The files a place shows, in its order, for going from one to the next. */
+export const getShownFiles = (files: ReadonlyArray<EstateFile>, place: Place) =>
+  place === "home" ? groupFiles(files).flatMap((group) => group.files) : files;

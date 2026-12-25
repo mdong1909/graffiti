@@ -44,15 +44,19 @@ export const getFileNeed = (
 
 const ENDING_SOON_DAYS = 30;
 
-/** The files as home shows them: the ones that need something, by what they need, then the others. */
-export const splitByNeed = (files: ReadonlyArray<FileRow>, viewer: Viewer) => ({
-  needs: FILE_NEEDS.flatMap((need) => {
+export type NeedGroup = {
+  need: FileNeed;
+  /** At least one. */
+  files: ReadonlyArray<FileRow>;
+};
+
+/** The files that need something from this person, by what they need. */
+export const groupByNeed = (files: ReadonlyArray<FileRow>, viewer: Viewer): Array<NeedGroup> =>
+  FILE_NEEDS.flatMap((need) => {
     const held = files.filter((file) => getFileNeed(file, viewer) === need);
 
     return held.length > 0 ? [{ need, files: held }] : [];
-  }),
-  others: files.filter((file) => getFileNeed(file, viewer) === null),
-});
+  });
 
 export const formatDaysLeft = (days: number) => {
   if (days === 0) {

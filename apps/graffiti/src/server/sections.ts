@@ -27,8 +27,8 @@ export const getPageRedirect = (path: string): string | null =>
   MOVED_PAGES[path.replace(/\/$/, "")] ?? null;
 
 const MOVED_PAGES: Record<string, string | undefined> = {
-  "/files": "/",
-  "/esignature": "/",
+  "/feed": "/",
+  "/esignature": "/files",
   "/settings/profile": "/settings",
   "/settings/teams": "/settings#teams",
   "/settings/security": "/settings#security",

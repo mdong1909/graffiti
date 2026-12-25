@@ -1,6 +1,7 @@
 @layer app {
+  /* A phone has the menu instead (`phone-menu.tsx`). */
   .trigger {
-    display: flex;
+    display: none;
     align-items: center;
     gap: 0.5rem;
     padding: 0.25rem;
@@ -21,6 +22,12 @@
   .caret {
     flex: none;
     color: var(--mantine-color-dimmed);
+  }
+
+  @media (min-width: 640.02px) {
+    .trigger {
+      display: flex;
+    }
   }
 
   @media (min-width: 1024px) {

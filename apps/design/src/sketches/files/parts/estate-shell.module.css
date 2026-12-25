@@ -36,19 +36,4 @@
     min-height: 0;
     overflow-y: auto;
   }
-
-  .phoneSearch {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 4px;
-    height: var(--graffiti-header-height);
-    padding-inline: 8px 12px;
-    border-bottom: 1px solid var(--mantine-color-default-border);
-  }
-
-  .phoneBox {
-    flex: 1;
-    min-width: 0;
-  }
 }

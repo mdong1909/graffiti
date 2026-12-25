@@ -83,8 +83,8 @@ describe("searchFiles", () => {
     const { files: found } = await search(owner.id, "lease");
 
     expect(found.map(({ name, href, status }) => [name, href, status?.label])).toEqual([
-      ["Lease draft", `/?file=${draft.envelopeItems[0].fileId}`, "Draft"],
-      ["Lease signed", `/?file=${file.id}`, "Ongoing"],
+      ["Lease draft", `/files?file=${draft.envelopeItems[0].fileId}`, "Draft"],
+      ["Lease signed", `/files?file=${file.id}`, "Ongoing"],
     ]);
   });
 

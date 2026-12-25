@@ -64,35 +64,38 @@ test("[SEARCH]: a council member finds a contract by who has to sign it, and not
   expect(adminRequests).toHaveLength(0);
 });
 
-test("[SEARCH]: the shortcut puts the cursor in the box, and a phone opens the box over the header and keeps the page shortcuts", async ({
+test("[SEARCH]: the shortcut puts the cursor in the box, and a phone gives the box the whole header while it is used and keeps the page shortcuts", async ({
   page,
 }) => {
   const { user } = await seedUser();
 
-  await apiSignin({ page, email: user.email, redirectPath: "/feed" });
+  await apiSignin({ page, email: user.email, redirectPath: "/" });
   await waitForHydration(page, 'input[aria-label="Search"]');
 
   const search = page.getByRole("combobox", { name: "Search", exact: true });
-  const openButton = page.getByRole("button", { name: "Search", exact: true });
+  const menuButton = page.getByRole("button", { name: "Menu", exact: true });
 
   await page.keyboard.press("ControlOrMeta+K");
   await expect(search).toBeFocused();
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(search).toHaveCount(0);
+  await expect(menuButton).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(menuButton).toBeVisible();
 
-  // The phone's bar mounts its own shortcuts, a moment after the resize.
-  await expect(async () => {
-    await page.keyboard.press("n+d");
-    await expect(page).toHaveURL("/", { timeout: 1000 });
-  }).toPass();
+  await page.keyboard.press("n+d");
+  await expect(page).toHaveURL("/files");
+  await expect(page.getByRole("banner").getByText("Files", { exact: true })).toHaveCSS(
+    "width",
+    "1px",
+  );
 
-  await openButton.click();
-  await expect(search).toBeFocused();
+  await search.click();
+  await expect(menuButton).toBeHidden();
   await search.fill("profile");
   await page.getByRole("option", { name: "Profile" }).click();
   await page.waitForURL("/settings");
-  await expect(openButton).toBeVisible();
+  await expect(menuButton).toBeVisible();
 });
 
 test("[SEARCH]: changes the theme", async ({ page }) => {

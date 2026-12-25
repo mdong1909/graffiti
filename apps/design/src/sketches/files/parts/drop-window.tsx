@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 import { ESTATE_FILES } from "./estate-files";
-import { FilesHome } from "./files-home";
+import { FilesView } from "./files-view";
 
 import classes from "./drop-window.module.css";
 
@@ -19,7 +19,7 @@ type DropWindowProps = {
   renderOver: (drop: Drop) => ReactNode;
 };
 
-/** Home in a small window, to show what a drag does to it. Nothing is uploaded. */
+/** The files in a small window, to show what a drag does to it. Nothing is uploaded. */
 export const DropWindow = ({ renderOver }: DropWindowProps) => {
   const [preview, setPreview] = useState<Preview>("over");
   const [sentCount, setSentCount] = useState(0);
@@ -73,7 +73,8 @@ export const DropWindow = ({ renderOver }: DropWindowProps) => {
             </span>
           </div>
           <div className={classes.content}>
-            <FilesHome
+            <FilesView
+              place="files"
               files={ESTATE_FILES}
               searched=""
               hasTrash={false}

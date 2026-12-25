@@ -11,7 +11,7 @@ test("[TEAMS]: resend pending team document", async ({ page }) => {
   await apiSignin({
     page,
     email: currentUser.email,
-    redirectPath: "/",
+    redirectPath: "/files",
   });
 
   await clickDropdownMenuItem(page, await openDocument(page, "Pending"), "Resend");

@@ -7,37 +7,52 @@
   }
 
   .title {
+    display: flex;
+    align-items: center;
     padding-inline: 8px;
     font-size: var(--mantine-font-size-sm);
     font-weight: 600;
     white-space: nowrap;
   }
 
-  /* The shell hides the middle of its header at this width, and search with it. */
-  @media (min-width: 640.02px) {
-    .phoneSearch {
-      display: none;
-    }
+  /* A phone has room only for the icon, so the name is left to screen readers. */
+  .titleName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
-  .phoneRow {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    height: var(--graffiti-header-height);
-    padding-inline: 8px 12px;
-    border-bottom: 1px solid var(--mantine-color-default-border);
-    background-color: var(--mantine-color-body);
+  .feedback {
+    display: none;
   }
 
-  .phoneBox {
+  .search {
     flex: 1;
     min-width: 0;
   }
 
-  /* Wider than the middle the shell gives it where there's room, and never over the page's name. */
-  .search {
-    flex: none;
-    width: min(560px, 42vw);
+  @media (min-width: 640.02px) {
+    .titleIcon {
+      display: none;
+    }
+
+    .titleName {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+    }
+
+    .feedback {
+      display: contents;
+    }
+
+    /* Wider than the middle the shell gives it where there's room, and never over the page's name. */
+    .search {
+      flex: none;
+      width: min(560px, 42vw);
+    }
   }
 }

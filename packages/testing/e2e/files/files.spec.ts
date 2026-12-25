@@ -33,7 +33,7 @@ const EXAMPLE_PDF_PATH = path.join(import.meta.dirname, "../../../../assets/exam
 test.describe.configure({ mode: "parallel" });
 
 const openFiles = async (page: Page, email: string) => {
-  await apiSignin({ page, email, redirectPath: "/" });
+  await apiSignin({ page, email, redirectPath: "/files" });
   await waitForHydration(page, "main h1");
 };
 
@@ -54,14 +54,14 @@ test("[FILES]: search finds a contract, and the panel stays for another tile and
   await tileOf(page, "Garden contract").getByText("Garden contract").click();
   await expect(page.getByRole("dialog", { name: "Garden contract" })).toBeVisible();
 
-  await page.getByRole("heading", { name: "Graffiti" }).click();
+  await page.getByRole("heading", { name: "Files" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await (await openSearch(page)).fill("contract");
   await page.getByRole("option", { name: "Show every file for “contract”" }).click();
   await expect(page.getByRole("heading", { name: "2 files for “contract”" })).toBeVisible();
 
-  await page.goto("/?q=leafy+ongoing");
+  await page.goto("/files?q=leafy+ongoing");
   await expect(tileOf(page, "Garden contract")).toBeVisible();
   await expect(tileOf(page, "Lift contract")).toHaveCount(0);
 });
@@ -137,7 +137,7 @@ test("[FILES]: a council member uploads a PDF, and anything else is refused", as
   const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
   const pdf = fs.readFileSync(EXAMPLE_PDF_PATH);
 
-  await apiSignin({ page, email: council.email, redirectPath: "/" });
+  await apiSignin({ page, email: council.email, redirectPath: "/files" });
   await waitForHydration(page, "main h1");
 
   await page.locator("input[type=file]").setInputFiles([
@@ -191,7 +191,7 @@ test("[FILES]: a PDF whose picture takes too long goes up without one, and the d
       terminate.call(this);
     };
   });
-  await apiSignin({ page, email: user.email, redirectPath: "/" });
+  await apiSignin({ page, email: user.email, redirectPath: "/files" });
   await waitForHydration(page, "main h1");
 
   await page.locator("input[type=file]").setInputFiles(EXAMPLE_PDF_PATH);
@@ -216,7 +216,7 @@ test("[FILES]: an agent uploads a PDF and starts a request for signatures on it"
   const { team } = await seedUser();
   const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
 
-  await apiSignin({ page, email: agent.email, redirectPath: "/" });
+  await apiSignin({ page, email: agent.email, redirectPath: "/files" });
   await waitForHydration(page, "main h1");
   await page.locator("input[type=file]").setInputFiles(EXAMPLE_PDF_PATH);
   await tileOf(page, "example").click();
@@ -241,7 +241,7 @@ test("[FILES]: two people asking for signatures on one file at once start one re
 }) => {
   const { user, team } = await seedUser();
 
-  await apiSignin({ page, email: user.email, redirectPath: "/" });
+  await apiSignin({ page, email: user.email, redirectPath: "/files" });
   await waitForHydration(page, "main h1");
   await page.locator("input[type=file]").setInputFiles(EXAMPLE_PDF_PATH);
   await expect(tileOf(page, "example")).toBeVisible();
@@ -374,7 +374,7 @@ test("[FILES]: a deleted file goes to the trash, and comes back when it's restor
   await expect(tileOf(page, "Old minutes")).toBeVisible();
 });
 
-test("[FILES]: home puts what waits for a council member on top, only when it's their turn", async ({
+test("[FILES]: home shows a council member what waits for them, only when it's their turn, and files shows every file", async ({
   page,
 }) => {
   const { user: owner, team } = await seedUser();
@@ -389,12 +389,9 @@ test("[FILES]: home puts what waits for a council member on top, only when it's 
   await seedDraftDocument(owner, team.id, [], {
     createDocumentOptions: { title: "Gate repairs" },
   });
-  await apiSignin({ page, email: council.email, redirectPath: "/" });
-  await waitForHydration(page, "main h1");
+  await openFiles(page, council.email);
 
-  const waiting = page.getByRole("region", { name: "Waiting for you" });
-
-  await expect(waiting.getByRole("button")).toHaveCount(1);
+  await expect(page.getByRole("article")).toHaveCount(3);
   await expect(tileOf(page, "Garden repairs")).toContainText("0 of 1 signed");
   await expect(tileOf(page, "Gate repairs")).toContainText("Draft");
 
@@ -403,6 +400,12 @@ test("[FILES]: home puts what waits for a council member on top, only when it's 
   await expect(page.getByRole("menuitem")).toHaveText(["Download"]);
   await page.keyboard.press("Escape");
 
+  await page.goto("/");
+  await waitForHydration(page, "main h1");
+
+  const waiting = page.getByRole("region", { name: "Waiting for you" });
+
+  await expect(waiting.getByRole("button")).toHaveCount(1);
   await waiting.getByRole("button", { name: "To sign Roof repairs" }).click();
   await page
     .getByRole("dialog", { name: "Roof repairs" })
@@ -423,11 +426,7 @@ test("[FILES]: a pile lays its files out, and picked ones are deleted or cancell
   await seedPendingDocument(user, team.id, [seedTestEmail()], {
     createDocumentOptions: { title: "Roof repairs" },
   });
-  await apiSignin({ page, email: user.email, redirectPath: "/" });
-  await waitForHydration(page, "main h1");
-
-  await expect(tileOf(page, "First draft")).toHaveCount(0);
-  await page.getByRole("button", { name: "Drafts 2 files" }).click();
+  await openFiles(page, user.email);
 
   const actions = page.getByRole("group", { name: "Actions for the picked files" });
   const pick = async (name: string) => {
@@ -442,6 +441,10 @@ test("[FILES]: a pile lays its files out, and picked ones are deleted or cancell
   await expect(tileOf(page, "Roof repairs")).toContainText("Cancelled");
   await expect(actions).toHaveCount(0);
 
+  await page.goto("/");
+  await waitForHydration(page, "main h1");
+  await expect(tileOf(page, "First draft")).toHaveCount(0);
+  await page.getByRole("button", { name: "Drafts 2 files" }).click();
   await pick("First draft");
   await pick("Second draft");
   await actions.getByRole("button", { name: "Delete" }).click();
@@ -450,6 +453,8 @@ test("[FILES]: a pile lays its files out, and picked ones are deleted or cancell
     .getByRole("button", { name: "Delete" })
     .click();
   await expect(page.getByRole("button", { name: /^Drafts/ })).toHaveCount(0);
+
+  await page.goto("/files");
   await expect(page.getByRole("button", { name: "Trash" })).toBeVisible();
 });
 
@@ -461,7 +466,7 @@ test("[FILES]: deleting what's picked leaves a picked file that a search hides",
   await seedFile({ teamId: team.id, name: "Garden minutes", signedAt: null });
   await seedFile({ teamId: team.id, name: "Lift minutes", signedAt: null });
   await seedFile({ teamId: team.id, name: "Lift plan", signedAt: null });
-  await apiSignin({ page, email: user.email, redirectPath: "/" });
+  await apiSignin({ page, email: user.email, redirectPath: "/files" });
   await waitForHydration(page, "main h1");
 
   await tileOf(page, "Garden minutes").hover();
@@ -521,7 +526,7 @@ test("[FILES]: a request cancelled from its tile is cancelled in the panel that 
   await seedPendingDocument(user, team.id, [seedTestEmail()], {
     createDocumentOptions: { title: "Roof repairs" },
   });
-  await apiSignin({ page, email: user.email, redirectPath: "/" });
+  await apiSignin({ page, email: user.email, redirectPath: "/files" });
   await waitForHydration(page, "main h1");
 
   const panel = page.getByRole("dialog", { name: "Roof repairs" });
@@ -542,4 +547,51 @@ test("[FILES]: a request cancelled from its tile is cancelled in the panel that 
   await tileOf(page, "Roof repairs").click();
   await menu.click();
   await expect(page.getByRole("menuitem")).toHaveText(["Audit Logs", "Duplicate"]);
+});
+
+test("[FILES]: links from when the files were home still open them", async ({ page }) => {
+  const { user, team } = await seedUser();
+
+  const contract = await seedPendingDocument(user, team.id, [seedTestEmail()], {
+    createDocumentOptions: { title: "Roof repairs" },
+  });
+
+  await apiSignin({
+    page,
+    email: user.email,
+    redirectPath: `/?file=${contract.envelopeItems[0].fileId}`,
+  });
+  await expect(page.getByRole("dialog", { name: "Roof repairs" })).toBeVisible();
+
+  await page.goto("/?q=roof");
+  await expect(page).toHaveURL("/files?q=roof");
+  await expect(tileOf(page, "Roof repairs")).toBeVisible();
+});
+
+test("[FILES]: home lists what happened to files and contracts", async ({ page }) => {
+  const { user, team } = await seedUser();
+
+  await seedPendingDocument(user, team.id, [seedTestEmail()], {
+    createDocumentOptions: { title: "Roof repairs" },
+  });
+  await openFiles(page, user.email);
+  await page.locator("input[type=file]").setInputFiles(EXAMPLE_PDF_PATH);
+  await expect(tileOf(page, "example")).toBeVisible();
+
+  await tileOf(page, "Roof repairs").hover();
+  await page.getByRole("button", { name: "More for Roof repairs" }).click();
+  await page.getByRole("menuitem", { name: "Cancel request" }).click();
+  await page.getByRole("button", { name: "Cancel document" }).click();
+  await expect(tileOf(page, "Roof repairs")).toContainText("Cancelled");
+
+  await page.goto("/");
+
+  const activity = page.getByRole("region", { name: "Activity" });
+
+  await expect(
+    activity.getByRole("listitem").filter({ hasText: "uploaded example" }),
+  ).toBeVisible();
+  await expect(
+    activity.getByRole("listitem").filter({ hasText: "cancelled Roof repairs" }),
+  ).toBeVisible();
 });

@@ -26,7 +26,7 @@ import {
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { MouseEvent } from "react";
 import { useFateClient } from "react-fate";
 import { useHotkeys } from "react-hotkeys-hook";
@@ -43,15 +43,8 @@ import { findSearchedList, formatListSearchPath } from "./searched-lists";
 
 import classes from "./app-search.module.css";
 
-type AppSearchProps = {
-  /** Takes the cursor as it appears, as on a phone, where a button opens it. */
-  startsFocused?: boolean;
-  /** Something was picked. */
-  onPicked?: () => void;
-};
-
 /** The one search, in the bar of every signed-in page: the estate's files, the app's pages, and for an admin its people. */
-export const AppSearch = ({ startsFocused = false, onPicked }: AppSearchProps) => {
+export const AppSearch = () => {
   const { team } = useSession();
   const role = team?.currentTeamRole ?? null;
   const isAdmin = role !== null && hasPermission(role, "site.manage");
@@ -115,7 +108,6 @@ export const AppSearch = ({ startsFocused = false, onPicked }: AppSearchProps) =
     setQuery("");
     store.closeDropdown();
     targetRef.current?.blur();
-    onPicked?.();
   };
 
   useHotkeys("mod+k", () => targetRef.current?.focus(), {
@@ -123,12 +115,6 @@ export const AppSearch = ({ startsFocused = false, onPicked }: AppSearchProps) =
     enableOnFormTags: true,
     enableOnContentEditable: true,
   });
-
-  useEffect(() => {
-    if (startsFocused) {
-      targetRef.current?.focus();
-    }
-  }, [startsFocused, targetRef]);
 
   return (
     <SearchBox

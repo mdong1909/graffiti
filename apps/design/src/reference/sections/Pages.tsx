@@ -29,6 +29,7 @@ import {
 } from "@graffiti/shell/layouts/index.ts";
 import type { EntityPageAction } from "@graffiti/shell/layouts/index.ts";
 import { PagePart } from "@graffiti/shell/PagePart.tsx";
+import { PhoneMenu } from "@graffiti/shell/PhoneMenu.tsx";
 import { GO_TO_ANYTHING } from "@graffiti/shell/search/SearchDialog.tsx";
 import {
   Sidebar,
@@ -1357,6 +1358,26 @@ export function Pages() {
               />
             </TabBar>
           </Box>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="PhoneMenu"
+        from="@graffiti/shell/PhoneMenu.tsx"
+        purpose="The button at the header’s right end on phones, which opens everything the sidebar and the account menu hold. It shows only at phone widths, so narrow the window to see it."
+      >
+        <Variant label="Who’s signed in, then every place">
+          <PhoneMenu
+            user={{
+              name: "Namey McFakerson",
+              email: "namey@example.com",
+              avatar: <Avatar name="Namey McFakerson" color="initials" size={32} />,
+              href: "/ui/pages",
+            }}
+          >
+            <SidebarLink href="/" name="Home" icon={HouseIcon} expanded activeMatch="exact" />
+            <SidebarLink href="/ui/pages" name="Widgets" icon={CubeIcon} color="grape" expanded />
+          </PhoneMenu>
         </Variant>
       </Entry>
 

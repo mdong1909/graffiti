@@ -17,13 +17,13 @@ test("[DOCUMENTS]: a document that has been sent cannot be deleted, only cancell
   await seedCompletedDocument(user, team.id, ["signer@test.graffiti.test"], {
     createDocumentOptions: { title: "Completed contract" },
   });
-  await apiSignin({ page, email: user.email, redirectPath: "/" });
+  await apiSignin({ page, email: user.email, redirectPath: "/files" });
 
   await openDropdownMenu(page, await openDocument(page, "Sent contract"));
   await expect(page.getByRole("menuitem", { name: "Cancel" })).toBeVisible();
   await expect(page.getByRole("menuitem", { name: "Delete" })).toHaveCount(0);
 
-  await page.goto("/");
+  await page.goto("/files");
   await openDropdownMenu(page, await openDocument(page, "Completed contract"));
   await expect(page.getByRole("menuitem")).toHaveText(["Download", "Audit Logs", "Duplicate"]);
 });

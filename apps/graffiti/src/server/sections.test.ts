@@ -28,14 +28,15 @@ describe("getSection", () => {
 
 describe("getPageRedirect", () => {
   it("sends a page's old address to where it is now", () => {
-    expect(getPageRedirect("/files")).toBe("/");
-    expect(getPageRedirect("/esignature")).toBe("/");
+    expect(getPageRedirect("/feed")).toBe("/");
+    expect(getPageRedirect("/esignature")).toBe("/files");
     expect(getPageRedirect("/settings/profile")).toBe("/settings");
     expect(getPageRedirect("/settings/security/")).toBe("/settings#security");
     expect(getPageRedirect("/settings/members")).toBe("/settings/team#members");
   });
 
   it("leaves pages that never moved alone", () => {
+    expect(getPageRedirect("/files")).toBeNull();
     expect(getPageRedirect("/files/file_1/edit")).toBeNull();
     expect(getPageRedirect("/settings")).toBeNull();
     expect(getPageRedirect("/settings/team")).toBeNull();

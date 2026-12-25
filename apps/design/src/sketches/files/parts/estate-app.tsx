@@ -12,18 +12,21 @@ import { EstateShell } from "./estate-shell";
 import type { FileAction } from "./file-actions";
 import { FileDetails } from "./file-details";
 import { AREAS, FILED_CONTRACTS, TODAY } from "./filed-contracts";
-import { FilesHome, sortAsShown } from "./files-home";
+import { FilesView, getShownFiles } from "./files-view";
+import type { Place } from "./files-view";
 import { ReadingPanel } from "./reading-panel";
 import { DeleteFileDialog, TrashDialog } from "./trash";
 import { usePdfText } from "./use-pdf-text";
 
 type EstateAppProps = {
+  startsOn: Place;
   /** The file open in the panel at first. */
   startsAt?: string;
 };
 
-/** The whole app as the admin sees it, going between home and what a search found, with a file open beside them. */
-export const EstateApp = ({ startsAt }: EstateAppProps) => {
+/** The whole app as the admin sees it, going between home, the files and what a search found, with a file open beside them. */
+export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
+  const [place, setPlace] = useState(startsOn);
   const pdfText = usePdfText(SAMPLES);
 
   const [all, setAll] = useState(ESTATE_FILES);
@@ -43,7 +46,7 @@ export const EstateApp = ({ startsAt }: EstateAppProps) => {
   const find = (typed: string) =>
     files.filter((file) => matchesFile(file, pdfText.get(file.sample) ?? "", typed.trim()));
 
-  const shown = sortAsShown(searched === "" ? files : find(searched), searched !== "");
+  const shown = getShownFiles(searched === "" ? files : find(searched), place);
   const openIndex = shown.findIndex(({ id }) => id === openId);
   // Not behind a dialog, where the arrow keys would change which file it is about.
   const canStep = dialog === null && openIndex !== -1;
@@ -61,16 +64,15 @@ export const EstateApp = ({ startsAt }: EstateAppProps) => {
       ...every,
     ]);
 
-  const goTo = (id: string | null) => {
-    setOpenId(id);
-
-    if (id === null) {
-      setWords("");
-      setSearched("");
-    }
+  const goTo = (next: Place) => {
+    setPlace(next);
+    setOpenId(null);
+    setWords("");
+    setSearched("");
   };
 
   const onSearch = (typed: string) => {
+    setPlace("files");
     setOpenId(null);
     setWords(typed);
     setSearched(typed);
@@ -137,12 +139,15 @@ export const EstateApp = ({ startsAt }: EstateAppProps) => {
       }}
       find={find}
       onSearch={onSearch}
-      onOpen={goTo}
+      place={place}
+      onGoTo={goTo}
+      onOpen={setOpenId}
     >
-      <PageDropZone accept="application/pdf" onFiles={onUpload} />
+      {place === "files" && <PageDropZone accept="application/pdf" onFiles={onUpload} />}
 
-      <FilesHome
-        key={searched}
+      <FilesView
+        key={`${place} ${searched}`}
+        place={place}
         files={shown}
         searched={searched}
         hasTrash={trashed.length > 0}
@@ -150,7 +155,7 @@ export const EstateApp = ({ startsAt }: EstateAppProps) => {
         onAction={onAction}
         onUpload={onUpload}
         onOpenTrash={() => setDialog({ kind: "trash", ids: [] })}
-        onClearSearch={() => goTo(null)}
+        onClearSearch={() => goTo("files")}
       />
 
       {open && (

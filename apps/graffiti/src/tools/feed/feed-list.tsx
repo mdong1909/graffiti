@@ -5,6 +5,7 @@ import { TablePages } from "@graffiti/ui/tables/TablePages";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { PulseIcon } from "@phosphor-icons/react";
 
+import { FILES_PATH } from "../files/paths";
 import { getToolForPath } from "../registry";
 import { FeedLine } from "./feed-line";
 import type { FeedEventRow } from "./views";
@@ -41,7 +42,8 @@ export const FeedList = ({ events, pages }: FeedListProps) => {
         {splitByDay(events, ({ at }) => at, timeZone).map(({ day, at, items }) => (
           <DayGroup key={day} at={at}>
             {items.map((event) => {
-              const tool = getToolForPath(`/${event.tool}`);
+              // Signing has no pages of its own: a contract opens on its file.
+              const tool = getToolForPath(`/${event.tool}`) ?? getToolForPath(FILES_PATH);
 
               return (
                 tool && (

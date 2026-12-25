@@ -7,7 +7,8 @@ describe("getTools", () => {
   it("finds a tool from its folder, and gives every tool an address of its own", () => {
     const hrefs = getTools().map((tool) => tool.href);
 
-    expect(hrefs).toContain("/feed");
+    expect(hrefs[0]).toBe("/");
+    expect(hrefs).toContain("/files");
     expect(new Set(hrefs).size).toBe(hrefs.length);
   });
 });
@@ -25,10 +26,10 @@ describe("getVisibleTools", () => {
 
 describe("getToolForPath", () => {
   it("matches a tool's home and the pages under it, and no look-alike path", () => {
-    expect(getToolForPath("/feed")?.name).toBe("Feed");
-    expect(getToolForPath("/")?.name).toBe("Files");
+    expect(getToolForPath("/")?.name).toBe("Home");
+    expect(getToolForPath("/files")?.name).toBe("Files");
     expect(getToolForPath("/files/file_1/edit")?.name).toBe("Files");
-    expect(getToolForPath("/feeds")).toBeNull();
+    expect(getToolForPath("/filesystem")).toBeNull();
     expect(getToolForPath("/settings/profile")).toBeNull();
   });
 });

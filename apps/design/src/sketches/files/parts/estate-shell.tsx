@@ -1,22 +1,18 @@
 import { usePhone } from "@graffiti/client/phone.ts";
 import { AppHeader } from "@graffiti/shell/AppHeader.tsx";
 import { useShownUrl } from "@graffiti/shell/navigation.ts";
+import { PhoneMenu } from "@graffiti/shell/PhoneMenu.tsx";
 import { Sidebar, SidebarLink } from "@graffiti/shell/Sidebar.tsx";
 import { TabBar, TabBarLink } from "@graffiti/shell/TabBar.tsx";
 import { GraffitiMark } from "@graffiti/ui/GraffitiMark";
-import { ActionIcon, Avatar, UnstyledButton } from "@mantine/core";
-import {
-  ArrowLeftIcon,
-  FolderIcon,
-  GearIcon,
-  MagnifyingGlassIcon,
-  ShieldIcon,
-} from "@phosphor-icons/react";
+import { Avatar, UnstyledButton } from "@mantine/core";
+import { FolderIcon, GearIcon, HouseIcon, ShieldIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
 import type { EstateFile } from "./estate-files";
 import { EstateSearch } from "./estate-search";
+import type { Place } from "./files-view";
 
 import classes from "./estate-shell.module.css";
 
@@ -27,8 +23,9 @@ type EstateShellProps = {
   find: (words: string) => ReadonlyArray<EstateFile>;
   /** Shows everything the words find. */
   onSearch: (words: string) => void;
-  /** Opens a file, or goes home. */
-  onOpen: (id: string | null) => void;
+  onOpen: (id: string) => void;
+  place: Place;
+  onGoTo: (place: Place) => void;
   children: ReactNode;
 };
 
@@ -39,85 +36,75 @@ export const EstateShell = ({
   find,
   onSearch,
   onOpen,
+  place,
+  onGoTo,
   children,
 }: EstateShellProps) => {
   const isPhone = usePhone() === true;
   const { pathname, search } = useShownUrl();
 
   const [isExpanded, setIsExpanded] = useState(true);
-  const [isPhoneSearchOpen, setIsPhoneSearchOpen] = useState(false);
 
-  // The sketch is one address, so its own links go home without leaving it.
+  // The sketch is one address, so its own links change the place without leaving it.
   const here = `${pathname}${search}`;
 
-  const goHome = (event: MouseEvent) => {
-    event.preventDefault();
-    onOpen(null);
-  };
+  const links = TOOLS.map(({ id, href, ...tool }) => ({
+    ...tool,
+    href: id === place ? here : href,
+    onClick: (event: MouseEvent) => {
+      event.preventDefault();
+      onGoTo(id);
+    },
+  }));
+
+  const entries = [...links, ...PLACES].map((link) => (
+    <SidebarLink key={link.name} {...link} expanded activeMatch="exact" />
+  ));
 
   const searchBox = (
     <EstateSearch
-      startsFocused={isPhone}
       words={words}
       onWordsChange={onWordsChange}
       find={find}
       onSearch={onSearch}
-      onOpen={(id) => {
-        setIsPhoneSearchOpen(false);
-        onOpen(id);
-      }}
+      onOpen={onOpen}
     />
   );
 
   return (
     <div className={classes.frame}>
-      {isPhone && isPhoneSearchOpen ? (
-        <div className={classes.phoneSearch}>
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            size="lg"
-            aria-label="Close search"
-            onClick={() => {
-              setIsPhoneSearchOpen(false);
-              onWordsChange("");
-            }}
+      <AppHeader
+        brand={
+          <UnstyledButton
+            className={classes.brand}
+            aria-label="Graffiti, Home"
+            onClick={() => onGoTo("home")}
           >
-            <ArrowLeftIcon size={18} />
-          </ActionIcon>
-          <div className={classes.phoneBox}>{searchBox}</div>
-        </div>
-      ) : (
-        <AppHeader
-          brand={
-            <UnstyledButton
-              className={classes.brand}
-              aria-label="Graffiti, Home"
-              onClick={() => onOpen(null)}
-            >
-              <GraffitiMark swayOnHover />
-            </UnstyledButton>
-          }
-          center={<div className={classes.search}>{searchBox}</div>}
-          centerWide={!isPhone}
-          end={
-            <>
-              {isPhone && (
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  size="lg"
-                  aria-label="Search"
-                  onClick={() => setIsPhoneSearchOpen(true)}
-                >
-                  <MagnifyingGlassIcon size={18} />
-                </ActionIcon>
-              )}
+            <GraffitiMark swayOnHover />
+          </UnstyledButton>
+        }
+        center={<div className={classes.search}>{searchBox}</div>}
+        centerWide={!isPhone}
+        centerOnPhone
+        end={
+          <>
+            {isPhone ? (
+              <PhoneMenu
+                user={{
+                  name: "You",
+                  email: "you@example.com",
+                  avatar: <Avatar size={32}>YO</Avatar>,
+                  href: "/tools/settings",
+                }}
+              >
+                {entries}
+              </PhoneMenu>
+            ) : (
               <Avatar size={32}>YO</Avatar>
-            </>
-          }
-        />
-      )}
+            )}
+          </>
+        }
+      />
 
       <div className={classes.body}>
         <Sidebar
@@ -128,21 +115,18 @@ export const EstateShell = ({
             <SidebarLink key={place.name} {...place} expanded={isExpanded} activeMatch="exact" />
           ))}
         >
-          <SidebarLink
-            href={here}
-            name="Files"
-            icon={FolderIcon}
-            color="orange"
-            expanded={isExpanded}
-            onClick={goHome}
-          />
+          {links.map((link) => (
+            <SidebarLink key={link.name} {...link} expanded={isExpanded} activeMatch="exact" />
+          ))}
         </Sidebar>
 
         <main className={classes.main}>{children}</main>
       </div>
 
       <TabBar aria-label="Main">
-        <TabBarLink href={here} name="Files" icon={FolderIcon} color="orange" />
+        {links.map(({ onClick: _, ...link }) => (
+          <TabBarLink key={link.name} {...link} activeMatch="exact" />
+        ))}
         {PLACES.map((place) => (
           <TabBarLink key={place.name} {...place} activeMatch="exact" />
         ))}
@@ -150,6 +134,11 @@ export const EstateShell = ({
     </div>
   );
 };
+
+const TOOLS = [
+  { id: "home", name: "Home", href: "/tools/feed", icon: HouseIcon, color: "pink" },
+  { id: "files", name: "Files", href: "/tools/files", icon: FolderIcon, color: "orange" },
+] as const;
 
 const PLACES = [
   { name: "Admin panel", href: "/tools/settings/admin", icon: ShieldIcon },

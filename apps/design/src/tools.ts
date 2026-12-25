@@ -6,7 +6,7 @@ import {
   FolderIcon,
   GavelIcon,
   GearSixIcon,
-  PulseIcon,
+  HouseIcon,
   SignatureIcon,
 } from "@phosphor-icons/react";
 
@@ -27,17 +27,17 @@ export type Tool = {
  * not, because this app is where they are drawn first; the real app lists only the ones it has.
  * Settings isn't one of them: it's here so its pages, and the admin's, have a place to be sketched.
  *
- * They sit under `/tools`, not at `/feed` as in the real app: a page at `/[tool]/[sketch]` would also answer
+ * They sit under `/tools`, not at `/files` as in the real app: a page at `/[tool]/[sketch]` would also answer
  * for `/pages/layout.tsx`, which is how the dev server hands the browser this app's own code.
  */
 export const TOOLS: ReadonlyArray<Tool> = [
   {
     slug: "feed",
-    name: "Feed",
+    name: "Home",
     href: "/tools/feed",
-    icon: PulseIcon,
+    icon: HouseIcon,
     color: "pink",
-    description: "What happened across the estate.",
+    description: "What is waiting for you, and what happened across the estate.",
     isTab: true,
   },
   {

@@ -109,7 +109,7 @@ test("[ENVELOPE_EXPIRATION]: resending refreshes expiresAt", async ({ page }) =>
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: "/",
+    redirectPath: "/files",
   });
 
   await clickDropdownMenuItem(page, await openDocument(page, "Pending"), "Resend");

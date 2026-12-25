@@ -55,6 +55,7 @@ export const SECTION_GROUPS = [
           "HeaderPath",
           "Sidebar",
           "TabBar",
+          "PhoneMenu",
           "AccountMenu",
           "BellFace",
           "AppearancePanel",
