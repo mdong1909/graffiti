@@ -69,6 +69,19 @@ export const filesRequest = () =>
     },
   }) as const;
 
+export const CategoriesPageView = view<FilesPage>()({
+  id: true,
+  categories: CategoryListView,
+});
+
+/** Only the categories, for a page without the files. */
+export const categoriesRequest = () =>
+  ({
+    files: {
+      view: CategoriesPageView,
+    },
+  }) as const;
+
 export const FileSearchView = view<FileSearch>()({
   id: true,
   total: true,

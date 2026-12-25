@@ -1,4 +1,5 @@
 import { db } from "@db/client";
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
@@ -15,21 +16,38 @@ import {
 } from "../../../../src/client/team/views";
 import { loadFatePage } from "../../../../src/server/fate/page-reads";
 import { requirePermission } from "../../../../src/server/require-permission";
+import { ESTATE_SETTINGS_PERMISSIONS } from "../../../../src/shared/estate-settings";
 import { parseTeamTableSearchParams } from "../../../../src/shared/team-table-search-params";
+import { categoriesRequest } from "../../../../src/tools/files/views";
 
 export type Props = InferProps<typeof loader>;
 
 export const head = defineHead(() => ({
-  title: "Team settings",
+  title: "Estate settings",
 }));
 
 export const loader = defineHandler(async (c) => {
-  const { team } = await requirePermission(c, "estate.manage");
+  const { team } = await requirePermission(c, ESTATE_SETTINGS_PERMISSIONS);
+
+  const canManageCategories = hasPermission(team.access, "files.manage");
+
+  // An agent who isn't an admin gets the categories and nothing else of the estate's.
+  if (!hasPermission(team.access, "estate.manage")) {
+    return {
+      ...(await loadFatePage(c, (fate) => fate.request(categoriesRequest()))),
+      teamId: team.id,
+      canManageEstate: false,
+      canManageCategories,
+      teamEmail: null,
+      emailVerification: null,
+    };
+  }
 
   const [page, teamWithEmail] = await Promise.all([
     loadFatePage(c, (fate) =>
       Promise.all([
         fate.request(teamSettingsRequest()),
+        canManageCategories ? fate.request(categoriesRequest()) : null,
         fate.request(teamWithMembersRequest()),
         fate.request(adminUsersRequest(INITIAL_PEOPLE_FILTERS)),
         // The default recipients picker.
@@ -73,6 +91,8 @@ export const loader = defineHandler(async (c) => {
   return {
     ...page,
     teamId: team.id,
+    canManageEstate: true,
+    canManageCategories,
     teamEmail: teamWithEmail?.teamEmail ?? null,
     emailVerification: teamWithEmail?.emailVerification ?? null,
   };

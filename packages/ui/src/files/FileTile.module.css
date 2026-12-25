@@ -162,6 +162,18 @@
   color: var(--mantine-color-dimmed);
 }
 
+.category {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.categoryIcon {
+  flex: none;
+  color: var(--mantine-color-dimmed);
+}
+
 .about {
   display: flex;
   align-items: center;

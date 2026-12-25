@@ -1,5 +1,4 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import { CategoriesDialog } from "@graffiti/ui/files/CategoriesDialog";
 import { FileTile } from "@graffiti/ui/files/FileTile";
 import { useTimeout } from "@mantine/hooks";
 import { useState } from "react";
@@ -14,6 +13,7 @@ import { EnvelopeScreenRefreshProvider } from "../esignature/documents/envelope-
 import { EnvelopesBulkCancelDialog } from "../esignature/documents/envelopes-bulk-cancel-dialog";
 import { envelopeRequest } from "../esignature/documents/views";
 import { DeleteFilesDialog } from "./delete-files-dialog";
+import { formatCategories } from "./file-categories";
 import type { FileNeed } from "./file-needs";
 import { getFilePicture } from "./file-picture";
 import { FileNeedAbout, FileTileAbout } from "./file-tile-about";
@@ -23,7 +23,6 @@ import { OpenFile } from "./open-file";
 import { OPEN_FILE_PARAM } from "./paths";
 import { PickedFiles } from "./picked-files";
 import { TrashDialog } from "./trash-dialog";
-import { useCategoryActions } from "./use-category-actions";
 import type { CategoryRow, FileRow } from "./views";
 
 import classes from "./file-browser.module.css";
@@ -34,6 +33,8 @@ type FileBrowserProps = {
   categories: ReadonlyArray<CategoryRow>;
   /** The ones the page shows, in its order, for going from one to the next and picking several. */
   shown: ReadonlyArray<FileRow>;
+  /** Tiles have a box, and what's picked can be changed together. */
+  canPick?: boolean;
   /** A file was uploaded, or one or its request changed, so the page is out of date. */
   onChanged: () => Promise<void>;
   children: (browser: Browser) => ReactNode;
@@ -44,7 +45,6 @@ type Browser = {
   renderTile: (file: FileRow, need?: FileNeed) => ReactNode;
   openFile: (id: string) => void;
   openTrash: () => void;
-  openCategories: () => void;
 };
 
 /** A page that shows files: their tiles, what can be done to one or several, and the panel with the one that's open. */
@@ -52,14 +52,13 @@ export const FileBrowser = ({
   files: all,
   categories,
   shown,
+  canPick = false,
   onChanged,
   children,
 }: FileBrowserProps) => {
   const fate = useFateClient();
   const team = useCurrentTeam();
   const canSend = hasPermission(team.access, "esignature.send");
-
-  const categoryActions = useCategoryActions(onChanged);
 
   const { start: refreshLater } = useTimeout(() => void onChanged(), CATEGORIZED_AFTER_MS);
 
@@ -80,7 +79,7 @@ export const FileBrowser = ({
   const previous = openIndex === -1 ? undefined : shown[openIndex - 1];
   const next = openIndex === -1 ? undefined : shown[openIndex + 1];
 
-  // A search hides some of the picked ones, and nothing may happen to a file that isn't shown.
+  // A picked file can leave the page when it changes, and nothing may happen to one that isn't shown.
   const picked = shown.filter(({ id }) => pickedIds.includes(id));
   const shownPickedIds = picked.map(({ id }) => id);
 
@@ -103,11 +102,19 @@ export const FileBrowser = ({
       name={file.name}
       picture={getFilePicture(file)}
       about={need ? <FileNeedAbout file={file} need={need} /> : <FileTileAbout file={file} />}
+      category={need ? undefined : formatCategories(file)}
       size={need ? "bare" : "short"}
-      isSelected={pickedIds.includes(file.id)}
-      isSelecting={picked.length > 0}
-      onSelectedChange={(isPicked) =>
-        setPickedIds((ids) => (isPicked ? [...ids, file.id] : ids.filter((id) => id !== file.id)))
+      selection={
+        canPick
+          ? {
+              isSelected: pickedIds.includes(file.id),
+              isSelecting: picked.length > 0,
+              onChange: (isPicked) =>
+                setPickedIds((ids) =>
+                  isPicked ? [...ids, file.id] : ids.filter((id) => id !== file.id),
+                ),
+            }
+          : undefined
       }
       onOpen={() => setOpenId(file.id)}
       menu={
@@ -127,15 +134,10 @@ export const FileBrowser = ({
     setDialog({ kind: "trash", ids: [] });
   };
 
-  const openCategories = () => {
-    setOpenId(null);
-    setDialog({ kind: "categories", ids: [] });
-  };
-
   return (
     <EnvelopeScreenRefreshProvider refresh={refresh}>
       <div className={classes.page}>
-        {children({ renderTile, openFile: setOpenId, openTrash, openCategories })}
+        {children({ renderTile, openFile: setOpenId, openTrash })}
 
         {picked.length > 0 && (
           <PickedFiles
@@ -187,14 +189,6 @@ export const FileBrowser = ({
           onSuccess={() => setPickedIds([])}
         />
       )}
-      {dialog?.kind === "categories" && (
-        <CategoriesDialog
-          categories={categories}
-          onCreate={categoryActions.create}
-          onUpdate={categoryActions.update}
-          onClose={onCloseDialog}
-        />
-      )}
       {dialog?.kind === "trash" && <TrashDialog files={trashed} onClose={onCloseDialog} />}
     </EnvelopeScreenRefreshProvider>
   );
@@ -204,7 +198,7 @@ export const FileBrowser = ({
 const CATEGORIZED_AFTER_MS = 8000;
 
 type Dialog = {
-  kind: "delete" | "duplicate" | "cancel" | "cancel-picked" | "categories" | "trash";
+  kind: "delete" | "duplicate" | "cancel" | "cancel-picked" | "trash";
   /** The files it's about. */
   ids: ReadonlyArray<string>;
 };
@@ -229,7 +223,15 @@ const useLinkedFileId = () => {
 
     // Dropped from the address, so searching for the same file opens it again.
     if (linkedId !== null) {
-      void setSearchParams({}, { replace: true, preserveScroll: true });
+      void setSearchParams(
+        (params) => {
+          params.delete(OPEN_FILE_PARAM);
+          params.delete("action");
+
+          return params;
+        },
+        { replace: true, preserveScroll: true },
+      );
     }
   };
 

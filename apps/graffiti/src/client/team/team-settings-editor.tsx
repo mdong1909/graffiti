@@ -22,7 +22,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { AvatarRow } from "~/client/account/avatar-image";
 import { useSession } from "~/client/auth/session";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
-import { TeamSettingsPage } from "~/client/settings/settings-page";
+import { EstateSettingsPage } from "~/client/settings/settings-page";
 
 import { TeamMemberInviteDialog } from "./team-member-invite-dialog";
 import { TeamMemberInvitesTable } from "./team-member-invites-table";
@@ -52,6 +52,8 @@ type TeamSettingsEditorProps = {
   refetchMembers: () => Promise<void>;
   /** The team's address, which saves itself. */
   teamEmail: ReactNode;
+  /** The categories of the estate's files, which save themselves too. */
+  categories: ReactNode;
 };
 
 /** Every team setting and its members, open to change, with one bar that saves them all. */
@@ -60,6 +62,7 @@ export const TeamSettingsEditor = ({
   members,
   refetchMembers,
   teamEmail,
+  categories,
 }: TeamSettingsEditorProps) => {
   const team = useCurrentTeam();
 
@@ -153,7 +156,7 @@ export const TeamSettingsEditor = ({
   return (
     <form onSubmit={onFormSubmit} noValidate>
       <Fieldset variant="unstyled" disabled={save.pending}>
-        <TeamSettingsPage>
+        <EstateSettingsPage>
           <Section id="general" title="General" icon={IdentificationCardIcon} card>
             <AvatarRow team={team} />
             <Controller
@@ -191,6 +194,8 @@ export const TeamSettingsEditor = ({
           >
             <DocumentRows control={form.control} teamId={team.id} />
           </Section>
+
+          {categories}
 
           <Section id="email" title="Email" icon={EnvelopeSimpleIcon} card>
             <EmailRows control={form.control} />
@@ -251,7 +256,7 @@ export const TeamSettingsEditor = ({
           <VisuallyHidden role="status">
             {hasSaved && count === 0 && "Changes saved"}
           </VisuallyHidden>
-        </TeamSettingsPage>
+        </EstateSettingsPage>
       </Fieldset>
 
       <TeamRemovalDialog

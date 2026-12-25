@@ -28,7 +28,8 @@ type FilterButtonProps = {
 
 type FilterButtonsProps<Window extends ListWindow> = {
   filters: ReadonlyArray<FilterButtonProps>;
-  dates: {
+  /** Left out for a list that isn't narrowed by date. */
+  dates?: {
     /** The windows on offer. */
     presets: ReadonlyArray<Window>;
     value: Window;
@@ -39,21 +40,23 @@ type FilterButtonsProps<Window extends ListWindow> = {
 /**
  * Narrows a list with a named button for each filter, which says what's picked, and its dates at the
  * end. Goes in a toolbar that wraps: on a phone the dates come first, beside the page's own button, and
- * the filters take the row below. For two or three filters and no search; past that use `ListFilters`.
+ * the filters take the row below. For up to three filters and no search; past that use `ListFilters`.
  */
 export const FilterButtons = <Window extends ListWindow>({
   filters,
   dates,
 }: FilterButtonsProps<Window>) => (
-  <div className={classes.root}>
+  <div className={classes.root} data-dateless={!dates || undefined}>
     <div className={classes.filters}>
       {filters.map((filter) => (
         <FilterButton key={filter.label} {...filter} />
       ))}
     </div>
-    <div className={classes.dates}>
-      <TimeWindow choices={dates.presets} value={dates.value} onChange={dates.onChange} />
-    </div>
+    {dates && (
+      <div className={classes.dates}>
+        <TimeWindow choices={dates.presets} value={dates.value} onChange={dates.onChange} />
+      </div>
+    )}
   </div>
 );
 

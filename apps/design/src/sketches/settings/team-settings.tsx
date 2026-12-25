@@ -1,10 +1,11 @@
+import { CategoriesSection } from "@graffiti/ui/files/CategoriesSection";
 import { FormRow } from "@graffiti/ui/FormRow";
 import { FormBar } from "@graffiti/ui/forms/FormBar";
 import { Section } from "@graffiti/ui/Section";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
 import { Avatar, Button } from "@mantine/core";
-import { UserPlusIcon, UsersIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { TagIcon, UserPlusIcon, UsersIcon } from "@phosphor-icons/react";
+import { Fragment, useState } from "react";
 
 import type { MemberChanges } from "../../estate/settings/member-list";
 import { applyMemberChanges, MemberList } from "../../estate/settings/member-list";
@@ -18,10 +19,11 @@ import {
   TEAM_NAME,
 } from "../../estate/settings/settings";
 import { SettingsPage } from "../../estate/settings/settings-page";
+import { ESTATE_CATEGORIES } from "../files/parts/estate-categories";
 import type { SketchInfo } from "../sketch";
 
 export const sketch: SketchInfo = {
-  title: "Team settings",
+  title: "Estate settings",
   summary:
     "Gravity’s page with every control ready to use, and one bar that saves them all, members included. A member’s row opens to manage their account.",
   tradeOff:
@@ -57,27 +59,34 @@ export const Sketch = () => {
       <SettingsPage
         title={`${TEAM_NAME} settings`}
         scope="team"
-        sections={[...TEAM_AREAS, { id: "members", label: "Members", icon: UsersIcon }]}
+        sections={[
+          ...TEAM_AREAS.flatMap((area) =>
+            area.id === "documents" ? [area, CATEGORIES_LINK] : [area],
+          ),
+          { id: "members", label: "Members", icon: UsersIcon },
+        ]}
       >
         {TEAM_AREAS.map((area) => (
-          <Section
-            key={area.id}
-            id={area.id}
-            title={area.label}
-            icon={area.icon}
-            description={area.description}
-            card
-          >
-            {area.id === "general" && <TeamPicture />}
-            {area.settings.map((setting) => (
-              <OpenSetting
-                key={setting.key}
-                setting={setting}
-                value={values[setting.key] ?? setting.initial}
-                onChange={(value) => setValues({ ...values, [setting.key]: value })}
-              />
-            ))}
-          </Section>
+          <Fragment key={area.id}>
+            <Section
+              id={area.id}
+              title={area.label}
+              icon={area.icon}
+              description={area.description}
+              card
+            >
+              {area.id === "general" && <TeamPicture />}
+              {area.settings.map((setting) => (
+                <OpenSetting
+                  key={setting.key}
+                  setting={setting}
+                  value={values[setting.key] ?? setting.initial}
+                  onChange={(value) => setValues({ ...values, [setting.key]: value })}
+                />
+              ))}
+            </Section>
+            {area.id === "documents" && <Categories />}
+          </Fragment>
         ))}
         <Section
           id="members"
@@ -108,6 +117,29 @@ export const Sketch = () => {
     </form>
   );
 };
+
+/** Each saves on its own, apart from the page's bar. */
+const Categories = () => {
+  const [categories, setCategories] = useState(ESTATE_CATEGORIES);
+
+  return (
+    <CategoriesSection
+      categories={categories}
+      onCreate={async (draft) => {
+        setCategories((every) =>
+          [...every, { id: crypto.randomUUID(), ...draft }].toSorted((a, b) =>
+            a.name.localeCompare(b.name),
+          ),
+        );
+      }}
+      onUpdate={async (id, draft) =>
+        setCategories((every) => every.map((each) => (each.id === id ? { id, ...draft } : each)))
+      }
+    />
+  );
+};
+
+const CATEGORIES_LINK = { id: "categories", label: "Categories", icon: TagIcon };
 
 const TeamPicture = () => (
   <SettingsRow

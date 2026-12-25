@@ -86,7 +86,7 @@
     "./FactGrid": "./src/FactGrid.tsx",
     "./fate/PagePrefetcher": "./src/fate/PagePrefetcher.tsx",
     "./FileDropZone": "./src/FileDropZone.tsx",
-    "./files/CategoriesDialog": "./src/files/CategoriesDialog.tsx",
+    "./files/CategoriesSection": "./src/files/CategoriesSection.tsx",
     "./files/CategoryDialog": "./src/files/CategoryDialog.tsx",
     "./files/FileCategoriesDialog": "./src/files/FileCategoriesDialog.tsx",
     "./files/FilePiles": "./src/files/FilePiles.tsx",

@@ -18,7 +18,13 @@ import { landOnPageAs, openPageAs } from "./open-page-as";
 const VENDOR = "vendor@test.graffiti.test";
 const TITLE = "Lift maintenance contract";
 
-const TEAM_SETTINGS = ["/settings/team", "/settings/general", "/settings/members", "/admin/users"];
+const TEAM_SETTINGS = [
+  "/settings/estate",
+  "/settings/team",
+  "/settings/general",
+  "/settings/members",
+  "/admin/users",
+];
 
 const ACCOUNT_SETTINGS = [
   "/settings",
@@ -126,18 +132,18 @@ describe("opening a page", () => {
       ...everyone,
       ...allStay([editor]),
       [`${oldPath}/edit`]: editor,
-      ...allLandOn(TEAM_SETTINGS, "/settings/team"),
+      ...allLandOn(TEAM_SETTINGS, "/settings/estate"),
     });
     expect(await openAs(TeamMemberRole.AGENT)).toEqual({
       ...everyone,
       ...allStay([editor]),
       [`${oldPath}/edit`]: editor,
-      ...allLandOn(TEAM_SETTINGS, "/"),
+      ...allLandOn(TEAM_SETTINGS, "/settings/estate"),
     });
     expect(await openAs(TeamMemberRole.COUNCIL, true)).toEqual({
       ...everyone,
       ...allLandOn([editor, `${oldPath}/edit`], path),
-      ...allLandOn(TEAM_SETTINGS, "/settings/team"),
+      ...allLandOn(TEAM_SETTINGS, "/settings/estate"),
     });
     expect(await openAs(TeamMemberRole.COUNCIL)).toEqual({
       ...everyone,
@@ -216,6 +222,18 @@ describe("opening a page", () => {
     }
   });
 
+  it("gives an agent the categories in the estate's settings, and nothing about its people", async () => {
+    const { owner, team } = await seedEstateDocument();
+    const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+
+    expect(await readPage(owner.id, "/settings/estate")).toContain(owner.email);
+
+    const page = await readPage(agent.id, "/settings/estate");
+
+    expect(page).toContain("Finance");
+    expect(page).not.toContain(owner.email);
+  });
+
   it("leads a search saved when the files were home to the files", async () => {
     const { owner } = await seedEstateDocument();
 
@@ -229,7 +247,7 @@ describe("opening a page", () => {
     const { editor } = await seedEstateDocument();
     expect(await signInFrom("/")).toBe("/signin");
 
-    for (const page of ["/files", "/settings/team", editor]) {
+    for (const page of ["/files", "/settings/estate", editor]) {
       expect(await signInFrom(page)).toBe(`/signin?returnTo=${encodeURIComponent(page)}`);
     }
   });

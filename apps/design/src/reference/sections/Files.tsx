@@ -1,5 +1,5 @@
 import { Badge } from "@graffiti/ui/Badge";
-import { CategoriesDialog } from "@graffiti/ui/files/CategoriesDialog";
+import { CategoriesSection } from "@graffiti/ui/files/CategoriesSection";
 import { CategoryDialog } from "@graffiti/ui/files/CategoryDialog";
 import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
 import { FilePile, FilePiles } from "@graffiti/ui/files/FilePiles";
@@ -23,13 +23,13 @@ export function Files() {
       <Entry
         name="FileTile"
         from="@graffiti/ui/files/FileTile"
-        purpose="A file as its name, its first page and one thing about it. All of it opens the file; its box and menu show when it’s pointed at. Lay them out in FileTiles."
+        purpose="A file as its name, its first page and one thing about it. All of it opens the file, and its menu shows when it’s pointed at. It can also say its category, and have a box to pick it with. Lay them out in FileTiles."
       >
         <Stack gap="lg">
-          <Variant label="Short, for a page of files">
+          <Variant label="Short, for a page of files, with their categories">
             <TilesDemo size="short" />
           </Variant>
-          <Variant label="Bare, for a few files that belong together">
+          <Variant label="Bare, for a few files that belong together, with a box to pick them">
             <TilesDemo size="bare" />
           </Variant>
         </Stack>
@@ -44,9 +44,20 @@ export function Files() {
       <Entry
         name="FileCategoriesDialog"
         from="@graffiti/ui/files/FileCategoriesDialog"
-        purpose="Picks what one file is about, and adds a category when none fits. CategoriesDialog lists them all to change, and both open CategoryDialog for one."
+        purpose="Picks what one file is about, and adds a category when none fits. Both it and CategoriesSection open CategoryDialog for one."
       >
         <CategoriesDemo />
+      </Entry>
+      <Entry
+        name="CategoriesSection"
+        from="@graffiti/ui/files/CategoriesSection"
+        purpose="Every category, to add to or change, as a section of a settings page. Each saves on its own, apart from the page’s bar."
+      >
+        <CategoriesSection
+          categories={ESTATE_CATEGORIES.slice(0, 3)}
+          onCreate={saveNothing}
+          onUpdate={saveNothing}
+        />
       </Entry>
     </Stack>
   );
@@ -57,17 +68,25 @@ function TilesDemo({ size }: { size: "short" | "bare" }) {
 
   return (
     <FileTiles size={size}>
-      {FILES.map(({ name, sample, about }) => (
+      {FILES.map(({ name, sample, category, about }) => (
         <FileTile
           key={name}
           name={name}
           picture={sample && drawPage(sample)}
           about={about}
           size={size}
-          isSelected={picked.includes(name)}
-          isSelecting={picked.length > 0}
-          onSelectedChange={(isPicked) =>
-            setPicked((names) => (isPicked ? [...names, name] : names.filter((n) => n !== name)))
+          category={size === "short" ? category : undefined}
+          selection={
+            size === "bare"
+              ? {
+                  isSelected: picked.includes(name),
+                  isSelecting: picked.length > 0,
+                  onChange: (isPicked) =>
+                    setPicked((names) =>
+                      isPicked ? [...names, name] : names.filter((n) => n !== name),
+                    ),
+                }
+              : undefined
           }
           onOpen={() => {}}
           menu={
@@ -105,17 +124,13 @@ function PilesDemo() {
 }
 
 function CategoriesDemo() {
-  const [opened, setOpened] = useState<"file" | "list" | "one" | null>(null);
+  const [opened, setOpened] = useState<"file" | "one" | null>(null);
   const onClose = () => setOpened(null);
-  const saveNothing = async () => {};
 
   return (
     <Group>
       <Button variant="default" onClick={() => setOpened("file")}>
         A file’s categories
-      </Button>
-      <Button variant="default" onClick={() => setOpened("list")}>
-        Every category
       </Button>
       <Button variant="default" onClick={() => setOpened("one")}>
         One category
@@ -131,20 +146,14 @@ function CategoriesDemo() {
           onClose={onClose}
         />
       )}
-      {opened === "list" && (
-        <CategoriesDialog
-          categories={ESTATE_CATEGORIES}
-          onCreate={saveNothing}
-          onUpdate={saveNothing}
-          onClose={onClose}
-        />
-      )}
       {opened === "one" && (
         <CategoryDialog category={ESTATE_CATEGORIES[0]} onSave={saveNothing} onClose={onClose} />
       )}
     </Group>
   );
 }
+
+const saveNothing = async () => {};
 
 const drawPage = (sample: string) => (
   <PdfPage path={getPdfPath({ id: sample })} pageNumber={1} pixelsPerPoint={1} />
@@ -154,6 +163,7 @@ const FILES = [
   {
     name: "Lift maintenance",
     sample: "lifts",
+    category: "Lifts",
     about: (
       <Text size="xs" c="dimmed">
         Ends Jan 9, 2027
@@ -163,6 +173,7 @@ const FILES = [
   {
     name: "Repainting, Blocks A and B",
     sample: "roof",
+    category: "Building repairs, Managing agent",
     about: (
       <Badge tone="info" size="xs">
         1 of 2 signed
@@ -172,6 +183,7 @@ const FILES = [
   {
     name: "Bank statement, November",
     sample: null,
+    category: "Finance",
     about: (
       <Text size="xs" c="dimmed">
         Added Dec 4, 2026

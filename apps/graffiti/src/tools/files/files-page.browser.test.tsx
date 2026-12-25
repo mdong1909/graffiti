@@ -30,11 +30,6 @@ const chooseFromTile = async (name: string, action: string) => {
   await page.getByRole("menuitem", { name: action }).click();
 };
 
-const pick = async (name: string) => {
-  await tileOf(name).hover();
-  await page.getByRole("checkbox", { name: `Pick ${name}` }).click();
-};
-
 const confirm = async (title: string, action: string) => {
   await page
     .getByRole("dialog", { name: title })
@@ -55,7 +50,7 @@ describe("the panel of an open file", () => {
     await expect.element(panelOf(GARDEN.name)).toBeVisible();
     await expect.element(panelOf(LIFT.name)).not.toBeInTheDocument();
 
-    await page.getByRole("heading", { name: "Files" }).click();
+    await page.getByRole("main").click({ position: { x: 8, y: 8 } });
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -227,25 +222,28 @@ describe("a file's request for signatures", () => {
   });
 });
 
-describe("deleting picked files", () => {
-  it("leaves one that a search hides", async () => {
+describe("the category filter", () => {
+  it("keeps both of two picks made straight after each other", async () => {
+    const lifts = { id: "lifts", name: "Lifts", description: "" };
+    const gardens = { id: "gardens", name: "Gardens", description: "" };
+
     await drawFilesPage({
-      files: [GARDEN, LIFT, { id: "plan", name: "Lift plan" }],
+      files: [
+        { ...LIFT, categories: [lifts.name] },
+        { ...GARDEN, categories: [gardens.name] },
+        { id: "minutes", name: "Minutes" },
+      ],
+      categories: [lifts, gardens],
     });
 
-    await pick(GARDEN.name);
-    await page.getByRole("textbox", { name: "Search files" }).fill("lift");
-    await expect.element(tileOf(GARDEN.name)).not.toBeInTheDocument();
-    await pick(LIFT.name);
-    await page
-      .getByRole("group", { name: "Actions for the picked files" })
-      .getByRole("button", { name: "Delete" })
-      .click();
-    await confirm("Delete this file?", "Delete");
-    await expect.element(tileOf(LIFT.name)).not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Category" }).click();
+    await page.getByRole("menuitemcheckbox", { name: /^Lifts/ }).click();
+    await page.getByRole("menuitemcheckbox", { name: /^Gardens/ }).click();
 
-    await page.getByRole("button", { name: "Clear search" }).click();
+    await expect.element(page.getByText("Category: 2 picked")).toBeVisible();
+    await expect.element(tileOf(LIFT.name)).toBeVisible();
     await expect.element(tileOf(GARDEN.name)).toBeVisible();
+    await expect.element(tileOf("Minutes")).not.toBeInTheDocument();
   });
 });
 

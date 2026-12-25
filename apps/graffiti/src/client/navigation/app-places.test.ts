@@ -7,10 +7,14 @@ import { getPlaceForPath, getSearchedPlaces } from "./app-places";
 const namesFor = (access: MemberAccess | null) => getSearchedPlaces(access).map(({ name }) => name);
 
 describe("getSearchedPlaces", () => {
-  it("finds the team's settings only for those who manage them", () => {
+  it("finds the estate's settings only for those who may change some of them", () => {
     expect(namesFor({ role: TeamMemberRole.COUNCIL, isAdmin: true })).toEqual([
       "Settings",
-      "Team settings",
+      "Estate settings",
+    ]);
+    expect(namesFor({ role: TeamMemberRole.AGENT, isAdmin: false })).toEqual([
+      "Settings",
+      "Estate settings",
     ]);
     expect(namesFor({ role: TeamMemberRole.COUNCIL, isAdmin: false })).toEqual(["Settings"]);
   });
@@ -23,7 +27,7 @@ describe("getSearchedPlaces", () => {
 describe("getPlaceForPath", () => {
   it("finds the place a page is under", () => {
     expect(getPlaceForPath("/settings/security/passkeys")?.name).toBe("Settings");
-    expect(getPlaceForPath("/settings/team")?.name).toBe("Settings");
+    expect(getPlaceForPath("/settings/estate")?.name).toBe("Settings");
   });
 
   it("is null for a tool's pages and a path that only starts alike", () => {

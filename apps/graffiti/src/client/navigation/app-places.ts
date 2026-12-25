@@ -1,8 +1,9 @@
-import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import type { ToolColor } from "@graffiti/shared/theme/color.ts";
 import type { Icon } from "@phosphor-icons/react";
 import { GearSixIcon, UsersThreeIcon } from "@phosphor-icons/react";
+
+import { canOpenEstateSettings, ESTATE_SETTINGS_PATH } from "../../shared/estate-settings";
 
 /** A part of the app that isn't a tool. */
 export type AppPlace = {
@@ -20,9 +21,9 @@ const SETTINGS: AppPlace = {
   color: "grape",
 };
 
-const TEAM_SETTINGS: AppPlace = {
-  name: "Team settings",
-  href: "/settings/team",
+const ESTATE_SETTINGS: AppPlace = {
+  name: "Estate settings",
+  href: ESTATE_SETTINGS_PATH,
   icon: UsersThreeIcon,
   color: "grape",
 };
@@ -32,9 +33,7 @@ export const APP_PLACES: ReadonlyArray<AppPlace> = [SETTINGS];
 
 /** The places the search finds for a role. Someone with no membership still has their own account's settings. */
 export const getSearchedPlaces = (access: MemberAccess | null): ReadonlyArray<AppPlace> =>
-  access !== null && hasPermission(access, "estate.manage")
-    ? [SETTINGS, TEAM_SETTINGS]
-    : [SETTINGS];
+  access !== null && canOpenEstateSettings(access) ? [SETTINGS, ESTATE_SETTINGS] : [SETTINGS];
 
 export const getPlaceForPath = (path: string): AppPlace | null =>
   APP_PLACES.find(({ href }) => path === href || path.startsWith(`${href}/`)) ?? null;

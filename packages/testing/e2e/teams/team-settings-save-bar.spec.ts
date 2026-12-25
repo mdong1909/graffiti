@@ -17,7 +17,7 @@ test("[TEAMS]: one bar saves a setting and a member's role together", async ({ p
     role: TeamMemberRole.COUNCIL,
   });
 
-  await apiSignin({ page, email: user.email, redirectPath: "/settings/team" });
+  await apiSignin({ page, email: user.email, redirectPath: "/settings/estate" });
   await searchMembers(page, member.email);
 
   const saveButton = page.getByRole("button", { name: "Save changes" });

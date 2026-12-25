@@ -34,7 +34,13 @@ export const SettingsPage = ({ title, scope, sections, children }: SettingsPageP
 const SettingsPageSwitch = ({ scope }: { scope: SettingsScope }) => {
   const router = useRouter();
 
-  return <SettingsSwitch value={scope} onChange={(next) => void router.visit(SCOPE_PATHS[next])} />;
+  return (
+    <SettingsSwitch
+      value={scope}
+      onChange={(next) => void router.visit(SCOPE_PATHS[next])}
+      note="Only admins can open these, apart from Categories."
+    />
+  );
 };
 
 const SCOPE_PATHS = {

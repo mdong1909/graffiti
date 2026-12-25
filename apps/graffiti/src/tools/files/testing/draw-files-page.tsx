@@ -7,6 +7,7 @@ import {
   TeamMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
+import { Box } from "@mantine/core";
 import { Suspense } from "react";
 import { expect, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
@@ -22,7 +23,7 @@ import { EstateUploads, EstateUploadsNotice } from "../file-upload";
 import { FilesList } from "../files-list";
 import { SEARCH_PARAM } from "../paths";
 import { useFilesPage } from "../use-files-page";
-import type { FileRow } from "../views";
+import type { CategoryRow, FileRow } from "../views";
 
 type NamedFile = Partial<FileRow> & Pick<FileRow, "id" | "name">;
 
@@ -35,6 +36,7 @@ type SignatureRequest = {
 
 type FilesPageOptions = {
   files: ReadonlyArray<NamedFile>;
+  categories?: ReadonlyArray<CategoryRow>;
   /** The files' requests for signatures, a file's last one last. */
   requests?: ReadonlyArray<SignatureRequest>;
   role?: TeamMemberRole;
@@ -46,6 +48,7 @@ type FilesPageOptions = {
  */
 export const drawFilesPage = async ({
   files,
+  categories = [],
   requests = [],
   role = TeamMemberRole.AGENT,
 }: FilesPageOptions) => {
@@ -81,7 +84,7 @@ export const drawFilesPage = async ({
     files: () => ({
       id: "files",
       files: listOf(readFiles()),
-      categories: listOf([]),
+      categories: listOf([...categories]),
     }),
     envelope: ({ id }) => readRequest(id),
     documentAuditLogs: ({ envelopeId }) => makeAuditLogsPage(String(envelopeId)),
@@ -125,9 +128,11 @@ export const drawFilesPage = async ({
         <TeamProvider team={team}>
           <EstateUploads takesDrops>
             <HeaderSearch />
-            <Suspense>
-              <FilesAfterFullLoad />
-            </Suspense>
+            <Box component="main" p="md">
+              <Suspense>
+                <FilesAfterFullLoad />
+              </Suspense>
+            </Box>
             <EstateUploadsNotice />
           </EstateUploads>
         </TeamProvider>

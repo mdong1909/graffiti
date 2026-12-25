@@ -23,12 +23,12 @@ export const getPageRedirect = (path: string): string | null => {
   const page = path.replace(/\/$/, "");
 
   if (isUnder(page, "/admin/users")) {
-    return "/settings/team#members";
+    return "/settings/estate#members";
   }
 
   // The rest of the admin panel is gone.
   if (isUnder(page, "/admin")) {
-    return "/settings/team";
+    return "/settings/estate";
   }
 
   return MOVED_PAGES[page] ?? null;
@@ -40,10 +40,11 @@ const MOVED_PAGES: Record<string, string | undefined> = {
   "/settings/profile": "/settings",
   "/settings/teams": "/settings",
   "/settings/security": "/settings#security",
-  "/settings/general": "/settings/team",
-  "/settings/document": "/settings/team#documents",
-  "/settings/email": "/settings/team#email",
-  "/settings/reminders": "/settings/team",
-  "/settings/certificates": "/settings/team#certificates",
-  "/settings/members": "/settings/team#members",
+  "/settings/team": "/settings/estate",
+  "/settings/general": "/settings/estate",
+  "/settings/document": "/settings/estate#documents",
+  "/settings/email": "/settings/estate#email",
+  "/settings/reminders": "/settings/estate",
+  "/settings/certificates": "/settings/estate#certificates",
+  "/settings/members": "/settings/estate#members",
 };

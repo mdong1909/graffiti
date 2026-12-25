@@ -1,7 +1,9 @@
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { EstateWordmark } from "@graffiti/ui/EstateWordmark";
+import type { Category } from "@graffiti/ui/files/CategoryDialog";
 import { FilePile, FilePiles } from "@graffiti/ui/files/FilePiles";
 import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
+import { FilterButtons } from "@graffiti/ui/FilterButtons";
 import {
   ActionIcon,
   Box,
@@ -11,7 +13,7 @@ import {
   Group,
   Stack,
   Text,
-  Title,
+  VisuallyHidden,
 } from "@mantine/core";
 import { FolderIcon, MagnifyingGlassIcon, TagIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -31,15 +33,18 @@ export type Place = "home" | "files";
 type FilesViewProps = {
   /** Home shows only what needs something from you, over what happened. */
   place: Place;
-  /** The newest first, or only what the search found. */
+  /** The newest first, or only what the search found, in every category. */
   files: ReadonlyArray<EstateFile>;
+  categories: ReadonlyArray<Category>;
+  /** The ones whose files are shown, or none for all. */
+  picked: ReadonlyArray<Category>;
+  onPickedChange: (ids: ReadonlyArray<string>) => void;
   /** What was searched for, or empty for every file. */
   searched: string;
   hasTrash: boolean;
   onOpen: (id: string) => void;
   onAction: (action: FileAction, files: ReadonlyArray<EstateFile>) => void;
   onUpload: (files: ReadonlyArray<File>) => void;
-  onOpenCategories: () => void;
   onOpenTrash: () => void;
   onClearSearch: () => void;
 };
@@ -47,17 +52,20 @@ type FilesViewProps = {
 /** Home: the wordmark, what needs something from you, then what happened. Or every file, or the ones a search found. */
 export const FilesView = ({
   place,
-  files,
+  files: found,
+  categories,
+  picked,
+  onPickedChange,
   searched,
   hasTrash,
   onOpen,
   onAction,
   onUpload,
-  onOpenCategories,
   onOpenTrash,
   onClearSearch,
 }: FilesViewProps) => {
   const [selectedIds, setSelectedIds] = useState<ReadonlyArray<string>>([]);
+  const files = place === "home" ? found : filterByCategories(found, picked);
   const selected = files.filter(({ id }) => selectedIds.includes(id));
 
   const isSearch = searched !== "";
@@ -73,12 +81,18 @@ export const FilesView = ({
       picture={getPicture(file, kind ? 0.5 : 1)}
       about={kind ? <NeedState file={file} kind={kind} /> : <FileState file={file} />}
       size={kind ? "bare" : "short"}
-      isSelected={selectedIds.includes(file.id)}
-      isSelecting={selected.length > 0}
-      onSelectedChange={(isSelected) =>
-        setSelectedIds((ids) =>
-          isSelected ? [...ids, file.id] : ids.filter((id) => id !== file.id),
-        )
+      category={kind ? undefined : formatCategories(file)}
+      selection={
+        isHome
+          ? {
+              isSelected: selectedIds.includes(file.id),
+              isSelecting: selected.length > 0,
+              onChange: (isSelected) =>
+                setSelectedIds((ids) =>
+                  isSelected ? [...ids, file.id] : ids.filter((id) => id !== file.id),
+                ),
+            }
+          : undefined
       }
       onOpen={() => onOpen(file.id)}
       menu={<FileMenu file={file} size="sm" onAction={(action) => onAction(action, [file])} />}
@@ -86,21 +100,12 @@ export const FilesView = ({
   );
 
   const actions = isSearch ? (
-    <Button variant="subtle" color="gray" size="compact-sm" onClick={onClearSearch}>
+    <Button variant="subtle" color="gray" size="compact-sm" ml="auto" onClick={onClearSearch}>
       Clear search
     </Button>
   ) : (
-    <Group gap="xs">
+    <Group gap="xs" ml="auto">
       {hasTrash && <TrashButton isCompact onClick={onOpenTrash} />}
-      <Button
-        variant="subtle"
-        color="gray"
-        size="compact-sm"
-        leftSection={<TagIcon size={14} />}
-        onClick={onOpenCategories}
-      >
-        Categories
-      </Button>
       <FileButton multiple accept="application/pdf" onChange={onUpload}>
         {(props) => (
           <>
@@ -173,21 +178,37 @@ export const FilesView = ({
           </Box>
         ) : (
           <Stack gap="lg">
-            <Group justify="space-between">
-              <Title order={1}>
-                {isSearch
-                  ? `${files.length} ${files.length === 1 ? "file" : "files"} for “${searched}”`
-                  : "Files"}
-              </Title>
+            <Group gap="xs">
+              {isSearch ? (
+                <Text component="h1" size="sm" c="dimmed">
+                  {`${files.length} ${files.length === 1 ? "file" : "files"} for “${searched}”`}
+                </Text>
+              ) : (
+                <VisuallyHidden component="h1">Files</VisuallyHidden>
+              )}
+              <FilterButtons
+                filters={[
+                  {
+                    label: "Category",
+                    icon: TagIcon,
+                    options: categories.map((each) => ({
+                      value: each.id,
+                      label: each.name,
+                      count: filterByCategories(found, [each]).length,
+                    })),
+                    value: picked.map(({ id }) => id),
+                    onChange: onPickedChange,
+                    isMultiple: true,
+                  },
+                ]}
+              />
               {actions}
             </Group>
             {files.length > 0 ? (
               <FileTiles>{files.map((file) => renderTile(file))}</FileTiles>
             ) : (
               <EmptyNote icon={isSearch ? MagnifyingGlassIcon : FolderIcon} bordered>
-                {isSearch
-                  ? "Nothing matches. Try fewer words"
-                  : "No files yet. Drop a PDF anywhere"}
+                {getEmptyText(isSearch, picked.length > 0)}
               </EmptyNote>
             )}
           </Stack>
@@ -241,5 +262,30 @@ const groupFiles = (files: ReadonlyArray<EstateFile>) =>
   });
 
 /** The files a place shows, in its order, for going from one to the next. */
-export const getShownFiles = (files: ReadonlyArray<EstateFile>, place: Place) =>
-  place === "home" ? groupFiles(files).flatMap((group) => group.files) : files;
+export const getShownFiles = (
+  files: ReadonlyArray<EstateFile>,
+  place: Place,
+  picked: ReadonlyArray<Category>,
+) =>
+  place === "home"
+    ? groupFiles(files).flatMap((group) => group.files)
+    : filterByCategories(files, picked);
+
+const filterByCategories = (files: ReadonlyArray<EstateFile>, picked: ReadonlyArray<Category>) =>
+  picked.length > 0
+    ? files.filter((file) => picked.some(({ name }) => file.categories.includes(name)))
+    : files;
+
+const formatCategories = ({ categories, unsureCategories }: EstateFile) => {
+  const names = [...categories, ...unsureCategories.map((name) => `${name}?`)];
+
+  return names.length > 0 ? names.join(", ") : "No category";
+};
+
+const getEmptyText = (isSearch: boolean, isFiltered: boolean) => {
+  if (isFiltered) {
+    return isSearch ? "Nothing matches in these categories" : "No files in these categories";
+  }
+
+  return isSearch ? "Nothing matches. Try fewer words" : "No files yet. Drop a PDF anywhere";
+};

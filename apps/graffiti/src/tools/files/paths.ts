@@ -4,6 +4,9 @@ export const FILES_PATH = "/files";
 /** The words the page shows the matches of. */
 export const SEARCH_PARAM = "q";
 
+/** The ids of the categories the page shows the files of, with commas between. */
+export const CATEGORY_PARAM = "category";
+
 /** The query parameter naming the file that's open. */
 export const OPEN_FILE_PARAM = "file";
 

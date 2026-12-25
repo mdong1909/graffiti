@@ -149,7 +149,7 @@ const OTHERS: ReadonlyArray<{ label: string; items: ReadonlyArray<OtherResult> }
     label: "Go to",
     items: [
       { name: "Settings", about: "Your account", icon: GearSixIcon, color: "grape" },
-      { name: "Team settings", about: "The estate", icon: UsersThreeIcon, color: "grape" },
+      { name: "Estate settings", about: "The estate", icon: UsersThreeIcon, color: "grape" },
       { name: "Change theme", about: "Light or dark", icon: PaletteIcon, color: "gray" },
     ],
   },

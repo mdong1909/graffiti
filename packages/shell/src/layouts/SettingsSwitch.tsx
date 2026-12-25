@@ -9,13 +9,15 @@ export type SettingsScope = "you" | "team";
 type SettingsSwitchProps = {
   value: SettingsScope;
   onChange: (scope: SettingsScope) => void;
+  /** Who else sees the estate's, shown under the switch while it's on them. */
+  note?: string;
 };
 
 /**
- * Switches between a person's own settings and their team's, as the `top` of a `SettingsLayout`. Show it only
- * to someone who may open both: on the team's, it says that nobody else can.
+ * Switches between a person's own settings and the estate's, as the `top` of a `SettingsLayout`. Show it only
+ * to someone who may open both.
  */
-export const SettingsSwitch = ({ value, onChange }: SettingsSwitchProps) => (
+export const SettingsSwitch = ({ value, onChange, note }: SettingsSwitchProps) => (
   <div className={classes.switch}>
     <SegmentedControl<SettingsScope>
       className={classes.control}
@@ -33,15 +35,15 @@ export const SettingsSwitch = ({ value, onChange }: SettingsSwitchProps) => (
       value={value}
       onChange={onChange}
     />
-    {value === "team" && (
+    {value === "team" && note && (
       <Text size="xs" c="dimmed" className={classes.note}>
-        This section is only available for admins.
+        {note}
       </Text>
     )}
   </div>
 );
 
 const SCOPES: Array<{ value: SettingsScope; label: string; icon: Icon }> = [
-  { value: "you", label: "Your", icon: UserIcon },
-  { value: "team", label: "Team", icon: UsersThreeIcon },
+  { value: "you", label: "You", icon: UserIcon },
+  { value: "team", label: "Estate", icon: UsersThreeIcon },
 ];

@@ -5,7 +5,7 @@ import { getPageRedirect, getSection } from "./sections";
 describe("getSection", () => {
   it("guards settings and every page of a tool, and no look-alike path", () => {
     expect(getSection("/settings/profile")).toBe("authenticated");
-    expect(getSection("/settings/team")).toBe("authenticated");
+    expect(getSection("/settings/estate")).toBe("authenticated");
     expect(getSection("/esignature/envelope_1/edit")).toBe("authenticated");
     expect(getSection("/")).toBe("authenticated");
     expect(getSection("/files/file_1/edit")).toBe("authenticated");
@@ -27,14 +27,15 @@ describe("getPageRedirect", () => {
     expect(getPageRedirect("/esignature")).toBe("/files");
     expect(getPageRedirect("/settings/profile")).toBe("/settings");
     expect(getPageRedirect("/settings/security/")).toBe("/settings#security");
-    expect(getPageRedirect("/settings/members")).toBe("/settings/team#members");
+    expect(getPageRedirect("/settings/team")).toBe("/settings/estate");
+    expect(getPageRedirect("/settings/members")).toBe("/settings/estate#members");
   });
 
   it("sends the old admin panel to the team's settings, and its people to theirs", () => {
-    expect(getPageRedirect("/admin")).toBe("/settings/team");
-    expect(getPageRedirect("/admin/site-settings")).toBe("/settings/team");
-    expect(getPageRedirect("/admin/")).toBe("/settings/team");
-    expect(getPageRedirect("/admin/users/12")).toBe("/settings/team#members");
+    expect(getPageRedirect("/admin")).toBe("/settings/estate");
+    expect(getPageRedirect("/admin/site-settings")).toBe("/settings/estate");
+    expect(getPageRedirect("/admin/")).toBe("/settings/estate");
+    expect(getPageRedirect("/admin/users/12")).toBe("/settings/estate#members");
   });
 
   it("leaves pages that never moved alone", () => {
@@ -42,7 +43,7 @@ describe("getPageRedirect", () => {
     expect(getPageRedirect("/files")).toBeNull();
     expect(getPageRedirect("/files/file_1/edit")).toBeNull();
     expect(getPageRedirect("/settings")).toBeNull();
-    expect(getPageRedirect("/settings/team")).toBeNull();
+    expect(getPageRedirect("/settings/estate")).toBeNull();
     expect(getPageRedirect("/settings/security/passkeys")).toBeNull();
     expect(getPageRedirect("/esignature/envelope_1")).toBeNull();
   });

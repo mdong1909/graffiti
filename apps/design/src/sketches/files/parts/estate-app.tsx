@@ -1,7 +1,6 @@
 import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
 import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
 import { CornerNotice } from "@graffiti/ui/CornerNotice";
-import { CategoriesDialog } from "@graffiti/ui/files/CategoriesDialog";
 import type { CategoryDraft } from "@graffiti/ui/files/CategoryDialog";
 import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
 import { PageDropZone } from "@graffiti/ui/PageDropZone";
@@ -44,6 +43,9 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
 
   const [categories, setCategories] = useState(ESTATE_CATEGORIES);
 
+  const [pickedIds, setPickedIds] = useState<ReadonlyArray<string>>([]);
+  const picked = categories.filter(({ id }) => pickedIds.includes(id));
+
   const [openId, setOpenId] = useState<string | null>(startsAt ?? null);
   const [words, setWords] = useState("");
   /** The search whose results are shown, which is the address's `?q=` in the app. */
@@ -55,7 +57,8 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
   const find = (typed: string) =>
     files.filter((file) => matchesFile(file, pdfText.get(file.sample) ?? "", typed.trim()));
 
-  const shown = getShownFiles(searched === "" ? files : find(searched), place);
+  const found = searched === "" ? files : find(searched);
+  const shown = getShownFiles(found, place, picked);
   const openIndex = shown.findIndex(({ id }) => id === openId);
   // Not behind a dialog, where the arrow keys would change which file it is about.
   const canStep = dialog === null && openIndex !== -1;
@@ -75,21 +78,6 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
     );
   };
 
-  const updateCategory = async (id: string, draft: CategoryDraft) => {
-    const before = categories.find((category) => category.id === id)?.name;
-
-    setCategories((every) => every.map((each) => (each.id === id ? { id, ...draft } : each)));
-    setAll((every) =>
-      every.map((file) => ({
-        ...file,
-        categories: file.categories.map((name) => (name === before ? draft.name : name)),
-        unsureCategories: file.unsureCategories.map((name) =>
-          name === before ? draft.name : name,
-        ),
-      })),
-    );
-  };
-
   const uploads = useFileUploads({
     send: async (file, context) => {
       await sendNowhere(file, context);
@@ -100,15 +88,16 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
     },
   });
 
-  const onUpload = (picked: ReadonlyArray<File>) => {
+  const onUpload = (added: ReadonlyArray<File>) => {
     if (uploads.summary.stage === "sent") {
       uploads.clear();
     }
 
-    void uploads.add(picked);
+    void uploads.add(added);
   };
 
   const goTo = (next: Place) => {
+    setPickedIds([]);
     setPlace(next);
     setOpenId(null);
     setWords("");
@@ -116,6 +105,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
   };
 
   const onSearch = (typed: string) => {
+    setPickedIds([]);
     setPlace("files");
     setOpenId(null);
     setWords(typed);
@@ -209,15 +199,20 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
       <FilesView
         key={`${place} ${searched}`}
         place={place}
-        files={shown}
+        files={found}
+        categories={categories}
+        picked={picked}
+        onPickedChange={setPickedIds}
         searched={searched}
         hasTrash={trashed.length > 0}
         onOpen={setOpenId}
         onAction={onAction}
         onUpload={onUpload}
-        onOpenCategories={() => setDialog({ kind: "categories", ids: [] })}
         onOpenTrash={() => setDialog({ kind: "trash", ids: [] })}
-        onClearSearch={() => goTo("files")}
+        onClearSearch={() => {
+          setWords("");
+          setSearched("");
+        }}
       />
 
       {open && (
@@ -306,15 +301,6 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
         />
       )}
 
-      {dialog?.kind === "categories" && (
-        <CategoriesDialog
-          categories={categories}
-          onCreate={createCategory}
-          onUpdate={updateCategory}
-          onClose={onClose}
-        />
-      )}
-
       {dialog?.kind === "trash" && (
         <TrashDialog
           files={trashed}
@@ -329,7 +315,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
 const SAMPLES = FILED_CONTRACTS.map(({ id }) => ({ id, files: ["PDF"] }));
 
 type Dialog = {
-  kind: "end" | "cancel" | "delete" | "file-categories" | "categories" | "trash";
+  kind: "end" | "cancel" | "delete" | "file-categories" | "trash";
   /** The files it's about. */
   ids: ReadonlyArray<string>;
 };

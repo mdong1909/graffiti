@@ -1,4 +1,5 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import type { MemberAccess, Permission } from "@graffiti/shared/constants/permissions.ts";
 import { SettingsFrame } from "@graffiti/shell/layouts/SettingsFrame.tsx";
 import { SettingsSwitch } from "@graffiti/shell/layouts/SettingsSwitch.tsx";
 import { useShownUrl } from "@graffiti/shell/navigation.ts";
@@ -12,6 +13,7 @@ import {
   LockSimpleIcon,
   SealCheckIcon,
   SignInIcon,
+  TagIcon,
   UserIcon,
   UsersIcon,
 } from "@phosphor-icons/react";
@@ -19,7 +21,9 @@ import { useRouter } from "@void/react";
 import type { ReactNode } from "react";
 
 import { useSession } from "~/client/auth/session";
+import { useCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
+import { canOpenEstateSettings, ESTATE_SETTINGS_PATH } from "~/shared/estate-settings";
 
 type SettingsPageProps = {
   /** A page opened from the settings, whose list leads back to their sections. */
@@ -31,12 +35,12 @@ type SettingsPageProps = {
 export const YourSettingsPage = ({ isSubpage = false, children }: SettingsPageProps) => {
   const { team } = useSession();
 
-  const canManageTeam = team !== null && hasPermission(team.access, "estate.manage");
+  const canOpenEstate = team !== null && canOpenEstateSettings(team.access);
 
   return (
     <SettingsFrame title="Your settings">
       <SettingsLayout
-        top={canManageTeam && <SettingsPageSwitch />}
+        top={canOpenEstate && <SettingsPageSwitch />}
         sections={isSubpage ? LINKED_YOUR_SECTIONS : YOUR_SECTIONS}
         linkComponent={AppLink}
       >
@@ -46,24 +50,35 @@ export const YourSettingsPage = ({ isSubpage = false, children }: SettingsPagePr
   );
 };
 
-/** The team's settings, all on one page. Only admins get here. */
-export const TeamSettingsPage = ({ children }: Pick<SettingsPageProps, "children">) => (
-  <SettingsFrame title="Team settings">
-    <SettingsLayout top={<SettingsPageSwitch />} sections={TEAM_SECTIONS} linkComponent={AppLink}>
-      {children}
-    </SettingsLayout>
-  </SettingsFrame>
-);
+/** The estate's settings, all on one page. The list has only the sections the person may change. */
+export const EstateSettingsPage = ({ children }: Pick<SettingsPageProps, "children">) => {
+  const { access } = useCurrentTeam();
 
-const SettingsPageSwitch = () => {
+  const sections = ESTATE_SECTIONS.filter(({ permission }) => hasPermission(access, permission));
+
+  return (
+    <SettingsFrame title="Estate settings">
+      <SettingsLayout
+        top={<SettingsPageSwitch note={getEstateNote(access)} />}
+        sections={sections.map(({ permission: _, ...section }) => section)}
+        linkComponent={AppLink}
+      >
+        {children}
+      </SettingsLayout>
+    </SettingsFrame>
+  );
+};
+
+const SettingsPageSwitch = ({ note }: { note?: string }) => {
   const router = useRouter();
   const { pathname } = useShownUrl();
 
   return (
     <SettingsSwitch
-      value={pathname.startsWith(TEAM_SETTINGS_PATH) ? "team" : "you"}
+      note={note}
+      value={pathname.startsWith(ESTATE_SETTINGS_PATH) ? "team" : "you"}
       onChange={(scope) =>
-        void router.visit(toHref(scope === "team" ? TEAM_SETTINGS_PATH : YOUR_SETTINGS_PATH))
+        void router.visit(toHref(scope === "team" ? ESTATE_SETTINGS_PATH : YOUR_SETTINGS_PATH))
       }
     />
   );
@@ -71,7 +86,15 @@ const SettingsPageSwitch = () => {
 
 const YOUR_SETTINGS_PATH = "/settings";
 
-const TEAM_SETTINGS_PATH = "/settings/team";
+const getEstateNote = (access: MemberAccess) => {
+  if (!hasPermission(access, "files.manage")) {
+    return "Only admins can open these.";
+  }
+
+  return hasPermission(access, "estate.manage")
+    ? "Only admins can open these, apart from Categories."
+    : "Only admins can open the rest.";
+};
 
 const YOUR_SECTIONS: ReadonlyArray<SettingsNavItem> = [
   { id: "profile", label: "Profile", icon: UserIcon },
@@ -84,10 +107,11 @@ const LINKED_YOUR_SECTIONS = YOUR_SECTIONS.map((section) => ({
   href: `${YOUR_SETTINGS_PATH}#${section.id}`,
 }));
 
-const TEAM_SECTIONS: ReadonlyArray<SettingsNavItem> = [
-  { id: "general", label: "General", icon: IdentificationCardIcon },
-  { id: "documents", label: "Documents", icon: FileTextIcon },
-  { id: "email", label: "Email", icon: EnvelopeSimpleIcon },
-  { id: "certificates", label: "Certificates", icon: SealCheckIcon },
-  { id: "members", label: "Members", icon: UsersIcon },
+const ESTATE_SECTIONS: ReadonlyArray<SettingsNavItem & { permission: Permission }> = [
+  { id: "general", label: "General", icon: IdentificationCardIcon, permission: "estate.manage" },
+  { id: "documents", label: "Documents", icon: FileTextIcon, permission: "estate.manage" },
+  { id: "categories", label: "Categories", icon: TagIcon, permission: "files.manage" },
+  { id: "email", label: "Email", icon: EnvelopeSimpleIcon, permission: "estate.manage" },
+  { id: "certificates", label: "Certificates", icon: SealCheckIcon, permission: "estate.manage" },
+  { id: "members", label: "Members", icon: UsersIcon, permission: "estate.manage" },
 ];

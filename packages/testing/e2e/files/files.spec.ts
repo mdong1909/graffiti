@@ -3,10 +3,10 @@ import path from "node:path";
 
 import { db } from "@db/client";
 import { envelopeItems, files } from "@db/schema/index";
-import { seedDraftDocument, seedPendingDocument } from "@db/seed/documents";
+import { seedDraftDocument } from "@db/seed/documents";
 import { seedFile } from "@db/seed/files";
 import { seedTeamMember } from "@db/seed/teams";
-import { seedTestEmail, seedUser } from "@db/seed/users";
+import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
@@ -27,6 +27,15 @@ const openFiles = async (page: Page, email: string) => {
   await apiSignin({ page, email, redirectPath: "/files" });
   await waitForHydration(page, "main h1");
 };
+
+/** The page's own empty space, which closes the panel. */
+const clickBesideTiles = async (page: Page) =>
+  await page.getByRole("main").click({
+    position: {
+      x: 8,
+      y: 8,
+    },
+  });
 
 const tileOf = (page: Page, name: string) => page.getByRole("article", { name });
 
@@ -68,7 +77,7 @@ test("[FILES]: an agent marks a contract ended", async ({ page }) => {
   await expect(tileOf(page, "Lift contract")).toContainText("Ended");
 });
 
-test("[FILES]: an agent adds a category from a file, and a council member finds the file by it", async ({
+test("[FILES]: an agent adds a category from a file, and a council member filters by it", async ({
   page,
   browser,
 }) => {
@@ -77,6 +86,7 @@ test("[FILES]: an agent adds a category from a file, and a council member finds 
   const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
 
   await seedFile({ teamId: team.id, name: "Tender report" });
+  await seedFile({ teamId: team.id, name: "Lift contract" });
   await openFiles(page, agent.email);
   await tileOf(page, "Tender report").click();
 
@@ -103,22 +113,51 @@ test("[FILES]: an agent adds a category from a file, and a council member finds 
     "Repainting",
   );
 
+  await page.goto("/settings/estate");
+  await waitForHydration(page, "main h1");
+  await page.getByRole("button", { name: "Edit Repainting" }).click();
+
+  const renamer = page.getByRole("dialog", { name: "Edit category" });
+
+  await renamer.getByLabel("Name").fill("Repaint");
+  await renamer.getByRole("button", { name: "Save" }).click();
+  await expect(renamer).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Edit Repaint", exact: true })).toBeVisible();
+
+  await page.getByRole("link", { name: "Files" }).click();
+  await expect(tileOf(page, "Tender report")).toContainText("Finance, Repaint");
+
   const councilContext = await browser.newContext();
   const councilPage = await councilContext.newPage();
 
   await apiSignin({
     page: councilPage,
     email: council.email,
-    redirectPath: "/files?q=repainting",
+    redirectPath: "/files",
   });
   await waitForHydration(councilPage, "main h1");
-  await expect(councilPage.getByRole("button", { name: "Categories" })).toHaveCount(0);
+  await expect(tileOf(councilPage, "Tender report")).toContainText("Finance, Repaint");
+  await expect(tileOf(councilPage, "Lift contract")).toContainText("No category");
+
+  await councilPage.getByRole("button", { name: "Category" }).click();
+  // Straight after each other, so the second comes before the address has the first.
+  await councilPage.getByRole("menuitemcheckbox", { name: "Lifts" }).click();
+  await councilPage.getByRole("menuitemcheckbox", { name: "Repaint" }).click();
+  await expect(councilPage.getByText("Category: 2 picked")).toBeVisible();
+  await expect(tileOf(councilPage, "Lift contract")).toHaveCount(0);
+  await expect(councilPage).toHaveURL(/category=[^&]+(,|%2C)[^&]+/);
+
+  // The filter is in the address, so it's still on after the page loads again.
+  await councilPage.reload();
+  await expect(councilPage.getByRole("button", { name: "Category: 2 picked" })).toBeVisible();
+  await waitForHydration(councilPage, "main h1");
+  await expect(tileOf(councilPage, "Lift contract")).toHaveCount(0);
   await tileOf(councilPage, "Tender report").click();
 
   const councilPanel = councilPage.getByRole("dialog", { name: "Tender report" });
 
   await councilPanel.locator("label").filter({ hasText: "Details" }).click();
-  await expect(councilPanel.getByText("Repainting")).toBeVisible();
+  await expect(councilPanel.getByText("Repaint", { exact: true })).toBeVisible();
   await expect(councilPanel.getByRole("button", { name: "Edit categories" })).toHaveCount(0);
 
   await councilContext.close();
@@ -230,7 +269,7 @@ test("[FILES]: a deleted file goes to the trash, and comes back when it's restor
   const signed = page.getByRole("dialog", { name: "Lift contract" });
 
   await expect(signed).toBeVisible();
-  await page.getByRole("heading", { name: "Files" }).click();
+  await clickBesideTiles(page);
   await expect(signed).toHaveCount(0);
 
   await page.getByRole("button", { name: "More for Lift contract" }).click();
@@ -263,7 +302,7 @@ test("[FILES]: a deleted file goes to the trash, and comes back when it's restor
   await expect(tileOf(page, "Old minutes")).toBeVisible();
 });
 
-test("[FILES]: a pile lays its files out, and picked ones are deleted or cancelled together", async ({
+test("[FILES]: a pile lays its files out, and picked ones are deleted together", async ({
   page,
 }) => {
   const { user, team } = await seedUser();
@@ -272,23 +311,15 @@ test("[FILES]: a pile lays its files out, and picked ones are deleted or cancell
     await seedDraftDocument(user, team.id, [], { createDocumentOptions: { title } });
   }
 
-  await seedPendingDocument(user, team.id, [seedTestEmail()], {
-    createDocumentOptions: { title: "Roof repairs" },
-  });
   await openFiles(page, user.email);
+  await tileOf(page, "First draft").hover();
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
 
   const actions = page.getByRole("group", { name: "Actions for the picked files" });
   const pick = async (name: string) => {
     await tileOf(page, name).hover();
     await page.getByRole("checkbox", { name: `Pick ${name}` }).check();
   };
-
-  await pick("Roof repairs");
-  await expect(actions.getByRole("button", { name: "Delete" })).toBeDisabled();
-  await actions.getByRole("button", { name: "Cancel", exact: true }).click();
-  await page.getByRole("button", { name: "Cancel documents" }).click();
-  await expect(tileOf(page, "Roof repairs")).toContainText("Cancelled");
-  await expect(actions).toHaveCount(0);
 
   await page.goto("/");
   await waitForHydration(page, "main h1");

@@ -31,7 +31,7 @@ const openPeople = async () => {
 test("[PEOPLE]: an admin finds people by name and by role", async ({ page }) => {
   const { token, admin, agent } = await openPeople();
 
-  await apiSignin({ page, email: admin.email, redirectPath: "/settings/team" });
+  await apiSignin({ page, email: admin.email, redirectPath: "/settings/estate" });
 
   const members = await searchMembers(page, token);
 
@@ -50,7 +50,7 @@ test("[PEOPLE]: an admin renames someone, removes them and turns their account b
 }) => {
   const { token, admin, agent } = await openPeople();
 
-  await apiSignin({ page, email: admin.email, redirectPath: "/settings/team" });
+  await apiSignin({ page, email: admin.email, redirectPath: "/settings/estate" });
 
   const members = await searchMembers(page, token);
 

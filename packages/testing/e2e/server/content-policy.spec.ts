@@ -39,7 +39,7 @@ test("[CONTENT_POLICY]: the main screens, a dialog and a code field do nothing t
   await page.goto(await findFileEditPath(draft.id));
   await expect(page.locator("canvas").first()).toBeVisible();
 
-  await page.goto("/settings/team");
+  await page.goto("/settings/estate");
   await page
     .getByRole("button", { name: /invite/i })
     .first()

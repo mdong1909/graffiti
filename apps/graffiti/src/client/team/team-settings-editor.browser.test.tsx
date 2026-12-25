@@ -36,7 +36,7 @@ const drawTeamSettings = async () => {
 
   await renderPageInBrowser(
     <PageWithoutServer
-      address="/settings/team"
+      address="/settings/estate"
       fate={createAnsweredFate({
         adminUsers: () => ({
           ...PAGE,
@@ -62,7 +62,7 @@ const drawTeamSettings = async () => {
         initialSession={SESSION}
         loadSession={async () => SESSION}
         loadTeam={async () => TEAM}
-        pathname="/settings/team"
+        pathname="/settings/estate"
       >
         <TeamProvider team={TEAM}>
           <TeamSettingsEditor
@@ -70,6 +70,7 @@ const drawTeamSettings = async () => {
             members={[MEMBER]}
             refetchMembers={async () => {}}
             teamEmail={null}
+            categories={null}
           />
         </TeamProvider>
       </SessionProvider>

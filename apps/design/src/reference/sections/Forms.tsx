@@ -281,13 +281,14 @@ export function Forms() {
       <Entry
         name="SettingsSwitch"
         from="@graffiti/shell/layouts/SettingsSwitch.tsx"
-        purpose="Goes between a person’s own settings and their team’s, as the top of a SettingsLayout. On the team’s it says only admins can open them, so leave it out for everyone else."
+        purpose="Goes between a person’s own settings and the estate’s, as the top of a SettingsLayout. On the estate’s, note says who else can open them. Leave it out for someone who can’t open both."
         props={[
           ["value", "whose settings the page shows: you or team"],
           ["onChange", "opens the other page"],
+          ["note", "who else sees the estate’s, under the switch"],
         ]}
       >
-        <Variant label="On the team’s settings, for an admin">
+        <Variant label="On the estate’s settings, for an admin">
           <SettingsSwitchDemo />
         </Variant>
       </Entry>
@@ -654,7 +655,7 @@ function SavedSettingsRowDemo() {
 
 function SettingsSwitchDemo() {
   const [scope, setScope] = useState<SettingsScope>("team");
-  return <SettingsSwitch value={scope} onChange={setScope} />;
+  return <SettingsSwitch value={scope} onChange={setScope} note="Only admins can open these." />;
 }
 
 function SettingsLayoutDemo() {

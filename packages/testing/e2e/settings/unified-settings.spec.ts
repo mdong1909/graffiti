@@ -10,15 +10,15 @@ import { waitForHydration } from "../fixtures/hydration";
 import { expect, test } from "../fixtures/test";
 
 test.describe("Settings", () => {
-  test("an admin goes between their own settings and the team's", async ({ page }) => {
+  test("an admin goes between their own settings and the estate's", async ({ page }) => {
     const { owner } = await seedTeam();
 
     await apiSignin({ page, email: owner.email, redirectPath: "/settings" });
 
     const adminsOnly = page
-      .getByText("This section is only available for admins.")
+      .getByText("Only admins can open these, apart from Categories.")
       .filter({ visible: true });
-    const teamSwitch = page.getByRole("radio", { name: "Team", exact: true });
+    const teamSwitch = page.getByRole("radio", { name: "Estate", exact: true });
 
     await expect(teamSwitch).toBeEnabled();
     await expect(adminsOnly).toHaveCount(0);
@@ -27,9 +27,9 @@ test.describe("Settings", () => {
     await expect(async () => {
       await page
         .getByRole("radiogroup", { name: "Whose settings" })
-        .getByText("Team", { exact: true })
+        .getByText("Estate", { exact: true })
         .click({ timeout: 1000 });
-      await expect(page).toHaveURL("/settings/team", { timeout: 2000 });
+      await expect(page).toHaveURL("/settings/estate", { timeout: 2000 });
     }).toPass();
     await expect(page.getByLabel("Team name")).toBeVisible();
     await expect(teamSwitch).toBeChecked();
@@ -41,7 +41,7 @@ test.describe("Settings", () => {
 
     await page
       .getByRole("radiogroup", { name: "Whose settings" })
-      .getByText("Your", { exact: true })
+      .getByText("You", { exact: true })
       .click();
     await expect(page).toHaveURL("/settings");
     await expect(page.getByRole("region", { name: "Profile" })).toBeVisible();
@@ -53,13 +53,13 @@ test.describe("Settings", () => {
     // Short, so the page scrolls.
     await page.setViewportSize({ width: 1280, height: 720 });
 
-    await apiSignin({ page, email: owner.email, redirectPath: "/settings/team" });
+    await apiSignin({ page, email: owner.email, redirectPath: "/settings/estate" });
     await waitForHydration(page, '[data-testid="document-date-format-trigger"]');
 
     const link = page.locator('a[href="#email"]').first();
 
     await link.click();
-    await expect(page).toHaveURL("/settings/team#email");
+    await expect(page).toHaveURL("/settings/estate#email");
 
     const heading = page.getByRole("region", { name: "Email", exact: true });
 
@@ -184,7 +184,7 @@ test.describe("Settings", () => {
     await expect(page).toHaveURL("/settings");
   });
 
-  test("a member who can't manage the team has only their own settings", async ({ page }) => {
+  test("a council member who isn't an admin has only their own settings", async ({ page }) => {
     const { team } = await seedTeam();
 
     const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
@@ -192,9 +192,9 @@ test.describe("Settings", () => {
     await apiSignin({ page, email: member.email, redirectPath: "/settings" });
 
     await expect(page.getByRole("region", { name: "Profile" })).toBeVisible();
-    await expect(page.getByRole("radio", { name: "Team", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: "Estate", exact: true })).toHaveCount(0);
 
-    await page.goto("/settings/team");
+    await page.goto("/settings/estate");
     await expect(page).not.toHaveURL(/\/settings/);
   });
 
@@ -209,7 +209,7 @@ test.describe("Settings", () => {
     await page.goto("/settings");
 
     await expect(page.getByRole("region", { name: "Security" })).toBeVisible();
-    await expect(page.getByRole("radio", { name: "Team", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: "Estate", exact: true })).toHaveCount(0);
   });
 });
 

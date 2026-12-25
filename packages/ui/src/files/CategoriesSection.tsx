@@ -3,47 +3,47 @@ import { Button } from "@mantine/core";
 import { PlusIcon, TagIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
-import { Dialog } from "../Dialog.tsx";
 import { EmptyNote } from "../EmptyNote.tsx";
 import { ListRow } from "../ListRow.tsx";
 import { RowList } from "../RowList.tsx";
+import { Section } from "../Section.tsx";
 import { CategoryDialog } from "./CategoryDialog.tsx";
 import type { Category, CategoryDraft } from "./CategoryDialog.tsx";
 
-type CategoriesDialogProps = {
+type CategoriesSectionProps = {
   categories: ReadonlyArray<Category>;
   /** Each resolves to why it didn't work, or nothing when it did. */
   onCreate: (draft: CategoryDraft) => Promise<PendingActionOutcome>;
   onUpdate: (id: string, draft: CategoryDraft) => Promise<PendingActionOutcome>;
-  onClose: () => void;
 };
 
-/** Every category there is, to add to or change. */
-export const CategoriesDialog = ({
-  categories,
-  onCreate,
-  onUpdate,
-  onClose,
-}: CategoriesDialogProps) => {
+/** Every category there is, to add to or change, as a section of a settings page. Each saves on its own. */
+export const CategoriesSection = ({ categories, onCreate, onUpdate }: CategoriesSectionProps) => {
   const [editing, setEditing] = useState<Category | "new" | null>(null);
   const onCloseEditor = () => setEditing(null);
 
   return (
     <>
-      <Dialog
-        opened
-        onClose={onClose}
-        icon={TagIcon}
+      <Section
+        id="categories"
         title="Categories"
+        icon={TagIcon}
         description="What files can be about. A file can have several."
-        footer={
-          <Button leftSection={<PlusIcon size={16} />} onClick={() => setEditing("new")}>
+        action={
+          <Button
+            variant="default"
+            size="xs"
+            leftSection={<PlusIcon size={14} />}
+            onClick={() => setEditing("new")}
+          >
             New category
           </Button>
         }
       >
         {categories.length === 0 ? (
-          <EmptyNote icon={TagIcon}>No categories yet</EmptyNote>
+          <EmptyNote icon={TagIcon} bordered>
+            No categories yet
+          </EmptyNote>
         ) : (
           <RowList>
             {categories.map((category) => (
@@ -66,7 +66,7 @@ export const CategoriesDialog = ({
             ))}
           </RowList>
         )}
-      </Dialog>
+      </Section>
 
       {editing === "new" && <CategoryDialog onSave={onCreate} onClose={onCloseEditor} />}
       {editing !== null && editing !== "new" && (

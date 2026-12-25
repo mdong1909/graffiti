@@ -38,6 +38,7 @@ export const Home = ({ files, categories, onChanged, children }: HomeProps) => {
         files={files}
         categories={categories}
         shown={groups.flatMap((group) => group.files)}
+        canPick
         onChanged={onChanged}
       >
         {({ renderTile, openFile }) => (

@@ -21,6 +21,18 @@
   min-width: 0;
 }
 
+/* Nothing to go below, so they share the first row with the page's own buttons where both fit. */
+.root[data-dateless] {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+
+  & .filters {
+    flex-basis: auto;
+    order: 0;
+  }
+}
+
 @media (min-width: 48em) {
   .root {
     display: flex;

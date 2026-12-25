@@ -10,7 +10,7 @@ import type { ActiveTeam } from "./team/get-active-team";
 type SessionContext = Parameters<typeof requireSession>[0];
 
 /**
- * The signed-in person and their team, for the loader of a page that needs `permission`: a tool's pages and the estate's
+ * The signed-in person and their team, for the loader of a page that needs `permission`, or any one of several: a tool's pages and the estate's
  * settings. A signed-out visitor goes to `/signin`. Anyone without the permission, or without a
  * team, goes to `/`, which sends them to what they may open.
  *
@@ -19,13 +19,15 @@ type SessionContext = Parameters<typeof requireSession>[0];
  */
 export const requirePermission = async (
   c: SessionContext,
-  permission: Permission,
+  permission: Permission | ReadonlyArray<Permission>,
 ): Promise<SessionState & { team: ActiveTeam }> => {
   const state = requireSession(c);
 
   const team = await getActiveTeam(state.user.id);
 
-  if (!team || !hasPermission(team.access, permission)) {
+  const permissions = typeof permission === "string" ? [permission] : permission;
+
+  if (!team || !permissions.some((each) => hasPermission(team.access, each))) {
     throw new HTTPException(302, { res: c.redirect("/") });
   }
 

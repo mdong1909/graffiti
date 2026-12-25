@@ -15,7 +15,7 @@ test("[TEAMS]: send team email request", async ({ page }) => {
     page,
     email: user.email,
     password: "password",
-    redirectPath: "/settings/team",
+    redirectPath: "/settings/estate",
   });
 
   await page.getByRole("button", { name: "Add", exact: true }).click();

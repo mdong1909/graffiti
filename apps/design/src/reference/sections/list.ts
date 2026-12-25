@@ -503,7 +503,7 @@ export const SECTION_GROUPS = [
       {
         id: "files",
         label: "Files",
-        entries: ["FileTile", "FilePile", "FileCategoriesDialog"],
+        entries: ["FileTile", "FilePile", "FileCategoriesDialog", "CategoriesSection"],
       },
       {
         id: "signing",
