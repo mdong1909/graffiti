@@ -1,0 +1,5 @@
+@layer app {
+  .closeUp {
+    --loader-color: var(--mantine-primary-color-filled);
+  }
+}

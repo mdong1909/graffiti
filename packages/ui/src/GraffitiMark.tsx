@@ -81,6 +81,16 @@ export function GraffitiMarkArch() {
   return <path d="M8 59V28a24 24 0 0 1 48 0V59M22 59H42" {...LINE} />;
 }
 
+/** The outline of the tree's crown, filled with whatever color it's given. */
+export function GraffitiMarkCrown({ fill }: { fill?: string | undefined }) {
+  return (
+    <path
+      d="M23 41a8.5 8.5 0 0 1 -1.5 -16.5a10.5 10.5 0 0 1 21 0a8.5 8.5 0 0 1 -1.5 16.5Z"
+      fill={fill}
+    />
+  );
+}
+
 /** The mark's tree, for a drawing that moves it apart from the arch (`TreeLoader`). */
 export function GraffitiMarkTree() {
   const id = useId();
@@ -89,7 +99,7 @@ export function GraffitiMarkTree() {
     <>
       <defs>
         <clipPath id={`${id}-crown`}>
-          <path d="M23 41a8.5 8.5 0 0 1 -1.5 -16.5a10.5 10.5 0 0 1 21 0a8.5 8.5 0 0 1 -1.5 16.5Z" />
+          <GraffitiMarkCrown />
         </clipPath>
         <filter id={`${id}-blur`} x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="3" />
