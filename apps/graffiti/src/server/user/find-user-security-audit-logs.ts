@@ -39,7 +39,8 @@ export const findUserSecurityAuditLogs = async ({
       .select()
       .from(userSecurityAuditLogs)
       .where(whereClause)
-      .orderBy(orderByFn(userSecurityAuditLogs[orderByColumn]))
+      // Events of the same moment would otherwise come in any order, and could repeat or go missing between pages.
+      .orderBy(orderByFn(userSecurityAuditLogs[orderByColumn]), orderByFn(userSecurityAuditLogs.id))
       .limit(perPage)
       .offset(Math.max(page - 1, 0) * perPage),
     db

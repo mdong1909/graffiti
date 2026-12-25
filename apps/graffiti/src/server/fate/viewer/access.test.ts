@@ -50,6 +50,23 @@ describe("a viewer's own account", () => {
     });
   });
 
+  it("shows each event of the same moment once across pages, the last recorded first", async () => {
+    const { user } = await seedUser();
+    const createdAt = new Date("2026-12-24");
+
+    await db.insert(userSecurityAuditLogs).values([
+      { userId: user.id, type: "SIGN_IN", createdAt },
+      { userId: user.id, type: "PASSKEY_CREATED", createdAt },
+      { userId: user.id, type: "PASSWORD_UPDATE", createdAt },
+    ]);
+
+    for (const [index, type] of ["PASSWORD_UPDATE", "PASSKEY_CREATED", "SIGN_IN"].entries()) {
+      expect(await readActivity(user.id, { page: index + 1, perPage: 1 })).toMatchObject({
+        data: { logs: { items: [{ node: { type } }] } },
+      });
+    }
+  });
+
   it("can't be read or changed by someone signed out", async () => {
     const results = [
       await callFateAs(null, { kind: "query", name: "viewer", select: ["id"] }),
