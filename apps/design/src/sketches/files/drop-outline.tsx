@@ -8,7 +8,7 @@ import classes from "./drop-outline.module.css";
 export const sketch: SketchInfo = {
   title: "Drag and drop",
   summary:
-    "Closest to Google Drive: the page stays readable under a light tint and an outline, with the message in a pill at the bottom.",
+    "Closest to Google Drive: the page stays readable under a light tint and an outline, with the message in a pill at the bottom. A drop works on every page, and a notice in the corner says how far the files are.",
   tradeOff: "Calm and familiar, but the message is easier to miss on a big screen.",
   status: "mirror",
   order: 21,

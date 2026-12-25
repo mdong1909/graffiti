@@ -68,7 +68,7 @@ export const useEnvelopeCanvasMarquee = ({
       // container, so a drag which leaves the page would freeze the rectangle
       // and never finish. Like Konva's own transformer, the move and up events
       // are tracked on the window for the duration of a drag instead.
-      const onWindowPointerMove = (evt: MouseEvent | TouchEvent) => {
+      const onWindowPointerMove = (evt: MouseEvent) => {
         // The stage is rebuilt on zoom, which throws away this rectangle.
         if (!selectionRectangle.getStage()) {
           stopTrackingWindow();
@@ -126,18 +126,12 @@ export const useEnvelopeCanvasMarquee = ({
 
       const startTrackingWindow = () => {
         window.addEventListener("mousemove", onWindowPointerMove);
-        window.addEventListener("touchmove", onWindowPointerMove);
         window.addEventListener("mouseup", onWindowPointerUp);
-        window.addEventListener("touchend", onWindowPointerUp);
-        window.addEventListener("touchcancel", onWindowPointerUp);
       };
 
       const stopTrackingWindow = () => {
         window.removeEventListener("mousemove", onWindowPointerMove);
-        window.removeEventListener("touchmove", onWindowPointerMove);
         window.removeEventListener("mouseup", onWindowPointerUp);
-        window.removeEventListener("touchend", onWindowPointerUp);
-        window.removeEventListener("touchcancel", onWindowPointerUp);
       };
 
       // Releasing a resize handle without dragging it reaches the stage as a
@@ -149,6 +143,11 @@ export const useEnvelopeCanvasMarquee = ({
         isPressOnEmptyStage = e.target === stage;
 
         if (!isPressOnEmptyStage) {
+          return;
+        }
+
+        // A finger on the page scrolls it, and tapping it is still an empty click.
+        if (e.type === "touchstart") {
           return;
         }
 

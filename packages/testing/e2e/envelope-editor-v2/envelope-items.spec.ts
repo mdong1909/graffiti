@@ -7,13 +7,9 @@ import { nanoid } from "@graffiti/shared/id.ts";
 import { desc, eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
-import {
-  clickEnvelopeEditorStep,
-  getEnvelopeEditorSettingsTrigger,
-  getEnvelopeItemTitleInputs,
-} from "../fixtures/envelope-editor";
 import { findFileEditPath } from "../fixtures/file-paths";
 import { expectTextToBeVisible } from "../fixtures/generic";
+import { getKonvaElementCountForPage } from "../fixtures/konva";
 import { expect, test } from "../fixtures/test";
 import type { Page, Request } from "../fixtures/test";
 
@@ -24,9 +20,23 @@ test.use({
   },
 });
 
-const openSettingsDialog = async (root: Page) => {
-  await getEnvelopeEditorSettingsTrigger(root).click();
-  await expect(root.getByRole("heading", { name: "Document Settings" })).toBeVisible();
+/** The PDF's own name, which downloads and emails use, is changed in the "Edit PDF" dialog. */
+const openEditPdfDialog = async (page: Page) => {
+  await page.getByRole("button", { name: "Edit PDF" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "Edit PDF" });
+  await expect(dialog).toBeVisible();
+
+  return dialog;
+};
+
+const renameFile = async (page: Page, title: string) => {
+  const dialog = await openEditPdfDialog(page);
+
+  await dialog.getByLabel("File name").fill(title);
+  await dialog.getByRole("button", { name: "Update" }).click();
+
+  return dialog;
 };
 
 const openDraftDocumentEditor = async (page: Page) => {
@@ -40,7 +50,7 @@ const openDraftDocumentEditor = async (page: Page) => {
     redirectPath: await findFileEditPath(document.id),
   });
 
-  await expect(page.getByRole("heading", { name: "Document", exact: true })).toBeVisible();
+  await expect(page.getByTestId("envelope-title-input")).toBeEnabled();
 
   return document;
 };
@@ -55,6 +65,16 @@ const getEnvelopeWithItems = async (envelopeId: string) => {
     }),
     "envelope",
   );
+};
+
+const expectSavedTitles = async (envelopeId: string, title: string, fileName: string) => {
+  await expect
+    .poll(async () => {
+      const envelope = await getEnvelopeWithItems(envelopeId);
+
+      return [envelope.title, envelope.envelopeItems[0].title];
+    })
+    .toEqual([title, fileName]);
 };
 
 const isRenameRequest = (request: Request) =>
@@ -109,18 +129,9 @@ test.describe("renaming an envelope and its file", () => {
     await matchTitlePrompt.getByRole("button", { name: "Keep file name" }).click();
     await expect(matchTitlePrompt).toBeHidden();
 
-    // Edit the envelope item title.
-    const itemTitleInput = getEnvelopeItemTitleInputs(page).first();
-    await expect(itemTitleInput).toBeEnabled();
-    await itemTitleInput.fill("Updated Item Title");
+    await expect(await renameFile(page, "Updated Item Title")).toBeHidden();
+    await expectSavedTitles(document.id, "Updated Title", "Updated Item Title");
 
-    // Wait for debounced auto-save to persist by navigating away and back.
-    await clickEnvelopeEditorStep(page, "addFields");
-    await expect(page.getByText("Selected Recipient")).toBeVisible();
-    await clickEnvelopeEditorStep(page, "upload");
-    await expect(page.getByRole("heading", { name: "Document", exact: true })).toBeVisible();
-
-    // Verify the titles persisted in the database.
     const updatedEnvelope = assertFound(
       await db.query.envelopes.findFirst({
         where: eq(envelopes.id, document.id),
@@ -133,9 +144,6 @@ test.describe("renaming an envelope and its file", () => {
       }),
       "envelope",
     );
-
-    expect(updatedEnvelope.title).toBe("Updated Title");
-    expect(updatedEnvelope.envelopeItems[0].title).toBe("Updated Item Title");
 
     // Verify audit logs were created for both title changes.
     const titleAuditLog = updatedEnvelope.auditLogs.find(
@@ -162,23 +170,13 @@ test.describe("renaming an envelope and its file", () => {
     await expect(matchTitlePrompt.getByText("Matched Title.pdf")).toBeVisible();
 
     // The prompt stays open while working elsewhere in the editor.
-    const itemTitleInput = getEnvelopeItemTitleInputs(page).first();
-    await itemTitleInput.click();
+    await page.locator('button[title="Zoom in"]').click();
     await expect(matchTitlePrompt).toBeVisible();
 
     await matchTitlePrompt.getByRole("button", { name: "Rename file" }).click();
     await expect(matchTitlePrompt).toBeHidden();
 
-    await expect(itemTitleInput).toHaveValue("Matched Title");
-
-    // Wait for debounced auto-save to persist by navigating away.
-    await clickEnvelopeEditorStep(page, "addFields");
-    await expect(page.getByText("Selected Recipient")).toBeVisible();
-
-    const updatedEnvelope = await getEnvelopeWithItems(document.id);
-
-    expect(updatedEnvelope.title).toBe("Matched Title");
-    expect(updatedEnvelope.envelopeItems[0].title).toBe("Matched Title");
+    await expectSavedTitles(document.id, "Matched Title", "Matched Title");
   });
 
   test("rename the file without doubling its .pdf extension", async ({ page }) => {
@@ -193,16 +191,7 @@ test.describe("renaming an envelope and its file", () => {
     await matchTitlePrompt.getByRole("button", { name: "Rename file" }).click();
     await expect(matchTitlePrompt).toBeHidden();
 
-    await expect(getEnvelopeItemTitleInputs(page).first()).toHaveValue("Renamed Contract");
-
-    // Wait for debounced auto-save to persist by navigating away.
-    await clickEnvelopeEditorStep(page, "addFields");
-    await expect(page.getByText("Selected Recipient")).toBeVisible();
-
-    const updatedEnvelope = await getEnvelopeWithItems(document.id);
-
-    expect(updatedEnvelope.title).toBe("Renamed Contract.pdf");
-    expect(updatedEnvelope.envelopeItems[0].title).toBe("Renamed Contract");
+    await expectSavedTitles(document.id, "Renamed Contract.pdf", "Renamed Contract");
   });
 
   test("keep the envelope item name when declining the rename", async ({ page }) => {
@@ -217,19 +206,11 @@ test.describe("renaming an envelope and its file", () => {
     await matchTitlePrompt.getByRole("button", { name: "Keep file name" }).click();
     await expect(matchTitlePrompt).toBeHidden();
 
-    await expect(getEnvelopeItemTitleInputs(page).first()).toHaveValue(document.title);
-
     // Blurring again without another change must not prompt again.
     await envelopeTitleInput.focus();
     await envelopeTitleInput.blur();
-    await clickEnvelopeEditorStep(page, "addFields");
-    await expect(page.getByText("Selected Recipient")).toBeVisible();
+    await expectSavedTitles(document.id, "Declined Title", document.title);
     await expect(matchTitlePrompt).toBeHidden();
-
-    const updatedEnvelope = await getEnvelopeWithItems(document.id);
-
-    expect(updatedEnvelope.title).toBe("Declined Title");
-    expect(updatedEnvelope.envelopeItems[0].title).toBe(document.title);
   });
 
   test("show the rename prompt after a dialog opened by the click that ends the edit closes", async ({
@@ -237,85 +218,13 @@ test.describe("renaming an envelope and its file", () => {
   }) => {
     await openDraftDocumentEditor(page);
 
-    await page.locator('[data-testid="envelope-title-input"]').fill("Title Before Settings");
-    await openSettingsDialog(page);
+    await page.locator('[data-testid="envelope-title-input"]').fill("Title Before Dialog");
+    const dialog = await openEditPdfDialog(page);
 
     // Escape closes the dialog on top, and the prompt underneath stays open.
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("heading", { name: "Document Settings" })).toBeHidden();
+    await expect(dialog).toBeHidden();
     await expect(page.getByRole("dialog", { name: "Rename the file too?" })).toBeVisible();
-  });
-
-  test("keep focus on the field clicked to end the title edit", async ({ page }) => {
-    await openDraftDocumentEditor(page);
-
-    await page.locator('[data-testid="envelope-title-input"]').fill("Title Before Item Edit");
-
-    const itemTitleInput = getEnvelopeItemTitleInputs(page).first();
-    await itemTitleInput.click();
-
-    await expect(page.getByRole("dialog", { name: "Rename the file too?" })).toBeVisible();
-    await expect(itemTitleInput).toBeFocused();
-  });
-
-  test("the click that ends the envelope title edit still goes through", async ({ page }) => {
-    const document = await openDraftDocumentEditor(page);
-
-    await page.locator('[data-testid="envelope-title-input"]').fill("Title Before Step Change");
-
-    // The step click ends the title edit, and the step still changes with the prompt open.
-    await clickEnvelopeEditorStep(page, "addFields");
-    await expect(page.getByText("Selected Recipient")).toBeVisible();
-
-    const matchTitlePrompt = page.getByRole("dialog", { name: "Rename the file too?" });
-    await expect(matchTitlePrompt).toBeVisible();
-    await matchTitlePrompt.getByRole("button", { name: "Rename file" }).click();
-    await expect(matchTitlePrompt).toBeHidden();
-
-    await expect
-      .poll(async () => {
-        const updatedEnvelope = await getEnvelopeWithItems(document.id);
-
-        return [updatedEnvelope.title, updatedEnvelope.envelopeItems[0].title];
-      })
-      .toEqual(["Title Before Step Change", "Title Before Step Change"]);
-  });
-
-  test("a slow rename is saved before the upload step is shown again", async ({ page }) => {
-    const document = await openDraftDocumentEditor(page);
-
-    await clickEnvelopeEditorStep(page, "addFields");
-    await expect(page.getByText("Selected Recipient")).toBeVisible();
-
-    const releaseRename = await holdNextRenameRequest(page);
-
-    const envelopeTitleInput = page.locator('[data-testid="envelope-title-input"]');
-    await envelopeTitleInput.fill("Delayed Rename");
-    await envelopeTitleInput.press("Enter");
-
-    const matchTitlePrompt = page.getByRole("dialog", { name: "Rename the file too?" });
-    const renameRequest = page.waitForRequest(isRenameRequest);
-
-    await matchTitlePrompt.getByRole("button", { name: "Rename file" }).click();
-    await renameRequest;
-
-    // The step change waits for the held rename, so the upload step must not render yet.
-    await page.getByTestId("envelope-editor-step-upload").first().click();
-    await page.waitForTimeout(500);
-    expect(await page.getByRole("heading", { name: "Document", exact: true }).isVisible()).toBe(
-      false,
-    );
-
-    releaseRename();
-    await expect(page.getByRole("heading", { name: "Document", exact: true })).toBeVisible();
-
-    // Read the value without retrying: the list must already show the rename when the step renders.
-    expect(await getEnvelopeItemTitleInputs(page).first().inputValue()).toBe("Delayed Rename");
-    await expect(matchTitlePrompt).toBeHidden();
-
-    const updatedEnvelope = await getEnvelopeWithItems(document.id);
-
-    expect(updatedEnvelope.envelopeItems[0].title).toBe("Delayed Rename");
   });
 
   test("a file name typed during a slow header rename is kept", async ({ page }) => {
@@ -334,20 +243,11 @@ test.describe("renaming an envelope and its file", () => {
     await renameRequest;
 
     // Edit the file name while the header rename is still in flight.
-    const itemTitleInput = getEnvelopeItemTitleInputs(page).first();
-    await itemTitleInput.fill("Typed Later");
+    const dialog = await renameFile(page, "Typed Later");
 
     releaseRename();
-    await expect(matchTitlePrompt).toBeHidden();
-    await expect(itemTitleInput).toHaveValue("Typed Later");
-
-    // Wait for any queued save by navigating away.
-    await clickEnvelopeEditorStep(page, "addFields");
-    await expect(page.getByText("Selected Recipient")).toBeVisible();
-
-    const updatedEnvelope = await getEnvelopeWithItems(document.id);
-
-    expect(updatedEnvelope.envelopeItems[0].title).toBe("Typed Later");
+    await expect(dialog).toBeHidden();
+    await expectSavedTitles(document.id, "Header Rename", "Typed Later");
   });
 
   test("a failed rename is reported", async ({ page }) => {
@@ -362,7 +262,7 @@ test.describe("renaming an envelope and its file", () => {
     const matchTitlePrompt = page.getByRole("dialog", { name: "Rename the file too?" });
     await matchTitlePrompt.getByRole("button", { name: "Rename file" }).click();
 
-    await expectTextToBeVisible(page, "Sync failed, changes not saved");
+    await expectTextToBeVisible(page, "Changes not saved");
 
     const updatedEnvelope = await getEnvelopeWithItems(document.id);
 
@@ -370,7 +270,7 @@ test.describe("renaming an envelope and its file", () => {
   });
 });
 
-test("a sent document's editor only previews it, and says why", async ({ page }) => {
+test("a sent document's editor only shows it, and says why", async ({ page }) => {
   const { user, team } = await seedUser();
   const document = await seedPendingDocument(user, team.id, [
     `recipient-${nanoid()}@test.graffiti.test`,
@@ -379,11 +279,12 @@ test("a sent document's editor only previews it, and says why", async ({ page })
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `${await findFileEditPath(document.id)}?step=uploadAndRecipients`,
+    redirectPath: await findFileEditPath(document.id),
   });
 
   await expect(page.getByText("This document has been sent")).toBeVisible();
   await expect(page.getByTestId("envelope-title-input")).toBeDisabled();
-  await expect(page.getByTestId("envelope-editor-step-upload")).toHaveCount(0);
-  await expect(page.getByTestId("envelope-editor-step-addFields")).toHaveCount(0);
+  expect(await getKonvaElementCountForPage(page, 1, ".field-group")).toBeGreaterThan(0);
+  await expect(page.getByRole("complementary", { name: "Fields" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Edit PDF" })).toHaveCount(0);
 });

@@ -52,6 +52,7 @@ import { RequestsSection } from "./Requests.tsx";
 import { Rows } from "./Rows.tsx";
 import { SearchSection } from "./Search.tsx";
 import { Shape } from "./Shape.tsx";
+import { Signing } from "./Signing.tsx";
 import { SourcesSection } from "./Sources.tsx";
 import { StatisticsCharts } from "./StatisticsCharts.tsx";
 import { StatsAndProgress } from "./StatsAndProgress.tsx";
@@ -100,6 +101,7 @@ export const SECTION_COMPONENTS: Record<SectionId, ComponentType> = {
   keyboard: Keyboard,
   loading: Loading,
   uploads: Uploads,
+  signing: Signing,
   files: Files,
   forms: Forms,
   "form-fields": FormFields,

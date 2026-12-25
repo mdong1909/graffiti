@@ -28,8 +28,6 @@ export const VALID_DATE_FORMAT_VALUES = [
   "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
 ] as const;
 
-export type ValidDateFormat = (typeof VALID_DATE_FORMAT_VALUES)[number];
-
 export const DATE_FORMATS = [
   {
     key: "yyyy-MM-dd_HH:mm_12H",
@@ -161,10 +159,3 @@ export const DATE_FORMATS = [
   label: string;
   value: (typeof VALID_DATE_FORMAT_VALUES)[number];
 }>;
-
-export const toValidDateFormat = (dateFormat: string | null | undefined): ValidDateFormat =>
-  isValidDateFormat(dateFormat) ? dateFormat : DEFAULT_DOCUMENT_DATE_FORMAT;
-
-const isValidDateFormat = (dateFormat: unknown): dateFormat is ValidDateFormat => {
-  return VALID_DATE_FORMAT_VALUES.some((value) => value === dateFormat);
-};

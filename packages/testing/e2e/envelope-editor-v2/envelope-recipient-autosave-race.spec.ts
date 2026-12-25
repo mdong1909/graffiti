@@ -5,9 +5,10 @@ import { asc, eq } from "drizzle-orm";
 
 import {
   clickAddSignerButton,
-  clickEnvelopeEditorStep,
+  closeManageSigners,
   getRecipientEmailInputs,
   openDocumentEnvelopeEditor,
+  openManageSigners,
   setRecipientEmail,
   setRecipientName,
 } from "../fixtures/envelope-editor";
@@ -16,29 +17,9 @@ import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 
 /**
- * Reproduction for the recipient autosave race condition.
- *
- * Symptom (production only, where there is real network lag):
- *   1. The author adds a recipient and types its name/email.
- *   2. They navigate to the "Add Fields" step.
- *   3. The recipient selector shows the default "Recipient 1" placeholder
- *      instead of the recipient they just typed, and the typed name/email is
- *      silently lost.
- *
- * Theory (see packages/client/src/hooks/use-envelope-autosave.ts):
- *   When the author navigates, `flushAutosave()` is awaited before the Add
- *   Fields page renders. If an *earlier* (empty) recipient save is still
- *   in-flight at that moment, `flush()` awaits that in-flight save and returns
- *   WITHOUT committing the newer typed data sitting in `lastArgsRef` (whose
- *   debounce timer it just cleared). The typed data is dropped, the empty
- *   recipient persists, and the selector renders "Recipient 1".
- *
- * This only happens when a save is still in-flight at navigation time, which is
- * why it never reproduces locally (fast saves) but does on a laggy network.
- *
- * The test below simulates that lag by holding the first `envelope.setRecipients`
- * request open. It asserts the CORRECT behaviour (typed recipient survives), so
- * it is RED while the bug exists and GREEN once the autosave hook is fixed.
+ * Closing "Manage signers" while an earlier save is still in flight, as on a slow network, must still save
+ * what was typed since. `flushAutosave()` once waited for the save in flight and returned without sending
+ * the newer one, so the signers came back empty. The test holds the first save open to be in that spot.
  */
 
 const RECIPIENT_SET_MUTATION = "envelope.setRecipients";
@@ -67,7 +48,7 @@ type RecipientSetLagHandle = {
  * Installs a fake "production network lag" on the recipient autosave mutation.
  *
  * Only the FIRST setRecipients request is held open for `lagMs` (this is the save
- * that must still be in-flight at navigation time for the race to occur). It
+ * that must still be in-flight when the dialog closes for the race to occur). It
  * resolves `firstRecipientSetInFlight` the instant it is intercepted so the test
  * can keep typing while that save is pending. Subsequent setRecipients requests
  * (e.g. the follow-up save the fixed hook issues) are forwarded immediately so the
@@ -97,18 +78,12 @@ const installRecipientSetLag = async (
     recipientSetRequestBodies.push(request.postData() ?? "");
 
     if (callIndex === 1) {
-      console.log(
-        `[test] holding first ${RECIPIENT_SET_MUTATION} for ${lagMs}ms (simulated network lag)`,
-      );
-
       // The empty save is now in-flight from the client's perspective.
       markFirstInFlight();
 
       await new Promise((resolve) => {
         setTimeout(resolve, lagMs);
       });
-    } else {
-      console.log(`[test] forwarding ${RECIPIENT_SET_MUTATION} #${callIndex} (no lag)`);
     }
 
     await route.continue();
@@ -136,22 +111,15 @@ const assertEnvelopeRecipientsPersisted = async (surface: TEnvelopeEditorSurface
 
   const persistedEmails = envelope.recipients.map((recipient) => recipient.email).filter(Boolean);
 
-  console.log(
-    "[test] persisted recipients:",
-    JSON.stringify(
-      envelope.recipients.map((recipient) => ({ name: recipient.name, email: recipient.email })),
-      null,
-      2,
-    ),
-  );
-
   expect(persistedEmails).toContain(FIRST_RECIPIENT.email);
   expect(persistedEmails).toContain(SECOND_RECIPIENT.email);
 };
 
 test.describe("envelope editor recipient autosave race (network lag)", () => {
-  test("document editor: typed recipient survives navigation to Add Fields", async ({ page }) => {
+  test("document editor: typed recipients survive closing the dialog", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
+
+    await openManageSigners(surface.root);
 
     const { firstRecipientSetInFlight, recipientSetRequestBodies } = await installRecipientSetLag(
       page,
@@ -174,37 +142,20 @@ test.describe("envelope editor recipient autosave race (network lag)", () => {
     await setRecipientName(surface.root, 1, SECOND_RECIPIENT.name);
     await setRecipientEmail(surface.root, 1, SECOND_RECIPIENT.email);
 
-    // 4. Immediately navigate to Add Fields (before the typed data's debounce
-    //    fires). flushAutosave() awaits the in-flight EMPTY save; with the bug
-    //    present it returns without ever committing the typed data.
-    await clickEnvelopeEditorStep(surface.root, "addFields");
+    // 4. Close the dialog before the typed data's debounce fires.
+    await closeManageSigners(surface.root);
 
-    // 5. Wait for the Add Fields page to render (after the lagged flush resolves).
-    await expect(surface.root.getByText("Selected Recipient")).toBeVisible({
-      timeout: SIMULATED_NETWORK_LAG_MS + 15_000,
-    });
-
-    // Diagnostics - the request bodies show what actually reached the server.
-    // Buggy: only the first (empty) save is ever sent. Fixed: a follow-up save
-    // carrying the typed recipients is sent too.
-    console.log("\n===== AUTOSAVE RACE DIAGNOSTICS =====");
-    console.log(`setRecipients requests sent to server: ${recipientSetRequestBodies.length}`);
-    console.log(
-      `server ever received "${FIRST_RECIPIENT.email}": ${recipientSetRequestBodies.some((body) => body.includes(FIRST_RECIPIENT.email))}`,
-    );
-    console.log("=====================================\n");
-
-    // 6. THE USER-VISIBLE BUG: the selected recipient must be the one we typed
-    //    (Alice), not the default "Recipient 1" placeholder.
-    const selectedRecipientSection = surface.root
-      .locator("section")
-      .filter({ hasText: "Selected Recipient" });
-
-    await expect(selectedRecipientSection.getByRole("combobox")).toContainText(
-      FIRST_RECIPIENT.name,
+    // The lagged save must not have been the only one.
+    expect(recipientSetRequestBodies.some((body) => body.includes(FIRST_RECIPIENT.email))).toBe(
+      true,
     );
 
-    // 7. THE DATA LOSS: the typed recipients must actually be persisted.
+    // 5. The fields are for the signer who was typed, not a nameless one.
+    await expect(
+      surface.root.getByRole("button", { name: `Fields for ${FIRST_RECIPIENT.name}` }),
+    ).toBeVisible();
+
+    // 6. And both are saved.
     await assertEnvelopeRecipientsPersisted(surface);
   });
 });

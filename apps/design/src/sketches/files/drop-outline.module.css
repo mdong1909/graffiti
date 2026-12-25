@@ -19,11 +19,6 @@
     --tone: var(--mantine-color-red-8);
   }
 
-  .outline[data-state="sending"] {
-    border-color: transparent;
-    background: none;
-  }
-
   .pill {
     display: flex;
     align-items: center;

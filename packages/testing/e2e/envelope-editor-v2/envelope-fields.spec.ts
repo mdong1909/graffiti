@@ -5,16 +5,24 @@ import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { and, desc, eq } from "drizzle-orm";
 
 import {
+  addMyselfAsSigner,
+  chooseSigner,
   clickAddMyselfButton,
   clickAddSignerButton,
-  clickEnvelopeEditorStep,
+  closeManageSigners,
   getRecipientEmailInputs,
   getRecipientRemoveButtons,
   openDocumentEnvelopeEditor,
+  openManageSigners,
+  placeFieldOnCanvas,
+  reloadEditor,
   setRecipientEmail,
   setRecipientName,
 } from "../fixtures/envelope-editor";
-import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
+import type {
+  TEnvelopeEditorFieldButtonName,
+  TEnvelopeEditorSurface,
+} from "../fixtures/envelope-editor";
 import {
   getKonvaElementCountForPage,
   getKonvaTransformerNodeCountForPage,
@@ -24,33 +32,6 @@ import type { Page } from "../fixtures/test";
 
 type TFieldFlowResult = {
   recipientEmail: string;
-};
-
-const setupRecipientsForFieldPlacement = async (surface: TEnvelopeEditorSurface) => {
-  await expect(surface.root.getByRole("button", { name: "Add Myself" })).toBeVisible();
-  await clickAddMyselfButton(surface.root);
-  await expect(getRecipientEmailInputs(surface.root).first()).toHaveValue(surface.userEmail);
-
-  return surface.userEmail;
-};
-
-type FieldButtonName = "Signature" | "Email" | "Name" | "Initials" | "Date" | "Text" | "Checkbox";
-
-const placeFieldOnPdf = async (
-  root: Page,
-  fieldName: FieldButtonName,
-  position: { x: number; y: number },
-) => {
-  await root.getByRole("button", { name: fieldName, exact: true }).click();
-
-  const canvas = root.locator(".konva-container canvas").first();
-  await expect(canvas).toBeVisible();
-  await canvas.click({ position });
-};
-
-const selectRecipientInFieldsStep = async (root: Page, recipientIdentifier: string) => {
-  await root.locator('button[role="combobox"]').click();
-  await root.getByText(recipientIdentifier).click();
 };
 
 const selectFieldOnCanvas = async (root: Page, position: { x: number; y: number }) => {
@@ -75,31 +56,24 @@ const shiftClickFieldOnCanvas = async (root: Page, position: { x: number; y: num
 const runAddAndPersistSignatureTextFields = async (
   surface: TEnvelopeEditorSurface,
 ): Promise<TFieldFlowResult> => {
-  const recipientEmail = await setupRecipientsForFieldPlacement(surface);
+  await addMyselfAsSigner(surface.root);
 
-  await clickEnvelopeEditorStep(surface.root, "addFields");
-  await expect(surface.root.getByText("Selected Recipient")).toBeVisible();
   await expect(surface.root.locator(".konva-container canvas").first()).toBeVisible();
 
-  await placeFieldOnPdf(surface.root, "Signature", { x: 120, y: 140 });
+  await placeFieldOnCanvas(surface.root, "Signature", { x: 120, y: 140 });
   let fieldCount = await getKonvaElementCountForPage(surface.root, 1, ".field-group");
   expect(fieldCount).toBe(1);
 
-  await placeFieldOnPdf(surface.root, "Text", { x: 220, y: 240 });
+  await placeFieldOnCanvas(surface.root, "Text", { x: 220, y: 240 });
   fieldCount = await getKonvaElementCountForPage(surface.root, 1, ".field-group");
   expect(fieldCount).toBe(2);
 
-  await clickEnvelopeEditorStep(surface.root, "upload");
-  await expect(surface.root.getByRole("heading", { name: "Recipients" })).toBeVisible();
-
-  await clickEnvelopeEditorStep(surface.root, "addFields");
-  await surface.root.locator(".konva-container canvas").first().waitFor({ state: "visible" });
-  await expect(surface.root.getByText("Selected Recipient")).toBeVisible();
+  await reloadEditor(surface);
   fieldCount = await getKonvaElementCountForPage(surface.root, 1, ".field-group");
   expect(fieldCount).toBe(2);
 
   return {
-    recipientEmail,
+    recipientEmail: surface.userEmail,
   };
 };
 
@@ -178,6 +152,7 @@ const runMultiRecipientFieldFlow = async (
   const root = surface.root;
 
   // Add two recipients.
+  await openManageSigners(root);
   await clickAddMyselfButton(root);
   const firstRecipientEmail = surface.userEmail;
 
@@ -185,40 +160,37 @@ const runMultiRecipientFieldFlow = async (
   await setRecipientEmail(root, 1, MULTI_RECIPIENT_VALUES.secondSigner.email);
   await setRecipientName(root, 1, MULTI_RECIPIENT_VALUES.secondSigner.name);
 
-  // Navigate to fields step.
-  await clickEnvelopeEditorStep(root, "addFields");
-  await expect(root.getByText("Selected Recipient")).toBeVisible();
+  await closeManageSigners(root);
   await expect(root.locator(".konva-container canvas").first()).toBeVisible();
 
   let fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(0);
 
   // Place Signature for recipient #1 (auto-selected).
-  await placeFieldOnPdf(root, "Signature", { x: 120, y: 140 });
+  await placeFieldOnCanvas(root, "Signature", { x: 120, y: 140 });
   fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(1);
 
   // Switch recipient and place text field for recipient #2.
-  await selectRecipientInFieldsStep(root, MULTI_RECIPIENT_VALUES.secondSigner.email);
-  await placeFieldOnPdf(root, "Text", { x: 220, y: 240 });
+  await chooseSigner(root, MULTI_RECIPIENT_VALUES.secondSigner.name);
+  await placeFieldOnCanvas(root, "Text", { x: 220, y: 240 });
   fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(2);
 
-  // Navigate away and back to ensure fields are persisted in the UI.
-  await clickEnvelopeEditorStep(root, "upload");
-  await clickEnvelopeEditorStep(root, "addFields");
+  // Reload to ensure fields are persisted in the UI.
+  await reloadEditor(surface);
   fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(2);
 
   // Phase 2: cascade deletion — go back to recipients and remove the second one.
-  await clickEnvelopeEditorStep(root, "upload");
+  await openManageSigners(root);
   await expect(getRecipientEmailInputs(root)).toHaveCount(2);
 
   await getRecipientRemoveButtons(root).nth(1).click();
   await expect(getRecipientEmailInputs(root)).toHaveCount(1);
 
-  // Go back to fields and verify cascade removal.
-  await clickEnvelopeEditorStep(root, "addFields");
+  // Their fields go from the page with them.
+  await closeManageSigners(root);
   fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(1);
 
@@ -263,67 +235,23 @@ const assertMultiRecipientCascadePersistedInDatabase = async ({
 const runAllFieldTypesFlow = async (surface: TEnvelopeEditorSurface) => {
   const root = surface.root;
 
-  await setupRecipientsForFieldPlacement(surface);
+  await addMyselfAsSigner(root);
 
-  await clickEnvelopeEditorStep(root, "addFields");
   await expect(root.locator(".konva-container canvas").first()).toBeVisible();
 
-  // Place and configure each field type immediately after placement.
-  // After placeFieldOnPdf, the sidebar shows the field's config form (field is selected in React state).
-
-  // 1. Signature: place and set fontSize to 24.
-  await placeFieldOnPdf(root, "Signature", { x: 120, y: 50 });
-  await root.locator('[data-testid="field-form-fontSize"]').fill("24");
-
-  // 2. Email, name and date: place and set fontSize.
-  await placeFieldOnPdf(root, "Email", { x: 120, y: 100 });
-  await root.locator('[data-testid="field-form-fontSize"]').fill("10");
-  await placeFieldOnPdf(root, "Name", { x: 120, y: 150 });
-  await root.locator('[data-testid="field-form-fontSize"]').fill("11");
-  await placeFieldOnPdf(root, "Date", { x: 120, y: 250 });
-  await root.locator('[data-testid="field-form-fontSize"]').fill("13");
-
-  // 3. Initials: switch to handwriting, which bumps the default fontSize to 18, then set fontSize to 16.
-  await placeFieldOnPdf(root, "Initials", { x: 120, y: 200 });
-  await root.locator('[data-testid="field-form-fontFamily"]').click();
-  await root.getByRole("option", { name: "Handwriting" }).click();
-  await expect(root.locator('[data-testid="field-form-fontSize"]')).toHaveValue("18");
-  await root.locator('[data-testid="field-form-fontSize"]').fill("16");
-
-  // 4. Text: place and configure label, placeholder, required.
-  await placeFieldOnPdf(root, "Text", { x: 120, y: 300 });
-  await root.locator('[data-testid="field-form-label"]').fill("Test Label");
-  await root.locator('[data-testid="field-form-placeholder"]').fill("Enter text here");
-  await root.locator('[data-testid="field-form-required"]').click();
-
-  // 5. Checkbox: place, choose the X and the direction, and configure two options with a rule.
-  await placeFieldOnPdf(root, "Checkbox", { x: 120, y: 450 });
-  await expect(root.getByTestId("field-form-mark")).toHaveValue("Check mark");
-  await root.getByTestId("field-form-mark").click();
-  await root.getByRole("option", { name: "X", exact: true }).click();
-  await root.locator('[data-testid="field-form-direction"]').click();
-  await root.getByRole("option", { name: "Horizontal" }).click();
-  await root.locator('[data-testid="field-form-values-0-value"]').fill("Check A");
-  await root.locator('[data-testid="field-form-values-add"]').click();
-  await root.locator('[data-testid="field-form-values-1-value"]').fill("Check B");
-  await root.locator('[data-testid="field-form-validationRule"]').click();
-  await root.getByRole("option", { name: "Select at least" }).click();
-
-  await root.getByTestId("field-form-hideLabel").click();
-
-  // A rule for three options adds the third, and removing it lowers the rule to the two that are left.
-  await root.locator('[data-testid="field-form-validationLength"]').click();
-  await root.getByRole("option", { name: "3", exact: true }).click();
-  await expect(root.getByTestId("field-form-values-2-value")).toBeVisible();
-  await root.getByTestId("field-form-values-2-remove").click();
-  await expect(root.getByTestId("field-form-validationLength")).toHaveValue("2");
+  await placeFieldOnCanvas(root, "Signature", { x: 120, y: 50 });
+  await placeFieldOnCanvas(root, "Email", { x: 120, y: 120 });
+  await placeFieldOnCanvas(root, "Name", { x: 120, y: 190 });
+  await placeFieldOnCanvas(root, "Initials", { x: 120, y: 260 });
+  await placeFieldOnCanvas(root, "Date signed", { x: 120, y: 330 });
+  await placeFieldOnCanvas(root, "Text", { x: 120, y: 400 });
+  await placeFieldOnCanvas(root, "Checkbox", { x: 120, y: 470 });
 
   let fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(7);
 
-  // Navigate away and back to verify persistence.
-  await clickEnvelopeEditorStep(root, "upload");
-  await clickEnvelopeEditorStep(root, "addFields");
+  // Reload to verify persistence.
+  await reloadEditor(surface);
   fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(7);
 };
@@ -348,58 +276,19 @@ const assertAllFieldTypesPersistedInDatabase = async ({
 
   expect(envelope.fields).toHaveLength(7);
 
-  const fieldsByType = new Map(envelope.fields.map((f) => [f.type, f]));
+  const metaTypes = Object.fromEntries(
+    envelope.fields.map((field) => [field.type, getFieldMetaType(field.fieldMeta)]),
+  );
 
-  // Helper to safely access fieldMeta as a record.
-  const meta = (type: FieldType): Record<string, unknown> => {
-    const field = fieldsByType.get(type);
-    expect(field).toBeDefined();
-    const fieldMeta = field!.fieldMeta;
-    expect(typeof fieldMeta).toBe("object");
-    expect(fieldMeta).not.toBeNull();
-    return fieldMeta as Record<string, unknown>;
-  };
-
-  // SIGNATURE
-  expect(meta(FieldType.SIGNATURE).type).toBe("signature");
-  expect(meta(FieldType.SIGNATURE).fontSize).toBe(24);
-
-  // EMAIL
-  expect(meta(FieldType.EMAIL).type).toBe("email");
-  expect(meta(FieldType.EMAIL).fontSize).toBe(10);
-
-  // NAME
-  expect(meta(FieldType.NAME).type).toBe("name");
-  expect(meta(FieldType.NAME).fontSize).toBe(11);
-
-  // INITIALS
-  expect(meta(FieldType.INITIALS).type).toBe("initials");
-  expect(meta(FieldType.INITIALS).fontSize).toBe(16);
-  expect(meta(FieldType.INITIALS).fontFamily).toBe("handwriting");
-
-  // DATE
-  expect(meta(FieldType.DATE).type).toBe("date");
-  expect(meta(FieldType.DATE).fontSize).toBe(13);
-
-  // TEXT
-  expect(meta(FieldType.TEXT).type).toBe("text");
-  expect(meta(FieldType.TEXT).label).toBe("Test Label");
-  expect(meta(FieldType.TEXT).placeholder).toBe("Enter text here");
-  expect(meta(FieldType.TEXT).required).toBe(true);
-
-  // CHECKBOX
-  expect(meta(FieldType.CHECKBOX)).toMatchObject({
-    type: "checkbox",
-    mark: "x",
-    hideLabel: true,
-    direction: "horizontal",
-    validationRule: "Select at least",
-    validationLength: 2,
+  expect(metaTypes).toEqual({
+    [FieldType.SIGNATURE]: "signature",
+    [FieldType.EMAIL]: "email",
+    [FieldType.NAME]: "name",
+    [FieldType.INITIALS]: "initials",
+    [FieldType.DATE]: "date",
+    [FieldType.TEXT]: "text",
+    [FieldType.CHECKBOX]: "checkbox",
   });
-  expect(meta(FieldType.CHECKBOX).values).toEqual([
-    { id: 1, value: "Check A" },
-    { id: 2, value: "Check B" },
-  ]);
 };
 
 // --- Duplicate and delete fields flow ---
@@ -407,13 +296,12 @@ const assertAllFieldTypesPersistedInDatabase = async ({
 const runDuplicateDeleteFieldFlow = async (surface: TEnvelopeEditorSurface) => {
   const root = surface.root;
 
-  await setupRecipientsForFieldPlacement(surface);
+  await addMyselfAsSigner(root);
 
-  await clickEnvelopeEditorStep(root, "addFields");
   await expect(root.locator(".konva-container canvas").first()).toBeVisible();
 
   // Place a Signature field.
-  await placeFieldOnPdf(root, "Signature", { x: 150, y: 150 });
+  await placeFieldOnCanvas(root, "Signature", { x: 150, y: 150 });
   let fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(1);
 
@@ -426,9 +314,8 @@ const runDuplicateDeleteFieldFlow = async (surface: TEnvelopeEditorSurface) => {
   fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(2);
 
-  // Navigate away and back to persist changes.
-  await clickEnvelopeEditorStep(root, "upload");
-  await clickEnvelopeEditorStep(root, "addFields");
+  // Reload to persist changes.
+  await reloadEditor(surface);
   fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(2);
 
@@ -439,9 +326,8 @@ const runDuplicateDeleteFieldFlow = async (surface: TEnvelopeEditorSurface) => {
   fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(1);
 
-  // Navigate away and back to verify persistence.
-  await clickEnvelopeEditorStep(root, "upload");
-  await clickEnvelopeEditorStep(root, "addFields");
+  // Reload to verify persistence.
+  await reloadEditor(surface);
   fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(1);
 };
@@ -474,11 +360,14 @@ const assertDuplicateDeleteFieldPersistedInDatabase = async ({
 const FIELD_A_POSITION = { x: 150, y: 150 };
 const FIELD_B_POSITION = { x: 150, y: 250 };
 
-const changeFieldTypeViaToolbar = async (root: Page, newTypeLabel: FieldButtonName) => {
+const changeFieldTypeViaToolbar = async (
+  root: Page,
+  newTypeLabel: TEnvelopeEditorFieldButtonName,
+) => {
   await expect(root.locator('button[title="Change Field Type"]')).toBeVisible();
   await root.locator('button[title="Change Field Type"]').click();
 
-  // The field type dialog lists its types as options; sidebar palette buttons use role="button".
+  // The field type dialog lists its types as options; the panel's use role="button".
   const option = root.getByRole("option", { name: newTypeLabel, exact: true });
   await expect(option).toBeVisible();
   await option.click();
@@ -520,14 +409,13 @@ const marqueeSelectFieldsOnCanvas = async (
 const runChangeFieldTypeFlow = async (surface: TEnvelopeEditorSurface) => {
   const root = surface.root;
 
-  await setupRecipientsForFieldPlacement(surface);
+  await addMyselfAsSigner(root);
 
-  await clickEnvelopeEditorStep(root, "addFields");
   await expect(root.locator(".konva-container canvas").first()).toBeVisible();
 
   // Place two fields of different types: Signature (A) and Name (B).
-  await placeFieldOnPdf(root, "Signature", FIELD_A_POSITION);
-  await placeFieldOnPdf(root, "Name", FIELD_B_POSITION);
+  await placeFieldOnCanvas(root, "Signature", FIELD_A_POSITION);
+  await placeFieldOnCanvas(root, "Name", FIELD_B_POSITION);
   let fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(2);
 
@@ -540,9 +428,8 @@ const runChangeFieldTypeFlow = async (surface: TEnvelopeEditorSurface) => {
   fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(2);
 
-  // Navigate away and back to verify the change is persisted in local state.
-  await clickEnvelopeEditorStep(root, "upload");
-  await clickEnvelopeEditorStep(root, "addFields");
+  // Reload to verify the change is persisted in local state.
+  await reloadEditor(surface);
   fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(2);
 
@@ -553,14 +440,13 @@ const runChangeFieldTypeFlow = async (surface: TEnvelopeEditorSurface) => {
   await marqueeSelectFieldsOnCanvas(root, { x: 50, y: 100 }, { x: 260, y: 290 });
 
   // With mixed-type selection (Text + Name), change both to Date.
-  await changeFieldTypeViaToolbar(root, "Date");
+  await changeFieldTypeViaToolbar(root, "Date signed");
 
   fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(2);
 
-  // Navigate away and back to verify persistence.
-  await clickEnvelopeEditorStep(root, "upload");
-  await clickEnvelopeEditorStep(root, "addFields");
+  // Reload to verify persistence.
+  await reloadEditor(surface);
   fieldCount = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCount).toBe(2);
 };
@@ -609,16 +495,15 @@ const SHIFT_CLICK_FIELD_POSITIONS = {
 const runShiftClickMultiSelectFlow = async (surface: TEnvelopeEditorSurface) => {
   const root = surface.root;
 
-  await setupRecipientsForFieldPlacement(surface);
+  await addMyselfAsSigner(root);
 
-  await clickEnvelopeEditorStep(root, "addFields");
   await expect(root.locator(".konva-container canvas").first()).toBeVisible();
 
   // Place three fields, spaced far enough apart that their action toolbars don't
   // overlap a neighbouring field's click target.
-  await placeFieldOnPdf(root, "Signature", SHIFT_CLICK_FIELD_POSITIONS.signature);
-  await placeFieldOnPdf(root, "Text", SHIFT_CLICK_FIELD_POSITIONS.text);
-  await placeFieldOnPdf(root, "Name", SHIFT_CLICK_FIELD_POSITIONS.name);
+  await placeFieldOnCanvas(root, "Signature", SHIFT_CLICK_FIELD_POSITIONS.signature);
+  await placeFieldOnCanvas(root, "Text", SHIFT_CLICK_FIELD_POSITIONS.text);
+  await placeFieldOnCanvas(root, "Name", SHIFT_CLICK_FIELD_POSITIONS.name);
   expect(await getKonvaElementCountForPage(root, 1, ".field-group")).toBe(3);
 
   // A plain click selects exactly one field.
@@ -644,9 +529,8 @@ const runShiftClickMultiSelectFlow = async (surface: TEnvelopeEditorSurface) => 
   await root.locator('button[title="Remove"]').click();
   expect(await getKonvaElementCountForPage(root, 1, ".field-group")).toBe(1);
 
-  // Navigate away and back to verify persistence.
-  await clickEnvelopeEditorStep(root, "upload");
-  await clickEnvelopeEditorStep(root, "addFields");
+  // Reload to verify persistence.
+  await reloadEditor(surface);
   expect(await getKonvaElementCountForPage(root, 1, ".field-group")).toBe(1);
 };
 
@@ -714,7 +598,7 @@ test.describe("document editor", () => {
     });
   });
 
-  test("place and configure all 10 field types", async ({ page }) => {
+  test("place every type of field", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     await runAllFieldTypesFlow(surface);
 

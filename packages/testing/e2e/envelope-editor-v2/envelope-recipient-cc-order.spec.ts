@@ -13,6 +13,7 @@ import {
   getRecipientRows,
   getRecipientStepCards,
   openDocumentEnvelopeEditor,
+  openManageSigners,
   setRecipientEmail,
   setRecipientName,
   setRecipientRole,
@@ -55,6 +56,7 @@ test.describe("document editor", () => {
     const surface = await openDocumentEnvelopeEditor(page);
     const { root } = surface;
 
+    await openManageSigners(root);
     await toggleSigningOrder(root, true);
 
     // Add signer A into the initial empty row.
@@ -62,7 +64,7 @@ test.describe("document editor", () => {
     await setRecipientName(root, 0, SIGNER_A.name);
 
     // Add the CC recipient second.
-    await root.getByRole("button", { name: "Add Signer" }).click();
+    await root.getByRole("button", { name: "Add signer" }).click();
     await setRecipientEmail(root, 1, CC_RECIPIENT.email);
     await setRecipientName(root, 1, CC_RECIPIENT.name);
     await setRecipientRole(root, 1, "Receives copy");
@@ -72,7 +74,7 @@ test.describe("document editor", () => {
 
     // Add signer B third. The new row is inserted before the CC recipient,
     // which is kept last by the client-side sorting.
-    await root.getByRole("button", { name: "Add Signer" }).click();
+    await root.getByRole("button", { name: "Add signer" }).click();
     await expect(getRecipientEmailInputs(root).nth(2)).toHaveValue(CC_RECIPIENT.email);
 
     await setRecipientEmail(root, 1, SIGNER_B.email);
@@ -97,7 +99,7 @@ test.describe("document editor", () => {
 
     // Reload the editor and assert the CC recipient is still displayed last.
     await root.reload();
-    await expect(root.getByRole("heading", { name: "Recipients" })).toBeVisible();
+    await openManageSigners(root);
 
     await assertCcDisplayedLastWithNoOrderInput(root);
   });
@@ -144,10 +146,10 @@ test.describe("document editor", () => {
     await apiSignin({
       page,
       email: user.email,
-      redirectPath: `${await findFileEditPath(document.id)}?step=uploadAndRecipients`,
+      redirectPath: await findFileEditPath(document.id),
     });
 
-    await expect(page.getByRole("heading", { name: "Recipients" })).toBeVisible();
+    await openManageSigners(page);
 
     await assertCcDisplayedLastWithNoOrderInput(page);
   });

@@ -7,12 +7,7 @@ import { assertFound } from "@db/seed/utils";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { and, desc, eq } from "drizzle-orm";
 
-import {
-  clickAddMyselfButton,
-  clickEnvelopeEditorStep,
-  getEnvelopeItemReplaceButton,
-  openDocumentEnvelopeEditor,
-} from "../fixtures/envelope-editor";
+import { addMyselfAsSigner, openDocumentEnvelopeEditor } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 import { getKonvaElementCountForPage } from "../fixtures/konva";
 import { expect, test } from "../fixtures/test";
@@ -48,24 +43,14 @@ const createPdfPayload = (name: string, buffer: Buffer = examplePdfBuffer): Test
 // --- Shared helpers ---
 
 const replaceEnvelopeItemPdf = async (root: Page, file: TestFilePayload) => {
-  const replaceButton = getEnvelopeItemReplaceButton(root);
-  await expect(replaceButton).toBeVisible();
+  await root.getByRole("button", { name: "Edit PDF" }).click();
 
-  // Listen for the file chooser event before clicking so the native dialog
-  // is intercepted and never actually shown to the user.
-  const [fileChooser] = await Promise.all([
-    root.waitForEvent("filechooser"),
-    replaceButton.click(),
-  ]);
+  const dialog = root.getByRole("dialog", { name: "Edit PDF" });
 
-  await fileChooser.setFiles(file);
-
-  // The button stays in the DOM but becomes disabled while the replace
-  // mutation is in flight, then re-enables once the mutation completes.
-  // Wait for both transitions to guarantee the replace has fully finished.
-  await expect(replaceButton).toBeDisabled({ timeout: 15_000 });
-
-  await expect(replaceButton).toBeEnabled({ timeout: 15_000 });
+  await dialog.locator('input[type="file"]').setInputFiles(file);
+  await expect(dialog.getByTestId("envelope-item-edit-selected-file")).toBeVisible();
+  await dialog.getByRole("button", { name: "Update" }).click();
+  await expect(dialog).toBeHidden({ timeout: 15_000 });
 };
 
 const assertPdfPageCount = async (root: Page, expectedCount: number) => {
@@ -165,26 +150,14 @@ const runBasicReplaceFlow = async (
 
   const originalDocumentDataId = envelope.envelopeItems[0].documentDataId;
 
-  // Navigate to addFields step to verify initial page count.
-  await clickEnvelopeEditorStep(root, "addFields");
   await root.locator("[data-pdf-content]").first().waitFor({ state: "visible", timeout: 15_000 });
   await assertPdfPageCount(root, 1);
-
-  // Navigate back to upload step.
-  await clickEnvelopeEditorStep(root, "upload");
-  await expect(root.getByRole("heading", { name: "Document", exact: true })).toBeVisible();
 
   // Replace the PDF.
   await replaceEnvelopeItemPdf(root, createPdfPayload("replace-test-new.pdf"));
 
-  // Navigate to addFields step to verify the PDF loaded correctly.
-  await clickEnvelopeEditorStep(root, "addFields");
   await root.locator("[data-pdf-content]").first().waitFor({ state: "visible", timeout: 15_000 });
   await assertPdfPageCount(root, 1);
-
-  // Navigate back to upload step.
-  await clickEnvelopeEditorStep(root, "upload");
-  await expect(root.getByRole("heading", { name: "Document", exact: true })).toBeVisible();
 
   return { originalDocumentDataId };
 };
@@ -232,7 +205,7 @@ type FieldCleanupFlowResult = {
 };
 
 const setupRecipient = async (surface: TEnvelopeEditorSurface): Promise<string> => {
-  await clickAddMyselfButton(surface.root);
+  await addMyselfAsSigner(surface.root);
   return surface.userEmail;
 };
 
@@ -247,8 +220,7 @@ const runFieldCleanupReplaceFlow = async (
   // Step 2: Add a recipient.
   const recipientEmail = await setupRecipient(surface);
 
-  // Step 3: Navigate to addFields step and verify 3-page PDF is loaded.
-  await clickEnvelopeEditorStep(root, "addFields");
+  // Step 3: Verify the 3-page PDF is loaded.
   await root.locator("[data-pdf-content]").first().waitFor({ state: "visible", timeout: 15_000 });
   await assertPdfPageCount(root, 3);
 
@@ -262,18 +234,9 @@ const runFieldCleanupReplaceFlow = async (
   const fieldCountPage2 = await getKonvaElementCountForPage(root, 2, ".field-group");
   expect(fieldCountPage2).toBe(1);
 
-  // Verify the bar over the PDF shows "2 Fields".
-  await expect(root.getByText("2 Fields")).toBeVisible();
-
-  // Step 6: Navigate back to upload step.
-  await clickEnvelopeEditorStep(root, "upload");
-  await expect(root.getByRole("heading", { name: "Document", exact: true })).toBeVisible();
-
-  // Step 7: Replace with 1-page PDF.
+  // Step 6: Replace with 1-page PDF.
   await replaceEnvelopeItemPdf(root, createPdfPayload("single-page.pdf"));
 
-  // Step 8: Navigate to addFields step to verify.
-  await clickEnvelopeEditorStep(root, "addFields");
   await root.locator("[data-pdf-content]").first().waitFor({ state: "visible", timeout: 15_000 });
 
   // PDF should now be 1 page.
@@ -282,9 +245,6 @@ const runFieldCleanupReplaceFlow = async (
   // Page 1 field should survive.
   fieldCountPage1 = await getKonvaElementCountForPage(root, 1, ".field-group");
   expect(fieldCountPage1).toBe(1);
-
-  // The bar over the PDF should show "1 Field".
-  await expect(root.getByText("1 Field")).toBeVisible();
 
   return { recipientEmail };
 };

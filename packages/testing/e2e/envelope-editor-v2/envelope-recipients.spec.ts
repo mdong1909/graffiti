@@ -8,13 +8,14 @@ import {
   assertRecipientRole,
   clickAddMyselfButton,
   clickAddSignerButton,
-  clickEnvelopeEditorStep,
+  closeManageSigners,
   dragRecipientRowToGap,
   getRecipientEmailInputs,
   getRecipientNameInputs,
   getRecipientRemoveButtons,
   getRecipientStepCards,
   openDocumentEnvelopeEditor,
+  openManageSigners,
   setRecipientEmail,
   setRecipientName,
   setRecipientRole,
@@ -23,7 +24,6 @@ import {
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 import { waitForEditorAutosave } from "../fixtures/page-canvas";
 import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 type RecipientFlowResult = {
   expectedRecipientsBySigningOrder: Array<{
@@ -46,16 +46,8 @@ const TEST_RECIPIENT_VALUES = {
   },
 };
 
-const navigateToAddFieldsAndBack = async (root: Page) => {
-  await clickEnvelopeEditorStep(root, "addFields");
-  await expect(root.getByText("Selected Recipient")).toBeVisible();
-
-  await clickEnvelopeEditorStep(root, "upload");
-  await expect(root.getByRole("heading", { name: "Recipients" })).toBeVisible();
-};
-
 const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<RecipientFlowResult> => {
-  await expect(surface.root.getByRole("button", { name: "Add Myself" })).toBeVisible();
+  await openManageSigners(surface.root);
   await clickAddMyselfButton(surface.root);
 
   const primaryRecipient = {
@@ -96,7 +88,9 @@ const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<Recipi
   // swapping the two.
   await dragRecipientRowToGap(surface.root, 0, 2);
 
-  await navigateToAddFieldsAndBack(surface.root);
+  await closeManageSigners(surface.root);
+  await surface.root.reload();
+  await openManageSigners(surface.root);
 
   const [firstRecipient, secondRecipient] = [
     TEST_RECIPIENT_VALUES.secondRecipient,

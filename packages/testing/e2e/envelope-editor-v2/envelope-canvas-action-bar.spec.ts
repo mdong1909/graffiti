@@ -1,8 +1,4 @@
-import {
-  clickAddMyselfButton,
-  clickEnvelopeEditorStep,
-  openDocumentEnvelopeEditor,
-} from "../fixtures/envelope-editor";
+import { addMyselfAsSigner, openDocumentEnvelopeEditor } from "../fixtures/envelope-editor";
 import { getKonvaTransformerNodeCountForPage } from "../fixtures/konva";
 import {
   expectActionBarBelowSelection,
@@ -49,8 +45,7 @@ const expectActionBarFollowsSelection = async (page: Page) => {
 
 test("the action bar follows a resized and moved field", async ({ page }) => {
   await openDocumentEnvelopeEditor(page);
-  await clickAddMyselfButton(page);
-  await clickEnvelopeEditorStep(page, "addFields");
+  await addMyselfAsSigner(page);
   await expect(getPageCanvas(page)).toBeVisible();
 
   await page.getByRole("button", { name: "Signature", exact: true }).click();
@@ -61,8 +56,7 @@ test("the action bar follows a resized and moved field", async ({ page }) => {
 
 test("a field resized past the page edge stops at the edge", async ({ page }) => {
   await openDocumentEnvelopeEditor(page);
-  await clickAddMyselfButton(page);
-  await clickEnvelopeEditorStep(page, "addFields");
+  await addMyselfAsSigner(page);
   await expect(getPageCanvas(page)).toBeVisible();
 
   await page.getByRole("button", { name: "Signature", exact: true }).click();

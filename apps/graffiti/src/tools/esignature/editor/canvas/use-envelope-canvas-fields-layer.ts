@@ -221,11 +221,11 @@ export const useEnvelopeCanvasFieldsLayer = ({
       return;
     }
 
-    fieldGroup.off("click");
+    fieldGroup.off("click tap");
     fieldGroup.off("transformend");
     fieldGroup.off("dragend");
 
-    fieldGroup.on("click", (event) => {
+    fieldGroup.on("click tap", (event: Konva.KonvaEventObject<MouseEvent | TouchEvent>) => {
       pending.clearPending();
 
       if (event.evt.shiftKey) {

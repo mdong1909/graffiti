@@ -10,6 +10,7 @@ import {
   getRecipientStepCards,
   moveGroupCardUp,
   openDocumentEnvelopeEditor,
+  openManageSigners,
   setRecipientEmail,
   setRecipientName,
   toggleSigningOrder,
@@ -46,6 +47,7 @@ const expectRecipientOrders = async (
 const runGroupingFlow = async (surface: TEnvelopeEditorSurface) => {
   const { root } = surface;
 
+  await openManageSigners(root);
   await setRecipientEmail(root, 0, "alice@example.com");
   await setRecipientName(root, 0, "Alice");
 
@@ -76,6 +78,7 @@ const runGroupingFlow = async (surface: TEnvelopeEditorSurface) => {
 
   // Groups survive a reload (grouped normalization on load).
   await root.reload();
+  await openManageSigners(root);
   await expect(root.getByText("2 recipients · any order")).toBeVisible();
 
   // Ungroup dissolves back into sequential groups.
@@ -111,6 +114,7 @@ test.describe("document editor", () => {
     const surface = await openDocumentEnvelopeEditor(page);
     const { root } = surface;
 
+    await openManageSigners(root);
     await setRecipientEmail(root, 0, "alice@example.com");
     await clickAddSignerButton(root);
     await setRecipientEmail(root, 1, "bob@example.com");

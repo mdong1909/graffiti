@@ -7,6 +7,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import {
   clickAddSignerButton,
   openDocumentEnvelopeEditor,
+  openManageSigners,
   setRecipientEmail,
   setRecipientName,
 } from "../fixtures/envelope-editor";
@@ -16,7 +17,7 @@ import { expect, test } from "../fixtures/test";
 /**
  * A newly added recipient is created by the first autosave, and the editor
  * must adopt the server-assigned id for subsequent saves. Historically the id
- * was never synced back into the form while staying on the recipients step,
+ * was never synced back into the form while the dialog stayed open,
  * so every following autosave resent the signer id-less — the server deleted
  * the previously created row and recreated it with a fresh id and signing
  * token, polluting the audit log with removed/added pairs on every edit.
@@ -74,12 +75,13 @@ test.describe("document editor", () => {
     const surface = await openDocumentEnvelopeEditor(page);
     const { root, envelopeId } = surface;
 
+    await openManageSigners(root);
     await setRecipientEmail(root, 0, "alice@example.com");
     await setRecipientName(root, 0, "Alice");
 
     const aliceInitial = await getRecipientByEmail(surface, "alice@example.com");
 
-    // Edit while staying on the recipients step: the same row must be
+    // Edit while the dialog stayed open: the same row must be
     // updated, not deleted and recreated.
     await setRecipientName(root, 0, "Alice Two");
     await waitForRecipientName(surface, "alice@example.com", "Alice Two");

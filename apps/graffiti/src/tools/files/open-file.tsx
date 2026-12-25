@@ -11,8 +11,6 @@ import {
 } from "../esignature/documents/file-signing";
 import { FileSigningPdf } from "../esignature/documents/file-signing-pdf";
 import { RequestSignaturesButton } from "../esignature/documents/request-signatures-button";
-import { DeleteFilesDialog } from "./delete-files-dialog";
-import { EditFileDialog } from "./edit-file-dialog";
 import { EndContractDialog } from "./end-contract-dialog";
 import { FilePanel } from "./file-panel";
 import { canRequestSignatures, isBeingSigned } from "./file-status";
@@ -20,8 +18,6 @@ import type { FileRow } from "./views";
 
 type OpenFileProps = {
   file: FileRow;
-  areas: ReadonlyArray<string>;
-  vendors: ReadonlyArray<string>;
   /** One of the page's own dialogs is over it. */
   isBehindDialog: boolean;
   /** It or its request changed, so what the page says of it is out of date. */
@@ -32,11 +28,9 @@ type OpenFileProps = {
   onClose: () => void;
 };
 
-/** The panel with the file that's open, and the dialogs it opens. */
+/** The panel with the file that's open, and the dialog it opens. */
 export const OpenFile = ({
   file,
-  areas,
-  vendors,
   isBehindDialog,
   onChanged,
   onPrevious,
@@ -50,10 +44,9 @@ export const OpenFile = ({
   // Sent without emails, so the signing links under Details are what comes next.
   const hasLinksToCopy = searchParams.get("action") === "copy-links";
 
-  const [dialog, setDialog] = useState<"edit" | "end" | "delete" | null>(null);
+  const [isEnding, setIsEnding] = useState(false);
   // Not behind a dialog, where the arrow keys would change which file it is about.
-  const canStep = dialog === null && !isBehindDialog;
-  const onCloseDialog = () => setDialog(null);
+  const canStep = !isEnding && !isBehindDialog;
 
   return (
     <>
@@ -85,23 +78,15 @@ export const OpenFile = ({
               </>
             )
           }
-          onEdit={() => setDialog("edit")}
-          onEnd={() => setDialog("end")}
-          onDelete={() => setDialog("delete")}
+          onEnd={() => setIsEnding(true)}
           onPrevious={canStep ? onPrevious : undefined}
           onNext={canStep ? onNext : undefined}
           onClose={onClose}
         />
       </FileSigningProvider>
 
-      {dialog === "edit" && (
-        <EditFileDialog file={file} areas={areas} vendors={vendors} onClose={onCloseDialog} />
-      )}
-      {dialog === "end" && (
-        <EndContractDialog file={file} onChanged={onChanged} onClose={onCloseDialog} />
-      )}
-      {dialog === "delete" && (
-        <DeleteFilesDialog files={[file]} onChanged={onChanged} onClose={onCloseDialog} />
+      {isEnding && (
+        <EndContractDialog file={file} onChanged={onChanged} onClose={() => setIsEnding(false)} />
       )}
     </>
   );

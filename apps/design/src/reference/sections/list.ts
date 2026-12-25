@@ -489,6 +489,8 @@ export const SECTION_GROUPS = [
         entries: [
           "useFileUploads",
           "UploadButton",
+          "UploadNotice",
+          "CornerNotice",
           "AttachmentChip",
           "UploadRing",
           "FileDropZone",
@@ -499,6 +501,11 @@ export const SECTION_GROUPS = [
         id: "files",
         label: "Files",
         entries: ["FileTile", "FilePile"],
+      },
+      {
+        id: "signing",
+        label: "Signing",
+        entries: ["DocumentFrame", "FieldsPanel", "SignerMenu", "SignerList", "SignerDot"],
       },
     ],
   },

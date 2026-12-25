@@ -17,7 +17,6 @@
   "dependencies": {
     "@better-auth/passkey": "1.7.31",
     "@better-auth/utils": "0.5.3",
-    "@faker-js/faker": "^10.1.0",
     "@graffiti/assets": "workspace:*",
     "@graffiti/charts": "workspace:*",
     "@graffiti/client": "workspace:*",
@@ -28,7 +27,6 @@
     "@graffiti/shell": "workspace:*",
     "@graffiti/signing": "workspace:*",
     "@graffiti/ui": "workspace:*",
-    "@hello-pangea/dnd": "^18.0.1",
     "@hono/standard-validator": "^0.2.0",
     "@hookform/resolvers": "^5",
     "@libpdf/core": "^0.5.4",

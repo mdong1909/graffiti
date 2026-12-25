@@ -14,8 +14,6 @@ import classes from "./home.module.css";
 type HomeProps = {
   /** With the ones in the trash that the viewer can put back. */
   files: ReadonlyArray<FileRow>;
-  /** The areas of work a file can be given. */
-  areas: ReadonlyArray<string>;
   /** A file or its request changed, so the page is out of date. */
   onChanged: () => Promise<void>;
   /** What happened across the estate. */
@@ -23,7 +21,7 @@ type HomeProps = {
 };
 
 /** The wordmark, the files that need something from the viewer, then what happened. */
-export const Home = ({ files, areas, onChanged, children }: HomeProps) => {
+export const Home = ({ files, onChanged, children }: HomeProps) => {
   const team = useCurrentTeam();
   const groups = groupByNeed(
     files.filter(({ deletedOn }) => deletedOn === null),
@@ -34,12 +32,7 @@ export const Home = ({ files, areas, onChanged, children }: HomeProps) => {
   );
 
   return (
-    <FileBrowser
-      files={files}
-      shown={groups.flatMap((group) => group.files)}
-      areas={areas}
-      onChanged={onChanged}
-    >
+    <FileBrowser files={files} shown={groups.flatMap((group) => group.files)} onChanged={onChanged}>
       {({ renderTile, openFile }) => (
         <>
           <Title order={1} className={classes.wordmark}>

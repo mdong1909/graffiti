@@ -2,7 +2,7 @@ import { Combobox, useCombobox, TextInput } from "@mantine/core";
 import type { TextInputProps } from "@mantine/core";
 import { useEffect } from "react";
 
-import { SearchEmpty, SearchOption } from "~/client/ui/search-list";
+import { SearchOption } from "~/client/ui/search-list";
 
 import classes from "./recipient-autocomplete-input.module.css";
 
@@ -16,7 +16,6 @@ type RecipientAutoCompleteInputProps = {
   value: string;
   placeholder?: string;
   disabled?: boolean;
-  loading?: boolean;
   options: Array<RecipientAutoCompleteOption>;
   onSelect: (option: RecipientAutoCompleteOption) => void;
   onSearchQueryChange: (query: string) => void;
@@ -29,7 +28,6 @@ export const RecipientAutoCompleteInput = ({
   value,
   placeholder,
   disabled,
-  loading,
   onSearchQueryChange,
   onSelect,
   options = [],
@@ -91,14 +89,9 @@ export const RecipientAutoCompleteInput = ({
         />
       </Combobox.Target>
 
-      <Combobox.Dropdown className={classes.content}>
+      {/* Only with something to pick: the button to add another signer is right under it. */}
+      <Combobox.Dropdown hidden={options.length === 0} className={classes.content}>
         <Combobox.Options className={classes.options}>
-          {options.length === 0 && (
-            <SearchEmpty className={classes.empty}>
-              {loading ? "Loading suggestions..." : "No suggestions found"}
-            </SearchEmpty>
-          )}
-
           {options.map((option, index) => (
             <SearchOption key={`${index}-${option.email}`} value={String(index)}>
               {option.name} ({option.email})

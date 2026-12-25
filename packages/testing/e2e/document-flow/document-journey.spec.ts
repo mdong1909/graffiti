@@ -6,15 +6,16 @@ import { envelopeItems, envelopes, fields, fileVersions } from "@db/schema/index
 import { seedPendingDocument } from "@db/seed/documents";
 import { seedTestEmail, seedUser } from "@db/seed/users";
 import { DocumentStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import type { Locator } from "@playwright/test";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
 import { getDevInboxLink } from "../fixtures/dev-inbox";
 import { startRequest } from "../fixtures/documents";
 import {
-  clickAddMyselfButton,
-  clickEnvelopeEditorStep,
-  getRecipientEmailInputs,
+  addMyselfAsSigner,
+  closeManageSigners,
+  openManageSigners,
   placeFieldOnCanvas,
   setRecipientEmail,
   setRecipientName,
@@ -50,16 +51,14 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
 
   const envelopeId = await findOpenContractId(page.url());
 
+  await openManageSigners(page);
   await setRecipientEmail(page, 0, signerEmail);
   await setRecipientName(page, 0, "Journey Signer");
+  await closeManageSigners(page);
 
-  await clickEnvelopeEditorStep(page, "addFields");
-  await expect(page.getByText("Selected Recipient")).toBeVisible();
   await placeFieldOnCanvas(page, "Signature", { x: 120, y: 140 });
-  await expect(page.getByText("1 Field")).toBeVisible();
 
-  await page.locator('button[title="Send Envelope"]').click();
-  await expect(page.getByRole("heading", { name: "Send Document" })).toBeVisible();
+  await page.getByRole("button", { name: "Request signatures" }).click();
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await page.waitForURL(await findFilePath(envelopeId));
 
@@ -130,14 +129,13 @@ test("[DOCUMENT_FLOW]: the sender can sign their own document right after sendin
 
   await startRequest(page, { path: EXAMPLE_PDF_PATH, name: "example" });
 
-  await clickAddMyselfButton(page);
-  await expect(getRecipientEmailInputs(page).first()).toHaveValue(user.email);
-
-  await clickEnvelopeEditorStep(page, "addFields");
+  // The notice about the upload is still up, and leaves the button that sends the document in reach.
+  await expect(page.getByText("1 file uploaded")).toBeVisible();
+  expect(await isUncovered(page.getByRole("button", { name: "Request signatures" }))).toBe(true);
+  await addMyselfAsSigner(page);
   await placeFieldOnCanvas(page, "Signature", { x: 120, y: 140 });
-  await expect(page.getByText("1 Field")).toBeVisible();
 
-  await page.locator('button[title="Send Envelope"]').click();
+  await page.getByRole("button", { name: "Request signatures" }).click();
   await page.getByRole("button", { name: "Send", exact: true }).click();
   await page.waitForURL(/\/files\?file=/);
 
@@ -216,3 +214,10 @@ test("[DOCUMENT_FLOW]: a recipient rejects a document and the owner is told why"
     pathIncludes: await findFilePath(document.id),
   });
 });
+
+const isUncovered = async (button: Locator) =>
+  await button.evaluate((element) => {
+    const { left, top, width, height } = element.getBoundingClientRect();
+
+    return element.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+  });

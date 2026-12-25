@@ -5,6 +5,7 @@ import type { Field } from "@graffiti/shared/records/rows.ts";
 import type { TEditorEnvelope } from "@graffiti/shared/types/envelope-editor.ts";
 import { ZFieldMetaSchema } from "@graffiti/shared/types/field-meta.ts";
 import { clampPercentageBox } from "@graffiti/shared/utils/geometry.ts";
+import { canRecipientHaveFields } from "@graffiti/shared/utils/recipients.ts";
 import { useState } from "react";
 import { isDeepEqual } from "remeda";
 import { z } from "zod";
@@ -71,7 +72,12 @@ type UseEditorFieldsResponse = {
   // Field utilities
   getFieldByFormId: (formId: string) => TLocalField | undefined;
 
-  // Selected recipient
+  /**
+   * Drops the fields of everyone else, without saving: the server already did when it removed them.
+   */
+  keepFieldsOfRecipients: (recipientIds: Array<number>) => void;
+
+  // Selected recipient: whoever was picked, or the first who can have fields
   selectedRecipient: TEditorEnvelope["recipients"][number] | null;
   setSelectedRecipient: (recipientId: number | null) => void;
 
@@ -260,8 +266,20 @@ export const useEditorFields = ({
     return changedFields.filter((changedField) => newFormIds.has(changedField.formId));
   };
 
+  const keepFieldsOfRecipients = (recipientIds: Array<number>) => {
+    const removedFormIds = getItems().flatMap((field) =>
+      recipientIds.includes(field.recipientId) ? [] : [field.formId],
+    );
+
+    removeByFormId(removedFormIds, { shouldTriggerChange: false });
+  };
+
+  const fillingRecipients = envelope.recipients.filter(canRecipientHaveFields);
+
   const selectedRecipient =
-    envelope.recipients.find((recipient) => recipient.id === selectedRecipientId) || null;
+    fillingRecipients.find((recipient) => recipient.id === selectedRecipientId) ??
+    fillingRecipients[0] ??
+    null;
 
   return {
     // Core state
@@ -274,6 +292,7 @@ export const useEditorFields = ({
     updateFieldsByFormId,
     duplicateField,
     duplicateFieldToAllPages,
+    keepFieldsOfRecipients,
 
     // Field utilities
     getFieldByFormId: findItem,

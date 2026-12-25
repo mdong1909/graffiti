@@ -1,5 +1,4 @@
 import { usePhone } from "@graffiti/client/phone.ts";
-import { CountBadge } from "@graffiti/ui/CountBadge";
 import { ActionIcon, Drawer, Group, SegmentedControl, Stack, Text, Tooltip } from "@mantine/core";
 import { useClickOutside, useHotkeys, useWindowEvent } from "@mantine/hooks";
 import {
@@ -11,8 +10,7 @@ import {
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { FileDetails, hasUncheckedDates } from "./file-details";
-import { getMissing } from "./get-missing";
+import { FileDetails } from "./file-details";
 import { hasDialogOver } from "./has-dialog-over";
 import { PdfReader } from "./pdf-reader";
 import type { FileRow } from "./views";
@@ -33,9 +31,7 @@ type FilePanelProps = {
   actions?: ReactNode;
   /** Under its details: who signs it. */
   signing?: ReactNode;
-  onEdit: () => void;
   onEnd: () => void;
-  onDelete: () => void;
   /** Leave one out at the end of the list. */
   onPrevious?: () => void;
   onNext?: () => void;
@@ -50,9 +46,7 @@ export const FilePanel = ({
   pdf,
   actions,
   signing,
-  onEdit,
   onEnd,
-  onDelete,
   onPrevious,
   onNext,
   onClose,
@@ -61,11 +55,10 @@ export const FilePanel = ({
   const [tab, setTab] = useState(startsOn);
   const [isExpanded, setIsExpanded] = useState(false);
   const fillsWindow = isPhone || isExpanded;
-  const isUnchecked = getMissing(file).length > 0 || hasUncheckedDates(file);
 
   const panel = useClickOutside<HTMLDivElement>(
     ({ target }) => {
-      // A tile changes what's in the panel. Menus and popovers are drawn outside the panel.
+      // A tile changes what's in the panel. Menus, popovers and notices are drawn outside the panel.
       if (hasDialogOver() || (target instanceof Element && target.closest(STAYS_OPEN_FOR))) {
         return;
       }
@@ -110,6 +103,7 @@ export const FilePanel = ({
         ref={panel}
         aria-label={file.name}
         className={classes.panel}
+        data-takes-page-drops
         data-fills-window={fillsWindow || undefined}
       >
         <Drawer.Header>
@@ -148,15 +142,7 @@ export const FilePanel = ({
               aria-label="What to show"
               data={[
                 { value: "pdf", label: "PDF" },
-                {
-                  value: "details",
-                  label: (
-                    <Group gap={6} wrap="nowrap" justify="center">
-                      Details
-                      <CountBadge count={isUnchecked ? 1 : 0} tone="warning" />
-                    </Group>
-                  ),
-                },
+                { value: "details", label: "Details" },
               ]}
               value={tab}
               onChange={setTab}
@@ -168,7 +154,7 @@ export const FilePanel = ({
           ) : (
             <div className={classes.details}>
               <Stack gap="xl">
-                <FileDetails file={file} onEdit={onEdit} onEnd={onEnd} onDelete={onDelete} />
+                <FileDetails file={file} onEnd={onEnd} />
                 {signing}
               </Stack>
             </div>
@@ -181,7 +167,7 @@ export const FilePanel = ({
 
 const MENUS_AND_POPOVERS = "[role='menu'], .mantine-Popover-dropdown";
 
-const STAYS_OPEN_FOR = `[data-opens-file], ${MENUS_AND_POPOVERS}`;
+const STAYS_OPEN_FOR = `[data-opens-file], [data-corner-notice], ${MENUS_AND_POPOVERS}`;
 
 const Stepper = ({ onPrevious, onNext }: Pick<FilePanelProps, "onPrevious" | "onNext">) => {
   useHotkeys([

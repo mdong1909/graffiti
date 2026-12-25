@@ -1,16 +1,20 @@
+import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
 import { useWindowFileDrop } from "@graffiti/client/upload/useWindowFileDrop.ts";
+import { CornerNotice } from "@graffiti/ui/CornerNotice";
+import { UploadNotice } from "@graffiti/ui/UploadNotice";
 import { Group, SegmentedControl, Stack, Text } from "@mantine/core";
 import { FolderIcon } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { ESTATE_FILES } from "./estate-files";
 import { FilesView } from "./files-view";
+import { sendNowhere } from "./send-nowhere";
 
 import classes from "./drop-window.module.css";
 
 export type Drop = {
-  state: "over" | "refused" | "sending";
+  state: "over" | "refused";
   count: number;
 };
 
@@ -22,28 +26,17 @@ type DropWindowProps = {
 /** The files in a small window, to show what a drag does to it. Nothing is uploaded. */
 export const DropWindow = ({ renderOver }: DropWindowProps) => {
   const [preview, setPreview] = useState<Preview>("over");
-  const [sentCount, setSentCount] = useState(0);
+  const uploads = useFileUploads({ send: sendNowhere });
 
   const drag = useWindowFileDrop({
     accept: "application/pdf",
-    disabled: sentCount > 0,
-    onFiles: (files) => setSentCount(files.length),
+    onFiles: (files) => {
+      setPreview("none");
+      void uploads.add(files);
+    },
   });
 
-  useEffect(() => {
-    if (sentCount === 0) {
-      return;
-    }
-
-    const timer = setTimeout(() => {
-      setSentCount(0);
-      setPreview("none");
-    }, 2500);
-
-    return () => clearTimeout(timer);
-  }, [sentCount]);
-
-  const drop = getDrop({ drag, sentCount, preview });
+  const drop = drag ?? (preview === "none" ? null : { state: preview, count: 2 });
 
   return (
     <Stack gap="sm" p="md">
@@ -88,15 +81,17 @@ export const DropWindow = ({ renderOver }: DropWindowProps) => {
         </div>
         {drop && renderOver(drop)}
       </div>
+
+      {uploads.summary.stage !== "idle" && (
+        <CornerNotice>
+          <UploadNotice uploads={uploads} />
+        </CornerNotice>
+      )}
     </Stack>
   );
 };
 
 export const getDropLabel = ({ state, count }: Drop) => {
-  if (state === "sending") {
-    return "Uploading";
-  }
-
   if (state === "refused") {
     return "Only PDFs can be uploaded here";
   }
@@ -108,32 +103,11 @@ export const getDropLabel = ({ state, count }: Drop) => {
   return count === 1 ? "Drop to upload 1 file" : `Drop to upload ${count} files`;
 };
 
-const getDrop = ({
-  drag,
-  sentCount,
-  preview,
-}: {
-  drag: Drop | null;
-  sentCount: number;
-  preview: Preview;
-}): Drop | null => {
-  if (sentCount > 0) {
-    return { state: "sending", count: sentCount };
-  }
-
-  if (drag) {
-    return drag;
-  }
-
-  return preview === "none" ? null : { state: preview, count: 2 };
-};
-
 const doNothing = () => undefined;
 
 const PREVIEWS: Array<{ value: Preview; label: string }> = [
   { value: "over", label: "Dragging PDFs" },
   { value: "refused", label: "Wrong file" },
-  { value: "sending", label: "Uploading" },
   { value: "none", label: "Nothing" },
 ];
 

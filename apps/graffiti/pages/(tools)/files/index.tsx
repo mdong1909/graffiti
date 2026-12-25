@@ -33,7 +33,6 @@ const FilesContent = ({ mode }: { mode: FatePageMode }) => {
   return (
     <FilesList
       files={rows}
-      areas={page?.areas ?? []}
       onChanged={async () => {
         await refetch();
       }}

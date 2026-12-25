@@ -1,0 +1,33 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 220px;
+  margin: 0;
+  padding: 8px var(--graffiti-overlay-padding) var(--graffiti-overlay-padding);
+  overflow-y: auto;
+  list-style: none;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+
+.about {
+  flex: 1;
+  min-width: 0;
+}
+
+.state {
+  font-variant-numeric: tabular-nums;
+}

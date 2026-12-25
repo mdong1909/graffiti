@@ -67,7 +67,7 @@ test("[FILES]: search finds a contract, and the panel stays for another tile and
   await expect(tileOf(page, "Lift contract")).toHaveCount(0);
 });
 
-test("[FILES]: an agent fills in a contract, then marks it ended", async ({ page }) => {
+test("[FILES]: an agent marks a contract ended", async ({ page }) => {
   const { team } = await seedUser();
   const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
 
@@ -78,22 +78,6 @@ test("[FILES]: an agent fills in a contract, then marks it ended", async ({ page
   const panel = page.getByRole("dialog", { name: "Lift contract" });
 
   await panel.locator("label").filter({ hasText: "Details" }).click();
-  await expect(panel.getByText("Still missing: vendor, area of work, and dates")).toBeVisible();
-  await panel.getByRole("button", { name: "Edit" }).click();
-
-  const form = page.getByRole("dialog", { name: "Edit file" });
-
-  await form.getByLabel("Vendor").fill("Up and Down Example");
-  await form.getByRole("combobox", { name: "Area of work" }).click();
-  await page.getByRole("option", { name: "Lifts" }).click();
-  await form.getByLabel("First day", { exact: true }).fill("2027-01-01");
-  await form.getByLabel("Last day", { exact: true }).fill("2099-12-31");
-  await form.getByRole("button", { name: "Save" }).click();
-
-  await expect(form).toHaveCount(0);
-  await expect(panel.getByText(`Confirmed by ${agent.name}`)).toBeVisible();
-  await expect(panel.getByText("Still missing")).toHaveCount(0);
-
   await panel.getByRole("button", { name: "Mark ended" }).click();
   await page
     .getByRole("dialog", { name: "Mark this contract ended?" })
@@ -105,9 +89,7 @@ test("[FILES]: an agent fills in a contract, then marks it ended", async ({ page
   await expect(tileOf(page, "Lift contract")).toContainText("Ended");
 });
 
-test("[FILES]: a council member can correct a contract, but not its dates or its end", async ({
-  page,
-}) => {
+test("[FILES]: a council member can't mark a contract ended", async ({ page }) => {
   const { team } = await seedUser();
   const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
 
@@ -118,19 +100,8 @@ test("[FILES]: a council member can correct a contract, but not its dates or its
   const panel = page.getByRole("dialog", { name: "Lift contract" });
 
   await panel.locator("label").filter({ hasText: "Details" }).click();
-  await expect(panel.getByText("Not confirmed")).toBeVisible();
-  await expect(panel.getByRole("button", { name: "Confirm" })).toHaveCount(0);
+  await expect(panel.getByRole("link", { name: "Download" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Mark ended" })).toHaveCount(0);
-
-  await panel.getByRole("button", { name: "Edit" }).click();
-
-  const form = page.getByRole("dialog", { name: "Edit file" });
-
-  await expect(form.getByLabel("First day")).toHaveCount(0);
-  await form.getByLabel("Name").fill("Lift maintenance");
-  await form.getByRole("button", { name: "Save" }).click();
-
-  await expect(tileOf(page, "Lift maintenance")).toBeVisible();
 });
 
 test("[FILES]: a council member uploads a PDF, and anything else is refused", async ({ page }) => {
@@ -146,7 +117,12 @@ test("[FILES]: a council member uploads a PDF, and anything else is refused", as
     { name: "Notes.txt", mimeType: "text/plain", buffer: Buffer.from("Not a PDF") },
   ]);
 
-  await expect(page.getByText("Notes.txt: Only PDFs can be uploaded")).toBeVisible();
+  const failed = page.getByRole("listitem").filter({ hasText: "Notes.txt" });
+
+  await expect(page.getByText("Couldn’t upload 1 of 2 files")).toBeVisible();
+  await expect(failed.getByText("Only PDFs can be uploaded")).toBeVisible();
+  await page.getByRole("button", { name: "Dismiss" }).click();
+  await expect(failed).toHaveCount(0);
   await tileOf(page, "Council minutes").click();
 
   const panel = page.getByRole("dialog", { name: "Council minutes" });
@@ -171,7 +147,11 @@ test("[FILES]: a council member uploads a PDF, and anything else is refused", as
 
   await panel.locator("label").filter({ hasText: "Details" }).click();
   await expect(panel.getByRole("definition").filter({ hasText: council.name })).toBeVisible();
-  await expect(panel.getByText("Still missing")).toHaveCount(0);
+
+  const saved = page.waitForEvent("download");
+
+  await panel.getByRole("link", { name: "Download" }).click();
+  expect((await saved).suggestedFilename()).toBe("Council minutes.pdf");
 });
 
 test("[FILES]: a PDF whose picture takes too long goes up without one, and the drawing stops", async ({
@@ -227,7 +207,7 @@ test("[FILES]: an agent uploads a PDF and starts a request for signatures on it"
   await panel.locator("label").filter({ hasText: "Details" }).click();
   await panel.getByRole("button", { name: "Request signatures" }).click();
   await page.waitForURL(EDITOR_PATH);
-  await expect(page.getByText("Recipients").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add who signs" })).toBeVisible();
 
   await page.goto("/");
   await waitForHydration(page, "main h1");
@@ -343,15 +323,17 @@ test("[FILES]: a deleted file goes to the trash, and comes back when it's restor
 
   const signed = page.getByRole("dialog", { name: "Lift contract" });
 
-  await signed.locator("label").filter({ hasText: "Details" }).click();
-  await expect(signed.getByRole("button", { name: "Edit" })).toBeVisible();
-  await expect(signed.getByRole("button", { name: "Delete" })).toHaveCount(0);
+  await expect(signed).toBeVisible();
+  await page.getByRole("heading", { name: "Files" }).click();
+  await expect(signed).toHaveCount(0);
 
-  await tileOf(page, "Old minutes").getByText("Old minutes").click();
-  await page
-    .getByRole("dialog", { name: "Old minutes" })
-    .getByRole("button", { name: "Delete" })
-    .click();
+  await page.getByRole("button", { name: "More for Lift contract" }).click();
+  await expect(page.getByRole("menuitem", { name: "Download" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Delete" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "More for Old minutes" }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
   await page
     .getByRole("dialog", { name: "Delete this file?" })
     .getByRole("button", { name: "Delete" })

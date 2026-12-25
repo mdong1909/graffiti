@@ -5,8 +5,7 @@ import {
 import { nanoid } from "@graffiti/shared/id.ts";
 import { DocumentSigningOrder, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { normalizeGroupedSigningOrders } from "@graffiti/shared/utils/recipient-groups.ts";
-import { HelpTip } from "@graffiti/ui/HelpTip";
-import { Button, Checkbox, Group, Input, Paper, Text, Title } from "@mantine/core";
+import { Button, Checkbox, Group, Input, Stack } from "@mantine/core";
 import { PlusIcon } from "@phosphor-icons/react";
 import { useEffect, useEffectEvent, useRef } from "react";
 import { Controller, FormProvider, useFieldArray, useFormState, useWatch } from "react-hook-form";
@@ -16,10 +15,8 @@ import { useOptionalSession } from "~/client/auth/session";
 import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 import { RecipientStepList } from "./recipient-step-list";
 
-import classes from "./envelope-editor-recipient-form.module.css";
-
 export const EnvelopeEditorRecipientForm = () => {
-  const { envelope, setRecipientsDebounced, updateEnvelope, editorRecipients, editorConfig } =
+  const { envelope, setRecipientsDebounced, updateEnvelope, editorRecipients, isCscMode } =
     useCurrentEnvelopeEditor();
 
   const { sessionData } = useOptionalSession();
@@ -185,80 +182,59 @@ export const EnvelopeEditorRecipientForm = () => {
   }, [formValues]);
 
   return (
-    <Paper withBorder radius="lg" className={classes.card}>
-      <div className={classes.header}>
-        <div>
-          <Title order={3} size="h4">
-            Recipients
-          </Title>
-          <Text size="sm" c="dimmed" mt={6}>
-            Add recipients to your document
-          </Text>
-        </div>
+    <FormProvider {...form}>
+      <Stack gap="sm">
+        <RecipientStepList />
 
-        <div className={classes.actions}>
-          <Button
-            variant="default"
-            size="xs"
-            disabled={isSubmitting || isUserAlreadyARecipient}
-            onClick={() => onAddSelfSigner()}
-          >
-            Add Myself
-          </Button>
+        {signersErrorMessage && <Input.Error>{signersErrorMessage}</Input.Error>}
 
-          <Button
-            variant="default"
-            type="button"
-            className={classes.grow}
-            size="xs"
-            disabled={isSubmitting}
-            onClick={() => onAddSigner()}
-          >
-            <PlusIcon className={classes.addIcon} size={20} />
-            Add Signer
-          </Button>
-        </div>
-      </div>
+        <Group justify="space-between" gap="sm">
+          <Group gap="xs">
+            <Button
+              variant="default"
+              size="xs"
+              leftSection={<PlusIcon size={14} />}
+              disabled={isSubmitting}
+              onClick={() => onAddSigner()}
+            >
+              Add signer
+            </Button>
 
-      <FormProvider {...form}>
-        <div className={classes.options}>
-          {editorConfig.recipients?.allowConfigureSigningOrder && (
+            <Button
+              variant="default"
+              size="xs"
+              disabled={isSubmitting || isUserAlreadyARecipient}
+              onClick={() => onAddSelfSigner()}
+            >
+              Add myself
+            </Button>
+          </Group>
+
+          {!isCscMode && (
             <Controller
               control={form.control}
               name="signingOrder"
               render={({ field }) => (
-                <Group gap={4}>
-                  <Checkbox
-                    {...field}
-                    id="signingOrder"
-                    label="Enable signing order"
-                    checked={field.value === DocumentSigningOrder.SEQUENTIAL}
-                    onChange={(event) => {
-                      const { checked } = event.currentTarget;
+                <Checkbox
+                  {...field}
+                  id="signingOrder"
+                  label="Sign in this order"
+                  checked={field.value === DocumentSigningOrder.SEQUENTIAL}
+                  onChange={(event) => {
+                    const { checked } = event.currentTarget;
 
-                      field.onChange(
-                        checked ? DocumentSigningOrder.SEQUENTIAL : DocumentSigningOrder.PARALLEL,
-                      );
-                    }}
-                    disabled={isSubmitting}
-                  />
-
-                  <HelpTip label="About signing order">
-                    Add 2 or more signers to enable signing order.
-                  </HelpTip>
-                </Group>
+                    field.onChange(
+                      checked ? DocumentSigningOrder.SEQUENTIAL : DocumentSigningOrder.PARALLEL,
+                    );
+                  }}
+                  disabled={isSubmitting}
+                />
               )}
             />
           )}
-        </div>
-
-        <RecipientStepList />
-
-        {signersErrorMessage && (
-          <Input.Error className={classes.error}>{signersErrorMessage}</Input.Error>
-        )}
-      </FormProvider>
-    </Paper>
+        </Group>
+      </Stack>
+    </FormProvider>
   );
 };
 

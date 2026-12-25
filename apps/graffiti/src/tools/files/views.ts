@@ -44,7 +44,6 @@ export const FileListView = {
 export const FilesPageView = view<FilesPage>()({
   id: true,
   files: FileListView,
-  areas: true,
 });
 
 /** Every file of the viewer's team. */

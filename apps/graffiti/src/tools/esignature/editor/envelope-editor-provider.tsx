@@ -5,23 +5,15 @@ import { useEnvelopeAutosave } from "@graffiti/client/hooks/use-envelope-autosav
 import { IS_INSTANCE_CSC_MODE } from "@graffiti/shared/constants/app.ts";
 import { getRecipientColor } from "@graffiti/shared/recipient-colors.ts";
 import type { TRecipientColor } from "@graffiti/shared/recipient-colors.ts";
-import {
-  DEFAULT_EDITOR_CONFIG,
-  getEditorConfigForStatus,
-} from "@graffiti/shared/types/envelope-editor.ts";
-import type {
-  EnvelopeEditorConfig,
-  TEditorEnvelope,
-} from "@graffiti/shared/types/envelope-editor.ts";
+import type { TEditorEnvelope } from "@graffiti/shared/types/envelope-editor.ts";
 import type { TRenameEnvelopeItemRequest } from "@graffiti/shared/types/envelope/rename-envelope-item.ts";
 import type { TSetEnvelopeFieldsRequest } from "@graffiti/shared/types/envelope/set-envelope-fields.ts";
 import type { TSetEnvelopeRecipientsRequest } from "@graffiti/shared/types/envelope/set-envelope-recipients.ts";
 import type { TUpdateEnvelopeRequest } from "@graffiti/shared/types/envelope/update-envelope.ts";
+import { isEnvelopeEditable } from "@graffiti/shared/utils/envelope.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { createContext, useContext, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useRef, useState, useSyncExternalStore } from "react";
 import type React from "react";
-
-export type EnvelopeEditorStep = "upload" | "addFields" | "preview";
 
 type UpdateEnvelopePayload = Pick<TUpdateEnvelopeRequest, "data" | "meta">;
 
@@ -68,14 +60,16 @@ type SetRecipientsPayload = Array<
 >;
 
 type EnvelopeEditorProviderValue = {
-  editorConfig: EnvelopeEditorConfig;
-
   envelope: TEditorEnvelope;
 
   /**
-   * Whether the instance is running in CSC (Cloud Signature Consortium) mode.
-   * Components can branch on this for any additional CSC-only UI gating
-   * beyond the overrides already baked into `editorConfig`.
+   * Once a document is sent the editor only shows how it was set up.
+   */
+  isEditable: boolean;
+
+  /**
+   * Whether the instance is running in CSC (Cloud Signature Consortium) mode, which signs one after another
+   * whatever is chosen here.
    */
   isCscMode: boolean;
 
@@ -107,9 +101,13 @@ type EnvelopeEditorProviderValue = {
   isAutosaving: boolean;
   flushAutosave: () => Promise<TEditorEnvelope>;
   autosaveError: boolean;
-  resetForms: () => void;
 
-  navigateToStep: (step: EnvelopeEditorStep) => void;
+  /**
+   * Saves what the signers form holds, then reads it back, so signers added since have their real ids.
+   * Whatever the form could not save, such as half an email address, is dropped.
+   */
+  finishEditingRecipients: () => Promise<void>;
+
   syncEnvelope: () => Promise<void>;
 
   registerPendingMutation: (promise: Promise<unknown>) => void;
@@ -117,16 +115,9 @@ type EnvelopeEditorProviderValue = {
 
 interface EnvelopeEditorProviderProps {
   children: React.ReactNode;
-  editorConfig?: EnvelopeEditorConfig;
   initialEnvelope: TEditorEnvelope;
 
   transport: EnvelopeEditorTransport;
-
-  /**
-   * Puts the step in the page's `step` query parameter, which the editor reads back. `null` for
-   * the first step, which leaves the parameter out.
-   */
-  onStepChange: (step: EnvelopeEditorStep | null) => void;
 }
 
 const EnvelopeEditorContext = createContext<EnvelopeEditorProviderValue | null>(null);
@@ -143,14 +134,12 @@ export const useCurrentEnvelopeEditor = () => {
 
 export const EnvelopeEditorProvider = ({
   children,
-  editorConfig: providedEditorConfig = DEFAULT_EDITOR_CONFIG,
   initialEnvelope,
   transport,
-  onStepChange,
 }: EnvelopeEditorProviderProps) => {
   /**
    * The envelope is kept in a ref-backed external store instead of useState so
-   * that async consumers (debounced autosave callbacks, flushAutosave, resetForms)
+   * that async consumers (debounced autosave callbacks, flushAutosave)
    * can synchronously read the latest value via `getEnvelope`.
    *
    * React subscribes to the store through useSyncExternalStore, keeping renders in
@@ -185,35 +174,12 @@ export const EnvelopeEditorProvider = ({
 
   const [isPlacingItem, setIsPlacingItem] = useState(false);
 
-  const isCscMode = IS_INSTANCE_CSC_MODE();
-
-  /**
-   * CSC-mode overrides applied on top of any caller-supplied editor config.
-   * TSP envelopes are forced SEQUENTIAL at send-time. Hide the choice up-front
-   * so authors don't pick an order that would get silently coerced.
-   */
-  const editorConfig = useMemo<EnvelopeEditorConfig>(() => {
-    const config = getEditorConfigForStatus(providedEditorConfig, envelope.status);
-
-    if (!isCscMode || !config.recipients) {
-      return config;
-    }
-
-    return {
-      ...config,
-      recipients: {
-        ...config.recipients,
-        allowConfigureSigningOrder: false,
-      },
-    };
-  }, [isCscMode, providedEditorConfig, envelope.status]);
-
   const pendingMutationsRef = useRef<Set<Promise<unknown>>>(new Set());
 
   /**
    * Server-assigned ids for signers created during this session, keyed by
    * their stable formId. The recipients form only learns real ids on a form
-   * reset (step navigation), so this map bridges the gap between autosaves.
+   * reset (when its dialog closes), so this map bridges the gap between autosaves.
    */
   const recipientIdByFormIdRef = useRef<Map<string, number>>(new Map());
 
@@ -292,8 +258,8 @@ export const EnvelopeEditorProvider = ({
         ),
       }));
 
-      // Reset the local fields to ensure deleted recipient fields are removed.
-      editorFields.resetForm(getEnvelope().fields);
+      // Not a reset to the saved fields: one just placed may still be waiting for its own save.
+      editorFields.keepFieldsOfRecipients(recipients.map(({ id }) => id));
 
       setAutosaveError(false);
     } catch (error) {
@@ -471,19 +437,10 @@ export const EnvelopeEditorProvider = ({
     isEnvelopeMutationPending ||
     isRenamePdfPending;
 
-  const navigateToStep = (step: EnvelopeEditorStep) => {
-    onStepChange(step === "upload" ? null : step);
-  };
+  const finishEditingRecipients = async () => {
+    const { recipients, documentMeta } = await flushAutosave();
 
-  const resetForms = () => {
-    const currentEnvelope = getEnvelope();
-
-    editorRecipients.resetForm({
-      recipients: currentEnvelope.recipients,
-      documentMeta: currentEnvelope.documentMeta,
-    });
-
-    editorFields.resetForm(currentEnvelope.fields);
+    editorRecipients.resetForm({ recipients, documentMeta });
   };
 
   const flushAutosave = async (): Promise<TEditorEnvelope> => {
@@ -506,9 +463,9 @@ export const EnvelopeEditorProvider = ({
   return (
     <EnvelopeEditorContext.Provider
       value={{
-        editorConfig,
         envelope,
-        isCscMode,
+        isEditable: isEnvelopeEditable(envelope),
+        isCscMode: IS_INSTANCE_CSC_MODE(),
         setLocalEnvelope,
         getRecipientColorKey,
         updateEnvelope,
@@ -525,8 +482,7 @@ export const EnvelopeEditorProvider = ({
         flushAutosave,
         isAutosaving,
         syncEnvelope,
-        navigateToStep,
-        resetForms,
+        finishEditingRecipients,
         registerPendingMutation,
       }}
     >

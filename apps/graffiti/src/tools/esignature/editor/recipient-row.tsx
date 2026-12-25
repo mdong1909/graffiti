@@ -1,17 +1,13 @@
 import type { TEditorRecipientsFormSchema } from "@graffiti/client/hooks/use-editor-recipients.ts";
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
-import { isCcRecipient } from "@graffiti/shared/utils/recipients.ts";
-import type { DraggableProvidedDragHandleProps } from "@hello-pangea/dnd";
-import { Button, Input } from "@mantine/core";
-import { DotsSixVerticalIcon, TrashIcon } from "@phosphor-icons/react";
-import { clsx } from "clsx";
+import { RecipientRoleSelect } from "@graffiti/ui/signing/RecipientRoleSelect";
+import type { SignerDrag } from "@graffiti/ui/signing/SignerList";
+import { SignerRow } from "@graffiti/ui/signing/SignerRow";
+import { Input } from "@mantine/core";
 import { memo } from "react";
 import { Controller, useFormContext, useFormState } from "react-hook-form";
 
-import { RecipientRoleSelect } from "~/client/settings/recipient-role-select";
-
-import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 import { RecipientAutoCompleteInput } from "./recipient-autocomplete-input";
 import type { RecipientAutoCompleteOption } from "./recipient-autocomplete-input";
 
@@ -22,12 +18,11 @@ type TEditorSigner = TEditorRecipientsFormSchema["signers"][number];
 export type RecipientRowProps = {
   signerIndex: number;
   signer: TEditorSigner;
-  isSequential: boolean;
-  isInputDisabled: boolean;
   isRemoveDisabled: boolean;
-  dragHandleProps?: DraggableProvidedDragHandleProps | null;
+  /** `handleProps` is undefined for someone with no turn to move. */
+  handleProps?: SignerDrag["handleProps"] | undefined;
+  isDragging: boolean;
   recipientSuggestions: Array<RecipientAutoCompleteOption>;
-  isLoadingSuggestions: boolean;
   onRoleChange: (signerIndex: number, role: RecipientRole) => void;
   onRemove: (signerIndex: number) => void;
   onAutoCompleteSelect: (signerIndex: number, suggestion: RecipientAutoCompleteOption) => void;
@@ -37,123 +32,98 @@ export type RecipientRowProps = {
 const RecipientRowInner = ({
   signerIndex,
   signer,
-  isSequential,
-  isInputDisabled,
   isRemoveDisabled,
-  dragHandleProps,
+  handleProps,
+  isDragging,
   recipientSuggestions,
-  isLoadingSuggestions,
   onRoleChange,
   onRemove,
   onAutoCompleteSelect,
   onSearchQueryChange,
 }: RecipientRowProps) => {
-  const { editorConfig } = useCurrentEnvelopeEditor();
-
   const form = useFormContext<TEditorRecipientsFormSchema>();
 
   const { isSubmitting, errors } = useFormState({
     control: form.control,
   });
 
-  const isFieldDisabled = isInputDisabled || isSubmitting;
+  const isFieldDisabled = isDragging || isSubmitting;
 
   const rowErrors = errors.signers?.[signerIndex];
 
   return (
     <fieldset data-native-id={signer.id} disabled={isSubmitting} className={classes.fieldset}>
-      <div className={classes.row}>
-        {isSequential && !isCcRecipient(signer) && (
-          <span
-            {...(dragHandleProps ?? {})}
-            data-testid="recipient-row-drag-handle"
-            data-static={!dragHandleProps || undefined}
-            className={clsx(classes.dragHandle, rowErrors && classes.errorSpace)}
-          >
-            <DotsSixVerticalIcon className={classes.dragIcon} size={20} />
-          </span>
-        )}
-
-        <Controller
-          control={form.control}
-          name={`signers.${signerIndex}.email`}
-          render={({ field, fieldState }) => (
-            <RecipientAutoCompleteInput
-              className={clsx(classes.email, rowErrors && !rowErrors.email && classes.errorSpace)}
-              error={fieldState.error?.message}
-              type="email"
-              aria-label="Email"
-              placeholder="Email"
-              value={field.value}
-              disabled={isFieldDisabled}
-              options={recipientSuggestions}
-              onSelect={(suggestion) => onAutoCompleteSelect(signerIndex, suggestion)}
-              onSearchQueryChange={(query) => {
-                field.onChange(query);
-                onSearchQueryChange(query);
-              }}
-              loading={isLoadingSuggestions}
-              data-testid="signer-email-input"
-              maxLength={254}
-            />
-          )}
-        />
-
-        <Controller
-          control={form.control}
-          name={`signers.${signerIndex}.name`}
-          render={({ field, fieldState }) => (
-            <RecipientAutoCompleteInput
-              className={clsx(classes.name, rowErrors && !rowErrors.name && classes.errorSpace)}
-              error={fieldState.error?.message}
-              type="text"
-              aria-label="Name"
-              placeholder={`Recipient ${signerIndex + 1}`}
-              {...field}
-              disabled={isFieldDisabled}
-              options={recipientSuggestions}
-              onSelect={(suggestion) => onAutoCompleteSelect(signerIndex, suggestion)}
-              onSearchQueryChange={(query) => {
-                field.onChange(query);
-                onSearchQueryChange(query);
-              }}
-              loading={isLoadingSuggestions}
-              maxLength={255}
-            />
-          )}
-        />
-
-        <Controller
-          control={form.control}
-          name={`signers.${signerIndex}.role`}
-          render={({ field, fieldState }) => (
-            <Input.Wrapper
-              className={clsx(classes.role, rowErrors && !rowErrors.role && classes.errorSpace)}
-              error={fieldState.error?.message}
-            >
-              <RecipientRoleSelect
+      <SignerRow
+        handleProps={handleProps}
+        email={
+          <Controller
+            control={form.control}
+            name={`signers.${signerIndex}.email`}
+            render={({ field, fieldState }) => (
+              <RecipientAutoCompleteInput
+                error={fieldState.error?.message}
+                type="email"
+                aria-label="Email"
+                placeholder="Email"
                 value={field.value}
-                hideCCerRole={!editorConfig.recipients?.allowCCerRole}
-                onValueChange={(value) => {
-                  onRoleChange(signerIndex, parseOneOf(Object.values(RecipientRole), value));
-                }}
                 disabled={isFieldDisabled}
+                options={recipientSuggestions}
+                onSelect={(suggestion) => onAutoCompleteSelect(signerIndex, suggestion)}
+                onSearchQueryChange={(query) => {
+                  field.onChange(query);
+                  onSearchQueryChange(query);
+                }}
+                data-testid="signer-email-input"
+                maxLength={254}
               />
-            </Input.Wrapper>
-          )}
-        />
-
-        <Button
-          variant="subtle"
-          color="gray"
-          className={clsx(classes.remove, rowErrors && classes.errorSpace)}
-          data-testid="remove-signer-button"
-          disabled={isFieldDisabled || isRemoveDisabled}
-          onClick={() => onRemove(signerIndex)}
-        >
-          <TrashIcon size={16} />
-        </Button>
-      </div>
+            )}
+          />
+        }
+        name={
+          <Controller
+            control={form.control}
+            name={`signers.${signerIndex}.name`}
+            render={({ field, fieldState }) => (
+              <RecipientAutoCompleteInput
+                error={fieldState.error?.message}
+                type="text"
+                aria-label="Name"
+                placeholder={`Recipient ${signerIndex + 1}`}
+                {...field}
+                disabled={isFieldDisabled}
+                options={recipientSuggestions}
+                onSelect={(suggestion) => onAutoCompleteSelect(signerIndex, suggestion)}
+                onSearchQueryChange={(query) => {
+                  field.onChange(query);
+                  onSearchQueryChange(query);
+                }}
+                maxLength={255}
+              />
+            )}
+          />
+        }
+        role={
+          <Controller
+            control={form.control}
+            name={`signers.${signerIndex}.role`}
+            render={({ field, fieldState }) => (
+              <Input.Wrapper error={fieldState.error?.message}>
+                <RecipientRoleSelect
+                  value={field.value}
+                  onValueChange={(value) => {
+                    onRoleChange(signerIndex, parseOneOf(Object.values(RecipientRole), value));
+                  }}
+                  disabled={isFieldDisabled}
+                />
+              </Input.Wrapper>
+            )}
+          />
+        }
+        invalid={ROW_FIELDS.filter((field) => rowErrors?.[field])}
+        removeLabel={`Remove signer ${signerIndex + 1}`}
+        isRemoveDisabled={isFieldDisabled || isRemoveDisabled}
+        onRemove={() => onRemove(signerIndex)}
+      />
     </fieldset>
   );
 };
@@ -165,3 +135,5 @@ const RecipientRowInner = ({
  * identities only change when form values actually change.
  */
 export const RecipientRow = memo(RecipientRowInner);
+
+const ROW_FIELDS = ["email", "name", "role"] as const;

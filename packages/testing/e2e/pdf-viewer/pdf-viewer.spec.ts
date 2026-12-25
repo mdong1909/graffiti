@@ -29,7 +29,7 @@ test.describe("PDF Viewer Rendering", () => {
 
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
 
-      await page.goto(`${await findFileEditPath(document.id)}?step=addFields`);
+      await page.goto(await findFileEditPath(document.id));
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
     });
   });

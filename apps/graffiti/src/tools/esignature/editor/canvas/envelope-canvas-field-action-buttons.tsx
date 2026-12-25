@@ -11,10 +11,9 @@ import { useMemo, useState } from "react";
 
 import { SearchDialog, SearchEmpty, SearchList, SearchOption } from "~/client/ui/search-list";
 import { useCurrentEnvelopeEditor } from "~/tools/esignature/editor/envelope-editor-provider";
-import { FRIENDLY_FIELD_TYPE } from "~/tools/esignature/editor/types";
 
-import { fieldButtonList } from "../envelope-editor-fields-drag-drop";
-import { EnvelopeRecipientPicker } from "../envelope-recipient-selector";
+import { EnvelopeRecipientPicker } from "../envelope-recipient-picker";
+import { FIELD_KINDS } from "../field-kinds";
 import {
   EnvelopeCanvasActionButton,
   EnvelopeCanvasActionButtonGroup,
@@ -151,9 +150,7 @@ type FieldTypePickerProps = {
 const FieldTypePicker = ({ preselectedFieldType, onPick, onEscape }: FieldTypePickerProps) => {
   const [query, setQuery] = useState("");
 
-  const shownFields = fieldButtonList.filter((field) =>
-    matchesSearch(query, [FRIENDLY_FIELD_TYPE[field.type]]),
-  );
+  const shownFields = FIELD_KINDS.filter((field) => matchesSearch(query, [field.name]));
 
   return (
     <SearchList
@@ -163,7 +160,7 @@ const FieldTypePicker = ({ preselectedFieldType, onPick, onEscape }: FieldTypePi
       query={query}
       onQueryChange={setQuery}
       onOptionSubmit={(value) => {
-        const field = fieldButtonList.find((button) => button.type === value);
+        const field = FIELD_KINDS.find((button) => button.type === value);
 
         if (field) {
           onPick(field.type);
@@ -185,7 +182,7 @@ const FieldTypePicker = ({ preselectedFieldType, onPick, onEscape }: FieldTypePi
             active={field.type === preselectedFieldType}
           >
             <FieldIcon size={16} />
-            <span className={classes.truncate}>{FRIENDLY_FIELD_TYPE[field.type]}</span>
+            <span className={classes.truncate}>{field.name}</span>
           </SearchOption>
         );
       })}

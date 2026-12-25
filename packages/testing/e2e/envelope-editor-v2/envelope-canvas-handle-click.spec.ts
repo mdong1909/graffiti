@@ -1,10 +1,6 @@
 import type Konva from "konva";
 
-import {
-  clickAddMyselfButton,
-  clickEnvelopeEditorStep,
-  openDocumentEnvelopeEditor,
-} from "../fixtures/envelope-editor";
+import { addMyselfAsSigner, openDocumentEnvelopeEditor } from "../fixtures/envelope-editor";
 import { getKonvaTransformerNodeCountForPage } from "../fixtures/konva";
 import {
   getCanvasBox,
@@ -72,8 +68,7 @@ test("clicking a field resize handle without dragging keeps the field selected",
   page,
 }) => {
   await openDocumentEnvelopeEditor(page);
-  await clickAddMyselfButton(page);
-  await clickEnvelopeEditorStep(page, "addFields");
+  await addMyselfAsSigner(page);
   await expect(getPageCanvas(page)).toBeVisible();
 
   // A newly placed field is selected.

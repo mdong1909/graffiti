@@ -1,139 +1,11 @@
 import { z } from "zod";
 
-import { DocumentStatus } from "../records/enums.ts";
 import { DocumentMetaSchema } from "../records/rows.ts";
 import { EnvelopeItemSchema } from "../records/rows.ts";
 import { EnvelopeSchema } from "../records/rows.ts";
 import { TeamSchema } from "../records/rows.ts";
 import { ZFieldSchema } from "./field.ts";
 import { ZRecipientLiteSchema } from "./recipient.ts";
-
-const ZEnvelopeEditorSettingsSchema = z.object({
-  /**
-   * Generic editor related configurations.
-   */
-  general: z.object({
-    allowConfigureEnvelopeTitle: z.boolean(),
-    allowUploadAndRecipientStep: z.boolean(),
-    allowAddFieldsStep: z.boolean(),
-    allowPreviewStep: z.boolean(),
-    minimizeLeftSidebar: z.boolean(),
-  }),
-
-  /**
-   * Envelope meta/settings related configuration
-   *
-   * If null, the settings will not be available to be seen/updated.
-   */
-  settings: z
-    .object({
-      allowConfigureDateFormat: z.boolean(),
-      allowConfigureTimezone: z.boolean(),
-      allowConfigureDistribution: z.boolean(),
-    })
-    .nullable(),
-
-  /**
-   * Action related configurations.
-   */
-  actions: z.object({
-    allowDistributing: z.boolean(),
-    allowDownloadPDF: z.boolean(),
-    allowDeletion: z.boolean(),
-  }),
-
-  /**
-   * What may change about the contract's PDF.
-   *
-   * If null, nothing may.
-   */
-  envelopeItems: z
-    .object({
-      allowConfigureTitle: z.boolean(),
-      allowReplace: z.boolean(),
-    })
-    .nullable(),
-
-  /**
-   * Recipient related configurations.
-   *
-   * If null, recipients will not be configurable at all.
-   */
-  recipients: z
-    .object({
-      allowConfigureSigningOrder: z.boolean(),
-      allowCCerRole: z.boolean(),
-    })
-    .nullable(),
-
-  /**
-   * Fields related configurations.
-   */
-  fields: z.object({}),
-});
-
-type TEnvelopeEditorSettings = z.infer<typeof ZEnvelopeEditorSettingsSchema>;
-
-/**
- * The default editor configuration for normal flows.
- */
-export const DEFAULT_EDITOR_CONFIG: EnvelopeEditorConfig = {
-  general: {
-    allowConfigureEnvelopeTitle: true,
-    allowUploadAndRecipientStep: true,
-    allowAddFieldsStep: true,
-    allowPreviewStep: true,
-    minimizeLeftSidebar: false,
-  },
-  settings: {
-    allowConfigureDateFormat: true,
-    allowConfigureTimezone: true,
-    allowConfigureDistribution: true,
-  },
-  actions: {
-    allowDistributing: true,
-    allowDownloadPDF: true,
-    allowDeletion: true,
-  },
-  envelopeItems: {
-    allowConfigureTitle: true,
-    allowReplace: true,
-  },
-  recipients: {
-    allowConfigureSigningOrder: true,
-    allowCCerRole: true,
-  },
-  fields: {},
-};
-
-/**
- * Once a document is sent the editor only previews it.
- */
-export const getEditorConfigForStatus = (
-  config: EnvelopeEditorConfig,
-  status: DocumentStatus,
-): EnvelopeEditorConfig => {
-  if (status === DocumentStatus.DRAFT) {
-    return config;
-  }
-
-  return {
-    ...config,
-    general: {
-      ...config.general,
-      allowConfigureEnvelopeTitle: false,
-      allowUploadAndRecipientStep: false,
-      allowAddFieldsStep: false,
-    },
-    settings: null,
-    actions: {
-      ...config.actions,
-      allowDeletion: false,
-    },
-    envelopeItems: null,
-    recipients: null,
-  };
-};
 
 /**
  * A subset of the full envelope response schema used for the envelope editor.
@@ -177,5 +49,3 @@ export const ZEditorEnvelopeSchema = EnvelopeSchema.pick({
 });
 
 export type TEditorEnvelope = z.infer<typeof ZEditorEnvelopeSchema>;
-
-export type EnvelopeEditorConfig = TEnvelopeEditorSettings;

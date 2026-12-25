@@ -7,12 +7,14 @@ import type {
   SendFileUpload,
 } from "@graffiti/shared/upload/fileUploads.ts";
 import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
+import { CornerNotice } from "@graffiti/ui/CornerNotice";
 import { FileDropZone } from "@graffiti/ui/FileDropZone";
 import { PageDropZone } from "@graffiti/ui/PageDropZone";
 import { PhotoUploadOverlay } from "@graffiti/ui/PhotoUploadOverlay";
 import { ProgressLabel } from "@graffiti/ui/ProgressLabel";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { UploadButton } from "@graffiti/ui/UploadButton";
+import { UploadNotice } from "@graffiti/ui/UploadNotice";
 import { UploadRing } from "@graffiti/ui/UploadRing";
 import { Button, Group, Stack, Switch, Text } from "@mantine/core";
 import {
@@ -202,6 +204,27 @@ function PageDropDemo() {
   );
 }
 
+function CornerNoticeDemo() {
+  const send = useSimulatedSend();
+  const uploads = useFileUploads({ send });
+  return (
+    <>
+      <Button
+        size="xs"
+        disabled={uploads.summary.stage !== "idle"}
+        onClick={() => void uploads.add(demoFiles())}
+      >
+        Upload three files
+      </Button>
+      {uploads.summary.stage !== "idle" && (
+        <CornerNotice>
+          <UploadNotice uploads={uploads} />
+        </CornerNotice>
+      )}
+    </>
+  );
+}
+
 const LEFT = [still("sent", 14.2 * MB)];
 const WAITING_IMAGE: FileUpload = {
   ...still("sending", 4 * MB),
@@ -269,6 +292,48 @@ export function Uploads() {
           <UploadButton uploads={frozen([WAITING_IMAGE])} waits size="compact-sm">
             Post
           </UploadButton>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="UploadNotice"
+        from="@graffiti/ui/UploadNotice"
+        purpose="Files going on their own while people use the page: how far each is, × to cancel it, and why one failed with Retry. It can be dismissed once none are going."
+      >
+        <Variant label="On their way">
+          <UploadNotice
+            uploads={frozen([
+              ...LEFT,
+              { ...still("sending", 6 * MB), id: "b" },
+              { ...still("saving", 14.2 * MB), id: "c" },
+              { ...still("waiting"), id: "d" },
+            ])}
+          />
+        </Variant>
+        <Variant label="One failed">
+          <UploadNotice
+            uploads={frozen([...LEFT, still("failed", 3 * MB, "You seem to be offline.")])}
+          />
+        </Variant>
+        <Variant label="All in, with where they went">
+          <UploadNotice
+            uploads={frozen(LEFT)}
+            action={
+              <Button size="compact-xs" variant="default">
+                Show files
+              </Button>
+            }
+          />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="CornerNotice"
+        from="@graffiti/ui/CornerNotice"
+        purpose="Holds a notice in the window’s bottom right corner while the page stays usable, or across the bottom of a phone. UpdateNotice and UploadNotice go in it. isOverDialogs keeps it in view over an open dialog or side panel."
+      >
+        <Variant label="Three files, with console.log failing once">
+          <CornerNoticeDemo />
         </Variant>
       </Entry>
 
@@ -348,7 +413,7 @@ export function Uploads() {
       <Entry
         name="PageDropZone"
         from="@graffiti/ui/PageDropZone"
-        purpose="Takes files dropped anywhere in the window, for a page whose main action is an upload, like home. The window gets an outline and a pill says what a drop will do, with the page still readable. A FileDropZone on the page keeps its own drops, and nothing is taken while a dialog is open."
+        purpose="Takes files dropped anywhere in the window, for a page whose main action is an upload, like home. The window gets an outline and a pill says what a drop will do, with the page still readable. A FileDropZone on the page keeps its own drops, and nothing is taken while a dialog is open, unless it’s a side panel marked data-takes-page-drops."
       >
         <Variant label="Drop a PDF anywhere">
           <PageDropDemo />

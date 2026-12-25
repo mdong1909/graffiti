@@ -2,7 +2,6 @@ import { seedBlankDocument, seedPendingDocument } from "@db/seed/documents";
 import { seedTestEmail, seedUser } from "@db/seed/users";
 
 import { apiEnableTwoFactor, apiSignin } from "../fixtures/authentication";
-import { clickEnvelopeEditorStep } from "../fixtures/envelope-editor";
 import { findFileEditPath } from "../fixtures/file-paths";
 import { waitForHydration } from "../fixtures/hydration";
 import { openPasswordForm } from "../fixtures/settings";
@@ -39,7 +38,6 @@ test("[CONTENT_POLICY]: the main screens, a dialog, the site banner and a code f
 
   await apiSignin({ page, email: user.email, redirectPath: "/" });
   await page.goto(await findFileEditPath(draft.id));
-  await clickEnvelopeEditorStep(page, "addFields");
   await expect(page.locator("canvas").first()).toBeVisible();
 
   await page.goto("/settings/team");

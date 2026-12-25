@@ -10,8 +10,6 @@ export type FiledContract = {
   /** Days as `YYYY-MM-DD`, or empty when the contract doesn't say. */
   startsOn: string;
   endsOn: string;
-  /** Who checked the dates, or null while they are only what the app read. */
-  confirmedBy: string | null;
   endedBy: string | null;
   /** What its PDFs are called, in order. */
   files: ReadonlyArray<string>;
@@ -26,20 +24,6 @@ export const CONTRACT_STATUSES = {
   ongoing: { label: "Ongoing", tone: "positive" },
   ended: { label: "Ended", tone: "neutral" },
 } as const satisfies Record<ContractStatus, { label: string; tone: "positive" | "neutral" }>;
-
-export const AREAS = [
-  "Cleaning",
-  "Security",
-  "Lifts",
-  "Landscaping",
-  "Pest control",
-  "Plumbing and electrical",
-  "Fire safety",
-  "Building repairs",
-  "Insurance",
-  "Managing agent",
-  "Other",
-];
 
 /** A day has no time zone, so it reads the same wherever it's opened. */
 export const formatDay = (day: string) =>
@@ -67,7 +51,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     signedOn: "2026-12-23",
     startsOn: "2027-01-01",
     endsOn: "2027-12-31",
-    confirmedBy: null,
     endedBy: null,
     files: ["Contract", "Price schedule"],
   },
@@ -80,7 +63,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     signedOn: "2026-12-21",
     startsOn: "2026-12-15",
     endsOn: "2027-12-14",
-    confirmedBy: null,
     endedBy: null,
     files: ["Contract"],
   },
@@ -93,7 +75,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     signedOn: "2026-12-21",
     startsOn: "2027-01-01",
     endsOn: "",
-    confirmedBy: null,
     endedBy: null,
     files: ["Contract"],
   },
@@ -106,7 +87,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     signedOn: "2026-12-10",
     startsOn: "2026-12-14",
     endsOn: "2027-02-26",
-    confirmedBy: AGENT,
     endedBy: null,
     files: ["Contract", "Scope of works", "Warranty"],
   },
@@ -119,7 +99,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     signedOn: "2025-01-06",
     startsOn: "2025-01-10",
     endsOn: "2027-01-09",
-    confirmedBy: AGENT,
     endedBy: null,
     files: ["Contract"],
   },
@@ -132,7 +111,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     signedOn: "2026-03-20",
     startsOn: "2026-04-01",
     endsOn: "2027-03-31",
-    confirmedBy: AGENT,
     endedBy: null,
     files: ["Contract"],
   },
@@ -145,7 +123,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     signedOn: "2026-05-28",
     startsOn: "2026-06-01",
     endsOn: "2027-05-31",
-    confirmedBy: AGENT,
     endedBy: null,
     files: ["Contract"],
   },
@@ -158,7 +135,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     signedOn: "2025-08-30",
     startsOn: "2025-09-01",
     endsOn: "",
-    confirmedBy: AGENT,
     endedBy: null,
     files: ["Contract"],
   },
@@ -171,7 +147,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     signedOn: "2025-10-22",
     startsOn: "2025-11-01",
     endsOn: "2026-10-31",
-    confirmedBy: AGENT,
     endedBy: null,
     files: ["Contract"],
   },
@@ -184,7 +159,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     signedOn: "2025-12-18",
     startsOn: "2026-01-01",
     endsOn: "2026-12-31",
-    confirmedBy: AGENT,
     endedBy: AGENT,
     files: ["Contract"],
   },

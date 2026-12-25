@@ -3,8 +3,8 @@ import { z } from "zod";
 import { DEFAULT_SIGNATURE_TEXT_FONT_SIZE } from "../constants/pdf.ts";
 import { FieldType } from "../records/enums.ts";
 
-export const DEFAULT_FIELD_FONT_SIZE = 12;
-export const DEFAULT_HANDWRITING_INITIALS_FONT_SIZE = 18;
+const DEFAULT_FIELD_FONT_SIZE = 12;
+const DEFAULT_HANDWRITING_INITIALS_FONT_SIZE = 18;
 
 /**
  * Metas of the field types rendered by the generic text field renderer. Keep in sync with

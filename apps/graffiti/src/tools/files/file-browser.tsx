@@ -16,6 +16,7 @@ import type { FileNeed } from "./file-needs";
 import { getFilePicture } from "./file-picture";
 import { FileNeedAbout, FileTileAbout } from "./file-tile-about";
 import { FileTileMenu } from "./file-tile-menu";
+import { useFilesUploaded } from "./file-upload";
 import { OpenFile } from "./open-file";
 import { OPEN_FILE_PARAM } from "./paths";
 import { PickedFiles } from "./picked-files";
@@ -29,9 +30,7 @@ type FileBrowserProps = {
   files: ReadonlyArray<FileRow>;
   /** The ones the page shows, in its order, for going from one to the next and picking several. */
   shown: ReadonlyArray<FileRow>;
-  /** The areas of work a file can be given. */
-  areas: ReadonlyArray<string>;
-  /** A file or its request changed, so the page is out of date. */
+  /** A file was uploaded, or one or its request changed, so the page is out of date. */
   onChanged: () => Promise<void>;
   children: (browser: Browser) => ReactNode;
 };
@@ -44,16 +43,12 @@ type Browser = {
 };
 
 /** A page that shows files: their tiles, what can be done to one or several, and the panel with the one that's open. */
-export const FileBrowser = ({
-  files: all,
-  shown,
-  areas,
-  onChanged,
-  children,
-}: FileBrowserProps) => {
+export const FileBrowser = ({ files: all, shown, onChanged, children }: FileBrowserProps) => {
   const fate = useFateClient();
   const team = useCurrentTeam();
   const canSend = hasPermission(team.currentTeamRole, "esignature.send");
+
+  useFilesUploaded(() => void onChanged());
 
   const files = all.filter(({ deletedOn }) => deletedOn === null);
   const trashed = all.filter(({ deletedOn }) => deletedOn !== null);
@@ -133,8 +128,6 @@ export const FileBrowser = ({
       {open && (
         <OpenFile
           file={open}
-          areas={areas}
-          vendors={[...new Set(files.flatMap(({ vendor }) => vendor ?? []))].toSorted()}
           isBehindDialog={dialog !== null}
           onChanged={onChanged}
           onPrevious={previous && (() => setOpenId(previous.id))}

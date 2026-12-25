@@ -3,12 +3,12 @@ import { TIME_ZONES } from "@graffiti/shared/constants/time-zones.ts";
 import { recipientAbbreviation } from "@graffiti/shared/utils/recipient-formatter.ts";
 import { FormRow } from "@graffiti/ui/FormRow";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
+import { RecipientRoleSelect } from "@graffiti/ui/signing/RecipientRoleSelect";
 import { Paper, Select, Stack, Switch, Text } from "@mantine/core";
 import { Controller } from "react-hook-form";
 import type { Control } from "react-hook-form";
 
 import { DefaultRecipientsMultiSelectCombobox } from "~/client/settings/default-recipients-multiselect-combobox";
-import { RecipientRoleSelect } from "~/client/settings/recipient-role-select";
 import { AvatarWithText } from "~/client/ui/avatar-with-text";
 
 import type { TTeamSettingsForm, TTeamSettingsFormInput } from "./team-settings-form";

@@ -1,0 +1,15 @@
+@layer app {
+  /*
+   * Keeps corner notices off the editor's panel, as they keep off the tab bar elsewhere: the whole panel under the
+   * document on a phone, and the button that sends it beside the document otherwise.
+   */
+  .editorNotices {
+    --graffiti-tab-bar-height: calc(184px + env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 768px) {
+    .editorNotices {
+      --graffiti-tab-bar-height: 72px;
+    }
+  }
+}

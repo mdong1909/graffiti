@@ -54,6 +54,8 @@ export const AvatarRow = ({ team }: AvatarRowProps) => {
   );
 
   const { getInputProps, open } = useDropzone({
+    // It only picks files here. Left on, it takes every drop on the page from the app's own drop zone.
+    preventDropOnDocument: false,
     maxSize: AVATAR_MAX_BYTES,
     accept: {
       "image/*": [".png", ".jpg", ".jpeg"],

@@ -11,6 +11,7 @@ import {
   getRecipientStepCards,
   moveGroupCardUp,
   openDocumentEnvelopeEditor,
+  openManageSigners,
   setRecipientEmail,
   sweepRecipientRowOverCard,
   toggleSigningOrder,
@@ -48,6 +49,7 @@ const makeEnvelopeSequential = async (surface: TEnvelopeEditorSurface) => {
   });
 
   await surface.root.reload();
+  await openManageSigners(surface.root);
 };
 
 const setupTwoSequentialSigners = async (surface: TEnvelopeEditorSurface) => {
@@ -205,6 +207,7 @@ test.describe("document editor (non-csc control)", () => {
     const surface = await openDocumentEnvelopeEditor(page);
     const { root } = surface;
 
+    await openManageSigners(root);
     await setRecipientEmail(root, 0, "alice@example.com");
 
     await clickAddSignerButton(root);

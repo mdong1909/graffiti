@@ -80,10 +80,7 @@ export const DocumentPageViewRecipients = ({ envelope }: DocumentPageViewRecipie
             aria-label="Modify recipients"
             title="Modify recipients"
             renderRoot={(props) => (
-              <Link
-                href={toHref(`${formatFileEditPath(envelope.fileId)}?step=signers`)}
-                {...props}
-              />
+              <Link href={toHref(formatFileEditPath(envelope.fileId))} {...props} />
             )}
           >
             {envelope.recipients.length === 0 ? (

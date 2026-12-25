@@ -1,454 +1,108 @@
-import { isOneOf } from "@graffiti/shared/utils/one-of.ts";
-import { Button, Center, Divider, Loader } from "@mantine/core";
-import {
-  ArrowLeftIcon,
-  CloudArrowDownIcon,
-  CopySimpleIcon,
-  CursorIcon,
-  EyeIcon,
-  GearIcon,
-  PaperPlaneTiltIcon,
-  TrashIcon,
-  UploadSimpleIcon,
-} from "@phosphor-icons/react";
-import type { Icon } from "@phosphor-icons/react";
-import { Link, useRouter } from "@void/react";
-import { useEffect, useEffectEvent, useState } from "react";
-import { match } from "ts-pattern";
+import { PDF_VIEWER_ERROR_MESSAGES } from "@graffiti/shared/constants/pdf-viewer-i18n.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
+import { Badge } from "@graffiti/ui/Badge";
+import { Notice } from "@graffiti/ui/Notice";
+import { DocumentFrame } from "@graffiti/ui/signing/DocumentFrame";
+import { ActionIcon, Button, Tooltip } from "@mantine/core";
+import { LockSimpleIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import { useRef } from "react";
+import type { ComponentProps } from "react";
 
-import { toHref } from "~/client/url/href";
-import { FILES_PATH, formatFilePath } from "~/tools/files/paths";
+import { formatFilePath } from "~/tools/files/paths";
 
-import { useSearchParams } from "../../../client/url/use-search-params";
-import { EnvelopeDeleteDialog } from "../documents/envelope-delete-dialog";
-import { EnvelopeDownloadDialog } from "../documents/envelope-download-dialog";
-import { EnvelopeDuplicateDialog } from "../documents/envelope-duplicate-dialog";
-import { EnvelopeRedistributeDialog } from "../documents/envelope-redistribute-dialog";
-import { EnvelopeDistributeDialog } from "./envelope-distribute-dialog";
-import { EnvelopeEditorFieldsPage } from "./envelope-editor-fields-page";
-import EnvelopeEditorHeader from "./envelope-editor-header";
-import { EnvelopeEditorPreviewPage } from "./envelope-editor-preview-page";
+import { EnvelopeGenericPageRenderer } from "../viewer/envelope-generic-page-renderer";
+import { EnvelopePdfViewer } from "../viewer/envelope-pdf-viewer";
+import { EnvelopeEditorFieldsPageRenderer } from "./envelope-editor-fields-page-renderer";
 import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
-import type { EnvelopeEditorStep } from "./envelope-editor-provider";
-import { EnvelopeEditorSettingsDialog } from "./envelope-editor-settings-dialog";
-import { EnvelopeEditorUploadPage } from "./envelope-editor-upload-page";
+import { EnvelopeEditorTitle } from "./envelope-editor-title";
+import { EnvelopeFieldsPanel } from "./envelope-fields-panel";
+import { EnvelopeItemEditDialog } from "./envelope-item-edit-dialog";
 
 import classes from "./envelope-editor.module.css";
 
-type EnvelopeEditorStepData = {
-  id: EnvelopeEditorStep;
-  title: string;
-  icon: Icon;
-  description: string;
-};
-
-const UPLOAD_STEP = {
-  id: "upload",
-  title: "Document & Recipients",
-  icon: UploadSimpleIcon,
-  description: "Upload documents and add recipients",
-} satisfies EnvelopeEditorStepData;
-
-const ADD_FIELDS_STEP = {
-  id: "addFields",
-  title: "Add Fields",
-  icon: CursorIcon,
-  description: "Place and configure form fields in the document",
-} satisfies EnvelopeEditorStepData;
-
-const PREVIEW_STEP = {
-  id: "preview",
-  title: "Preview",
-  icon: EyeIcon,
-  description: "See what the signed document will look like",
-} satisfies EnvelopeEditorStepData;
-
 export const EnvelopeEditor = ({ fileId }: { fileId: string }) => {
-  const router = useRouter();
+  const { envelope, isEditable, isAutosaving, autosaveError } = useCurrentEnvelopeEditor();
 
-  const { envelope, editorConfig, navigateToStep, flushAutosave, isAutosaving, resetForms } =
-    useCurrentEnvelopeEditor();
+  const scrollerRef = useRef<HTMLDivElement>(null);
 
-  const [searchParams] = useSearchParams();
-
-  const {
-    general: {
-      minimizeLeftSidebar,
-      allowUploadAndRecipientStep,
-      allowAddFieldsStep,
-      allowPreviewStep,
-    },
-    actions: { allowDistributing, allowDownloadPDF, allowDeletion },
-  } = editorConfig;
-
-  const steps: Array<EnvelopeEditorStepData> = [];
-
-  if (allowUploadAndRecipientStep) {
-    steps.push(UPLOAD_STEP);
-  }
-
-  if (allowAddFieldsStep) {
-    steps.push(ADD_FIELDS_STEP);
-  }
-
-  if (allowPreviewStep) {
-    steps.push(PREVIEW_STEP);
-  }
-
-  const envelopeEditorSteps = steps.map((step, index) => ({
-    ...step,
-    order: index + 1,
-  }));
-
-  const searchParamStep = searchParams.get("step");
-
-  const validSteps: Array<EnvelopeEditorStep> = ["upload", "addFields", "preview"];
-
-  // Empty or unknown URL param equals upload.
-
-  const searchParamsStep = isOneOf(validSteps, searchParamStep) ? searchParamStep : "upload";
-
-  const [requestedPage, setRequestedPage] = useState<EnvelopeEditorStep | "loading">(
-    searchParamsStep,
-  );
-
-  // A sent document only has the preview, whatever the URL asks for.
-  const pageToRender =
-    requestedPage === "loading" || envelopeEditorSteps.some((step) => step.id === requestedPage)
-      ? requestedPage
-      : envelopeEditorSteps[0].id;
-
-  const [stepRequest, setStepRequest] = useState<{ step: EnvelopeEditorStep } | null>(null);
-
-  const stepParam = searchParams.get("step") || envelopeEditorSteps[0].id;
-  const [previousStepParam, setPreviousStepParam] = useState<string | null>(null);
-
-  // Follow the URL's step, showing the loader while pending edits are saved.
-  if (stepParam !== previousStepParam) {
-    setPreviousStepParam(stepParam);
-
-    const foundStep = envelopeEditorSteps.find((step) => step.id === stepParam);
-
-    if (foundStep && foundStep.id !== pageToRender) {
-      setRequestedPage("loading");
-      setStepRequest({
-        step: foundStep.id,
-      });
-    }
-  }
-
-  const saveEdits = useEffectEvent(() => flushAutosave());
-
-  const showStep = useEffectEvent((step: EnvelopeEditorStep) => {
-    resetForms();
-    setRequestedPage(step);
-  });
-
-  useEffect(() => {
-    if (!stepRequest) {
-      return;
-    }
-
-    // A newer step request supersedes this one while its save is still running.
-    let isSuperseded = false;
-
-    void saveEdits().then(() => {
-      if (isSuperseded) {
-        return;
-      }
-
-      showStep(stepRequest.step);
-    });
-
-    return () => {
-      isSuperseded = true;
-    };
-  }, [stepRequest]);
-
-  const currentStepData =
-    envelopeEditorSteps.find((step) => step.id === searchParamsStep) || envelopeEditorSteps[0];
+  const [envelopeItem] = envelope.envelopeItems;
+  const status = STATUSES[envelope.status];
 
   return (
-    <div
-      className={classes.root}
-      data-testid="envelope-editor"
-      data-step={pageToRender}
-      aria-busy={isAutosaving}
-    >
-      <EnvelopeEditorHeader />
-
-      {/* Main Content Area */}
-      <div className={classes.body}>
-        {/* Left Section - Step Navigation */}
-        <div data-minimized={minimizeLeftSidebar || undefined} className={classes.sidebar}>
-          {/* Left section step selector. */}
-          {minimizeLeftSidebar ? (
-            <div className={classes.progressRingBox}>
-              <div className={classes.progressRing}>
-                <svg className={classes.progressRingSvg} viewBox="0 0 40 40" aria-hidden>
-                  {/* Track circle */}
-                  <circle
-                    cx="20"
-                    cy="20"
-                    r="16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    className={classes.progressTrack}
-                  />
-                  {/* Progress arc */}
-                  <circle
-                    cx="20"
-                    cy="20"
-                    r="16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    className={classes.progressFill}
-                    strokeDasharray={2 * Math.PI * 16}
-                    strokeDashoffset={
-                      2 *
-                      Math.PI *
-                      16 *
-                      (1 - (currentStepData.order ?? 0) / envelopeEditorSteps.length)
-                    }
-                  />
-                </svg>
-                <span className={classes.progressRingLabel}>
-                  {currentStepData.order}/{envelopeEditorSteps.length}
-                </span>
-              </div>
-            </div>
+    <div className={classes.root} data-testid="envelope-editor" aria-busy={isAutosaving}>
+      <DocumentFrame
+        backHref={formatFilePath(fileId)}
+        backLabel="Back to file"
+        title={<EnvelopeEditorTitle />}
+        status={
+          autosaveError ? (
+            <>
+              <Badge tone="danger">Changes not saved</Badge>
+              <Button variant="default" size="compact-xs" onClick={() => window.location.reload()}>
+                Reload
+              </Button>
+            </>
           ) : (
-            <div className={classes.progress}>
-              <h3 className={classes.heading}>
-                Document Editor
-                <span className={classes.stepCount}>
-                  Step {currentStepData.order}/{envelopeEditorSteps.length}
-                </span>
-              </h3>
-
-              <div className={classes.progressBar}>
-                <div
-                  className={classes.progressBarFill}
-                  style={{
-                    width: `${(100 / envelopeEditorSteps.length) * (currentStepData.order ?? 0)}%`,
-                  }}
-                />
-              </div>
-            </div>
-          )}
-
-          <div className={classes.steps}>
-            {envelopeEditorSteps.map((step) => {
-              const Icon = step.icon;
-              const isActive = currentStepData.id === step.id;
-
-              return (
-                <button
-                  key={step.id}
-                  data-testid={`envelope-editor-step-${step.id}`}
-                  type="button"
-                  data-active={isActive || undefined}
-                  className={classes.step}
-                  onClick={() => void navigateToStep(step.id)}
-                >
-                  <div className={classes.stepRow}>
-                    <div className={classes.stepIcon}>
-                      <Icon size={16} />
-                    </div>
-
-                    {!minimizeLeftSidebar && (
-                      <div>
-                        <div className={classes.stepTitle}>{step.title}</div>
-                        <div className={classes.stepDescription}>{step.description}</div>
-                      </div>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          <Divider className={classes.separator} />
-
-          {/* Quick Actions. */}
-          <div className={classes.actions}>
-            {!minimizeLeftSidebar && <h4 className={classes.actionsHeading}>Quick Actions</h4>}
-
-            {editorConfig.settings && (
-              <EnvelopeEditorSettingsDialog
-                trigger={
-                  <Button
-                    variant="subtle"
-                    color="gray"
-                    size="xs"
-                    className={classes.action}
-                    title="Settings"
-                  >
-                    <GearIcon size={16} />
-
-                    {!minimizeLeftSidebar && (
-                      <span className={classes.actionLabel}>Document Settings</span>
-                    )}
-                  </Button>
-                }
-              />
-            )}
-
-            {allowDistributing && (
-              <>
-                <EnvelopeDistributeDialog
-                  trigger={
-                    <Button
-                      variant="subtle"
-                      color="gray"
-                      size="xs"
-                      className={classes.action}
-                      title="Send Envelope"
-                    >
-                      <PaperPlaneTiltIcon size={16} />
-
-                      {!minimizeLeftSidebar && (
-                        <span className={classes.actionLabel}>Send Document</span>
-                      )}
-                    </Button>
-                  }
-                />
-
-                <EnvelopeRedistributeDialog
-                  envelope={envelope}
-                  trigger={
-                    <Button
-                      variant="subtle"
-                      color="gray"
-                      size="xs"
-                      className={classes.action}
-                      title="Resend Envelope"
-                    >
-                      <PaperPlaneTiltIcon size={16} />
-
-                      {!minimizeLeftSidebar && (
-                        <span className={classes.actionLabel}>Resend Document</span>
-                      )}
-                    </Button>
-                  }
-                />
-              </>
-            )}
-
-            <EnvelopeDuplicateDialog
-              envelopeId={envelope.id}
+            <Badge tone={status.tone}>{status.label}</Badge>
+          )
+        }
+        actions={
+          isEditable && (
+            <EnvelopeItemEditDialog
+              envelopeItem={envelopeItem}
               trigger={
-                <Button
-                  variant="subtle"
-                  color="gray"
-                  size="xs"
-                  className={classes.action}
-                  title="Duplicate Envelope"
-                >
-                  <CopySimpleIcon size={16} />
-
-                  {!minimizeLeftSidebar && (
-                    <span className={classes.actionLabel}>Duplicate Document</span>
-                  )}
-                </Button>
+                <EditPdfButton data-testid={`envelope-item-edit-button-${envelopeItem.id}`} />
               }
             />
-
-            {allowDownloadPDF && (
-              <EnvelopeDownloadDialog
-                envelopeId={envelope.id}
-                envelopeStatus={envelope.status}
-                envelopeItems={envelope.envelopeItems}
-                trigger={
-                  <Button
-                    variant="subtle"
-                    color="gray"
-                    size="xs"
-                    className={classes.action}
-                    title="Download PDF"
-                  >
-                    <CloudArrowDownIcon size={16} />
-
-                    {!minimizeLeftSidebar && (
-                      <span className={classes.actionLabel}>Download PDF</span>
-                    )}
-                  </Button>
-                }
-              />
-            )}
-
-            {allowDeletion && (
-              <EnvelopeDeleteDialog
-                id={envelope.id}
-                title={envelope.title}
-                canManageDocument
-                trigger={
-                  <Button
-                    type="button"
-                    variant="subtle"
-                    color="gray"
-                    size="xs"
-                    className={classes.action}
-                    title="Delete Envelope"
-                  >
-                    <TrashIcon size={16} />
-
-                    {!minimizeLeftSidebar && (
-                      <span className={classes.actionLabel}>Delete Document</span>
-                    )}
-                  </Button>
-                }
-                onDelete={async () => {
-                  await router.visit(FILES_PATH);
-                }}
-              />
-            )}
-          </div>
-
-          {/* Footer of left sidebar. */}
-          <div className={classes.footer}>
-            <Button
-              variant="subtle"
-              color="gray"
-              className={classes.action}
-              component={Link}
-              href={toHref(formatFilePath(fileId))}
+          )
+        }
+      >
+        <div className={classes.scroller} ref={scrollerRef}>
+          {!isEditable && (
+            <Notice
+              tone="info"
+              icon={LockSimpleIcon}
+              title="This document has been sent, so it can no longer be edited"
+              className={classes.notice}
             >
-              <ArrowLeftIcon className={classes.actionIcon} size={16} />
+              Its signers, fields and PDF stay as they were sent, so everyone signs the same
+              document. To change them, cancel it and send a new one.
+            </Notice>
+          )}
 
-              {!minimizeLeftSidebar && <span className={classes.actionLabel}>Back to file</span>}
-            </Button>
+          <div className={classes.document}>
+            <EnvelopePdfViewer
+              customPageRenderer={
+                isEditable ? EnvelopeEditorFieldsPageRenderer : EnvelopeGenericPageRenderer
+              }
+              scrollParentRef={scrollerRef}
+              errorMessage={PDF_VIEWER_ERROR_MESSAGES.editor}
+              toolbar={["zoom", "fields"]}
+            />
           </div>
         </div>
 
-        {/* Main Content - Changes based on current step */}
-        <div className={classes.main}>
-          {match({
-            pageToRender,
-            allowUploadAndRecipientStep,
-            allowAddFieldsStep,
-            allowPreviewStep,
-          })
-            .with({ pageToRender: "loading" }, () => (
-              <Center className={classes.loading}>
-                <Loader size={24} color="dimmed" />
-              </Center>
-            ))
-            .with({ pageToRender: "upload", allowUploadAndRecipientStep: true }, () => (
-              <EnvelopeEditorUploadPage />
-            ))
-            .with({ pageToRender: "addFields", allowAddFieldsStep: true }, () => (
-              <EnvelopeEditorFieldsPage />
-            ))
-            .with({ pageToRender: "preview", allowPreviewStep: true }, () => (
-              <EnvelopeEditorPreviewPage />
-            ))
-            .otherwise(() => null)}
-        </div>
-      </div>
+        {isEditable && <EnvelopeFieldsPanel />}
+      </DocumentFrame>
     </div>
   );
+};
+
+const EditPdfButton = (props: ComponentProps<"button">) => (
+  <Tooltip label="Edit PDF">
+    <ActionIcon variant="subtle" color="gray" aria-label="Edit PDF" {...props}>
+      <PencilSimpleIcon size={18} />
+    </ActionIcon>
+  </Tooltip>
+);
+
+const STATUSES: Record<
+  DocumentStatus,
+  { tone: ComponentProps<typeof Badge>["tone"]; label: string }
+> = {
+  [DocumentStatus.DRAFT]: { tone: "warning", label: "Draft" },
+  [DocumentStatus.PENDING]: { tone: "info", label: "Pending" },
+  [DocumentStatus.COMPLETED]: { tone: "positive", label: "Completed" },
+  [DocumentStatus.REJECTED]: { tone: "danger", label: "Rejected" },
+  [DocumentStatus.CANCELLED]: { tone: "danger", label: "Cancelled" },
 };

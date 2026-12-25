@@ -39,7 +39,6 @@ const HomeContent = ({ mode }: { mode: FatePageMode }) => {
   return (
     <Home
       files={rows}
-      areas={page?.areas ?? []}
       onChanged={async () => {
         // What was done to a file is news too.
         await Promise.all([refetchFiles(), refetchFeed()]);

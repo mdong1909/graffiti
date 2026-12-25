@@ -1,0 +1,47 @@
+@layer app {
+  .roleEmpty {
+    padding: 0.625rem 1rem 1rem;
+    color: color-mix(in srgb, var(--mantine-color-dimmed) 80%, transparent);
+    font-size: var(--mantine-font-size-xs);
+    text-align: center;
+  }
+
+  .item[data-sent] {
+    color: var(--mantine-color-dimmed);
+  }
+
+  .item[data-locked] {
+    cursor: not-allowed;
+  }
+
+  .itemLabel {
+    overflow: hidden;
+    color: color-mix(in srgb, var(--mantine-color-text) 70%, transparent);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .itemLabel[data-selected] {
+    color: color-mix(in srgb, var(--mantine-color-text) 80%, transparent);
+  }
+
+  .item[data-locked] .itemLabel {
+    opacity: 0.5;
+  }
+
+  .itemStatus {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+  }
+
+  .check {
+    flex-shrink: 0;
+    opacity: 0;
+  }
+
+  .check[data-selected] {
+    opacity: 1;
+  }
+}

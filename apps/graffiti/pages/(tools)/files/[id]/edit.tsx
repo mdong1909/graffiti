@@ -14,7 +14,6 @@ import { EditorEnvelopeView, editorEnvelopeRequest } from "~/tools/esignature/ed
 
 import { GenericErrorLayout } from "../../../../src/client/layouts/generic-error-layout";
 import { useCurrentTeam } from "../../../../src/client/team/team-provider";
-import { useSearchParams } from "../../../../src/client/url/use-search-params";
 import { EnvelopeEditor } from "../../../../src/tools/esignature/editor/envelope-editor";
 import { EnvelopeEditorRenderProviderWrapper } from "../../../../src/tools/esignature/editor/envelope-editor-renderer-provider-wrapper";
 import type { Props } from "./edit.server";
@@ -62,28 +61,9 @@ const EnvelopeEditorForTeam = ({
 }) => {
   const team = useCurrentTeam();
   const transport = useEnvelopeEditorTransport(team.id);
-  const [, setSearchParams] = useSearchParams();
-
-  const setStepParam = (step: string | null) => {
-    void setSearchParams((previous) => {
-      const next = new URLSearchParams(previous);
-
-      if (step === null) {
-        next.delete("step");
-      } else {
-        next.set("step", step);
-      }
-
-      return next;
-    });
-  };
 
   return (
-    <EnvelopeEditorProvider
-      initialEnvelope={envelope}
-      transport={transport}
-      onStepChange={setStepParam}
-    >
+    <EnvelopeEditorProvider initialEnvelope={envelope} transport={transport}>
       <EnvelopeEditorRenderProviderWrapper>
         <EnvelopeEditor fileId={fileId} />
       </EnvelopeEditorRenderProviderWrapper>

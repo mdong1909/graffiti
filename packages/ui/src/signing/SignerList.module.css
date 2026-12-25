@@ -1,0 +1,40 @@
+/* A phone has the email and name on lines of their own, each saying what it is. */
+.labels {
+  display: none;
+  flex-direction: row;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.label {
+  width: 100%;
+}
+
+.labelSpacer {
+  flex-shrink: 0;
+  width: 7.5rem;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.ccCard {
+  margin-block: 0.25rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+}
+
+.ccRow {
+  margin-block: 0.25rem;
+}
+
+@media (min-width: 768px) {
+  .labels {
+    display: flex;
+  }
+}

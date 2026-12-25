@@ -36,19 +36,20 @@ type TEditEnvelopeItemFormSchema = z.infer<typeof ZEditEnvelopeItemFormSchema>;
  */
 export type EnvelopeItemEditDialogProps = {
   envelopeItem: { id: string; title: string };
-  allowConfigureTitle: boolean;
   trigger: React.ReactNode;
 };
 
-export const EnvelopeItemEditDialog = ({
-  envelopeItem,
-  allowConfigureTitle,
-  trigger,
-}: EnvelopeItemEditDialogProps) => {
+export const EnvelopeItemEditDialog = ({ envelopeItem, trigger }: EnvelopeItemEditDialogProps) => {
   const team = useCurrentTeam();
 
-  const { envelope, editorFields, setLocalEnvelope, flushAutosave, registerPendingMutation } =
-    useCurrentEnvelopeEditor();
+  const {
+    envelope,
+    editorFields,
+    setLocalEnvelope,
+    flushAutosave,
+    registerPendingMutation,
+    renamePdfAsync,
+  } = useCurrentEnvelopeEditor();
 
   const [isOpen, setIsOpen] = useState(false);
   const [replacementFile, setReplacementFile] = useState<{ file: File; pageCount: number } | null>(
@@ -135,7 +136,14 @@ export const EnvelopeItemEditDialog = ({
   });
 
   const onSubmit = async (data: TEditEnvelopeItemFormSchema) => {
-    if (isDropping || !replacementFile) {
+    if (isDropping) {
+      return;
+    }
+
+    if (!replacementFile) {
+      await renamePdfAsync(data.title);
+      setIsOpen(false);
+
       return;
     }
 
@@ -187,8 +195,8 @@ export const EnvelopeItemEditDialog = ({
         opened={isOpen}
         onClose={() => onOpenChange(false)}
         icon={PencilSimpleIcon}
-        title="Edit Item"
-        description="Update the title or replace the PDF file."
+        title="Edit PDF"
+        description="Rename the PDF, or replace it with another."
         onSubmit={form.handleSubmit(onSubmit)}
         error={form.formState.errors.root?.message}
         footer={
@@ -200,7 +208,7 @@ export const EnvelopeItemEditDialog = ({
             <Button
               type="submit"
               loading={form.formState.isSubmitting}
-              disabled={isDropping || !replacementFile}
+              disabled={isDropping || (!replacementFile && !form.formState.isDirty)}
               data-testid="envelope-item-edit-update-button"
             >
               Update
@@ -216,11 +224,10 @@ export const EnvelopeItemEditDialog = ({
                 name="title"
                 render={({ field, fieldState }) => (
                   <TextInput
-                    label="Document Title"
+                    label="File name"
                     error={fieldState.error?.message}
                     data-testid="envelope-item-edit-title-input"
-                    placeholder="Document Title"
-                    disabled={!allowConfigureTitle}
+                    placeholder="File name"
                     {...field}
                   />
                 )}

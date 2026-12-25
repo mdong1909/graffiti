@@ -1,0 +1,197 @@
+import type { TRecipientColor } from "@graffiti/shared/recipient-colors.ts";
+import { RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { Badge } from "@graffiti/ui/Badge";
+import { DocumentFrame } from "@graffiti/ui/signing/DocumentFrame";
+import {
+  FieldButtons,
+  FieldsPanel,
+  RequestSignaturesButton,
+} from "@graffiti/ui/signing/FieldsPanel";
+import type { FieldKind } from "@graffiti/ui/signing/FieldsPanel";
+import { RecipientRoleSelect } from "@graffiti/ui/signing/RecipientRoleSelect";
+import { SignerDot } from "@graffiti/ui/signing/SignerDot";
+import { SignerList } from "@graffiti/ui/signing/SignerList";
+import { SignerMenu } from "@graffiti/ui/signing/SignerMenu";
+import type { MenuSigner } from "@graffiti/ui/signing/SignerMenu";
+import { SignerRow } from "@graffiti/ui/signing/SignerRow";
+import { Center, Group, Stack, Text, TextInput } from "@mantine/core";
+import { CalendarIcon, SignatureIcon, TextAlignLeftIcon } from "@phosphor-icons/react";
+import { useState } from "react";
+
+import { Entry, SectionHeader, Variant } from "../Reference.tsx";
+
+import classes from "./Signing.module.css";
+
+type DemoField = "signature" | "text" | "date";
+
+const SIGNERS: Array<MenuSigner> = [
+  { id: "namey", label: "Namey McFakerson", color: "green" },
+  { id: "pat", label: "Pat Placeholder", color: "blue" },
+];
+
+const COLORS: Array<TRecipientColor> = ["green", "blue", "purple", "orange", "yellow", "pink"];
+
+const BY_SIGNER: Array<FieldKind<DemoField>> = [
+  { type: "signature", name: "Signature", icon: SignatureIcon },
+  { type: "text", name: "Text", icon: TextAlignLeftIcon },
+];
+
+const FOR_SIGNER: Array<FieldKind<DemoField>> = [
+  { type: "date", name: "Date signed", icon: CalendarIcon },
+];
+
+const ignore = () => undefined;
+
+const PEOPLE = [
+  { formId: "namey", name: "Namey McFakerson", email: "namey@example.com", signingOrder: 1 },
+  { formId: "pat", name: "Pat Placeholder", email: "pat@example.com", signingOrder: 1 },
+  { formId: "mo", name: "Mo Mockup", email: "mo@example.com", signingOrder: 2 },
+].map((person) => ({ ...person, role: RecipientRole.SIGNER }));
+
+const SignerListDemo = ({ isInOrder }: { isInOrder: boolean }) => {
+  const [people, setPeople] = useState(PEOPLE);
+
+  return (
+    <SignerList
+      signers={people}
+      isInOrder={isInOrder}
+      onMove={(move) => setPeople(move)}
+      renderSigner={(person, drag) => (
+        <SignerRow
+          handleProps={drag?.handleProps}
+          email={<TextInput aria-label="Email" defaultValue={person.email} />}
+          name={<TextInput aria-label="Name" defaultValue={person.name} />}
+          role={<RecipientRoleSelect value={person.role} />}
+          removeLabel={`Remove ${person.name}`}
+          onRemove={ignore}
+        />
+      )}
+    />
+  );
+};
+
+const FrameDemo = () => {
+  const [activeId, setActiveId] = useState<MenuSigner["id"]>("pat");
+  const [picked, setPicked] = useState<DemoField | null>(null);
+
+  const buttons = {
+    color: SIGNERS.find(({ id }) => id === activeId)?.color ?? "green",
+    picked,
+    onPick: setPicked,
+    onPlace: setPicked,
+  };
+
+  return (
+    <div className={classes.window}>
+      <DocumentFrame
+        backHref="/ui"
+        backLabel="Back to Graffiti UI"
+        title={
+          <Text size="sm" fw={600} truncate>
+            Pool maintenance contract
+          </Text>
+        }
+        status={<Badge tone="warning">Draft</Badge>}
+      >
+        <Center flex={1} mih={120}>
+          <Text c="dimmed" size="sm">
+            The document’s pages
+          </Text>
+        </Center>
+        <FieldsPanel
+          signer={
+            <SignerMenu
+              signers={SIGNERS}
+              activeId={activeId}
+              onChoose={setActiveId}
+              onManage={ignore}
+            />
+          }
+          footer={
+            <RequestSignaturesButton
+              missing="Add a signature field for Pat Placeholder"
+              onClick={ignore}
+            />
+          }
+        >
+          <FieldButtons title="Drag onto the document" kinds={BY_SIGNER} {...buttons} />
+          <FieldButtons title="Filled in for them" kinds={FOR_SIGNER} {...buttons} />
+        </FieldsPanel>
+      </DocumentFrame>
+    </div>
+  );
+};
+
+export function Signing() {
+  return (
+    <Stack gap={48}>
+      <SectionHeader
+        title="Signing"
+        description="Preparing a document for signatures: its window, and the panel that says who fills in what."
+      />
+
+      <Entry
+        name="DocumentFrame"
+        from="@graffiti/ui/signing/DocumentFrame"
+        purpose="A window given over to one document, with a header to leave it by. Its panel goes beside the pages, or under them on a phone."
+      >
+        <Variant label="With a FieldsPanel">
+          <FrameDemo />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="FieldsPanel"
+        from="@graffiti/ui/signing/FieldsPanel"
+        purpose="Who the fields are for, the fields to drag onto the page, and the button that finishes the document. FieldButtons is one group of them and says when one is picked up; the page it lands on is up to you."
+      >
+        <Variant label="Ready to send">
+          <RequestSignaturesButton missing={null} onClick={ignore} />
+        </Variant>
+        <Variant label="Something missing">
+          <RequestSignaturesButton missing="Add someone who signs" onClick={ignore} />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="SignerMenu"
+        from="@graffiti/ui/signing/SignerMenu"
+        purpose="Picks who the next fields are for, in their color. Manage signers is its last choice, and with nobody yet it’s a button that goes straight there."
+      >
+        <Variant label="Someone picked">
+          <SignerMenu signers={SIGNERS} activeId="namey" onChoose={ignore} onManage={ignore} />
+        </Variant>
+        <Variant label="Nobody yet">
+          <SignerMenu signers={[]} activeId={null} onChoose={ignore} onManage={ignore} />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="SignerList"
+        from="@graffiti/ui/signing/SignerList"
+        purpose="Everyone on a document, each a SignerRow with a RecipientRoleSelect. In order, they’re in the groups that take turns: drag a group to move its turn or onto another to join them, or drag one person into a group or out between two."
+      >
+        <Variant label="In order">
+          <SignerListDemo isInOrder />
+        </Variant>
+        <Variant label="In any order">
+          <SignerListDemo isInOrder={false} />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="SignerDot"
+        from="@graffiti/ui/signing/SignerDot"
+        purpose="Beside a signer’s name, in the color their fields have on the page."
+      >
+        <Variant label="Every color">
+          <Group gap="xs">
+            {COLORS.map((color) => (
+              <SignerDot key={color} color={color} />
+            ))}
+          </Group>
+        </Variant>
+      </Entry>
+    </Stack>
+  );
+}

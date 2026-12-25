@@ -1,11 +1,10 @@
 import { watchBuild } from "@graffiti/client/version/watchBuild.ts";
+import { CornerNotice } from "@graffiti/ui/CornerNotice";
 import { UpdateNotice } from "@graffiti/ui/UpdateNotice";
 import { useEffect, useState } from "react";
 import { useFateClient, view } from "react-fate";
 
 import type { AppVersion } from "../../server/fate/server";
-
-import classes from "./update-prompt.module.css";
 
 /**
  * Offers a refresh once a deploy has replaced the build this page came from. Void loads a stale tab afresh when it
@@ -37,12 +36,12 @@ export const UpdatePrompt = () => {
   }
 
   return (
-    <div className={classes.prompt}>
+    <CornerNotice>
       <UpdateNotice
         onRefresh={() => window.location.reload()}
         onDismiss={() => setDismissedBuild(newBuild)}
       />
-    </div>
+    </CornerNotice>
   );
 };
 

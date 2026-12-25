@@ -1,20 +1,23 @@
+import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
 import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
+import { CornerNotice } from "@graffiti/ui/CornerNotice";
 import { PageDropZone } from "@graffiti/ui/PageDropZone";
-import { Stack } from "@mantine/core";
+import { UploadNotice } from "@graffiti/ui/UploadNotice";
+import { Button, Stack } from "@mantine/core";
 import { FlagCheckeredIcon, ProhibitIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { AppSigning, AppSigningActions } from "./app-signing";
-import { EditContractDialog } from "./edit-contract-dialog";
 import { ESTATE_FILES, makeUpload, matchesFile, signAsYou } from "./estate-files";
 import type { EstateFile } from "./estate-files";
 import { EstateShell } from "./estate-shell";
 import type { FileAction } from "./file-actions";
 import { FileDetails } from "./file-details";
-import { AREAS, FILED_CONTRACTS, TODAY } from "./filed-contracts";
+import { FILED_CONTRACTS, TODAY } from "./filed-contracts";
 import { FilesView, getShownFiles } from "./files-view";
 import type { Place } from "./files-view";
 import { ReadingPanel } from "./reading-panel";
+import { sendNowhere } from "./send-nowhere";
 import { DeleteFileDialog, TrashDialog } from "./trash";
 import { usePdfText } from "./use-pdf-text";
 
@@ -58,11 +61,23 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
       every.map((each) => (ids.includes(each.id) ? { ...each, ...changes } : each)),
     );
 
-  const onUpload = (picked: ReadonlyArray<File>) =>
-    setAll((every) => [
-      ...picked.map(({ name }) => makeUpload(crypto.randomUUID(), name.replace(/\.pdf$/i, ""))),
-      ...every,
-    ]);
+  const uploads = useFileUploads({
+    send: async (file, context) => {
+      await sendNowhere(file, context);
+      setAll((every) => [
+        makeUpload(crypto.randomUUID(), file.name.replace(/\.pdf$/i, "")),
+        ...every,
+      ]);
+    },
+  });
+
+  const onUpload = (picked: ReadonlyArray<File>) => {
+    if (uploads.summary.stage === "sent") {
+      uploads.clear();
+    }
+
+    void uploads.add(picked);
+  };
 
   const goTo = (next: Place) => {
     setPlace(next);
@@ -106,7 +121,6 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
           ...every,
         ]);
         break;
-      case "edit":
       case "end":
       case "cancel":
       case "delete":
@@ -143,7 +157,25 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
       onGoTo={goTo}
       onOpen={setOpenId}
     >
-      {place === "files" && <PageDropZone accept="application/pdf" onFiles={onUpload} />}
+      <PageDropZone
+        accept="application/pdf"
+        onFiles={onUpload}
+        refusedLabel="Only PDFs can be uploaded here"
+      />
+      {uploads.summary.stage !== "idle" && (
+        <CornerNotice isOverDialogs>
+          <UploadNotice
+            uploads={uploads}
+            action={
+              place !== "files" && (
+                <Button size="compact-xs" variant="default" onClick={() => goTo("files")}>
+                  Show files
+                </Button>
+              )
+            }
+          />
+        </CornerNotice>
+      )}
 
       <FilesView
         key={`${place} ${searched}`}
@@ -165,32 +197,13 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
           actions={<AppSigningActions file={open} />}
           details={
             <Stack gap="xl">
-              <FileDetails
-                file={open}
-                onEdit={() => onAction("edit", [open])}
-                onEnd={() => onAction("end", [open])}
-                onDelete={() => onAction("delete", [open])}
-                onConfirm={() => onChange([open.id], { confirmedBy: "You" })}
-              />
+              <FileDetails file={open} onEnd={() => onAction("end", [open])} />
               {open.signing && <AppSigning file={open} />}
             </Stack>
           }
           onPrevious={previous && (() => setOpenId(previous.id))}
           onNext={next && (() => setOpenId(next.id))}
           onClose={() => setOpenId(null)}
-        />
-      )}
-
-      {first && dialog?.kind === "edit" && (
-        <EditContractDialog
-          contract={first}
-          areas={AREAS}
-          vendors={[...new Set(files.flatMap(({ vendor }) => vendor ?? []))].toSorted()}
-          onSave={(changes) => {
-            onChange([first.id], changes);
-            onClose();
-          }}
-          onClose={onClose}
         />
       )}
 
@@ -251,7 +264,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
 const SAMPLES = FILED_CONTRACTS.map(({ id }) => ({ id, files: ["PDF"] }));
 
 type Dialog = {
-  kind: "edit" | "end" | "cancel" | "delete" | "trash";
+  kind: "end" | "cancel" | "delete" | "trash";
   /** The files it's about. */
   ids: ReadonlyArray<string>;
 };

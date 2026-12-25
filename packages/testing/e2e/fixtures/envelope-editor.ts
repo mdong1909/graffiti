@@ -9,6 +9,7 @@ import { eq } from "drizzle-orm";
 
 import { apiSignin } from "./authentication";
 import { findFileEditPath } from "./file-paths";
+import { waitForEditorAutosave } from "./page-canvas";
 
 export type TEnvelopeEditorSurface = {
   root: Page;
@@ -27,7 +28,7 @@ export const openDocumentEnvelopeEditor = async (page: Page): Promise<TEnvelopeE
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `${await findFileEditPath(document.id)}?step=uploadAndRecipients`,
+    redirectPath: await findFileEditPath(document.id),
   });
 
   return {
@@ -54,15 +55,6 @@ export const updateEnvelopeDocumentMeta = async (
   await db.update(documentMetas).set(values).where(eq(documentMetas.id, envelope.documentMetaId));
 };
 
-export const getEnvelopeEditorSettingsTrigger = (root: Page) =>
-  root.locator('button[title="Settings"]');
-
-export const getEnvelopeItemTitleInputs = (root: Page) =>
-  root.locator('[data-testid^="envelope-item-title-input-"]');
-
-export const getEnvelopeItemReplaceButton = (root: Page) =>
-  root.locator('[data-testid^="envelope-item-replace-button-"]');
-
 export const getRecipientEmailInputs = (root: Page) =>
   root.locator('[data-testid="signer-email-input"]');
 
@@ -75,24 +67,61 @@ export const getRecipientRows = (root: Page) =>
 export const getRecipientRemoveButtons = (root: Page) =>
   root.locator('[data-testid="remove-signer-button"]');
 
-export const clickEnvelopeEditorStep = async (
-  root: Page,
-  stepId: "upload" | "addFields" | "preview",
-) => {
-  await root.locator(`[data-testid="envelope-editor-step-${stepId}"]`).first().click();
+const getManageSignersDialog = (root: Page) => root.getByRole("dialog", { name: "Manage signers" });
 
-  // The editor saves pending edits before it shows the step.
-  await expect(root.getByTestId("envelope-editor")).toHaveAttribute("data-step", stepId, {
-    timeout: 15_000,
-  });
+const getSignerMenuButton = (root: Page) => root.getByRole("button", { name: /^Fields for / });
+
+/** With nobody to fill anything in yet, the button for who the fields are for opens the dialog itself. */
+export const openManageSigners = async (root: Page) => {
+  const menuButton = getSignerMenuButton(root);
+  const emptyButton = root.getByRole("button", { name: "Add who signs" });
+
+  await expect(menuButton.or(emptyButton)).toBeEnabled();
+
+  if (await emptyButton.isVisible()) {
+    await emptyButton.click();
+  } else {
+    await menuButton.click();
+    await root.getByRole("menuitem", { name: "Manage signers" }).click();
+  }
+
+  await expect(getManageSignersDialog(root)).toBeVisible();
+};
+
+/** Closing saves, and the signers can't be opened again until that's done. */
+export const closeManageSigners = async (root: Page) => {
+  await getManageSignersDialog(root).getByRole("button", { name: "Done" }).click();
+  await expect(getManageSignersDialog(root)).toBeHidden();
+  await expect(
+    getSignerMenuButton(root).or(root.getByRole("button", { name: "Add who signs" })),
+  ).toBeEnabled({ timeout: 15_000 });
+};
+
+export const chooseSigner = async (root: Page, name: string) => {
+  await getSignerMenuButton(root).click();
+  await root.getByRole("menuitem", { name }).click();
+};
+
+/** The quickest way to a document that can have fields. */
+export const addMyselfAsSigner = async (root: Page) => {
+  await openManageSigners(root);
+  await clickAddMyselfButton(root);
+  await closeManageSigners(root);
+};
+
+/** Opens the editor again on what was saved. */
+export const reloadEditor = async (surface: TEnvelopeEditorSurface) => {
+  await waitForEditorAutosave(surface);
+  await surface.root.reload();
+  await expect(getFieldsCanvas(surface.root)).toBeVisible({ timeout: 15_000 });
 };
 
 export const clickAddMyselfButton = async (root: Page) => {
-  await root.getByRole("button", { name: "Add Myself" }).click();
+  await root.getByRole("button", { name: "Add myself" }).click();
 };
 
 export const clickAddSignerButton = async (root: Page) => {
-  await root.getByRole("button", { name: "Add Signer" }).click();
+  await root.getByRole("button", { name: "Add signer" }).click();
 };
 
 export const setRecipientEmail = async (root: Page, index: number, email: string) => {
@@ -474,7 +503,7 @@ export const sweepRecipientRowOverCard = async (
 };
 
 // ---------------------------------------------------------------------------
-// Fields step helpers
+// Field helpers
 // ---------------------------------------------------------------------------
 
 export type TEnvelopeEditorFieldButtonName =
@@ -482,7 +511,7 @@ export type TEnvelopeEditorFieldButtonName =
   | "Email"
   | "Name"
   | "Initials"
-  | "Date"
+  | "Date signed"
   | "Text"
   | "Checkbox";
 

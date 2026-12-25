@@ -1,8 +1,10 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { Button } from "@mantine/core";
 import { Link, useRouter, useShared } from "@void/react";
 import type { ReactNode } from "react";
 
+import { EstateUploads, EstateUploadsNotice } from "~/tools/files/file-upload";
 import { getToolForPath, getVisibleTools } from "~/tools/registry";
 
 import { useSession } from "../auth/session";
@@ -13,6 +15,8 @@ import { AppFrame } from "./app-frame";
 import { GenericErrorLayout } from "./generic-error-layout";
 import { shouldHideAppFrame } from "./layout-mode";
 import { UpdatePrompt } from "./update-prompt";
+
+import classes from "./authenticated-layout.module.css";
 
 /**
  * Around every signed-in page: the pages in `(authenticated)` and the tools in `(tools)`.
@@ -46,31 +50,42 @@ export const AuthenticatedLayout = ({ children }: { children: ReactNode }) => {
   if (shouldHideAppFrame(path)) {
     return (
       <TeamProvider team={team}>
-        {verifyEmailBanner}
+        {/* The editor has its own place to drop a PDF. */}
+        <EstateUploads takesDrops={false}>
+          {verifyEmailBanner}
 
-        <main>{children}</main>
+          <main>{children}</main>
 
-        <UpdatePrompt />
+          <div className={classes.editorNotices}>
+            <UpdatePrompt />
+
+            <EstateUploadsNotice />
+          </div>
+        </EstateUploads>
       </TeamProvider>
     );
   }
 
   return (
     <TeamProvider team={team}>
-      <AppFrame
-        role={role}
-        banners={
-          <>
-            {verifyEmailBanner}
+      <EstateUploads takesDrops={role !== null && hasPermission(role, "files.upload")}>
+        <AppFrame
+          role={role}
+          banners={
+            <>
+              {verifyEmailBanner}
 
-            {banner && <AppBanner banner={banner} />}
+              {banner && <AppBanner banner={banner} />}
 
-            <UpdatePrompt />
-          </>
-        }
-      >
-        {children}
-      </AppFrame>
+              <UpdatePrompt />
+
+              <EstateUploadsNotice />
+            </>
+          }
+        >
+          {children}
+        </AppFrame>
+      </EstateUploads>
     </TeamProvider>
   );
 };

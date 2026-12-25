@@ -1,5 +1,4 @@
 import { usePhone } from "@graffiti/client/phone.ts";
-import { CountBadge } from "@graffiti/ui/CountBadge";
 import { ActionIcon, Drawer, Group, SegmentedControl, Stack, Text, Tooltip } from "@mantine/core";
 import { useClickOutside, useHotkeys } from "@mantine/hooks";
 import {
@@ -12,7 +11,6 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 
 import type { EstateFile } from "./estate-files";
-import { isUnchecked } from "./file-details";
 import { PdfReader } from "./pdf-reader";
 
 import classes from "./panel.module.css";
@@ -47,10 +45,12 @@ export const ReadingPanel = ({
 
   const panel = useClickOutside<HTMLDivElement>(
     ({ target }) => {
-      // A tile opens itself in the panel, and the panel's own menus and popovers are drawn outside it.
+      // A tile opens itself in the panel, and the panel's own menus, popovers and notices are drawn outside it.
       if (
         target instanceof Element &&
-        target.closest("[data-opens-file], [role='menu'], .mantine-Popover-dropdown")
+        target.closest(
+          "[data-opens-file], [data-corner-notice], [role='menu'], .mantine-Popover-dropdown",
+        )
       ) {
         return;
       }
@@ -79,6 +79,7 @@ export const ReadingPanel = ({
         ref={panel}
         aria-label={file.name}
         className={classes.panel}
+        data-takes-page-drops
         data-fills-window={fillsWindow || undefined}
       >
         <Drawer.Header>
@@ -117,15 +118,7 @@ export const ReadingPanel = ({
               aria-label="What to show"
               data={[
                 { value: "pdf", label: "PDF" },
-                {
-                  value: "details",
-                  label: (
-                    <Group gap={6} wrap="nowrap" justify="center">
-                      Details
-                      <CountBadge count={isUnchecked(file) ? 1 : 0} tone="warning" />
-                    </Group>
-                  ),
-                },
+                { value: "details", label: "Details" },
               ]}
               value={tab}
               onChange={setTab}

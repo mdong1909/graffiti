@@ -3,18 +3,8 @@ import { updateEditorSigners } from "@graffiti/client/hooks/use-editor-recipient
 import type { TEditorRecipientsFormSchema } from "@graffiti/client/hooks/use-editor-recipients.ts";
 import type { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { DocumentSigningOrder } from "@graffiti/shared/records/enums.ts";
-import {
-  extractRecipientToNewStep,
-  groupRecipientsBySigningOrder,
-  mergeSteps,
-  moveRecipientToStep,
-  normalizeGroupedSigningOrders,
-  reorderStep,
-  ungroupStep,
-} from "@graffiti/shared/utils/recipient-groups.ts";
-import { Badge } from "@graffiti/ui/Badge";
-import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
-import type { BeforeCapture, DropResult } from "@hello-pangea/dnd";
+import { normalizeGroupedSigningOrders } from "@graffiti/shared/utils/recipient-groups.ts";
+import { SignerList } from "@graffiti/ui/signing/SignerList";
 import { useEffect, useState } from "react";
 import { useFateClient } from "react-fate";
 import { useFormState, useWatch } from "react-hook-form";
@@ -30,10 +20,6 @@ import type { TRecipientSuggestion } from "~/client/team/views";
 import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 import type { RecipientAutoCompleteOption } from "./recipient-autocomplete-input";
 import { RecipientRow } from "./recipient-row";
-import { RecipientStepCard } from "./recipient-step-card";
-import type { DraggingType } from "./recipient-step-card";
-
-import classes from "./recipient-step-list.module.css";
 
 type TEditorSigner = TEditorRecipientsFormSchema["signers"][number];
 
@@ -43,18 +29,11 @@ export const RecipientStepList = () => {
   const { envelope, editorRecipients, isCscMode } = useCurrentEnvelopeEditor();
   const { form } = editorRecipients;
 
-  // Signing groups are an SES feature: TSP (AES/QES) signatures must be
-  // strictly sequential, so on CSC instances the group affordances (card
-  // combine, row-to-card join) are disabled while step reordering and
-  // ungrouping of invalid API-created state stay available.
-  const isGroupingEnabled = !isCscMode;
-
-  const [draggingType, setDraggingType] = useState<DraggingType>(null);
   const [recipientSearchQuery, setRecipientSearchQuery] = useState("");
 
   const debouncedRecipientSearchQuery = useDebouncedValue(recipientSearchQuery, 500);
 
-  const { recipientSuggestions, isLoading } = useRecipientSuggestions(
+  const recipientSuggestions = useRecipientSuggestions(
     envelope.teamId,
     debouncedRecipientSearchQuery,
   );
@@ -67,14 +46,9 @@ export const RecipientStepList = () => {
     control: form.control,
     name: "signingOrder",
   });
-  const isSequential = signingOrder === DocumentSigningOrder.SEQUENTIAL;
   const { isSubmitting } = useFormState({
     control: form.control,
   });
-
-  const { steps, ccRecipients } = groupRecipientsBySigningOrder(watchedSigners);
-
-  const isRemoveDisabled = watchedSigners.length === 1;
 
   const flatIndexByFormId = new Map(watchedSigners.map((signer, index) => [signer.formId, index]));
 
@@ -111,10 +85,6 @@ export const RecipientStepList = () => {
     applySigners(updatedSigners);
   };
 
-  const handleUngroup = (stepIndex: number) => {
-    applySigners(ungroupStep(form.getValues("signers"), stepIndex));
-  };
-
   const handleAutoCompleteSelect = (
     signerIndex: number,
     suggestion: RecipientAutoCompleteOption,
@@ -129,192 +99,30 @@ export const RecipientStepList = () => {
     });
   };
 
-  const onBeforeCapture = (before: BeforeCapture) => {
-    setDraggingType(before.draggableId.startsWith("step-") ? "STEP" : "RECIPIENT");
-  };
-
-  const onDragEnd = (result: DropResult) => {
-    setDraggingType(null);
-
-    const currentSigners = form.getValues("signers");
-
-    // Drag-and-drop ids are anchored to the first member's formId so they
-    // stay stable across reorders; resolve them back to step indexes here.
-    const { steps: currentSteps } = groupRecipientsBySigningOrder(currentSigners);
-
-    const findStepIndexByAnchor = (anchorFormId: string) =>
-      currentSteps.findIndex((step) => step.members[0]?.formId === anchorFormId);
-
-    if (result.type === "STEP") {
-      if (result.combine) {
-        // Unreachable while combining is disabled, but kept as a guard so a
-        // stray combine result can never form a group on a CSC envelope.
-        if (!isGroupingEnabled) {
-          return;
-        }
-
-        const targetStepIndex = findStepIndexByAnchor(
-          result.combine.draggableId.slice("step-".length),
-        );
-
-        if (targetStepIndex === -1) {
-          return;
-        }
-
-        applySigners(mergeSteps(currentSigners, result.source.index, targetStepIndex));
-
-        return;
-      }
-
-      if (result.destination) {
-        applySigners(reorderStep(currentSigners, result.source.index, result.destination.index));
-      }
-
-      return;
-    }
-
-    if (result.type === "RECIPIENT" && result.destination) {
-      const formId = result.draggableId.slice("recipient-".length);
-      const { droppableId } = result.destination;
-
-      if (droppableId === "gap-end") {
-        applySigners(extractRecipientToNewStep(currentSigners, formId, currentSteps.length));
-
-        return;
-      }
-
-      if (droppableId.startsWith("gap-")) {
-        const insertStepIndex = findStepIndexByAnchor(droppableId.slice("gap-".length));
-
-        if (insertStepIndex === -1) {
-          return;
-        }
-
-        applySigners(extractRecipientToNewStep(currentSigners, formId, insertStepIndex));
-
-        return;
-      }
-
-      if (droppableId.startsWith("step-members-")) {
-        // Unreachable while the card drop-zones are disabled, but kept as a
-        // guard so a stray drop can never form a group on a CSC envelope.
-        if (!isGroupingEnabled) {
-          return;
-        }
-
-        const targetStepIndex = findStepIndexByAnchor(droppableId.slice("step-members-".length));
-
-        if (targetStepIndex === -1) {
-          return;
-        }
-
-        applySigners(moveRecipientToStep(currentSigners, formId, targetStepIndex));
-      }
-    }
-  };
-
-  const sharedRowProps = {
-    recipientSuggestions,
-    isLoadingSuggestions: isLoading,
-    onRoleChange: handleRoleChange,
-    onRemove: handleRemove,
-    onAutoCompleteSelect: handleAutoCompleteSelect,
-    onSearchQueryChange: setRecipientSearchQuery,
-  };
-
   return (
-    <div>
-      {!isSequential && (
-        <div className={classes.labels}>
-          <span className={classes.label}>Email</span>
-          <span className={classes.label}>Name</span>
-          <span className={classes.labelSpacer} />
-        </div>
+    <SignerList
+      signers={watchedSigners}
+      isInOrder={signingOrder === DocumentSigningOrder.SEQUENTIAL}
+      // AES and QES signatures have to follow one another, so nobody can share a turn.
+      canGroup={!isCscMode}
+      isDisabled={isSubmitting}
+      nonce={cspNonce}
+      onMove={(move) => applySigners(move(form.getValues("signers")))}
+      renderSigner={(signer, drag) => (
+        <RecipientRow
+          signerIndex={flatIndexByFormId.get(signer.formId) ?? -1}
+          signer={signer}
+          handleProps={drag?.handleProps}
+          isDragging={drag?.isDragging ?? false}
+          isRemoveDisabled={watchedSigners.length === 1}
+          recipientSuggestions={recipientSuggestions}
+          onRoleChange={handleRoleChange}
+          onRemove={handleRemove}
+          onAutoCompleteSelect={handleAutoCompleteSelect}
+          onSearchQueryChange={setRecipientSearchQuery}
+        />
       )}
-
-      {!isSequential ? (
-        <div className={classes.list}>
-          {watchedSigners.map((signer, index) => (
-            <RecipientRow
-              key={signer.formId}
-              signerIndex={index}
-              signer={signer}
-              isSequential={false}
-              isInputDisabled={false}
-              isRemoveDisabled={isRemoveDisabled}
-              dragHandleProps={null}
-              {...sharedRowProps}
-            />
-          ))}
-        </div>
-      ) : (
-        <>
-          <DragDropContext nonce={cspNonce} onBeforeCapture={onBeforeCapture} onDragEnd={onDragEnd}>
-            <Droppable
-              droppableId="recipient-steps"
-              type="STEP"
-              isCombineEnabled={isGroupingEnabled}
-            >
-              {(provided) => (
-                <div {...provided.droppableProps} ref={provided.innerRef} className={classes.list}>
-                  {steps.map((step, stepIndex) => {
-                    return (
-                      <Draggable
-                        key={`step-${step.members[0].formId}`}
-                        draggableId={`step-${step.members[0].formId}`}
-                        index={stepIndex}
-                        isDragDisabled={isSubmitting}
-                      >
-                        {(draggableProvided, draggableSnapshot) => (
-                          <RecipientStepCard
-                            stepIndex={stepIndex}
-                            step={step}
-                            isLastStep={stepIndex === steps.length - 1}
-                            draggableProvided={draggableProvided}
-                            draggableSnapshot={draggableSnapshot}
-                            draggingType={draggingType}
-                            isGroupingEnabled={isGroupingEnabled}
-                            isRemoveDisabled={isRemoveDisabled}
-                            flatIndexByFormId={flatIndexByFormId}
-                            isSubmitting={isSubmitting}
-                            onUngroup={handleUngroup}
-                            rowProps={sharedRowProps}
-                          />
-                        )}
-                      </Draggable>
-                    );
-                  })}
-
-                  {provided.placeholder}
-                </div>
-              )}
-            </Droppable>
-          </DragDropContext>
-
-          {ccRecipients.length > 0 && (
-            <div className={classes.ccCard}>
-              <Badge tone="neutral" size="xs">
-                Receives Copy
-              </Badge>
-
-              {ccRecipients.map((signer) => (
-                <div key={signer.formId} className={classes.ccRow}>
-                  <RecipientRow
-                    signerIndex={flatIndexByFormId.get(signer.formId) ?? -1}
-                    signer={signer}
-                    isSequential
-                    isInputDisabled={false}
-                    isRemoveDisabled={isRemoveDisabled}
-                    dragHandleProps={null}
-                    {...sharedRowProps}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-        </>
-      )}
-    </div>
+    />
   );
 };
 
@@ -373,8 +181,5 @@ const useRecipientSuggestions = (teamId: number, query: string) => {
 
   const isCurrent = isEnabled && result?.query === query;
 
-  return {
-    recipientSuggestions: isCurrent ? result.suggestions : [],
-    isLoading: isEnabled && !isCurrent,
-  };
+  return isCurrent ? result.suggestions : [];
 };

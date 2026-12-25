@@ -18,7 +18,6 @@ import { canDeleteFile } from "./trash";
 
 export type FileAction =
   | MainAction
-  | "edit"
   | "end"
   | "links"
   | "download"
@@ -47,7 +46,6 @@ export const FILE_ACTIONS: Record<FileAction, { label: string; icon: Icon; isDan
   continue: { label: "Continue draft", icon: PencilSimpleIcon },
   sign: { label: "Sign", icon: SignatureIcon },
   resend: { label: "Send a reminder", icon: PaperPlaneTiltIcon },
-  edit: { label: "Edit details", icon: PencilSimpleIcon },
   end: { label: "Mark ended", icon: ProhibitIcon },
   links: { label: "Copy signing links", icon: LinkSimpleIcon },
   download: { label: "Download", icon: DownloadSimpleIcon },

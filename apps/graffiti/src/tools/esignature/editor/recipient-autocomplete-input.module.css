@@ -7,9 +7,4 @@
     max-height: 250px;
     overflow-y: auto;
   }
-
-  .empty {
-    padding: 0.375rem 0.5rem;
-    text-align: start;
-  }
 }

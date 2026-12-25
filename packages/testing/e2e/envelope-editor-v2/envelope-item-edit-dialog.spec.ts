@@ -8,11 +8,7 @@ import { generateDatabaseId } from "@graffiti/shared/id.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
 import { and, desc, eq } from "drizzle-orm";
 
-import {
-  clickAddMyselfButton,
-  clickEnvelopeEditorStep,
-  openDocumentEnvelopeEditor,
-} from "../fixtures/envelope-editor";
+import { addMyselfAsSigner, openDocumentEnvelopeEditor } from "../fixtures/envelope-editor";
 import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
 import { getPageCanvas, waitForEditorAutosave } from "../fixtures/page-canvas";
 import { expect, test } from "../fixtures/test";
@@ -64,17 +60,7 @@ const assertPdfPageCount = async (root: Page, expectedCount: number) => {
   );
 };
 
-const navigateToFieldsPage = async (surface: TEnvelopeEditorSurface) => {
-  // Set up a recipient first so the fields page is functional.
-  await clickAddMyselfButton(surface.root);
-
-  await clickEnvelopeEditorStep(surface.root, "addFields");
-
-  // Wait for the bar with the PDF's title to show on the fields page.
-  await expect(getEditButton(surface.root)).toBeVisible({ timeout: 10_000 });
-};
-
-const openEditDialogOnFieldsPage = async (root: Page) => {
+const openEditDialog = async (root: Page) => {
   await getEditButton(root).click();
   await expect(getEditDialog(root)).toBeVisible();
 };
@@ -82,32 +68,16 @@ const openEditDialogOnFieldsPage = async (root: Page) => {
 // --- Flows ---
 
 const runRenameFlow = async (surface: TEnvelopeEditorSurface) => {
-  await navigateToFieldsPage(surface);
-
   // Open edit dialog and change the title.
-  await openEditDialogOnFieldsPage(surface.root);
+  await openEditDialog(surface.root);
 
   const titleInput = getEditDialogTitleInput(surface.root);
   await expect(titleInput).toBeVisible();
 
-  await titleInput.clear();
-  await titleInput.fill("Renamed Document");
-
-  // Update button should be disabled without a replacement file.
+  // Nothing to update yet.
   await expect(getEditDialogUpdateButton(surface.root)).toBeDisabled();
 
-  // A replacement file is required for the Update button to be enabled.
-  const dropzone = getEditDialogDropzone(surface.root);
-  await expect(dropzone).toBeVisible();
-
-  const fileInput = dropzone.locator('input[type="file"]');
-  await fileInput.setInputFiles({
-    name: "example.pdf",
-    mimeType: "application/pdf",
-    buffer: examplePdfBuffer,
-  });
-
-  await expect(getEditDialogSelectedFile(surface.root)).toBeVisible();
+  await titleInput.fill("Renamed Document");
 
   await getEditDialogUpdateButton(surface.root).click();
 
@@ -116,13 +86,11 @@ const runRenameFlow = async (surface: TEnvelopeEditorSurface) => {
 };
 
 const runReplacePdfFlow = async (surface: TEnvelopeEditorSurface) => {
-  await navigateToFieldsPage(surface);
-
   // First, assert the page count is 1 (example.pdf has 1 page).
   await assertPdfPageCount(surface.root, 1);
 
   // Open edit dialog.
-  await openEditDialogOnFieldsPage(surface.root);
+  await openEditDialog(surface.root);
 
   // Select a multi-page PDF via the dropzone.
   const dropzone = getEditDialogDropzone(surface.root);
@@ -155,6 +123,7 @@ const runReplacePdfFlow = async (surface: TEnvelopeEditorSurface) => {
 const runReplaceDropsFieldsFlow = async (surface: TEnvelopeEditorSurface) => {
   const { root } = surface;
 
+  await addMyselfAsSigner(root);
   await runReplacePdfFlow(surface);
 
   const envelope = assertFound(
@@ -192,10 +161,9 @@ const runReplaceDropsFieldsFlow = async (surface: TEnvelopeEditorSurface) => {
 
   // Reload so the editor holds both fields.
   await root.reload();
-  await clickEnvelopeEditorStep(root, "addFields");
   await assertPdfPageCount(root, 3);
 
-  await openEditDialogOnFieldsPage(root);
+  await openEditDialog(root);
   await getEditDialogDropzone(root).locator('input[type="file"]').setInputFiles({
     name: "single-page.pdf",
     mimeType: "application/pdf",
@@ -216,10 +184,8 @@ const runReplaceDropsFieldsFlow = async (surface: TEnvelopeEditorSurface) => {
 };
 
 const runClearFileSelectionFlow = async (surface: TEnvelopeEditorSurface) => {
-  await navigateToFieldsPage(surface);
-
   // Open edit dialog.
-  await openEditDialogOnFieldsPage(surface.root);
+  await openEditDialog(surface.root);
 
   // Select a file.
   const dropzone = getEditDialogDropzone(surface.root);
@@ -273,14 +239,14 @@ const assertRenamePersistedInDatabase = async ({
 // --- Tests ---
 
 test.describe("document editor", () => {
-  test("should rename an envelope item from the fields page", async ({ page }) => {
+  test("should rename an envelope item", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     await runRenameFlow(surface);
 
     await assertRenamePersistedInDatabase({ surface });
   });
 
-  test("should replace a PDF from the fields page", async ({ page }) => {
+  test("should replace a PDF", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     await runReplacePdfFlow(surface);
   });

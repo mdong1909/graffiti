@@ -1,0 +1,18 @@
+@layer app {
+  /* The field as it will look on the paper, which is white in the dark too. */
+  .held {
+    position: fixed;
+    z-index: 400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 2px;
+    background-color: color-mix(in srgb, var(--signer-color) 14%, white);
+    box-shadow:
+      0 0 0 2px var(--signer-color),
+      var(--mantine-shadow-md);
+    color: var(--mantine-color-dark-7);
+    font-size: var(--mantine-font-size-xs);
+    pointer-events: none;
+  }
+}

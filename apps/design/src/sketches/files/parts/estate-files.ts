@@ -212,7 +212,6 @@ export const makeUpload = (id: string, name: string, sample = "scan"): EstateFil
   signedOn: "",
   startsOn: "",
   endsOn: "",
-  confirmedBy: null,
   endedBy: null,
   files: ["PDF"],
   addedOn: TODAY,

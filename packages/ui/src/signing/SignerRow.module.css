@@ -1,0 +1,81 @@
+.row {
+  display: flex;
+  padding-block: 0.25rem;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dragHandle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2.5rem;
+  margin-left: -0.375rem;
+  border-radius: var(--mantine-radius-md);
+  cursor: grab;
+}
+
+.dragHandle:hover {
+  background-color: color-mix(in srgb, var(--mantine-color-text) 5%, transparent);
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+}
+
+.dragHandle[data-static] {
+  cursor: default;
+}
+
+.dragHandle[data-static]:hover {
+  background-color: transparent;
+}
+
+.dragIcon {
+  flex-shrink: 0;
+  opacity: 0.4;
+}
+
+.dragHandle[data-static] .dragIcon {
+  opacity: 0.1;
+}
+
+/* On a phone the email takes a line, less the handle before it, and the rest goes under it. */
+.email {
+  position: relative;
+  flex: 1 0 80%;
+}
+
+.name {
+  flex: 1 1 40%;
+  min-width: 0;
+}
+
+.role {
+  width: fit-content;
+}
+
+.remove {
+  flex-shrink: 0;
+  padding-inline: 0.5rem;
+}
+
+/* Leaves room under a field without an error when a sibling in the row shows one. */
+.row > [data-above-error] {
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .row {
+    flex-wrap: nowrap;
+  }
+
+  .email,
+  .name {
+    flex: 1;
+    min-width: 0;
+  }
+}

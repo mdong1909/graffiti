@@ -12,6 +12,7 @@ import { eq } from "drizzle-orm";
 import { apiReadUpload, apiSignInAs, apiTeamId } from "../fixtures/api-seeds";
 import { apiSignin } from "../fixtures/authentication";
 import { startRequest } from "../fixtures/documents";
+import { clickAddSignerButton, openManageSigners } from "../fixtures/envelope-editor";
 import { findOpenContractId } from "../fixtures/file-paths";
 import { expect, test } from "../fixtures/test";
 
@@ -74,12 +75,11 @@ test.describe("Default Recipients", () => {
 
     const documentId = await findOpenContractId(page.url());
 
-    // Wait for the Recipients card to be visible (v2 envelope editor)
-    await expect(page.getByRole("heading", { name: "Recipients" })).toBeVisible();
+    await openManageSigners(page);
 
     await expect(page.getByTestId("signer-email-input").first()).not.toBeEmpty();
 
-    await page.getByRole("button", { name: "Add Signer" }).click();
+    await clickAddSignerButton(page);
 
     // Add a regular signer using the v2 editor
     await page.getByTestId("signer-email-input").first().fill("regular-signer@graffiti.test");

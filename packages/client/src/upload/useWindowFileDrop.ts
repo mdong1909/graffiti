@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 
 import { useLatestRef } from "../hooks/use-latest-ref.ts";
 
+const BLOCKING_DIALOG = '[aria-modal="true"]:not([data-takes-page-drops])';
+
 type FileDrag = {
   state: "over" | "refused";
   /** How many files are over the window, or 0 in a browser that doesn't say until they're dropped. */
@@ -12,7 +14,8 @@ type FileDrag = {
 /**
  * Takes files dropped anywhere in the window, and gives the drag that's over it now. A drop zone
  * inside the page keeps its own drops. While `disabled` or under an open dialog nothing is taken,
- * but the browser is still kept from opening the file in place of the page.
+ * but the browser is still kept from opening the file in place of the page. A side panel that leaves
+ * the page usable is marked `data-takes-page-drops`, because Mantine calls every drawer modal.
  */
 export const useWindowFileDrop = ({
   accept,
@@ -29,7 +32,7 @@ export const useWindowFileDrop = ({
 
   useEffect(() => {
     const isBlocked = () =>
-      latest.current.disabled || document.querySelector('[aria-modal="true"]') !== null;
+      latest.current.disabled || document.querySelector(BLOCKING_DIALOG) !== null;
 
     const onDragOver = (event: DragEvent) => {
       const transfer = event.dataTransfer;
