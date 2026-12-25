@@ -6,7 +6,7 @@ import { expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { inArray } from "drizzle-orm";
 
-export const SIGNING_PDF_PAGE_SELECTOR = "img[data-page-number]";
+const SIGNING_PDF_PAGE_SELECTOR = "img[data-page-number]";
 
 type TSigningFieldPosition = Pick<Field, "positionX" | "positionY" | "width" | "height">;
 
@@ -37,23 +37,8 @@ export const waitForSigningCanvas = async (page: Page) => {
  * Clicks the centre of a field on the signing canvas. Field positions are stored as
  * percentages of the page.
  */
-export const clickSigningField = async (canvas: Locator, field: TSigningFieldPosition) => {
+const clickSigningField = async (canvas: Locator, field: TSigningFieldPosition) => {
   await canvas.click({ position: await getSigningFieldCentre(canvas, field) });
-};
-
-/**
- * Moves the pointer onto the centre of a field on the signing canvas.
- */
-export const hoverSigningField = async (canvas: Locator, field: TSigningFieldPosition) => {
-  const canvasBox = await canvas.boundingBox();
-
-  if (!canvasBox) {
-    throw new Error("Canvas bounding box not found");
-  }
-
-  const { x, y } = await getSigningFieldCentre(canvas, field);
-
-  await canvas.page().mouse.move(canvasBox.x + x, canvasBox.y + y);
 };
 
 const getSigningFieldCentre = async (canvas: Locator, field: TSigningFieldPosition) => {
@@ -119,16 +104,10 @@ export const insertSigningFields = async (
   }
 };
 
-export const expectFieldsRemaining = async (page: Page, count: number) => {
-  const text = count === 1 ? "1 Field Remaining" : `${count} Fields Remaining`;
-
-  await expect(page.getByText(text).first()).toBeVisible({ timeout: 10_000 });
-};
-
 /**
  * Polls the database until the fields match the expected inserted state and value.
  */
-export const expectFieldsInDatabase = async (
+const expectFieldsInDatabase = async (
   expectations: Array<{ fieldId: string; inserted: boolean; customText?: string }>,
 ) => {
   await expect(async () => {
@@ -154,9 +133,6 @@ export const expectFieldsInDatabase = async (
 
 export const getCompleteButton = (page: Page) =>
   page.getByRole("button", { name: "Complete", exact: true }).first();
-
-export const getNextFieldButton = (page: Page) =>
-  page.getByRole("button", { name: "Next Field", exact: true }).first();
 
 /**
  * Opens the completion dialog and confirms signing.

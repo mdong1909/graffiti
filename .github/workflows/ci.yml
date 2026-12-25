@@ -87,7 +87,7 @@ jobs:
       # `--shard` splits by test count, in file order, and the editor's tests are the slowest, so the four
       # UI shards get the share of tests that takes each about as long. Reset these when one runs well
       # past the others. A project run with another number of shards refuses them.
-      PWTEST_SHARD_WEIGHTS: ${{ startsWith(matrix.name, 'ui-') && '25:19:23:33' || '' }}
+      PWTEST_SHARD_WEIGHTS: ${{ startsWith(matrix.name, 'ui-') && '17:21:29:32' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Sets up Node, pnpm and Vite+ at the versions this repo pins, then installs.

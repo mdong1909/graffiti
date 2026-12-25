@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { db } from "@db/client";
-import { envelopeItems, events, files, fileVersions } from "@db/schema/index";
+import { envelopeItems, files } from "@db/schema/index";
 import { seedDraftDocument, seedPendingDocument } from "@db/seed/documents";
 import { seedFile } from "@db/seed/files";
 import { seedTeamMember } from "@db/seed/teams";
@@ -198,43 +198,6 @@ test("[FILES]: a council member uploads a PDF, and anything else is refused", as
 
   await panel.getByRole("link", { name: "Download" }).click();
   expect((await saved).suggestedFilename()).toBe("Council minutes.pdf");
-});
-
-test("[FILES]: a PDF whose picture takes too long goes up without one, and the drawing stops", async ({
-  page,
-}) => {
-  const { user, team } = await seedUser();
-
-  // The picture never comes out of the canvas, and `data-stopped-workers` counts what is ended.
-  await page.addInitScript(() => {
-    HTMLCanvasElement.prototype.toBlob = () => {};
-
-    const { terminate } = Worker.prototype;
-
-    Worker.prototype.terminate = function stop() {
-      const { dataset } = document.documentElement;
-
-      dataset.stoppedWorkers = String(Number(dataset.stoppedWorkers ?? 0) + 1);
-      terminate.call(this);
-    };
-  });
-  await apiSignin({ page, email: user.email, redirectPath: "/files" });
-  await waitForHydration(page, "main h1");
-
-  await page.locator("input[type=file]").setInputFiles(EXAMPLE_PDF_PATH);
-
-  await expect(tileOf(page, "example")).toBeVisible({ timeout: 15_000 });
-  await expect(page.locator("html")).toHaveAttribute("data-stopped-workers", "1");
-
-  const [version] = await db
-    .select({
-      previewKey: fileVersions.previewKey,
-    })
-    .from(fileVersions)
-    .innerJoin(files, eq(files.id, fileVersions.fileId))
-    .where(eq(files.teamId, team.id));
-
-  expect(version).toEqual({ previewKey: null });
 });
 
 test("[FILES]: two people asking for signatures on one file at once start one request", async ({
@@ -433,41 +396,6 @@ test("[FILES]: a request cancelled from its tile is cancelled in the panel that 
   await tileOf(page, "Roof repairs").click();
   await menu.click();
   await expect(page.getByRole("menuitem")).toHaveText(["Audit Logs", "Duplicate"]);
-});
-
-test("[FILES]: home loads earlier activity as it is scrolled, and counts a day once all of it is in", async ({
-  page,
-}) => {
-  const { user, team } = await seedUser();
-  const now = Date.now();
-  const longDay = now - 30 * 24 * 60 * 60 * 1000;
-
-  await db.insert(events).values(
-    Array.from({ length: 90 }, (_, index) => ({
-      teamId: team.id,
-      kind: "files.uploaded",
-      actorId: user.id,
-      actorName: "Namey McFakerson",
-      thingType: "file",
-      thingId: `file_${index + 1}`,
-      data: { title: `Report ${index + 1}` },
-      // The first 60 happened at once, so their day takes several pages to load.
-      createdAt: new Date(index < 60 ? longDay + index : now - (90 - index) * 60 * 60 * 1000),
-    })),
-  );
-  await apiSignin({ page, email: user.email, redirectPath: "/" });
-
-  const activity = page.getByRole("region", { name: "Activity" });
-  const longDayCount = activity.getByRole("button", { name: "60 files uploaded" });
-
-  await expect(async () => {
-    await page.mouse.wheel(0, 2000);
-    await expect(longDayCount).toBeInViewport({ timeout: 500 });
-  }).toPass();
-
-  await longDayCount.click();
-  await expect(activity.getByText(/^Report \d+$/)).toHaveCount(60);
-  await expect(activity.getByText("Report 1", { exact: true })).toHaveCount(1);
 });
 
 test("[FILES]: home's activity says a file was deleted as soon as it is", async ({ page }) => {

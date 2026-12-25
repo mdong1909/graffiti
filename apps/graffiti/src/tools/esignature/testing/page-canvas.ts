@@ -93,6 +93,74 @@ export const getHandle = (name: string): Point => {
   return onPage({ x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 });
 };
 
+const getField = (fieldId: string) => {
+  const field = getStage()?.findOne<Konva.Group>(`#${fieldId}`);
+
+  if (!field) {
+    throw new Error(`Field ${fieldId} isn't drawn`);
+  }
+
+  return field;
+};
+
+const toCentre = ({ x, y, width, height }: DOMRectInit) =>
+  onPage({ x: (x ?? 0) + (width ?? 0) / 2, y: (y ?? 0) + (height ?? 0) / 2 });
+
+/** The middle of a field's box, in the window. */
+export const getFieldCentre = (fieldId: string) =>
+  toCentre(getFieldRect(fieldId).getClientRect({ skipStroke: true }));
+
+export const clickField = async (fieldId: string) => await clickAt(getFieldCentre(fieldId));
+
+/** The text a field shows: what was filled in, else its label. */
+export const readFieldText = (fieldId: string) =>
+  getStage()?.findOne<Konva.Text>(`#${fieldId}-text`)?.text() ?? null;
+
+const getFieldRect = (fieldId: string) => {
+  const rect = getField(fieldId).findOne<Konva.Rect>(".field-rect");
+
+  if (!rect) {
+    throw new Error(`Field ${fieldId} has no box`);
+  }
+
+  return rect;
+};
+
+/** How a field's box is drawn. A field drawn again has a new box, with another `drawnAs`. */
+export const readFieldBox = (fieldId: string) => {
+  const rect = getFieldRect(fieldId);
+
+  return {
+    drawnAs: rect._id,
+    fill: rect.fill(),
+    stroke: rect.stroke(),
+    hoverListeners: getField(fieldId).eventListeners.mouseenter?.length ?? 0,
+  };
+};
+
+/** The square of one of a checkbox field's options, in the window. */
+export const getCheckbox = (fieldId: string, option: number) => {
+  const square = getField(fieldId).findOne(`#checkbox-square-${option}`);
+
+  if (!square) {
+    throw new Error(`Field ${fieldId} has no option ${option}`);
+  }
+
+  const { x, y, width, height } = square.getClientRect({ skipStroke: true });
+  const start = onPage({ x, y });
+
+  return new DOMRect(start.x, start.y, width, height);
+};
+
+export const tick = async (fieldId: string, option: number) => {
+  const { x, y, width, height } = getCheckbox(fieldId, option);
+
+  await clickAt({ x: x + width / 2, y: y + height / 2 });
+};
+
+export const isTicked = (fieldId: string, option: number) =>
+  getField(fieldId).findOne(`#checkbox-checkmark-${option}`)?.visible() ?? false;
+
 /** The box around the selected fields, in the window. */
 export const getSelectionBox = () => {
   const rects = (getTransformer()?.nodes() ?? []).map((node) =>

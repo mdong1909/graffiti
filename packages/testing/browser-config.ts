@@ -12,8 +12,13 @@ import { mouseCommands } from "./mouse-commands.ts";
 export const browserTestConfig = (): UserConfig => ({
   // With React Compiler, as the apps build them: it decides when a component's effects run again.
   plugins: [react({ compiler: true })],
-  // Only the compiled JSX imports it, so Vite would find it late and reload the page in the middle of a run.
-  optimizeDeps: { include: ["react/jsx-dev-runtime"] },
+  optimizeDeps: {
+    // Only the compiled JSX imports it, so Vite would find it late and reload the page in the middle of a run.
+    include: ["react/jsx-dev-runtime"],
+    // Vite keeps its list of dependencies until the lockfile changes. One a test has started to import since would be
+    // found late too, as after switching branches.
+    force: true,
+  },
   test: {
     include: ["**/*.browser.test.{ts,tsx}"],
     exclude: ["**/node_modules/**"],

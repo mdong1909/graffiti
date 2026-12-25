@@ -48,7 +48,7 @@ const examplePdfBuffer = fs.readFileSync(
 /**
  * An envelope with its recipients, fields and items, as the editor reads it (fate's `envelope` root).
  */
-export type TGetEnvelopeResponse = TEditorEnvelope;
+type TGetEnvelopeResponse = TEditorEnvelope;
 
 export type TDistributeEnvelopeResponse = {
   success: true;

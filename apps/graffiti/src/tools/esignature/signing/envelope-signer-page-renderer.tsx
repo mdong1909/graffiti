@@ -248,11 +248,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
         .with({ type: FieldType.EMAIL }, (field) => {
           void handleEmailFieldClick({ field, email: localEmail, placeholderEmail: null }).then(
             async (payload) => {
-              if (payload) {
-                await signField(field.id, payload);
-              }
-
-              if (payload?.value) {
+              if (payload && (await signField(field.id, payload)) && payload.value) {
                 setEmail(payload.value);
               }
             },
@@ -275,11 +271,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
          */
         .with({ type: FieldType.NAME }, (field) => {
           void handleNameFieldClick({ field, name: localFullName }).then(async (payload) => {
-            if (payload) {
-              await signField(field.id, payload);
-            }
-
-            if (payload?.value) {
+            if (payload && (await signField(field.id, payload)) && payload.value) {
               setFullName(payload.value);
             }
           });
@@ -301,9 +293,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
               return;
             }
 
-            await signField(field.id, payload);
-
-            if (payload.value) {
+            if ((await signField(field.id, payload)) && payload.value) {
               setSignature(payload.value);
             }
           });
@@ -396,17 +386,20 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     }
   };
 
+  /** Says whether it was saved. A save that failed is shown beside its field. */
   const signField = async (...[fieldId, value]: Parameters<typeof signFieldInternal>) => {
     setFailedFieldId(null);
 
     try {
       await signFieldInternal(fieldId, value);
+
+      return true;
     } catch (error) {
       logger.error(error);
 
       setFailedFieldId(fieldId);
 
-      throw error;
+      return false;
     }
   };
 
