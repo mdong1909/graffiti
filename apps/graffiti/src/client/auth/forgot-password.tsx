@@ -103,7 +103,7 @@ export const ForgotPasswordForm = () => {
       )}
 
       <Button type="submit" size="md" loading={isSubmitting}>
-        {isSubmitting ? <>Sending Reset Email...</> : <>Reset Password</>}
+        Reset Password
       </Button>
     </Stack>
   );

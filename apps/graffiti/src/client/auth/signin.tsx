@@ -129,7 +129,10 @@ export const SignInForm = ({
     resolver: zodResolver(ZSignInFormSchema),
   });
 
-  const isSubmitting = form.formState.isSubmitting;
+  // The form has answered before the browser has left for the next page, so it stays busy until then.
+  const [isLeaving, setIsLeaving] = useState(false);
+
+  const isSubmitting = form.formState.isSubmitting || isLeaving;
 
   const onCloseTwoFactorAuthenticationDialog = () => {
     form.setValue("totpCode", "");
@@ -195,6 +198,7 @@ export const SignInForm = ({
         : await authClient.twoFactor.verifyBackupCode({ code: backupCode ?? "" });
 
     if (!error) {
+      setIsLeaving(true);
       window.location.assign(redirectPath);
 
       return;
@@ -258,7 +262,11 @@ export const SignInForm = ({
     if (!error) {
       if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) {
         setIsTwoFactorAuthenticationDialogOpen(true);
+
+        return;
       }
+
+      setIsLeaving(true);
 
       return;
     }
@@ -356,6 +364,20 @@ export const SignInForm = ({
     }
   }, [form]);
 
+  // The browser's Back can bring this page back as it was left, still busy.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setIsLeaving(false);
+        setIsPasskeyLoading(false);
+      }
+    };
+
+    window.addEventListener("pageshow", onPageShow);
+
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
+
   return (
     <>
       <form
@@ -426,7 +448,7 @@ export const SignInForm = ({
             )}
 
             <Button type="submit" size="md" loading={isSubmitting}>
-              {isSubmitting ? <>Signing in...</> : <>Sign In</>}
+              Sign In
             </Button>
           </>
 
@@ -502,7 +524,7 @@ export const SignInForm = ({
               )}
             </Button>
             <Button type="submit" loading={isSubmitting}>
-              {isSubmitting ? <>Signing in...</> : <>Sign In</>}
+              Sign In
             </Button>
           </>
         }

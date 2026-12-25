@@ -29,8 +29,9 @@ function useShownRouter() {
   const router = useRouter();
   const navigation = useNavigation();
   // isLinkActive only reads the URL, so a copy with the destination's stands in for the router.
+  // VOID-WORKAROUND(current-href): Void reads the router's own `_currentHref` before its `url`, so the copy goes without it; drop that once isLinkActive reads `url`.
   return navigation.state === "loading" && navigation.location
-    ? { ...router, url: navigation.location }
+    ? { ...router, url: navigation.location, _currentHref: undefined }
     : router;
 }
 

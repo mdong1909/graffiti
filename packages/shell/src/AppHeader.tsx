@@ -33,6 +33,11 @@ export interface AppHeaderTool {
    * somewhere to go back to only on a phone, where the two take turns.
    */
   listBeside?: boolean | undefined;
+  /**
+   * Whether the page has a way back to its home. By default every page but the home does; set it
+   * where that's wrong, as on a page its home switches to and from.
+   */
+  back?: boolean | undefined;
 }
 
 export interface AppHeaderProps {
@@ -54,7 +59,7 @@ export interface AppHeaderProps {
   title?: ReactNode | undefined;
   /**
    * The tool the page is in: drawn as the title, its icon and name linking to its home. On its
-   * other pages they start with an arrow, the page's one way back, so a page draws none of its own.
+   * other pages (or as `tool.back` says) they start with an arrow, the page's one way back, so a page draws none of its own.
    */
   tool?: AppHeaderTool | undefined;
   /** After the tool's name, inside its link: a stage badge. */
@@ -219,7 +224,7 @@ function HomeBrand({
  */
 function ToolTitle({ tool, aside }: { tool: AppHeaderTool; aside: ReactNode }) {
   const { pathname } = useShownUrl();
-  const back = tool.href !== undefined && pathname !== tool.href;
+  const back = tool.href !== undefined && (tool.back ?? pathname !== tool.href);
   const name = <span className={classes.toolName}>{tool.name()}</span>;
   const content = (
     <>

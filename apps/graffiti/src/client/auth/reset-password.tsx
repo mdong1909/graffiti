@@ -105,7 +105,7 @@ export const ResetPasswordForm = ({ className, token }: ResetPasswordFormProps) 
       </Fieldset>
 
       <Button type="submit" size="md" loading={isSubmitting}>
-        {isSubmitting ? <>Resetting Password...</> : <>Reset Password</>}
+        Reset Password
       </Button>
     </form>
   );

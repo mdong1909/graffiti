@@ -1,4 +1,5 @@
 import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
+import { useShownUrl } from "@graffiti/shell/navigation.ts";
 import { Sidebar, SidebarLink, useSidebarExpanded } from "@graffiti/shell/Sidebar.tsx";
 import { TabBar, TabBarLink } from "@graffiti/shell/TabBar.tsx";
 import { useRouter, useShared } from "@void/react";
@@ -6,11 +7,12 @@ import type { ReactNode } from "react";
 
 import { getActiveMatch, toHref } from "~/client/url/href";
 import { SIDEBAR_COOKIE } from "~/shared/sidebar-cookie";
-import { getToolForPath, getVisibleTools, isToolLocked } from "~/tools/registry";
+import { getVisibleTools, isToolLocked } from "~/tools/registry";
 
-import { APP_PLACES, getPlaceForPath } from "../navigation/app-places";
+import { APP_PLACES } from "../navigation/app-places";
 import { ToolLink } from "../navigation/tool-link";
 import { AppBar } from "./app-bar";
+import { getHeaderTool } from "./header-tool";
 
 import classes from "./app-frame.module.css";
 
@@ -33,29 +35,14 @@ export const AppFrame = ({ team, banners, children }: AppFrameProps) => {
 
   const tools = getVisibleTools(team?.access ?? null);
 
-  const tool = getToolForPath(path);
-  const place = getPlaceForPath(path);
+  // It names the page on its way as soon as a link is clicked, as the sidebar does. One without this header, such as the
+  // editor, leaves it as it was until that page takes over.
+  const { pathname } = useShownUrl();
+  const headerTool = getHeaderTool(pathname) ?? getHeaderTool(path);
 
   return (
     <div className={classes.frame}>
-      <AppBar
-        tool={
-          tool
-            ? {
-                name: () => tool.name,
-                description: () => tool.description,
-                icon: tool.icon,
-                color: tool.color,
-                href: tool.href,
-              }
-            : place && {
-                name: () => place.name,
-                icon: place.icon,
-                color: place.color,
-                href: place.href,
-              }
-        }
-      />
+      <AppBar tool={headerTool} />
 
       <div className={classes.body}>
         <div className={classes.sidebar}>

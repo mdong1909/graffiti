@@ -98,6 +98,48 @@ test.describe("Settings", () => {
     await expect(page).toHaveURL("/");
   });
 
+  test("the header and sidebar show the tool on its way at once, with no way back while it loads", async ({
+    page,
+  }) => {
+    const { owner } = await seedTeam();
+
+    await apiSignin({ page, email: owner.email, redirectPath: "/" });
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+
+    const { promise: opened, resolve: openFiles } = Promise.withResolvers<void>();
+
+    await page.route(
+      (url) => url.pathname === "/files",
+      async (route) => {
+        await opened;
+        await route.continue();
+      },
+    );
+
+    const header = page.getByTestId("app-bar");
+    const wayBack = header.getByLabel("Back to");
+
+    const sidebar = page.getByTestId("app-sidebar");
+
+    await sidebar.getByRole("link", { name: "Files" }).click();
+
+    await expect(sidebar.locator("a[data-active]")).toHaveText("Files");
+    await expect(header.getByRole("link", { name: "Files" })).toBeVisible();
+    await expect(page).toHaveURL("/");
+    await expect(wayBack).toHaveCount(0);
+
+    openFiles();
+    await expect(page).toHaveURL("/files");
+    await expect(wayBack).toHaveCount(0);
+
+    await page.goto("/settings/estate");
+    await expect(header.getByRole("link", { name: "Settings" })).toBeVisible();
+    await expect(wayBack).toHaveCount(0);
+
+    await page.goto("/settings/security/sessions");
+    await expect(wayBack).toBeVisible();
+  });
+
   test("the header's avatar opens your account, and the menu beside it changes the theme and signs out", async ({
     page,
   }) => {

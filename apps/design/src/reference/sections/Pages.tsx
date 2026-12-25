@@ -1111,6 +1111,29 @@ export function Pages() {
             />
           </Box>
         </Variant>
+        <Variant label="back: false, on a page the tool’s home switches to and from, like Settings’ You and Estate: no arrow">
+          <Box
+            style={{
+              isolation: "isolate",
+              overflow: "hidden",
+              border: "1px solid var(--mantine-color-default-border)",
+              borderRadius: "var(--mantine-radius-md)",
+            }}
+          >
+            <AppHeader
+              app={DEMO_APP}
+              brand={<CubeIcon size={20} />}
+              tool={{
+                name: () => "Graffiti UI",
+                icon: CubeIcon,
+                color: "grape",
+                href: "/ui",
+                back: false,
+              }}
+              end={<Avatar name="Namey McFakerson" color="initials" size={30} />}
+            />
+          </Box>
+        </Variant>
         <Variant label="on the app’s homepage, with no title: the mark (and name) link home with no fill, and an app with a company gets the cobrand, × and the company’s mark 8px past them; the app draws nothing for it, and no other page shows it">
           <CompanyProvider company={DEMO_COMPANY}>
             <Stack gap="xs">

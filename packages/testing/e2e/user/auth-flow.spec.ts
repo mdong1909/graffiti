@@ -19,6 +19,45 @@ test("[USER] cannot sign in with a wrong password", async ({ page }: { page: Pag
   expect(await checkSessionValid(page)).toBe(false);
 });
 
+test("[USER] the sign-in button stays busy, with its label, until the next page opens", async ({
+  page,
+}) => {
+  const { user } = await seedUser();
+
+  await page.goto("/signin");
+  await page.getByLabel("Email").fill(user.email);
+  await page.getByLabel("Password", { exact: true }).fill("password");
+
+  // Kept in the page's storage, because Playwright can't read a page the browser is leaving.
+  await page.locator("form").evaluate((form) => {
+    const states: Array<string> = [];
+
+    const observer = new MutationObserver(() => {
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      const state = `${button?.textContent}, ${button?.dataset.loading ? "busy" : "ready"}`;
+
+      if (state !== states.at(-1)) {
+        states.push(state);
+        sessionStorage.setItem("button-states", JSON.stringify(states));
+      }
+    });
+
+    observer.observe(form, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+    });
+  });
+
+  await page.getByRole("button", { name: "Sign In" }).click();
+  await expect(page).toHaveURL("/");
+
+  expect(await page.evaluate(() => sessionStorage.getItem("button-states"))).toBe(
+    JSON.stringify(["Sign In, busy"]),
+  );
+});
+
 test("[USER] a sign-in sent before the page has loaded its script keeps the password out of the URL", async ({
   browser,
 }) => {

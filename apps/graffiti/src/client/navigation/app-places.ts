@@ -12,6 +12,8 @@ export type AppPlace = {
   href: string;
   icon: Icon;
   color: ToolColor;
+  /** Pages its home switches to and from, so they have no way back to it. */
+  switchesTo?: ReadonlyArray<string>;
 };
 
 const SETTINGS: AppPlace = {
@@ -19,6 +21,7 @@ const SETTINGS: AppPlace = {
   href: "/settings",
   icon: GearSixIcon,
   color: "grape",
+  switchesTo: [ESTATE_SETTINGS_PATH],
 };
 
 const ESTATE_SETTINGS: AppPlace = {
