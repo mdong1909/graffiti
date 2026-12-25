@@ -10,7 +10,7 @@ import {
   ListChecksIcon,
   MapTrifoldIcon,
   SignatureIcon,
-  WrenchIcon,
+  ToolboxIcon,
 } from "@phosphor-icons/react";
 
 export type Tool = {
@@ -62,12 +62,12 @@ export const TOOLS: ReadonlyArray<Tool> = [
     isTab: true,
   },
   {
-    slug: "maintenance",
-    name: "Maintenance",
-    href: "/tools/maintenance",
-    icon: WrenchIcon,
+    slug: "equipment",
+    name: "Equipment",
+    href: "/tools/equipment",
+    icon: ToolboxIcon,
     color: "green",
-    description: "The estate’s equipment, its history, and what is due next.",
+    description: "Everything the estate looks after, from lifts to lounge chairs.",
     isTab: false,
   },
   {

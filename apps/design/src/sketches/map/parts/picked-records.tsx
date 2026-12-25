@@ -9,9 +9,8 @@ import { CheckCircleIcon } from "@phosphor-icons/react";
 import { formatShortDay } from "../../../estate/days";
 import { TODAY } from "../../files/parts/filed-contracts";
 import { STATUS_NAMES } from "../../issues/parts/use-issues";
-import { EventRows } from "../../maintenance/parts/event-rows";
 import type { EstateRecords } from "./kestrel-gardens";
-import { findEquipment } from "./map-equipment";
+import { describePinned } from "./map-equipment";
 
 type PickedRecordsProps = {
   picked: Picked;
@@ -43,31 +42,29 @@ export const PickedRecords = ({ picked, records }: PickedRecordsProps) => {
 };
 
 const EquipmentRecords = ({ id }: { id: string | undefined }) => {
-  const equipment = findEquipment(id);
+  const equipment = describePinned(id);
 
   if (!equipment) {
     return null;
   }
 
-  const { vendor, lastDone, next, problems } = equipment;
+  const { vendor, lastServiced, openIssues } = equipment;
 
   return (
     <>
       <FactGrid
         groups={[
           [
-            { label: "Last done", value: lastDone && formatShortDay(lastDone.on, TODAY) },
-            { label: "Vendor", value: vendor || null },
+            {
+              label: "Last serviced",
+              value: lastServiced !== "" && formatShortDay(lastServiced, TODAY),
+            },
+            { label: "Vendor", value: vendor ?? null },
           ],
         ]}
       />
-      {next.length > 0 && (
-        <Section title="Next">
-          <EventRows about="day" events={next} />
-        </Section>
-      )}
       <OpenIssues
-        issues={problems.map(({ number, title, status }) => ({
+        issues={openIssues.map(({ number, title, status }) => ({
           id: number,
           title,
           note: STATUS_NAMES[status].toLowerCase(),

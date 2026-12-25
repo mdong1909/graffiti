@@ -18,7 +18,7 @@ Don't reopen these without the owner.
 
 **What an issue is**
 
-1. Anything that needs following up, from a broken light to choosing a painter. There is one kind. Regular servicing is an issue too, a new one each time it is due ([`0025`](0025_maintenance-feature.md)).
+1. Anything that needs following up, from a broken light to choosing a painter. There is one kind. Regular servicing is an issue too, a new one each time it is due ([`0025`](0025_equipment-feature.md)).
 2. It has a number, a title, an owner, a status, comments, attachments and followers, and optionally a description, a due date and categories. Only the title is required.
 3. Statuses are To do, In progress and Done.
 4. The list is flat: no parent issues, subtasks, projects, boards or custom fields. A big job such as R&R is a category that its issues share.
@@ -85,7 +85,7 @@ It is also why rule 19 works. Signing the contract finishes "Select the paint ap
 - Every table reaches a `teamId`, and nothing cascades from a person.
 - Numbers count up for each estate and are never reused. Two issues created at once must not get the same one.
 - "Gone quiet" is worked out from the last update and `now`, by one pure function, and never stored. For regular servicing it counts from the due date when that is later than the last update.
-- An issue records whether a person or a schedule opened it. Nothing uses that until [`0025`](0025_maintenance-feature.md) is built.
+- An issue records whether a person or a schedule opened it. Nothing uses that until the schedules in [`0025`](0025_equipment-feature.md) are built.
 - An issue's page shows its comments and its events in one timeline.
 
 ### Permissions
@@ -153,4 +153,4 @@ These came up while writing and weren't asked:
 - Starting a tender or a signature request from an issue.
 - Notifications. They come with the notification system in `0018`, which would then replace the emails here.
 - Filling Issues with what is already open when it launches.
-- Equipment and regular servicing, planned in [`0025`](0025_maintenance-feature.md).
+- Equipment and regular servicing, planned in [`0025`](0025_equipment-feature.md).

@@ -116,15 +116,15 @@ Unchanged: one Workflow runs every job, and each job lives with its tool. Emails
 
 ## The tools
 
-| Tool          | Owns                                                                                    | Reads or calls                                                               |
-| ------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `tasks`       | Nothing at first                                                                        | Every tool's waiting list                                                    |
-| `files`       | Every file, areas of work and vendors; signing's requests, signers, fields and evidence | Nothing                                                                      |
-| `attendance`  | Clock-ins, clock-outs and corrections                                                   | Nothing                                                                      |
-| `tenders`     | Tenders, bids, votes and the award                                                      | Files, for bid files and to draft the winner's contract                      |
-| `issues`      | Issues, their comments, followers and links ([`0024`](0024_issues-feature.md))          | Files and tenders, to show how the linked ones stand                         |
-| `maintenance` | Equipment, schedules and visits ([`0025`](0025_maintenance-feature.md))                 | Issues, to open and close servicing, and files, for contracts and warranties |
-| `feed`        | Nothing                                                                                 | Events                                                                       |
+| Tool         | Owns                                                                                                                                           | Reads or calls                                                  |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `tasks`      | Nothing at first                                                                                                                               | Every tool's waiting list                                       |
+| `files`      | Every file, areas of work and vendors; signing's requests, signers, fields and evidence                                                        | Nothing                                                         |
+| `attendance` | Clock-ins, clock-outs and corrections                                                                                                          | Nothing                                                         |
+| `tenders`    | Tenders, bids, votes and the award                                                                                                             | Files, for bid files and to draft the winner's contract         |
+| `issues`     | Issues, their comments, followers and links ([`0024`](0024_issues-feature.md)), and schedules and visits ([`0025`](0025_equipment-feature.md)) | Files, tenders and equipment, to show how the linked ones stand |
+| `equipment`  | What the estate has, and the files about it ([`0025`](0025_equipment-feature.md))                                                              | Files, for contracts and warranties                             |
+| `feed`       | Nothing                                                                                                                                        | Events                                                          |
 
 Notifications aren't a tool: they're a bell on every page, in `src/client` and `src/server`. Calls between tools only go in the direction shown, so there are no loops.
 

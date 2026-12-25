@@ -6,8 +6,8 @@ import { useState } from "react";
 
 import { formatShortDay } from "../../../estate/days";
 import { TODAY } from "../../files/parts/filed-contracts";
-import type { Issue } from "../../issues/parts/estate-issues";
-import { getFileIcon } from "../../issues/parts/file-rows";
+import type { Issue } from "./estate-issues";
+import { getFileIcon } from "./file-rows";
 
 type VisitRecorderProps = {
   visit: NonNullable<Issue["visit"]>;

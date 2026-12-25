@@ -2,7 +2,9 @@ import { Section } from "@graffiti/ui/Section";
 import { Group, Stack, Text } from "@mantine/core";
 import type { ReactNode } from "react";
 
+import { joinNames } from "../../../estate/days";
 import { VIEWER } from "../../../estate/settings/people";
+import { findEquipment } from "../../equipment/parts/estate-equipment";
 import { FileChips } from "./file-rows";
 import {
   Categories,
@@ -28,6 +30,11 @@ type TicketBodyProps = Omit<IssuePaneProps, "onBack"> & {
 /** An issue's facts, then its text, files and activity. */
 export const TicketBody = ({ issue, desk, onFoundProblem, canFollow = false }: TicketBodyProps) => {
   const { number, description, status, visit, links, files } = issue;
+  const equipment = issue.equipmentIds.flatMap((id) => {
+    const found = findEquipment(id);
+
+    return found ? [found.item?.name ?? found.equipment.name] : [];
+  });
 
   return (
     <>
@@ -43,6 +50,11 @@ export const TicketBody = ({ issue, desk, onFoundProblem, canFollow = false }: T
         <Fact label="Due">
           <DueMenu issue={issue} desk={desk} isDateOnly />
         </Fact>
+        {!visit && equipment.length > 0 && (
+          <Fact label="Equipment" isPlain>
+            {joinNames(equipment)}
+          </Fact>
+        )}
         {issue.categories.length > 0 && (
           <Fact label="Categories" isPlain>
             <Categories issue={issue} />

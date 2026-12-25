@@ -19,7 +19,7 @@ Don't reopen these without the owner.
 3. Scanning the poster and a location check are enough proof. No selfies, fingerprints or faces.
 4. A clock-in outside the estate is marked, never blocked, because a phone's location can be wrong indoors.
 5. Council members see everyone's times, and whether each was at the estate. Only admins see the location itself. People see their own records.
-6. It can be built alongside Issues and Maintenance, since it needs neither.
+6. It can be built alongside Issues and Equipment, since it needs neither.
 
 [`0018`](0018_estate-app-architecture.md) already settled two more: records are never edited, so a correction is a new entry with a reason and who made it, and location is taken only at the moment of clocking in, which the screen says.
 
@@ -106,6 +106,6 @@ These came up while writing and weren't asked:
 
 - Rosters, lateness, leave, overtime and pay.
 - Following anyone's location during the day.
-- Patrol rounds and checkpoints. The equipment stickers in [`0025`](0025_maintenance-feature.md) could be used for them later.
+- Patrol rounds and checkpoints. The equipment stickers in [`0025`](0025_equipment-feature.md) could be used for them later.
 - Reminders to clock out. They fit once there are notifications.
 - A shared tablet at the guardhouse.

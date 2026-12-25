@@ -78,7 +78,7 @@ export const ZMarkerSchema = z.object({
   kind: z.enum(["camera", "equipment", "note"]),
   /** What a camera is called. */
   name: z.string().trim().min(1).max(120).optional(),
-  /** The item in Maintenance, which has everything else about it. */
+  /** The item in Equipment, which has everything else about it. */
   equipmentId: ZIdSchema.optional(),
   floorId: ZIdSchema,
   at: ZPointSchema,

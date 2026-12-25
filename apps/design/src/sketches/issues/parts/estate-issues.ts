@@ -176,6 +176,43 @@ const EMPTY = {
   visit: null,
 } satisfies Partial<Issue>;
 
+/** Regular servicing that went as planned. */
+const serviced = (
+  number: number,
+  title: string,
+  dueOn: string,
+  doneOn: string,
+  nextOn: string,
+  items: ReadonlyArray<Pick<VisitItem, "id" | "name">>,
+): Issue => ({
+  ...EMPTY,
+  number,
+  title,
+  status: "done",
+  owner: TESTY,
+  dueOn,
+  equipmentIds: items.map(({ id }) => id),
+  visit: {
+    items: items.map((item) => ({ ...item, doneOn })),
+    nextOn,
+  },
+  entries: [
+    scheduled(dueOn, daysBetween(dueOn, TODAY) + 14),
+    did(
+      TESTY,
+      daysBetween(doneOn, TODAY),
+      `recorded ${joinNames(items.map(({ name }) => name))} as done on ${formatShortDay(doneOn, TODAY)}`,
+      true,
+    ),
+  ],
+});
+
+const LIFTS = [
+  { id: "lift-1", name: "Lift 1" },
+  { id: "lift-2", name: "Lift 2" },
+  { id: "lift-3", name: "Lift 3" },
+];
+
 export const ISSUES: ReadonlyArray<Issue> = [
   {
     ...EMPTY,
@@ -345,7 +382,7 @@ export const ISSUES: ReadonlyArray<Issue> = [
     dueOn: "2027-02-10",
     equipmentIds: ["extinguishers"],
     visit: {
-      items: [{ id: "extinguishers", name: "Extinguishers, Block A", doneOn: "" }],
+      items: [{ id: "extinguishers", name: "Fire extinguishers", doneOn: "" }],
       nextOn: "2028-02-10",
     },
     entries: [scheduled("2027-02-10", 13)],
@@ -404,6 +441,46 @@ export const ISSUES: ReadonlyArray<Issue> = [
         ...did("", 2, "", true),
         text: "Closed because everyone signed Pest control contract",
       },
+    ],
+  },
+  {
+    ...EMPTY,
+    number: 47,
+    title: "Treadmill 2 stops by itself",
+    status: "todo",
+    owner: DEFAULT_OWNER,
+    followers: [CASEY],
+    equipmentIds: ["treadmill-2"],
+    entries: [
+      did(CASEY, 0, "opened it"),
+      said(CASEY, 0, "It cut out twice this morning, both times after about ten minutes"),
+    ],
+  },
+  serviced(28, "Service the lifts", "2026-11-05", "2026-11-05", "2026-12-05", LIFTS),
+  serviced(27, "Service the treadmills", "2026-11-10", "2026-11-12", "2027-05-10", [
+    { id: "treadmill-1", name: "Treadmill 1" },
+    { id: "treadmill-2", name: "Treadmill 2" },
+    { id: "treadmill-3", name: "Treadmill 3" },
+  ]),
+  serviced(22, "Service the generator", "2026-09-15", "2026-09-16", "2027-03-15", [
+    { id: "generator", name: "Standby generator" },
+  ]),
+  serviced(21, "Service the water pumps", "2026-09-10", "2026-09-11", "2026-12-10", [
+    { id: "pump-1", name: "Water pump 1" },
+    { id: "pump-2", name: "Water pump 2" },
+  ]),
+  serviced(14, "Yearly lift inspection", "2026-06-02", "2026-06-03", "2027-06-02", LIFTS),
+  {
+    ...EMPTY,
+    number: 6,
+    title: "Replace lift 2’s door motor",
+    status: "done",
+    owner: NAMEY,
+    equipmentIds: ["lift-2"],
+    entries: [
+      did(CASEY, 345, "opened it"),
+      said(NAMEY, 327, "The new motor is in, and its warranty is in Files"),
+      did(NAMEY, 327, "moved it to Done", true),
     ],
   },
 ];

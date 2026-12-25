@@ -21,7 +21,7 @@ Don't reopen these without the owner.
 3. The map is not written in the code. It is imported, and saved in the database.
 4. It is set up at the very beginning and not changed until later.
 5. People can put notes, cameras and equipment on it.
-6. Equipment comes from Maintenance ([`0025`](0025_maintenance-feature.md)), not from a list of the map's own.
+6. Equipment comes from the Equipment tool ([`0025`](0025_equipment-feature.md)), not from a list of the map's own.
 
 ## How it works
 
@@ -68,7 +68,7 @@ The map's parts are in `packages/ui/src/estate-map`, and what they work out is i
 ## Steps
 
 1. **Version 1.** The tables, permissions, import, the page, notes and cameras, and the example estate in the seed. Tests: a bad file, another estate's map, an agent importing, a pin at a place that doesn't exist, replacing a map that has pins, and a note that is still there after a reload.
-2. **Equipment**, once step 2 of `0025` has put equipment in the app. A pin points at an item, which gives its name, what is due next and whether it is overdue. An item can be on the map once, and its own page links to it.
+2. **Equipment**, once step 2 of `0025` has put equipment in the app. A pin points at an item, which gives its name. Once `0024` is built, it also says how many issues are open about it and whether one is overdue. An item can be on the map once, and its own page links to it.
 3. **Issues**, once `0024` is built. An issue can say which stack or place it is about, and the place shows its open ones.
 
 ## Assumed, for the owner to check
@@ -79,7 +79,7 @@ The map's parts are in `packages/ui/src/estate-map`, and what they work out is i
 
 ## Not in this version
 
-- Equipment on the map. Maintenance isn't in the app yet, so there is nothing to choose from.
+- Equipment on the map. Equipment isn't in the app yet, so there is nothing to choose from.
 - Drawing or correcting the map inside the app.
 - Undoing an import. Download the map file first.
 - Photos on a note, and who wrote it. The person is saved, but not shown.

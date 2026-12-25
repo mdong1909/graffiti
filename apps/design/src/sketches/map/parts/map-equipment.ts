@@ -1,43 +1,46 @@
 import type { EquipmentItem } from "@graffiti/shared/estate-map/estate.ts";
 
-import { ISSUES } from "../../issues/parts/estate-issues";
 import {
   EQUIPMENT,
-  formatEventDay,
-  getEventBadge,
-  listEvents,
-  listHistory,
-  listNext,
-  listProblems,
-} from "../../maintenance/parts/estate-equipment";
+  findEquipment,
+  getLastServiced,
+  hasOverdue,
+  splitIssues,
+} from "../../equipment/parts/estate-equipment";
+import { ISSUES } from "../../issues/parts/estate-issues";
 
-const EVENTS = listEvents(ISSUES);
+/** What the other tools know about a pin's equipment: its vendor, its open issues and when it was last serviced. */
+export const describePinned = (id: string | undefined) => {
+  const found = findEquipment(id);
 
-/** What Maintenance knows about an item: what's next for it, its open issues and when it was last done. */
-export const findEquipment = (id: string | undefined) => {
-  const equipment = EQUIPMENT.find((each) => each.id === id);
-
-  if (!equipment) {
-    return null;
-  }
-
-  return {
-    ...equipment,
-    next: listNext(EVENTS, equipment.id),
-    problems: listProblems(ISSUES, equipment.id),
-    lastDone: listHistory(equipment, ISSUES).find(({ kind }) => kind === "done"),
-  };
+  return (
+    found && {
+      vendor: found.equipment.vendor,
+      openIssues: splitIssues(ISSUES, found).open,
+      lastServiced: getLastServiced(ISSUES, found),
+    }
+  );
 };
 
-/** Every item in Maintenance, with when it's next due. */
-export const MAP_EQUIPMENT: ReadonlyArray<EquipmentItem> = EQUIPMENT.map(({ id, name }) => {
-  const due = listNext(EVENTS, id).filter(({ state }) => state !== "ends");
-  const [next] = due;
+const describeOpen = (count: number) => {
+  if (count === 0) {
+    return undefined;
+  }
+
+  return count === 1 ? "1 open issue" : `${count} open issues`;
+};
+
+/** Everything that has a place of its own: each item where they're told apart, and otherwise the whole tile. */
+export const MAP_EQUIPMENT: ReadonlyArray<EquipmentItem> = EQUIPMENT.flatMap(
+  ({ id, name, items }): ReadonlyArray<Pick<EquipmentItem, "id" | "name">> =>
+    items.length > 0 ? items : [{ id, name }],
+).map(({ id, name }) => {
+  const openIssues = describePinned(id)?.openIssues ?? [];
 
   return {
     id,
     name,
-    summary: next && (getEventBadge(next)?.label ?? formatEventDay(next)),
-    isOverdue: due.some(({ state }) => state === "overdue"),
+    summary: describeOpen(openIssues.length),
+    isOverdue: hasOverdue(openIssues),
   };
 });

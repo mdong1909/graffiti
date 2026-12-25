@@ -6,30 +6,12 @@ export const daysBetween = (from: string, to: string) =>
 
 export const addDays = (day: string, days: number) => toDay(new Date(Date.parse(day) + days * DAY));
 
-/** Counted from the first day, so the 31st goes to the 28th in February and back to the 31st in March. */
-export const addMonths = (day: string, months: number) => {
-  const [year = 0, month = 1, date = 1] = day.split("-").map(Number);
-  const lastDate = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
-
-  return toDay(new Date(Date.UTC(year, month - 1 + months, Math.min(date, lastDate))));
-};
-
-/** "2026-12", for grouping by month. */
-export const getMonth = (day: string) => day.slice(0, 7);
-
 /** "Jan 5", with the year only when it isn't this one or the next. */
 export const formatShortDay = (day: string, today: string) =>
   formatDate(new Date(day), {
     month: "short",
     day: "numeric",
     year: daysBetween(today, day) > 366 || daysBetween(day, today) > 366 ? "numeric" : undefined,
-    timeZone: "UTC",
-  });
-
-export const formatMonth = (month: string, length: "long" | "short" = "long") =>
-  formatDate(new Date(`${month}-01`), {
-    month: length,
-    year: length === "long" ? "numeric" : undefined,
     timeZone: "UTC",
   });
 

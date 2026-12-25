@@ -1,6 +1,6 @@
 import type { MarkerKind } from "@graffiti/shared/estate-map/map-file.ts";
 import type { Point } from "@graffiti/shared/estate-map/shapes.ts";
-import { NoteIcon, SecurityCameraIcon, WrenchIcon } from "@phosphor-icons/react";
+import { NoteIcon, SecurityCameraIcon, ToolboxIcon } from "@phosphor-icons/react";
 import type { KeyboardEvent, ReactNode } from "react";
 
 import classes from "./estate-map.module.css";
@@ -103,7 +103,7 @@ export const Pin = ({ at: [x, y], kind, isOverdue }: PinProps) => {
 
 export const PIN_ICONS = {
   camera: SecurityCameraIcon,
-  equipment: WrenchIcon,
+  equipment: ToolboxIcon,
   note: NoteIcon,
 } as const;
 

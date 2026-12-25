@@ -11,12 +11,12 @@ import { useEffect, useRef } from "react";
 import { formatDays, formatShortDay } from "../../../estate/days";
 import { VIEWER } from "../../../estate/settings/people";
 import { TODAY } from "../../files/parts/filed-contracts";
-import { VisitRecorder } from "../../maintenance/parts/visit-recorder";
 import { getQuietDays, isOverdue, isQuiet } from "./estate-issues";
 import type { Issue } from "./estate-issues";
 import { IssueTimeline } from "./issue-timeline";
 import { OwnerFace } from "./owner-face";
 import type { Issues } from "./use-issues";
+import { VisitRecorder } from "./visit-recorder";
 
 /** What a pane needs to show one issue beside the list. */
 export type IssuePaneProps = {
