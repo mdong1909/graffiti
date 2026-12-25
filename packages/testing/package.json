@@ -4,9 +4,11 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./browser-config": "./browser-config.ts",
     "./config": "./config.ts",
     "./setup": "./setup.ts",
-    "./constants/*": "./constants/*.ts"
+    "./constants/*": "./constants/*.ts",
+    "./mouse": "./mouse.ts"
   },
   "scripts": {
     "typecheck": "tsrs --noEmit",
@@ -20,10 +22,13 @@
     "@libpdf/core": "^0.5.4",
     "@playwright/test": "1.64.1",
     "@types/node": "^20",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/browser-playwright": "5.1.2",
     "drizzle-orm": "0.45.4",
     "konva": "^10.0.9",
     "luxon": "^3.7.2",
     "nanoid": "^5.1.6",
+    "playwright": "1.64.1",
     "vite-plus": "catalog:"
   }
 }

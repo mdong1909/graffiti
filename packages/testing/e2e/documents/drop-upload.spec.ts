@@ -10,7 +10,7 @@ import { eq } from "drizzle-orm";
 import { apiSignin } from "../fixtures/authentication";
 import { waitForHydration } from "../fixtures/hydration";
 import { expect, test } from "../fixtures/test";
-import type { Locator, Page } from "../fixtures/test";
+import type { Page } from "../fixtures/test";
 
 type DroppedFile = {
   name: string;
@@ -62,37 +62,6 @@ const findUploads = async (teamId: number) =>
     .where(eq(files.teamId, teamId))
     .orderBy(files.name);
 
-const DROP_TARGETS: Array<{ name: string; find: (page: Page) => Locator }> = [
-  { name: "the header", find: (page) => page.getByRole("banner").first() },
-  { name: "the sidebar", find: (page) => page.getByRole("complementary", { name: "Main" }) },
-  {
-    name: "the upload button",
-    find: (page) => page.getByRole("button", { name: "Upload" }),
-  },
-];
-
-for (const target of DROP_TARGETS) {
-  test(`[DOCUMENTS]: a PDF dropped on ${target.name} becomes a file`, async ({ page }) => {
-    const { team } = await openDocuments(page);
-    // Some systems give a PDF no type.
-    const dataTransfer = await dragFiles(page, [{ name: "lease.pdf", type: "" }]);
-
-    await target.find(page).dispatchEvent("dragover", { dataTransfer });
-    await expect(page.getByText("Drop to upload 1 file")).toBeVisible();
-
-    await target.find(page).dispatchEvent("drop", { dataTransfer });
-    await expect(page.getByRole("article", { name: "lease" })).toBeVisible();
-
-    expect(await findUploads(team.id)).toEqual([
-      {
-        name: "lease",
-        previewKey: expect.stringContaining("preview.webp"),
-        sampleKey: expect.stringContaining("sample.json"),
-      },
-    ]);
-  });
-}
-
 test("[DOCUMENTS]: a PDF dropped away from the files page becomes a file, and the notice leads to it", async ({
   page,
 }) => {
@@ -108,7 +77,13 @@ test("[DOCUMENTS]: a PDF dropped away from the files page becomes a file, and th
   await page.getByRole("main").dispatchEvent("drop", { dataTransfer });
 
   await expect(page.getByText("1 file uploaded")).toBeVisible();
-  expect((await findUploads(team.id)).map(({ name }) => name)).toEqual(["lease"]);
+  expect(await findUploads(team.id)).toEqual([
+    {
+      name: "lease",
+      previewKey: expect.stringContaining("preview.webp"),
+      sampleKey: expect.stringContaining("sample.json"),
+    },
+  ]);
 
   await page.getByRole("link", { name: "Show files" }).click();
   await expect(page.getByRole("article", { name: "lease" })).toBeVisible();
@@ -135,51 +110,4 @@ test("[DOCUMENTS]: a PDF dropped while a file is open is uploaded, and the file 
   await expect(page.getByText("1 file uploaded")).toHaveCount(0);
   await expect(panel).toBeVisible();
   await expect(page.getByRole("article", { name: "lease" })).toBeVisible();
-});
-
-test("[DOCUMENTS]: several PDFs dropped at once each become a file", async ({ page }) => {
-  const { team } = await openDocuments(page);
-  const dataTransfer = await dragFiles(page, [
-    { name: "lease.pdf", type: "application/pdf" },
-    { name: "annex.pdf", type: "application/pdf" },
-  ]);
-  const header = page.getByRole("banner").first();
-
-  await header.dispatchEvent("dragover", { dataTransfer });
-  await expect(page.getByText("Drop to upload 2 files")).toBeVisible();
-
-  await header.dispatchEvent("drop", { dataTransfer });
-  await expect(page.getByRole("article")).toHaveCount(2);
-
-  expect((await findUploads(team.id)).map(({ name }) => name)).toEqual(["annex", "lease"]);
-});
-
-test("[DOCUMENTS]: a dragged file that isn't a PDF is refused", async ({ page }) => {
-  const { team } = await openDocuments(page);
-  const dataTransfer = await dragFiles(page, [{ name: "photo.png", type: "image/png" }]);
-  const header = page.getByRole("banner").first();
-
-  await header.dispatchEvent("dragover", { dataTransfer });
-  await expect(page.getByText("Only PDFs can be uploaded here")).toBeVisible();
-
-  await header.dispatchEvent("drop", { dataTransfer });
-  await expect(page.getByText("Only PDFs can be uploaded here")).toHaveCount(0);
-
-  expect(await findUploads(team.id)).toHaveLength(0);
-});
-
-test("[DOCUMENTS]: files dragged over an open dialog aren't uploaded", async ({ page }) => {
-  const { team } = await openDocuments(page);
-  const dataTransfer = await dragFiles(page, [{ name: "lease.pdf", type: "application/pdf" }]);
-
-  await page.getByRole("button", { name: "Feedback" }).click();
-  const dialog = page.getByRole("dialog").first();
-  await expect(dialog).toBeVisible();
-
-  await dialog.dispatchEvent("dragover", { dataTransfer });
-  await dialog.dispatchEvent("drop", { dataTransfer });
-
-  await expect(page.getByText("Drop to upload")).toHaveCount(0);
-  await expect(page).toHaveURL("/files");
-  expect(await findUploads(team.id)).toHaveLength(0);
 });

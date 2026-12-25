@@ -2,10 +2,6 @@ import type { Locator } from "@playwright/test";
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-export const expectTextToBeVisible = async (page: Page, text: string) => {
-  await expect(page.getByText(text).first()).toBeVisible();
-};
-
 const DROPDOWN_OPEN_ATTEMPTS = 3;
 
 /**

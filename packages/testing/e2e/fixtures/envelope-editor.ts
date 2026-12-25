@@ -1,11 +1,7 @@
-import { db } from "@db/client";
-import { documentMetas, envelopes } from "@db/schema/index";
 import { seedBlankDocument } from "@db/seed/documents";
 import { seedUser } from "@db/seed/users";
-import { assertFound } from "@db/seed/utils";
 import type { Locator, Page } from "@playwright/test";
 import { expect } from "@playwright/test";
-import { eq } from "drizzle-orm";
 
 import { apiSignin } from "./authentication";
 import { findFileEditPath } from "./file-paths";
@@ -41,27 +37,13 @@ export const openDocumentEnvelopeEditor = async (page: Page): Promise<TEnvelopeE
   };
 };
 
-export const updateEnvelopeDocumentMeta = async (
-  envelopeId: string,
-  values: Partial<typeof documentMetas.$inferInsert>,
-) => {
-  const envelope = assertFound(
-    await db.query.envelopes.findFirst({
-      where: eq(envelopes.id, envelopeId),
-    }),
-    "envelope",
-  );
-
-  await db.update(documentMetas).set(values).where(eq(documentMetas.id, envelope.documentMetaId));
-};
-
 export const getRecipientEmailInputs = (root: Page) =>
   root.locator('[data-testid="signer-email-input"]');
 
 export const getRecipientNameInputs = (root: Page) =>
   root.locator('input[placeholder^="Recipient "]');
 
-export const getRecipientRows = (root: Page) =>
+const getRecipientRows = (root: Page) =>
   root.locator('[data-testid="signer-email-input"]').locator("xpath=ancestor::fieldset[1]");
 
 export const getRecipientRemoveButtons = (root: Page) =>
@@ -95,11 +77,6 @@ export const closeManageSigners = async (root: Page) => {
   await expect(
     getSignerMenuButton(root).or(root.getByRole("button", { name: "Add who signs" })),
   ).toBeEnabled({ timeout: 15_000 });
-};
-
-export const chooseSigner = async (root: Page, name: string) => {
-  await getSignerMenuButton(root).click();
-  await root.getByRole("menuitem", { name }).click();
 };
 
 /** The quickest way to a document that can have fields. */
@@ -293,74 +270,8 @@ export const getRecipientStepCards = (root: Page) =>
 
 const getRecipientStepGaps = (root: Page) => root.locator('[data-testid="recipient-step-gap"]');
 
-const getStepDragHandles = (root: Page) => root.locator('[data-testid="step-drag-handle"]');
-
 const getRecipientRowDragHandles = (root: Page) =>
   root.locator('[data-testid="recipient-row-drag-handle"]');
-
-/**
- * Drags a whole group card onto another card, merging the two groups.
- *
- * Uses @hello-pangea/dnd's keyboard drag mode: mouse-emulated combines are
- * unreliable because approaching a card traverses its reorder edge, which
- * displaces the target away from the cursor. Keyboard drags step through
- * positions (including combine states) deterministically.
- */
-export const dragGroupCardOntoCard = async (
-  root: Page,
-  sourceCardIndex: number,
-  targetCardIndex: number,
-) => {
-  const handle = getStepDragHandles(root).nth(sourceCardIndex);
-  const target = getRecipientStepCards(root).nth(targetCardIndex);
-
-  await handle.scrollIntoViewIfNeeded();
-  await handle.focus();
-
-  // Lift.
-  await root.keyboard.press("Space");
-  await root.waitForTimeout(250);
-
-  const direction = targetCardIndex < sourceCardIndex ? "ArrowUp" : "ArrowDown";
-
-  for (let press = 0; press < 4; press += 1) {
-    await root.keyboard.press(direction);
-    await root.waitForTimeout(250);
-
-    if ((await target.getAttribute("data-highlighted")) !== null) {
-      // Drop while the target reports the combine state.
-      await root.keyboard.press("Space");
-      await root.waitForTimeout(400);
-
-      return;
-    }
-  }
-
-  await root.keyboard.press("Escape");
-
-  throw new Error("Combine drag did not reach the target card");
-};
-
-/**
- * Moves a group card one position up via keyboard drag. With combining
- * enabled, the first ArrowUp enters the combine state with the card above and
- * the second moves above it.
- */
-export const moveGroupCardUp = async (root: Page, cardIndex: number) => {
-  const handle = getStepDragHandles(root).nth(cardIndex);
-
-  await handle.scrollIntoViewIfNeeded();
-  await handle.focus();
-
-  await root.keyboard.press("Space");
-  await root.waitForTimeout(250);
-  await root.keyboard.press("ArrowUp");
-  await root.waitForTimeout(250);
-  await root.keyboard.press("ArrowUp");
-  await root.waitForTimeout(250);
-  await root.keyboard.press("Space");
-  await root.waitForTimeout(400);
-};
 
 /**
  * Drags a recipient row into a gap between group cards, extracting it into
@@ -374,132 +285,6 @@ export const dragRecipientRowToGap = async (root: Page, rowIndex: number, gapInd
     // The marker class applied to a gap drop-zone while dragged over.
     { activeAttribute: "data-active" },
   );
-};
-
-export type SweepRecipientRowOverCardResult = {
-  /**
-   * Whether any gap drop-zone activated during the sweep — proof the drag
-   * gesture itself was live, so "the card never activated" cannot be a
-   * false negative from a drag that silently failed to start.
-   */
-  sawGapActive: boolean;
-  /**
-   * Whether the target card reported the row as a join target (`data-highlighted`).
-   */
-  sawCardActive: boolean;
-  /**
-   * Whether the row was dropped onto the card (only when it became active).
-   */
-  dropped: boolean;
-};
-
-/**
- * Drags a recipient row across a group card's body, dropping it to join the
- * group as soon as the card activates. If the card never activates (e.g. the
- * join drop-zone is disabled), the drag is cancelled with Escape so no
- * accidental gap-drop mutates the order.
- *
- * Unlike `dragHandleToTarget`'s fixed-interval crawl, each sweep position
- * polls for activation with a generous budget, which keeps the gesture
- * reliable when rendering lags under parallel test load.
- */
-export const sweepRecipientRowOverCard = async (
-  root: Page,
-  rowIndex: number,
-  cardIndex: number,
-): Promise<SweepRecipientRowOverCardResult> => {
-  const handle = getRecipientRowDragHandles(root).nth(rowIndex);
-  const card = getRecipientStepCards(root).nth(cardIndex);
-
-  const result: SweepRecipientRowOverCardResult = {
-    sawGapActive: false,
-    sawCardActive: false,
-    dropped: false,
-  };
-
-  await handle.scrollIntoViewIfNeeded();
-
-  const handleBox = await handle.boundingBox();
-
-  if (!handleBox) {
-    throw new Error("Unable to resolve drag handle position");
-  }
-
-  const startX = handleBox.x + handleBox.width / 2;
-  const startY = handleBox.y + handleBox.height / 2;
-
-  await root.mouse.move(startX, startY);
-  await root.mouse.down();
-
-  // Exceed the drag activation threshold, then wait for drag-dependent
-  // layout (expanding drop-zones) to settle before resolving positions.
-  const cursorX = startX + 8;
-  const cursorY = startY;
-
-  await root.mouse.move(cursorX, cursorY, { steps: 2 });
-  await root.waitForTimeout(300);
-
-  // Drop targeting uses the dragged element's CENTRE, not the cursor, so
-  // cursor destinations are compensated by the constant cursor-to-centre
-  // offset captured at lift time.
-  const draggedElement = handle.locator("xpath=ancestor-or-self::*[@data-rfd-draggable-id][1]");
-  const draggedBox = await draggedElement.boundingBox();
-  const cardBox = await card.boundingBox();
-
-  if (!draggedBox || !cardBox) {
-    await root.mouse.up();
-
-    throw new Error("Unable to resolve drag positions");
-  }
-
-  const itemOffsetX = draggedBox.x + draggedBox.width / 2 - cursorX;
-  const itemOffsetY = draggedBox.y + draggedBox.height / 2 - cursorY;
-
-  const sweepX = cardBox.x + cardBox.width / 2 - itemOffsetX;
-  const sweepFromY = cardBox.y - itemOffsetY - 40;
-  const sweepToY = cardBox.y + cardBox.height - itemOffsetY + 80;
-
-  await root.mouse.move(sweepX, sweepFromY, { steps: 15 });
-
-  for (let y = sweepFromY; y <= sweepToY && !result.dropped; y += 8) {
-    await root.mouse.move(sweepX, y, { steps: 2 });
-
-    // Poll for activation: drag state is rendered on animation frames, so
-    // under load the attributes can trail the cursor by hundreds of ms.
-    for (let tick = 0; tick < 6; tick += 1) {
-      if ((await card.getAttribute("data-highlighted")) !== null) {
-        result.sawCardActive = true;
-
-        await root.mouse.up();
-
-        result.dropped = true;
-
-        break;
-      }
-
-      if (!result.sawGapActive) {
-        const activeGapCount = await root
-          .locator('[data-testid="recipient-step-gap"][data-active]')
-          .count();
-
-        result.sawGapActive = activeGapCount > 0;
-      }
-
-      await root.waitForTimeout(50);
-    }
-  }
-
-  if (!result.dropped) {
-    // Cancel rather than release: releasing over an active gap would extract
-    // the row into a new step, silently mutating the signing order.
-    await root.keyboard.press("Escape");
-    await root.waitForTimeout(100);
-    await root.mouse.up();
-  }
-
-  await root.waitForTimeout(400);
-
-  return result;
 };
 
 // ---------------------------------------------------------------------------

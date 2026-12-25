@@ -1,12 +1,13 @@
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { Recipient } from "@graffiti/shared/records/rows.ts";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { SignatureLevel } from "@graffiti/shared/types/signature-level.ts";
 import type { TSignatureLevel } from "@graffiti/shared/types/signature-level.ts";
 import { asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import { envelopes, recipients } from "../../../../db/schema/index";
+import { documentAuditLogs, envelopes, recipients } from "../../../../db/schema/index";
 import { seedBlankDocument } from "../../../../db/seed/documents";
 import { seedTestEmail, seedUser } from "../../../../db/seed/users";
 import { createTestDb } from "../../../../db/testing/test-db";
@@ -86,6 +87,40 @@ const seedWithSignatureLevel = async (signatureLevel: TSignatureLevel) => {
 };
 
 describe("envelope.setRecipients", () => {
+  // Someone whose id was lost would be removed and made again, with a signing link nobody has been sent.
+  it("keeps a signer's row and link when they're saved again under their id", async () => {
+    const { user: owner, team } = await seedUser();
+    const { id: envelopeId } = await seedBlankDocument(owner, team.id);
+    const document = { owner, team, envelopeId };
+
+    await saveRecipients(document, [
+      { email: "alice@example.com", name: "Alice", role: RecipientRole.SIGNER },
+    ]);
+
+    const [alice] = await findRecipients(envelopeId);
+
+    await saveRecipients(document, [
+      { ...toInput(alice), name: "Alicia" },
+      { email: "bob@example.com", name: "Bob", role: RecipientRole.SIGNER },
+    ]);
+
+    expect(await findRecipients(envelopeId)).toMatchObject([
+      { id: alice.id, token: alice.token, name: "Alicia" },
+      { email: "bob@example.com" },
+    ]);
+
+    const logs = await db.query.documentAuditLogs.findMany({
+      where: eq(documentAuditLogs.envelopeId, envelopeId),
+      orderBy: asc(documentAuditLogs.createdAt),
+    });
+
+    expect(logs.map(({ type }) => type).filter((type) => type.startsWith("RECIPIENT_"))).toEqual([
+      DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_CREATED,
+      DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_UPDATED,
+      DOCUMENT_AUDIT_LOG_TYPE.RECIPIENT_CREATED,
+    ]);
+  });
+
   it("refuses a recipient listed twice", async () => {
     const document = await seedEditorDocument();
     const before = await findRecipients(document.envelopeId);

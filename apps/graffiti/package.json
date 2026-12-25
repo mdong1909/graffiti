@@ -12,6 +12,7 @@
     "setup:estate": "vpx ./db/setup-estate.ts",
     "setup:worktree": "vpx ./db/setup-worktree.ts",
     "test": "vp test run",
+    "test:browser": "vp test run --config vitest.browser.config.ts",
     "db:seed": "vpx --env-file-if-exists=.env ./db/seed/seed-database.ts"
   },
   "dependencies": {

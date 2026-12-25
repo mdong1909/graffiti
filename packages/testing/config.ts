@@ -9,7 +9,8 @@ import type { UserConfig } from "vite-plus";
 export const testConfig = (): UserConfig => ({
   test: {
     include: ["**/*.test.ts", "**/*.test.tsx"],
-    exclude: ["**/node_modules/**"],
+    // Those run in Chromium, with `browserTestConfig`.
+    exclude: ["**/node_modules/**", "**/*.browser.test.{ts,tsx}"],
     environment: "node",
     // Files in a worker share the modules they import, so each is evaluated once rather than once per file. Tests
     // can't count on fresh module state; `vp test doctor` checks that they don't, in a shuffled order.

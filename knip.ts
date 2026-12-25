@@ -37,6 +37,8 @@ const config: KnipConfig = {
         "src/**/*.test.{ts,tsx}",
         // `vitest: false` below turns the vitest plugin off, so nothing else reaches this file.
         "vitest.config.ts",
+        "vitest.browser.config.ts",
+        "src/browser-test-setup.ts",
       ],
       // Loading `vite.config.ts` loads `env.ts`, whose `defineEnv` proxy throws under knip's loader;
       // knip still reads the file's imports.
@@ -80,6 +82,8 @@ const config: KnipConfig = {
     },
     // Many of its exports are for pages still to be built, so ones nothing uses yet are fine.
     "packages/ui": {
+      // Knip's vitest plugin only finds a config by its usual name.
+      entry: ["vitest.browser.config.ts", "browser-test-setup.ts", "src/**/*.test.{ts,tsx}"],
       project: ["**/*.{ts,tsx,css}"],
       ignoreIssues: { "src/**": ["exports", "types", "enumMembers", "duplicates"] },
     },

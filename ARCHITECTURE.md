@@ -158,6 +158,7 @@ pnpm run db:seed     # reset, migrate and seed the local database again
 pnpm run db:studio   # Drizzle Studio on the local database
 pnpm run check:fix   # format, lint and type-check, fixing what it can
 pnpm test            # unit tests
+pnpm run test:browser # component tests in Chromium
 pnpm run test:e2e    # Playwright against vp dev on port 3000
 ```
 

@@ -19,6 +19,10 @@ export default defineConfig(mergeConfig(testConfig(), { plugins: [] }));
 
 It picks up `*.test.ts` and `*.test.tsx` beside the code they test, runs them in Node, passes a package that has no tests yet, and undoes `vi.stubGlobal`, `vi.stubEnv` and `vi.fn` mocks after each test.
 
+**`/browser-config`**: `browserTestConfig()` is the same for tests that run in Chromium, `*.browser.test.ts` and `*.browser.test.tsx`. Use it in the package's `vitest.browser.config.ts`; `pnpm run test:browser` at the root runs them all. `testConfig()` leaves those files out.
+
+**`/mouse`**: the real mouse in a browser test, moved, pressed and released a step at a time, for drags and canvases.
+
 **`/setup`**: makes `fetch` reject unless a test stubs it. `testConfig` already lists it in `setupFiles`.
 
 **`/constants/*`**: the fields placed on each test PDF (alignment, field meta, overflow, field groups, content alignment). The Playwright specs and the app's seeds (`apps/graffiti/db/seed`) both read them.
@@ -33,5 +37,6 @@ It picks up `*.test.ts` and `*.test.tsx` beside the code they test, runs them in
 
 - A unit test sits beside its code as `x.test.ts`, never in a `__tests__` folder and never in this package. That includes tests that rasterize a PDF with pdf.js and `@napi-rs/canvas`.
 - A component test sits beside its component as `X.test.tsx`. Check markup with `renderToStaticMarkup` when that's enough. For focus, events or updates, start the file with `// @vitest-environment happy-dom` and import `render`, `screen` and `fireEvent` from `testing-library.ts` in `packages/ui/src`, which draws inside the app's theme. `StatusDot.test.tsx` is the example. Test what a component does, not its exact styles.
+- A component test that needs layout, real focus, dragging or a canvas sits beside its component as `X.browser.test.tsx`. Draw with `renderInBrowser` from `@graffiti/ui/browser-testing`. `PageDropZone.browser.test.tsx` is a short example.
 - A helper that fakes or drives code sits beside that code as a plain export. Keep it in the test file until a second file needs it.
-- Flows that need the real database, server or browser are Playwright tests in `e2e/`.
+- Flows that need the real database or server are Playwright tests in `e2e/`.

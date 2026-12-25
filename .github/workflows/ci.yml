@@ -99,6 +99,9 @@ jobs:
             - args: ['--frozen-lockfile']
       - run: pnpm run typegen
       - run: pnpm exec playwright install --with-deps chromium
+      # Here because this job has Chromium already and is the shortest of them.
+      - if: matrix.name == 'api'
+        run: pnpm run test:browser
       # Void reads `.env` from the app's folder (and rejects a `.env.example` beside it), and `void db seed`
       # reads DATABASE_URL only from that file, not the shell. Playwright loads the same file for its
       # own helpers. These are test values; `env.ts` lists every key.

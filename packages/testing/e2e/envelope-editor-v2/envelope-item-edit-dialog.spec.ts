@@ -41,9 +41,6 @@ const getEditDialogDropzone = (root: Page) =>
 const getEditDialogSelectedFile = (root: Page) =>
   root.locator('[data-testid="envelope-item-edit-selected-file"]');
 
-const getEditDialogClearFileButton = (root: Page) =>
-  root.locator('[data-testid="envelope-item-edit-clear-file"]');
-
 const getEditDialogUpdateButton = (root: Page) =>
   root.locator('[data-testid="envelope-item-edit-update-button"]');
 
@@ -177,43 +174,11 @@ const runReplaceDropsFieldsFlow = async (surface: TEnvelopeEditorSurface) => {
   await expect.poll(async () => (await listFields()).map(({ page }) => page)).toEqual([1, 1]);
 };
 
-const runClearFileSelectionFlow = async (surface: TEnvelopeEditorSurface) => {
-  // Open edit dialog.
-  await openEditDialog(surface.root);
-
-  // Select a file.
-  const dropzone = getEditDialogDropzone(surface.root);
-  await expect(dropzone).toBeVisible();
-
-  const fileInput = dropzone.locator('input[type="file"]');
-  await fileInput.setInputFiles({
-    name: "to-be-cleared.pdf",
-    mimeType: "application/pdf",
-    buffer: examplePdfBuffer,
-  });
-
-  // Verify file appears.
-  await expect(getEditDialogSelectedFile(surface.root)).toBeVisible();
-  await expect(getEditDialogDropzone(surface.root)).not.toBeVisible();
-
-  // Click X to clear.
-  await getEditDialogClearFileButton(surface.root).click();
-
-  // Dropzone should reappear.
-  await expect(getEditDialogDropzone(surface.root)).toBeVisible();
-  await expect(getEditDialogSelectedFile(surface.root)).not.toBeVisible();
-};
-
 // --- Tests ---
 
 test.describe("document editor", () => {
   test("should not bring back fields on pages a replacement dropped", async ({ page }) => {
     const surface = await openDocumentEnvelopeEditor(page);
     await runReplaceDropsFieldsFlow(surface);
-  });
-
-  test("should clear a selected file before submitting", async ({ page }) => {
-    const surface = await openDocumentEnvelopeEditor(page);
-    await runClearFileSelectionFlow(surface);
   });
 });

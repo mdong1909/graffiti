@@ -196,7 +196,7 @@ export default defineConfig({
       })),
       {
         // Its component tests compile the text and styles as the apps do.
-        files: ["packages/ui/vitest.config.ts"],
+        files: ["packages/ui/vitest.config.ts", "packages/ui/vitest.browser.config.ts"],
         rules: {
           "no-restricted-imports": [
             "error",
