@@ -92,7 +92,7 @@ Pages read and write data through [fate](https://fate.technology) at `/fate` (`r
 - `void/db`'s client is built from `db/schema.ts`, which leaves out Better Auth's tables. Our code queries them through the mirrors in `db/schema/auth-tables.ts`; `db/auth-schema.check.ts` fails the typecheck if a mirror drifts from `.void/better-auth-schema.ts`.
 - The browser client is `src/client/auth/auth-client.ts` (Void's client plus the two-factor and passkey plugins).
 
-- **Ask for a permission, never a role.** `packages/shared/src/constants/permissions.ts` lists the permissions, which role holds them and which being an admin adds. Use `hasPermission(team.access, …)` when you have the team, and `hasActivePermission(userId, …)` when you don't. `user.role` belongs to Better Auth's admin plugin and means nothing here.
+- **Ask for a permission, never a role.** `packages/shared/src/constants/permissions.ts` lists the permissions, and which role holds them; an admin holds them all. Use `hasPermission(team.access, …)` when you have the team, and `hasActivePermission(userId, …)` when you don't. `user.role` belongs to Better Auth's admin plugin and means nothing here.
 - Accounts are by invite only ([`SECURITY.md`](SECURITY.md) has the rules). A new way to sign in must reach `user.create` through Better Auth, so the hooks check it. Nothing else inserts a user except `registerFromInvite` and `db/estate.ts`.
 - A person is never deleted: `endMemberships` (`src/server/team/`) switches the account off and keeps their name on past work. Filter members with `isActiveMember` wherever a query lists or trusts a membership.
 

@@ -173,7 +173,8 @@ describe("opening a page", () => {
     });
     expect(await openAs(TeamMemberRole.COUNCIL, true)).toEqual({
       ...everyone,
-      ...allLandOn([editor, `${oldPath}/edit`], path),
+      ...allStay([editor]),
+      [`${oldPath}/edit`]: editor,
       ...allLandOn(TEAM_SETTINGS, "/settings/estate"),
     });
     expect(await openAs(TeamMemberRole.COUNCIL)).toEqual({

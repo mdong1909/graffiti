@@ -35,11 +35,12 @@ describe("hasPermission", () => {
     }
   });
 
-  it("gives an admin nothing else their role doesn't", () => {
-    const { AGENT, COUNCIL } = TeamMemberRole;
-
-    expect(hasPermission({ role: AGENT, isAdmin: true }, "esignature.send")).toBe(true);
-    expect(hasPermission({ role: COUNCIL, isAdmin: true }, "esignature.send")).toBe(false);
-    expect(hasPermission({ role: COUNCIL, isAdmin: true }, "files.manage")).toBe(false);
+  it("gives a council member who is an admin what only agents may otherwise do", () => {
+    for (const permission of ["esignature.send", "files.manage", "tenders.manage"] as const) {
+      expect(hasPermission({ role: TeamMemberRole.COUNCIL, isAdmin: true }, permission)).toBe(true);
+      expect(hasPermission({ role: TeamMemberRole.COUNCIL, isAdmin: false }, permission)).toBe(
+        false,
+      );
+    }
   });
 });

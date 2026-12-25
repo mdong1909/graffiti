@@ -33,7 +33,7 @@ export type Permission =
   /** See everyone's accounts in the team's settings. */
   | "site.manage";
 
-/** What a member is in the estate. Being an admin comes on top of a role: they may do what the role may, and run the estate. */
+/** What a member is in the estate. An admin may do everything, whatever their role. */
 export type MemberAccess = {
   role: TeamMemberRole;
   isAdmin: boolean;
@@ -63,18 +63,9 @@ const ROLE_PERMISSIONS = {
   ],
 } satisfies Record<TeamMemberRole, Array<Permission>>;
 
-const ADMIN_PERMISSIONS: ReadonlySet<Permission> = new Set([
-  "estate.manage",
-  "estate.analytics",
-  "people.manage",
-  "site.manage",
-]);
-
+/** An admin holds every permission, whatever their role. */
 export const hasPermission = ({ role, isAdmin }: MemberAccess, permission: Permission) =>
-  roleHasPermission(role, permission) || (isAdmin && adminHasPermission(permission));
-
-/** Whether being an admin is enough to hold a permission, whatever the role. */
-export const adminHasPermission = (permission: Permission) => ADMIN_PERMISSIONS.has(permission);
+  isAdmin || roleHasPermission(role, permission);
 
 /** The roles that hold a permission without being an admin. None, for what only admins may do. */
 export const getRolesWithPermission = (permission: Permission) =>

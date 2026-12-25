@@ -1,7 +1,4 @@
-import {
-  adminHasPermission,
-  getRolesWithPermission,
-} from "@graffiti/shared/constants/permissions.ts";
+import { getRolesWithPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { Permission } from "@graffiti/shared/constants/permissions.ts";
 import { eq, inArray, or } from "drizzle-orm";
 
@@ -11,8 +8,4 @@ import type { teamMembers } from "../../../db/schema/index";
 export const memberHasPermission = (
   member: Pick<typeof teamMembers, "role" | "isAdmin">,
   permission: Permission,
-) =>
-  or(
-    inArray(member.role, getRolesWithPermission(permission)),
-    adminHasPermission(permission) ? eq(member.isAdmin, true) : undefined,
-  );
+) => or(eq(member.isAdmin, true), inArray(member.role, getRolesWithPermission(permission)));

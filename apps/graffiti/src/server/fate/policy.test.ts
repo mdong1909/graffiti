@@ -77,7 +77,7 @@ describe("enforcePolicy", () => {
     expect(await isAllowed(COUNCIL, "esignature.view")).toBe(true);
     expect(await isAllowed(AGENT, "people.manage")).toBe(false);
     expect(await isAllowed(COUNCIL_ADMIN, "people.manage")).toBe(true);
-    expect(await isAllowed(COUNCIL_ADMIN, "esignature.send")).toBe(false);
+    expect(await isAllowed(COUNCIL_ADMIN, "esignature.send")).toBe(true);
   });
 
   it("leaves someone whose membership ended only their own records", async () => {

@@ -283,6 +283,25 @@ describe("an agent", () => {
   });
 });
 
+describe("a council member who is an admin", () => {
+  it("changes documents and categories, and runs the estate", async () => {
+    const estate = await seedEstate(TeamMemberRole.COUNCIL, true);
+    const { member, team, draft, pending } = estate;
+
+    for (const { name, input } of [
+      {
+        name: "envelope.update",
+        input: { teamId: team.id, envelopeId: draft.id, data: { title: "Renamed by the chair" } },
+      },
+      { name: "envelope.cancel", input: { teamId: team.id, envelopeId: pending.id } },
+      { name: "category.create", input: { name: "Parking", description: "Season parking" } },
+      { name: "team.update", input: { teamId: team.id, data: { name: "Harbour View" } } },
+    ]) {
+      expect(await mutate(member.id, name, input), name).toMatchObject({ ok: true });
+    }
+  });
+});
+
 describe("a session still open after the membership ended", () => {
   it.each([
     { role: TeamMemberRole.AGENT, isAdmin: false },

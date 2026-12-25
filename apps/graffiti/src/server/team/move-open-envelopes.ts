@@ -8,7 +8,6 @@ import { and, asc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import type { Tx } from "../../../db/client";
 import { documentAuditLogs, envelopes, teamMembers, teams, users } from "../../../db/schema/index";
 import { isActiveMember } from "./active-member";
-import { memberHasPermission } from "./member-permission";
 
 type MoveOpenEnvelopesOptions = {
   teamId: number;
@@ -81,9 +80,8 @@ export const moveOpenEnvelopes = async (
 };
 
 /**
- * The estate's owner, or if their account is off, the admin who has been a member the longest. One who may send
- * documents comes first, since a council member who is an admin couldn't act on them. There is always one:
- * whoever would be the last cannot leave.
+ * The estate's owner, or if their account is off, the admin who has been a member the longest. There
+ * is always one: whoever would be the last cannot leave.
  */
 const findNewSender = async (
   tx: Tx,
@@ -108,7 +106,6 @@ const findNewSender = async (
       ),
     )
     .orderBy(
-      sql`(${memberHasPermission(teamMembers, "esignature.send")}) DESC`,
       sql`(${teams.ownerUserId} = ${users.id}) DESC`,
       asc(teamMembers.createdAt),
       asc(teamMembers.userId),
