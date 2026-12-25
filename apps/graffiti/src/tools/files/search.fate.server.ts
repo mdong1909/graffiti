@@ -17,12 +17,15 @@ type FileSearchRecord = {
   total: number;
   /** JSON text of `ZFoundFilesSchema`. As `File` records they would overwrite the ones the page holds. */
   files: string;
+  /** Every file that matches, for a page that has their details. */
+  fileIds: Array<string>;
 };
 
 export const fileSearchDataView = dataView<FileSearchRecord>("FileSearch")({
   id: true,
   total: true,
   files: true,
+  fileIds: true,
 });
 
 export type FileSearch = Entity<typeof fileSearchDataView, "FileSearch">;
@@ -41,7 +44,11 @@ export const fileSearchType = fateType<FileSearchRecord>({
           return null;
         }
 
-        const { total, files } = await searchFiles({
+        const {
+          total,
+          files,
+          ids: fileIds,
+        } = await searchFiles({
           userId: viewer.id,
           words: args.query,
           now: new Date(),
@@ -51,6 +58,7 @@ export const fileSearchType = fateType<FileSearchRecord>({
           id,
           total,
           files: JSON.stringify(files),
+          fileIds,
         };
       }),
     );

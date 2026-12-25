@@ -43,6 +43,8 @@ type FilesPageOptions = {
   categories?: ReadonlyArray<CategoryRow>;
   /** The files' requests for signatures, a file's last one last. */
   requests?: ReadonlyArray<SignatureRequest>;
+  /** The words inside each file, by its id. */
+  words?: Readonly<Record<string, string>>;
   role?: TeamMemberRole;
 };
 
@@ -54,6 +56,7 @@ export const drawFilesPage = async ({
   files,
   categories = [],
   requests = [],
+  words = {},
   role = TeamMemberRole.AGENT,
 }: FilesPageOptions) => {
   let savedFiles = files.map(makeFile);
@@ -90,6 +93,12 @@ export const drawFilesPage = async ({
       id: "files",
       files: listOf(readFiles()),
       categories: listOf([...categories]),
+    }),
+    fileSearch: ({ query }) => ({
+      id: String(query),
+      total: 0,
+      files: "[]",
+      fileIds: Object.keys(words).filter((id) => words[id].includes(String(query))),
     }),
     envelope: ({ id }) => readRequest(id),
     documentAuditLogs: ({ envelopeId }) => makeAuditLogsPage(String(envelopeId), resentIn),

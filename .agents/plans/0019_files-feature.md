@@ -1,7 +1,7 @@
 ---
 date: 2026-12-23
 title: File signed contracts in a searchable Files tool
-status: approved, steps 1 to 3 are done
+status: approved, steps 1 to 4 are done
 ---
 
 > [`0021_merge-files-and-esignature.md`](0021_merge-files-and-esignature.md) merges signing into Files. It replaces decisions 1 and 2, widens decision 3 to anything ever sent, and replaces "Filing" and "Records" below. Steps 4 to 6 still stand and come after it, covering uploads too.
@@ -159,7 +159,7 @@ Each is one pull request with its tests.
 
 **3. Show them.** `tool.ts`, the page, fate types with their rules in `policy.ts`, the PDF route, the side panel, status, and editing by hand. The tool is useful from here, before any AI. Tests: status on the first and last day and with no end date, a council member trying to confirm a date, and someone whose membership has ended opening a PDF.
 
-**4. Search the words inside.** Text from the PDF and the full-text index. Tests: finds a word in the PDF, and ignores the pages sealing added.
+**4. Search the words inside. Done.** The uploader's browser reads the words, `FileVersion.text` keeps them, and search looks through the newest upload's, so the pages sealing adds are never searched. Files uploaded before it have none, and nor do scans. The Files page still loads every file at once. As planned: text from the PDF and the full-text index. Tests: finds a word in the PDF, and ignores the pages sealing added.
 
 **5. Categories.** Two PRs. The first turns areas of work into categories that admins and agents keep, and shows and corrects a file's. The second has Clef-flash fill them in. Turning areas of work into categories, and the permission to change them, creating and editing a category, the sample taken while uploading, the job, and showing and correcting a file's categories. First try about 20 more real files, with invoices, quotations, contracts and some that belong in two categories, and set the cutoffs from them. The model is passed in as a function, so tests need no network. Tests: a council member can't change a file's categories or the list, a person's change survives a run, a middling score is marked for a person to check, a file that fits nothing is uncategorized and is checked again when a category is added, a failed run leaves the file listed, another estate's categories are never used, and a file containing instructions to the AI.
 

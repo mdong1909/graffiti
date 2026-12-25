@@ -23,6 +23,7 @@ import { putFileServerSide } from "../../server/upload/put-file";
 import { storePreview } from "./preview.server";
 import { requireFilesTeam } from "./require-files-team.server";
 import { storeSample } from "./sample.server";
+import { readSearchText } from "./search-text";
 import { startCategorizingFile } from "./start-categorizing.server";
 
 const PDF_TYPE = "application/pdf";
@@ -35,9 +36,13 @@ export type StoredUpload = {
   previewKey: string | null;
   /** Null when the AI has nothing to read of it. */
   sampleKey: string | null;
+  /** Its words, for search. */
+  text?: string | null;
 };
 
 type StoredObjects = Pick<StoredUpload, "storageKey" | "previewKey" | "sampleKey">;
+
+type NewVersion = Omit<StoredUpload, "name">;
 
 /** What a browser sends with a PDF. */
 export type UploadParts = {
@@ -45,6 +50,8 @@ export type UploadParts = {
   preview: File | null;
   /** What the AI reads of it, as `ZFileSampleSchema`. */
   sample: File | null;
+  /** Its words, for search. */
+  text?: File | null;
 };
 
 /** Stores a PDF's bytes exactly as they came, and what the browser sent with them. */
@@ -53,6 +60,7 @@ export const storeUpload = async ({
   bytes,
   preview,
   sample,
+  text,
 }: UploadParts & {
   name: string;
   bytes: Uint8Array;
@@ -67,7 +75,13 @@ export const storeUpload = async ({
 
   const [previewKey, sampleKey] = await Promise.all([storePreview(preview), storeSample(sample)]);
 
-  return { name: fileName, storageKey, previewKey, sampleKey };
+  return {
+    name: fileName,
+    storageKey,
+    previewKey,
+    sampleKey,
+    text: await readSearchText(text ?? null),
+  };
 };
 
 /** Adds what someone uploaded to their estate's files. The caller checks it is a PDF. */
@@ -108,6 +122,7 @@ export const insertUploadedFile = async (
     storageKey,
     previewKey,
     sampleKey,
+    text,
   }: StoredUpload & { teamId: number; uploadedById: number },
 ) => {
   const title = toFileName(name);
@@ -124,7 +139,7 @@ export const insertUploadedFile = async (
       id: files.id,
     });
 
-  await addUploadedVersion(tx, id, { storageKey, previewKey, sampleKey });
+  await addUploadedVersion(tx, id, { storageKey, previewKey, sampleKey, text });
 
   await recordEvent(tx, {
     kind: "files.uploaded",
@@ -147,7 +162,7 @@ export const insertUploadedFile = async (
  */
 export const replaceUploadedFile = async (
   tx: Tx,
-  { fileId, upload, userId }: { fileId: string; upload: StoredObjects; userId: number },
+  { fileId, upload, userId }: { fileId: string; upload: NewVersion; userId: number },
 ) => {
   // Locked before the new version is added, so an AI run still reading the last one can't save its answer after this.
   const [file] = await tx
@@ -188,7 +203,7 @@ export const replaceUploadedFile = async (
 const addUploadedVersion = async (
   tx: Tx,
   fileId: string,
-  { storageKey, previewKey, sampleKey }: StoredObjects,
+  { storageKey, previewKey, sampleKey, text }: NewVersion,
 ) => {
   await tx.insert(fileVersions).values({
     fileId,
@@ -196,6 +211,7 @@ const addUploadedVersion = async (
     storageKey,
     previewKey,
     sampleKey,
+    text,
   });
 };
 

@@ -355,3 +355,46 @@ const watchPdfFetches = () => {
 
   return () => spy.mock.calls.map(([input]) => String(input));
 };
+
+describe("searching on the page", () => {
+  it("shows a file for the words inside it, which only the server has", async () => {
+    await drawFilesPage({
+      files: [
+        { id: "minutes", name: "Minutes" },
+        { id: "lease", name: "Lease" },
+      ],
+      words: { minutes: "the gate was repainted" },
+    });
+
+    await page.getByLabelText("Search files").fill("repainted");
+
+    await expect.element(tileOf("Minutes")).toBeVisible();
+    await expect
+      .element(page.getByRole("heading", { name: "1 file for “repainted”" }))
+      .toBeVisible();
+    await expect.element(tileOf("Lease")).not.toBeInTheDocument();
+  });
+
+  it("asks the server again when the files change", async () => {
+    const words: Record<string, string> = { minutes: "the gate was repainted" };
+
+    await drawFilesPage({
+      files: [
+        { id: "minutes", name: "Minutes" },
+        { id: "lease", name: "Lease" },
+      ],
+      words,
+    });
+
+    await page.getByLabelText("Search files").fill("repainted");
+    await expect.element(tileOf("Lease")).not.toBeInTheDocument();
+    await expect.element(tileOf("Minutes")).toBeVisible();
+
+    words.lease = "repainted too";
+    await chooseFromTile("Minutes", "Delete");
+    await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
+
+    await expect.element(tileOf("Lease")).toBeVisible();
+    await expect.element(tileOf("Minutes")).not.toBeInTheDocument();
+  });
+});

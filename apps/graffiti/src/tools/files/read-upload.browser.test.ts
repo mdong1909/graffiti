@@ -5,7 +5,7 @@ import { readUpload } from "./read-upload";
 
 describe("readUpload", () => {
   it("gives a picture of the first page and the text to read it by", async () => {
-    const { preview, sample } = await readUpload(await loadPdfFile());
+    const { preview, sample, text } = await readUpload(await loadPdfFile());
 
     expect(preview?.type).toBe("image/jpeg");
     expect(preview?.size).toBeGreaterThan(1000);
@@ -13,6 +13,7 @@ describe("readUpload", () => {
       text: expect.stringMatching(/\w{3,}/),
       pictures: [],
     });
+    expect(await text?.text()).toMatch(/\w{3,}/);
   });
 
   it("goes without them when they take too long, and stops the drawing", async () => {

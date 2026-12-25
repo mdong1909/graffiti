@@ -13,6 +13,7 @@ import { filterByCategories, getCategoryOptions } from "./file-categories";
 import { FileUploadButton } from "./file-upload";
 import { matchesWords } from "./matches-words";
 import { CATEGORY_PARAM, SEARCH_PARAM } from "./paths";
+import { useFilesFoundInside } from "./use-files-found-inside";
 import type { CategoryRow, FileRow } from "./views";
 
 type FilesListProps = {
@@ -34,7 +35,10 @@ export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
 
   const hasTrash = files.some(({ deletedOn }) => deletedOn !== null);
   const kept = files.filter(({ deletedOn }) => deletedOn === null);
-  const found = isSearch ? kept.filter((file) => matchesWords(file, words)) : kept;
+  const insideIds = useFilesFoundInside(words, kept);
+  const found = isSearch
+    ? kept.filter((file) => insideIds.includes(file.id) || matchesWords(file, words))
+    : kept;
 
   const [pickedIds, setPickedIds] = usePickedParam(CATEGORY_PARAM);
   const picked = categories.filter(({ id }) => pickedIds.includes(id));

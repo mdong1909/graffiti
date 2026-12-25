@@ -3,6 +3,7 @@ import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import { MAX_PREVIEW_BYTES, PREVIEW_WIDTH } from "./preview";
 import { buildSampleText, MAX_SAMPLE_BYTES, MAX_SAMPLE_PICTURES, needsPictures } from "./sample";
 import type { FileSample } from "./sample";
+import { buildSearchText } from "./search-text";
 
 // A PDF that takes longer goes up with what there is by then.
 const TIME_LIMIT_MS = 8000;
@@ -16,6 +17,8 @@ type UploadAttachments = {
   preview?: File;
   /** What the AI reads of it. */
   sample?: File;
+  /** Its words, for search. */
+  text?: File;
 };
 
 export const readUpload = async (file: File): Promise<UploadAttachments> => {
@@ -37,10 +40,12 @@ export const readUpload = async (file: File): Promise<UploadAttachments> => {
   }
 
   const sample = buildSample(read);
+  const text = buildSearchText(read.pages).trim();
 
   return {
     ...(read.preview && { preview: read.preview }),
     ...(sample && { sample }),
+    ...(text !== "" && { text: new File([text], "text.txt", { type: "text/plain" }) }),
   };
 };
 

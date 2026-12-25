@@ -91,6 +91,7 @@ export const FileSearchView = view<FileSearch>()({
   id: true,
   total: true,
   files: true,
+  fileIds: true,
 });
 
 /** The viewer's files that match what was typed. */

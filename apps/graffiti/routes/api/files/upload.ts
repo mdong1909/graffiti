@@ -15,7 +15,7 @@ const PDF_MAGIC = "%PDF-";
 const FORM_OVERHEAD_BYTES = MAX_PREVIEW_BYTES + MAX_SAMPLE_BYTES + megabytesToBytes(1);
 
 /** Adds one PDF to the files of the uploader's estate: `file`, and optionally `preview`, a picture of its first
- * page, and `sample`, what the AI reads of it. */
+ * page, `sample`, what the AI reads of it, and `text`, its words for search. */
 export const POST = defineHandler(async (c) => {
   const user = requireAuth(c);
   const userId = Number(user.id);

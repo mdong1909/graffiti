@@ -2,8 +2,15 @@ import { getStatusWords } from "./file-status";
 import { formatDay } from "./format-day";
 import type { FileRow } from "./views";
 
-/** Every word typed is somewhere in what the app shows about the file, its signers included. */
-export const matchesWords = (file: FileRow, words: string) => {
+/**
+ * Every word typed is somewhere in what the app shows about the file, its signers included, or in the file itself:
+ * `isInside` says which words are.
+ */
+export const matchesWords = (
+  file: FileRow,
+  words: string,
+  isInside: (word: string) => boolean = () => false,
+) => {
   const days = [file.addedOn, file.signedOn, file.startsOn, file.endsOn].filter(
     (day) => day !== null,
   );
@@ -24,9 +31,7 @@ export const matchesWords = (file: FileRow, words: string) => {
     .join(" ")
     .toLowerCase();
 
-  return words
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .every((word) => text.includes(word));
+  return splitWords(words).every((word) => text.includes(word) || isInside(word));
 };
+
+export const splitWords = (words: string) => [...new Set(words.trim().toLowerCase().split(/\s+/))];

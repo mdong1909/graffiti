@@ -47,10 +47,11 @@ type FormPart = string | File | Array<string | File> | null | undefined;
 
 /** What came with the PDF in an upload, by its field's name. */
 export const readUploadParts = (getPart: (name: keyof UploadParts) => FormPart): UploadParts => {
-  const [preview, sample] = [getPart("preview"), getPart("sample")];
+  const [preview, sample, text] = [getPart("preview"), getPart("sample"), getPart("text")];
 
   return {
     preview: preview instanceof File ? preview : null,
     sample: sample instanceof File ? sample : null,
+    text: text instanceof File ? text : null,
   };
 };

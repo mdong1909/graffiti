@@ -41,6 +41,7 @@ const findUploads = async (teamId: number) =>
       name: files.name,
       previewKey: fileVersions.previewKey,
       sampleKey: fileVersions.sampleKey,
+      text: fileVersions.text,
     })
     .from(files)
     .innerJoin(fileVersions, eq(fileVersions.fileId, files.id))
@@ -67,6 +68,7 @@ test("[DOCUMENTS]: a PDF dropped away from the files page becomes a file, and th
       name: "lease",
       previewKey: expect.stringContaining("preview.webp"),
       sampleKey: expect.stringContaining("sample.json"),
+      text: expect.stringMatching(/\w{3,}/),
     },
   ]);
 

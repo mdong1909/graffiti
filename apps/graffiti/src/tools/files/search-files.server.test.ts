@@ -10,6 +10,7 @@ import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
+import { addSignedVersion, insertUploadedFile, replaceUploadedFile } from "./add-file.server";
 import { searchFiles } from "./search-files.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -23,6 +24,24 @@ afterAll(async () => {
 });
 
 const NOW = new Date("2026-12-25T04:00:00Z");
+
+const NO_PARTS = { previewKey: null, sampleKey: null };
+
+const addFile = async (teamId: number, userId: number, name: string, text: string | null) => {
+  const id = await db.transaction(
+    async (tx) =>
+      await insertUploadedFile(tx, {
+        ...NO_PARTS,
+        teamId,
+        uploadedById: userId,
+        name,
+        storageKey: `${name}.pdf`,
+        text,
+      }),
+  );
+
+  return { id };
+};
 
 const search = async (userId: number, words: string) =>
   await searchFiles({ userId, words, now: NOW });
@@ -108,6 +127,73 @@ describe("searchFiles", () => {
     expect(recipients).toHaveLength(1);
     expect(answer).toContain("Supplier contract");
     expect(answer).not.toContain(recipients[0].token);
+  });
+
+  it("finds the words in a PDF's newest upload, however they are mixed with its details", async () => {
+    const { user, team } = await seedUser();
+    const { user: stranger } = await seedUser();
+    const { id } = await addFile(
+      team.id,
+      user.id,
+      "Minutes",
+      "The pump room's gate was repainted.",
+    );
+
+    await addFile(team.id, user.id, "Empty", null);
+
+    expect(await searchNames(user.id, "repaint")).toEqual(["Minutes"]);
+    expect(await searchNames(user.id, "MINUTES gate")).toEqual(["Minutes"]);
+    expect(await searchNames(user.id, "gate barrier")).toEqual([]);
+    expect(await searchNames(stranger.id, "repainted")).toEqual([]);
+
+    await db.transaction(
+      async (tx) =>
+        await replaceUploadedFile(tx, {
+          fileId: id,
+          userId: user.id,
+          upload: { ...NO_PARTS, storageKey: "newer.pdf", text: "The barrier was oiled." },
+        }),
+    );
+
+    expect(await searchNames(user.id, "repainted")).toEqual([]);
+    expect(await searchNames(user.id, "barrier")).toEqual(["Minutes"]);
+  });
+
+  it("still finds a signed PDF by the words it was uploaded with", async () => {
+    const { user, team } = await seedUser();
+    const { id } = await addFile(team.id, user.id, "Lease", "The tenant waters the orchids.");
+
+    await db.transaction(
+      async (tx) =>
+        await addSignedVersion(tx, {
+          fileId: id,
+          storageKey: "signed.pdf",
+          contentPageCount: 1,
+          signedAt: NOW,
+          vendorName: null,
+        }),
+    );
+
+    expect(await searchNames(user.id, "orchids")).toEqual(["Lease"]);
+  });
+
+  it("reads what was typed as words and never as a search's own signs", async () => {
+    const { user, team } = await seedUser();
+
+    await addFile(team.id, user.id, "Minutes", "The gate was repainted.");
+
+    for (const words of [
+      "gate|nothing",
+      "!nothing",
+      "'",
+      String.raw`\\`,
+      "gate' | 'x",
+      "(",
+      ":*",
+      "&",
+    ]) {
+      expect(await searchNames(user.id, words), words).toEqual([]);
+    }
   });
 
   it("shows the newest 8 and counts the rest", async () => {

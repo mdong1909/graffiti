@@ -175,6 +175,9 @@ export const fileVersions = pgTable(
     previewKey: text(),
     // The R2 object key of what the AI reads of an upload. Null when nobody's browser took one.
     sampleKey: text(),
+    // The words of an upload, for search. Null when nobody's browser read any, as in a scan. A signed one has none, so
+    // its upload's are searched and not the pages that sealing adds.
+    text: text(),
     // How many pages come before the certificate and history that sealing adds. Null for an upload, which has none.
     contentPageCount: integer(),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
@@ -182,6 +185,7 @@ export const fileVersions = pgTable(
   (t) => [
     // Sealing can run its last step again.
     uniqueIndex("FileVersion_fileId_storageKey_key").on(t.fileId, t.storageKey),
+    index("FileVersion_text_idx").using("gin", sql`to_tsvector('simple', ${t.text})`),
     check(
       "FileVersion_contentPageCount_check",
       sql`(${t.kind} = 'SIGNED') = (${t.contentPageCount} IS NOT NULL)`,

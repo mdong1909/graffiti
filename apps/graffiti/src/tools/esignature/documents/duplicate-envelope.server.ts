@@ -238,6 +238,7 @@ const copyItem = async (tx: Tx, { item, envelopeId, userId, teamId }: CopyItemOp
       storageKey: fileVersions.storageKey,
       previewKey: fileVersions.previewKey,
       sampleKey: fileVersions.sampleKey,
+      text: fileVersions.text,
     })
     .from(fileVersions)
     .where(
