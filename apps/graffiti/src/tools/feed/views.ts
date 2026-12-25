@@ -1,6 +1,8 @@
+import { definePageRequests } from "@graffiti/shared/fate/pageRequests.ts";
 import { view } from "react-fate";
 
 import type { Feed, FeedEvent } from "../../server/fate/server";
+import { filesRequest } from "../files/views";
 
 const PAGE_SIZE = 20;
 
@@ -36,6 +38,12 @@ export const feedRequest = () =>
       view: FeedView,
     },
   }) as const;
+
+/** Home's: the feed, and the files that may need something. */
+export const homePageRequests = definePageRequests(() => ({
+  feed: feedRequest(),
+  files: filesRequest(),
+}));
 
 /** An event as the page draws it: its kind already says which tool it came from. */
 export type FeedEventRow = Pick<FeedEvent, Exclude<keyof FeedEvent, "__typename" | "tool">>;

@@ -11,9 +11,12 @@ import {
   FeedEventView,
   feedRequest,
   FeedView,
+  homePageRequests,
 } from "../../src/tools/feed/views";
 import { useFilesPage } from "../../src/tools/files/use-files-page";
 import type { Props } from "./index.server";
+
+export const prefetch = homePageRequests.prefetch();
 
 export default function HomePage({ timeZone, renderedAt, ...page }: Props) {
   return (

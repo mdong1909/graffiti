@@ -23,7 +23,7 @@ export function Files() {
       <Entry
         name="FileTile"
         from="@graffiti/ui/files/FileTile"
-        purpose="A file as its name, its first page and one thing about it. All of it opens the file, and its menu shows when it’s pointed at. It can also say its category, and have a box to pick it with. Rest the pointer on one or press it, and it says so, for what it opens to start loading. Lay them out in FileTiles."
+        purpose="A file as its name, its first page and one thing about it. All of it opens the file, and its menu shows when it’s pointed at. It can also say its category, and have a box to pick it with. Rest the pointer on one or press it, and it says so, for what it opens to start loading. Lay them out in FileTiles, which draws a long list as it’s scrolled to: a tile further down is only its name until then."
       >
         <Stack gap="lg">
           <Variant label="Short, for a page of files, with their categories">

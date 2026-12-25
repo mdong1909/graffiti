@@ -13,9 +13,15 @@ import { AppFatePage } from "~/client/fate/app-fate-page";
 import { YourSettingsPage } from "~/client/settings/settings-page";
 import { TeamEmailUsage } from "~/client/team/team-email-usage";
 import { TeamInvitations } from "~/client/team/team-invitations";
-import { TeamEmailView, viewerTeamEmailRequest } from "~/client/team/views";
+import {
+  ownSettingsPageRequests,
+  TeamEmailView,
+  viewerTeamEmailRequest,
+} from "~/client/team/views";
 
 import type { Props } from "./index.server";
+
+export const prefetch = ownSettingsPageRequests.prefetch();
 
 export default function SettingsPage({ userId, hasPassword, passwordChangedAt, ...page }: Props) {
   const { user } = useSession();

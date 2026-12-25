@@ -1,3 +1,4 @@
+import { definePageRequests } from "@graffiti/shared/fate/pageRequests.ts";
 import { view } from "react-fate";
 
 import type { Tender, TendersPage } from "../../server/fate/server";
@@ -31,6 +32,10 @@ export const tendersRequest = () =>
     },
   }) as const;
 
+export const tendersPageRequests = definePageRequests(() => ({
+  tenders: tendersRequest(),
+}));
+
 export const tenderRequest = (id: string) =>
   ({
     tender: {
@@ -40,5 +45,9 @@ export const tenderRequest = (id: string) =>
       view: TenderView,
     },
   }) as const;
+
+export const tenderPageRequests = definePageRequests((id: string) => ({
+  tender: tenderRequest(id),
+}));
 
 export type TenderRow = Pick<Tender, Exclude<keyof Tender, "__typename">>;

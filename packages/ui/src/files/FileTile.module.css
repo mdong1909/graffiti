@@ -167,6 +167,8 @@
   align-items: center;
   gap: 4px;
   min-width: 0;
+  /* As tall as its line, for a tile that isn't drawn yet. */
+  min-height: calc(var(--mantine-font-size-xs) * var(--mantine-line-height-xs));
 }
 
 .categoryIcon {

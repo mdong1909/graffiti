@@ -1,6 +1,7 @@
+import { useNearScreen } from "@graffiti/client/hooks/use-near-screen.ts";
 import { Checkbox, Text, UnstyledButton } from "@mantine/core";
 import { FileIcon, TagIcon } from "@phosphor-icons/react";
-import { useEffect, useRef } from "react";
+import { Children, createContext, use, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 import classes from "./FileTile.module.css";
@@ -33,7 +34,10 @@ interface FileTileProps {
   menu?: ReactNode;
 }
 
-/** A file as its name, its first page, and one thing about it. All of it opens the file. */
+/**
+ * A file as its name, its first page, and one thing about it. All of it opens the file. Far down a `FileTiles` it is
+ * only its name, at its full size, until it comes near the screen.
+ */
 export function FileTile({
   name,
   picture,
@@ -46,9 +50,11 @@ export function FileTile({
   menu,
 }: FileTileProps) {
   const rest = usePointerRest(onAboutToOpen);
+  const { ref, isNear } = useNearScreen<HTMLElement>(use(IsDrawnAtOnce));
 
   return (
     <article
+      ref={ref}
       aria-label={name}
       data-opens-file
       className={classes.tile}
@@ -56,7 +62,7 @@ export function FileTile({
       data-selected={selection?.isSelected || undefined}
     >
       <div className={classes.head}>
-        {selection && (
+        {isNear && selection && (
           <span className={classes.mark} data-selecting={selection.isSelecting || undefined}>
             <Checkbox
               size="xs"
@@ -69,27 +75,36 @@ export function FileTile({
         <UnstyledButton className={classes.open} title={name} onClick={onOpen} {...rest}>
           {name}
         </UnstyledButton>
-        {menu && <span className={classes.menu}>{menu}</span>}
+        {isNear && menu && <span className={classes.menu}>{menu}</span>}
       </div>
 
       <div className={classes.preview} aria-hidden="true">
-        <FirstPage picture={picture} />
+        {isNear && <FirstPage picture={picture} />}
       </div>
 
       {category !== undefined && (
         <div className={classes.category}>
-          <TagIcon size={14} className={classes.categoryIcon} />
-          <Text span size="xs" truncate title={category}>
-            {category}
-          </Text>
+          {isNear && (
+            <>
+              <TagIcon size={14} className={classes.categoryIcon} />
+              <Text span size="xs" truncate title={category}>
+                {category}
+              </Text>
+            </>
+          )}
         </div>
       )}
-      <div className={classes.about}>{about}</div>
+      <div className={classes.about}>{isNear && about}</div>
     </article>
   );
 }
 
-/** As many tiles in a row as fit. */
+/** More than most screens show, so the first look at a page has no empty tiles. */
+const DRAWN_AT_ONCE = 60;
+
+const IsDrawnAtOnce = createContext(true);
+
+/** As many tiles in a row as fit. A long list is drawn as it's scrolled to. */
 export function FileTiles({
   size = "short",
   children,
@@ -99,7 +114,9 @@ export function FileTiles({
 }) {
   return (
     <div className={classes.tiles} data-size={size}>
-      {children}
+      {Children.map(children, (tile, index) => (
+        <IsDrawnAtOnce value={index < DRAWN_AT_ONCE}>{tile}</IsDrawnAtOnce>
+      ))}
     </div>
   );
 }

@@ -6,9 +6,8 @@ import { loadFatePage } from "../../src/server/fate/page-reads";
 import { requireSession } from "../../src/server/require-session";
 import { getActiveMembership } from "../../src/server/team/get-active-team";
 import { getEstateTimeZone } from "../../src/server/team/get-estate-time-zone";
-import { feedRequest } from "../../src/tools/feed/views";
+import { homePageRequests } from "../../src/tools/feed/views";
 import { formatSearchPath, SEARCH_PARAM } from "../../src/tools/files/paths";
-import { filesRequest } from "../../src/tools/files/views";
 
 export type Props = InferProps<typeof loader>;
 
@@ -32,9 +31,7 @@ export const loader = defineHandler(async (c) => {
   }
 
   return {
-    ...(await loadFatePage(c, (fate) =>
-      Promise.all([fate.request(feedRequest()), fate.request(filesRequest())]),
-    )),
+    ...(await loadFatePage(c, (fate) => homePageRequests.load(fate))),
     timeZone: await getEstateTimeZone(membership.teamId),
     renderedAt: Date.now(),
   };

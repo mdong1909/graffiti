@@ -1,4 +1,5 @@
-import type { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import { definePageRequests } from "@graffiti/shared/fate/pageRequests.ts";
+import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import type { TeamGlobalSettings } from "@graffiti/shared/records/rows.ts";
 import { view } from "react-fate";
 
@@ -201,6 +202,12 @@ export const viewerTeamEmailRequest = () =>
       view: TeamEmailView,
     },
   }) as const;
+
+/** The person's own settings: the invitations waiting for them, and the team email if it is their address. */
+export const ownSettingsPageRequests = definePageRequests(() => ({
+  invitations: teamInvitationsRequest(TeamMemberInviteStatus.PENDING),
+  teamEmail: viewerTeamEmailRequest(),
+}));
 
 export const RecipientSuggestionsView = view<RecipientSuggestions>()({
   id: true,

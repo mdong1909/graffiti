@@ -55,7 +55,15 @@ export default defineConfig({
     voidPlugin(),
     seedStorage(),
     inlineChunks(),
-    voidReact({ react: { compiler: true } }),
+    voidReact({
+      react: { compiler: true },
+      prefetch: {
+        // Gives a page's `prefetch` the fate client.
+        context: "void-fate/prefetch-context",
+        // Only for the moment between pointing at a link and following it, or a page would open on what was true before.
+        cacheFor: "5s",
+      },
+    }),
     fate({
       module: "./src/server/fate/server.ts",
       transport: "void",

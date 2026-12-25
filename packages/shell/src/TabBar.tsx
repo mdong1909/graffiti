@@ -38,6 +38,8 @@ export interface TabBarLinkProps {
   soon?: boolean | undefined;
   /** Wraps the icon, to mark it: an unread dot. */
   mark?: ((icon: ReactNode) => ReactNode) | undefined;
+  /** When its page starts loading before it's opened, as `Link` takes it. */
+  prefetch?: LinkProps["prefetch"];
 }
 
 /** One tab. It's active for the page shown, or the one on its way after a tap. */
@@ -49,6 +51,7 @@ export function TabBarLink({
   activeMatch = "prefix",
   soon = false,
   mark,
+  prefetch,
 }: TabBarLinkProps) {
   const active = useShownLinkActive(href, { activeMatch });
   const icon = <TabIcon size={22} weight={active ? "duotone" : "regular"} />;
@@ -58,6 +61,7 @@ export function TabBarLink({
       // Another site, like another Void app's tool, opens in a new tab; Void leaves its click alone.
       {...linkAttributes(href)}
       activeMatch={activeMatch}
+      prefetch={prefetch}
       className={classes.tab}
       data-active={active || undefined}
       data-soon={soon || undefined}

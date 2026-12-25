@@ -1,0 +1,60 @@
+import { Text } from "@mantine/core";
+import { describe, expect, it } from "vite-plus/test";
+import { page } from "vite-plus/test/browser";
+
+import { renderInBrowser } from "../browser-testing.tsx";
+import { FileTile, FileTiles } from "./FileTile.tsx";
+
+const COUNT = 300;
+const LAST = `File ${COUNT}`;
+
+describe("FileTiles", () => {
+  it("draws a tile far down the page only once it's scrolled to, without moving what's around it", async () => {
+    drawTiles();
+
+    const last = page.getByRole("article", { name: LAST, exact: true });
+    const pageHeight = document.documentElement.scrollHeight;
+
+    await expect
+      .element(page.getByRole("button", { name: "More for File 1", exact: true }))
+      .toBeInTheDocument();
+    expect(last.getByRole("button", { name: `More for ${LAST}` }).query()).toBeNull();
+    expect(last.element().offsetHeight).toBe(tileHeight("File 1"));
+
+    last.element().scrollIntoView();
+
+    await expect
+      .element(last.getByRole("button", { name: `More for ${LAST}` }))
+      .toBeInTheDocument();
+    await expect.element(last.getByText("Ends Jan 9, 2027")).toBeVisible();
+    expect(document.documentElement.scrollHeight).toBe(pageHeight);
+  });
+
+  it("opens a file by its name before the rest of its tile is drawn", () => {
+    const opened: Array<string> = [];
+
+    drawTiles((name) => opened.push(name));
+    page.getByRole("button", { name: LAST, exact: true }).element().click();
+
+    expect(opened).toEqual([LAST]);
+  });
+});
+
+const drawTiles = (onOpen: (name: string) => void = () => {}) =>
+  renderInBrowser(
+    <FileTiles>
+      {Array.from({ length: COUNT }, (_, index) => `File ${index + 1}`).map((name) => (
+        <FileTile
+          key={name}
+          name={name}
+          about={<Text size="xs">Ends Jan 9, 2027</Text>}
+          category="Lifts"
+          onOpen={() => onOpen(name)}
+          menu={<button type="button" aria-label={`More for ${name}`} />}
+        />
+      ))}
+    </FileTiles>,
+  );
+
+const tileHeight = (name: string) =>
+  page.getByRole("article", { name, exact: true }).element().offsetHeight;

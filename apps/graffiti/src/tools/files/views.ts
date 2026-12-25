@@ -1,3 +1,4 @@
+import { definePageRequests } from "@graffiti/shared/fate/pageRequests.ts";
 import { view } from "react-fate";
 
 import type { CategoryRecord, FileRecord, FileSearch, FilesPage } from "../../server/fate/server";
@@ -68,6 +69,10 @@ export const filesRequest = () =>
       view: FilesPageView,
     },
   }) as const;
+
+export const filesPageRequests = definePageRequests(() => ({
+  files: filesRequest(),
+}));
 
 export const CategoriesPageView = view<FilesPage>()({
   id: true,

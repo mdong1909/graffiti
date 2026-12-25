@@ -39,6 +39,7 @@ export const FileTileMenu = ({ file, onDuplicate, onCancel, onDelete }: FileTile
           <Menu.Item
             component={Link}
             href={toHref(formatFileEditPath(file.id))}
+            prefetch
             leftSection={<PencilSimpleIcon size={14} />}
           >
             Continue draft

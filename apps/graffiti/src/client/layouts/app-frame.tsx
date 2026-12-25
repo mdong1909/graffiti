@@ -71,6 +71,7 @@ export const AppFrame = ({ access, banners, children }: AppFrameProps) => {
                 icon={icon}
                 color={color}
                 expanded={isExpanded}
+                prefetch
               />
             ))}
           >
@@ -83,6 +84,7 @@ export const AppFrame = ({ access, banners, children }: AppFrameProps) => {
                 color={color}
                 expanded={isExpanded}
                 activeMatch={getActiveMatch(href)}
+                prefetch
               />
             ))}
           </Sidebar>
@@ -104,11 +106,19 @@ export const AppFrame = ({ access, banners, children }: AppFrameProps) => {
             icon={icon}
             color={color}
             activeMatch={getActiveMatch(href)}
+            prefetch
           />
         ))}
 
         {APP_PLACES.map(({ href, name, icon, color }) => (
-          <TabBarLink key={href} href={toHref(href)} name={name} icon={icon} color={color} />
+          <TabBarLink
+            key={href}
+            href={toHref(href)}
+            name={name}
+            icon={icon}
+            color={color}
+            prefetch
+          />
         ))}
       </TabBar>
     </div>

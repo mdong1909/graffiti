@@ -7,11 +7,14 @@ import { AppFatePage } from "../../../src/client/fate/app-fate-page";
 import { TenderList } from "../../../src/tools/tenders/tender-list";
 import {
   TenderListView,
+  tendersPageRequests,
   tendersRequest,
   TendersPageView,
   TenderView,
 } from "../../../src/tools/tenders/views";
 import type { Props } from "./index.server";
+
+export const prefetch = tendersPageRequests.prefetch();
 
 export default function TendersPage({ timeZone, renderedAt, ...page }: Props) {
   return (
