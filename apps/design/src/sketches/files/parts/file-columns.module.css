@@ -1,9 +1,0 @@
-.name {
-  max-width: 340px;
-}
-
-@media (max-width: 640px) {
-  .name {
-    max-width: 210px;
-  }
-}

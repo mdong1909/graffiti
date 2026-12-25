@@ -13,6 +13,8 @@ describe("getSection", () => {
     expect(getSection("/settings/profile")).toBe("authenticated");
     expect(getSection("/esignature")).toBe("authenticated");
     expect(getSection("/esignature/envelope_1/edit")).toBe("authenticated");
+    expect(getSection("/")).toBe("authenticated");
+    expect(getSection("/files/file_1/edit")).toBe("authenticated");
     expect(getSection("/esignatures")).toBe("public");
   });
 
@@ -27,12 +29,14 @@ describe("getSection", () => {
 
 describe("getPageRedirect", () => {
   it("sends a page's old address to where it is now", () => {
+    expect(getPageRedirect("/files")).toBe("/");
     expect(getPageRedirect("/settings/profile")).toBe("/settings");
     expect(getPageRedirect("/settings/security/")).toBe("/settings#security");
     expect(getPageRedirect("/settings/members")).toBe("/settings/team#members");
   });
 
   it("leaves pages that never moved alone", () => {
+    expect(getPageRedirect("/files/file_1/edit")).toBeNull();
     expect(getPageRedirect("/settings")).toBeNull();
     expect(getPageRedirect("/settings/team")).toBeNull();
     expect(getPageRedirect("/settings/security/passkeys")).toBeNull();

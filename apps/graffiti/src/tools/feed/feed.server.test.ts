@@ -147,7 +147,7 @@ describe("the feed", () => {
       title: "Lift contract",
       sentence: "{actor} uploaded {target}",
       detail: null,
-      href: `/files?file=${id}`,
+      href: `/?file=${id}`,
     });
   });
 
@@ -165,7 +165,7 @@ describe("the feed", () => {
       title,
       sentence: "{actor} signed {target}",
       detail: null,
-      href: `/files?file=${fileId}`,
+      href: `/?file=${fileId}`,
     });
   });
 

@@ -29,9 +29,15 @@ export const fileDataView = dataView<FileDetailsRecord>("File")({
   goneOn: true,
   canDelete: true,
   pdfId: true,
+  hasPreview: true,
+  daysLeft: true,
   envelopeId: true,
   envelopeStatus: true,
   earlierEnvelopeIds: true,
+  signedCount: true,
+  signerCount: true,
+  isYourTurn: true,
+  signers: true,
 });
 
 export type FileRecord = Entity<typeof fileDataView, "File">;
@@ -64,6 +70,7 @@ export const findFileRecords = async (ctx: FateContext, ids?: ReadonlyArray<stri
     viewer: {
       id: ctx.viewer.id,
       canManage: hasPermission(membership.role, "files.manage"),
+      canSend: hasPermission(membership.role, "esignature.send"),
     },
     ids,
     now: new Date(),

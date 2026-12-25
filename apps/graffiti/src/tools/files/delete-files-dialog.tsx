@@ -1,0 +1,50 @@
+import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
+import { useFateClient } from "react-fate";
+
+import { unwrapMutation } from "../../client/fate/unwrap-mutation";
+import { TRASH_DAYS } from "./trash";
+import type { FileRow } from "./views";
+import { FileView } from "./views";
+
+type DeleteFilesDialogProps = {
+  /** At least one. */
+  files: ReadonlyArray<FileRow>;
+  onDeleted?: () => void;
+  onClose: () => void;
+};
+
+export const DeleteFilesDialog = ({ files, onDeleted, onClose }: DeleteFilesDialogProps) => {
+  const fate = useFateClient();
+  const isOne = files.length === 1;
+
+  return (
+    <ConfirmModal
+      opened
+      onClose={onClose}
+      title={isOne ? "Delete this file?" : `Delete ${files.length} files?`}
+      action="Delete"
+      onConfirm={async () => {
+        // One at a time, so if one is refused the ones before it are gone and the rest stay picked.
+        for (const { id } of files) {
+          await unwrapMutation(
+            fate.mutations.file.trash({
+              input: {
+                id,
+              },
+              view: FileView,
+            }),
+          );
+        }
+
+        onDeleted?.();
+      }}
+    >
+      {isOne ? `${files[0].name} goes` : "They go"} to the trash for {TRASH_DAYS} days, then{" "}
+      {isOne ? "it’s" : "they’re"} gone for good.
+      {files.some(({ envelopeStatus }) => envelopeStatus === "DRAFT") &&
+        (isOne
+          ? " It also comes out of its draft request for signatures."
+          : " Drafts also come out of their requests for signatures.")}
+    </ConfirmModal>
+  );
+};

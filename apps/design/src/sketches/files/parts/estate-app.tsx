@@ -1,27 +1,29 @@
 import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
 import { PageDropZone } from "@graffiti/ui/PageDropZone";
+import { Stack } from "@mantine/core";
 import { FlagCheckeredIcon, ProhibitIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
-import type { ActionItemsLayout } from "./action-items";
+import { AppSigning, AppSigningActions } from "./app-signing";
 import { EditContractDialog } from "./edit-contract-dialog";
 import { ESTATE_FILES, makeUpload, matchesFile, signAsYou } from "./estate-files";
 import type { EstateFile } from "./estate-files";
 import { EstateShell } from "./estate-shell";
 import type { FileAction } from "./file-actions";
+import { FileDetails } from "./file-details";
 import { AREAS, FILED_CONTRACTS, TODAY } from "./filed-contracts";
 import { FilesHome, sortAsShown } from "./files-home";
-import { OpenFile } from "./open-file";
+import { ReadingPanel } from "./reading-panel";
 import { DeleteFileDialog, TrashDialog } from "./trash";
 import { usePdfText } from "./use-pdf-text";
 
 type EstateAppProps = {
-  /** How home groups the files that need something. */
-  home: ActionItemsLayout;
+  /** The file open in the panel at first. */
+  startsAt?: string;
 };
 
 /** The whole app as the admin sees it, going between home and what a search found, with a file open beside them. */
-export const EstateApp = ({ home }: EstateAppProps) => {
+export const EstateApp = ({ startsAt }: EstateAppProps) => {
   const pdfText = usePdfText(SAMPLES);
 
   const [all, setAll] = useState(ESTATE_FILES);
@@ -30,7 +32,7 @@ export const EstateApp = ({ home }: EstateAppProps) => {
     .toSorted((a, b) => b.addedOn.localeCompare(a.addedOn));
   const trashed = all.filter(({ deletedOn }) => deletedOn !== "");
 
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(startsAt ?? null);
   const [words, setWords] = useState("");
   /** The search whose results are shown, which is the address's `?q=` in the app. */
   const [searched, setSearched] = useState("");
@@ -141,7 +143,6 @@ export const EstateApp = ({ home }: EstateAppProps) => {
 
       <FilesHome
         key={searched}
-        layout={home}
         files={shown}
         searched={searched}
         hasTrash={trashed.length > 0}
@@ -153,13 +154,24 @@ export const EstateApp = ({ home }: EstateAppProps) => {
       />
 
       {open && (
-        <OpenFile
+        <ReadingPanel
           file={open}
           isBehindDialog={dialog !== null}
+          actions={<AppSigningActions file={open} />}
+          details={
+            <Stack gap="xl">
+              <FileDetails
+                file={open}
+                onEdit={() => onAction("edit", [open])}
+                onEnd={() => onAction("end", [open])}
+                onDelete={() => onAction("delete", [open])}
+                onConfirm={() => onChange([open.id], { confirmedBy: "You" })}
+              />
+              {open.signing && <AppSigning file={open} />}
+            </Stack>
+          }
           onPrevious={previous && (() => setOpenId(previous.id))}
           onNext={next && (() => setOpenId(next.id))}
-          onAction={(action) => onAction(action, [open])}
-          onConfirm={() => onChange([open.id], { confirmedBy: "You" })}
           onClose={() => setOpenId(null)}
         />
       )}

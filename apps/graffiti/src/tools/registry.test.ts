@@ -35,6 +35,8 @@ describe("getToolForPath", () => {
   it("matches a tool's home and the pages under it, and no look-alike path", () => {
     expect(getToolForPath("/esignature")?.name).toBe("eSignature");
     expect(getToolForPath("/esignature/envelope_1/edit")?.name).toBe("eSignature");
+    expect(getToolForPath("/")?.name).toBe("Files");
+    expect(getToolForPath("/files/file_1/edit")?.name).toBe("Files");
     expect(getToolForPath("/esignatures")).toBeNull();
     expect(getToolForPath("/settings/profile")).toBeNull();
   });

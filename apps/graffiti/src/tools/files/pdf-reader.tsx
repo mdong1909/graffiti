@@ -8,6 +8,7 @@ import { useRef, useState } from "react";
 import type { ComponentProps } from "react";
 
 import PdfViewer from "../esignature/viewer/pdf-viewer-lazy";
+import { formatDownloadPath } from "./paths";
 
 import classes from "./pdf-reader.module.css";
 
@@ -58,7 +59,7 @@ export const PdfReader = ({ pdfId, data, pageRenderer }: PdfReaderProps) => {
           <Tooltip label="Download">
             <ActionIcon
               component="a"
-              href={`${url}?download=1`}
+              href={formatDownloadPath(pdfId)}
               download
               variant="subtle"
               color="gray"

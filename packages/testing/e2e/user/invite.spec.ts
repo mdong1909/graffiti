@@ -41,7 +41,7 @@ test("[INVITE]: an invited person creates their account from the emailed link an
   await page.getByLabel("Password", { exact: true }).fill("Password123#");
   await page.getByRole("button", { name: "Create account" }).click();
 
-  await page.waitForURL(`**/esignature`);
+  await page.waitForURL("/");
 
   // The link is spent.
   await page.goto(link);
@@ -63,7 +63,7 @@ test("[INVITE]: an invited person joins through the identity provider from the i
   await page.getByLabel("Provider account").fill(email);
   await page.getByRole("button", { name: "Continue" }).click();
 
-  await page.waitForURL(`**/esignature`);
+  await page.waitForURL("/");
 });
 
 test("[INVITE]: the sign-in page explains that an invitation is needed", async ({ page }) => {

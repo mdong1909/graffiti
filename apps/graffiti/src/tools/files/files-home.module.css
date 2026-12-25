@@ -1,0 +1,49 @@
+@layer app {
+  /* Gravity's homepage: one 880px column, 24px from the edges, with the same room round the wordmark. */
+  .page {
+    width: 100%;
+    max-width: 928px;
+    margin-inline: auto;
+    padding: 16px 24px 24px;
+  }
+
+  .wordmark {
+    display: flex;
+    justify-content: center;
+    padding-block: clamp(24px, 7vh, 64px) 32px;
+  }
+
+  .logo {
+    width: auto;
+    height: clamp(44px, 13vw, 63px);
+  }
+
+  /* Over the tiles, so picking more never moves them. */
+  .selection {
+    position: sticky;
+    bottom: 16px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 24px auto 0;
+    padding: 8px 10px;
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-lg);
+    background: var(--mantine-color-body);
+    box-shadow: var(--mantine-shadow-md);
+  }
+
+  .count {
+    margin-inline-end: 8px;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 640.02px) {
+    .logo {
+      height: 73px;
+    }
+  }
+}

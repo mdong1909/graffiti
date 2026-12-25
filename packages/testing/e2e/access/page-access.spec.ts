@@ -72,15 +72,14 @@ const signInOnPage = async (page: Page, email: string) => {
 
 test("[ACCESS]: each role that opens a page directly gets it, or is sent where it may go", async () => {
   const { team, oldPath, editor } = await seedEstateDocument();
-  const readPages = ["/esignature", "/files", "/feed"];
-  const movedPages = [oldPath, `${oldPath}/logs`];
+  const readPages = ["/", "/esignature", "/feed"];
+  const movedPages = ["/files", oldPath, `${oldPath}/logs`];
 
   const openAs = async (role: TeamMemberRole) => {
     const member = await seedTeamMember({ teamId: team.id, role });
     const api = await apiSignInAs(member, team);
 
     return await openDirectly(api, [
-      "/",
       ...readPages,
       ...movedPages,
       editor,
@@ -92,9 +91,8 @@ test("[ACCESS]: each role that opens a page directly gets it, or is sent where i
   };
 
   const everyone = {
-    "/": "/esignature",
     ...allStay(readPages),
-    ...allLandOn(movedPages, "/files"),
+    ...allLandOn(movedPages, "/"),
     ...allStay(ACCOUNT_SETTINGS),
   };
 
@@ -108,12 +106,12 @@ test("[ACCESS]: each role that opens a page directly gets it, or is sent where i
     ...everyone,
     ...allStay([editor]),
     [`${oldPath}/edit`]: editor,
-    ...allLandOn([...TEAM_SETTINGS, ...ADMIN_PAGES], "/esignature"),
+    ...allLandOn([...TEAM_SETTINGS, ...ADMIN_PAGES], "/"),
   });
   expect(await openAs(TeamMemberRole.COUNCIL)).toEqual({
     ...everyone,
-    ...allLandOn([editor, `${oldPath}/edit`], "/files"),
-    ...allLandOn([...TEAM_SETTINGS, ...ADMIN_PAGES], "/esignature"),
+    ...allLandOn([editor, `${oldPath}/edit`], "/"),
+    ...allLandOn([...TEAM_SETTINGS, ...ADMIN_PAGES], "/"),
   });
 });
 
@@ -167,7 +165,7 @@ test("[ACCESS]: a member of another team sees none of this team's documents", as
   const { user: outsider, team: outsiderTeam } = await seedUser();
   const api = await apiSignInAs(outsider, outsiderTeam);
 
-  for (const page of ["/esignature", oldPath, `${oldPath}/edit`, path, editor, "/feed"]) {
+  for (const page of ["/", "/esignature", oldPath, `${oldPath}/edit`, path, editor, "/feed"]) {
     expect(await (await api.get(page)).text(), page).not.toContain(TITLE);
   }
 });
@@ -194,7 +192,7 @@ test("[ACCESS]: signing in from a link the role may not open lands on what it ma
   await expect(page).toHaveURL(/\/signin\?/);
   await signInOnPage(page, council.email);
 
-  await expect(page).toHaveURL("/esignature");
+  await expect(page).toHaveURL("/");
 });
 
 test("[ACCESS]: a link followed after the session ended comes back to that page, not to its data", async ({

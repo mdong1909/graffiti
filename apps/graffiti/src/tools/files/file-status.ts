@@ -1,7 +1,7 @@
 import type { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { dayNumber } from "@graffiti/shared/time/time.ts";
 
-export const FILE_STATUSES = {
+const FILE_STATUSES = {
   ongoing: { label: "Ongoing", tone: "positive" },
   ended: { label: "Ended", tone: "neutral" },
 } as const;
@@ -72,4 +72,23 @@ export const getStatusWords = (file: StatusOfFile) => [
 export const getDay = (at: Date, timeZone: string) =>
   new Date(dayNumber(at.getTime(), timeZone) * DAY_MS).toISOString().slice(0, 10);
 
+/** Days are `YYYY-MM-DD`. */
+export const getDaysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
+
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** It isn't signed, and its last request, if there was one, was refused or cancelled. */
+export const canRequestSignatures = ({
+  signedOn,
+  envelopeStatus,
+}: {
+  signedOn: string | null;
+  envelopeStatus: DocumentStatus | null;
+}) =>
+  signedOn === null &&
+  (envelopeStatus === null || envelopeStatus === "REJECTED" || envelopeStatus === "CANCELLED");
+
+/** Its last request is a draft or out for signing, so its fields are still to be filled in. */
+export const isBeingSigned = ({ envelopeStatus }: Pick<StatusOfFile, "envelopeStatus">) =>
+  envelopeStatus === "DRAFT" || envelopeStatus === "PENDING";

@@ -1,0 +1,96 @@
+import {
+  DocumentSigningOrder,
+  SigningStatus,
+  TeamMemberRole,
+} from "@graffiti/shared/records/enums.ts";
+import { and, eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+
+import { db } from "../../../../db/client";
+import { documentMetas, recipients } from "../../../../db/schema/index";
+import { seedPendingDocument } from "../../../../db/seed/documents";
+import { seedTeamMember } from "../../../../db/seed/teams";
+import { seedUser } from "../../../../db/seed/users";
+import { createTestDb } from "../../../../db/testing/test-db";
+import { findSigningProgress } from "./find-signing-progress.server";
+
+let testDb: Awaited<ReturnType<typeof createTestDb>>;
+
+beforeAll(async () => {
+  testDb = await createTestDb();
+});
+
+afterAll(async () => {
+  await testDb.dispose();
+});
+
+const seedRequest = async () => {
+  const { user: owner, team } = await seedUser();
+  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+  const envelope = await seedPendingDocument(owner, team.id, ["vendor@example.test", council]);
+
+  const find = async (userId: number) =>
+    (
+      await findSigningProgress({
+        envelopeIds: [envelope.id],
+        teamId: team.id,
+        viewer: {
+          id: userId,
+          canSend: false,
+        },
+      })
+    ).get(envelope.id);
+
+  const answer = async (email: string, signingStatus: SigningStatus) =>
+    await db
+      .update(recipients)
+      .set({
+        signingStatus,
+      })
+      .where(and(eq(recipients.envelopeId, envelope.id), eq(recipients.email, email)));
+
+  return { owner, council, envelope, find, answer };
+};
+
+describe("findSigningProgress", () => {
+  it("says it's a signer's turn until they sign, and never anyone else's", async () => {
+    const { owner, council, find, answer } = await seedRequest();
+
+    expect(await find(council.id)).toEqual({ signedCount: 0, signerCount: 2, isYourTurn: true });
+    expect((await find(owner.id))?.isYourTurn).toBe(false);
+
+    await answer(council.email, SigningStatus.SIGNED);
+
+    expect(await find(council.id)).toEqual({ signedCount: 1, signerCount: 2, isYourTurn: false });
+  });
+
+  it("waits for whoever signs before them when there is an order", async () => {
+    const { council, envelope, find, answer } = await seedRequest();
+
+    await db
+      .update(documentMetas)
+      .set({
+        signingOrder: DocumentSigningOrder.SEQUENTIAL,
+      })
+      .where(eq(documentMetas.id, envelope.documentMetaId));
+
+    expect((await find(council.id))?.isYourTurn).toBe(false);
+
+    await answer("vendor@example.test", SigningStatus.SIGNED);
+
+    expect((await find(council.id))?.isYourTurn).toBe(true);
+  });
+
+  it("isn't their turn once their time to sign has run out", async () => {
+    const { council, envelope, find } = await seedRequest();
+
+    await db
+      .update(recipients)
+      .set({
+        expiresAt: new Date("2020-01-01"),
+      })
+      .where(eq(recipients.envelopeId, envelope.id));
+
+    expect((await find(council.id))?.isYourTurn).toBe(false);
+  });
+});

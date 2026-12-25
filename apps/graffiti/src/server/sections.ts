@@ -1,4 +1,4 @@
-import { getTools } from "../tools/registry";
+import { getToolForPath } from "../tools/registry";
 
 export type Section = "public" | "authenticated" | "admin";
 
@@ -9,8 +9,7 @@ export const getSection = (path: string): Section => {
     return "admin";
   }
 
-  // `/` decides for itself where to send a visitor.
-  if (isUnder(path, "/settings") || getTools().some((tool) => isUnder(path, tool.href))) {
+  if (isUnder(path, "/settings") || getToolForPath(path) !== null) {
     return "authenticated";
   }
 
@@ -22,6 +21,7 @@ export const getPageRedirect = (path: string): string | null =>
   MOVED_PAGES[path.replace(/\/$/, "")] ?? null;
 
 const MOVED_PAGES: Record<string, string | undefined> = {
+  "/files": "/",
   "/settings/profile": "/settings",
   "/settings/teams": "/settings#teams",
   "/settings/security": "/settings#security",

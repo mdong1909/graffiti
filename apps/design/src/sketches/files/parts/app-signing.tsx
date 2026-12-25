@@ -29,7 +29,6 @@ import type { Icon } from "@phosphor-icons/react";
 import { getMainAction } from "./estate-files";
 import type { EarlierRequest, EstateFile, MainAction, Signer, Signing } from "./estate-files";
 import { formatDay } from "./filed-contracts";
-import { getHistory } from "./open-file";
 
 type AppSigningProps = {
   file: EstateFile;
@@ -38,8 +37,7 @@ type AppSigningProps = {
 /** Who signs a file and what has happened to its request, as the app's panel has them. */
 export const AppSigning = ({ file }: AppSigningProps) => {
   const signers = file.signing?.signers ?? [];
-  // Signing's own history, oldest first: the upload is under Added.
-  const activity = getHistory(file).slice(0, -1).toReversed();
+  const activity = getActivity(file);
 
   return (
     <Stack gap="lg">
@@ -94,6 +92,17 @@ export const AppSigning = ({ file }: AppSigningProps) => {
     </Stack>
   );
 };
+
+/** Oldest first. The upload is under Added. */
+const getActivity = ({ addedOn, signing }: EstateFile) => [
+  ...(signing && signing.signers.length > 0 ? [{ what: "Sent for signatures", on: addedOn }] : []),
+  ...(signing?.signers ?? [])
+    .filter(({ on }) => on !== "")
+    .map(({ name, state, on }) => ({
+      what: `${name} ${state === "refused" ? "refused" : "signed"}`,
+      on,
+    })),
+];
 
 const Earlier = ({ request }: { request: EarlierRequest }) => (
   <Stack gap="xs">

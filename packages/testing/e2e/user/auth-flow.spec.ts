@@ -14,8 +14,8 @@ test("[USER] can sign in using email and password", async ({ page }: { page: Pag
   await page.getByLabel("Password", { exact: true }).fill("password");
   await page.getByRole("button", { name: "Sign In" }).click();
 
-  await page.waitForURL("/esignature");
-  await expect(page).toHaveURL("/esignature");
+  await page.waitForURL("/");
+  await expect(page).toHaveURL("/");
 });
 
 test("[USER] cannot sign in with a wrong password", async ({ page }: { page: Page }) => {

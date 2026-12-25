@@ -12,6 +12,11 @@ export type Tool = {
    * Its home. Every page under it belongs to the tool.
    */
   href: string;
+
+  /**
+   * Where the rest of its pages are, when that isn't under its home.
+   */
+  pagesUnder?: string;
   icon: Icon;
   color: ToolColor;
   description: string;

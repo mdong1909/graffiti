@@ -16,7 +16,12 @@ export default defineMiddleware(async (c, next) => {
   const redirectPath = c.req.method === "GET" ? getPageRedirect(path) : null;
 
   if (redirectPath) {
-    return Response.redirect(new URL(redirectPath, c.req.url), 302);
+    const to = new URL(redirectPath, c.req.url);
+
+    // The file an old link opens is in its query.
+    to.search = new URL(c.req.url).search;
+
+    return Response.redirect(to, 302);
   }
 
   const section = getSection(path);

@@ -57,8 +57,8 @@ describe("findMovedDocument", () => {
   it("leads a contract's old pages to its file, and its editor to the file's", async () => {
     const { owner, id, fileId } = await seedContract();
 
-    expect(await find(owner.id, `/esignature/${id}`)).toBe(`/files?file=${fileId}`);
-    expect(await find(owner.id, `/esignature/${id}/logs`)).toBe(`/files?file=${fileId}`);
+    expect(await find(owner.id, `/esignature/${id}`)).toBe(`/?file=${fileId}`);
+    expect(await find(owner.id, `/esignature/${id}/logs`)).toBe(`/?file=${fileId}`);
     expect(await find(owner.id, `/esignature/${id}/edit?step=addFields&x=1`)).toBe(
       `/files/${fileId}/edit?step=addFields`,
     );
@@ -67,7 +67,7 @@ describe("findMovedDocument", () => {
   it("opens the file, not its editor, for a request before the last", async () => {
     const { owner, refusedId, lastId, fileId } = await seedSentAgain();
 
-    expect(await find(owner.id, `/esignature/${refusedId}/edit`)).toBe(`/files?file=${fileId}`);
+    expect(await find(owner.id, `/esignature/${refusedId}/edit`)).toBe(`/?file=${fileId}`);
     expect(await find(owner.id, `/esignature/${lastId}/edit`)).toBe(`/files/${fileId}/edit`);
   });
 

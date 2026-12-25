@@ -16,7 +16,14 @@ import { ResultRow } from "@graffiti/ui/ResultRow";
 import { SearchHighlight } from "@graffiti/ui/SearchHighlight";
 import { useAppearance } from "@graffiti/ui/theme/useAppearance";
 import { Box, Text, useCombobox } from "@mantine/core";
-import { KeyIcon, MonitorIcon, MoonIcon, SunIcon, UserIcon } from "@phosphor-icons/react";
+import {
+  KeyIcon,
+  MagnifyingGlassIcon,
+  MonitorIcon,
+  MoonIcon,
+  SunIcon,
+  UserIcon,
+} from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { useEffect, useState } from "react";
@@ -26,6 +33,7 @@ import { useHotkeys } from "react-hotkeys-hook";
 
 import { useSession } from "~/client/auth/session";
 import { toHref } from "~/client/url/href";
+import { formatSearchPath } from "~/tools/files/paths";
 import { getVisibleTools } from "~/tools/registry";
 
 import { getAppPlaces } from "./app-places";
@@ -94,6 +102,10 @@ export const AppSearch = ({ startsFocused = false, onPicked }: AppSearchProps) =
       void router.visit(toHref(item.href));
     }
 
+    if (id === ALL_FILES) {
+      void router.visit(toHref(formatSearchPath(words)));
+    }
+
     setQuery("");
     store.closeDropdown();
     targetRef.current?.blur();
@@ -135,6 +147,15 @@ export const AppSearch = ({ startsFocused = false, onPicked }: AppSearchProps) =
           </Box>
         )}
 
+        {files.length > 1 && (
+          <SearchOption value={ALL_FILES}>
+            <ResultRow
+              icon={<Mark color="gray" icon={MagnifyingGlassIcon} />}
+              title={`Show every file for “${words}”`}
+            />
+          </SearchOption>
+        )}
+
         {sections.map(({ label, items }) => (
           <SearchGroup key={label} label={label}>
             {items.map((item) => (
@@ -158,6 +179,8 @@ export const AppSearch = ({ startsFocused = false, onPicked }: AppSearchProps) =
     </SearchBox>
   );
 };
+
+const ALL_FILES = "all-files";
 
 type ResultOptionProps = Pick<SearchResult, "id" | "title" | "subtitle" | "icon" | "color"> &
   Partial<Pick<SearchResult, "href" | "status">>;

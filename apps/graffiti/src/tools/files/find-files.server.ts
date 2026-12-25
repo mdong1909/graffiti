@@ -6,7 +6,9 @@ import { db } from "../../../db/client";
 import { fileVersions, files, users, vendors, workAreas } from "../../../db/schema/index";
 import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
 import { findFileEnvelopes } from "../esignature/documents/find-file-envelopes.server";
-import { getDay, getFileStatus } from "./file-status";
+import { findFileSigners } from "../esignature/documents/find-file-signers.server";
+import { findSigningProgress } from "../esignature/documents/find-signing-progress.server";
+import { getDay, getDaysBetween, getFileStatus } from "./file-status";
 import { getTrashCutoff, getTrashEnd } from "./trash";
 
 type FindFilesOptions = {
@@ -15,6 +17,7 @@ type FindFilesOptions = {
   viewer: {
     id: number;
     canManage: boolean;
+    canSend: boolean;
   };
   /** Every one the team has, when left out. */
   ids?: ReadonlyArray<string>;
@@ -29,6 +32,7 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
     .select({
       file: files,
       pdfId: shownVersions.id,
+      previewKey: shownVersions.previewKey,
       vendor: vendors.name,
       area: workAreas.name,
       addedBy: uploaders.name,
@@ -59,12 +63,25 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
     )
     .orderBy(desc(files.createdAt), asc(files.id));
 
-  const requests = await findFileEnvelopes(rows.map(({ file }) => file.id));
+  const fileIds = rows.map(({ file }) => file.id);
+  const [requests, signers] = await Promise.all([
+    findFileEnvelopes(fileIds),
+    findFileSigners(fileIds),
+  ]);
+  const progress = await findSigningProgress({
+    envelopeIds: [...requests.values()].map(({ envelopeId }) => envelopeId),
+    teamId,
+    viewer,
+  });
   const timeZone = await getEstateTimeZone(teamId);
   const today = getDay(now, timeZone);
 
-  return rows.map(
-    ({ file, deletedBy, pdfId, vendor, area, addedBy, datesConfirmedBy, endedBy }) => ({
+  return rows.map((row) => {
+    const { file, deletedBy, pdfId, vendor, area, addedBy, datesConfirmedBy, endedBy } = row;
+    const request = requests.get(file.id);
+    const signing = request && progress.get(request.envelopeId);
+
+    return {
       id: file.id,
       name: file.name,
       description: file.description,
@@ -86,15 +103,24 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
       goneOn: file.deletedAt && getDay(getTrashEnd(file.deletedAt), timeZone),
       canDelete:
         file.signedAt === null &&
-        !requests.get(file.id)?.wasSent &&
+        !request?.wasSent &&
         (viewer.canManage || file.uploadedById === viewer.id),
       pdfId,
-      envelopeId: requests.get(file.id)?.envelopeId ?? null,
-      envelopeStatus: requests.get(file.id)?.status ?? null,
+      /** There is a picture of its first page, at `formatPreviewPath(pdfId)`. */
+      hasPreview: row.previewKey !== null,
+      /** Below 0 once it's over. */
+      daysLeft: file.endsOn === null ? null : getDaysBetween(today, file.endsOn),
+      envelopeId: request?.envelopeId ?? null,
+      envelopeStatus: request?.status ?? null,
       /** The requests before the last, the newest first. */
-      earlierEnvelopeIds: requests.get(file.id)?.earlierIds ?? [],
-    }),
-  );
+      earlierEnvelopeIds: request?.earlierIds ?? [],
+      signedCount: signing?.signedCount ?? 0,
+      signerCount: signing?.signerCount ?? 0,
+      isYourTurn: signing?.isYourTurn ?? false,
+      /** The names and emails of everyone ever asked to sign it, for search. */
+      signers: signers.get(file.id) ?? [],
+    };
+  });
 };
 
 export type FileDetailsRecord = Awaited<ReturnType<typeof findFiles>>[number];
@@ -118,6 +144,7 @@ const selectShownVersions = () =>
     .selectDistinctOn([fileVersions.fileId], {
       id: fileVersions.id,
       fileId: fileVersions.fileId,
+      previewKey: fileVersions.previewKey,
     })
     .from(fileVersions)
     .orderBy(

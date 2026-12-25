@@ -12,8 +12,7 @@ const findFileId = async (envelopeId: string) =>
   ).fileId;
 
 /** Where a contract opens: its file, in the panel. */
-export const findFilePath = async (envelopeId: string) =>
-  `/files?file=${await findFileId(envelopeId)}`;
+export const findFilePath = async (envelopeId: string) => `/?file=${await findFileId(envelopeId)}`;
 
 export const findFileEditPath = async (envelopeId: string) =>
   `/files/${await findFileId(envelopeId)}/edit`;

@@ -20,6 +20,7 @@ import { DistributionCharts } from "./DistributionCharts.tsx";
 import { Editor } from "./Editor.tsx";
 import { EngineeringCharts } from "./EngineeringCharts.tsx";
 import { Feedback } from "./Feedback.tsx";
+import { Files } from "./Files.tsx";
 import { FormFields } from "./FormFields.tsx";
 import { FormParts } from "./FormParts.tsx";
 import { Forms } from "./Forms.tsx";
@@ -99,6 +100,7 @@ export const SECTION_COMPONENTS: Record<SectionId, ComponentType> = {
   keyboard: Keyboard,
   loading: Loading,
   uploads: Uploads,
+  files: Files,
   forms: Forms,
   "form-fields": FormFields,
   "form-parts": FormParts,

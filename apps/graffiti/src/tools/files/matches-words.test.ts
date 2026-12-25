@@ -24,9 +24,15 @@ const LIFTS: FileRow = {
   goneOn: null,
   canDelete: false,
   pdfId: "file_version_1",
+  hasPreview: false,
+  daysLeft: 379,
   envelopeId: "envelope_1",
   envelopeStatus: "COMPLETED",
   earlierEnvelopeIds: [],
+  signedCount: 1,
+  signerCount: 1,
+  isYourTurn: false,
+  signers: [],
 };
 
 describe("matchesWords", () => {
@@ -42,12 +48,16 @@ describe("matchesWords", () => {
   });
 
   it("finds a file by its request's status, in the words people have for it, and by its signers", () => {
-    const pending: FileRow = { ...LIFTS, status: null, envelopeStatus: "PENDING" };
-    const signers = ["Testy Placeholder", "testy@example.com"];
+    const pending: FileRow = {
+      ...LIFTS,
+      status: null,
+      envelopeStatus: "PENDING",
+      signers: ["Testy Placeholder", "testy@example.com"],
+    };
 
     expect(matchesWords(pending, "pending")).toBe(true);
-    expect(matchesWords(pending, "waiting testy@", signers)).toBe(true);
-    expect(matchesWords(pending, "testy")).toBe(false);
+    expect(matchesWords(pending, "waiting testy@")).toBe(true);
+    expect(matchesWords(LIFTS, "testy")).toBe(false);
     expect(matchesWords(LIFTS, "waiting")).toBe(false);
   });
 

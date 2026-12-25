@@ -5,7 +5,7 @@
 export const getSignInPath = ({ method, url }: { method: string; url: string }) => {
   const { pathname, search } = new URL(url);
 
-  if (method !== "GET" || pathname === "/") {
+  if (method !== "GET" || `${pathname}${search}` === "/") {
     return "/signin";
   }
 

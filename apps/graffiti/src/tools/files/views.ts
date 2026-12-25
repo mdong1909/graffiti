@@ -23,9 +23,15 @@ export const FileView = view<FileRecord>()({
   goneOn: true,
   canDelete: true,
   pdfId: true,
+  hasPreview: true,
+  daysLeft: true,
   envelopeId: true,
   envelopeStatus: true,
   earlierEnvelopeIds: true,
+  signedCount: true,
+  signerCount: true,
+  isYourTurn: true,
+  signers: true,
 });
 
 export const FileListView = {

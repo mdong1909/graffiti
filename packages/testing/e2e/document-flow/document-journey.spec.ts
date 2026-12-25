@@ -113,11 +113,11 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
   await page.goto("/esignature?status=COMPLETED");
   await expectDocumentTotal(page, 1);
 
-  await page.goto("/files");
-  await waitForHydration(page, "tbody tr");
-  await expect(page.locator("tbody tr")).toHaveCount(1);
-  await expect(page.locator("tbody tr")).toContainText("Ongoing");
-  await page.locator("tbody tr").click();
+  await page.goto("/");
+  await waitForHydration(page, "article");
+  await expect(page.getByRole("article")).toHaveCount(1);
+  await expect(page.getByRole("article")).toContainText("No end date");
+  await page.getByRole("article").click();
   await expect(page.locator("[data-pdf-content] img").first()).toBeVisible({ timeout: 30_000 });
 });
 
@@ -144,7 +144,7 @@ test("[DOCUMENT_FLOW]: the sender can sign their own document right after sendin
 
   await page.locator('button[title="Send Envelope"]').click();
   await page.getByRole("button", { name: "Send", exact: true }).click();
-  await page.waitForURL(/\/files\?file=/);
+  await page.waitForURL(/\/\?file=/);
 
   await page.getByRole("link", { name: "Sign", exact: true }).first().click();
   await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();

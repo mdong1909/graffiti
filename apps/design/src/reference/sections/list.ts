@@ -494,6 +494,11 @@ export const SECTION_GROUPS = [
           "PhotoUploadOverlay",
         ],
       },
+      {
+        id: "files",
+        label: "Files",
+        entries: ["FileTile", "FilePile"],
+      },
     ],
   },
   {

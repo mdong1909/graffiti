@@ -25,4 +25,5 @@ export const getVisibleTools = (role: TeamMemberRole | null): ReadonlyArray<Tool
  * The tool a path belongs to, or null for a page of the app's own.
  */
 export const getToolForPath = (path: string): Tool | null =>
-  TOOLS.find((tool) => path === tool.href || path.startsWith(`${tool.href}/`)) ?? null;
+  TOOLS.find(({ href, pagesUnder = href }) => path === href || path.startsWith(`${pagesUnder}/`)) ??
+  null;

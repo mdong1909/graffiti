@@ -1,4 +1,3 @@
-import { findFileSigners } from "../esignature/documents/find-file-signers.server";
 import { getShownStatus } from "./file-status";
 import { findFiles } from "./find-files.server";
 import { formatDay } from "./format-day";
@@ -28,12 +27,12 @@ export const searchFiles = async ({
     viewer: {
       id: userId,
       canManage: false,
+      canSend: false,
     },
     now,
   });
   const files = all.filter(({ deletedOn }) => deletedOn === null);
-  const signers = await findFileSigners(files.map(({ id }) => id));
-  const found = files.filter((file) => matchesWords(file, words, signers.get(file.id)));
+  const found = files.filter((file) => matchesWords(file, words));
 
   return {
     total: found.length,

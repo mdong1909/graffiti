@@ -18,6 +18,10 @@ describe("getSignInPath", () => {
     );
   });
 
+  it("carries the file a link home opens", () => {
+    expect(signInPathFor("/?file=file_1")).toBe("/signin?returnTo=%2F%3Ffile%3Dfile_1");
+  });
+
   it("leaves out what a visitor can't come back to", () => {
     expect(signInPathFor("/")).toBe("/signin");
     expect(signInPathFor("/esignature", "POST")).toBe("/signin");

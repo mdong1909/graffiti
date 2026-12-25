@@ -56,7 +56,7 @@ test("[SEARCH]: a council member finds a contract by who has to sign it, and not
     }
   });
 
-  await apiSignin({ page, email: council.email, redirectPath: "/files" });
+  await apiSignin({ page, email: council.email, redirectPath: "/" });
   await (await openSearch(page)).fill(signer.email);
   await page.getByRole("option", { name: document.title }).click();
 
@@ -64,18 +64,17 @@ test("[SEARCH]: a council member finds a contract by who has to sign it, and not
   expect(adminRequests).toHaveLength(0);
 });
 
-test("[SEARCH]: the shortcut takes the cursor out of another field, and a phone opens the box over the header and keeps the page shortcuts", async ({
+test("[SEARCH]: the shortcut puts the cursor in the box, and a phone opens the box over the header and keeps the page shortcuts", async ({
   page,
 }) => {
   const { user } = await seedUser();
 
-  await apiSignin({ page, email: user.email, redirectPath: "/files" });
-  await waitForHydration(page, 'input[aria-label="Search files"]');
+  await apiSignin({ page, email: user.email, redirectPath: "/" });
+  await waitForHydration(page, "main h1");
 
   const search = page.getByRole("combobox", { name: "Search", exact: true });
   const openButton = page.getByRole("button", { name: "Search", exact: true });
 
-  await page.getByLabel("Search files").click();
   await page.keyboard.press("ControlOrMeta+K");
   await expect(search).toBeFocused();
 

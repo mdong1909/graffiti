@@ -2,25 +2,20 @@ import { useListView, useRefetch, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 
-import { AppFatePage } from "../../../src/client/fate/app-fate-page";
-import { FilesList } from "../../../src/tools/files/files-list";
-import {
-  FileListView,
-  FileView,
-  filesRequest,
-  FilesPageView,
-} from "../../../src/tools/files/views";
+import { AppFatePage } from "../../src/client/fate/app-fate-page";
+import { FilesHome } from "../../src/tools/files/files-home";
+import { FileListView, FileView, filesRequest, FilesPageView } from "../../src/tools/files/views";
 import type { Props } from "./index.server";
 
-export default function FilesPage(page: Props) {
+export default function HomePage(page: Props) {
   return (
     <AppFatePage {...page} record="files">
-      {(mode) => <FilesPageContent mode={mode} />}
+      {(mode) => <HomeContent mode={mode} />}
     </AppFatePage>
   );
 }
 
-const FilesPageContent = ({ mode }: { mode: FatePageMode }) => {
+const HomeContent = ({ mode }: { mode: FatePageMode }) => {
   const { files } = usePageRequest(filesRequest(), { mode });
   const refetch = useRefetch(filesRequest());
   const page = useView(FilesPageView, files);
@@ -31,7 +26,7 @@ const FilesPageContent = ({ mode }: { mode: FatePageMode }) => {
   );
 
   return (
-    <FilesList
+    <FilesHome
       files={rows}
       areas={page?.areas ?? []}
       onChanged={async () => {

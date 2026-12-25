@@ -317,7 +317,7 @@ test.describe("document editor", () => {
     // For DRAFT documents no confirmation input is needed, just click "Delete".
     await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
 
-    await expect(page).toHaveURL("/files");
+    await expect(page).toHaveURL("/");
 
     // Verify the document was deleted from the database.
     const deletedDocument = await db.query.envelopes.findFirst({

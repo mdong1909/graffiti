@@ -1,4 +1,6 @@
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { FilePile, FilePiles } from "@graffiti/ui/files/FilePiles";
+import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
 import { GraffitiLogo } from "@graffiti/ui/GraffitiLogo";
 import { Section } from "@graffiti/ui/Section";
 import {
@@ -13,23 +15,17 @@ import {
 } from "@mantine/core";
 import { FolderIcon, MagnifyingGlassIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import type { ReactNode } from "react";
 
-import { ActionItems } from "./action-items";
-import type { ActionItemsLayout } from "./action-items";
 import { ACTION_KINDS, getActionKind } from "./estate-files";
-import type { EstateFile } from "./estate-files";
-import { FILE_ACTIONS, getFileActions } from "./file-actions";
+import type { ActionKind, EstateFile } from "./estate-files";
+import { FILE_ACTIONS, FileMenu, getFileActions } from "./file-actions";
 import type { FileAction } from "./file-actions";
-import { FileTile, FileTiles } from "./file-tile";
-import type { TileSize } from "./file-tile";
+import { FileState, getPicture, NeedState } from "./file-tile";
 import { TrashButton } from "./trash";
 
 import classes from "./files-home.module.css";
 
 type FilesHomeProps = {
-  /** How the files that need something from you are grouped, over the others. */
-  layout: ActionItemsLayout;
   /** The newest first, or only what the search found. */
   files: ReadonlyArray<EstateFile>;
   /** What was searched for, or empty at home. */
@@ -44,7 +40,6 @@ type FilesHomeProps = {
 
 /** The wordmark, what needs something from you, then every other file. After a search, only the tiles it found. */
 export const FilesHome = ({
-  layout,
   files,
   searched,
   hasTrash,
@@ -58,14 +53,17 @@ export const FilesHome = ({
   const selected = files.filter(({ id }) => selectedIds.includes(id));
 
   const isSearch = searched !== "";
-  const { actionItems, others } = splitFiles(files, isSearch);
+  const { groups, others } = splitFiles(files, isSearch);
+  const [openKind, setOpenKind] = useState<ActionKind | null>(null);
+  const opened = groups.find(({ kind, files: held }) => kind === openKind && held.length > 1);
 
-  const renderTile = (file: EstateFile, size: TileSize, about?: ReactNode) => (
+  const renderTile = (file: EstateFile, kind?: ActionKind) => (
     <FileTile
       key={file.id}
-      file={file}
-      size={size}
-      about={about}
+      name={file.name}
+      picture={getPicture(file, kind ? 0.5 : 1)}
+      about={kind ? <NeedState file={file} kind={kind} /> : <FileState file={file} />}
+      size={kind ? "bare" : "short"}
       isSelected={selectedIds.includes(file.id)}
       isSelecting={selected.length > 0}
       onSelectedChange={(isSelected) =>
@@ -74,7 +72,7 @@ export const FilesHome = ({
         )
       }
       onOpen={() => onOpen(file.id)}
-      onAction={(action) => onAction(action, [file])}
+      menu={<FileMenu file={file} size="sm" onAction={(action) => onAction(action, [file])} />}
     />
   );
 
@@ -121,14 +119,38 @@ export const FilesHome = ({
       )}
 
       <Stack gap="var(--graffiti-section-gap)">
-        {actionItems.length > 0 && (
-          <ActionItems
-            layout={layout}
-            files={actionItems}
-            renderTile={(file, about) => renderTile(file, "bare", about)}
-            onOpen={onOpen}
-            onAction={(action, file) => onAction(action, [file])}
-          />
+        {groups.length > 0 && (
+          <Stack component="section" aria-label="Waiting for you" gap="md">
+            <FilePiles>
+              {groups.map(({ kind, files: held }) => {
+                const isPile = held.length > 1;
+
+                return (
+                  <FilePile
+                    key={kind}
+                    title={KIND_TITLES[kind]}
+                    about={isPile ? `${held.length} files` : (held[0]?.name ?? "")}
+                    pictures={held.slice(0, 3).map((file) => getPicture(file))}
+                    isOpen={isPile ? opened?.kind === kind : undefined}
+                    onClick={() => {
+                      if (!isPile && held[0]) {
+                        onOpen(held[0].id);
+
+                        return;
+                      }
+
+                      setOpenKind(openKind === kind ? null : kind);
+                    }}
+                  />
+                );
+              })}
+            </FilePiles>
+            {opened && (
+              <FileTiles size="bare">
+                {opened.files.map((file) => renderTile(file, opened.kind))}
+              </FileTiles>
+            )}
+          </Stack>
         )}
 
         <Section
@@ -141,7 +163,7 @@ export const FilesHome = ({
           action={actions}
         >
           {others.length > 0 ? (
-            <FileTiles>{others.map((file) => renderTile(file, "short"))}</FileTiles>
+            <FileTiles>{others.map((file) => renderTile(file))}</FileTiles>
           ) : (
             <EmptyNote icon={isSearch ? MagnifyingGlassIcon : FolderIcon} bordered>
               {getEmptyText(isSearch, files.length > 0)}
@@ -188,17 +210,28 @@ const getEmptyText = (isSearch: boolean, hasActionItems: boolean) => {
   return hasActionItems ? "Every file is above" : "No files yet. Drop a PDF anywhere";
 };
 
-/** A search shows what it found as one list, so it has no action items. */
+const KIND_TITLES: Record<ActionKind, string> = {
+  sign: "To sign",
+  refused: "Refused",
+  ending: "Ending soon",
+  draft: "Drafts",
+};
+
+/** A search shows what it found as one list, so it has no piles. */
 const splitFiles = (files: ReadonlyArray<EstateFile>, isSearch: boolean) => ({
-  actionItems: isSearch
+  groups: isSearch
     ? []
-    : ACTION_KINDS.flatMap((kind) => files.filter((file) => getActionKind(file) === kind)),
+    : ACTION_KINDS.flatMap((kind) => {
+        const held = files.filter((file) => getActionKind(file) === kind);
+
+        return held.length > 0 ? [{ kind, files: held }] : [];
+      }),
   others: isSearch ? files : files.filter((file) => getActionKind(file) === null),
 });
 
-/** The files in the order their tiles are in, for going from one to the next. */
+/** The files in the order they show, for going from one to the next. */
 export const sortAsShown = (files: ReadonlyArray<EstateFile>, isSearch: boolean) => {
-  const { actionItems, others } = splitFiles(files, isSearch);
+  const { groups, others } = splitFiles(files, isSearch);
 
-  return [...actionItems, ...others];
+  return [...groups.flatMap((group) => group.files), ...others];
 };

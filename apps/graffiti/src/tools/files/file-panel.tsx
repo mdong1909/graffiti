@@ -65,7 +65,7 @@ export const FilePanel = ({
 
   const panel = useClickOutside<HTMLDivElement>(
     ({ target }) => {
-      // A row opens itself in the panel, or closes it if it's the one open. Menus and popovers are drawn outside the panel.
+      // A tile changes what's in the panel. Menus and popovers are drawn outside the panel.
       if (hasDialogOver() || (target instanceof Element && target.closest(STAYS_OPEN_FOR))) {
         return;
       }
@@ -181,7 +181,7 @@ export const FilePanel = ({
 
 const MENUS_AND_POPOVERS = "[role='menu'], .mantine-Popover-dropdown";
 
-const STAYS_OPEN_FOR = `tbody tr, ${MENUS_AND_POPOVERS}`;
+const STAYS_OPEN_FOR = `[data-opens-file], ${MENUS_AND_POPOVERS}`;
 
 const Stepper = ({ onPrevious, onNext }: Pick<FilePanelProps, "onPrevious" | "onNext">) => {
   useHotkeys([

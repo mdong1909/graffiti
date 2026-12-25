@@ -82,6 +82,8 @@
     "./FactGrid": "./src/FactGrid.tsx",
     "./fate/PagePrefetcher": "./src/fate/PagePrefetcher.tsx",
     "./FileDropZone": "./src/FileDropZone.tsx",
+    "./files/FilePiles": "./src/files/FilePiles.tsx",
+    "./files/FileTile": "./src/files/FileTile.tsx",
     "./FilterButtons": "./src/FilterButtons.tsx",
     "./FilterMenu": "./src/FilterMenu.tsx",
     "./FindBar": "./src/FindBar.tsx",

@@ -30,7 +30,7 @@ type ReadingPanelProps = {
   onClose: () => void;
 };
 
-/** A file's PDF beside the table, or over the whole window. A click outside closes it, except on another file. */
+/** A file's PDF at the side, or over the whole window. A click outside closes it, except on another file. */
 export const ReadingPanel = ({
   file,
   isBehindDialog,
@@ -47,10 +47,10 @@ export const ReadingPanel = ({
 
   const panel = useClickOutside<HTMLDivElement>(
     ({ target }) => {
-      // A row or tile opens itself in the panel, and the panel's own menus and popovers are drawn outside it.
+      // A tile opens itself in the panel, and the panel's own menus and popovers are drawn outside it.
       if (
         target instanceof Element &&
-        target.closest("tbody tr, [data-opens-file], [role='menu'], .mantine-Popover-dropdown")
+        target.closest("[data-opens-file], [role='menu'], .mantine-Popover-dropdown")
       ) {
         return;
       }

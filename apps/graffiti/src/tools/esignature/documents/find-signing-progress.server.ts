@@ -1,0 +1,117 @@
+import {
+  DocumentSigningOrder,
+  DocumentStatus,
+  SigningStatus,
+} from "@graffiti/shared/records/enums.ts";
+import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
+import { isRecipientTurnBySigningOrder } from "@graffiti/shared/utils/recipient-groups.ts";
+import { isCcRecipient, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
+import { eq, inArray } from "drizzle-orm";
+
+import { db } from "../../../../db/client";
+import { envelopes, teamEmails, users } from "../../../../db/schema/index";
+
+type SigningProgress = {
+  signedCount: number;
+  signerCount: number;
+  /** The viewer can sign it now: they were asked, haven't answered, and nobody has to sign before them. */
+  isYourTurn: boolean;
+};
+
+type FindSigningProgressOptions = {
+  envelopeIds: ReadonlyArray<string>;
+  teamId: number;
+  viewer: {
+    id: number;
+    /** They also sign what the estate's own email was asked to. */
+    canSend: boolean;
+  };
+};
+
+/** How far each request for signatures is, by its id. */
+export const findSigningProgress = async ({
+  envelopeIds,
+  teamId,
+  viewer,
+}: FindSigningProgressOptions) => {
+  const [requests, emails] = await Promise.all([
+    db.query.envelopes.findMany({
+      where: inArray(envelopes.id, [...envelopeIds]),
+      columns: {
+        id: true,
+        status: true,
+        signatureLevel: true,
+      },
+      with: {
+        documentMeta: {
+          columns: {
+            signingOrder: true,
+          },
+        },
+        recipients: {
+          columns: {
+            id: true,
+            email: true,
+            role: true,
+            signingOrder: true,
+            signingStatus: true,
+            expiresAt: true,
+          },
+        },
+      },
+    }),
+    findSigningEmails(teamId, viewer),
+  ]);
+
+  return new Map(
+    requests.map((request): [string, SigningProgress] => {
+      const signers = request.recipients.filter((recipient) => !isCcRecipient(recipient));
+      const isInOrder = request.documentMeta?.signingOrder === DocumentSigningOrder.SEQUENTIAL;
+
+      return [
+        request.id,
+        {
+          signedCount: signers.filter(({ signingStatus }) => signingStatus === SigningStatus.SIGNED)
+            .length,
+          signerCount: signers.length,
+          isYourTurn:
+            request.status === DocumentStatus.PENDING &&
+            signers.some(
+              (signer) =>
+                emails.has(signer.email) &&
+                signer.signingStatus === SigningStatus.NOT_SIGNED &&
+                !isRecipientExpired(signer) &&
+                (!isInOrder ||
+                  isRecipientTurnBySigningOrder(signers, signer, {
+                    strictlySequential: isTspEnvelope(request),
+                  })),
+            ),
+        },
+      ];
+    }),
+  );
+};
+
+const findSigningEmails = async (
+  teamId: number,
+  { id, canSend }: FindSigningProgressOptions["viewer"],
+) => {
+  const [user, teamEmail] = await Promise.all([
+    db.query.users.findFirst({
+      where: eq(users.id, id),
+      columns: {
+        email: true,
+      },
+    }),
+    canSend
+      ? db.query.teamEmails.findFirst({
+          where: eq(teamEmails.teamId, teamId),
+          columns: {
+            email: true,
+          },
+        })
+      : undefined,
+  ]);
+
+  return new Set([user?.email, teamEmail?.email].filter((email) => email !== undefined));
+};

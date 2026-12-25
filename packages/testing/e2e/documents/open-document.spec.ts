@@ -77,7 +77,7 @@ test("[OPEN_DOCUMENT]: a click anywhere on a row opens the contract, whatever it
     { title: "Cancelled contract", actions: ["Audit Logs", "Duplicate"] },
   ]) {
     await row(page, title).getByRole("cell").last().click();
-    await expect(page).toHaveURL(/\/files\?file=/);
+    await expect(page).toHaveURL(/\/\?file=/);
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
 
     await page.getByTestId("document-page-view-action-btn").click();
@@ -111,7 +111,7 @@ test("[OPEN_DOCUMENT]: a held Cmd or Ctrl opens the contract in a new tab", asyn
     .last()
     .click({ modifiers: ["ControlOrMeta"] });
 
-  await expect(await opened).toHaveURL(/\/files\?file=/);
+  await expect(await opened).toHaveURL(/\/\?file=/);
   await expect(page).toHaveURL("/esignature");
 });
 
