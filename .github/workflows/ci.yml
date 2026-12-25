@@ -122,6 +122,12 @@ jobs:
           SIGNING_TRANSPORT=local
           VITE_DOCUMENT_SIZE_UPLOAD_LIMIT=5
           EOF
+      # What Vite makes of the app's dependencies before the dev server's first page. Vite checks the lockfile and most
+      # of its config itself, but not what the plugins do, so the key covers their code too.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/graffiti/node_modules/.vite
+          key: vite-deps-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**', 'apps/graffiti/vite.config.ts', 'apps/graffiti/vite-plugins/**', 'packages/tooling/src/vite.ts') }}
       # Seeding resets the schema by itself, so apply the real migrations first: Void refuses a destructive
       # migration without its pragma, and only a migrate run shows that.
       - run: pnpm --filter graffiti exec void db migrate
