@@ -3,6 +3,8 @@ import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/cre
 import { ZFieldSchema } from "@graffiti/shared/types/field.ts";
 import { z } from "zod";
 
+import { drawPreview } from "../../files/draw-preview";
+
 /**
  * Creates a document from a PDF through `routes/api/files/envelope/create.ts`. Throws the library's `AppError`.
  */
@@ -20,6 +22,7 @@ export const uploadEnvelope = async ({
   form.append("teamId", String(teamId));
   form.append("payload", JSON.stringify(payload));
   form.append("file", file);
+  await appendPreview(form, file);
 
   const response = await fetch("/api/files/envelope/create", {
     method: "POST",
@@ -55,6 +58,7 @@ export const replaceEnvelopeItemPdf = async ({
 
   form.append("teamId", String(teamId));
   form.append("file", file);
+  await appendPreview(form, file);
 
   if (title !== undefined) {
     form.append("title", title);
@@ -118,6 +122,14 @@ export const parseContentDispositionFilename = (header: string | null): string |
   const plain = /filename="?([^";]+)"?/i.exec(header);
 
   return plain ? plain[1] : null;
+};
+
+const appendPreview = async (form: FormData, file: File) => {
+  const preview = await drawPreview(file);
+
+  if (preview) {
+    form.append("preview", preview);
+  }
 };
 
 const ZReplaceEnvelopeItemPdfResponseSchema = z.object({

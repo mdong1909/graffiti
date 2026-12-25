@@ -292,9 +292,12 @@ export default defineConfig({
       // Packages stay below the app. Konva draws in the browser, in the shared field and content
       // renderers, and in the PDF backend, which gives it @graffiti/pdf-canvas to draw on.
       {
-        // The browser viewer loads the legacy pdf.js build on purpose: it
+        // The browser viewer and the picture an upload draws load the legacy pdf.js build on purpose: it
         // runs in older browsers that lack the newer JS features the modern build needs.
-        files: ["apps/graffiti/src/tools/esignature/viewer/pdf-viewer.tsx"],
+        files: [
+          "apps/graffiti/src/tools/esignature/viewer/pdf-viewer.tsx",
+          "apps/graffiti/src/tools/files/draw-preview.ts",
+        ],
         rules: {
           "no-restricted-imports": [
             "error",

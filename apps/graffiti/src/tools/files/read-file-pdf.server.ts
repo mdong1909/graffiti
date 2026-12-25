@@ -26,6 +26,21 @@ export const readFilePdf = async (userId: number, versionId: string) => {
   return await readStored(file);
 };
 
+/** The picture of one version's first page, or null when it has none or the person's team has no such version. */
+export const readFilePreview = async (userId: number, versionId: string) => {
+  const teamId = await requireFilesTeam(userId, "files.view");
+
+  const [version] = await db
+    .select({
+      previewKey: fileVersions.previewKey,
+    })
+    .from(fileVersions)
+    .innerJoin(files, eq(files.id, fileVersions.fileId))
+    .where(and(eq(fileVersions.id, versionId), eq(files.teamId, teamId), isNull(files.deletedAt)));
+
+  return version?.previewKey ? await getStorageProvider().getFile(version.previewKey) : null;
+};
+
 /** The newest upload of a team's file, signed or not, or null when the team has no such file. */
 export const readUpload = async (teamId: number, fileId: string) => {
   const [file] = await db

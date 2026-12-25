@@ -101,6 +101,13 @@ export const feedbackFileRateLimit = createRateLimit({
   window: "1m",
 });
 
+// A page of tiles asks for one each.
+export const filePreviewRateLimit = createRateLimit({
+  action: "api.file-preview",
+  max: 1000,
+  window: "1m",
+});
+
 export const filePdfRateLimit = createRateLimit({
   action: "api.file-pdf",
   max: 100,

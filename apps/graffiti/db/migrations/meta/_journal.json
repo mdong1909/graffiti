@@ -15,6 +15,13 @@
       "when": 1798133031028,
       "tag": "20261224172351_events",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798135390179,
+      "tag": "20261224180310_file_previews",
+      "breakpoints": true
     }
   ]
 }

@@ -20,6 +20,8 @@ export interface SendFileOptions<Answer extends z.ZodType> {
   name?: string | undefined;
   /** Other fields sent with it: form fields, or with `body: "file"`, query parameters. */
   fields?: Readonly<Record<string, string>> | undefined;
+  /** Files that go with it, by form field. Not sent with `body: "file"`. */
+  attachments?: Readonly<Record<string, File>> | undefined;
   signal?: AbortSignal | undefined;
   /** Bytes sent of the total, as they go: `useFileUploads`' `progress`. */
   progress?: ((sent: number, total: number) => void) | undefined;
@@ -61,6 +63,7 @@ export function sendFile<Answer extends z.ZodType>(
     field = "file",
     name,
     fields = {},
+    attachments = {},
     signal,
     progress,
     failure = "Couldn’t send it. Try again.",
@@ -74,6 +77,9 @@ export function sendFile<Answer extends z.ZodType>(
     const form = new FormData();
     for (const [key, value] of Object.entries(fields)) {
       form.append(key, value);
+    }
+    for (const [key, attachment] of Object.entries(attachments)) {
+      form.append(key, attachment);
     }
     form.append(field, file, name ?? file.name);
     const query = new URLSearchParams({ ...fields, name: name ?? file.name });

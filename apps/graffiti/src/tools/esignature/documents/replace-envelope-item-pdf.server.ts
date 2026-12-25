@@ -13,7 +13,12 @@ import { db } from "../../../../db/client";
 import type { Tx } from "../../../../db/client";
 import { documentAuditLogs, envelopeItems, fields } from "../../../../db/schema/index";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
-import { deleteUnusedObjects, replaceUploadedFile, storeUpload } from "../../files/add-file.server";
+import {
+  deleteUnusedObjects,
+  getStoredKeys,
+  replaceUploadedFile,
+  storeUpload,
+} from "../../files/add-file.server";
 import { lockDraftEnvelope } from "./lock-draft-envelope.server";
 import { discardWorkingCopies } from "./working-copies.server";
 
@@ -36,6 +41,8 @@ type UnsafeReplaceEnvelopeItemPdfOptions = {
   data: {
     title?: string;
     file: File;
+    /** A picture of its first page. */
+    preview: File | null;
   };
 
   user: {
@@ -90,6 +97,7 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
   const upload = await storeUpload({
     name: data.file.name,
     bytes: uploaded,
+    preview: data.preview,
   });
 
   let didFieldsChange = false;
@@ -114,7 +122,7 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
 
     await replaceUploadedFile(tx, {
       fileId: updatedItem.fileId,
-      storageKey: upload.storageKey,
+      upload,
       userId: user.id,
     });
 
@@ -156,7 +164,7 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
   };
 
   const updatedEnvelopeItem = await db.transaction(replacePdf).catch(async (error: unknown) => {
-    await deleteUnusedObjects([upload.storageKey]);
+    await deleteUnusedObjects(getStoredKeys(upload));
     await discardWorkingCopies([newDocumentData.id]);
 
     throw error;

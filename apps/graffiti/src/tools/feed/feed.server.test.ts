@@ -42,7 +42,7 @@ const seedEstate = async () => {
 };
 
 const uploadFile = async (userId: number, name: string) =>
-  await addUploadedPdf(userId, { name: `${name}.pdf`, bytes: new Uint8Array([1]) });
+  await addUploadedPdf(userId, { name: `${name}.pdf`, bytes: new Uint8Array([1]), preview: null });
 
 const SELECT = [
   "total",

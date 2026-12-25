@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { db } from "@db/client";
-import { envelopeItems, envelopes } from "@db/schema/index";
+import { envelopeItems, envelopes, fileVersions } from "@db/schema/index";
 import { seedUser } from "@db/seed/users";
 import { eq } from "drizzle-orm";
 
@@ -54,9 +54,11 @@ const findUploads = async (teamId: number) =>
     .select({
       envelopeId: envelopes.id,
       title: envelopeItems.title,
+      previewKey: fileVersions.previewKey,
     })
     .from(envelopes)
     .innerJoin(envelopeItems, eq(envelopeItems.envelopeId, envelopes.id))
+    .innerJoin(fileVersions, eq(fileVersions.fileId, envelopeItems.fileId))
     .where(eq(envelopes.teamId, teamId));
 
 const DROP_TARGETS: Array<{ name: string; find: (page: Page) => Locator }> = [
@@ -80,7 +82,9 @@ for (const target of DROP_TARGETS) {
     await target.find(page).dispatchEvent("drop", { dataTransfer });
     await page.waitForURL(/\/esignature\/[^/]+\/edit/);
 
-    expect(await findUploads(team.id)).toHaveLength(1);
+    expect(await findUploads(team.id)).toEqual([
+      expect.objectContaining({ previewKey: expect.stringContaining("preview.webp") }),
+    ]);
   });
 }
 

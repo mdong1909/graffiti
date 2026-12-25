@@ -67,7 +67,11 @@ const createPdf = async (password?: string) => {
 const seedUpload = async (bytes?: Uint8Array) => {
   const { user: owner, team } = await seedUser();
   const upload = bytes ?? (await createPdf());
-  const { id } = await addUploadedPdf(owner.id, { name: "Lift contract.pdf", bytes: upload });
+  const { id } = await addUploadedPdf(owner.id, {
+    name: "Lift contract.pdf",
+    bytes: upload,
+    preview: null,
+  });
 
   return { owner, teamId: team.id, fileId: id, upload };
 };
@@ -217,6 +221,7 @@ describe("a draft request's file", () => {
       oldDocumentDataId: item.documentDataId,
       data: {
         file: new File([new Uint8Array(replacement)], "Newer.pdf", { type: "application/pdf" }),
+        preview: null,
       },
       user: seeded.owner,
       apiRequestMetadata: { requestMetadata: {}, source: "app", auth: "session" },
@@ -288,6 +293,13 @@ describe("a completed envelope's file", () => {
     const { owner, fileId } = await seedUpload();
 
     await complete(fileId, "sealed");
+    // Both could be made in the same millisecond, and then neither is the newer one.
+    await db
+      .update(fileVersions)
+      .set({
+        createdAt: new Date("2026-01-01T00:00:00Z"),
+      })
+      .where(eq(fileVersions.storageKey, "sealed"));
     await complete(fileId, "resealed", undefined, new Date("2027-01-01T00:00:00Z"));
 
     const resealed = (await findVersions(fileId)).find(

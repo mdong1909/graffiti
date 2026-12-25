@@ -151,7 +151,11 @@ describe("uploading a PDF", () => {
     // Not a PDF any library could write again the same way.
     const bytes = new TextEncoder().encode("%PDF-1.4 odd \r\n bytes %%EOF trailing");
 
-    const { id } = await addUploadedPdf(council.id, { name: "Minutes \u0000 May.PDF", bytes });
+    const { id } = await addUploadedPdf(council.id, {
+      name: "Minutes \u0000 May.PDF",
+      bytes,
+      preview: null,
+    });
 
     const result = await listFiles(council.id, [
       "files.id",
@@ -198,7 +202,7 @@ describe("uploading a PDF", () => {
     const storedCount = stored.size;
 
     await expect(
-      addUploadedPdf(council.id, { name: "Late.pdf", bytes: PDF }),
+      addUploadedPdf(council.id, { name: "Late.pdf", bytes: PDF, preview: null }),
     ).rejects.toMatchObject({
       code: AppErrorCode.UNAUTHORIZED,
     });

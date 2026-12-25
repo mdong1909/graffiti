@@ -18,6 +18,7 @@ import { assertFound } from "@db/seed/utils";
 import { SigningStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { asc, eq } from "drizzle-orm";
 
+import { newAnonymousApi } from "../fixtures/api-contexts";
 import { apiSignin } from "../fixtures/authentication";
 import { callFate } from "../fixtures/fate";
 import { waitForHydration } from "../fixtures/hydration";
@@ -150,9 +151,57 @@ test("[FILES]: a council member uploads a PDF, and anything else is refused", as
 
   expect(await download.body()).toEqual(pdf);
 
+  const versionId = assertFound(/pdf\/([^?]+)/.exec(href ?? "")?.[1], "version id");
+  const previewPath = `/api/files/preview/${versionId}`;
+  const preview = await page.request.get(previewPath);
+  const anonymousApi = await newAnonymousApi();
+
+  expect(preview.headers()["content-type"]).toBe("image/webp");
+  expect(preview.headers()["cache-control"]).toBe("private, no-store");
+  // The magic number of a WebP file.
+  expect((await preview.body()).subarray(8, 12).toString()).toBe("WEBP");
+  expect((await anonymousApi.get(previewPath)).status()).toBe(401);
+
   await panel.locator("label").filter({ hasText: "Details" }).click();
   await expect(panel.getByRole("definition").filter({ hasText: council.name })).toBeVisible();
   await expect(panel.getByText("Still missing")).toHaveCount(0);
+});
+
+test("[FILES]: a PDF whose picture takes too long goes up without one, and the drawing stops", async ({
+  page,
+}) => {
+  const { user, team } = await seedUser();
+
+  // The picture never comes out of the canvas, and `data-stopped-workers` counts what is ended.
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.toBlob = () => {};
+
+    const { terminate } = Worker.prototype;
+
+    Worker.prototype.terminate = function stop() {
+      const { dataset } = document.documentElement;
+
+      dataset.stoppedWorkers = String(Number(dataset.stoppedWorkers ?? 0) + 1);
+      terminate.call(this);
+    };
+  });
+  await apiSignin({ page, email: user.email, redirectPath: "/files" });
+  await waitForHydration(page, 'input[aria-label="Search files"]');
+
+  await page.locator("input[type=file]").setInputFiles(EXAMPLE_PDF_PATH);
+
+  await expect(rowOf(page, "example")).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator("html")).toHaveAttribute("data-stopped-workers", "1");
+
+  const [version] = await db
+    .select({
+      previewKey: fileVersions.previewKey,
+    })
+    .from(fileVersions)
+    .innerJoin(files, eq(files.id, fileVersions.fileId))
+    .where(eq(files.teamId, team.id));
+
+  expect(version).toEqual({ previewKey: null });
 });
 
 test("[FILES]: an agent uploads a PDF and starts a request for signatures on it", async ({

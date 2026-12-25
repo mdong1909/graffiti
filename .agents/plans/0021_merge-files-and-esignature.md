@@ -2,7 +2,7 @@
 date: 2026-12-24
 title: Merge esignature into Files, with the file as the primitive
 revised: 2026-12-24, after [`0022_simplify-signing.md`](0022_simplify-signing.md) and the owner's new home page
-status: steps 1 to 8 done except the merged list, which steps 7 to 12 replace
+status: steps 1 to 9 done except the merged list, which steps 7 to 12 replace
 ---
 
 ## Goal
@@ -175,7 +175,7 @@ Each is one pull request with its tests, and the app works after every one.
 **8. Search in the shell. Done.** `SearchBox` replaced the button and command menu, and fate's `fileSearch` finds files (`src/tools/files/search.fate.server.ts`). A file whose request isn't signed opens signing's page until step 10, any other opens at `/files?file=[id]`. Enter opens the first result until step 11 adds `/?q=`. It shows the newest 8 and says how many there are.
 Tests: finds a file by vendor, status, date and signer; another estate's files and the trash never show; a council member gets no admin results.
 
-**9. Previews.** The picture on `FileVersion`, made on every way of uploading, with its route and cleanup.
+**9. Previews. Done.** The picture on `FileVersion` (`previewKey`), drawn by `src/tools/files/draw-preview.ts` on every way of uploading and served at `/api/files/preview/[version id]`. Nothing shows it until step 11, and files added before this step have none.
 Tests: something that isn't an image is refused and the PDF still uploads; another estate's preview doesn't open; the trash job removes it unless another file uses it.
 
 **10. Signing in the panel.** The side panel takes over signing's `/esignature/[id]` and `/logs`, and the editor moves to `/files/[id]/edit`. Until step 11 the panel stays on `/files`, with the open file in its address (`/files?file=[id]`). Point emails, search and the editor's full-window rule at them. 28 E2E files name `/esignature`, so change their shared helpers first.

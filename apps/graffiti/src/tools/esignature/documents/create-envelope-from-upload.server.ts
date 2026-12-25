@@ -10,7 +10,7 @@ import type { z } from "zod";
 import { db } from "../../../../db/client";
 import { teams } from "../../../../db/schema/index";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
-import { deleteUnusedObjects, storeUpload } from "../../files/add-file.server";
+import { deleteUnusedObjects, getStoredKeys, storeUpload } from "../../files/add-file.server";
 import { createEnvelope } from "./create-envelope.server";
 import { canSendInTeam } from "./team-membership.server";
 import { discardWorkingCopies } from "./working-copies.server";
@@ -28,6 +28,8 @@ type CreateEnvelopeFromUploadOptions = {
 
   payload: z.infer<typeof ZCreateEnvelopePayloadSchema>;
   file: File;
+  /** A picture of its first page. */
+  preview: File | null;
   apiRequestMetadata: ApiRequestMetadata;
 };
 
@@ -39,6 +41,7 @@ export const createEnvelopeFromUpload = async ({
   teamId,
   payload,
   file,
+  preview,
   apiRequestMetadata,
 }: CreateEnvelopeFromUploadOptions) => {
   const { title, globalAccessAuth, formValues, recipients, meta, delegatedDocumentOwner } = payload;
@@ -76,6 +79,7 @@ export const createEnvelopeFromUpload = async ({
   const upload = await storeUpload({
     name: file.name,
     bytes: uploaded,
+    preview,
   });
 
   const envelope = await createEnvelope({
@@ -96,7 +100,7 @@ export const createEnvelopeFromUpload = async ({
     meta,
     requestMetadata: apiRequestMetadata,
   }).catch(async (error: unknown) => {
-    await deleteUnusedObjects([upload.storageKey]);
+    await deleteUnusedObjects(getStoredKeys(upload));
     await discardWorkingCopies([documentData.id]);
 
     throw error;

@@ -13,7 +13,8 @@ export const seedItemFile = async (upload: {
   uploadedById: number;
   name: string;
   storageKey: string;
-}) => await db.transaction(async (tx) => await insertUploadedFile(tx, upload));
+}) =>
+  await db.transaction(async (tx) => await insertUploadedFile(tx, { ...upload, previewKey: null }));
 
 type SeedFileOptions = {
   teamId: number;

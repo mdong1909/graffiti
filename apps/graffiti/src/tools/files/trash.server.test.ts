@@ -59,7 +59,11 @@ const seedEstate = async () => {
 };
 
 const upload = async (userId: number) => {
-  const { id } = await addUploadedPdf(userId, { name: "Minutes.pdf", bytes: await createPdf() });
+  const { id } = await addUploadedPdf(userId, {
+    name: "Minutes.pdf",
+    bytes: await createPdf(),
+    preview: null,
+  });
   const version = assertFound(
     await db.query.fileVersions.findFirst({
       where: eq(fileVersions.fileId, id),

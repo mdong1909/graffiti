@@ -1,6 +1,6 @@
 import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { and, asc, eq, gt, inArray, isNull, lte } from "drizzle-orm";
+import { and, asc, eq, gt, isNull, lte } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { files, fileVersions } from "../../../db/schema/index";
@@ -12,7 +12,7 @@ import {
   deleteDraftOfFile,
 } from "../esignature/documents/file-requests.server";
 import { discardWorkingCopies } from "../esignature/documents/working-copies.server";
-import { lockFiles } from "./add-file.server";
+import { findUsedKeys, getStoredKeys, lockFiles } from "./add-file.server";
 import { requireFilesTeam } from "./require-files-team.server";
 import { getTrashCutoff } from "./trash";
 
@@ -175,21 +175,16 @@ export const emptyTrash = async (now: Date, limit: number) => {
 
       const versions = await tx.delete(fileVersions).where(eq(fileVersions.fileId, id)).returning({
         storageKey: fileVersions.storageKey,
+        previewKey: fileVersions.previewKey,
       });
 
       await tx.delete(files).where(eq(files.id, id));
 
-      const keys = versions.map(({ storageKey }) => storageKey);
-      const shared = await tx
-        .select({
-          storageKey: fileVersions.storageKey,
-        })
-        .from(fileVersions)
-        .where(inArray(fileVersions.storageKey, keys));
-      const sharedKeys = new Set(shared.map(({ storageKey }) => storageKey));
+      const keys = [...new Set(versions.flatMap(getStoredKeys))];
+      const usedKeys = new Set(await findUsedKeys(tx, keys));
 
       // Before the commit: if one fails, the file is still in the trash for the next run to try again.
-      for (const key of keys.filter((storageKey) => !sharedKeys.has(storageKey))) {
+      for (const key of keys.filter((storageKey) => !usedKeys.has(storageKey))) {
         await getStorageProvider().deleteFile(key);
       }
     });

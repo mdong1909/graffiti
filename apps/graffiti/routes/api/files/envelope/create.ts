@@ -14,6 +14,7 @@ import {
   parseUploadTeamId,
   readUploadForm,
 } from "~/tools/esignature/files/upload-form.server";
+import { readPreviewPart } from "~/tools/files/preview.server";
 
 /**
  * Creates a document from a multipart upload: `teamId`, the JSON `payload` and the PDF as `file`. Answers
@@ -36,6 +37,7 @@ export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (
       teamId,
       payload,
       file,
+      preview: readPreviewPart(form.get("preview")),
       apiRequestMetadata: metadata,
     });
 

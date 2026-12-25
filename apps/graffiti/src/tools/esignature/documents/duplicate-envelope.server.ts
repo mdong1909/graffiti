@@ -230,6 +230,7 @@ const copyItem = async (tx: Tx, { item, envelopeId, userId, teamId }: CopyItemOp
   const [upload] = await tx
     .select({
       storageKey: fileVersions.storageKey,
+      previewKey: fileVersions.previewKey,
     })
     .from(fileVersions)
     .where(
@@ -243,7 +244,7 @@ const copyItem = async (tx: Tx, { item, envelopeId, userId, teamId }: CopyItemOp
     uploadedById: userId,
     file: {
       name: `${item.title} (copy)`,
-      storageKey: upload.storageKey,
+      ...upload,
     },
   });
 

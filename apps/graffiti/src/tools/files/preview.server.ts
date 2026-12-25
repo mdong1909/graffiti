@@ -1,0 +1,46 @@
+import { transformImage } from "@graffiti/server/images/images.ts";
+import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
+
+import { MAX_PREVIEW_BYTES, PREVIEW_WIDTH } from "./preview";
+
+export const PREVIEW_TYPE = "image/webp";
+
+/**
+ * Stores the picture of a PDF's first page that the uploader's browser drew, and gives its key. Null when there is none,
+ * or it isn't a picture: the PDF is what matters, so a bad picture never fails its upload.
+ */
+export const storePreview = async (picture: File | null): Promise<string | null> => {
+  if (!picture || picture.size === 0 || picture.size > MAX_PREVIEW_BYTES) {
+    return null;
+  }
+
+  try {
+    // Drawn again here, so what is stored is only ever a picture, whatever was sent.
+    const body = await transformImage(new Uint8Array(await picture.arrayBuffer()), {
+      transform: {
+        width: PREVIEW_WIDTH,
+        fit: "scale-down",
+      },
+      output: {
+        format: PREVIEW_TYPE,
+        quality: 80,
+      },
+    });
+
+    const { key } = await getStorageProvider().uploadFile({
+      name: "preview.webp",
+      type: PREVIEW_TYPE,
+      body,
+    });
+
+    return key;
+  } catch (error) {
+    logger.warn({ err: error }, "Failed to store a PDF's preview");
+
+    return null;
+  }
+};
+
+/** The `preview` part of an upload, or null when it has none. */
+export const readPreviewPart = (part: unknown): File | null => (part instanceof File ? part : null);

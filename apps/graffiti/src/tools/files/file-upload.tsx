@@ -8,6 +8,8 @@ import { UploadSimpleIcon } from "@phosphor-icons/react";
 import { useEffect, useEffectEvent } from "react";
 import { z } from "zod";
 
+import { drawPreview } from "./draw-preview";
+
 const ZUploadAnswerSchema = z.object({
   id: z.string(),
 });
@@ -16,8 +18,11 @@ const ZUploadAnswerSchema = z.object({
 export const useEstateFileUploads = (onUploaded: () => void) => {
   const uploads = useFileUploads({
     send: async (file, { signal, progress }) => {
+      const preview = await drawPreview(file);
+
       await sendFile("/api/files/upload", {
         file,
+        attachments: preview ? { preview } : {},
         signal,
         progress,
         answer: ZUploadAnswerSchema,

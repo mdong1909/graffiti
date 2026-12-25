@@ -1,0 +1,180 @@
+import { setImagesBinding } from "@graffiti/server/images/images.ts";
+import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
+import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { desc, eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+
+import { db } from "../../../db/client";
+import { files, fileVersions } from "../../../db/schema/index";
+import { seedTeamMember } from "../../../db/seed/teams";
+import { seedUser } from "../../../db/seed/users";
+import { createTestDb } from "../../../db/testing/test-db";
+import { addSignedVersion, addUploadedPdf, insertUploadedFile } from "./add-file.server";
+import { MAX_PREVIEW_BYTES } from "./preview";
+import { readFilePreview } from "./read-file-pdf.server";
+import { emptyTrash } from "./trash.server";
+
+let testDb: Awaited<ReturnType<typeof createTestDb>>;
+
+const stored = new Map<string, Uint8Array>();
+
+const PICTURE = "a picture";
+const REDRAWN = new TextEncoder().encode("drawn again");
+
+beforeAll(async () => {
+  testDb = await createTestDb();
+
+  setStorageProvider({
+    uploadFile: async ({ name, body }) => {
+      const key = `${crypto.randomUUID()}/${name}`;
+
+      stored.set(key, new Uint8Array(body));
+
+      return { key };
+    },
+    getFile: async (key) => stored.get(key) ?? null,
+    deleteFile: async (key) => {
+      stored.delete(key);
+    },
+  });
+
+  // Refuses what it can't decode, as Cloudflare Images does.
+  setImagesBinding({
+    input: (stream) => {
+      const transformer = {
+        transform: () => transformer,
+        output: async () => {
+          if ((await new Response(stream).text()) !== PICTURE) {
+            throw new Error("Not an image");
+          }
+
+          return { image: () => new Blob([REDRAWN]).stream() };
+        },
+      };
+
+      return transformer;
+    },
+  });
+});
+
+afterAll(async () => {
+  await testDb.dispose();
+});
+
+const upload = async (userId: number, preview: string | null = PICTURE) => {
+  const { id } = await addUploadedPdf(userId, {
+    name: "Minutes.pdf",
+    bytes: new TextEncoder().encode("%PDF-1.7"),
+    preview: preview === null ? null : new File([preview], "preview.jpg"),
+  });
+
+  return { id, version: await findNewestVersion(id) };
+};
+
+const findNewestVersion = async (fileId: string) => {
+  const [version] = await db
+    .select()
+    .from(fileVersions)
+    .where(eq(fileVersions.fileId, fileId))
+    .orderBy(desc(fileVersions.createdAt))
+    .limit(1);
+
+  return version;
+};
+
+const putInTrash = async (id: string, userId: number, deletedAt: Date) => {
+  await db
+    .update(files)
+    .set({
+      deletedAt,
+      deletedById: userId,
+    })
+    .where(eq(files.id, id));
+};
+
+describe("addUploadedPdf", () => {
+  it("keeps the picture as the server drew it again, never the bytes that were sent", async () => {
+    const { user } = await seedUser();
+    const { version } = await upload(user.id);
+
+    expect(await readFilePreview(user.id, version.id)).toEqual(REDRAWN);
+  });
+
+  it("still adds the PDF when what came with it isn't a picture, is too large or is missing", async () => {
+    const { user } = await seedUser();
+
+    for (const preview of ["<script>", "x".repeat(MAX_PREVIEW_BYTES + 1), null]) {
+      const { version } = await upload(user.id, preview);
+
+      expect(version.previewKey).toBeNull();
+      expect(stored.has(version.storageKey)).toBe(true);
+      expect(await readFilePreview(user.id, version.id)).toBeNull();
+    }
+  });
+});
+
+describe("addSignedVersion", () => {
+  it("gives the signed PDF the picture of the upload it came from", async () => {
+    const { user } = await seedUser();
+    const { id, version } = await upload(user.id);
+
+    await db.transaction(async (tx) => {
+      await addSignedVersion(tx, {
+        fileId: id,
+        storageKey: "sealed.pdf",
+        contentPageCount: 1,
+        signedAt: new Date(),
+        vendorName: null,
+      });
+    });
+
+    const signed = await db.query.fileVersions.findFirst({
+      where: eq(fileVersions.storageKey, "sealed.pdf"),
+    });
+
+    expect(version.previewKey).not.toBeNull();
+    expect(signed?.previewKey).toBe(version.previewKey);
+  });
+});
+
+describe("readFilePreview", () => {
+  it("opens for a council member, but not for another estate or once the file is in the trash", async () => {
+    const { user: owner, team } = await seedUser();
+    const { user: stranger } = await seedUser();
+    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const { id, version } = await upload(owner.id);
+
+    expect(await readFilePreview(council.id, version.id)).toEqual(REDRAWN);
+    expect(await readFilePreview(stranger.id, version.id)).toBeNull();
+
+    await putInTrash(id, owner.id, new Date());
+
+    expect(await readFilePreview(owner.id, version.id)).toBeNull();
+  });
+});
+
+describe("emptyTrash", () => {
+  it("removes a file's picture with it, unless a copy of the file uses the same one", async () => {
+    const { user, team } = await seedUser();
+    const alone = await upload(user.id);
+    const copied = await upload(user.id);
+
+    await db.transaction(async (tx) => {
+      await insertUploadedFile(tx, {
+        teamId: team.id,
+        uploadedById: user.id,
+        name: "Minutes (copy)",
+        storageKey: copied.version.storageKey,
+        previewKey: copied.version.previewKey,
+      });
+    });
+
+    for (const { id } of [alone, copied]) {
+      await putInTrash(id, user.id, new Date("2026-01-01T00:00:00Z"));
+    }
+
+    expect(await emptyTrash(new Date("2026-02-01T00:00:00Z"), 50)).toBe(2);
+    expect(stored.has(alone.version.previewKey ?? "")).toBe(false);
+    expect(stored.has(copied.version.previewKey ?? "")).toBe(true);
+  });
+});

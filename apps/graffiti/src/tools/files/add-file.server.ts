@@ -2,7 +2,7 @@ import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { FileVersionKind, SuggestionStatus } from "@graffiti/shared/records/enums.ts";
 import { removePdfExtension } from "@graffiti/shared/utils/envelope.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
@@ -15,6 +15,7 @@ import {
 } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { putFileServerSide } from "../../server/upload/put-file";
+import { storePreview } from "./preview.server";
 import { requireFilesTeam } from "./require-files-team.server";
 
 const PDF_TYPE = "application/pdf";
@@ -23,15 +24,19 @@ const PDF_TYPE = "application/pdf";
 export type StoredUpload = {
   name: string;
   storageKey: string;
+  /** Null when it has no picture. */
+  previewKey: string | null;
 };
 
-/** Stores a PDF's bytes exactly as they came. */
+/** Stores a PDF's bytes exactly as they came, and the picture of its first page that came with them. */
 export const storeUpload = async ({
   name,
   bytes,
+  preview,
 }: {
   name: string;
   bytes: Uint8Array;
+  preview: File | null;
 }): Promise<StoredUpload> => {
   const fileName = toFileName(name);
 
@@ -41,13 +46,13 @@ export const storeUpload = async ({
     arrayBuffer: async () => bytes,
   });
 
-  return { name: fileName, storageKey };
+  return { name: fileName, storageKey, previewKey: await storePreview(preview) };
 };
 
 /** Adds what someone uploaded to their estate's files. The caller checks it is a PDF. */
 export const addUploadedPdf = async (
   userId: number,
-  upload: { name: string; bytes: Uint8Array },
+  upload: { name: string; bytes: Uint8Array; preview: File | null },
 ) => {
   const teamId = await requireFilesTeam(userId, "files.upload");
   const stored = await storeUpload(upload);
@@ -61,7 +66,7 @@ export const addUploadedPdf = async (
       }),
     }));
   } catch (error) {
-    await deleteUnusedObjects([stored.storageKey]);
+    await deleteUnusedObjects(getStoredKeys(stored));
 
     throw error;
   }
@@ -75,6 +80,7 @@ export const insertUploadedFile = async (
     uploadedById,
     name,
     storageKey,
+    previewKey,
   }: StoredUpload & { teamId: number; uploadedById: number },
 ) => {
   const title = toFileName(name);
@@ -91,7 +97,7 @@ export const insertUploadedFile = async (
       id: files.id,
     });
 
-  await addUploadedVersion(tx, id, storageKey);
+  await addUploadedVersion(tx, id, { storageKey, previewKey });
 
   await recordEvent(tx, {
     kind: "files.uploaded",
@@ -111,9 +117,13 @@ export const insertUploadedFile = async (
 /** Puts a newer upload in place of a file's last one, which is kept. */
 export const replaceUploadedFile = async (
   tx: Tx,
-  { fileId, storageKey, userId }: { fileId: string; storageKey: string; userId: number },
+  {
+    fileId,
+    upload,
+    userId,
+  }: { fileId: string; upload: Pick<StoredUpload, "storageKey" | "previewKey">; userId: number },
 ) => {
-  await addUploadedVersion(tx, fileId, storageKey);
+  await addUploadedVersion(tx, fileId, upload);
 
   const [file] = await tx
     .select({
@@ -136,11 +146,16 @@ export const replaceUploadedFile = async (
   });
 };
 
-const addUploadedVersion = async (tx: Tx, fileId: string, storageKey: string) => {
+const addUploadedVersion = async (
+  tx: Tx,
+  fileId: string,
+  { storageKey, previewKey }: Pick<StoredUpload, "storageKey" | "previewKey">,
+) => {
   await tx.insert(fileVersions).values({
     fileId,
     kind: FileVersionKind.UPLOADED,
     storageKey,
+    previewKey,
   });
 };
 
@@ -169,12 +184,23 @@ export const addSignedVersion = async (
     .where(eq(files.id, fileId))
     .for("no key update");
 
+  // Sealing runs where no page can be drawn, and the first page is the upload's with signatures on it.
+  const [upload] = await tx
+    .select({
+      previewKey: fileVersions.previewKey,
+    })
+    .from(fileVersions)
+    .where(and(eq(fileVersions.fileId, fileId), eq(fileVersions.kind, FileVersionKind.UPLOADED)))
+    .orderBy(desc(fileVersions.createdAt))
+    .limit(1);
+
   await tx
     .insert(fileVersions)
     .values({
       fileId,
       kind: FileVersionKind.SIGNED,
       storageKey,
+      previewKey: upload?.previewKey,
       contentPageCount,
     })
     .onConflictDoNothing();
@@ -202,14 +228,34 @@ export const lockFiles = async (tx: Tx, teamId: number, ids: ReadonlyArray<strin
     .orderBy(asc(files.id))
     .for("no key update");
 
-/** Deletes the stored objects, out of `storageKeys`, that no file or request uses. */
-export const deleteUnusedObjects = async (storageKeys: ReadonlyArray<string>) => {
-  const used = await db
+/** Where a version's PDF and its picture are stored. */
+export const getStoredKeys = ({
+  storageKey,
+  previewKey,
+}: Pick<StoredUpload, "storageKey" | "previewKey">) =>
+  previewKey === null ? [storageKey] : [storageKey, previewKey];
+
+/** The stored objects, out of `storageKeys`, that a version of some file uses. */
+export const findUsedKeys = async (tx: Pick<Tx, "select">, storageKeys: ReadonlyArray<string>) => {
+  const versions = await tx
     .select({
       storageKey: fileVersions.storageKey,
+      previewKey: fileVersions.previewKey,
     })
     .from(fileVersions)
-    .where(inArray(fileVersions.storageKey, [...storageKeys]));
+    .where(
+      or(
+        inArray(fileVersions.storageKey, [...storageKeys]),
+        inArray(fileVersions.previewKey, [...storageKeys]),
+      ),
+    );
+
+  return versions.flatMap(getStoredKeys);
+};
+
+/** Deletes the stored objects, out of `storageKeys`, that no file or request uses. */
+export const deleteUnusedObjects = async (storageKeys: ReadonlyArray<string>) => {
+  const used = await findUsedKeys(db, storageKeys);
 
   const inRequests = await db
     .select({
@@ -226,7 +272,7 @@ export const deleteUnusedObjects = async (storageKeys: ReadonlyArray<string>) =>
     );
 
   const usedKeys = new Set([
-    ...used.map(({ storageKey }) => storageKey),
+    ...used,
     ...inRequests.flatMap(({ data, initialData }) => [data, initialData]),
   ]);
 
@@ -234,7 +280,7 @@ export const deleteUnusedObjects = async (storageKeys: ReadonlyArray<string>) =>
     await getStorageProvider()
       .deleteFile(storageKey)
       .catch((error: unknown) => {
-        logger.warn({ err: error, storageKey }, "Failed to delete a stored PDF nothing uses");
+        logger.warn({ err: error, storageKey }, "Failed to delete a stored file nothing uses");
       });
   }
 };
