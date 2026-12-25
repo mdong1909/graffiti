@@ -179,7 +179,7 @@ test("[FILES]: a council member uploads a PDF, and anything else is refused", as
   const failed = page.getByRole("listitem").filter({ hasText: "Notes.txt" });
 
   await expect(page.getByText("Couldn’t upload 1 of 2 files")).toBeVisible();
-  await expect(failed.getByText("Only PDFs can be uploaded")).toBeVisible();
+  await expect(failed.getByText("Only PDFs and photos can be uploaded")).toBeVisible();
   await page.getByRole("button", { name: "Dismiss" }).click();
   await expect(failed).toHaveCount(0);
   await tileOf(page, "Council minutes").click();

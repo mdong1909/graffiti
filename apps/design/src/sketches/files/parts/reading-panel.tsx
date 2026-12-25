@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 
 import type { EstateFile } from "./estate-files";
-import { PdfReader } from "./pdf-reader";
+import { PdfReader, PhotoReader } from "./pdf-reader";
 
 type ReadingPanelProps = {
   file: EstateFile;
@@ -19,7 +19,7 @@ type ReadingPanelProps = {
   onClose: () => void;
 };
 
-/** A file's PDF at the side, or over the whole window. A click outside closes it, except on another file. */
+/** A file's PDF or photo at the side, or over the whole window. A click outside closes it, except on another file. */
 export const ReadingPanel = ({
   file,
   isBehindDialog,
@@ -29,7 +29,7 @@ export const ReadingPanel = ({
   onNext,
   onClose,
 }: ReadingPanelProps) => {
-  const [tab, setTab] = useState<"pdf" | "details">("pdf");
+  const [tab, setTab] = useState<"file" | "details">("file");
 
   return (
     <SidePanel
@@ -42,12 +42,12 @@ export const ReadingPanel = ({
       onClose={onClose}
     >
       <Group mx="md" mb="sm" gap="xs" justify="space-between">
-        <SegmentedControl<"pdf" | "details">
+        <SegmentedControl<"file" | "details">
           size="xs"
           flex={actions ? undefined : 1}
           aria-label="What to show"
           data={[
-            { value: "pdf", label: "PDF" },
+            { value: "file", label: file.photo === undefined ? "PDF" : "Photo" },
             { value: "details", label: "Details" },
           ]}
           value={tab}
@@ -55,12 +55,16 @@ export const ReadingPanel = ({
         />
         {actions && <Group gap="xs">{actions}</Group>}
       </Group>
-      {tab === "pdf" ? (
-        <PdfReader
-          key={file.id}
-          contract={{ id: file.sample, name: file.name, files: file.files }}
-          waitingFor={getWaitingFor(file)}
-        />
+      {tab === "file" ? (
+        file.photo === undefined ? (
+          <PdfReader
+            key={file.id}
+            contract={{ id: file.sample, name: file.name, files: file.files }}
+            waitingFor={getWaitingFor(file)}
+          />
+        ) : (
+          <PhotoReader key={file.id} src={file.photo} name={file.name} />
+        )
       ) : (
         <SidePanelContent>{details}</SidePanelContent>
       )}

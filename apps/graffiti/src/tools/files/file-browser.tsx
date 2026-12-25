@@ -133,7 +133,11 @@ export const FileBrowser = ({
           : undefined
       }
       // One being signed shows signing's own copy instead.
-      onAboutToOpen={isBeingSigned(file) ? undefined : () => preparePdf(formatPdfPath(file.pdfId))}
+      onAboutToOpen={
+        isBeingSigned(file) || file.isPhoto
+          ? undefined
+          : () => preparePdf(formatPdfPath(file.pdfId))
+      }
       onOpen={() => setOpenId(file.id)}
       menu={
         <FileTileMenu

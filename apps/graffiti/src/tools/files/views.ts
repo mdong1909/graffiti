@@ -26,6 +26,7 @@ export const FileView = view<FileRecord>()({
   goneOn: true,
   canDelete: true,
   pdfId: true,
+  isPhoto: true,
   hasPreview: true,
   daysLeft: true,
   envelopeId: true,

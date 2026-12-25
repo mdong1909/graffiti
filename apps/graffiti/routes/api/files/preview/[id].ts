@@ -7,7 +7,7 @@ import { filePreviewRateLimit } from "~/server/rate-limit/rate-limits";
 import { appErrorResponse } from "~/tools/esignature/documents/app-error-response.server";
 import { requireRouteSession } from "~/tools/esignature/documents/route-session.server";
 import { PREVIEW_TYPE } from "~/tools/files/preview.server";
-import { readFilePreview } from "~/tools/files/read-file-pdf.server";
+import { readFilePreview } from "~/tools/files/read-file.server";
 
 /** The picture of one version's first page, for someone who may see the estate's files. */
 export const GET = defineHandler(rateLimitMiddleware(filePreviewRateLimit), async (c) => {

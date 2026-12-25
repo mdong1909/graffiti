@@ -5,10 +5,10 @@ import type { ReactNode } from "react";
 
 import { FileDetails } from "./file-details";
 import { getFilePicturePath } from "./file-picture";
-import { FilePdfReader } from "./pdf-reader";
+import { FilePdfReader, FilePhotoReader } from "./pdf-reader";
 import type { FileRow } from "./views";
 
-type PanelTab = "pdf" | "details";
+type PanelTab = "file" | "details";
 
 type FilePanelProps = {
   file: FileRow;
@@ -28,7 +28,7 @@ type FilePanelProps = {
   onClose: () => void;
 };
 
-/** A file's PDF and details, in the panel at the side. */
+/** A file's PDF or photo, and its details, in the panel at the side. */
 export const FilePanel = ({
   file,
   isBehindDialog,
@@ -41,7 +41,7 @@ export const FilePanel = ({
   onNext,
   onClose,
 }: FilePanelProps) => {
-  const [tab, setTab] = useState<PanelTab>("pdf");
+  const [tab, setTab] = useState<PanelTab>("file");
 
   return (
     <SidePanel
@@ -59,7 +59,7 @@ export const FilePanel = ({
           flex={actions ? undefined : 1}
           aria-label="What to show"
           data={[
-            { value: "pdf", label: "PDF" },
+            { value: "file", label: file.isPhoto ? "Photo" : "PDF" },
             { value: "details", label: "Details" },
           ]}
           value={tab}
@@ -67,10 +67,14 @@ export const FilePanel = ({
         />
         {actions && <Group gap="xs">{actions}</Group>}
       </Group>
-      {tab === "pdf" ? (
-        (pdf ?? (
-          <FilePdfReader key={file.pdfId} pdfId={file.pdfId} picture={getFilePicturePath(file)} />
-        ))
+      {tab === "file" ? (
+        file.isPhoto ? (
+          <FilePhotoReader key={file.pdfId} pdfId={file.pdfId} name={file.name} />
+        ) : (
+          (pdf ?? (
+            <FilePdfReader key={file.pdfId} pdfId={file.pdfId} picture={getFilePicturePath(file)} />
+          ))
+        )
       ) : (
         <SidePanelContent>
           <Stack gap="xl">

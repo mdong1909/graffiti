@@ -1,7 +1,7 @@
 import type { SearchResultBase } from "@graffiti/shared/shell/search/source.ts";
 import type { BadgeTone } from "@graffiti/ui/Badge";
 import type { MarkColor } from "@graffiti/ui/Mark";
-import { FilePdfIcon } from "@phosphor-icons/react";
+import { FilePdfIcon, ImageIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import type { useFateClient } from "react-fate";
 
@@ -42,14 +42,14 @@ export const searchFiles = async (
   const group =
     total > files.length ? `Files (the newest ${FILE_SEARCH_LIMIT} of ${total})` : "Files";
 
-  return files.map(({ id, name, about, status, href }) => ({
+  return files.map(({ id, name, about, isPhoto, status, href }) => ({
     id,
     title: name,
     subtitle: about,
     href,
     group,
-    icon: FilePdfIcon,
-    color: "red",
+    icon: isPhoto ? ImageIcon : FilePdfIcon,
+    color: isPhoto ? "blue" : "red",
     status,
   }));
 };

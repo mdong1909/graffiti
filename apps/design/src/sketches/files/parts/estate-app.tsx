@@ -1,4 +1,5 @@
 import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
+import { DROP_ACCEPT, PDF_TYPE, removeFileExtension } from "@graffiti/shared/files/file-types.ts";
 import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
 import { CornerNotice } from "@graffiti/ui/CornerNotice";
 import type { CategoryDraft } from "@graffiti/ui/files/CategoryDialog";
@@ -85,7 +86,10 @@ export const EstateApp = ({ startsOn, startsAt, feedExtra }: EstateAppProps) => 
     send: async (file, context) => {
       await sendNowhere(file, context);
       setAll((every) => [
-        makeUpload(crypto.randomUUID(), file.name.replace(/\.pdf$/i, "")),
+        {
+          ...makeUpload(crypto.randomUUID(), removeFileExtension(file.name)),
+          photo: file.type === PDF_TYPE ? undefined : URL.createObjectURL(file),
+        },
         ...every,
       ]);
     },
@@ -137,9 +141,10 @@ export const EstateApp = ({ startsOn, startsAt, feedExtra }: EstateAppProps) => 
         break;
       case "duplicate":
         setAll((every) => [
-          ...acted.map(({ name, sample }) =>
-            makeUpload(crypto.randomUUID(), `${name} (copy)`, sample),
-          ),
+          ...acted.map(({ name, sample, photo }) => ({
+            ...makeUpload(crypto.randomUUID(), `${name} (copy)`, sample),
+            photo,
+          })),
           ...every,
         ]);
         break;
@@ -180,9 +185,9 @@ export const EstateApp = ({ startsOn, startsAt, feedExtra }: EstateAppProps) => 
       onOpen={setOpenId}
     >
       <PageDropZone
-        accept="application/pdf"
+        accept={DROP_ACCEPT}
         onFiles={onUpload}
-        refusedLabel="Only PDFs can be uploaded here"
+        refusedLabel="Only PDFs and photos can be uploaded here"
       />
       {uploads.summary.stage !== "idle" && (
         <CornerNotice isOverDialogs>

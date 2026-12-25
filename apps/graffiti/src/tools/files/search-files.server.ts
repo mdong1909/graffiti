@@ -52,6 +52,7 @@ export const searchFiles = async ({
       id: file.id,
       name: file.name,
       about: file.vendor ?? `Added ${formatDay(file.addedOn)}`,
+      isPhoto: file.isPhoto,
       status: getShownStatus(file),
       href: formatFilePath(file.id),
     })),

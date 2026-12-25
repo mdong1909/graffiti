@@ -1,4 +1,5 @@
 import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
+import { DROP_ACCEPT, UPLOAD_ACCEPT } from "@graffiti/shared/files/file-types.ts";
 import type { FileUploads } from "@graffiti/shared/upload/fileUploads.ts";
 import { sendFile } from "@graffiti/shared/upload/sendFile.ts";
 import { CornerNotice } from "@graffiti/ui/CornerNotice";
@@ -16,13 +17,13 @@ import { FILES_PATH } from "./paths";
 import { readUpload } from "./read-upload";
 
 type EstateUploadsProps = {
-  /** PDFs can be dropped anywhere in the window. */
+  /** Files can be dropped anywhere in the window. */
   takesDrops: boolean;
   children: ReactNode;
 };
 
 /**
- * Sends PDFs to the estate's files from any signed-in page. It is around the pages, so an upload goes on while people
+ * Sends PDFs and photos to the estate's files from any signed-in page. It is around the pages, so an upload goes on while people
  * move between them. `EstateUploadsNotice` says how far they are.
  */
 export const EstateUploads = ({ takesDrops, children }: EstateUploadsProps) => {
@@ -72,9 +73,9 @@ export const EstateUploads = ({ takesDrops, children }: EstateUploadsProps) => {
 
       {takesDrops && (
         <PageDropZone
-          accept="application/pdf"
+          accept={DROP_ACCEPT}
           onFiles={upload}
-          refusedLabel="Only PDFs can be uploaded here"
+          refusedLabel="Only PDFs and photos can be uploaded here"
         />
       )}
     </EstateUploadsContext>
@@ -122,12 +123,12 @@ export const useFilesUploaded = (onUploaded: () => void) => {
   }, [listeners]);
 };
 
-/** Picks PDFs to upload. On a phone it is an icon. */
+/** Picks PDFs and photos to upload. On a phone it is an icon. */
 export const FileUploadButton = () => {
   const { upload } = useEstateUploads();
 
   return (
-    <FileButton multiple accept="application/pdf" onChange={upload}>
+    <FileButton multiple accept={UPLOAD_ACCEPT} onChange={upload}>
       {({ onClick }) => (
         <>
           <Button

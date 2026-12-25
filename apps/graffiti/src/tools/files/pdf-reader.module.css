@@ -22,6 +22,12 @@
   padding: 20px;
 }
 
+.photo {
+  display: block;
+  height: auto;
+  margin-inline: auto;
+}
+
 @media (max-width: 640px) {
   .scroller {
     padding: 10px;

@@ -16,9 +16,14 @@ export const storePreview = async (picture: File | null): Promise<string | null>
     return null;
   }
 
+  return await drawPreview(new Uint8Array(await picture.arrayBuffer()));
+};
+
+/** Stores a small copy of a picture for its file's tile, and gives its key. Null when it can't be drawn. */
+export const drawPreview = async (picture: Uint8Array): Promise<string | null> => {
   try {
     // Drawn again here, so what is stored is only ever a picture, whatever was sent.
-    const body = await transformImage(new Uint8Array(await picture.arrayBuffer()), {
+    const body = await transformImage(picture, {
       transform: {
         width: PREVIEW_WIDTH,
         fit: "scale-down",
@@ -37,7 +42,7 @@ export const storePreview = async (picture: File | null): Promise<string | null>
 
     return key;
   } catch (error) {
-    logger.warn({ err: error }, "Failed to store a PDF's preview");
+    logger.warn({ err: error }, "Failed to store a file's preview");
 
     return null;
   }

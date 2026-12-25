@@ -398,3 +398,33 @@ describe("searching on the page", () => {
     await expect.element(tileOf("Minutes")).not.toBeInTheDocument();
   });
 });
+
+describe("a photo", () => {
+  it("opens as a photo to zoom and download, and can't be sent for signatures", async () => {
+    await drawFilesPage({
+      files: [
+        { id: "leak", name: "Leak", isPhoto: true },
+        { id: "lease", name: "Lease" },
+      ],
+    });
+
+    const lease = await openPanel("Lease");
+
+    await expect.element(lease.getByRole("button", { name: "Request signatures" })).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+
+    const panel = await openPanel("Leak");
+    const photo = panel.getByRole("img", { name: "Leak" });
+
+    await expect.element(photo).toHaveAttribute("src", "/api/files/pdf/pdf_leak");
+    await expect
+      .element(panel.getByRole("link", { name: "Download" }))
+      .toHaveAttribute("href", "/api/files/pdf/pdf_leak?download=1");
+    await expect
+      .element(panel.getByRole("button", { name: "Request signatures" }))
+      .not.toBeInTheDocument();
+
+    await panel.getByRole("button", { name: "Zoom in" }).click();
+    await expect.element(panel.getByText("125%")).toBeVisible();
+  });
+});

@@ -1,3 +1,4 @@
+import { isPhotoType } from "@graffiti/shared/files/file-types.ts";
 import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
 import { and, asc, desc, eq, gt, inArray, isNull, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
@@ -115,7 +116,9 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
         file.signedAt === null &&
         !request?.wasSent &&
         (viewer.canManage || file.uploadedById === viewer.id),
+      /** The version to show, a photo's too. */
       pdfId,
+      isPhoto: isPhotoType(file.contentType),
       /** There is a picture of its first page, at `formatPreviewPath(pdfId)`. */
       hasPreview: row.previewKey !== null,
       /** Below 0 once it's over. */

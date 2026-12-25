@@ -1,4 +1,5 @@
 import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
+import { PDF_TYPE } from "@graffiti/shared/files/file-types.ts";
 import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
 import { and, desc, eq, isNull } from "drizzle-orm";
 
@@ -7,13 +8,14 @@ import { fileVersions, files } from "../../../db/schema/index";
 import { requireFilesTeam } from "./require-files-team.server";
 
 /** One version of a file, or null when the person's team has none with that id. One in the trash doesn't open. */
-export const readFilePdf = async (userId: number, versionId: string) => {
+export const readFileVersion = async (userId: number, versionId: string) => {
   const teamId = await requireFilesTeam(userId, "files.view");
 
   const [file] = await db
     .select({
       storageKey: fileVersions.storageKey,
       name: files.name,
+      contentType: files.contentType,
     })
     .from(fileVersions)
     .innerJoin(files, eq(files.id, fileVersions.fileId))
@@ -26,7 +28,7 @@ export const readFilePdf = async (userId: number, versionId: string) => {
   return await readStored(file);
 };
 
-/** The picture of one version's first page, or null when it has none or the person's team has no such version. */
+/** The picture of one version, or null when it has none or the person's team has no such version. */
 export const readFilePreview = async (userId: number, versionId: string) => {
   const teamId = await requireFilesTeam(userId, "files.view");
 
@@ -41,12 +43,13 @@ export const readFilePreview = async (userId: number, versionId: string) => {
   return version?.previewKey ? await getStorageProvider().getFile(version.previewKey) : null;
 };
 
-/** The newest upload of a team's file, signed or not, or null when the team has no such file. */
-export const readUpload = async (teamId: number, fileId: string) => {
+/** The newest upload of a team's PDF, signed or not, or null when the team has no such file or it is a photo. */
+export const readUploadedPdf = async (teamId: number, fileId: string) => {
   const [file] = await db
     .select({
       storageKey: fileVersions.storageKey,
       name: files.name,
+      contentType: files.contentType,
     })
     .from(fileVersions)
     .innerJoin(files, eq(files.id, fileVersions.fileId))
@@ -54,6 +57,7 @@ export const readUpload = async (teamId: number, fileId: string) => {
       and(
         eq(files.id, fileId),
         eq(files.teamId, teamId),
+        eq(files.contentType, PDF_TYPE),
         isNull(files.deletedAt),
         eq(fileVersions.kind, FileVersionKind.UPLOADED),
       ),
@@ -64,12 +68,18 @@ export const readUpload = async (teamId: number, fileId: string) => {
   return file ? await readStored(file) : null;
 };
 
-const readStored = async ({ storageKey, name }: { storageKey: string; name: string }) => {
+type StoredFile = {
+  storageKey: string;
+  name: string;
+  contentType: string;
+};
+
+const readStored = async ({ storageKey, name, contentType }: StoredFile) => {
   const bytes = await getStorageProvider().getFile(storageKey);
 
   if (!bytes) {
     throw new Error(`${storageKey} is not in storage.`);
   }
 
-  return { name, bytes };
+  return { name, contentType, bytes };
 };

@@ -30,6 +30,21 @@ export function Files() {
           <Variant label="Short, for a page of files, with their categories">
             <TilesDemo size="short" />
           </Variant>
+          <Variant label="Short, for a photo, which fills the space with its middle">
+            <FileTiles>
+              <FileTile
+                name="Leak at basement 2"
+                picture={<img src={PHOTO} alt="" data-photo />}
+                category="Repairs"
+                about={
+                  <Text size="xs" c="dimmed">
+                    Added Dec 25, 2026
+                  </Text>
+                }
+                onOpen={() => {}}
+              />
+            </FileTiles>
+          </Variant>
           <Variant label="Short, for something that isn’t a file, with what stands for it in the middle">
             <FileTiles>
               <FileTile
@@ -251,3 +266,8 @@ const FILES = [
     ),
   },
 ];
+
+/** Taller than wide, as a phone takes one, with what it is of in the middle. */
+const PHOTO = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#b9b4a6"/><circle cx="150" cy="200" r="36" fill="#6b5f48"/></svg>',
+)}`;

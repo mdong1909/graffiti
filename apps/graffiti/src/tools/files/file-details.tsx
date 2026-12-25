@@ -16,7 +16,7 @@ type FileDetailsProps = {
   onEnd: () => void;
 };
 
-/** What's known about one file, with its PDF to keep. */
+/** What's known about one file, with the file to keep. */
 export const FileDetails = ({ file, onEditCategories, onEnd }: FileDetailsProps) => {
   const team = useCurrentTeam();
   const canManage = hasPermission(team.access, "files.manage");

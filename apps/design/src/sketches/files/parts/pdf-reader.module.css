@@ -32,6 +32,11 @@
   position: relative;
 }
 
+.photo {
+  display: block;
+  width: 100%;
+}
+
 .fields {
   position: absolute;
   inset: auto 10% 8%;

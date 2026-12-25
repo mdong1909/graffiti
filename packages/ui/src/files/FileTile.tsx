@@ -19,7 +19,7 @@ export interface FileTileSelection {
 
 interface FileTileProps {
   name: string;
-  /** Its first page, as wide as what it's in. An icon stands in for a file without one. */
+  /** Its first page, as wide as what it's in. A photo, an `img` with `data-photo`, fills it instead. An icon stands in for a file without one. */
   picture?: ReactNode;
   /** In place of its first page, in the middle: what stands for something that isn't a file, like a tender's vendors. */
   preview?: ReactNode;

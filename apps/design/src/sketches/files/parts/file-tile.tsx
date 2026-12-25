@@ -8,14 +8,19 @@ import { CONTRACT_STATUSES, formatDay, getPdfPath } from "./filed-contracts";
 import { PdfPage } from "./pdf-page";
 
 /** Null where nothing can draw it, as for a PDF with a password. */
-export const getPicture = (file: EstateFile, pixelsPerPoint = 0.5) =>
-  file.isLocked ? null : (
+export const getPicture = (file: EstateFile, pixelsPerPoint = 0.5) => {
+  if (file.photo !== undefined) {
+    return <img src={file.photo} alt="" data-photo />;
+  }
+
+  return file.isLocked ? null : (
     <PdfPage
       path={getPdfPath({ id: file.sample })}
       pageNumber={1}
       pixelsPerPoint={pixelsPerPoint}
     />
   );
+};
 
 /** What stands out about a file. Most contracts are ongoing, so that goes unsaid and it says until when. */
 export const FileState = ({ file }: { file: EstateFile }) => {

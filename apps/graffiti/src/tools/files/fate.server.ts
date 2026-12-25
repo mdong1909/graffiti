@@ -33,6 +33,7 @@ export const fileDataView = dataView<FileDetailsRecord>("File")({
   goneOn: true,
   canDelete: true,
   pdfId: true,
+  isPhoto: true,
   hasPreview: true,
   daysLeft: true,
   envelopeId: true,

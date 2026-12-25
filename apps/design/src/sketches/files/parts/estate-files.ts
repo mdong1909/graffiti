@@ -44,6 +44,8 @@ export type EstateFile = FiledContract & {
   areCategoriesChecked: boolean;
   /** Which sample PDF is drawn for it. */
   sample: string;
+  /** Where the photo it is can be loaded from, in place of a PDF. */
+  photo?: string;
   addedOn: string;
   addedBy: string;
   signing: Signing | null;
@@ -125,6 +127,10 @@ const ENDING_SOON_DAYS = 30;
 
 /** The one thing to do next with a file's signatures, for the admin. Null once it's signed. */
 export const getMainAction = (file: EstateFile): MainAction | null => {
+  if (file.photo !== undefined) {
+    return null;
+  }
+
   switch (file.signing?.status) {
     case "draft":
       return "continue";

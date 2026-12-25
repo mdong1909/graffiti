@@ -25,6 +25,7 @@ const LIFTS: FileRow = {
   deletedBy: null,
   goneOn: null,
   canDelete: false,
+  isPhoto: false,
   pdfId: "file_version_1",
   hasPreview: false,
   daysLeft: 379,

@@ -116,6 +116,7 @@
 }
 
 .preview {
+  position: relative;
   display: grid;
   /* The drawn page would sit over the link that covers all of this. */
   pointer-events: none;
@@ -155,6 +156,21 @@
 /* Past the page's empty top margin, to its title. */
 .tile[data-size="short"] .page {
   margin-top: -5%;
+}
+
+/* A photo's subject is in its middle, so it fills the space instead of showing its top. */
+.page:has(img[data-photo]) {
+  position: absolute;
+  inset: 0;
+}
+
+.tile[data-size="short"] .page:has(img[data-photo]) {
+  margin-top: 0;
+}
+
+.page img[data-photo] {
+  height: 100%;
+  object-fit: cover;
 }
 
 .centered {

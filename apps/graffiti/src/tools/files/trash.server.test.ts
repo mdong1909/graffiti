@@ -13,7 +13,7 @@ import { assertFound } from "../../../db/seed/utils";
 import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
 import { addUploadedPdf } from "./add-file.server";
-import { readFilePdf } from "./read-file-pdf.server";
+import { readFileVersion } from "./read-file.server";
 import { emptyTrash } from "./trash.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -199,7 +199,7 @@ describe("a file in the trash", () => {
 
     await change(council.id, "trash", file.id);
 
-    expect(await readFilePdf(agent.id, file.versionId)).toBeNull();
+    expect(await readFileVersion(agent.id, file.versionId)).toBeNull();
     expect(refusalCodeOf(await change(agent.id, "update", file.id))).toBe("NOT_FOUND");
     expect(refusalCodeOf((await requestSignatures(agent.id, teamId, file.id)).result)).toBe(
       "NOT_FOUND",
@@ -217,13 +217,13 @@ describe("a file in the trash", () => {
     await change(council.id, "trash", file.id);
 
     expect(await change(other.id, "restore", file.id)).toMatchObject({ ok: false });
-    expect(await readFilePdf(council.id, file.versionId)).toBeNull();
+    expect(await readFileVersion(council.id, file.versionId)).toBeNull();
 
     expect(await change(council.id, "restore", file.id)).toMatchObject({
       ok: true,
       data: { deletedOn: null },
     });
-    expect((await readFilePdf(council.id, file.versionId))?.bytes).toEqual(
+    expect((await readFileVersion(council.id, file.versionId))?.bytes).toEqual(
       stored.get(file.storageKey),
     );
   });

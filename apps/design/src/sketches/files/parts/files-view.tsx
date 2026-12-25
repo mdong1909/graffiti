@@ -1,3 +1,4 @@
+import { UPLOAD_ACCEPT } from "@graffiti/shared/files/file-types.ts";
 import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { EstateWordmark } from "@graffiti/ui/EstateWordmark";
@@ -111,7 +112,7 @@ export const FilesView = ({
   ) : (
     <Group gap="xs" ml="auto">
       {hasTrash && <TrashButton isCompact onClick={onOpenTrash} />}
-      <FileButton multiple accept="application/pdf" onChange={onUpload}>
+      <FileButton multiple accept={UPLOAD_ACCEPT} onChange={onUpload}>
         {(props) => (
           <>
             <Button
@@ -292,5 +293,7 @@ const getEmptyText = (isSearch: boolean, isFiltered: boolean) => {
     return isSearch ? "Nothing matches in these categories" : "No files in these categories";
   }
 
-  return isSearch ? "Nothing matches. Try fewer words" : "No files yet. Drop a PDF anywhere";
+  return isSearch
+    ? "Nothing matches. Try fewer words"
+    : "No files yet. Drop a PDF or photo anywhere";
 };

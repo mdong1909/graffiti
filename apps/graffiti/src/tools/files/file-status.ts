@@ -78,14 +78,17 @@ export const getDaysBetween = (from: string, to: string) =>
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** It isn't signed, and its last request, if there was one, was refused or cancelled. */
+/** It is a PDF that isn't signed, and its last request, if there was one, was refused or cancelled. */
 export const canRequestSignatures = ({
+  isPhoto,
   signedOn,
   envelopeStatus,
 }: {
+  isPhoto: boolean;
   signedOn: string | null;
   envelopeStatus: DocumentStatus | null;
 }) =>
+  !isPhoto &&
   signedOn === null &&
   (envelopeStatus === null || envelopeStatus === "REJECTED" || envelopeStatus === "CANCELLED");
 

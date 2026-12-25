@@ -25,6 +25,7 @@ import { callFateAs, refusalCodeOf } from "../../../server/fate/call-fate-as";
 import { addUploadedPdf } from "../../files/add-file.server";
 import { addSignedFile } from "../pdf/add-signed-file.server";
 import { deleteDraftDocument } from "./delete-draft-document.server";
+import { linkFile } from "./link-file.server";
 import { UNSAFE_replaceEnvelopeItemPdf } from "./replace-envelope-item-pdf.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -229,6 +230,33 @@ describe("envelope.requestSignatures", () => {
         },
       },
     });
+  });
+
+  it("refuses a photo, even when an envelope is made with it directly", async () => {
+    const { owner, teamId, fileId } = await seedUpload();
+
+    await db
+      .update(files)
+      .set({
+        contentType: "image/jpeg",
+      })
+      .where(eq(files.id, fileId));
+
+    expect(await request(owner.id, teamId, fileId)).toMatchObject({
+      ok: false,
+      error: { code: "NOT_FOUND" },
+    });
+    await expect(
+      db.transaction(
+        async (tx) =>
+          await linkFile(tx, {
+            teamId,
+            uploadedById: owner.id,
+            file: { fileId },
+          }),
+      ),
+    ).rejects.toThrow("Only a PDF can be signed");
+    expect(await findItems(fileId)).toEqual([]);
   });
 
   it("refuses a PDF that needs a password", async () => {

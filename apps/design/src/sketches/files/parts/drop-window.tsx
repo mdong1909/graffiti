@@ -1,5 +1,6 @@
 import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
 import { useWindowFileDrop } from "@graffiti/client/upload/useWindowFileDrop.ts";
+import { DROP_ACCEPT } from "@graffiti/shared/files/file-types.ts";
 import { CornerNotice } from "@graffiti/ui/CornerNotice";
 import { UploadNotice } from "@graffiti/ui/UploadNotice";
 import { Group, SegmentedControl, Stack, Text } from "@mantine/core";
@@ -30,7 +31,7 @@ export const DropWindow = ({ renderOver }: DropWindowProps) => {
   const uploads = useFileUploads({ send: sendNowhere });
 
   const drag = useWindowFileDrop({
-    accept: "application/pdf",
+    accept: DROP_ACCEPT,
     onFiles: (files) => {
       setPreview("none");
       void uploads.add(files);
@@ -97,7 +98,7 @@ export const DropWindow = ({ renderOver }: DropWindowProps) => {
 
 export const getDropLabel = ({ state, count }: Drop) => {
   if (state === "refused") {
-    return "Only PDFs can be uploaded here";
+    return "Only PDFs and photos can be uploaded here";
   }
 
   if (count === 0) {
@@ -110,7 +111,7 @@ export const getDropLabel = ({ state, count }: Drop) => {
 const doNothing = () => undefined;
 
 const PREVIEWS: Array<{ value: Preview; label: string }> = [
-  { value: "over", label: "Dragging PDFs" },
+  { value: "over", label: "Dragging files" },
   { value: "refused", label: "Wrong file" },
   { value: "none", label: "Nothing" },
 ];

@@ -22,6 +22,11 @@ type UploadAttachments = {
 };
 
 export const readUpload = async (file: File): Promise<UploadAttachments> => {
+  // A photo is drawn by the server.
+  if ((await file.slice(0, 5).text()) !== "%PDF-") {
+    return {};
+  }
+
   const limit = new AbortController();
   const timer = setTimeout(() => limit.abort(), TIME_LIMIT_MS);
 

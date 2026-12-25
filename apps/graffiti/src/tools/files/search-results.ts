@@ -9,6 +9,7 @@ export const ZFoundFilesSchema = z.array(
     id: z.string(),
     name: z.string(),
     about: z.string(),
+    isPhoto: z.boolean(),
     status: z
       .object({
         label: z.string(),

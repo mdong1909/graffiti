@@ -1,20 +1,20 @@
 import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
+import { MAX_PHOTO_BYTES, PDF_TYPE, readUploadType } from "@graffiti/shared/files/file-types.ts";
 import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
 import { defineHandler } from "void";
 import { requireAuth } from "void/auth";
 
 import { hasActivePermission } from "~/server/team/get-active-team";
-import { addUploadedPdf } from "~/tools/files/add-file.server";
+import { appErrorResponse } from "~/tools/esignature/documents/app-error-response.server";
+import { addUploadedPdf, addUploadedPhoto } from "~/tools/files/add-file.server";
 import { MAX_PREVIEW_BYTES } from "~/tools/files/preview";
 import { readUploadParts } from "~/tools/files/preview.server";
 import { MAX_SAMPLE_BYTES } from "~/tools/files/sample";
 
-const PDF_MAGIC = "%PDF-";
-
 // What a multipart body holds besides the file: the picture of its first page, what the AI reads, and the form itself.
 const FORM_OVERHEAD_BYTES = MAX_PREVIEW_BYTES + MAX_SAMPLE_BYTES + megabytesToBytes(1);
 
-/** Adds one PDF to the files of the uploader's estate: `file`, and optionally `preview`, a picture of its first
+/** Adds one PDF or photo to the files of the uploader's estate: `file`, and with a PDF optionally `preview`, a picture of its first
  * page, `sample`, what the AI reads of it, and `text`, its words for search. */
 export const POST = defineHandler(async (c) => {
   const user = requireAuth(c);
@@ -45,8 +45,22 @@ export const POST = defineHandler(async (c) => {
 
   const bytes = new Uint8Array(await file.arrayBuffer());
 
-  if (new TextDecoder().decode(bytes.subarray(0, PDF_MAGIC.length)) !== PDF_MAGIC) {
-    return c.json({ error: "Only PDFs can be uploaded" }, 415);
+  const type = readUploadType(bytes);
+
+  if (!type) {
+    return c.json({ error: "Only PDFs and photos can be uploaded" }, 415);
+  }
+
+  if (type !== PDF_TYPE) {
+    if (file.size > MAX_PHOTO_BYTES) {
+      return c.json({ error: "Photos can be up to 20 MB" }, 413);
+    }
+
+    try {
+      return c.json(await addUploadedPhoto(userId, { name: file.name, bytes, type }));
+    } catch (error) {
+      return appErrorResponse(c, error);
+    }
   }
 
   return c.json(

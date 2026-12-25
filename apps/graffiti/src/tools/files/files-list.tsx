@@ -134,5 +134,5 @@ const getEmptyText = ({ isSearch, isFiltered, canUpload }: EmptyTextOptions) => 
     return "Nothing matches. Try fewer words";
   }
 
-  return canUpload ? "No files yet. Drop a PDF anywhere" : "No files yet";
+  return canUpload ? "No files yet. Drop a PDF or photo anywhere" : "No files yet";
 };

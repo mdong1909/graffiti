@@ -9,9 +9,14 @@ import { files, fileVersions } from "../../../db/schema/index";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
-import { addSignedVersion, addUploadedPdf, insertUploadedFile } from "./add-file.server";
+import {
+  addSignedVersion,
+  addUploadedPdf,
+  addUploadedPhoto,
+  insertUploadedFile,
+} from "./add-file.server";
 import { MAX_PREVIEW_BYTES } from "./preview";
-import { readFilePreview } from "./read-file-pdf.server";
+import { readFilePreview, readFileVersion } from "./read-file.server";
 import { emptyTrash } from "./trash.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -111,6 +116,43 @@ describe("addUploadedPdf", () => {
       expect(stored.has(version.storageKey)).toBe(true);
       expect(await readFilePreview(user.id, version.id)).toBeNull();
     }
+  });
+});
+
+describe("addUploadedPhoto", () => {
+  it("keeps only the photo the server drew again, an iPhone's as a JPEG", async () => {
+    const { user } = await seedUser();
+    const { id } = await addUploadedPhoto(user.id, {
+      name: "IMG_0412.HEIC",
+      bytes: new TextEncoder().encode(PICTURE),
+      type: "image/heic",
+    });
+    const version = await findNewestVersion(id);
+
+    expect(await readFileVersion(user.id, version.id)).toEqual({
+      name: "IMG_0412",
+      contentType: "image/jpeg",
+      bytes: REDRAWN,
+    });
+    expect([...stored.values()].map((bytes) => new TextDecoder().decode(bytes))).not.toContain(
+      PICTURE,
+    );
+  });
+
+  it("refuses one that can't be drawn, and stores nothing", async () => {
+    const { user, team } = await seedUser();
+    const storedBefore = stored.size;
+
+    await expect(
+      addUploadedPhoto(user.id, {
+        name: "photo.jpg",
+        bytes: new TextEncoder().encode("\u00FF\u00D8\u00FF<script>"),
+        type: "image/jpeg",
+      }),
+    ).rejects.toMatchObject({ statusCode: 422 });
+
+    expect(stored.size).toBe(storedBefore);
+    expect(await db.query.files.findMany({ where: eq(files.teamId, team.id) })).toEqual([]);
   });
 });
 

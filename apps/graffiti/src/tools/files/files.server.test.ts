@@ -19,7 +19,7 @@ import { seedTestEmail, seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
 import { addUploadedPdf } from "./add-file.server";
-import { readFilePdf } from "./read-file-pdf.server";
+import { readFileVersion } from "./read-file.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
@@ -177,7 +177,7 @@ describe("reading files", () => {
     const { council, teamId } = await seedEstate();
     const { pdfId } = await seedFile({ teamId });
 
-    expect((await readFilePdf(council.id, pdfId))?.bytes).toEqual(PDF);
+    expect((await readFileVersion(council.id, pdfId))?.bytes).toEqual(PDF);
 
     await db
       .update(teamMembers)
@@ -186,7 +186,7 @@ describe("reading files", () => {
 
     expect(refusalCodeOf(await listFiles(null))).toBe(AppErrorCode.UNAUTHORIZED);
     expect(refusalCodeOf(await listFiles(council.id))).toBe(AppErrorCode.UNAUTHORIZED);
-    await expect(readFilePdf(council.id, pdfId)).rejects.toMatchObject({
+    await expect(readFileVersion(council.id, pdfId)).rejects.toMatchObject({
       code: AppErrorCode.UNAUTHORIZED,
     });
   });
@@ -196,7 +196,7 @@ describe("reading files", () => {
     const other = await seedEstate();
     const { pdfId } = await seedFile({ teamId });
 
-    expect(await readFilePdf(other.owner.id, pdfId)).toBeNull();
+    expect(await readFileVersion(other.owner.id, pdfId)).toBeNull();
   });
 });
 
@@ -244,7 +244,7 @@ describe("uploading a PDF", () => {
       where: eq(fileVersions.fileId, id),
     });
 
-    expect((await readFilePdf(council.id, version?.id ?? ""))?.bytes).toEqual(bytes);
+    expect((await readFileVersion(council.id, version?.id ?? ""))?.bytes).toEqual(bytes);
   });
 
   it("refuses someone whose membership ended, and stores nothing", async () => {

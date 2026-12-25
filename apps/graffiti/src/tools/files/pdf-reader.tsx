@@ -5,7 +5,7 @@ import {
   MagnifyingGlassPlusIcon,
 } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode, RefObject } from "react";
 
 import PdfViewer from "../esignature/viewer/pdf-viewer-lazy";
 import { PdfViewerLoadingState } from "../esignature/viewer/pdf-viewer-states";
@@ -33,7 +33,35 @@ export const PdfReader = ({
   picture,
   data,
   pageRenderer,
-}: PdfReaderProps) => {
+}: PdfReaderProps) => (
+  <Reader downloadUrl={downloadUrl}>
+    {({ zoom, scroller }) =>
+      data === null ? (
+        <PdfViewerLoadingState
+          firstPagePicture={picture}
+          zoom={zoom}
+          maxPageWidth={MAX_PAGE_WIDTH}
+        />
+      ) : (
+        <PdfViewer
+          data={data ?? url}
+          scrollParentRef={scroller}
+          zoom={zoom}
+          maxPageWidth={MAX_PAGE_WIDTH}
+          firstPagePicture={picture}
+          customPageRenderer={pageRenderer}
+        />
+      )
+    }
+  </Reader>
+);
+
+type ReaderProps = {
+  downloadUrl: string;
+  children: (view: { zoom: number; scroller: RefObject<HTMLDivElement | null> }) => ReactNode;
+};
+
+const Reader = ({ downloadUrl, children }: ReaderProps) => {
   const scroller = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
 
@@ -82,22 +110,7 @@ export const PdfReader = ({
       </Group>
 
       <div ref={scroller} className={classes.scroller}>
-        {data === null ? (
-          <PdfViewerLoadingState
-            firstPagePicture={picture}
-            zoom={zoom}
-            maxPageWidth={MAX_PAGE_WIDTH}
-          />
-        ) : (
-          <PdfViewer
-            data={data ?? url}
-            scrollParentRef={scroller}
-            zoom={zoom}
-            maxPageWidth={MAX_PAGE_WIDTH}
-            firstPagePicture={picture}
-            customPageRenderer={pageRenderer}
-          />
-        )}
+        {children({ zoom, scroller })}
       </div>
     </div>
   );
@@ -111,6 +124,20 @@ type FilePdfReaderProps = Omit<PdfReaderProps, "url" | "downloadUrl"> & {
 /** One version of a file, to read. */
 export const FilePdfReader = ({ pdfId, ...props }: FilePdfReaderProps) => (
   <PdfReader {...props} url={formatPdfPath(pdfId)} downloadUrl={formatDownloadPath(pdfId)} />
+);
+
+/** A photo, as wide as the panel until it's zoomed. */
+export const FilePhotoReader = ({ pdfId, name }: { pdfId: string; name: string }) => (
+  <Reader downloadUrl={formatDownloadPath(pdfId)}>
+    {({ zoom }) => (
+      <img
+        className={classes.photo}
+        src={formatPdfPath(pdfId)}
+        alt={name}
+        style={{ width: `${zoom * 100}%`, maxWidth: MAX_PAGE_WIDTH * zoom }}
+      />
+    )}
+  </Reader>
 );
 
 const MAX_PAGE_WIDTH = 780;

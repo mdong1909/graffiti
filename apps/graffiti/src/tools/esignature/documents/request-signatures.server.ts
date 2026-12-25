@@ -8,7 +8,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "../../../../db/client";
 import { teams } from "../../../../db/schema/index";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
-import { readUpload } from "../../files/read-file-pdf.server";
+import { readUploadedPdf } from "../../files/read-file.server";
 import { createEnvelope } from "./create-envelope.server";
 import { canSendInTeam } from "./team-membership.server";
 import { discardWorkingCopies } from "./working-copies.server";
@@ -34,7 +34,7 @@ export const requestSignatures = async ({
       id: true,
     },
   });
-  const upload = team && (await readUpload(teamId, fileId));
+  const upload = team && (await readUploadedPdf(teamId, fileId));
 
   if (!upload) {
     throw new AppError(AppErrorCode.NOT_FOUND, {

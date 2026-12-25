@@ -1,4 +1,5 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { PDF_TYPE } from "@graffiti/shared/files/file-types.ts";
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { and, eq, inArray } from "drizzle-orm";
 
@@ -37,6 +38,14 @@ const assertFileCanBeSigned = async (tx: Tx, teamId: number, fileId: string) => 
   if (!locked) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
       message: "File not found",
+    });
+  }
+
+  if (locked.contentType !== PDF_TYPE) {
+    throw new AppError(AppErrorCode.INVALID_REQUEST, {
+      message: "Only a PDF can be signed",
+      userMessage: "Only PDFs can be signed.",
+      statusCode: 400,
     });
   }
 

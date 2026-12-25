@@ -1,10 +1,11 @@
 import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
+import { getExtension, PDF_TYPE, removeFileExtension } from "@graffiti/shared/files/file-types.ts";
+import type { PhotoType, UploadType } from "@graffiti/shared/files/file-types.ts";
 import {
   FiledValueSetBy,
   FileVersionKind,
   SuggestionStatus,
 } from "@graffiti/shared/records/enums.ts";
-import { removePdfExtension } from "@graffiti/shared/utils/envelope.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 
@@ -20,13 +21,12 @@ import {
 } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { putFileServerSide } from "../../server/upload/put-file";
-import { storePreview } from "./preview.server";
+import { redrawPhoto } from "./photo.server";
+import { drawPreview, storePreview } from "./preview.server";
 import { requireFilesTeam } from "./require-files-team.server";
 import { storeSample } from "./sample.server";
 import { readSearchText } from "./search-text";
 import { startCategorizingFile } from "./start-categorizing.server";
-
-const PDF_TYPE = "application/pdf";
 
 /** What someone uploaded, already in storage. */
 export type StoredUpload = {
@@ -38,11 +38,13 @@ export type StoredUpload = {
   sampleKey: string | null;
   /** Its words, for search. */
   text?: string | null;
+  /** A PDF when left out. */
+  contentType?: PhotoType | typeof PDF_TYPE;
 };
 
 type StoredObjects = Pick<StoredUpload, "storageKey" | "previewKey" | "sampleKey">;
 
-type NewVersion = Omit<StoredUpload, "name">;
+type NewVersion = Omit<StoredUpload, "name" | "contentType">;
 
 /** What a browser sends with a PDF. */
 export type UploadParts = {
@@ -84,13 +86,52 @@ export const storeUpload = async ({
   };
 };
 
-/** Adds what someone uploaded to their estate's files. The caller checks it is a PDF. */
-export const addUploadedPdf = async (
+/** Stores a photo as the server drew it again, with a small one for its tile. The bytes that came are never kept. */
+const storePhoto = async ({
+  name,
+  bytes,
+  type,
+}: {
+  name: string;
+  bytes: Uint8Array;
+  type: Exclude<UploadType, typeof PDF_TYPE>;
+}): Promise<StoredUpload> => {
+  const photo = await redrawPhoto(bytes, type);
+  const fileName = toFileName(name);
+
+  const { data: storageKey } = await putFileServerSide({
+    name: `${fileName}.${getExtension(photo.type)}`,
+    type: photo.type,
+    arrayBuffer: async () => photo.bytes,
+  });
+
+  return {
+    name: fileName,
+    contentType: photo.type,
+    storageKey,
+    previewKey: await drawPreview(photo.bytes),
+    sampleKey: null,
+  };
+};
+
+type NewUpload = {
+  name: string;
+  bytes: Uint8Array;
+};
+
+/** Adds a PDF to the uploader's estate's files. The caller checks it is one. */
+export const addUploadedPdf = async (userId: number, upload: UploadParts & NewUpload) =>
+  await addUpload(userId, async () => await storeUpload(upload));
+
+/** Adds a photo to the uploader's estate's files. `type` is what its bytes say it is. */
+export const addUploadedPhoto = async (
   userId: number,
-  upload: UploadParts & { name: string; bytes: Uint8Array },
-) => {
+  photo: NewUpload & { type: Exclude<UploadType, typeof PDF_TYPE> },
+) => await addUpload(userId, async () => await storePhoto(photo));
+
+const addUpload = async (userId: number, store: () => Promise<StoredUpload>) => {
   const teamId = await requireFilesTeam(userId, "files.upload");
-  const stored = await storeUpload(upload);
+  const stored = await store();
 
   const id = await db
     .transaction(
@@ -123,6 +164,7 @@ export const insertUploadedFile = async (
     previewKey,
     sampleKey,
     text,
+    contentType = PDF_TYPE,
   }: StoredUpload & { teamId: number; uploadedById: number },
 ) => {
   const title = toFileName(name);
@@ -132,7 +174,7 @@ export const insertUploadedFile = async (
     .values({
       teamId,
       uploadedById,
-      contentType: PDF_TYPE,
+      contentType,
       name: title,
     })
     .returning({
@@ -278,6 +320,7 @@ export const lockFiles = async (tx: Tx, teamId: number, ids: ReadonlyArray<strin
     .select({
       id: files.id,
       signedAt: files.signedAt,
+      contentType: files.contentType,
     })
     .from(files)
     .where(and(eq(files.teamId, teamId), inArray(files.id, [...ids]), isNull(files.deletedAt)))
@@ -362,6 +405,6 @@ export const findOrCreateVendor = async (tx: Tx, teamId: number, name: string) =
 
 /** What the file is called in the list. Postgres refuses a null character, and nobody can read the others. */
 const toFileName = (name: string) =>
-  removePdfExtension(name.replaceAll(/\p{Cc}/gu, ""))
+  removeFileExtension(name.replaceAll(/\p{Cc}/gu, ""))
     .trim()
     .slice(0, 255) || "Untitled";
