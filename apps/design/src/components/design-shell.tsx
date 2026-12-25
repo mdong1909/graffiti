@@ -2,7 +2,12 @@ import { AppHeader } from "@graffiti/shell/AppHeader.tsx";
 import { useShownUrl } from "@graffiti/shell/navigation.ts";
 import { Sidebar, SidebarLink, useSidebarExpanded } from "@graffiti/shell/Sidebar.tsx";
 import { TabBar, TabBarLink } from "@graffiti/shell/TabBar.tsx";
-import { EnvelopeSimpleIcon, PencilRulerIcon, SwatchesIcon } from "@phosphor-icons/react";
+import {
+  EnvelopeSimpleIcon,
+  ImagesIcon,
+  PencilRulerIcon,
+  SwatchesIcon,
+} from "@phosphor-icons/react";
 import { useNavigation, useShared } from "@void/react";
 import type { ReactNode } from "react";
 
@@ -66,6 +71,7 @@ export const DesignShell = ({ children }: { children: ReactNode }) => {
                 icon={EnvelopeSimpleIcon}
                 expanded={isExpanded}
               />
+              <SidebarLink href="/gravity" name="Gravity" icon={ImagesIcon} expanded={isExpanded} />
             </>
           }
         >

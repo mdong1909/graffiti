@@ -37,6 +37,14 @@ A sketch is one file, `src/sketches/<tool>/<name>.tsx`, with two exports: `sketc
 
 `/emails` shows every email the app sends, drawn by the real templates in `packages/email` with made-up data. A template's changes show by themselves. A new template, or a changed subject, recipient or trigger, needs its entry in `src/emails/samples.server.tsx` updated in the same PR.
 
+## Gravity's screens
+
+`/gravity` shows screenshots of gravity to compare with. Each screen in `src/gravity/screens.ts` has four pictures in `public/gravity`, named `<slug>-<desktop|phone>-<light|dark>.webp`.
+
+- Take them only from gravity's demo mode (`aube run dev:demo` in its `apps/gravity`, on port 6173), which shows a made-up company. Its usual dev server on 5173 shows real data: never take one from there.
+- Use a window of 1440×900 or 390×844 at twice the pixels, in the `Europe/Lisbon` time zone the demo is set in, with `?scheme=light` or `?scheme=dark` on the address. Wait until nothing is still loading: the first open of a page is slow.
+- Leave out screens the demo has nothing for, like its admin pages.
+
 ## The design language
 
 `/ui` shows the components in `@graffiti/ui` and the charts in `@graffiti/charts` in each of their states. Each entry has the import to copy. Both are ours to change:
