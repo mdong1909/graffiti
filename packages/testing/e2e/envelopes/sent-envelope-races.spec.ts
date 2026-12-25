@@ -16,7 +16,9 @@ import { eq, sql } from "drizzle-orm";
 import { newAdminApi, newAnonymousApi } from "../fixtures/api-contexts";
 import { apiSignInAs } from "../fixtures/api-seeds";
 import { apiSignin } from "../fixtures/authentication";
+import { showFileDetails } from "../fixtures/documents";
 import { callFate } from "../fixtures/fate";
+import { findFilePath } from "../fixtures/file-paths";
 import { confirmSigningViaApi, getSignRoute, postSignRoute } from "../fixtures/signing";
 import { appErrorCodeOf } from "../fixtures/teams";
 import { expect, test } from "../fixtures/test";
@@ -213,11 +215,12 @@ test("[SENT_ENVELOPE]: an agent replaces a signer who left, and only the new lin
     select: ["id"],
   });
 
-  await apiSignin({ page, email: agent.email, redirectPath: `/esignature/${document.id}` });
+  await apiSignin({ page, email: agent.email, redirectPath: await findFilePath(document.id) });
+  await showFileDetails(page);
   await expect(page.getByText("Account off")).toBeVisible();
   await page.getByRole("button", { name: /^Replace/ }).click();
 
-  const dialog = page.getByRole("dialog");
+  const dialog = page.getByRole("dialog", { name: /^Replace/ });
 
   await dialog.getByLabel("Name").fill("New Member");
   await dialog.getByLabel("Email").fill(successor.email);

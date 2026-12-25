@@ -19,6 +19,7 @@ import {
   toggleSigningOrder,
   updateEnvelopeDocumentMeta,
 } from "../fixtures/envelope-editor";
+import { findFileEditPath } from "../fixtures/file-paths";
 import type { Page } from "../fixtures/test";
 import { expect, test } from "../fixtures/test";
 
@@ -143,7 +144,7 @@ test.describe("document editor", () => {
     await apiSignin({
       page,
       email: user.email,
-      redirectPath: `/esignature/${document.id}/edit?step=uploadAndRecipients`,
+      redirectPath: `${await findFileEditPath(document.id)}?step=uploadAndRecipients`,
     });
 
     await expect(page.getByRole("heading", { name: "Recipients" })).toBeVisible();

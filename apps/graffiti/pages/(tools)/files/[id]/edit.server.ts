@@ -6,8 +6,9 @@ import type { InferProps } from "void";
 import { toHref } from "../../../../src/client/url/href";
 import { loadFatePage } from "../../../../src/server/fate/page-reads";
 import { requirePermission } from "../../../../src/server/require-permission";
+import { findLastContract } from "../../../../src/tools/esignature/documents/find-team-contract.server";
 import { editorEnvelopeRequest } from "../../../../src/tools/esignature/editor/views";
-import { formatDocumentPath } from "../../../../src/tools/esignature/paths";
+import { formatFilePath } from "../../../../src/tools/files/paths";
 
 export type Props = InferProps<typeof loader>;
 
@@ -18,11 +19,17 @@ export const head = defineHead(() => ({ title: "Edit document" }));
 export const loader = defineHandler(async (c) => {
   const { team } = await requirePermission(c, "esignature.view");
 
-  const envelopeId = c.req.param("id") ?? "";
+  const contract = await findLastContract(team.id, c.req.param("id") ?? "");
+
+  if (!contract) {
+    return c.notFound();
+  }
+
+  const { envelopeId, fileId } = contract;
 
   if (!hasPermission(team.currentTeamRole, "esignature.send")) {
     throw new HTTPException(302, {
-      res: c.redirect(toHref(formatDocumentPath(encodeURIComponent(envelopeId)))),
+      res: c.redirect(toHref(formatFilePath(fileId))),
     });
   }
 
@@ -31,5 +38,6 @@ export const loader = defineHandler(async (c) => {
   return {
     ...page,
     envelopeId,
+    fileId,
   };
 });

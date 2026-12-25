@@ -211,6 +211,7 @@ export const toDocumentAuditLog = (log: DocumentAuditLogData): TDocumentAuditLog
  */
 export type TDocumentPageEnvelope = {
   id: string;
+  fileId: string;
   teamId: number;
   title: string;
   status: DocumentStatus;
@@ -240,6 +241,7 @@ export type TDocumentPageEnvelope = {
 
 type DocumentPageEnvelopeData = {
   envelopeId: string;
+  fileId: string;
   teamId: number;
   title: string;
   status: DocumentStatus;
@@ -259,6 +261,7 @@ export const toDocumentPageEnvelope = (
   envelopeItems: TDocumentPageEnvelope["envelopeItems"],
 ): TDocumentPageEnvelope => ({
   id: envelope.envelopeId,
+  fileId: envelope.fileId,
   teamId: envelope.teamId,
   title: envelope.title,
   status: envelope.status,

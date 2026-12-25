@@ -14,6 +14,7 @@ import type { Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
+import { findFilePath } from "../fixtures/file-paths";
 import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
@@ -58,7 +59,7 @@ test("[OPEN_DOCUMENT]: a click anywhere on a row opens the contract, whatever it
   await expect(page.getByRole("columnheader", { name: "Actions" })).toHaveCount(0);
 
   for (const { title, actions } of [
-    { title: "Draft contract", actions: ["Edit", "Download", "Audit Logs", "Duplicate", "Delete"] },
+    { title: "Draft contract", actions: ["Download", "Audit Logs", "Duplicate"] },
     {
       title: "Contract to sign",
       actions: [
@@ -76,7 +77,7 @@ test("[OPEN_DOCUMENT]: a click anywhere on a row opens the contract, whatever it
     { title: "Cancelled contract", actions: ["Audit Logs", "Duplicate"] },
   ]) {
     await row(page, title).getByRole("cell").last().click();
-    await expect(page).toHaveURL(/\/esignature\/envelope_/);
+    await expect(page).toHaveURL(/\/files\?file=/);
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
 
     await page.getByTestId("document-page-view-action-btn").click();
@@ -110,7 +111,7 @@ test("[OPEN_DOCUMENT]: a held Cmd or Ctrl opens the contract in a new tab", asyn
     .last()
     .click({ modifiers: ["ControlOrMeta"] });
 
-  await expect(await opened).toHaveURL(/\/esignature\/envelope_/);
+  await expect(await opened).toHaveURL(/\/files\?file=/);
   await expect(page).toHaveURL("/esignature");
 });
 
@@ -145,7 +146,7 @@ test("[OPEN_DOCUMENT]: an agent can still sign in their own name once the team h
   await apiSignin({
     page,
     email: agent.email,
-    redirectPath: `/esignature/${contract.id}`,
+    redirectPath: await findFilePath(contract.id),
   });
 
   await expect(page.getByRole("link", { name: "Sign", exact: true })).toHaveAttribute(

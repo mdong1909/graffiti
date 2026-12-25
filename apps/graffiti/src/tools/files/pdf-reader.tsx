@@ -5,6 +5,7 @@ import {
   MagnifyingGlassPlusIcon,
 } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
+import type { ComponentProps } from "react";
 
 import PdfViewer from "../esignature/viewer/pdf-viewer-lazy";
 
@@ -13,10 +14,14 @@ import classes from "./pdf-reader.module.css";
 type PdfReaderProps = {
   /** The id of the version to show. */
   pdfId: string;
+  /** What to draw instead of that version. Download still gives the version. */
+  data?: Uint8Array | string;
+  /** Drawn over each page. */
+  pageRenderer?: ComponentProps<typeof PdfViewer>["customPageRenderer"];
 };
 
 /** A PDF to read: every page down the middle, under a bar to zoom and download. */
-export const PdfReader = ({ pdfId }: PdfReaderProps) => {
+export const PdfReader = ({ pdfId, data, pageRenderer }: PdfReaderProps) => {
   const scroller = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
   const url = `/api/files/pdf/${pdfId}`;
@@ -66,7 +71,13 @@ export const PdfReader = ({ pdfId }: PdfReaderProps) => {
       </Group>
 
       <div ref={scroller} className={classes.scroller}>
-        <PdfViewer data={url} scrollParentRef={scroller} zoom={zoom} maxPageWidth={780} />
+        <PdfViewer
+          data={data ?? url}
+          scrollParentRef={scroller}
+          zoom={zoom}
+          maxPageWidth={780}
+          customPageRenderer={pageRenderer}
+        />
       </div>
     </div>
   );

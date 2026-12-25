@@ -1,5 +1,4 @@
 import { findFileSigners } from "../esignature/documents/find-file-signers.server";
-import { formatDocumentPath } from "../esignature/paths";
 import { getShownStatus } from "./file-status";
 import { findFiles } from "./find-files.server";
 import { formatDay } from "./format-day";
@@ -43,11 +42,7 @@ export const searchFiles = async ({
       name: file.name,
       about: file.vendor ?? `Added ${formatDay(file.addedOn)}`,
       status: getShownStatus(file),
-      // A request that isn't signed yet is managed on its own page.
-      href:
-        file.envelopeId !== null && file.envelopeStatus !== "COMPLETED"
-          ? formatDocumentPath(file.envelopeId)
-          : formatFilePath(file.id),
+      href: formatFilePath(file.id),
     })),
   };
 };

@@ -16,7 +16,8 @@ import { Link, useRouter } from "@void/react";
 import { useEffect, useEffectEvent, useState } from "react";
 import { match } from "ts-pattern";
 
-import { ESIGNATURE_PATH } from "~/tools/esignature/paths";
+import { toHref } from "~/client/url/href";
+import { FILES_PATH, formatFilePath } from "~/tools/files/paths";
 
 import { useSearchParams } from "../../../client/url/use-search-params";
 import { EnvelopeDeleteDialog } from "../documents/envelope-delete-dialog";
@@ -62,7 +63,7 @@ const PREVIEW_STEP = {
   description: "See what the signed document will look like",
 } satisfies EnvelopeEditorStepData;
 
-export const EnvelopeEditor = () => {
+export const EnvelopeEditor = ({ fileId }: { fileId: string }) => {
   const router = useRouter();
 
   const { envelope, editorConfig, navigateToStep, flushAutosave, isAutosaving, resetForms } =
@@ -401,7 +402,7 @@ export const EnvelopeEditor = () => {
                   </Button>
                 }
                 onDelete={async () => {
-                  await router.visit(ESIGNATURE_PATH);
+                  await router.visit(FILES_PATH);
                 }}
               />
             )}
@@ -414,13 +415,11 @@ export const EnvelopeEditor = () => {
               color="gray"
               className={classes.action}
               component={Link}
-              href={ESIGNATURE_PATH}
+              href={toHref(formatFilePath(fileId))}
             >
               <ArrowLeftIcon className={classes.actionIcon} size={16} />
 
-              {!minimizeLeftSidebar && (
-                <span className={classes.actionLabel}>Return to documents</span>
-              )}
+              {!minimizeLeftSidebar && <span className={classes.actionLabel}>Back to file</span>}
             </Button>
           </div>
         </div>

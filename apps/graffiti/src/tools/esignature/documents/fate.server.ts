@@ -114,6 +114,8 @@ export type EnvelopeItem = Entity<typeof envelopeItemDataView, "EnvelopeItem">;
 export type EnvelopeRecord = {
   id: string;
   envelopeId: string;
+  /** The file it asks signatures for. */
+  fileId: string;
   teamId: number;
   title: string;
   status: DocumentStatus;
@@ -148,6 +150,7 @@ export type EnvelopeRecord = {
 export const envelopeDataView = dataView<EnvelopeRecord>("Envelope")({
   id: true,
   envelopeId: true,
+  fileId: true,
   teamId: true,
   title: true,
   status: true,
@@ -703,6 +706,7 @@ export const loadEnvelopeRecord = async ({
   return {
     id,
     envelopeId: envelope.id,
+    fileId: envelope.envelopeItems[0].fileId,
     teamId: envelope.teamId,
     title: envelope.title,
     status: envelope.status,

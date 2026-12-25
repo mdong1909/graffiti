@@ -2,8 +2,8 @@ import { seedCompletedDocument, seedDraftDocument, seedPendingDocument } from "@
 import { seedUser } from "@db/seed/users";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
-import { checkDocumentCounts, openDocument } from "../fixtures/documents";
-import { clickDropdownMenuItem, openDropdownMenu } from "../fixtures/generic";
+import { checkDocumentCounts, deleteDraft, openDocument } from "../fixtures/documents";
+import { openDropdownMenu } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
@@ -65,11 +65,7 @@ test("[DOCUMENTS]: deleting draft documents should permanently remove it", async
     redirectPath: "/esignature",
   });
 
-  await clickDropdownMenuItem(page, await openDocument(page, "Document 1 - Draft"), "Delete");
-
-  await page.getByRole("button", { name: "Delete" }).click();
-
-  await expect(page).toHaveURL("/esignature");
+  await deleteDraft(page, "Document 1 - Draft");
 
   await expect(page.getByRole("row", { name: /Document 1 - Draft/ })).not.toBeVisible();
 

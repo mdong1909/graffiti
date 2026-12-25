@@ -31,6 +31,7 @@ export const fileDataView = dataView<FileDetailsRecord>("File")({
   pdfId: true,
   envelopeId: true,
   envelopeStatus: true,
+  earlierEnvelopeIds: true,
 });
 
 export type FileRecord = Entity<typeof fileDataView, "File">;

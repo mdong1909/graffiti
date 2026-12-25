@@ -91,6 +91,8 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
       pdfId,
       envelopeId: requests.get(file.id)?.envelopeId ?? null,
       envelopeStatus: requests.get(file.id)?.status ?? null,
+      /** The requests before the last, the newest first. */
+      earlierEnvelopeIds: requests.get(file.id)?.earlierIds ?? [],
     }),
   );
 };

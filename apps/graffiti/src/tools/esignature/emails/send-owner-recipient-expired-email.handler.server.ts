@@ -8,7 +8,7 @@ import { createElement } from "react";
 import { db } from "../../../../db/client";
 import { envelopes, recipients } from "../../../../db/schema/index";
 import { getEmailContext } from "../../../server/email/get-email-context";
-import { formatDocumentPath } from "../paths";
+import { formatFilePath } from "../../files/paths";
 import type { TSendOwnerRecipientExpiredEmailJobDefinition } from "./send-owner-recipient-expired-email.server";
 
 export const run = async ({
@@ -23,6 +23,11 @@ export const run = async ({
   const envelope = await db.query.envelopes.findFirst({
     where: eq(envelopes.id, envelopeId),
     with: {
+      envelopeItems: {
+        columns: {
+          fileId: true,
+        },
+      },
       user: {
         columns: {
           id: true,
@@ -63,7 +68,7 @@ export const run = async ({
     return;
   }
 
-  const documentLink = `${getAppUrl()}${formatDocumentPath(envelope.id)}`;
+  const documentLink = `${getAppUrl()}${formatFilePath(envelope.envelopeItems[0].fileId)}`;
 
   const template = createElement(RecipientExpiredTemplate, {
     documentName: envelope.title,

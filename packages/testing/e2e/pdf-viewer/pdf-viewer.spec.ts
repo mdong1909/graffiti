@@ -9,6 +9,7 @@ import { FieldType } from "@graffiti/shared/records/enums.ts";
 
 import { getAppUrl } from "../fixtures/app-url";
 import { apiSignin } from "../fixtures/authentication";
+import { findFileEditPath, findFilePath } from "../fixtures/file-paths";
 import { expect, test } from "../fixtures/test";
 
 export const PDF_PAGE_SELECTOR = "img[data-page-number]";
@@ -23,12 +24,12 @@ test.describe("PDF Viewer Rendering", () => {
       await apiSignin({
         page,
         email: user.email,
-        redirectPath: `/esignature/${document.id}`,
+        redirectPath: await findFilePath(document.id),
       });
 
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
 
-      await page.goto(`/esignature/${document.id}/edit?step=addFields`);
+      await page.goto(`${await findFileEditPath(document.id)}?step=addFields`);
       await expect(page.locator(PDF_PAGE_SELECTOR).first()).toBeVisible({ timeout: 30_000 });
     });
   });

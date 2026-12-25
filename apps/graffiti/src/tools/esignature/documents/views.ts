@@ -55,6 +55,7 @@ export const EnvelopeItemListView = {
 export const DocumentPageEnvelopeView = view<Envelope>()({
   id: true,
   envelopeId: true,
+  fileId: true,
   teamId: true,
   title: true,
   status: true,
@@ -89,6 +90,7 @@ export const envelopeRequest = (envelopeId: string) =>
 export const EnvelopeIdView = view<Envelope>()({
   id: true,
   envelopeId: true,
+  fileId: true,
 });
 
 export const DocumentRowView = view<DocumentRow>()({

@@ -5,7 +5,6 @@ import { db } from "@db/client";
 import { envelopeItems, envelopes, fields, fileVersions } from "@db/schema/index";
 import { seedPendingDocument } from "@db/seed/documents";
 import { seedTestEmail, seedUser } from "@db/seed/users";
-import { assertFound } from "@db/seed/utils";
 import { DocumentStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
@@ -26,6 +25,7 @@ import {
   openSigningPage,
   setupTypedSignature,
 } from "../fixtures/envelope-signing";
+import { EDITOR_PATH, findFilePath, findOpenContractId } from "../fixtures/file-paths";
 import { waitForHydration } from "../fixtures/hydration";
 import { expect, test } from "../fixtures/test";
 
@@ -47,9 +47,9 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
   });
 
   await page.getByTestId("document-upload-input").setInputFiles(EXAMPLE_PDF_PATH);
-  await page.waitForURL(/\/esignature\/envelope_/);
+  await page.waitForURL(EDITOR_PATH);
 
-  const envelopeId = assertFound(/envelope_[a-z0-9]+/.exec(page.url())?.[0], "envelope id");
+  const envelopeId = await findOpenContractId(page.url());
 
   await setRecipientEmail(page, 0, signerEmail);
   await setRecipientName(page, 0, "Journey Signer");
@@ -62,7 +62,7 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
   await page.locator('button[title="Send Envelope"]').click();
   await expect(page.getByRole("heading", { name: "Send Document" })).toBeVisible();
   await page.getByRole("button", { name: "Send", exact: true }).click();
-  await page.waitForURL((url) => url.pathname.endsWith(`/esignature/${envelopeId}`));
+  await page.waitForURL(await findFilePath(envelopeId));
 
   const signingLink = await getDevInboxLink({
     to: signerEmail,
@@ -133,7 +133,7 @@ test("[DOCUMENT_FLOW]: the sender can sign their own document right after sendin
   });
 
   await page.getByTestId("document-upload-input").setInputFiles(EXAMPLE_PDF_PATH);
-  await page.waitForURL(/\/esignature\/envelope_/);
+  await page.waitForURL(EDITOR_PATH);
 
   await clickAddMyselfButton(page);
   await expect(getRecipientEmailInputs(page).first()).toHaveValue(user.email);
@@ -144,7 +144,7 @@ test("[DOCUMENT_FLOW]: the sender can sign their own document right after sendin
 
   await page.locator('button[title="Send Envelope"]').click();
   await page.getByRole("button", { name: "Send", exact: true }).click();
-  await page.waitForURL(/\/esignature\/envelope_[a-z0-9]+$/);
+  await page.waitForURL(/\/files\?file=/);
 
   await page.getByRole("link", { name: "Sign", exact: true }).first().click();
   await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
@@ -218,6 +218,6 @@ test("[DOCUMENT_FLOW]: a recipient rejects a document and the owner is told why"
   await getDevInboxLink({
     to: user.email,
     subject: "Rejected by",
-    pathIncludes: `/esignature/${document.id}`,
+    pathIncludes: await findFilePath(document.id),
   });
 });

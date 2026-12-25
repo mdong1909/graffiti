@@ -131,10 +131,23 @@ export const expectDocumentTotal = async (page: Page, count: number) => {
   await expect(page.getByText(new RegExp(`^\\d+–\\d+ of ${count}$`))).toBeVisible();
 };
 
-/** Opens a document from the list. Its page has everything that can be done with it. */
+/** Opens a document from the list, on its file. The menu there has what can be done with it. */
 export const openDocument = async (page: Page, title: string) => {
   await page.locator("tr", { hasText: title }).first().getByRole("link").click();
   await expect(page.getByTestId("document-page-view-action-btn")).toBeVisible();
 
   return page.getByTestId("document-page-view-action-btn");
+};
+
+/** Ticks a draft in the list and deletes it. */
+export const deleteDraft = async (page: Page, title: string) => {
+  await page.locator("tr", { hasText: title }).first().getByRole("checkbox").click();
+  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+};
+
+/** Turns an open file's panel from its PDF to who signs it. */
+export const showFileDetails = async (page: Page) => {
+  await page.getByRole("dialog").locator("label").filter({ hasText: "Details" }).click();
 };

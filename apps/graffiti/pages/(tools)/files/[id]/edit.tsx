@@ -11,7 +11,7 @@ import { AppFatePage } from "~/client/fate/app-fate-page";
 import { EnvelopeEditorProvider } from "~/tools/esignature/editor/envelope-editor-provider";
 import { useEnvelopeEditorTransport } from "~/tools/esignature/editor/use-envelope-editor-transport";
 import { EditorEnvelopeView, editorEnvelopeRequest } from "~/tools/esignature/editor/views";
-import { ESIGNATURE_PATH } from "~/tools/esignature/paths";
+import { FILES_PATH } from "~/tools/files/paths";
 
 import { GenericErrorLayout } from "../../../../src/client/layouts/generic-error-layout";
 import { useCurrentTeam } from "../../../../src/client/team/team-provider";
@@ -20,19 +20,21 @@ import { EnvelopeEditor } from "../../../../src/tools/esignature/editor/envelope
 import { EnvelopeEditorRenderProviderWrapper } from "../../../../src/tools/esignature/editor/envelope-editor-renderer-provider-wrapper";
 import type { Props } from "./edit.server";
 
-export default function EnvelopeEditorPage({ envelopeId, ...page }: Props) {
+export default function EnvelopeEditorPage({ envelopeId, fileId, ...page }: Props) {
   return (
     <AppFatePage {...page} record={envelopeId} missing={<EnvelopeNotFound />}>
-      {(mode) => <EnvelopeEditorPageContent envelopeId={envelopeId} mode={mode} />}
+      {(mode) => <EnvelopeEditorPageContent envelopeId={envelopeId} fileId={fileId} mode={mode} />}
     </AppFatePage>
   );
 }
 
 const EnvelopeEditorPageContent = ({
   envelopeId,
+  fileId,
   mode,
 }: {
   envelopeId: string;
+  fileId: string;
   mode: FatePageMode;
 }) => {
   const { envelope: envelopeRef } = usePageRequest(editorEnvelopeRequest(envelopeId), {
@@ -49,10 +51,16 @@ const EnvelopeEditorPageContent = ({
     return <EnvelopeNotFound />;
   }
 
-  return <EnvelopeEditorForTeam envelope={envelope} />;
+  return <EnvelopeEditorForTeam envelope={envelope} fileId={fileId} />;
 };
 
-const EnvelopeEditorForTeam = ({ envelope }: { envelope: TEditorEnvelope }) => {
+const EnvelopeEditorForTeam = ({
+  envelope,
+  fileId,
+}: {
+  envelope: TEditorEnvelope;
+  fileId: string;
+}) => {
   const team = useCurrentTeam();
   const transport = useEnvelopeEditorTransport(team.id);
   const [, setSearchParams] = useSearchParams();
@@ -78,7 +86,7 @@ const EnvelopeEditorForTeam = ({ envelope }: { envelope: TEditorEnvelope }) => {
       onStepChange={setStepParam}
     >
       <EnvelopeEditorRenderProviderWrapper>
-        <EnvelopeEditor />
+        <EnvelopeEditor fileId={fileId} />
       </EnvelopeEditorRenderProviderWrapper>
     </EnvelopeEditorProvider>
   );
@@ -96,7 +104,7 @@ const EnvelopeNotFound = () => (
       },
     }}
     primaryButton={
-      <Button component={Link} href={ESIGNATURE_PATH}>
+      <Button component={Link} href={FILES_PATH}>
         Go home
       </Button>
     }

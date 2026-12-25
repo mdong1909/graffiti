@@ -16,7 +16,7 @@ import { db } from "../../../../db/client";
 import { documentAuditLogs } from "../../../../db/schema/index";
 import { getEmailContext } from "../../../server/email/get-email-context";
 import { recordTeamUsage } from "../../../server/team/record-team-usage";
-import { formatDocumentPath } from "../paths";
+import { formatFilePath } from "../../files/paths";
 import { buildEnvelopeIdWhere } from "./envelope-id-where.server";
 import type { TSendDocumentCompletedEmailsJobDefinition } from "./send-document-completed-emails.server";
 
@@ -107,7 +107,7 @@ export const run = async ({
 
   const assetBaseUrl = getAppUrl() || "http://localhost:3000";
 
-  const documentOwnerDownloadLink = `${getAppUrl()}${formatDocumentPath(envelope.id)}`;
+  const documentOwnerDownloadLink = `${getAppUrl()}${formatFilePath(envelope.envelopeItems[0].fileId)}`;
 
   // Each delivery is its own durable step, keyed by who it goes to: a failed send is retried on its
   // own, and a restarted run does not resend mail that already went out.

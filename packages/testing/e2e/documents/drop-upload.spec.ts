@@ -7,6 +7,7 @@ import { seedUser } from "@db/seed/users";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
+import { EDITOR_PATH } from "../fixtures/file-paths";
 import { waitForHydration } from "../fixtures/hydration";
 import { expect, test } from "../fixtures/test";
 import type { Locator, Page } from "../fixtures/test";
@@ -80,7 +81,7 @@ for (const target of DROP_TARGETS) {
     await expect(page.getByText("Drop to upload 1 PDF")).toBeVisible();
 
     await target.find(page).dispatchEvent("drop", { dataTransfer });
-    await page.waitForURL(/\/esignature\/[^/]+\/edit/);
+    await page.waitForURL(EDITOR_PATH);
 
     expect(await findUploads(team.id)).toEqual([
       expect.objectContaining({ previewKey: expect.stringContaining("preview.webp") }),

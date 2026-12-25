@@ -4,6 +4,7 @@ import { apiSignin, apiSignout } from "../fixtures/authentication";
 import {
   checkDocumentCounts,
   checkDocumentTabCount,
+  deleteDraft,
   openDocument,
   toggleDocumentSenderFilter,
 } from "../fixtures/documents";
@@ -45,7 +46,11 @@ test("[TEAMS]: resend pending team document", async ({ page }) => {
 
   await clickDropdownMenuItem(page, await openDocument(page, "Pending"), "Resend");
 
-  await page.getByRole("dialog").getByLabel("test.graffiti.test").first().click();
+  await page
+    .getByRole("dialog", { name: "Resend Document" })
+    .getByLabel("test.graffiti.test")
+    .first()
+    .click();
   await page.getByRole("button", { name: "Send reminder" }).click();
 
   await expectStatusTextToBeVisible(page, "Document resent");
@@ -60,10 +65,7 @@ test("[TEAMS]: delete draft team document", async ({ page }) => {
     redirectPath: "/esignature?status=DRAFT",
   });
 
-  await clickDropdownMenuItem(page, await openDocument(page, "Draft"), "Delete");
-
-  await page.getByRole("button", { name: "Delete" }).click();
-  await expect(page).toHaveURL("/esignature");
+  await deleteDraft(page, "Draft");
 
   await checkDocumentTabCount(page, "Draft", 1);
 

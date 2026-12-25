@@ -1,5 +1,5 @@
 import { db } from "@db/client";
-import { envelopes, recipients } from "@db/schema/index";
+import { envelopeItems, envelopes, recipients } from "@db/schema/index";
 import { seedPendingDocument } from "@db/seed/documents";
 import { seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
@@ -7,7 +7,9 @@ import { DocumentStatus, SigningStatus, TeamMemberRole } from "@graffiti/shared/
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
+import { findFilePath } from "../fixtures/file-paths";
 import { waitForHydration } from "../fixtures/hydration";
+import { getKonvaElementCountForPage } from "../fixtures/konva";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 
@@ -119,4 +121,53 @@ test("[FILES]: a council member sees who signs a file, without their link or a w
 
   await panel.getByLabel("More actions").click();
   await expect(page.getByRole("menuitem")).toHaveText(["Download", "Audit Logs"]);
+});
+
+test("[FILES]: a file sent again after a refusal shows both requests", async ({ page }) => {
+  const { owner, team, envelope } = await seedRequest();
+  const again = await seedPendingDocument(owner, team.id, ["second@vendor.test"]);
+  const [{ fileId }] = envelope.envelopeItems;
+
+  await db
+    .update(recipients)
+    .set({
+      signingStatus: SigningStatus.REJECTED,
+      rejectionReason: "The price is wrong",
+    })
+    .where(eq(recipients.envelopeId, envelope.id));
+  await db
+    .update(envelopes)
+    .set({
+      status: DocumentStatus.REJECTED,
+      createdAt: new Date("2026-01-01"),
+    })
+    .where(eq(envelopes.id, envelope.id));
+  await db
+    .update(envelopeItems)
+    .set({
+      fileId,
+    })
+    .where(eq(envelopeItems.envelopeId, again.id));
+
+  const panel = await openPanel(page, owner.email);
+  const earlier = panel.locator("section").filter({
+    has: page.getByRole("heading", { name: "Earlier requests" }),
+  });
+
+  await expect(panel.getByText("second@vendor.test")).toBeVisible();
+  await earlier.getByRole("button", { name: "Rejected" }).click();
+  await expect(page.getByText("The price is wrong")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await earlier.getByRole("button", { name: "Audit logs of this request" }).click();
+  await expect(page.getByRole("dialog", { name: "Audit logs" })).toContainText(envelope.id);
+});
+
+test("[FILES]: the panel draws the fields a signer still has to fill in", async ({ page }) => {
+  const { owner, envelope } = await seedRequest();
+
+  await apiSignin({ page, email: owner.email, redirectPath: await findFilePath(envelope.id) });
+  await expect(page.locator(".konva-container canvas").first()).toBeVisible({ timeout: 30_000 });
+
+  await expect.poll(async () => await getKonvaElementCountForPage(page, 1, ".field-group")).toBe(1);
 });

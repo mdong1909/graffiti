@@ -23,6 +23,7 @@ import {
   openSigningPage,
   setupTypedSignature,
 } from "../fixtures/envelope-signing";
+import { EDITOR_PATH } from "../fixtures/file-paths";
 import { expect, test } from "../fixtures/test";
 
 // Can't use the function in src/tools/esignature/signing due to it indirectly using
@@ -60,7 +61,7 @@ test("[DOCUMENT_FLOW]: should be able to upload a PDF document", async ({ page }
   await fileChooser.setFiles(path.join(import.meta.dirname, "../../../../assets/example.pdf"));
 
   // Wait to be redirected to the edit page.
-  await page.waitForURL(new RegExp("/esignature/envelope_.*"));
+  await page.waitForURL(EDITOR_PATH);
 });
 
 test("[DOCUMENT_FLOW]: should be able to sign a document with custom date", async ({ page }) => {

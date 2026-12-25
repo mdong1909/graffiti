@@ -179,6 +179,45 @@ describe("envelope.requestSignatures", () => {
     expect([...(await findItems(fileId)), ...(await findItems(signed.id))]).toEqual([]);
   });
 
+  it("keeps a refused request beside the one sent after it", async () => {
+    const seeded = await seedUpload();
+    const refused = await requestItem(seeded);
+
+    await db
+      .update(envelopes)
+      .set({
+        status: DocumentStatus.REJECTED,
+        createdAt: new Date("2026-01-01"),
+      })
+      .where(eq(envelopes.id, refused.envelopeId));
+    await request(seeded.owner.id, seeded.teamId, seeded.fileId);
+
+    const items = await findItems(seeded.fileId);
+    const again = items.find(({ id }) => id !== refused.id);
+
+    expect(
+      await callFateAs(seeded.owner.id, {
+        kind: "query",
+        name: "files",
+        select: ["files.envelopeId", "files.envelopeStatus", "files.earlierEnvelopeIds"],
+      }),
+    ).toMatchObject({
+      data: {
+        files: {
+          items: [
+            {
+              node: {
+                envelopeId: again?.envelopeId,
+                envelopeStatus: "DRAFT",
+                earlierEnvelopeIds: [refused.envelopeId],
+              },
+            },
+          ],
+        },
+      },
+    });
+  });
+
   it("refuses a PDF that needs a password", async () => {
     const { owner, teamId, fileId } = await seedUpload(await createPdf("secret"));
 

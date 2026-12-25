@@ -115,7 +115,11 @@ test("[ENVELOPE_EXPIRATION]: resending refreshes expiresAt", async ({ page }) =>
   await clickDropdownMenuItem(page, await openDocument(page, "Pending"), "Resend");
 
   // Select the recipient and send.
-  await page.getByRole("dialog").getByLabel("test.graffiti.test").first().click();
+  await page
+    .getByRole("dialog", { name: "Resend Document" })
+    .getByLabel("test.graffiti.test")
+    .first()
+    .click();
   await page.getByRole("button", { name: "Send reminder" }).click();
 
   await expect(page.getByText("Document resent", { exact: true })).toBeVisible({

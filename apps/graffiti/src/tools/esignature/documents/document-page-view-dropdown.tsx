@@ -7,28 +7,22 @@ import {
   DownloadSimpleIcon,
   GearIcon,
   LinkSimpleIcon,
-  PencilSimpleIcon,
   ScrollIcon,
-  TrashIcon,
   XCircleIcon,
 } from "@phosphor-icons/react";
-import { Link, useRouter } from "@void/react";
+import { Link } from "@void/react";
 import { useState } from "react";
 
 import { useSession } from "~/client/auth/session";
 import { useCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
-import {
-  ESIGNATURE_PATH,
-  formatDocumentEditPath,
-  formatDocumentPath,
-} from "~/tools/esignature/paths";
+import { formatFileEditPath } from "~/tools/files/paths";
 
 import type { DocumentAction } from "./document-actions";
 import { getDocumentActions } from "./document-actions";
+import { DocumentLogsDialog } from "./document-logs-dialog";
 import { DocumentRecipientLinkCopyDialog } from "./document-recipient-link-copy-dialog";
 import { EnvelopeCancelDialog } from "./envelope-cancel-dialog";
-import { EnvelopeDeleteDialog } from "./envelope-delete-dialog";
 import { EnvelopeDownloadDialog } from "./envelope-download-dialog";
 import { EnvelopeDuplicateDialog } from "./envelope-duplicate-dialog";
 import { EnvelopeRedistributeDialog } from "./envelope-redistribute-dialog";
@@ -36,17 +30,12 @@ import type { TDocumentPageEnvelope } from "./records";
 
 export type DocumentPageViewDropdownProps = {
   envelope: TDocumentPageEnvelope;
-  /** Actions the screen offers some other way. */
-  hidden?: ReadonlyArray<DocumentAction>;
 };
 
-export const DocumentPageViewDropdown = ({
-  envelope,
-  hidden = [],
-}: DocumentPageViewDropdownProps) => {
+/** What else can be done with a file's request. Editing a draft and deleting the file are the panel's own. */
+export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownProps) => {
   const { user } = useSession();
 
-  const router = useRouter();
   const team = useCurrentTeam();
 
   const [openDialog, setOpenDialog] = useState<OpenDialog | null>(null);
@@ -65,7 +54,7 @@ export const DocumentPageViewDropdown = ({
     (envelope.userId === user.id || isEstateDocument);
 
   const actions = getDocumentActions({ status: envelope.status, canManage });
-  const has = (action: DocumentAction) => actions.includes(action) && !hidden.includes(action);
+  const has = (action: DocumentAction) => actions.includes(action);
 
   return (
     <>
@@ -83,16 +72,6 @@ export const DocumentPageViewDropdown = ({
 
         <Menu.Dropdown>
           <Menu.Label>Action</Menu.Label>
-
-          {has("edit") && (
-            <Menu.Item
-              component={Link}
-              href={toHref(formatDocumentEditPath(envelope.id))}
-              leftSection={<PencilSimpleIcon size={14} />}
-            >
-              Edit
-            </Menu.Item>
-          )}
 
           {has("resend") && (
             <Menu.Item
@@ -115,7 +94,7 @@ export const DocumentPageViewDropdown = ({
           {has("setup") && (
             <Menu.Item
               component={Link}
-              href={toHref(formatDocumentEditPath(envelope.id))}
+              href={toHref(formatFileEditPath(envelope.fileId))}
               leftSection={<GearIcon size={14} />}
             >
               View setup
@@ -131,11 +110,7 @@ export const DocumentPageViewDropdown = ({
             </Menu.Item>
           )}
 
-          <Menu.Item
-            component={Link}
-            href={toHref(`${formatDocumentPath(envelope.id)}/logs`)}
-            leftSection={<ScrollIcon size={14} />}
-          >
+          <Menu.Item onClick={() => setOpenDialog("logs")} leftSection={<ScrollIcon size={14} />}>
             Audit Logs
           </Menu.Item>
 
@@ -156,15 +131,6 @@ export const DocumentPageViewDropdown = ({
               Cancel
             </Menu.Item>
           )}
-
-          {has("delete") && (
-            <Menu.Item
-              onClick={() => setOpenDialog("delete")}
-              leftSection={<TrashIcon size={14} />}
-            >
-              Delete
-            </Menu.Item>
-          )}
         </Menu.Dropdown>
       </Menu>
 
@@ -176,15 +142,7 @@ export const DocumentPageViewDropdown = ({
         {...dialogProps("download")}
       />
 
-      <EnvelopeDeleteDialog
-        id={envelope.id}
-        title={envelope.title}
-        canManageDocument={canManage}
-        onDelete={() => {
-          void router.visit(ESIGNATURE_PATH);
-        }}
-        {...dialogProps("delete")}
-      />
+      <DocumentLogsDialog envelope={envelope} userId={user.id} {...dialogProps("logs")} />
 
       {canManage && (
         <>
@@ -205,4 +163,4 @@ export const DocumentPageViewDropdown = ({
   );
 };
 
-type OpenDialog = "download" | "duplicate" | "cancel" | "delete" | "links" | "resend";
+type OpenDialog = "download" | "duplicate" | "cancel" | "links" | "logs" | "resend";

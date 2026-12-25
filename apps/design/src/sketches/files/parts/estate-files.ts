@@ -23,6 +23,15 @@ export type Signing = {
   signers: ReadonlyArray<Signer>;
   /** Why someone refused. */
   reason?: string;
+  /** The requests before this one, the newest first. */
+  earlier?: ReadonlyArray<EarlierRequest>;
+};
+
+export type EarlierRequest = {
+  status: "refused" | "cancelled";
+  startedOn: string;
+  startedBy: string;
+  signers: ReadonlyArray<Signer>;
 };
 
 /** One PDF, from the day it's uploaded. A plain upload has no signing, and empty days and area. */
@@ -281,6 +290,20 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
         {
           ...YOU,
           state: "later",
+        },
+      ],
+      earlier: [
+        {
+          status: "refused",
+          startedOn: "2026-12-15",
+          startedBy: AGENT,
+          signers: [
+            {
+              ...makeVendor("Dusty Fakename", "dusty@example.com"),
+              state: "refused",
+              on: "2026-12-17",
+            },
+          ],
         },
       ],
     },

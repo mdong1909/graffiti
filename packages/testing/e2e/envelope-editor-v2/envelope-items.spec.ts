@@ -12,6 +12,7 @@ import {
   getEnvelopeEditorSettingsTrigger,
   getEnvelopeItemTitleInputs,
 } from "../fixtures/envelope-editor";
+import { findFileEditPath } from "../fixtures/file-paths";
 import { expectTextToBeVisible } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 import type { Page, Request } from "../fixtures/test";
@@ -36,7 +37,7 @@ const openDraftDocumentEditor = async (page: Page) => {
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/esignature/${document.id}/edit`,
+    redirectPath: await findFileEditPath(document.id),
   });
 
   await expect(page.getByRole("heading", { name: "Document", exact: true })).toBeVisible();
@@ -378,7 +379,7 @@ test("a sent document's editor only previews it, and says why", async ({ page })
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/esignature/${document.id}/edit?step=uploadAndRecipients`,
+    redirectPath: `${await findFileEditPath(document.id)}?step=uploadAndRecipients`,
   });
 
   await expect(page.getByText("This document has been sent")).toBeVisible();

@@ -26,7 +26,7 @@ import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { useCurrentTeam } from "~/client/team/team-provider";
 import { DialogTrigger } from "~/client/ui/dialog-trigger";
 import { toHref } from "~/client/url/href";
-import { formatDocumentPath } from "~/tools/esignature/paths";
+import { formatFilePath } from "~/tools/files/paths";
 
 import { getDistributeErrorMessage } from "../documents/error-messages";
 import { EnvelopeIdView } from "../documents/views";
@@ -141,7 +141,7 @@ export const EnvelopeDistributeDialog = ({
 
   const onFormSubmit = async ({ meta }: TEnvelopeDistributeFormSchema) => {
     try {
-      await unwrapMutation(
+      const { fileId } = await unwrapMutation(
         fate.mutations.envelope.distribute({
           input: {
             teamId: team.id,
@@ -154,10 +154,10 @@ export const EnvelopeDistributeDialog = ({
 
       await onDistribute?.();
 
-      let redirectPath = formatDocumentPath(envelope.id);
+      let redirectPath = formatFilePath(`${fileId}`);
 
       if (meta.distributionMethod === DocumentDistributionMethod.NONE) {
-        redirectPath += "?action=copy-links";
+        redirectPath += "&action=copy-links";
       }
 
       await router.visit(toHref(redirectPath));

@@ -136,6 +136,7 @@ export const ReadingPanel = ({
             <PdfReader
               key={file.id}
               contract={{ id: file.sample, name: file.name, files: file.files }}
+              waitingFor={getWaitingFor(file)}
             />
           ) : (
             <div className={classes.details}>{details}</div>
@@ -145,6 +146,12 @@ export const ReadingPanel = ({
     </Drawer.Root>
   );
 };
+
+/** Nobody once it's refused, cancelled or signed. */
+const getWaitingFor = ({ signing }: EstateFile) =>
+  signing?.status === "sent" || signing?.status === "draft"
+    ? signing.signers.filter(({ state }) => state !== "signed").map(({ name }) => name)
+    : [];
 
 const Stepper = ({ onPrevious, onNext }: Pick<ReadingPanelProps, "onPrevious" | "onNext">) => {
   useHotkeys([

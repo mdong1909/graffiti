@@ -1,21 +1,45 @@
-import { desc, eq, inArray, sql } from "drizzle-orm";
+import type { DocumentStatus } from "@graffiti/shared/records/enums.ts";
+import { desc, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { envelopeItems, envelopes } from "../../../../db/schema/index";
 
-/** The last request for signatures on each file, by the file's id, and whether any of them was ever sent. A file that was never in one is left out. */
+type FileEnvelopes = {
+  /** The last request. */
+  envelopeId: string;
+  status: DocumentStatus;
+  /** The requests before it, the newest first. Each was refused or cancelled. */
+  earlierIds: Array<string>;
+  /** Any of them was. */
+  wasSent: boolean;
+};
+
+/** The requests for signatures on each file, by the file's id. A file that was never in one is left out. */
 export const findFileEnvelopes = async (fileIds: ReadonlyArray<string>) => {
   const requests = await db
-    .selectDistinctOn([envelopeItems.fileId], {
+    .select({
       fileId: envelopeItems.fileId,
       envelopeId: envelopes.id,
       status: envelopes.status,
-      wasSent: sql<boolean>`bool_or(${envelopes.status} <> 'DRAFT') over (partition by ${envelopeItems.fileId})`,
     })
     .from(envelopeItems)
     .innerJoin(envelopes, eq(envelopes.id, envelopeItems.envelopeId))
     .where(inArray(envelopeItems.fileId, [...fileIds]))
-    .orderBy(envelopeItems.fileId, desc(envelopes.createdAt));
+    .orderBy(desc(envelopes.createdAt), desc(envelopes.id));
 
-  return new Map(requests.map((request) => [request.fileId, request]));
+  const byFile = new Map<string, FileEnvelopes>();
+
+  for (const { fileId, envelopeId, status } of requests) {
+    const last = byFile.get(fileId);
+    const wasSent = status !== "DRAFT";
+
+    if (last) {
+      last.earlierIds.push(envelopeId);
+      last.wasSent ||= wasSent;
+    } else {
+      byFile.set(fileId, { envelopeId, status, earlierIds: [], wasSent });
+    }
+  }
+
+  return byFile;
 };

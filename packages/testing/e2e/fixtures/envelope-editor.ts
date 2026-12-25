@@ -8,6 +8,7 @@ import { expect } from "@playwright/test";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "./authentication";
+import { findFileEditPath } from "./file-paths";
 
 export type TEnvelopeEditorSurface = {
   root: Page;
@@ -26,7 +27,7 @@ export const openDocumentEnvelopeEditor = async (page: Page): Promise<TEnvelopeE
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/esignature/${document.id}/edit?step=uploadAndRecipients`,
+    redirectPath: `${await findFileEditPath(document.id)}?step=uploadAndRecipients`,
   });
 
   return {

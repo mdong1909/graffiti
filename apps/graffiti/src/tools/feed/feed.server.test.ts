@@ -1,11 +1,11 @@
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import { db } from "../../../db/client";
-import { events, teams } from "../../../db/schema/index";
+import { envelopeItems, events, teams } from "../../../db/schema/index";
 import { seedPendingDocumentWithFullFields } from "../../../db/seed/documents";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
@@ -108,9 +108,14 @@ const sendContract = async ({ owner, team }: Awaited<ReturnType<typeof seedEstat
     fields: [],
   });
 
+  const item = await db.query.envelopeItems.findFirst({
+    where: eq(envelopeItems.envelopeId, document.id),
+  });
+
   return {
     id: { type: "envelopeId", id: document.id } as const,
     title: document.title,
+    fileId: item?.fileId,
     signer: recipients[0],
   };
 };
@@ -148,7 +153,7 @@ describe("the feed", () => {
 
   it("names a signer from outside, who has no account", async () => {
     const estate = await seedEstate();
-    const { id, title, signer } = await sendContract(estate);
+    const { id, title, fileId, signer } = await sendContract(estate);
 
     await completeDocumentWithToken({ token: signer.token, id });
 
@@ -160,7 +165,7 @@ describe("the feed", () => {
       title,
       sentence: "{actor} signed {target}",
       detail: null,
-      href: `/esignature/${id.id}`,
+      href: `/files?file=${fileId}`,
     });
   });
 

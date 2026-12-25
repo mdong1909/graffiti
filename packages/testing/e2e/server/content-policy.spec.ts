@@ -3,6 +3,7 @@ import { seedTestEmail, seedUser } from "@db/seed/users";
 
 import { apiEnableTwoFactor, apiSignin } from "../fixtures/authentication";
 import { clickEnvelopeEditorStep } from "../fixtures/envelope-editor";
+import { findFileEditPath } from "../fixtures/file-paths";
 import { waitForHydration } from "../fixtures/hydration";
 import { openPasswordForm } from "../fixtures/settings";
 import { expect, test } from "../fixtures/test";
@@ -37,7 +38,7 @@ test("[CONTENT_POLICY]: the main screens, a dialog, the site banner and a code f
   await expect(page.locator("canvas").first()).toBeVisible();
 
   await apiSignin({ page, email: user.email, redirectPath: "/esignature" });
-  await page.goto(`/esignature/${draft.id}/edit`);
+  await page.goto(await findFileEditPath(draft.id));
   await clickEnvelopeEditorStep(page, "addFields");
   await expect(page.locator("canvas").first()).toBeVisible();
 

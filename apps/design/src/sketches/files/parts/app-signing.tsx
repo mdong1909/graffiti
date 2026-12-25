@@ -7,7 +7,7 @@ import { ListRow } from "@graffiti/ui/ListRow";
 import { Mark } from "@graffiti/ui/Mark";
 import { RowList } from "@graffiti/ui/RowList";
 import { Section } from "@graffiti/ui/Section";
-import { ActionIcon, Avatar, Button, Menu, Stack } from "@mantine/core";
+import { ActionIcon, Avatar, Button, Group, Menu, Stack, Text, Tooltip } from "@mantine/core";
 import {
   CheckIcon,
   ClockCounterClockwiseIcon,
@@ -27,7 +27,7 @@ import {
 import type { Icon } from "@phosphor-icons/react";
 
 import { getMainAction } from "./estate-files";
-import type { EstateFile, MainAction, Signer, Signing } from "./estate-files";
+import type { EarlierRequest, EstateFile, MainAction, Signer, Signing } from "./estate-files";
 import { formatDay } from "./filed-contracts";
 import { getHistory } from "./open-file";
 
@@ -82,9 +82,43 @@ export const AppSigning = ({ file }: AppSigningProps) => {
           </Stack>
         )}
       </Section>
+      {file.signing?.earlier && (
+        <Section title="Earlier requests">
+          <Stack gap="lg">
+            {file.signing.earlier.map((request) => (
+              <Earlier key={request.startedOn} request={request} />
+            ))}
+          </Stack>
+        </Section>
+      )}
     </Stack>
   );
 };
+
+const Earlier = ({ request }: { request: EarlierRequest }) => (
+  <Stack gap="xs">
+    <Group gap="xs" wrap="nowrap">
+      {request.status === "refused" ? (
+        <Badge tone="danger">Rejected</Badge>
+      ) : (
+        <Badge tone="neutral">Cancelled</Badge>
+      )}
+      <Text size="sm" c="dimmed" truncate>
+        Started {formatDay(request.startedOn)} by {request.startedBy}
+      </Text>
+      <Tooltip label="Audit logs">
+        <ActionIcon variant="subtle" color="gray" ml="auto" aria-label="Audit logs of this request">
+          <ScrollIcon size={16} />
+        </ActionIcon>
+      </Tooltip>
+    </Group>
+    <RowList bordered>
+      {request.signers.map((signer) => (
+        <SignerRow key={signer.email} signer={signer} canCopyLink={false} />
+      ))}
+    </RowList>
+  </Stack>
+);
 
 const SignerRow = ({ signer, canCopyLink }: { signer: Signer; canCopyLink: boolean }) => {
   const { label, tone, icon: StateIcon } = SIGNER_STATES[signer.state];

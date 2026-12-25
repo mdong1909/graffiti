@@ -4,9 +4,9 @@ import { shouldHideAppFrame, shouldHideRecipientHeader } from "./layout-mode";
 
 describe("shouldHideAppFrame", () => {
   it("hides the header on the document editor only", () => {
-    expect(shouldHideAppFrame("/esignature/envelope_12/edit")).toBe(true);
-    expect(shouldHideAppFrame("/esignature/envelope_12")).toBe(false);
-    expect(shouldHideAppFrame("/esignature/envelope_12/logs")).toBe(false);
+    expect(shouldHideAppFrame("/files/file_12/edit")).toBe(true);
+    expect(shouldHideAppFrame("/files")).toBe(false);
+    expect(shouldHideAppFrame("/files/file_12")).toBe(false);
   });
 });
 

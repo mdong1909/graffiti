@@ -21,6 +21,7 @@ import { asc, eq } from "drizzle-orm";
 import { newAnonymousApi } from "../fixtures/api-contexts";
 import { apiSignin } from "../fixtures/authentication";
 import { callFate } from "../fixtures/fate";
+import { EDITOR_PATH } from "../fixtures/file-paths";
 import { waitForHydration } from "../fixtures/hydration";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
@@ -219,7 +220,7 @@ test("[FILES]: an agent uploads a PDF and starts a request for signatures on it"
 
   await panel.locator("label").filter({ hasText: "Details" }).click();
   await panel.getByRole("button", { name: "Request signatures" }).click();
-  await page.waitForURL(/envelope_[a-z0-9]+\/edit/);
+  await page.waitForURL(EDITOR_PATH);
   await expect(page.getByText("Recipients").first()).toBeVisible();
 
   await page.goto("/files");

@@ -1,7 +1,7 @@
 import { usePhone } from "@graffiti/client/phone.ts";
 import { CountBadge } from "@graffiti/ui/CountBadge";
 import { ActionIcon, Drawer, Group, SegmentedControl, Stack, Text, Tooltip } from "@mantine/core";
-import { useClickOutside, useHotkeys } from "@mantine/hooks";
+import { useClickOutside, useHotkeys, useWindowEvent } from "@mantine/hooks";
 import {
   ArrowsInSimpleIcon,
   ArrowsOutSimpleIcon,
@@ -19,10 +19,16 @@ import type { FileRow } from "./views";
 
 import classes from "./file-panel.module.css";
 
+type PanelTab = "pdf" | "details";
+
 type FilePanelProps = {
   file: FileRow;
   /** One of its dialogs is open, so a click or Esc there isn't meant for the panel. */
   isBehindDialog: boolean;
+  /** The tab it opens on. */
+  startsOn?: PanelTab;
+  /** In place of the plain PDF: one with the fields to sign. */
+  pdf?: ReactNode;
   /** Beside the tabs: what to do about its signatures. */
   actions?: ReactNode;
   /** Under its details: who signs it. */
@@ -40,6 +46,8 @@ type FilePanelProps = {
 export const FilePanel = ({
   file,
   isBehindDialog,
+  startsOn = "pdf",
+  pdf,
   actions,
   signing,
   onEdit,
@@ -50,7 +58,7 @@ export const FilePanel = ({
   onClose,
 }: FilePanelProps) => {
   const isPhone = usePhone() === true;
-  const [tab, setTab] = useState<"pdf" | "details">("pdf");
+  const [tab, setTab] = useState(startsOn);
   const [isExpanded, setIsExpanded] = useState(false);
   const fillsWindow = isPhone || isExpanded;
   const isUnchecked = getMissing(file).length > 0 || hasUncheckedDates(file);
@@ -69,16 +77,27 @@ export const FilePanel = ({
     !isBehindDialog,
   );
 
+  // Heard before anything else, while whatever else Esc is about to close is still there to be found.
+  useWindowEvent(
+    "keydown",
+    ({ key }) => {
+      if (
+        key === "Escape" &&
+        !isBehindDialog &&
+        !hasDialogOver() &&
+        !document.querySelector(MENUS_AND_POPOVERS)
+      ) {
+        onClose();
+      }
+    },
+    { capture: true },
+  );
+
   return (
     <Drawer.Root
       opened
-      onClose={() => {
-        // Esc reaches the panel as well as the dialog it was meant for.
-        if (!hasDialogOver()) {
-          onClose();
-        }
-      }}
-      closeOnEscape={!isBehindDialog}
+      onClose={onClose}
+      closeOnEscape={false}
       position="right"
       size={fillsWindow ? "100%" : "55vw"}
       offset={fillsWindow ? 0 : 12}
@@ -123,7 +142,7 @@ export const FilePanel = ({
         </Drawer.Header>
         <Drawer.Body className={classes.body}>
           <Group mx="md" mb="sm" gap="xs" justify="space-between">
-            <SegmentedControl<"pdf" | "details">
+            <SegmentedControl<PanelTab>
               size="xs"
               flex={actions ? undefined : 1}
               aria-label="What to show"
@@ -145,7 +164,7 @@ export const FilePanel = ({
             {actions && <Group gap="xs">{actions}</Group>}
           </Group>
           {tab === "pdf" ? (
-            <PdfReader key={file.pdfId} pdfId={file.pdfId} />
+            (pdf ?? <PdfReader key={file.pdfId} pdfId={file.pdfId} />)
           ) : (
             <div className={classes.details}>
               <Stack gap="xl">
@@ -160,7 +179,9 @@ export const FilePanel = ({
   );
 };
 
-const STAYS_OPEN_FOR = "tbody tr, [role='menu'], .mantine-Popover-dropdown";
+const MENUS_AND_POPOVERS = "[role='menu'], .mantine-Popover-dropdown";
+
+const STAYS_OPEN_FOR = `tbody tr, ${MENUS_AND_POPOVERS}`;
 
 const Stepper = ({ onPrevious, onNext }: Pick<FilePanelProps, "onPrevious" | "onNext">) => {
   useHotkeys([

@@ -4,6 +4,8 @@ import { seedUser } from "@db/seed/users";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 
 import { apiSignin } from "../fixtures/authentication";
+import { showFileDetails } from "../fixtures/documents";
+import { findFileEditPath, findFilePath } from "../fixtures/file-paths";
 import { openDropdownMenu } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 
@@ -34,9 +36,11 @@ test("[ROLES]: a council member's screens offer reading and nothing else", async
   await page.keyboard.press("Escape");
 
   await row.getByRole("link").click();
-  await expect(page).toHaveURL(`/esignature/${document.id}`);
+  await expect(page).toHaveURL(await findFilePath(document.id));
   await expect(page.getByRole("heading", { name: document.title })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Edit" })).toHaveCount(0);
+  await showFileDetails(page);
+  await expect(page.getByText(VENDOR)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Continue draft" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Modify recipients" })).toHaveCount(0);
 
   await openDropdownMenu(page, page.getByTestId("document-page-view-action-btn"));
@@ -49,9 +53,9 @@ test("[ROLES]: a council member who opens the editor lands on the document", asy
   const document = await seedPendingDocument(owner, team.id, [VENDOR]);
 
   await apiSignin({ page, email: council.email, redirectPath: null });
-  await page.goto(`/esignature/${document.id}/edit`);
+  await page.goto(await findFileEditPath(document.id));
 
-  await expect(page).toHaveURL(`/esignature/${document.id}`);
+  await expect(page).toHaveURL(await findFilePath(document.id));
   await expect(page.getByRole("heading", { name: document.title })).toBeVisible();
 });
 

@@ -1,4 +1,4 @@
-const EDITOR_PATH = /^\/esignature\/[^/]+\/edit\/?$/;
+const EDITOR_PATH = /^\/files\/[^/]+\/edit\/?$/;
 
 /**
  * The document editor fills the window and draws its own header and sidebar.

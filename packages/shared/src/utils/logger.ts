@@ -1,6 +1,4 @@
-import { extractRequestMetadata } from "../extract-request-metadata.ts";
 /* oxlint-disable quality/no-unsafe-dictionary-type -- Log fields are free-form by design and are only serialised. */
-import type { BaseApiLog } from "../types/api-logs.ts";
 
 type LogLevel = "debug" | "info" | "warn" | "error";
 
@@ -132,31 +130,3 @@ const createLogger = (bindings: LogFields): Logger => {
 };
 
 export const logger = createLogger({});
-
-export const logDocumentAccess = ({
-  request,
-  envelopeId,
-  userId,
-}: {
-  request: Request;
-  envelopeId: string;
-  userId: number;
-}) => {
-  const metadata = extractRequestMetadata(request.headers);
-
-  const data: BaseApiLog = {
-    ipAddress: metadata.ipAddress,
-    userAgent: metadata.userAgent,
-    path: new URL(request.url).pathname,
-    auth: "session",
-    source: "app",
-    userId,
-  };
-
-  logger.info({
-    ...data,
-    input: {
-      envelopeId,
-    },
-  });
-};

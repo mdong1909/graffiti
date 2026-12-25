@@ -13,11 +13,13 @@ import { useState } from "react";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { useSearchParams } from "../../client/url/use-search-params";
+import { EarlierRequests } from "../esignature/documents/earlier-requests";
 import {
   FileSigning,
   FileSigningActions,
   FileSigningProvider,
 } from "../esignature/documents/file-signing";
+import { FileSigningPdf } from "../esignature/documents/file-signing-pdf";
 import { RequestSignaturesButton } from "../esignature/documents/request-signatures-button";
 import { DeleteFileDialog } from "./delete-file-dialog";
 import { EditFileDialog } from "./edit-file-dialog";
@@ -54,6 +56,9 @@ export const FilesList = ({ files: all, areas, onChanged }: FilesListProps) => {
   const [words, setWords] = useState("");
   const [sort, setSort] = useState<TableSort>({ key: "addedOn", isDescending: true });
   const [openId, setOpenId] = useLinkedFileId();
+  const [searchParams] = useSearchParams();
+  // Sent without emails, so the signing links under Details are what comes next.
+  const hasLinksToCopy = searchParams.get("action") === "copy-links";
   const [dialog, setDialog] = useState<"edit" | "end" | "delete" | null>(null);
   const [isTrashOpen, setIsTrashOpen] = useState(false);
 
@@ -147,6 +152,12 @@ export const FilesList = ({ files: all, areas, onChanged }: FilesListProps) => {
           <FilePanel
             file={open}
             isBehindDialog={dialog !== null}
+            startsOn={hasLinksToCopy ? "details" : "pdf"}
+            pdf={
+              open.envelopeId && isBeingSigned(open) ? (
+                <FileSigningPdf pdfId={open.pdfId} envelopeId={open.envelopeId} />
+              ) : undefined
+            }
             actions={
               <>
                 {canSend && canRequestSignatures(open) && (
@@ -155,7 +166,16 @@ export const FilesList = ({ files: all, areas, onChanged }: FilesListProps) => {
                 {open.envelopeId && <FileSigningActions envelopeId={open.envelopeId} />}
               </>
             }
-            signing={open.envelopeId && <FileSigning envelopeId={open.envelopeId} />}
+            signing={
+              open.envelopeId && (
+                <>
+                  <FileSigning envelopeId={open.envelopeId} />
+                  {open.earlierEnvelopeIds.length > 0 && (
+                    <EarlierRequests envelopeIds={open.earlierEnvelopeIds} />
+                  )}
+                </>
+              )
+            }
             onEdit={() => setDialog("edit")}
             onEnd={() => setDialog("end")}
             onDelete={() => setDialog("delete")}
@@ -192,6 +212,10 @@ export const FilesList = ({ files: all, areas, onChanged }: FilesListProps) => {
 const canRequestSignatures = ({ signedOn, envelopeStatus }: FileRow) =>
   signedOn === null &&
   (envelopeStatus === null || envelopeStatus === "REJECTED" || envelopeStatus === "CANCELLED");
+
+/** Its last request is a draft or out for signing, so its fields are still to be filled in. */
+const isBeingSigned = ({ envelopeStatus }: FileRow) =>
+  envelopeStatus === "DRAFT" || envelopeStatus === "PENDING";
 
 /** The file that's open: the one the address names, until another is opened or it's closed. */
 const useLinkedFileId = () => {

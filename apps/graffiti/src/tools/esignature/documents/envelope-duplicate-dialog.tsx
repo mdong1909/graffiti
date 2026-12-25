@@ -12,7 +12,7 @@ import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { useCurrentTeam } from "~/client/team/team-provider";
 import { DialogTrigger } from "~/client/ui/dialog-trigger";
 import { toHref } from "~/client/url/href";
-import { formatDocumentEditPath } from "~/tools/esignature/paths";
+import { formatFileEditPath } from "~/tools/files/paths";
 
 import { usePendingAction } from "./use-pending-action";
 import { EnvelopeIdView } from "./views";
@@ -72,7 +72,7 @@ export const EnvelopeDuplicateDialog = ({
         }),
       );
 
-      await router.visit(toHref(formatDocumentEditPath(`${duplicate.envelopeId}`)));
+      await router.visit(toHref(formatFileEditPath(`${duplicate.fileId}`)));
       setIsOpen(false);
     } catch {
       setError("This document could not be duplicated at this time. Please try again.");

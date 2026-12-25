@@ -3,9 +3,9 @@ import { defineHandler } from "void";
 import type { InferProps } from "void";
 
 import { getEnvelopeById } from "~/tools/esignature/documents/get-envelope-by-id.server";
-import { formatDocumentPath } from "~/tools/esignature/paths";
 import { getDocumentAndSenderByToken } from "~/tools/esignature/signing/get-document-by-token.server";
 import { findRecipientAccess } from "~/tools/esignature/signing/recipient-access.server";
+import { formatFilePath } from "~/tools/files/paths";
 
 import { getOptionalSessionState } from "../../../../src/server/require-session";
 
@@ -52,10 +52,10 @@ export const loader = defineHandler(async (c) => {
     return c.redirect(`/sign/${token}`);
   }
 
-  let isOwnerOrTeamMember = false;
+  let documentPathForEditing: string | null = null;
 
   if (user) {
-    isOwnerOrTeamMember = await getEnvelopeById({
+    documentPathForEditing = await getEnvelopeById({
       id: {
         type: "envelopeId",
         id: document.envelopeId,
@@ -64,13 +64,9 @@ export const loader = defineHandler(async (c) => {
       teamId: document.teamId ?? undefined,
       permission: "esignature.view",
     })
-      .then((envelope) => !!envelope)
-      .catch(() => false);
+      .then(({ envelopeItems }) => formatFilePath(envelopeItems[0].fileId))
+      .catch(() => null);
   }
-
-  const documentPathForEditing = isOwnerOrTeamMember
-    ? formatDocumentPath(document.envelopeId)
-    : null;
 
   return {
     isDocumentAccessValid: true,

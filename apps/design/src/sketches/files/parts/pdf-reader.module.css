@@ -28,6 +28,26 @@
   margin-inline: auto;
 }
 
+.page {
+  position: relative;
+}
+
+.fields {
+  position: absolute;
+  inset: auto 10% 8%;
+}
+
+/* On paper, which is white in the dark too. */
+.field {
+  flex: 1;
+  padding: 12px 8px;
+  border: 1px solid var(--mantine-color-blue-5);
+  border-radius: var(--mantine-radius-sm);
+  background: rgb(231 245 255 / 80%);
+  color: var(--mantine-color-dark-7);
+  text-align: center;
+}
+
 @media (max-width: 640px) {
   .scroller {
     padding: 10px;

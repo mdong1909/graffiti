@@ -14,6 +14,7 @@ import {
   getRecipientEmailInputs,
   openDocumentEnvelopeEditor,
 } from "../fixtures/envelope-editor";
+import { findFileEditPath, findFilePath } from "../fixtures/file-paths";
 import { expectStatusTextToBeVisible } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
@@ -83,10 +84,8 @@ test.describe("document editor", () => {
     // Click Send.
     await page.getByRole("dialog").getByRole("button", { name: "Send", exact: true }).click();
 
-    // Sending opens the document's page.
-    await expect(page).toHaveURL((url) =>
-      url.pathname.endsWith(`/esignature/${surface.envelopeId}`),
-    );
+    // Sending opens the file.
+    await expect(page).toHaveURL(await findFilePath(surface.envelopeId));
 
     // Assert the document status was changed in the database.
     const updatedEnvelope = assertFound(
@@ -135,7 +134,7 @@ test.describe("document editor", () => {
     await apiSignin({
       page,
       email: user.email,
-      redirectPath: `/esignature/${envelopeId}/edit`,
+      redirectPath: await findFileEditPath(envelopeId),
     });
 
     // Click the "Resend Document" sidebar action.
@@ -180,11 +179,13 @@ test.describe("document editor", () => {
     await expect(page.getByRole("heading", { name: "Duplicate Document" })).toBeVisible();
 
     // Click "Duplicate".
+    const editPath = await findFileEditPath(surface.envelopeId);
+
     await page.getByRole("dialog").getByRole("button", { name: "Duplicate", exact: true }).click();
 
     // The page should have navigated to the new document's edit page.
     await expect(page).toHaveURL(
-      (url) => url.pathname.endsWith("/edit") && !url.pathname.includes(surface.envelopeId),
+      ({ pathname }) => pathname.endsWith("/edit") && pathname !== editPath,
     );
 
     // Verify a new envelope was created in the database.
@@ -207,7 +208,7 @@ test.describe("document editor", () => {
     await apiSignin({
       page,
       email: user.email,
-      redirectPath: `/esignature/${document.id}/edit`,
+      redirectPath: await findFileEditPath(document.id),
     });
 
     await expect(page.getByRole("heading", { name: "Document", exact: true })).toBeVisible();
@@ -221,9 +222,11 @@ test.describe("document editor", () => {
     await expect(page.getByLabel("Include Fields")).toBeDisabled();
 
     // Duplicate.
+    const editPath = await findFileEditPath(document.id);
+
     await page.getByRole("dialog").getByRole("button", { name: "Duplicate", exact: true }).click();
     await expect(page).toHaveURL(
-      (url) => url.pathname.endsWith("/edit") && !url.pathname.includes(document.id),
+      ({ pathname }) => pathname.endsWith("/edit") && pathname !== editPath,
     );
 
     // The duplicate should have neither recipients nor fields.
@@ -253,7 +256,7 @@ test.describe("document editor", () => {
     await apiSignin({
       page,
       email: user.email,
-      redirectPath: `/esignature/${document.id}/edit`,
+      redirectPath: await findFileEditPath(document.id),
     });
 
     await expect(page.getByRole("heading", { name: "Document", exact: true })).toBeVisible();
@@ -266,9 +269,11 @@ test.describe("document editor", () => {
     await page.getByLabel("Include Fields").click();
 
     // Duplicate.
+    const editPath = await findFileEditPath(document.id);
+
     await page.getByRole("dialog").getByRole("button", { name: "Duplicate", exact: true }).click();
     await expect(page).toHaveURL(
-      (url) => url.pathname.endsWith("/edit") && !url.pathname.includes(document.id),
+      ({ pathname }) => pathname.endsWith("/edit") && pathname !== editPath,
     );
 
     // The duplicate should keep the recipient but have no fields.
@@ -312,8 +317,7 @@ test.describe("document editor", () => {
     // For DRAFT documents no confirmation input is needed, just click "Delete".
     await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
 
-    // The page should navigate back to the documents list.
-    await expect(page).toHaveURL("/esignature");
+    await expect(page).toHaveURL("/files");
 
     // Verify the document was deleted from the database.
     const deletedDocument = await db.query.envelopes.findFirst({

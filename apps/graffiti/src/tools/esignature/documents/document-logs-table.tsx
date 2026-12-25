@@ -1,5 +1,4 @@
 import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
-import { ZUrlSearchParamsSchema } from "@graffiti/shared/types/search-params.ts";
 import { formatDocumentAuditLogAction } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { Skeleton, Stack, Table } from "@mantine/core";
@@ -14,8 +13,6 @@ import { DataTable } from "~/client/ui/data-table";
 import type { DataTableColumnDef } from "~/client/ui/data-table";
 import { DataTablePagination } from "~/client/ui/data-table-pagination";
 
-import { useSearchParams } from "../../../client/url/use-search-params";
-import { useUpdateSearchParams } from "../../../client/url/use-update-search-params";
 import { toDocumentAuditLog } from "./records";
 import {
   DocumentAuditLogListView,
@@ -37,17 +34,12 @@ const dateFormat: DateTimeFormatOptions = {
 };
 
 export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps) => {
-  const [searchParams] = useSearchParams();
-  const updateSearchParams = useUpdateSearchParams();
-
-  const parsedSearchParams = ZUrlSearchParamsSchema.parse(Object.fromEntries(searchParams ?? []));
-
   const fate = useFateClient();
   const [pageRef, setPageRef] = useState<AuditLogsPageRef>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingError, setIsLoadingError] = useState(false);
 
-  const { page, perPage } = parsedSearchParams;
+  const [{ page, perPage }, setShownPage] = useState({ page: 1, perPage: 10 });
 
   useEffect(() => {
     let isCurrent = true;
@@ -90,13 +82,6 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
     DocumentAuditLogView,
     items.map(({ node }) => node),
   );
-
-  const onPaginationChange = (page: number, perPage: number) => {
-    updateSearchParams({
-      page,
-      perPage,
-    });
-  };
 
   const results = auditLogsPage
     ? {
@@ -176,7 +161,7 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
       perPage={results.perPage}
       currentPage={results.currentPage}
       totalPages={results.totalPages}
-      onPaginationChange={onPaginationChange}
+      onPaginationChange={(page, perPage) => setShownPage({ page, perPage })}
       error={{
         enable: isLoadingError,
       }}

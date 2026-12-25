@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { matchesWords } from "./matches-words";
+import type { FileRow } from "./views";
 
-const LIFTS = {
+const LIFTS: FileRow = {
   id: "file_1",
   name: "Maintenance contract",
   description: "Monthly servicing, with a two-hour call-out.",
@@ -25,7 +26,8 @@ const LIFTS = {
   pdfId: "file_version_1",
   envelopeId: "envelope_1",
   envelopeStatus: "COMPLETED",
-} as const;
+  earlierEnvelopeIds: [],
+};
 
 describe("matchesWords", () => {
   it.each([
@@ -40,7 +42,7 @@ describe("matchesWords", () => {
   });
 
   it("finds a file by its request's status, in the words people have for it, and by its signers", () => {
-    const pending = { ...LIFTS, status: null, envelopeStatus: "PENDING" } as const;
+    const pending: FileRow = { ...LIFTS, status: null, envelopeStatus: "PENDING" };
     const signers = ["Testy Placeholder", "testy@example.com"];
 
     expect(matchesWords(pending, "pending")).toBe(true);

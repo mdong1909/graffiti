@@ -29,7 +29,7 @@ import { match } from "ts-pattern";
 import { useCurrentTeam } from "~/client/team/team-provider";
 import { CopyTextButton } from "~/client/ui/copy-text-button";
 import { toHref } from "~/client/url/href";
-import { formatDocumentEditPath } from "~/tools/esignature/paths";
+import { formatFileEditPath } from "~/tools/files/paths";
 
 import { useSearchParams } from "../../../client/url/use-search-params";
 import type { TDocumentPageEnvelope } from "./records";
@@ -47,8 +47,6 @@ export const DocumentPageViewRecipients = ({ envelope }: DocumentPageViewRecipie
   const team = useCurrentTeam();
   const canSend = hasPermission(team.currentTeamRole, "esignature.send");
 
-  const recipients = envelope.recipients;
-  const hasLeft = (recipientId: number) => envelope.leftRecipientIds.includes(recipientId);
   const [shouldHighlightCopyButtons, setShouldHighlightCopyButtons] = useState(false);
 
   const hasCopyLinksAction = searchParams.get("action") === "copy-links";
@@ -83,68 +81,102 @@ export const DocumentPageViewRecipients = ({ envelope }: DocumentPageViewRecipie
             title="Modify recipients"
             renderRoot={(props) => (
               <Link
-                href={toHref(`${formatDocumentEditPath(envelope.id)}?step=signers`)}
+                href={toHref(`${formatFileEditPath(envelope.fileId)}?step=signers`)}
                 {...props}
               />
             )}
           >
-            {recipients.length === 0 ? <PlusIcon size={16} /> : <PencilSimpleIcon size={16} />}
+            {envelope.recipients.length === 0 ? (
+              <PlusIcon size={16} />
+            ) : (
+              <PencilSimpleIcon size={16} />
+            )}
           </ActionIcon>
         )
       }
     >
-      {recipients.length === 0 ? (
-        <EmptyNote icon={UsersIcon} bordered>
-          No recipients
-        </EmptyNote>
-      ) : (
-        <RowList bordered>
-          {recipients.map((recipient, i) => (
-            <ListRow
-              key={recipient.id}
-              mark={<Avatar size={28}>{recipient.email.slice(0, 1).toUpperCase()}</Avatar>}
-              title={recipient.email}
-              summary={RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}
-              status={
-                hasLeft(recipient.id) ? (
-                  <Badge tone="danger" icon={<UserMinusIcon size={12} weight="bold" />}>
-                    Account off
-                  </Badge>
-                ) : (
-                  <RecipientStatusBadge envelopeStatus={envelope.status} recipient={recipient} />
-                )
-              }
-              end={
-                hasLeft(recipient.id) ? (
-                  canSend && <ReplaceSignerDialog envelopeId={envelope.id} recipient={recipient} />
-                ) : recipient.token !== "" &&
-                  envelope.status === DocumentStatus.PENDING &&
-                  recipient.signingStatus === SigningStatus.NOT_SIGNED &&
-                  recipient.role !== RecipientRole.CC &&
-                  !isRecipientExpired(recipient) ? (
-                  <Tooltip
-                    label="Copy Signing Links"
-                    opened={shouldHighlightCopyButtons && i === 0}
-                    offset={2}
-                  >
-                    <div
-                      className={classes.copy}
-                      data-highlight={shouldHighlightCopyButtons || undefined}
-                      onClick={() => setShouldHighlightCopyButtons(false)}
-                    >
-                      <CopyTextButton
-                        value={formatSigningLink(recipient.token)}
-                        onCopySuccess={() => setShouldHighlightCopyButtons(false)}
-                      />
-                    </div>
-                  </Tooltip>
-                ) : undefined
-              }
-            />
-          ))}
-        </RowList>
-      )}
+      <RecipientList
+        envelope={envelope}
+        shouldHighlightCopyButtons={shouldHighlightCopyButtons}
+        onCopied={() => setShouldHighlightCopyButtons(false)}
+      />
     </Section>
+  );
+};
+
+type RecipientListProps = {
+  envelope: TDocumentPageEnvelope;
+  /** Points at the signing links, to be copied for people who get no email. */
+  shouldHighlightCopyButtons?: boolean;
+  onCopied?: () => void;
+};
+
+/** Everyone asked to sign, with how far each has got. */
+export const RecipientList = ({
+  envelope,
+  shouldHighlightCopyButtons = false,
+  onCopied,
+}: RecipientListProps) => {
+  const team = useCurrentTeam();
+  const canSend = hasPermission(team.currentTeamRole, "esignature.send");
+
+  const { recipients } = envelope;
+  const hasLeft = (recipientId: number) => envelope.leftRecipientIds.includes(recipientId);
+
+  if (recipients.length === 0) {
+    return (
+      <EmptyNote icon={UsersIcon} bordered>
+        No recipients
+      </EmptyNote>
+    );
+  }
+
+  return (
+    <RowList bordered>
+      {recipients.map((recipient, i) => (
+        <ListRow
+          key={recipient.id}
+          mark={<Avatar size={28}>{recipient.email.slice(0, 1).toUpperCase()}</Avatar>}
+          title={recipient.email}
+          summary={RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName}
+          status={
+            hasLeft(recipient.id) ? (
+              <Badge tone="danger" icon={<UserMinusIcon size={12} weight="bold" />}>
+                Account off
+              </Badge>
+            ) : (
+              <RecipientStatusBadge envelopeStatus={envelope.status} recipient={recipient} />
+            )
+          }
+          end={
+            hasLeft(recipient.id) ? (
+              canSend && <ReplaceSignerDialog envelopeId={envelope.id} recipient={recipient} />
+            ) : recipient.token !== "" &&
+              envelope.status === DocumentStatus.PENDING &&
+              recipient.signingStatus === SigningStatus.NOT_SIGNED &&
+              recipient.role !== RecipientRole.CC &&
+              !isRecipientExpired(recipient) ? (
+              <Tooltip
+                label="Copy Signing Links"
+                opened={shouldHighlightCopyButtons && i === 0}
+                offset={2}
+              >
+                <div
+                  className={classes.copy}
+                  data-highlight={shouldHighlightCopyButtons || undefined}
+                  onClick={onCopied}
+                >
+                  <CopyTextButton
+                    value={formatSigningLink(recipient.token)}
+                    onCopySuccess={onCopied}
+                  />
+                </div>
+              </Tooltip>
+            ) : undefined
+          }
+        />
+      ))}
+    </RowList>
   );
 };
 
@@ -189,6 +221,11 @@ const RecipientStatusBadge = ({ envelopeStatus, recipient }: RecipientStatusBadg
         Rejected
       </Badge>
     );
+  }
+
+  // Nobody waits for them once someone else refused or the request was cancelled.
+  if (envelopeStatus === DocumentStatus.REJECTED || envelopeStatus === DocumentStatus.CANCELLED) {
+    return null;
   }
 
   if (isRecipientExpired(recipient)) {

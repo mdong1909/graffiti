@@ -52,8 +52,8 @@ const cancelDocumentViaUi = async (page: Page, documentTitle: string, reason?: s
   }
 
   await page.getByRole("button", { name: "Cancel document" }).click();
-  await expect(page.getByRole("dialog")).not.toBeVisible();
-  await expect(page.getByText("This document has been cancelled")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Are you sure?" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Request signatures" })).toBeVisible();
 };
 
 test("[DOCUMENTS]: cancelling a pending document keeps it in the owner dashboard as cancelled", async ({
@@ -68,8 +68,6 @@ test("[DOCUMENTS]: cancelling a pending document keeps it in the owner dashboard
   });
 
   await cancelDocumentViaUi(page, "Document 1 - Pending", "No longer required");
-
-  await expect(page.getByRole("dialog")).not.toBeVisible();
 
   await page.goto("/esignature");
 
@@ -109,8 +107,6 @@ test("[DOCUMENTS]: cancelling a pending document retains it for recipients", asy
 
   await cancelDocumentViaUi(page, "Document 1 - Pending");
 
-  await expect(page.getByRole("dialog")).not.toBeVisible();
-
   await apiSignout({ page });
 
   // Recipients should still be able to see the document as a record of distribution.
@@ -139,7 +135,6 @@ test("[DOCUMENTS]: a cancelled document stays on record and cannot be deleted", 
   });
 
   await cancelDocumentViaUi(page, "Document 1 - Pending");
-  await expect(page.getByRole("dialog")).not.toBeVisible();
   await page.getByTestId("document-page-view-action-btn").click();
   await expect(page.getByRole("menuitem")).toHaveText(["Audit Logs", "Duplicate"]);
 });
@@ -164,8 +159,6 @@ test("[DOCUMENTS]: an admin sees and can use the Cancel action on a document the
   });
 
   await cancelDocumentViaUi(page, "Admin Cancellable Document");
-
-  await expect(page.getByRole("dialog")).not.toBeVisible();
 
   const envelope = assertFound(
     await db.query.envelopes.findFirst({

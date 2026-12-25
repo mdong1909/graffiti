@@ -5,13 +5,13 @@ import { db } from "@db/client";
 import { envelopes, teamGlobalSettings, teams } from "@db/schema/index";
 import { seedTeam } from "@db/seed/teams";
 import { assertFound } from "@db/seed/utils";
-import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/create-envelope.ts";
 import { eq } from "drizzle-orm";
 
 import { apiReadUpload, apiSignInAs, apiTeamId } from "../fixtures/api-seeds";
 import { apiSignin } from "../fixtures/authentication";
+import { EDITOR_PATH, findOpenContractId } from "../fixtures/file-paths";
 import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
@@ -79,15 +79,9 @@ test.describe("Default Recipients", () => {
     await fileChooser.setFiles(path.join(import.meta.dirname, "../../../../assets/example.pdf"));
 
     // Wait to be redirected to the edit page (v2 envelope editor)
-    await page.waitForURL(new RegExp("/esignature/envelope_.*"));
+    await page.waitForURL(EDITOR_PATH);
 
-    // Extract document ID from URL
-    const urlParts = page.url().split("/");
-    const documentId = urlParts.find((part) => part.startsWith("envelope_"));
-
-    if (!documentId) {
-      throw new AppError(AppErrorCode.NOT_FOUND, { message: "Envelope id not found in URL" });
-    }
+    const documentId = await findOpenContractId(page.url());
 
     // Wait for the Recipients card to be visible (v2 envelope editor)
     await expect(page.getByRole("heading", { name: "Recipients" })).toBeVisible();

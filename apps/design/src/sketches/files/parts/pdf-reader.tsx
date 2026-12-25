@@ -14,10 +14,12 @@ import classes from "./pdf-reader.module.css";
 
 type PdfReaderProps = {
   contract: Pick<FiledContract, "id" | "name" | "files">;
+  /** Who still has to sign, each with a field on the first page. */
+  waitingFor?: ReadonlyArray<string>;
 };
 
 /** A contract's PDFs, to read: every page down the middle, under a bar to zoom, download and change file. */
-export const PdfReader = ({ contract }: PdfReaderProps) => {
+export const PdfReader = ({ contract, waitingFor = [] }: PdfReaderProps) => {
   const [fileIndex, setFileIndex] = useState(0);
   const [zoom, setZoom] = useState(1);
   const path = getPdfPath(contract, fileIndex);
@@ -84,7 +86,18 @@ export const PdfReader = ({ contract }: PdfReaderProps) => {
       <div key={path} className={classes.scroller}>
         <div className={classes.pages} style={{ width: `calc(min(100%, 780px) * ${zoom})` }}>
           {Array.from({ length: pageCount ?? 1 }, (_, index) => (
-            <PdfPage key={`${path}-${index}`} path={path} pageNumber={index + 1} />
+            <div key={`${path}-${index}`} className={classes.page}>
+              <PdfPage path={path} pageNumber={index + 1} />
+              {index === 0 && waitingFor.length > 0 && (
+                <Group className={classes.fields} gap="sm" wrap="nowrap">
+                  {waitingFor.map((name) => (
+                    <Text key={name} className={classes.field} size="xs">
+                      Signature, {name}
+                    </Text>
+                  ))}
+                </Group>
+              )}
+            </div>
           ))}
         </div>
       </div>

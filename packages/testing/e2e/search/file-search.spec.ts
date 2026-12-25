@@ -6,6 +6,7 @@ import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { nanoid } from "nanoid";
 
 import { apiSignin } from "../fixtures/authentication";
+import { findFilePath } from "../fixtures/file-paths";
 import { waitForHydration } from "../fixtures/hydration";
 import { openSearch } from "../fixtures/search";
 import { expect, test } from "../fixtures/test";
@@ -59,7 +60,7 @@ test("[SEARCH]: a council member finds a contract by who has to sign it, and not
   await (await openSearch(page)).fill(signer.email);
   await page.getByRole("option", { name: document.title }).click();
 
-  await page.waitForURL(`/esignature/${document.id}`);
+  await page.waitForURL(await findFilePath(document.id));
   expect(adminRequests).toHaveLength(0);
 });
 

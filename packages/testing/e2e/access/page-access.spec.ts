@@ -8,6 +8,7 @@ import { eq } from "drizzle-orm";
 
 import { apiSignInAs } from "../fixtures/api-seeds";
 import { apiSignin, apiSignout } from "../fixtures/authentication";
+import { findFileEditPath, findFilePath } from "../fixtures/file-paths";
 import { expect, test } from "../fixtures/test";
 import type { APIRequestContext, Page } from "../fixtures/test";
 
@@ -34,7 +35,14 @@ const seedEstateDocument = async () => {
     },
   });
 
-  return { owner, team, path: `/esignature/${document.id}` };
+  return {
+    owner,
+    team,
+    /** Where emails already sent lead. */
+    oldPath: `/esignature/${document.id}`,
+    path: await findFilePath(document.id),
+    editor: await findFileEditPath(document.id),
+  };
 };
 
 /** Opens each page directly, following redirects, and says where each one ended up. */
@@ -63,9 +71,9 @@ const signInOnPage = async (page: Page, email: string) => {
 };
 
 test("[ACCESS]: each role that opens a page directly gets it, or is sent where it may go", async () => {
-  const { team, path } = await seedEstateDocument();
-  const readPages = ["/esignature", path, `${path}/logs`, "/files", "/feed"];
-  const editor = `${path}/edit`;
+  const { team, oldPath, editor } = await seedEstateDocument();
+  const readPages = ["/esignature", "/files", "/feed"];
+  const movedPages = [oldPath, `${oldPath}/logs`];
 
   const openAs = async (role: TeamMemberRole) => {
     const member = await seedTeamMember({ teamId: team.id, role });
@@ -74,7 +82,9 @@ test("[ACCESS]: each role that opens a page directly gets it, or is sent where i
     return await openDirectly(api, [
       "/",
       ...readPages,
+      ...movedPages,
       editor,
+      `${oldPath}/edit`,
       ...TEAM_SETTINGS,
       ...ACCOUNT_SETTINGS,
       ...ADMIN_PAGES,
@@ -84,29 +94,32 @@ test("[ACCESS]: each role that opens a page directly gets it, or is sent where i
   const everyone = {
     "/": "/esignature",
     ...allStay(readPages),
+    ...allLandOn(movedPages, "/files"),
     ...allStay(ACCOUNT_SETTINGS),
   };
 
   expect(await openAs(TeamMemberRole.ADMIN)).toEqual({
     ...everyone,
     ...allStay([editor, ...ADMIN_PAGES]),
+    [`${oldPath}/edit`]: editor,
     ...allLandOn(TEAM_SETTINGS, "/settings/team"),
   });
   expect(await openAs(TeamMemberRole.AGENT)).toEqual({
     ...everyone,
     ...allStay([editor]),
+    [`${oldPath}/edit`]: editor,
     ...allLandOn([...TEAM_SETTINGS, ...ADMIN_PAGES], "/esignature"),
   });
   expect(await openAs(TeamMemberRole.COUNCIL)).toEqual({
     ...everyone,
-    [editor]: path,
+    ...allLandOn([editor, `${oldPath}/edit`], "/files"),
     ...allLandOn([...TEAM_SETTINGS, ...ADMIN_PAGES], "/esignature"),
   });
 });
 
 test("[ACCESS]: a person whose membership ended, or was removed, gets their account and nothing else", async () => {
   for (const isRemoved of [false, true]) {
-    const { team, path } = await seedEstateDocument();
+    const { team, oldPath, path, editor } = await seedEstateDocument();
     const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
     const api = await apiSignInAs(member, team);
 
@@ -128,9 +141,10 @@ test("[ACCESS]: a person whose membership ended, or was removed, gets their acco
     const closed = [
       "/",
       "/esignature",
+      oldPath,
+      `${oldPath}/edit`,
       path,
-      `${path}/edit`,
-      `${path}/logs`,
+      editor,
       "/files",
       "/feed",
       ...TEAM_SETTINGS,
@@ -149,11 +163,11 @@ test("[ACCESS]: a person whose membership ended, or was removed, gets their acco
 });
 
 test("[ACCESS]: a member of another team sees none of this team's documents", async () => {
-  const { path } = await seedEstateDocument();
+  const { oldPath, path, editor } = await seedEstateDocument();
   const { user: outsider, team: outsiderTeam } = await seedUser();
   const api = await apiSignInAs(outsider, outsiderTeam);
 
-  for (const page of ["/esignature", path, `${path}/edit`, `${path}/logs`, "/feed"]) {
+  for (const page of ["/esignature", oldPath, `${oldPath}/edit`, path, editor, "/feed"]) {
     expect(await (await api.get(page)).text(), page).not.toContain(TITLE);
   }
 });
@@ -161,13 +175,13 @@ test("[ACCESS]: a member of another team sees none of this team's documents", as
 test("[ACCESS]: a signed-out visitor to a deep link comes back to it after signing in", async ({
   page,
 }) => {
-  const { owner, path } = await seedEstateDocument();
+  const { owner, oldPath, editor } = await seedEstateDocument();
 
-  await page.goto(`${path}/edit?step=addFields`);
+  await page.goto(`${oldPath}/edit?step=addFields`);
   await expect(page).toHaveURL(/\/signin\?/);
   await signInOnPage(page, owner.email);
 
-  await expect(page).toHaveURL(`${path}/edit?step=addFields`);
+  await expect(page).toHaveURL(`${editor}?step=addFields`);
 });
 
 test("[ACCESS]: signing in from a link the role may not open lands on what it may", async ({
@@ -186,13 +200,13 @@ test("[ACCESS]: signing in from a link the role may not open lands on what it ma
 test("[ACCESS]: a link followed after the session ended comes back to that page, not to its data", async ({
   page,
 }) => {
-  const { owner, path } = await seedEstateDocument();
+  const { owner, oldPath, path } = await seedEstateDocument();
 
   await apiSignin({ page, email: owner.email, redirectPath: "/esignature" });
   await apiSignout({ page });
   await page.getByRole("link", { name: TITLE }).click();
 
-  await expect(page).toHaveURL(`/signin?returnTo=${encodeURIComponent(path)}`);
+  await expect(page).toHaveURL(`/signin?returnTo=${encodeURIComponent(oldPath)}`);
   await signInOnPage(page, owner.email);
   await expect(page).toHaveURL(path);
 });

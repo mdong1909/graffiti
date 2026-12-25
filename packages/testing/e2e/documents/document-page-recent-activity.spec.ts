@@ -2,6 +2,8 @@ import { seedPendingDocument } from "@db/seed/documents";
 import { seedUser } from "@db/seed/users";
 
 import { apiSignin } from "../fixtures/authentication";
+import { showFileDetails } from "../fixtures/documents";
+import { findFilePath } from "../fixtures/file-paths";
 import { openDropdownMenu } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 
@@ -16,8 +18,10 @@ test("[DOCUMENTS]: resending from the document page shows the new email in recen
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: `/esignature/${document.id}`,
+    redirectPath: await findFilePath(document.id),
   });
+
+  await showFileDetails(page);
 
   const resentEntry = page.getByText(`You resent an email to ${recipientEmail}`);
 

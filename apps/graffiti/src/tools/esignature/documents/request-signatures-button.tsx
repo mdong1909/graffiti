@@ -9,7 +9,7 @@ import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { useCurrentTeam } from "~/client/team/team-provider";
 import { toHref } from "~/client/url/href";
 
-import { formatDocumentEditPath } from "../paths";
+import { formatFileEditPath } from "../../files/paths";
 import { EnvelopeIdView } from "./views";
 
 /** Starts a request for signatures on a file, and opens it in the editor. */
@@ -20,7 +20,7 @@ export const RequestSignaturesButton = ({ fileId }: { fileId: string }) => {
 
   const request = usePendingAction(async () => {
     try {
-      const envelope = await unwrapMutation(
+      await unwrapMutation(
         fate.mutations.envelope.requestSignatures({
           input: {
             teamId: team.id,
@@ -30,7 +30,7 @@ export const RequestSignaturesButton = ({ fileId }: { fileId: string }) => {
         }),
       );
 
-      await router.visit(toHref(formatDocumentEditPath(`${envelope.envelopeId}`)));
+      await router.visit(toHref(formatFileEditPath(fileId)));
     } catch (error) {
       return FAILURES[AppError.parseError(error).code] ?? "Couldn’t start the request. Try again.";
     }

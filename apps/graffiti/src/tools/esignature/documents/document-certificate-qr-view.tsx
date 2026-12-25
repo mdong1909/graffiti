@@ -8,13 +8,14 @@ import { Button, Text } from "@mantine/core";
 import { DownloadSimpleIcon, FileTextIcon } from "@phosphor-icons/react";
 import { DateTime } from "luxon";
 import { useEffect, useState } from "react";
-import { useFateClient } from "react-fate";
+import { useFateClient, useView } from "react-fate";
+import type { ViewRef } from "react-fate";
 
-import { formatDocumentPath } from "~/tools/esignature/paths";
 import {
   EnvelopeRenderProvider,
   useCurrentEnvelopeRender,
 } from "~/tools/esignature/viewer/envelope-render-provider";
+import { formatFilePath } from "~/tools/files/paths";
 
 import { EnvelopeGenericPageRenderer } from "../viewer/envelope-generic-page-renderer";
 import { EnvelopePdfViewer } from "../viewer/envelope-pdf-viewer";
@@ -42,7 +43,8 @@ export const DocumentCertificateQRView = ({
 }: DocumentCertificateQRViewProps) => {
   const fate = useFateClient();
 
-  const [isDocumentInAccount, setIsDocumentInAccount] = useState(false);
+  const [envelopeRef, setEnvelopeRef] = useState<ViewRef<"Envelope"> | null>(null);
+  const envelopeInAccount = useView(EnvelopeIdView, envelopeRef);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const formattedDate = completedDate
@@ -67,7 +69,7 @@ export const DocumentCertificateQRView = ({
       .request(request, { mode: "network-only" })
       .then(({ envelope }) => {
         if (isCurrent && envelope) {
-          setIsDocumentInAccount(true);
+          setEnvelopeRef(envelope);
           setIsDialogOpen(true);
         }
       })
@@ -80,7 +82,7 @@ export const DocumentCertificateQRView = ({
 
   return (
     <div className={classes.root}>
-      {isDocumentInAccount && (
+      {envelopeInAccount && (
         <Dialog
           opened={isDialogOpen}
           onClose={() => setIsDialogOpen(false)}
@@ -90,7 +92,7 @@ export const DocumentCertificateQRView = ({
           footer={
             <Button
               component="a"
-              href={formatDocumentPath(envelopeId)}
+              href={formatFilePath(envelopeInAccount.fileId)}
               target="_blank"
               rel="noopener noreferrer"
             >

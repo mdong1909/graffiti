@@ -10,7 +10,8 @@ import { useRefetch } from "react-fate";
 import { useSession } from "~/client/auth/session";
 import { useCurrentTeam } from "~/client/team/team-provider";
 
-import { formatDocumentEditPath } from "../paths";
+import { formatFileEditPath } from "../../files/paths";
+import { documentRendererRequest } from "../editor/views";
 import { DocumentPageViewButton } from "./document-page-view-button";
 import { DocumentPageViewDropdown } from "./document-page-view-dropdown";
 import { DocumentPageViewRecentActivity } from "./document-page-view-recent-activity";
@@ -39,9 +40,10 @@ export const FileSigningProvider = ({
   children,
 }: FileSigningProviderProps) => {
   const refetch = useRefetch(envelopeRequest(envelopeId ?? ""));
+  const refetchPdf = useRefetch(documentRendererRequest(envelopeId ?? ""));
 
   const refresh = async () => {
-    await Promise.all([envelopeId !== null && refetch(), onChanged()]);
+    await Promise.all([...(envelopeId === null ? [] : [refetch(), refetchPdf()]), onChanged()]);
   };
 
   return (
@@ -97,16 +99,13 @@ const FileSigningActionsContent = ({ envelopeId }: FileSigningProps) => {
   return (
     <>
       {canContinue ? (
-        <Button component={AppLink} href={formatDocumentEditPath(envelope.id)}>
+        <Button component={AppLink} href={formatFileEditPath(envelope.fileId)}>
           Continue draft
         </Button>
       ) : (
         <DocumentPageViewButton envelope={envelope} />
       )}
-      <DocumentPageViewDropdown envelope={envelope} hidden={HAS_OWN_BUTTON} />
+      <DocumentPageViewDropdown envelope={envelope} />
     </>
   );
 };
-
-/** The panel offers these itself, for the file. */
-const HAS_OWN_BUTTON = ["edit", "delete"] as const;

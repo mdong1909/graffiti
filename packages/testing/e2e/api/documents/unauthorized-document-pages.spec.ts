@@ -3,6 +3,7 @@ import { seedUser } from "@db/seed/users";
 
 import { newAnonymousApi } from "../../fixtures/api-contexts";
 import { apiSignInAs } from "../../fixtures/api-seeds";
+import { findFileEditPath, findFilePath } from "../../fixtures/file-paths";
 import { expect, test } from "../../fixtures/test";
 
 const TITLE = "Confidential merger agreement";
@@ -29,9 +30,15 @@ test("[DOCUMENTS]: the document pages show an outsider nothing, whatever the doc
   const anonymousApi = await newAnonymousApi();
 
   for (const { id } of documents) {
-    const path = `/esignature/${id}`;
+    const oldPath = `/esignature/${id}`;
 
-    for (const page of [path, `${path}/edit`, `${path}/logs`]) {
+    for (const page of [
+      await findFilePath(id),
+      await findFileEditPath(id),
+      oldPath,
+      `${oldPath}/edit`,
+      `${oldPath}/logs`,
+    ]) {
       expect(await (await ownerApi.get(page)).text(), page).toContain(TITLE);
       expect(await (await outsiderApi.get(page)).text(), page).not.toContain(TITLE);
 

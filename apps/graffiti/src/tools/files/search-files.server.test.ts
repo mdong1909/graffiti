@@ -70,7 +70,7 @@ describe("searchFiles", () => {
     expect(await searchNames(user.id, "garden")).toEqual(["Garden kept"]);
   });
 
-  it("opens a file's request while it isn't signed, and the file itself otherwise", async () => {
+  it("opens the file, whatever its request came to", async () => {
     const { user: owner, team } = await seedUser();
     const file = await seedFile({
       teamId: team.id,
@@ -83,7 +83,7 @@ describe("searchFiles", () => {
     const { files: found } = await search(owner.id, "lease");
 
     expect(found.map(({ name, href, status }) => [name, href, status?.label])).toEqual([
-      ["Lease draft", `/esignature/${draft.id}`, "Draft"],
+      ["Lease draft", `/files?file=${draft.envelopeItems[0].fileId}`, "Draft"],
       ["Lease signed", `/files?file=${file.id}`, "Ongoing"],
     ]);
   });

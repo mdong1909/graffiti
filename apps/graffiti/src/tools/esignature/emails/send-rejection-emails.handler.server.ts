@@ -14,7 +14,7 @@ import { createElement } from "react";
 import { db } from "../../../../db/client";
 import { recipients } from "../../../../db/schema/index";
 import { getEmailContext } from "../../../server/email/get-email-context";
-import { formatDocumentPath } from "../paths";
+import { formatFilePath } from "../../files/paths";
 import { buildEnvelopeIdWhere } from "./envelope-id-where.server";
 import type { TSendSigningRejectionEmailsJobDefinition } from "./send-rejection-emails.server";
 
@@ -36,6 +36,11 @@ export const run = async ({
         }),
       ),
       with: {
+        envelopeItems: {
+          columns: {
+            fileId: true,
+          },
+        },
         user: {
           columns: {
             id: true,
@@ -118,7 +123,7 @@ export const run = async ({
     const ownerTemplate = createElement(DocumentRejectedEmail, {
       recipientName: recipient.name,
       documentName: envelope.title,
-      documentUrl: `${getAppUrl()}${formatDocumentPath(envelope.id)}`,
+      documentUrl: `${getAppUrl()}${formatFilePath(envelope.envelopeItems[0].fileId)}`,
       rejectionReason: recipient.rejectionReason || "",
       assetBaseUrl: getAppUrl(),
     });

@@ -3,13 +3,10 @@ import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/r
 import { findRecipientByEmail, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
 import { Button } from "@mantine/core";
 import { DownloadSimpleIcon, EyeIcon, PencilSimpleIcon } from "@phosphor-icons/react";
-import { Link } from "@void/react";
 import { match } from "ts-pattern";
 
 import { useSession } from "~/client/auth/session";
 import { useCurrentTeam } from "~/client/team/team-provider";
-import { toHref } from "~/client/url/href";
-import { formatDocumentEditPath } from "~/tools/esignature/paths";
 
 import { EnvelopeDownloadDialog } from "./envelope-download-dialog";
 import type { TDocumentPageEnvelope } from "./records";
@@ -42,13 +39,10 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
 
   const isRecipient = !!recipient;
   const isPending = envelope.status === DocumentStatus.PENDING;
-  const isDraft = envelope.status === DocumentStatus.DRAFT;
   const isCompleted = envelope.status === DocumentStatus.COMPLETED;
   const isSigned = recipient?.signingStatus === SigningStatus.SIGNED;
   const isExpired = recipient ? isRecipientExpired(recipient) : false;
   const role = recipient?.role;
-
-  const formatPath = formatDocumentEditPath(envelope.id);
 
   const recipientAction = match(role)
     .with(RecipientRole.SIGNER, () => ({
@@ -61,10 +55,8 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
     }));
 
   return match({
-    canSend,
     isRecipient,
     isPending,
-    isDraft,
     isCompleted,
     isSigned,
     isExpired,
@@ -77,11 +69,6 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
         leftSection={recipientAction.icon}
       >
         {recipientAction.label}
-      </Button>
-    ))
-    .with({ canSend: true, isDraft: true }, () => (
-      <Button className={classes.button} component={Link} href={toHref(formatPath)}>
-        Edit
       </Button>
     ))
     .with({ isCompleted: true }, () => (
