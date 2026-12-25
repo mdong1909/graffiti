@@ -7,6 +7,7 @@ const COUNCIL = { canSend: false, canManage: false };
 
 const ONGOING = {
   isYourTurn: false,
+  hasSignerLeft: false,
   envelopeStatus: "COMPLETED",
   status: "ongoing",
   daysLeft: 200,
@@ -28,6 +29,19 @@ describe("getFileNeed", () => {
     expect(getFileNeed(draft, AGENT)).toBe("draft");
     expect(getFileNeed(refused, COUNCIL)).toBeNull();
     expect(getFileNeed(draft, COUNCIL)).toBeNull();
+  });
+
+  it("asks for another signer when one who still has to sign left", () => {
+    const stuck = {
+      ...ONGOING,
+      status: null,
+      envelopeStatus: "PENDING",
+      hasSignerLeft: true,
+    } as const;
+
+    expect(getFileNeed(stuck, AGENT)).toBe("replace");
+    expect(getFileNeed(stuck, COUNCIL)).toBeNull();
+    expect(getFileNeed({ ...stuck, isYourTurn: true }, AGENT)).toBe("sign");
   });
 
   it("warns in a contract's last 30 days, and not once it has ended", () => {

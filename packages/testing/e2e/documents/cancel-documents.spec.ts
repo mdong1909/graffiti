@@ -7,12 +7,8 @@ import { assertFound } from "@db/seed/utils";
 import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
-import { apiSignin, apiSignout } from "../fixtures/authentication";
-import {
-  checkDocumentCounts,
-  openDocument,
-  selectDocumentStatusFilter,
-} from "../fixtures/documents";
+import { apiSignin } from "../fixtures/authentication";
+import { openDocument } from "../fixtures/documents";
 import { clickDropdownMenuItem } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
@@ -37,7 +33,6 @@ const seedCancelDocumentsTestRequirements = async () => {
 
   return {
     sender,
-    recipients: [recipientA, recipientB],
     pendingDocument,
   };
 };
@@ -56,7 +51,7 @@ const cancelDocumentViaUi = async (page: Page, documentTitle: string, reason?: s
   await expect(page.getByRole("button", { name: "Request signatures" })).toBeVisible();
 };
 
-test("[DOCUMENTS]: cancelling a pending document keeps it in the owner dashboard as cancelled", async ({
+test("[DOCUMENTS]: cancelling a pending document keeps it on home as cancelled", async ({
   page,
 }) => {
   const { sender, pendingDocument } = await seedCancelDocumentsTestRequirements();
@@ -64,19 +59,17 @@ test("[DOCUMENTS]: cancelling a pending document keeps it in the owner dashboard
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: "/esignature",
+    redirectPath: "/",
   });
 
   await cancelDocumentViaUi(page, "Document 1 - Pending", "No longer required");
 
-  await page.goto("/esignature");
+  await page.goto("/");
 
-  // The document must remain in the dashboard, unlike deleting a pending document.
-  await checkDocumentCounts(page, { inbox: 0, pending: 0, cancelled: 1, all: 1 });
-
-  // The cancelled document is still listed.
-  await selectDocumentStatusFilter(page, "Cancelled");
-  await expect(page.getByRole("link", { name: "Document 1 - Pending" })).toBeVisible();
+  // It stays on home, unlike a deleted file.
+  await expect(page.getByRole("article", { name: "Document 1 - Pending" })).toContainText(
+    "Cancelled",
+  );
 
   // The envelope status is persisted as CANCELLED.
   const envelope = assertFound(
@@ -96,33 +89,6 @@ test("[DOCUMENTS]: cancelling a pending document keeps it in the owner dashboard
   expect(envelope.deletedAt).toBeNull();
 });
 
-test("[DOCUMENTS]: cancelling a pending document retains it for recipients", async ({ page }) => {
-  const { sender, recipients } = await seedCancelDocumentsTestRequirements();
-
-  await apiSignin({
-    page,
-    email: sender.user.email,
-    redirectPath: "/esignature",
-  });
-
-  await cancelDocumentViaUi(page, "Document 1 - Pending");
-
-  await apiSignout({ page });
-
-  // Recipients should still be able to see the document as a record of distribution.
-  for (const recipient of recipients) {
-    await apiSignin({
-      page,
-      email: recipient.user.email,
-      redirectPath: "/esignature",
-    });
-
-    await expect(page.getByRole("link", { name: "Document 1 - Pending" })).toBeVisible();
-
-    await apiSignout({ page });
-  }
-});
-
 test("[DOCUMENTS]: a cancelled document stays on record and cannot be deleted", async ({
   page,
 }) => {
@@ -131,7 +97,7 @@ test("[DOCUMENTS]: a cancelled document stays on record and cannot be deleted", 
   await apiSignin({
     page,
     email: sender.user.email,
-    redirectPath: "/esignature",
+    redirectPath: "/",
   });
 
   await cancelDocumentViaUi(page, "Document 1 - Pending");
@@ -155,7 +121,7 @@ test("[DOCUMENTS]: an admin sees and can use the Cancel action on a document the
   await apiSignin({
     page,
     email: adminUser.email,
-    redirectPath: "/esignature?status=PENDING",
+    redirectPath: "/",
   });
 
   await cancelDocumentViaUi(page, "Admin Cancellable Document");

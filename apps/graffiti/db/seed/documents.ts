@@ -718,13 +718,6 @@ export const seedCancelledDocument = async (
  * - Completed document with 2 recipients.
  * - Pending document with 1 recipient.
  * - Draft document with 2 recipients.
- *
- * This should result in the following team document dashboard counts:
- * - 0 Inbox
- * - 2 Pending
- * - 1 Completed
- * - 2 Draft
- * - 5 All
  */
 export const seedTeamDocuments = async () => {
   const { team, owner, members } = await seedTeam({

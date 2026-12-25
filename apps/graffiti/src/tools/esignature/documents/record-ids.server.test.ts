@@ -6,8 +6,7 @@ import {
   parseEnvelopeRecordId,
   pageRecordId,
   parsePageRecordId,
-  ZDocumentsPageFiltersSchema,
-  ZInboxPageFiltersSchema,
+  ZDocumentAuditLogsPageFiltersSchema,
 } from "./record-ids.server";
 
 describe("parseEnvelopeRecordId", () => {
@@ -28,28 +27,30 @@ describe("parseEnvelopeRecordId", () => {
 
 describe("pageRecordId", () => {
   it("gives the same id for the same filters in any key order", () => {
-    const first = pageRecordId(ZDocumentsPageFiltersSchema, {
+    const first = pageRecordId(ZDocumentAuditLogsPageFiltersSchema, {
       teamId: 1,
       page: 2,
-      status: "PENDING",
+      envelopeId: "envelope_1",
     });
-    const second = pageRecordId(ZDocumentsPageFiltersSchema, {
-      status: "PENDING",
+    const second = pageRecordId(ZDocumentAuditLogsPageFiltersSchema, {
+      envelopeId: "envelope_1",
       page: 2,
       teamId: 1,
     });
 
     expect(first).toBe(second);
-    expect(parsePageRecordId(ZDocumentsPageFiltersSchema, first)).toEqual({
+    expect(parsePageRecordId(ZDocumentAuditLogsPageFiltersSchema, first)).toEqual({
       teamId: 1,
       page: 2,
-      status: "PENDING",
+      envelopeId: "envelope_1",
     });
   });
 
-  it("refuses filters out of range or a draft inbox, as tRPC refused them", () => {
-    for (const filters of [{ perPage: 101 }, { perPage: 0 }, { page: 0 }, { status: "DRAFT" }]) {
-      expect(() => pageRecordId(ZInboxPageFiltersSchema, filters)).toThrow(
+  it("refuses filters out of range", () => {
+    for (const outOfRange of [{ perPage: 101 }, { perPage: 0 }, { page: 0 }]) {
+      const filters = { teamId: 1, envelopeId: "envelope_1", ...outOfRange };
+
+      expect(() => pageRecordId(ZDocumentAuditLogsPageFiltersSchema, filters)).toThrow(
         expect.objectContaining({
           code: AppErrorCode.INVALID_BODY,
         }),
@@ -60,7 +61,7 @@ describe("pageRecordId", () => {
 
 describe("parsePageRecordId", () => {
   it("answers null for an id that is not one of its pages", () => {
-    expect(parsePageRecordId(ZInboxPageFiltersSchema, "not json")).toBeNull();
-    expect(parsePageRecordId(ZInboxPageFiltersSchema, '{"status":"DRAFT"}')).toBeNull();
+    expect(parsePageRecordId(ZDocumentAuditLogsPageFiltersSchema, "not json")).toBeNull();
+    expect(parsePageRecordId(ZDocumentAuditLogsPageFiltersSchema, '{"teamId":1}')).toBeNull();
   });
 });

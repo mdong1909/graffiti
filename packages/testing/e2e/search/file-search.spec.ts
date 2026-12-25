@@ -69,8 +69,8 @@ test("[SEARCH]: the shortcut puts the cursor in the box, and a phone opens the b
 }) => {
   const { user } = await seedUser();
 
-  await apiSignin({ page, email: user.email, redirectPath: "/" });
-  await waitForHydration(page, "main h1");
+  await apiSignin({ page, email: user.email, redirectPath: "/feed" });
+  await waitForHydration(page, 'input[aria-label="Search"]');
 
   const search = page.getByRole("combobox", { name: "Search", exact: true });
   const openButton = page.getByRole("button", { name: "Search", exact: true });
@@ -81,8 +81,11 @@ test("[SEARCH]: the shortcut puts the cursor in the box, and a phone opens the b
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(search).toHaveCount(0);
 
-  await page.keyboard.press("n+d");
-  await page.waitForURL("/esignature");
+  // The phone's bar mounts its own shortcuts, a moment after the resize.
+  await expect(async () => {
+    await page.keyboard.press("n+d");
+    await expect(page).toHaveURL("/", { timeout: 1000 });
+  }).toPass();
 
   await openButton.click();
   await expect(search).toBeFocused();

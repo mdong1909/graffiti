@@ -21,13 +21,9 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   EnvelopeItem: "esignature.view",
   Field: "esignature.view",
   FieldSignature: "esignature.view",
-  DocumentRow: "esignature.view",
-  DocumentsPage: "esignature.view",
   DocumentAuditLog: "esignature.view",
   DocumentAuditLogsPage: "esignature.view",
   RecipientSuggestions: "esignature.send",
-  InboxPage: "own",
-  InboxCount: "own",
 
   File: "files.view",
   FilesPage: "files.view",
@@ -94,7 +90,6 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   // The one change to who signs a document that is already out, and only for a signer whose account is off.
   "envelope.replaceSigner": "esignature.send",
   "envelope.bulkCancel": "esignature.send",
-  "envelope.bulkDelete": "esignature.send",
   // Someone who was asked to sign may hide their own copy, whatever their role. `deleteDocument` asks for
   // `esignature.send` to do more than that.
   "envelope.delete": "own",

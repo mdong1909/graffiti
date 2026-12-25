@@ -32,6 +32,7 @@ const LIFTS: FileRow = {
   signedCount: 1,
   signerCount: 1,
   isYourTurn: false,
+  hasSignerLeft: false,
   signers: [],
 };
 

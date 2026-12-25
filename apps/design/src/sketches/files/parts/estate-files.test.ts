@@ -37,6 +37,7 @@ describe("getActionKind", () => {
   it.each([
     ["pool", "sign"],
     ["paint", "refused"],
+    ["pumps", "replace"],
     ["lifts", "ending"],
     ["gate", "draft"],
     ["water", null],

@@ -106,20 +106,3 @@ export const getSigningCompletionErrorMessage = (code: string): ErrorMessageDesc
       description: "We were unable to submit this document at this time. Please try again later.",
     }));
 };
-
-export const getUploadErrorMessage = (code: string): ErrorMessageDescriptor => {
-  return match(code)
-    .with(AppErrorCode.TOO_MANY_REQUESTS, () => TOO_MANY_REQUESTS_ERROR_MESSAGE)
-    .with("INVALID_DOCUMENT_FILE", () => ({
-      title: "Error",
-      description: "The file is not a valid PDF or is password protected.",
-    }))
-    .with("UNSUPPORTED_FILE_TYPE", () => ({
-      title: "Error",
-      description: `This file type isn't supported. Please upload a PDF.`,
-    }))
-    .otherwise(() => ({
-      title: "Error",
-      description: "An error occurred while uploading your document.",
-    }));
-};

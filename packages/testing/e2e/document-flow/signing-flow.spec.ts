@@ -1,5 +1,3 @@
-import path from "node:path";
-
 import { db } from "@db/client";
 import { documentMetas, envelopes, fields, recipients } from "@db/schema/index";
 import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
@@ -16,14 +14,12 @@ import {
 import { eq } from "drizzle-orm";
 import { DateTime } from "luxon";
 
-import { apiSignin } from "../fixtures/authentication";
 import {
   completeSigning,
   insertSigningFields,
   openSigningPage,
   setupTypedSignature,
 } from "../fixtures/envelope-signing";
-import { EDITOR_PATH } from "../fixtures/file-paths";
 import { expect, test } from "../fixtures/test";
 
 // Can't use the function in src/tools/esignature/signing due to it indirectly using
@@ -38,31 +34,6 @@ const getDocumentByToken = async (token: string) => {
 
   return assertFound(recipient, "recipient").envelope;
 };
-
-test("[DOCUMENT_FLOW]: should be able to upload a PDF document", async ({ page }) => {
-  const { user } = await seedUser();
-
-  await apiSignin({
-    page,
-    email: user.email,
-    redirectPath: "/esignature",
-  });
-
-  // Upload document.
-  const [fileChooser] = await Promise.all([
-    page.waitForEvent("filechooser"),
-    page.getByTestId("document-upload-input").evaluate((e) => {
-      if (e instanceof HTMLInputElement) {
-        e.click();
-      }
-    }),
-  ]);
-
-  await fileChooser.setFiles(path.join(import.meta.dirname, "../../../../assets/example.pdf"));
-
-  // Wait to be redirected to the edit page.
-  await page.waitForURL(EDITOR_PATH);
-});
 
 test("[DOCUMENT_FLOW]: should be able to sign a document with custom date", async ({ page }) => {
   const { user, team } = await seedUser();

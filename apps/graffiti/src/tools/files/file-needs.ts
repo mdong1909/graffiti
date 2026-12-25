@@ -1,7 +1,7 @@
 import type { FileRow } from "./views";
 
 /** What a file can need from someone, the most pressing first. */
-const FILE_NEEDS = ["sign", "refused", "ending", "draft"] as const;
+const FILE_NEEDS = ["sign", "refused", "replace", "ending", "draft"] as const;
 
 export type FileNeed = (typeof FILE_NEEDS)[number];
 
@@ -14,10 +14,11 @@ type Viewer = {
 export const getFileNeed = (
   {
     isYourTurn,
+    hasSignerLeft,
     envelopeStatus,
     status,
     daysLeft,
-  }: Pick<FileRow, "isYourTurn" | "envelopeStatus" | "status" | "daysLeft">,
+  }: Pick<FileRow, "isYourTurn" | "hasSignerLeft" | "envelopeStatus" | "status" | "daysLeft">,
   { canSend, canManage }: Viewer,
 ): FileNeed | null => {
   if (isYourTurn) {
@@ -26,6 +27,10 @@ export const getFileNeed = (
 
   if (canSend && envelopeStatus === "REJECTED") {
     return "refused";
+  }
+
+  if (canSend && hasSignerLeft) {
+    return "replace";
   }
 
   if (canSend && envelopeStatus === "DRAFT") {

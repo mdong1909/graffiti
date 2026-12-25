@@ -1,9 +1,5 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { DocumentStatus, ReadStatus } from "@graffiti/shared/records/enums.ts";
-import { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import { z } from "zod";
-
-import { DOCUMENT_SORT_KEYS, SORT_DIRECTIONS } from "./document-sort";
 
 /**
  * An envelope is read in the team the viewer has open, as tRPC read it with the `x-team-id` header: the library's
@@ -35,38 +31,6 @@ export const parseEnvelopeRecordId = (
 
 const ZPageSchema = z.number().int().min(1).optional();
 const ZPerPageSchema = z.number().int().min(1).max(100).optional();
-
-export const ZDocumentsPageFiltersSchema = z.object({
-  teamId: z.number().int(),
-  page: ZPageSchema,
-  perPage: ZPerPageSchema,
-  status: z.nativeEnum(ExtendedDocumentStatus).optional(),
-  period: z.enum(["7d", "14d", "30d"]).optional(),
-  senderIds: z.array(z.number().int()).optional(),
-  sortBy: z.enum(DOCUMENT_SORT_KEYS).optional(),
-  sortDirection: z.enum(SORT_DIRECTIONS).optional(),
-});
-
-/**
- * The statuses the inbox filters by: every status but draft, which recipients must never see.
- */
-const INBOX_STATUSES = [
-  DocumentStatus.PENDING,
-  DocumentStatus.COMPLETED,
-  DocumentStatus.REJECTED,
-  DocumentStatus.CANCELLED,
-] as const;
-
-export const ZInboxPageFiltersSchema = z.object({
-  query: z.string().optional(),
-  page: ZPageSchema,
-  perPage: ZPerPageSchema,
-  status: z.enum(INBOX_STATUSES).optional(),
-});
-
-export const ZInboxCountFiltersSchema = z.object({
-  readStatus: z.nativeEnum(ReadStatus).optional(),
-});
 
 export const ZDocumentAuditLogsPageFiltersSchema = z.object({
   teamId: z.number().int(),

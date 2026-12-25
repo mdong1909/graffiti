@@ -7,7 +7,7 @@ import { expect, test } from "../fixtures/test";
 test.describe.configure({ mode: "parallel" });
 
 test("[SECTIONS]: a signed-out visitor to a guarded page is sent to sign in", async ({ page }) => {
-  for (const path of ["/settings", "/admin/users", "/esignature", "/settings/team"]) {
+  for (const path of ["/settings", "/admin/users", "/", "/files/file_1/edit", "/settings/team"]) {
     await page.goto(path);
 
     await expect(page).toHaveURL(/\/signin/);

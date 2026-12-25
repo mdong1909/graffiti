@@ -243,41 +243,6 @@ describe("deleting", () => {
 
     expect(await readContract(document.envelopeId)).toEqual(before);
   });
-
-  it("removes only the drafts of a bulk selection", async () => {
-    const sent = await seedSentDocument();
-    const { envelopeId: draftId } = await seedEditorDocument();
-
-    await db
-      .update(envelopes)
-      .set({
-        teamId: sent.team.id,
-      })
-      .where(eq(envelopes.id, draftId));
-
-    const result = await callFateAs(sent.agent.id, {
-      kind: "mutation",
-      name: "envelope.bulkDelete",
-      input: {
-        teamId: sent.team.id,
-        envelopeIds: [draftId, sent.envelopeId],
-      },
-      select: ["count", "failedIds"],
-    });
-
-    expect(result).toMatchObject({
-      ok: true,
-      data: {
-        count: 1,
-        failedIds: [sent.envelopeId],
-      },
-    });
-    expect(await readContract(draftId)).toBeUndefined();
-    expect(await readContract(sent.envelopeId)).toMatchObject({
-      status: DocumentStatus.PENDING,
-      deletedAt: null,
-    });
-  });
 });
 
 describe("lockDraftEnvelope", () => {

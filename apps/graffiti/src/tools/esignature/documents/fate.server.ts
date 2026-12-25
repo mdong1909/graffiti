@@ -1,4 +1,3 @@
-import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
 import type {
   DocumentStatus,
@@ -32,21 +31,14 @@ import type {
 } from "../editor/fate.server";
 import { findPendingSignatures, hasSignerLeft } from "../signing/find-left-signers.server";
 import { findDocumentAuditLogs } from "./find-document-audit-logs.server";
-import { findDocuments } from "./find-documents.server";
-import { findInbox } from "./find-inbox.server";
 import { getEditorEnvelopeById } from "./get-editor-envelope-by-id.server";
 import { getEnvelopeWhere } from "./get-envelope-by-id.server";
-import { getInboxCount } from "./get-inbox-count.server";
-import { getStats } from "./get-stats.server";
 import {
   envelopeRecordId,
   pageRecordId,
   parseEnvelopeRecordId,
   parsePageRecordId,
   ZDocumentAuditLogsPageFiltersSchema,
-  ZDocumentsPageFiltersSchema,
-  ZInboxCountFiltersSchema,
-  ZInboxPageFiltersSchema,
 } from "./record-ids.server";
 
 /**
@@ -182,115 +174,6 @@ export type Envelope = Entity<
 >;
 
 /**
- * A row of the documents table or the inbox. Its recipients are JSON text, not `Recipient` records: a list masks
- * the tokens of recipients other than the viewer, and those blanks must not overwrite the tokens the document page
- * holds for the same recipients.
- */
-export type DocumentRowRecord = {
-  id: string;
-  envelopeId: string;
-  teamId: number;
-  title: string;
-  status: DocumentStatus;
-  userId: number;
-  ownerName: string;
-  ownerEmail: string;
-  createdAt: string;
-  updatedAt: string;
-  completedAt: string | null;
-  deletedAt: string | null;
-  recipients: string;
-};
-
-export const documentRowDataView = dataView<DocumentRowRecord>("DocumentRow")({
-  id: true,
-  envelopeId: true,
-  teamId: true,
-  title: true,
-  status: true,
-  userId: true,
-  ownerName: true,
-  ownerEmail: true,
-  createdAt: true,
-  updatedAt: true,
-  completedAt: true,
-  deletedAt: true,
-  recipients: true,
-});
-
-export type DocumentRow = Entity<typeof documentRowDataView, "DocumentRow">;
-
-/**
- * A page of a team's documents table, keyed by its filters. `stats` (the count per status tab) is JSON text.
- */
-export type DocumentsPageRecord = {
-  id: string;
-  rows: Array<DocumentRowRecord>;
-  count: number;
-  currentPage: number;
-  perPage: number;
-  totalPages: number;
-  stats: string;
-  /**
-   * JSON text: the signatures open documents need from someone who left, whatever the filters. Empty for someone who
-   * may not replace them.
-   */
-  leftSignatures: string;
-};
-
-export const documentsPageDataView = dataView<DocumentsPageRecord>("DocumentsPage")({
-  id: true,
-  rows: list(documentRowDataView),
-  count: true,
-  currentPage: true,
-  perPage: true,
-  totalPages: true,
-  stats: true,
-  leftSignatures: true,
-});
-
-export type DocumentsPage = Entity<
-  typeof documentsPageDataView,
-  "DocumentsPage",
-  { rows: Array<DocumentRow> }
->;
-
-/**
- * A page of the documents sent to the viewer's email.
- */
-export type InboxPageRecord = {
-  id: string;
-  rows: Array<DocumentRowRecord>;
-  count: number;
-  currentPage: number;
-  perPage: number;
-  totalPages: number;
-};
-
-export const inboxPageDataView = dataView<InboxPageRecord>("InboxPage")({
-  id: true,
-  rows: list(documentRowDataView),
-  count: true,
-  currentPage: true,
-  perPage: true,
-  totalPages: true,
-});
-
-export type InboxPage = Entity<typeof inboxPageDataView, "InboxPage", { rows: Array<DocumentRow> }>;
-
-export type InboxCountRecord = {
-  id: string;
-  count: number;
-};
-
-export const inboxCountDataView = dataView<InboxCountRecord>("InboxCount")({
-  id: true,
-  count: true,
-});
-
-export type InboxCount = Entity<typeof inboxCountDataView, "InboxCount">;
-
-/**
  * One audit log entry. `data` is the entry's JSON text, which the browser parses back into its typed event.
  */
 export type DocumentAuditLogRecord = {
@@ -396,184 +279,9 @@ const envelopeItemType = fateType<EnvelopeItemRecord>({
   byIds: async () => [],
 });
 
-const documentRowType = fateType<DocumentRowRecord>({
-  view: documentRowDataView,
-  byIds: async () => [],
-});
-
 const documentAuditLogType = fateType<DocumentAuditLogRecord>({
   view: documentAuditLogDataView,
   byIds: async () => [],
-});
-
-/**
- * A page of the team's documents with the count per status, as tRPC's `document.findDocumentsInternal` read it.
- * `findDocuments` and `getStats` check the viewer belongs to the team.
- */
-const documentsPageType = fateType<DocumentsPageRecord>({
-  view: documentsPageDataView,
-  byIds: async ({ ctx, ids }) => {
-    const viewer = requireViewer(ctx);
-
-    const pages = await Promise.all(
-      ids.map(async (id) => {
-        const filters = parsePageRecordId(ZDocumentsPageFiltersSchema, id);
-
-        if (!filters) {
-          return null;
-        }
-
-        const { teamId, page, perPage, status, period, senderIds, sortBy, sortDirection } = filters;
-
-        const result = await Promise.all([
-          getStats({
-            userId: viewer.id,
-            teamId,
-            period,
-            senderIds,
-          }),
-          findDocuments({
-            userId: viewer.id,
-            teamId,
-            page,
-            perPage,
-            status,
-            period,
-            senderIds,
-            sortBy,
-            sortDirection,
-          }),
-        ]).catch(nullWhenNotFound);
-
-        if (!result) {
-          return null;
-        }
-
-        const [stats, documents] = result;
-        const membership = await ctx?.getMembership();
-        const canSend = Boolean(
-          membership?.teamId === teamId && hasPermission(membership.role, "esignature.send"),
-        );
-
-        return {
-          id,
-          rows: documents.data.map((envelope) =>
-            toDocumentRowRecord(envelopeRecordId(teamId, envelope.id), envelope),
-          ),
-          count: documents.count,
-          currentPage: documents.currentPage,
-          perPage: documents.perPage,
-          totalPages: documents.totalPages,
-          stats: JSON.stringify(stats),
-          leftSignatures: JSON.stringify(canSend ? await findTeamLeftSignatures(teamId) : []),
-        };
-      }),
-    );
-
-    return pages.filter((page) => page !== null);
-  },
-  root: {
-    name: "documents",
-    id: async (ctx, args) => {
-      const teamId = await getViewerTeamId(ctx);
-
-      if (teamId === null) {
-        return null;
-      }
-
-      return pageRecordId(ZDocumentsPageFiltersSchema, {
-        ...args,
-        teamId,
-      });
-    },
-  },
-});
-
-/**
- * A page of the documents sent to the viewer's email, excluding CC copies (tRPC's `document.inbox.find`).
- */
-const inboxPageType = fateType<InboxPageRecord>({
-  view: inboxPageDataView,
-  byIds: async ({ ctx, ids }) => {
-    const viewer = requireViewer(ctx);
-
-    const pages = await Promise.all(
-      ids.map(async (id) => {
-        const filters = parsePageRecordId(ZInboxPageFiltersSchema, id);
-
-        if (!filters) {
-          return null;
-        }
-
-        const result = await findInbox({
-          userId: viewer.id,
-          ...filters,
-        });
-
-        return {
-          id,
-          rows: result.data.map((envelope) =>
-            toDocumentRowRecord(`inbox:${envelope.id}`, envelope),
-          ),
-          count: result.count,
-          currentPage: result.currentPage,
-          perPage: result.perPage,
-          totalPages: result.totalPages,
-        };
-      }),
-    );
-
-    return pages.filter((page) => page !== null);
-  },
-  root: {
-    name: "inbox",
-    id: (ctx, args) => {
-      requireViewer(ctx);
-
-      return pageRecordId(ZInboxPageFiltersSchema, args);
-    },
-  },
-});
-
-/**
- * How many inbox documents the viewer can still act on (tRPC's `document.inbox.getCount`). The id carries the
- * viewer, so one account's count is never read for another.
- */
-const inboxCountType = fateType<InboxCountRecord>({
-  view: inboxCountDataView,
-  byIds: async ({ ctx, ids }) => {
-    const viewer = requireViewer(ctx);
-
-    const counts = await Promise.all(
-      ids.map(async (id) => {
-        const separator = id.indexOf(":");
-
-        if (separator < 0 || Number(id.slice(0, separator)) !== viewer.id) {
-          return null;
-        }
-
-        const filters = parsePageRecordId(ZInboxCountFiltersSchema, id.slice(separator + 1));
-
-        if (!filters) {
-          return null;
-        }
-
-        return {
-          id,
-          count: await getInboxCount({
-            userEmail: viewer.email,
-            readStatus: filters.readStatus,
-          }),
-        };
-      }),
-    );
-
-    return counts.filter((count) => count !== null);
-  },
-  root: {
-    name: "inboxCount",
-    id: (ctx, args) => `${requireViewer(ctx).id}:${pageRecordId(ZInboxCountFiltersSchema, args)}`,
-  },
 });
 
 /**
@@ -727,9 +435,6 @@ export const loadEnvelopeRecord = async ({
   };
 };
 
-const findTeamLeftSignatures = async (teamId: number) =>
-  await findPendingSignatures(db, and(eq(envelopesTable.teamId, teamId), hasSignerLeft()));
-
 /**
  * The signatures inserted into the envelope's signature fields, read through `getEnvelopeWhere`.
  */
@@ -834,42 +539,6 @@ export const toEnvelopeItemRecord = (row: EnvelopeItemRow): EnvelopeItemRecord =
   documentDataId: row.documentDataId,
 });
 
-type DocumentRowSource = {
-  id: string;
-  teamId: number;
-  title: string;
-  status: DocumentStatus;
-  userId: number;
-  createdAt: Date;
-  updatedAt: Date;
-  completedAt: Date | null;
-  deletedAt: Date | null;
-  user: {
-    name: string | null;
-    email: string;
-  };
-  team: {
-    url: string;
-  };
-  recipients: Array<RecipientLiteRow>;
-};
-
-const toDocumentRowRecord = (id: string, envelope: DocumentRowSource): DocumentRowRecord => ({
-  id,
-  envelopeId: envelope.id,
-  teamId: envelope.teamId,
-  title: envelope.title,
-  status: envelope.status,
-  userId: envelope.userId,
-  ownerName: envelope.user.name ?? "",
-  ownerEmail: envelope.user.email,
-  createdAt: envelope.createdAt.toISOString(),
-  updatedAt: envelope.updatedAt.toISOString(),
-  completedAt: toIso(envelope.completedAt),
-  deletedAt: toIso(envelope.deletedAt),
-  recipients: JSON.stringify(envelope.recipients.map(toRecipientRecord)),
-});
-
 const toDocumentAuditLogRecord = (log: TDocumentAuditLog): DocumentAuditLogRecord => ({
   id: log.id,
   envelopeId: log.envelopeId ?? null,
@@ -887,10 +556,6 @@ export default [
   envelopeType,
   recipientType,
   envelopeItemType,
-  documentRowType,
-  documentsPageType,
-  inboxPageType,
-  inboxCountType,
   documentAuditLogType,
   documentAuditLogsPageType,
 ];

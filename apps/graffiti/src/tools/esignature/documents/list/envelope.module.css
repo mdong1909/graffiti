@@ -1,7 +1,0 @@
-@layer app {
-  .uploadNote {
-    display: flex;
-    justify-content: flex-end;
-    flex-basis: 100%;
-  }
-}

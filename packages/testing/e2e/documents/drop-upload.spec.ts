@@ -2,12 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { db } from "@db/client";
-import { envelopeItems, envelopes, fileVersions } from "@db/schema/index";
+import { files, fileVersions } from "@db/schema/index";
 import { seedUser } from "@db/seed/users";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
-import { EDITOR_PATH } from "../fixtures/file-paths";
 import { waitForHydration } from "../fixtures/hydration";
 import { expect, test } from "../fixtures/test";
 import type { Locator, Page } from "../fixtures/test";
@@ -27,10 +26,10 @@ const openDocuments = async (page: Page) => {
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: "/esignature",
+    redirectPath: "/",
   });
 
-  await waitForHydration(page, '[aria-label="Upload Document"]');
+  await waitForHydration(page, "main h1");
 
   return { team };
 };
@@ -53,43 +52,42 @@ const dragFiles = async (page: Page, files: Array<DroppedFile>) =>
 const findUploads = async (teamId: number) =>
   await db
     .select({
-      envelopeId: envelopes.id,
-      title: envelopeItems.title,
+      name: files.name,
       previewKey: fileVersions.previewKey,
     })
-    .from(envelopes)
-    .innerJoin(envelopeItems, eq(envelopeItems.envelopeId, envelopes.id))
-    .innerJoin(fileVersions, eq(fileVersions.fileId, envelopeItems.fileId))
-    .where(eq(envelopes.teamId, teamId));
+    .from(files)
+    .innerJoin(fileVersions, eq(fileVersions.fileId, files.id))
+    .where(eq(files.teamId, teamId))
+    .orderBy(files.name);
 
 const DROP_TARGETS: Array<{ name: string; find: (page: Page) => Locator }> = [
   { name: "the header", find: (page) => page.getByRole("banner").first() },
   { name: "the sidebar", find: (page) => page.getByRole("complementary", { name: "Main" }) },
   {
     name: "the upload button",
-    find: (page) => page.getByRole("button", { name: "Upload Document" }),
+    find: (page) => page.getByRole("button", { name: "Upload" }),
   },
 ];
 
 for (const target of DROP_TARGETS) {
-  test(`[DOCUMENTS]: a PDF dropped on ${target.name} becomes a document`, async ({ page }) => {
+  test(`[DOCUMENTS]: a PDF dropped on ${target.name} becomes a file`, async ({ page }) => {
     const { team } = await openDocuments(page);
     // Some systems give a PDF no type.
     const dataTransfer = await dragFiles(page, [{ name: "lease.pdf", type: "" }]);
 
     await target.find(page).dispatchEvent("dragover", { dataTransfer });
-    await expect(page.getByText("Drop to upload 1 PDF")).toBeVisible();
+    await expect(page.getByText("Drop to upload 1 file")).toBeVisible();
 
     await target.find(page).dispatchEvent("drop", { dataTransfer });
-    await page.waitForURL(EDITOR_PATH);
+    await expect(page.getByRole("article", { name: "lease" })).toBeVisible();
 
     expect(await findUploads(team.id)).toEqual([
-      expect.objectContaining({ previewKey: expect.stringContaining("preview.webp") }),
+      { name: "lease", previewKey: expect.stringContaining("preview.webp") },
     ]);
   });
 }
 
-test("[DOCUMENTS]: several PDFs dropped at once are refused", async ({ page }) => {
+test("[DOCUMENTS]: several PDFs dropped at once each become a file", async ({ page }) => {
   const { team } = await openDocuments(page);
   const dataTransfer = await dragFiles(page, [
     { name: "lease.pdf", type: "application/pdf" },
@@ -98,12 +96,12 @@ test("[DOCUMENTS]: several PDFs dropped at once are refused", async ({ page }) =
   const header = page.getByRole("banner").first();
 
   await header.dispatchEvent("dragover", { dataTransfer });
-  await expect(page.getByText("Upload one PDF at a time")).toBeVisible();
+  await expect(page.getByText("Drop to upload 2 files")).toBeVisible();
 
   await header.dispatchEvent("drop", { dataTransfer });
-  await expect(page.getByText("Upload failed: Upload one PDF at a time")).toBeVisible();
+  await expect(page.getByRole("article")).toHaveCount(2);
 
-  expect(await findUploads(team.id)).toHaveLength(0);
+  expect((await findUploads(team.id)).map(({ name }) => name)).toEqual(["annex", "lease"]);
 });
 
 test("[DOCUMENTS]: a dragged file that isn't a PDF is refused", async ({ page }) => {
@@ -112,10 +110,10 @@ test("[DOCUMENTS]: a dragged file that isn't a PDF is refused", async ({ page })
   const header = page.getByRole("banner").first();
 
   await header.dispatchEvent("dragover", { dataTransfer });
-  await expect(page.getByText("Only PDF files can be uploaded here")).toBeVisible();
+  await expect(page.getByText("Only PDFs can be uploaded here")).toBeVisible();
 
   await header.dispatchEvent("drop", { dataTransfer });
-  await expect(page.getByText("Upload failed: Only PDF files are allowed")).toBeVisible();
+  await expect(page.getByText("Only PDFs can be uploaded here")).toHaveCount(0);
 
   expect(await findUploads(team.id)).toHaveLength(0);
 });
@@ -132,6 +130,6 @@ test("[DOCUMENTS]: files dragged over an open dialog aren't uploaded", async ({ 
   await dialog.dispatchEvent("drop", { dataTransfer });
 
   await expect(page.getByText("Drop to upload")).toHaveCount(0);
-  await expect(page).toHaveURL(/\/esignature$/);
+  await expect(page).toHaveURL("/");
   expect(await findUploads(team.id)).toHaveLength(0);
 });

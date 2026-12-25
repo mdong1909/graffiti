@@ -15,7 +15,7 @@ import { useSearchParams } from "../../client/url/use-search-params";
 import { EnvelopeCancelDialog } from "../esignature/documents/envelope-cancel-dialog";
 import { EnvelopeDuplicateDialog } from "../esignature/documents/envelope-duplicate-dialog";
 import { EnvelopeScreenRefreshProvider } from "../esignature/documents/envelope-screen-refresh";
-import { EnvelopesBulkCancelDialog } from "../esignature/documents/list/envelopes-bulk-cancel-dialog";
+import { EnvelopesBulkCancelDialog } from "../esignature/documents/envelopes-bulk-cancel-dialog";
 import { envelopeRequest } from "../esignature/documents/views";
 import { DeleteFilesDialog } from "./delete-files-dialog";
 import { splitByNeed } from "./file-needs";
@@ -286,6 +286,7 @@ type Dialog = {
 const NEED_TITLES: Record<FileNeed, string> = {
   sign: "To sign",
   refused: "Refused",
+  replace: "Signer left",
   ending: "Ending soon",
   draft: "Drafts",
 };

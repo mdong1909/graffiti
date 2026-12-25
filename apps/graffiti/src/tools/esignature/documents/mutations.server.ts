@@ -319,33 +319,6 @@ export const envelopeMutations = {
     },
   }),
 
-  "envelope.bulkDelete": viewerMutation({
-    type: "EnvelopeBulkResult",
-    input: ZBulkDeleteEnvelopesInputSchema,
-    resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, envelopeIds } = input;
-
-      const result = await runOnDocuments({
-        viewer,
-        teamId,
-        envelopeIds,
-        action: "delete",
-        run: async (envelopeId) => {
-          await deleteDocument({
-            id: {
-              type: "envelopeId",
-              id: envelopeId,
-            },
-            userId: viewer.id,
-            teamId,
-          });
-        },
-      });
-
-      return await readRecord(ctx, envelopeBulkResultDataView, result, selection);
-    },
-  }),
-
   "envelope.bulkCancel": viewerMutation({
     type: "EnvelopeBulkResult",
     input: ZBulkCancelEnvelopesInputSchema,

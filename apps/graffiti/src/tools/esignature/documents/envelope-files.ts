@@ -1,41 +1,8 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import type { TCreateEnvelopePayload } from "@graffiti/shared/types/envelope/create-envelope.ts";
 import { ZFieldSchema } from "@graffiti/shared/types/field.ts";
 import { z } from "zod";
 
 import { drawPreview } from "../../files/draw-preview";
-
-/**
- * Creates a document from a PDF through `routes/api/files/envelope/create.ts`. Throws the library's `AppError`.
- */
-export const uploadEnvelope = async ({
-  teamId,
-  payload,
-  file,
-}: {
-  teamId: number;
-  payload: TCreateEnvelopePayload;
-  file: File;
-}): Promise<{ id: string }> => {
-  const form = new FormData();
-
-  form.append("teamId", String(teamId));
-  form.append("payload", JSON.stringify(payload));
-  form.append("file", file);
-  await appendPreview(form, file);
-
-  const response = await fetch("/api/files/envelope/create", {
-    method: "POST",
-    body: form,
-  });
-
-  return await readResponse(
-    response,
-    z.object({
-      id: z.string(),
-    }),
-  );
-};
 
 /**
  * Replaces an envelope item's PDF through `routes/api/files/envelope/[envelopeId]/envelopeItem/[envelopeItemId]/replace-pdf.ts`.

@@ -37,7 +37,7 @@ test("[CONTENT_POLICY]: the main screens, a dialog, the site banner and a code f
   await page.goto(`/sign/${recipients[0].token}`);
   await expect(page.locator("canvas").first()).toBeVisible();
 
-  await apiSignin({ page, email: user.email, redirectPath: "/esignature" });
+  await apiSignin({ page, email: user.email, redirectPath: "/" });
   await page.goto(await findFileEditPath(draft.id));
   await clickEnvelopeEditorStep(page, "addFields");
   await expect(page.locator("canvas").first()).toBeVisible();

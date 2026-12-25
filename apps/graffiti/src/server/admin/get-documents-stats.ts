@@ -13,7 +13,7 @@ export const getDocumentStats = async () => {
     .from(envelopes)
     .groupBy(envelopes.status);
 
-  const stats: Record<Exclude<ExtendedDocumentStatus, "INBOX" | "EXPIRED">, number> = {
+  const stats: Record<ExtendedDocumentStatus, number> = {
     [ExtendedDocumentStatus.DRAFT]: 0,
     [ExtendedDocumentStatus.PENDING]: 0,
     [ExtendedDocumentStatus.COMPLETED]: 0,

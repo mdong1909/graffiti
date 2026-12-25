@@ -23,7 +23,6 @@
     "@types/node": "^20",
     "@types/pngjs": "^6.0.5",
     "drizzle-orm": "0.45.4",
-    "fflate": "^0.8.3",
     "konva": "^10.0.9",
     "luxon": "^3.7.2",
     "nanoid": "^5.1.6",

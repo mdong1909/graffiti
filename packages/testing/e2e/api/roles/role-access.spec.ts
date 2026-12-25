@@ -10,7 +10,7 @@ import { eq } from "drizzle-orm";
 import { apiSignInAs, apiUploadEnvelopeRaw, examplePdfBuffer } from "../../fixtures/api-seeds";
 import { callFate } from "../../fixtures/fate";
 import { fateGetEditorEnvelope } from "../../fixtures/fate-editor";
-import { fateDocuments, fateEnvelope, fateErrorCode } from "../../fixtures/fate-envelope";
+import { fateEnvelope, fateErrorCode } from "../../fixtures/fate-envelope";
 import type { APIRequestContext } from "../../fixtures/test";
 import { expect, test } from "../../fixtures/test";
 
@@ -60,7 +60,6 @@ const documentMutations = ({ team, pending, draft }: Estate) => {
       input: { ...target, envelopeId: pending.id, recipients: [pending.recipients[0].id] },
     },
     { name: "envelope.delete", input: { teamId: team.id, id: `${team.id}:${draft.id}` } },
-    { name: "envelope.bulkDelete", input: { teamId: team.id, envelopeIds: [draft.id] } },
     { name: "envelope.bulkCancel", input: { teamId: team.id, envelopeIds: [pending.id] } },
   ];
 };
@@ -206,14 +205,10 @@ test("[ROLES]: a council member gets their own signing link and nobody else's", 
     { email: member.email, token: ownToken },
   ];
 
-  const list = await fateDocuments(api);
   const { envelope } = await fateGetEditorEnvelope(api, {
     envelopeId: pending.id,
   });
 
-  expect(
-    tokensOf(list.data?.data.find((row) => row.envelopeId === pending.id)?.recipients),
-  ).toEqual(expect.arrayContaining(expected));
   expect(tokensOf(envelope?.recipients)).toEqual(expect.arrayContaining(expected));
 });
 
@@ -295,7 +290,7 @@ test("[ROLES]: an open session does nothing once the membership has ended, whate
     await expectMutationsRefused(api, [...documentMutations(estate), ...estateMutations(estate)]);
 
     for (const read of [
-      { name: "documents", args: {}, select: ["count"] },
+      { name: "files", args: {}, select: ["areas"] },
       { name: "envelope", args: { id: draft.id }, select: ["title"] },
       { name: "teamMembers", args: { teamId: team.id }, select: ["count"] },
       ...ADMIN_READS,

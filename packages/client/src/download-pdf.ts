@@ -37,7 +37,7 @@ const versionToFilenameSuffix = (version: DocumentVersion): string => {
  * Fetches a PDF for an envelope item and returns it as a blob alongside the
  * filename it should be saved as. Throws on non-OK responses.
  */
-export const fetchPDF = async ({
+const fetchPDF = async ({
   envelopeItem,
   token,
   fileName,

@@ -21,6 +21,7 @@ import {
   ProhibitIcon,
   ScrollIcon,
   SignatureIcon,
+  UserMinusIcon,
   UsersIcon,
   WarningIcon,
 } from "@phosphor-icons/react";
@@ -147,6 +148,10 @@ const SignerRow = ({ signer, canCopyLink }: { signer: Signer; canCopyLink: boole
           <ActionIcon variant="subtle" color="gray" aria-label={`Copy ${signer.email}’s link`}>
             <CopyIcon size={16} />
           </ActionIcon>
+        ) : signer.state === "left" ? (
+          <Button size="xs" variant="default">
+            Replace
+          </Button>
         ) : undefined
       }
     />
@@ -228,4 +233,5 @@ const SIGNER_STATES: Record<Signer["state"], { label: string; tone: BadgeTone; i
   asked: { label: "Pending", tone: "info", icon: ClockIcon },
   later: { label: "Pending", tone: "info", icon: ClockIcon },
   refused: { label: "Rejected", tone: "danger", icon: WarningIcon },
+  left: { label: "Account off", tone: "danger", icon: UserMinusIcon },
 };

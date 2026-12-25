@@ -12,7 +12,7 @@ import type { FiledContract } from "./filed-contracts";
 export type Signer = {
   name: string;
   email: string;
-  state: "signed" | "asked" | "later" | "refused";
+  state: "signed" | "asked" | "later" | "refused" | "left";
   /** The day they signed or refused, or empty. */
   on: string;
   isYou?: boolean;
@@ -79,7 +79,7 @@ export const getFileStatus = (file: EstateFile): { label: string; tone: BadgeTon
 };
 
 /** What a file needs from the admin, the most pressing first. */
-export const ACTION_KINDS = ["sign", "refused", "ending", "draft"] as const;
+export const ACTION_KINDS = ["sign", "refused", "replace", "ending", "draft"] as const;
 
 export type ActionKind = (typeof ACTION_KINDS)[number];
 
@@ -91,6 +91,13 @@ export const getActionKind = (file: EstateFile): ActionKind | null => {
 
   if (file.signing?.status === "refused" || file.signing?.status === "draft") {
     return file.signing.status;
+  }
+
+  if (
+    file.signing?.status === "sent" &&
+    file.signing.signers.some(({ state }) => state === "left")
+  ) {
+    return "replace";
   }
 
   const isEnding =
@@ -351,6 +358,24 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
         COUNCIL,
       ],
       reason: "The price leaves out Block B’s stairwells.",
+    },
+  },
+  {
+    ...makeUpload("pumps", "Pump servicing 2027", "lifts"),
+    vendor: "Leaky Sample Pumps",
+    area: "Building repairs",
+    addedOn: "2026-12-09",
+    addedBy: AGENT,
+    signing: {
+      status: "sent",
+      signers: [
+        {
+          name: "Former Placeholder",
+          email: "former@example.com",
+          state: "left",
+          on: "",
+        },
+      ],
     },
   },
   ...SIGNED_FILES,

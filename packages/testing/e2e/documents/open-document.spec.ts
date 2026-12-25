@@ -14,6 +14,7 @@ import type { Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
+import { openDocument } from "../fixtures/documents";
 import { findFilePath } from "../fixtures/file-paths";
 import { expect, test } from "../fixtures/test";
 
@@ -45,18 +46,12 @@ const openDocuments = async (page: Page) => {
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: "/esignature",
+    redirectPath: "/",
   });
 };
 
-const row = (page: Page, title: string) => page.locator("tbody tr", { hasText: title });
-
-test("[OPEN_DOCUMENT]: a click anywhere on a row opens the contract, whatever its status", async ({
-  page,
-}) => {
+test("[OPEN_DOCUMENT]: home opens the contract with what its status allows", async ({ page }) => {
   await openDocuments(page);
-
-  await expect(page.getByRole("columnheader", { name: "Actions" })).toHaveCount(0);
 
   for (const { title, actions } of [
     { title: "Draft contract", actions: ["Download", "Audit Logs", "Duplicate"] },
@@ -76,43 +71,13 @@ test("[OPEN_DOCUMENT]: a click anywhere on a row opens the contract, whatever it
     { title: "Rejected contract", actions: ["Audit Logs", "Duplicate"] },
     { title: "Cancelled contract", actions: ["Audit Logs", "Duplicate"] },
   ]) {
-    await row(page, title).getByRole("cell").last().click();
-    await expect(page).toHaveURL(/\/\?file=/);
-    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    const menu = await openDocument(page, title);
 
-    await page.getByTestId("document-page-view-action-btn").click();
+    await expect(page.getByRole("dialog", { name: title })).toBeVisible();
+    await menu.click();
     await expect(page.getByRole("menuitem")).toHaveText(actions);
-    await page.goto("/esignature");
+    await page.goto("/");
   }
-});
-
-test("[OPEN_DOCUMENT]: ticking a row or opening its recipients stays on the list", async ({
-  page,
-}) => {
-  await openDocuments(page);
-
-  await row(page, "Contract to sign").getByRole("checkbox").click();
-  await expect(page.getByText(/1\s*selected/)).toBeVisible();
-  await row(page, "Contract to sign").getByRole("button", { name: "Recipients" }).click();
-  await expect(page.getByText("Opened", { exact: true })).toBeVisible();
-  await expect(page).toHaveURL("/esignature");
-});
-
-test("[OPEN_DOCUMENT]: a held Cmd or Ctrl opens the contract in a new tab", async ({
-  page,
-  context,
-}) => {
-  await openDocuments(page);
-
-  const opened = context.waitForEvent("page");
-
-  await row(page, "Draft contract")
-    .getByRole("cell")
-    .last()
-    .click({ modifiers: ["ControlOrMeta"] });
-
-  await expect(await opened).toHaveURL(/\/\?file=/);
-  await expect(page).toHaveURL("/esignature");
 });
 
 test("[OPEN_DOCUMENT]: an agent can still sign in their own name once the team has signed", async ({
@@ -165,9 +130,28 @@ test("[OPEN_DOCUMENT]: an agent can sign from the contract when the team's addre
   await apiSignin({
     page,
     email: agent.email,
-    redirectPath: "/esignature",
+    redirectPath: "/",
   });
 
-  await row(page, "Team contract").getByRole("cell").last().click();
+  await openDocument(page, "Team contract");
   await expect(page.getByRole("link", { name: "Sign", exact: true })).toBeVisible();
+});
+
+test("[OPEN_DOCUMENT]: someone whose signing link ran out isn't offered to sign", async ({
+  page,
+}) => {
+  const { user, team } = await seedUser();
+  const contract = await seedPendingDocument(user, team.id, [user], titled("Expired contract"));
+
+  await db
+    .update(recipients)
+    .set({
+      expiresAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
+    })
+    .where(eq(recipients.envelopeId, contract.id));
+  await apiSignin({ page, email: user.email, redirectPath: "/" });
+
+  await openDocument(page, "Expired contract");
+  await expect(page.getByRole("region", { name: "Waiting for you" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Sign", exact: true })).toHaveCount(0);
 });

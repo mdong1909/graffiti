@@ -1,3 +1,4 @@
+import { ESIGNATURE_PATH } from "../tools/esignature/paths";
 import { getToolForPath } from "../tools/registry";
 
 export type Section = "public" | "authenticated" | "admin";
@@ -9,7 +10,12 @@ export const getSection = (path: string): Section => {
     return "admin";
   }
 
-  if (isUnder(path, "/settings") || getToolForPath(path) !== null) {
+  if (
+    isUnder(path, "/settings") ||
+    // Contracts' old addresses, which only lead a signed-in person to the file.
+    isUnder(path, ESIGNATURE_PATH) ||
+    getToolForPath(path) !== null
+  ) {
     return "authenticated";
   }
 
@@ -22,6 +28,7 @@ export const getPageRedirect = (path: string): string | null =>
 
 const MOVED_PAGES: Record<string, string | undefined> = {
   "/files": "/",
+  "/esignature": "/",
   "/settings/profile": "/settings",
   "/settings/teams": "/settings#teams",
   "/settings/security": "/settings#security",

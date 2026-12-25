@@ -18,7 +18,7 @@ test("[ADMIN][FEEDBACK]: what someone sends from the header, with its file, is r
   const { user: admin } = await seedUser();
   const message = `The list stays empty ${sender.id}`;
 
-  await apiSignin({ page, email: sender.email, redirectPath: "/esignature" });
+  await apiSignin({ page, email: sender.email, redirectPath: "/" });
   await waitForHydration(page, '[aria-label="Send feedback"]');
   await page.keyboard.press("f");
 
@@ -60,7 +60,7 @@ test("[ADMIN][FEEDBACK]: what someone sends from the header, with its file, is r
 test("[ADMIN][FEEDBACK]: an admin opens what they sent from the form", async ({ page }) => {
   const { user: admin } = await seedUser();
 
-  await apiSignin({ page, email: admin.email, redirectPath: "/esignature" });
+  await apiSignin({ page, email: admin.email, redirectPath: "/" });
   await waitForHydration(page, '[aria-label="Send feedback"]');
   await page.keyboard.press("f");
 

@@ -647,7 +647,7 @@ const seedAnalytics = async () => {
   console.log(`  Admin email:    ${ADMIN_EMAIL}`);
   console.log(`  Admin password: ${ADMIN_PASSWORD}`);
 
-  console.log(`  ${WEBAPP_URL}/esignature`);
+  console.log(`  ${WEBAPP_URL}`);
 };
 
 const main = async () => {

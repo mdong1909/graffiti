@@ -37,6 +37,7 @@ export const fileDataView = dataView<FileDetailsRecord>("File")({
   signedCount: true,
   signerCount: true,
   isYourTurn: true,
+  hasSignerLeft: true,
   signers: true,
 });
 

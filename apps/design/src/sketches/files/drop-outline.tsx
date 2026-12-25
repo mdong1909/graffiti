@@ -10,7 +10,7 @@ export const sketch: SketchInfo = {
   summary:
     "Closest to Google Drive: the page stays readable under a light tint and an outline, with the message in a pill at the bottom.",
   tradeOff: "Calm and familiar, but the message is easier to miss on a big screen.",
-  status: "approved",
+  status: "mirror",
   order: 21,
 };
 

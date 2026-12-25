@@ -11,7 +11,8 @@ import { eq } from "drizzle-orm";
 
 import { apiReadUpload, apiSignInAs, apiTeamId } from "../fixtures/api-seeds";
 import { apiSignin } from "../fixtures/authentication";
-import { EDITOR_PATH, findOpenContractId } from "../fixtures/file-paths";
+import { startRequest } from "../fixtures/documents";
+import { findOpenContractId } from "../fixtures/file-paths";
 import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
@@ -63,23 +64,13 @@ test.describe("Default Recipients", () => {
     await apiSignin({
       page,
       email: owner.email,
-      redirectPath: "/esignature",
+      redirectPath: "/",
     });
 
-    // Upload document via UI - this triggers document creation with default recipients
-    const [fileChooser] = await Promise.all([
-      page.waitForEvent("filechooser"),
-      page.getByTestId("document-upload-input").evaluate((e) => {
-        if (e instanceof HTMLInputElement) {
-          e.click();
-        }
-      }),
-    ]);
-
-    await fileChooser.setFiles(path.join(import.meta.dirname, "../../../../assets/example.pdf"));
-
-    // Wait to be redirected to the edit page (v2 envelope editor)
-    await page.waitForURL(EDITOR_PATH);
+    await startRequest(page, {
+      path: path.join(import.meta.dirname, "../../../../assets/example.pdf"),
+      name: "example",
+    });
 
     const documentId = await findOpenContractId(page.url());
 

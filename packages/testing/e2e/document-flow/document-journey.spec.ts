@@ -10,7 +10,7 @@ import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
 import { getDevInboxLink } from "../fixtures/dev-inbox";
-import { expectDocumentTotal } from "../fixtures/documents";
+import { startRequest } from "../fixtures/documents";
 import {
   clickAddMyselfButton,
   clickEnvelopeEditorStep,
@@ -25,7 +25,7 @@ import {
   openSigningPage,
   setupTypedSignature,
 } from "../fixtures/envelope-signing";
-import { EDITOR_PATH, findFilePath, findOpenContractId } from "../fixtures/file-paths";
+import { findFilePath, findOpenContractId } from "../fixtures/file-paths";
 import { waitForHydration } from "../fixtures/hydration";
 import { expect, test } from "../fixtures/test";
 
@@ -43,11 +43,10 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: "/esignature",
+    redirectPath: "/",
   });
 
-  await page.getByTestId("document-upload-input").setInputFiles(EXAMPLE_PDF_PATH);
-  await page.waitForURL(EDITOR_PATH);
+  await startRequest(page, { path: EXAMPLE_PDF_PATH, name: "example" });
 
   const envelopeId = await findOpenContractId(page.url());
 
@@ -110,9 +109,6 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
     });
   }
 
-  await page.goto("/esignature?status=COMPLETED");
-  await expectDocumentTotal(page, 1);
-
   await page.goto("/");
   await waitForHydration(page, "article");
   await expect(page.getByRole("article")).toHaveCount(1);
@@ -129,11 +125,10 @@ test("[DOCUMENT_FLOW]: the sender can sign their own document right after sendin
   await apiSignin({
     page,
     email: user.email,
-    redirectPath: "/esignature",
+    redirectPath: "/",
   });
 
-  await page.getByTestId("document-upload-input").setInputFiles(EXAMPLE_PDF_PATH);
-  await page.waitForURL(EDITOR_PATH);
+  await startRequest(page, { path: EXAMPLE_PDF_PATH, name: "example" });
 
   await clickAddMyselfButton(page);
   await expect(getRecipientEmailInputs(page).first()).toHaveValue(user.email);

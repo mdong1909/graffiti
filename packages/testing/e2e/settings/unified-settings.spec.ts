@@ -54,7 +54,7 @@ test.describe("Settings", () => {
   }) => {
     const { owner } = await seedTeam();
 
-    await apiSignin({ page, email: owner.email, redirectPath: "/esignature" });
+    await apiSignin({ page, email: owner.email, redirectPath: "/" });
 
     const sidebar = page.getByTestId("app-sidebar");
 
@@ -68,8 +68,8 @@ test.describe("Settings", () => {
     await page.reload();
     await expect(sidebar.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
 
-    await sidebar.getByRole("link", { name: "eSignature" }).click();
-    await expect(page).toHaveURL("/esignature");
+    await sidebar.getByRole("link", { name: "Files" }).click();
+    await expect(page).toHaveURL("/");
   });
 
   test("a phone gets tabs instead of the app sidebar", async ({ page }) => {
@@ -77,7 +77,7 @@ test.describe("Settings", () => {
 
     await page.setViewportSize({ width: 390, height: 844 });
 
-    await apiSignin({ page, email: owner.email, redirectPath: "/esignature" });
+    await apiSignin({ page, email: owner.email, redirectPath: "/" });
 
     await expect(page.getByTestId("app-sidebar")).toBeHidden();
 

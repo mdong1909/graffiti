@@ -1,16 +1,8 @@
 import type { DocumentStatus as DocumentStatusValue } from "@graffiti/shared/records/enums.ts";
-import type { ExtendedDocumentStatus } from "@graffiti/shared/records/extended-document-status.ts";
 import { Badge } from "@graffiti/ui/Badge";
 import type { BadgeTone } from "@graffiti/ui/Badge";
 import type { MarkColor } from "@graffiti/ui/Mark";
-import {
-  CheckCircleIcon,
-  ClockIcon,
-  FileIcon,
-  HourglassSimpleLowIcon,
-  SignatureIcon,
-  XCircleIcon,
-} from "@phosphor-icons/react";
+import { CheckCircleIcon, ClockIcon, FileIcon, XCircleIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { clsx } from "clsx";
 import type { HTMLAttributes } from "react";
@@ -19,54 +11,34 @@ import classes from "./document-status.module.css";
 
 type FriendlyStatus = {
   label: string;
-  labelExtended: string;
-  icon?: Icon;
+  icon: Icon;
 };
 
-export const FRIENDLY_STATUS_MAP: Record<ExtendedDocumentStatus, FriendlyStatus> = {
+const FRIENDLY_STATUS_MAP: Record<DocumentStatusValue, FriendlyStatus> = {
   PENDING: {
     label: "Pending",
-    labelExtended: "Document pending",
     icon: ClockIcon,
   },
   COMPLETED: {
     label: "Completed",
-    labelExtended: "Document completed",
     icon: CheckCircleIcon,
   },
   DRAFT: {
     label: "Draft",
-    labelExtended: "Document draft",
     icon: FileIcon,
   },
   REJECTED: {
     label: "Rejected",
-    labelExtended: "Document rejected",
     icon: XCircleIcon,
   },
   CANCELLED: {
     label: "Cancelled",
-    labelExtended: "Document cancelled",
     icon: XCircleIcon,
-  },
-  EXPIRED: {
-    label: "Expired",
-    labelExtended: "Document expired",
-    icon: HourglassSimpleLowIcon,
-  },
-  INBOX: {
-    label: "Inbox",
-    labelExtended: "Document inbox",
-    icon: SignatureIcon,
-  },
-  ALL: {
-    label: "All",
-    labelExtended: "Document All",
   },
 };
 
 export type DocumentStatusProps = HTMLAttributes<HTMLSpanElement> & {
-  status: ExtendedDocumentStatus;
+  status: DocumentStatusValue;
   inheritColor?: boolean;
 };
 
@@ -80,9 +52,7 @@ export const DocumentStatus = ({
 
   return (
     <span className={clsx(classes.root, className)} {...props}>
-      {Icon && (
-        <Icon size={16} className={classes.icon} data-status={inheritColor ? undefined : status} />
-      )}
+      <Icon size={16} className={classes.icon} data-status={inheritColor ? undefined : status} />
       {label}
     </span>
   );

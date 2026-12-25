@@ -4,7 +4,7 @@ import { seedUser } from "@db/seed/users";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 
 import { apiSignin } from "../fixtures/authentication";
-import { showFileDetails } from "../fixtures/documents";
+import { openDocument, showFileDetails } from "../fixtures/documents";
 import { findFileEditPath, findFilePath } from "../fixtures/file-paths";
 import { openDropdownMenu } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
@@ -21,25 +21,17 @@ test("[ROLES]: a council member's screens offer reading and nothing else", async
   await apiSignin({
     page,
     email: council.email,
-    redirectPath: "/esignature",
+    redirectPath: "/",
   });
 
-  const row = page.locator("tr", { hasText: document.title });
+  await expect(page.getByRole("article", { name: document.title })).toBeVisible();
 
-  await expect(row).toBeVisible();
-  await expect(page.getByRole("button", { name: "Upload" })).toHaveCount(0);
-
-  // Someone else's signing link would let them sign in that person's place.
-  await row.getByRole("button", { name: "Recipients" }).click();
-  await expect(page.getByText(VENDOR)).toBeVisible();
-  await expect(page.getByRole("button", { name: VENDOR })).toHaveCount(0);
-  await page.keyboard.press("Escape");
-
-  await row.getByRole("link").click();
-  await expect(page).toHaveURL(await findFilePath(document.id));
+  await openDocument(page, document.title);
   await expect(page.getByRole("heading", { name: document.title })).toBeVisible();
   await showFileDetails(page);
   await expect(page.getByText(VENDOR)).toBeVisible();
+  // Someone else's signing link would let them sign in that person's place.
+  await expect(page.getByRole("button", { name: /copy/i })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Continue draft" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Modify recipients" })).toHaveCount(0);
 

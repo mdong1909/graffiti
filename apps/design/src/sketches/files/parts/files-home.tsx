@@ -213,6 +213,7 @@ const getEmptyText = (isSearch: boolean, hasActionItems: boolean) => {
 const KIND_TITLES: Record<ActionKind, string> = {
   sign: "To sign",
   refused: "Refused",
+  replace: "Signer left",
   ending: "Ending soon",
   draft: "Drafts",
 };

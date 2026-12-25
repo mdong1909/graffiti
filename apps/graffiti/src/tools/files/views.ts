@@ -31,6 +31,7 @@ export const FileView = view<FileRecord>()({
   signedCount: true,
   signerCount: true,
   isYourTurn: true,
+  hasSignerLeft: true,
   signers: true,
 });
 

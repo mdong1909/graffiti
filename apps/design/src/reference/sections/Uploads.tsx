@@ -348,7 +348,7 @@ export function Uploads() {
       <Entry
         name="PageDropZone"
         from="@graffiti/ui/PageDropZone"
-        purpose="Takes files dropped anywhere in the window, for a page whose main action is an upload, like eSignature’s documents. The window gets an outline and a pill says what a drop will do, with the page still readable. A FileDropZone on the page keeps its own drops, and nothing is taken while a dialog is open."
+        purpose="Takes files dropped anywhere in the window, for a page whose main action is an upload, like home. The window gets an outline and a pill says what a drop will do, with the page still readable. A FileDropZone on the page keeps its own drops, and nothing is taken while a dialog is open."
       >
         <Variant label="Drop a PDF anywhere">
           <PageDropDemo />

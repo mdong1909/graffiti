@@ -248,17 +248,14 @@ type Place = {
 };
 
 const getPlaces = (role: TeamMemberRole | null): Array<Place> => [
-  ...getVisibleTools(role).flatMap(({ name, description, href, icon, color, links = [] }) => [
-    { id: href, title: name, subtitle: description, href, icon, color },
-    ...links.map((link) => ({
-      id: link.href,
-      title: link.label,
-      subtitle: name,
-      href: link.href,
-      icon,
-      color,
-    })),
-  ]),
+  ...getVisibleTools(role).map(({ name, description, href, icon, color }) => ({
+    id: href,
+    title: name,
+    subtitle: description,
+    href,
+    icon,
+    color,
+  })),
   ...getAppPlaces(role).map(({ name, href, icon }) => ({
     id: href,
     title: name,

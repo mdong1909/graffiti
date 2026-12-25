@@ -3,13 +3,10 @@ import { view } from "react-fate";
 import type {
   DocumentAuditLog,
   DocumentAuditLogsPage,
-  DocumentRow,
-  DocumentsPage,
   Envelope,
   EnvelopeItem,
   Recipient,
 } from "../../../server/fate/server";
-import type { DocumentsSearchParams } from "./list/documents-search-params";
 
 export const RecipientView = view<Recipient>()({
   id: true,
@@ -92,66 +89,6 @@ export const EnvelopeIdView = view<Envelope>()({
   envelopeId: true,
   fileId: true,
 });
-
-export const DocumentRowView = view<DocumentRow>()({
-  id: true,
-  envelopeId: true,
-  teamId: true,
-  title: true,
-  status: true,
-  userId: true,
-  ownerName: true,
-  ownerEmail: true,
-  createdAt: true,
-  updatedAt: true,
-  completedAt: true,
-  deletedAt: true,
-  recipients: true,
-});
-
-export const DocumentRowListView = {
-  items: {
-    node: DocumentRowView,
-  },
-} as const;
-
-export const DocumentsPageView = view<DocumentsPage>()({
-  id: true,
-  count: true,
-  currentPage: true,
-  perPage: true,
-  totalPages: true,
-  stats: true,
-  leftSignatures: true,
-  rows: DocumentRowListView,
-});
-
-/**
- * A page of the team's documents table with the count per status tab, as the page's URL filters pick it.
- */
-export const documentsRequest = ({
-  status,
-  period,
-  senderIds,
-  page,
-  perPage,
-  sortBy,
-  sortDirection,
-}: DocumentsSearchParams) =>
-  ({
-    documents: {
-      args: {
-        status: status ?? undefined,
-        period: period ?? undefined,
-        senderIds: senderIds ?? undefined,
-        page: page ?? undefined,
-        perPage: perPage ?? undefined,
-        sortBy: sortBy ?? undefined,
-        sortDirection: sortDirection ?? undefined,
-      },
-      view: DocumentsPageView,
-    },
-  }) as const;
 
 export const DocumentAuditLogView = view<DocumentAuditLog>()({
   id: true,

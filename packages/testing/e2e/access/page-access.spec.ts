@@ -72,8 +72,8 @@ const signInOnPage = async (page: Page, email: string) => {
 
 test("[ACCESS]: each role that opens a page directly gets it, or is sent where it may go", async () => {
   const { team, oldPath, editor } = await seedEstateDocument();
-  const readPages = ["/", "/esignature", "/feed"];
-  const movedPages = ["/files", oldPath, `${oldPath}/logs`];
+  const readPages = ["/", "/feed"];
+  const movedPages = ["/files", "/esignature", oldPath, `${oldPath}/logs`];
 
   const openAs = async (role: TeamMemberRole) => {
     const member = await seedTeamMember({ teamId: team.id, role });
@@ -121,7 +121,7 @@ test("[ACCESS]: a person whose membership ended, or was removed, gets their acco
     const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
     const api = await apiSignInAs(member, team);
 
-    expect(await (await api.get("/esignature")).text()).toContain(TITLE);
+    expect(await (await api.get("/")).text()).toContain(TITLE);
 
     // Only a member can sign in, and ending a membership in the app closes the person's sessions. This keeps the
     // session, to check that the pages refuse without that.
@@ -165,7 +165,7 @@ test("[ACCESS]: a member of another team sees none of this team's documents", as
   const { user: outsider, team: outsiderTeam } = await seedUser();
   const api = await apiSignInAs(outsider, outsiderTeam);
 
-  for (const page of ["/", "/esignature", oldPath, `${oldPath}/edit`, path, editor, "/feed"]) {
+  for (const page of ["/", oldPath, `${oldPath}/edit`, path, editor, "/feed"]) {
     expect(await (await api.get(page)).text(), page).not.toContain(TITLE);
   }
 });
@@ -198,13 +198,13 @@ test("[ACCESS]: signing in from a link the role may not open lands on what it ma
 test("[ACCESS]: a link followed after the session ended comes back to that page, not to its data", async ({
   page,
 }) => {
-  const { owner, oldPath, path } = await seedEstateDocument();
+  const { owner } = await seedEstateDocument();
 
-  await apiSignin({ page, email: owner.email, redirectPath: "/esignature" });
+  await apiSignin({ page, email: owner.email, redirectPath: "/" });
   await apiSignout({ page });
-  await page.getByRole("link", { name: TITLE }).click();
+  await page.getByRole("link", { name: "Feed" }).click();
 
-  await expect(page).toHaveURL(`/signin?returnTo=${encodeURIComponent(oldPath)}`);
+  await expect(page).toHaveURL("/signin?returnTo=%2Ffeed");
   await signInOnPage(page, owner.email);
-  await expect(page).toHaveURL(path);
+  await expect(page).toHaveURL("/feed");
 });

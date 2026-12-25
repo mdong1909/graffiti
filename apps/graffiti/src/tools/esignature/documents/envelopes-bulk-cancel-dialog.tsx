@@ -10,10 +10,10 @@ import { useFateClient } from "react-fate";
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
 import { useCurrentTeam } from "~/client/team/team-provider";
 
-import { useEnvelopeScreenRefresh } from "../envelope-screen-refresh";
-import { usePendingAction } from "../use-pending-action";
+import { useEnvelopeScreenRefresh } from "./envelope-screen-refresh";
+import { usePendingAction } from "./use-pending-action";
 
-import classes from "../../../../client/ui/dialogs.module.css";
+import classes from "../../../client/ui/dialogs.module.css";
 
 export type EnvelopesBulkCancelDialogProps = {
   envelopeIds: Array<string>;

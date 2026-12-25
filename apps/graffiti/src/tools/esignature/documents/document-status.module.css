@@ -26,13 +26,4 @@
   .icon[data-status="CANCELLED"] {
     color: light-dark(var(--mantine-color-red-6), var(--mantine-color-red-3));
   }
-
-  .icon[data-status="EXPIRED"] {
-    color: light-dark(var(--mantine-color-orange-6), var(--mantine-color-orange-3));
-  }
-
-  .icon[data-status="INBOX"],
-  .icon[data-status="ALL"] {
-    color: var(--mantine-color-dimmed);
-  }
 }

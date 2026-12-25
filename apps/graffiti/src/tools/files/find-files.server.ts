@@ -8,6 +8,7 @@ import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
 import { findFileEnvelopes } from "../esignature/documents/find-file-envelopes.server";
 import { findFileSigners } from "../esignature/documents/find-file-signers.server";
 import { findSigningProgress } from "../esignature/documents/find-signing-progress.server";
+import { findSignerLeftIds } from "../esignature/signing/find-left-signers.server";
 import { getDay, getDaysBetween, getFileStatus } from "./file-status";
 import { getTrashCutoff, getTrashEnd } from "./trash";
 
@@ -68,11 +69,15 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
     findFileEnvelopes(fileIds),
     findFileSigners(fileIds),
   ]);
-  const progress = await findSigningProgress({
-    envelopeIds: [...requests.values()].map(({ envelopeId }) => envelopeId),
-    teamId,
-    viewer,
-  });
+  const envelopeIds = [...requests.values()].map(({ envelopeId }) => envelopeId);
+  const [progress, stuckIds] = await Promise.all([
+    findSigningProgress({
+      envelopeIds,
+      teamId,
+      viewer,
+    }),
+    findSignerLeftIds(envelopeIds),
+  ]);
   const timeZone = await getEstateTimeZone(teamId);
   const today = getDay(now, timeZone);
 
@@ -117,6 +122,8 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
       signedCount: signing?.signedCount ?? 0,
       signerCount: signing?.signerCount ?? 0,
       isYourTurn: signing?.isYourTurn ?? false,
+      /** Someone who still has to sign left, so it can't be completed until they are replaced. */
+      hasSignerLeft: request !== undefined && stuckIds.has(request.envelopeId),
       /** The names and emails of everyone ever asked to sign it, for search. */
       signers: signers.get(file.id) ?? [],
     };

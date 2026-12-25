@@ -11,7 +11,6 @@ describe("getSection", () => {
 
   it("guards settings and every page of a tool, and no look-alike path", () => {
     expect(getSection("/settings/profile")).toBe("authenticated");
-    expect(getSection("/esignature")).toBe("authenticated");
     expect(getSection("/esignature/envelope_1/edit")).toBe("authenticated");
     expect(getSection("/")).toBe("authenticated");
     expect(getSection("/files/file_1/edit")).toBe("authenticated");
@@ -30,6 +29,7 @@ describe("getSection", () => {
 describe("getPageRedirect", () => {
   it("sends a page's old address to where it is now", () => {
     expect(getPageRedirect("/files")).toBe("/");
+    expect(getPageRedirect("/esignature")).toBe("/");
     expect(getPageRedirect("/settings/profile")).toBe("/settings");
     expect(getPageRedirect("/settings/security/")).toBe("/settings#security");
     expect(getPageRedirect("/settings/members")).toBe("/settings/team#members");
@@ -40,6 +40,6 @@ describe("getPageRedirect", () => {
     expect(getPageRedirect("/settings")).toBeNull();
     expect(getPageRedirect("/settings/team")).toBeNull();
     expect(getPageRedirect("/settings/security/passkeys")).toBeNull();
-    expect(getPageRedirect("/esignature")).toBeNull();
+    expect(getPageRedirect("/esignature/envelope_1")).toBeNull();
   });
 });

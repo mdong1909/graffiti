@@ -30,16 +30,6 @@ export type Tool = {
    * The keys that open its home, as `react-hotkeys-hook` reads them.
    */
   shortcut?: string;
-
-  /**
-   * Places inside the tool that search offers beside its home.
-   */
-  links?: ReadonlyArray<ToolLink>;
-};
-
-type ToolLink = {
-  label: string;
-  href: string;
 };
 
 /**

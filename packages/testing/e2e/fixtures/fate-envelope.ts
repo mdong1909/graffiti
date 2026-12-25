@@ -17,64 +17,6 @@ export const fateErrorCode = (result: FateResult): string | null => {
 };
 
 /**
- * The records of a list field as fate answers it (`{ items: [{ node }] }`).
- */
-const fateListNodes = <T>(list: unknown): Array<T> => {
-  if (!list || typeof list !== "object" || !("items" in list) || !Array.isArray(list.items)) {
-    return [];
-  }
-
-  return list.items.map((item: { node: T }) => item.node);
-};
-
-type FateDocumentRow = {
-  envelopeId: string;
-  title: string;
-  status: string;
-  recipients: Array<{ email: string; token: string }>;
-};
-
-const DOCUMENT_ROW_SELECT = ["rows.envelopeId", "rows.title", "rows.status", "rows.recipients"];
-
-type RawDocumentRow = Omit<FateDocumentRow, "recipients"> & { recipients: string };
-
-const toDocumentRows = (rows: unknown): Array<FateDocumentRow> =>
-  fateListNodes<RawDocumentRow>(rows).map((row) => ({
-    ...row,
-    recipients: JSON.parse(row.recipients) as FateDocumentRow["recipients"],
-  }));
-
-/**
- * The `documents` root: a page of the documents table of the signed-in user's team, as the filters pick it.
- */
-export const fateDocuments = async (
-  api: APIRequestContext | Page,
-  args: Record<string, unknown> = {},
-) => {
-  const result = await callFate(api, {
-    kind: "query",
-    name: "documents",
-    args,
-    select: ["count", "stats", ...DOCUMENT_ROW_SELECT],
-  });
-
-  const page = result.ok
-    ? (result.data as { count: number; stats: string; rows: unknown } | null)
-    : null;
-
-  return {
-    result,
-    data: page
-      ? {
-          count: page.count,
-          stats: JSON.parse(page.stats) as Record<string, number>,
-          data: toDocumentRows(page.rows),
-        }
-      : null,
-  };
-};
-
-/**
  * The `envelope` root: one envelope as the signed-in user reads it in their team, or `null`.
  */
 export const fateEnvelope = async (

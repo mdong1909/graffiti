@@ -9,6 +9,7 @@ import {
   files,
   fileVersions,
   recipients,
+  teamMembers,
 } from "@db/schema/index";
 import { seedDraftDocument, seedPendingDocument } from "@db/seed/documents";
 import { seedFile } from "@db/seed/files";
@@ -484,6 +485,32 @@ test("[FILES]: deleting what's picked leaves a picked file that a search hides",
 
   await page.getByRole("button", { name: "Clear search" }).click();
   await expect(tileOf(page, "Garden minutes")).toBeVisible();
+});
+
+test("[FILES]: home points an agent at a contract whose signer left, and the panel replaces them", async ({
+  page,
+}) => {
+  const { user, team } = await seedUser();
+  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+
+  await seedPendingDocument(user, team.id, [council], {
+    createDocumentOptions: { title: "Roof repairs" },
+  });
+  await db
+    .update(teamMembers)
+    .set({
+      endedAt: new Date(),
+    })
+    .where(eq(teamMembers.userId, council.id));
+  await apiSignin({ page, email: user.email, redirectPath: "/" });
+  await waitForHydration(page, "main h1");
+
+  await page.getByRole("button", { name: "Signer left Roof repairs" }).click();
+
+  const panel = page.getByRole("dialog", { name: "Roof repairs" });
+
+  await panel.locator("label").filter({ hasText: "Details" }).click();
+  await expect(panel.getByRole("button", { name: /replace/i })).toBeVisible();
 });
 
 test("[FILES]: a request cancelled from its tile is cancelled in the panel that had shown it", async ({

@@ -1,7 +1,8 @@
 import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { SQL } from "drizzle-orm";
-import { and, asc, eq, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 
+import { db } from "../../../../db/client";
 import type { Db, Tx } from "../../../../db/client";
 import { envelopes, recipients, teamMembers, users } from "../../../../db/schema/index";
 
@@ -53,3 +54,13 @@ export const findPendingSignatures = async (
  * For `findPendingSignatures`: only from people whose account is switched off or whose membership has ended.
  */
 export const hasSignerLeft = () => or(eq(users.banned, true), isNotNull(teamMembers.endedAt));
+
+/** The ones of these requests that wait for someone who left. */
+export const findSignerLeftIds = async (envelopeIds: ReadonlyArray<string>) => {
+  const signatures = await findPendingSignatures(
+    db,
+    and(inArray(envelopes.id, [...envelopeIds]), hasSignerLeft()),
+  );
+
+  return new Set(signatures.map(({ envelopeId }) => envelopeId));
+};
