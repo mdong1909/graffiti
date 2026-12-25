@@ -1,0 +1,408 @@
+import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { eq, sql } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+import { z } from "zod";
+
+import { db } from "../../../db/client";
+import {
+  envelopeItems,
+  envelopes,
+  events,
+  issues,
+  issueTenders,
+  tenders,
+} from "../../../db/schema/index";
+import { seedPendingDocument } from "../../../db/seed/documents";
+import { seedTeamMember } from "../../../db/seed/teams";
+import { seedUser } from "../../../db/seed/users";
+import { assertFound } from "../../../db/seed/utils";
+import { createTestDb } from "../../../db/testing/test-db";
+import { recordEvent } from "../../server/events/record-event";
+import { RECORDING_TIME } from "../../server/events/recording-time";
+import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
+import { recordCompleted } from "../esignature/pdf/record-completed.server";
+
+let testDb: Awaited<ReturnType<typeof createTestDb>>;
+
+beforeAll(async () => {
+  testDb = await createTestDb();
+});
+
+afterAll(async () => {
+  await testDb.dispose();
+});
+
+const LONG_AGO = new Date("2026-01-01T00:00:00Z");
+
+const ZIssue = z.object({
+  id: z.string(),
+  status: z.string(),
+  updatedAt: z.number(),
+  news: z.string(),
+  activity: z.object({
+    entries: z.array(z.object({ kind: z.string(), text: z.string() })),
+    tenders: z.array(z.object({ id: z.string(), bidCount: z.number(), isClosed: z.boolean() })),
+    contracts: z.array(z.object({ id: z.string(), status: z.string(), signerCount: z.number() })),
+  }),
+});
+
+const SELECT = Object.keys(ZIssue.shape);
+
+const seedEstate = async () => {
+  const { user: admin, team } = await seedUser({ name: "Admin Example" });
+  const council = await seedTeamMember({
+    teamId: team.id,
+    name: "Council Example",
+    role: TeamMemberRole.COUNCIL,
+  });
+
+  return { admin, council, teamId: team.id };
+};
+
+type Estate = Awaited<ReturnType<typeof seedEstate>>;
+
+const seedContract = async ({ admin, teamId }: Estate, title: string) => {
+  const { id } = await seedPendingDocument(admin, teamId, ["signer@example.com"], {
+    createDocumentOptions: { title },
+  });
+  const { fileId } = assertFound(
+    await db.query.envelopeItems.findFirst({
+      where: eq(envelopeItems.envelopeId, id),
+    }),
+    "envelope item",
+  );
+
+  return { id, fileId, title, teamId };
+};
+
+type Contract = Awaited<ReturnType<typeof seedContract>>;
+
+/** What sealing does once everyone has signed. */
+const complete = async ({ id }: Contract) => {
+  await db.transaction(async (tx) => {
+    await setEnvelopeStatus(tx, id, DocumentStatus.COMPLETED);
+    await recordCompleted(tx, { envelopeId: id, previousStatus: DocumentStatus.PENDING });
+  });
+};
+
+const refuse = async ({ id, title, teamId }: Contract) => {
+  await db.transaction(async (tx) => {
+    await setEnvelopeStatus(tx, id, DocumentStatus.REJECTED);
+    await recordEvent(tx, {
+      kind: "esignature.refused",
+      teamId,
+      actor: { userId: null, name: "Signer Example", email: "signer@example.com" },
+      thingId: id,
+      data: { title, reason: "Too dear" },
+    });
+  });
+};
+
+const setEnvelopeStatus = async (
+  tx: Pick<typeof db, "update">,
+  id: string,
+  status: DocumentStatus,
+) => {
+  await tx
+    .update(envelopes)
+    .set({
+      status,
+    })
+    .where(eq(envelopes.id, id));
+};
+
+const seedTender = async ({ admin, teamId }: Estate) => {
+  const [tender] = await db
+    .insert(tenders)
+    .values({
+      teamId,
+      createdById: admin.id,
+      title: "Lobby painting",
+      description: "",
+      closesAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    })
+    .returning();
+
+  return tender;
+};
+
+const reportBid = async (teamId: number, tenderId: string) => {
+  await db.transaction(async (tx) => {
+    await recordEvent(tx, {
+      kind: "tenders.bid",
+      teamId,
+      actor: null,
+      thingId: tenderId,
+      data: { title: "Lobby painting" },
+    });
+  });
+};
+
+const mutate = async (userId: number, name: string, input: unknown) =>
+  await callFateAs(userId, { kind: "mutation", name: `issue.${name}`, input, select: SELECT });
+
+const change = async (userId: number, name: string, input: unknown) => {
+  const result = await mutate(userId, name, input);
+
+  if (!result.ok) {
+    throw new Error(result.error.message);
+  }
+
+  return ZIssue.parse(result.data);
+};
+
+const open = async (userId: number) => await change(userId, "create", { title: "Pick a painter" });
+
+const read = async (userId: number, id: string) => {
+  const result = await callFateAs(userId, {
+    kind: "query",
+    name: "issue",
+    args: { id },
+    select: SELECT,
+  });
+
+  return ZIssue.parse(result.ok ? result.data : null);
+};
+
+const makeLastUpdateOld = async (id: string) => {
+  await db
+    .update(issues)
+    .set({
+      lastUpdateAt: LONG_AGO,
+    })
+    .where(eq(issues.id, id));
+};
+
+describe("a contract on an issue", () => {
+  it("closes it once everyone has signed, and the issue says why", async () => {
+    const estate = await seedEstate();
+    const contract = await seedContract(estate, "Painting contract");
+    const { id } = await open(estate.council.id);
+    const linked = await change(estate.council.id, "addFile", { id, fileId: contract.fileId });
+
+    expect(linked).toMatchObject({
+      status: "TODO",
+      news: "Council Example linked Painting contract to it",
+      activity: { contracts: [{ id: contract.fileId, status: "PENDING", signerCount: 1 }] },
+    });
+
+    await complete(contract);
+
+    const issue = await read(estate.council.id, id);
+
+    expect(issue).toMatchObject({
+      status: "DONE",
+      news: "Closed it because everyone signed Painting contract",
+    });
+    expect(issue.activity.entries.at(-1)).toMatchObject({
+      kind: "issues.signed",
+      text: "Closed it because everyone signed Painting contract",
+    });
+  });
+
+  it("closes nothing when it was signed before it was linked", async () => {
+    const estate = await seedEstate();
+    const contract = await seedContract(estate, "Last year’s contract");
+
+    await complete(contract);
+
+    const { id } = await open(estate.council.id);
+    const issue = await change(estate.council.id, "addFile", { id, fileId: contract.fileId });
+
+    expect(issue).toMatchObject({
+      status: "TODO",
+      activity: { contracts: [{ status: "COMPLETED" }] },
+    });
+    expect(issue.activity.entries.map(({ kind }) => kind)).toEqual([
+      "issues.opened",
+      "issues.linked",
+    ]);
+  });
+
+  it("closes nothing when it's refused, which is still an update", async () => {
+    const estate = await seedEstate();
+    const contract = await seedContract(estate, "Painting contract");
+    const { id } = await open(estate.council.id);
+
+    await change(estate.council.id, "addFile", { id, fileId: contract.fileId });
+    await makeLastUpdateOld(id);
+    await refuse(contract);
+
+    const issue = await read(estate.council.id, id);
+
+    expect(issue).toMatchObject({
+      status: "TODO",
+      news: "Signer Example refused to sign Painting contract. Too dear",
+    });
+    expect(issue.updatedAt).toBeGreaterThan(LONG_AGO.getTime());
+  });
+
+  it("keeps it open while another one is out for signing", async () => {
+    const estate = await seedEstate();
+    const first = await seedContract(estate, "Painting contract");
+    const second = await seedContract(estate, "Scaffolding contract");
+    const { id } = await open(estate.council.id);
+
+    await change(estate.council.id, "addFile", { id, fileId: first.fileId });
+    await change(estate.council.id, "addFile", { id, fileId: second.fileId });
+
+    await complete(first);
+    expect((await read(estate.council.id, id)).status).toBe("TODO");
+
+    await complete(second);
+    expect((await read(estate.council.id, id)).status).toBe("DONE");
+  });
+
+  it("doesn't close it again once someone reopens it", async () => {
+    const estate = await seedEstate();
+    const contract = await seedContract(estate, "Painting contract");
+    const { id } = await open(estate.council.id);
+
+    await change(estate.council.id, "addFile", { id, fileId: contract.fileId });
+    await complete(contract);
+    await change(estate.council.id, "update", { id, status: "DOING" });
+
+    // An admin seals it again.
+    await db.transaction(
+      async (tx) =>
+        await recordCompleted(tx, {
+          envelopeId: contract.id,
+          previousStatus: DocumentStatus.COMPLETED,
+        }),
+    );
+
+    expect((await read(estate.council.id, id)).status).toBe("DOING");
+  });
+
+  it("says nothing to an issue it was taken off", async () => {
+    const estate = await seedEstate();
+    const contract = await seedContract(estate, "Painting contract");
+    const { id } = await open(estate.council.id);
+
+    await change(estate.council.id, "addFile", { id, fileId: contract.fileId });
+    await change(estate.council.id, "removeFile", { id, fileId: contract.fileId });
+    await complete(contract);
+
+    expect(await read(estate.council.id, id)).toMatchObject({
+      status: "TODO",
+      activity: { contracts: [] },
+    });
+  });
+});
+
+describe("a tender on an issue", () => {
+  it("shows how it stands, and a bid is an update that says nothing of who sent it", async () => {
+    const estate = await seedEstate();
+    const tender = await seedTender(estate);
+    const { id } = await open(estate.council.id);
+
+    await reportBid(estate.teamId, tender.id);
+
+    const linked = await change(estate.council.id, "addTender", { id, tenderId: tender.id });
+
+    expect(linked.activity.tenders).toEqual([{ id: tender.id, bidCount: 0, isClosed: false }]);
+    expect(linked.activity.entries.map(({ kind }) => kind)).not.toContain("tenders.bid");
+
+    await makeLastUpdateOld(id);
+    await reportBid(estate.teamId, tender.id);
+
+    const issue = await read(estate.council.id, id);
+
+    expect(issue.news).toBe("A sealed bid came in for Lobby painting");
+    expect(issue.updatedAt).toBeGreaterThan(LONG_AGO.getTime());
+  });
+
+  it("shows a bid that was on its way in when the tender was linked", async () => {
+    const estate = await seedEstate();
+    const tender = await seedTender(estate);
+    const { id } = await open(estate.council.id);
+
+    // One connection can't hold two transactions, so the link is made inside the bid's, once its `now()` is past.
+    await db.transaction(async (tx) => {
+      await tx.execute(sql`select now(), pg_sleep(0.02)`);
+      await tx.insert(issueTenders).values({
+        issueId: id,
+        tenderId: tender.id,
+        createdAt: RECORDING_TIME,
+      });
+      await recordEvent(tx, {
+        kind: "tenders.bid",
+        teamId: estate.teamId,
+        actor: null,
+        thingId: tender.id,
+        data: { title: "Lobby painting" },
+      });
+    });
+
+    expect((await read(estate.council.id, id)).news).toBe(
+      "A sealed bid came in for Lobby painting",
+    );
+  });
+
+  it("still counts as an update after a later comment is deleted", async () => {
+    const estate = await seedEstate();
+    const tender = await seedTender(estate);
+    const { id } = await open(estate.council.id);
+
+    await change(estate.council.id, "addTender", { id, tenderId: tender.id });
+    await reportBid(estate.teamId, tender.id);
+
+    const { updatedAt } = await read(estate.council.id, id);
+    const result = await callFateAs(estate.council.id, {
+      kind: "mutation",
+      name: "issue.comment",
+      input: { id, text: "Oops", fileIds: [] },
+      select: ["activity"],
+    });
+    const { activity } = z
+      .object({
+        activity: z.object({ entries: z.array(z.object({ id: z.string(), kind: z.string() })) }),
+      })
+      .parse(result.ok ? result.data : null);
+    const comment = assertFound(
+      activity.entries.find(({ kind }) => kind === "comment"),
+      "comment",
+    );
+
+    await change(estate.council.id, "deleteComment", { commentId: comment.id });
+
+    const issue = await read(estate.council.id, id);
+
+    expect(issue.news).toBe("A sealed bid came in for Lobby painting");
+    expect(Math.abs(issue.updatedAt - updatedAt)).toBeLessThan(50);
+  });
+
+  it("is linked once, however often it's asked", async () => {
+    const estate = await seedEstate();
+    const tender = await seedTender(estate);
+    const { id } = await open(estate.council.id);
+
+    await change(estate.council.id, "addTender", { id, tenderId: tender.id });
+    await change(estate.council.id, "addTender", { id, tenderId: tender.id });
+
+    const linked = await db.select().from(events).where(eq(events.thingId, id));
+
+    expect(linked.map(({ kind }) => kind)).toEqual(["issues.opened", "issues.linked"]);
+  });
+});
+
+describe("another estate's tender or file", () => {
+  it("can't be linked", async () => {
+    const estate = await seedEstate();
+    const other = await seedEstate();
+    const tender = await seedTender(other);
+    const contract = await seedContract(other, "Their contract");
+    const { id } = await open(estate.council.id);
+
+    expect(
+      refusalCodeOf(await mutate(estate.council.id, "addTender", { id, tenderId: tender.id })),
+    ).toBe(AppErrorCode.NOT_FOUND);
+    expect(
+      refusalCodeOf(await mutate(estate.council.id, "addFile", { id, fileId: contract.fileId })),
+    ).toBe(AppErrorCode.NOT_FOUND);
+    expect(
+      refusalCodeOf(await mutate(other.council.id, "addTender", { id, tenderId: tender.id })),
+    ).toBe(AppErrorCode.NOT_FOUND);
+  });
+});

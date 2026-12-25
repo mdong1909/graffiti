@@ -4,6 +4,8 @@ import type { Tx } from "../../../db/client";
 import { events, users } from "../../../db/schema/index";
 import { findEventKind } from "../../tools/events";
 import type { EventDataOf, EventKind } from "../../tools/events";
+import { reportProgress } from "../../tools/issues/report-progress.server";
+import { RECORDING_TIME } from "./recording-time";
 
 /** Someone with an account, someone signing without one, or null for the app itself. */
 type EventActor =
@@ -25,7 +27,10 @@ type RecordEventOptions<Kind extends EventKind> = {
   data: EventDataOf<Kind>;
 };
 
-/** Reports what happened, in the transaction that made it happen, so there is never one without the other. */
+/**
+ * Reports what happened, in the transaction that made it happen, so there is never one without the other. Issues that
+ * link what it happened to hear of it here, so the tools themselves know nothing about them.
+ */
 export const recordEvent = async <Kind extends EventKind>(
   tx: Tx,
   { kind, teamId, actor, thingId, data }: RecordEventOptions<Kind>,
@@ -36,6 +41,9 @@ export const recordEvent = async <Kind extends EventKind>(
     throw new Error(`No tool reports ${kind}.`);
   }
 
+  // First, so that an issue it reaches was linked before the event's time and shows the event.
+  const closed = await reportProgress(tx, { kind, teamId, thingId });
+
   await tx.insert(events).values({
     teamId,
     kind,
@@ -43,7 +51,21 @@ export const recordEvent = async <Kind extends EventKind>(
     thingType: found.thingType,
     thingId,
     data,
+    createdAt: RECORDING_TIME,
   });
+
+  for (const issue of closed) {
+    await recordEvent(tx, {
+      kind: "issues.signed",
+      teamId,
+      actor: null,
+      thingId: issue.id,
+      data: {
+        title: issue.title,
+        contract: data.title,
+      },
+    });
+  }
 };
 
 const readActor = async (tx: Tx, actor: EventActor) => {

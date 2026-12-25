@@ -1,4 +1,5 @@
 import type { IssueStatus } from "@graffiti/shared/records/enums.ts";
+import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
 
 import { addDays, daysBetween, formatShortDay, joinNames } from "../../../estate/days";
 import { TODAY } from "../../files/parts/filed-contracts";
@@ -23,14 +24,6 @@ export type VisitItem = {
   name: string;
   /** The day it was done, or empty. */
   doneOn: string;
-};
-
-type IssueLink = {
-  kind: "tender" | "contract";
-  name: string;
-  /** How it stands. */
-  about: string;
-  state: string;
 };
 
 export type Issue = {
@@ -241,10 +234,12 @@ export const ISSUES: ReadonlyArray<Issue> = [
     files: ["Paint colours.pdf"],
     links: [
       {
+        id: "Lobby painting",
         kind: "tender",
         name: "Lobby painting",
         about: "Closed Dec 12",
         state: "3 bids",
+        tone: "neutral",
       },
     ],
     entries: [
@@ -265,10 +260,12 @@ export const ISSUES: ReadonlyArray<Issue> = [
     files: ["Door sensor.jpg", "Quote for the sensor.pdf"],
     links: [
       {
+        id: "Lift 2 sensor replacement",
         kind: "contract",
         name: "Lift 2 sensor replacement",
         about: "Closes this issue once everyone has signed",
         state: "1 of 2 signed",
+        tone: "info",
       },
     ],
     equipmentIds: ["lift-2"],
@@ -429,17 +426,19 @@ export const ISSUES: ReadonlyArray<Issue> = [
     owner: NAMEY,
     links: [
       {
+        id: "Pest control contract",
         kind: "contract",
         name: "Pest control contract",
         about: "Signed Dec 21",
         state: "Signed",
+        tone: "positive",
       },
     ],
     entries: [
       did(NAMEY, 40, "opened it"),
       {
         ...did("", 2, "", true),
-        text: "Closed because everyone signed Pest control contract",
+        text: "Closed it because everyone signed Pest control contract",
       },
     ],
   },

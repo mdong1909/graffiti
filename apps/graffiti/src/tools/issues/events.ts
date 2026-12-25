@@ -45,6 +45,18 @@ export const issuesEvents = defineToolEvents({
     "issues.taken": defineEvent(ZIssueEventSchema, () => ({
       sentence: `${LINE_ACTOR} took ${LINE_TARGET}`,
     })),
+    "issues.linked": defineEvent(
+      ZIssueEventSchema.extend({ linked: z.string() }),
+      ({ linked }) => ({
+        sentence: `${LINE_ACTOR} linked ${linked} to ${LINE_TARGET}`,
+      }),
+    ),
+    "issues.signed": defineEvent(
+      ZIssueEventSchema.extend({ contract: z.string() }),
+      ({ contract }) => ({
+        sentence: `Closed ${LINE_TARGET} because everyone signed ${contract}`,
+      }),
+    ),
     "issues.quiet": defineEvent(ZIssueEventSchema.extend({ days: z.number() }), ({ days }) => ({
       sentence: `Nobody has updated ${LINE_TARGET} for ${days} days`,
     })),
@@ -57,7 +69,22 @@ export const PROGRESS_KINDS = [
   "issues.paused",
   "issues.finished",
   "issues.reopened",
+  "issues.linked",
+  "issues.signed",
 ] as const;
+
+/** What tenders and signing report that moves an issue along, once it links what it's about. */
+export const LINKED_PROGRESS_KINDS: ReadonlyArray<string> = [
+  "tenders.invited",
+  "tenders.bid",
+  "tenders.declined",
+  "esignature.sent",
+  "esignature.signed",
+  "esignature.refused",
+  "esignature.completed",
+  "esignature.cancelled",
+  "esignature.signerReplaced",
+];
 
 /** What to report when an issue's status changes. */
 export const getStatusKind = (from: IssueStatus, to: IssueStatus) => {

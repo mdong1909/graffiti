@@ -14,6 +14,7 @@ import { users } from "./auth-tables";
 import { issueStatusEnum } from "./enums";
 import { categories, files } from "./files";
 import { teams } from "./teams";
+import { tenders } from "./tenders";
 
 /** Something the estate has to follow up. Nobody can delete one, so numbers have no gaps and are never used twice. */
 export const issues = pgTable(
@@ -169,5 +170,23 @@ export const issueFiles = pgTable(
   (t) => [
     primaryKey({ columns: [t.issueId, t.fileId] }),
     index("IssueFile_fileId_idx").on(t.fileId),
+  ],
+);
+
+/** A tender an issue follows. Its contracts are in `issueFiles`, with its other files. */
+export const issueTenders = pgTable(
+  "IssueTender",
+  {
+    issueId: text()
+      .notNull()
+      .references(() => issues.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    tenderId: text()
+      .notNull()
+      .references(() => tenders.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    createdAt: timestamp({ precision: 3, mode: "date" }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.issueId, t.tenderId] }),
+    index("IssueTender_tenderId_idx").on(t.tenderId),
   ],
 );

@@ -3,13 +3,7 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { FateContext } from "../../server/fate/context";
 import { readRecord, viewerMutation } from "../../server/fate/define";
 import type { FateSelection } from "../../server/fate/define";
-import {
-  createIssue,
-  followIssue,
-  readIssues,
-  removeIssueFile,
-  updateIssue,
-} from "./change-issue.server";
+import { createIssue, followIssue, readIssues, updateIssue } from "./change-issue.server";
 import { commentOnIssue, deleteComment, editComment, eraseComment } from "./comments.server";
 import {
   findIssueRecords,
@@ -17,15 +11,17 @@ import {
   issueDataView,
   issuesPageDataView,
 } from "./fate.server";
+import { linkFile, linkTender, unlinkFile, unlinkTender } from "./link-things.server";
 import {
   ZCommentIssueSchema,
   ZCommentSchema,
   ZCreateIssueSchema,
   ZEditCommentSchema,
   ZFollowIssueSchema,
+  ZIssueFileSchema,
+  ZIssueTenderSchema,
   ZReadAllIssuesSchema,
   ZReadIssueSchema,
-  ZRemoveIssueFileSchema,
   ZUpdateIssueSchema,
 } from "./schema";
 
@@ -105,11 +101,32 @@ export const issuesMutations = {
       await readIssueRecord(ctx, await eraseComment(viewer.id, input.commentId), selection),
   }),
 
+  "issue.addFile": viewerMutation({
+    type: "Issue",
+    input: ZIssueFileSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readIssueRecord(ctx, await linkFile(viewer.id, input), selection),
+  }),
+
   "issue.removeFile": viewerMutation({
     type: "Issue",
-    input: ZRemoveIssueFileSchema,
+    input: ZIssueFileSchema,
     resolve: async ({ ctx, viewer, input, selection }) =>
-      await readIssueRecord(ctx, await removeIssueFile(viewer.id, input), selection),
+      await readIssueRecord(ctx, await unlinkFile(viewer.id, input), selection),
+  }),
+
+  "issue.addTender": viewerMutation({
+    type: "Issue",
+    input: ZIssueTenderSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readIssueRecord(ctx, await linkTender(viewer.id, input), selection),
+  }),
+
+  "issue.removeTender": viewerMutation({
+    type: "Issue",
+    input: ZIssueTenderSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readIssueRecord(ctx, await unlinkTender(viewer.id, input), selection),
   }),
 };
 

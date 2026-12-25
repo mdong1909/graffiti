@@ -17,7 +17,8 @@ import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
 import { getDay } from "../files/file-status";
 import { findCommentTexts } from "./comment-texts.server";
 import { PROGRESS_KINDS } from "./events";
-import { readActivityText } from "./find-issue-activity.server";
+import { readActivityText, readLinkedText } from "./find-issue-activity.server";
+import { findLinkedEvents } from "./linked-events.server";
 import { getQuietDays, isOverdue } from "./quiet";
 
 type FindIssuesOptions = {
@@ -143,7 +144,7 @@ const findFollowersOf = async (issueIds: ReadonlyArray<string>) => {
 
 /** The last thing said or done about each issue that counts as an update. */
 const findNewsOf = async (teamId: number, issueIds: ReadonlyArray<string>) => {
-  const [comments, progress] = await Promise.all([
+  const [comments, progress, linked] = await Promise.all([
     db
       .selectDistinctOn([issueComments.issueId], {
         id: issueComments.id,
@@ -167,6 +168,7 @@ const findNewsOf = async (teamId: number, issueIds: ReadonlyArray<string>) => {
         ),
       )
       .orderBy(events.thingId, desc(events.createdAt), desc(events.id)),
+    findLinkedEvents(db, teamId, issueIds),
   ]);
   const texts = await findCommentTexts(comments.map(({ id }) => id));
 
@@ -178,12 +180,25 @@ const findNewsOf = async (teamId: number, issueIds: ReadonlyArray<string>) => {
     news.set(issueId, { at, text: `${(name || email).split(" ")[0]}: ${words}` });
   }
 
-  for (const event of progress) {
-    const text = readActivityText(event);
-    const comment = news.get(event.thingId);
+  // An issue closes at the same moment as its contract is signed, and that it closed is the news.
+  const happened = [
+    ...linked.map(({ issueId, event }) => ({
+      issueId,
+      at: event.createdAt,
+      text: readLinkedText(event),
+    })),
+    ...progress.map((event) => ({
+      issueId: event.thingId,
+      at: event.createdAt,
+      text: readActivityText(event),
+    })),
+  ];
 
-    if (text && (!comment || event.createdAt > comment.at)) {
-      news.set(event.thingId, { at: event.createdAt, text });
+  for (const { issueId, at, text } of happened) {
+    const latest = news.get(issueId);
+
+    if (text && (!latest || at >= latest.at)) {
+      news.set(issueId, { at, text });
     }
   }
 

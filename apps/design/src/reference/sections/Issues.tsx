@@ -2,11 +2,14 @@ import { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { IssueCategoryPicker } from "@graffiti/ui/issues/IssueCategoryPicker";
 import { IssueDueMenu } from "@graffiti/ui/issues/IssueDueMenu";
+import { IssueLinkChoices, IssueLinkDialog } from "@graffiti/ui/issues/IssueLinkDialog";
+import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
+import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
 import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
 import { IssueStatusMark, IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
-import { Box, Group, Stack, Text } from "@mantine/core";
+import { Box, Button, Group, Stack, Text } from "@mantine/core";
 import { useState } from "react";
 
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
@@ -69,6 +72,24 @@ export function Issues() {
         purpose="What an issue is about, from the estate’s own list."
       >
         <CategoriesDemo />
+      </Entry>
+      <Entry
+        name="IssueLinks"
+        from="@graffiti/ui/issues/IssueLinks"
+        purpose="The tenders and contracts an issue follows, each with how it stands now. Taking one off is in its menu."
+      >
+        <Box maw={560}>
+          <LinksDemo />
+        </Box>
+      </Entry>
+      <Entry
+        name="IssueLinkDialog"
+        from="@graffiti/ui/issues/IssueLinkDialog"
+        purpose="Finds a tender, a contract or another file by name and links it with one press. The dialog holds IssueLinkChoices, or a skeleton while they load."
+      >
+        <Group>
+          <LinkDialogDemo />
+        </Group>
       </Entry>
       <Entry
         name="NewIssueLine"
@@ -153,6 +174,72 @@ const CategoriesDemo = () => {
     />
   );
 };
+
+const LinksDemo = () => {
+  const [links, setLinks] = useState(LINKS);
+
+  return (
+    <IssueLinks
+      links={links}
+      onUnlink={({ id }) => setLinks(links.filter((link) => link.id !== id))}
+    />
+  );
+};
+
+const LinkDialogDemo = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="default" onClick={() => setIsOpen(true)}>
+        Link a tender or file
+      </Button>
+      {isOpen && (
+        <IssueLinkDialog onClose={() => setIsOpen(false)}>
+          <IssueLinkChoices
+            choices={[
+              ...LINKS,
+              {
+                id: "quote",
+                kind: "file",
+                name: "Quote for the sensor",
+                about: "Added Dec 19, 2026",
+              },
+            ]}
+            onPick={() => setIsOpen(false)}
+          />
+        </IssueLinkDialog>
+      )}
+    </>
+  );
+};
+
+const LINKS: ReadonlyArray<IssueLink> = [
+  {
+    id: "painting",
+    kind: "tender",
+    name: "Lobby painting",
+    about: "Closes Jan 5, 2027",
+    state: "2 bids",
+    tone: "info",
+  },
+  {
+    id: "sensor",
+    kind: "contract",
+    name: "Lift 2 sensor replacement",
+    about: "Closes this issue once everyone has signed",
+    state: "1 of 2 signed",
+    tone: "info",
+  },
+  {
+    id: "pests",
+    kind: "contract",
+    name: "Pest control contract",
+    about: "Signed Dec 21, 2026",
+    state: "Signed",
+    tone: "positive",
+  },
+];
 
 const toPerson = (name: string) => ({
   id: name,

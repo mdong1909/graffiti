@@ -55,12 +55,18 @@ export const ZCommentSchema = z.object({
   commentId: z.string(),
 });
 
-export const ZRemoveIssueFileSchema = z.object({
+export const ZIssueFileSchema = z.object({
   id: z.string(),
   fileId: z.string(),
+});
+
+export const ZIssueTenderSchema = z.object({
+  id: z.string(),
+  tenderId: z.string(),
 });
 
 export type UpdateIssueInput = z.infer<typeof ZUpdateIssueSchema>;
 export type CommentIssueInput = z.infer<typeof ZCommentIssueSchema>;
 export type EditCommentInput = z.infer<typeof ZEditCommentSchema>;
-export type RemoveIssueFileInput = z.infer<typeof ZRemoveIssueFileSchema>;
+export type IssueFileInput = z.infer<typeof ZIssueFileSchema>;
+export type IssueTenderInput = z.infer<typeof ZIssueTenderSchema>;

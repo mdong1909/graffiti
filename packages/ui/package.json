@@ -100,6 +100,8 @@
     "./files/FileTile": "./src/files/FileTile.tsx",
     "./issues/IssueCategoryPicker": "./src/issues/IssueCategoryPicker.tsx",
     "./issues/IssueDueMenu": "./src/issues/IssueDueMenu.tsx",
+    "./issues/IssueLinkDialog": "./src/issues/IssueLinkDialog.tsx",
+    "./issues/IssueLinks": "./src/issues/IssueLinks.tsx",
     "./issues/IssueOwnerMenu": "./src/issues/IssueOwnerMenu.tsx",
     "./issues/IssueStatusPicker": "./src/issues/IssueStatusPicker.tsx",
     "./issues/IssueTicket": "./src/issues/IssueTicket.tsx",

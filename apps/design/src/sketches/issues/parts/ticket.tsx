@@ -1,4 +1,5 @@
 import { IssueCategoryPicker } from "@graffiti/ui/issues/IssueCategoryPicker";
+import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
 import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
 import { Section } from "@graffiti/ui/Section";
@@ -17,7 +18,6 @@ import {
   Followers,
   IssueActivity,
   IssueVisit,
-  LinkRows,
   QuietNotice,
 } from "./issue-parts";
 import type { IssuePaneProps } from "./issue-parts";
@@ -96,7 +96,9 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
           {description}
         </Text>
       )}
-      {links.length > 0 && <LinkRows links={links} />}
+      {links.length > 0 && (
+        <IssueLinks links={links} onUnlink={(link) => desk.unlink(number, link.id)} />
+      )}
       {files.length > 0 && (
         <Section title="Files">
           <FileChips names={files} isSmall />

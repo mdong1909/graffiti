@@ -4,6 +4,7 @@ import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import { PaneHeader } from "@graffiti/shell/PaneHeader.tsx";
 import { IssueCategoryPicker } from "@graffiti/ui/issues/IssueCategoryPicker";
 import { IssueDueMenu } from "@graffiti/ui/issues/IssueDueMenu";
+import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
 import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
 import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
@@ -21,19 +22,24 @@ import {
   TextInput,
   Tooltip,
 } from "@mantine/core";
-import { ArrowLeftIcon, ListChecksIcon, PencilSimpleIcon } from "@phosphor-icons/react";
+import {
+  ArrowLeftIcon,
+  LinkSimpleIcon,
+  ListChecksIcon,
+  PencilSimpleIcon,
+} from "@phosphor-icons/react";
 import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from "react";
-import { useView } from "react-fate";
-import { usePageRequest } from "void-fate/react";
 
 import { useSession } from "../../client/auth/session";
 import { IssueComposer } from "./issue-composer";
 import { IssueFiles } from "./issue-files";
+import { IssueLinkPicker } from "./issue-link-picker";
+import { getIssueLinks } from "./issue-links";
 import { IssueTimeline } from "./issue-timeline";
 import { IssueMembersContext, PersonFace } from "./person-face";
 import { MAX_ISSUE_TITLE } from "./schema";
 import type { IssueActions } from "./use-issue-actions";
-import { issueRequest, IssueView } from "./views";
+import { useIssueActivity } from "./use-issue-activity";
 import type { IssueRow } from "./views";
 
 import classes from "./issues.module.css";
@@ -51,6 +57,7 @@ type IssuePaneProps = {
 export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps) => {
   const { id, number, title, description, dueOn, isUnread } = issue;
   const [isEditing, setIsEditing] = useState(false);
+  const [isLinking, setIsLinking] = useState(false);
   // The server sends the list alone, and a request it didn't answer fails while the page hydrates.
   const isHydrated = useHydrated();
 
@@ -73,6 +80,16 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
           actions={
             <Group gap="xs">
               <FollowButton issue={issue} actions={actions} />
+              <Tooltip label="Link a tender or file">
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  aria-label="Link a tender or file"
+                  onClick={() => setIsLinking(true)}
+                >
+                  <LinkSimpleIcon size={18} />
+                </ActionIcon>
+              </Tooltip>
               <Tooltip label="Edit">
                 <ActionIcon
                   variant="subtle"
@@ -168,10 +185,22 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
       )}
       {isHydrated ? (
         <Suspense fallback={<ActivitySkeleton />}>
-          <IssueActivity id={id} actions={actions} />
+          <IssueActivity id={id} isDone={issue.status === IssueStatus.DONE} actions={actions} />
         </Suspense>
       ) : (
         <ActivitySkeleton />
+      )}
+      {isLinking && (
+        <IssueLinkPicker
+          issueId={id}
+          onPick={(choice) => {
+            setIsLinking(false);
+            void (choice.kind === "tender"
+              ? actions.addTender(id, choice.id)
+              : actions.addFile(id, choice.id));
+          }}
+          onClose={() => setIsLinking(false)}
+        />
       )}
     </IssueTicket>
   );
@@ -227,10 +256,15 @@ const ActivitySkeleton = () => (
   </Section>
 );
 
-/** Its files, and what was said and done. A new entry comes into view. */
-const IssueActivity = ({ id, actions }: { id: string; actions: IssueActions }) => {
-  const { issue: ref } = usePageRequest(issueRequest(id), { mode: "stale-while-revalidate" });
-  const activity = useView(IssueView, ref)?.activity;
+type IssueActivityProps = {
+  id: string;
+  isDone: boolean;
+  actions: IssueActions;
+};
+
+/** What it links, its files, and what was said and done. A new entry comes into view. */
+const IssueActivity = ({ id, isDone, actions }: IssueActivityProps) => {
+  const activity = useIssueActivity(id);
   const count = activity?.entries.length ?? 0;
   const end = useRef<HTMLDivElement>(null);
   const shownCount = useRef(count);
@@ -247,12 +281,27 @@ const IssueActivity = ({ id, actions }: { id: string; actions: IssueActions }) =
     return null;
   }
 
+  const links = getIssueLinks(activity, isDone);
+  const files = activity.files.filter(
+    (file) => !activity.contracts.some(({ id }) => id === file.id),
+  );
+
   return (
     <>
-      {activity.files.length > 0 && (
+      {links.length > 0 && (
+        <IssueLinks
+          links={links}
+          onUnlink={(link) =>
+            void (link.kind === "tender"
+              ? actions.removeTender(id, link.id)
+              : actions.removeFile(id, link.id))
+          }
+        />
+      )}
+      {files.length > 0 && (
         <Section title="Files">
           <IssueFiles
-            files={activity.files}
+            files={files}
             isSmall
             onRemove={(file) => void actions.removeFile(id, file.id)}
           />

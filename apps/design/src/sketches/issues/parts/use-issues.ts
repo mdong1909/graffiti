@@ -1,4 +1,5 @@
 import type { IssueStatus } from "@graffiti/shared/records/enums.ts";
+import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
 import { ISSUE_STATUS_NAMES } from "@graffiti/ui/issues/IssueStatusPicker";
 import { useState } from "react";
 
@@ -59,6 +60,15 @@ export const useIssues = (startsWith: ReadonlyArray<Issue> = ISSUES) => {
           ? followers.filter((name) => name !== VIEWER)
           : [...followers, VIEWER],
       })),
+
+    link: (number: number, link: IssueLink) =>
+      change(number, ({ links, entries }) => ({
+        links: [...links, link],
+        entries: [...entries, did(`linked ${link.name} to it`, true)],
+      })),
+
+    unlink: (number: number, id: string) =>
+      change(number, ({ links }) => ({ links: links.filter((link) => link.id !== id) })),
 
     comment: (number: number, text: string, files: ReadonlyArray<string>) =>
       change(number, (issue) => ({

@@ -13,9 +13,11 @@ import {
   issues,
 } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
+import { RECORDING_TIME } from "../../server/events/recording-time";
 import { getActiveMembership } from "../../server/team/get-active-team";
 import { lockIssue, markRead } from "./change-issue.server";
 import { PROGRESS_KINDS } from "./events";
+import { findLinkedEvents } from "./linked-events.server";
 import { requireIssuesTeam } from "./require-issues-team.server";
 import type { CommentIssueInput, EditCommentInput } from "./schema";
 
@@ -54,7 +56,7 @@ export const commentOnIssue = async (userId: number, { id, text, fileIds }: Comm
             issueId: id,
             fileId,
             commentId: comment.id,
-            createdAt: now,
+            createdAt: RECORDING_TIME,
           })),
         )
         .onConflictDoNothing();
@@ -213,12 +215,15 @@ const resetLastUpdate = async (tx: Tx, issueId: string) => {
     .limit(1);
   const [issue] = await tx
     .select({
+      teamId: issues.teamId,
       createdAt: issues.createdAt,
     })
     .from(issues)
     .where(eq(issues.id, issueId));
 
-  const last = [comment?.at, progress?.at, issue.createdAt]
+  const linked = await findLinkedEvents(tx, issue.teamId, [issueId]);
+
+  const last = [comment?.at, progress?.at, linked.at(-1)?.event.createdAt, issue.createdAt]
     .filter((at) => at !== undefined)
     .reduce((latest, at) => (at > latest ? at : latest));
 

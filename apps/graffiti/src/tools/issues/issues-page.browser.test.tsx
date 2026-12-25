@@ -21,6 +21,7 @@ const OTHER = { userId: 99, name: "Casey Example", isDefaultOwner: true, avatarI
 type DrawOptions = {
   issues: ReadonlyArray<Partial<IssueRow> & Pick<IssueRow, "id" | "number" | "title">>;
   entries?: IssueActivityRow["entries"];
+  links?: Partial<IssueActivityRow>;
   isAdmin?: boolean;
   address?: string;
   answers?: Parameters<typeof createAnsweredFate>[0];
@@ -29,6 +30,7 @@ type DrawOptions = {
 const drawIssuesPage = async ({
   issues,
   entries = [],
+  links = {},
   isAdmin = false,
   address = "/issues",
   answers = {},
@@ -45,7 +47,9 @@ const drawIssuesPage = async ({
   const readIssue = (id: unknown) => {
     const issue = saved.find((each) => each.id === id);
 
-    return issue && { ...issue, activity: { entries, files: [] } };
+    return (
+      issue && { ...issue, activity: { entries, files: [], tenders: [], contracts: [], ...links } }
+    );
   };
 
   const fate = createAnsweredFate({
@@ -277,4 +281,46 @@ it("shows only the open issue where there's no room for the list, with a way bac
   await expect.element(list).not.toBeInTheDocument();
   await page.getByRole("button", { name: "Back to Issues" }).click();
   await expect.element(list).toBeVisible();
+});
+
+it("says how a tender and a contract stand, and leaves the contract out of the files", async () => {
+  await drawIssuesPage({
+    issues: [LIFT],
+    address: "/issues?issue=42",
+    links: {
+      tenders: [
+        {
+          id: "paint",
+          title: "Lobby painting",
+          closesOn: "2027-01-05",
+          isClosed: false,
+          bidCount: 1,
+        },
+      ],
+      contracts: [
+        {
+          id: "lift",
+          name: "Lift contract",
+          status: "PENDING",
+          signedCount: 1,
+          signerCount: 2,
+          isYourTurn: false,
+          signedOn: null,
+        },
+      ],
+      files: [
+        { id: "lift", name: "Lift contract", commentId: null, isPhoto: false, previewId: null },
+        { id: "quote", name: "Quote", commentId: null, isPhoto: false, previewId: null },
+      ],
+    },
+  });
+
+  const links = page.getByRole("list", { name: "Tenders and contracts" });
+
+  await expect.element(links.getByText("Closes Jan 5, 2027")).toBeVisible();
+  await expect.element(links.getByText("1 bid", { exact: true })).toBeVisible();
+  await expect.element(links.getByText("1 of 2 signed")).toBeVisible();
+  await expect.element(links.getByText("Closes this issue once everyone has signed")).toBeVisible();
+  await expect.element(page.getByText("Quote")).toBeVisible();
+  expect(page.getByText("Lift contract").elements()).toHaveLength(1);
 });

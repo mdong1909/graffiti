@@ -1,3 +1,6 @@
+import { db } from "@db/client";
+import { tenders } from "@db/schema/index";
+import { seedPendingDocument } from "@db/seed/documents";
 import { seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
@@ -61,6 +64,57 @@ test("[ISSUES]: a council member opens one and updates it with a photo, and it's
   await page.getByRole("link", { name: /Fix the pool gate.*updated it/ }).click();
   await expect(page).toHaveURL(/\/issues\?issue=1/);
   await expect(issue).toBeVisible();
+});
+
+test("[ISSUES]: a tender and a contract from the estate's own are linked, and show how they stand", async ({
+  page,
+}) => {
+  const { user: admin, team } = await seedUser({ name: "Admin Example" });
+
+  await seedPendingDocument(admin, team.id, ["signer@example.com"], {
+    createDocumentOptions: {
+      title: "Painting contract",
+    },
+  });
+  await db.insert(tenders).values({
+    teamId: team.id,
+    createdById: admin.id,
+    title: "Lobby painting",
+    description: "Three lobbies",
+    closesAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+  });
+  await apiSignin({ page, email: admin.email, redirectPath: "/issues" });
+  await waitForHydration(page, "main h1");
+
+  await page.getByRole("textbox", { name: "New issue" }).fill("Choose a painter");
+  await page.keyboard.press("Enter");
+  await page
+    .getByRole("button", { name: /Choose a painter/ })
+    .last()
+    .click();
+
+  const issue = page.getByRole("article", { name: "Choose a painter" });
+  const links = issue.getByRole("list", { name: "Tenders and contracts" });
+  const link = async (words: string, name: string) => {
+    await issue.getByRole("button", { name: "Link a tender or file" }).click();
+
+    const dialog = page.getByRole("dialog");
+
+    await dialog.getByRole("textbox", { name: "Search tenders and files" }).fill(words);
+    await dialog.getByRole("button", { name }).click();
+    await expect(links.getByText(name)).toBeVisible();
+  };
+
+  await link("lobby", "Lobby painting");
+  await link("contract", "Painting contract");
+  await expect(links.getByText("No bids")).toBeVisible();
+  await expect(links.getByText("0 of 1 signed")).toBeVisible();
+
+  await page.goto("/issues?issue=1");
+
+  await expect(links.getByText("Painting contract")).toBeVisible();
+  await links.getByRole("link", { name: "Lobby painting" }).click();
+  await expect(page).toHaveURL(/\/tenders\?tender=/);
 });
 
 test("[ISSUES]: issues opened at once each get a number of their own", async ({ page }) => {

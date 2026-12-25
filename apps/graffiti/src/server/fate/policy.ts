@@ -115,7 +115,10 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   // `deleteComment` asks for `issues.erase` as well for a comment someone else wrote.
   "issue.deleteComment": "issues.update",
   "issue.eraseComment": "issues.erase",
+  "issue.addFile": "issues.update",
   "issue.removeFile": "issues.update",
+  "issue.addTender": "issues.update",
+  "issue.removeTender": "issues.update",
 
   "estateMap.import": "map.manage",
   "estateMap.addPin": "map.annotate",

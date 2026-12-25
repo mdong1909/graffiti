@@ -183,8 +183,8 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
   );
 };
 
-/** The app has no regular servicing yet, and links nothing to an issue. */
-const APP_ISSUES = ISSUES.flatMap((issue) => (issue.visit ? [] : [{ ...issue, links: [] }]));
+/** The app has no regular servicing yet. */
+const APP_ISSUES = ISSUES.filter(({ visit }) => !visit);
 
 const countUnfinished = (issues: ReadonlyArray<Issue>, matches: (issue: Issue) => boolean) =>
   issues.filter((issue) => issue.status !== "DONE" && matches(issue)).length;

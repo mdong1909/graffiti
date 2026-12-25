@@ -1,0 +1,141 @@
+import { DocumentStatus, IssueStatus } from "@graffiti/shared/records/enums.ts";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+
+import type { Tx } from "../../../db/client";
+import {
+  envelopeItems,
+  envelopes,
+  issueFiles,
+  issues,
+  issueTenders,
+  teams,
+} from "../../../db/schema/index";
+import { LINKED_PROGRESS_KINDS } from "./events";
+
+type Progress = {
+  kind: string;
+  teamId: number;
+  /** The tender's id, or the envelope's. */
+  thingId: string;
+};
+
+/**
+ * Tells the issues that link a tender or a contract that it moved, in the transaction that reported it. An issue whose
+ * contract everyone has now signed is done, unless another one on it is still out for signing. Answers with the issues
+ * that closes, for `recordEvent` to report.
+ */
+export const reportProgress = async (tx: Tx, { kind, teamId, thingId }: Progress) => {
+  if (!LINKED_PROGRESS_KINDS.includes(kind)) {
+    return [];
+  }
+
+  // The lock the event's own row takes, before the issues' as everywhere else, so removing a member can't deadlock with it.
+  await tx
+    .select({
+      id: teams.id,
+    })
+    .from(teams)
+    .where(eq(teams.id, teamId))
+    .for("key share");
+
+  const now = new Date();
+  const linked = await tx
+    .select({
+      id: issues.id,
+      title: issues.title,
+      status: issues.status,
+    })
+    .from(issues)
+    .where(
+      and(
+        eq(issues.teamId, teamId),
+        inArray(
+          issues.id,
+          kind.startsWith("tenders.")
+            ? selectTenderIssues(tx, thingId)
+            : selectContractIssues(tx, thingId),
+        ),
+      ),
+    )
+    .orderBy(asc(issues.id))
+    .for("no key update");
+
+  if (linked.length === 0) {
+    return [];
+  }
+
+  await tx
+    .update(issues)
+    .set({
+      lastUpdateAt: now,
+    })
+    .where(
+      inArray(
+        issues.id,
+        linked.map(({ id }) => id),
+      ),
+    );
+
+  if (kind !== "esignature.completed") {
+    return [];
+  }
+
+  // Asked under the issues' locks, so of two contracts completed at once the second sees the first.
+  const stillOut = await findIssuesOutForSigning(
+    tx,
+    linked.map(({ id }) => id),
+  );
+  const done = linked.filter(({ id, status }) => status !== IssueStatus.DONE && !stillOut.has(id));
+
+  await tx
+    .update(issues)
+    .set({
+      status: IssueStatus.DONE,
+      closedAt: now,
+      closedById: null,
+    })
+    .where(
+      inArray(
+        issues.id,
+        done.map(({ id }) => id),
+      ),
+    );
+
+  return done;
+};
+
+const selectTenderIssues = (tx: Tx, tenderId: string) =>
+  tx
+    .select({
+      id: issueTenders.issueId,
+    })
+    .from(issueTenders)
+    .where(eq(issueTenders.tenderId, tenderId));
+
+const selectContractIssues = (tx: Tx, envelopeId: string) =>
+  tx
+    .select({
+      id: issueFiles.issueId,
+    })
+    .from(issueFiles)
+    .innerJoin(envelopeItems, eq(envelopeItems.fileId, issueFiles.fileId))
+    .where(eq(envelopeItems.envelopeId, envelopeId));
+
+const findIssuesOutForSigning = async (tx: Tx, issueIds: ReadonlyArray<string>) => {
+  const rows = await tx
+    .select({
+      issueId: issueFiles.issueId,
+    })
+    .from(issueFiles)
+    .innerJoin(envelopeItems, eq(envelopeItems.fileId, issueFiles.fileId))
+    .innerJoin(envelopes, eq(envelopes.id, envelopeItems.envelopeId))
+    .where(
+      and(
+        inArray(issueFiles.issueId, [...issueIds]),
+        eq(envelopes.status, DocumentStatus.PENDING),
+        isNull(envelopes.deletedAt),
+      ),
+    );
+
+  return new Set(rows.map(({ issueId }) => issueId));
+};

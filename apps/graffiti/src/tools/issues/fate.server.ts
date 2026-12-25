@@ -74,9 +74,10 @@ export const findIssueRecords = async (
   }
 
   const { teamId } = membership;
+  const viewerId = ctx.viewer.id;
   const found = await findIssues({
     teamId,
-    viewerId: ctx.viewer.id,
+    viewerId,
     ids,
     now: new Date(),
   });
@@ -89,6 +90,10 @@ export const findIssueRecords = async (
             teamId,
             issueId: issue.id,
             canErase: hasPermission(membership, "issues.erase"),
+            viewer: {
+              id: viewerId,
+              canSend: hasPermission(membership, "esignature.send"),
+            },
           })
         : null,
     })),

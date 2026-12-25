@@ -7,7 +7,6 @@ import type { Tx } from "../../../db/client";
 import {
   categories,
   issueCategories,
-  issueFiles,
   issueFollowers,
   issueReads,
   issues,
@@ -20,7 +19,7 @@ import { isActiveMember } from "../../server/team/active-member";
 import { findDefaultOwner } from "./default-owner.server";
 import { getStatusKind } from "./events";
 import { requireIssuesTeam } from "./require-issues-team.server";
-import type { RemoveIssueFileInput, UpdateIssueInput } from "./schema";
+import type { UpdateIssueInput } from "./schema";
 
 /** Opens an issue, which goes to whoever gets new ones. Whoever opened it follows it. */
 export const createIssue = async (userId: number, { title }: { title: string }) => {
@@ -219,20 +218,6 @@ export const readIssues = async (userId: number, ids?: ReadonlyArray<string>) =>
       new Date(),
     );
   });
-};
-
-/** Takes a file off an issue. The file stays in Files. */
-export const removeIssueFile = async (userId: number, { id, fileId }: RemoveIssueFileInput) => {
-  const teamId = await requireIssuesTeam(userId, "issues.update");
-
-  await db.transaction(async (tx) => {
-    await lockIssue(tx, teamId, id);
-    await tx
-      .delete(issueFiles)
-      .where(and(eq(issueFiles.issueId, id), eq(issueFiles.fileId, fileId)));
-  });
-
-  return id;
 };
 
 /**

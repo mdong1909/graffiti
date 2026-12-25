@@ -1,12 +1,8 @@
-import { Badge } from "@graffiti/ui/Badge";
 import { IssueDueMenu } from "@graffiti/ui/issues/IssueDueMenu";
-import { ListRow } from "@graffiti/ui/ListRow";
-import { Mark } from "@graffiti/ui/Mark";
 import { Notice } from "@graffiti/ui/Notice";
 import { OverlapStack } from "@graffiti/ui/OverlapStack";
-import { RowList } from "@graffiti/ui/RowList";
 import { ActionIcon, Button } from "@mantine/core";
-import { ArrowLeftIcon, GavelIcon, SignatureIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { useEffect, useRef } from "react";
 
 import { formatDays, formatShortDay } from "../../../estate/days";
@@ -95,30 +91,6 @@ export const FollowButton = ({ issue, desk }: PartProps) =>
       {issue.followers.includes(VIEWER) ? "Unfollow" : "Follow"}
     </Button>
   );
-
-export const LinkRows = ({ links }: Pick<Issue, "links">) => (
-  <RowList bordered>
-    {links.map((link) => (
-      <ListRow
-        key={link.name}
-        mark={
-          link.kind === "tender" ? (
-            <Mark color="teal" icon={GavelIcon} />
-          ) : (
-            <Mark color="violet" icon={SignatureIcon} />
-          )
-        }
-        title={link.name}
-        summary={link.about}
-        status={
-          <Badge tone={link.state === "Signed" ? "positive" : "info"} size="xs">
-            {link.state}
-          </Badge>
-        }
-      />
-    ))}
-  </RowList>
-);
 
 /** What people said and what happened. A new one comes into view. */
 export const IssueActivity = ({ issue, desk }: PartProps) => {

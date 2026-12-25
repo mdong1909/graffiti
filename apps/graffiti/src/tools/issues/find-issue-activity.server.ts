@@ -1,7 +1,8 @@
 import { isPhotoType } from "@graffiti/shared/files/file-types.ts";
-import { LINE_TARGET, lineText } from "@graffiti/shared/lines/lineSentence.ts";
+import { lineText } from "@graffiti/shared/lines/lineSentence.ts";
 import { and, asc, desc, eq, inArray, isNull, notInArray } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { z } from "zod";
 
 import { db } from "../../../db/client";
 import {
@@ -16,12 +17,18 @@ import {
 import { findEventKind } from "../events";
 import { findCommentTexts } from "./comment-texts.server";
 import { issuesEvents } from "./events";
+import { findIssueContracts, findIssueTenders } from "./find-issue-links.server";
+import { findLinkedEvents } from "./linked-events.server";
 
 type FindIssueActivityOptions = {
   teamId: number;
   issueId: string;
   /** May read what deleted and edited comments said. */
   canErase: boolean;
+  viewer: {
+    id: number;
+    canSend: boolean;
+  };
 };
 
 /** What people said about an issue and what happened to it, the latest last, with its files. */
@@ -29,8 +36,9 @@ export const findIssueActivity = async ({
   teamId,
   issueId,
   canErase,
+  viewer,
 }: FindIssueActivityOptions) => {
-  const [comments, happened, attached] = await Promise.all([
+  const [comments, happened, linked, attached, tenders] = await Promise.all([
     db
       .select({
         comment: issueComments,
@@ -56,9 +64,18 @@ export const findIssueActivity = async ({
           notInArray(events.kind, ["issues.commented", "issues.quiet"]),
         ),
       ),
+    findLinkedEvents(db, teamId, [issueId]),
     findAttachedFiles(teamId, issueId),
+    findIssueTenders(teamId, issueId),
   ]);
-  const texts = await findCommentTexts(comments.map(({ comment }) => comment.id));
+  const [texts, contracts] = await Promise.all([
+    findCommentTexts(comments.map(({ comment }) => comment.id)),
+    findIssueContracts({
+      teamId,
+      viewer,
+      files: attached,
+    }),
+  ]);
 
   const entries: Array<IssueEntry> = [
     ...comments.map(({ comment, authorName, authorEmail, deleterName, deleterEmail }) => {
@@ -77,13 +94,18 @@ export const findIssueActivity = async ({
         isEdited: comment.editedAt !== null,
         deletedBy: isDeleted ? deleterName || deleterEmail || "Someone" : null,
         isErased,
-        files: isDeleted ? [] : attached.filter(({ commentId }) => commentId === comment.id),
+        files: isDeleted
+          ? []
+          : attached.flatMap(({ signedAt: _, ...file }) =>
+              file.commentId === comment.id ? file : [],
+            ),
       };
     }),
-    ...happened.flatMap((event) => {
-      const text = readActivityText(event);
-
-      return text
+    ...[
+      ...happened.map((event) => ({ event, text: readActivityText(event) })),
+      ...linked.map(({ event }) => ({ event, text: readLinkedText(event) })),
+    ].flatMap(({ event, text }) =>
+      text
         ? {
             id: String(event.id),
             kind: event.kind,
@@ -97,13 +119,18 @@ export const findIssueActivity = async ({
             isErased: false,
             files: [],
           }
-        : [];
-    }),
+        : [],
+    ),
   ];
 
   return {
-    entries: entries.toSorted((a, b) => a.at - b.at || a.id.localeCompare(b.id)),
-    files: attached,
+    entries: entries.toSorted(
+      (a, b) => a.at - b.at || a.id.localeCompare(b.id, "en", { numeric: true }),
+    ),
+    files: attached.map(({ signedAt: _, ...file }) => file),
+    tenders,
+    /** Which of the files are contracts, and how their signing stands. */
+    contracts,
   };
 };
 
@@ -141,15 +168,26 @@ type IssueAttachment = {
 type ActivityEvent = Pick<typeof events.$inferSelect, "kind" | "data" | "actorName" | "actorEmail">;
 
 /** An event as it reads on its own issue: "Casey Example finished it". Null when it can't be read. */
-export const readActivityText = ({ kind, data, actorName, actorEmail }: ActivityEvent) => {
+export const readActivityText = (event: ActivityEvent) => readEventText(event, "it");
+
+/** An event of a tender or contract, as it reads on an issue that links it: by the name it had then. */
+export const readLinkedText = (event: ActivityEvent) =>
+  readEventText(event, ZTitledSchema.safeParse(event.data).data?.title ?? "it");
+
+const ZTitledSchema = z.object({
+  title: z.string(),
+});
+
+const readEventText = ({ kind, data, actorName, actorEmail }: ActivityEvent, target: string) => {
   const text = findEventKind(kind)?.definition.read(data);
 
   if (!text) {
     return null;
   }
 
-  const sentence = lineText(text.sentence.replace(LINE_TARGET, "it"), {
+  const sentence = lineText(text.sentence, {
     actor: actorName || actorEmail || "Someone",
+    target,
   });
 
   return text.detail ? `${sentence}. ${text.detail}` : sentence;
@@ -159,12 +197,13 @@ export const readActivityText = ({ kind, data, actorName, actorEmail }: Activity
 const findAttachedFiles = async (
   teamId: number,
   issueId: string,
-): Promise<Array<IssueAttachment>> => {
+): Promise<Array<IssueAttachment & { signedAt: Date | null }>> => {
   const rows = await db
     .select({
       id: files.id,
       name: files.name,
       contentType: files.contentType,
+      signedAt: files.signedAt,
       commentId: issueFiles.commentId,
     })
     .from(issueFiles)
@@ -186,12 +225,13 @@ const findAttachedFiles = async (
     )
     .orderBy(fileVersions.fileId, desc(fileVersions.createdAt));
 
-  return rows.map(({ id, name, contentType, commentId }) => {
+  return rows.map(({ id, name, contentType, signedAt, commentId }) => {
     const version = versions.find(({ fileId }) => fileId === id);
 
     return {
       id,
       name,
+      signedAt,
       commentId,
       isPhoto: isPhotoType(contentType),
       previewId: version?.previewKey ? version.id : null,

@@ -124,6 +124,18 @@ export const useIssueActions = (onCreated: () => Promise<void>) => {
           }),
         );
       }),
+    addFile: async (id: string, fileId: string) =>
+      await settle(async () => {
+        await unwrapMutation(
+          fate.mutations.issue.addFile({
+            input: {
+              id,
+              fileId,
+            },
+            view: IssueView,
+          }),
+        );
+      }),
     removeFile: async (id: string, fileId: string) =>
       await settle(async () => {
         await unwrapMutation(
@@ -131,6 +143,30 @@ export const useIssueActions = (onCreated: () => Promise<void>) => {
             input: {
               id,
               fileId,
+            },
+            view: IssueView,
+          }),
+        );
+      }),
+    addTender: async (id: string, tenderId: string) =>
+      await settle(async () => {
+        await unwrapMutation(
+          fate.mutations.issue.addTender({
+            input: {
+              id,
+              tenderId,
+            },
+            view: IssueView,
+          }),
+        );
+      }),
+    removeTender: async (id: string, tenderId: string) =>
+      await settle(async () => {
+        await unwrapMutation(
+          fate.mutations.issue.removeTender({
+            input: {
+              id,
+              tenderId,
             },
             view: IssueView,
           }),

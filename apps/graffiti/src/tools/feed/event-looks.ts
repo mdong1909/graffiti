@@ -9,6 +9,7 @@ import {
   ClockCounterClockwiseIcon,
   FolderIcon,
   GavelIcon,
+  LinkSimpleIcon,
   MoonIcon,
   MapTrifoldIcon,
   PaperPlaneTiltIcon,
@@ -150,6 +151,16 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
     icon: UserIcon,
     color: "indigo",
     routine: { one: "issue taken", many: "issues taken" },
+  },
+  "issues.linked": {
+    icon: LinkSimpleIcon,
+    color: "indigo",
+    routine: { one: "link added to an issue", many: "links added to issues" },
+  },
+  "issues.signed": {
+    icon: CheckCircleIcon,
+    color: "positive",
+    state: { label: "Done", tone: "positive" },
   },
   "issues.quiet": {
     icon: MoonIcon,
