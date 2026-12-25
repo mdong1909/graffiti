@@ -1,3 +1,5 @@
+import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
+import { getFileServerSide } from "@graffiti/server/upload/get-file.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import { nanoid, prefixedId } from "@graffiti/shared/id.ts";
@@ -104,6 +106,13 @@ export const duplicateEnvelope = async ({
     // After the insert, for the same reason as in `createEnvelope`.
     await assertUserNotDisabledById({ userId, client: tx });
 
+    const { envelopeItemId, sha256 } = await copyItem(tx, {
+      item: source.envelopeItems[0],
+      envelopeId: envelope.id,
+      userId,
+      teamId,
+    });
+
     const auditLogs: Array<CreateDocumentAuditLogDataResponse> = [
       createDocumentAuditLogData({
         type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_CREATED,
@@ -111,16 +120,10 @@ export const duplicateEnvelope = async ({
         metadata: requestMetadata,
         data: {
           title: envelope.title,
+          sha256,
         },
       }),
     ];
-
-    const envelopeItemId = await copyItem(tx, {
-      item: source.envelopeItems[0],
-      envelopeId: envelope.id,
-      userId,
-      teamId,
-    });
 
     for (const recipient of includeRecipients ? source.recipients : []) {
       const [createdRecipient] = await tx
@@ -228,7 +231,7 @@ type CopyItemOptions = {
   teamId: number;
 };
 
-/** Copies the PDF as it was before anyone signed, and gives the new item's id. */
+/** Copies the PDF as it was before anyone signed, and gives the new item's id and the hash of its upload. */
 const copyItem = async (tx: Tx, { item, envelopeId, userId, teamId }: CopyItemOptions) => {
   const [upload] = await tx
     .select({
@@ -274,7 +277,10 @@ const copyItem = async (tx: Tx, { item, envelopeId, userId, teamId }: CopyItemOp
     fileId,
   });
 
-  return id;
+  return {
+    envelopeItemId: id,
+    sha256: hashBytes(await getFileServerSide({ data: upload.storageKey })),
+  };
 };
 
 const notFound = () =>

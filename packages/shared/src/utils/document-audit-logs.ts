@@ -1,6 +1,7 @@
 import { isDeepEqual } from "remeda";
 import { match, P } from "ts-pattern";
 
+import type { SignatureDisclosureVersion } from "../constants/signature-disclosure.ts";
 import type { ApiRequestMetadata, RequestMetadata } from "../extract-request-metadata.ts";
 import { RecipientRole } from "../records/enums.ts";
 import type { DocumentAuditLog, DocumentMeta, Field, Recipient } from "../records/rows.ts";
@@ -354,12 +355,13 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
         .exhaustive();
 
       const yourConfirmation = confirmation.replace("their", "your");
+      const agreement = formatAgreement(data.agreedDisclosure);
 
       return match(data.recipientRole)
         .with(RecipientRole.SIGNER, () => ({
-          anonymous: `Recipient signed the document${confirmation}`,
-          you: `You signed the document${yourConfirmation}`,
-          user: `${user} signed the document${confirmation}`,
+          anonymous: `Recipient signed the document${agreement}${confirmation}`,
+          you: `You signed the document${agreement}${yourConfirmation}`,
+          user: `${user} signed the document${agreement}${confirmation}`,
         }))
         .with(RecipientRole.CC, () => ({
           anonymous: `Recipient CC'd the document`,
@@ -440,11 +442,15 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
       you: "Your signing provider authentication failed",
       user: `${user}'s signing provider authentication failed`,
     }))
-    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_SIGN_REQUESTED }, () => ({
-      anonymous: "Recipient requested a remote signature",
-      you: "You requested a remote signature",
-      user: `${user} requested a remote signature`,
-    }))
+    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_SIGN_REQUESTED }, ({ data }) => {
+      const agreement = formatAgreement(data.agreedDisclosure);
+
+      return {
+        anonymous: `Recipient requested a remote signature${agreement}`,
+        you: `You requested a remote signature${agreement}`,
+        user: `${user} requested a remote signature${agreement}`,
+      };
+    })
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_CSC_AUTHORIZED }, () => ({
       anonymous: "Recipient authorised the remote signature",
       you: "You authorised the remote signature",
@@ -470,3 +476,17 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
     description: selectedDescription,
   };
 };
+
+const formatAgreement = (disclosure?: SignatureDisclosureVersion) =>
+  disclosure ? ` and agreed to the signature disclosure of ${disclosure}` : "";
+
+/** The SHA-256 of the file an event is about, or null when it is about none or was recorded before there were hashes. */
+export const getAuditLogFileHash = (auditLog: TDocumentAuditLog) =>
+  match(auditLog)
+    .with(
+      { type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_CREATED },
+      { type: DOCUMENT_AUDIT_LOG_TYPE.ENVELOPE_ITEM_PDF_REPLACED },
+      { type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_COMPLETED },
+      ({ data }) => data.sha256 ?? null,
+    )
+    .otherwise(() => null);

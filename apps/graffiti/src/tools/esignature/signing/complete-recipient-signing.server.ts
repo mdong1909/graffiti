@@ -29,6 +29,7 @@ export const completeRecipientSigning = async ({
   accessAuthOptions,
   recipientOverride,
   confirmationId,
+  agreedDisclosure,
   viewer,
   requestMetadata,
 }: CompleteRecipientSigningOptions) => {
@@ -87,6 +88,7 @@ export const completeRecipientSigning = async ({
         recipientToken: token,
         viewer,
         confirmationId,
+        agreedDisclosure,
         requestMetadata,
       });
     }
@@ -100,6 +102,7 @@ export const completeRecipientSigning = async ({
       accessAuthOptions,
       recipientOverride,
       confirmationId,
+      agreedDisclosure,
       viewer,
       requestMetadata,
     });

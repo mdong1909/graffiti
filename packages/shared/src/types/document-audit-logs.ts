@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { SIGNATURE_DISCLOSURE_VERSIONS } from "../constants/signature-disclosure.ts";
 /////////////////////////////////////////////////////////////////////////////////////////////
 //
 // Be aware that any changes to this file may require migrations since we are storing JSON
@@ -147,6 +148,15 @@ const ZBaseFieldEventDataSchema = z.object({
   fieldType: z.string(), // We specifically don't want to use enums to allow for more flexibility.
 });
 
+/** The SHA-256 of a file, in hex. Absent from events recorded before 25 December 2026. */
+const ZFileHashSchema = z
+  .string()
+  .regex(/^[0-9a-f]{64}$/)
+  .optional();
+
+/** The signature disclosure the recipient agreed to. Absent from events recorded before 25 December 2026. */
+const ZAgreedDisclosureSchema = z.enum(SIGNATURE_DISCLOSURE_VERSIONS).optional();
+
 const ZBaseRecipientDataSchema = z.object({
   recipientEmail: z.string(),
   recipientName: z.string(),
@@ -179,6 +189,8 @@ const ZDocumentAuditLogEventEnvelopeItemPdfReplacedSchema = z.object({
   data: z.object({
     envelopeItemId: z.string(),
     envelopeItemTitle: z.string(),
+    /** The new upload. */
+    sha256: ZFileHashSchema,
   }),
 });
 
@@ -202,6 +214,8 @@ const ZDocumentAuditLogEventDocumentCompletedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_COMPLETED),
   data: z.object({
     transactionId: z.string(),
+    /** The sealed PDF. */
+    sha256: ZFileHashSchema,
   }),
 });
 
@@ -212,6 +226,8 @@ const ZDocumentAuditLogEventDocumentCreatedSchema = z.object({
   type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_CREATED),
   data: z.object({
     title: z.string(),
+    /** The PDF as it was uploaded. */
+    sha256: ZFileHashSchema,
   }),
 });
 
@@ -317,6 +333,7 @@ const ZDocumentAuditLogEventDocumentRecipientCompleteSchema = z.object({
     confirmedWith: z
       .enum([IdentityConfirmationMethod.PASSWORD, IdentityConfirmationMethod.PASSKEY])
       .optional(),
+    agreedDisclosure: ZAgreedDisclosureSchema,
   }),
 });
 
@@ -520,6 +537,7 @@ const ZDocumentAuditLogEventDocumentRecipientCscSignRequestedSchema = z.object({
     credentialId: z.string(),
     sessionId: z.string(),
     numSignatures: z.number(),
+    agreedDisclosure: ZAgreedDisclosureSchema,
   }),
 });
 

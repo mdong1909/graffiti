@@ -1,7 +1,10 @@
 import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-logs.ts";
-import { formatDocumentAuditLogAction } from "@graffiti/shared/utils/document-audit-logs.ts";
+import {
+  formatDocumentAuditLogAction,
+  getAuditLogFileHash,
+} from "@graffiti/shared/utils/document-audit-logs.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
-import { Skeleton, Stack, Table } from "@mantine/core";
+import { Skeleton, Stack, Table, Text } from "@mantine/core";
 import { DateTime } from "luxon";
 import type { DateTimeFormatOptions } from "luxon";
 import { useEffect, useState } from "react";
@@ -130,9 +133,21 @@ export const DocumentLogsTable = ({ envelopeId, userId }: DocumentLogsTableProps
     {
       header: "Action",
       accessorKey: "type",
-      cell: ({ row }) => (
-        <span>{formatDocumentAuditLogAction(row.original, userId).description}</span>
-      ),
+      cell: ({ row }) => {
+        const fileHash = getAuditLogFileHash(row.original);
+
+        return (
+          <div>
+            <span>{formatDocumentAuditLogAction(row.original, userId).description}</span>
+
+            {fileHash && (
+              <Text size="xs" c="dimmed" className={classes.fileHash}>
+                SHA-256: {fileHash}
+              </Text>
+            )}
+          </div>
+        );
+      },
     },
     {
       header: "IP Address",

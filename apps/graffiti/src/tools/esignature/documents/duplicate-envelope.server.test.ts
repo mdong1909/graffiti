@@ -1,10 +1,12 @@
+import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
+import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { DocumentStatus, FileVersionKind, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import { db } from "../../../../db/client";
-import { envelopes, files, fileVersions } from "../../../../db/schema/index";
+import { documentAuditLogs, envelopes, files, fileVersions } from "../../../../db/schema/index";
 import { seedTeamMember } from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
 import { assertFound } from "../../../../db/seed/utils";
@@ -17,11 +19,20 @@ let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
 beforeAll(async () => {
   testDb = await createTestDb();
+
+  setStorageProvider({
+    uploadFile: async ({ name }) => ({ key: name }),
+    getFile: async (key) => bytesAt(key),
+    deleteFile: async () => undefined,
+  });
 });
 
 afterAll(async () => {
   await testDb.dispose();
 });
+
+/** What the stand-in storage holds under a key. */
+const bytesAt = (key: string) => new TextEncoder().encode(key);
 
 const EVERYTHING = {
   includeRecipients: true,
@@ -108,6 +119,19 @@ describe("envelope.duplicate", () => {
       expect(await findUpload(item.fileId)).toMatchObject({
         kind: FileVersionKind.UPLOADED,
         storageKey: (await findUpload(original.fileId)).storageKey,
+      });
+
+      const created = await db.query.documentAuditLogs.findFirst({
+        where: and(
+          eq(documentAuditLogs.envelopeId, copy.id),
+          eq(documentAuditLogs.type, "DOCUMENT_CREATED"),
+        ),
+      });
+
+      expect(created).toMatchObject({
+        data: {
+          sha256: hashBytes(bytesAt((await findUpload(original.fileId)).storageKey)),
+        },
       });
     },
   );

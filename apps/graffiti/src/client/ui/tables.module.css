@@ -9,6 +9,10 @@
     white-space: nowrap;
   }
 
+  .fileHash {
+    overflow-wrap: anywhere;
+  }
+
   .strong {
     font-weight: 500;
   }

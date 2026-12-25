@@ -1,3 +1,4 @@
+import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
 import {
   FieldType,
   IdentityConfirmationMethod,
@@ -73,7 +74,13 @@ const sendContract = async (
     envelopeId: document.id,
     recipient,
     complete: async (viewer?: SigningViewer, confirmationId?: string) =>
-      await completeDocumentWithToken({ token: recipient.token, id, viewer, confirmationId }),
+      await completeDocumentWithToken({
+        token: recipient.token,
+        id,
+        viewer,
+        confirmationId,
+        agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
+      }),
     reject: async (viewerId?: number) =>
       await rejectDocumentWithToken({
         token: recipient.token,

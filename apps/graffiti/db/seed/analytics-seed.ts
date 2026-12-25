@@ -7,7 +7,7 @@ import {
 } from "@graffiti/shared/records/enums.ts";
 import type { User } from "@graffiti/shared/records/rows.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
-import { and, count, eq, gte, inArray } from "drizzle-orm";
+import { and, count, eq, gte } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 import { closeNodeDb, db } from "../client";
@@ -387,19 +387,6 @@ const deleteExistingTeam = async (teamUrl: string, ownerUserId: number) => {
   if (existingTeam.ownerUserId !== ownerUserId) {
     throw new Error(`Team "${teamUrl}" exists but belongs to a different owner. Aborting.`);
   }
-
-  // Audit logs are only SetNull on envelope delete, so purge them explicitly.
-  await db
-    .delete(documentAuditLogs)
-    .where(
-      inArray(
-        documentAuditLogs.envelopeId,
-        db
-          .select({ id: envelopes.id })
-          .from(envelopes)
-          .where(eq(envelopes.teamId, existingTeam.id)),
-      ),
-    );
 
   await db.delete(teams).where(eq(teams.id, existingTeam.id));
 

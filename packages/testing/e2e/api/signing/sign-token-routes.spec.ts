@@ -3,6 +3,7 @@ import { envelopes, fields, recipients } from "@db/schema/index";
 import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
+import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { DocumentStatus, FieldType, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { createRecipientAuthOptions } from "@graffiti/shared/utils/document-auth.ts";
@@ -79,6 +80,7 @@ test.describe("recipient signing token routes", () => {
 
     const completeResponse = await postSignRoute(request, first.token, "complete", {
       envelopeId,
+      agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
     });
 
     expect(await completeResponse.json()).toEqual({
@@ -133,6 +135,7 @@ test.describe("recipient signing token routes", () => {
 
     const completeResponse = await postSignRoute(request, wrongToken, "complete", {
       envelopeId,
+      agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
     });
 
     expect((await readSignRouteError(completeResponse))?.code).toBe(AppErrorCode.NOT_FOUND);
@@ -216,6 +219,7 @@ test.describe("recipient signing token routes", () => {
 
     const response = await postSignRoute(request, first.token, "complete", {
       envelopeId,
+      agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
     });
 
     expect(response.ok()).toBe(false);

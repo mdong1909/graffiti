@@ -1,11 +1,14 @@
+import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { DocumentStatus, RecipientRole, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { PDF } from "@libpdf/core";
 import { asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+import { z } from "zod";
 
 import { db } from "../../../../db/client";
 import {
+  documentAuditLogs,
   documentDatas,
   envelopeItems,
   envelopes,
@@ -107,6 +110,15 @@ const findVersions = async (fileId: string) =>
     where: eq(fileVersions.fileId, fileId),
     orderBy: asc(fileVersions.createdAt),
   });
+
+/** The SHA-256 each event about a file recorded, oldest first. */
+const findHashes = async (envelopeId: string) =>
+  (
+    await db.query.documentAuditLogs.findMany({
+      where: eq(documentAuditLogs.envelopeId, envelopeId),
+      orderBy: asc(documentAuditLogs.createdAt),
+    })
+  ).map(({ type, data }) => [type, z.object({ sha256: z.string() }).parse(data).sha256]);
 
 const requestItem = async ({ owner, teamId, fileId }: Awaited<ReturnType<typeof seedUpload>>) => {
   expect(await request(owner.id, teamId, fileId)).toMatchObject({ ok: true });
@@ -245,10 +257,14 @@ describe("a draft request's file", () => {
     expect(await request(owner.id, teamId, fileId)).toMatchObject({ ok: true });
   });
 
-  it("keeps its first upload when the PDF is replaced", async () => {
+  it("keeps its first upload when the PDF is replaced, and the hashes of both", async () => {
     const seeded = await seedUpload();
     const item = await requestItem(seeded);
     const replacement = await createPdf();
+
+    // Two empty PDFs could be the same bytes.
+    expect(hashBytes(replacement)).not.toBe(hashBytes(seeded.upload));
+
     const copy = await findCopy(item.documentDataId);
 
     await UNSAFE_replaceEnvelopeItemPdf({
@@ -270,6 +286,10 @@ describe("a draft request's file", () => {
     const versions = await findVersions(seeded.fileId);
 
     expect(stored.has(copy)).toBe(false);
+    expect(await findHashes(item.envelopeId)).toEqual([
+      ["DOCUMENT_CREATED", hashBytes(seeded.upload)],
+      ["ENVELOPE_ITEM_PDF_REPLACED", hashBytes(replacement)],
+    ]);
     expect(versions.map(({ kind }) => kind)).toEqual(["UPLOADED", "UPLOADED"]);
     expect(versions.map(({ storageKey }) => stored.get(storageKey))).toEqual([
       seeded.upload,

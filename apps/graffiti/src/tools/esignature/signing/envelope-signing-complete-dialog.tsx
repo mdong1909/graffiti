@@ -1,3 +1,4 @@
+import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import type { TDocumentAccessAuth } from "@graffiti/shared/types/document-auth.ts";
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
@@ -71,6 +72,7 @@ export const EnvelopeSignerCompleteDialog = () => {
         envelopeId: envelope.id,
         accessAuthOptions,
         confirmationId: proof && (await confirmIdentity(recipient.token, proof)),
+        agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
         recipientOverride: missingName ? { name: missingName } : undefined,
       });
 

@@ -66,6 +66,8 @@ export type CreateEnvelopeOptions = {
       title?: string;
       documentDataId: string;
       file: ItemFile;
+      /** The SHA-256 of the file as it was uploaded. */
+      sha256: string;
     };
     formValues?: TDocumentFormValues;
 
@@ -324,6 +326,7 @@ export const createEnvelope = async ({
         metadata: requestMetadata,
         data: {
           title,
+          sha256: pdf.sha256,
         },
       }),
     );

@@ -2,6 +2,8 @@ import { Link } from "@void/react";
 import { clsx } from "clsx";
 import type { HTMLAttributes } from "react";
 
+import { SIGNING_CONSENT } from "./signature-disclosure-text";
+
 import classes from "./document-signing.module.css";
 
 export type DocumentSigningDisclosureProps = HTMLAttributes<HTMLParagraphElement>;
@@ -12,10 +14,7 @@ export const DocumentSigningDisclosure = ({
 }: DocumentSigningDisclosureProps) => {
   return (
     <p className={clsx(classes.disclosure, className)} {...props}>
-      By proceeding with your electronic signature, you acknowledge and consent that it will be used
-      to sign the given document and holds the same legal validity as a handwritten signature. By
-      completing the electronic signing process, you affirm your understanding and acceptance of
-      these conditions.
+      {SIGNING_CONSENT}
       <span className={classes.disclosureMore}>
         Read the full{" "}
         <Link

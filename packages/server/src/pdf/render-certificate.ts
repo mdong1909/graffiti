@@ -15,7 +15,10 @@ import type {
   TDocumentAuditLog,
   TDocumentAuditLogBaseSchema,
 } from "@graffiti/shared/types/document-audit-logs.ts";
-import { formatDocumentAuditLogAction } from "@graffiti/shared/utils/document-audit-logs.ts";
+import {
+  formatDocumentAuditLogAction,
+  getAuditLogFileHash,
+} from "@graffiti/shared/utils/document-audit-logs.ts";
 import Konva from "konva";
 import { DateTime } from "luxon";
 import { UAParser } from "ua-parser-js";
@@ -565,6 +568,7 @@ const renderHistoryRow = ({ event, columnWidths }: RenderHistoryRowOptions) => {
   const row = new Konva.Group();
 
   const [dateWidth, eventWidth, personWidth] = columnWidths;
+  const fileHash = getAuditLogFileHash(event);
 
   const cells = [
     {
@@ -576,7 +580,9 @@ const renderHistoryRow = ({ event, columnWidths }: RenderHistoryRowOptions) => {
     {
       x: dateWidth,
       width: eventWidth,
-      text: formatDocumentAuditLogAction(event).description,
+      text: [formatDocumentAuditLogAction(event).description, fileHash && `SHA-256: ${fileHash}`]
+        .filter(Boolean)
+        .join("\n"),
       wrap: "word",
     },
     {

@@ -4,6 +4,7 @@ import { seedBlankDocument, seedPendingDocumentWithFullFields } from "@db/seed/d
 import { seedTeamMember } from "@db/seed/teams";
 import { seedTestEmail, seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
+import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
 import {
   DocumentStatus,
   FieldType,
@@ -121,6 +122,7 @@ for (const action of ["complete", "reject"] as const) {
         await postSignRoute(anonymous, signer.token, action, {
           envelopeId: document.id,
           reason: "Wrong price",
+          agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
         }),
       async (tx) => {
         await tx
@@ -266,6 +268,7 @@ test("[SENT_ENVELOPE]: an agent replaces a signer who left, and only the new lin
     await postSignRoute(successorApi, token, "complete", {
       envelopeId: document.id,
       confirmationId,
+      agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
     });
 
   expect((await successorApi.get(filesOf(token)[0])).ok()).toBe(true);

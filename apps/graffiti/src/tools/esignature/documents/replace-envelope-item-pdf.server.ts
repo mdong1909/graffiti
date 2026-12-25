@@ -1,4 +1,5 @@
 import { toBuffer } from "@graffiti/server/buffer.ts";
+import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
 import { insertFormValuesInPdf } from "@graffiti/server/pdf/insert-form-values-in-pdf.ts";
 import { normalizePdf } from "@graffiti/server/pdf/normalize-pdf.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
@@ -153,6 +154,7 @@ export const UNSAFE_replaceEnvelopeItemPdf = async ({
         data: {
           envelopeItemId: updatedItem.id,
           envelopeItemTitle: updatedItem.title,
+          sha256: hashBytes(uploaded),
         },
         user: {
           name: user.name,

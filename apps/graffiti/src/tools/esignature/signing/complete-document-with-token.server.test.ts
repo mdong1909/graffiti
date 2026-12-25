@@ -1,3 +1,4 @@
+import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
 import { DocumentSigningOrder, SendStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import { asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
@@ -57,6 +58,7 @@ const seedSteps = async (steps: Array<{ signingOrder: number; signingStatus?: Si
       await completeRecipientSigning({
         token: signers[index].token,
         envelopeId: document.id,
+        agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
         requestMetadata: {},
       }),
     /** How many signing requests each recipient got, and whether they are marked as sent. */

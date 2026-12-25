@@ -1,3 +1,4 @@
+import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
 import { resolveCscSealTimeTsa } from "@graffiti/server/signing/csc/tsa-resolver.ts";
 import { getFileServerSide } from "@graffiti/server/upload/get-file.ts";
 import type { RequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
@@ -48,14 +49,15 @@ export type FinalizeTspEnvelopeCompletionOptions = {
     envelopeItems: Array<EnvelopeItem & { documentData: DocumentData }>;
     user: Pick<User, "name" | "email">;
   };
-  envelopeCompletedAuditLog: CreateDocumentAuditLogDataResponse;
+  /** The completion event, given the hash of the final PDF. */
+  createCompletedAuditLog: (sha256: string) => CreateDocumentAuditLogDataResponse;
   requestMetadata?: RequestMetadata;
 };
 
 export const finalizeTspEnvelopeCompletion = async (
   opts: FinalizeTspEnvelopeCompletionOptions,
 ): Promise<void> => {
-  const { envelope, envelopeCompletedAuditLog } = opts;
+  const { envelope, createCompletedAuditLog } = opts;
 
   // Resolve the TSA up-front — fail fast if the instance is mis-configured
   // before we start round-tripping PDF bytes through storage.
@@ -106,7 +108,7 @@ export const finalizeTspEnvelopeCompletion = async (
       })
       .where(eq(envelopes.id, envelope.id));
 
-    await tx.insert(documentAuditLogs).values(envelopeCompletedAuditLog);
+    await tx.insert(documentAuditLogs).values(createCompletedAuditLog(hashBytes(archived.bytes)));
 
     await addSignedFile(tx, {
       recipients: envelope.recipients,

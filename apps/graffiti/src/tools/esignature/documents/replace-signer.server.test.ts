@@ -1,3 +1,4 @@
+import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
 import {
   DocumentSigningOrder,
   FieldType,
@@ -316,6 +317,7 @@ describe("envelope.replaceSigner", () => {
 
     await completeDocumentWithToken({
       token: current.token,
+      agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
       id: {
         type: "envelopeId",
         id: contract.envelopeId,
@@ -337,6 +339,7 @@ describe("envelope.replaceSigner", () => {
     const complete = async (signedIn?: SigningViewer, confirmationId?: string) =>
       await completeDocumentWithToken({
         token: current.token,
+        agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
         id: {
           type: "envelopeId",
           id: contract.envelopeId,
@@ -437,7 +440,13 @@ describe("envelope.replaceSigner", () => {
     await expect(
       signField(previous.token, field.id, { type: FieldType.SIGNATURE, value: "Old" }),
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
-    await expect(completeDocumentWithToken({ token: previous.token, id })).rejects.toThrow();
+    await expect(
+      completeDocumentWithToken({
+        token: previous.token,
+        id,
+        agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
+      }),
+    ).rejects.toThrow();
     await expect(
       rejectDocumentWithToken({ token: previous.token, id, reason: "Too late" }),
     ).rejects.toMatchObject({ code: "NOT_FOUND" });

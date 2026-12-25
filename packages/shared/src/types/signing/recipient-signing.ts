@@ -1,11 +1,14 @@
 import { z } from "zod";
 
+import { SIGNATURE_DISCLOSURE_VERSIONS } from "../../constants/signature-disclosure.ts";
 import { ZDocumentAccessAuthSchema } from "../document-auth.ts";
 
 export const ZCompleteDocumentWithTokenRequestSchema = z.object({
   envelopeId: z.string(),
   accessAuthOptions: ZDocumentAccessAuthSchema.optional(),
   confirmationId: z.string().max(64).optional(),
+  /** The version of the signature disclosure the recipient was shown when they pressed Sign. */
+  agreedDisclosure: z.enum(SIGNATURE_DISCLOSURE_VERSIONS),
   recipientOverride: z
     .object({
       name: z.string().max(255).optional(),

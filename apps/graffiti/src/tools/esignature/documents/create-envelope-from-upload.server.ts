@@ -1,3 +1,4 @@
+import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
 import { insertFormValuesInPdf } from "@graffiti/server/pdf/insert-form-values-in-pdf.ts";
 import { normalizePdf } from "@graffiti/server/pdf/normalize-pdf.ts";
 import { readPdfUpload } from "@graffiti/server/pdf/read-pdf-upload.ts";
@@ -96,6 +97,7 @@ export const createEnvelopeFromUpload = async ({
         title: file.name,
         documentDataId: documentData.id,
         file: upload,
+        sha256: hashBytes(uploaded),
       },
       delegatedDocumentOwner,
     },

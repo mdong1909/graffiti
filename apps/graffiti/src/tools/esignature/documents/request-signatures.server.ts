@@ -1,4 +1,5 @@
 import { toBuffer } from "@graffiti/server/buffer.ts";
+import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
 import { normalizePdf } from "@graffiti/server/pdf/normalize-pdf.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
@@ -60,6 +61,7 @@ export const requestSignatures = async ({
         file: {
           fileId,
         },
+        sha256: hashBytes(upload.bytes),
       },
     },
     requestMetadata,

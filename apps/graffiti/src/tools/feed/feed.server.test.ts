@@ -1,4 +1,5 @@
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
+import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
@@ -171,7 +172,11 @@ describe("the feed", () => {
     const estate = await seedEstate();
     const { id, title, fileId, signer } = await sendContract(estate);
 
-    await completeDocumentWithToken({ token: signer.token, id });
+    await completeDocumentWithToken({
+      token: signer.token,
+      id,
+      agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
+    });
 
     const { events: shown } = await readFeed(estate.owner.id);
 

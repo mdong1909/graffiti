@@ -1,3 +1,4 @@
+import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { ZConfirmSigningResponseSchema } from "@graffiti/shared/types/identity-confirmation.ts";
 import type { APIRequestContext, APIResponse } from "@playwright/test";
@@ -89,6 +90,7 @@ export const completeDocumentWithTokenViaApi = async (
   const response = await postSignRoute(request, token, "complete", {
     envelopeId,
     confirmationId,
+    agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
   });
 
   if (!response.ok()) {

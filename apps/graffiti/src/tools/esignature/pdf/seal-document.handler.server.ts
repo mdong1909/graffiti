@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
 import type { JobRunIO } from "@graffiti/server/jobs/_internal/job.ts";
 import { addRejectionStampToPdf } from "@graffiti/server/pdf/add-rejection-stamp-to-pdf.ts";
 import { getLastPageDimensions } from "@graffiti/server/pdf/get-page-size.ts";
@@ -129,7 +130,7 @@ export const run = async ({
 
   const { envelopeStatus, isRejected, rejectionReason, isTsp, transactionId } = prepared;
 
-  const createCompletedAuditLog = () =>
+  const createCompletedAuditLog = (sha256?: string) =>
     createDocumentAuditLogData({
       type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_COMPLETED,
       envelopeId,
@@ -137,6 +138,7 @@ export const run = async ({
       user: null,
       data: {
         transactionId,
+        sha256,
         ...(isRejected ? { isRejected: true, rejectionReason } : null),
       },
     });
@@ -147,7 +149,7 @@ export const run = async ({
 
       await finalizeTspEnvelopeCompletion({
         envelope,
-        envelopeCompletedAuditLog: createCompletedAuditLog(),
+        createCompletedAuditLog,
         requestMetadata,
       });
     });
@@ -164,7 +166,7 @@ export const run = async ({
       });
     });
 
-    const { signedKey } = await io.runTask("sign-pdf", async () => {
+    const { signedKey, sha256 } = await io.runTask("sign-pdf", async () => {
       const envelope = await loadSealEnvelope(envelopeId);
 
       return await signSealedPdf({ envelope, unsignedKey, isRejected });
@@ -206,7 +208,7 @@ export const run = async ({
           })
           .where(eq(envelopes.id, envelopeId));
 
-        await tx.insert(documentAuditLogs).values(createCompletedAuditLog());
+        await tx.insert(documentAuditLogs).values(createCompletedAuditLog(sha256));
 
         // The stamped copy of a refused contract stays with its envelope.
         if (!isRejected) {
@@ -391,7 +393,7 @@ const signSealedPdf = async ({ envelope, unsignedKey, isRejected }: SignSealedPd
     arrayBuffer: async () => signedBytes,
   });
 
-  return { signedKey };
+  return { signedKey, sha256: hashBytes(signedBytes) };
 };
 
 type StoreSealedPdfOptions = {

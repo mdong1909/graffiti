@@ -1,3 +1,4 @@
+import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
 import { nanoid } from "@graffiti/shared/id.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
 import type { Field } from "@graffiti/shared/records/rows.ts";
@@ -177,5 +178,6 @@ export const completeSigning = async (token: string, envelopeId: string) =>
   await completeRecipientSigning({
     token,
     envelopeId,
+    agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
     requestMetadata: {},
   });

@@ -1,5 +1,6 @@
 import fs from "node:fs";
 
+import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
 import { prefixedId } from "@graffiti/shared/id.ts";
 import {
   DocumentStatus,
@@ -348,6 +349,7 @@ export const seedTeamDocumentWithMeta = async (team: Team) => {
           previewKey: null,
           sampleKey: null,
         },
+        sha256: hashBytes(fs.readFileSync(repoPath("assets/example.pdf"))),
       },
     },
     requestMetadata,

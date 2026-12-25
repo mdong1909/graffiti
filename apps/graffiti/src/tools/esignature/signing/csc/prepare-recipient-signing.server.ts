@@ -9,6 +9,7 @@ import { buildTspAnchorName, buildTspStampName } from "@graffiti/server/signing/
 import { CscCaptureSigner } from "@graffiti/server/signing/csc/signers/capture-signer.ts";
 import { getFileServerSide } from "@graffiti/server/upload/get-file.ts";
 import { getAppUrl } from "@graffiti/shared/constants/app.ts";
+import type { SignatureDisclosureVersion } from "@graffiti/shared/constants/signature-disclosure.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { RequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
 import type { TCscSessionItems } from "@graffiti/shared/types/csc-session.ts";
@@ -62,6 +63,8 @@ export type PrepareCscRecipientSigningOptions = {
   viewer?: SigningViewer;
   /** The confirmation a signer with an account made for this document. */
   confirmationId?: string;
+  /** The signature disclosure they were shown when they pressed Sign. */
+  agreedDisclosure: SignatureDisclosureVersion;
   /** Forwarded for audit log attribution. */
   requestMetadata?: RequestMetadata;
 };
@@ -76,7 +79,7 @@ export type PrepareCscRecipientSigningResult = {
 export const prepareCscRecipientSigning = async (
   opts: PrepareCscRecipientSigningOptions,
 ): Promise<PrepareCscRecipientSigningResult> => {
-  const { recipientToken, viewer, confirmationId, requestMetadata } = opts;
+  const { recipientToken, viewer, confirmationId, agreedDisclosure, requestMetadata } = opts;
 
   const recipient = await db.query.recipients
     .findFirst({
@@ -309,6 +312,7 @@ export const prepareCscRecipientSigning = async (
         credentialId: credential.credentialId,
         sessionId: session.id,
         numSignatures: items.length,
+        agreedDisclosure,
       },
     }),
   );

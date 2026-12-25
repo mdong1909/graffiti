@@ -3,6 +3,7 @@ import { documentAuditLogs, documentMetas, recipients } from "@db/schema/index";
 import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
 import { seedTeamMember } from "@db/seed/teams";
 import { seedTestEmail, seedUser } from "@db/seed/users";
+import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
 import {
   DocumentSigningOrder,
   FieldType,
@@ -137,7 +138,10 @@ test.describe("signing through the API", () => {
           fieldId: fields[0].id,
           fieldValue: { type: FieldType.INITIALS, value: "XX" },
         }),
-        await postSignRoute(api, token, "complete", { envelopeId }),
+        await postSignRoute(api, token, "complete", {
+          envelopeId,
+          agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
+        }),
         await postSignRoute(api, token, "reject", { envelopeId, reason: "No" }),
         await postSignRoute(api, token, "confirm", { type: "PASSWORD", password: PASSWORD }),
         await postSignRoute(api, token, "confirm/challenge"),
@@ -413,6 +417,7 @@ const complete = async (
   const response = await postSignRoute(api, token, "complete", {
     envelopeId,
     confirmationId,
+    agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
   });
 
   if (!response.ok()) {

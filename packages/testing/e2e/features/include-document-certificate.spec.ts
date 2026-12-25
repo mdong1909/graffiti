@@ -1,8 +1,10 @@
 import { db } from "@db/client";
-import { envelopes, teamGlobalSettings, teams } from "@db/schema/index";
+import { documentAuditLogs, envelopes, teamGlobalSettings, teams } from "@db/schema/index";
 import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
 import { seedTeam } from "@db/seed/teams";
 import { assertFound } from "@db/seed/utils";
+import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
+import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
 import { DocumentStatus, FieldType } from "@graffiti/shared/records/enums.ts";
 import { PDF } from "@libpdf/core";
 import { eq } from "drizzle-orm";
@@ -83,6 +85,18 @@ test.describe("Signing Certificate Tests", () => {
     const completedPdf = await PDF.load(completedDocumentData);
 
     expect(completedPdf.getPageCount()).toBe(originalPdf.getPageCount() + 1); // Original + Certificate
+
+    const history = await db.query.documentAuditLogs.findMany({
+      where: eq(documentAuditLogs.envelopeId, document.id),
+    });
+    const dataOf = (type: string) => history.find((log) => log.type === type)?.data;
+
+    expect(dataOf("DOCUMENT_COMPLETED")).toMatchObject({
+      sha256: hashBytes(completedDocumentData),
+    });
+    expect(dataOf("DOCUMENT_RECIPIENT_COMPLETED")).toMatchObject({
+      agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
+    });
   });
 
   test("team document with signing certificate disabled should not include certificate", async ({

@@ -1,5 +1,6 @@
 import { assertRecipientCanComplete } from "@graffiti/server/document/assert-recipient-can-complete.ts";
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from "@graffiti/shared/constants/date-formats.ts";
+import type { SignatureDisclosureVersion } from "@graffiti/shared/constants/signature-disclosure.ts";
 import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { RequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
@@ -56,6 +57,8 @@ export type CompleteDocumentWithTokenOptions = {
    * The confirmation a signer with an account made for this document (`/api/sign/:token/confirm`).
    */
   confirmationId?: string;
+  /** The signature disclosure they were shown when they pressed Sign. */
+  agreedDisclosure: SignatureDisclosureVersion;
   accessAuthOptions?: TDocumentAccessAuth;
   requestMetadata?: RequestMetadata;
   /**
@@ -71,6 +74,7 @@ export const completeDocumentWithToken = async ({
   id,
   viewer,
   confirmationId,
+  agreedDisclosure,
   accessAuthOptions,
   requestMetadata,
   recipientOverride,
@@ -321,6 +325,7 @@ export const completeDocumentWithToken = async ({
           recipientId: lockedRecipient.id,
           recipientRole: lockedRecipient.role,
           confirmedWith,
+          agreedDisclosure,
         },
       }),
     );
