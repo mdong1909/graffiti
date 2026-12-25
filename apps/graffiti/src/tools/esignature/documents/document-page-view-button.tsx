@@ -1,6 +1,5 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
-import { findRecipientByEmail, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
+import { DocumentStatus, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { Button } from "@mantine/core";
 import { DownloadSimpleIcon, EyeIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { match } from "ts-pattern";
@@ -10,6 +9,7 @@ import { useCurrentTeam } from "~/client/team/team-provider";
 
 import { EnvelopeDownloadDialog } from "./envelope-download-dialog";
 import type { TDocumentPageEnvelope } from "./records";
+import { findViewerRecipient } from "./viewer-recipient";
 
 import classes from "./document-page-view-button.module.css";
 
@@ -23,28 +23,14 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
 
   const canSend = hasPermission(team.access, "esignature.send");
 
-  const emails = {
+  const { recipient, canOpenLink } = findViewerRecipient({
+    status: envelope.status,
+    recipients: envelope.recipients,
     userEmail: user.email,
     teamEmail: canSend ? team.teamEmail?.email : undefined,
-  };
+  });
 
-  // Someone can be asked in their own name and in the team's, so a place still to be signed comes first.
-  const recipient =
-    findRecipientByEmail({
-      recipients: envelope.recipients.filter(
-        (each) => each.signingStatus === SigningStatus.NOT_SIGNED && !isRecipientExpired(each),
-      ),
-      ...emails,
-    }) ?? findRecipientByEmail({ recipients: envelope.recipients, ...emails });
-
-  const isRecipient = !!recipient;
-  const isPending = envelope.status === DocumentStatus.PENDING;
-  const isCompleted = envelope.status === DocumentStatus.COMPLETED;
-  const isSigned = recipient?.signingStatus === SigningStatus.SIGNED;
-  const isExpired = recipient ? isRecipientExpired(recipient) : false;
-  const role = recipient?.role;
-
-  const recipientAction = match(role)
+  const recipientAction = match(recipient?.role)
     .with(RecipientRole.SIGNER, () => ({
       icon: <PencilSimpleIcon size={16} />,
       label: "Sign",
@@ -54,14 +40,8 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
       label: "View",
     }));
 
-  return match({
-    isRecipient,
-    isPending,
-    isCompleted,
-    isSigned,
-    isExpired,
-  })
-    .with({ isRecipient: true, isPending: true, isSigned: false, isExpired: false }, () => (
+  if (canOpenLink) {
+    return (
       <Button
         className={classes.button}
         component="a"
@@ -70,19 +50,24 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
       >
         {recipientAction.label}
       </Button>
-    ))
-    .with({ isCompleted: true }, () => (
-      <EnvelopeDownloadDialog
-        envelopeId={envelope.id}
-        envelopeStatus={envelope.status}
-        envelopeItems={envelope.envelopeItems}
-        token={recipient?.token}
-        trigger={
-          <Button className={classes.button} leftSection={<DownloadSimpleIcon size={16} />}>
-            Download
-          </Button>
-        }
-      />
-    ))
-    .otherwise(() => null);
+    );
+  }
+
+  if (envelope.status !== DocumentStatus.COMPLETED) {
+    return null;
+  }
+
+  return (
+    <EnvelopeDownloadDialog
+      envelopeId={envelope.id}
+      envelopeStatus={envelope.status}
+      envelopeItems={envelope.envelopeItems}
+      token={recipient?.token}
+      trigger={
+        <Button className={classes.button} leftSection={<DownloadSimpleIcon size={16} />}>
+          Download
+        </Button>
+      }
+    />
+  );
 };

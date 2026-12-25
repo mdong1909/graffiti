@@ -1,25 +1,35 @@
 import {
+  DocumentDistributionMethod,
   DocumentSigningOrder,
   DocumentStatus,
+  SendStatus,
   TeamMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import { documentMetas, envelopes } from "../../../../db/schema/index";
+import { documentMetas, envelopes, recipients } from "../../../../db/schema/index";
 import { seedBlankDocument } from "../../../../db/seed/documents";
 import { seedTeamMember } from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
+import { assertFound } from "../../../../db/seed/utils";
 import { createTestDb } from "../../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../../server/fate/call-fate-as";
 import { runJobsInProcess } from "../../../server/jobs/run-jobs-in-process";
+import {
+  assertAccepted,
+  seedEditorDocument,
+  sendDocument,
+  signatureAt,
+} from "../testing/editor-document.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
+let emailsTo: ReturnType<typeof runJobsInProcess>["emailsTo"];
 
 beforeAll(async () => {
   testDb = await createTestDb();
-  runJobsInProcess({ hold: ["internal.seal-document"] });
+  ({ emailsTo } = runJobsInProcess({ hold: ["internal.seal-document"] }));
 });
 
 afterAll(async () => {
@@ -37,9 +47,24 @@ const seedDocument = async (status: DocumentStatus) => {
   return { team, id };
 };
 
+const DAY = 24 * 60 * 60 * 1000;
+
+const daysUntil = (date: Date | null) => (assertFound(date, "date").getTime() - Date.now()) / DAY;
+
+const findRecipient = async (id: number) =>
+  assertFound(
+    await db.query.recipients.findFirst({
+      where: eq(recipients.id, id),
+    }),
+    "recipient",
+  );
+
 const findEnvelope = async (id: string) =>
   await db.query.envelopes.findFirst({
     where: eq(envelopes.id, id),
+    with: {
+      documentMeta: true,
+    },
   });
 
 const deleteEnvelope = async (userId: number, teamId: number, envelopeId: string) =>
@@ -104,6 +129,73 @@ describe("envelope.cancel", () => {
 
     expect(await cancelEnvelope(agent.id, team.id, id)).toMatchObject({ ok: true });
     expect(await findEnvelope(id)).toMatchObject({ status: DocumentStatus.CANCELLED });
+  });
+});
+
+describe("envelope.distribute", () => {
+  it("emails each signer a link that works for 30 days", async () => {
+    const document = await seedEditorDocument();
+    const [signer] = document.signers;
+
+    assertAccepted(await sendDocument(document));
+
+    const sent = await findRecipient(signer.id);
+
+    expect(sent.sendStatus).toBe(SendStatus.SENT);
+    expect(daysUntil(sent.expiresAt)).toBeCloseTo(30, 2);
+    expect(emailsTo(signer.email)).toHaveLength(1);
+  });
+
+  it("emails nobody when the sender shares the links themselves", async () => {
+    const document = await seedEditorDocument();
+    const [signer] = document.signers;
+
+    assertAccepted(
+      await sendDocument(document, { distributionMethod: DocumentDistributionMethod.NONE }),
+    );
+
+    expect(await findEnvelope(document.envelopeId)).toMatchObject({
+      status: DocumentStatus.PENDING,
+      documentMeta: {
+        distributionMethod: DocumentDistributionMethod.NONE,
+      },
+    });
+    expect(daysUntil((await findRecipient(signer.id)).expiresAt)).toBeCloseTo(30, 2);
+    expect(emailsTo(signer.email)).toEqual([]);
+  });
+});
+
+describe("envelope.redistribute", () => {
+  it("reminds only the signers picked, and gives them 30 more days", async () => {
+    const document = await seedEditorDocument([[signatureAt(5)], [signatureAt(15)]]);
+    const [picked, other] = document.signers;
+    const tomorrow = new Date(Date.now() + DAY);
+
+    assertAccepted(await sendDocument(document));
+    await db
+      .update(recipients)
+      .set({
+        expiresAt: tomorrow,
+      })
+      .where(eq(recipients.envelopeId, document.envelopeId));
+
+    assertAccepted(
+      await callFateAs(document.owner.id, {
+        kind: "mutation",
+        name: "envelope.redistribute",
+        input: {
+          teamId: document.team.id,
+          envelopeId: document.envelopeId,
+          recipients: [picked.id],
+        },
+        select: ["id"],
+      }),
+    );
+
+    expect(daysUntil((await findRecipient(picked.id)).expiresAt)).toBeCloseTo(30, 2);
+    expect((await findRecipient(other.id)).expiresAt).toEqual(tomorrow);
+    expect(emailsTo(picked.email).at(-1)?.subject).toMatch(/^Reminder: /);
+    expect(emailsTo(other.email)).toHaveLength(1);
   });
 });
 

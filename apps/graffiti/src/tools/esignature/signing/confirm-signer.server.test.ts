@@ -1,5 +1,6 @@
 import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
 import {
+  DocumentSigningOrder,
   FieldType,
   IdentityConfirmationMethod,
   IdentityConfirmationPurpose,
@@ -9,12 +10,15 @@ import {
   TeamMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
+import { createDocumentAuthOptions } from "@graffiti/shared/utils/document-auth.ts";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
 import {
   documentAuditLogs,
+  documentMetas,
+  envelopes,
   fields,
   identityConfirmations,
   recipients,
@@ -265,6 +269,45 @@ describe("completing as someone with an account", () => {
     await contract.complete(viewer, confirmationId);
   });
 
+  it("refuses a member before their turn, and takes the same confirmation once it comes", async () => {
+    const estate = await seedEstate();
+    const { document, recipients: signers } = await seedPendingDocumentWithFullFields({
+      owner: estate.owner,
+      teamId: estate.team.id,
+      recipients: [seedTestEmail(), estate.council.email],
+      recipientsCreateOptions: [{ signingOrder: 1 }, { signingOrder: 2 }],
+      fields: [],
+    });
+    const [first, second] = signers;
+    const id = { type: "envelopeId", id: document.id } as const;
+    const viewer = await signIn(estate.council.id);
+    const confirmationId = await confirm(viewer, second.id);
+    const completeAsMember = async () =>
+      await completeDocumentWithToken({
+        token: second.token,
+        id,
+        viewer,
+        confirmationId,
+        agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
+      });
+
+    await db
+      .update(documentMetas)
+      .set({
+        signingOrder: DocumentSigningOrder.SEQUENTIAL,
+      })
+      .where(eq(documentMetas.id, document.documentMetaId));
+
+    await expect(completeAsMember()).rejects.toMatchObject({ code: "RECIPIENT_OUT_OF_TURN" });
+
+    await completeDocumentWithToken({
+      token: first.token,
+      id,
+      agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
+    });
+    await completeAsMember();
+  });
+
   it("refuses someone whose membership ended or account was switched off after they confirmed", async () => {
     const estate = await seedEstate();
     const contract = await sendContract(estate, estate.council.email);
@@ -372,6 +415,29 @@ describe("a vendor", () => {
 });
 
 describe("findRecipientAccess", () => {
+  it("asks a vendor to sign in as themselves when the contract needs an account", async () => {
+    const estate = await seedEstate();
+    const { user: vendor } = await seedUser();
+    const withAccount = await sendContract(estate, vendor.email);
+    const withoutAccount = await sendContract(estate, seedTestEmail());
+
+    for (const { envelopeId } of [withAccount, withoutAccount]) {
+      await db
+        .update(envelopes)
+        .set({
+          authOptions: createDocumentAuthOptions({
+            globalAccessAuth: ["ACCOUNT"],
+          }),
+        })
+        .where(eq(envelopes.id, envelopeId));
+    }
+
+    expect(await withAccount.accessFor()).toBe("SIGN_IN");
+    expect(await withoutAccount.accessFor()).toBe("SIGN_IN");
+    expect(await withAccount.accessFor(vendor.id)).toBe("ALLOWED");
+    expect(await withoutAccount.accessFor(vendor.id)).toBe("WRONG_ACCOUNT");
+  });
+
   it("finds the member whatever the case or spaces of the email", async () => {
     const estate = await seedEstate();
     const contract = await sendContract(estate, ` ${estate.council.email.toUpperCase()} `);

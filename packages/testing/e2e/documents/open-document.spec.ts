@@ -1,21 +1,18 @@
 import { db } from "@db/client";
-import { envelopes, recipients } from "@db/schema/index";
+import { envelopes } from "@db/schema/index";
 import {
   seedCancelledDocument,
   seedCompletedDocument,
   seedDraftDocument,
   seedPendingDocument,
 } from "@db/seed/documents";
-import { seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
-import { assertFound } from "@db/seed/utils";
-import { DocumentStatus, SigningStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import type { Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
 import { openDocument } from "../fixtures/documents";
-import { findFilePath } from "../fixtures/file-paths";
 import { expect, test } from "../fixtures/test";
 
 test.describe.configure({ mode: "parallel" });
@@ -80,83 +77,4 @@ test("[OPEN_DOCUMENT]: its file opens the contract with what its status allows",
     await expect(page.getByRole("menuitem")).toHaveText(actions);
     await page.goto("/files");
   }
-});
-
-test("[OPEN_DOCUMENT]: an agent can still sign in their own name once the team has signed", async ({
-  page,
-}) => {
-  const { user, team } = await seedUser({ setTeamEmailAsOwner: true });
-  const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
-
-  const contract = await seedPendingDocument(
-    user,
-    team.id,
-    [user, agent],
-    titled("Shared contract"),
-  );
-  const ofTeam = assertFound(
-    contract.recipients.find(({ email }) => email === user.email),
-    "team recipient",
-  );
-  const ofAgent = assertFound(
-    contract.recipients.find(({ email }) => email === agent.email),
-    "agent recipient",
-  );
-
-  await db
-    .update(recipients)
-    .set({
-      signingStatus: SigningStatus.SIGNED,
-    })
-    .where(eq(recipients.id, ofTeam.id));
-
-  await apiSignin({
-    page,
-    email: agent.email,
-    redirectPath: await findFilePath(contract.id),
-  });
-
-  await expect(page.getByRole("link", { name: "Sign", exact: true })).toHaveAttribute(
-    "href",
-    `/sign/${ofAgent.token}`,
-  );
-});
-
-test("[OPEN_DOCUMENT]: an agent can sign from the contract when the team's address was asked to", async ({
-  page,
-}) => {
-  const { user, team } = await seedUser({ setTeamEmailAsOwner: true });
-  const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
-
-  await seedPendingDocument(user, team.id, [user], titled("Team contract"));
-  await apiSignin({
-    page,
-    email: agent.email,
-    redirectPath: "/files",
-  });
-
-  await openDocument(page, "Team contract");
-  await expect(page.getByRole("link", { name: "Sign", exact: true })).toBeVisible();
-});
-
-test("[OPEN_DOCUMENT]: someone whose signing link ran out isn't offered to sign", async ({
-  page,
-}) => {
-  const { user, team } = await seedUser();
-  const contract = await seedPendingDocument(user, team.id, [user], titled("Expired contract"));
-
-  await db
-    .update(recipients)
-    .set({
-      expiresAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
-    })
-    .where(eq(recipients.envelopeId, contract.id));
-  await apiSignin({ page, email: user.email, redirectPath: "/files" });
-
-  await openDocument(page, "Expired contract");
-  await expect(page.getByRole("link", { name: "Sign", exact: true })).toHaveCount(0);
-
-  await page.goto("/");
-  await expect(page.getByRole("region", { name: "Activity" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Waiting for you" })).toHaveCount(0);
 });

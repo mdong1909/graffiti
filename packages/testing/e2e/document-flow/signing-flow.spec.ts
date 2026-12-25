@@ -1,5 +1,5 @@
 import { db } from "@db/client";
-import { documentMetas, envelopes, fields, recipients } from "@db/schema/index";
+import { documentMetas, envelopes, fields } from "@db/schema/index";
 import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
@@ -20,19 +20,6 @@ import {
   setupTypedSignature,
 } from "../fixtures/envelope-signing";
 import { expect, test } from "../fixtures/test";
-
-// Can't use the function in src/tools/esignature/signing due to it indirectly using
-// require imports.
-const getDocumentByToken = async (token: string) => {
-  const recipient = await db.query.recipients.findFirst({
-    where: eq(recipients.token, token),
-    with: {
-      envelope: true,
-    },
-  });
-
-  return assertFound(recipient, "recipient").envelope;
-};
 
 test("[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order", async ({ page }) => {
   const { user, team } = await seedUser();
@@ -125,57 +112,4 @@ test("[DOCUMENT_FLOW]: should skip CC recipients in sequential signing order", a
       { timeout: 30_000 },
     )
     .toBe(DocumentStatus.COMPLETED);
-});
-
-test("[DOCUMENT_FLOW]: recipients sharing an email each sign only their own fields", async ({
-  page,
-}) => {
-  const { user, team } = await seedUser();
-
-  const { document, recipients } = await seedPendingDocumentWithFullFields({
-    teamId: team.id,
-    owner: user,
-    recipients: ["shared@example.com", "shared@example.com"],
-    fields: [FieldType.DATE],
-  });
-
-  const [first, second] = recipients;
-
-  const firstCanvas = await openSigningPage(page, `/sign/${first.token}`);
-  await insertSigningFields(page, firstCanvas, [first.fields[0]]);
-  await completeSigning(page);
-  await page.waitForURL(`/sign/${first.token}/complete`);
-
-  const fieldsAfterFirst = await db.query.fields.findMany({
-    where: eq(fields.envelopeId, document.id),
-    columns: {
-      recipientId: true,
-      inserted: true,
-    },
-  });
-
-  expect(fieldsAfterFirst).toEqual(
-    expect.arrayContaining([
-      {
-        recipientId: first.id,
-        inserted: true,
-      },
-      {
-        recipientId: second.id,
-        inserted: false,
-      },
-    ]),
-  );
-  expect((await getDocumentByToken(second.token)).status).toBe(DocumentStatus.PENDING);
-
-  const secondCanvas = await openSigningPage(page, `/sign/${second.token}`);
-  await insertSigningFields(page, secondCanvas, [second.fields[0]]);
-  await completeSigning(page);
-  await page.waitForURL(`/sign/${second.token}/complete`);
-
-  await expect(async () => {
-    const { status } = await getDocumentByToken(second.token);
-
-    expect(status).toBe(DocumentStatus.COMPLETED);
-  }).toPass();
 });

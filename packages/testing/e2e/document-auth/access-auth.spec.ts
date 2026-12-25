@@ -1,6 +1,6 @@
 import { db } from "@db/client";
-import { recipients as recipientsTable, users } from "@db/schema/index";
-import { seedPendingDocument, seedPendingDocumentWithFullFields } from "@db/seed/documents";
+import { users } from "@db/schema/index";
+import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
 import { seedTestEmail, seedUser } from "@db/seed/users";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
 import type { Field, User } from "@graffiti/shared/records/rows.ts";
@@ -17,63 +17,6 @@ import { signSignaturePad } from "../fixtures/signature";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
 import { generateEmailTwoFactorCode } from "../fixtures/two-factor";
-
-test("[DOCUMENT_AUTH]: should allow or deny access when required", async ({ page }) => {
-  const { user, team } = await seedUser();
-
-  const { user: recipientWithAccount } = await seedUser();
-
-  const document = await seedPendingDocument(
-    user,
-    team.id,
-    [recipientWithAccount, "recipientwithoutaccount@graffiti.test"],
-    {
-      createDocumentOptions: {
-        authOptions: createDocumentAuthOptions({
-          globalAccessAuth: ["ACCOUNT"],
-        }),
-      },
-    },
-  );
-
-  const recipients = await db.query.recipients.findMany({
-    where: eq(recipientsTable.envelopeId, document.id),
-  });
-
-  // Check that both are denied access.
-  for (const { email, token } of recipients) {
-    await page.goto(`/sign/${token}`);
-    await expect(
-      page.getByRole("heading", { name: "Sign in to open this document" }),
-    ).toBeVisible();
-    await expect(page.locator("body")).not.toContainText(email);
-  }
-
-  await apiSignin({
-    page,
-    email: recipientWithAccount.email,
-  });
-
-  // Check that the one logged in is granted access.
-  for (const recipient of recipients) {
-    const { email, token } = recipient;
-
-    await page.goto(`/sign/${token}`);
-
-    // Recipient should be granted access.
-    if (recipient.email === recipientWithAccount.email) {
-      await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
-    }
-
-    // Recipient should still be denied.
-    if (recipient.email !== recipientWithAccount.email) {
-      await expect(
-        page.getByRole("heading", { name: "This document is for someone else" }),
-      ).toBeVisible();
-      await expect(page.locator("body")).not.toContainText(email);
-    }
-  }
-});
 
 test("[DOCUMENT_AUTH]: should open the email code step when 2FA access auth has no authenticator", async ({
   page,

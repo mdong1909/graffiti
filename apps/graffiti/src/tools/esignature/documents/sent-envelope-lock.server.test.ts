@@ -13,7 +13,7 @@ import {
   assertAccepted,
   findFields,
   seedEditorDocument,
-  sendEditorDocument,
+  sendDocument,
   toFieldInput,
 } from "../testing/editor-document.server";
 import { createEnvelopeRecipients } from "./create-envelope-recipients.server";
@@ -33,7 +33,7 @@ afterAll(async () => {
 const seedSentDocument = async () => {
   const document = await seedEditorDocument();
 
-  assertAccepted(await sendEditorDocument(document));
+  assertAccepted(await sendDocument(document));
 
   const agent = await seedTeamMember({ teamId: document.team.id, role: TeamMemberRole.AGENT });
 
@@ -242,7 +242,7 @@ describe("lockDraftEnvelope", () => {
       await db.transaction(async (tx) => await lockDraftEnvelope(tx, document.envelopeId)),
     ).toMatchObject({ status: DocumentStatus.DRAFT });
 
-    assertAccepted(await sendEditorDocument(document));
+    assertAccepted(await sendDocument(document));
 
     await expect(
       db.transaction(async (tx) => await lockDraftEnvelope(tx, document.envelopeId)),

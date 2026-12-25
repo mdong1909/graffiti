@@ -3,15 +3,10 @@ import { envelopes } from "@db/schema/index";
 import { seedDraftDocument } from "@db/seed/documents";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import { DocumentDistributionMethod } from "@graffiti/shared/records/enums.ts";
 import { and, desc, eq, ne } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
-import {
-  addMyselfAsSigner,
-  openDocumentEnvelopeEditor,
-  placeFieldOnCanvas,
-} from "../fixtures/envelope-editor";
+import { openDocumentEnvelopeEditor } from "../fixtures/envelope-editor";
 import { findFileEditPath, findFilePath } from "../fixtures/file-paths";
 import { clickDropdownMenuItem } from "../fixtures/generic";
 import { expect, test } from "../fixtures/test";
@@ -24,33 +19,6 @@ const chooseFileAction = async (page: Page, envelopeId: string, action: string) 
 };
 
 test.describe("document editor", () => {
-  test("send document as links to share, without an email", async ({ page }) => {
-    const surface = await openDocumentEnvelopeEditor(page);
-
-    await addMyselfAsSigner(page);
-    await placeFieldOnCanvas(page, "Signature", { x: 120, y: 140 });
-    await page.getByRole("button", { name: "Request signatures" }).click();
-
-    const dialog = page.getByRole("dialog", { name: "Request signatures" });
-
-    await dialog.getByText("I’ll share the links").click();
-    await expect(dialog.getByLabel("Message (optional)")).toBeHidden();
-    await dialog.getByRole("button", { name: "Create links" }).click();
-
-    // The file opens pointing at where the links are copied.
-    await expect(page.getByRole("tooltip", { name: "Copy Signing Links" })).toBeVisible();
-
-    const sent = assertFound(
-      await db.query.envelopes.findFirst({
-        where: eq(envelopes.id, surface.envelopeId),
-        with: { documentMeta: true },
-      }),
-      "envelope",
-    );
-
-    expect(sent.documentMeta.distributionMethod).toBe(DocumentDistributionMethod.NONE);
-  });
-
   test("duplicate document without recipients excludes recipients and fields", async ({ page }) => {
     const { user, team } = await seedUser();
 

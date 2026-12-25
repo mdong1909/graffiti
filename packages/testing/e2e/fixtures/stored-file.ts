@@ -9,7 +9,7 @@ import { E2E_BASE_URL } from "./dev-server";
  * Reads a stored file through the dev server, because a spec runs in Node and cannot read local R2.
  * `data` is the storage key a `DocumentData` row holds.
  */
-export const getStoredFile = async ({ data }: { data: string }) => {
+const getStoredFile = async ({ data }: { data: string }) => {
   const trustedKey = process.env.AUTH_TRUSTED_KEY;
 
   if (!trustedKey) {

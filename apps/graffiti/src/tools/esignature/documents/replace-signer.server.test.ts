@@ -42,7 +42,7 @@ import {
   fieldLabelled,
   findFields,
   seedEditorDocument,
-  sendEditorDocument,
+  sendDocument,
   signatureAt,
   signField,
 } from "../testing/editor-document.server";
@@ -110,7 +110,7 @@ const seedContract = async (
     })
     .where(eq(documentMetas.id, envelope.documentMetaId));
 
-  assertAccepted(await sendEditorDocument(document));
+  assertAccepted(await sendDocument(document));
 
   return { ...document, agent, council, emailsTo };
 };

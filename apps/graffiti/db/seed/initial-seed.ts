@@ -12,7 +12,6 @@ import {
 import type { Team, User } from "@graffiti/shared/records/rows.ts";
 import { SignatureLevel } from "@graffiti/shared/types/signature-level.ts";
 import { ALIGNMENT_TEST_FIELDS } from "@graffiti/testing/constants/field-alignment-pdf";
-import { FIELD_META_TEST_FIELDS } from "@graffiti/testing/constants/field-meta-pdf";
 import { OVERFLOW_TEST_FIELDS } from "@graffiti/testing/constants/field-overflow-pdf";
 import { eq } from "drizzle-orm";
 
@@ -387,22 +386,7 @@ export const seedDatabase = async () => {
   ]);
 };
 
-const FIELD_TEST_PDFS: Record<
-  "alignment" | "field-meta",
-  { assetPath: string; fields: ReadonlyArray<SeedFieldInput> }
-> = {
-  alignment: {
-    assetPath: "assets/field-font-alignment.pdf",
-    fields: ALIGNMENT_TEST_FIELDS,
-  },
-  "field-meta": {
-    assetPath: "assets/field-meta.pdf",
-    fields: FIELD_META_TEST_FIELDS,
-  },
-};
-
-export const seedAlignmentTestDocument = async ({
-  pdf = "alignment",
+const seedAlignmentTestDocument = async ({
   userId,
   teamId,
   title = "Envelope Full Field Test",
@@ -411,7 +395,6 @@ export const seedAlignmentTestDocument = async ({
   insertFields,
   status,
 }: {
-  pdf?: keyof typeof FIELD_TEST_PDFS;
   userId: number;
   teamId: number;
   title?: string;
@@ -420,10 +403,8 @@ export const seedAlignmentTestDocument = async ({
   insertFields: boolean;
   status: DocumentStatus;
 }) => {
-  const { assetPath, fields: testFields } = FIELD_TEST_PDFS[pdf];
-
   const documentData = await createDocumentData({
-    documentData: fs.readFileSync(repoPath(assetPath)).toString("base64"),
+    documentData: fs.readFileSync(repoPath("assets/field-font-alignment.pdf")).toString("base64"),
   });
 
   const { envelope, envelopeItem, recipient } = await createSeedEnvelope({
@@ -431,12 +412,12 @@ export const seedAlignmentTestDocument = async ({
     status,
     userId,
     teamId,
-    item: { title: `${pdf}-pdf`, documentData },
+    item: { title: "alignment-pdf", documentData },
     recipient: { name: recipientName, email: recipientEmail },
   });
 
   await Promise.all(
-    testFields.map(async (field) => {
+    ALIGNMENT_TEST_FIELDS.map(async (field) => {
       await insertSeedField({
         field,
         recipientId: recipient.id,
@@ -452,7 +433,7 @@ export const seedAlignmentTestDocument = async ({
   return await findEnvelopeWith(envelope.id, { envelopeItems: true });
 };
 
-export const seedOverflowTestDocument = async ({
+const seedOverflowTestDocument = async ({
   userId,
   teamId,
   recipientName,

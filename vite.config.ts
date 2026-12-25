@@ -79,6 +79,7 @@ const VOID_ADAPTERS = [
   "apps/graffiti/src/server/call-route-as.ts",
   "apps/graffiti/src/server/fate/page-reads.ts",
   "apps/graffiti/src/server/fate/server.ts",
+  "apps/graffiti/src/server/open-page-as.ts",
   "apps/graffiti/src/server/r2-storage-provider.ts",
   "apps/graffiti/src/server/rate-limit.ts",
   "apps/graffiti/src/server/request-state.ts",

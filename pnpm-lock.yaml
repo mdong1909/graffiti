@@ -521,6 +521,9 @@ importers:
       oxc-transform-react:
         specifier: 0.156.0
         version: 0.156.0
+      pixelmatch:
+        specifier: ^7.1.0
+        version: 7.1.0
       tsrs:
         specifier: 7.1.0
         version: 7.1.0
@@ -960,18 +963,12 @@ importers:
       '@libpdf/core':
         specifier: ^0.5.4
         version: 0.5.4
-      '@napi-rs/canvas':
-        specifier: ^0.1.83
-        version: 0.1.83
       '@playwright/test':
         specifier: 1.64.1
         version: 1.64.1
       '@types/node':
         specifier: ^20
         version: 20.19.43
-      '@types/pngjs':
-        specifier: ^6.0.5
-        version: 6.0.5
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@cloudflare/workers-types@5.20261217.1)(@electric-sql/pglite@0.6.3)(@types/pg@8.23.1)(better-sqlite3@13.2.0)(kysely@0.29.2)(mysql2@3.27.0(@types/node@20.19.43))(pg@8.23.1)
@@ -984,15 +981,6 @@ importers:
       nanoid:
         specifier: ^5.1.6
         version: 5.1.16
-      pdfjs-dist:
-        specifier: 5.4.296
-        version: 5.4.296
-      pixelmatch:
-        specifier: ^7.1.0
-        version: 7.1.0
-      pngjs:
-        specifier: ^7.0.0
-        version: 7.0.0
       vite-plus:
         specifier: 'catalog:'
         version: 1.11.1(@types/node@20.19.43)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(yaml@2.9.1))(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(playwright@1.64.1)(sugarss@5.0.2(postcss@8.5.26))(tsx@4.23.13)(typescript@7.1.2)(vitest@5.1.2)(yaml@2.9.1)
@@ -3852,9 +3840,6 @@ packages:
 
   '@types/pg@8.23.1':
     resolution: {integrity: sha512-fKVHpikPdg4GKks3JuLEhvwSyvwzF23hnabPy6DD8ljVbC7+6J5dQzdv4arV6jqq57djnMgs1HKBxX4P8aBI3A==}
-
-  '@types/pngjs@6.0.5':
-    resolution: {integrity: sha512-0k5eKfrA83JOZPppLtS2C7OUtyNAl2wKNxfyYl9Q5g9lPkgBl/9hNyAu6HuEH2J4XmIv2znEpkDd0SaZVxW6iQ==}
 
   '@types/react-dom@19.3.0':
     resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
@@ -8254,10 +8239,6 @@ snapshots:
       '@types/node': 20.19.43
       pg-protocol: 1.16.1
       pg-types: 2.2.0
-
-  '@types/pngjs@6.0.5':
-    dependencies:
-      '@types/node': 20.19.43
 
   '@types/react-dom@19.3.0(@types/react@19.3.4)':
     dependencies:

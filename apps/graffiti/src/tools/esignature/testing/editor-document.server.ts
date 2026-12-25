@@ -1,6 +1,7 @@
 import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
 import { nanoid } from "@graffiti/shared/id.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
+import type { DocumentDistributionMethod } from "@graffiti/shared/records/enums.ts";
 import type { Field } from "@graffiti/shared/records/rows.ts";
 import type { TSignEnvelopeFieldRequest } from "@graffiti/shared/types/signing/sign-envelope-field.ts";
 import { asc, eq } from "drizzle-orm";
@@ -143,13 +144,17 @@ export const fieldLabelled = <T extends Pick<Field, "fieldMeta">>(
     `field ${label}`,
   );
 
-export const sendEditorDocument = async ({ owner, team, envelopeId }: EditorDocument) =>
+export const sendDocument = async (
+  { owner, team, envelopeId }: Pick<EditorDocument, "owner" | "team" | "envelopeId">,
+  meta?: { distributionMethod: DocumentDistributionMethod },
+) =>
   await callFateAs(owner.id, {
     kind: "mutation",
     name: "envelope.distribute",
     input: {
       teamId: team.id,
       envelopeId,
+      meta,
     },
     select: ["id"],
   });

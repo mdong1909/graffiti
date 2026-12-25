@@ -17,7 +17,7 @@ type SeedStorageObject = {
   contentType: string;
 };
 
-const listSeedStorageObjects = (): Array<SeedStorageObject> =>
+export const listSeedStorageObjects = (): Array<SeedStorageObject> =>
   fs
     .readdirSync(ASSETS_DIR)
     .filter((name) => name.endsWith(".pdf"))

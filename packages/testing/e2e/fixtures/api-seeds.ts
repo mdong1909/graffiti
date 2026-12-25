@@ -84,7 +84,7 @@ type ApiField = {
   fieldMeta?: Record<string, unknown>;
 };
 
-export type ApiSeedContext = {
+type ApiSeedContext = {
   user: Awaited<ReturnType<typeof seedUser>>["user"];
   team: Awaited<ReturnType<typeof seedUser>>["team"];
   /** Request context holding the seeded user's session cookie. */
@@ -175,7 +175,7 @@ const signInAs = async (
 /**
  * Create a fresh user + team and sign in.
  */
-export const apiCreateTestContext = async (): Promise<ApiSeedContext> => {
+const apiCreateTestContext = async (): Promise<ApiSeedContext> => {
   const { user, team } = await seedUser();
 
   return { user, team, api: await apiSignInAs(user, team) };
@@ -431,7 +431,7 @@ const apiCreateFields = async (
  * Sends an envelope through fate's `envelope.distribute` in the context's team and returns fate's answer, for tests
  * that assert on refusals.
  */
-export const apiDistributeEnvelopeRaw = async (
+const apiDistributeEnvelopeRaw = async (
   api: APIRequestContext,
   envelopeId: string,
   meta?: TDistributeEnvelopeMeta,
@@ -492,7 +492,7 @@ export type ApiSeedResult = {
   team: ApiSeedContext["team"];
 };
 
-export type ApiSeedDocumentOptions = {
+type ApiSeedDocumentOptions = {
   /** Document title. Default: '[TEST] API Document - Draft' */
   title?: string;
   /** Recipients to add to the document. */
@@ -517,77 +517,6 @@ export type ApiSeedDocumentOptions = {
   pdfFile?: { name: string; data: Buffer };
   /** Reuse an existing test context instead of creating a new one. */
   context?: ApiSeedContext;
-};
-
-/**
- * Create a draft document via API V2.
- *
- * Creates a user, team, session, and a DRAFT document. Optionally adds
- * recipients and fields.
- *
- * @example
- * ```ts
- * const { envelope, api, user, team } = await apiSeedDraftDocument({
- *   title: 'My Document',
- *   recipients: [{ email: 'signer@test.com', name: 'Test Signer' }],
- * });
- * ```
- */
-export const apiSeedDraftDocument = async (
-  options: ApiSeedDocumentOptions = {},
-): Promise<ApiSeedResult> => {
-  const ctx = options.context ?? (await apiCreateTestContext());
-
-  // Create the envelope with inline recipients if provided
-  const createOptions: ApiSeedEnvelopeOptions = {
-    title: options.title ?? "[TEST] API Document - Draft",
-    globalAccessAuth: options.globalAccessAuth,
-    meta: options.meta,
-    pdfFile: options.pdfFile,
-  };
-
-  // If we have recipients but no per-recipient fields, use inline creation
-  if (options.recipients && !options.fieldsPerRecipient) {
-    createOptions.recipients = options.recipients.map((r) => ({
-      ...r,
-      role: r.role ?? "SIGNER",
-    }));
-  }
-
-  const { id: envelopeId } = await apiCreateEnvelope(ctx.api, createOptions);
-
-  // If we need per-recipient fields, add recipients and fields separately
-  if (options.recipients && options.fieldsPerRecipient) {
-    const recipientsRes = await apiCreateRecipients(ctx.api, envelopeId, options.recipients);
-
-    // Get envelope to resolve envelope item IDs
-    const envelopeData = await apiGetEnvelope(ctx.api, envelopeId);
-    const firstItemId = envelopeData.envelopeItems[0]?.id;
-
-    // Create fields for each recipient
-    for (const [index, recipientFields] of options.fieldsPerRecipient.entries()) {
-      if (recipientFields.length === 0) {
-        continue;
-      }
-
-      const recipientId = recipientsRes.data[index].id;
-
-      await apiCreateFields(
-        ctx.api,
-        envelopeId,
-        recipientFields.map((f) => ({
-          ...f,
-          recipientId,
-          envelopeItemId: firstItemId,
-          type: f.type,
-        })),
-      );
-    }
-  }
-
-  const envelope = await apiGetEnvelope(ctx.api, envelopeId);
-
-  return { envelope, api: ctx.api, user: ctx.user, team: ctx.team };
 };
 
 export type ApiSeedPendingDocumentOptions = ApiSeedDocumentOptions & {

@@ -27,7 +27,7 @@ It picks up `*.test.ts` and `*.test.tsx` beside the code they test, runs them in
 
 - `e2e/`: the Playwright suite. `e2e/fixtures/` holds its helpers. Run it with `pnpm run test:e2e` at the root.
 - `e2e/api/`: specs that never drive the page, only HTTP and fate calls. They run in the `api` project, which has more workers and no browser device. Sign in with `redirectPath: null` there: the dashboard load after sign-in is wasted.
-- `constants/`, `visual-regression/` and `scripts/`: the test PDFs' field data, the PNG baselines the pixel specs compare against, and the scripts that generate the test PDFs.
+- `constants/`, `visual-regression/` and `scripts/`: the test PDFs' field data, the PNG baselines `apps/graffiti/src/tools/esignature/pdf/drawn-fields.server.test.ts` compares sealed PDFs with, and the scripts that generate the test PDFs.
 
 ## Where things go
 

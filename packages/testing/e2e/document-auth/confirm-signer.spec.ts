@@ -1,15 +1,10 @@
 import { db } from "@db/client";
-import { documentAuditLogs, documentMetas, recipients } from "@db/schema/index";
+import { documentAuditLogs, recipients } from "@db/schema/index";
 import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
 import { seedTeamMember } from "@db/seed/teams";
 import { seedTestEmail, seedUser } from "@db/seed/users";
 import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
-import {
-  DocumentSigningOrder,
-  FieldType,
-  SigningStatus,
-  TeamMemberRole,
-} from "@graffiti/shared/records/enums.ts";
+import { FieldType, SigningStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import type { APIRequestContext } from "@playwright/test";
 import { and, asc, eq } from "drizzle-orm";
@@ -28,7 +23,6 @@ import { readJson } from "../fixtures/json";
 import {
   completeDocumentWithTokenViaApi,
   confirmSigningViaApi,
-  getSignRoute,
   postSignRoute,
   readSignRouteError,
 } from "../fixtures/signing";
@@ -123,67 +117,6 @@ test.describe("signing on screen", () => {
 });
 
 test.describe("signing through the API", () => {
-  test("a council link refuses every route without its member's session", async () => {
-    const { other, signers } = await seedContract({ fields: [FieldType.INITIALS] });
-    const [{ token, envelopeId, id, fields }] = signers;
-
-    const callers = [
-      { api: await newAnonymousApi(), code: "SIGNER_SIGN_IN_REQUIRED" },
-      { api: await apiSignInAs(other), code: "SIGNER_WRONG_ACCOUNT" },
-    ];
-
-    for (const { api, code } of callers) {
-      const responses = [
-        await postSignRoute(api, token, "field", {
-          fieldId: fields[0].id,
-          fieldValue: { type: FieldType.INITIALS, value: "XX" },
-        }),
-        await postSignRoute(api, token, "complete", {
-          envelopeId,
-          agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
-        }),
-        await postSignRoute(api, token, "reject", { envelopeId, reason: "No" }),
-        await postSignRoute(api, token, "confirm", { type: "PASSWORD", password: PASSWORD }),
-        await postSignRoute(api, token, "confirm/challenge"),
-        await getSignRoute(api, token, "items", { envelopeId }),
-        await getSignRoute(api, token, "status"),
-      ];
-
-      for (const response of responses) {
-        expect((await readSignRouteError(response))?.code, response.url()).toBe(code);
-      }
-    }
-
-    expect(await getSigningStatus(id)).toBe(SigningStatus.NOT_SIGNED);
-  });
-
-  test("a confirmation works once, for its own contract and session", async () => {
-    const estate = await seedEstate();
-    const { council, signers } = await seedContract({ estate });
-    const { signers: otherSigners } = await seedContract({ estate });
-    const [recipient] = signers;
-    const [otherRecipient] = otherSigners;
-    const api = await apiSignInAs(council);
-    const otherSession = await apiSignInAs(council);
-
-    const wrongPassword = await postSignRoute(api, recipient.token, "confirm", {
-      type: "PASSWORD",
-      password: "wrong-password",
-    });
-
-    expect((await readSignRouteError(wrongPassword))?.code).toBe("IDENTITY_NOT_CONFIRMED");
-    expect(await complete(api, recipient)).toBe("CONFIRMATION_REQUIRED");
-
-    const confirmationId = await confirmSigningViaApi(api, recipient.token);
-
-    expect(await complete(otherSession, recipient, confirmationId)).toBe("CONFIRMATION_REQUIRED");
-    expect(await complete(api, otherRecipient, confirmationId)).toBe("CONFIRMATION_REQUIRED");
-    expect(await complete(api, recipient, confirmationId)).toBe("SIGNED");
-    expect(await complete(api, otherRecipient, confirmationId)).toBe("CONFIRMATION_REQUIRED");
-    expect(await getSigningStatus(recipient.id)).toBe(SigningStatus.SIGNED);
-    expect(await getSigningStatus(otherRecipient.id)).toBe(SigningStatus.NOT_SIGNED);
-  });
-
   test("two tabs completing at once sign one time", async () => {
     const { council, signers } = await seedContract();
     const [recipient] = signers;
@@ -234,29 +167,6 @@ test.describe("signing through the API", () => {
     );
 
     expect(await findConfirmations(signers[0].envelopeId)).toEqual(["PASSWORD", "PASSWORD"]);
-  });
-
-  test("a member cannot sign before their turn, even with a confirmation", async () => {
-    const { council, other, signers } = await seedContract({ withOther: true });
-    const [first, second] = signers;
-
-    await db
-      .update(documentMetas)
-      .set({
-        signingOrder: DocumentSigningOrder.SEQUENTIAL,
-      })
-      .where(eq(documentMetas.id, first.documentMetaId));
-
-    const firstApi = await apiSignInAs(council);
-    const secondApi = await apiSignInAs(other);
-    const early = await confirmSigningViaApi(secondApi, second.token);
-
-    expect(await complete(secondApi, second, early)).toBe("RECIPIENT_OUT_OF_TURN");
-
-    expect(await complete(firstApi, first, await confirmSigningViaApi(firstApi, first.token))).toBe(
-      "SIGNED",
-    );
-    expect(await complete(secondApi, second, early)).toBe("SIGNED");
   });
 
   test("a member whose account is switched off can neither sign nor fall back to the link", async () => {

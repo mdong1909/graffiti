@@ -15,7 +15,7 @@ import {
   fieldLabelled,
   findFields,
   seedEditorDocument,
-  sendEditorDocument,
+  sendDocument,
   signField,
 } from "../testing/editor-document.server";
 
@@ -65,7 +65,7 @@ const findLoggedFieldIds = async (envelopeId: string, type: string) => {
 const seedSentDocument = async (drafts: Parameters<typeof seedEditorDocument>[0]) => {
   const document = await seedEditorDocument(drafts);
 
-  assertAccepted(await sendEditorDocument(document));
+  assertAccepted(await sendDocument(document));
 
   const stored = await findFields(document.envelopeId);
 
@@ -150,5 +150,48 @@ describe("signing an optional field", () => {
       idOf("optional"),
     ]);
     expect(await findLoggedFieldIds(envelopeId, "DOCUMENT_FIELD_UNINSERTED")).toEqual([]);
+  });
+});
+
+describe("signing a text field", () => {
+  it("logs what was typed each time, and empties the field once it's removed", async () => {
+    const { envelopeId, token, idOf } = await seedSentDocument([
+      [
+        SIGNATURE,
+        {
+          type: FieldType.TEXT,
+          positionY: 10,
+          fieldMeta: { type: "text", label: "text" },
+        },
+      ],
+    ]);
+
+    for (const value of ["First value", "Second value", null, "Third value", null]) {
+      await signField(token, idOf("text"), { type: FieldType.TEXT, value });
+    }
+
+    expect(fieldLabelled(await findFields(envelopeId), "text")).toMatchObject({
+      inserted: false,
+      customText: "",
+    });
+
+    const logs = await db.query.documentAuditLogs.findMany({
+      where: and(
+        eq(documentAuditLogs.envelopeId, envelopeId),
+        eq(documentAuditLogs.type, "DOCUMENT_FIELD_INSERTED"),
+      ),
+      orderBy: asc(documentAuditLogs.createdAt),
+    });
+
+    expect(logs).toMatchObject(
+      ["First value", "Second value", "Third value"].map((data) => ({
+        data: {
+          field: {
+            type: FieldType.TEXT,
+            data,
+          },
+        },
+      })),
+    );
   });
 });
