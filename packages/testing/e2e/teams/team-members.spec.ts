@@ -4,7 +4,7 @@ import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 
 import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { clickDropdownMenuItem } from "../fixtures/generic";
-import { waitForHydration } from "../fixtures/hydration";
+import { searchMembers } from "../fixtures/members";
 import { expect, test } from "../fixtures/test";
 
 test("[TEAMS]: can remove a team member", async ({ page }) => {
@@ -22,14 +22,11 @@ test("[TEAMS]: can remove a team member", async ({ page }) => {
     redirectPath: "/settings/team",
   });
 
-  const memberRow = page
-    .getByTestId("team-members-list")
-    .getByRole("listitem")
-    .filter({ hasText: member.email });
+  const members = await searchMembers(page, member.email);
+  const memberRow = members.getByRole("row", { name: member.email });
 
   await expect(memberRow).toBeVisible();
 
-  await waitForHydration(page, '[aria-label="Remove Direct Member"]');
   await page.getByRole("button", { name: "Remove Direct Member" }).click();
   await expect(page.getByText("1 unsaved change")).toBeVisible();
 
@@ -38,15 +35,12 @@ test("[TEAMS]: can remove a team member", async ({ page }) => {
   await page.getByRole("dialog").getByRole("button", { name: "Remove and save" }).click();
 
   await expect(page.getByText("Changes saved")).toBeVisible();
-  await expect(memberRow).toHaveCount(0);
+  await expect(memberRow).toContainText("Past member");
 
   await page.reload();
-  await expect(
-    page.getByTestId("team-members-list").getByRole("listitem").filter({ hasText: owner.email }),
-  ).toBeVisible();
-  await expect(
-    page.getByTestId("team-members-list").getByRole("listitem").filter({ hasText: member.email }),
-  ).toHaveCount(0);
+  await searchMembers(page, member.email);
+  await expect(memberRow).toContainText("Past member");
+  await expect(page.getByRole("button", { name: "Remove Direct Member" })).toHaveCount(0);
 });
 
 test("[TEAMS]: member invites", async ({ page }) => {
@@ -60,7 +54,7 @@ test("[TEAMS]: member invites", async ({ page }) => {
     redirectPath: "/settings/team",
   });
 
-  await page.getByRole("button", { name: "Invite…" }).click();
+  await page.getByRole("button", { name: "Invite", exact: true }).click();
   await page.getByRole("textbox", { name: "Email address" }).click();
   await page.getByRole("textbox", { name: "Email address" }).fill(user2.email);
   await page.getByRole("button", { name: "Add more" }).click();
@@ -68,8 +62,8 @@ test("[TEAMS]: member invites", async ({ page }) => {
   await page.locator(String.raw`input[name="invitations\.1\.email"]`).fill(user3.email);
   await page.getByRole("dialog").getByRole("button", { name: "Invite", exact: true }).click();
 
-  await expect(page.getByText(user2.email)).toBeVisible();
-  await expect(page.getByText(user3.email)).toBeVisible();
+  await expect(page.getByTestId("team-member-invites-list").getByText(user2.email)).toBeVisible();
+  await expect(page.getByTestId("team-member-invites-list").getByText(user3.email)).toBeVisible();
 
   const inviteActionBtn = page
     .getByTestId("team-member-invites-list")
@@ -78,7 +72,9 @@ test("[TEAMS]: member invites", async ({ page }) => {
     .getByRole("button");
   await clickDropdownMenuItem(page, inviteActionBtn, "Remove");
 
-  await expect(page.getByText(user3.email)).not.toBeVisible();
+  await expect(
+    page.getByTestId("team-member-invites-list").getByText(user3.email),
+  ).not.toBeVisible();
 
   await apiSignout({ page });
   await apiSignin({ page, email: user2.email, redirectPath: "/settings" });
@@ -89,6 +85,7 @@ test("[TEAMS]: member invites", async ({ page }) => {
   await apiSignout({ page });
   await apiSignin({ page, email: user.email, redirectPath: "/settings/team" });
 
-  await expect(page.getByText(user.email)).toBeVisible();
-  await expect(page.getByText(user2.email)).toBeVisible();
+  const members = await searchMembers(page, user2.email);
+  await expect(members.getByRole("row", { name: user2.email })).toBeVisible();
+  await expect(members.getByRole("combobox", { name: `Role for ${user2.name}` })).toBeVisible();
 });

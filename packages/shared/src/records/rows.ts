@@ -59,6 +59,7 @@ export const TeamMemberSchema = z.object({
   createdAt: z.date(),
   updatedAt: z.date(),
   role: z.nativeEnum(TeamMemberRole),
+  isAdmin: z.boolean(),
   userId: zPostgresInteger(),
   teamId: zPostgresInteger(),
   endedAt: z.date().nullable(),

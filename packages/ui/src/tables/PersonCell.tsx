@@ -5,12 +5,14 @@ type PersonCellProps = {
   name: string;
   /** Their part in it, or what's changed: "Managing agent", "Left Nov 30". */
   detail?: ReactNode;
+  /** Their picture. Without one they get their initials. */
+  src?: string | null;
 };
 
-/** Someone in a table who may not have an account. */
-export const PersonCell = ({ name, detail }: PersonCellProps) => (
+/** Someone in a table, who may not have an account. */
+export const PersonCell = ({ name, detail, src }: PersonCellProps) => (
   <Group gap={8} wrap="nowrap">
-    <Avatar name={name} color="initials" size={28} />
+    <Avatar src={src} name={name} color="initials" size={28} />
     <div>
       <Text size="sm">{name}</Text>
       {detail && (

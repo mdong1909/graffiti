@@ -138,6 +138,7 @@ function useCurrentSection(ids: ReadonlyArray<string>): string | null {
  * its `href`.
  */
 export function SettingsLayout({
+  top,
   sections,
   links,
   linksLabel,
@@ -146,6 +147,8 @@ export function SettingsLayout({
   accent,
   children,
 }: {
+  /** Goes above the list of sections, as wide as it, and stays in view with it. Narrow, it goes above the sections. */
+  top?: ReactNode | undefined;
   sections: ReadonlyArray<SettingsNavItem>;
   links?: ReadonlyArray<SettingsNavLink> | undefined;
   /** A quiet heading over `links`; without one, a line sets them apart from the sections. */
@@ -170,51 +173,55 @@ export function SettingsLayout({
       sideWidth={180}
       narrow="hide"
       side={
-        <nav
-          className={classes.nav}
-          aria-label={sections.length > 0 ? "Sections" : (linksLabel ?? "Settings")}
-          style={accentStyle}
-        >
-          {sections.map((section) => {
-            const active = section.id === current;
-            const SectionIcon = settingsSectionIcon(section);
-            const renderRoot = section.href ? routerLink(linkComponent, section.href) : undefined;
-            return (
-              <NavLink
-                key={section.id}
-                href={section.href ?? permalinkHref(section.id)}
-                label={section.label}
-                active={active}
-                aria-current={active ? "location" : undefined}
-                {...entryAccent(section.tool?.color ?? section.color)}
-                leftSection={
-                  SectionIcon && <SectionIcon size={18} weight={active ? "duotone" : "regular"} />
-                }
-                rightSection={section.count ? <Count count={section.count} /> : undefined}
-                {...(renderRoot && { renderRoot })}
-              />
-            );
-          })}
-          {links && links.length > 0 && (
-            <>
-              {(sections.length > 0 || linksLabel) && (
-                <div className={classes.navGroup} data-first={sections.length === 0 || undefined}>
-                  {linksLabel && (
-                    <Text size="xs" c="dimmed" fw={500}>
-                      {linksLabel}
-                    </Text>
-                  )}
-                </div>
-              )}
-              {links.map((link) => (
-                <PageLink key={link.href} link={link} component={linkComponent} />
-              ))}
-            </>
-          )}
-        </nav>
+        <>
+          {top && <div className={classes.top}>{top}</div>}
+          <nav
+            className={classes.nav}
+            aria-label={sections.length > 0 ? "Sections" : (linksLabel ?? "Settings")}
+            style={accentStyle}
+          >
+            {sections.map((section) => {
+              const active = section.id === current;
+              const SectionIcon = settingsSectionIcon(section);
+              const renderRoot = section.href ? routerLink(linkComponent, section.href) : undefined;
+              return (
+                <NavLink
+                  key={section.id}
+                  href={section.href ?? permalinkHref(section.id)}
+                  label={section.label}
+                  active={active}
+                  aria-current={active ? "location" : undefined}
+                  {...entryAccent(section.tool?.color ?? section.color)}
+                  leftSection={
+                    SectionIcon && <SectionIcon size={18} weight={active ? "duotone" : "regular"} />
+                  }
+                  rightSection={section.count ? <Count count={section.count} /> : undefined}
+                  {...(renderRoot && { renderRoot })}
+                />
+              );
+            })}
+            {links && links.length > 0 && (
+              <>
+                {(sections.length > 0 || linksLabel) && (
+                  <div className={classes.navGroup} data-first={sections.length === 0 || undefined}>
+                    {linksLabel && (
+                      <Text size="xs" c="dimmed" fw={500}>
+                        {linksLabel}
+                      </Text>
+                    )}
+                  </div>
+                )}
+                {links.map((link) => (
+                  <PageLink key={link.href} link={link} component={linkComponent} />
+                ))}
+              </>
+            )}
+          </nav>
+        </>
       }
     >
       <div className={classes.content}>
+        {top && <div className={classes.narrowTop}>{top}</div>}
         {links && links.length > 0 && (
           <div className={classes.narrowLinks}>
             {links.map((link) => (

@@ -4,7 +4,7 @@ import { seedPendingDocument } from "@db/seed/documents";
 import { seedTeam, seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
@@ -96,7 +96,7 @@ test("[DOCUMENTS]: an admin sees and can use the Cancel action on a document the
 }) => {
   const { team, owner } = await seedTeam();
 
-  const adminUser = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
+  const adminUser = await seedTeamMember({ teamId: team.id, isAdmin: true });
 
   const { user: recipient } = await seedUser();
 

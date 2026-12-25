@@ -27,7 +27,7 @@ export const loader = defineHandler(async (c) => {
 
   const { envelopeId, fileId } = contract;
 
-  if (!hasPermission(team.currentTeamRole, "esignature.send")) {
+  if (!hasPermission(team.access, "esignature.send")) {
     throw new HTTPException(302, {
       res: c.redirect(toHref(formatFilePath(fileId))),
     });

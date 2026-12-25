@@ -77,16 +77,9 @@ const estateMutations = ({ team, owner }: Estate) => [
   },
   { name: "adminUser.update", input: { id: owner.id, name: "Taken over" } },
   { name: "adminUser.disable", input: { id: owner.id } },
-  {
-    name: "adminTeamMember.promoteToOwner",
-    input: { teamId: team.id, userId: owner.id },
-  },
 ];
 
-const ADMIN_READS = [
-  { name: "adminUsers", args: {}, select: ["count"] },
-  { name: "adminDocuments", args: {}, select: ["count"] },
-];
+const ADMIN_READS = [{ name: "adminUsers", args: {}, select: ["count"] }];
 
 const expectMutationsRefused = async (
   api: APIRequestContext,
@@ -154,13 +147,10 @@ const callDocumentRoutes = async (api: APIRequestContext, { team, draft }: Estat
   const download = await api.get(
     `/api/files/envelope/${draft.id}/envelopeItem/${item.id}/download`,
   );
-  const adminSearch = await api.get("/api/admin/search?query=example");
-  const adminCertificate = await api.get(`/api/admin/envelopes/${draft.id}/certificate.pdf`);
 
   return {
     writes: [create, replace].map((response) => response.status()),
     reads: [certificate, download].map((response) => response.status()),
-    admin: [adminSearch, adminCertificate].map((response) => response.status()),
   };
 };
 
@@ -180,7 +170,6 @@ test("[ROLES]: a council member reads every document and changes none of them", 
   expect(routes.writes).toEqual([404, 401]);
   // They may read it, and an unfinished document has no certificate yet.
   expect(routes.reads).toEqual([400, 200]);
-  expect(routes.admin).toEqual([401, 401]);
 
   await expectDocumentsUntouched(estate);
 });
@@ -246,8 +235,6 @@ test("[ROLES]: an agent sends documents but does not run the estate", async () =
     expect(fateErrorCode(result), read.name).toBe(AppErrorCode.UNAUTHORIZED);
   }
 
-  expect((await callDocumentRoutes(api, estate)).admin).toEqual([401, 401]);
-
   const rename = await callFate(api, {
     kind: "mutation",
     name: "envelope.update",
@@ -304,9 +291,9 @@ test("[ROLES]: an open session does nothing once the membership has ended, whate
       expect(fateErrorCode(result), `${role} ${read.name}`).toBe(AppErrorCode.UNAUTHORIZED);
     }
 
-    const { writes, reads, admin } = await callDocumentRoutes(api, estate);
+    const { writes, reads } = await callDocumentRoutes(api, estate);
 
-    for (const status of [...writes, ...reads, ...admin]) {
+    for (const status of [...writes, ...reads]) {
       expect(status, role).toBeGreaterThanOrEqual(400);
       expect(status, role).toBeLessThan(500);
     }

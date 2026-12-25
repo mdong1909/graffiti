@@ -19,8 +19,8 @@ export const SendFeedback = () => {
     () => ({
       app: "Graffiti",
       company: "Graffiti",
-      audience: "Your admins can read it, with its screenshots, files and what’s sent with it.",
-      sentNote: "Your admins can read it now.",
+      audience: "It’s saved with its screenshots, files and what’s sent with it.",
+      sentNote: "It’s saved.",
       send: async (report) => {
         try {
           const sent = await unwrapMutation(
@@ -30,7 +30,10 @@ export const SendFeedback = () => {
             }),
           );
 
-          return feedbackReceiptSchema.parse(sent);
+          return feedbackReceiptSchema.parse({
+            ...sent,
+            url: null,
+          });
         } catch (error) {
           return {
             error: AppError.parseError(error).message,

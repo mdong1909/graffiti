@@ -3,13 +3,12 @@ import { seedTestEmail, seedUser } from "@db/seed/users";
 
 import { apiEnableTwoFactor, apiSignin } from "../fixtures/authentication";
 import { findFileEditPath } from "../fixtures/file-paths";
-import { waitForHydration } from "../fixtures/hydration";
 import { openPasswordForm } from "../fixtures/settings";
 import { expect, test } from "../fixtures/test";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
-test("[CONTENT_POLICY]: the main screens, a dialog, the site banner and a code field do nothing the policy would block", async ({
+test("[CONTENT_POLICY]: the main screens, a dialog and a code field do nothing the policy would block", async ({
   page,
 }) => {
   const violations: Array<string> = [];
@@ -46,12 +45,6 @@ test("[CONTENT_POLICY]: the main screens, a dialog, the site banner and a code f
     .first()
     .click();
   await expect(page.getByRole("dialog")).toBeVisible();
-
-  await page.goto("/admin/site-settings");
-  await waitForHydration(page, '[aria-label="Change Tone"]');
-  await page.getByRole("button", { name: "Change Tone" }).click();
-  await page.getByRole("combobox", { name: "Tone" }).click();
-  await expect(page.getByRole("option", { name: "Urgent" })).toBeVisible();
 
   await apiEnableTwoFactor({ page, password: "password" });
   await page.goto("/settings");

@@ -50,6 +50,13 @@
       "when": 1798180829158,
       "tag": "20261225064029_lock_signing_history",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798182815021,
+      "tag": "20261225071335_admin_on_top_of_role",
+      "breakpoints": true
     }
   ]
 }

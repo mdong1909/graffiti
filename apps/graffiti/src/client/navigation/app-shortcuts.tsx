@@ -14,7 +14,7 @@ export const AppShortcuts = () => {
     <>
       <Shortcut keys={SETTINGS_PAGE_SHORTCUT} href="/settings" />
 
-      {getVisibleTools(team?.currentTeamRole ?? null).map(
+      {getVisibleTools(team?.access ?? null).map(
         ({ href, shortcut }) => shortcut && <Shortcut key={href} keys={shortcut} href={href} />,
       )}
     </>

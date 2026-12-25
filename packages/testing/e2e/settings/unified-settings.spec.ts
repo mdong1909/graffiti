@@ -15,11 +15,34 @@ test.describe("Settings", () => {
 
     await apiSignin({ page, email: owner.email, redirectPath: "/settings" });
 
-    await page.getByRole("link", { name: "Team settings" }).click();
-    await expect(page).toHaveURL("/settings/team");
-    await expect(page.getByLabel("Team name")).toBeVisible();
+    const adminsOnly = page
+      .getByText("This section is only available for admins.")
+      .filter({ visible: true });
+    const teamSwitch = page.getByRole("radio", { name: "Team", exact: true });
 
-    await page.getByRole("link", { name: "Your settings" }).click();
+    await expect(teamSwitch).toBeEnabled();
+    await expect(adminsOnly).toHaveCount(0);
+
+    // The click may come before the page can answer it.
+    await expect(async () => {
+      await page
+        .getByRole("radiogroup", { name: "Whose settings" })
+        .getByText("Team", { exact: true })
+        .click({ timeout: 1000 });
+      await expect(page).toHaveURL("/settings/team", { timeout: 2000 });
+    }).toPass();
+    await expect(page.getByLabel("Team name")).toBeVisible();
+    await expect(teamSwitch).toBeChecked();
+    await expect(adminsOnly).toBeVisible();
+
+    // It stays in view with the list of sections, however far the page is scrolled.
+    await page.getByRole("region", { name: "Members" }).scrollIntoViewIfNeeded();
+    await expect(teamSwitch).toBeInViewport();
+
+    await page
+      .getByRole("radiogroup", { name: "Whose settings" })
+      .getByText("Your", { exact: true })
+      .click();
     await expect(page).toHaveURL("/settings");
     await expect(page.getByRole("region", { name: "Profile" })).toBeVisible();
   });
@@ -169,7 +192,7 @@ test.describe("Settings", () => {
     await apiSignin({ page, email: member.email, redirectPath: "/settings" });
 
     await expect(page.getByRole("region", { name: "Profile" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Team settings" })).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: "Team", exact: true })).toHaveCount(0);
 
     await page.goto("/settings/team");
     await expect(page).not.toHaveURL(/\/settings/);
@@ -186,7 +209,7 @@ test.describe("Settings", () => {
     await page.goto("/settings");
 
     await expect(page.getByRole("region", { name: "Security" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Team settings" })).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: "Team", exact: true })).toHaveCount(0);
   });
 });
 

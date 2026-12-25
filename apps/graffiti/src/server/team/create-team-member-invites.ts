@@ -26,7 +26,7 @@ export type CreateTeamMemberInvitesOptions = {
 
 /**
  * Invites people by email to join a team, skipping current members and pending invites. For someone who
- * may manage people in the team, who may give any role.
+ * may manage people in the team, who may give any role and make anyone an admin.
  */
 export const createTeamMemberInvites = async ({
   userId,
@@ -89,11 +89,12 @@ export const createTeamMemberInvites = async ({
   );
 
   const invitesToCreate: Array<typeof teamMemberInvites.$inferInsert> = usersToInvite.map(
-    ({ email, role }) => ({
+    ({ email, role, isAdmin }) => ({
       id: generateDatabaseId("member_invite"),
       email,
       teamId: team.id,
       role,
+      isAdmin,
       token: nanoid(32),
       expiresAt: getInviteExpiry(),
     }),

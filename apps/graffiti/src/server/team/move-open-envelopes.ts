@@ -1,6 +1,6 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { and, asc, eq, inArray, notInArray, sql } from "drizzle-orm";
@@ -8,6 +8,7 @@ import { and, asc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import type { Tx } from "../../../db/client";
 import { documentAuditLogs, envelopes, teamMembers, teams, users } from "../../../db/schema/index";
 import { isActiveMember } from "./active-member";
+import { memberHasPermission } from "./member-permission";
 
 type MoveOpenEnvelopesOptions = {
   teamId: number;
@@ -80,7 +81,8 @@ export const moveOpenEnvelopes = async (
 };
 
 /**
- * The estate's owner, or if their account is off, the admin who has been a member the longest. There is always one:
+ * The estate's owner, or if their account is off, the admin who has been a member the longest. One who may send
+ * documents comes first, since a council member who is an admin couldn't act on them. There is always one:
  * whoever would be the last cannot leave.
  */
 const findNewSender = async (
@@ -99,13 +101,14 @@ const findNewSender = async (
     .where(
       and(
         eq(teamMembers.teamId, teamId),
-        eq(teamMembers.role, TeamMemberRole.ADMIN),
+        eq(teamMembers.isAdmin, true),
         isActiveMember(teamMembers),
         sql`${users.banned} IS NOT TRUE`,
         notInArray(teamMembers.userId, leavingUserIds),
       ),
     )
     .orderBy(
+      sql`(${memberHasPermission(teamMembers, "esignature.send")}) DESC`,
       sql`(${teams.ownerUserId} = ${users.id}) DESC`,
       asc(teamMembers.createdAt),
       asc(teamMembers.userId),

@@ -23,8 +23,8 @@ type FilesListProps = {
 /** Every file as a tile. With words in the address, only the files that match them. */
 export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
   const team = useCurrentTeam();
-  const canManage = hasPermission(team.currentTeamRole, "files.manage");
-  const canUpload = hasPermission(team.currentTeamRole, "files.upload");
+  const canManage = hasPermission(team.access, "files.manage");
+  const canUpload = hasPermission(team.access, "files.upload");
 
   const [searchParams, setSearchParams] = useSearchParams();
   const words = searchParams.get(SEARCH_PARAM)?.trim() ?? "";

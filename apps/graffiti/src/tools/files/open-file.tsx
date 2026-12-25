@@ -42,7 +42,7 @@ export const OpenFile = ({
   onClose,
 }: OpenFileProps) => {
   const team = useCurrentTeam();
-  const canSend = hasPermission(team.currentTeamRole, "esignature.send");
+  const canSend = hasPermission(team.access, "esignature.send");
 
   const [searchParams] = useSearchParams();
   // Sent without emails, so the signing links under Details are what comes next.

@@ -17,7 +17,6 @@ test("[SEARCH]: Enter opens the file it found, and finds it again once it's clos
   page,
 }) => {
   const { user, team } = await seedUser();
-  // An admin's search finds every estate's contracts, so another test's must not match.
   const name = `Lift ${nanoid()}`;
 
   await seedFile({ teamId: team.id, name, vendor: "Up Example" });
@@ -40,28 +39,17 @@ test("[SEARCH]: Enter opens the file it found, and finds it again once it's clos
   await expect(panel).toBeVisible();
 });
 
-test("[SEARCH]: a council member finds a contract by who has to sign it, and nothing for admins", async ({
-  page,
-}) => {
+test("[SEARCH]: a council member finds a contract by who has to sign it", async ({ page }) => {
   const { user: owner, team } = await seedUser();
   const { user: signer } = await seedUser();
   const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
   const document = await seedPendingDocument(owner, team.id, [signer]);
-
-  const adminRequests: Array<string> = [];
-
-  page.on("request", (request) => {
-    if (request.url().includes("/api/admin/search")) {
-      adminRequests.push(request.url());
-    }
-  });
 
   await apiSignin({ page, email: council.email, redirectPath: "/" });
   await (await openSearch(page)).fill(signer.email);
   await page.getByRole("option", { name: document.title }).click();
 
   await page.waitForURL(await findFilePath(document.id));
-  expect(adminRequests).toHaveLength(0);
 });
 
 test("[SEARCH]: the shortcut puts the cursor in the box, and a phone gives the box the whole header while it is used and keeps the page shortcuts", async ({

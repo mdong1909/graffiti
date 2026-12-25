@@ -1,4 +1,4 @@
-import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
+import { formatMemberAccess } from "@graffiti/shared/constants/teams-translations.ts";
 import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { ListRow } from "@graffiti/ui/ListRow";
@@ -130,7 +130,7 @@ const TeamMemberInvitesTableContent = () => {
             key={invite.id}
             mark={<Avatar size={28}>{invite.email.slice(0, 1).toUpperCase()}</Avatar>}
             title={invite.email}
-            summary={TEAM_MEMBER_ROLE_MAP[invite.role]}
+            summary={formatMemberAccess(invite)}
             time={`Invited ${formatDate(invite.createdAt)}`}
             end={
               <Menu position="bottom-end" width={208}>

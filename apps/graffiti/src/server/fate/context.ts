@@ -1,18 +1,17 @@
+import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import type {
   ApiRequestMetadata,
   RequestMetadata,
 } from "@graffiti/shared/extract-request-metadata.ts";
-import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import type { SessionState, SessionUser } from "@graffiti/shared/types/session-user.ts";
 import { FateRequestError } from "@nkzw/fate/server";
 
 import { assertUserNotDisabled } from "../user/assert-user-not-disabled";
 import { toFateError } from "./errors";
 
-type ActiveMembership = {
+type ActiveMembership = MemberAccess & {
   teamId: number;
-  role: TeamMemberRole;
 };
 
 type ContextSession = {
@@ -32,7 +31,7 @@ export type FateContext = {
   session: ContextSession | null;
 
   /**
-   * The team the viewer works in and their role there, or null when they belong to none now. Read once per request, and
+   * The team the viewer works in and what they are there, or null when they belong to none now. Read once per request, and
    * only when something needs it.
    */
   getMembership: () => Promise<ActiveMembership | null>;

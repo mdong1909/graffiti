@@ -44,7 +44,8 @@ export const TableCells = () => (
     <Entry
       name="PersonCell"
       from="@graffiti/ui/tables/PersonCell"
-      purpose="Someone outside the app, like a vendor’s contact, with their part in it. Someone with an account is a PersonName."
+      purpose="Someone outside the app, like a vendor’s contact, with their part in it. Someone with an account is a PersonName, except in a table that lists accounts."
+      props={[["src", "their picture; without one they get their initials"]]}
     >
       <Variant label="With their part">
         <PersonCell name="Namey McFakerson" detail="Managing agent" />

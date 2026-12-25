@@ -1,5 +1,5 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 
 import type { Tool } from "./define";
 
@@ -18,8 +18,8 @@ export const getTools = () => TOOLS;
 /**
  * The tools a role may see. Null is someone with no membership now, who sees none.
  */
-export const getVisibleTools = (role: TeamMemberRole | null): ReadonlyArray<Tool> =>
-  role === null ? [] : TOOLS.filter((tool) => hasPermission(role, tool.permission));
+export const getVisibleTools = (access: MemberAccess | null): ReadonlyArray<Tool> =>
+  access === null ? [] : TOOLS.filter((tool) => hasPermission(access, tool.permission));
 
 /**
  * The tool a path belongs to, or null for a page of the app's own.

@@ -81,5 +81,3 @@ export const CSC_INSTANCE_SIGNATURE_LEVEL = (): TSignatureLevel => {
 
   return value;
 };
-
-export const MAX_POSTGRES_INT = 2_147_483_647;

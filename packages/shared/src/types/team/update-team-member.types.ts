@@ -1,13 +1,11 @@
 import { z } from "zod";
 
-import { TeamMemberRole } from "../../records/enums.ts";
+import { ZMemberAccessSchema } from "./member-access.ts";
 
 export const ZUpdateTeamMemberRequestSchema = z.object({
   teamId: z.number(),
   memberId: z.string(),
-  data: z.object({
-    role: z.nativeEnum(TeamMemberRole),
-  }),
+  data: ZMemberAccessSchema,
 });
 
 export type TUpdateTeamMemberRequest = z.infer<typeof ZUpdateTeamMemberRequestSchema>;

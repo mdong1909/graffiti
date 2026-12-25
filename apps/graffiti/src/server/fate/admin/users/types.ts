@@ -7,7 +7,6 @@ import { z } from "zod";
 import { db } from "../../../../../db/client";
 import { users } from "../../../../../db/schema/index";
 import { findPendingSignatures } from "../../../../tools/esignature/signing/find-left-signers.server";
-import { findUserTeams } from "../../../admin/find-user-teams";
 import { findUsers } from "../../../admin/find-users";
 import { getActiveMembership } from "../../../team/get-active-team";
 import { getUserById } from "../../../user/get-user-by-id";
@@ -24,6 +23,7 @@ export type AdminUserRecord = {
    * Null once the membership has ended.
    */
   role: TeamMemberRole | null;
+  isAdmin: boolean;
   banned: boolean | null;
   twoFactorEnabled: boolean | null;
   signature: string | null;
@@ -39,6 +39,7 @@ export const adminUserDataView = dataView<AdminUserRecord>("AdminUser")({
   email: true,
   emailVerified: true,
   role: true,
+  isAdmin: true,
   banned: true,
   twoFactorEnabled: true,
   signature: true,
@@ -48,13 +49,14 @@ export const adminUserDataView = dataView<AdminUserRecord>("AdminUser")({
 export type AdminUser = Entity<typeof adminUserDataView, "AdminUser">;
 
 /**
- * A user as the admin users table lists them, with how many documents they own.
+ * A user as the Members section lists them, with how many documents they own.
  */
 export type AdminUserRowRecord = {
   id: number;
   name: string;
   email: string;
   role: TeamMemberRole | null;
+  isAdmin: boolean;
   documentCount: number;
   /**
    * ISO time.
@@ -71,6 +73,7 @@ export const adminUserRowDataView = dataView<AdminUserRowRecord>("AdminUserRow")
   name: true,
   email: true,
   role: true,
+  isAdmin: true,
   documentCount: true,
   createdAt: true,
   lastSignedIn: true,
@@ -102,70 +105,11 @@ export type AdminUsersPage = Entity<
   { users: Array<AdminUserRow> }
 >;
 
-/**
- * A team a user belongs to, with their role in it. The id is `<userId>:<teamId>`, since the role is the
- * user's.
- */
-export type AdminUserTeamRecord = {
-  id: string;
-  teamId: number;
-  name: string;
-  url: string;
-  /**
-   * ISO time.
-   */
-  createdAt: string;
-  teamRole: TeamMemberRole;
-};
-
-export const adminUserTeamDataView = dataView<AdminUserTeamRecord>("AdminUserTeam")({
-  id: true,
-  teamId: true,
-  name: true,
-  url: true,
-  createdAt: true,
-  teamRole: true,
-});
-
-export type AdminUserTeam = Entity<typeof adminUserTeamDataView, "AdminUserTeam">;
-
-export type AdminUserTeamsPageRecord = {
-  id: string;
-  teams: Array<AdminUserTeamRecord>;
-  count: number;
-  currentPage: number;
-  perPage: number;
-  totalPages: number;
-};
-
-export const adminUserTeamsPageDataView = dataView<AdminUserTeamsPageRecord>("AdminUserTeamsPage")({
-  id: true,
-  teams: list(adminUserTeamDataView),
-  count: true,
-  currentPage: true,
-  perPage: true,
-  totalPages: true,
-});
-
-export type AdminUserTeamsPage = Entity<
-  typeof adminUserTeamsPageDataView,
-  "AdminUserTeamsPage",
-  { teams: Array<AdminUserTeam> }
->;
-
 const usersPageId = createPageId(
   z.object({
     query: z.string().max(200).optional().catch(undefined),
     role: z.enum(TeamMemberRole).optional().catch(undefined),
-    page: z.number().int().min(1).catch(1),
-    perPage: z.number().int().min(1).max(100).catch(10),
-  }),
-);
-
-const userTeamsPageId = createPageId(
-  z.object({
-    userId: z.number().int().min(1),
-    query: z.string().max(200).optional().catch(undefined),
+    isAdmin: z.boolean().optional().catch(undefined),
     page: z.number().int().min(1).catch(1),
     perPage: z.number().int().min(1).max(100).catch(10),
   }),
@@ -228,50 +172,6 @@ export const adminUsersPageType = fateType<AdminUsersPageRecord>({
   },
 });
 
-export const adminUserTeamType = fateType<AdminUserTeamRecord>({
-  view: adminUserTeamDataView,
-  byIds: async () => [],
-});
-
-export const adminUserTeamsPageType = fateType<AdminUserTeamsPageRecord>({
-  view: adminUserTeamsPageDataView,
-  byIds: async ({ ids }) => {
-    const pages = await Promise.all(
-      ids.map(async (id) => {
-        const filters = userTeamsPageId.parse(id);
-
-        if (!filters) {
-          return null;
-        }
-
-        const result = await findUserTeams(filters);
-
-        return {
-          id,
-          teams: result.data.map((team): AdminUserTeamRecord => ({
-            id: `${filters.userId}:${team.id}`,
-            teamId: team.id,
-            name: team.name,
-            url: team.url,
-            createdAt: team.createdAt.toISOString(),
-            teamRole: team.teamRole,
-          })),
-          count: result.count,
-          currentPage: result.currentPage,
-          perPage: result.perPage,
-          totalPages: result.totalPages,
-        };
-      }),
-    );
-
-    return pages.filter((page) => page !== null);
-  },
-  root: {
-    name: "adminUserTeams",
-    id: (_ctx, args) => userTeamsPageId.fromArgs(args),
-  },
-});
-
 export const loadAdminUserRecord = async (id: number): Promise<AdminUserRecord> => {
   const [user, membership, pendingSignatures] = await Promise.all([
     getUserById({ id }),
@@ -282,14 +182,9 @@ export const loadAdminUserRecord = async (id: number): Promise<AdminUserRecord> 
   return {
     ...user,
     role: membership?.role ?? null,
+    isAdmin: membership?.isAdmin ?? false,
     pendingSignatures: JSON.stringify(pendingSignatures),
   };
 };
 
-export default [
-  adminUserType,
-  adminUserRowType,
-  adminUsersPageType,
-  adminUserTeamType,
-  adminUserTeamsPageType,
-];
+export default [adminUserType, adminUserRowType, adminUsersPageType];

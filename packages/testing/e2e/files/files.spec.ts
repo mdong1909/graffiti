@@ -25,6 +25,7 @@ import { apiSignin } from "../fixtures/authentication";
 import { callFate } from "../fixtures/fate";
 import { EDITOR_PATH } from "../fixtures/file-paths";
 import { waitForHydration } from "../fixtures/hydration";
+import { triggerScheduled } from "../fixtures/scheduled";
 import { openSearch } from "../fixtures/search";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
@@ -314,9 +315,7 @@ test("[FILES]: two people asking for signatures on one file at once start one re
   ).toHaveLength(1);
 });
 
-test("[FILES]: sealing a contract signs its file, and sealing it again shows the newer PDF", async ({
-  page,
-}) => {
+test("[FILES]: sealing a contract signs its file, and sealing it again shows the newer PDF", async () => {
   const { user: admin, team } = await seedUser();
   const contract = await seedPendingDocument(admin, team.id, [seedTestEmail()]);
   const { fileId } = contract.envelopeItems[0];
@@ -326,21 +325,19 @@ test("[FILES]: sealing a contract signs its file, and sealing it again shows the
     .update(recipients)
     .set({
       signingStatus: SigningStatus.SIGNED,
+      signedAt: new Date(Date.now() - 60 * 60 * 1000),
     })
     .where(eq(recipients.envelopeId, contract.id));
-  await apiSignin({ page, email: admin.email });
 
+  // The sweep seals what everyone has signed but is still pending.
   const seal = async () => {
-    const result = await callFate(page, {
-      kind: "mutation",
-      name: "adminDocument.reseal",
-      input: {
-        id: contract.id,
-      },
-      select: ["id"],
-    });
-
-    expect(result.ok).toBe(true);
+    await db
+      .update(envelopes)
+      .set({
+        status: "PENDING",
+      })
+      .where(eq(envelopes.id, contract.id));
+    await triggerScheduled({ cron: "*/15 * * * *" });
   };
 
   const findKinds = async () => {

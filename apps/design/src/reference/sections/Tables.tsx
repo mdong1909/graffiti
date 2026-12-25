@@ -115,7 +115,10 @@ export function Tables() {
           ],
           ["sort, onSortChange", "the column it’s sorted by, and which way"],
           ["selectedIds, onSelectedChange", "adds a checkbox to each row"],
-          ["openId, onOpen", "a row opens its RowDetails"],
+          [
+            "openId, onOpen",
+            "a row opens its RowDetails; a button or field in a cell keeps its own click",
+          ],
           ["isLinked", "a click anywhere on a row follows the link in its first column"],
           ["footer", "an EmptyNote, a SelectionBar, then TablePages"],
         ]}

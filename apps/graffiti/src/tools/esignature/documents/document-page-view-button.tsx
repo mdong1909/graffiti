@@ -21,7 +21,7 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
   const { user } = useSession();
   const team = useCurrentTeam();
 
-  const canSend = hasPermission(team.currentTeamRole, "esignature.send");
+  const canSend = hasPermission(team.access, "esignature.send");
 
   const emails = {
     userEmail: user.email,

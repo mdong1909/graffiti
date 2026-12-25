@@ -30,26 +30,16 @@ export type Permission =
   | "estate.analytics"
   /** Invite people, change roles and end memberships. */
   | "people.manage"
-  /** Open the admin pages and use what is on them. */
+  /** See everyone's accounts in the team's settings. */
   | "site.manage";
 
+/** What a member is in the estate. Being an admin comes on top of a role: they may do what the role may, and run the estate. */
+export type MemberAccess = {
+  role: TeamMemberRole;
+  isAdmin: boolean;
+};
+
 const ROLE_PERMISSIONS = {
-  [TeamMemberRole.ADMIN]: [
-    "esignature.view",
-    "esignature.send",
-    "files.view",
-    "files.upload",
-    "files.tag",
-    "files.manage",
-    "tenders.view",
-    "tenders.manage",
-    "feed.view",
-    "estate.view",
-    "estate.manage",
-    "estate.analytics",
-    "people.manage",
-    "site.manage",
-  ],
   [TeamMemberRole.AGENT]: [
     "esignature.view",
     "esignature.send",
@@ -73,11 +63,25 @@ const ROLE_PERMISSIONS = {
   ],
 } satisfies Record<TeamMemberRole, Array<Permission>>;
 
-export const hasPermission = (role: TeamMemberRole, permission: Permission) => {
+const ADMIN_PERMISSIONS: ReadonlySet<Permission> = new Set([
+  "estate.manage",
+  "estate.analytics",
+  "people.manage",
+  "site.manage",
+]);
+
+export const hasPermission = ({ role, isAdmin }: MemberAccess, permission: Permission) =>
+  roleHasPermission(role, permission) || (isAdmin && adminHasPermission(permission));
+
+/** Whether being an admin is enough to hold a permission, whatever the role. */
+export const adminHasPermission = (permission: Permission) => ADMIN_PERMISSIONS.has(permission);
+
+/** The roles that hold a permission without being an admin. None, for what only admins may do. */
+export const getRolesWithPermission = (permission: Permission) =>
+  Object.values(TeamMemberRole).filter((role) => roleHasPermission(role, permission));
+
+const roleHasPermission = (role: TeamMemberRole, permission: Permission) => {
   const permissions: Array<Permission> = ROLE_PERMISSIONS[role];
 
   return permissions.includes(permission);
 };
-
-export const getRolesWithPermission = (permission: Permission) =>
-  Object.values(TeamMemberRole).filter((role) => hasPermission(role, permission));

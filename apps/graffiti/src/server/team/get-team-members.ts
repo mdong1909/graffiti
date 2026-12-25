@@ -43,6 +43,7 @@ export const getTeamMembers = async ({
     email: member.user.email,
     name: member.user.name,
     avatarImageId: member.user.avatarImageId,
-    teamRole: member.role,
+    role: member.role,
+    isAdmin: member.isAdmin,
   }));
 };

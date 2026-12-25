@@ -9,7 +9,8 @@ const ZGetTeamMembersResponseSchema = TeamMemberSchema.pick({
   userId: true,
 })
   .extend({
-    teamRole: z.nativeEnum(TeamMemberRole),
+    role: z.nativeEnum(TeamMemberRole),
+    isAdmin: z.boolean(),
     email: z.string(),
     name: z.string().nullable(),
     avatarImageId: z.string().nullable(),

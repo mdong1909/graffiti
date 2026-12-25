@@ -19,7 +19,7 @@ test("[TEAMS]: send team email request", async ({ page }) => {
     redirectPath: "/settings/team",
   });
 
-  await page.getByRole("button", { name: "Add…" }).click();
+  await page.getByRole("button", { name: "Add", exact: true }).click();
   await page.getByPlaceholder("eg. Legal").click();
   await page.getByPlaceholder("eg. Legal").fill("test@test.graffiti.test");
   await page.getByPlaceholder("example@example.com").click();

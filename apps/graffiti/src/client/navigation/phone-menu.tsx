@@ -12,13 +12,13 @@ import { getVisibleTools } from "~/tools/registry";
 
 import { useSession } from "../auth/session";
 import { signOut } from "../auth/sign-out";
-import { getAppPlaces } from "./app-places";
+import { APP_PLACES } from "./app-places";
 
 /** A phone's menu: every tool and place, then what the account menu holds on wider screens. */
 export const AppPhoneMenu = () => {
   const { user, team } = useSession();
 
-  const role = team?.currentTeamRole ?? null;
+  const access = team?.access ?? null;
   const name = user.name || user.email;
 
   return (
@@ -59,7 +59,7 @@ export const AppPhoneMenu = () => {
         </>
       )}
     >
-      {getVisibleTools(role).map(({ href, name: toolName, icon, color }) => (
+      {getVisibleTools(access).map(({ href, name: toolName, icon, color }) => (
         <SidebarLink
           key={href}
           href={toHref(href)}
@@ -70,8 +70,15 @@ export const AppPhoneMenu = () => {
           activeMatch={getActiveMatch(href)}
         />
       ))}
-      {getAppPlaces(role).map(({ href, name: placeName, icon }) => (
-        <SidebarLink key={href} href={toHref(href)} name={placeName} icon={icon} expanded />
+      {APP_PLACES.map(({ href, name: placeName, icon, color }) => (
+        <SidebarLink
+          key={href}
+          href={toHref(href)}
+          name={placeName}
+          icon={icon}
+          color={color}
+          expanded
+        />
       ))}
     </PhoneMenu>
   );

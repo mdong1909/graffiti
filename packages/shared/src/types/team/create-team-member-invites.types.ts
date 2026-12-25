@@ -1,15 +1,14 @@
 import { z } from "zod";
 
-import { TeamMemberRole } from "../../records/enums.ts";
 import { zEmail } from "../../utils/zod.ts";
+import { ZMemberAccessSchema } from "./member-access.ts";
 
 export const ZCreateTeamMemberInvitesRequestSchema = z.object({
   teamId: z.number().describe("The team to invite the users to"),
   invitations: z
     .array(
-      z.object({
+      ZMemberAccessSchema.extend({
         email: zEmail().trim().toLowerCase(),
-        role: z.nativeEnum(TeamMemberRole),
       }),
     )
     .min(1)

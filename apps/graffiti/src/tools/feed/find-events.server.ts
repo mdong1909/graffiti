@@ -1,5 +1,5 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -17,14 +17,14 @@ const ZCursorSchema = z.coerce.number().int().min(1).max(2_147_483_647);
 
 type FindEventsOptions = {
   teamId: number;
-  role: TeamMemberRole;
+  access: MemberAccess;
   /** The id of the event these come after, further back in time. From the latest when left out. */
   after?: string;
   take: number;
 };
 
-/** What happened in the team, the latest first, from the tools the role may see. */
-export const findEvents = async ({ teamId, role, after, take }: FindEventsOptions) => {
+/** What happened in the team, the latest first, from the tools the person may see. */
+export const findEvents = async ({ teamId, access, after, take }: FindEventsOptions) => {
   const cursor = after === undefined ? null : ZCursorSchema.safeParse(after);
 
   if (cursor && !cursor.success) {
@@ -37,7 +37,7 @@ export const findEvents = async ({ teamId, role, after, take }: FindEventsOption
   // Fewer events than asked for means the feed has ended, so ones that can't be read are made up for.
   while (found.length < take) {
     const missing = take - found.length;
-    const rows = await findRows({ teamId, role, afterId, take: missing });
+    const rows = await findRows({ teamId, access, afterId, take: missing });
 
     found.push(...rows.flatMap(readRow));
     afterId = rows.at(-1)?.id;
@@ -59,14 +59,14 @@ export type FeedEventRecord = Awaited<ReturnType<typeof findEvents>>[number];
 
 type FindRowsOptions = {
   teamId: number;
-  role: TeamMemberRole;
+  access: MemberAccess;
   afterId: number | undefined;
   take: number;
 };
 
-const findRows = async ({ teamId, role, afterId, take }: FindRowsOptions) => {
+const findRows = async ({ teamId, access, afterId, take }: FindRowsOptions) => {
   const kinds = REPORTING_TOOLS.filter((tool) =>
-    hasPermission(role, TOOL_EVENTS[tool].permission),
+    hasPermission(access, TOOL_EVENTS[tool].permission),
   ).flatMap((tool) => Object.keys(TOOL_EVENTS[tool].kinds));
 
   return await db

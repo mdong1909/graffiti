@@ -25,7 +25,7 @@ type FileTileMenuProps = {
 /** What can be done with a file without opening it. The panel has the rest. */
 export const FileTileMenu = ({ file, onDuplicate, onCancel, onDelete }: FileTileMenuProps) => {
   const team = useCurrentTeam();
-  const canSend = hasPermission(team.currentTeamRole, "esignature.send");
+  const canSend = hasPermission(team.access, "esignature.send");
 
   return (
     <Menu position="bottom-end" width={200}>

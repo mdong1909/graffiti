@@ -103,6 +103,7 @@ type SeedTeamMembersOptions = {
     email?: string;
     name?: string;
     role: TeamMemberRole;
+    isAdmin?: boolean;
   }>;
 };
 
@@ -133,6 +134,7 @@ export const seedTeamMembers = async ({ teamId, members }: SeedTeamMembersOption
       .values({
         id: generateDatabaseId("member"),
         role: member.role,
+        isAdmin: member.isAdmin,
         userId: user.id,
         teamId,
       })
@@ -147,6 +149,7 @@ export const seedTeamMembers = async ({ teamId, members }: SeedTeamMembersOption
 type SeedTeamMemberOptions = {
   teamId: number;
   role?: TeamMemberRole;
+  isAdmin?: boolean;
   name?: string;
 };
 
@@ -156,7 +159,8 @@ type SeedTeamMemberOptions = {
 export const seedTeamMember = async ({
   teamId,
   name = nanoid(),
-  role = TeamMemberRole.ADMIN,
+  role = TeamMemberRole.AGENT,
+  isAdmin,
 }: SeedTeamMemberOptions) => {
   const [user] = await seedTeamMembers({
     teamId,
@@ -164,6 +168,7 @@ export const seedTeamMember = async ({
       {
         name,
         role,
+        isAdmin,
       },
     ],
   });
@@ -175,6 +180,7 @@ type SeedInviteOptions = {
   email: string;
   teamId: number;
   role?: TeamMemberRole;
+  isAdmin?: boolean;
   status?: TeamMemberInviteStatus;
   expiresAt?: Date;
 };
@@ -186,6 +192,7 @@ export const seedInvite = async ({
   email,
   teamId,
   role = TeamMemberRole.COUNCIL,
+  isAdmin,
   status,
   expiresAt = new Date(Date.now() + 60 * 60 * 1000),
 }: SeedInviteOptions) => {
@@ -197,6 +204,7 @@ export const seedInvite = async ({
       email,
       teamId,
       role,
+      isAdmin,
       status,
       expiresAt,
     })

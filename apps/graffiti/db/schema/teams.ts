@@ -51,6 +51,8 @@ export const teamMembers = pgTable(
       .$defaultFn(() => new Date())
       .$onUpdate(() => new Date()),
     role: teamMemberRoleEnum().notNull(),
+    // On top of the role, whichever it is.
+    isAdmin: boolean().notNull().default(false),
     userId: integer()
       .notNull()
       .references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
@@ -75,6 +77,7 @@ export const teamMemberInvites = pgTable(
     token: text().notNull().unique(),
     status: teamMemberInviteStatusEnum().notNull().default("PENDING"),
     role: teamMemberRoleEnum().notNull(),
+    isAdmin: boolean().notNull().default(false),
     teamId: integer()
       .notNull()
       .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),

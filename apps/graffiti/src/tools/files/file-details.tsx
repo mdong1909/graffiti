@@ -19,7 +19,7 @@ type FileDetailsProps = {
 /** What's known about one file, with its PDF to keep. */
 export const FileDetails = ({ file, onEditCategories, onEnd }: FileDetailsProps) => {
   const team = useCurrentTeam();
-  const canManage = hasPermission(team.currentTeamRole, "files.manage");
+  const canManage = hasPermission(team.access, "files.manage");
 
   return (
     <Stack gap="lg">

@@ -93,8 +93,7 @@ const FileSigningActionsContent = ({ envelopeId }: FileSigningProps) => {
   }
 
   const canContinue =
-    envelope.status === DocumentStatus.DRAFT &&
-    hasPermission(team.currentTeamRole, "esignature.send");
+    envelope.status === DocumentStatus.DRAFT && hasPermission(team.access, "esignature.send");
 
   return (
     <>

@@ -1,8 +1,9 @@
 import { DEFAULT_DOCUMENT_DATE_FORMAT } from "@graffiti/shared/constants/date-formats.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import { ZDefaultRecipientsSchema } from "@graffiti/shared/types/default-recipients.ts";
 import { ZDocumentMetaDateFormatSchema } from "@graffiti/shared/types/document-meta.ts";
 import { ZNameSchema } from "@graffiti/shared/types/name.ts";
+import { ZMemberAccessSchema } from "@graffiti/shared/types/team/member-access.ts";
 import type { TUpdateTeamSettingsRequest } from "@graffiti/shared/types/team/update-team-settings.types.ts";
 import { isDeepEqual } from "remeda";
 import { z } from "zod";
@@ -19,8 +20,8 @@ export const ZTeamSettingsFormSchema = z.object({
   defaultRecipients: ZDefaultRecipientsSchema,
   includeSenderDetails: z.boolean(),
   includeSigningCertificate: z.boolean(),
-  /** By member id: their new role, or null to remove them. Members left as they are aren't in it. */
-  memberChanges: z.record(z.string(), z.nativeEnum(TeamMemberRole).nullable()),
+  /** By member id: their new access, or null to remove them. Members left as they are aren't in it. */
+  memberChanges: z.record(z.string(), ZMemberAccessSchema.nullable()),
 });
 
 export type TTeamSettingsForm = z.infer<typeof ZTeamSettingsFormSchema>;
@@ -48,23 +49,26 @@ export const getTeamSettingsForm = (name: string, settings: TTeamSettings): TTea
   };
 };
 
-/** `changes` without those already true: someone else may have removed the member or given them the role. */
+/** `changes` without those already true: someone else may have removed the member or given them the access. */
 export const pruneMemberChanges = (
   changes: MemberChanges,
-  members: ReadonlyArray<{ id: string; teamRole: TeamMemberRole }>,
+  members: ReadonlyArray<{ id: string } & MemberAccess>,
 ): MemberChanges =>
   Object.fromEntries(
-    Object.entries(changes).filter(([id, role]) =>
-      members.some((member) => member.id === id && member.teamRole !== role),
+    Object.entries(changes).filter(([id, access]) =>
+      members.some((member) => member.id === id && !isSameAccess(member, access)),
     ),
   );
+
+export const isSameAccess = (a: MemberAccess, b: MemberAccess | null) =>
+  a.role === b?.role && a.isAdmin === b.isAdmin;
 
 export type TeamSettingsChanges = {
   /** How many settings and members differ from what's saved. */
   count: number;
   name: string | null;
   settings: TUpdateTeamSettingsRequest["data"] | null;
-  roles: ReadonlyArray<{ memberId: string; role: TeamMemberRole }>;
+  access: ReadonlyArray<{ memberId: string; access: MemberAccess }>;
   removedMemberIds: ReadonlyArray<string>;
 };
 
@@ -88,8 +92,10 @@ export const getTeamSettingsChanges = (
       changedKeys.length === 0
         ? null
         : Object.fromEntries(changedKeys.map((key) => [key, settings[key]])),
-    roles: members.flatMap(([memberId, role]) => (role === null ? [] : [{ memberId, role }])),
-    removedMemberIds: members.flatMap(([memberId, role]) => (role === null ? [memberId] : [])),
+    access: members.flatMap(([memberId, access]) =>
+      access === null ? [] : [{ memberId, access }],
+    ),
+    removedMemberIds: members.flatMap(([memberId, access]) => (access === null ? [memberId] : [])),
   };
 };
 

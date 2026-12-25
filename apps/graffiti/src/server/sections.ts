@@ -1,15 +1,11 @@
 import { ESIGNATURE_PATH } from "../tools/esignature/paths";
 import { getToolForPath } from "../tools/registry";
 
-export type Section = "public" | "authenticated" | "admin";
+export type Section = "public" | "authenticated";
 
 const isUnder = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
 
 export const getSection = (path: string): Section => {
-  if (isUnder(path, "/admin")) {
-    return "admin";
-  }
-
   if (
     isUnder(path, "/settings") ||
     // Contracts' old addresses, which only lead a signed-in person to the file.
@@ -23,14 +19,26 @@ export const getSection = (path: string): Section => {
 };
 
 /** Where a page's old address is now, or null for one that never moved. Emails and bookmarks still use them. */
-export const getPageRedirect = (path: string): string | null =>
-  MOVED_PAGES[path.replace(/\/$/, "")] ?? null;
+export const getPageRedirect = (path: string): string | null => {
+  const page = path.replace(/\/$/, "");
+
+  if (isUnder(page, "/admin/users")) {
+    return "/settings/team#members";
+  }
+
+  // The rest of the admin panel is gone.
+  if (isUnder(page, "/admin")) {
+    return "/settings/team";
+  }
+
+  return MOVED_PAGES[page] ?? null;
+};
 
 const MOVED_PAGES: Record<string, string | undefined> = {
   "/feed": "/",
   "/esignature": "/files",
   "/settings/profile": "/settings",
-  "/settings/teams": "/settings#teams",
+  "/settings/teams": "/settings",
   "/settings/security": "/settings#security",
   "/settings/general": "/settings/team",
   "/settings/document": "/settings/team#documents",

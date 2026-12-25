@@ -132,7 +132,8 @@ describe("team access through fate", () => {
         invitations: [
           {
             email: "intruder@test.graffiti.test",
-            role: TeamMemberRole.ADMIN,
+            role: TeamMemberRole.AGENT,
+            isAdmin: true,
           },
         ],
       },

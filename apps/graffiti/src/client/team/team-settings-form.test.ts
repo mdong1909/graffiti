@@ -43,17 +43,17 @@ describe("getTeamSettingsChanges", () => {
         includeSenderDetails: false,
         includeSigningCertificate: false,
       },
-      roles: [],
+      access: [],
       removedMemberIds: [],
     });
   });
 
-  it("counts each member and keeps removals apart from new roles", () => {
+  it("counts each member and keeps removals apart from new access", () => {
     const changes = getTeamSettingsChanges(saved, {
       ...saved,
       name: "Harbour Court",
       memberChanges: {
-        agent: TeamMemberRole.ADMIN,
+        agent: { role: TeamMemberRole.AGENT, isAdmin: true },
         leaver: null,
       },
     });
@@ -62,7 +62,7 @@ describe("getTeamSettingsChanges", () => {
       count: 3,
       name: "Harbour Court",
       settings: null,
-      roles: [{ memberId: "agent", role: "ADMIN" }],
+      access: [{ memberId: "agent", access: { role: "AGENT", isAdmin: true } }],
       removedMemberIds: ["leaver"],
     });
   });
@@ -85,23 +85,23 @@ describe("getTeamSettingsChanges", () => {
 describe("pruneMemberChanges", () => {
   it("drops changes someone else already made, and keeps the rest", () => {
     const members = [
-      { id: "promoted", teamRole: TeamMemberRole.ADMIN },
-      { id: "agent", teamRole: TeamMemberRole.AGENT },
-      { id: "leaver", teamRole: TeamMemberRole.COUNCIL },
+      { id: "promoted", role: TeamMemberRole.COUNCIL, isAdmin: true },
+      { id: "agent", role: TeamMemberRole.AGENT, isAdmin: false },
+      { id: "leaver", role: TeamMemberRole.COUNCIL, isAdmin: false },
     ];
 
     expect(
       pruneMemberChanges(
         {
-          promoted: TeamMemberRole.ADMIN,
-          agent: TeamMemberRole.COUNCIL,
+          promoted: { role: TeamMemberRole.COUNCIL, isAdmin: true },
+          agent: { role: TeamMemberRole.AGENT, isAdmin: true },
           leaver: null,
           gone: null,
         },
         members,
       ),
     ).toEqual({
-      agent: "COUNCIL",
+      agent: { role: "AGENT", isAdmin: true },
       leaver: null,
     });
   });

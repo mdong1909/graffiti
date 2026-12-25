@@ -2,14 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import {
-  envelopes,
-  recipients,
-  siteSettings,
-  teamMembers,
-  teams,
-  users,
-} from "../../../../db/schema/index";
+import { envelopes, teamMembers, users } from "../../../../db/schema/index";
 import { seedPendingDocument } from "../../../../db/seed/documents";
 import { seedNonAdmin } from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
@@ -41,64 +34,28 @@ const seedTarget = async () => {
 
   return {
     user,
-    team,
     member,
     document,
-    recipient: document.recipients[0],
   };
 };
 
 type Target = Awaited<ReturnType<typeof seedTarget>>;
 
-const adminQueries = ({ user, team, document }: Target) => [
-  { name: "adminDocuments", args: { query: document.id }, select: ["count"] },
-  { name: "adminUnsealedDocuments", args: {}, select: ["count"] },
-  {
-    name: "adminDocumentAuditLogs",
-    args: { envelopeId: document.id },
-    select: ["count", "auditLogs.auditLog"],
-  },
-  { name: "adminTeams", args: { page: 1, perPage: 10 }, select: ["count", "teams.name"] },
-  { name: "adminTeam", args: { id: team.id }, select: ["name"] },
-  { name: "adminTeamStats", args: { page: 1, perPage: 10 }, select: ["count", "stats.name"] },
+const adminQueries = ({ user }: Target) => [
   { name: "adminUser", args: { id: user.id }, select: ["id", "email"] },
   { name: "adminUsers", args: { page: 1 }, select: ["count", "users.email"] },
-  { name: "adminUserTeams", args: { userId: user.id }, select: ["count", "teams.name"] },
 ];
 
-const adminChanges = ({ user, team, member, document, recipient }: Target) => [
-  { name: "adminDocument.reseal", input: { id: document.id } },
-  { name: "adminDocument.delete", input: { id: document.id, reason: "Taken over" } },
-  { name: "adminRecipient.update", input: { id: recipient.id, name: "Taken over" } },
-  { name: "adminRecipient.delete", input: { id: recipient.id, reason: "Taken over" } },
-  { name: "adminTeam.update", input: { teamId: team.id, data: { name: "Taken over" } } },
-  { name: "adminTeam.resetMonthlyStat", input: { teamId: team.id, counter: "document" } },
-  { name: "adminTeamMember.promoteToOwner", input: { teamId: team.id, userId: user.id } },
-  {
-    name: "adminTeamMember.updateRole",
-    input: { teamId: team.id, userId: user.id, role: "COUNCIL" },
-  },
-  { name: "adminTeamMember.delete", input: { teamId: team.id, memberId: member.id } },
+const adminChanges = ({ user }: Target) => [
   { name: "adminUser.update", input: { id: user.id, name: "Taken over" } },
   { name: "adminUser.enable", input: { id: user.id } },
   { name: "adminUser.disable", input: { id: user.id } },
   { name: "adminUser.resetTwoFactor", input: { userId: user.id } },
-  {
-    name: "siteSetting.update",
-    input: {
-      id: "site.banner",
-      enabled: true,
-      data: { content: "Taken over", tone: "danger" },
-    },
-  },
 ];
 
-const readTarget = async ({ user, team, member, document, recipient }: Target) => ({
+const readTarget = async ({ user, member, document }: Target) => ({
   user: await db.query.users.findFirst({
     where: eq(users.id, user.id),
-  }),
-  team: await db.query.teams.findFirst({
-    where: eq(teams.id, team.id),
   }),
   member: await db.query.teamMembers.findFirst({
     where: eq(teamMembers.id, member.id),
@@ -106,12 +63,7 @@ const readTarget = async ({ user, team, member, document, recipient }: Target) =
   document: await db.query.envelopes.findFirst({
     where: eq(envelopes.id, document.id),
   }),
-  recipient: await db.query.recipients.findFirst({
-    where: eq(recipients.id, recipient.id),
-  }),
-  siteSettings: await db.select().from(siteSettings),
   userCount: await db.$count(users),
-  teamCount: await db.$count(teams),
 });
 
 /** The operations that were not refused as `UNAUTHORIZED`. */
@@ -164,7 +116,7 @@ describe("admin access through fate", () => {
     expect(await readTarget(target)).toEqual(before);
   });
 
-  it("refuses a non-admin on their own team, account and document", async () => {
+  it("refuses a non-admin on their own account", async () => {
     const target = await seedTarget();
     const before = await readTarget(target);
 

@@ -2,7 +2,7 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { TUpdateTeamMemberRequest } from "@graffiti/shared/types/team/update-team-member.types.ts";
 
 import { db } from "../../../db/client";
-import { setMemberRole } from "./set-member-role";
+import { setMemberAccess } from "./set-member-access";
 import { buildTeamAccessCondition } from "./team-access";
 
 export type UpdateTeamMemberOptions = TUpdateTeamMemberRequest & {
@@ -10,7 +10,7 @@ export type UpdateTeamMemberOptions = TUpdateTeamMemberRequest & {
 };
 
 /**
- * Changes a member's role, for someone who may manage people in the team.
+ * Changes a member's role, and whether they are an admin, for someone who may manage people in the team.
  */
 export const updateTeamMember = async ({
   userId,
@@ -36,11 +36,11 @@ export const updateTeamMember = async ({
     });
   }
 
-  await setMemberRole({
+  await setMemberAccess({
     teamId: team.id,
     member: {
       memberId,
     },
-    role: data.role,
+    access: data,
   });
 };

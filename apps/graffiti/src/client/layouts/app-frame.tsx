@@ -1,4 +1,4 @@
-import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import { Sidebar, SidebarLink, useSidebarExpanded } from "@graffiti/shell/Sidebar.tsx";
 import { TabBar, TabBarLink } from "@graffiti/shell/TabBar.tsx";
 import { useRouter, useShared } from "@void/react";
@@ -8,13 +8,13 @@ import { getActiveMatch, toHref } from "~/client/url/href";
 import { SIDEBAR_COOKIE } from "~/shared/sidebar-cookie";
 import { getToolForPath, getVisibleTools } from "~/tools/registry";
 
-import { getAppPlaces, getPlaceForPath } from "../navigation/app-places";
+import { APP_PLACES, getPlaceForPath } from "../navigation/app-places";
 import { AppBar } from "./app-bar";
 
 import classes from "./app-frame.module.css";
 
 type AppFrameProps = {
-  role: TeamMemberRole | null;
+  access: MemberAccess | null;
   /** Notes about the whole app, over the page. */
   banners: ReactNode;
   children: ReactNode;
@@ -24,16 +24,16 @@ type AppFrameProps = {
  * The shell around every signed-in page: the bar on top and the sidebar of tools on the left, which a phone swaps
  * for tabs along the bottom. The window scrolls.
  */
-export const AppFrame = ({ role, banners, children }: AppFrameProps) => {
+export const AppFrame = ({ access, banners, children }: AppFrameProps) => {
   const shared = useShared();
   const { path } = useRouter();
 
   const [isExpanded, setIsExpanded] = useSidebarExpanded(shared.isSidebarExpanded, SIDEBAR_COOKIE);
 
-  const tools = getVisibleTools(role);
-  const places = getAppPlaces(role);
+  const tools = getVisibleTools(access);
 
   const tool = getToolForPath(path);
+  const place = getPlaceForPath(path);
 
   return (
     <div className={classes.frame}>
@@ -47,9 +47,13 @@ export const AppFrame = ({ role, banners, children }: AppFrameProps) => {
                 color: tool.color,
                 href: tool.href,
               }
-            : undefined
+            : place && {
+                name: () => place.name,
+                icon: place.icon,
+                color: place.color,
+                href: place.href,
+              }
         }
-        place={getPlaceForPath(path)}
       />
 
       <div className={classes.body}>
@@ -59,12 +63,13 @@ export const AppFrame = ({ role, banners, children }: AppFrameProps) => {
             data-testid="app-sidebar"
             expanded={isExpanded}
             onToggle={() => setIsExpanded(!isExpanded)}
-            bottom={places.map(({ href, name, icon }) => (
+            bottom={APP_PLACES.map(({ href, name, icon, color }) => (
               <SidebarLink
                 key={href}
                 href={toHref(href)}
                 name={name}
                 icon={icon}
+                color={color}
                 expanded={isExpanded}
               />
             ))}
@@ -91,7 +96,7 @@ export const AppFrame = ({ role, banners, children }: AppFrameProps) => {
       </div>
 
       <TabBar className={classes.tabs} aria-label="Main">
-        {tools.slice(0, TAB_LIMIT - places.length).map(({ href, name, icon, color }) => (
+        {tools.slice(0, TAB_LIMIT - APP_PLACES.length).map(({ href, name, icon, color }) => (
           <TabBarLink
             key={href}
             href={toHref(href)}
@@ -102,8 +107,8 @@ export const AppFrame = ({ role, banners, children }: AppFrameProps) => {
           />
         ))}
 
-        {places.map(({ href, name, icon }) => (
-          <TabBarLink key={href} href={toHref(href)} name={name} icon={icon} />
+        {APP_PLACES.map(({ href, name, icon, color }) => (
+          <TabBarLink key={href} href={toHref(href)} name={name} icon={icon} color={color} />
         ))}
       </TabBar>
     </div>

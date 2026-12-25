@@ -166,6 +166,7 @@ const RECIPIENT_NAMES = [
 type MemberSpec = {
   name: string;
   role: TeamMemberRole;
+  isAdmin?: boolean;
 };
 
 type DocumentSpec = {
@@ -341,7 +342,7 @@ const TEAM_SPECS: Array<TeamSpec> = [
     url: "analytics-busy",
     name: "Busy Team",
     members: [
-      { name: "Jonas Weber", role: TeamMemberRole.ADMIN },
+      { name: "Jonas Weber", role: TeamMemberRole.AGENT, isAdmin: true },
       { name: "Amara Okonkwo", role: TeamMemberRole.AGENT },
       { name: "Diego Alvarez", role: TeamMemberRole.AGENT },
       { name: "Hana Sato", role: TeamMemberRole.AGENT },
@@ -496,6 +497,7 @@ const seedAnalyticsTeam = async ({
       name: memberSpec.name,
       email: `${spec.url}-${toEmailSlug(memberSpec.name)}@${MEMBER_EMAIL_DOMAIN}`,
       role: memberSpec.role,
+      isAdmin: memberSpec.isAdmin,
     })),
   });
 

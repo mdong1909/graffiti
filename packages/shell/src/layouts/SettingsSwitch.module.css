@@ -1,0 +1,31 @@
+.switch {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/*
+ * Narrow, the list of sections is gone, so the control sticks on its own above them. The box around it
+ * steps aside, or the control would only stick as far as the box goes.
+ */
+@container side-column (width < 640px) {
+  .switch {
+    display: contents;
+  }
+
+  /* The theme's groove is see-through, and here the page goes by under it. */
+  .switch > .control {
+    position: sticky;
+    z-index: 3;
+    top: calc(var(--graffiti-sticky-top, 0px) + 8px);
+    background-color: color-mix(
+      in srgb,
+      var(--mantine-color-text) 8%,
+      var(--graffiti-color-canvas)
+    );
+  }
+
+  .note {
+    margin-top: calc(8px - var(--mantine-spacing-xl));
+  }
+}

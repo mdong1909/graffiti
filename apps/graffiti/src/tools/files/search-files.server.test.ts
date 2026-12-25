@@ -39,7 +39,7 @@ describe("searchFiles", () => {
       createDocumentOptions: { title: "Repainting" },
     });
 
-    for (const role of [TeamMemberRole.ADMIN, TeamMemberRole.AGENT, TeamMemberRole.COUNCIL]) {
+    for (const role of [TeamMemberRole.AGENT, TeamMemberRole.COUNCIL]) {
       const { id } = await seedTeamMember({ teamId: team.id, role });
 
       expect(await searchNames(id, "up example")).toEqual(["Lifts"]);

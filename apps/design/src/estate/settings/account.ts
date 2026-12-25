@@ -10,11 +10,6 @@ export const ACCOUNT = {
   linkedAccounts: ["Google"],
 };
 
-export const ACCOUNT_TEAMS = [
-  { name: "Example Court", role: "Admin" },
-  { name: "Sample Gardens", role: "Agent" },
-];
-
 export const NAME_SETTING: Setting = {
   key: "fullName",
   label: "Full name",

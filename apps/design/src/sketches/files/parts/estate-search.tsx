@@ -8,10 +8,10 @@ import { useCombobox } from "@mantine/core";
 import { useHotkeys } from "@mantine/hooks";
 import {
   FilePdfIcon,
-  GearIcon,
+  GearSixIcon,
   MagnifyingGlassIcon,
   PaletteIcon,
-  ShieldIcon,
+  UsersThreeIcon,
   UserIcon,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
@@ -148,8 +148,8 @@ const OTHERS: ReadonlyArray<{ label: string; items: ReadonlyArray<OtherResult> }
   {
     label: "Go to",
     items: [
-      { name: "Settings", about: "Your account", icon: GearIcon, color: "gray" },
-      { name: "Admin panel", about: "The estate", icon: ShieldIcon, color: "gray" },
+      { name: "Settings", about: "Your account", icon: GearSixIcon, color: "grape" },
+      { name: "Team settings", about: "The estate", icon: UsersThreeIcon, color: "grape" },
       { name: "Change theme", about: "Light or dark", icon: PaletteIcon, color: "gray" },
     ],
   },

@@ -28,6 +28,7 @@ export const getTeamById = async ({ userId, teamId }: GetTeamByIdOptions) => {
         where: and(eq(teamMembers.userId, userId), isActiveMember(teamMembers)),
         columns: {
           role: true,
+          isAdmin: true,
         },
       },
       teamGlobalSettings: true,
@@ -44,7 +45,7 @@ export const getTeamById = async ({ userId, teamId }: GetTeamByIdOptions) => {
 
   return {
     ...rest,
-    currentTeamRole: members[0].role,
+    access: members[0],
     teamSettings: teamGlobalSettings,
   };
 };

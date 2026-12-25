@@ -42,8 +42,6 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   TeamMemberInvite: "people.manage",
   TeamMemberInvitesPage: "people.manage",
   TeamAnalytics: "estate.analytics",
-  TeamSummary: "own",
-  TeamsPage: "own",
   InvitingTeam: "own",
   TeamInvitation: "own",
   TeamInvitations: "own",
@@ -60,24 +58,6 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   AdminUser: "site.manage",
   AdminUserRow: "site.manage",
   AdminUsersPage: "site.manage",
-  AdminUserTeam: "site.manage",
-  AdminUserTeamsPage: "site.manage",
-  AdminTeam: "site.manage",
-  AdminTeamRow: "site.manage",
-  AdminTeamsPage: "site.manage",
-  AdminTeamMember: "site.manage",
-  AdminTeamInvite: "site.manage",
-  AdminDocument: "site.manage",
-  AdminDocumentsPage: "site.manage",
-  AdminUnsealedDocument: "site.manage",
-  AdminUnsealedDocumentsPage: "site.manage",
-  AdminDocumentAuditLog: "site.manage",
-  AdminDocumentAuditLogsPage: "site.manage",
-  AdminFeedback: "site.manage",
-  AdminFeedbackFile: "site.manage",
-  AdminFeedbackPage: "site.manage",
-  TeamStat: "site.manage",
-  TeamStatsPage: "site.manage",
 };
 
 /**
@@ -135,23 +115,13 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "passkeyProof.sendCode": "own",
   "passkeyProof.confirm": "own",
 
-  // Anyone signed in may send it; only admins read it.
+  // Anyone signed in may send it. Nothing in the app reads it back.
   "feedback.send": "own",
 
   "adminUser.update": "people.manage",
   "adminUser.enable": "people.manage",
   "adminUser.disable": "people.manage",
   "adminUser.resetTwoFactor": "people.manage",
-  "adminTeamMember.promoteToOwner": "people.manage",
-  "adminTeamMember.updateRole": "people.manage",
-  "adminTeamMember.delete": "people.manage",
-  "adminTeam.update": "estate.manage",
-  "adminTeam.resetMonthlyStat": "site.manage",
-  "adminDocument.delete": "site.manage",
-  "adminDocument.reseal": "site.manage",
-  "adminRecipient.update": "site.manage",
-  "adminRecipient.delete": "site.manage",
-  "siteSetting.update": "site.manage",
 };
 
 /**
@@ -166,7 +136,7 @@ export const enforcePolicy = async (ctx: FateContext | undefined, rule: PolicyRu
 
   const membership = await ctx?.getMembership();
 
-  if (!rule || !membership || !hasPermission(membership.role, rule)) {
+  if (!rule || !membership || !hasPermission(membership, rule)) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
       message: "Not authorized to perform this action.",
     });

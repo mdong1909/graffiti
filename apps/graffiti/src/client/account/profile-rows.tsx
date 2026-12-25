@@ -77,7 +77,7 @@ export const SignatureRow = () => {
           onChange={(signature) => save.run(signature)}
           renderTrigger={(open) => (
             <Button variant="default" size="xs" loading={save.pending} onClick={open}>
-              {user.signature ? "Change…" : "Add…"}
+              {user.signature ? "Change" : "Add"}
             </Button>
           )}
         />

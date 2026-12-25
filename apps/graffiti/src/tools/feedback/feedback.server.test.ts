@@ -1,16 +1,14 @@
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { feedbackReceiptSchema } from "@graffiti/shared/feedback/feedback.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../db/client";
 import { feedback, feedbackFiles } from "../../../db/schema/index";
 import { seedNonAdmin } from "../../../db/seed/teams";
-import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
-import { addFeedbackFile, deleteOldFeedbackFiles, readFeedbackFile } from "./storage.server";
+import { addFeedbackFile, deleteOldFeedbackFiles } from "./storage.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
@@ -56,56 +54,35 @@ const send = async (userId: number | null, input: unknown) =>
     kind: "mutation",
     name: "feedback.send",
     input,
-    select: ["id", "url"],
+    select: ["id"],
   });
 
-const read = async (userId: number | null, id: string) =>
-  await callFateAs(userId, {
-    kind: "query",
-    name: "adminFeedback",
-    args: { id },
-    select: ["message", "senderId", "context", "pagePath"],
+const findStored = async (id: string) =>
+  await db.query.feedback.findFirst({
+    where: eq(feedback.id, id),
+  });
+
+const findStoredFile = async (fileId: number) =>
+  await db.query.feedbackFiles.findFirst({
+    where: eq(feedbackFiles.id, fileId),
   });
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 describe("feedback.send", () => {
-  it("lets someone who isn't an admin send feedback that only admins read", async () => {
+  it("keeps what someone who isn't an admin sends, with where they were", async () => {
     const { user } = await seedNonAdmin();
-    const { user: admin } = await seedUser();
 
     expect(await send(user.id, report("aaaaaa"))).toMatchObject({
       ok: true,
-      data: { id: "aaaaaa", url: null },
+      data: { id: "aaaaaa" },
     });
-    expect(await read(admin.id, "aaaaaa")).toMatchObject({
-      ok: true,
-      data: {
-        message: "The page is slow",
-        senderId: user.id,
-        pagePath: "/esignature",
-        context: '{"consoleErrors":["TypeError: x is undefined"]}',
-      },
+    expect(await findStored("aaaaaa")).toMatchObject({
+      message: "The page is slow",
+      senderId: user.id,
+      page: { path: "/esignature" },
+      context: { consoleErrors: ["TypeError: x is undefined"] },
     });
-    expect(refusalCodeOf(await read(user.id, "aaaaaa"))).toBe("UNAUTHORIZED");
-    expect(refusalCodeOf(await read(null, "aaaaaa"))).toBe("UNAUTHORIZED");
-  });
-
-  it("gives an admin the address of what they sent, which the form accepts", async () => {
-    const { user: admin } = await seedUser();
-
-    const sent = await send(admin.id, report("bbbbbb"));
-
-    expect(sent).toMatchObject({
-      ok: true,
-      data: { url: "/admin/feedback/bbbbbb" },
-    });
-    expect(feedbackReceiptSchema.parse(sent.ok && sent.data)).toMatchObject({
-      url: "/admin/feedback/bbbbbb",
-    });
-    expect(feedbackReceiptSchema.safeParse({ id: "bbbbbb", url: "//evil.test" }).success).toBe(
-      false,
-    );
   });
 
   it("stores feedback sent again under the same id once", async () => {
@@ -175,12 +152,14 @@ describe("addFeedbackFile", () => {
 
     const fileId = await add(user.id, { name: "shot.jpg" });
 
-    expect(await readFeedbackFile("gggggg", fileId)).toMatchObject({
+    const file = await findStoredFile(fileId);
+
+    expect(file).toMatchObject({
+      feedbackId: "gggggg",
       name: "shot.jpg",
       type: "image/png",
-      bytes: PNG,
     });
-    expect(await readFeedbackFile("hhhhhh", fileId)).toBeNull();
+    expect(stored.get(file?.storageKey ?? "")).toEqual(PNG);
     await expect(add(other.id, {})).rejects.toMatchObject({ code: AppErrorCode.NOT_FOUND });
     await expect(
       add(user.id, { now: new Date(Date.now() + 31 * 60 * 1000) }),
@@ -229,7 +208,6 @@ describe("addFeedbackFile", () => {
 describe("deleteOldFeedbackFiles", () => {
   it("deletes files at 90 days, from storage too, and keeps newer ones and the message", async () => {
     const { user } = await seedNonAdmin();
-    const { user: admin } = await seedUser();
     const now = new Date();
     const daysAgo = (days: number) => new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
 
@@ -250,11 +228,9 @@ describe("deleteOldFeedbackFiles", () => {
 
     expect(await deleteOldFeedbackFiles(now, 50)).toBe(1);
     expect(stored.has(storageKey)).toBe(false);
-    expect(await readFeedbackFile("mmmmmm", old)).toBeNull();
-    expect(await readFeedbackFile("mmmmmm", recent)).not.toBeNull();
-    expect(await read(admin.id, "mmmmmm")).toMatchObject({
-      data: { message: "The page is slow" },
-    });
+    expect(await findStoredFile(old)).toBeUndefined();
+    expect(await findStoredFile(recent)).toBeDefined();
+    expect(await findStored("mmmmmm")).toMatchObject({ message: "The page is slow" });
     expect(await deleteOldFeedbackFiles(now, 50)).toBe(0);
   });
 });

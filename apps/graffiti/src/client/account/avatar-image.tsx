@@ -106,7 +106,7 @@ export const AvatarRow = ({ team }: AvatarRowProps) => {
             </Button>
           )}
           <Button variant="default" size="xs" loading={save.pending} onClick={open}>
-            Upload…
+            Upload
           </Button>
           <input {...getInputProps()} />
         </>

@@ -62,7 +62,7 @@ export const DisableAuthenticatorAppDialog = () => {
     <>
       <DialogTrigger onOpen={() => setIsOpen(true)}>
         <Button variant="default" size="xs">
-          Turn off…
+          Turn off
         </Button>
       </DialogTrigger>
       <Dialog

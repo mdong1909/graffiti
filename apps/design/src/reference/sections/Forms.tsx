@@ -5,6 +5,8 @@ import type {
   JsonValue,
   SettingsActions,
 } from "@graffiti/shell/admin/index.ts";
+import { SettingsSwitch } from "@graffiti/shell/layouts/SettingsSwitch.tsx";
+import type { SettingsScope } from "@graffiti/shell/layouts/SettingsSwitch.tsx";
 import { ChoiceCards } from "@graffiti/ui/ChoiceCards";
 import type { ChoiceCard } from "@graffiti/ui/ChoiceCards";
 import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
@@ -79,6 +81,7 @@ export function Forms() {
           "OverlayFooter",
           "ConfirmModal",
           "SettingsLayout",
+          "SettingsSwitch",
           "SavedSettingsRow",
           "SettingsPanel",
           "SectionSettings",
@@ -259,6 +262,7 @@ export function Forms() {
         from="@graffiti/ui/SettingsLayout"
         purpose="A settings page’s body, inside SettingsFrame (@graffiti/shell/layouts/index.ts): Sections with card, with a list of them beside that follows the scroll, and links to settings pages of their own under it, the page shown marked current. Narrow, the list sits above the sections."
         props={[
+          ["top", "above the list and as wide, in view with it, like a SettingsSwitch"],
           [
             "sections",
             "the sections on this page, each with its concept’s icon and color, or a tool for both; the current one fills with its color’s wash",
@@ -275,9 +279,23 @@ export function Forms() {
       </Entry>
 
       <Entry
+        name="SettingsSwitch"
+        from="@graffiti/shell/layouts/SettingsSwitch.tsx"
+        purpose="Goes between a person’s own settings and their team’s, as the top of a SettingsLayout. On the team’s it says only admins can open them, so leave it out for everyone else."
+        props={[
+          ["value", "whose settings the page shows: you or team"],
+          ["onChange", "opens the other page"],
+        ]}
+      >
+        <Variant label="On the team’s settings, for an admin">
+          <SettingsSwitchDemo />
+        </Variant>
+      </Entry>
+
+      <Entry
         name="SavedSettingsRow"
         from="@graffiti/ui/SavedSettingsRow"
-        purpose="A SettingsRow changed and saved on its own: its value, who changed it, its default, and Change…, which opens the control under it. For a page of settings saved together, use FormBar."
+        purpose="A SettingsRow changed and saved on its own: its value, who changed it, its default, and Change, which opens the control under it. For a page of settings saved together, use FormBar."
         props={[
           ["value, format", "what it holds, and how the page says it"],
           ["standard, changed", "its default, which adds Reset, and who changed it"],
@@ -632,6 +650,11 @@ function SavedSettingsRowDemo() {
       />
     </Section>
   );
+}
+
+function SettingsSwitchDemo() {
+  const [scope, setScope] = useState<SettingsScope>("team");
+  return <SettingsSwitch value={scope} onChange={setScope} />;
 }
 
 function SettingsLayoutDemo() {

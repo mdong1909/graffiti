@@ -7,9 +7,9 @@ import {
   MAX_SCREENSHOTS,
   newFeedbackId,
 } from "@graffiti/shared/feedback/feedback.ts";
-import type { FeedbackKind, FeedbackReport } from "@graffiti/shared/feedback/feedback.ts";
+import type { FeedbackReport } from "@graffiti/shared/feedback/feedback.ts";
 import { sniffFeedbackFile } from "@graffiti/shared/feedback/files.ts";
-import { and, desc, eq, inArray, lte } from "drizzle-orm";
+import { and, eq, inArray, lte } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { feedback, feedbackFiles } from "../../../db/schema/index";
@@ -186,23 +186,6 @@ const refusedFile = (message: string) =>
     message,
   });
 
-/** One of a feedback's files with its bytes, or null when there is none. The caller checks who is asking. */
-export const readFeedbackFile = async (feedbackId: string, fileId: number) => {
-  const file = await db.query.feedbackFiles.findFirst({
-    where: and(eq(feedbackFiles.id, fileId), eq(feedbackFiles.feedbackId, feedbackId)),
-  });
-
-  const bytes = file && (await getStorageProvider().getFile(file.storageKey));
-
-  return bytes
-    ? {
-        name: file.name,
-        type: file.type,
-        bytes,
-      }
-    : null;
-};
-
 /** Deletes up to `limit` files past `FILE_RETENTION_DAYS`, oldest first, and returns how many it deleted. */
 export const deleteOldFeedbackFiles = async (now: Date, limit: number): Promise<number> => {
   const cutoff = new Date(now.getTime() - FILE_RETENTION_DAYS * 24 * 60 * 60 * 1000);
@@ -246,54 +229,4 @@ export const deleteOldFeedbackFiles = async (now: Date, limit: number): Promise<
   });
 
   return due.length;
-};
-
-const WITH_SENDER_AND_FILES = {
-  sender: {
-    columns: {
-      id: true,
-      name: true,
-      email: true,
-    },
-  },
-  files: {
-    orderBy: feedbackFiles.id,
-  },
-} as const;
-
-export const getFeedback = async (id: string) =>
-  await db.query.feedback.findFirst({
-    where: eq(feedback.id, id),
-    with: WITH_SENDER_AND_FILES,
-  });
-
-export type FeedbackWithSender = NonNullable<Awaited<ReturnType<typeof getFeedback>>>;
-
-type FindFeedbackOptions = {
-  kind?: FeedbackKind;
-  page?: number;
-  perPage?: number;
-};
-
-/** A page of everyone's feedback, newest first. */
-export const findFeedback = async ({ kind, page = 1, perPage = 20 }: FindFeedbackOptions) => {
-  const where = kind ? eq(feedback.kind, kind) : undefined;
-
-  const [data, count] = await Promise.all([
-    db.query.feedback.findMany({
-      where,
-      with: WITH_SENDER_AND_FILES,
-      orderBy: [desc(feedback.createdAt), desc(feedback.id)],
-      offset: (page - 1) * perPage,
-      limit: perPage,
-    }),
-    db.$count(feedback, where),
-  ]);
-
-  return {
-    data,
-    count,
-    currentPage: page,
-    perPage,
-  };
 };

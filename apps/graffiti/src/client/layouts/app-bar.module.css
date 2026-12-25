@@ -6,24 +6,6 @@
     flex: none;
   }
 
-  .title {
-    display: flex;
-    align-items: center;
-    padding-inline: 8px;
-    font-size: var(--mantine-font-size-sm);
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  /* A phone has room only for the icon, so the name is left to screen readers. */
-  .titleName {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
   .wideOnly {
     display: none;
   }
@@ -34,17 +16,6 @@
   }
 
   @media (min-width: 640.02px) {
-    .titleIcon {
-      display: none;
-    }
-
-    .titleName {
-      position: static;
-      width: auto;
-      height: auto;
-      clip-path: none;
-    }
-
     .wideOnly {
       display: contents;
     }

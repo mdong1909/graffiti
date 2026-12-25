@@ -67,7 +67,7 @@ export const feedType = fateType<FeedRecord>({
         events: window
           ? await findEvents({
               teamId: membership.teamId,
-              role: membership.role,
+              access: membership,
               after: window.cursor,
               take: window.take,
             })

@@ -194,5 +194,5 @@ export const checkEnvelopeFileAccess = async ({
 }: CheckEnvelopeFileAccessOptions): Promise<boolean> => {
   const team = await getTeamById({ userId, teamId }).catch(() => null);
 
-  return team !== null && hasPermission(team.currentTeamRole, "esignature.view");
+  return team !== null && hasPermission(team.access, "esignature.view");
 };

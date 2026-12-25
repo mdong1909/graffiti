@@ -6,7 +6,7 @@ import { ZSiteSettingsBaseSchema } from "./_base.ts";
 
 export const SITE_SETTINGS_BANNER_ID = "site.banner";
 
-export const DEFAULT_BANNER_TONE: BannerTone = "info";
+const DEFAULT_BANNER_TONE: BannerTone = "info";
 
 export const ZSiteSettingsBannerSchema = ZSiteSettingsBaseSchema.extend({
   id: z.literal(SITE_SETTINGS_BANNER_ID),

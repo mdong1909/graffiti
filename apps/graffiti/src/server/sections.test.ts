@@ -3,14 +3,9 @@ import { describe, expect, it } from "vite-plus/test";
 import { getPageRedirect, getSection } from "./sections";
 
 describe("getSection", () => {
-  it("guards the admin tree as admin, and only that tree", () => {
-    expect(getSection("/admin")).toBe("admin");
-    expect(getSection("/admin/users/12")).toBe("admin");
-    expect(getSection("/administrator")).toBe("public");
-  });
-
   it("guards settings and every page of a tool, and no look-alike path", () => {
     expect(getSection("/settings/profile")).toBe("authenticated");
+    expect(getSection("/settings/team")).toBe("authenticated");
     expect(getSection("/esignature/envelope_1/edit")).toBe("authenticated");
     expect(getSection("/")).toBe("authenticated");
     expect(getSection("/files/file_1/edit")).toBe("authenticated");
@@ -35,7 +30,15 @@ describe("getPageRedirect", () => {
     expect(getPageRedirect("/settings/members")).toBe("/settings/team#members");
   });
 
+  it("sends the old admin panel to the team's settings, and its people to theirs", () => {
+    expect(getPageRedirect("/admin")).toBe("/settings/team");
+    expect(getPageRedirect("/admin/site-settings")).toBe("/settings/team");
+    expect(getPageRedirect("/admin/")).toBe("/settings/team");
+    expect(getPageRedirect("/admin/users/12")).toBe("/settings/team#members");
+  });
+
   it("leaves pages that never moved alone", () => {
+    expect(getPageRedirect("/administrator")).toBeNull();
     expect(getPageRedirect("/files")).toBeNull();
     expect(getPageRedirect("/files/file_1/edit")).toBeNull();
     expect(getPageRedirect("/settings")).toBeNull();

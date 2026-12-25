@@ -6,7 +6,7 @@ import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { and, eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
-import { waitForHydration } from "../fixtures/hydration";
+import { searchMembers } from "../fixtures/members";
 import { expect, test } from "../fixtures/test";
 
 test("[TEAMS]: one bar saves a setting and a member's role together", async ({ page }) => {
@@ -18,7 +18,7 @@ test("[TEAMS]: one bar saves a setting and a member's role together", async ({ p
   });
 
   await apiSignin({ page, email: user.email, redirectPath: "/settings/team" });
-  await waitForHydration(page, '[aria-label="Remove Direct Member"]');
+  await searchMembers(page, member.email);
 
   const saveButton = page.getByRole("button", { name: "Save changes" });
   const undoButton = page.getByRole("button", { name: "Undo", exact: true });
@@ -39,6 +39,7 @@ test("[TEAMS]: one bar saves a setting and a member's role together", async ({ p
   await nameField.fill(updatedName);
   await page.getByRole("combobox", { name: "Role for Direct Member" }).click();
   await page.getByRole("option", { name: "Agent" }).click();
+  await page.getByRole("switch", { name: "Admin: Direct Member" }).press("Space");
   await expect(page.getByText("2 unsaved changes")).toBeVisible();
 
   // The members are the last thing on the page, and the bar is still there beside them.
@@ -50,7 +51,10 @@ test("[TEAMS]: one bar saves a setting and a member's role together", async ({ p
 
   await page.reload();
   await expect(nameField).toHaveValue(updatedName);
-  expect(await findRole(team.id, member.id)).toBe(TeamMemberRole.AGENT);
+  expect(await findAccess(team.id, member.id)).toEqual({
+    role: TeamMemberRole.AGENT,
+    isAdmin: true,
+  });
 });
 
 test("[TEAMS]: a removal can be taken back before saving, and at the question", async ({
@@ -64,7 +68,7 @@ test("[TEAMS]: a removal can be taken back before saving, and at the question", 
   });
 
   await apiSignin({ page, email: user.email, redirectPath: "/settings/team" });
-  await waitForHydration(page, '[aria-label="Remove Direct Member"]');
+  await searchMembers(page, member.email);
 
   await page.getByRole("button", { name: "Remove Direct Member" }).click();
   await page.getByRole("button", { name: "Undo removing Direct Member" }).click();
@@ -75,13 +79,17 @@ test("[TEAMS]: a removal can be taken back before saving, and at the question", 
   await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
 
   await expect(page.getByText("1 unsaved change")).toBeVisible();
-  expect(await findRole(team.id, member.id)).toBe(TeamMemberRole.COUNCIL);
+  expect(await findAccess(team.id, member.id)).toEqual({
+    role: TeamMemberRole.COUNCIL,
+    isAdmin: false,
+  });
 });
 
-const findRole = async (teamId: number, userId: number) => {
-  const membership = await db.query.teamMembers.findFirst({
+const findAccess = async (teamId: number, userId: number) =>
+  await db.query.teamMembers.findFirst({
     where: and(eq(teamMembers.teamId, teamId), eq(teamMembers.userId, userId)),
+    columns: {
+      role: true,
+      isAdmin: true,
+    },
   });
-
-  return membership?.role;
-};

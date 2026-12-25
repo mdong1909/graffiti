@@ -42,6 +42,15 @@
   gap: var(--mantine-spacing-xl);
 }
 
+.top {
+  margin-bottom: var(--mantine-spacing-lg);
+}
+
+/* What tops the list, for when the list is gone. */
+.narrowTop {
+  display: none;
+}
+
 /* Links to other pages, for when the list beside the sections is gone. */
 .narrowLinks {
   display: none;
@@ -52,6 +61,16 @@
  * the links above them.
  */
 @container side-column (width < 640px) {
+  /* Its parts join the sections, so one of them can stick for as long as they scroll. */
+  .narrowTop {
+    display: contents;
+  }
+
+  /* Clear of what sticks there. */
+  .content:has(> .narrowTop) section[id] {
+    scroll-margin-top: calc(var(--mantine-spacing-xl) * 2);
+  }
+
   .narrowLinks {
     display: flex;
     flex-wrap: wrap;

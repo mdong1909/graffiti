@@ -11,9 +11,8 @@ import { Avatar, Menu, UnstyledButton } from "@mantine/core";
 import {
   ChatCenteredTextIcon,
   FolderIcon,
-  GearIcon,
+  GearSixIcon,
   HouseIcon,
-  ShieldIcon,
   SignOutIcon,
   UserIcon,
 } from "@phosphor-icons/react";
@@ -174,6 +173,5 @@ const TOOLS = [
 ] as const;
 
 const PLACES = [
-  { name: "Admin panel", href: "/tools/settings/admin", icon: ShieldIcon },
-  { name: "Settings", href: "/tools/settings", icon: GearIcon },
+  { name: "Settings", href: "/tools/settings", icon: GearSixIcon, color: "grape" } as const,
 ];

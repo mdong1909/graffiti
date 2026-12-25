@@ -89,7 +89,7 @@ export const TeamEmailAddDialog = ({ teamId, trigger }: TeamEmailAddDialogProps)
       <DialogTrigger onOpen={() => !form.formState.isSubmitting && setOpen(true)}>
         {trigger ?? (
           <Button variant="default" size="xs" loading={isPending}>
-            Add…
+            Add
           </Button>
         )}
       </DialogTrigger>

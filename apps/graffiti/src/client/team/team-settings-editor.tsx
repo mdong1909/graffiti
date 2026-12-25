@@ -26,8 +26,8 @@ import { TeamSettingsPage } from "~/client/settings/settings-page";
 
 import { TeamMemberInviteDialog } from "./team-member-invite-dialog";
 import { TeamMemberInvitesTable } from "./team-member-invites-table";
-import { TeamMemberList } from "./team-member-list";
-import type { TeamMemberItem } from "./team-member-list";
+import { TeamMembersTable } from "./team-members-table";
+import type { TeamMemberItem } from "./team-members-table";
 import { useCurrentTeam } from "./team-provider";
 import { TeamRemovalDialog } from "./team-removal-dialog";
 import {
@@ -103,6 +103,8 @@ export const TeamSettingsEditor = ({
         },
       });
 
+      // Left in the form, a saved removal would apply again once that person's account is back on.
+      form.setValue("memberChanges", {});
       setHasSaved(true);
     },
     { failure: "Some changes weren’t saved. Try again." },
@@ -202,17 +204,18 @@ export const TeamSettingsEditor = ({
             id="members"
             title="Members"
             icon={UsersIcon}
+            description="Everyone with an account, past members included. Open one to manage it."
             action={
               <TeamMemberInviteDialog
                 trigger={
                   <Button variant="default" size="xs" leftSection={<UserPlusIcon size={14} />}>
-                    Invite…
+                    Invite
                   </Button>
                 }
               />
             }
           >
-            <TeamMemberList
+            <TeamMembersTable
               members={members}
               ownerUserId={team.ownerUserId}
               changes={memberChanges}
@@ -284,16 +287,14 @@ const useWriteTeamSettings = (refetchMembers: () => Promise<void>) => {
   const fate = useFateClient();
   const updateTeamSettings = useUpdateTeamSettings();
 
-  const writeMembers = async ({ roles, removedMemberIds }: TeamSettingsChanges) => {
-    for (const { memberId, role } of roles) {
+  const writeMembers = async ({ access: changed, removedMemberIds }: TeamSettingsChanges) => {
+    for (const { memberId, access } of changed) {
       await unwrapMutation(
         fate.mutations.team.updateMember({
           input: {
             teamId: team.id,
             memberId,
-            data: {
-              role,
-            },
+            data: access,
           },
           view: TeamIdView,
         }),
@@ -340,9 +341,11 @@ const useWriteTeamSettings = (refetchMembers: () => Promise<void>) => {
       await refreshSession();
     }
 
-    if (changes.roles.length > 0 || changes.removedMemberIds.length > 0) {
+    if (changes.access.length > 0 || changes.removedMemberIds.length > 0) {
       try {
         await writeMembers(changes);
+        // An admin can change their own role, which decides what they see around the page.
+        await refreshSession();
       } finally {
         // The members as they are now settle which of the changes are still to save.
         await refetchMembers();

@@ -3,7 +3,7 @@ import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 
 import { AppFatePage } from "~/client/fate/app-fate-page";
-import { useRefetchOnTeamDataChange } from "~/client/team/team-data-changed";
+import { notifyTeamDataChanged, useRefetchOnTeamDataChange } from "~/client/team/team-data-changed";
 import { TeamEmailRow } from "~/client/team/team-email-row";
 import { TeamSettingsEditor } from "~/client/team/team-settings-editor";
 import { useTeamSettings } from "~/client/team/use-team-settings";
@@ -39,7 +39,7 @@ const LoadedTeamSettings = ({ mode, teamEmail, emailVerification }: LoadedTeamSe
 
   const request = teamWithMembersRequest();
   const { team: teamRef } = usePageRequest(request, { mode });
-  const refetchMembers = useRefetchOnTeamDataChange(request);
+  useRefetchOnTeamDataChange(request);
 
   const team = useView(TeamWithMembersView, teamRef);
   const [items = []] = useListView(TeamMemberListView, team?.members);
@@ -56,9 +56,7 @@ const LoadedTeamSettings = ({ mode, teamEmail, emailVerification }: LoadedTeamSe
     <TeamSettingsEditor
       settings={settings}
       members={members}
-      refetchMembers={async () => {
-        await refetchMembers();
-      }}
+      refetchMembers={notifyTeamDataChanged}
       teamEmail={<TeamEmailRow teamEmail={teamEmail} emailVerification={emailVerification} />}
     />
   );

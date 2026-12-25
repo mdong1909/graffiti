@@ -50,7 +50,7 @@ export const DocumentPageViewDropdown = ({ envelope }: DocumentPageViewDropdownP
 
   const isEstateDocument = envelope.teamId === team.id;
   const canManage =
-    hasPermission(team.currentTeamRole, "esignature.send") &&
+    hasPermission(team.access, "esignature.send") &&
     (envelope.userId === user.id || isEstateDocument);
 
   const actions = getDocumentActions({ status: envelope.status, canManage });

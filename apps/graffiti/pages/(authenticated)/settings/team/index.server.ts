@@ -4,6 +4,10 @@ import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 
 import {
+  adminUsersRequest,
+  INITIAL_PEOPLE_FILTERS,
+} from "../../../../src/client/team/people-views";
+import {
   teamMemberInvitesRequest,
   teamMembersRequest,
   teamSettingsRequest,
@@ -27,6 +31,7 @@ export const loader = defineHandler(async (c) => {
       Promise.all([
         fate.request(teamSettingsRequest()),
         fate.request(teamWithMembersRequest()),
+        fate.request(adminUsersRequest(INITIAL_PEOPLE_FILTERS)),
         // The default recipients picker.
         fate.request(
           teamMembersRequest({

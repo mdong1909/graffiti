@@ -30,12 +30,3 @@ export const ZTeamMemberInvitesFiltersSchema = z.object({
 export const ZTeamInvitationsFiltersSchema = z.object({
   status: z.nativeEnum(TeamMemberInviteStatus).optional(),
 });
-
-/**
- * The teams the viewer belongs to.
- */
-export const ZTeamsFiltersSchema = z.object({
-  query: ZQuerySchema,
-  page: ZPageSchema,
-  perPage: ZPerPageSchema,
-});

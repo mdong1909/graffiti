@@ -158,8 +158,8 @@ describe("moveOpenEnvelopes", () => {
 
   it("falls back to the admin who joined first when the owner's account is off", async () => {
     const { owner, team, leaver, pending } = await seedLeaver();
-    const newer = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
-    const older = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
+    const newer = await seedTeamMember({ teamId: team.id, isAdmin: true });
+    const older = await seedTeamMember({ teamId: team.id, isAdmin: true });
     const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
 
     await joinedOn(agent.id, "2020-01-01");
@@ -171,9 +171,25 @@ describe("moveOpenEnvelopes", () => {
     expect((await findEnvelope(pending.id)).userId).toBe(older.id);
   });
 
+  it("passes over a council member who is an admin while another admin can send", async () => {
+    const { owner, team, leaver, pending } = await seedLeaver();
+    const council = await seedTeamMember({
+      teamId: team.id,
+      role: TeamMemberRole.COUNCIL,
+      isAdmin: true,
+    });
+    const agent = await seedTeamMember({ teamId: team.id, isAdmin: true });
+
+    await joinedOn(council.id, "2020-01-01");
+    await ban(owner.id);
+
+    expect(await setDisabled(council.id, leaver.id, true)).toMatchObject({ ok: true });
+    expect((await findEnvelope(pending.id)).userId).toBe(agent.id);
+  });
+
   it("refuses to switch off the last active admin, and changes nothing", async () => {
     const { owner, team, leaver, pending } = await seedLeaver();
-    const lastAdmin = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
+    const lastAdmin = await seedTeamMember({ teamId: team.id, isAdmin: true });
     const { user: elsewhere } = await seedUser();
 
     await ban(owner.id);

@@ -1,7 +1,24 @@
 @layer app {
   .role {
     --input-color: var(--mantine-color-dimmed);
+    flex: 1;
     max-width: 200px;
+  }
+
+  /* On a phone the email has a line of its own. */
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .email {
+    flex-basis: 100%;
+  }
+
+  .admin {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    height: 2.25rem;
   }
 
   .remove {
@@ -10,7 +27,7 @@
     align-items: center;
     justify-content: flex-start;
     width: 2.5rem;
-    height: 2.5rem;
+    height: 2.25rem;
     padding: 0;
     border: 0;
     background: none;
@@ -27,8 +44,8 @@
     opacity: 0.5;
   }
 
-  .removeFirst {
-    margin-top: 2rem;
+  .belowLabel {
+    margin-top: 1.3125rem;
   }
 
   .addMore {
@@ -48,5 +65,19 @@
 
   .upload:hover {
     background-color: var(--mantine-color-default-hover);
+  }
+
+  @media (min-width: 640px) {
+    .row {
+      flex-wrap: nowrap;
+    }
+
+    .email {
+      flex: 1;
+    }
+
+    .role {
+      flex: 0 0 10rem;
+    }
   }
 }

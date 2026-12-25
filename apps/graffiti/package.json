@@ -18,7 +18,6 @@
     "@better-auth/passkey": "1.7.31",
     "@better-auth/utils": "0.5.3",
     "@graffiti/assets": "workspace:*",
-    "@graffiti/charts": "workspace:*",
     "@graffiti/client": "workspace:*",
     "@graffiti/email": "workspace:*",
     "@graffiti/pdf-canvas": "workspace:*",

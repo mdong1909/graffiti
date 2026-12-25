@@ -1,13 +1,13 @@
 import { optimiseAvatar } from "@graffiti/server/images/avatar.ts";
 import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
-import { getRolesWithPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { avatarImages, teamMembers, teams, users } from "../../../db/schema/index";
 import { isActiveMember } from "../team/active-member";
+import { memberHasPermission } from "../team/member-permission";
 
 export type SetAvatarImageOptions = {
   userId: number;
@@ -46,7 +46,7 @@ export const setAvatarImage = async ({
           eq(teams.id, target.teamId),
           eq(teamMembers.userId, userId),
           isActiveMember(teamMembers),
-          inArray(teamMembers.role, getRolesWithPermission("estate.manage")),
+          memberHasPermission(teamMembers, "estate.manage"),
         ),
       )
       .limit(1);

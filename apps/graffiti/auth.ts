@@ -6,7 +6,7 @@ import { defineAuth } from "void/auth";
 import { createAuthPolicy, SESSION_LIFETIME_SECONDS } from "./src/server/auth/policy";
 import { hasTrustedKey } from "./src/server/trusted-key";
 
-// The app keeps the admin plugin for its role and ban fields and has its own admin pages. Left open, these
+// The app keeps the admin plugin for its role and ban fields and switches accounts off itself. Left open, these
 // endpoints would let an admin create or delete a person around the invite and membership rules.
 const UNUSED_ADMIN_PATHS = [
   "/admin/ban-user",

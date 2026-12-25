@@ -10,7 +10,7 @@ type TendersPermission = Extract<Permission, `tenders.${string}`>;
 export const requireTendersTeam = async (userId: number, permission: TendersPermission) => {
   const membership = await getActiveMembership(userId);
 
-  if (!membership || !hasPermission(membership.role, permission)) {
+  if (!membership || !hasPermission(membership, permission)) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
       message: "Not authorized to perform this action.",
     });

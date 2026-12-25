@@ -20,7 +20,7 @@ import { formatZonedTime } from "./zoned-time";
 export const TenderList = ({ tenders }: { tenders: ReadonlyArray<TenderRow> }) => {
   const router = useRouter();
   const { timeZone } = useTimeClock();
-  const canManage = hasPermission(useCurrentTeam().currentTeamRole, "tenders.manage");
+  const canManage = hasPermission(useCurrentTeam().access, "tenders.manage");
   const [isCreating, setIsCreating] = useState(false);
 
   return (

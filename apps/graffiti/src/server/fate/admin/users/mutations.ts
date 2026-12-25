@@ -1,16 +1,13 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { ZSiteSettingSchema } from "@graffiti/shared/site-settings/schema.ts";
 import { ZUpdateUserRequestSchema } from "@graffiti/shared/types/admin/user.ts";
 import { z } from "zod";
 
 import { resetTwoFactor } from "../../../admin/reset-two-factor";
 import { updateUser } from "../../../admin/update-user";
-import { upsertSiteSetting } from "../../../site-settings/upsert-site-setting";
 import { endMemberships } from "../../../team/end-memberships";
 import { restoreMembership } from "../../../team/restore-membership";
 import { getUserById } from "../../../user/get-user-by-id";
 import { readRecord, viewerMutation } from "../../define";
-import { adminResultDataView } from "../result";
 import { adminUserDataView, loadAdminUserRecord } from "./types";
 
 const ZAdminUserIdInputSchema = z.object({
@@ -83,26 +80,6 @@ export const adminUserMutations = {
       await resetTwoFactor({ userId });
 
       return await readRecord(ctx, adminUserDataView, await loadAdminUserRecord(userId), selection);
-    },
-  }),
-
-  "siteSetting.update": viewerMutation({
-    type: "AdminResult",
-    input: ZSiteSettingSchema,
-    resolve: async ({ ctx, viewer, input, selection }) => {
-      await upsertSiteSetting({
-        ...input,
-        userId: viewer.id,
-      });
-
-      return await readRecord(
-        ctx,
-        adminResultDataView,
-        {
-          id: input.id,
-        },
-        selection,
-      );
     },
   }),
 };

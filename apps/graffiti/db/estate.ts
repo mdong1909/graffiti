@@ -100,7 +100,8 @@ export const insertTeam = async (tx: Tx, { ownerUserId, name, url }: InsertTeamO
 
   await tx.insert(teamMembers).values({
     id: generateDatabaseId("member"),
-    role: TeamMemberRole.ADMIN,
+    role: TeamMemberRole.AGENT,
+    isAdmin: true,
     userId: ownerUserId,
     teamId: team.id,
   });

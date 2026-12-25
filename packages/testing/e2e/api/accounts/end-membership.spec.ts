@@ -109,6 +109,7 @@ test("[END_MEMBERSHIP]: the owner cannot be removed, switched off or deleted by 
   const { user: owner, team } = await seedUser();
   const { id: memberId } = await getMember(owner.id);
   const admin = await newAdminApi();
+  const teamAdmin = await seedTeamMember({ teamId: team.id, isAdmin: true });
   const ownerApi = await apiSignInAs(owner);
 
   expect(appErrorCodeOf(await setDisabled(admin, owner.id, true))).toBe(
@@ -116,17 +117,17 @@ test("[END_MEMBERSHIP]: the owner cannot be removed, switched off or deleted by 
   );
   expect(
     appErrorCodeOf(
-      await callFate(admin, {
+      await callFate(await apiSignInAs(teamAdmin), {
         kind: "mutation",
-        name: "adminTeamMember.delete",
+        name: "team.deleteMembers",
         input: {
           teamId: team.id,
-          memberId,
+          memberIds: [memberId],
         },
         select: ["id"],
       }),
     ),
-  ).toBe(AppErrorCode.INVALID_REQUEST);
+  ).toBe(AppErrorCode.UNAUTHORIZED);
 
   for (const { name, input } of [
     {
@@ -143,13 +144,6 @@ test("[END_MEMBERSHIP]: the owner cannot be removed, switched off or deleted by 
       name: "team.delete",
       input: {
         teamId: team.id,
-      },
-    },
-    {
-      name: "adminTeam.delete",
-      input: {
-        teamId: team.id,
-        teamName: team.name,
       },
     },
     {
@@ -206,7 +200,7 @@ test("[END_MEMBERSHIP]: the database refuses to delete the owner, so the estate 
 
 test("[END_MEMBERSHIP]: only an admin can end a membership, and not their own", async () => {
   const { team } = await seedUser();
-  const admin = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
+  const admin = await seedTeamMember({ teamId: team.id, isAdmin: true });
   const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
 
   for (const { viewer, target } of [

@@ -17,15 +17,13 @@ test.describe.configure({ mode: "parallel" });
 const VENDOR = "vendor@test.graffiti.test";
 const TITLE = "Lift maintenance contract";
 
-const TEAM_SETTINGS = ["/settings/team", "/settings/general", "/settings/members"];
+const TEAM_SETTINGS = ["/settings/team", "/settings/general", "/settings/members", "/admin/users"];
 
 const ACCOUNT_SETTINGS = [
   "/settings",
   "/settings/security/passkeys",
   "/settings/security/sessions",
 ];
-
-const ADMIN_PAGES = ["/admin/stats", "/admin/users", "/admin/teams", "/admin/documents"];
 
 const seedEstateDocument = async () => {
   const { user: owner, team } = await seedUser();
@@ -75,8 +73,8 @@ test("[ACCESS]: each role that opens a page directly gets it, or is sent where i
   const readPages = ["/", "/files"];
   const movedPages = ["/esignature", oldPath, `${oldPath}/logs`];
 
-  const openAs = async (role: TeamMemberRole) => {
-    const member = await seedTeamMember({ teamId: team.id, role });
+  const openAs = async (role: TeamMemberRole, isAdmin = false) => {
+    const member = await seedTeamMember({ teamId: team.id, role, isAdmin });
     const api = await apiSignInAs(member, team);
 
     return await openDirectly(api, [
@@ -87,7 +85,6 @@ test("[ACCESS]: each role that opens a page directly gets it, or is sent where i
       `${oldPath}/edit`,
       ...TEAM_SETTINGS,
       ...ACCOUNT_SETTINGS,
-      ...ADMIN_PAGES,
     ]);
   };
 
@@ -98,9 +95,9 @@ test("[ACCESS]: each role that opens a page directly gets it, or is sent where i
     ...allStay(ACCOUNT_SETTINGS),
   };
 
-  expect(await openAs(TeamMemberRole.ADMIN)).toEqual({
+  expect(await openAs(TeamMemberRole.AGENT, true)).toEqual({
     ...everyone,
-    ...allStay([editor, ...ADMIN_PAGES]),
+    ...allStay([editor]),
     [`${oldPath}/edit`]: editor,
     ...allLandOn(TEAM_SETTINGS, "/settings/team"),
   });
@@ -108,19 +105,24 @@ test("[ACCESS]: each role that opens a page directly gets it, or is sent where i
     ...everyone,
     ...allStay([editor]),
     [`${oldPath}/edit`]: editor,
-    ...allLandOn([...TEAM_SETTINGS, ...ADMIN_PAGES], "/"),
+    ...allLandOn(TEAM_SETTINGS, "/"),
+  });
+  expect(await openAs(TeamMemberRole.COUNCIL, true)).toEqual({
+    ...everyone,
+    ...allLandOn([editor, `${oldPath}/edit`], "/files"),
+    ...allLandOn(TEAM_SETTINGS, "/settings/team"),
   });
   expect(await openAs(TeamMemberRole.COUNCIL)).toEqual({
     ...everyone,
     ...allLandOn([editor, `${oldPath}/edit`], "/files"),
-    ...allLandOn([...TEAM_SETTINGS, ...ADMIN_PAGES], "/"),
+    ...allLandOn(TEAM_SETTINGS, "/"),
   });
 });
 
 test("[ACCESS]: a person whose membership ended, or was removed, gets their account and nothing else", async () => {
   for (const isRemoved of [false, true]) {
     const { team, oldPath, path, editor } = await seedEstateDocument();
-    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
+    const member = await seedTeamMember({ teamId: team.id, isAdmin: true });
     const api = await apiSignInAs(member, team);
 
     expect(await (await api.get("/")).text()).toContain(TITLE);
@@ -148,7 +150,6 @@ test("[ACCESS]: a person whose membership ended, or was removed, gets their acco
       "/files",
       "/feed",
       ...TEAM_SETTINGS,
-      ...ADMIN_PAGES,
     ];
 
     expect(await openDirectly(api, [...closed, ...ACCOUNT_SETTINGS])).toEqual({

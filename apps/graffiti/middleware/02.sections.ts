@@ -3,7 +3,6 @@ import { requireAuth } from "void/auth";
 
 import { getPageRedirect, getSection } from "../src/server/sections";
 import { getSignInPath } from "../src/server/sign-in-path";
-import { hasActivePermission } from "../src/server/team/get-active-team";
 import { findMovedDocument } from "../src/tools/esignature/documents/find-moved-document.server";
 
 // Guards whole page sections by path, so a page that forgets its own check is still closed. Void
@@ -24,9 +23,7 @@ export default defineMiddleware(async (c, next) => {
     return Response.redirect(to, 302);
   }
 
-  const section = getSection(path);
-
-  if (section === "public") {
+  if (getSection(path) === "public") {
     await next();
 
     return;
@@ -35,10 +32,6 @@ export default defineMiddleware(async (c, next) => {
   const user = requireAuth(c, {
     throwRedirect: getSignInPath(c.req),
   });
-
-  if (section === "admin" && !(await hasActivePermission(Number(user.id), "site.manage"))) {
-    return c.redirect("/");
-  }
 
   const movedPath =
     c.req.method === "GET" ? await findMovedDocument(Number(user.id), new URL(c.req.url)) : null;

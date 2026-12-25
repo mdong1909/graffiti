@@ -1,19 +1,11 @@
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
-import { ListRow } from "@graffiti/ui/ListRow";
-import { RowList } from "@graffiti/ui/RowList";
 import { Section } from "@graffiti/ui/Section";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
 import { Avatar, Button, Group, PasswordInput, Stack } from "@mantine/core";
-import {
-  LockSimpleIcon,
-  SignatureIcon,
-  SignInIcon,
-  UserIcon,
-  UsersThreeIcon,
-} from "@phosphor-icons/react";
+import { LockSimpleIcon, SignatureIcon, SignInIcon, UserIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
-import { ACCOUNT, ACCOUNT_TEAMS, NAME_SETTING } from "../../estate/settings/account";
+import { ACCOUNT, NAME_SETTING } from "../../estate/settings/account";
 import { SavedSetting } from "../../estate/settings/saved-setting";
 import { SettingsPage } from "../../estate/settings/settings-page";
 import type { SketchInfo } from "../sketch";
@@ -27,14 +19,14 @@ export const sketch: SketchInfo = {
 };
 
 export const Sketch = () => (
-  <SettingsPage title="Your settings" sections={SECTIONS}>
+  <SettingsPage title="Your settings" scope="you" sections={SECTIONS}>
     <Section id="profile" title="Profile" icon={UserIcon} card>
       <SettingsRow
         label="Picture"
         value={<Avatar name={ACCOUNT.name} color="initials" size={32} />}
         actions={
           <Button variant="default" size="xs">
-            Upload…
+            Upload
           </Button>
         }
       />
@@ -50,22 +42,10 @@ export const Sketch = () => (
         value={<SignatureIcon size={40} aria-label="Your signature" />}
         actions={
           <Button variant="default" size="xs">
-            Change…
+            Change
           </Button>
         }
       />
-    </Section>
-    <Section id="teams" title="Teams" icon={UsersThreeIcon}>
-      <RowList bordered>
-        {ACCOUNT_TEAMS.map((team) => (
-          <ListRow
-            key={team.name}
-            mark={<Avatar name={team.name} color="initials" size={28} />}
-            title={team.name}
-            summary={team.role}
-          />
-        ))}
-      </RowList>
     </Section>
     <Section id="security" title="Security" icon={LockSimpleIcon} card>
       <PasswordRow />
@@ -75,7 +55,7 @@ export const Sketch = () => (
         value="Off"
         actions={
           <Button variant="default" size="xs">
-            Turn on…
+            Turn on
           </Button>
         }
       />
@@ -85,7 +65,7 @@ export const Sketch = () => (
         value={ACCOUNT.passkeys.join(", ")}
         actions={
           <Button variant="default" size="xs">
-            Manage…
+            Manage
           </Button>
         }
       />
@@ -101,7 +81,7 @@ export const Sketch = () => (
               See activity
             </Button>
             <Button variant="default" size="xs">
-              Manage…
+              Manage
             </Button>
           </>
         }
@@ -112,7 +92,7 @@ export const Sketch = () => (
         value={ACCOUNT.linkedAccounts.join(", ")}
         actions={
           <Button variant="default" size="xs">
-            Manage…
+            Manage
           </Button>
         }
       />
@@ -131,7 +111,7 @@ const PasswordRow = () => {
       actions={
         !isEditing && (
           <Button variant="default" size="xs" onClick={() => setIsEditing(true)}>
-            Change…
+            Change
           </Button>
         )
       }
@@ -158,7 +138,6 @@ const PasswordRow = () => {
 
 const SECTIONS = [
   { id: "profile", label: "Profile", icon: UserIcon },
-  { id: "teams", label: "Teams", icon: UsersThreeIcon },
   { id: "security", label: "Security", icon: LockSimpleIcon },
   { id: "access", label: "Signed in", icon: SignInIcon },
 ];

@@ -10,7 +10,7 @@ type FilesPermission = Extract<Permission, `files.${string}`>;
 export const requireFilesTeam = async (userId: number, permission: FilesPermission) => {
   const membership = await getActiveMembership(userId);
 
-  if (!membership || !hasPermission(membership.role, permission)) {
+  if (!membership || !hasPermission(membership, permission)) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
       message: "Not authorized to perform this action.",
     });

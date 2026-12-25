@@ -3,16 +3,11 @@ import { UserAuthMethod } from "@graffiti/shared/types/user-auth-method.ts";
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 
-import {
-  teamInvitationsRequest,
-  teamsRequest,
-  viewerTeamEmailRequest,
-} from "../../../src/client/team/views";
+import { teamInvitationsRequest, viewerTeamEmailRequest } from "../../../src/client/team/views";
 import { loadFatePage } from "../../../src/server/fate/page-reads";
 import { requireSession } from "../../../src/server/require-session";
 import { getPasswordChangedAt } from "../../../src/server/user/get-password-changed-at";
 import { getUserAuthMethods } from "../../../src/server/user/get-user-auth-methods";
-import { parseTeamTableSearchParams } from "../../../src/shared/team-table-search-params";
 
 export type Props = InferProps<typeof loader>;
 
@@ -28,7 +23,6 @@ export const loader = defineHandler(async (c) => {
       c,
       async (fate) =>
         await Promise.all([
-          fate.request(teamsRequest(parseTeamTableSearchParams(c.req.query()))),
           fate.request(teamInvitationsRequest(TeamMemberInviteStatus.PENDING)),
           fate.request(viewerTeamEmailRequest()),
         ]),

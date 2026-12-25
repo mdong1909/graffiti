@@ -1,4 +1,3 @@
-import { getRolesWithPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { Permission } from "@graffiti/shared/constants/permissions.ts";
 import type { AnyColumn } from "drizzle-orm";
 import { and, eq, inArray } from "drizzle-orm";
@@ -6,6 +5,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../../../db/client";
 import { teamMembers } from "../../../db/schema/index";
 import { isActiveMember } from "./active-member";
+import { memberHasPermission } from "./member-permission";
 
 type TeamAccessOptions = {
   teamId: number | undefined;
@@ -34,7 +34,7 @@ export const buildTeamAccessCondition = (
           and(
             eq(teamMembers.userId, userId),
             isActiveMember(teamMembers),
-            permission ? inArray(teamMembers.role, getRolesWithPermission(permission)) : undefined,
+            permission ? memberHasPermission(teamMembers, permission) : undefined,
           ),
         ),
     ),

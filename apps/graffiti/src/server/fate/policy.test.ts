@@ -1,3 +1,4 @@
+import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -7,7 +8,11 @@ import { withMutationPolicy } from "./define";
 import { enforcePolicy, MUTATION_POLICY, TYPE_POLICY } from "./policy";
 import type { PolicyRule } from "./policy";
 
-type Viewer = TeamMemberRole | "no membership" | "signed out";
+type Viewer = MemberAccess | "no membership" | "signed out";
+
+const AGENT: MemberAccess = { role: TeamMemberRole.AGENT, isAdmin: false };
+const COUNCIL: MemberAccess = { role: TeamMemberRole.COUNCIL, isAdmin: false };
+const COUNCIL_ADMIN: MemberAccess = { role: TeamMemberRole.COUNCIL, isAdmin: true };
 
 const contextFor = (viewer: Viewer) =>
   createFateContext({
@@ -33,7 +38,7 @@ const contextFor = (viewer: Viewer) =>
     sessionCreatedAt: null,
     requestMetadata: {},
     loadMembership: async () =>
-      viewer === "signed out" || viewer === "no membership" ? null : { teamId: 3, role: viewer },
+      viewer === "signed out" || viewer === "no membership" ? null : { teamId: 3, ...viewer },
   });
 
 const isAllowed = async (viewer: Viewer, rule: PolicyRule | undefined) =>
@@ -66,10 +71,12 @@ describe("MUTATION_POLICY", () => {
 
 describe("enforcePolicy", () => {
   it("allows a role that holds the permission and refuses one that does not", async () => {
-    expect(await isAllowed(TeamMemberRole.AGENT, "esignature.send")).toBe(true);
-    expect(await isAllowed(TeamMemberRole.COUNCIL, "esignature.send")).toBe(false);
-    expect(await isAllowed(TeamMemberRole.COUNCIL, "esignature.view")).toBe(true);
-    expect(await isAllowed(TeamMemberRole.AGENT, "people.manage")).toBe(false);
+    expect(await isAllowed(AGENT, "esignature.send")).toBe(true);
+    expect(await isAllowed(COUNCIL, "esignature.send")).toBe(false);
+    expect(await isAllowed(COUNCIL, "esignature.view")).toBe(true);
+    expect(await isAllowed(AGENT, "people.manage")).toBe(false);
+    expect(await isAllowed(COUNCIL_ADMIN, "people.manage")).toBe(true);
+    expect(await isAllowed(COUNCIL_ADMIN, "esignature.send")).toBe(false);
   });
 
   it("leaves someone whose membership ended only their own records", async () => {
@@ -79,7 +86,7 @@ describe("enforcePolicy", () => {
 
   it("refuses a signed-out request, and everyone when there is no rule", async () => {
     expect(await isAllowed("signed out", "own")).toBe(false);
-    expect(await isAllowed(TeamMemberRole.ADMIN, undefined)).toBe(false);
+    expect(await isAllowed(COUNCIL_ADMIN, undefined)).toBe(false);
   });
 });
 
@@ -95,12 +102,12 @@ describe("withMutationPolicy", () => {
       },
     });
 
-    await expect(update.resolve({ ctx: contextFor(TeamMemberRole.AGENT) })).rejects.toThrow(
+    await expect(update.resolve({ ctx: contextFor(AGENT) })).rejects.toThrow(
       "Not authorized to perform this action.",
     );
     expect(written).toEqual([]);
 
-    await update.resolve({ ctx: contextFor(TeamMemberRole.ADMIN) });
+    await update.resolve({ ctx: contextFor(COUNCIL_ADMIN) });
     expect(written).toEqual(["team"]);
   });
 });

@@ -26,7 +26,7 @@ export const TenderDetails = ({ tender }: { tender: TenderRow }) => {
   const { title, description, closesAt, isClosed, createdBy, bidCount, vendors } = tender;
   const fate = useFateClient();
   const { timeZone } = useTimeClock();
-  const canManage = hasPermission(useCurrentTeam().currentTeamRole, "tenders.manage");
+  const canManage = hasPermission(useCurrentTeam().access, "tenders.manage");
   const [isInviting, setIsInviting] = useState(false);
 
   const resend = usePendingAction(async (inviteId: string) => {

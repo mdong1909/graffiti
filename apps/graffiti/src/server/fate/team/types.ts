@@ -4,7 +4,6 @@ import type { Entity } from "@nkzw/fate/server";
 
 import { findTeamMemberInvites } from "../../team/find-team-member-invites";
 import { findTeamMembers } from "../../team/find-team-members";
-import { findTeams } from "../../team/find-teams";
 import { getTeamById } from "../../team/get-team";
 import { getTeamMemberInvitesForEmail } from "../../team/get-team-member-invites-for-email";
 import { getTeamMembers } from "../../team/get-team-members";
@@ -16,7 +15,6 @@ import {
   ZTeamInvitationsFiltersSchema,
   ZTeamMemberInvitesFiltersSchema,
   ZTeamMembersFiltersSchema,
-  ZTeamsFiltersSchema,
 } from "./filters";
 import { nullWhenRefused } from "./refused";
 
@@ -24,7 +22,8 @@ export type TeamMemberRecord = {
   id: string;
   teamId: number;
   userId: number;
-  teamRole: TeamMemberRole;
+  role: TeamMemberRole;
+  isAdmin: boolean;
   email: string;
   name: string | null;
   avatarImageId: string | null;
@@ -35,7 +34,8 @@ export const teamMemberDataView = dataView<TeamMemberRecord>("TeamMember")({
   id: true,
   teamId: true,
   userId: true,
-  teamRole: true,
+  role: true,
+  isAdmin: true,
   email: true,
   name: true,
   avatarImageId: true,
@@ -54,7 +54,6 @@ export type TeamRecord = {
    * ISO time.
    */
   createdAt: string;
-  currentTeamRole: TeamMemberRole;
   /**
    * The team's settings row as JSON text. JSON columns in it (default recipients) would otherwise
    * read as lists of records.
@@ -73,7 +72,6 @@ export const teamDataView = dataView<TeamRecord>("Team")({
   ownerUserId: true,
   avatarImageId: true,
   createdAt: true,
-  currentTeamRole: true,
   teamSettings: true,
   members: list(teamMemberDataView),
 });
@@ -211,6 +209,7 @@ export type TeamMemberInviteRecord = {
   email: string;
   createdAt: string;
   role: TeamMemberRole;
+  isAdmin: boolean;
   status: TeamMemberInviteStatus;
 };
 
@@ -220,6 +219,7 @@ export const teamMemberInviteDataView = dataView<TeamMemberInviteRecord>("TeamMe
   email: true,
   createdAt: true,
   role: true,
+  isAdmin: true,
   status: true,
 });
 
@@ -286,6 +286,7 @@ export const teamMemberInvitesPageType = fateType<TeamMemberInvitesPageRecord>({
               email: invite.email,
               createdAt: invite.createdAt.toISOString(),
               role: invite.role,
+              isAdmin: invite.isAdmin,
               status: invite.status,
             })),
           }
@@ -418,104 +419,6 @@ export const teamInvitationsType = fateType<TeamInvitationsRecord>({
   },
 });
 
-/**
- * A team as the viewer's teams table lists it.
- */
-export type TeamSummaryRecord = {
-  id: number;
-  name: string;
-  url: string;
-  ownerUserId: number;
-  avatarImageId: string | null;
-  createdAt: string;
-  currentTeamRole: TeamMemberRole;
-};
-
-export const teamSummaryDataView = dataView<TeamSummaryRecord>("TeamSummary")({
-  id: true,
-  name: true,
-  url: true,
-  ownerUserId: true,
-  avatarImageId: true,
-  createdAt: true,
-  currentTeamRole: true,
-});
-
-export type TeamSummary = Entity<typeof teamSummaryDataView, "TeamSummary">;
-
-export type TeamsPageRecord = {
-  id: string;
-  teams: Array<TeamSummaryRecord>;
-  count: number;
-  currentPage: number;
-  perPage: number;
-  totalPages: number;
-};
-
-export const teamsPageDataView = dataView<TeamsPageRecord>("TeamsPage")({
-  id: true,
-  teams: list(teamSummaryDataView),
-  count: true,
-  currentPage: true,
-  perPage: true,
-  totalPages: true,
-});
-
-export type TeamsPage = Entity<
-  typeof teamsPageDataView,
-  "TeamsPage",
-  { teams: Array<TeamSummary> }
->;
-
-export const teamSummaryType = fateType<TeamSummaryRecord>({
-  view: teamSummaryDataView,
-  byIds: async () => [],
-});
-
-/**
- * A page of the teams the viewer belongs to, keyed by its filters.
- */
-export const teamsPageType = fateType<TeamsPageRecord>({
-  view: teamsPageDataView,
-  byIds: async ({ ctx, ids }) => {
-    const viewer = requireViewer(ctx);
-
-    const pages = await Promise.all(
-      ids.map(async (id) => {
-        const filters = parseArgsRecordId(ZTeamsFiltersSchema, id);
-
-        if (!filters) {
-          return null;
-        }
-
-        const result = await findTeams({
-          userId: viewer.id,
-          ...filters,
-        });
-
-        return {
-          ...toPage(id, result),
-          teams: result.data.map((team) => ({
-            id: team.id,
-            name: team.name,
-            url: team.url,
-            ownerUserId: team.ownerUserId,
-            avatarImageId: team.avatarImageId,
-            createdAt: team.createdAt.toISOString(),
-            currentTeamRole: team.currentTeamRole,
-          })),
-        };
-      }),
-    );
-
-    return pages.filter((page) => page !== null);
-  },
-  root: {
-    name: "teams",
-    id: (_ctx, args) => argsRecordId(ZTeamsFiltersSchema, args),
-  },
-});
-
 export const toTeamRecord = (team: Awaited<ReturnType<typeof getTeamById>>): TeamRecord => {
   const { id: _settingsId, ...teamSettings } = team.teamSettings;
 
@@ -526,7 +429,6 @@ export const toTeamRecord = (team: Awaited<ReturnType<typeof getTeamById>>): Tea
     ownerUserId: team.ownerUserId,
     avatarImageId: team.avatarImageId,
     createdAt: team.createdAt.toISOString(),
-    currentTeamRole: team.currentTeamRole,
     teamSettings: JSON.stringify(teamSettings),
     members: [],
   };
@@ -537,7 +439,8 @@ const toTeamMemberRecord = (
   member: {
     id: string;
     userId: number;
-    teamRole: TeamMemberRole;
+    role: TeamMemberRole;
+    isAdmin: boolean;
     email: string;
     name: string | null;
     avatarImageId: string | null;
@@ -547,7 +450,8 @@ const toTeamMemberRecord = (
   id: member.id,
   teamId,
   userId: member.userId,
-  teamRole: member.teamRole,
+  role: member.role,
+  isAdmin: member.isAdmin,
   email: member.email,
   name: member.name,
   avatarImageId: member.avatarImageId,
@@ -579,6 +483,4 @@ export default [
   invitingTeamType,
   teamInvitationType,
   teamInvitationsType,
-  teamSummaryType,
-  teamsPageType,
 ];

@@ -80,7 +80,7 @@ export const getEditorEnvelopeById = async ({
     ...envelope,
     recipients: maskSigningTokens(envelope.recipients, {
       userEmail,
-      canSend: hasPermission(team.currentTeamRole, "esignature.send"),
+      canSend: hasPermission(team.access, "esignature.send"),
     }),
     user: {
       id: envelope.user.id,

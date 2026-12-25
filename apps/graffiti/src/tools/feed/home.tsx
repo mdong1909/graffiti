@@ -27,8 +27,8 @@ export const Home = ({ files, categories, onChanged, children }: HomeProps) => {
   const groups = groupByNeed(
     files.filter(({ deletedOn }) => deletedOn === null),
     {
-      canSend: hasPermission(team.currentTeamRole, "esignature.send"),
-      canManage: hasPermission(team.currentTeamRole, "files.manage"),
+      canSend: hasPermission(team.access, "esignature.send"),
+      canManage: hasPermission(team.access, "files.manage"),
     },
   );
 

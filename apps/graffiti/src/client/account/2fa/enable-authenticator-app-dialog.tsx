@@ -129,7 +129,7 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
     <>
       <DialogTrigger onOpen={onOpen}>
         <Button variant="default" size="xs">
-          Turn on…
+          Turn on
         </Button>
       </DialogTrigger>
 

@@ -51,38 +51,17 @@ test("[ROLES]: a council member who opens the editor lands on the document", asy
   await expect(page.getByRole("heading", { name: document.title })).toBeVisible();
 });
 
-test("[ROLES]: agents and council members are turned away from the estate's settings and the admin pages", async ({
+test("[ROLES]: agents and council members are turned away from the estate's settings", async ({
   page,
 }) => {
   for (const role of [TeamMemberRole.AGENT, TeamMemberRole.COUNCIL]) {
-    const { user, team } = await seedNonAdmin(role);
+    const { user } = await seedNonAdmin(role);
 
     await apiSignin({ page, email: user.email, redirectPath: null });
 
-    for (const path of [
-      "/settings/team",
-      "/settings/members",
-      "/admin/users",
-      `/admin/teams/${team.id}`,
-    ]) {
+    for (const path of ["/settings/team", "/settings/members", "/admin/users"]) {
       await page.goto(path);
       await expect(page, `${role} ${path}`).not.toHaveURL(/\/(settings|admin)/);
     }
   }
-});
-
-test("[ROLES]: an admin opens a person's admin page directly and sees their role and teams", async ({
-  page,
-}) => {
-  const { user: admin } = await seedUser();
-  const { user, team } = await seedNonAdmin(TeamMemberRole.AGENT);
-
-  await apiSignin({ page, email: admin.email, redirectPath: null });
-
-  const response = await page.goto(`/admin/users/${user.id}`);
-
-  expect(response?.status()).toBe(200);
-  await expect(page.getByLabel("Name")).toHaveValue(user.name ?? "");
-  await expect(page.getByText("Agent").first()).toBeVisible();
-  await expect(page.getByRole("link", { name: team.name })).toBeVisible();
 });

@@ -23,7 +23,7 @@ import type { SketchInfo } from "../sketch";
 export const sketch: SketchInfo = {
   title: "Team settings",
   summary:
-    "Gravity’s page with every control ready to use, and one bar that saves them all, members included.",
+    "Gravity’s page with every control ready to use, and one bar that saves them all, members included. A member’s row opens to manage their account.",
   tradeOff:
     "Changing several is quick, but nothing says who changed what, and leaving can lose your edits.",
   status: "approved",
@@ -56,6 +56,7 @@ export const Sketch = () => {
     >
       <SettingsPage
         title={`${TEAM_NAME} settings`}
+        scope="team"
         sections={[...TEAM_AREAS, { id: "members", label: "Members", icon: UsersIcon }]}
       >
         {TEAM_AREAS.map((area) => (
@@ -82,9 +83,10 @@ export const Sketch = () => {
           id="members"
           title="Members"
           icon={UsersIcon}
+          description="Everyone with an account, past members included. Open one to manage it."
           action={
             <Button variant="default" size="xs" leftSection={<UserPlusIcon size={14} />}>
-              Invite…
+              Invite
             </Button>
           }
         >
@@ -113,7 +115,7 @@ const TeamPicture = () => (
     value={<Avatar name={TEAM_NAME} color="initials" size={32} />}
     actions={
       <Button variant="default" size="xs">
-        Upload…
+        Upload
       </Button>
     }
   />

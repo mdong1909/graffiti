@@ -4,7 +4,6 @@ import type * as schema from "./schema/index";
 
 // Rows only the app reads. The ones packages and browser code share are in `@graffiti/shared/records/rows.ts`.
 export type UserSecurityAuditLog = typeof schema.userSecurityAuditLogs.$inferSelect;
-export type TeamMonthlyStat = typeof schema.teamMonthlyStats.$inferSelect;
 export type DocumentData = typeof schema.documentDatas.$inferSelect;
 export type TeamEmailVerification = typeof schema.teamEmailVerifications.$inferSelect;
 

@@ -114,7 +114,7 @@ const findBid = async (inviteId: string) => {
 describe("a sealed bid", () => {
   it("opens for its vendor alone until the deadline, then for the estate", async () => {
     const { agent, team, tender, invite, token } = await openTender();
-    const admin = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
+    const admin = await seedTeamMember({ teamId: team.id, isAdmin: true });
 
     await submitBid(token, { name: "price.pdf", bytes: FIRST });
 

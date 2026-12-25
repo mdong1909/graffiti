@@ -40,7 +40,7 @@ describe("setUpWithKey", () => {
       { name: "Harbour View", ownerUserId: owner.id },
     ]);
     expect(await db.query.teamMembers.findMany()).toMatchObject([
-      { userId: owner.id, role: TeamMemberRole.ADMIN },
+      { userId: owner.id, role: TeamMemberRole.AGENT, isAdmin: true },
     ]);
     expect(owner).toMatchObject({ email: "ada@example.com", emailVerified: true });
 

@@ -43,6 +43,7 @@ type DataTableProps<Row extends { id: string }> = {
   getName?: (row: Row) => string;
   /** The row whose `RowDetails` are open. */
   openId?: string | null;
+  /** A click on a row, except on a control in one of its cells. */
   onOpen?: (id: string) => void;
   /** The first column holds a link, and a click anywhere on the row follows it. */
   isLinked?: boolean;
@@ -122,7 +123,9 @@ export const DataTable = <Row extends { id: string }>({
               className={onOpen || isLinked ? `${table.row} ${classes.openRow}` : table.row}
               data-selected={isOpen || selectedIds.includes(row.id) || undefined}
               onClick={(event) => {
-                onOpen?.(row.id);
+                if (onOpen && !isOnOwnControl(event)) {
+                  onOpen(row.id);
+                }
 
                 if (isLinked) {
                   followRowLink(event);
@@ -142,7 +145,7 @@ export const DataTable = <Row extends { id: string }>({
               {columns.map((column, index) => (
                 <Table.Td key={column.key} className={getCellClass(column, index === 0)}>
                   {index === 0 && onOpen ? (
-                    <UnstyledButton className={classes.open} aria-expanded={isOpen}>
+                    <UnstyledButton className={classes.open} data-opens-row aria-expanded={isOpen}>
                       {column.render(row)}
                     </UnstyledButton>
                   ) : (
@@ -205,6 +208,17 @@ const getCellClass = <Row,>({ isNumber }: TableColumn<Row>, isPinned: boolean) =
   }
 
   return isNumber ? table.number : undefined;
+};
+
+/** Whether a click was for a control in one of the cells, or for its menu, which React also sends through the row. */
+const isOnOwnControl = ({ target, currentTarget }: MouseEvent<HTMLTableRowElement>) => {
+  if (!(target instanceof Element) || !currentTarget.contains(target)) {
+    return true;
+  }
+
+  const control = target.closest("a, button, input, label");
+
+  return control !== null && !control.hasAttribute("data-opens-row");
 };
 
 /** Clicks the row's own link, so a held Cmd or Ctrl still opens a new tab and the app's router still handles it. */

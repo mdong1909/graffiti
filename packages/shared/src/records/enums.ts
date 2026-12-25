@@ -104,7 +104,6 @@ export const FieldType = {
 export type FieldType = (typeof FieldType)[keyof typeof FieldType];
 
 export const TeamMemberRole = {
-  ADMIN: "ADMIN",
   AGENT: "AGENT",
   COUNCIL: "COUNCIL",
 } as const;

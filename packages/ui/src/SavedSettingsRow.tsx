@@ -25,7 +25,7 @@ type SavedSettingsRowProps<Value extends string | boolean | ReadonlyArray<string
 };
 
 /**
- * A `SettingsRow` that is changed and saved on its own: it says its value and who last changed it, and Change… opens
+ * A `SettingsRow` that is changed and saved on its own: it says its value and who last changed it, and Change opens
  * its control under it. For a page of settings saved together, put their controls in the form and end it with a
  * `FormBar`. Not for use inside another form.
  */
@@ -106,7 +106,7 @@ export const SavedSettingsRow = <Value extends string | boolean | ReadonlyArray<
               aria-label={`Change ${label}`}
               onClick={onOpen}
             >
-              Change…
+              Change
             </Button>
           </>
         )

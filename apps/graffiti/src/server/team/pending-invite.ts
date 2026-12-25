@@ -24,7 +24,7 @@ export const isInviteForEmail = (email: string) =>
   eq(sql`lower(${teamMemberInvites.email})`, email.toLowerCase());
 
 type TakeUpInviteOptions = {
-  invite: Pick<typeof teamMemberInvites.$inferSelect, "email" | "teamId" | "role">;
+  invite: Pick<typeof teamMemberInvites.$inferSelect, "email" | "teamId" | "role" | "isAdmin">;
   userId: number;
 };
 
@@ -53,6 +53,7 @@ export const takeUpInvite = async (tx: Tx, { invite, userId }: TakeUpInviteOptio
       userId,
       teamId: invite.teamId,
       role: invite.role,
+      isAdmin: invite.isAdmin,
     });
   }
 

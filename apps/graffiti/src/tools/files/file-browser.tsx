@@ -57,7 +57,7 @@ export const FileBrowser = ({
 }: FileBrowserProps) => {
   const fate = useFateClient();
   const team = useCurrentTeam();
-  const canSend = hasPermission(team.currentTeamRole, "esignature.send");
+  const canSend = hasPermission(team.access, "esignature.send");
 
   const categoryActions = useCategoryActions(onChanged);
 

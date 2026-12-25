@@ -10,8 +10,6 @@ import type {
   TeamMember,
   TeamMemberInvitesPage,
   TeamMembersPage,
-  TeamsPage,
-  TeamSummary,
 } from "../../server/fate/server";
 
 /**
@@ -56,7 +54,8 @@ export const TeamMemberView = view<TeamMember>()({
   id: true,
   teamId: true,
   userId: true,
-  teamRole: true,
+  role: true,
+  isAdmin: true,
   email: true,
   name: true,
   avatarImageId: true,
@@ -129,6 +128,7 @@ export const TeamMemberInvitesPageView = view<TeamMemberInvitesPage>()({
         email: true,
         createdAt: true,
         role: true,
+        isAdmin: true,
         status: true,
       },
     },
@@ -181,51 +181,6 @@ export const teamInvitationsRequest = (status: TeamMemberInviteStatus) =>
         status,
       },
       view: TeamInvitationsView,
-    },
-  }) as const;
-
-export const TeamSummaryView = view<TeamSummary>()({
-  id: true,
-  name: true,
-  ownerUserId: true,
-  avatarImageId: true,
-  createdAt: true,
-  currentTeamRole: true,
-});
-
-export const TeamSummaryListView = {
-  items: {
-    node: TeamSummaryView,
-  },
-} as const;
-
-export const TeamsPageView = view<TeamsPage>()({
-  id: true,
-  count: true,
-  currentPage: true,
-  perPage: true,
-  totalPages: true,
-  teams: TeamSummaryListView,
-});
-
-export type TTeamsRequestFilters = {
-  query?: string;
-  page?: number;
-  perPage?: number;
-};
-
-/**
- * A page of the teams the viewer belongs to.
- */
-export const teamsRequest = ({ query, page, perPage }: TTeamsRequestFilters) =>
-  ({
-    teams: {
-      args: {
-        query,
-        page,
-        perPage,
-      },
-      view: TeamsPageView,
     },
   }) as const;
 

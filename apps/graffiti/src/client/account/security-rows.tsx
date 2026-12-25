@@ -169,7 +169,7 @@ const PasswordRow = ({ changedAt }: { changedAt: Date | null }) => {
             aria-label="Change password"
             onClick={() => setIsEditing(true)}
           >
-            Change…
+            Change
           </Button>
         )
       }
@@ -208,7 +208,7 @@ const LoadedValue = <T,>({ source: { data, isLoadingError }, children }: LoadedV
 
 const PageButton = ({ href, label }: { href: string; label: string }) => (
   <Button component={Link} href={toHref(href)} variant="default" size="xs" aria-label={label}>
-    Manage…
+    Manage
   </Button>
 );
 

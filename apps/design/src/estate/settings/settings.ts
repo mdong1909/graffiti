@@ -6,8 +6,6 @@ import {
   SealCheckIcon,
 } from "@phosphor-icons/react";
 
-import { VIEWER } from "./people";
-
 export type SettingValue = string | boolean | ReadonlyArray<string>;
 
 export type SettingChange = {
@@ -145,43 +143,6 @@ export const TEAM_AREAS: ReadonlyArray<SettingsArea> = [
         standard: false,
       },
     ],
-  },
-];
-
-export const BANNER_SETTINGS: ReadonlyArray<Setting> = [
-  {
-    key: "banner",
-    label: "Message",
-    description: "One line across the top of every page, until it’s changed.",
-    kind: "longText",
-    placeholder: "What everyone should know",
-    empty: "No banner",
-    initial: "The office is closed December 25 and 26.",
-    standard: "",
-    changed: { by: VIEWER, at: new Date("2026-12-21T09:10:00+08:00") },
-  },
-  {
-    key: "bannerTone",
-    label: "Tone",
-    kind: "choice",
-    options: ["Information", "Warning", "Urgent"],
-    initial: "Information",
-    standard: "Information",
-  },
-];
-
-export const BLOCKLIST_SETTINGS: ReadonlyArray<Setting> = [
-  {
-    key: "blocklist",
-    label: "Blocked email domains",
-    description:
-      "No one can make an account from these or their subdomains, even with an invitation. Known throwaway domains are always blocked.",
-    kind: "longText",
-    placeholder: "bad.example, spam.example",
-    empty: "None added",
-    initial: "spam.example, throwaway.example",
-    standard: "",
-    changed: { by: "Testy Placeholder", at: new Date("2026-09-30T13:45:00+08:00") },
   },
 ];
 

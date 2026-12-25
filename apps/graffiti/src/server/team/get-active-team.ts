@@ -1,6 +1,5 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import type { Permission } from "@graffiti/shared/constants/permissions.ts";
-import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import type { MemberAccess, Permission } from "@graffiti/shared/constants/permissions.ts";
 import { ZTeamSessionSchema } from "@graffiti/shared/types/team/team-session.ts";
 import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
 import { and, asc, eq } from "drizzle-orm";
@@ -10,7 +9,7 @@ import { teamMembers } from "../../../db/schema/index";
 import { isActiveMember } from "./active-member";
 
 /**
- * The team a person works in and their role there, or null when they belong to none now. Every page, fate read and
+ * The team a person works in and what they are there, or null when they belong to none now. Every page, fate read and
  * permission check that isn't about one record asks here, never the request.
  *
  * An installation has one estate, so a person has one membership. Should they ever have two, the one that started
@@ -18,13 +17,14 @@ import { isActiveMember } from "./active-member";
  */
 export const getActiveMembership = async (
   userId: number,
-): Promise<{ teamId: number; role: TeamMemberRole } | null> => {
+): Promise<({ teamId: number } & MemberAccess) | null> => {
   const member = await db.query.teamMembers.findFirst({
     where: ownActiveMembership(userId),
     orderBy: OLDEST_FIRST,
     columns: {
       teamId: true,
       role: true,
+      isAdmin: true,
     },
   });
 
@@ -40,6 +40,7 @@ export const getActiveTeam = async (userId: number) => {
     orderBy: OLDEST_FIRST,
     columns: {
       role: true,
+      isAdmin: true,
     },
     with: {
       team: {
@@ -59,7 +60,10 @@ export const getActiveTeam = async (userId: number) => {
 
   return {
     ...team,
-    currentTeamRole: member.role,
+    access: {
+      role: member.role,
+      isAdmin: member.isAdmin,
+    },
     teamSettings: teamGlobalSettings,
   };
 };
@@ -78,7 +82,7 @@ export const getTeamSession = async (userId: number): Promise<TeamSession | null
 export const hasActivePermission = async (userId: number, permission: Permission) => {
   const membership = await getActiveMembership(userId);
 
-  return membership !== null && hasPermission(membership.role, permission);
+  return membership !== null && hasPermission(membership, permission);
 };
 
 const ownActiveMembership = (userId: number) =>

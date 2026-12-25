@@ -3,12 +3,7 @@ import { z } from "zod";
 import { ZSiteSettingsBannerSchema } from "./schemas/banner.ts";
 import { ZSiteSettingsEmailBlocklistSchema } from "./schemas/email-blocklist.ts";
 
-export const ZSiteSettingSchema = z.union([
-  ZSiteSettingsBannerSchema,
-  ZSiteSettingsEmailBlocklistSchema,
-]);
-
-export type TSiteSettingSchema = z.infer<typeof ZSiteSettingSchema>;
+const ZSiteSettingSchema = z.union([ZSiteSettingsBannerSchema, ZSiteSettingsEmailBlocklistSchema]);
 
 export const ZSiteSettingsSchema = z.array(ZSiteSettingSchema);
 

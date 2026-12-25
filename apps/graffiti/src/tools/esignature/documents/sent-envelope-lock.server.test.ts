@@ -227,18 +227,6 @@ describe("deleting", () => {
 
     for (const userId of [document.agent.id, document.owner.id]) {
       expect((await deleteOne(userId, document)).ok).toBe(false);
-
-      const adminDelete = await callFateAs(document.owner.id, {
-        kind: "mutation",
-        name: "adminDocument.delete",
-        input: {
-          id: document.envelopeId,
-          reason: "Clean up",
-        },
-        select: ["id"],
-      });
-
-      expect(adminDelete.ok).toBe(false);
     }
 
     expect(await readContract(document.envelopeId)).toEqual(before);

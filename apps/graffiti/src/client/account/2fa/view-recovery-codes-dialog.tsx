@@ -67,7 +67,7 @@ export const ViewRecoveryCodesDialog = () => {
     <>
       <DialogTrigger onOpen={() => setIsOpen(true)}>
         <Button variant="default" size="xs">
-          Generate…
+          Generate
         </Button>
       </DialogTrigger>
 

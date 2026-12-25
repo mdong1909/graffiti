@@ -10,12 +10,12 @@ import type { ActiveTeam } from "./team/get-active-team";
 type SessionContext = Parameters<typeof requireSession>[0];
 
 /**
- * The signed-in person and their team, for the loader of a page that needs `permission`: a tool's pages, the estate's
- * settings and the admin pages. A signed-out visitor goes to `/signin`. Anyone without the permission, or without a
+ * The signed-in person and their team, for the loader of a page that needs `permission`: a tool's pages and the estate's
+ * settings. A signed-out visitor goes to `/signin`. Anyone without the permission, or without a
  * team, goes to `/`, which sends them to what they may open.
  *
- * `middleware/02.sections.ts` already closes `/admin`, but a loader can also be reached on its own
- * by a client navigation, so each one checks again.
+ * `middleware/02.sections.ts` only asks for a session, and a loader can also be reached on its own by a client
+ * navigation, so each one checks.
  */
 export const requirePermission = async (
   c: SessionContext,
@@ -25,7 +25,7 @@ export const requirePermission = async (
 
   const team = await getActiveTeam(state.user.id);
 
-  if (!team || !hasPermission(team.currentTeamRole, permission)) {
+  if (!team || !hasPermission(team.access, permission)) {
     throw new HTTPException(302, { res: c.redirect("/") });
   }
 

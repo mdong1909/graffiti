@@ -1,5 +1,5 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import { Button } from "@mantine/core";
 import { Link, useRouter, useShared } from "@void/react";
 import type { ReactNode } from "react";
@@ -28,11 +28,11 @@ export const AuthenticatedLayout = ({ children }: { children: ReactNode }) => {
 
   const { path } = useRouter();
 
-  const role = team?.currentTeamRole ?? null;
+  const access = team?.access ?? null;
 
   // The page's loader already sent anyone else away. This is for a membership that ended, or a role that changed, while
   // the page was open.
-  if (!canSeePath(path, role)) {
+  if (!canSeePath(path, access)) {
     return (
       <GenericErrorLayout
         errorCode={404}
@@ -68,9 +68,9 @@ export const AuthenticatedLayout = ({ children }: { children: ReactNode }) => {
 
   return (
     <TeamProvider team={team}>
-      <EstateUploads takesDrops={role !== null && hasPermission(role, "files.upload")}>
+      <EstateUploads takesDrops={access !== null && hasPermission(access, "files.upload")}>
         <AppFrame
-          role={role}
+          access={access}
           banners={
             <>
               {verifyEmailBanner}
@@ -90,8 +90,8 @@ export const AuthenticatedLayout = ({ children }: { children: ReactNode }) => {
   );
 };
 
-const canSeePath = (path: string, role: TeamMemberRole | null) => {
+const canSeePath = (path: string, access: MemberAccess | null) => {
   const tool = getToolForPath(path);
 
-  return !tool || getVisibleTools(role).includes(tool);
+  return !tool || getVisibleTools(access).includes(tool);
 };

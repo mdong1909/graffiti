@@ -110,7 +110,7 @@ describe("teamAnalytics", () => {
       recipient,
       "admin of the owner's other team": await seedTeamMember({
         teamId: siblingTeam.id,
-        role: TeamMemberRole.ADMIN,
+        isAdmin: true,
       }),
     };
 

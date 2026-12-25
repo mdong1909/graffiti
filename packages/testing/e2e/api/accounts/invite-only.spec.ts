@@ -207,15 +207,6 @@ test.describe("[INVITE_ONLY]: other ways to make an account", () => {
           teamUrl: "second-estate",
         },
       },
-      {
-        name: "adminTeam.create",
-        input: {
-          ownerUserId: 1,
-          data: {
-            name: "Second estate",
-          },
-        },
-      },
     ]) {
       const result = await callFate(admin, {
         kind: "mutation",

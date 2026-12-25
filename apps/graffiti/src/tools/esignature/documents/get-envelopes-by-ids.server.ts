@@ -70,7 +70,7 @@ export const getMultipleEnvelopeWhere = async ({
   // Validate that the user belongs to the team provided.
   const team = await getTeamById({ teamId, userId });
 
-  if (!hasPermission(team.currentTeamRole, permission)) {
+  if (!hasPermission(team.access, permission)) {
     throw new AppError(AppErrorCode.UNAUTHORIZED, {
       message: "Not authorized to perform this action.",
     });

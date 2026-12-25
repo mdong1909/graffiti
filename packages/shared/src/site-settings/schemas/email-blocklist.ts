@@ -13,10 +13,6 @@ const normaliseDomain = (value: string): string => value.trim().toLowerCase().re
 const normaliseDomains = (values: ReadonlyArray<string>): Array<string> =>
   Array.from(new Set(values.map(normaliseDomain))).filter((value) => value.length > 0);
 
-/** The domains typed as a list, separated by commas, spaces or lines. */
-export const parseBlocklistDomains = (text: string): Array<string> =>
-  normaliseDomains(text.split(/[\s,;]+/u));
-
 const ZBlocklistDomainsSchema = z.array(z.string()).transform(normaliseDomains);
 
 export const ZSiteSettingsEmailBlocklistSchema = ZSiteSettingsBaseSchema.extend({
@@ -30,5 +26,3 @@ export const ZSiteSettingsEmailBlocklistSchema = ZSiteSettingsBaseSchema.extend(
       domains: [],
     }),
 });
-
-export type TSiteSettingsEmailBlocklistSchema = z.infer<typeof ZSiteSettingsEmailBlocklistSchema>;

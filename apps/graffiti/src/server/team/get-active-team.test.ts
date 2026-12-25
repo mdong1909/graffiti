@@ -45,14 +45,19 @@ const joinTeam = async (teamId: number, userId: number, createdAt: Date) => {
 describe("getActiveMembership", () => {
   it("answers with the team and role of each kind of member", async () => {
     const { team } = await seedUser();
-    const roles = [TeamMemberRole.ADMIN, TeamMemberRole.AGENT, TeamMemberRole.COUNCIL];
+    const kinds = [
+      { role: TeamMemberRole.AGENT, isAdmin: true },
+      { role: TeamMemberRole.AGENT, isAdmin: false },
+      { role: TeamMemberRole.COUNCIL, isAdmin: true },
+      { role: TeamMemberRole.COUNCIL, isAdmin: false },
+    ];
     const members = await seedTeamMembers({
       teamId: team.id,
-      members: roles.map((role) => ({ role })),
+      members: kinds,
     });
 
     expect(await Promise.all(members.map(({ id }) => getActiveMembership(id)))).toEqual(
-      roles.map((role) => ({ teamId: team.id, role })),
+      kinds.map((kind) => ({ teamId: team.id, ...kind })),
     );
   });
 
@@ -81,6 +86,7 @@ describe("getActiveMembership", () => {
     expect(await getActiveMembership(user.id)).toEqual({
       teamId: second.id,
       role: TeamMemberRole.COUNCIL,
+      isAdmin: false,
     });
     expect(await getActiveTeam(user.id)).toMatchObject({ id: second.id });
   });
@@ -94,7 +100,7 @@ describe("getTeamSession", () => {
     expect(await getTeamSession(agent.id)).toMatchObject({
       id: team.id,
       name: team.name,
-      currentTeamRole: TeamMemberRole.AGENT,
+      access: { role: TeamMemberRole.AGENT, isAdmin: false },
     });
 
     await changeMembership(team.id, agent.id, { endedAt: new Date() });
@@ -104,13 +110,13 @@ describe("getTeamSession", () => {
 });
 
 describe("hasActivePermission", () => {
-  it("follows the role held now", async () => {
+  it("follows what the person is now", async () => {
     const { team } = await seedUser();
-    const admin = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.ADMIN });
+    const admin = await seedTeamMember({ teamId: team.id, isAdmin: true });
 
     expect(await hasActivePermission(admin.id, "estate.manage")).toBe(true);
 
-    await changeMembership(team.id, admin.id, { role: TeamMemberRole.AGENT });
+    await changeMembership(team.id, admin.id, { isAdmin: false });
     expect(await hasActivePermission(admin.id, "estate.manage")).toBe(false);
     expect(await hasActivePermission(admin.id, "esignature.send")).toBe(true);
 

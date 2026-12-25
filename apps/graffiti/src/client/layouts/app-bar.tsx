@@ -6,7 +6,6 @@ import { useNavigation } from "@void/react";
 import { SendFeedback } from "~/tools/feedback/send-feedback";
 
 import { AccountMenu } from "../navigation/account-menu";
-import type { AppPlace } from "../navigation/app-places";
 import { AppSearch } from "../navigation/app-search";
 import { AppShortcuts } from "../navigation/app-shortcuts";
 import { AppPhoneMenu } from "../navigation/phone-menu";
@@ -14,14 +13,12 @@ import { AppPhoneMenu } from "../navigation/phone-menu";
 import classes from "./app-bar.module.css";
 
 type AppBarProps = {
-  /** The tool the page is in, named after the mark. */
-  tool?: AppHeaderTool;
-  /** What the page is in when that isn't a tool, like Settings. */
-  place?: AppPlace | null;
+  /** The tool or place the page is in, named after the mark. */
+  tool?: AppHeaderTool | null;
 };
 
 /** The bar across the top of every signed-in page: the mark, where the page is, search and the account menu. */
-export const AppBar = ({ tool, place }: AppBarProps) => {
+export const AppBar = ({ tool }: AppBarProps) => {
   const isLoading = useNavigation().state === "loading";
 
   return (
@@ -31,15 +28,7 @@ export const AppBar = ({ tool, place }: AppBarProps) => {
       <AppHeader
         app={APP}
         brand={<GraffitiMark swayOnHover />}
-        tool={tool}
-        title={
-          place && (
-            <span className={classes.title}>
-              <place.icon size={18} className={classes.titleIcon} aria-hidden />
-              <span className={classes.titleName}>{place.name}</span>
-            </span>
-          )
-        }
+        tool={tool ?? undefined}
         center={
           <div className={classes.search}>
             <AppSearch />

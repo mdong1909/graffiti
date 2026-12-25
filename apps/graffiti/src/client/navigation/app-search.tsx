@@ -1,5 +1,4 @@
-import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import type { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import { rankBySearch } from "@graffiti/shared/utils/search-match.ts";
 import {
   SearchBox,
@@ -36,18 +35,16 @@ import { toHref } from "~/client/url/href";
 import { formatSearchPath } from "~/tools/files/paths";
 import { getVisibleTools } from "~/tools/registry";
 
-import { getAppPlaces } from "./app-places";
-import { ADMIN_SOURCE, FILES_SOURCE, searchSource } from "./search-sources";
+import { getSearchedPlaces } from "./app-places";
+import { FILES_SOURCE, searchFiles } from "./search-sources";
 import type { SearchResult } from "./search-sources";
-import { findSearchedList, formatListSearchPath } from "./searched-lists";
 
 import classes from "./app-search.module.css";
 
-/** The one search, in the bar of every signed-in page: the estate's files, the app's pages, and for an admin its people. */
+/** The one search, in the bar of every signed-in page: the estate's files and the app's pages. */
 export const AppSearch = () => {
   const { team } = useSession();
-  const role = team?.currentTeamRole ?? null;
-  const isAdmin = role !== null && hasPermission(role, "site.manage");
+  const access = team?.access ?? null;
 
   const router = useRouter();
   const fate = useFateClient();
@@ -58,36 +55,34 @@ export const AppSearch = () => {
 
   const [query, setQuery] = useState("");
   const words = query.trim();
-  const list = findSearchedList(router.path);
 
   const remote = useRemoteSearch({
     query: words,
     scope: null,
-    sources: getSources(role, isAdmin),
-    search: async (...asked) => await searchSource(fate, ...asked),
+    sources: access === null ? [] : [FILES_SOURCE],
+    search: async (_source, asked) => ({
+      status: "ok" as const,
+      results: await searchFiles(fate, asked),
+    }),
   });
 
   // An answer to what was typed before is no answer: Enter would open a file that doesn't match.
   const answers = remote.loading ? [] : remote.groups;
-  const resultsOf = (source: typeof FILES_SOURCE) =>
-    answers.flatMap(({ source: { id }, response }) =>
-      id === source.id && response.status === "ok" ? response.results : [],
-    );
-  const files = resultsOf(FILES_SOURCE);
-  const people = resultsOf(ADMIN_SOURCE);
-  const places = words === "" ? [] : rankBySearch(getPlaces(role), words, ({ title }) => title);
+  const files = answers.flatMap(({ response }) =>
+    response.status === "ok" ? response.results : [],
+  );
+  const places = words === "" ? [] : rankBySearch(getPlaces(access), words, ({ title }) => title);
   const themes = words === "" ? [] : rankBySearch(THEMES, words, ({ title }) => `${title} mode`);
 
   const sections = [
     ...groupResults(files),
     { label: "Go to", items: places },
-    ...groupResults(people),
     { label: "Theme", items: themes },
   ].filter(({ items }) => items.length > 0);
 
   const onOptionSubmit = (id: string) => {
     const theme = themes.find((item) => item.id === id);
-    const item = [...files, ...people, ...places].find((option) => option.id === id);
+    const item = [...files, ...places].find((option) => option.id === id);
 
     if (theme) {
       updateAppearance({ mode: theme.mode });
@@ -99,10 +94,6 @@ export const AppSearch = () => {
 
     if (id === ALL_FILES) {
       void router.visit(toHref(formatSearchPath(words)));
-    }
-
-    if (id === THIS_LIST && list) {
-      void router.visit(toHref(formatListSearchPath(list, words, router.query)));
     }
 
     setQuery("");
@@ -120,7 +111,7 @@ export const AppSearch = () => {
     <SearchBox
       store={store}
       label="Search"
-      placeholder={isAdmin ? "Search files, people and settings" : "Search files and settings"}
+      placeholder="Search files and settings"
       query={query}
       onQueryChange={(next) => {
         setQuery(next);
@@ -133,16 +124,6 @@ export const AppSearch = () => {
       dropdownHidden={words === ""}
     >
       <SearchHighlight query={words}>
-        {list && (
-          <SearchOption value={THIS_LIST}>
-            <ResultRow
-              icon={<Mark color="gray" icon={MagnifyingGlassIcon} />}
-              title={`Search ${list.name} for “${words}”`}
-              subtitle={list.hint}
-            />
-          </SearchOption>
-        )}
-
         {remote.loading && (
           <Box p="xs">
             <SkeletonRows columns={1} count={3} avatar={28} lines={[180, 120]} spacing="sm" />
@@ -172,7 +153,7 @@ export const AppSearch = () => {
           </Text>
         )}
 
-        {!remote.loading && sections.length === 0 && (!list || remote.failed) && (
+        {!remote.loading && sections.length === 0 && (
           <SearchEmpty>
             {remote.failed ? "The search didn’t work. Try again." : `Nothing matches “${words}”`}
           </SearchEmpty>
@@ -183,9 +164,6 @@ export const AppSearch = () => {
 };
 
 const ALL_FILES = "all-files";
-
-/** Searches the list that's open. It's first, so Enter picks it. */
-const THIS_LIST = "this-list";
 
 type ResultOptionProps = Pick<SearchResult, "id" | "title" | "subtitle" | "icon" | "color"> &
   Partial<Pick<SearchResult, "href" | "status">>;
@@ -229,14 +207,6 @@ const onLinkClick = (event: MouseEvent) => {
   event.preventDefault();
 };
 
-const getSources = (role: TeamMemberRole | null, isAdmin: boolean) => {
-  if (role === null) {
-    return [];
-  }
-
-  return isAdmin ? [FILES_SOURCE, ADMIN_SOURCE] : [FILES_SOURCE];
-};
-
 const groupResults = (results: ReadonlyArray<SearchResult>) =>
   [...new Set(results.map(({ group }) => group))].map((label) => ({
     label,
@@ -252,8 +222,8 @@ type Place = {
   color: MarkColor;
 };
 
-const getPlaces = (role: TeamMemberRole | null): Array<Place> => [
-  ...getVisibleTools(role).map(({ name, description, href, icon, color }) => ({
+const getPlaces = (access: MemberAccess | null): Array<Place> => [
+  ...getVisibleTools(access).map(({ name, description, href, icon, color }) => ({
     id: href,
     title: name,
     subtitle: description,
@@ -261,12 +231,12 @@ const getPlaces = (role: TeamMemberRole | null): Array<Place> => [
     icon,
     color,
   })),
-  ...getAppPlaces(role).map(({ name, href, icon }) => ({
+  ...getSearchedPlaces(access).map(({ name, href, icon, color }) => ({
     id: href,
     title: name,
     href,
     icon,
-    color: "gray" as const,
+    color,
   })),
   {
     id: "profile",

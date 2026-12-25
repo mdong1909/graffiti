@@ -5,11 +5,20 @@ import { ZCreateTeamMemberInvitesRequestSchema } from "@graffiti/shared/types/te
 import type { TCreateTeamMemberInvitesRequest } from "@graffiti/shared/types/team/create-team-member-invites.types.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
-import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Fieldset, Paper, Select, Stack, Tabs, Text, TextInput } from "@mantine/core";
+import {
+  Button,
+  Checkbox,
+  Fieldset,
+  Paper,
+  Select,
+  Stack,
+  Tabs,
+  Text,
+  TextInput,
+} from "@mantine/core";
 import {
   DownloadSimpleIcon,
   EnvelopeIcon,
@@ -32,6 +41,7 @@ import { notifyTeamDataChanged } from "~/client/team/team-data-changed";
 import { TeamIdView } from "~/client/team/views";
 import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
+import { parseInviteRows } from "./parse-invite-rows";
 import { useCurrentTeam } from "./team-provider";
 
 import classes from "../ui/dialogs.module.css";
@@ -79,22 +89,16 @@ const TAB_TYPES = ["INDIVIDUAL", "BULK"] as const;
 
 type TabTypes = (typeof TAB_TYPES)[number];
 
-const ZImportTeamMemberSchema = z.array(
-  z.object({
-    email: zEmail(),
-    role: z.nativeEnum(TeamMemberRole),
-  }),
-);
-
 const downloadTemplate = () => {
   const data = [
-    { email: "admin@example.com", role: "Admin" },
-    { email: "agent@example.com", role: "Agent" },
-    { email: "council@example.com", role: "Council" },
+    { email: "admin@example.com", role: "Agent", admin: "Yes" },
+    { email: "agent@example.com", role: "Agent", admin: "No" },
+    { email: "council@example.com", role: "Council", admin: "No" },
   ];
 
   const csvContent =
-    "Email address,Role\n" + data.map((row) => `${row.email},${row.role}`).join("\n");
+    "Email address,Role,Admin\n" +
+    data.map((row) => `${row.email},${row.role},${row.admin}`).join("\n");
 
   const blob = new Blob([csvContent], {
     type: "text/csv",
@@ -121,6 +125,7 @@ export const TeamMemberInviteDialog = ({ trigger }: TeamMemberInviteDialogProps)
         {
           email: "",
           role: TeamMemberRole.COUNCIL,
+          isAdmin: false,
         },
       ],
     },
@@ -145,13 +150,14 @@ export const TeamMemberInviteDialog = ({ trigger }: TeamMemberInviteDialogProps)
       }),
     );
 
-    notifyTeamDataChanged();
+    void notifyTeamDataChanged();
   };
 
   const onAddTeamMemberInvite = () => {
     appendTeamMemberInvite({
       email: "",
       role: TeamMemberRole.COUNCIL,
+      isAdmin: false,
     });
   };
 
@@ -198,22 +204,8 @@ export const TeamMemberInviteDialog = ({ trigger }: TeamMemberInviteDialogProps)
       skipEmptyLines: true,
       comments: "Work email,Job title",
       complete: (results: ParseResult<Array<string>>) => {
-        const members = results.data.map((row) => {
-          const [email, role] = row;
-
-          return {
-            email: email.trim(),
-            role: role.trim().toUpperCase(),
-          };
-        });
-
-        // Remove the first row if it contains the headers.
-        if (members.length > 1 && members[0].role.toUpperCase() === "ROLE") {
-          members.shift();
-        }
-
         try {
-          const importedInvitations = ZImportTeamMemberSchema.parse(members);
+          const importedInvitations = parseInviteRows(results.data);
 
           form.setValue("invitations", importedInvitations);
           form.clearErrors("invitations");
@@ -290,13 +282,13 @@ export const TeamMemberInviteDialog = ({ trigger }: TeamMemberInviteDialogProps)
                 <Stack gap="md">
                   <div className={classes.scrollList}>
                     {teamMemberInvites.map((teamMemberInvite, index) => (
-                      <div className={classes.row} key={teamMemberInvite.id}>
+                      <div className={clsx(classes.row, styles.row)} key={teamMemberInvite.id}>
                         <Controller
                           control={form.control}
                           name={`invitations.${index}.email`}
                           render={({ field, fieldState }) => (
                             <TextInput
-                              className={classes.fullWidth}
+                              className={clsx(classes.fullWidth, styles.email)}
                               label={index === 0 ? "Email address" : undefined}
                               withAsterisk
                               error={fieldState.error?.message}
@@ -324,9 +316,22 @@ export const TeamMemberInviteDialog = ({ trigger }: TeamMemberInviteDialogProps)
                           )}
                         />
 
+                        <Controller
+                          control={form.control}
+                          name={`invitations.${index}.isAdmin`}
+                          render={({ field: { value, ...field } }) => (
+                            <Checkbox
+                              className={clsx(styles.admin, index === 0 && styles.belowLabel)}
+                              label="Admin"
+                              checked={value}
+                              {...field}
+                            />
+                          )}
+                        />
+
                         <button
                           type="button"
-                          className={clsx(styles.remove, index === 0 && styles.removeFirst)}
+                          className={clsx(styles.remove, index === 0 && styles.belowLabel)}
                           disabled={teamMemberInvites.length === 1}
                           onClick={() => removeTeamMemberInvite(index)}
                         >

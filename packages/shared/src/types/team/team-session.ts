@@ -1,7 +1,7 @@
-import { z } from "zod";
+import type { z } from "zod";
 
-import { TeamMemberRole } from "../../records/enums.ts";
 import { TeamEmailSchema, TeamSchema } from "../../records/rows.ts";
+import { ZMemberAccessSchema } from "./member-access.ts";
 
 /**
  * The team a person works in, as the session holds it in the browser.
@@ -14,7 +14,8 @@ export const ZTeamSessionSchema = TeamSchema.pick({
   avatarImageId: true,
   ownerUserId: true,
 }).extend({
-  currentTeamRole: z.nativeEnum(TeamMemberRole),
+  /** What the person is in it. */
+  access: ZMemberAccessSchema,
   teamEmail: TeamEmailSchema.pick({
     email: true,
   }).nullable(),

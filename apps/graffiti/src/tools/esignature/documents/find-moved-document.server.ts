@@ -17,9 +17,9 @@ export const findMovedDocument = async (userId: number, { pathname, searchParams
     return old && "/";
   }
 
-  const { teamId, role } = membership;
+  const { teamId } = membership;
 
-  if (!hasPermission(role, "esignature.view")) {
+  if (!hasPermission(membership, "esignature.view")) {
     return "/";
   }
 

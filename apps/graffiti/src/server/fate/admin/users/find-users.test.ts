@@ -1,10 +1,9 @@
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../../db/client";
-import { users } from "../../../../../db/schema/index";
-import { seedNonAdmin } from "../../../../../db/seed/teams";
+import { teamMembers, users } from "../../../../../db/schema/index";
+import { seedNonAdmin, seedTeamMember } from "../../../../../db/seed/teams";
 import { seedUser } from "../../../../../db/seed/users";
 import { createTestDb } from "../../../../../db/testing/test-db";
 import { callFateAs } from "../../call-fate-as";
@@ -20,7 +19,7 @@ afterAll(async () => {
 });
 
 describe("adminUsers", () => {
-  it("lists only admins when filtering by the admin role", async () => {
+  it("lists only admins when filtering by admin", async () => {
     const { user: admin } = await seedUser();
     const { user: nonAdmin } = await seedNonAdmin();
 
@@ -30,13 +29,84 @@ describe("adminUsers", () => {
         name: "adminUsers",
         args: {
           query,
-          role: TeamMemberRole.ADMIN,
+          isAdmin: true,
         },
         select: ["count"],
       });
 
     expect(await countAdmins(admin.email)).toMatchObject({ ok: true, data: { count: 1 } });
     expect(await countAdmins(nonAdmin.email)).toMatchObject({ ok: true, data: { count: 0 } });
+  });
+
+  it("lists members by name, then those who have left", async () => {
+    const { user: admin, team } = await seedUser({ name: "Order C" });
+    const past = await seedTeamMember({ teamId: team.id, name: "Order A" });
+
+    await seedTeamMember({ teamId: team.id, name: "order b" });
+    await db
+      .update(teamMembers)
+      .set({
+        endedAt: new Date("2026-03-02T04:00:00Z"),
+      })
+      .where(eq(teamMembers.userId, past.id));
+
+    const result = await callFateAs(admin.id, {
+      kind: "query",
+      name: "adminUsers",
+      args: {
+        query: "order ",
+      },
+      select: ["users.id", "users.name"],
+    });
+
+    expect(result).toMatchObject({
+      ok: true,
+      data: {
+        users: {
+          items: [
+            { node: { name: "order b" } },
+            { node: { name: "Order C" } },
+            { node: { name: "Order A" } },
+          ],
+        },
+      },
+    });
+  });
+
+  it("gives the last page that has anyone when asked for one past it", async () => {
+    const { user: admin, team } = await seedUser({ name: "Paged A" });
+
+    await seedTeamMember({ teamId: team.id, name: "Paged B" });
+
+    const findPage = async (query: string) =>
+      await callFateAs(admin.id, {
+        kind: "query",
+        name: "adminUsers",
+        args: {
+          query,
+          page: 3,
+          perPage: 1,
+        },
+        select: ["count", "currentPage", "users.id", "users.name"],
+      });
+
+    expect(await findPage("Paged ")).toMatchObject({
+      ok: true,
+      data: {
+        count: 2,
+        currentPage: 2,
+        users: {
+          items: [{ node: { name: "Paged B" } }],
+        },
+      },
+    });
+    expect(await findPage("Paged Nobody")).toMatchObject({
+      ok: true,
+      data: {
+        count: 0,
+        currentPage: 1,
+      },
+    });
   });
 
   it("says when each person joined and last signed in, if they have", async () => {

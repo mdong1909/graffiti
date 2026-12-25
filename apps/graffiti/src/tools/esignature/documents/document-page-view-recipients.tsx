@@ -45,7 +45,7 @@ export const DocumentPageViewRecipients = ({ envelope }: DocumentPageViewRecipie
   const [searchParams, setSearchParams] = useSearchParams();
 
   const team = useCurrentTeam();
-  const canSend = hasPermission(team.currentTeamRole, "esignature.send");
+  const canSend = hasPermission(team.access, "esignature.send");
 
   const [shouldHighlightCopyButtons, setShouldHighlightCopyButtons] = useState(false);
 
@@ -115,7 +115,7 @@ export const RecipientList = ({
   onCopied,
 }: RecipientListProps) => {
   const team = useCurrentTeam();
-  const canSend = hasPermission(team.currentTeamRole, "esignature.send");
+  const canSend = hasPermission(team.access, "esignature.send");
 
   const { recipients } = envelope;
   const hasLeft = (recipientId: number) => envelope.leftRecipientIds.includes(recipientId);
