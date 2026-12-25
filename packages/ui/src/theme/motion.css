@@ -81,8 +81,13 @@
   /* One soft light crossing every skeleton bone at once while content loads. */
   --graffiti-motion-shimmer: graffiti-shimmer 1.8s var(--graffiti-ease-sweep) infinite;
   /*
-   * Round and round, at the steady speed of a circular orbit: the loader. Under reduced motion it
-   * turns slowly instead of stopping, since a spinner that stops says nothing.
+   * Side to side, like a tree in a breeze: the loader. Under reduced motion it sways slowly and less
+   * instead of stopping, since a loader that stops says nothing.
+   */
+  --graffiti-motion-sway: graffiti-sway 1.6s ease-in-out infinite;
+  /*
+   * Round and round, at the steady speed of a circular orbit: a live status icon's ring. Under
+   * reduced motion it turns slowly instead of stopping.
    */
   --graffiti-motion-orbit: graffiti-orbit 1.4s linear infinite;
   /* An idle loop: a slow, small swell, like something asleep. */
@@ -169,6 +174,8 @@
     --graffiti-motion-sweep: none;
     --graffiti-motion-sweep-out: none;
     --graffiti-motion-shimmer: none;
+    --graffiti-sway-angle: 5deg;
+    --graffiti-motion-sway: graffiti-sway 3.6s ease-in-out infinite;
     --graffiti-motion-orbit: graffiti-orbit 3s linear infinite;
     --graffiti-motion-breathe: none;
     --graffiti-motion-beckon: graffiti-beckon 1ms both;
@@ -275,6 +282,16 @@
   }
   to {
     transform: translateX(100vw);
+  }
+}
+
+@keyframes graffiti-sway {
+  0%,
+  100% {
+    rotate: calc(var(--graffiti-sway-angle, 11deg) * -1);
+  }
+  50% {
+    rotate: var(--graffiti-sway-angle, 11deg);
   }
 }
 

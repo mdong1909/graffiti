@@ -68,6 +68,21 @@ export function GraffitiMark({
 
 /** The mark's shapes on their 64 by 64 grid, for a drawing that has the mark in it (`GraffitiLogo`). */
 export function GraffitiMarkDrawing() {
+  return (
+    <>
+      <GraffitiMarkTree />
+      <GraffitiMarkArch />
+    </>
+  );
+}
+
+/** The mark's arch and the ground under it. */
+export function GraffitiMarkArch() {
+  return <path d="M8 59V28a24 24 0 0 1 48 0V59M22 59H42" {...LINE} />;
+}
+
+/** The mark's tree, for a drawing that moves it apart from the arch (`TreeLoader`). */
+export function GraffitiMarkTree() {
   const id = useId();
 
   return (
@@ -95,7 +110,6 @@ export function GraffitiMarkDrawing() {
           </g>
         </g>
       </g>
-      <path d="M8 59V28a24 24 0 0 1 48 0V59M22 59H42" {...LINE} />
     </>
   );
 }

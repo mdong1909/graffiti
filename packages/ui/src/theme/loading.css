@@ -1,6 +1,6 @@
 /*
  * How loading looks in every Mantine component that shows it. Global, beside `theme.css`, since
- * `/theme` stays free of CSS. The loader itself is `OrbitLoader`, registered in `appTheme.ts`.
+ * `/theme` stays free of CSS. The loader itself is `TreeLoader`, registered in `appTheme.ts`.
  */
 
 /*
@@ -10,7 +10,7 @@
  */
 .mantine-Skeleton-root[data-visible]::before {
   background-color: var(--graffiti-color-bone);
-  box-shadow: inset 0 1px 1px light-dark(rgb(40 0 60 / 0.06), rgb(0 0 0 / 0.3));
+  box-shadow: inset 0 1px 1px light-dark(rgb(4 80 45 / 0.06), rgb(0 0 0 / 0.3));
 }
 
 .mantine-Skeleton-root[data-visible]::after {
@@ -69,7 +69,7 @@
 }
 
 /*
- * A loading button keeps its label, a little dimmed, with the orbit before it (`AppProvider`)
+ * A loading button keeps its label, a little dimmed, with the tree before it (`AppProvider`)
  * rather than over it. Mantine centers its loader over a hidden label; here the loader joins the
  * row instead, so a button with no icon widens by the loader while it works.
  */
@@ -100,7 +100,7 @@
 }
 
 /*
- * The orbit takes the place of the icon before the words, in `leftSection` or first in the label, so
+ * The tree takes the place of the icon before the words, in `leftSection` or first in the label, so
  * there's one mark at a time. A caret in `rightSection` stays.
  */
 .mantine-Button-root[data-loading] .mantine-Button-section[data-position="left"],

@@ -1,4 +1,5 @@
 import { Placeholder, PlaceholderText } from "@graffiti/ui/loading/Placeholder";
+import { StatusIcon } from "@graffiti/ui/StatusIcon";
 import { Avatar, Button, Loader, Stack, Text } from "@mantine/core";
 import { useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
@@ -215,10 +216,16 @@ const PRESETS: ReadonlyArray<Preset> = [
     ),
   },
   {
-    name: "orbit",
-    use: "Round and round at a steady speed: the loader’s dot on its ring. Under reduced motion it turns slowly instead of stopping.",
+    name: "sway",
+    use: "Side to side, like a tree in a breeze: the loader. Under reduced motion it sways slowly and less instead of stopping.",
     loops: true,
-    demo: () => <Loader size="sm" />,
+    demo: () => <Loader />,
+  },
+  {
+    name: "orbit",
+    use: "Round and round at a steady speed: a live StatusIcon’s ring. Under reduced motion it turns slowly instead of stopping.",
+    loops: true,
+    demo: () => <StatusIcon color="blue" live label="Working" />,
   },
   {
     name: "breathe",

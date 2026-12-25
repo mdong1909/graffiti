@@ -5,10 +5,10 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { fireEvent, render, renderToHtml, screen } from "./testing-library.ts";
 
-import orbitLoader from "./theme/OrbitLoader.module.css";
+import treeLoader from "./theme/TreeLoader.module.css";
 
 /** The app's own loader, which only its theme draws. */
-const ORBIT = `.${orbitLoader.root ?? "missing"}`;
+const TREE = `.${treeLoader.root ?? "missing"}`;
 
 /** A button that counts its clicks, which only work once it has hydrated. */
 function Counter() {
@@ -17,15 +17,15 @@ function Counter() {
 }
 
 describe("render", () => {
-  it("draws in the app's theme, whose default loader is the orbit rather than Mantine's oval", () => {
+  it("draws in the app's theme, whose default loader is the swaying tree rather than Mantine's oval", () => {
     const { container } = render(<Loader />);
-    expect(container.querySelector(ORBIT)).not.toBeNull();
+    expect(container.querySelector(TREE)).not.toBeNull();
   });
 
   it("keeps the theme across a rerender", () => {
     const { container, rerender } = render(<Loader size="sm" />);
     rerender(<Loader size="lg" />);
-    expect(container.querySelector(ORBIT)).not.toBeNull();
+    expect(container.querySelector(TREE)).not.toBeNull();
   });
 });
 

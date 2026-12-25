@@ -1,19 +1,19 @@
 import { Button, defaultLoaders, Loader, mergeThemeOverrides } from "@mantine/core";
 
-import { OrbitLoader } from "./OrbitLoader.tsx";
 import { theme } from "./theme.ts";
+import { TreeLoader } from "./TreeLoader.tsx";
 
 /**
- * The theme with what needs CSS of its own, which `/theme` can't import: the orbit as the default
- * `Loader`. A loading button keeps its label, with the orbit before it in its own text color
+ * The theme with what needs CSS of its own, which `/theme` can't import: the swaying tree as the default
+ * `Loader`. A loading button keeps its label, with the tree before it in its own text color
  * (`loading.css`).
  */
 export const appTheme = mergeThemeOverrides(theme, {
   components: {
     Loader: Loader.extend({
       defaultProps: {
-        loaders: { ...defaultLoaders, orbit: OrbitLoader },
-        type: "orbit",
+        loaders: { ...defaultLoaders, tree: TreeLoader },
+        type: "tree",
       },
     }),
     Button: Button.extend({

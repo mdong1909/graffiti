@@ -626,7 +626,7 @@ export function Loading() {
       <Entry
         name="Loader"
         from="@mantine/core"
-        purpose="A dot going round a ring, both in the color it’s given, for a single row waiting on something outside the page. Anything that loads content uses Pending instead, and a button uses its own loading."
+        purpose="Graffiti’s mark with its tree swaying, for a single row waiting on something outside the page. Below 24px it’s a bolder drawing, all in the color it’s given. Anything that loads content uses Pending instead, and a button uses its own loading."
         props={[
           ["size", "14, 16, or sm"],
           ["aria-label", "what it’s waiting on"],

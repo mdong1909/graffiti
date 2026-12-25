@@ -701,7 +701,7 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
       "var(--graffiti-row-padding-block) var(--graffiti-row-padding-inline)",
     "--graffiti-ring-edge": "inset 0 0 0 1px light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 8%))",
     "--graffiti-shadow-groove":
-      "inset 0 1px 1px light-dark(rgb(40 0 60 / 0.08), rgb(0 0 0 / 0.35))",
+      "inset 0 1px 1px light-dark(rgb(4 80 45 / 0.08), rgb(0 0 0 / 0.35))",
     "--graffiti-shadow-sheen": "inset 0 1px 0 rgb(255 255 255 / 0.16)",
     "--graffiti-shadow-glow":
       "0 0 24px 2px light-dark(rgb(18 118 70 / 22%), rgb(117 199 151 / 26%))",
