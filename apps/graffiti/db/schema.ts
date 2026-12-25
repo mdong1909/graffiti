@@ -13,5 +13,6 @@ export * from "./schema/identity-confirmations";
 export * from "./schema/misc";
 export * from "./schema/recipients";
 export * from "./schema/teams";
+export * from "./schema/tenders";
 export * from "./schema/users";
 export * from "./relations";

@@ -16,6 +16,10 @@ export type Permission =
   | "files.tag"
   /** Confirm a contract's dates, mark it ended, and approve suggested areas and vendors. */
   | "files.manage"
+  /** See every tender, and open its bids once it has closed. */
+  | "tenders.view"
+  /** Open a tender and invite vendors to it. */
+  | "tenders.manage"
   /** Read what happened across the estate. Each tool's events also need the permission that shows the tool. */
   | "feed.view"
   /** See the estate and who belongs to it. */
@@ -37,6 +41,8 @@ const ROLE_PERMISSIONS = {
     "files.upload",
     "files.tag",
     "files.manage",
+    "tenders.view",
+    "tenders.manage",
     "feed.view",
     "estate.view",
     "estate.manage",
@@ -51,6 +57,8 @@ const ROLE_PERMISSIONS = {
     "files.upload",
     "files.tag",
     "files.manage",
+    "tenders.view",
+    "tenders.manage",
     "feed.view",
     "estate.view",
   ],
@@ -59,6 +67,7 @@ const ROLE_PERMISSIONS = {
     "files.view",
     "files.upload",
     "files.tag",
+    "tenders.view",
     "feed.view",
     "estate.view",
   ],

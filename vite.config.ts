@@ -76,6 +76,7 @@ const packageBoundary = (name: string, allowed: ReadonlyArray<string>) => [
 // `setup.ts`, so unit tests can run it on Node.
 const VOID_ADAPTERS = [
   "apps/graffiti/src/server/account-route.ts",
+  "apps/graffiti/src/server/call-route-as.ts",
   "apps/graffiti/src/server/fate/page-reads.ts",
   "apps/graffiti/src/server/fate/server.ts",
   "apps/graffiti/src/server/r2-storage-provider.ts",

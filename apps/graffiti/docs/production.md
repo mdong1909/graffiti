@@ -35,14 +35,14 @@ Times are in UTC. Each file in `crons/` starts one job.
 
 `env.ts` describes every key. Void never shows a secret's value again, so keep a copy of each one you set in a password manager.
 
-| Secret                     | Set | If it is lost or changed                                                                |
-| -------------------------- | --- | --------------------------------------------------------------------------------------- |
-| `APP_URL`                  | Yes | Links in emails and PDFs, and passkeys, use this address                                |
-| `BETTER_AUTH_SECRET`       | Yes | Everyone is signed out, and authenticator app codes and their backup codes stop working |
-| `ENCRYPTION_KEY`           | Yes | Email codes already sent stop working, and so do stored remote signing (CSC) tokens     |
-| `ENCRYPTION_SECONDARY_KEY` | Yes | File links handed out in the last 5 minutes stop working                                |
-| `SIGNING_P12_BASE64`       | No  | Documents can't be signed or sealed                                                     |
-| `SIGNING_PASSPHRASE`       | No  | The same                                                                                |
+| Secret                     | Set | If it is lost or changed                                                                                                                     |
+| -------------------------- | --- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_URL`                  | Yes | Links in emails and PDFs, and passkeys, use this address                                                                                     |
+| `BETTER_AUTH_SECRET`       | Yes | Everyone is signed out, and authenticator app codes and their backup codes stop working                                                      |
+| `ENCRYPTION_KEY`           | Yes | Email codes already sent stop working, and so do stored remote signing (CSC) tokens. **Every stored tender bid becomes unreadable for good** |
+| `ENCRYPTION_SECONDARY_KEY` | Yes | File links handed out in the last 5 minutes stop working                                                                                     |
+| `SIGNING_P12_BASE64`       | No  | Documents can't be signed or sealed                                                                                                          |
+| `SIGNING_PASSPHRASE`       | No  | The same                                                                                                                                     |
 
 The database connection string isn't in this list: `void db set-url` stores it separately.
 

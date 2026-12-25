@@ -5,6 +5,7 @@ const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const GUARDED_PREFIXES = [
   "/fate",
   "/api/account",
+  "/api/bid",
   "/api/feedback",
   "/api/files",
   "/api/csc",

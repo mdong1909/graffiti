@@ -10,6 +10,7 @@ import { findContractLinks } from "../esignature/documents/find-contract-links.s
 import { findEventKind, REPORTING_TOOLS, TOOL_EVENTS } from "../events";
 import type { ReportingTool } from "../events";
 import { findFileLinks } from "../files/find-file-links.server";
+import { findTenderLinks } from "../tenders/find-tenders.server";
 
 type FindEventsOptions = {
   teamId: number;
@@ -52,6 +53,7 @@ export const findEvents = async ({ teamId, role, page, perPage }: FindEventsOpti
   const links = {
     esignature: await findContractLinks(teamId, idsOf("esignature")),
     files: await findFileLinks(teamId, idsOf("files")),
+    tenders: await findTenderLinks(teamId, idsOf("tenders")),
   };
 
   return {

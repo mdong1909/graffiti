@@ -1,0 +1,81 @@
+import { dataView, list } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
+
+import type { FateContext } from "../../server/fate/context";
+import { fateType } from "../../server/fate/define";
+import { findTenders } from "./find-tenders.server";
+import type { TenderRecord } from "./find-tenders.server";
+
+/** Times are ISO. A vendor's `bid` is null until the tender closes, whether or not they sent one. */
+export const tenderDataView = dataView<TenderRecord>("Tender")({
+  id: true,
+  title: true,
+  description: true,
+  closesAt: true,
+  isClosed: true,
+  createdBy: true,
+  bidCount: true,
+  vendors: true,
+});
+
+export type Tender = Entity<typeof tenderDataView, "Tender">;
+
+type TendersPageRecord = {
+  /** The team's id. */
+  id: string;
+  tenders: Array<TenderRecord>;
+};
+
+export const tendersPageDataView = dataView<TendersPageRecord>("TendersPage")({
+  id: true,
+  tenders: list(tenderDataView),
+});
+
+export type TendersPage = Entity<
+  typeof tendersPageDataView,
+  "TendersPage",
+  { tenders: Array<Tender> }
+>;
+
+export const findTenderRecords = async (ctx: FateContext, ids: ReadonlyArray<string>) => {
+  const membership = await ctx.getMembership();
+
+  return membership ? await findTenders(membership.teamId, ids) : [];
+};
+
+export const tenderType = fateType<TenderRecord>({
+  view: tenderDataView,
+  byIds: async ({ ctx, ids }) => await findTenderRecords(ctx, ids),
+  root: {
+    name: "tender",
+    id: (_ctx, args) => (typeof args?.id === "string" ? args.id : null),
+  },
+});
+
+export const tendersPageType = fateType<TendersPageRecord>({
+  view: tendersPageDataView,
+  byIds: async ({ ctx, ids }) => {
+    const membership = await ctx.getMembership();
+
+    if (!membership || !ids.includes(String(membership.teamId))) {
+      return [];
+    }
+
+    return [
+      {
+        id: String(membership.teamId),
+        tenders: await findTenders(membership.teamId),
+      },
+    ];
+  },
+  root: {
+    name: "tenders",
+    id: async (ctx) => {
+      const membership = await ctx.getMembership();
+
+      return membership ? String(membership.teamId) : null;
+    },
+  },
+});
+
+export default [tenderType, tendersPageType];

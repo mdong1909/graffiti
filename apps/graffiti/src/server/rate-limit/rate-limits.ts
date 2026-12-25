@@ -35,6 +35,19 @@ export const signTokenRateLimit = createRateLimit({
   window: "1m",
 });
 
+// The link is all a vendor has to open and replace their bid.
+export const bidTokenRateLimit = createRateLimit({
+  action: "tender.bid-token",
+  max: 100,
+  window: "1m",
+});
+
+export const submitBidRateLimit = createRateLimit({
+  action: "tender.submit-bid",
+  max: 20,
+  window: "15m",
+});
+
 // ---- Auth (Tier 3 - Authenticated, verifies secrets) ----
 
 /**

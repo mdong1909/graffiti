@@ -16,6 +16,7 @@ describe("isAllowedSameSite", () => {
     for (const path of [
       "/fate",
       "/api/account/avatar",
+      "/api/bid/token",
       "/api/feedback/k7x2qm",
       "/api/files/upload",
       "/api/csc/oauth/callback",

@@ -28,6 +28,8 @@ export default defineConfig({
     // a signer who was replaced would still show the page a browser kept.
     headers: {
       "/sign/*": ["Cache-Control: private, no-store"],
+      "/bid/*": ["Cache-Control: private, no-store"],
+      "/api/bid/*": ["Cache-Control: private, no-store"],
       "/api/sign/*": ["Cache-Control: private, no-store"],
       "/api/files/*": ["Cache-Control: private, no-store"],
       "/share/qr_*": ["Cache-Control: private, no-store"],

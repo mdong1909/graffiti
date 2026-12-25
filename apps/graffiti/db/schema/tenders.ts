@@ -1,0 +1,74 @@
+import { generateDatabaseId } from "@graffiti/shared/id.ts";
+import { sql } from "drizzle-orm";
+import { index, integer, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+
+import { users } from "./auth-tables";
+import { teams } from "./teams";
+
+/**
+ * Work the estate asks vendors to bid for. Triggers in the migration refuse any change to a tender, so its deadline
+ * can't move, and any change to a bid once that deadline has passed, whatever the code asks for.
+ */
+export const tenders = pgTable(
+  "Tender",
+  {
+    id: text()
+      .primaryKey()
+      .$defaultFn(() => generateDatabaseId("tender")),
+    teamId: integer()
+      .notNull()
+      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    createdById: integer()
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
+    title: text().notNull(),
+    description: text().notNull(),
+    // With a time zone, since the database compares it with its own clock.
+    closesAt: timestamp({ precision: 3, mode: "date", withTimezone: true }).notNull(),
+    createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [index("Tender_teamId_closesAt_idx").on(t.teamId, t.closesAt)],
+);
+
+/** One vendor asked to bid. Its email never changes, or a new link could hand a sealed bid to someone else. */
+export const tenderInvites = pgTable(
+  "TenderInvite",
+  {
+    id: text()
+      .primaryKey()
+      .$defaultFn(() => generateDatabaseId("tender_invite")),
+    tenderId: text()
+      .notNull()
+      .references(() => tenders.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    vendorName: text().notNull(),
+    email: text().notNull(),
+    // The link itself is only ever in the email: whoever has it can open the bid.
+    tokenHash: text().notNull(),
+    // Null until an email with the link has gone out.
+    sentAt: timestamp({ precision: 3, mode: "date" }),
+    createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("TenderInvite_tokenHash_key").on(t.tokenHash),
+    uniqueIndex("TenderInvite_tenderId_email_key").on(t.tenderId, sql`lower(${t.email})`),
+  ],
+);
+
+/** A vendor's bid: the last PDF they sent before the tender closed. */
+export const tenderBids = pgTable(
+  "TenderBid",
+  {
+    id: text()
+      .primaryKey()
+      .$defaultFn(() => generateDatabaseId("tender_bid")),
+    inviteId: text()
+      .notNull()
+      .references(() => tenderInvites.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    // The R2 object key. The object is encrypted.
+    storageKey: text().notNull(),
+    fileName: text().notNull(),
+    size: integer().notNull(),
+    submittedAt: timestamp({ precision: 3, mode: "date", withTimezone: true }).notNull(),
+  },
+  (t) => [uniqueIndex("TenderBid_inviteId_key").on(t.inviteId)],
+);

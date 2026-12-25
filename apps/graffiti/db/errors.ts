@@ -17,3 +17,8 @@ const getPgCode = (error: unknown): string | null => {
 };
 
 export const isUniqueViolation = (error: unknown) => getPgCode(error) === UNIQUE_VIOLATION;
+
+// Raised by the `refuse_late_bid` trigger.
+const TENDER_CLOSED = "TD001";
+
+export const isTenderClosedError = (error: unknown) => getPgCode(error) === TENDER_CLOSED;

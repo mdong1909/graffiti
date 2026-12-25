@@ -19,13 +19,14 @@ import { TeamEmailRemovedTemplate } from "@graffiti/email/templates/team-email-r
 import { TeamInviteEmailTemplate } from "@graffiti/email/templates/team-invite";
 import { TeamJoinEmailTemplate } from "@graffiti/email/templates/team-join";
 import { TeamLeaveEmailTemplate } from "@graffiti/email/templates/team-leave";
+import { TenderInviteEmailTemplate } from "@graffiti/email/templates/tender-invite";
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import type { ReactElement } from "react";
 
 export type EmailSample = {
   /** Its address, `/emails/<slug>`. */
   slug: string;
-  group: "Signing" | "Account" | "Team";
+  group: "Signing" | "Tenders" | "Account" | "Team";
   title: string;
   subject: string;
   to: string;
@@ -344,6 +345,26 @@ export const EMAIL_SAMPLES: ReadonlyArray<EmailSample> = [
         documentName={DOCUMENT}
         assetBaseUrl={ASSETS}
         reason="Uploaded to the wrong estate."
+      />
+    ),
+  },
+  {
+    slug: "tender-invite",
+    group: "Tenders",
+    title: "Invited to bid",
+    subject: "Riverside Estate invited you to bid: Lift maintenance",
+    to: "Vendor",
+    when: "An agent or admin opens a tender, invites another vendor or sends a new link.",
+    template: "tender-invite",
+    sentFrom: "apps/graffiti/src/tools/tenders/invite-vendors.server.ts",
+    react: (
+      <TenderInviteEmailTemplate
+        assetBaseUrl={ASSETS}
+        teamName="Riverside Estate"
+        vendorName="Up Example"
+        title="Lift maintenance"
+        closesAt="31 January 2027 at 17:00 GMT+8"
+        bidLink={`${APP}/bid/sample`}
       />
     ),
   },

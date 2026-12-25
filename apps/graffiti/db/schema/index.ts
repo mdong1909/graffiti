@@ -10,4 +10,5 @@ export * from "./identity-confirmations";
 export * from "./misc";
 export * from "./recipients";
 export * from "./teams";
+export * from "./tenders";
 export * from "./users";

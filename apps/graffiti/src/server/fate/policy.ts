@@ -29,6 +29,9 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   FilesPage: "files.view",
   FileSearch: "files.view",
 
+  Tender: "tenders.view",
+  TendersPage: "tenders.view",
+
   FeedEvent: "feed.view",
   FeedPage: "feed.view",
 
@@ -101,6 +104,10 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   // `files.manage` as well for a file someone else uploaded.
   "file.trash": "files.upload",
   "file.restore": "files.upload",
+
+  "tender.create": "tenders.manage",
+  "tender.inviteVendors": "tenders.manage",
+  "tender.resendInvite": "tenders.manage",
 
   "team.update": "estate.manage",
   "team.updateSettings": "estate.manage",

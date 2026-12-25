@@ -1,0 +1,6 @@
+@layer app {
+  .description {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
