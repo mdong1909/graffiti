@@ -2,6 +2,8 @@ import { PlaceholderText } from "@graffiti/ui/loading/Placeholder";
 import { Box, Container, Group, Stack, Text, Title } from "@mantine/core";
 import type { ReactNode } from "react";
 
+import { PAGE_MAX_WIDTH } from "./pageWidth.ts";
+
 export interface DetailPageProps {
   /**
    * The page's heading: what it's about. `undefined` while it isn't known draws a bar, inside a
@@ -43,7 +45,11 @@ export interface DetailPageProps {
 }
 
 // The widest each page gets. `reading` leaves about 720px beside a 280px side column.
-const WIDTHS = { default: "sm", reading: 1056, wide: "lg" } as const;
+const WIDTHS = {
+  default: PAGE_MAX_WIDTH.narrow,
+  reading: PAGE_MAX_WIDTH.reading,
+  wide: PAGE_MAX_WIDTH.wide,
+} as const;
 
 /**
  * The page of one thing that has no column of facts beside it (`EntityPage` in an app, for a
