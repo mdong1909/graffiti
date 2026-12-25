@@ -16,5 +16,8 @@ export default defineSeed(async () => {
 
   await seedReferenceData();
   await seedInitialData();
-  await seedMediumAccount();
+
+  if (process.env.SKIP_MEDIUM_ACCOUNT_SEED !== "true") {
+    await seedMediumAccount();
+  }
 });

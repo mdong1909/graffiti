@@ -75,15 +75,18 @@ jobs:
           POSTGRES_DB: documenso
         ports:
           - 5432:5432
+        # Postgres is up within a second or two, and the job waits for the first check that says so.
         options: >-
           --health-cmd "pg_isready -U documenso -d documenso"
-          --health-interval 10s
+          --health-interval 1s
           --health-timeout 5s
-          --health-retries 5
+          --health-retries 30
     env:
       CI: true
       DATABASE_URL: postgres://documenso:password@127.0.0.1:5432/documenso
       E2E_PLAYWRIGHT_ARGS: ${{ matrix.args }}
+      # No test signs in to the account with 1,000 documents, which is for trying the app by hand.
+      SKIP_MEDIUM_ACCOUNT_SEED: true
       # `--shard` splits by test count, in file order, and the editor's tests are the slowest, so the four
       # UI shards get the share of tests that takes each about as long. Reset these when one runs well
       # past the others. A project run with another number of shards refuses them.
@@ -98,7 +101,9 @@ jobs:
           run-install: |
             - args: ['--frozen-lockfile']
       - run: pnpm run typegen
-      - run: pnpm exec playwright install --with-deps chromium
+      # Only the shell, which is what runs headless tests, and not `--with-deps`: the runner's image already has
+      # the libraries Chromium needs, and that would mostly add fonts.
+      - run: pnpm exec playwright install --only-shell chromium
       # Here because this job has Chromium already and is the shortest of them.
       - if: matrix.name == 'api'
         run: pnpm run test:browser
