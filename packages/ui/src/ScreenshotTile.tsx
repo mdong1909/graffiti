@@ -10,7 +10,8 @@ export type ScreenshotScheme = "light" | "dark";
 /**
  * One screenshot of a page: the picture cropped from its top, then its device and width, with
  * its scheme as a mark at the end. Lay a set out in a `Group` aligned to the end, so phone and
- * desktop tiles share a baseline. With `href` the tile opens the full picture.
+ * desktop tiles share a baseline. With `href` the tile opens the full
+ * picture in a new tab, and with `onOpen` too, a plain click shows it on the page instead.
  */
 export function ScreenshotTile({
   src,
@@ -19,6 +20,7 @@ export function ScreenshotTile({
   width,
   size = "sm",
   href,
+  onOpen,
 }: {
   src: string;
   device: ScreenshotDevice;
@@ -27,6 +29,7 @@ export function ScreenshotTile({
   width: number;
   size?: "sm" | "lg" | undefined;
   href?: string | undefined;
+  onOpen?: (() => void) | undefined;
 }): ReactElement {
   const DeviceIcon = device === "phone" ? DeviceMobileIcon : MonitorIcon;
   const SchemeIcon = scheme === "dark" ? MoonIcon : SunIcon;
@@ -62,6 +65,13 @@ export function ScreenshotTile({
       className={classes.tile}
       data-device={device}
       data-size={size}
+      onClick={(event) => {
+        if (!onOpen || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+          return;
+        }
+        event.preventDefault();
+        onOpen();
+      }}
     >
       {body}
     </a>

@@ -409,7 +409,7 @@ export function Steps() {
       <Entry
         name="ScreenshotTile"
         from="@graffiti/ui/ScreenshotTile"
-        purpose="A screenshot an agent took, cropped from the top, with its device, width, and scheme as marks. Lay a set out in a Group aligned to the end; sm sits under a step, lg on a page of its own."
+        purpose="A screenshot an agent took, cropped from the top, with its device, width, and scheme as marks. Lay a set out in a Group aligned to the end; sm sits under a step, lg on a page of its own. With href it opens the full picture in a new tab; add onOpen to show it on the page."
       >
         <Variant label="a set, small">
           <Group gap={8} align="flex-end">

@@ -2,6 +2,7 @@ import { ScreenshotTile } from "@graffiti/ui/ScreenshotTile";
 import { Section } from "@graffiti/ui/Section";
 import { Sections } from "@graffiti/ui/Sections";
 import { Group, Stack, Title } from "@mantine/core";
+import { useState } from "react";
 
 import { PageColumn } from "../../src/components/page-column";
 import {
@@ -10,13 +11,23 @@ import {
   GRAVITY_DEVICES,
   GRAVITY_SCHEMES,
 } from "../../src/gravity/screens";
+import { ScreenshotViewer } from "../../src/gravity/screenshot-viewer";
+import type { OpenShot } from "../../src/gravity/screenshot-viewer";
 
 export default function GravityPage() {
+  const [shot, setShot] = useState<OpenShot | null>(null);
+  const [isViewerOpen, setIsViewerOpen] = useState(false);
+
+  const openShot = (next: OpenShot) => {
+    setShot(next);
+    setIsViewerOpen(true);
+  };
+
   return (
     <PageColumn
       size={1080}
       title="Gravity"
-      description="Screenshots of gravity, whose design language Graffiti follows, with its demo’s made-up company. They follow this page’s light or dark mode. Open one to see it full size."
+      description="Screenshots of gravity, whose design language Graffiti follows, with its demo’s made-up company. They follow this page’s light or dark mode. Open one to see it larger, then use the left and right arrow keys to move between screens."
     >
       <Sections>
         {GRAVITY_AREAS.map((area) => (
@@ -43,6 +54,7 @@ export default function GravityPage() {
                             key={device}
                             src={src}
                             href={src}
+                            onOpen={() => openShot({ slug, device })}
                             device={device}
                             width={width}
                             scheme={scheme}
@@ -58,6 +70,13 @@ export default function GravityPage() {
           </Section>
         ))}
       </Sections>
+
+      <ScreenshotViewer
+        opened={isViewerOpen}
+        shot={shot}
+        onChange={setShot}
+        onClose={() => setIsViewerOpen(false)}
+      />
     </PageColumn>
   );
 }

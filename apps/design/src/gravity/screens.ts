@@ -67,6 +67,9 @@ export const GRAVITY_AREAS: ReadonlyArray<GravityArea> = [
   },
 ];
 
+/** Every screen in the order the page shows them, which the viewer steps through. */
+export const GRAVITY_SCREENS = GRAVITY_AREAS.flatMap(({ screens }) => screens);
+
 export const GRAVITY_DEVICES: ReadonlyArray<{ device: ScreenshotDevice; width: number }> = [
   { device: "desktop", width: 1440 },
   { device: "phone", width: 390 },
