@@ -188,6 +188,7 @@ export const TEAM = {
   ownerUserId: 1,
   access: { role: TeamMemberRole.AGENT, isAdmin: false },
   teamEmail: null,
+  hasMap: true,
 };
 
 export const SESSION = {

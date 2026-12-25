@@ -71,6 +71,7 @@ const drawTeamSettings = async () => {
             members={[MEMBER]}
             refetchMembers={async () => {}}
             teamEmail={null}
+            map={null}
             categories={null}
           />
         </TeamProvider>

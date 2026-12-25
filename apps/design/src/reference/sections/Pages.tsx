@@ -1298,7 +1298,7 @@ export function Pages() {
       <Entry
         name="Sidebar"
         from="@graffiti/shell/Sidebar.tsx"
-        purpose="The column of entries down the left of every page: a rail of icons with each name as a tip, or icons and labels when expanded, saved in a cookie with useSidebarExpanded. Entries are Mantine NavLinks; one is active for the page shown or the one on its way, and its icon takes its tool’s color. The app fills the top, its own entries, and the foot; its edge expands and collapses it. A SidebarGroupLabel names a group, and given onToggle it folds the group, with a caret. An entry’s depth indents it in a tree, and muted dims something idle or finished; the rail leaves out nested entries. Hidden on phones, where TabBar takes its place; this demo forces it on."
+        purpose="The column of entries down the left of every page: a rail of icons with each name as a tip, or icons and labels when expanded, saved in a cookie with useSidebarExpanded. Entries are Mantine NavLinks; one is active for the page shown or the one on its way, and its icon takes its tool’s color. The app fills the top, its own entries, and the foot; its edge expands and collapses it. A SidebarGroupLabel names a group, and given onToggle it folds the group, with a caret. An entry’s depth indents it in a tree, muted dims something idle or finished, and isLocked puts a lock on what has to be set up first; the rail leaves out nested entries. Hidden on phones, where TabBar takes its place; this demo forces it on."
         insteadOf="a folding NavLink as a group’s heading, which reads as one more entry"
       >
         <Variant label="expanded and as the rail">

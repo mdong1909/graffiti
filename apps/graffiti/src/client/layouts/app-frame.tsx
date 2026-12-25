@@ -1,4 +1,4 @@
-import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
+import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
 import { Sidebar, SidebarLink, useSidebarExpanded } from "@graffiti/shell/Sidebar.tsx";
 import { TabBar, TabBarLink } from "@graffiti/shell/TabBar.tsx";
 import { useRouter, useShared } from "@void/react";
@@ -6,15 +6,16 @@ import type { ReactNode } from "react";
 
 import { getActiveMatch, toHref } from "~/client/url/href";
 import { SIDEBAR_COOKIE } from "~/shared/sidebar-cookie";
-import { getToolForPath, getVisibleTools } from "~/tools/registry";
+import { getToolForPath, getVisibleTools, isToolLocked } from "~/tools/registry";
 
 import { APP_PLACES, getPlaceForPath } from "../navigation/app-places";
+import { ToolLink } from "../navigation/tool-link";
 import { AppBar } from "./app-bar";
 
 import classes from "./app-frame.module.css";
 
 type AppFrameProps = {
-  access: MemberAccess | null;
+  team: TeamSession | null;
   /** Notes about the whole app, over the page. */
   banners: ReactNode;
   children: ReactNode;
@@ -24,13 +25,13 @@ type AppFrameProps = {
  * The shell around every signed-in page: the bar on top and the sidebar of tools on the left, which a phone swaps
  * for tabs along the bottom. The window scrolls.
  */
-export const AppFrame = ({ access, banners, children }: AppFrameProps) => {
+export const AppFrame = ({ team, banners, children }: AppFrameProps) => {
   const shared = useShared();
   const { path } = useRouter();
 
   const [isExpanded, setIsExpanded] = useSidebarExpanded(shared.isSidebarExpanded, SIDEBAR_COOKIE);
 
-  const tools = getVisibleTools(access);
+  const tools = getVisibleTools(team?.access ?? null);
 
   const tool = getToolForPath(path);
   const place = getPlaceForPath(path);
@@ -75,15 +76,12 @@ export const AppFrame = ({ access, banners, children }: AppFrameProps) => {
               />
             ))}
           >
-            {tools.map(({ href, name, icon, color }) => (
-              <SidebarLink
-                key={href}
-                href={toHref(href)}
-                name={name}
-                icon={icon}
-                color={color}
+            {tools.map((each) => (
+              <ToolLink
+                key={each.href}
+                tool={each}
+                isLocked={isToolLocked(each, team)}
                 expanded={isExpanded}
-                activeMatch={getActiveMatch(href)}
                 prefetch
               />
             ))}
@@ -98,14 +96,15 @@ export const AppFrame = ({ access, banners, children }: AppFrameProps) => {
       </div>
 
       <TabBar className={classes.tabs} aria-label="Main">
-        {tools.slice(0, TAB_LIMIT - APP_PLACES.length).map(({ href, name, icon, color }) => (
+        {tools.slice(0, TAB_LIMIT - APP_PLACES.length).map((each) => (
           <TabBarLink
-            key={href}
-            href={toHref(href)}
-            name={name}
-            icon={icon}
-            color={color}
-            activeMatch={getActiveMatch(href)}
+            key={each.href}
+            href={toHref(each.href)}
+            name={each.name}
+            icon={each.icon}
+            color={each.color}
+            activeMatch={getActiveMatch(each.href)}
+            isLocked={isToolLocked(each, team)}
             prefetch
           />
         ))}

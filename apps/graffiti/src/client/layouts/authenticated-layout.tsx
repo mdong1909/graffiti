@@ -70,7 +70,7 @@ export const AuthenticatedLayout = ({ children }: { children: ReactNode }) => {
     <TeamProvider team={team}>
       <EstateUploads takesDrops={access !== null && hasPermission(access, "files.upload")}>
         <AppFrame
-          access={access}
+          team={team}
           banners={
             <>
               {verifyEmailBanner}

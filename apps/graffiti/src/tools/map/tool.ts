@@ -10,4 +10,5 @@ export default defineTool({
   color: "green",
   description: "The estate’s plan, with notes and cameras.",
   permission: "map.view",
+  needs: "map",
 });

@@ -7,7 +7,12 @@ import { useShortcutProps } from "@graffiti/ui/shortcuts";
 import type { Shortcut } from "@graffiti/ui/shortcuts";
 import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
 import { NavLink, Tooltip, UnstyledButton } from "@mantine/core";
-import { CaretDownIcon, CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
+import {
+  CaretDownIcon,
+  CaretLeftIcon,
+  CaretRightIcon,
+  LockSimpleIcon,
+} from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import type { LinkProps } from "@void/react";
@@ -242,6 +247,8 @@ export interface SidebarLinkProps extends Omit<
   depth?: SidebarDepth | undefined;
   /** Dimmed further, for something idle or finished, like a worker with nothing to do. */
   muted?: boolean | undefined;
+  /** A lock at its right, for something that can't be used until it's set up. Its page says how. */
+  isLocked?: boolean | undefined;
 }
 
 /** How deep a `SidebarLink` sits in a tree of entries: the top level, or one or two under it. */
@@ -262,6 +269,7 @@ export function SidebarLink({
   end,
   depth = 0,
   muted = false,
+  isLocked = false,
   disabled,
   onClick,
   onKeyDown,
@@ -272,8 +280,9 @@ export function SidebarLink({
   if (!expanded && depth > 0) {
     return null;
   }
+  const shownName = isLocked ? `${name} (locked)` : name;
   return (
-    <RailTip label={tip ?? name} expanded={expanded || inEntry}>
+    <RailTip label={tip ?? shownName} expanded={expanded || inEntry}>
       <NavLink
         {...rest}
         // A drag that starts on a link is the browser's own, of its address, not the entry's.
@@ -290,11 +299,11 @@ export function SidebarLink({
         className={active ? `${classes.item} ${ACCENT_CLASS}` : classes.item}
         style={active ? accentStyle(color ?? BRAND_COLOR) : undefined}
         data-depth={depth > 0 ? depth : undefined}
-        data-muted={muted ? "true" : undefined}
-        aria-label={expanded ? undefined : name}
+        data-muted={muted || isLocked ? "true" : undefined}
+        aria-label={expanded ? undefined : shownName}
         leftSection={<SidebarEntryIcon icon={icon} active={active} />}
         label={<RedactedText text={name} />}
-        rightSection={entryEnd(end)}
+        rightSection={entryEnd(isLocked ? <LockSimpleIcon size={14} aria-label="Locked" /> : end)}
       />
     </RailTip>
   );

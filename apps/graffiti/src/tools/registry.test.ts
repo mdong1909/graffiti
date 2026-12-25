@@ -2,7 +2,7 @@ import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { getToolForPath, getTools, getVisibleTools } from "./registry";
+import { getToolForPath, getTools, getVisibleTools, isToolLocked } from "./registry";
 
 describe("getTools", () => {
   it("finds a tool from its folder, and gives every tool an address of its own", () => {
@@ -21,6 +21,16 @@ describe("getVisibleTools", () => {
     expect(namesFor({ role: TeamMemberRole.AGENT, isAdmin: false })).toContain("Files");
     expect(namesFor({ role: TeamMemberRole.COUNCIL, isAdmin: false })).toContain("Files");
     expect(namesFor(null)).toEqual([]);
+  });
+});
+
+const lockedFor = (team: { hasMap: boolean }) =>
+  getTools().flatMap((tool) => (isToolLocked(tool, team) ? [tool.name] : []));
+
+describe("isToolLocked", () => {
+  it("locks only the map, until the estate has one", () => {
+    expect(lockedFor({ hasMap: false })).toEqual(["Map"]);
+    expect(lockedFor({ hasMap: true })).toEqual([]);
   });
 });
 

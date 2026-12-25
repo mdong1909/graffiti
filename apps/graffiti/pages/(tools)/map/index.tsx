@@ -1,4 +1,4 @@
-import { useRefetch, useView } from "react-fate";
+import { useView } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 
@@ -19,15 +19,7 @@ export default function EstateMapPage(page: Props) {
 
 const MapContent = ({ mode }: { mode: FatePageMode }) => {
   const { estateMap } = usePageRequest(mapRequest(), { mode });
-  const refetch = useRefetch(mapRequest());
   const map = useView(EstateMapView, estateMap);
 
-  return (
-    <MapPage
-      file={map?.file ?? null}
-      onImported={async () => {
-        await refetch();
-      }}
-    />
-  );
+  return <MapPage file={map?.file ?? null} />;
 };

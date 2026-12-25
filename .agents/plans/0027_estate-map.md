@@ -42,6 +42,10 @@ What is saved is always a map file that would pass those checks, so **Download m
 - A stack or place is known by its id in the file. An issue or a piece of equipment can point at that id later, so a corrected file must keep the ids.
 - Pins are deleted when they're removed, after a question. Nothing about a pin goes in the activity, because an event can never be deleted and a camera's place shouldn't be in one.
 
+### Adding it
+
+The map is added and replaced in the estate settings, in a section of its own (2026-12-26). Until it's there, Map is locked for everyone: it has a lock wherever it's listed, and opening it says why, with a link to the settings for an admin.
+
 ### Importing again
 
 - The new drawing replaces the old one, and the pins people have added stay where they are.

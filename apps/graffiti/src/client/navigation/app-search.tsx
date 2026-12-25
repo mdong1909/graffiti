@@ -1,4 +1,4 @@
-import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
+import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
 import { rankBySearch } from "@graffiti/shared/utils/search-match.ts";
 import {
   SearchBox,
@@ -33,7 +33,7 @@ import { useHotkeys } from "react-hotkeys-hook";
 import { useSession } from "~/client/auth/session";
 import { toHref } from "~/client/url/href";
 import { formatSearchPath } from "~/tools/files/paths";
-import { getVisibleTools } from "~/tools/registry";
+import { getVisibleTools, isToolLocked } from "~/tools/registry";
 
 import { getSearchedPlaces } from "./app-places";
 import { FILES_SOURCE, searchFiles } from "./search-sources";
@@ -71,7 +71,7 @@ export const AppSearch = () => {
   const files = answers.flatMap(({ response }) =>
     response.status === "ok" ? response.results : [],
   );
-  const places = words === "" ? [] : rankBySearch(getPlaces(access), words, ({ title }) => title);
+  const places = words === "" ? [] : rankBySearch(getPlaces(team), words, ({ title }) => title);
   const themes = words === "" ? [] : rankBySearch(THEMES, words, ({ title }) => `${title} mode`);
 
   const sections = [
@@ -222,16 +222,16 @@ type Place = {
   color: MarkColor;
 };
 
-const getPlaces = (access: MemberAccess | null): Array<Place> => [
-  ...getVisibleTools(access).map(({ name, description, href, icon, color }) => ({
-    id: href,
-    title: name,
-    subtitle: description,
-    href,
-    icon,
-    color,
+const getPlaces = (team: TeamSession | null): Array<Place> => [
+  ...getVisibleTools(team?.access ?? null).map((tool) => ({
+    id: tool.href,
+    title: tool.name,
+    subtitle: isToolLocked(tool, team) ? "Locked" : tool.description,
+    href: tool.href,
+    icon: tool.icon,
+    color: tool.color,
   })),
-  ...getSearchedPlaces(access).map(({ name, href, icon, color }) => ({
+  ...getSearchedPlaces(team?.access ?? null).map(({ name, href, icon, color }) => ({
     id: href,
     title: name,
     href,

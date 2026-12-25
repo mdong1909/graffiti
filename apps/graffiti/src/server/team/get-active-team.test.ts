@@ -101,6 +101,7 @@ describe("getTeamSession", () => {
       id: team.id,
       name: team.name,
       access: { role: TeamMemberRole.AGENT, isAdmin: false },
+      hasMap: false,
     });
 
     await changeMembership(team.id, agent.id, { endedAt: new Date() });

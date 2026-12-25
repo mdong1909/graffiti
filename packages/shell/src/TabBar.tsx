@@ -1,6 +1,7 @@
 import { linkAttributes } from "@graffiti/shared/links.ts";
 import { toolColorVars } from "@graffiti/shared/theme/color.ts";
 import type { ToolColor } from "@graffiti/shared/theme/color.ts";
+import { LockSimpleIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import type { LinkProps } from "@void/react";
@@ -36,6 +37,8 @@ export interface TabBarLinkProps {
   activeMatch?: "exact" | "prefix" | undefined;
   /** Not built yet: it sits back until it's the page shown. */
   soon?: boolean | undefined;
+  /** It can't be used until it's set up: it sits back, with a lock on its icon. Its page says how. */
+  isLocked?: boolean | undefined;
   /** Wraps the icon, to mark it: an unread dot. */
   mark?: ((icon: ReactNode) => ReactNode) | undefined;
   /** When its page starts loading before it's opened, as `Link` takes it. */
@@ -50,6 +53,7 @@ export function TabBarLink({
   color,
   activeMatch = "prefix",
   soon = false,
+  isLocked = false,
   mark,
   prefetch,
 }: TabBarLinkProps) {
@@ -64,10 +68,15 @@ export function TabBarLink({
       prefetch={prefetch}
       className={classes.tab}
       data-active={active || undefined}
-      data-soon={soon || undefined}
+      data-soon={soon || isLocked || undefined}
       style={color ? toolColorVars(color) : undefined}
     >
-      <span className={classes.icon}>{mark ? mark(icon) : icon}</span>
+      <span className={classes.icon}>
+        {mark ? mark(icon) : icon}
+        {isLocked && (
+          <LockSimpleIcon size={12} weight="fill" aria-label="Locked" className={classes.lock} />
+        )}
+      </span>
       <span className={classes.label}>{name}</span>
     </Link>
   );

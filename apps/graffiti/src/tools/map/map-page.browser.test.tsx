@@ -1,9 +1,8 @@
 import exampleEstate from "@graffiti/shared/estate-map/example-estate.json";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
-import { useState } from "react";
 import { describe, expect, it } from "vite-plus/test";
-import { page, userEvent } from "vite-plus/test/browser";
+import { page } from "vite-plus/test/browser";
 
 import { createAnsweredFate } from "../../client/fate/answer-fate";
 import { TeamProvider } from "../../client/team/team-provider";
@@ -22,12 +21,6 @@ type DrawMapOptions = {
 const EXAMPLE = JSON.stringify(exampleEstate);
 
 const drawMap = async ({ isAdmin = false, file = EXAMPLE, answers = {} }: DrawMapOptions) => {
-  const Page = () => {
-    const [shown, setShown] = useState(file);
-
-    return <MapPage file={shown} onImported={async () => setShown(EXAMPLE)} />;
-  };
-
   await renderPageInBrowser(
     <PageWithoutServer fate={createAnsweredFate(answers)} address="/map">
       <TeamProvider
@@ -39,47 +32,26 @@ const drawMap = async ({ isAdmin = false, file = EXAMPLE, answers = {} }: DrawMa
           },
         }}
       >
-        <Page />
+        <MapPage file={file} />
       </TeamProvider>
     </PageWithoutServer>,
   );
 };
 
-const upload = async (text: string) => {
-  const input = document.querySelector<HTMLInputElement>('input[type="file"]');
-
-  if (!input) {
-    throw new Error("There's nowhere to put a file");
-  }
-
-  await userEvent.upload(input, new File([text], "map.json", { type: "application/json" }));
-};
-
 describe("MapPage", () => {
-  it("tells someone who can't import a map to ask an admin", async () => {
+  it("is locked until there's a map, and sends only an admin to the settings", async () => {
     await drawMap({ file: null });
 
-    await expect.element(page.getByText(/An admin can/)).toBeVisible();
-    expect(document.querySelector('input[type="file"]')).toBeNull();
+    await expect.element(page.getByText(/locked until an admin adds/)).toBeVisible();
+    expect(page.getByRole("link").elements()).toEqual([]);
   });
 
-  it("says what's wrong with a file, and saves a good one", async () => {
-    await drawMap({
-      isAdmin: true,
-      file: null,
-      answers: {
-        "estateMap.import": () => ({ id: "map", file: EXAMPLE }),
-      },
-    });
+  it("sends an admin to where the map is added", async () => {
+    await drawMap({ file: null, isAdmin: true });
 
-    await upload(JSON.stringify({ ...exampleEstate, version: 2 }));
     await expect
-      .element(page.getByText("It was made for another version of the map"))
-      .toBeVisible();
-
-    await upload(EXAMPLE);
-    await page.getByRole("button", { name: "Use this map" }).click();
-    await expect.element(page.getByRole("button", { name: "Replace map" })).toBeVisible();
+      .element(page.getByRole("link", { name: "Add the map" }))
+      .toHaveAttribute("href", "/settings/estate#map");
   });
 
   it("keeps what was typed when a note can't be saved, and says so", async () => {

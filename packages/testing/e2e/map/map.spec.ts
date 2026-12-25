@@ -7,7 +7,7 @@ import { apiSignin, apiSignout } from "../fixtures/authentication";
 import { waitForHydration } from "../fixtures/hydration";
 import { expect, test } from "../fixtures/test";
 
-test("[MAP]: an admin imports the map, and a council member's note on it is still there after a reload", async ({
+test("[MAP]: an admin adds the map in the settings, and a council member's note on it is still there after a reload", async ({
   page,
 }) => {
   const { user: admin, team } = await seedUser();
@@ -16,17 +16,26 @@ test("[MAP]: an admin imports the map, and a council member's note on it is stil
   await apiSignin({ page, email: admin.email, redirectPath: "/map" });
   await waitForHydration(page, "main h1");
 
+  const mapLink = page.getByTestId("app-sidebar").getByRole("link", { name: "Map" });
+
+  await expect(mapLink.getByLabel("Locked")).toBeVisible();
+  await page.getByRole("link", { name: "Add the map" }).click();
+  await page.getByRole("button", { name: "Add map" }).click();
   await page
-    .locator('main input[type="file"]')
+    .getByRole("dialog")
+    .locator('input[type="file"]')
     .setInputFiles(repoPath("packages/shared/src/estate-map/example-estate.json"));
   await page.getByRole("button", { name: "Use this map" }).click();
+  await expect(page.getByRole("button", { name: "Replace map" })).toBeVisible();
+  await expect(mapLink.getByLabel("Locked")).toBeHidden();
+
+  await mapLink.click();
   await expect(page.getByRole("button", { name: "Main pool", exact: true })).toBeVisible();
 
   await apiSignout({ page });
   await apiSignin({ page, email: council.email, redirectPath: "/map" });
   await waitForHydration(page, "main h1");
 
-  await expect(page.getByRole("button", { name: "Replace map" })).toBeHidden();
   await page.getByRole("button", { name: "Main pool", exact: true }).press("Enter");
   await page.getByRole("button", { name: "Add note" }).click();
   await page.getByRole("textbox", { name: "Note" }).fill("Pump cover is loose");

@@ -47,6 +47,11 @@ export const getActiveTeam = async (userId: number) => {
         with: {
           teamEmail: true,
           teamGlobalSettings: true,
+          estateMap: {
+            columns: {
+              id: true,
+            },
+          },
         },
       },
     },
@@ -56,7 +61,7 @@ export const getActiveTeam = async (userId: number) => {
     return null;
   }
 
-  const { teamGlobalSettings, ...team } = member.team;
+  const { teamGlobalSettings, estateMap, ...team } = member.team;
 
   return {
     ...team,
@@ -65,6 +70,7 @@ export const getActiveTeam = async (userId: number) => {
       isAdmin: member.isAdmin,
     },
     teamSettings: teamGlobalSettings,
+    hasMap: estateMap !== null,
   };
 };
 

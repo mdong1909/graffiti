@@ -1,5 +1,6 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
+import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
 
 import type { Tool } from "./define";
 
@@ -20,6 +21,12 @@ export const getTools = () => TOOLS;
  */
 export const getVisibleTools = (access: MemberAccess | null): ReadonlyArray<Tool> =>
   access === null ? [] : TOOLS.filter((tool) => hasPermission(access, tool.permission));
+
+/**
+ * Whether a tool waits for something the estate hasn't added yet.
+ */
+export const isToolLocked = ({ needs }: Tool, team: Pick<TeamSession, "hasMap"> | null) =>
+  needs === "map" && !team?.hasMap;
 
 /**
  * The tool a path belongs to, or null for a page of the app's own.

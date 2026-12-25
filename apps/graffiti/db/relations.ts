@@ -163,7 +163,15 @@ export const teamGlobalSettingsRelations = relations(schema.teamGlobalSettings, 
   team: one(schema.teams),
 }));
 
+export const estateMapsRelations = relations(schema.estateMaps, ({ one }) => ({
+  team: one(schema.teams, {
+    fields: [schema.estateMaps.teamId],
+    references: [schema.teams.id],
+  }),
+}));
+
 export const teamsRelations = relations(schema.teams, ({ many, one }) => ({
+  estateMap: one(schema.estateMaps),
   teamEmail: one(schema.teamEmails),
   emailVerification: one(schema.teamEmailVerifications),
   avatarImage: one(schema.avatarImages, {

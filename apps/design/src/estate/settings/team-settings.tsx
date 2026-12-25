@@ -1,13 +1,15 @@
+import { MapSection } from "@graffiti/ui/estate-map/MapSection";
 import { CategoriesSection } from "@graffiti/ui/files/CategoriesSection";
 import { FormRow } from "@graffiti/ui/FormRow";
 import { FormBar } from "@graffiti/ui/forms/FormBar";
 import { Section } from "@graffiti/ui/Section";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
 import { Avatar, Button } from "@mantine/core";
-import { TagIcon, UserPlusIcon, UsersIcon } from "@phosphor-icons/react";
+import { MapTrifoldIcon, TagIcon, UserPlusIcon, UsersIcon } from "@phosphor-icons/react";
 import { Fragment, useState } from "react";
 
 import { ESTATE_CATEGORIES } from "../../sketches/files/parts/estate-categories";
+import { KESTREL_GARDENS } from "../../sketches/map/parts/kestrel-gardens";
 import type { MemberChanges } from "./member-list";
 import { applyMemberChanges, MemberList } from "./member-list";
 import { PEOPLE } from "./people";
@@ -51,6 +53,7 @@ export const TeamSettings = ({ areas }: TeamSettingsProps) => {
         scope="team"
         sections={[
           ...areas.flatMap((area) => (area.id === "general" ? [area, MEMBERS_LINK] : [area])),
+          MAP_LINK,
           CATEGORIES_LINK,
         ]}
       >
@@ -90,6 +93,7 @@ export const TeamSettings = ({ areas }: TeamSettingsProps) => {
             )}
           </Fragment>
         ))}
+        <EstateMapSection />
         <Categories />
         {changedCount > 0 && (
           <FormBar
@@ -129,7 +133,16 @@ const Categories = () => {
   );
 };
 
+/** So does the map. */
+const EstateMapSection = () => {
+  const [estate, setEstate] = useState(KESTREL_GARDENS);
+
+  return <MapSection estate={estate} onImport={async (file) => setEstate(file)} />;
+};
+
 const MEMBERS_LINK = { id: "members", label: "Members", icon: UsersIcon };
+
+const MAP_LINK = { id: "map", label: "Map", icon: MapTrifoldIcon };
 
 const CATEGORIES_LINK = { id: "categories", label: "Categories", icon: TagIcon };
 

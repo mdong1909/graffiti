@@ -517,7 +517,7 @@ export const SECTION_GROUPS = [
       {
         id: "estate-map",
         label: "Estate map",
-        entries: ["EstateMap", "MapPreview", "MapFileDrop"],
+        entries: ["EstateMap", "MapSection", "MapLocked"],
       },
       {
         id: "files",

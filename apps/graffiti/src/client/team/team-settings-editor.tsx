@@ -52,6 +52,8 @@ type TeamSettingsEditorProps = {
   refetchMembers: () => Promise<void>;
   /** The team's address, which saves itself. */
   teamEmail: ReactNode;
+  /** The estate's map, which saves itself too. */
+  map: ReactNode;
   /** The categories of the estate's files, which save themselves too. */
   categories: ReactNode;
 };
@@ -62,6 +64,7 @@ export const TeamSettingsEditor = ({
   members,
   refetchMembers,
   teamEmail,
+  map,
   categories,
 }: TeamSettingsEditorProps) => {
   const team = useCurrentTeam();
@@ -226,6 +229,8 @@ export const TeamSettingsEditor = ({
           >
             <DocumentRows control={form.control} teamId={team.id} />
           </Section>
+
+          {map}
 
           {categories}
 

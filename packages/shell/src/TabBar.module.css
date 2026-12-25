@@ -44,11 +44,21 @@
 
 /* The open tool's icon sits on its tint, as its sidebar entry does. */
 :where(.icon) {
+  position: relative;
   display: grid;
   place-items: center;
   width: 44px;
   height: 30px;
   border-radius: var(--mantine-radius-md);
+}
+
+/* On the icon's corner, over the bar's own color so it reads against the icon. */
+.lock {
+  position: absolute;
+  right: 6px;
+  bottom: 2px;
+  border-radius: 3px;
+  background: var(--mantine-color-body);
 }
 
 :where(.tab[data-active] .icon) {

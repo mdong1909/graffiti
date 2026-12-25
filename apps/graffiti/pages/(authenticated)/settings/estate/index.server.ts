@@ -19,6 +19,7 @@ import { requirePermission } from "../../../../src/server/require-permission";
 import { ESTATE_SETTINGS_PERMISSIONS } from "../../../../src/shared/estate-settings";
 import { parseTeamTableSearchParams } from "../../../../src/shared/team-table-search-params";
 import { categoriesRequest } from "../../../../src/tools/files/views";
+import { mapRequest } from "../../../../src/tools/map/views";
 
 export type Props = InferProps<typeof loader>;
 
@@ -48,6 +49,7 @@ export const loader = defineHandler(async (c) => {
       Promise.all([
         fate.request(teamSettingsRequest()),
         canManageCategories ? fate.request(categoriesRequest()) : null,
+        hasPermission(team.access, "map.manage") ? fate.request(mapRequest()) : null,
         fate.request(teamWithMembersRequest()),
         fate.request(adminUsersRequest(INITIAL_PEOPLE_FILTERS)),
         // The default recipients picker.

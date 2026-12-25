@@ -1,3 +1,4 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { ReactNode } from "react";
 import { useListView, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
@@ -7,6 +8,7 @@ import { AppFatePage } from "~/client/fate/app-fate-page";
 import { EstateSettingsPage } from "~/client/settings/settings-page";
 import { notifyTeamDataChanged, useRefetchOnTeamDataChange } from "~/client/team/team-data-changed";
 import { TeamEmailRow } from "~/client/team/team-email-row";
+import { useCurrentTeam } from "~/client/team/team-provider";
 import { TeamSettingsEditor } from "~/client/team/team-settings-editor";
 import { useTeamSettings } from "~/client/team/use-team-settings";
 import {
@@ -16,6 +18,7 @@ import {
   TeamWithMembersView,
 } from "~/client/team/views";
 import { EstateCategories } from "~/tools/files/estate-categories";
+import { MapSettings } from "~/tools/map/map-settings";
 
 import type { Props } from "./index.server";
 
@@ -59,6 +62,7 @@ const LoadedTeamSettings = ({
   categories,
 }: LoadedTeamSettingsProps) => {
   const settings = useTeamSettings(mode);
+  const canManageMap = hasPermission(useCurrentTeam().access, "map.manage");
 
   const request = teamWithMembersRequest();
   const { team: teamRef } = usePageRequest(request, { mode });
@@ -81,6 +85,7 @@ const LoadedTeamSettings = ({
       members={members}
       refetchMembers={notifyTeamDataChanged}
       teamEmail={<TeamEmailRow teamEmail={teamEmail} emailVerification={emailVerification} />}
+      map={canManageMap && <MapSettings mode={mode} />}
       categories={categories}
     />
   );

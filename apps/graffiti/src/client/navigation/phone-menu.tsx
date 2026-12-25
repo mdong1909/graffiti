@@ -7,12 +7,13 @@ import { sidebarItemClasses, SidebarLink } from "@graffiti/shell/Sidebar.tsx";
 import { Avatar, Group, NavLink, Text } from "@mantine/core";
 import { ChatCenteredTextIcon, SignOutIcon } from "@phosphor-icons/react";
 
-import { getActiveMatch, toHref } from "~/client/url/href";
-import { getVisibleTools } from "~/tools/registry";
+import { toHref } from "~/client/url/href";
+import { getVisibleTools, isToolLocked } from "~/tools/registry";
 
 import { useSession } from "../auth/session";
 import { signOut } from "../auth/sign-out";
 import { APP_PLACES } from "./app-places";
+import { ToolLink } from "./tool-link";
 
 /** A phone's menu: every tool and place, then what the account menu holds on wider screens. */
 export const AppPhoneMenu = () => {
@@ -59,16 +60,8 @@ export const AppPhoneMenu = () => {
         </>
       )}
     >
-      {getVisibleTools(access).map(({ href, name: toolName, icon, color }) => (
-        <SidebarLink
-          key={href}
-          href={toHref(href)}
-          name={toolName}
-          icon={icon}
-          color={color}
-          expanded
-          activeMatch={getActiveMatch(href)}
-        />
+      {getVisibleTools(access).map((tool) => (
+        <ToolLink key={tool.href} tool={tool} isLocked={isToolLocked(tool, team)} expanded />
       ))}
       {APP_PLACES.map(({ href, name: placeName, icon, color }) => (
         <SidebarLink

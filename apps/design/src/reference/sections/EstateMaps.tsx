@@ -1,10 +1,10 @@
-import { MapFileDrop } from "@graffiti/ui/estate-map/MapFileDrop";
-import { MapPreview } from "@graffiti/ui/estate-map/MapPreview";
+import { MapLocked } from "@graffiti/ui/estate-map/MapLocked";
+import { MapSection } from "@graffiti/ui/estate-map/MapSection";
 import { Stack } from "@mantine/core";
 
 import { KESTREL_GARDENS } from "../../sketches/map/parts/kestrel-gardens";
 import { SketchedMap } from "../../sketches/map/parts/sketched-map";
-import { Entry, SectionHeader } from "../Reference.tsx";
+import { Entry, SectionHeader, Variant } from "../Reference.tsx";
 
 export function EstateMaps() {
   return (
@@ -34,21 +34,38 @@ export function EstateMaps() {
             <SketchedMap estate={KESTREL_GARDENS} />
           </Entry>
           <Entry
-            name="MapPreview"
-            from="@graffiti/ui/estate-map/MapPreview"
-            purpose="A map to look over before it’s used, with what it has."
-            wide
+            name="MapSection"
+            from="@graffiti/ui/estate-map/MapSection"
+            purpose="Where the map is added and replaced, in the estate settings. It opens a dialog that takes the file, says what’s wrong with one that can’t be used, and shows the map before it’s saved."
+            props={[
+              ["estate", "the map there is, or null"],
+              ["onImport", "saves the file, and resolves to what to say when it didn’t work"],
+            ]}
           >
-            <MapPreview estate={KESTREL_GARDENS} />
+            <Stack gap="lg">
+              <Variant label="Before there’s a map">
+                <MapSection estate={null} onImport={async () => {}} />
+              </Variant>
+              <Variant label="With one">
+                <MapSection estate={KESTREL_GARDENS} onImport={async () => {}} />
+              </Variant>
+            </Stack>
           </Entry>
         </>
       )}
       <Entry
-        name="MapFileDrop"
-        from="@graffiti/ui/estate-map/MapFileDrop"
-        purpose="Takes a map file and checks it. One that can’t be used says why, a line for each mistake."
+        name="MapLocked"
+        from="@graffiti/ui/estate-map/MapLocked"
+        purpose="What Map says until there is one. Someone who can add it gets a link to where."
       >
-        <MapFileDrop onEstate={() => {}} />
+        <Stack gap="lg">
+          <Variant label="For an admin">
+            <MapLocked settingsHref="/ui/estate-map" />
+          </Variant>
+          <Variant label="For everyone else">
+            <MapLocked />
+          </Variant>
+        </Stack>
       </Entry>
     </Stack>
   );

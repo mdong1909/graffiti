@@ -1,4 +1,4 @@
-import type { z } from "zod";
+import { z } from "zod";
 
 import { TeamEmailSchema, TeamSchema } from "../../records/rows.ts";
 import { ZMemberAccessSchema } from "./member-access.ts";
@@ -19,6 +19,8 @@ export const ZTeamSessionSchema = TeamSchema.pick({
   teamEmail: TeamEmailSchema.pick({
     email: true,
   }).nullable(),
+  /** The estate's map has been added, which opens the Map tool. */
+  hasMap: z.boolean(),
 });
 
 export type TeamSession = z.infer<typeof ZTeamSessionSchema>;

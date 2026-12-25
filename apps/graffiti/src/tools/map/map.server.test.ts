@@ -12,6 +12,7 @@ import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
+import { getTeamSession } from "../../server/team/get-active-team";
 import { findMap } from "./find-map.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -65,9 +66,11 @@ const makeNote = (changes: object = {}) => ({
 });
 
 describe("importing the map", () => {
-  it("saves the drawing and what's on it, and reports it", async () => {
-    const { team } = await seedEstate();
+  it("saves the drawing and what's on it, unlocks the tool, and reports it", async () => {
+    const { admin, team } = await seedEstate();
     const { markers, ...drawing } = await readEstate(team.id);
+
+    expect(await getTeamSession(admin.id)).toMatchObject({ hasMap: true });
 
     expect(drawing).toEqual(parseDrawing(EXAMPLE));
     expect(markers).toHaveLength(exampleEstate.markers.length);

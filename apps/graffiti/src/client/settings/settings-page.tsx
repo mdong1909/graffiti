@@ -11,6 +11,7 @@ import {
   FileTextIcon,
   IdentificationCardIcon,
   LockSimpleIcon,
+  MapTrifoldIcon,
   SealCheckIcon,
   SignInIcon,
   TagIcon,
@@ -113,5 +114,6 @@ const ESTATE_SECTIONS: ReadonlyArray<SettingsNavItem & { permission: Permission 
   { id: "email", label: "Email", icon: EnvelopeSimpleIcon, permission: "estate.manage" },
   { id: "certificates", label: "Certificates", icon: SealCheckIcon, permission: "estate.manage" },
   { id: "documents", label: "Documents", icon: FileTextIcon, permission: "estate.manage" },
+  { id: "map", label: "Map", icon: MapTrifoldIcon, permission: "map.manage" },
   { id: "categories", label: "Categories", icon: TagIcon, permission: "files.manage" },
 ];

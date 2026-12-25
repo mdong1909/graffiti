@@ -57,8 +57,6 @@ type EstateMapProps = {
   /** Saves a marker, and resolves to why it didn't work once `estate` has it, or nothing when it did. */
   onSave: (marker: Marker, isNew: boolean) => Promise<PendingActionOutcome>;
   onRemove: (id: string) => Promise<PendingActionOutcome>;
-  /** Next to Download map file. */
-  actions?: ReactNode;
 };
 
 /** The estate's plan, a floor at a time, with the notes, equipment and cameras people put on it. */
@@ -69,7 +67,6 @@ export const EstateMap = ({
   isReadOnly = false,
   onSave,
   onRemove,
-  actions,
 }: EstateMapProps) => {
   const isPhone = usePhone() === true;
   const [floorId, setFloorId] = useState(estate.floors[0]?.id);
@@ -369,17 +366,14 @@ export const EstateMap = ({
                 ))}
               </Group>
             </Checkbox.Group>
-            <Group gap="xs">
-              <Button
-                variant="subtle"
-                size="xs"
-                leftSection={<DownloadSimpleIcon size={14} />}
-                onClick={onDownload}
-              >
-                Download map file
-              </Button>
-              {actions}
-            </Group>
+            <Button
+              variant="subtle"
+              size="xs"
+              leftSection={<DownloadSimpleIcon size={14} />}
+              onClick={onDownload}
+            >
+              Download map file
+            </Button>
           </Group>
         </Stack>
 

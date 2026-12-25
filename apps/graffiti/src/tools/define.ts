@@ -23,6 +23,12 @@ export type Tool = {
   permission: Permission;
 
   /**
+   * What the estate's settings have to have first. Until then the tool is listed with a lock, and says so when it's
+   * opened.
+   */
+  needs?: "map";
+
+  /**
    * The keys that open its home, as `react-hotkeys-hook` reads them.
    */
   shortcut?: string;
