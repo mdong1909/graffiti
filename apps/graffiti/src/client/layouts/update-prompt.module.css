@@ -1,0 +1,18 @@
+@layer app {
+  /* Over the page and its tab bar, and under dialogs (200) and floating panels (190). */
+  .prompt {
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + var(--graffiti-tab-bar-height, env(safe-area-inset-bottom)));
+    left: 16px;
+    z-index: 180;
+    animation: var(--graffiti-motion-enter);
+  }
+
+  @media (min-width: 640.02px) {
+    .prompt {
+      left: auto;
+      width: 360px;
+    }
+  }
+}

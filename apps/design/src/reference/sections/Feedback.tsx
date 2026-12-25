@@ -1,3 +1,4 @@
+import { UpdateNotice } from "@graffiti/ui/UpdateNotice";
 import { Alert, Notification, SimpleGrid, Stack } from "@mantine/core";
 
 import { Demo, SectionHeader } from "../Reference.tsx";
@@ -37,6 +38,10 @@ export function Feedback() {
           <Notification loading title="Uploading session.jsonl" withBorder withCloseButton={false}>
             12 MB
           </Notification>
+        </Demo>
+
+        <Demo title="A new version of the app">
+          <UpdateNotice onRefresh={() => {}} onDismiss={() => {}} />
         </Demo>
       </SimpleGrid>
     </Stack>

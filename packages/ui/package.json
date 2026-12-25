@@ -346,6 +346,7 @@
     "./TurnFoot": "./src/TurnFoot.tsx",
     "./UnreachableFact": "./src/UnreachableFact.tsx",
     "./UnreachableServiceRow": "./src/UnreachableServiceRow.tsx",
+    "./UpdateNotice": "./src/UpdateNotice.tsx",
     "./UploadButton": "./src/UploadButton.tsx",
     "./UploadRing": "./src/UploadRing.tsx",
     "./UsageMeter": "./src/UsageMeter.tsx",

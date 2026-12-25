@@ -12,6 +12,7 @@ import { AppBanner } from "./app-banner";
 import { AppFrame } from "./app-frame";
 import { GenericErrorLayout } from "./generic-error-layout";
 import { shouldHideAppFrame } from "./layout-mode";
+import { UpdatePrompt } from "./update-prompt";
 
 /**
  * Around every signed-in page: the pages in `(authenticated)` and the tools in `(tools)`.
@@ -48,6 +49,8 @@ export const AuthenticatedLayout = ({ children }: { children: ReactNode }) => {
         {verifyEmailBanner}
 
         <main>{children}</main>
+
+        <UpdatePrompt />
       </TeamProvider>
     );
   }
@@ -61,6 +64,8 @@ export const AuthenticatedLayout = ({ children }: { children: ReactNode }) => {
             {verifyEmailBanner}
 
             {banner && <AppBanner banner={banner} />}
+
+            <UpdatePrompt />
           </>
         }
       >

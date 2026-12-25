@@ -48,6 +48,9 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   TeamInvitations: "own",
   TeamEmail: "own",
 
+  // The same for everyone signed in: which build is live.
+  AppVersion: "own",
+
   Viewer: "own",
   PasskeyProof: "own",
   SecurityAuditLog: "own",
