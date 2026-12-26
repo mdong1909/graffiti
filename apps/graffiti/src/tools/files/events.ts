@@ -70,13 +70,6 @@ export const filesEvents = defineToolEvents({
       }),
       { isPosted: false },
     ),
-    "files.ended": defineEvent(
-      ZFileEventSchema,
-      () => ({
-        sentence: `${LINE_ACTOR} marked ${LINE_TARGET} as ended`,
-      }),
-      { isPosted: false },
-    ),
     "files.trashed": defineEvent(
       ZFileEventSchema,
       () => ({

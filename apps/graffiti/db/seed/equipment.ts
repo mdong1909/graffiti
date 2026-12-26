@@ -27,7 +27,6 @@ export const seedEquipment = async (adminId: number, teamId: number) => {
   const { id: fileId } = await seedFile({
     teamId,
     name: "Lift maintenance contract",
-    endsOn: "2027-06-30",
   });
 
   await linkFile(adminId, {

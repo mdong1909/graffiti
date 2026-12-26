@@ -6,40 +6,22 @@ export type FiledContract = {
   description: string;
   vendor: string | null;
   categories: ReadonlyArray<string>;
+  /** As `YYYY-MM-DD`. */
   signedOn: string;
-  /** Days as `YYYY-MM-DD`, or empty when the contract doesn't say. */
-  startsOn: string;
-  endsOn: string;
-  endedBy: string | null;
   /** What its PDFs are called, in order. */
   files: ReadonlyArray<string>;
 };
 
-export type ContractStatus = "ongoing" | "ended";
-
 // The day the sketches are drawn at.
 export const TODAY = "2026-12-23";
-
-export const CONTRACT_STATUSES = {
-  ongoing: { label: "Ongoing", tone: "positive" },
-  ended: { label: "Ended", tone: "neutral" },
-} as const satisfies Record<ContractStatus, { label: string; tone: "positive" | "neutral" }>;
 
 /** A day has no time zone, so it reads the same wherever it's opened. */
 export const formatDay = (day: string) =>
   formatDate(new Date(day), { dateStyle: "medium", timeZone: "UTC" });
 
-/** Ongoing through its last day, and with no last day until someone marks it ended. */
-export const getContractStatus = (
-  { endsOn, endedBy }: Pick<FiledContract, "endsOn" | "endedBy">,
-  today: string,
-): ContractStatus => (endedBy !== null || (endsOn !== "" && endsOn < today) ? "ended" : "ongoing");
-
 /** Where one of a contract's sample PDFs is, in this app's `public` folder. */
 export const getPdfPath = ({ id }: Pick<FiledContract, "id">, index = 0) =>
   `/samples/files/${id}-${index + 1}.pdf`;
-
-const AGENT = "Namey McFakerson";
 
 export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
   {
@@ -49,9 +31,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     vendor: "Spotless Example Cleaning",
     categories: ["Cleaning"],
     signedOn: "2026-12-23",
-    startsOn: "2027-01-01",
-    endsOn: "2027-12-31",
-    endedBy: null,
     files: ["Contract", "Price schedule"],
   },
   {
@@ -61,9 +40,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     vendor: "Splash Sample Services",
     categories: [],
     signedOn: "2026-12-21",
-    startsOn: "2026-12-15",
-    endsOn: "2027-12-14",
-    endedBy: null,
     files: ["Contract"],
   },
   {
@@ -73,9 +49,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     vendor: "Bugs Begone Example",
     categories: ["Pest control"],
     signedOn: "2026-12-21",
-    startsOn: "2027-01-01",
-    endsOn: "",
-    endedBy: null,
     files: ["Contract"],
   },
   {
@@ -85,9 +58,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     vendor: null,
     categories: ["Building repairs"],
     signedOn: "2026-12-10",
-    startsOn: "2026-12-14",
-    endsOn: "2027-02-26",
-    endedBy: null,
     files: ["Contract", "Scope of works", "Warranty"],
   },
   {
@@ -97,9 +67,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     vendor: "Up and Down Lifts Example",
     categories: ["Lifts"],
     signedOn: "2025-01-06",
-    startsOn: "2025-01-10",
-    endsOn: "2027-01-09",
-    endedBy: null,
     files: ["Contract"],
   },
   {
@@ -109,9 +76,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     vendor: "Watchful Placeholder Security",
     categories: ["Security"],
     signedOn: "2026-03-20",
-    startsOn: "2026-04-01",
-    endsOn: "2027-03-31",
-    endedBy: null,
     files: ["Contract"],
   },
   {
@@ -121,9 +85,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     vendor: "Extinguish Example Engineering",
     categories: ["Fire safety"],
     signedOn: "2026-05-28",
-    startsOn: "2026-06-01",
-    endsOn: "2027-05-31",
-    endedBy: null,
     files: ["Contract"],
   },
   {
@@ -133,9 +94,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     vendor: "Example Estate Management",
     categories: ["Managing agent"],
     signedOn: "2025-08-30",
-    startsOn: "2025-09-01",
-    endsOn: "",
-    endedBy: null,
     files: ["Contract"],
   },
   {
@@ -145,9 +103,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     vendor: "Leafy Lorem Gardens",
     categories: ["Landscaping"],
     signedOn: "2025-10-22",
-    startsOn: "2025-11-01",
-    endsOn: "2026-10-31",
-    endedBy: null,
     files: ["Contract"],
   },
   {
@@ -157,9 +112,6 @@ export const FILED_CONTRACTS: ReadonlyArray<FiledContract> = [
     vendor: "Dusty Sample Cleaners",
     categories: ["Cleaning"],
     signedOn: "2025-12-18",
-    startsOn: "2026-01-01",
-    endsOn: "2026-12-31",
-    endedBy: AGENT,
     files: ["Contract"],
   },
 ];

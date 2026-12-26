@@ -54,7 +54,7 @@ const drawHome = async ({ posted, readFile, address = "/", hasFiles = true }: Dr
       id: "1",
       categories: listOf([{ id: "lifts", name: "Lifts", description: "" }]),
     }),
-    "file.end": () => ({ ...posted[0], status: "ended" }),
+    "file.setCategories": () => ({ ...posted[0], categories: ["Lifts"] }),
     "feed.read": () => ({ id: "1", readAt: NOW, newCount: 0 }),
   });
   const team = { ...TEAM, access: { role: TeamMemberRole.AGENT, isAdmin: false } };
@@ -119,7 +119,6 @@ const LIFT = makeFile({
   name: "Lift contract",
   hasPreview: true,
   description: "Every lift, twice a year",
-  status: "ongoing",
 });
 
 describe("home", () => {
@@ -240,9 +239,10 @@ describe("home", () => {
 
     await page.getByRole("button", { name: "Open Lift contract" }).first().click();
     await page.getByText("Details", { exact: true }).click();
-    await page.getByRole("button", { name: "Mark ended" }).click();
+    await page.getByRole("button", { name: "Edit categories" }).click();
+    await page.getByRole("checkbox", { name: "Lifts" }).click();
     reads.length = 0;
-    await page.getByRole("dialog").getByRole("button", { name: "Mark ended" }).last().click();
+    await page.getByRole("button", { name: "Save" }).click();
 
     await expect.poll(() => reads.toSorted()).toEqual(["feed", "file lift"]);
   });

@@ -29,7 +29,7 @@ Don't reopen these without the owner. The ones from 2026-12-26 replace the Maint
 6. Only a name is required. Model, serial number, location, vendor and notes are optional.
 7. The aim is to track every item, down to each fire extinguisher. A tile can start as a number and list its items later.
 8. An item is a place, and what is in it can be replaced. "Extinguisher, Block A level 3" stays when its extinguisher changes: the old one keeps its serial number, warranty and history, the new one starts its own, and the servicing carries on.
-9. Contracts and warranties are files, linked to the equipment they cover. One contract can cover several items, and its dates are typed once, in Files.
+9. Contracts and warranties are files, linked to the equipment they cover. One contract can cover several items. Files keep no dates since 2026-12-26, so when one ends isn't shown.
 10. Start with what has a contract or a legal deadline. Items that need typing in one by one come later.
 
 **Regular servicing, in Issues (2026-12-25)**

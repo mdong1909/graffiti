@@ -14,13 +14,6 @@ export const FileView = view<FileRecord>()({
   addedOn: true,
   addedBy: true,
   signedOn: true,
-  startsOn: true,
-  endsOn: true,
-  status: true,
-  areDatesConfirmed: true,
-  datesConfirmedBy: true,
-  endedOn: true,
-  endedBy: true,
   deletedOn: true,
   deletedBy: true,
   goneOn: true,
@@ -28,7 +21,6 @@ export const FileView = view<FileRecord>()({
   pdfId: true,
   isPhoto: true,
   hasPreview: true,
-  daysLeft: true,
   envelopeId: true,
   envelopeStatus: true,
   earlierEnvelopeIds: true,
@@ -149,17 +141,12 @@ export type SearchedFile = Pick<
   | "description"
   | "vendor"
   | "categories"
-  | "status"
   | "envelopeStatus"
   | "signedCount"
   | "signerCount"
   | "addedBy"
-  | "datesConfirmedBy"
-  | "endedBy"
   | "addedOn"
   | "signedOn"
-  | "startsOn"
-  | "endsOn"
   | "signers"
 >;
 

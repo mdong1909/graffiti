@@ -93,13 +93,10 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   // `esignature.send` to do more than that.
   "envelope.delete": "own",
 
-  // `updateFile` asks for `files.manage` as well when it is given dates.
   "file.update": "files.tag",
-  "file.confirmDates": "files.manage",
   "file.setCategories": "files.manage",
   "category.create": "files.manage",
   "category.update": "files.manage",
-  "file.end": "files.manage",
   // `files.manage` as well for a file someone else uploaded.
   "file.trash": "files.upload",
   "file.restore": "files.upload",
