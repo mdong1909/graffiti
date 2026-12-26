@@ -14,7 +14,7 @@ export const sketch: SketchInfo = {
 
 export const Sketch = () =>
   KESTREL_GARDENS && (
-    <PageColumn title="Map" description={KESTREL_GARDENS.name} size={1240}>
+    <PageColumn title="Map" description={KESTREL_GARDENS.name} size={1140}>
       <SketchedMap estate={KESTREL_GARDENS} />
     </PageColumn>
   );

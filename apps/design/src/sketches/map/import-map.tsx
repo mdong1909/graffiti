@@ -21,7 +21,7 @@ export const Sketch = () => {
   const [estate, setEstate] = useState<Estate | null>(null);
 
   return (
-    <PageColumn title="Map" size={1240}>
+    <PageColumn title="Map" size={1140}>
       {estate ? (
         <SketchedMap estate={estate} />
       ) : (

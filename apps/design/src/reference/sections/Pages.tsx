@@ -1856,7 +1856,7 @@ export function Pages() {
           ["subtitle", "a sentence neither a handle nor a chip fits; rarely right"],
           ["actions", "its buttons, under the heading"],
           ["heading", "false when the content has its own h1, like an article’s byline"],
-          ["width", "default, or wide for grids and a column beside the content"],
+          ["width", "narrow (720px), or wide (1140px) for grids and tables"],
         ]}
         insteadOf="a Container with a Title and a back link of your own"
       >

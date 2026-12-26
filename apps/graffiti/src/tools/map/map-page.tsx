@@ -40,7 +40,7 @@ export const MapPage = ({ file }: MapPageProps) => {
 };
 
 const MapFrame = ({ children }: { children: ReactNode }) => (
-  <TilesPage isWide>
+  <TilesPage>
     <VisuallyHidden component="h1">Map</VisuallyHidden>
     {children}
   </TilesPage>
