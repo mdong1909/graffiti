@@ -27,6 +27,7 @@ export function ActionConfirm({ action, onClose }: { action: Action | null; onCl
       icon={last?.icon}
       title={confirm.title}
       action={confirm.action}
+      loadingLabel={confirm.loadingLabel}
       onConfirm={confirm.onConfirm}
     >
       {confirm.body}

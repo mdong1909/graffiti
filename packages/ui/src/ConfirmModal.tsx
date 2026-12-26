@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 
 import { Dialog } from "./Dialog.tsx";
 import { FormSection } from "./FormSection.tsx";
+import { LoadingButton } from "./LoadingButton.tsx";
 
 /**
  * Asks before something that can't be taken back, like deleting what someone else wrote: a
@@ -21,6 +22,7 @@ export function ConfirmModal({
   title,
   children,
   action,
+  loadingLabel,
   onConfirm,
 }: {
   opened: boolean;
@@ -36,6 +38,8 @@ export function ConfirmModal({
   children: ReactNode;
   /** The red button's label, a verb: "Delete". */
   action: string;
+  /** What the red button says while it does it: "Deleting…". */
+  loadingLabel: string;
   /** Does it, and resolves to why it didn't work, or nothing when it did. */
   onConfirm: () => Promise<PendingActionOutcome>;
 }) {
@@ -63,9 +67,14 @@ export function ConfirmModal({
           <Button variant="default" onClick={close}>
             Cancel
           </Button>
-          <Button color="red" loading={confirm.pending} onClick={() => confirm.run()}>
+          <LoadingButton
+            color="red"
+            loading={confirm.pending}
+            loadingLabel={loadingLabel}
+            onClick={() => confirm.run()}
+          >
             {action}
-          </Button>
+          </LoadingButton>
         </>
       }
     >

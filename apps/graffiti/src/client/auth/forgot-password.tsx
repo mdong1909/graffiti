@@ -1,8 +1,9 @@
 import { getConfig } from "@graffiti/shared/utils/config.ts";
 import { zEmail } from "@graffiti/shared/utils/zod.ts";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Fieldset, Stack, TextInput, Button } from "@mantine/core";
+import { Fieldset, Stack, TextInput } from "@mantine/core";
 import type { TurnstileInstance } from "@marsidev/react-turnstile";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { useRouter } from "@void/react";
@@ -102,9 +103,9 @@ export const ForgotPasswordForm = () => {
         />
       )}
 
-      <Button type="submit" size="md" loading={isSubmitting}>
+      <LoadingButton type="submit" size="md" loading={isSubmitting} loadingLabel="Sending link…">
         Reset Password
-      </Button>
+      </LoadingButton>
     </Stack>
   );
 };

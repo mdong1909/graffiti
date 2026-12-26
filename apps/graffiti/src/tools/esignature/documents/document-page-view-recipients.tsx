@@ -8,11 +8,12 @@ import { formatSigningLink, isRecipientExpired } from "@graffiti/shared/utils/re
 import { Badge } from "@graffiti/ui/Badge";
 import { CopyButton } from "@graffiti/ui/CopyButton";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { RowList } from "@graffiti/ui/RowList";
 import { Section } from "@graffiti/ui/Section";
 import { RecipientRow, ResendButton } from "@graffiti/ui/signing/RecipientRow";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
-import { ActionIcon, Button } from "@mantine/core";
+import { ActionIcon } from "@mantine/core";
 import {
   CheckIcon,
   ClockIcon,
@@ -173,9 +174,15 @@ const Recipient = ({ envelope, recipient }: RecipientProps) => {
           <CopyButton withText label="Copy link" value={formatSigningLink(recipient.token)} />
         ))
         .with("renew-link", () => (
-          <Button size="xs" variant="default" loading={isSending} onClick={() => void resend()}>
+          <LoadingButton
+            size="xs"
+            variant="default"
+            loading={isSending}
+            loadingLabel="Renewing…"
+            onClick={() => void resend()}
+          >
             Renew link
-          </Button>
+          </LoadingButton>
         ))
         .with(null, () => null)
         .exhaustive()}

@@ -2,6 +2,7 @@ import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { generateDefaultTeamSettings } from "@graffiti/shared/utils/teams.ts";
 import { FormBar } from "@graffiti/ui/forms/FormBar";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { ResetToDefaults } from "@graffiti/ui/ResetToDefaults";
 import { Section } from "@graffiti/ui/Section";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
@@ -281,9 +282,9 @@ export const TeamSettingsEditor = ({
               <Button variant="default" size="xs" onClick={onUndo}>
                 Undo
               </Button>
-              <Button type="submit" size="xs" loading={save.pending}>
+              <LoadingButton type="submit" size="xs" loading={save.pending} loadingLabel="Saving…">
                 Save changes
-              </Button>
+              </LoadingButton>
             </FormBar>
           )}
 

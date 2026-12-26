@@ -1,5 +1,6 @@
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
-import { Box, Button } from "@mantine/core";
+import { Box } from "@mantine/core";
 import { match } from "ts-pattern";
 
 import { useSession } from "~/client/auth/session";
@@ -42,9 +43,14 @@ export const PasswordSetupRequest = ({ className }: PasswordSetupRequestProps) =
         </Notice>
       )}
 
-      <Button type="button" loading={isPending} onClick={requestSetupLink}>
+      <LoadingButton
+        type="button"
+        loading={isPending}
+        loadingLabel="Sending…"
+        onClick={requestSetupLink}
+      >
         Send setup link
-      </Button>
+      </LoadingButton>
     </Box>
   );
 };

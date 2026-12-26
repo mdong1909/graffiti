@@ -235,6 +235,8 @@ export interface ChangeWords {
   title: string;
   /** A careful setting's button: "Add *.substack.com". */
   save: string;
+  /** What that button says while it saves: "Adding…". */
+  saving: string;
   /** A two-admin setting's button: "Propose adding *.substack.com". */
   propose: string;
   /** The second admin's button: "Approve and add *.substack.com". */
@@ -255,6 +257,7 @@ export function changeWords(change: ValueChange, label: string, reset: boolean):
     return {
       title: `Reset ${label} to its default`,
       save: "Reset to default",
+      saving: "Resetting…",
       propose: "Propose reset",
       approve: "Approve reset",
       undoCareful: "Change it again at any time.",
@@ -268,6 +271,7 @@ export function changeWords(change: ValueChange, label: string, reset: boolean):
       return {
         title: `Add ${only} to ${label}`,
         save: `Add ${only}`,
+        saving: "Adding…",
         propose: `Propose adding ${only}`,
         approve: `Approve and add ${only}`,
         undoCareful: "Remove it at any time.",
@@ -278,6 +282,7 @@ export function changeWords(change: ValueChange, label: string, reset: boolean):
       return {
         title: `Remove ${only} from ${label}`,
         save: `Remove ${only}`,
+        saving: "Removing…",
         propose: `Propose removing ${only}`,
         approve: `Approve and remove ${only}`,
         undoCareful: "Add it back at any time.",
@@ -288,6 +293,7 @@ export function changeWords(change: ValueChange, label: string, reset: boolean):
   return {
     title: `Change ${label}`,
     save: "Save change",
+    saving: "Saving…",
     propose: "Propose change",
     approve: "Approve",
     undoCareful: "Change it back at any time.",

@@ -2,6 +2,7 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { ZCreateTeamEmailVerificationMutationSchema } from "@graffiti/shared/types/team/schema.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Fieldset, Stack, TextInput } from "@mantine/core";
 import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
@@ -88,9 +89,9 @@ export const TeamEmailAddDialog = ({ teamId, trigger }: TeamEmailAddDialogProps)
     <>
       <DialogTrigger onOpen={() => !form.formState.isSubmitting && setOpen(true)}>
         {trigger ?? (
-          <Button variant="default" size="xs" loading={isPending}>
+          <LoadingButton variant="default" size="xs" loading={isPending} loadingLabel="Adding…">
             Add
-          </Button>
+          </LoadingButton>
         )}
       </DialogTrigger>
       <Dialog
@@ -106,9 +107,13 @@ export const TeamEmailAddDialog = ({ teamId, trigger }: TeamEmailAddDialogProps)
             <Button type="button" variant="default" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" loading={form.formState.isSubmitting}>
+            <LoadingButton
+              type="submit"
+              loading={form.formState.isSubmitting}
+              loadingLabel="Adding…"
+            >
               Add
-            </Button>
+            </LoadingButton>
           </>
         }
       >

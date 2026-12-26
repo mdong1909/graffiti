@@ -2,6 +2,8 @@ import { Button, Group, TextInput, Textarea, Stack, Title, UnstyledButton } from
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { LoadingButton } from "../LoadingButton.tsx";
+
 import classes from "./IssueTicket.module.css";
 
 type IssueFact = {
@@ -142,9 +144,15 @@ const EditIssue = ({
           onChange={(event) => setDescription(event.currentTarget.value)}
         />
         <Group gap={6}>
-          <Button type="submit" size="xs" loading={isSaving} disabled={title.trim() === ""}>
+          <LoadingButton
+            type="submit"
+            size="xs"
+            loading={isSaving}
+            loadingLabel="Saving…"
+            disabled={title.trim() === ""}
+          >
             Save
-          </Button>
+          </LoadingButton>
           <Button
             size="xs"
             variant="default"

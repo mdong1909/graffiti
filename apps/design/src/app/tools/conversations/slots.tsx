@@ -149,11 +149,17 @@ function CommentTeamMark(props: { team: { name: string; slug: string }; size: nu
 function ModeratorButton(props: {
   audit: string;
   loading?: boolean | undefined;
+  loadingLabel?: string | undefined;
   onClick: () => void;
   children: ReactNode;
 }) {
   return (
-    <AdminButton audit={props.audit} loading={props.loading ?? false} onClick={props.onClick}>
+    <AdminButton
+      audit={props.audit}
+      loading={props.loading ?? false}
+      loadingLabel={props.loadingLabel}
+      onClick={props.onClick}
+    >
       {props.children}
     </AdminButton>
   );

@@ -1,6 +1,7 @@
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
 import { Box, Button, Text } from "@mantine/core";
 import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
@@ -79,14 +80,15 @@ export const TeamEmailUsage = ({ teamEmail, onRevoked }: TeamEmailUsageProps) =>
                 <Button type="button" variant="default" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>
-                <Button
+                <LoadingButton
                   type="submit"
                   color="red"
                   loading={isDeletingTeamEmail}
+                  loadingLabel="Revoking…"
                   onClick={deleteTeamEmail}
                 >
                   Revoke
-                </Button>
+                </LoadingButton>
               </>
             }
           >

@@ -6,6 +6,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 
 import { Dialog } from "../Dialog.tsx";
 import { FormSection } from "../FormSection.tsx";
+import { LoadingButton } from "../LoadingButton.tsx";
 import { RecordingStrip } from "../RecordingStrip.tsx";
 import { IssueDraftsDialog } from "./IssueDraftsDialog.tsx";
 import type { IssueDraftsDialogProps, IssueUpdateDraft } from "./IssueDraftsDialog.tsx";
@@ -97,9 +98,14 @@ export const IssueSpeakDialog = ({
             <Button variant="default" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" loading={isDrafting} disabled={heard.trim() === ""}>
+            <LoadingButton
+              type="submit"
+              loading={isDrafting}
+              loadingLabel="Drafting…"
+              disabled={heard.trim() === ""}
+            >
               Draft updates
-            </Button>
+            </LoadingButton>
           </>
         }
       >
@@ -131,13 +137,14 @@ export const IssueSpeakDialog = ({
           <Button variant="default" onClick={onClose}>
             Cancel
           </Button>
-          <Button
+          <LoadingButton
             loading={dictation.state === "writing"}
+            loadingLabel="Transcribing…"
             disabled={dictation.state !== "recording"}
             onClick={dictation.stop}
           >
             Draft updates
-          </Button>
+          </LoadingButton>
         </>
       }
     >

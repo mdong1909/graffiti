@@ -1,5 +1,6 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
-import { Button, Tooltip } from "@mantine/core";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
+import { Tooltip } from "@mantine/core";
 import { Check, Copy } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 
@@ -32,18 +33,19 @@ export function CopyDebugDetails({
   const iconSize = size === "xs" ? 14 : 12;
   return (
     <Tooltip label={copy.error} disabled={!copy.error}>
-      <Button
+      <LoadingButton
         size={size}
         variant={size === "xs" ? "default" : "subtle"}
         {...(size !== "xs" && { color: "gray" })}
         onClick={() => copy.run()}
         loading={copy.pending}
+        loadingLabel="Copying…"
         leftSection={
           copied ? <Check size={iconSize} weight="bold" /> : <Copy size={iconSize} weight="bold" />
         }
       >
         {copied ? "Copied" : "Copy debug details"}
-      </Button>
+      </LoadingButton>
     </Tooltip>
   );
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { Dialog } from "../Dialog.tsx";
 import { FormSection } from "../FormSection.tsx";
+import { LoadingButton } from "../LoadingButton.tsx";
 import { IssueDraftsDialog } from "./IssueDraftsDialog.tsx";
 import type { IssueDraftsDialogProps, IssueUpdateDraft } from "./IssueDraftsDialog.tsx";
 
@@ -74,9 +75,14 @@ export const IssuePasteDialog = ({
           <Button variant="default" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" loading={isReading} disabled={pasted.trim() === ""}>
+          <LoadingButton
+            type="submit"
+            loading={isReading}
+            loadingLabel="Drafting…"
+            disabled={pasted.trim() === ""}
+          >
             Draft updates
-          </Button>
+          </LoadingButton>
         </>
       }
     >

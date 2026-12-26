@@ -1,10 +1,11 @@
 import type { ToolColor } from "@graffiti/shared/theme/color.ts";
-import { Button, Paper, Tooltip } from "@mantine/core";
+import { Paper, Tooltip } from "@mantine/core";
 import { PlugIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
 import { Badge } from "../../Badge.tsx";
+import { LoadingButton } from "../../LoadingButton.tsx";
 import { Mark } from "../../Mark.tsx";
 import { OverlapStack } from "../../OverlapStack.tsx";
 
@@ -103,16 +104,17 @@ export function ConnectPanel({
           </span>
         </div>
         <div className={classes.action}>
-          <Button
+          <LoadingButton
             color="orange"
             size="compact-sm"
             radius="md"
             loading={action.loading}
+            loadingLabel="Connecting…"
             leftSection={<PlugIcon size={14} />}
             onClick={action.onClick}
           >
             {action.label}
-          </Button>
+          </LoadingButton>
         </div>
       </div>
       {children && <div className={classes.lines}>{children}</div>}

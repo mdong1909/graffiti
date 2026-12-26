@@ -7,6 +7,7 @@ import { MapTrifoldIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { Dialog } from "../Dialog.tsx";
+import { LoadingButton } from "../LoadingButton.tsx";
 import { MapFileDrop } from "./MapFileDrop.tsx";
 import { MapPreview } from "./MapPreview.tsx";
 
@@ -56,9 +57,13 @@ export const MapImportDialog = ({ opened, current, onImport, onClose }: MapImpor
             <Button variant="default" disabled={save.pending} onClick={onChooseAnother}>
               Choose another file
             </Button>
-            <Button loading={save.pending} onClick={() => void save.run()}>
+            <LoadingButton
+              loading={save.pending}
+              loadingLabel="Saving map…"
+              onClick={() => void save.run()}
+            >
               {current ? "Replace the map" : "Use this map"}
-            </Button>
+            </LoadingButton>
           </>
         ) : (
           <Button variant="default" onClick={onClose}>

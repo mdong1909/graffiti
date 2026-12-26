@@ -14,6 +14,7 @@ import type { FieldValues, UseFormReturn } from "react-hook-form";
 
 import { Dialog } from "../Dialog.tsx";
 import { FormSection } from "../FormSection.tsx";
+import { LoadingButton } from "../LoadingButton.tsx";
 import { SAVE_FAILURE } from "./equipmentActions.ts";
 import type { EquipmentActions } from "./equipmentActions.ts";
 
@@ -40,6 +41,7 @@ export const EditItemDialog = ({ equipmentId, item, onSave, onClose }: EditItemD
       icon={PencilSimpleIcon}
       title={`Edit ${item.name}`}
       submit="Save"
+      loadingLabel="Saving…"
       onSave={async (values) => await onSave({ ...values, id: equipmentId, itemId: item.id })}
       onClose={onClose}
     >
@@ -114,6 +116,7 @@ export const ReplaceDialog = ({
       title={title}
       description="The old one keeps its serial number and warranty."
       submit="Replace"
+      loadingLabel="Replacing…"
       onSave={async (values) => await onSave({ ...values, id: equipmentId, itemId: item.id })}
       onClose={onClose}
     >
@@ -182,6 +185,7 @@ export const LinkFileDialog = ({ found, files, onSave, onClose }: LinkFileDialog
       title="Link a file"
       description={`About ${item?.name ?? equipment.name}`}
       submit="Link file"
+      loadingLabel="Linking…"
       onSave={async ({ fileId, isOnlyThisUnit }) =>
         await onSave({
           id: equipment.id,
@@ -237,6 +241,8 @@ type FormDialogProps<Input extends FieldValues, Values> = {
   description?: string;
   /** The main button's label. */
   submit: string;
+  /** What it says while it saves. */
+  loadingLabel: string;
   onSave: (values: Values) => Promise<PendingActionOutcome>;
   onClose: () => void;
   children: ReactNode;
@@ -249,6 +255,7 @@ const FormDialog = <Input extends FieldValues, Values>({
   title,
   description,
   submit,
+  loadingLabel,
   onSave,
   onClose,
   children,
@@ -281,9 +288,9 @@ const FormDialog = <Input extends FieldValues, Values>({
           <Button variant="default" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" loading={isSubmitting}>
+          <LoadingButton type="submit" loading={isSubmitting} loadingLabel={loadingLabel}>
             {submit}
-          </Button>
+          </LoadingButton>
         </>
       }
     >

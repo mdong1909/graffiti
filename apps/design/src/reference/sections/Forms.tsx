@@ -405,6 +405,7 @@ export function Forms() {
         onClose={close}
         title="Delete this post?"
         action="Delete"
+        loadingLabel="Deleting…"
         onConfirm={() => Promise.resolve(null)}
       >
         It’s removed from Namey’s wall for everyone.
@@ -415,6 +416,7 @@ export function Forms() {
         onClose={close}
         title="Delete this post?"
         action="Delete"
+        loadingLabel="Deleting…"
         onConfirm={() => Promise.resolve("Couldn’t delete the post. Try again.")}
       >
         It’s removed from Namey’s wall for everyone.
@@ -425,6 +427,7 @@ export function Forms() {
         onClose={close}
         title="Delete this folder?"
         action="Delete"
+        loadingLabel="Deleting…"
         onConfirm={() => Promise.resolve(null)}
       >
         Its <b style={{ whiteSpace: "nowrap" }}>12 bookmarks</b> are deleted with it, for everyone.

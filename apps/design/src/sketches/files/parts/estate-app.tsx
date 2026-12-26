@@ -250,6 +250,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
           icon={FlagCheckeredIcon}
           title="Mark this contract ended?"
           action="Mark ended"
+          loadingLabel="Ending…"
           onConfirm={async () => onChange([first.id], { endedBy: "You" })}
         >
           {first.name} moves to Ended from today. Its file stays here.
@@ -263,6 +264,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
           icon={ProhibitIcon}
           title="Cancel this request?"
           action="Cancel request"
+          loadingLabel="Canceling…"
           onConfirm={async () => {
             for (const { id, signing } of about) {
               if (signing) {

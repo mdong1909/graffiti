@@ -415,6 +415,7 @@ export const EstateMap = ({
         onClose={() => setIsRemoving(false)}
         title={`Remove this ${draft ? MARKER_KINDS[draft.kind].name.toLowerCase() : "pin"} from the map?`}
         action="Remove"
+        loadingLabel="Removing…"
         onConfirm={onRemoveDraft}
       >
         {draft?.kind === "equipment" ? "It only comes off the map." : "It’s gone for everyone."}

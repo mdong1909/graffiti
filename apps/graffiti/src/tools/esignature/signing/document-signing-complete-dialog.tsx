@@ -4,6 +4,7 @@ import type { TDocumentAccessAuth } from "@graffiti/shared/types/document-auth.t
 import type { TConfirmationMethods } from "@graffiti/shared/types/identity-confirmation.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Anchor, Button, Fieldset, Group, Paper, PasswordInput, Stack, Text } from "@mantine/core";
 import { FileTextIcon, SignatureIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -211,16 +212,17 @@ export const DocumentSigningCompleteDialog = ({
   return (
     <>
       <DialogTrigger onOpen={() => handleOpenChange(true)}>
-        <Button
+        <LoadingButton
           className={classes.fullWidth}
           type="button"
           size={buttonSize}
           onClick={fieldsValidated}
           loading={isSubmitting}
+          loadingLabel="Completing…"
           disabled={disabled}
         >
           {isComplete ? "Complete" : "Next Field"}
-        </Button>
+        </LoadingButton>
       </DialogTrigger>
 
       <Dialog
@@ -244,9 +246,14 @@ export const DocumentSigningCompleteDialog = ({
                 Cancel
               </Button>
 
-              <Button type="submit" disabled={!isComplete} loading={form.formState.isSubmitting}>
+              <LoadingButton
+                type="submit"
+                disabled={!isComplete}
+                loading={form.formState.isSubmitting}
+                loadingLabel="Signing…"
+              >
                 Sign
-              </Button>
+              </LoadingButton>
             </>
           )
         }

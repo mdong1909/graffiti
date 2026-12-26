@@ -1,6 +1,7 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { Button, Stack, TextInput } from "@mantine/core";
 import { ShieldSlashIcon } from "@phosphor-icons/react";
@@ -85,14 +86,15 @@ export const PersonResetTwoFactorDialog = ({ user }: PersonResetTwoFactorDialogP
             <Button variant="default" onClick={() => handleOpenChange(false)}>
               Cancel
             </Button>
-            <Button
+            <LoadingButton
               color="red"
               onClick={() => startTransition(onResetTwoFactor)}
               loading={isResettingTwoFactor}
+              loadingLabel="Resetting…"
               disabled={email !== user.email}
             >
               Reset 2FA
-            </Button>
+            </LoadingButton>
           </>
         }
       >

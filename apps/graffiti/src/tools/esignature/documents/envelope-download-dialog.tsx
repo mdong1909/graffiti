@@ -5,7 +5,8 @@ import { logger } from "@graffiti/shared/utils/logger.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { SkeletonAvatar, SkeletonLine, SkeletonLines } from "@graffiti/ui/loading/Skeletons";
-import { Text, Button } from "@mantine/core";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
+import { Text } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
 import { DownloadSimpleIcon, FileTextIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
@@ -179,20 +180,19 @@ export const EnvelopeDownloadDialog = ({
                     </div>
 
                     <div className={classes.actions}>
-                      <Button
+                      <LoadingButton
                         variant="default"
                         size="xs"
                         onClick={async () => onDownload(item, "original")}
                         loading={isDownloadingState[generateDownloadKey(item.id, "original")]}
+                        loadingLabel="Downloading…"
                       >
-                        {!isDownloadingState[generateDownloadKey(item.id, "original")] && (
-                          <DownloadSimpleIcon size={16} className={classes.buttonIcon} />
-                        )}
+                        <DownloadSimpleIcon size={16} className={classes.buttonIcon} />
                         Original
-                      </Button>
+                      </LoadingButton>
 
                       {secondaryDownload && (
-                        <Button
+                        <LoadingButton
                           size="xs"
                           onClick={async () => onDownload(item, secondaryDownload.version)}
                           loading={
@@ -200,12 +200,11 @@ export const EnvelopeDownloadDialog = ({
                               generateDownloadKey(item.id, secondaryDownload.version)
                             ]
                           }
+                          loadingLabel="Downloading…"
                         >
-                          {!isDownloadingState[
-                            generateDownloadKey(item.id, secondaryDownload.version)
-                          ] && <DownloadSimpleIcon size={16} className={classes.buttonIcon} />}
+                          <DownloadSimpleIcon size={16} className={classes.buttonIcon} />
                           {secondaryDownload.label}
-                        </Button>
+                        </LoadingButton>
                       )}
                     </div>
                   </div>

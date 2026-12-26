@@ -2,6 +2,7 @@ import type { TeamEmail } from "@graffiti/shared/records/rows.ts";
 import { ZUpdateTeamEmailMutationSchema } from "@graffiti/shared/types/team/schema.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Fieldset, Stack, TextInput } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
@@ -104,9 +105,13 @@ export const TeamEmailUpdateDialog = ({
             <Button type="button" variant="default" onClick={() => setIsOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" loading={form.formState.isSubmitting}>
+            <LoadingButton
+              type="submit"
+              loading={form.formState.isSubmitting}
+              loadingLabel="Updating…"
+            >
               Update
-            </Button>
+            </LoadingButton>
           </>
         }
       >
