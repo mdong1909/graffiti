@@ -1,3 +1,5 @@
+import "@mantine/core/styles/ColorSwatch.layer.css";
+import "@mantine/core/styles/ColorPicker.layer.css";
 import { ColorSwatchButton, ColorSwatchPicker } from "@graffiti/ui/ColorSwatchPicker";
 import { Popover } from "@graffiti/ui/Popover";
 import { ColorPicker, useMantineTheme } from "@mantine/core";

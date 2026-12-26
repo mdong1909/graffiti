@@ -1,3 +1,6 @@
+import "@mantine/core/styles/ColorSwatch.layer.css";
+import "@mantine/core/styles/ColorPicker.layer.css";
+import "@mantine/core/styles/ColorInput.layer.css";
 import type { CustomColor } from "@graffiti/shared/theme/appearance.ts";
 import { accentColors } from "@graffiti/shared/theme/baseColors.ts";
 import { customBase } from "@graffiti/shared/theme/bases.ts";

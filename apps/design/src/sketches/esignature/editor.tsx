@@ -12,7 +12,7 @@ import { RequestSignatures } from "./parts/request-signatures";
 import {
   DOCUMENT,
   FILLED_BY_SIGNER,
-  FILLED_FOR_SIGNER,
+  FILLED_AUTOMATICALLY,
   getSignerColor,
   signerLabel,
 } from "./parts/signing-draft";
@@ -82,7 +82,11 @@ const Panel = ({ draft }: { draft: SigningDraft }) => {
         footer={<RequestSignatures draft={draft} />}
       >
         <FieldButtons title="Drag onto the document" kinds={FILLED_BY_SIGNER} {...fieldButtons} />
-        <FieldButtons title="Filled in for them" kinds={FILLED_FOR_SIGNER} {...fieldButtons} />
+        <FieldButtons
+          title="Filled in automatically"
+          kinds={FILLED_AUTOMATICALLY}
+          {...fieldButtons}
+        />
       </FieldsPanel>
       <ManageSignersDialog opened={isManaging} onClose={() => setIsManaging(false)} draft={draft} />
     </>
