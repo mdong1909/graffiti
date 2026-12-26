@@ -25,6 +25,7 @@ const makeEquipment = (changes: Partial<Equipment> = {}): Equipment => ({
   icon: "treadmill",
   location: "Gym",
   vendor: "Runwell Example",
+  vendorId: "runwell",
   model: "",
   notes: "",
   count: null,

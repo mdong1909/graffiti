@@ -103,7 +103,7 @@ export const submitBid = async (
   try {
     stored = await db.transaction(async (tx) => {
       // One upload at a time, and only if the link wasn't replaced while this one was on its way.
-      await lockInvite(tx, inviteId, token);
+      const { vendorId } = await lockInvite(tx, inviteId, token);
 
       const [earlier] = await tx
         .select({
@@ -143,6 +143,7 @@ export const submitBid = async (
         id,
         storageKey: key,
         vendorName,
+        vendorId,
         tender,
       });
 
@@ -312,6 +313,7 @@ const lockInvite = async (tx: Tx, inviteId: string, token: string) => {
   const [invite] = await tx
     .select({
       declinedAt: tenderInvites.declinedAt,
+      vendorId: tenderInvites.vendorId,
     })
     .from(tenderInvites)
     .where(and(eq(tenderInvites.id, inviteId), eq(tenderInvites.tokenHash, hashString(token))))

@@ -1,12 +1,12 @@
 import { getDocumentUploadSizeLimit } from "@graffiti/shared/constants/app.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
+import { findUenProblem, normalizeUen } from "@graffiti/shared/vendors/uen.ts";
 import { defineHandler } from "void";
 
 import { rateLimitMiddleware } from "~/server/rate-limit";
 import { submitBidRateLimit } from "~/server/rate-limit/rate-limits";
 import { findBidPage, submitBid } from "~/tools/tenders/bids.server";
-import { findUenProblem, normalizeUen } from "~/tools/tenders/uen";
 
 const PDF_MAGIC = "%PDF-";
 

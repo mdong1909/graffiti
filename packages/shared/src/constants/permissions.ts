@@ -20,6 +20,12 @@ export type Permission =
   | "tenders.view"
   /** Open a tender and invite vendors to it. */
   | "tenders.manage"
+  /** See every vendor, with its history across the other tools. */
+  | "vendors.view"
+  /** Add, change and archive vendors, and delete one that nothing links to. */
+  | "vendors.update"
+  /** Merge two vendors into one, for good. */
+  | "vendors.merge"
   /** See every issue. */
   | "issues.view"
   /** Open, change, close, reopen and comment on an issue. */
@@ -68,6 +74,8 @@ const MEMBER_PERMISSIONS: Array<Permission> = [
   "files.manage",
   "tenders.view",
   "tenders.manage",
+  "vendors.view",
+  "vendors.update",
   "issues.view",
   "issues.update",
   "map.view",

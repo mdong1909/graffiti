@@ -26,7 +26,7 @@ import { formatBidPdfPath } from "./paths";
 import { TenderActivity } from "./tender-activity";
 import { formatBidCount, getTenderBadge } from "./tender-status";
 import { VendorRows } from "./vendor-rows";
-import type { TenderRow } from "./views";
+import type { TenderRow, VendorChoice } from "./views";
 import { formatZonedTime } from "./zoned-time";
 
 import classes from "./tenders.module.css";
@@ -35,6 +35,8 @@ type PanelTab = "bids" | "details";
 
 type TenderPanelProps = {
   tender: TenderRow;
+  /** The vendors there are to invite. */
+  vendorChoices: ReadonlyArray<VendorChoice>;
   /** Leave one out at the end of the list. */
   onPrevious?: () => void;
   onNext?: () => void;
@@ -42,7 +44,13 @@ type TenderPanelProps = {
 };
 
 /** A tender in the panel at the side: its vendors and their bids, each bid's PDF once it has closed, and its details. */
-export const TenderPanel = ({ tender, onPrevious, onNext, onClose }: TenderPanelProps) => {
+export const TenderPanel = ({
+  tender,
+  vendorChoices,
+  onPrevious,
+  onNext,
+  onClose,
+}: TenderPanelProps) => {
   const { timeZone } = useTimeClock();
   const canManage = hasPermission(useCurrentTeam().access, "tenders.manage");
   const [tab, setTab] = useState<PanelTab>("bids");
@@ -170,7 +178,13 @@ export const TenderPanel = ({ tender, onPrevious, onNext, onClose }: TenderPanel
         )}
       </SidePanel>
 
-      {isInviting && <InviteVendorsDialog tenderId={id} onClose={() => setIsInviting(false)} />}
+      {isInviting && (
+        <InviteVendorsDialog
+          tenderId={id}
+          vendorChoices={vendorChoices}
+          onClose={() => setIsInviting(false)}
+        />
+      )}
     </>
   );
 };

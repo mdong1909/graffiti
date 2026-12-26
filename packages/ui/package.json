@@ -422,6 +422,8 @@
     "./UploadNotice": "./src/UploadNotice.tsx",
     "./UploadRing": "./src/UploadRing.tsx",
     "./UsageMeter": "./src/UsageMeter.tsx",
+    "./vendors/VendorField": "./src/vendors/VendorField.tsx",
+    "./vendors/VendorsPicker": "./src/vendors/VendorsPicker.tsx",
     "./WhyOff": "./src/WhyOff.tsx",
     "./WindowFrame": "./src/WindowFrame.tsx",
     "./ZoomView": "./src/ZoomView.tsx"

@@ -8,6 +8,7 @@ const makeFile = (name: string, details: Partial<FileRow> = {}): FileRow => ({
   name,
   description: "",
   vendor: null,
+  vendorId: null,
   categories: [],
   unsureCategories: [],
   areCategoriesChecked: true,

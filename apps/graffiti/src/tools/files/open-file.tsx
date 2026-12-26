@@ -16,6 +16,7 @@ import { RequestSignaturesButton } from "../esignature/documents/request-signatu
 import { FilePanel } from "./file-panel";
 import { getFilePicturePath } from "./file-picture";
 import { canRequestSignatures, isBeingSigned } from "./file-status";
+import { FileVendorDialog } from "./file-vendor-dialog";
 import { useCategoryActions } from "./use-category-actions";
 import type { BriefFileRow, CategoryRow, FileRow } from "./views";
 
@@ -55,8 +56,9 @@ export const OpenFile = ({
 
   const categoryActions = useCategoryActions(onChanged);
   const [isEditingCategories, setIsEditingCategories] = useState(false);
+  const [isEditingVendor, setIsEditingVendor] = useState(false);
   // Not behind a dialog, where the arrow keys would change which file it is about.
-  const canStep = !isEditingCategories && !isBehindDialog;
+  const canStep = !isEditingCategories && !isEditingVendor && !isBehindDialog;
 
   return (
     <>
@@ -94,12 +96,20 @@ export const OpenFile = ({
             )
           }
           onEditCategories={() => setIsEditingCategories(true)}
+          onEditVendor={() => setIsEditingVendor(true)}
           onPrevious={canStep ? onPrevious : undefined}
           onNext={canStep ? onNext : undefined}
           onClose={onClose}
         />
       </FileSigningProvider>
 
+      {details && isEditingVendor && (
+        <FileVendorDialog
+          file={details}
+          onChanged={onChanged}
+          onClose={() => setIsEditingVendor(false)}
+        />
+      )}
       {details && isEditingCategories && (
         <FileCategoriesDialog
           fileName={file.name}

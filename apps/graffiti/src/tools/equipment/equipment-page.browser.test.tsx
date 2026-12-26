@@ -27,6 +27,7 @@ const TREADMILLS: Equipment = {
   icon: "treadmill",
   location: "Gym",
   vendor: "Runwell Example",
+  vendorId: "runwell",
   model: "",
   notes: "",
   count: null,
@@ -50,6 +51,7 @@ const CHAIRS: Equipment = {
   name: "Lounge chairs",
   location: "Pool",
   vendor: null,
+  vendorId: null,
   count: 12,
   items: [],
   files: [],
@@ -76,6 +78,7 @@ const drawEquipment = async (answers: Answers = {}, address = "/equipment") =>
             { ...CHAIRS, id: "old", name: "Old pump", retiredOn: "2026-01-02" },
           ]}
           files={[{ id: "file_1", name: "Contract" }]}
+          vendors={["Runwell Example"]}
           mapped={["treadmill-1"]}
           today="2026-12-26"
           onAdded={async () => {}}

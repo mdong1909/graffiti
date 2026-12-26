@@ -204,6 +204,13 @@
       "when": 1798300221975,
       "tag": "20261226155021_drop_file_dates",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798308786842,
+      "tag": "20261226181306_vendors",
+      "breakpoints": true
     }
   ]
 }

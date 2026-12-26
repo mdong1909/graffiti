@@ -9,10 +9,12 @@ import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { Stack, Tooltip } from "@mantine/core";
+import { StorefrontIcon } from "@phosphor-icons/react";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
 import { useCurrentTeam } from "../../client/team/team-provider";
+import { formatVendorPath } from "../vendors/paths";
 import { formatBidCompany } from "./company";
 import { getVendorBadge } from "./tender-status";
 import type { TenderRow } from "./views";
@@ -30,7 +32,9 @@ export const VendorRows = ({ tender, onOpenBid }: VendorRowsProps) => {
   const { id: tenderId, isClosed, vendors } = tender;
   const fate = useFateClient();
   const { timeZone } = useTimeClock();
-  const canManage = hasPermission(useCurrentTeam().access, "tenders.manage");
+  const { access } = useCurrentTeam();
+  const canManage = hasPermission(access, "tenders.manage");
+  const canSeeVendors = hasPermission(access, "vendors.view");
 
   const resend = usePendingAction(async (inviteId: string) => {
     try {
@@ -57,13 +61,27 @@ export const VendorRows = ({ tender, onOpenBid }: VendorRowsProps) => {
       )}
       <RowList bordered>
         {vendors.map((vendor) => {
-          const { id, name, email, bid } = vendor;
+          const { id, vendorId, name, email, bid } = vendor;
+          const href = vendorId !== null && canSeeVendors ? formatVendorPath(vendorId) : undefined;
           const badge = getVendorBadge(vendor, isClosed);
 
           return (
             <ListRow
               key={id}
+              href={bid ? undefined : href}
               onClick={bid ? () => onOpenBid(bid.id) : undefined}
+              actions={
+                href !== undefined && bid
+                  ? () => [
+                      {
+                        label: `See ${name} in Vendors`,
+                        icon: StorefrontIcon,
+                        group: "open",
+                        href,
+                      },
+                    ]
+                  : undefined
+              }
               dim={isClosed && !bid}
               mark={<AccountAvatar name={name} size={28} />}
               title={name}

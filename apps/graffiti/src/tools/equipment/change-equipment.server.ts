@@ -15,8 +15,8 @@ import type { Tx } from "../../../db/client";
 import { equipment, equipmentItems, equipmentUnits } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
-import { findOrCreateVendor } from "../files/add-file.server";
 import { getDay } from "../files/file-status";
+import { findOrCreateVendor } from "../vendors/find-or-create-vendor.server";
 import { getItem, lockEquipment, refuse } from "./lock-equipment.server";
 import { requireEquipmentTeam } from "./require-equipment-team.server";
 
@@ -60,6 +60,8 @@ export const updateEquipment = async (
   const teamId = await requireEquipmentTeam(userId);
 
   await db.transaction(async (tx) => {
+    // Before the tile is locked, as a merge of two vendors does.
+    const vendorId = vendor === null ? null : await findOrCreateVendor(tx, teamId, vendor);
     const { tile, items } = await lockEquipment(tx, teamId, id);
 
     if (count !== undefined && tile.count === null) {
@@ -79,7 +81,7 @@ export const updateEquipment = async (
       .set({
         ...details,
         count,
-        vendorId: vendor === null ? null : await findOrCreateVendor(tx, teamId, vendor),
+        vendorId,
       })
       .where(eq(equipment.id, id));
   });

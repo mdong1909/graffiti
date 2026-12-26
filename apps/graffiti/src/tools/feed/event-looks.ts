@@ -16,6 +16,7 @@ import {
   PlusCircleIcon,
   ProhibitIcon,
   SignatureIcon,
+  StorefrontIcon,
   TagIcon,
   ToolboxIcon,
   TrashIcon,
@@ -177,6 +178,22 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "tenders.declined": {
     icon: GavelIcon,
     color: "gray",
+  },
+  "vendors.added": {
+    icon: StorefrontIcon,
+    color: "grape",
+  },
+  "vendors.merged": {
+    icon: StorefrontIcon,
+    color: "grape",
+  },
+  "vendors.archived": {
+    icon: StorefrontIcon,
+    color: "gray",
+  },
+  "vendors.returned": {
+    icon: StorefrontIcon,
+    color: "grape",
   },
 };
 

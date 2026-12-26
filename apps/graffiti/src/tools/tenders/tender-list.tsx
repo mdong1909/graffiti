@@ -17,16 +17,18 @@ import { NEW_TENDER } from "./shortcuts";
 import { TenderPanel } from "./tender-panel";
 import { getStatusOptions, getTenderStatus } from "./tender-status";
 import { TenderTile } from "./tender-tile";
-import type { TenderRow } from "./views";
+import type { TenderRow, VendorChoice } from "./views";
 
 type TenderListProps = {
   tenders: ReadonlyArray<TenderRow>;
+  /** The vendors there are to invite. */
+  vendorChoices: ReadonlyArray<VendorChoice>;
   /** A tender was opened, so the list is out of date. */
   onChanged: () => Promise<void>;
 };
 
 /** Every tender as a tile, or the ones with a picked status, with the panel one opens in. */
-export const TenderList = ({ tenders, onChanged }: TenderListProps) => {
+export const TenderList = ({ tenders, vendorChoices, onChanged }: TenderListProps) => {
   const canManage = hasPermission(useCurrentTeam().access, "tenders.manage");
   const [openId, setOpenId] = useLinkedId(OPEN_TENDER_PARAM);
   const [picked, setPicked] = usePickedParam(STATUS_PARAM);
@@ -95,6 +97,7 @@ export const TenderList = ({ tenders, onChanged }: TenderListProps) => {
       {open && (
         <TenderPanel
           tender={open}
+          vendorChoices={vendorChoices}
           onPrevious={previous && (() => setOpenId(previous.id))}
           onNext={next && (() => setOpenId(next.id))}
           onClose={() => setOpenId(null)}
@@ -103,6 +106,7 @@ export const TenderList = ({ tenders, onChanged }: TenderListProps) => {
 
       {isCreating && (
         <NewTenderPanel
+          vendorChoices={vendorChoices}
           onClose={() => setIsCreating(false)}
           onCreated={async (id) => {
             await onChanged();

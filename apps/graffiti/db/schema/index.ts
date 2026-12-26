@@ -18,3 +18,5 @@ export * from "./searches";
 export * from "./teams";
 export * from "./tenders";
 export * from "./users";
+export * from "./vendor-categories";
+export * from "./vendors";

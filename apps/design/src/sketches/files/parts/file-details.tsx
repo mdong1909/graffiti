@@ -32,7 +32,19 @@ export const FileDetails = ({ file, onEditCategories }: FileDetailsProps) => (
 
 const getFacts = (file: EstateFile) => [
   [
-    { label: "Vendor", value: file.vendor ?? <NoValue>Not known</NoValue> },
+    {
+      label: "Vendor",
+      value: (
+        <Group gap={6}>
+          {file.vendor ?? <NoValue>Not known</NoValue>}
+          {file.opensOn === undefined && (
+            <Button size="compact-xs" variant="subtle" color="gray" aria-label="Edit vendor">
+              Edit
+            </Button>
+          )}
+        </Group>
+      ),
+    },
     {
       label: "Categories",
       value:

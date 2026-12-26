@@ -16,6 +16,7 @@ import type { TenderRow } from "./views";
 type Vendor = TenderRow["vendors"][number];
 
 const makeVendor = (vendor: Pick<Vendor, "id" | "name"> & Partial<Vendor>): Vendor => ({
+  vendorId: null,
   email: `${vendor.id}@example.com`,
   isInviteSent: true,
   hasDeclined: false,
@@ -102,7 +103,15 @@ const drawTenders = async () => {
       >
         <TimeProvider clock={{ timeZone: "UTC" }} renderedAt={0}>
           <Box component="main" p="md">
-            <TenderList tenders={[LIFTS, GARDEN]} onChanged={async () => {}} />
+            <TenderList
+              tenders={[LIFTS, GARDEN]}
+              vendorChoices={[
+                { id: "up", name: "Up Example", email: "up@example.com" },
+                { id: "down", name: "Down Example", email: "down@example.com" },
+                { id: "level", name: "Level Example", email: null },
+              ]}
+              onChanged={async () => {}}
+            />
           </Box>
         </TimeProvider>
       </TeamProvider>
@@ -197,6 +206,26 @@ describe("the tenders page", () => {
     expect(emails.all()).toHaveLength(2);
   });
 
+  it("changes a vendor's email with the vendor, and keeps one that was typed", async () => {
+    await drawTenders();
+    await page.getByRole("button", { name: "New tender" }).click();
+
+    const form = page.getByRole("dialog", { name: "New tender" });
+    const name = form.getByRole("combobox", { name: "Vendor name" });
+    const email = form.getByRole("textbox", { name: "Vendor email" });
+
+    await name.fill("Up Example");
+    await expect.element(email).toHaveValue("up@example.com");
+    await name.fill("Down Example");
+    await expect.element(email).toHaveValue("down@example.com");
+    await name.fill("Level Example");
+    await expect.element(email).toHaveValue("");
+
+    await email.fill("sales@example.com");
+    await name.fill("Up Example");
+    await expect.element(email).toHaveValue("sales@example.com");
+  });
+
   it("says which vendor's email is wrong when the browser would take it", async () => {
     await drawTenders();
     await page.getByRole("button", { name: "New tender" }).click();
@@ -205,7 +234,7 @@ describe("the tenders page", () => {
 
     await form.getByRole("textbox", { name: "Title" }).fill("Roof repair");
     await form.getByLabelText(/^Deadline/).fill("2099-01-31T09:00");
-    await form.getByRole("textbox", { name: "Vendor name" }).fill("Up Example");
+    await form.getByRole("combobox", { name: "Vendor name" }).fill("Up Example");
     await form.getByRole("textbox", { name: "Vendor email" }).fill("up@example.c");
     await form.getByRole("button", { name: "Open tender" }).click();
     await expect.element(form.getByText(/Check Up Example’s email/)).toBeVisible();
@@ -223,7 +252,7 @@ describe("the tenders page", () => {
 
     await page.getByRole("button", { name: "New tender" }).click();
     await form.getByRole("textbox", { name: "Title" }).fill("Roof repair");
-    await form.getByRole("textbox", { name: "Vendor name" }).fill("Up Example");
+    await form.getByRole("combobox", { name: "Vendor name" }).fill("Up Example");
     await userEvent.click(document.body, { position: { x: 8, y: 300 }, force: true });
     await expect.element(form).toBeVisible();
     await userEvent.keyboard("{Escape}");
@@ -232,7 +261,7 @@ describe("the tenders page", () => {
     await userEvent.keyboard("c");
     await expect.element(form.getByRole("textbox", { name: "Title" })).toHaveValue("Roof repair");
     await expect
-      .element(form.getByRole("textbox", { name: "Vendor name" }))
+      .element(form.getByRole("combobox", { name: "Vendor name" }))
       .toHaveValue("Up Example");
     await form.getByRole("button", { name: "Cancel" }).click();
     await expect.element(form).not.toBeInTheDocument();

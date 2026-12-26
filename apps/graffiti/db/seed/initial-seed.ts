@@ -37,6 +37,7 @@ import { repoPath } from "./repo-path";
 import { seedStorageKey } from "./storage-objects";
 import { seedTeamMembers } from "./teams";
 import { assertFound } from "./utils";
+import { seedVendors } from "./vendors";
 
 type SeedFieldInput = {
   type: (typeof fields.$inferInsert)["type"];
@@ -281,6 +282,7 @@ export const seedDatabase = async () => {
   await seedMap(owner.id);
   await seedEquipment(owner.id, estate.id);
   await seedMapEquipment(owner.id, estate.id);
+  await seedVendors(owner.id, estate.id);
 
   const [agent] = await seedTeamMembers({
     teamId: estate.id,

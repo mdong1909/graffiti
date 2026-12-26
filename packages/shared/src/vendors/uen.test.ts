@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { isUen } from "./uen";
+import { isUen } from "./uen.ts";
 
 describe("isUen", () => {
   it.each(["12345678X", "201912345K", "T08GB0001A", " 2019 12345k "])("takes %s", (text) => {

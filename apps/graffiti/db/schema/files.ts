@@ -12,14 +12,10 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { users } from "./auth-tables";
-import {
-  fileCategoryStatusEnum,
-  filedValueSetByEnum,
-  fileVersionKindEnum,
-  suggestionStatusEnum,
-} from "./enums";
+import { fileCategoryStatusEnum, filedValueSetByEnum, fileVersionKindEnum } from "./enums";
 import { teams } from "./teams";
 import { tenderBids } from "./tenders";
+import { vendors } from "./vendors";
 
 /** What a file can be about, "Finance" or "Lifts". The estate's admins and agents keep the list. */
 export const categories = pgTable(
@@ -37,22 +33,6 @@ export const categories = pgTable(
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("Category_teamId_name_key").on(t.teamId, sql`lower(${t.name})`)],
-);
-
-export const vendors = pgTable(
-  "Vendor",
-  {
-    id: text()
-      .primaryKey()
-      .$defaultFn(() => generateDatabaseId("vendor")),
-    teamId: integer()
-      .notNull()
-      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    name: text().notNull(),
-    status: suggestionStatusEnum().notNull(),
-    createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
-  },
-  (t) => [uniqueIndex("Vendor_teamId_name_key").on(t.teamId, sql`lower(${t.name})`)],
 );
 
 /** One file of the estate, from its upload. What it holds is in its versions. */

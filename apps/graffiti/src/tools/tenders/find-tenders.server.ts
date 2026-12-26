@@ -43,8 +43,9 @@ export const findTenders = async (teamId: number, ids?: ReadonlyArray<string>) =
     bidCount: invites.filter(({ tenderId, hasBid }) => tenderId === tender.id && hasBid).length,
     vendors: invites
       .filter(({ tenderId }) => tenderId === tender.id)
-      .map(({ id, name, email, sentAt, declinedAt, hasBid }) => ({
+      .map(({ id, vendorId, name, email, sentAt, declinedAt, hasBid }) => ({
         id,
+        vendorId,
         name,
         email,
         isInviteSent: sentAt !== null,
@@ -98,6 +99,7 @@ const findInvites = async (tenderIds: ReadonlyArray<string>) =>
     .select({
       id: tenderInvites.id,
       tenderId: tenderInvites.tenderId,
+      vendorId: tenderInvites.vendorId,
       name: tenderInvites.vendorName,
       email: tenderInvites.email,
       sentAt: tenderInvites.sentAt,

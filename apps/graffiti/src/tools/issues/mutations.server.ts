@@ -14,8 +14,16 @@ import {
   issueDataView,
   issuesPageDataView,
 } from "./fate.server";
-import { linkFile, linkTender, unlinkFile, unlinkTender } from "./link-things.server";
 import {
+  linkFile,
+  linkTender,
+  linkVendor,
+  unlinkFile,
+  unlinkTender,
+  unlinkVendor,
+} from "./link-things.server";
+import {
+  ZAddIssueVendorSchema,
   ZCommentIssueSchema,
   ZCommentSchema,
   ZCreateIssueSchema,
@@ -26,6 +34,7 @@ import {
   ZIssueTenderSchema,
   ZReadAllIssuesSchema,
   ZReadIssueSchema,
+  ZRemoveIssueVendorSchema,
   ZUpdateIssueSchema,
 } from "./schema";
 
@@ -148,6 +157,20 @@ export const issuesMutations = {
     input: ZIssueTenderSchema,
     resolve: async ({ ctx, viewer, input, selection }) =>
       await readIssueRecord(ctx, await unlinkTender(viewer.id, input), selection),
+  }),
+
+  "issue.addVendor": viewerMutation({
+    type: "Issue",
+    input: ZAddIssueVendorSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readIssueRecord(ctx, await linkVendor(viewer.id, input), selection),
+  }),
+
+  "issue.removeVendor": viewerMutation({
+    type: "Issue",
+    input: ZRemoveIssueVendorSchema,
+    resolve: async ({ ctx, viewer, input, selection }) =>
+      await readIssueRecord(ctx, await unlinkVendor(viewer.id, input), selection),
   }),
 };
 

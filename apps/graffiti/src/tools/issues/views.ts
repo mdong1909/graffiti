@@ -18,6 +18,7 @@ export const IssueRowView = view<Issue>()({
   updatedAt: true,
   isUnread: true,
   categories: true,
+  vendors: true,
   followers: true,
   news: true,
 });
@@ -37,6 +38,7 @@ export const IssueView = view<Issue>()({
   updatedAt: true,
   isUnread: true,
   categories: true,
+  vendors: true,
   followers: true,
   news: true,
   activity: true,
@@ -63,6 +65,7 @@ export const IssuesPageView = view<IssuesPage>()({
   issues: IssueListView,
   members: true,
   categories: true,
+  vendorNames: true,
 });
 
 export const issuesRequest = () =>

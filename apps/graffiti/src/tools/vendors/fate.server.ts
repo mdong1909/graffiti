@@ -1,0 +1,107 @@
+import type { Vendor as VendorDetails } from "@graffiti/shared/vendors/vendor.ts";
+import { dataView, list } from "@nkzw/fate/server";
+import type { Entity } from "@nkzw/fate/server";
+
+import type { FateContext } from "../../server/fate/context";
+import { fateType } from "../../server/fate/define";
+import { findCategories } from "../files/categories.server";
+import { findVendors } from "./find-vendors.server";
+
+/** Days are `YYYY-MM-DD`, in the estate's time zone. */
+export const vendorDataView = dataView<VendorDetails>("Vendor")({
+  id: true,
+  name: true,
+  uen: true,
+  aliases: true,
+  archivedOn: true,
+  categories: true,
+  contacts: true,
+  history: true,
+  bidUen: true,
+  canDelete: true,
+});
+
+export type Vendor = Entity<typeof vendorDataView, "Vendor">;
+
+type VendorsPageRecord = {
+  /** The team's id. */
+  id: string;
+  vendors: Array<VendorDetails>;
+  /** The kinds of work a vendor can do, from the estate's own list. */
+  categories: Array<{ id: string; name: string }>;
+};
+
+export const vendorsPageDataView = dataView<VendorsPageRecord>("VendorsPage")({
+  id: true,
+  vendors: list(vendorDataView),
+  categories: true,
+});
+
+export type VendorsPage = Entity<
+  typeof vendorsPageDataView,
+  "VendorsPage",
+  { vendors: Array<Vendor> }
+>;
+
+export const findVendorRecords = async (ctx: FateContext, ids?: ReadonlyArray<string>) => {
+  const membership = await ctx.getMembership();
+
+  if (!ctx.viewer || !membership) {
+    return [];
+  }
+
+  return await findVendors({
+    teamId: membership.teamId,
+    viewer: {
+      id: ctx.viewer.id,
+      access: membership,
+    },
+    ids,
+  });
+};
+
+export const findVendorsPageRecord = async (
+  ctx: FateContext,
+): Promise<VendorsPageRecord | null> => {
+  const membership = await ctx.getMembership();
+
+  if (!membership) {
+    return null;
+  }
+
+  const [vendors, categories] = await Promise.all([
+    findVendorRecords(ctx),
+    findCategories(membership.teamId),
+  ]);
+
+  return {
+    id: String(membership.teamId),
+    vendors,
+    categories: categories.map(({ id, name }) => ({ id, name })),
+  };
+};
+
+export const vendorType = fateType<VendorDetails>({
+  view: vendorDataView,
+  byIds: async ({ ctx, ids }) => await findVendorRecords(ctx, ids),
+});
+
+/** Every vendor of the viewer's team at once: an estate has few enough to search and sort in the browser. */
+export const vendorsPageType = fateType<VendorsPageRecord>({
+  view: vendorsPageDataView,
+  byIds: async ({ ctx, ids }) => {
+    const record = await findVendorsPageRecord(ctx);
+
+    return record && ids.includes(record.id) ? [record] : [];
+  },
+  root: {
+    name: "vendors",
+    id: async (ctx) => {
+      const membership = await ctx.getMembership();
+
+      return membership ? String(membership.teamId) : null;
+    },
+  },
+});
+
+export default [vendorType, vendorsPageType];

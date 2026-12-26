@@ -3,13 +3,26 @@ import { and, eq, isNull } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
-import { files, issueFiles, issues, issueTenders, tenders } from "../../../db/schema/index";
+import {
+  files,
+  issueFiles,
+  issues,
+  issueTenders,
+  issueVendors,
+  tenders,
+} from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { RECORDING_TIME } from "../../server/events/recording-time";
+import { findOrCreateVendor, lockVendorNames } from "../vendors/find-or-create-vendor.server";
 import { lockIssue } from "./change-issue.server";
 import { markRead } from "./insert-issue.server";
 import { requireIssuesTeam } from "./require-issues-team.server";
-import type { IssueFileInput, IssueTenderInput } from "./schema";
+import type {
+  AddIssueVendorInput,
+  IssueFileInput,
+  IssueTenderInput,
+  RemoveIssueVendorInput,
+} from "./schema";
 
 /** Puts a file the estate has on an issue, a contract or not. One signed before this closes nothing. */
 export const linkFile = async (userId: number, { id, fileId }: IssueFileInput) =>
@@ -79,15 +92,47 @@ export const unlinkTender = async (userId: number, { id, tenderId }: IssueTender
       .where(and(eq(issueTenders.issueId, id), eq(issueTenders.tenderId, tenderId)));
   });
 
+/** Says a vendor is involved. The vendor is made when there is none with that name. */
+export const linkVendor = async (userId: number, { id, vendor }: AddIssueVendorInput) =>
+  await link(
+    userId,
+    id,
+    async (tx, teamId) => {
+      const added = await tx
+        .insert(issueVendors)
+        .values({
+          issueId: id,
+          vendorId: await findOrCreateVendor(tx, teamId, vendor),
+          createdAt: RECORDING_TIME,
+        })
+        .onConflictDoNothing()
+        .returning();
+
+      return added.length > 0 ? vendor : null;
+    },
+    // Before the issue, as when a contract on it is sealed. The other way round, the two could stop each other.
+    lockVendorNames,
+  );
+
+export const unlinkVendor = async (userId: number, { id, vendorId }: RemoveIssueVendorInput) =>
+  await unlink(userId, id, async (tx) => {
+    await tx
+      .delete(issueVendors)
+      .where(and(eq(issueVendors.issueId, id), eq(issueVendors.vendorId, vendorId)));
+  });
+
 /** `add` answers with the name of what it linked, or null when the issue had it already. */
 const link = async (
   userId: number,
   id: string,
   add: (tx: Tx, teamId: number) => Promise<string | null>,
+  lockFirst?: (tx: Tx, teamId: number) => Promise<void>,
 ) => {
   const teamId = await requireIssuesTeam(userId, "issues.update");
 
   await db.transaction(async (tx) => {
+    await lockFirst?.(tx, teamId);
+
     const { title } = await lockIssue(tx, teamId, id);
     const now = new Date();
     const linked = await add(tx, teamId);

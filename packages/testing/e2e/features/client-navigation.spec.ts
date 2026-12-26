@@ -10,6 +10,7 @@ import { expect, test } from "../fixtures/test";
 const TOOLS = [
   { title: "Files", path: "/files" },
   { title: "Tenders", path: "/tenders" },
+  { title: "Vendors", path: "/vendors" },
   { title: "Issues", path: "/issues" },
   { title: "Equipment", path: "/equipment" },
   { title: "Home", path: "/" },

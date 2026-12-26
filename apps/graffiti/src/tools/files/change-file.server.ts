@@ -4,7 +4,7 @@ import { and, eq, isNull } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { files } from "../../../db/schema/index";
-import { findOrCreateVendor } from "./add-file.server";
+import { findOrCreateVendor } from "../vendors/find-or-create-vendor.server";
 import { requireFilesTeam } from "./require-files-team.server";
 import type { UpdateFileInput } from "./schema";
 

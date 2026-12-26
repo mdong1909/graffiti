@@ -45,6 +45,7 @@ const IssuesContent = ({ mode }: { mode: FatePageMode }) => {
       issues={rows}
       members={page?.members ?? []}
       categories={page?.categories ?? []}
+      vendorNames={page?.vendorNames ?? []}
       onRefresh={async () => {
         await refetch();
       }}

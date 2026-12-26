@@ -6,6 +6,7 @@ import { filesEvents } from "./files/events";
 import { issuesEvents } from "./issues/events";
 import { mapEvents } from "./map/events";
 import { tendersEvents } from "./tenders/events";
+import { vendorsEvents } from "./vendors/events";
 
 /**
  * What each tool reports, by the tool's folder. Listed by hand because fate's client generator loads this in Node,
@@ -18,6 +19,7 @@ export const TOOL_EVENTS = {
   issues: issuesEvents,
   map: mapEvents,
   tenders: tendersEvents,
+  vendors: vendorsEvents,
 };
 
 export type ReportingTool = keyof typeof TOOL_EVENTS;
@@ -29,6 +31,7 @@ const EVENT_KINDS = {
   ...issuesEvents.kinds,
   ...mapEvents.kinds,
   ...tendersEvents.kinds,
+  ...vendorsEvents.kinds,
 };
 
 export type EventKind = keyof typeof EVENT_KINDS;
@@ -42,6 +45,7 @@ export const REPORTING_TOOLS: ReadonlyArray<ReportingTool> = [
   "issues",
   "map",
   "tenders",
+  "vendors",
 ];
 
 /** The tool a kind belongs to and how it reads, or null for one no tool reports any more. */
