@@ -103,12 +103,7 @@ export const VendorEntries = ({ entries, onChange, choices }: VendorEntriesProps
               required
               vendors={choices.map((choice) => choice.name)}
               value={name}
-              onChange={(typed) =>
-                update(id, {
-                  name: typed,
-                  email: email || (choices.find((choice) => choice.name === typed)?.email ?? ""),
-                })
-              }
+              onChange={(typed) => update(id, renameVendor({ name, email }, typed, choices))}
             />
             <TextInput
               type="email"
@@ -124,6 +119,22 @@ export const VendorEntries = ({ entries, onChange, choices }: VendorEntriesProps
       </EntryList>
     </Stack>
   );
+};
+
+/** Fills in the email known for a vendor, and takes it out with the vendor: the link in it lets whoever has it bid. */
+const renameVendor = (
+  { name, email }: VendorInput,
+  typed: string,
+  choices: ReadonlyArray<VendorChoice>,
+): VendorInput => {
+  const findEmail = (vendor: string) =>
+    choices.find((choice) => choice.name === vendor)?.email ?? "";
+  const isTyped = email !== "" && email !== findEmail(name);
+
+  return {
+    name: typed,
+    email: isTyped ? email : findEmail(typed),
+  };
 };
 
 export const toVendors = (entries: ReadonlyArray<VendorEntry>): Array<VendorInput> =>

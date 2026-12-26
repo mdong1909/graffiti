@@ -16,7 +16,7 @@ import {
 } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { putFileServerSide } from "../../server/upload/put-file";
-import { findOrCreateVendor } from "../vendors/find-or-create-vendor.server";
+import { findOrCreateVendor, lockVendorNames } from "../vendors/find-or-create-vendor.server";
 import { redrawPhoto } from "./photo.server";
 import { drawPreview, getTilePictureKey, storePreview } from "./preview.server";
 import { requireFilesTeam } from "./require-files-team.server";
@@ -289,9 +289,20 @@ export const addSignedVersion = async (
   tx: Tx,
   { fileId, storageKey, contentPageCount, signedAt, vendorName }: SignedVersion,
 ) => {
-  const [file] = await tx
+  const [{ teamId }] = await tx
     .select({
       teamId: files.teamId,
+    })
+    .from(files)
+    .where(eq(files.id, fileId));
+
+  // Before the file, as when someone gives a file its vendor. The other way round, the two could stop each other.
+  if (vendorName !== null) {
+    await lockVendorNames(tx, teamId);
+  }
+
+  const [file] = await tx
+    .select({
       signedAt: files.signedAt,
       vendorId: files.vendorId,
     })
@@ -326,7 +337,7 @@ export const addSignedVersion = async (
       signedAt: file.signedAt ?? signedAt,
       vendorId:
         file.vendorId ??
-        (vendorName === null ? null : await findOrCreateVendor(tx, file.teamId, vendorName)),
+        (vendorName === null ? null : await findOrCreateVendor(tx, teamId, vendorName)),
     })
     .where(eq(files.id, fileId));
 };

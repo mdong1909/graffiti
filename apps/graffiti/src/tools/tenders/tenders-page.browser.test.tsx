@@ -105,7 +105,11 @@ const drawTenders = async () => {
           <Box component="main" p="md">
             <TenderList
               tenders={[LIFTS, GARDEN]}
-              vendorChoices={[{ id: "up", name: "Up Example", email: "up@example.com" }]}
+              vendorChoices={[
+                { id: "up", name: "Up Example", email: "up@example.com" },
+                { id: "down", name: "Down Example", email: "down@example.com" },
+                { id: "level", name: "Level Example", email: null },
+              ]}
               onChanged={async () => {}}
             />
           </Box>
@@ -200,6 +204,26 @@ describe("the tenders page", () => {
     await upload("Down Example,\n");
     await expect.element(form.getByText(/check row 1/)).toBeVisible();
     expect(emails.all()).toHaveLength(2);
+  });
+
+  it("changes a vendor's email with the vendor, and keeps one that was typed", async () => {
+    await drawTenders();
+    await page.getByRole("button", { name: "New tender" }).click();
+
+    const form = page.getByRole("dialog", { name: "New tender" });
+    const name = form.getByRole("combobox", { name: "Vendor name" });
+    const email = form.getByRole("textbox", { name: "Vendor email" });
+
+    await name.fill("Up Example");
+    await expect.element(email).toHaveValue("up@example.com");
+    await name.fill("Down Example");
+    await expect.element(email).toHaveValue("down@example.com");
+    await name.fill("Level Example");
+    await expect.element(email).toHaveValue("");
+
+    await email.fill("sales@example.com");
+    await name.fill("Up Example");
+    await expect.element(email).toHaveValue("sales@example.com");
   });
 
   it("says which vendor's email is wrong when the browser would take it", async () => {
