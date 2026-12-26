@@ -1,3 +1,4 @@
+import "@graffiti/ui/theme/chart-colors.css";
 import type { ChartAxisTick } from "../../core/axes.ts";
 
 import classes from "./TimeChartAxis.module.css";

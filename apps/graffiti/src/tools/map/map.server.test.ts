@@ -86,14 +86,13 @@ describe("importing the map", () => {
   });
 
   it("is only for admins", async () => {
-    const { user: admin, team } = await seedUser();
+    const { team } = await seedUser();
     const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
 
     expect(refusalCodeOf(await change(agent.id, "import", { file: EXAMPLE }))).toBe(
       AppErrorCode.UNAUTHORIZED,
     );
     expect(await findMap(team.id)).toBeNull();
-    expect(admin.id).not.toBe(agent.id);
   });
 
   it("refuses a file with a mistake and keeps the map there was", async () => {
