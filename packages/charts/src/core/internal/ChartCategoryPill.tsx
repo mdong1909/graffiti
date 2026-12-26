@@ -1,3 +1,4 @@
+import "@graffiti/ui/theme/chart-colors.css";
 import type { ReactElement, ReactNode } from "react";
 
 export interface ChartCategoryPillProps {

@@ -98,8 +98,6 @@ jobs:
       CI: true
       DATABASE_URL: postgres://graffiti:password@127.0.0.1:5432/graffiti
       E2E_PLAYWRIGHT_ARGS: --shard=${{ matrix.shard }}/5
-      # No test signs in to the account with 1,000 documents, which is for trying the app by hand.
-      SKIP_MEDIUM_ACCOUNT_SEED: true
       # `--shard` splits by test count, in file order with the API tests last, and some tests are far slower than
       # others, so each shard gets the share of tests that takes about as long as the others'. Reset these when one
       # runs well past the rest. A run with another number of shards refuses them.

@@ -14,6 +14,7 @@ import { callAuth, cookieOf, sessionEmailOf } from "../auth/call-auth";
 import { callRouteAs } from "../call-route-as";
 import { runJobsInProcess } from "../jobs/run-jobs-in-process";
 import { openPageAs } from "../open-page-as";
+import { registerFromInvite } from "./register-from-invite";
 
 const ROUTES = { accept, decline, register };
 const PASSWORD = "Password123#";
@@ -110,6 +111,28 @@ describe("accepting or declining an invite", () => {
 });
 
 describe("registering from an invite", () => {
+  // The test database has one connection, so this also waits forever if the transaction asks for a second one.
+  it("makes the invited address a member who can sign in", async () => {
+    const email = seedTestEmail();
+    const { token } = await seedInviteTo(email);
+
+    // The route then signs them in, which needs the Better Auth that Void sets up.
+    await registerFromInvite({
+      token,
+      name: "Invited",
+      password: PASSWORD,
+      whatsappNumber: "+6500000001",
+    });
+
+    expect(await statusOf(token)).toBe(TeamMemberInviteStatus.ACCEPTED);
+
+    const signIn = await callAuth("/sign-in/email", {
+      body: { email, password: PASSWORD },
+    });
+
+    expect(await sessionEmailOf(cookieOf(signIn))).toBe(email);
+  });
+
   it.each([
     { name: "missing", whatsappNumber: undefined },
     { name: "wrong", whatsappNumber: "+65000" },

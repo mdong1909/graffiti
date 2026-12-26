@@ -1,3 +1,4 @@
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { ActionIcon, Button, Group, Loader, Paper, Stack, Text, TextInput } from "@mantine/core";
 import { DownloadSimpleIcon, PaperPlaneTiltIcon, TrashIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
@@ -10,7 +11,7 @@ import classes from "./loading-button.module.css";
 
 export const sketch: SketchInfo = {
   title: "Loading button",
-  summary: "The logo’s tree sways on its ground line before the button’s words.",
+  summary: "The logo’s tree sways before the button’s words, which say what it’s doing.",
   tradeOff: "It leaves out the logo’s arch, which has no room at this size.",
   status: "mirror",
   order: 10,
@@ -26,15 +27,19 @@ export const Sketch = () => (
         <Group gap="xl">
           <Loader size={64} className={classes.closeUp} />
           <Button size="xl" loading>
-            Saving
+            Saving…
           </Button>
         </Group>
       </Example>
 
       <Example label="Try it">
         <Group>
-          <TryButton icon={<PaperPlaneTiltIcon size={16} />}>Send for signature</TryButton>
-          <TryButton variant="default">Save changes</TryButton>
+          <TryButton icon={<PaperPlaneTiltIcon size={16} />} loadingLabel="Sending…">
+            Send for signature
+          </TryButton>
+          <TryButton variant="default" loadingLabel="Saving…">
+            Save changes
+          </TryButton>
         </Group>
       </Example>
 
@@ -46,7 +51,7 @@ export const Sketch = () => (
               <Button variant="default" disabled>
                 Cancel
               </Button>
-              <Button loading>Save</Button>
+              <Button loading>Saving…</Button>
             </Group>
           </Stack>
         </Paper>
@@ -56,7 +61,7 @@ export const Sketch = () => (
         <Group>
           {SIZES.map((size) => (
             <Button key={size} size={size} loading>
-              Save
+              Saving…
             </Button>
           ))}
         </Group>
@@ -65,16 +70,16 @@ export const Sketch = () => (
       <Example label="Kinds">
         <Group>
           <Button variant="default" loading leftSection={<DownloadSimpleIcon size={16} />}>
-            Download
+            Downloading…
           </Button>
           <Button variant="light" loading>
-            Invite
+            Inviting…
           </Button>
           <Button variant="subtle" loading>
-            Resend
+            Sending…
           </Button>
           <Button color="red" loading leftSection={<TrashIcon size={16} />}>
-            Delete
+            Deleting…
           </Button>
           <ActionIcon variant="default" size="lg" loading aria-label="Download">
             <DownloadSimpleIcon size={18} />
@@ -97,10 +102,12 @@ const Example = ({ label, children }: { label: string; children: ReactNode }) =>
 const TryButton = ({
   icon,
   variant,
+  loadingLabel,
   children,
 }: {
   icon?: ReactNode;
   variant?: string;
+  loadingLabel: string;
   children: ReactNode;
 }) => {
   const [isLoading, setIsLoading] = useState(false);
@@ -115,14 +122,15 @@ const TryButton = ({
   }, [isLoading]);
 
   return (
-    <Button
+    <LoadingButton
       variant={variant}
       leftSection={icon}
       loading={isLoading}
+      loadingLabel={loadingLabel}
       onClick={() => setIsLoading(true)}
     >
       {children}
-    </Button>
+    </LoadingButton>
   );
 };
 

@@ -4,6 +4,7 @@ import {
   DocumentSigningOrder,
   DocumentStatus,
   IssueStatus,
+  SigningStatus,
   TeamMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { setConfigSource } from "@graffiti/shared/utils/config.ts";
@@ -15,6 +16,7 @@ import { db } from "../../../db/client";
 import {
   documentMetas,
   envelopes,
+  issueComments,
   issues,
   notifications,
   recipients,
@@ -60,7 +62,19 @@ afterAll(async () => {
   await testDb.dispose();
 });
 
-const ZRows = z.object({
+const ZBell = z.object({
+  asks: z.array(
+    z.object({
+      id: z.string(),
+      source: z.string(),
+      thingKey: z.string(),
+      title: z.string(),
+      reason: z.string(),
+      action: z.string(),
+      href: z.string(),
+      unreadIds: z.array(z.number()),
+    }),
+  ),
   rows: z.array(
     z.object({
       id: z.string(),
@@ -76,10 +90,10 @@ const ZRows = z.object({
   ),
 });
 
-const SELECT = ["id", "rows"];
+const SELECT = ["id", "asks", "rows"];
 
-/** The rows of someone's bell. */
-const bellOf = async (userId: number) => {
+/** What someone's bell shows. */
+const openBell = async (userId: number) => {
   const result = await callFateAs(userId, {
     kind: "query",
     name: "notifications",
@@ -90,8 +104,12 @@ const bellOf = async (userId: number) => {
     throw new Error(result.error.message);
   }
 
-  return ZRows.parse(result.data).rows;
+  return ZBell.parse(result.data);
 };
+
+const bellOf = async (userId: number) => (await openBell(userId)).rows;
+
+const asksOf = async (userId: number) => (await openBell(userId)).asks;
 
 const kindsFor = async (userId: number) => (await bellOf(userId)).map(({ kind }) => kind);
 
@@ -220,6 +238,87 @@ describe("an issue", () => {
   });
 });
 
+describe("tagging someone in an update", () => {
+  it("rings them once, whether or not they follow the issue, and nobody for tagging themselves", async () => {
+    const estate = await seedEstate();
+    const id = await openIssue(estate);
+
+    await comment(
+      estate.council.id,
+      id,
+      "@Agent Example and @admin example, please look. @Council Example",
+    );
+
+    for (const { id: userId } of [estate.agent, estate.admin]) {
+      expect((await bellOf(userId))[0]).toMatchObject({
+        kind: "issues.mentioned",
+        sentence: "{actor} mentioned you on {target}",
+        actorName: "Council Example",
+        detail: "@Agent Example and @admin example, please look. @Council Example",
+      });
+    }
+
+    // The agent was also given the issue.
+    expect((await bellOf(estate.agent.id))[0].unreadIds).toHaveLength(2);
+    expect((await bellOf(estate.admin.id))[0].unreadIds).toHaveLength(1);
+    expect(await bellOf(estate.council.id)).toEqual([]);
+  });
+
+  it("rings only whoever an edit adds", async () => {
+    const estate = await seedEstate();
+    const id = await openIssue(estate);
+
+    await comment(estate.agent.id, id, "@Council Example look");
+
+    const [{ sourceId }] = await db.select().from(notifications).where(isMention(id));
+
+    await act(estate.agent.id, "issue.editComment", {
+      commentId: sourceId,
+      text: "@Council Example and @Admin Example look",
+    });
+
+    expect((await bellOf(estate.council.id))[0].unreadIds).toHaveLength(1);
+    expect(await bellOf(estate.admin.id)).toMatchObject([
+      { kind: "issues.mentioned", actorName: "Agent Example", title: "Fix the gate" },
+    ]);
+  });
+
+  it("rings nobody outside the estate, nor anyone who left it", async () => {
+    const estate = await seedEstate();
+    const { user: outsider } = await seedUser({ name: "Outside Example" });
+    const id = await openIssue(estate);
+
+    await db
+      .update(teamMembers)
+      .set({
+        endedAt: new Date(),
+      })
+      .where(eq(teamMembers.userId, estate.admin.id));
+    await comment(estate.council.id, id, "@Outside Example @Admin Example hello");
+
+    const told = await db.select().from(notifications).where(isMention(id));
+
+    expect(outsider.name).toBe("Outside Example");
+    expect(told).toEqual([]);
+  });
+
+  it("takes it back when the comment is deleted", async () => {
+    const estate = await seedEstate();
+    const id = await openIssue(estate);
+
+    await comment(estate.agent.id, id, "@Admin Example look");
+
+    const [{ sourceId }] = await db.select().from(notifications).where(isMention(id));
+
+    await act(estate.agent.id, "issue.deleteComment", { commentId: sourceId });
+
+    expect(await bellOf(estate.admin.id)).toEqual([]);
+  });
+});
+
+const isMention = (issueId: string) =>
+  and(eq(notifications.thingId, issueId), eq(notifications.kind, "issues.mentioned"));
+
 /** A contract sent to a council member and then someone outside, in order unless told otherwise. */
 const sendContract = async (signingOrder: DocumentSigningOrder, isCouncilFirst = true) => {
   const document = await seedEditorDocument([[signatureAt(5)], [signatureAt(50)]]);
@@ -268,13 +367,22 @@ describe("a contract", () => {
   it("rings a signer when their turn comes, and its sender as it's signed", async () => {
     const contract = await sendContract(DocumentSigningOrder.SEQUENTIAL, false);
 
-    expect(await bellOf(contract.council.id)).toEqual([]);
+    expect(await asksOf(contract.council.id)).toEqual([]);
 
     await sign(contract.first, contract.envelopeId);
 
-    expect(await bellOf(contract.council.id)).toMatchObject([
-      { kind: "esignature.yourTurn", id: `contract:${contract.envelopeId}` },
+    expect(await asksOf(contract.council.id)).toMatchObject([
+      {
+        source: "esignature",
+        thingKey: `contract:${contract.envelopeId}`,
+        reason: "Your turn to sign",
+        action: "Sign",
+        href: `/sign/${contract.second.token}`,
+        unreadIds: [expect.any(Number)],
+      },
     ]);
+    expect(await bellOf(contract.council.id)).toEqual([]);
+    expect(await asksOf(contract.owner.id)).toEqual([]);
     expect(await kindsFor(contract.owner.id)).toEqual(["esignature.signed"]);
   });
 
@@ -308,10 +416,63 @@ describe("a contract", () => {
 
     await sign(contract.second, contract.envelopeId);
 
-    const [row] = await bellOf(contract.council.id);
+    const [ask, ...others] = await asksOf(contract.council.id);
 
-    expect(row.kind).toBe("esignature.yourTurn");
-    expect(row.unreadIds).toHaveLength(1);
+    expect(ask.unreadIds).toHaveLength(1);
+    expect(others).toEqual([]);
+  });
+
+  it("asks a signer until they've signed, though they've read that it's their turn", async () => {
+    const { council, first } = await sendContract(DocumentSigningOrder.PARALLEL);
+    const [{ unreadIds }] = await asksOf(council.id);
+
+    await act(council.id, "notifications.read", { ids: unreadIds });
+
+    expect(await asksOf(council.id)).toMatchObject([{ unreadIds: [] }]);
+
+    await db
+      .update(recipients)
+      .set({
+        signingStatus: SigningStatus.SIGNED,
+      })
+      .where(eq(recipients.id, first.id));
+
+    expect(await openBell(council.id)).toEqual({ asks: [], rows: [] });
+  });
+
+  it("asks nothing once the signer's time ran out or the contract is deleted", async () => {
+    const expired = await sendContract(DocumentSigningOrder.PARALLEL);
+
+    await db
+      .update(recipients)
+      .set({
+        expiresAt: new Date(Date.now() - 60_000),
+      })
+      .where(eq(recipients.id, expired.first.id));
+
+    expect(await asksOf(expired.council.id)).toEqual([]);
+
+    const deleted = await sendContract(DocumentSigningOrder.PARALLEL);
+
+    await db
+      .update(envelopes)
+      .set({
+        deletedAt: new Date(),
+      })
+      .where(eq(envelopes.id, deleted.envelopeId));
+
+    expect(await asksOf(deleted.council.id)).toEqual([]);
+  });
+
+  it("gives a signing link to nobody but its signer", async () => {
+    const { council, owner, teamId, first } = await sendContract(DocumentSigningOrder.PARALLEL);
+    const other = await seedTeamMember({ teamId, role: TeamMemberRole.COUNCIL });
+
+    expect(await asksOf(council.id)).toHaveLength(1);
+
+    for (const userId of [owner.id, other.id]) {
+      expect(JSON.stringify(await openBell(userId))).not.toContain(first.token);
+    }
   });
 
   it("tells its sender and its signers that someone refused, with the reason", async () => {
@@ -331,6 +492,8 @@ describe("a contract", () => {
         detail: "Wrong price",
       });
     }
+
+    expect(await asksOf(council.id)).toEqual([]);
   });
 });
 
@@ -453,13 +616,47 @@ describe("a post on home", () => {
       source: "feed",
       sentence: "{actor} reacted 🎉 to {target}",
       title: "Fix the lift",
-      href: "/",
+      href: `/?post=${id}`,
     });
     expect(row.unreadIds).toHaveLength(1);
 
     await act(estate.agent.id, "feedPost.react", { id, emoji: "🎉", isOn: false });
 
     expect(await bellOf(estate.council.id)).toEqual([]);
+  });
+
+  it("rings a comment's author for a reaction to it, until the comment is deleted", async () => {
+    const estate = await seedEstate();
+
+    await openIssue(estate, "Fix the lift");
+
+    const id = await findPost(estate, "Fix the lift");
+
+    await act(estate.agent.id, "feedPost.comment", { id, text: "On it" });
+
+    const [comment] = await db
+      .select()
+      .from(issueComments)
+      .where(eq(issueComments.authorId, estate.agent.id));
+    const reaction = { id, commentId: comment.id, emoji: "🎉", isOn: true };
+    const findRung = async () =>
+      (await bellOf(estate.agent.id)).filter(({ kind }) => kind === "feed.commentReacted");
+
+    await act(estate.agent.id, "feedPost.reactToComment", reaction);
+    expect(await findRung()).toEqual([]);
+
+    await act(estate.council.id, "feedPost.reactToComment", reaction);
+    expect(await findRung()).toMatchObject([
+      {
+        actorName: "Council Example",
+        sentence: "{actor} reacted 🎉 to your comment on {target}",
+        title: "Fix the lift",
+        href: `/?post=${id}`,
+      },
+    ]);
+
+    await act(estate.agent.id, "issue.deleteComment", { commentId: comment.id });
+    expect(await findRung()).toEqual([]);
   });
 });
 
@@ -528,6 +725,24 @@ describe("reading", () => {
     await act(estate.agent.id, "notifications.read", { ids: unreadIds });
 
     expect((await bellOf(estate.agent.id))[0].unreadIds).toEqual([]);
+  });
+
+  it("answers with the bell as it is now, for whoever asks for it", async () => {
+    const estate = await seedEstate();
+    const id = await openIssue(estate);
+    const [{ unreadIds }] = await bellOf(estate.agent.id);
+
+    const result = await callFateAs(estate.agent.id, {
+      kind: "mutation",
+      name: "notifications.read",
+      input: { ids: unreadIds },
+      select: ["rows"],
+    });
+
+    expect(result).toMatchObject({
+      ok: true,
+      data: { rows: [{ id: `issue:${id}`, title: "Fix the gate", unreadIds: [] }] },
+    });
   });
 
   it("gives nobody another person's bell", async () => {

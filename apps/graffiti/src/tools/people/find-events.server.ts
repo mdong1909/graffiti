@@ -8,16 +8,11 @@ import { z } from "zod";
 import { db } from "../../../db/client";
 import { events } from "../../../db/schema/index";
 import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
-import { findEquipmentLinks } from "../equipment/find-equipment.server";
-import { findContractLinks } from "../esignature/documents/find-contract-links.server";
 import { findEventKind, REPORTING_TOOLS, TOOL_EVENTS } from "../events";
 import type { ReportingTool } from "../events";
-import { findFileLinks } from "../files/find-file-links.server";
+import { findThings } from "../find-things.server";
 import { findCommentWords } from "../issues/comment-texts.server";
 import { ZCommentEventSchema } from "../issues/events";
-import { findIssueLinks } from "../issues/find-issue-links.server";
-import { findMapLinks } from "../map/find-map.server";
-import { findTenderLinks } from "../tenders/find-tenders.server";
 
 // The size of the id's column, past which Postgres refuses the comparison.
 const ZCursorSchema = z.coerce.number().int().min(1).max(2_147_483_647);
@@ -55,18 +50,20 @@ export const findEvents = async ({ teamId, access, actorId, after, take }: FindE
     }
   }
 
-  const [links, words] = await Promise.all([
-    findLinks(teamId, found),
+  const [things, words] = await Promise.all([
+    findThings(teamId, (tool) => [
+      ...new Set(found.flatMap((event) => (event.tool === tool ? event.thingId : []))),
+    ]),
     findCommentWords(
       teamId,
       found.flatMap(({ commentId }) => commentId ?? []),
     ),
   ]);
 
-  return found.map(({ thingId, thingType: _, commentId, ...event }) => ({
+  return found.map(({ thingId, commentId, ...event }) => ({
     ...event,
     detail: commentId === null ? event.detail : (words.get(commentId) ?? null),
-    href: links[event.tool].get(thingId) ?? null,
+    href: things[event.tool].get(thingId)?.href ?? null,
   }));
 };
 
@@ -212,7 +209,6 @@ const readRow = (event: EventRow) => {
       actorName: event.actorName || event.actorEmail,
       ...text,
       at: event.createdAt.getTime(),
-      thingType: event.thingType,
       thingId: event.thingId,
       // What it says is looked up, since it can be edited and deleted.
       commentId:
@@ -222,22 +218,3 @@ const readRow = (event: EventRow) => {
 };
 
 type ReadableEvent = ReturnType<typeof readRow>[number];
-
-const findLinks = async (teamId: number, found: ReadonlyArray<ReadableEvent>) => {
-  const idsOf = (tool: ReportingTool) => [
-    ...new Set(
-      found.flatMap(({ thingType, thingId }) =>
-        thingType === TOOL_EVENTS[tool].thingType ? thingId : [],
-      ),
-    ),
-  ];
-
-  return {
-    equipment: await findEquipmentLinks(teamId, idsOf("equipment")),
-    esignature: await findContractLinks(teamId, idsOf("esignature")),
-    files: await findFileLinks(teamId, idsOf("files")),
-    issues: await findIssueLinks(teamId, idsOf("issues")),
-    map: await findMapLinks(teamId, idsOf("map")),
-    tenders: await findTenderLinks(teamId, idsOf("tenders")),
-  };
-};

@@ -1,8 +1,10 @@
 import { TIP_TOOLTIP } from "@graffiti/shared/tip.ts";
-import { Button, Tooltip, VisuallyHidden } from "@mantine/core";
+import { Tooltip, VisuallyHidden } from "@mantine/core";
 import type { ButtonProps } from "@mantine/core";
 import { useId } from "react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+
+import { LoadingButton } from "./LoadingButton.tsx";
 
 type NativeButtonProps = Omit<ComponentPropsWithoutRef<"button">, keyof ButtonProps | "children">;
 
@@ -20,6 +22,7 @@ export function AuditButton({
   note,
   size = "xs",
   variant = "default",
+  loadingLabel,
   children,
   ...props
 }: {
@@ -27,6 +30,8 @@ export function AuditButton({
   mark: ReactNode;
   /** What happens, a sentence: its tooltip and its accessible description. */
   note: string;
+  /** What it says while `loading`. */
+  loadingLabel?: string | undefined;
   children: ReactNode;
 } & Omit<ButtonProps, "leftSection" | "rightSection" | "children"> &
   NativeButtonProps) {
@@ -34,9 +39,16 @@ export function AuditButton({
   return (
     <>
       <Tooltip label={note} {...TIP_TOOLTIP} events={{ hover: true, focus: true, touch: false }}>
-        <Button size={size} variant={variant} leftSection={mark} aria-describedby={id} {...props}>
+        <LoadingButton
+          size={size}
+          variant={variant}
+          loadingLabel={loadingLabel}
+          leftSection={mark}
+          aria-describedby={id}
+          {...props}
+        >
           {children}
-        </Button>
+        </LoadingButton>
       </Tooltip>
       <VisuallyHidden id={id}>{note}</VisuallyHidden>
     </>

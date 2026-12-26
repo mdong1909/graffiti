@@ -1,7 +1,8 @@
 import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Fieldset, Button, TextInput } from "@mantine/core";
+import { Fieldset, TextInput } from "@mantine/core";
 import { clsx } from "clsx";
 import { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
@@ -66,9 +67,15 @@ export const SendConfirmationEmailForm = ({ className }: SendConfirmationEmailFo
           render={({ field }) => <TextInput label="Email address" type="email" {...field} />}
         />
 
-        <Button size="md" type="submit" disabled={isSubmitting} loading={isSubmitting}>
+        <LoadingButton
+          size="md"
+          type="submit"
+          disabled={isSubmitting}
+          loading={isSubmitting}
+          loadingLabel="Sending…"
+        >
           Send confirmation email
-        </Button>
+        </LoadingButton>
 
         <ControlNote>{form.formState.errors.root?.message}</ControlNote>
 

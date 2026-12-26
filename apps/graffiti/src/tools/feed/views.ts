@@ -2,9 +2,17 @@ import { definePageRequests } from "@graffiti/shared/fate/pageRequests.ts";
 import { view } from "react-fate";
 
 import type { Feed, FeedPost } from "../../server/fate/server";
-import { filesRequest } from "../files/views";
+import { OPEN_FILE_PARAM } from "../files/paths";
+import { BriefFileView, openFileRequest } from "../files/views";
+import { POST_PARAM } from "./paths";
 
 const PAGE_SIZE = 20;
+
+const PostFileListView = {
+  items: {
+    node: BriefFileView,
+  },
+} as const;
 
 export const FeedPostView = view<FeedPost>()({
   id: true,
@@ -12,10 +20,13 @@ export const FeedPostView = view<FeedPost>()({
   isOwn: true,
   album: true,
   count: true,
+  issue: true,
+  state: true,
   events: true,
   reactions: true,
   comments: true,
   canComment: true,
+  files: PostFileListView,
 });
 
 /** What a response changes. A post stays where it is, and as new as it was, until the feed is read again. */
@@ -57,10 +68,35 @@ export const feedRequest = () =>
     },
   }) as const;
 
-/** Home's: the feed, and the files its posts show and open. */
-export const homePageRequests = definePageRequests(() => ({
+/** One post, from the first ones or long ago. */
+export const feedPostRequest = (id: string) =>
+  ({
+    feedPost: {
+      args: {
+        id,
+      },
+      view: FeedPostView,
+    },
+  }) as const;
+
+type HomeAddress = {
+  /** The file it opens, which may be on none of the posts. */
+  fileId: string | null;
+  /** The post it shows first. */
+  postId: string | null;
+};
+
+export const readHomeAddress = (searchParams: URLSearchParams): HomeAddress => ({
+  fileId: searchParams.get(OPEN_FILE_PARAM),
+  postId: searchParams.get(POST_PARAM),
+});
+
+/** Home's: the feed with its posts' files, and what its address names. */
+export const homePageRequests = definePageRequests(({ fileId, postId }: HomeAddress) => ({
   feed: feedRequest(),
-  files: filesRequest(),
+  openFile: fileId ? openFileRequest(fileId) : null,
+  post: postId ? feedPostRequest(postId) : null,
 }));
 
-export type FeedPostRow = Pick<FeedPost, Exclude<keyof FeedPost, "__typename">>;
+/** A post without its files, which `FeedList` takes together. */
+export type FeedPostRow = Pick<FeedPost, Exclude<keyof FeedPost, "__typename" | "files">>;

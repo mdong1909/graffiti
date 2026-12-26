@@ -1,3 +1,4 @@
+import "@graffiti/ui/theme/chart-colors.css";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import type { CSSProperties, ReactElement } from "react";
 

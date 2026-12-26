@@ -14,13 +14,6 @@ export const FileView = view<FileRecord>()({
   addedOn: true,
   addedBy: true,
   signedOn: true,
-  startsOn: true,
-  endsOn: true,
-  status: true,
-  areDatesConfirmed: true,
-  datesConfirmedBy: true,
-  endedOn: true,
-  endedBy: true,
   deletedOn: true,
   deletedBy: true,
   goneOn: true,
@@ -28,17 +21,35 @@ export const FileView = view<FileRecord>()({
   pdfId: true,
   isPhoto: true,
   hasPreview: true,
-  daysLeft: true,
   envelopeId: true,
   envelopeStatus: true,
   earlierEnvelopeIds: true,
+  tenderId: true,
+  lockedUntil: true,
   signedCount: true,
   signerCount: true,
   isYourTurn: true,
-  hasSignerLeft: true,
   signers: true,
   issues: true,
   activity: true,
+});
+
+/** What a post shows of a file, and what its panel opens on before the rest is in. */
+export const BriefFileView = view<FileRecord>()({
+  id: true,
+  name: true,
+  vendor: true,
+  addedBy: true,
+  signedOn: true,
+  deletedOn: true,
+  pdfId: true,
+  isPhoto: true,
+  hasPreview: true,
+  envelopeId: true,
+  envelopeStatus: true,
+  earlierEnvelopeIds: true,
+  tenderId: true,
+  lockedUntil: true,
 });
 
 export const FileListView = {
@@ -90,6 +101,18 @@ export const categoriesRequest = () =>
     },
   }) as const;
 
+/** One file, and the categories it can be put in, for its panel on a page without the rest. */
+export const openFileRequest = (id: string) =>
+  ({
+    file: {
+      args: {
+        id,
+      },
+      view: FileView,
+    },
+    ...categoriesRequest(),
+  }) as const;
+
 export const FileSearchView = view<FileSearch>()({
   id: true,
   total: true,
@@ -111,4 +134,38 @@ export const fileSearchRequest = (query: string) =>
 /** A file as the page uses it. Days are `YYYY-MM-DD`. */
 export type FileRow = Pick<FileRecord, Exclude<keyof FileRecord, "__typename">>;
 
+/** What search looks through. */
+export type SearchedFile = Pick<
+  FileRow,
+  | "name"
+  | "description"
+  | "vendor"
+  | "categories"
+  | "envelopeStatus"
+  | "signedCount"
+  | "signerCount"
+  | "addedBy"
+  | "addedOn"
+  | "signedOn"
+  | "signers"
+>;
+
 export type CategoryRow = Pick<CategoryRecord, Exclude<keyof CategoryRecord, "__typename">>;
+
+export type BriefFileRow = Pick<
+  FileRow,
+  | "id"
+  | "name"
+  | "vendor"
+  | "addedBy"
+  | "signedOn"
+  | "deletedOn"
+  | "pdfId"
+  | "isPhoto"
+  | "hasPreview"
+  | "envelopeId"
+  | "envelopeStatus"
+  | "earlierEnvelopeIds"
+  | "tenderId"
+  | "lockedUntil"
+>;

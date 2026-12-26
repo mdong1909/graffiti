@@ -7,6 +7,7 @@ import { QuietErrorBoundary } from "@graffiti/shell/errors/index.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { ListRow } from "@graffiti/ui/ListRow";
 import { Pending } from "@graffiti/ui/loading/Pending";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Mark } from "@graffiti/ui/Mark";
 import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
@@ -114,22 +115,23 @@ function AccountCard({
   let action: ReactNode;
   if (!connected) {
     action = (
-      <Button
+      <LoadingButton
         variant="light"
         size="compact-sm"
         radius="md"
         loading={busy}
+        loadingLabel="Connecting…"
         onClick={() => change.run("connect")}
         aria-label={`Connect ${label}`}
       >
         Connect
-      </Button>
+      </LoadingButton>
     );
   } else {
     action = (
       <Menu position="bottom-end" width={170}>
         <Menu.Target>
-          <Button
+          <LoadingButton
             variant="subtle"
             color="positive"
             // The same positive color as the Access services' Connected buttons.
@@ -137,12 +139,13 @@ function AccountCard({
             size="compact-sm"
             radius="md"
             loading={busy}
+            loadingLabel="Connecting…"
             leftSection={<CheckCircleIcon size={16} weight="fill" />}
             rightSection={<CaretDownIcon size={12} />}
             aria-label={`${label} connected: reconnect or disconnect`}
           >
             Connected
-          </Button>
+          </LoadingButton>
         </Menu.Target>
         <Menu.Dropdown>
           <Menu.Item
@@ -260,15 +263,16 @@ function AccountPromptBody({
   return (
     <Stack gap="sm" align="flex-start">
       <Text c="dimmed">{children ?? CONNECTIONS[connection].connectPrompt}</Text>
-      <Button
+      <LoadingButton
         variant="light"
         radius="md"
         loading={signIn.pending}
+        loadingLabel="Connecting…"
         leftSection={<PlugsConnectedIcon size={16} />}
         onClick={() => signIn.run()}
       >
         Connect {CONNECTIONS[connection].label}
-      </Button>
+      </LoadingButton>
     </Stack>
   );
 }

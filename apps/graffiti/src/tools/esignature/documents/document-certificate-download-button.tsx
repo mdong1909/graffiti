@@ -3,7 +3,8 @@ import type { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
-import { Stack, Button } from "@mantine/core";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
+import { Stack } from "@mantine/core";
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
@@ -53,15 +54,16 @@ export const DocumentCertificateDownloadButton = ({
 
   return (
     <Stack gap={6}>
-      <Button
+      <LoadingButton
         size="xs"
         loading={isPending}
+        loadingLabel="Downloading…"
         variant="default"
         leftSection={<DownloadSimpleIcon size={14} />}
         onClick={() => void onDownloadCertificatesClick()}
       >
         Download Certificate
-      </Button>
+      </LoadingButton>
 
       <ControlNote>{downloadError}</ControlNote>
     </Stack>

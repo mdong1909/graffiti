@@ -1,27 +1,49 @@
+import { useDictation } from "@graffiti/client/audio/useDictation.ts";
 import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
-import { UPLOAD_ACCEPT } from "@graffiti/shared/files/file-types.ts";
 import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
+import { IssueAttachmentMenu } from "@graffiti/ui/issues/IssueLinkDialog";
 import { WRITE_ISSUE_UPDATE } from "@graffiti/ui/issues/shortcuts";
+import { MentionTextarea } from "@graffiti/ui/people/MentionTextarea";
+import type { TaggablePerson } from "@graffiti/ui/people/MentionTextarea";
+import { RecordingStrip } from "@graffiti/ui/RecordingStrip";
 import { ShortcutHint } from "@graffiti/ui/ShortcutHint";
 import { useShortcut, useShortcutProps } from "@graffiti/ui/shortcuts";
-import { ActionIcon, FileButton, Group, Stack, Textarea } from "@mantine/core";
-import { CameraIcon, FilePdfIcon, ImageIcon, PaperPlaneRightIcon } from "@phosphor-icons/react";
+import { ActionIcon, Group, Stack, Text } from "@mantine/core";
+import {
+  CheckIcon,
+  FilePdfIcon,
+  ImageIcon,
+  MicrophoneIcon,
+  PaperPlaneRightIcon,
+} from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 
 import { sendEstateFile } from "../files/send-estate-file";
-import { MAX_COMMENT, MAX_COMMENT_FILES } from "./schema";
+import { MAX_COMMENT, MAX_COMMENT_FILES, MAX_UPDATE_SECONDS } from "./schema";
+import { sendRecording } from "./send-recording";
 
 import classes from "./issues.module.css";
 
 type IssueComposerProps = {
   /** Resolves to whether it worked. */
+  onLink: () => void;
   onSend: (text: string, fileIds: Array<string>) => Promise<boolean>;
+  /** Whoever `@` offers to tag. */
+  people: ReadonlyArray<TaggablePerson>;
   /** Uploads one and gives its id. */
   sendFile?: typeof sendEstateFile;
+  /** Turns a recording into words. */
+  writeDown?: typeof sendRecording;
 };
 
 /** An update in one line, with photos and PDFs, always in reach at the foot of an issue. */
-export const IssueComposer = ({ onSend, sendFile = sendEstateFile }: IssueComposerProps) => {
+export const IssueComposer = ({
+  onLink,
+  onSend,
+  people,
+  sendFile = sendEstateFile,
+  writeDown = sendRecording,
+}: IssueComposerProps) => {
   const [text, setText] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
   const [isSending, setIsSending] = useState(false);
@@ -34,9 +56,19 @@ export const IssueComposer = ({ onSend, sendFile = sendEstateFile }: IssueCompos
     },
   });
 
+  const dictation = useDictation({
+    write: writeDown,
+    // After what's typed, to correct before it's posted.
+    onWords: (words) =>
+      setText((current) => [current.trim(), words].filter(Boolean).join(" ").slice(0, MAX_COMMENT)),
+    maxSeconds: MAX_UPDATE_SECONDS,
+  });
+  const isIdle = dictation.state === "idle";
+
   const { stage } = uploads.summary;
   const areFilesIn = stage === "idle" || stage === "sent";
-  const canSend = areFilesIn && !isSending && (text.trim() !== "" || uploads.list.length > 0);
+  const canSend =
+    areFilesIn && !isSending && isIdle && (text.trim() !== "" || uploads.list.length > 0);
 
   const send = async () => {
     setIsSending(true);
@@ -66,26 +98,14 @@ export const IssueComposer = ({ onSend, sendFile = sendEstateFile }: IssueCompos
         }
       }}
     >
-      <FileButton
-        multiple
-        accept={UPLOAD_ACCEPT}
-        onChange={(files) =>
+      <IssueAttachmentMenu
+        onLink={onLink}
+        disabled={isSending || !isIdle}
+        uploadDisabled={uploads.list.length >= MAX_COMMENT_FILES}
+        onUpload={(files) =>
           void uploads.add(files.slice(0, MAX_COMMENT_FILES - uploads.list.length))
         }
-      >
-        {(props) => (
-          <ActionIcon
-            {...props}
-            size={36}
-            variant="subtle"
-            color="gray"
-            aria-label="Add photos or PDFs"
-            disabled={isSending || uploads.list.length >= MAX_COMMENT_FILES}
-          >
-            <CameraIcon size={18} />
-          </ActionIcon>
-        )}
-      </FileButton>
+      />
       <Stack gap={6} className={classes.words}>
         {uploads.list.length > 0 && (
           <Group gap={6}>
@@ -102,30 +122,51 @@ export const IssueComposer = ({ onSend, sendFile = sendEstateFile }: IssueCompos
             ))}
           </Group>
         )}
-        <Textarea
-          ref={input}
-          {...shortcutProps}
-          rightSection={text === "" && <ShortcutHint shortcut={WRITE_ISSUE_UPDATE} />}
-          aria-label="Update"
-          placeholder="What’s the latest?"
-          autosize
-          minRows={1}
-          maxRows={6}
-          maxLength={MAX_COMMENT}
-          readOnly={isSending}
-          value={text}
-          onChange={(event) => setText(event.currentTarget.value)}
-        />
+        {isIdle ? (
+          <MentionTextarea
+            ref={input}
+            {...shortcutProps}
+            rightSection={text === "" && <ShortcutHint shortcut={WRITE_ISSUE_UPDATE} />}
+            aria-label="Update"
+            placeholder="What’s the latest? @ to tag"
+            autosize
+            minRows={1}
+            maxRows={6}
+            maxLength={MAX_COMMENT}
+            readOnly={isSending}
+            people={people}
+            value={text}
+            onChange={setText}
+          />
+        ) : (
+          <>
+            <Text size="xs" c="dimmed">
+              It’s sent to Cloudflare’s AI. Graffiti doesn’t keep the recording.
+            </Text>
+            <RecordingStrip dictation={dictation} />
+          </>
+        )}
       </Stack>
       <ActionIcon
-        type="submit"
         size={36}
-        aria-label="Post update"
-        loading={isSending}
-        disabled={!canSend}
+        {...(isIdle && { variant: "subtle", color: "gray" })}
+        aria-label={isIdle ? "Say it" : "Stop and write it down"}
+        disabled={isSending || (!isIdle && dictation.state !== "recording")}
+        onClick={isIdle ? dictation.start : dictation.stop}
       >
-        <PaperPlaneRightIcon size={18} />
+        {isIdle ? <MicrophoneIcon size={18} /> : <CheckIcon size={18} />}
       </ActionIcon>
+      {isIdle && (
+        <ActionIcon
+          type="submit"
+          size={36}
+          aria-label="Post update"
+          loading={isSending}
+          disabled={!canSend}
+        >
+          <PaperPlaneRightIcon size={18} />
+        </ActionIcon>
+      )}
     </form>
   );
 };

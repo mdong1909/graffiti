@@ -1,5 +1,6 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { Badge } from "@graffiti/ui/Badge";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Mark } from "@graffiti/ui/Mark";
 import { Button, EmptyState, Group, Text } from "@mantine/core";
 import {
@@ -113,14 +114,15 @@ export function ErrorView({
         )}
         <Group justify="center" gap={8} mt={24}>
           {onRetry && (
-            <Button
+            <LoadingButton
               size="xs"
               onClick={() => retry.run()}
               loading={retry.pending}
+              loadingLabel="Retrying…"
               leftSection={<ArrowClockwise size={14} weight="bold" />}
             >
               Try again
-            </Button>
+            </LoadingButton>
           )}
           {debugText && <CopyDebugDetails text={debugText} />}
           {onReport && (

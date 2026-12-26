@@ -251,6 +251,7 @@ export function Buttons() {
           <CopyButton value="~/.config/example" label="Copy path" variant="default" />
         </Variant>
         <Variant label="With text">
+          <CopyButton icon={LinkSimpleIcon} label="Copy link" value={() => window.location.href} />
           <CopyButton value=":example:" label="Copy name" withText />
         </Variant>
       </Entry>

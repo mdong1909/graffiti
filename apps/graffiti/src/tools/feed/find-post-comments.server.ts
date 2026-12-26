@@ -2,18 +2,19 @@ import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { asc, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { feedComments, users } from "../../../db/schema/index";
+import { feedCommentReactions, feedComments, users } from "../../../db/schema/index";
 import type { feedPosts } from "../../../db/schema/index";
 import { issuesEvents } from "../issues/events";
 import { findIssueComments } from "../issues/find-issue-comments.server";
-import type { FeedReader, PostComment } from "./find-posts.server";
+import type { FeedReader, PostComment, PostReaction } from "./find-posts.server";
 
 type PostRow = typeof feedPosts.$inferSelect;
 
 /** Each post's comments by its id, the earliest first. A post about an issue shows the issue's own. */
 export const findPostComments = async (reader: FeedReader, posts: ReadonlyArray<PostRow>) => {
   const issuePosts = posts.filter(({ thingType }) => thingType === issuesEvents.thingType);
-  const [written, issueComments] = await Promise.all([
+  const postIds = posts.map(({ id }) => id);
+  const [written, issueComments, getReactions] = await Promise.all([
     db
       .select({
         comment: feedComments,
@@ -23,17 +24,13 @@ export const findPostComments = async (reader: FeedReader, posts: ReadonlyArray<
       })
       .from(feedComments)
       .innerJoin(users, eq(users.id, feedComments.authorId))
-      .where(
-        inArray(
-          feedComments.postId,
-          posts.map(({ id }) => id),
-        ),
-      )
+      .where(inArray(feedComments.postId, postIds))
       .orderBy(asc(feedComments.createdAt), asc(feedComments.id)),
     findIssueComments(
       reader.teamId,
       issuePosts.flatMap(({ thingId }) => thingId ?? []),
     ),
+    findCommentReactions(postIds),
   ]);
 
   const canModerate = hasPermission(reader, "feed.moderate");
@@ -48,6 +45,7 @@ export const findPostComments = async (reader: FeedReader, posts: ReadonlyArray<
             .map(({ issueId: _, authorId, ...comment }) => ({
               ...comment,
               canDelete: authorId === reader.userId || canErase,
+              reactions: getReactions(comment.id),
             }))
         : written
             .filter(({ comment }) => comment.postId === id)
@@ -59,7 +57,29 @@ export const findPostComments = async (reader: FeedReader, posts: ReadonlyArray<
               fileNames: [],
               at: comment.createdAt.getTime(),
               canDelete: comment.authorId === reader.userId || canModerate,
+              reactions: getReactions(comment.id),
             })),
     ]),
   );
+};
+
+/** Reads the reactions to the posts' comments, and gives those of each, the earliest first. */
+const findCommentReactions = async (postIds: ReadonlyArray<string>) => {
+  const rows = await db
+    .select({
+      commentId: feedCommentReactions.commentId,
+      emoji: feedCommentReactions.emoji,
+      userId: feedCommentReactions.userId,
+      name: users.name,
+      email: users.email,
+    })
+    .from(feedCommentReactions)
+    .innerJoin(users, eq(users.id, feedCommentReactions.userId))
+    .where(inArray(feedCommentReactions.postId, [...postIds]))
+    .orderBy(asc(feedCommentReactions.createdAt), asc(feedCommentReactions.userId));
+
+  return (commentId: string): Array<PostReaction> =>
+    rows
+      .filter((each) => each.commentId === commentId)
+      .map(({ emoji, userId, name, email }) => ({ emoji, userId, name: name || email }));
 };

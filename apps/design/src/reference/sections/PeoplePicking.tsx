@@ -1,7 +1,10 @@
 import { usePeople } from "@graffiti/client/people/usePeople.ts";
 import type { DirectoryPerson, PeopleDirectory } from "@graffiti/shared/people/directory.ts";
 import type { MentionCandidateGroup } from "@graffiti/shared/people/mentionCandidates.ts";
+import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { SuggestionMenu } from "@graffiti/ui/markdown/SuggestionMenu";
+import { MentionedText } from "@graffiti/ui/people/MentionedText";
+import { MentionTextarea } from "@graffiti/ui/people/MentionTextarea";
 import { PeoplePicker } from "@graffiti/ui/people/PeoplePicker";
 import { PeopleProvider } from "@graffiti/ui/people/PeopleProvider";
 import { PersonAvatar } from "@graffiti/ui/people/PersonAvatar";
@@ -127,6 +130,30 @@ function MentionCandidatesDemo() {
   );
 }
 
+function MentionTextareaDemo() {
+  const [text, setText] = useState("Can you check the pump, @Casey Example?");
+  return (
+    <Stack gap="xs" maw={360}>
+      <MentionTextarea
+        aria-label="A message"
+        autosize
+        people={TAGGABLE}
+        value={text}
+        onChange={setText}
+      />
+      <Text size="sm">
+        <MentionedText text={text} people={TAGGABLE} />
+      </Text>
+    </Stack>
+  );
+}
+
+const TAGGABLE = ["Casey Example", "Namey McFakerson", "Testy Placeholder"].map((name) => ({
+  id: name,
+  name,
+  face: <AccountAvatar name={name} size={28} />,
+}));
+
 function Picker({ start }: { start: ReadonlyArray<DirectoryPerson> }) {
   const [picked, setPicked] = useState(start);
   return (
@@ -162,7 +189,7 @@ export function PeoplePicking() {
       <SectionHeader
         title="People picker"
         description="Find coworkers by name or email, and name them in a message, from one people source."
-        entries={["PeoplePicker", "PersonMention", "usePeople"]}
+        entries={["PeoplePicker", "PersonMention", "MentionTextarea", "usePeople"]}
       />
 
       <Entry
@@ -203,6 +230,21 @@ export function PeoplePicking() {
           <PeopleProvider source={CONNECTED}>
             <Message mentions="caseycorp@example.com" />
           </PeopleProvider>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="MentionTextarea"
+        from="@graffiti/ui/people/MentionTextarea"
+        purpose="A plain text field where @ offers people. It writes @ and their whole name, which MentionedText draws on a tint wherever the text is shown."
+        props={[
+          ["people", "whoever can be mentioned, with their faces"],
+          ["value, onChange", "the text itself"],
+        ]}
+        insteadOf="a Markdown editor for words that stay plain"
+      >
+        <Variant label="Typed, and as it’s shown">
+          <MentionTextareaDemo />
         </Variant>
       </Entry>
 

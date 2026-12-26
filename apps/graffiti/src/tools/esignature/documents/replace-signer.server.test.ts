@@ -329,7 +329,7 @@ describe("envelope.replaceSigner", () => {
     expect(contract.emailsTo(next.email)).toHaveLength(1);
   });
 
-  it("makes a member who takes over sign in and confirm", async () => {
+  it("requires the replacement member to sign in without asking for extra proof", async () => {
     const contract = await seedStuckContract();
     const member = await seedTeamMember({ teamId: contract.team.id });
 
@@ -337,7 +337,7 @@ describe("envelope.replaceSigner", () => {
 
     const [current] = await findRecipients(contract);
     const viewer = await signIn(member.id);
-    const complete = async (signedIn?: SigningViewer, confirmationId?: string) =>
+    const complete = async (signedIn?: SigningViewer) =>
       await completeDocumentWithToken({
         token: current.token,
         agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
@@ -346,16 +346,13 @@ describe("envelope.replaceSigner", () => {
           id: contract.envelopeId,
         },
         viewer: signedIn,
-        confirmationId,
       });
 
-    // Signatures aside, so that only the confirmation stands in the way.
     await db.delete(fields).where(eq(fields.recipientId, current.id));
 
     expect(current.userId).toBe(member.id);
     await expect(complete()).rejects.toMatchObject({ code: "SIGNER_SIGN_IN_REQUIRED" });
-    await expect(complete(viewer)).rejects.toMatchObject({ code: "CONFIRMATION_REQUIRED" });
-    await complete(viewer, await confirm(viewer, current.id));
+    await complete(viewer);
     expect((await findRecipients(contract))[0].signingStatus).toBe(SigningStatus.SIGNED);
   });
 

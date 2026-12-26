@@ -1,10 +1,11 @@
 import type { TRecipientColor } from "@graffiti/shared/recipient-colors.ts";
-import { Button, Group, Stack, Text } from "@mantine/core";
+import { Group, Stack, Text } from "@mantine/core";
 import { LinkSimpleIcon } from "@phosphor-icons/react";
 
 import { CopyButton } from "../CopyButton.tsx";
 import { Dialog } from "../Dialog.tsx";
 import { FormSection } from "../FormSection.tsx";
+import { LoadingButton } from "../LoadingButton.tsx";
 import { SignerDot } from "./SignerDot.tsx";
 
 export type LinkedSigner = {
@@ -37,17 +38,9 @@ export const ShareLinksDialog = ({
     description="Send each person their own link. No email goes out."
     note="They stay in the file’s details."
     footer={
-      <>
-        <CopyButton
-          withText
-          size="sm"
-          label="Copy all"
-          value={signers.map(({ label, link }) => `${label}: ${link}`).join("\n")}
-        />
-        <Button loading={isLeaving} onClick={onClose}>
-          Done
-        </Button>
-      </>
+      <LoadingButton loading={isLeaving} loadingLabel="Closing…" onClick={onClose}>
+        Done
+      </LoadingButton>
     }
   >
     <FormSection>

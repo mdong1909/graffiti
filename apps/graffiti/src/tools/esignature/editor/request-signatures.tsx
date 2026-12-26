@@ -11,6 +11,7 @@ import {
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { SkeletonBlock, SkeletonLine } from "@graffiti/ui/loading/Skeletons";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { RequestSignaturesButton } from "@graffiti/ui/signing/FieldsPanel";
 import { ShareLinksDialog } from "@graffiti/ui/signing/ShareLinksDialog";
@@ -30,6 +31,7 @@ import { formatFilePath } from "~/tools/files/paths";
 
 import { getDistributeErrorMessage } from "../documents/error-messages";
 import { EnvelopeIdView } from "../documents/views";
+import { describeSaveFailure } from "./describe-save-failure";
 import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 import { zodFormResolver } from "./zod-form-resolver";
 
@@ -52,8 +54,10 @@ export const RequestSignatures = ({ isDisabled }: RequestSignaturesProps) => {
     envelope,
     editorFields,
     syncEnvelope,
+    flushAutosave,
+    hasUnsavedEdits,
     isAutosaving,
-    autosaveError,
+    autosaveFailure,
     getRecipientColorKey,
   } = useCurrentEnvelopeEditor();
 
@@ -88,10 +92,12 @@ export const RequestSignatures = ({ isDisabled }: RequestSignaturesProps) => {
     setIsOpen(true);
 
     // What's sent is what the server has, so edits still on their way go first and are read back.
-    if (!isAutosaving && !autosaveError) {
-      return;
+    if (hasUnsavedEdits) {
+      await sync();
     }
+  };
 
+  const sync = async () => {
     setIsSyncing(true);
 
     try {
@@ -105,7 +111,10 @@ export const RequestSignatures = ({ isDisabled }: RequestSignaturesProps) => {
 
   const { recipients, fields } = envelope;
 
-  const missing = isSyncing ? null : describeMissingForSigning(recipients, fields);
+  // Until then this would check, and send, the document without the last change.
+  const problem = autosaveFailure && describeSaveFailure(autosaveFailure);
+
+  const missing = isSyncing || problem ? null : describeMissingForSigning(recipients, fields);
 
   const hasOverlap = hasOverlappingFields(
     fields.map((field) => ({
@@ -138,6 +147,13 @@ export const RequestSignatures = ({ isDisabled }: RequestSignaturesProps) => {
   };
 
   const onSubmit = async ({ meta }: TRequestSignaturesFormSchema) => {
+    try {
+      await flushAutosave();
+    } catch {
+      // Shown from `autosaveFailure`.
+      return;
+    }
+
     try {
       const { fileId } = await unwrapMutation(
         fate.mutations.envelope.distribute({
@@ -187,7 +203,7 @@ export const RequestSignatures = ({ isDisabled }: RequestSignaturesProps) => {
         onClose={close}
         icon={PaperPlaneTiltIcon}
         title="Request signatures"
-        note="The document can’t be changed once it’s sent."
+        note={!problem && "The document can’t be changed once it’s sent."}
         error={errors.root?.message ?? missing}
         onSubmit={form.handleSubmit(onSubmit)}
         footer={
@@ -195,13 +211,38 @@ export const RequestSignatures = ({ isDisabled }: RequestSignaturesProps) => {
             <Button variant="default" disabled={isSubmitting} onClick={close}>
               Cancel
             </Button>
-            <Button type="submit" loading={isSubmitting} disabled={isSyncing || missing !== null}>
+            {problem?.canTryAgain && (
+              <LoadingButton
+                variant="default"
+                loading={isSyncing || isAutosaving}
+                loadingLabel="Saving…"
+                onClick={() => void sync()}
+              >
+                Try again
+              </LoadingButton>
+            )}
+            <LoadingButton
+              type="submit"
+              loading={isSubmitting}
+              loadingLabel={
+                distributionMethod === DocumentDistributionMethod.EMAIL
+                  ? "Sending…"
+                  : "Creating links…"
+              }
+              disabled={isSyncing || problem !== null || missing !== null}
+            >
               {distributionMethod === DocumentDistributionMethod.EMAIL ? "Send" : "Create links"}
-            </Button>
+            </LoadingButton>
           </>
         }
       >
         <FormSection>
+          {problem && (
+            <Notice tone="danger" title={problem.title}>
+              {problem.description}
+              {problem.canTryAgain && " The document can be sent once it’s saved."}
+            </Notice>
+          )}
           {isSyncing ? (
             <RequestSkeleton />
           ) : (

@@ -1,4 +1,5 @@
 import { useFateAction } from "@graffiti/client/fate/useFateAction.ts";
+import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { AppHeader } from "@graffiti/shell/AppHeader.tsx";
 import { Badge } from "@graffiti/ui/Badge";
 import { ControlNote } from "@graffiti/ui/ControlNote";
@@ -7,6 +8,7 @@ import { ListRow } from "@graffiti/ui/ListRow";
 import { FateLoading } from "@graffiti/ui/loading/FateLoading";
 import { Pending } from "@graffiti/ui/loading/Pending";
 import { Placeholder, PlaceholderText } from "@graffiti/ui/loading/Placeholder";
+import { PromptSuspense } from "@graffiti/ui/loading/PromptSuspense";
 import {
   SkeletonAvatar,
   SkeletonBlock,
@@ -15,6 +17,7 @@ import {
   SkeletonListRows,
   SkeletonRows,
 } from "@graffiti/ui/loading/Skeletons";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Mark } from "@graffiti/ui/Mark";
 import { RelativeTime } from "@graffiti/ui/RelativeTime";
 import { RowList } from "@graffiti/ui/RowList";
@@ -35,6 +38,7 @@ import {
   ArrowCounterClockwiseIcon,
   FileTextIcon,
   NewspaperIcon,
+  PaperPlaneTiltIcon,
   PauseIcon,
   PlayIcon,
 } from "@phosphor-icons/react";
@@ -315,6 +319,30 @@ function PendingDemo() {
 
 const DEMO_PEOPLE = ["Namey McFakerson", "Example Person", "Testy Placeholder"];
 
+function PromptSuspenseDemo() {
+  const [visit, setVisit] = useState(() => ({ id: 0, arrival: pause(400) }));
+
+  return (
+    <Stack gap="sm" align="flex-start">
+      <PromptSuspense key={visit.id} fallback={<SkeletonLines lines={1} />}>
+        <Arrived arrival={visit.arrival} />
+      </PromptSuspense>
+      <Button
+        variant="default"
+        size="xs"
+        onClick={() => setVisit(({ id }) => ({ id: id + 1, arrival: pause(100) }))}
+      >
+        Load again in 100 ms
+      </Button>
+    </Stack>
+  );
+}
+
+function Arrived({ arrival }: { arrival: Promise<unknown> }) {
+  use(arrival);
+  return <Text size="sm">The history, as soon as it’s here</Text>;
+}
+
 function RowsDemo() {
   const stage = useStage();
   return (
@@ -469,6 +497,25 @@ function FateLoadingDemo() {
   );
 }
 
+function LoadingButtonDemo() {
+  const send = usePendingAction(async () => {
+    await pause(2000);
+  });
+  return (
+    <Variant label="Press it">
+      <LoadingButton
+        size="xs"
+        leftSection={<PaperPlaneTiltIcon size={14} />}
+        loading={send.pending}
+        loadingLabel="Sending…"
+        onClick={() => send.run()}
+      >
+        Send invites
+      </LoadingButton>
+    </Variant>
+  );
+}
+
 function ActionDemo() {
   const [hold, setHold] = useState(false);
   const release = useRef<(() => void) | null>(null);
@@ -501,9 +548,14 @@ function ActionDemo() {
         onChange={(event) => toggleHold(event.currentTarget.checked)}
       />
       <Group gap="xs">
-        <Button size="xs" loading={save.pending} onClick={() => save.run({ fail: false })}>
+        <LoadingButton
+          size="xs"
+          loading={save.pending}
+          loadingLabel="Saving…"
+          onClick={() => save.run({ fail: false })}
+        >
           Save
-        </Button>
+        </LoadingButton>
         <Button
           size="xs"
           variant="default"
@@ -573,6 +625,19 @@ export function Loading() {
       </Entry>
 
       <Entry
+        name="PromptSuspense"
+        from="@graffiti/ui/loading/PromptSuspense"
+        purpose="A Suspense that shows its content the moment it’s ready. React keeps a plain one’s fallback up for at least 300ms, which most of our requests don’t need."
+        props={[
+          ["fallback", "what to show meanwhile"],
+          ["patience", "a promise: until it settles, a navigation keeps the page before on screen"],
+        ]}
+        insteadOf="a bare Suspense around something fetched on a click"
+      >
+        <PromptSuspenseDemo />
+      </Entry>
+
+      <Entry
         name="Skeletons"
         from="packages/ui/src/loading/Skeletons.tsx"
         imports={`import { SkeletonLine, SkeletonLines, SkeletonAvatar, SkeletonBlock, SkeletonRows, SkeletonListRows, SkeletonChart } from "@graffiti/ui/loading/Skeletons"`}
@@ -601,16 +666,29 @@ export function Loading() {
       <Entry
         name="useFateAction"
         from="@graffiti/client/fate/useFateAction.ts"
-        purpose="A write through fate. Pass pending as the Button’s loading, and the error to a ControlNote under the button’s row. run is ignored while it’s already running. For anything else that waits, usePendingAction gives the same."
+        purpose="A write through fate. Pass pending as the LoadingButton’s loading, and the error to a ControlNote under the button’s row. run is ignored while it’s already running. For anything else that waits, usePendingAction gives the same."
         props={[
           ["run", "sends the write, with its input and what shows at once"],
-          ["pending", "the Button’s loading"],
+          ["pending", "the LoadingButton’s loading"],
           ["running", "what the write in progress was given, for one row of many"],
           ["error", "for a ControlNote"],
         ]}
         insteadOf="a useState busy flag"
       >
         <ActionDemo />
+      </Entry>
+
+      <Entry
+        name="LoadingButton"
+        from="@graffiti/ui/LoadingButton"
+        purpose="A button for an action that takes a moment. Once it’s run for 300ms, the tree takes its icon’s place and loadingLabel its words, so a quick action never flashes either."
+        props={[
+          ["loading", "it’s running, so it takes no clicks"],
+          ["loadingLabel", "the label’s verb with an ellipsis: Sending…"],
+        ]}
+        insteadOf="a Button with loading"
+      >
+        <LoadingButtonDemo />
       </Entry>
 
       <Entry

@@ -61,6 +61,16 @@ export const TEAM_AREAS: ReadonlyArray<SettingsArea> = [
         standard: null,
       },
       {
+        key: "mcstNumber",
+        label: "MCST number",
+        description: "The estate’s Management Corporation Strata Title number.",
+        kind: "text",
+        placeholder: "",
+        empty: "No number yet",
+        initial: "",
+        standard: null,
+      },
+      {
         key: "email",
         label: "Estate email",
         description: "Shown to recipients, and used to find the estate’s documents.",

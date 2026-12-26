@@ -1,6 +1,8 @@
 import { Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import type { ReactNode } from "react";
 
+import { LoadingButton } from "../LoadingButton.tsx";
+
 import classes from "./FormSteps.module.css";
 
 type FormStepsProps = {
@@ -12,6 +14,8 @@ type FormStepsProps = {
   title: string;
   /** The main button's label: "Continue" until the last step, which names what it does. */
   action?: string;
+  /** What it says while `isSubmitting`. */
+  loadingLabel?: string;
   isSubmitting?: boolean;
   onBack: () => void;
   /** Continue was pressed, or Enter. Go to the next step only once this one's answers are good. */
@@ -26,6 +30,7 @@ export const FormSteps = ({
   count,
   title,
   action = "Continue",
+  loadingLabel = "Saving…",
   isSubmitting = false,
   onBack,
   onContinue,
@@ -68,9 +73,9 @@ export const FormSteps = ({
         >
           Back
         </Button>
-        <Button type="submit" loading={isSubmitting}>
+        <LoadingButton type="submit" loading={isSubmitting} loadingLabel={loadingLabel}>
           {action}
-        </Button>
+        </LoadingButton>
       </Group>
     </Stack>
   </Paper>

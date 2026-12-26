@@ -1,3 +1,4 @@
+import "@graffiti/ui/theme/chart-colors.css";
 import { Box } from "@mantine/core";
 import type { ReactElement } from "react";
 

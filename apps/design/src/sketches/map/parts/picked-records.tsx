@@ -1,7 +1,7 @@
 import type { Picked } from "@graffiti/shared/estate-map/estate.ts";
+import { ISSUE_STATUS_NAMES } from "@graffiti/shared/issues/issueStatus.ts";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { FactGrid } from "@graffiti/ui/FactGrid";
-import { ISSUE_STATUS_NAMES } from "@graffiti/ui/issues/IssueStatusPicker";
 import { ListRow } from "@graffiti/ui/ListRow";
 import { RowList } from "@graffiti/ui/RowList";
 import { Section } from "@graffiti/ui/Section";

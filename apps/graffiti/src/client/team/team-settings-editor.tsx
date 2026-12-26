@@ -2,6 +2,7 @@ import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { generateDefaultTeamSettings } from "@graffiti/shared/utils/teams.ts";
 import { FormBar } from "@graffiti/ui/forms/FormBar";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { ResetToDefaults } from "@graffiti/ui/ResetToDefaults";
 import { Section } from "@graffiti/ui/Section";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
@@ -108,6 +109,7 @@ export const TeamSettingsEditor = ({
           setSaved((current) => ({ ...current, ...fields, name: current.name }));
           // The one picked on removing the last, which the form hasn't got.
           form.setValue("issueOwnerId", next.issueOwnerId);
+          form.setValue("mcstNumber", next.mcstNumber);
         },
         onNameSaved: () => {
           setSaved((current) => ({ ...current, name: next.name }));
@@ -130,6 +132,8 @@ export const TeamSettingsEditor = ({
     const changes = getTeamSettingsChanges(saved, next);
 
     if (changes.count === 0) {
+      // Only spaces around a text field differed, and validation trims them.
+      form.reset(saved);
       return;
     }
 
@@ -177,6 +181,23 @@ export const TeamSettingsEditor = ({
                   value={
                     <TextInput
                       aria-label="Estate name"
+                      error={fieldState.error?.message}
+                      {...field}
+                    />
+                  }
+                />
+              )}
+            />
+            <Controller
+              control={form.control}
+              name="mcstNumber"
+              render={({ field, fieldState }) => (
+                <SettingsRow
+                  label="MCST number"
+                  description="The estate’s Management Corporation Strata Title number."
+                  value={
+                    <TextInput
+                      aria-label="MCST number"
                       error={fieldState.error?.message}
                       {...field}
                     />
@@ -261,9 +282,9 @@ export const TeamSettingsEditor = ({
               <Button variant="default" size="xs" onClick={onUndo}>
                 Undo
               </Button>
-              <Button type="submit" size="xs" loading={save.pending}>
+              <LoadingButton type="submit" size="xs" loading={save.pending} loadingLabel="Saving…">
                 Save changes
-              </Button>
+              </LoadingButton>
             </FormBar>
           )}
 

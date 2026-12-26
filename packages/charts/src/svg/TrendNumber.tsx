@@ -1,3 +1,5 @@
+import "@mantine/core/styles/RollingNumber.layer.css";
+import "@mantine/core/styles/Stat.layer.css";
 import { numberFormats } from "@graffiti/shared/format/format.js";
 import type { NumberFormats } from "@graffiti/shared/format/format.js";
 import { tintText } from "@graffiti/shared/theme/color.ts";

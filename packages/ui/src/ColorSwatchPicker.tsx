@@ -1,3 +1,4 @@
+import "@mantine/core/styles/ColorSwatch.layer.css";
 import { ColorSwatch, Tooltip } from "@mantine/core";
 import { CheckIcon } from "@phosphor-icons/react";
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from "react";

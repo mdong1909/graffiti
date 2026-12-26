@@ -130,6 +130,7 @@ export interface ConversationSlots {
     | ComponentType<{
         audit: string;
         loading?: boolean | undefined;
+        loadingLabel?: string | undefined;
         onClick: () => void;
         children: ReactNode;
       }>

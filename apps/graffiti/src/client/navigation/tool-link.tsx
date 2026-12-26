@@ -16,7 +16,7 @@ type ToolLinkProps = Pick<SidebarLinkProps, "expanded" | "prefetch"> & {
 
 /** A tool in the sidebar and the phone's menu. */
 export const ToolLink = ({ tool, ...rest }: ToolLinkProps) => {
-  const { rows } = useNotifications();
+  const { unread } = useNotifications();
 
   return (
     <SidebarLink
@@ -28,7 +28,9 @@ export const ToolLink = ({ tool, ...rest }: ToolLinkProps) => {
       shortcut={tool.shortcut}
       end={tool.alpha && <ToolStageBadge tool={{ name: () => tool.name, alpha: tool.alpha }} />}
       activeMatch={getActiveMatch(tool.href)}
-      mark={(icon) => <UnreadMark isUnread={hasUnread(toHref(tool.href), rows)}>{icon}</UnreadMark>}
+      mark={(icon) => (
+        <UnreadMark isUnread={hasUnread(toHref(tool.href), unread)}>{icon}</UnreadMark>
+      )}
     />
   );
 };

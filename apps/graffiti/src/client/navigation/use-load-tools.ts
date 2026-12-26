@@ -23,6 +23,15 @@ export const useLoadTools = (tools: ReadonlyArray<Tool>) => {
     let isStopped = false;
 
     const loadAll = async () => {
+      await whenIdle();
+
+      if (isStopped) {
+        return;
+      }
+
+      // Void downloads this small script on the first visit, and asks for the page's data only once it's here.
+      await import("void-fate/prefetch-context").catch(() => null);
+
       for (const path of paths.split(" ")) {
         await whenIdle();
 

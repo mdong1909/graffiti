@@ -1,12 +1,14 @@
 import { renderInBrowser } from "@graffiti/ui/browser-testing";
 import { useState } from "react";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { SessionProvider } from "../../client/auth/session";
 import { createAnsweredFate } from "../../client/fate/answer-fate";
 import { PageWithoutServer } from "../esignature/testing/browser-page";
 import { SESSION, TEAM } from "../esignature/testing/draw-editor";
+import { makeFile } from "../files/testing/draw-files-page";
+import type { FileRow } from "../files/views";
 import { FeedList } from "./feed-list";
 import type { FeedPostRow } from "./views";
 
@@ -19,6 +21,8 @@ const makePost = (post: Partial<FeedPostRow> & Pick<FeedPostRow, "id">): FeedPos
   isOwn: false,
   album: null,
   count: 1,
+  issue: null,
+  state: null,
   events: [
     {
       id: 1,
@@ -38,15 +42,49 @@ const makePost = (post: Partial<FeedPostRow> & Pick<FeedPostRow, "id">): FeedPos
   ...post,
 });
 
+const makeComment = (id: string, text: string): FeedPostRow["comments"][number] => ({
+  id,
+  authorName: "Ann",
+  authorImageId: null,
+  text,
+  fileNames: [],
+  at: NOW,
+  canDelete: false,
+  reactions: [],
+});
+
+/** A post about the upload of the file with this id. */
+const makeFilePost = (id: string) => {
+  const post = makePost({ id });
+
+  return {
+    ...post,
+    events: post.events.map((event) => ({
+      ...event,
+      kind: "files.uploaded",
+      href: `/files?file=${id}`,
+    })),
+  };
+};
+
 type DrawOptions = {
   posts: ReadonlyArray<FeedPostRow>;
   readAt: number | null;
   newCount: number;
   answers?: Parameters<typeof createAnsweredFate>[0];
+  files?: ReadonlyArray<FileRow>;
+  linked?: FeedPostRow | null;
 };
 
 /** The feed a page of posts at a time, and what it told the server was read. */
-const drawFeed = ({ posts, readAt, newCount, answers = {} }: DrawOptions) => {
+const drawFeed = ({
+  posts,
+  readAt,
+  newCount,
+  answers = {},
+  files = [],
+  linked = null,
+}: DrawOptions) => {
   const read: Array<unknown> = [];
   const session = { ...SESSION, team: TEAM };
   const fate = createAnsweredFate({
@@ -63,10 +101,11 @@ const drawFeed = ({ posts, readAt, newCount, answers = {} }: DrawOptions) => {
 
     return (
       <FeedList
+        linked={linked}
         posts={posts.slice(0, count)}
         loadMore={count < posts.length ? async () => setCount(count + PAGE_SIZE) : null}
         reading={{ loadedAt: NOW, readAt, newCount }}
-        files={[]}
+        files={files}
         onOpenFile={() => {}}
       />
     );
@@ -103,6 +142,20 @@ describe("FeedList", () => {
     expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(window.innerHeight);
     await expect.poll(() => read).toEqual([NOW]);
     expect(page.getByRole("button", { name: "1 new post" }).query()).toBeNull();
+  });
+
+  it("says it's read when the only new post is the one the address names", async () => {
+    const linked = makePost({ id: "linked", activeAt: NOW - HOUR });
+    const read = drawFeed({
+      linked,
+      posts: [linked, makePost({ id: "seen", activeAt: NOW - 3 * HOUR })],
+      readAt: NOW - 2 * HOUR,
+      newCount: 1,
+    });
+
+    await expect.poll(() => read).toEqual([NOW]);
+    expect(page.getByText("Lease linked").elements()).toHaveLength(2);
+    await expect.element(page.getByText(/new post/)).not.toBeInTheDocument();
   });
 
   it("goes from the pill to where the viewer left off, though that hasn't loaded, and only then says it's read", async () => {
@@ -149,5 +202,152 @@ describe("FeedList", () => {
 
     await expect.element(page.getByRole("alert")).toBeVisible();
     await expect.element(page.getByRole("textbox")).toHaveValue("They come on Tuesday");
+  });
+
+  it("loads the pictures of the first posts at once, and the rest as they come near", async () => {
+    const names = ["one", "two", "three", "four"];
+
+    drawFeed({
+      posts: names.map((id) => makeFilePost(id)),
+      readAt: null,
+      newCount: 0,
+      files: names.map((id) => makeFile({ id, name: id, hasPreview: true })),
+    });
+
+    await expect.element(page.getByRole("button", { name: "Open four" })).toBeInTheDocument();
+
+    const loading = names.map(
+      (name) =>
+        page
+          .getByRole("button", { name: `Open ${name}` })
+          .element()
+          .querySelector("img")?.loading,
+    );
+
+    expect(loading).toEqual(["eager", "eager", "eager", "lazy"]);
+  });
+
+  it("loads a file's PDF when the pointer rests on its picture", async () => {
+    const fetched: Array<unknown> = [];
+
+    vi.stubGlobal("fetch", async (url: unknown) => {
+      fetched.push(url);
+
+      return new Response("");
+    });
+
+    drawFeed({
+      posts: [makeFilePost("lift")],
+      readAt: null,
+      newCount: 0,
+      files: [makeFile({ id: "lift", name: "Lift contract", hasPreview: true })],
+    });
+
+    const picture = page.getByRole("button", { name: "Open Lift contract" });
+
+    await expect.element(picture).toBeVisible();
+    expect(fetched).toEqual([]);
+
+    await picture.hover();
+    await expect.poll(() => fetched).toEqual(["/api/files/pdf/pdf_lift"]);
+  });
+
+  it("adds the viewer's reaction to the comment it was picked under, and to no other", async () => {
+    const sent: Array<unknown> = [];
+
+    drawFeed({
+      posts: [
+        makePost({
+          id: "one",
+          comments: [makeComment("first", "Tuesday?"), makeComment("second", "Yes")],
+        }),
+      ],
+      readAt: null,
+      newCount: 0,
+      answers: {
+        "feedPost.reactToComment": (input) => {
+          sent.push(input);
+
+          return { id: "one", reactions: [], comments: [] };
+        },
+      },
+    });
+
+    // The first is the post's own.
+    await page.getByRole("button", { name: "Add reaction" }).nth(2).click();
+    await page.getByRole("button", { name: "React with 🎉" }).click();
+
+    await expect
+      .poll(() => sent)
+      .toEqual([{ id: "one", commentId: "second", emoji: "🎉", isOn: true }]);
+  });
+
+  it("drops a post with the only comment it was about", async () => {
+    const commented = makePost({ id: "commented" });
+
+    drawFeed({
+      posts: [
+        {
+          ...commented,
+          events: commented.events.map((event) => ({ ...event, kind: "issues.commented" })),
+          comments: [{ ...makeComment("comment_1", "Oops"), canDelete: true }],
+        },
+        makePost({ id: "other" }),
+      ],
+      readAt: NOW,
+      newCount: 0,
+      answers: {
+        "feedPost.deleteComment": () => ({ id: "commented", reactions: [], comments: [] }),
+      },
+    });
+
+    await expect.element(page.getByText("Oops")).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: /delete/i }));
+    await userEvent.click(page.getByRole("dialog").getByRole("button", { name: "Delete" }));
+
+    await expect.element(page.getByText("Oops")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("article")).toHaveLength(1);
+  });
+
+  it("draws what happened to a contract on the card of its issue", async () => {
+    const [event] = makePost({ id: "contract" }).events;
+
+    drawFeed({
+      posts: [
+        makePost({
+          id: "contract",
+          issue: { title: "Get Lift contract signed", href: "/issues?issue=1" },
+          state: { label: "In progress", tone: "info" },
+          events: [
+            {
+              ...event,
+              id: 2,
+              kind: "esignature.signed",
+              title: "Lift contract",
+              sentence: "{actor} signed {target}",
+              href: "/files?file=lift",
+            },
+            {
+              ...event,
+              kind: "esignature.sent",
+              title: "Lift contract",
+              sentence: "{actor} sent {target} to 2 signers",
+              href: "/files?file=lift",
+            },
+          ],
+        }),
+      ],
+      readAt: NOW,
+      newCount: 0,
+      files: [makeFile({ id: "lift", name: "Lift contract" })],
+    });
+
+    await expect
+      .element(
+        page.getByRole("link", {
+          name: /Get Lift contract signed.*Ann sent Lift contract to 2 signers.*In progress/,
+        }),
+      )
+      .toHaveAttribute("href", "/issues?issue=1");
   });
 });

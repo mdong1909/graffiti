@@ -10,19 +10,19 @@ import {
   UserIcon,
 } from "@phosphor-icons/react";
 
-/** What the signer writes or picks. */
+/** What the signer writes, picks or clicks to fill in. */
 export const FILLED_BY_SIGNER: ReadonlyArray<FieldKind<FieldType>> = [
   { type: FieldType.SIGNATURE, name: "Signature", icon: SignatureIcon },
   { type: FieldType.INITIALS, name: "Initials", icon: AddressBookIcon },
+  { type: FieldType.NAME, name: "Name", icon: UserIcon },
   { type: FieldType.TEXT, name: "Text", icon: TextAlignLeftIcon },
   { type: FieldType.CHECKBOX, name: "Checkbox", icon: CheckSquareIcon },
 ];
 
-/** What comes from their record, or the moment they sign. */
-export const FILLED_FOR_SIGNER: ReadonlyArray<FieldKind<FieldType>> = [
-  { type: FieldType.NAME, name: "Name", icon: UserIcon },
-  { type: FieldType.EMAIL, name: "Email", icon: EnvelopeIcon },
-  { type: FieldType.DATE, name: "Date signed", icon: CalendarIcon },
+/** Their email, filled in when the document is sent, and the moment they complete it. */
+export const FILLED_AUTOMATICALLY: ReadonlyArray<FieldKind<FieldType>> = [
+  { type: FieldType.EMAIL, name: "Email", icon: EnvelopeIcon, isAutomatic: true },
+  { type: FieldType.DATE, name: "Date signed", icon: CalendarIcon, isAutomatic: true },
 ];
 
-export const FIELD_KINDS = [...FILLED_BY_SIGNER, ...FILLED_FOR_SIGNER];
+export const FIELD_KINDS = [...FILLED_BY_SIGNER, ...FILLED_AUTOMATICALLY];

@@ -1,6 +1,7 @@
 import { ZNameSchema } from "@graffiti/shared/types/name.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Fieldset, Group, Stack, Text, TextInput } from "@mantine/core";
 import { FingerprintIcon } from "@phosphor-icons/react";
@@ -133,9 +134,9 @@ export const SettingsSecurityPasskeyTableActions = ({
               Cancel
             </Button>
 
-            <Button type="submit" loading={isUpdatingPasskey}>
+            <LoadingButton type="submit" loading={isUpdatingPasskey} loadingLabel="Updating…">
               Update
-            </Button>
+            </LoadingButton>
           </>
         }
       >
@@ -177,9 +178,14 @@ export const SettingsSecurityPasskeyTableActions = ({
               Cancel
             </Button>
 
-            <Button onClick={deletePasskey} color="red" loading={isDeletingPasskey}>
+            <LoadingButton
+              onClick={deletePasskey}
+              color="red"
+              loading={isDeletingPasskey}
+              loadingLabel="Deleting…"
+            >
               Delete
-            </Button>
+            </LoadingButton>
           </>
         }
       >

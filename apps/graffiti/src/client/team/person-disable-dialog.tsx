@@ -1,6 +1,7 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { Button, Stack, TextInput } from "@mantine/core";
 import { ProhibitIcon } from "@phosphor-icons/react";
@@ -84,14 +85,15 @@ export const PersonDisableDialog = ({ userToDisable }: PersonDisableDialogProps)
             <Button variant="default" onClick={() => changeOpen(false)}>
               Cancel
             </Button>
-            <Button
+            <LoadingButton
               color="red"
               onClick={() => startTransition(onDisableAccount)}
               loading={isDisablingUser}
+              loadingLabel="Disabling…"
               disabled={email !== userToDisable.email}
             >
               Disable account
-            </Button>
+            </LoadingButton>
           </>
         }
       >

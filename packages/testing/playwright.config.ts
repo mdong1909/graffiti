@@ -167,6 +167,8 @@ export default defineConfig({
         OIDC_CLIENT_ID: "graffiti-e2e",
         OIDC_CLIENT_SECRET: "graffiti-e2e",
         OIDC_PROVIDER_LABEL: "Test Provider",
+        // No test signs in to the account with 1,000 documents, which is for trying the app by hand.
+        SKIP_MEDIUM_ACCOUNT_SEED: "true",
       },
       url: E2E_BASE_URL,
       reuseExistingServer: true,

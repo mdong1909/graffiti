@@ -2,12 +2,14 @@ import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
+import { findActivity } from "../../server/events/find-activity";
 import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
 import { findCategories } from "./categories.server";
 import type { CategoryDetails } from "./categories.server";
-import { findFiles } from "./find-files.server";
-import type { FileDetailsRecord } from "./find-files.server";
+import { filesEvents } from "./events";
+import { findBriefFiles, findFiles } from "./find-files.server";
+import type { BriefFile } from "./find-files.server";
 
 /** Days are `YYYY-MM-DD`, in the estate's time zone. */
 export const fileDataView = dataView<FileDetailsRecord>("File")({
@@ -21,13 +23,6 @@ export const fileDataView = dataView<FileDetailsRecord>("File")({
   addedOn: true,
   addedBy: true,
   signedOn: true,
-  startsOn: true,
-  endsOn: true,
-  status: true,
-  areDatesConfirmed: true,
-  datesConfirmedBy: true,
-  endedOn: true,
-  endedBy: true,
   deletedOn: true,
   deletedBy: true,
   goneOn: true,
@@ -35,14 +30,14 @@ export const fileDataView = dataView<FileDetailsRecord>("File")({
   pdfId: true,
   isPhoto: true,
   hasPreview: true,
-  daysLeft: true,
   envelopeId: true,
   envelopeStatus: true,
   earlierEnvelopeIds: true,
+  tenderId: true,
+  lockedUntil: true,
   signedCount: true,
   signerCount: true,
   isYourTurn: true,
-  hasSignerLeft: true,
   signers: true,
   issues: true,
   activity: true,
@@ -89,8 +84,9 @@ export const findFileRecords = async (ctx: FateContext, ids?: ReadonlyArray<stri
     return [];
   }
 
-  return await findFiles({
-    teamId: membership.teamId,
+  const { teamId } = membership;
+  const files = await findFiles({
+    teamId,
     viewer: {
       id: ctx.viewer.id,
       canManage: hasPermission(membership, "files.manage"),
@@ -100,11 +96,74 @@ export const findFileRecords = async (ctx: FateContext, ids?: ReadonlyArray<stri
     ids,
     now: new Date(),
   });
+  const activity = await findActivity({
+    teamId,
+    thingType: filesEvents.thingType,
+    thingIds: files.map(({ id }) => id),
+  });
+
+  return files.map((file) => ({
+    ...file,
+    /** What has happened to it, the latest last. */
+    activity: activity.get(file.id) ?? [],
+  }));
+};
+
+type FileDetailsRecord = Awaited<ReturnType<typeof findFileRecords>>[number];
+
+const BRIEF_FIELDS: Record<keyof BriefFile, true> = {
+  id: true,
+  name: true,
+  vendor: true,
+  addedBy: true,
+  signedOn: true,
+  deletedOn: true,
+  pdfId: true,
+  isPhoto: true,
+  hasPreview: true,
+  envelopeId: true,
+  envelopeStatus: true,
+  earlierEnvelopeIds: true,
+  tenderId: true,
+  lockedUntil: true,
+};
+
+/** The files a post links to. Those of `fields` alone are filled in when they are all `BriefFileView` has. */
+export const findLinkedFileRecords = async (
+  ctx: FateContext,
+  { ids, fields }: { ids: ReadonlyArray<string>; fields: ReadonlyArray<string> },
+): Promise<Array<FileDetailsRecord>> => {
+  if (fields.some((field) => !(field in BRIEF_FIELDS))) {
+    return await findFileRecords(ctx, ids);
+  }
+
+  const membership = await ctx.getMembership();
+
+  if (!ctx.viewer || !membership) {
+    return [];
+  }
+
+  const files = await findBriefFiles({
+    teamId: membership.teamId,
+    viewer: {
+      id: ctx.viewer.id,
+      canManage: hasPermission(membership, "files.manage"),
+    },
+    ids,
+    now: new Date(),
+  });
+
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- fate reads only the selected fields, and these are all of them.
+  return files as Array<FileDetailsRecord>;
 };
 
 export const fileType = fateType<FileDetailsRecord>({
   view: fileDataView,
   byIds: async ({ ctx, ids }) => await findFileRecords(ctx, ids),
+  root: {
+    name: "file",
+    id: (_ctx, args) => (typeof args?.id === "string" ? args.id : null),
+  },
 });
 
 export const findCategoryRecords = async (ctx: FateContext, ids: ReadonlyArray<string>) => {
@@ -121,7 +180,7 @@ export const categoryType = fateType<CategoryDetails>({
 /** Every file of the viewer's team at once: an estate has few enough so far to search and sort in the browser. */
 export const filesPageType = fateType<FilesPageRecord>({
   view: filesPageDataView,
-  byIds: async ({ ctx, ids }) => {
+  byIds: async ({ ctx, ids, plan }) => {
     const membership = await ctx.getMembership();
 
     if (!membership || !ids.includes(String(membership.teamId))) {
@@ -133,7 +192,7 @@ export const filesPageType = fateType<FilesPageRecord>({
     return [
       {
         id: String(teamId),
-        files: await findFileRecords(ctx),
+        files: plan.root.relations.has("files") ? await findFileRecords(ctx) : [],
         categories: await findCategories(teamId),
       },
     ];

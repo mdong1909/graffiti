@@ -36,7 +36,7 @@ export const UpdatePrompt = () => {
   }
 
   return (
-    <CornerNotice>
+    <CornerNotice isOverDialogs>
       <UpdateNotice
         onRefresh={() => window.location.reload()}
         onDismiss={() => setDismissedBuild(newBuild)}

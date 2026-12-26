@@ -1,10 +1,13 @@
 import { and, countDistinct, desc, eq, ne } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
-import { events, feedComments, feedPostEvents, users } from "../../../db/schema/index";
+import { events, feedComments, feedPostEvents } from "../../../db/schema/index";
 import type { feedPosts } from "../../../db/schema/index";
+import { findActor } from "../../server/notifications/find-actor";
 import { notify } from "../../server/notifications/notify";
 import { findEventKind } from "../events";
+import { ALBUM_THING } from "./album-thing.server";
+import { nameAlbum } from "./name-album";
 
 type Response = {
   post: typeof feedPosts.$inferSelect;
@@ -59,6 +62,33 @@ export const tellOfReaction = async (
   });
 };
 
+/** Tells whoever wrote the comment. */
+export const tellOfCommentReaction = async (
+  tx: Tx,
+  {
+    post,
+    userId,
+    authorId,
+    emoji,
+    sourceId,
+  }: Response & { authorId: number; emoji: string; sourceId: string },
+) => {
+  const { title } = await findHeadline(tx, post);
+
+  await notify(tx, {
+    kind: "feed.commentReacted",
+    teamId: post.teamId,
+    userIds: [authorId],
+    actor: await findActor(tx, userId),
+    thingId: post.id,
+    sourceId,
+    data: {
+      title,
+      emoji,
+    },
+  });
+};
+
 const toList = (id: number | null) => (id === null ? [] : [id]);
 
 /** Who did what the post shows first, and what the post is about: "Lift contract", or "5 files" for an album. */
@@ -77,34 +107,18 @@ const findHeadline = async (tx: Tx, post: Response["post"]) => {
     .limit(1);
   const [{ count }] = await tx
     .select({
-      count: countDistinct(events.thingId),
+      count: countDistinct(ALBUM_THING),
     })
     .from(feedPostEvents)
     .innerJoin(events, eq(events.id, feedPostEvents.eventId))
     .where(eq(feedPostEvents.postId, post.id));
-  const definition = first && findEventKind(first.kind)?.definition;
-  const isAlbum = post.thingId === null && count > 1;
 
   return {
     actorId: first?.actorId ?? null,
-    title: isAlbum
-      ? `${count} ${definition?.album ?? "things"}`
-      : (definition?.read(first.data)?.title ?? "a post"),
-  };
-};
-
-const findActor = async (tx: Tx, userId: number) => {
-  const [user] = await tx
-    .select({
-      id: users.id,
-      name: users.name,
-      email: users.email,
-    })
-    .from(users)
-    .where(eq(users.id, userId));
-
-  return {
-    id: userId,
-    name: user.name || user.email,
+    title:
+      (first &&
+        (nameAlbum(post, { kind: first.kind, count }) ??
+          findEventKind(first.kind)?.definition.read(first.data)?.title)) ??
+      "a post",
   };
 };

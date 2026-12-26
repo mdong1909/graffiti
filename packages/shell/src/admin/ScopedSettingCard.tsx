@@ -6,6 +6,7 @@ import type { Action } from "@graffiti/ui/actions";
 import { Badge } from "@graffiti/ui/Badge";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { ListRow } from "@graffiti/ui/ListRow";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { RelativeTime } from "@graffiti/ui/RelativeTime";
 import { RowList } from "@graffiti/ui/RowList";
 import { Section } from "@graffiti/ui/Section";
@@ -494,14 +495,15 @@ function LevelForm({
           <Button size="compact-sm" variant="default" onClick={onClose}>
             Cancel
           </Button>
-          <Button
+          <LoadingButton
             size="compact-sm"
             loading={save.pending}
+            loadingLabel={tier === "two-admin" ? "Proposing…" : reset ? "Removing…" : "Saving…"}
             disabled={(noteNeeded && note.trim() === "") || (!reset && problem !== null)}
             onClick={() => void save.run()}
           >
             {tier === "two-admin" ? "Propose" : reset ? "Remove" : "Save"}
-          </Button>
+          </LoadingButton>
         </Group>
       </Stack>
     </Card>

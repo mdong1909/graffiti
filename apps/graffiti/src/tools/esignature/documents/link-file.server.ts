@@ -49,6 +49,16 @@ const assertFileCanBeSigned = async (tx: Tx, teamId: number, fileId: string) => 
     });
   }
 
+  // It is encrypted, and what a request copies of a file isn't opened first.
+  if (locked.bidId !== null) {
+    throw new AppError(AppErrorCode.INVALID_REQUEST, {
+      message: "A bid can't be signed",
+      userMessage:
+        "A bid can’t be sent for signatures. Download it and upload it as a file of its own.",
+      statusCode: 400,
+    });
+  }
+
   const live = await tx
     .select({
       id: envelopeItems.id,

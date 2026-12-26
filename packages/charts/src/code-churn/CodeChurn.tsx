@@ -1,3 +1,4 @@
+import "@mantine/core/styles/Breadcrumbs.layer.css";
 import { dateText, timeRangeLabel } from "@graffiti/shared/time/time.ts";
 import type { Action } from "@graffiti/ui/actions";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";

@@ -1,30 +1,46 @@
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { eq, sql } from "drizzle-orm";
+import { DocumentStatus, IssueStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { and, eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import { db } from "../../../db/client";
 import {
   envelopeItems,
+  envelopes,
   events,
+  feedCommentReactions,
   feedComments,
+  feedPosts,
+  files,
   issueComments,
+  issues,
+  notifications,
   teams,
+  tenders,
 } from "../../../db/schema/index";
 import { seedPendingDocumentWithFullFields } from "../../../db/seed/documents";
+import { seedFile } from "../../../db/seed/files";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { recordEvent } from "../../server/events/record-event";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
+import type { FateContext } from "../../server/fate/context";
 import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
+import { openPageAs } from "../../server/open-page-as";
+import { recordCompleted } from "../esignature/pdf/record-completed.server";
 import { completeDocumentWithToken } from "../esignature/signing/complete-document-with-token.server";
 import { rejectDocumentWithToken } from "../esignature/signing/reject-document-with-token.server";
 import { addUploadedPdf } from "../files/add-file.server";
-import { createIssue } from "../issues/change-issue.server";
+import { createIssue, updateIssue } from "../issues/change-issue.server";
+import { commentOnIssue } from "../issues/comments.server";
+import { followContractsAndTenders } from "../issues/follow-contracts-and-tenders.server";
+import { linkFile } from "../issues/link-things.server";
+import { addPostFiles } from "./add-post-files.server";
 import { addToPost } from "./add-to-post.server";
+import { findPosts } from "./find-posts.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
@@ -49,13 +65,26 @@ const seedEstate = async () => {
   return { owner, council, team };
 };
 
+// Times are kept to the millisecond, and posts active in the same one are in no particular order. Tests that expect one
+// thing after another wait for the clock to move on in between.
+const inItsOwnMillisecond = async <Result>(doIt: () => Promise<Result>) => {
+  const result = await doIt();
+
+  await db.execute(sql`select pg_sleep(0.001)`);
+
+  return result;
+};
+
 const uploadFile = async (userId: number, name: string) =>
-  await addUploadedPdf(userId, {
-    name: `${name}.pdf`,
-    bytes: new Uint8Array([1]),
-    preview: null,
-    sample: null,
-  });
+  await inItsOwnMillisecond(
+    async () =>
+      await addUploadedPdf(userId, {
+        name: `${name}.pdf`,
+        bytes: new Uint8Array([1]),
+        preview: null,
+        sample: null,
+      }),
+  );
 
 const SELECT = [
   "readAt",
@@ -66,6 +95,8 @@ const SELECT = [
   "posts.isOwn",
   "posts.album",
   "posts.count",
+  "posts.issue",
+  "posts.state",
   "posts.events",
   "posts.reactions",
   "posts.comments",
@@ -78,6 +109,8 @@ const ZPost = z.object({
   isOwn: z.boolean(),
   album: z.string().nullable(),
   count: z.number(),
+  issue: z.object({ title: z.string(), href: z.string() }).nullable(),
+  state: z.object({ label: z.string(), tone: z.string() }).nullable(),
   events: z.array(
     z.object({
       kind: z.string(),
@@ -99,6 +132,12 @@ const ZPost = z.object({
       id: z.string(),
       text: z.string(),
       canDelete: z.boolean(),
+      reactions: z.array(
+        z.object({
+          emoji: z.string(),
+          userId: z.number(),
+        }),
+      ),
     }),
   ),
   canComment: z.boolean(),
@@ -143,6 +182,29 @@ const readFeed = async (userId: number, page: { first?: number; after?: string }
   };
 };
 
+type ItemEvent =
+  | { kind: "equipment.retired"; thingId: string; data: { title: string; itemId: string | null } }
+  | { kind: "equipment.itemsAdded"; thingId: string; data: { title: string; count: number } };
+
+/** As if everything so far had happened that long before. Events can't be changed, except here. */
+const makeEarlier = async (minutes: number) => {
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`set local session_replication_role = replica`);
+    await tx.update(events).set({
+      createdAt: sql`${events.createdAt} - make_interval(mins => ${minutes})`,
+    });
+  });
+};
+
+const findFileId = async (teamId: number, name: string) => {
+  const [{ id }] = await db
+    .select({ id: files.id })
+    .from(files)
+    .where(and(eq(files.teamId, teamId), eq(files.name, name)));
+
+  return id;
+};
+
 const titlesOf = (feed: Awaited<ReturnType<typeof readFeed>>) =>
   feed.posts.map(({ events: [{ title }] }) => title);
 
@@ -152,25 +214,31 @@ const act = async (
   input: Record<string, string | number | boolean>,
 ) =>
   refusalCodeOf(
-    await callFateAs(userId, {
-      kind: "mutation",
-      name,
-      input,
-      select: ["id"],
-    }),
+    await inItsOwnMillisecond(
+      async () =>
+        await callFateAs(userId, {
+          kind: "mutation",
+          name,
+          input,
+          select: ["id"],
+        }),
+    ),
   );
 
 /** Something that has a post of its own, unlike an upload. */
 const report = async (teamId: number, userId: number, title: string) =>
-  await db.transaction(async (tx) => {
-    await recordEvent(tx, {
-      kind: "files.replaced",
-      teamId,
-      actor: { userId },
-      thingId: `file_${title}`,
-      data: { title },
-    });
-  });
+  await inItsOwnMillisecond(
+    async () =>
+      await db.transaction(async (tx) => {
+        await recordEvent(tx, {
+          kind: "equipment.itemsAdded",
+          teamId,
+          actor: { userId },
+          thingId: `equipment_${title}`,
+          data: { title, count: 1 },
+        });
+      }),
+  );
 
 const change = async (userId: number, name: string, id: string) => {
   const result = await callFateAs(userId, {
@@ -181,6 +249,21 @@ const change = async (userId: number, name: string, id: string) => {
   });
 
   expect(refusalCodeOf(result)).toBeNull();
+};
+
+const openTender = async (userId: number, teamId: number, title: string) => {
+  const [{ id }] = await db
+    .insert(tenders)
+    .values({
+      teamId,
+      createdById: userId,
+      title,
+      description: "",
+      closesAt: new Date(Date.now() + 60 * 60 * 1000),
+    })
+    .returning();
+
+  return id;
 };
 
 const sendContract = async ({ owner, team }: Awaited<ReturnType<typeof seedEstate>>) => {
@@ -204,34 +287,23 @@ const sendContract = async ({ owner, team }: Awaited<ReturnType<typeof seedEstat
 };
 
 describe("the feed", () => {
-  it("says who uploaded, trashed and restored a file, the latest first, and links only what can be opened", async () => {
+  it("says who uploaded a file, links it only while it can be opened, and leaves its trips to the trash to Files", async () => {
     const { owner, council } = await seedEstate();
     const { id } = await uploadFile(owner.id, "Lift contract");
-
-    await change(owner.id, "file.trash", id);
-
-    const inTrash = await readFeed(council.id);
-
-    expect(inTrash.posts.map(({ events: [{ href }] }) => href)).toEqual([null, null]);
-
-    await change(owner.id, "file.restore", id);
-
-    const { posts } = await readFeed(council.id);
-    const shown = posts.map((post) => post.events[0]);
-
-    expect(shown.map(({ sentence }) => sentence)).toEqual([
-      "{actor} restored {target} from the trash",
-      "{actor} moved {target} to the trash",
-      "{actor} uploaded {target}",
-    ]);
-    expect(shown[2]).toEqual({
+    const uploaded = {
       kind: "files.uploaded",
       actorName: "Namey McFakerson",
       title: "Lift contract",
       sentence: "{actor} uploaded {target}",
       detail: null,
-      href: `/files?file=${id}`,
-    });
+    };
+    const readEvents = async () => (await readFeed(council.id)).posts.map((post) => post.events);
+
+    await change(owner.id, "file.trash", id);
+    expect(await readEvents()).toEqual([[{ ...uploaded, href: null }]]);
+
+    await change(owner.id, "file.restore", id);
+    expect(await readEvents()).toEqual([[{ ...uploaded, href: `/files?file=${id}` }]]);
   });
 
   it("names a signer from outside, who has no account", async () => {
@@ -422,6 +494,154 @@ describe("the feed", () => {
   });
 });
 
+const readPostFiles = async (userId: number, page: { first: number; after?: string }) => {
+  const result = await callFateAs(userId, {
+    kind: "query",
+    name: "feed",
+    select: ["posts.files.id", "posts.files.name"],
+    selectionArgs: { posts: page },
+  });
+  const { posts } = z
+    .object({
+      posts: z.object({
+        items: z.array(
+          z.object({
+            cursor: z.string(),
+            node: z.object({
+              files: z.object({
+                items: z.array(z.object({ node: z.object({ name: z.string() }) })),
+              }),
+            }),
+          }),
+        ),
+      }),
+    })
+    .parse(result.ok ? result.data : null);
+
+  return {
+    names: posts.items.map(({ node }) => node.files.items.map((file) => file.node.name)),
+    lastCursor: posts.items.at(-1)?.cursor,
+  };
+};
+
+/** A file with a post of its own in `teamId`, as a new version had before only uploads were posted. */
+const postFile = async (teamId: number, userId: number, file: { id: string; name: string }) =>
+  await inItsOwnMillisecond(
+    async () =>
+      await db.transaction(async (tx) => {
+        const [event] = await tx
+          .insert(events)
+          .values({
+            teamId,
+            kind: "files.replaced",
+            actorId: userId,
+            thingType: "file",
+            thingId: file.id,
+            data: { title: file.name },
+          })
+          .returning();
+
+        await addToPost(tx, event);
+      }),
+  );
+
+describe("the files of posts", () => {
+  it("come with each page of the feed", async () => {
+    const { owner, council, team } = await seedEstate();
+
+    for (const name of ["Older", "Newer"]) {
+      await postFile(team.id, owner.id, await seedFile({ teamId: team.id, name }));
+    }
+
+    const first = await readPostFiles(council.id, { first: 1 });
+
+    expect(first.names).toEqual([["Newer"]]);
+    expect((await readPostFiles(council.id, { first: 1, after: first.lastCursor })).names).toEqual([
+      ["Older"],
+    ]);
+  });
+
+  it("leave out one in the trash, even for who put it there, and one of another team", async () => {
+    const { owner, team } = await seedEstate();
+    const other = await seedEstate();
+    const theirs = await seedFile({ teamId: other.team.id, name: "Not ours" });
+    const { id } = await uploadFile(owner.id, "Old minutes");
+
+    await postFile(team.id, owner.id, theirs);
+    expect((await readPostFiles(owner.id, { first: 5 })).names).toEqual([[], ["Old minutes"]]);
+
+    await change(owner.id, "file.trash", id);
+    expect((await readPostFiles(owner.id, { first: 5 })).names).toEqual([[], []]);
+  });
+
+  it("come with whatever is asked of them, more than a post shows too", async () => {
+    const { owner } = await seedEstate();
+
+    await uploadFile(owner.id, "Lift contract");
+
+    const readFirst = async (fields: Array<string>) => {
+      const result = await callFateAs(owner.id, {
+        kind: "query",
+        name: "feed",
+        select: fields.map((field) => `posts.files.${field}`),
+        selectionArgs: { posts: { first: 1 } },
+      });
+
+      return JSON.stringify(result);
+    };
+
+    expect(await readFirst(["name", "addedBy"])).toContain('"name":"Lift contract"');
+
+    const whole = await readFirst(["name", "canDelete", "status"]);
+
+    expect(whole).toContain('"name":"Lift contract"');
+    expect(whole).toContain('"canDelete":true');
+  });
+
+  it("are kept from someone who may read the feed but not see files", async () => {
+    const { owner, council, team } = await seedEstate();
+
+    await postFile(team.id, owner.id, await seedFile({ teamId: team.id, name: "Lift contract" }));
+
+    const namesFor = async (role: TeamMemberRole) => {
+      const member = { teamId: team.id, role, isAdmin: false };
+      const ctx: FateContext = {
+        viewer: { ...council, twoFactorEnabled: false, banned: false },
+        session: null,
+        getMembership: async () => member,
+        metadata: { requestMetadata: {}, source: "app", auth: "session" },
+      };
+      const posts = await findPosts(
+        { teamId: team.id, role: TeamMemberRole.COUNCIL, isAdmin: false, userId: council.id },
+        { take: 5 },
+      );
+      const withFiles = await addPostFiles(ctx, posts, { fields: ["name"] });
+
+      return withFiles.map(({ files }) => files.map(({ name }) => name));
+    };
+
+    expect(await namesFor(TeamMemberRole.COUNCIL)).toEqual([["Lift contract"]]);
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- both roles there are may see files
+    expect(await namesFor("TENANT" as TeamMemberRole)).toEqual([[]]);
+  });
+
+  it("are all that home loads, with the one its address opens", async () => {
+    const { owner, council, team } = await seedEstate();
+
+    await postFile(team.id, owner.id, await seedFile({ teamId: team.id, name: "On a post" }));
+
+    const quiet = await seedFile({ teamId: team.id, name: "On no post" });
+    const home = await (await openPageAs(council.id, "/")).text();
+
+    expect(home).toContain("On a post");
+    expect(home).not.toContain(quiet.id);
+    expect(await (await openPageAs(council.id, `/?file=${quiet.id}`)).text()).toContain(
+      "On no post",
+    );
+    expect((await openPageAs(council.id, "/?file=gone")).status).toBe(200);
+  });
+});
+
 describe("posts", () => {
   it("puts what one person uploaded in a day in one post, each file once", async () => {
     const { owner, council } = await seedEstate();
@@ -524,6 +744,268 @@ describe("posts", () => {
     expect(after.posts[1]).toEqual(first);
   });
 
+  it("go back down when a comment on their issue is deleted, and go when it was all they were about", async () => {
+    const { owner, council, team } = await seedEstate();
+    const issueId = await inItsOwnMillisecond(
+      async () => await createIssue(owner.id, { title: "Fix the gate", description: "" }),
+    );
+
+    // A tender from before they got issues: its issue has no post until something happens.
+    await openTender(owner.id, team.id, "Roof");
+    await followContractsAndTenders();
+
+    const before = await readFeed(owner.id);
+    const all = await db.select().from(issues).where(eq(issues.teamId, team.id));
+
+    for (const { id } of all) {
+      await inItsOwnMillisecond(
+        async () => await commentOnIssue(council.id, { id, text: "Oops", fileIds: [] }),
+      );
+    }
+
+    expect(all.map(({ id }) => id)).toContain(issueId);
+    expect((await readFeed(owner.id)).posts).toHaveLength(before.posts.length + 1);
+
+    const comments = await db
+      .select()
+      .from(issueComments)
+      .where(eq(issueComments.authorId, council.id));
+
+    // From home, where one of them takes its whole post with it.
+    for (const { id, issueId } of comments) {
+      const [post] = await db.select().from(feedPosts).where(eq(feedPosts.thingId, issueId));
+
+      expect(
+        await act(council.id, "feedPost.deleteComment", { id: post.id, commentId: id }),
+      ).toBeNull();
+    }
+
+    expect((await readFeed(owner.id)).posts).toEqual(before.posts);
+  });
+
+  it("are about the issue a contract is followed as, from when it's sent until it's signed", async () => {
+    const { owner, council, team } = await seedEstate();
+    const contract = await sendContract({ owner, council, team });
+
+    await inItsOwnMillisecond(
+      async () =>
+        await db.transaction(async (tx) => {
+          await recordEvent(tx, {
+            kind: "esignature.sent",
+            teamId: team.id,
+            actor: { userId: owner.id },
+            thingId: contract.id.id,
+            data: { title: contract.title, signerCount: 1 },
+          });
+        }),
+    );
+
+    const readContractPosts = async () =>
+      (await readFeed(council.id)).posts.filter(({ issue }) => issue !== null);
+
+    expect(await readContractPosts()).toMatchObject([
+      {
+        issue: { title: `Get ${contract.title} signed`, href: "/issues?issue=1" },
+        state: { label: "In progress" },
+        events: [{ kind: "esignature.sent", href: `/files?file=${contract.fileId}` }],
+      },
+    ]);
+
+    await db.transaction(async (tx) => {
+      await tx
+        .update(envelopes)
+        .set({ status: DocumentStatus.COMPLETED })
+        .where(eq(envelopes.id, contract.id.id));
+      await recordCompleted(tx, {
+        envelopeId: contract.id.id,
+        previousStatus: DocumentStatus.PENDING,
+      });
+    });
+
+    const posts = await readContractPosts();
+
+    expect(posts).toMatchObject([{ state: { label: "Done" } }]);
+    expect(posts[0].events.map(({ kind }) => kind)).toEqual([
+      "esignature.completed",
+      "esignature.sent",
+    ]);
+  });
+
+  it("say once whom one person invited in a row, and separately whom someone else did", async () => {
+    const { owner, council, team } = await seedEstate();
+    const tenderId = await openTender(owner.id, team.id, "Roof");
+    const invite = async (userId: number, ...vendors: Array<string>) =>
+      await inItsOwnMillisecond(
+        async () =>
+          await db.transaction(async (tx) => {
+            await recordEvent(tx, {
+              kind: "tenders.invited",
+              teamId: team.id,
+              actor: { userId },
+              thingId: tenderId,
+              data: { title: "Roof", vendors },
+            });
+          }),
+      );
+    const readSentences = async () =>
+      (await readFeed(owner.id)).posts.map((post) => post.events.map(({ sentence }) => sentence));
+
+    await invite(owner.id, "Acme");
+    await invite(owner.id, "Bolt", "Crane");
+    await invite(owner.id, "Drill");
+    expect(await readSentences()).toEqual([["{actor} invited 4 vendors to bid for {target}"]]);
+
+    await invite(council.id, "Elm");
+    expect(await readSentences()).toEqual([
+      ["{actor} invited Elm to bid for {target}", "{actor} invited 4 vendors to bid for {target}"],
+    ]);
+
+    // Each keeps its own event, for the tender's activity.
+    expect(await db.$count(events, eq(events.kind, "tenders.invited"))).toBe(4);
+  });
+
+  it("say once what one person does to many pieces of equipment, or adds to one in a row", async () => {
+    const { owner, council, team } = await seedEstate();
+    const about = { teamId: team.id, actor: { userId: owner.id } };
+    const tell = async (event: ItemEvent) =>
+      await inItsOwnMillisecond(
+        async () =>
+          await db.transaction(async (tx) => {
+            await recordEvent(tx, { ...about, ...event });
+          }),
+      );
+
+    const retire = async (thingId: string, itemId: string | null, title: string) => {
+      await tell({ kind: "equipment.retired", thingId, data: { title, itemId } });
+    };
+
+    // Two items of one tile with the same name, one of them again under a new name, and a whole tile.
+    await retire("equipment_pump", "equipment_item_1", "Pump");
+    await retire("equipment_pump", "equipment_item_2", "Pump");
+    await retire("equipment_pump", "equipment_item_2", "Old pump");
+    await retire("equipment_lift", null, "Lift");
+    await tell({
+      kind: "equipment.itemsAdded",
+      thingId: "equipment_lamp",
+      data: { title: "Lamp", count: 2 },
+    });
+    await tell({
+      kind: "equipment.itemsAdded",
+      thingId: "equipment_lamp",
+      data: { title: "Lamp", count: 3 },
+    });
+
+    const { posts } = await readFeed(owner.id);
+
+    expect(posts).toMatchObject([
+      { album: null, events: [{ sentence: "{actor} added 5 to {target}" }] },
+      {
+        album: "3 pieces of equipment",
+        count: 3,
+        events: [{ title: "Lift" }, { title: "Old pump" }, { title: "Pump" }],
+      },
+    ]);
+
+    // The bell calls it the same.
+    await act(council.id, "feedPost.comment", { id: posts[1].id, text: "Good" });
+
+    const [told] = await db
+      .select()
+      .from(notifications)
+      .where(and(eq(notifications.userId, owner.id), eq(notifications.kind, "feed.commented")));
+
+    expect(told.data).toMatchObject({ title: "3 pieces of equipment" });
+  });
+
+  it("say only where an issue ended up when one person moves it several times in a row", async () => {
+    const { owner, council } = await seedEstate();
+    const id = await createIssue(owner.id, { title: "Fix the gate", description: "" });
+    const move = async (userId: number, status: IssueStatus) =>
+      await inItsOwnMillisecond(async () => await updateIssue(userId, { id, status }));
+    const readKinds = async () =>
+      (await readFeed(owner.id)).posts.map((post) => post.events.map(({ kind }) => kind));
+
+    await move(owner.id, IssueStatus.DOING);
+    await move(owner.id, IssueStatus.DONE);
+    await move(owner.id, IssueStatus.DOING);
+    expect(await readKinds()).toEqual([["issues.reopened", "issues.opened"]]);
+
+    await move(council.id, IssueStatus.DONE);
+    expect(await readKinds()).toEqual([["issues.finished", "issues.reopened", "issues.opened"]]);
+
+    // The issue's own activity still has every one.
+    expect(await db.$count(events, eq(events.thingId, id))).toBe(5);
+  });
+
+  it("say again what someone does more than 10 minutes later", async () => {
+    const { owner } = await seedEstate();
+    const id = await createIssue(owner.id, { title: "Fix the gate", description: "" });
+
+    await updateIssue(owner.id, { id, status: IssueStatus.DOING });
+    await makeEarlier(11);
+    await updateIssue(owner.id, { id, status: IssueStatus.DONE });
+
+    const [post] = (await readFeed(owner.id)).posts;
+
+    expect(post.events.map(({ kind }) => kind)).toEqual([
+      "issues.finished",
+      "issues.started",
+      "issues.opened",
+    ]);
+  });
+
+  it("say once which files were put on an issue in a row, and not that they were uploaded", async () => {
+    const { owner, council, team } = await seedEstate();
+    const id = await createIssue(owner.id, { title: "Fix the gate", description: "" });
+
+    await uploadFile(owner.id, "Quote");
+    await uploadFile(owner.id, "Photo");
+    await uploadFile(owner.id, "Minutes");
+    await uploadFile(council.id, "Plan");
+
+    for (const name of ["Quote", "Photo", "Plan"]) {
+      const fileId = await findFileId(team.id, name);
+
+      await inItsOwnMillisecond(async () => await linkFile(owner.id, { id, fileId }));
+    }
+
+    // Someone else uploaded the plan, so that stays news.
+    expect((await readFeed(owner.id)).posts).toMatchObject([
+      {
+        issue: { title: "Fix the gate" },
+        events: [
+          { sentence: "{actor} added Plan and 2 more to {target}" },
+          { kind: "issues.opened" },
+        ],
+      },
+      { events: [{ title: "Plan" }] },
+      { album: null, count: 1, events: [{ title: "Minutes" }] },
+    ]);
+  });
+
+  it("keep an upload someone responded to, or from over an hour before, once it's on an issue", async () => {
+    const { owner, council, team } = await seedEstate();
+    const id = await createIssue(owner.id, { title: "Fix the gate", description: "" });
+
+    await uploadFile(owner.id, "Quote");
+    await uploadFile(council.id, "Plan");
+
+    const upload = (await readFeed(council.id)).posts.find(
+      ({ events: [{ title }] }) => title === "Quote",
+    );
+
+    expect(
+      await act(council.id, "feedPost.comment", { id: upload?.id ?? "", text: "Too much" }),
+    ).toBeNull();
+    await linkFile(owner.id, { id, fileId: await findFileId(team.id, "Quote") });
+    await makeEarlier(61);
+    await linkFile(council.id, { id, fileId: await findFileId(team.id, "Plan") });
+
+    const titles = titlesOf(await readFeed(owner.id));
+
+    expect(titles.toSorted()).toEqual(["Fix the gate", "Plan", "Quote"]);
+  });
+
   it("take each person's reaction once, and only their own back", async () => {
     const { owner, council, team } = await seedEstate();
 
@@ -544,6 +1026,68 @@ describe("posts", () => {
     expect(await act(owner.id, "feedPost.react", { id, emoji: "<b>", isOn: true })).toBe(
       "VALIDATION_ERROR",
     );
+  });
+
+  it("answer a response with the reactions and comments the feed then shows", async () => {
+    const { owner, team } = await seedEstate();
+
+    await report(team.id, owner.id, "First");
+    await createIssue(owner.id, { title: "Fix the gate", description: "" });
+
+    for (const { id } of (await readFeed(owner.id)).posts) {
+      await act(owner.id, "feedPost.comment", { id, text: "Look" });
+
+      const answer = await callFateAs(owner.id, {
+        kind: "mutation",
+        name: "feedPost.react",
+        input: { id, emoji: "🎉", isOn: true },
+        // As the browser asks, which has shown the reaction already.
+        select: ["id", "reactions", "comments", "reactions.emoji", "reactions.userId"],
+      });
+      const shown = (await readFeed(owner.id)).posts.find((post) => post.id === id);
+
+      expect(shown?.comments).toHaveLength(1);
+      expect(answer).toMatchObject({
+        ok: true,
+        data: {
+          id,
+          reactions: [{ emoji: "🎉", userId: owner.id }],
+          comments: shown?.comments,
+        },
+      });
+    }
+  });
+
+  it("take reactions to a comment, an issue's too, and forget them with it", async () => {
+    const { owner, council, team } = await seedEstate();
+
+    await report(team.id, owner.id, "First");
+    await createIssue(owner.id, { title: "Fix the gate", description: "" });
+
+    for (const { id } of (await readFeed(owner.id)).posts) {
+      await act(owner.id, "feedPost.comment", { id, text: "Look" });
+
+      const readComments = async () =>
+        (await readFeed(owner.id)).posts.find((post) => post.id === id)?.comments;
+      const [{ id: commentId }] = (await readComments()) ?? [];
+      const react = async (userId: number, isOn: boolean) =>
+        await act(userId, "feedPost.reactToComment", { id, commentId, emoji: "🎉", isOn });
+
+      expect(await react(owner.id, true)).toBeNull();
+      expect(await react(council.id, true)).toBeNull();
+      expect(await react(council.id, true)).toBeNull();
+      expect(await react(owner.id, false)).toBeNull();
+      expect(await readComments()).toMatchObject([
+        { reactions: [{ emoji: "🎉", userId: council.id }] },
+      ]);
+
+      await act(owner.id, "feedPost.deleteComment", { id, commentId });
+
+      expect(await react(council.id, true)).toBe("NOT_FOUND");
+      expect(
+        await db.$count(feedCommentReactions, eq(feedCommentReactions.commentId, commentId)),
+      ).toBe(0);
+    }
   });
 
   it("keep a comment on an issue's post with the issue", async () => {
@@ -614,6 +1158,17 @@ describe("posts", () => {
         commentId: comments[0].id,
       }),
     ).toBe("NOT_FOUND");
+
+    for (const postId of [id, theirs.id]) {
+      expect(
+        await act(outsider.id, "feedPost.reactToComment", {
+          id: postId,
+          commentId: comments[0].id,
+          emoji: "👍",
+          isOn: true,
+        }),
+      ).toBe("NOT_FOUND");
+    }
 
     const read = await callFateAs(outsider.id, {
       kind: "byId",

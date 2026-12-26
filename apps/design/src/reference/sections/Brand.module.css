@@ -14,3 +14,9 @@
   height: 320px;
   padding-top: 16px;
 }
+
+.treePreview {
+  composes: page;
+  height: auto;
+  min-height: 320px;
+}

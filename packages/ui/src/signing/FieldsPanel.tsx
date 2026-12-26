@@ -36,7 +36,16 @@ export type FieldKind<Type extends string> = {
   type: Type;
   name: string;
   icon: Icon;
+  /** Filled in without the signer doing anything. */
+  isAutomatic?: boolean;
 };
+
+/** Beside the name of a kind of field that fills itself in. */
+export const AutomaticTag = () => (
+  <Text span size="xs" c="dimmed" className={classes.automatic}>
+    Auto
+  </Text>
+);
 
 type FieldButtonsProps<Type extends string> = {
   title: string;
@@ -65,7 +74,7 @@ export const FieldButtons = <Type extends string>({
     <Text size="xs" c="dimmed" className={classes.heading}>
       {title}
     </Text>
-    {kinds.map(({ type, name, icon: FieldIcon }) => (
+    {kinds.map(({ type, name, icon: FieldIcon, isAutomatic = false }) => (
       <button
         key={type}
         type="button"
@@ -89,6 +98,7 @@ export const FieldButtons = <Type extends string>({
         <DotsSixVerticalIcon size={16} className={classes.grip} />
         <FieldIcon size={16} />
         <span>{name}</span>
+        {isAutomatic && <AutomaticTag />}
       </button>
     ))}
   </div>

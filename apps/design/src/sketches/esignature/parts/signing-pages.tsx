@@ -1,4 +1,5 @@
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { AutomaticTag } from "@graffiti/ui/signing/FieldsPanel";
 import { SignerDot, signerColorStyle } from "@graffiti/ui/signing/SignerDot";
 import { UndoButtons } from "@graffiti/ui/signing/UndoButtons";
 import { ActionIcon, Divider, Group, Menu, Paper, Text } from "@mantine/core";
@@ -341,13 +342,13 @@ const FieldActions = ({ field, draft }: { field: SigningField; draft: SigningDra
         <FieldAction label="Change Field Type" icon={ShapesIcon} />
       </Menu.Target>
       <Menu.Dropdown>
-        {FIELD_KINDS.map(({ type, name, icon: KindIcon }) => (
+        {FIELD_KINDS.map(({ type, name, icon: KindIcon, isAutomatic = false }) => (
           <Menu.Item
             key={type}
             leftSection={<KindIcon size={14} />}
             onClick={() => draft.updateField(field.id, { type })}
           >
-            {name}
+            {name} {isAutomatic && <AutomaticTag />}
           </Menu.Item>
         ))}
       </Menu.Dropdown>
@@ -385,11 +386,12 @@ const SentField = ({ field, signers }: { field: SigningField; signers: ReadonlyA
 };
 
 const FieldLabel = ({ type }: { type: FieldType }) => {
-  const { name, icon: KindIcon } = getKind(type);
+  const { name, icon: KindIcon, isAutomatic = false } = getKind(type);
+  const label = isAutomatic ? `${name} (auto)` : name;
 
   return (
     <span className={classes.label} data-type={type}>
-      {type === "checkbox" ? <KindIcon className={classes.checkbox} /> : name}
+      {type === "checkbox" ? <KindIcon className={classes.checkbox} /> : label}
     </span>
   );
 };

@@ -77,13 +77,30 @@ export const EstateFeed = ({ files, onOpenFile }: EstateFeedProps) => {
                   }),
                 }))
               }
-              comments={comments.map(({ id, author, text, minutesAgo }) => ({
+              comments={comments.map(({ id, author, text, minutesAgo, reactions: given = [] }) => ({
                 id,
                 authorName: author,
                 text,
                 at: now - minutesAgo * 60_000,
                 canDelete: true,
+                reactions: given,
               }))}
+              onReactToComment={async (id, emoji) =>
+                changeTalk(post.id, (talk) => ({
+                  ...talk,
+                  comments: talk.comments.map((comment) =>
+                    comment.id === id
+                      ? {
+                          ...comment,
+                          reactions: toggleGroups(comment.reactions ?? [], emoji, {
+                            username: VIEWER,
+                            name: VIEWER,
+                          }),
+                        }
+                      : comment,
+                  ),
+                }))
+              }
               draft={drafts[post.id] ?? ""}
               onDraftChange={(draft) => setDrafts((all) => ({ ...all, [post.id]: draft }))}
               onComment={async (text) =>
@@ -169,11 +186,15 @@ const EstatePost = ({ post, now, files, onOpenFile, children }: EstatePostProps)
           : {
               icon,
               color,
-              title,
+              title: lead.issue ?? title,
               lines: earlier.map((event) => ({
                 id: event.id,
                 text: (
-                  <LineSentence sentence={event.sentence} actor={event.actorName} target="it" />
+                  <LineSentence
+                    sentence={event.sentence}
+                    actor={event.actorName}
+                    target={event.issue === undefined ? "it" : event.title}
+                  />
                 ),
               })),
               state,
@@ -197,7 +218,8 @@ type Post = {
 };
 
 const groupPosts = (now: number, timeZone: string): Array<Post> => {
-  const keyOf = ({ album, actorName, title, sentence, minutesAgo }: FeedEvent) =>
+  const keyOf = ({ album, actorName, title, issue, sentence, minutesAgo }: FeedEvent) =>
+    issue ??
     `${album ? `${actorName} ${sentence}` : title} ${dayNumber(now - minutesAgo * 60_000, timeZone)}`;
 
   return [...Map.groupBy(FEED_EVENTS, keyOf).values()]

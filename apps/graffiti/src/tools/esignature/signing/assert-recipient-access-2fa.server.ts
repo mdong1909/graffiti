@@ -36,12 +36,12 @@ export const assertRecipientAccess2FA = async ({
   userId,
   requestMetadata,
 }: AssertRecipientAccess2FAOptions) => {
-  const { derivedRecipientAccessAuth } = extractDocumentAuthMethods({
+  const { isCodeRequired } = extractDocumentAuthMethods({
     documentAuth: envelope.authOptions,
     recipientAuth: recipient.authOptions,
   });
 
-  if (!derivedRecipientAccessAuth.includes(DocumentAccessAuth.TWO_FACTOR_AUTH)) {
+  if (!isCodeRequired) {
     return;
   }
 

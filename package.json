@@ -10,6 +10,7 @@
     "dx:down": "docker compose -f docker/development/compose.yml down",
     "dev": "vp run --filter graffiti dev",
     "dev:design": "vp run --filter design dev",
+    "dev:e2e": "pnpm --filter @graffiti/testing run server",
     "build": "vp run -r build",
     "test": "vp run -r --cache test",
     "test:browser": "vp run -r test:browser",

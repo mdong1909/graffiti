@@ -58,6 +58,11 @@ overrides:
   vite@*: "catalog:"
 
 patchedDependencies:
+  # LIBPDF-WORKAROUND(subset-shaped-glyphs): `save({ subsetFonts: true })` keeps only each character's
+  # default glyph, so ligatures and contextual forms (Caveat's letters, the hyphens in a date) vanish
+  # from signed PDFs. This keeps every glyph drawn, and lets one stand for several characters when text
+  # is copied. Drop it once `EmbeddedFont` can mark a glyph by id with its text.
+  "@libpdf/core@0.5.4": patches/@libpdf__core@0.5.4.patch
   harfbuzzjs: patches/harfbuzzjs.patch
   # VOID-WORKAROUND(dev-css-modules): lets `*.module.css` requests skip the Worker in dev, as Void
   # 1.20 already does for `.ts`/`.tsx` modules. Drop it once Void ships the same change.

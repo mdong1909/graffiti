@@ -1,3 +1,4 @@
+import "@mantine/core/styles/ColorSwatch.layer.css";
 import { ColorSwatch, Group } from "@mantine/core";
 import type { MantineColor } from "@mantine/core";
 

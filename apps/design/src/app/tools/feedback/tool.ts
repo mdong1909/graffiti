@@ -17,7 +17,7 @@ export default defineTool({
   category: "knowledge",
   services: [],
   color: "orange",
-  // The header's Feedback button and F open it, so it isn't pinned or listed with the tools.
+  // The header's Feedback button and its shortcut open it, so it isn't pinned or listed with the tools.
   sidebar: "hidden",
   keywords: ["bug", "report", "idea", "suggestion", "question", "support", "praise"],
   alpha: {

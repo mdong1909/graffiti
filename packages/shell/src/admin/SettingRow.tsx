@@ -5,6 +5,7 @@ import { ActionsButton } from "@graffiti/ui/ActionsButton";
 import { SHARED_CONCEPTS } from "@graffiti/ui/concepts";
 import { ContextMenu } from "@graffiti/ui/ContextMenu";
 import { ControlNote } from "@graffiti/ui/ControlNote";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { RelativeTime } from "@graffiti/ui/RelativeTime";
 import { RequestCard } from "@graffiti/ui/RequestCard";
 import type { RequestCardFact } from "@graffiti/ui/RequestCard";
@@ -298,14 +299,15 @@ export function SettingRow({
       note={reasonField}
       actions={
         <>
-          <Button
+          <LoadingButton
             size="xs"
             loading={action.pending}
+            loadingLabel={twoAdmin ? "Proposing…" : words.saving}
             disabled={action.disabled}
             onClick={action.run}
           >
             {twoAdmin ? words.propose : words.save}
-          </Button>
+          </LoadingButton>
           <Button size="xs" variant="default" onClick={close}>
             Cancel
           </Button>
@@ -353,6 +355,7 @@ export function SettingRow({
         error={save.error}
         onCancel={close}
         submit="Save"
+        loadingLabel="Saving…"
         pending={save.pending}
         disabled={problem !== null}
         onSubmit={() => save.run()}
@@ -387,6 +390,7 @@ export function SettingRow({
         error={reset.error}
         onCancel={close}
         submit="Reset"
+        loadingLabel="Resetting…"
         pending={reset.pending}
         disabled={false}
         onSubmit={() => reset.run()}
@@ -437,6 +441,7 @@ function FormActions({
   error,
   onCancel,
   submit,
+  loadingLabel,
   pending,
   disabled,
   onSubmit,
@@ -444,6 +449,7 @@ function FormActions({
   error: string | null;
   onCancel: () => void;
   submit: string;
+  loadingLabel: string;
   pending: boolean;
   disabled: boolean;
   onSubmit: () => void;
@@ -456,9 +462,15 @@ function FormActions({
       <Button size="xs" variant="default" onClick={onCancel}>
         Cancel
       </Button>
-      <Button size="xs" loading={pending} disabled={disabled} onClick={onSubmit}>
+      <LoadingButton
+        size="xs"
+        loading={pending}
+        loadingLabel={loadingLabel}
+        disabled={disabled}
+        onClick={onSubmit}
+      >
         {submit}
-      </Button>
+      </LoadingButton>
     </Group>
   );
 }

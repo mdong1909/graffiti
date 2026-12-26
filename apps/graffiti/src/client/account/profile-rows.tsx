@@ -4,9 +4,10 @@ import { ZNameSchema } from "@graffiti/shared/types/name.ts";
 import { ZPhoneNumberSchema } from "@graffiti/shared/types/phone-number.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { PhoneInput } from "@graffiti/ui/forms/PhoneInput";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { SavedSettingsRow } from "@graffiti/ui/SavedSettingsRow";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
-import { Button, TextInput } from "@mantine/core";
+import { TextInput } from "@mantine/core";
 
 import { useSession } from "~/client/auth/session";
 import { SignaturePadDialog } from "~/client/ui/signature-pad/signature-pad-dialog";
@@ -109,9 +110,15 @@ export const SignatureRow = () => {
           dialogConfirmText="Save"
           onChange={(signature) => save.run(signature)}
           renderTrigger={(open) => (
-            <Button variant="default" size="xs" loading={save.pending} onClick={open}>
+            <LoadingButton
+              variant="default"
+              size="xs"
+              loading={save.pending}
+              loadingLabel="Saving…"
+              onClick={open}
+            >
               {user.signature ? "Change" : "Add"}
-            </Button>
+            </LoadingButton>
           )}
         />
       }

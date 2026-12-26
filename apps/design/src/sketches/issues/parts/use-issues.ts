@@ -1,6 +1,6 @@
+import { ISSUE_STATUS_NAMES } from "@graffiti/shared/issues/issueStatus.ts";
 import type { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
-import { ISSUE_STATUS_NAMES } from "@graffiti/ui/issues/IssueStatusPicker";
 import { useState } from "react";
 
 import { formatShortDay, joinNames } from "../../../estate/days";
@@ -33,6 +33,8 @@ export const useIssues = (startsWith: ReadonlyArray<Issue> = ISSUES) => {
   return {
     issues,
 
+    edit: (number: number, changes: Partial<Pick<Issue, "title" | "description">>) =>
+      change(number, () => changes),
     setStatus: (number: number, status: IssueStatus) =>
       change(number, (issue) =>
         issue.status === status
@@ -64,9 +66,17 @@ export const useIssues = (startsWith: ReadonlyArray<Issue> = ISSUES) => {
     link: (number: number, link: IssueLink) =>
       change(number, ({ links, entries }) => ({
         links: [...links, link],
-        entries: [...entries, did(`linked ${link.name} to it`, true)],
+        entries: [...entries, did(`added ${link.name} to it`, true)],
       })),
 
+    removeFile: (number: number, name: string) =>
+      change(number, ({ files, entries }) => ({
+        files: files.filter((each) => each !== name),
+        entries: entries.map((entry) => ({
+          ...entry,
+          files: (entry.files ?? []).filter((each) => each !== name),
+        })),
+      })),
     unlink: (number: number, id: string) =>
       change(number, ({ links }) => ({ links: links.filter((link) => link.id !== id) })),
 

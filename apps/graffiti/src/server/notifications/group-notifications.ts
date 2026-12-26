@@ -1,3 +1,4 @@
+import type { Ask } from "../../tools/define-asks";
 import type { NotificationSource } from "../../tools/notifications";
 
 /** Something one person was told, as it reads now. */
@@ -26,6 +27,17 @@ export type NotificationRow = Omit<ReadNotification, "id" | "thingKey" | "isRead
   /** The thing's key. */
   id: string;
   /** Everything about it that hasn't been read, the last first. */
+  unreadIds: Array<number>;
+};
+
+/** Something that waits for the person, as the bell lists it under Needs you. */
+export type AskRow = Omit<Ask, "thingId"> & {
+  /** Unique among the rows and the asks. */
+  id: string;
+  source: NotificationSource;
+  /** What it's about: "contract:envelope_1". */
+  thingKey: string;
+  /** What told the person about it and hasn't been read. */
   unreadIds: Array<number>;
 };
 

@@ -10,17 +10,17 @@ import { Link } from "@void/react";
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { toHref } from "../../client/url/href";
 import { formatIssuePath } from "../issues/paths";
+import { formatTenderPath } from "../tenders/paths";
 import { formatDownloadPath } from "./paths";
 import type { FileRow } from "./views";
 
 type FileDetailsProps = {
   file: FileRow;
   onEditCategories: () => void;
-  onEnd: () => void;
 };
 
 /** What's known about one file, with the file to keep. */
-export const FileDetails = ({ file, onEditCategories, onEnd }: FileDetailsProps) => {
+export const FileDetails = ({ file, onEditCategories }: FileDetailsProps) => {
   const team = useCurrentTeam();
   const canManage = hasPermission(team.access, "files.manage");
 
@@ -29,23 +29,20 @@ export const FileDetails = ({ file, onEditCategories, onEnd }: FileDetailsProps)
       {file.description !== "" && <Text size="sm">{file.description}</Text>}
       <FactGrid groups={getFacts(file)} />
       <Group grow gap="sm">
-        <Button
-          component="a"
-          href={formatDownloadPath(file.pdfId)}
-          download
-          variant="default"
-          leftSection={<DownloadSimpleIcon size={16} />}
-        >
-          Download
-        </Button>
+        {file.lockedUntil === null && (
+          <Button
+            component="a"
+            href={formatDownloadPath(file.pdfId)}
+            download
+            variant="default"
+            leftSection={<DownloadSimpleIcon size={16} />}
+          >
+            Download
+          </Button>
+        )}
         {canManage && (
           <Button variant="default" leftSection={<TagIcon size={16} />} onClick={onEditCategories}>
             Edit categories
-          </Button>
-        )}
-        {canManage && file.status === "ongoing" && (
-          <Button variant="default" onClick={onEnd}>
-            Mark ended
           </Button>
         )}
       </Group>
@@ -90,11 +87,21 @@ const getFacts = (file: FileRow) => [
         </Stack>
       ),
     },
-    { label: "Added", value: `${formatDay(file.addedOn)} by ${file.addedBy ?? "someone"}` },
-    { label: "Signed", value: file.signedOn && formatDay(file.signedOn) },
+    file.tenderId === null
+      ? { label: "Added", value: `${formatDay(file.addedOn)} by ${file.addedBy ?? "someone"}` }
+      : {
+          label: "Bid for",
+          value: (
+            <Anchor component={Link} href={toHref(formatTenderPath(file.tenderId))} inherit>
+              See the tender
+            </Anchor>
+          ),
+        },
+    // A bid is added on the day it opens.
     {
-      label: "Ended by",
-      value: file.endedOn && `${file.endedBy ?? "Someone"}, ${formatDay(file.endedOn)}`,
+      label: file.lockedUntil === null ? "Opened" : "Opens",
+      value: file.tenderId !== null && formatDay(file.addedOn),
     },
+    { label: "Signed", value: file.signedOn && formatDay(file.signedOn) },
   ],
 ];

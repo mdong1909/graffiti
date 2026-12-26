@@ -4,7 +4,7 @@ import { colord, extend } from "colord";
 import namesPlugin from "colord/plugins/names";
 
 import { unsupported } from "./errors";
-import type { Face, ParsedFont } from "./fonts";
+import type { Face, ParsedFont, ShapedGlyph } from "./fonts";
 import { getPrimaryFace, layoutText, parseFont } from "./fonts";
 import type { PdfImage } from "./image";
 import type { Matrix } from "./matrix";
@@ -114,18 +114,26 @@ const parseColor = (value: string): Rgb | null => {
 
 const colorKey = (color: Rgb) => `${color.r} ${color.g} ${color.b}`;
 
-type FontInternals = { usedGlyphs: Map<number, Set<number>>; usedCodePoints: Map<number, number> };
+type FontInternals = { usedGlyphs: Map<number, Set<string>> };
 
-// Shaped glyphs (ligatures, conjuncts) have no single code point, so they can't go through
-// `encodeText`. Subsetting and ToUnicode still need to know which glyphs are used.
-const markGlyphUsed = (font: EmbeddedFont, gid: number, codePoint: number) => {
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion, quality/no-chained-type-assertions -- @libpdf/core keeps its glyph usage in these fields and has no public way to add a glyph by id.
-  const internals = font as unknown as FontInternals;
-  const codePoints = internals.usedGlyphs.get(gid) ?? new Set<number>();
+const isOwnGlyph = (font: EmbeddedFont, gid: number, text: string) => {
+  const [codePoint, ...rest] = Array.from(text, (char) => char.codePointAt(0));
 
-  codePoints.add(codePoint);
-  internals.usedGlyphs.set(gid, codePoints);
-  internals.usedCodePoints.set(codePoint, gid);
+  return codePoint !== undefined && rest.length === 0 && font.codePointToGid(codePoint) === gid;
+};
+
+// Shaped glyphs (ligatures, contextual forms) have no single code point, so they can't go through
+// `encodeText`. Subsetting and ToUnicode still need to know which glyphs are used, and for what text.
+// `patches/@libpdf__core@0.5.4.patch` makes them read it from here.
+const markGlyphUsed = (font: EmbeddedFont, { gid, text }: ShapedGlyph) => {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion, quality/no-chained-type-assertions -- @libpdf/core keeps its glyph usage in this field and has no public way to add a glyph by id.
+  const { usedGlyphs } = font as unknown as FontInternals;
+  const [marked] = usedGlyphs.get(gid) ?? [];
+
+  // A PDF gives each glyph one text, so a glyph drawn for several keeps the character it was made for.
+  if (!marked || isOwnGlyph(font, gid, text)) {
+    usedGlyphs.set(gid, new Set([text]));
+  }
 };
 
 export type PdfContext = ReturnType<typeof createContext>;
@@ -577,7 +585,7 @@ export const createContext = (options: {
         result.push(ops.setFont(name, size));
 
         for (const glyph of run.glyphs) {
-          markGlyphUsed(font, glyph.gid, glyph.codePoint);
+          markGlyphUsed(font, glyph);
 
           result.push(
             ops.setTextMatrix(

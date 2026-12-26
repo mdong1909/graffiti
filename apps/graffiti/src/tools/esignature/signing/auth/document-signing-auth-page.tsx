@@ -1,7 +1,8 @@
 import { formatPath } from "@graffiti/shared/constants/app.ts";
 import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { ControlNote } from "@graffiti/ui/ControlNote";
-import { Button, Stack } from "@mantine/core";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
+import { Stack } from "@mantine/core";
 import { LockSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { auth } from "void/client";
@@ -44,9 +45,15 @@ export const DocumentSigningAuthPageView = ({ reason }: DocumentSigningAuthPageV
       title={isWrongAccount ? "This document is for someone else" : "Sign in to open this document"}
       actions={
         <Stack gap={6} align="center">
-          <Button type="button" size="xs" onClick={goToSignIn} loading={isLeaving}>
+          <LoadingButton
+            type="button"
+            size="xs"
+            onClick={goToSignIn}
+            loading={isLeaving}
+            loadingLabel="Opening sign-in…"
+          >
             {isWrongAccount ? "Use another account" : "Sign in"}
-          </Button>
+          </LoadingButton>
 
           <ControlNote>{signOutError}</ControlNote>
         </Stack>

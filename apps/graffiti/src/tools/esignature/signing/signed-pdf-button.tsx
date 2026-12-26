@@ -1,7 +1,8 @@
 import { downloadPDF } from "@graffiti/client/download-pdf.ts";
 import type { EnvelopeItem } from "@graffiti/shared/records/rows.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { Button, Stack, Text } from "@mantine/core";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
+import { Stack, Text } from "@mantine/core";
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
@@ -39,15 +40,16 @@ export const SignedPdfButton = ({ envelopeItem, token, isReady }: SignedPdfButto
 
   return (
     <Stack gap={4} align="center">
-      <Button
+      <LoadingButton
         size="xs"
         leftSection={<DownloadSimpleIcon size={14} />}
         disabled={!isReady}
         loading={isDownloading}
+        loadingLabel="Downloading…"
         onClick={download}
       >
         Download PDF
-      </Button>
+      </LoadingButton>
 
       {hasFailed && (
         <Text size="xs" c="red" role="alert">

@@ -76,7 +76,7 @@ export const CHANGE_ISSUE_CATEGORIES = defineShortcut({
 export const EDIT_ISSUE = defineShortcut({
   id: "issues.edit",
   keys: "E",
-  does: "Edit the title and description",
+  does: "Edit the title",
   label: "Edit",
   group: IN_ISSUES,
 });

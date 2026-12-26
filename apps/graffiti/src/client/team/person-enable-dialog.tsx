@@ -1,6 +1,7 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Button, Stack, TextInput } from "@mantine/core";
 import { UserCheckIcon } from "@phosphor-icons/react";
 import { useState, useTransition } from "react";
@@ -73,13 +74,14 @@ export const PersonEnableDialog = ({ userToEnable }: PersonEnableDialogProps) =>
             <Button variant="default" onClick={() => changeOpen(false)}>
               Cancel
             </Button>
-            <Button
+            <LoadingButton
               onClick={() => startTransition(onEnableAccount)}
               loading={isEnablingUser}
+              loadingLabel="Enabling…"
               disabled={email !== userToEnable.email}
             >
               Enable account
-            </Button>
+            </LoadingButton>
           </>
         }
       >

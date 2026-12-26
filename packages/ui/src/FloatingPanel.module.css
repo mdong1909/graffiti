@@ -19,6 +19,10 @@
   animation: var(--graffiti-motion-pop-in);
 }
 
+.panel[data-over-dialogs] {
+  z-index: 220;
+}
+
 /* A shadow barely shows on a dark page, so a faint light edge sets the panel apart. */
 :global(:root[data-mantine-color-scheme="dark"]) .panel {
   border-color: color-mix(in srgb, var(--mantine-color-white) 10%, transparent);

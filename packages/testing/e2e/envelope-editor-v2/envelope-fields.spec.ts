@@ -35,10 +35,10 @@ const runAllFieldTypesFlow = async (surface: TEnvelopeEditorSurface) => {
   await expect(root.locator(".konva-container canvas").first()).toBeVisible();
 
   await placeFieldOnCanvas(root, "Signature", { x: 120, y: 50 });
-  await placeFieldOnCanvas(root, "Email", { x: 120, y: 120 });
+  await placeFieldOnCanvas(root, "Email Auto", { x: 120, y: 120 });
   await placeFieldOnCanvas(root, "Name", { x: 120, y: 190 });
   await placeFieldOnCanvas(root, "Initials", { x: 120, y: 260 });
-  await placeFieldOnCanvas(root, "Date signed", { x: 120, y: 330 });
+  await placeFieldOnCanvas(root, "Date signed Auto", { x: 120, y: 330 });
   await placeFieldOnCanvas(root, "Text", { x: 120, y: 400 });
   await placeFieldOnCanvas(root, "Checkbox", { x: 120, y: 470 });
 

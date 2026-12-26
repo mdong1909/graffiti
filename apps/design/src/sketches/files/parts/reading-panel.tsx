@@ -1,9 +1,12 @@
+import { Notice } from "@graffiti/ui/Notice";
 import { SidePanel, SidePanelContent } from "@graffiti/ui/SidePanel";
-import { Group, SegmentedControl } from "@mantine/core";
+import { Button, Group, SegmentedControl, Stack } from "@mantine/core";
+import { LockSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
 import type { EstateFile } from "./estate-files";
+import { formatDay } from "./filed-contracts";
 import { PdfReader, PhotoReader } from "./pdf-reader";
 
 type ReadingPanelProps = {
@@ -56,7 +59,17 @@ export const ReadingPanel = ({
         {actions && <Group gap="xs">{actions}</Group>}
       </Group>
       {tab === "file" ? (
-        file.photo === undefined ? (
+        file.opensOn !== undefined ? (
+          <SidePanelContent>
+            <Stack gap="md" align="flex-start">
+              <Notice tone="info" icon={LockSimpleIcon}>
+                This bid is encrypted. Nobody here can open it until the tender closes on{" "}
+                {formatDay(file.opensOn)}.
+              </Notice>
+              <Button variant="default">Open tender</Button>
+            </Stack>
+          </SidePanelContent>
+        ) : file.photo === undefined ? (
           <PdfReader
             key={file.id}
             contract={{ id: file.sample, name: file.name, files: file.files }}

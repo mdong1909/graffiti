@@ -38,6 +38,7 @@ import type { ReactNode } from "react";
 import { HolderMark } from "./HolderMark.tsx";
 import { HolderPicker } from "./HolderPicker.tsx";
 import { ListRow } from "./ListRow.tsx";
+import { LoadingButton } from "./LoadingButton.tsx";
 import { OverlayFooter } from "./OverlayFooter.tsx";
 import { OverlayHeader } from "./OverlayHeader.tsx";
 import { RelativeTime } from "./RelativeTime.tsx";
@@ -353,9 +354,13 @@ export function ManageAccess({
           >
             Cancel
           </Button>
-          <Button loading={save.pending} onClick={() => save.run()}>
+          <LoadingButton
+            loading={save.pending}
+            loadingLabel={accessDraftAction(draft) === "Share" ? "Sharing…" : "Saving…"}
+            onClick={() => save.run()}
+          >
             {accessDraftAction(draft)}
-          </Button>
+          </LoadingButton>
         </OverlayFooter>
       ) : (
         onClose && (

@@ -1,35 +1,67 @@
+import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { EstateWordmark } from "@graffiti/ui/EstateWordmark";
 import { Box } from "@mantine/core";
 import type { ReactNode } from "react";
+import { useFateClient } from "react-fate";
 
-import { FileBrowser } from "../files/file-browser";
-import type { CategoryRow, FileRow } from "../files/views";
+import { useLinkedId } from "../../client/url/use-linked-id";
+import { usePdfViewerWhenIdle } from "../esignature/viewer/use-pdf-viewer-when-idle";
+import { useFilesUploaded } from "../files/file-upload";
+import { OPEN_FILE_PARAM } from "../files/paths";
+import { openFileRequest } from "../files/views";
+import type { BriefFileRow } from "../files/views";
+import { HomeFile } from "./home-file";
 
 import classes from "./home.module.css";
 
 type HomeProps = {
-  /** With the ones in the trash that the viewer can put back. */
-  files: ReadonlyArray<FileRow>;
-  categories: ReadonlyArray<CategoryRow>;
-  /** A file or its request changed, so the page is out of date. */
+  /** The ones its posts are about. */
+  files: ReadonlyArray<BriefFileRow>;
+  /** Something was done to a file, which is news too, so the posts are out of date. */
   onChanged: () => Promise<void>;
   /** What happened across the estate, given what opens a file here. */
   children: (openFile: (id: string) => void) => ReactNode;
 };
 
-/** The wordmark, then what happened. */
-export const Home = ({ files, categories, onChanged, children }: HomeProps) => (
-  <div className={classes.home}>
-    <FileBrowser files={files} categories={categories} shown={[]} onChanged={onChanged}>
-      {({ openFile }) => (
-        <>
-          <EstateWordmark />
+/** The wordmark, then what happened, and the panel with the file that's open. */
+export const Home = ({ files, onChanged, children }: HomeProps) => {
+  const fate = useFateClient();
+  const [openId, setOpenId] = useLinkedId(OPEN_FILE_PARAM, ["action"]);
 
-          <Box component="section" aria-label="Activity">
-            {children(openFile)}
-          </Box>
-        </>
+  const refreshOpen = async () => {
+    if (openId) {
+      await fate.request(openFileRequest(openId), { mode: "network-only" });
+    }
+  };
+
+  useFilesUploaded({
+    onUploaded: () => void onChanged(),
+    // No post says which categories a file is in.
+    onCategorized: () => void refreshOpen(),
+  });
+  usePdfViewerWhenIdle(files.length > 0);
+
+  return (
+    <div className={classes.home}>
+      <TilesPage>
+        <EstateWordmark />
+
+        <Box component="section" aria-label="Activity">
+          {children(setOpenId)}
+        </Box>
+      </TilesPage>
+
+      {openId && (
+        <HomeFile
+          key={openId}
+          id={openId}
+          brief={files.find(({ id }) => id === openId)}
+          onChanged={async () => {
+            await Promise.all([onChanged(), refreshOpen()]);
+          }}
+          onClose={() => setOpenId(null)}
+        />
       )}
-    </FileBrowser>
-  </div>
-);
+    </div>
+  );
+};

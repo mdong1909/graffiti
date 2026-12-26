@@ -97,30 +97,50 @@ describe("a tile's label", () => {
     await expect.element(tileOf(LIFT.name).getByText("Signed", { exact: true })).toBeVisible();
   });
 
-  it("still says Signed once the PDF is made, with the day the contract ends", async () => {
+  it("still says Signed once the PDF is made, with nothing else", async () => {
     await drawFilesPage({
       files: [
         {
           ...LIFT,
           signedCount: 1,
-          status: "ongoing",
           signedOn: "2026-01-01",
-          endsOn: "2027-01-09",
         },
       ],
       requests: signing(DocumentStatus.COMPLETED),
     });
     await expect.element(tileOf(LIFT.name).getByText("Signed", { exact: true })).toBeVisible();
-    await expect.element(tileOf(LIFT.name).getByText("Ends Jan 9, 2027")).toBeVisible();
+    expect(tileOf(LIFT.name).getByText(/Added/).query()).toBeNull();
+  });
+});
+
+describe("a vendor's bid", () => {
+  const BID = { id: "bid", name: "Up Example - Lifts", vendor: "Up Example", tenderId: "tender_1" };
+
+  it("is locked until its tender closes, with nothing to open or download", async () => {
+    await drawFilesPage({
+      files: [{ ...BID, canDelete: false, lockedUntil: "2027-01-09T04:00:00.000Z" }],
+    });
+    await expect.element(tileOf(BID.name)).toMatchTextContent(/Locked.*Opens Jan 9, 2027/);
+    expect(page.getByRole("button", { name: `More for ${BID.name}` }).query()).toBeNull();
+
+    const panel = await openPanel(BID.name);
+
+    await expect.element(panel.getByText(/Nobody here can open it/)).toBeVisible();
+    await expect.element(panel.getByRole("link", { name: "Open tender" })).toBeVisible();
+    expect(panel.getByRole("button", { name: "Request signatures" }).query()).toBeNull();
+
+    await panel.getByText("Details", { exact: true }).click();
+    await expect.element(panel.getByText("Opens", { exact: true })).toBeVisible();
+    expect(panel.getByRole("link", { name: "Download" }).query()).toBeNull();
   });
 
-  it("says a signed contract has ended", async () => {
-    await drawFilesPage({
-      files: [{ ...LIFT, signedCount: 1, status: "ended", signedOn: "2025-01-01" }],
-      requests: signing(DocumentStatus.COMPLETED),
-    });
-    await expect.element(tileOf(LIFT.name).getByText("Ended")).toBeVisible();
-    expect(tileOf(LIFT.name).getByText("Signed", { exact: true }).query()).toBeNull();
+  it("opens as any PDF does after that", async () => {
+    await drawFilesPage({ files: [{ ...BID, canDelete: false }] });
+    expect(tileOf(BID.name).getByText("Locked").query()).toBeNull();
+
+    const panel = await openDetails(BID.name);
+
+    await expect.element(panel.getByRole("link", { name: "Download" })).toBeVisible();
   });
 });
 
@@ -147,27 +167,15 @@ describe("the panel of an open file", () => {
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("lets an agent mark the contract ended, which its tile then says", async () => {
-    await drawFilesPage({ files: [{ ...LIFT, status: "ongoing" }] });
-
-    const panel = await openDetails(LIFT.name);
-
-    await panel.getByRole("button", { name: "Mark ended" }).click();
-    await confirm("Mark this contract ended?", "Mark ended");
-    await expect.element(panel.getByRole("button", { name: "Mark ended" })).not.toBeInTheDocument();
-    await expect.element(tileOf(LIFT.name)).toMatchTextContent(/Ended/);
-  });
-
   it("only offers the download to a council member", async () => {
     await drawFilesPage({
-      files: [{ ...LIFT, status: "ongoing" }],
+      files: [LIFT],
       role: TeamMemberRole.COUNCIL,
     });
 
     const panel = await openDetails(LIFT.name);
 
     await expect.element(panel.getByRole("link", { name: "Download" })).toBeVisible();
-    expect(panel.getByRole("button", { name: "Mark ended" }).query()).toBeNull();
     expect(panel.getByRole("button", { name: "Edit categories" }).query()).toBeNull();
   });
 
@@ -283,6 +291,12 @@ describe("the PDF of an open file", () => {
 
   it("shows the picture of its first page until it's there", async () => {
     await drawFilesPage({ files: [{ ...LIFT, hasPreview: true }] });
+
+    // Its tile loads only the part it shows.
+    expect(document.querySelector("article img")?.getAttribute("src")).toBe(
+      "/api/files/preview/pdf_lift?for=tile",
+    );
+
     vi.stubGlobal("fetch", async () => await new Promise<Response>(() => {}));
 
     const panel = await openPanel(LIFT.name);

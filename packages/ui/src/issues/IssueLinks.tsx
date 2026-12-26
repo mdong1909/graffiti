@@ -1,4 +1,5 @@
-import { FileIcon, GavelIcon, LinkBreakIcon, SignatureIcon } from "@phosphor-icons/react";
+import { CloseButton } from "@mantine/core";
+import { FileIcon, GavelIcon, SignatureIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 
 import { Badge } from "../Badge.tsx";
@@ -50,16 +51,10 @@ export const IssueLinks = ({ links, onUnlink }: IssueLinksProps) => (
           </Badge>
         }
         label={link.name}
-        actions={
-          onUnlink &&
-          (() => [
-            {
-              label: "Take off this issue",
-              icon: LinkBreakIcon,
-              group: "other",
-              onSelect: () => onUnlink(link),
-            },
-          ])
+        end={
+          onUnlink && (
+            <CloseButton aria-label={`Remove ${link.name}`} onClick={() => onUnlink(link)} />
+          )
         }
       />
     ))}

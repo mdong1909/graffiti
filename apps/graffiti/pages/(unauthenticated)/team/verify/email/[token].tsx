@@ -1,5 +1,6 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Text, Button } from "@mantine/core";
 import { Link } from "@void/react";
 import { useState } from "react";
@@ -114,9 +115,13 @@ const PendingTeamEmailVerification = ({
     <AuthMessage
       title="Verify estate email"
       action={
-        <Button loading={isPending} onClick={completeTeamEmailVerification}>
+        <LoadingButton
+          loading={isPending}
+          loadingLabel="Verifying…"
+          onClick={completeTeamEmailVerification}
+        >
           Verify email
-        </Button>
+        </LoadingButton>
       }
     >
       <Text c="dimmed" size="sm">

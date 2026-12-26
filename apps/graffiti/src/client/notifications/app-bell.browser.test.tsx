@@ -8,7 +8,7 @@ import { PageWithoutServer } from "~/tools/esignature/testing/browser-page";
 import issues from "~/tools/issues/tool";
 import tenders from "~/tools/tenders/tool";
 
-import type { NotificationRow } from "../../server/notifications/group-notifications";
+import type { AskRow, NotificationRow } from "../../server/notifications/group-notifications";
 import { createAnsweredFate } from "../fate/answer-fate";
 import { AppBell } from "./app-bell";
 import { NotificationsProvider, useReadWhileOpen } from "./notifications-provider";
@@ -41,27 +41,42 @@ const LIFT: NotificationRow = {
   unreadIds: [4],
 };
 
-const OpenIssue = () => {
-  useReadWhileOpen("issue:issue_1");
+const CONTRACT: AskRow = {
+  id: "esignature.yourTurn:envelope_1",
+  source: "esignature",
+  thingKey: "contract:envelope_1",
+  title: "Pump repairs",
+  reason: "Your turn to sign",
+  action: "Sign",
+  href: "/sign/token_1",
+  at: Date.now(),
+  unreadIds: [5],
+};
+
+const OpenThing = ({ thingKey }: { thingKey: string }) => {
+  useReadWhileOpen(thingKey);
 
   return null;
 };
 
 /** The bell and two tools, with a server that keeps saying everything is unread. */
 const drawBell = ({
-  rows,
-  isIssueOpen = false,
+  asks = [],
+  rows = [],
+  openThing,
 }: {
-  rows: Array<NotificationRow>;
-  isIssueOpen?: boolean;
+  asks?: Array<AskRow>;
+  rows?: Array<NotificationRow>;
+  /** The key of what is open on the page. */
+  openThing?: string;
 }) => {
   const read: Array<unknown> = [];
   const fate = createAnsweredFate({
-    notifications: () => ({ id: "1", rows }),
+    notifications: () => ({ id: "1", asks, rows }),
     "notifications.read": ({ ids }) => {
       read.push(ids);
 
-      return { id: "1", rows };
+      return { id: "1", asks, rows };
     },
   });
 
@@ -71,7 +86,7 @@ const drawBell = ({
         <AppBell />
         <ToolLink tool={issues} isLocked={false} expanded />
         <ToolLink tool={tenders} isLocked={false} expanded />
-        {isIssueOpen && <OpenIssue />}
+        {openThing && <OpenThing thingKey={openThing} />}
         <Link href="/settings">Elsewhere</Link>
         <Link href="/">Back</Link>
       </NotificationsProvider>
@@ -110,34 +125,63 @@ it("clears its count and the tools' dots when it's opened, and marks what was ne
 
   await userEvent.click(bell("Notifications, 2 new"));
 
-  const row = page.getByRole("link", { name: /Ann Example/ });
+  const row = page.getByRole("link", { name: /Fix the gate/ });
 
   await expect.element(row).toBeVisible();
-  expect(row.element().textContent).toContain("commented on Fix the gate and 2 moreStill stuck");
+  expect(row.element().textContent).toContain("Ann commented on Fix the gate");
   await expect.poll(() => read).toEqual([[3, 2, 1, 4]]);
   await expect.element(bell("Notifications")).toBeVisible();
   expect(hasDot("Issues")).toBe(false);
-  expect(page.getByRole("img", { name: "New" }).elements()).toHaveLength(2);
+  expect(page.getByRole("img", { name: /new/i }).elements()).toHaveLength(2);
 
   await userEvent.keyboard("{Escape}");
   await expect.poll(() => row.elements()).toHaveLength(0);
   await userEvent.click(bell("Notifications"));
   await expect.element(row).toBeVisible();
-  expect(page.getByRole("img", { name: "New" }).elements()).toHaveLength(0);
+  expect(page.getByRole("img", { name: /new/i }).elements()).toHaveLength(0);
+});
+
+it("lists what waits for someone first, and keeps it there once it's read", async () => {
+  const { read } = drawBell({ asks: [CONTRACT], rows: [GATE] });
+
+  await userEvent.click(bell("Notifications, 2 new"));
+  await expect.poll(() => read).toEqual([[5, 3, 2, 1]]);
+  await expect.element(bell("Notifications")).toBeVisible();
+
+  const links = page.getByRole("dialog", { name: "Notifications" }).getByRole("link");
+
+  expect(links.elements().map((link) => link.getAttribute("href"))).toEqual([
+    "/sign/token_1",
+    "/issues?issue=issue_1",
+  ]);
+
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => links.elements()).toHaveLength(0);
+  await userEvent.click(bell("Notifications"));
+  await userEvent.click(page.getByRole("link", { name: /Pump repairs/ }));
+  await expect.element(page.getByTestId("address")).toHaveTextContent("/sign/token_1");
+  await expect.poll(() => links.elements()).toHaveLength(0);
+});
+
+it("reads that it's someone's turn while they have the contract open", async () => {
+  const { read } = drawBell({ asks: [CONTRACT], openThing: "contract:envelope_1" });
+
+  await expect.element(bell("Notifications")).toBeVisible();
+  await expect.poll(() => read).toEqual([[5]]);
 });
 
 it("closes when something in it is opened", async () => {
   drawBell({ rows: [GATE] });
 
   await userEvent.click(bell("Notifications, 1 new"));
-  await userEvent.click(page.getByRole("link", { name: /Ann Example/ }));
+  await userEvent.click(page.getByRole("link", { name: /Fix the gate/ }));
 
-  await expect.poll(() => page.getByText("Still stuck").elements()).toHaveLength(0);
+  await expect.poll(() => page.getByText("Fix the gate").elements()).toHaveLength(0);
   await expect.element(page.getByTestId("address")).toHaveTextContent("/issues?issue=issue_1");
 });
 
 it("leaves out what is already open, and reads only that", async () => {
-  const { read } = drawBell({ rows: [GATE, LIFT], isIssueOpen: true });
+  const { read } = drawBell({ rows: [GATE, LIFT], openThing: "issue:issue_1" });
 
   await expect.element(bell("Notifications, 1 new")).toBeVisible();
   expect(read).toEqual([[3, 2, 1]]);
@@ -160,7 +204,7 @@ it("stays closed when someone comes back to the page they opened it on", async (
   drawBell({ rows: [GATE] });
 
   await userEvent.click(bell("Notifications, 1 new"));
-  await expect.element(page.getByText("Still stuck")).toBeVisible();
+  await expect.element(page.getByText("Fix the gate")).toBeVisible();
 
   await visit("Elsewhere", "/settings");
   await visit("Back", "/");

@@ -4,6 +4,7 @@ import { ToolHomePage } from "@graffiti/shell/layouts/ToolHomePage.tsx";
 import { DayDivider } from "@graffiti/ui/DayDivider";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { IssuePasteDialog } from "@graffiti/ui/issues/IssuePasteDialog";
+import { IssueSpeakDialog } from "@graffiti/ui/issues/IssueSpeakDialog";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
 import { useIssueListShortcuts } from "@graffiti/ui/issues/useIssueListShortcuts";
 import { ListHeader } from "@graffiti/ui/ListHeader";
@@ -16,6 +17,7 @@ import {
   ChecksIcon,
   ClipboardTextIcon,
   ListChecksIcon,
+  MicrophoneIcon,
 } from "@phosphor-icons/react";
 import { Fragment, useState } from "react";
 
@@ -25,7 +27,9 @@ import { IssueListRow } from "./issue-list-row";
 import { IssuePane } from "./issue-pane";
 import { OPEN_ISSUE_PARAM } from "./paths";
 import { IssueMembersContext, PersonFace } from "./person-face";
-import { MAX_COMMENT, MAX_ISSUE_TITLE, MAX_PASTE } from "./schema";
+import { MAX_COMMENT, MAX_ISSUE_TITLE, MAX_PASTE, MAX_ROUND_SECONDS } from "./schema";
+import type { IssueDraft } from "./schema";
+import { sendRecording } from "./send-recording";
 import { useIssueActions } from "./use-issue-actions";
 import type { IssueMemberRow, IssueRow } from "./views";
 
@@ -73,6 +77,7 @@ export const IssueInbox = ({ issues, members, categories, onRefresh }: IssueInbo
   ).filter((part) => part.issues.length > 0);
 
   const [isPasting, setIsPasting] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const open = issues.find(({ number }) => String(number) === openNumber);
 
   const onOpen = (number: number | null) => {
@@ -85,6 +90,11 @@ export const IssueInbox = ({ issues, members, categories, onRefresh }: IssueInbo
     open: open?.number ?? null,
     onOpen,
   });
+
+  const postDraft = async ({ issueId, title, text }: IssueDraft) =>
+    issueId === null
+      ? await actions.create({ title, description: text })
+      : await actions.comment({ id: issueId, text, fileIds: [] });
 
   const clearFilters = () => {
     setOwners([]);
@@ -147,6 +157,19 @@ export const IssueInbox = ({ issues, members, categories, onRefresh }: IssueInbo
                 }}
                 actions={
                   <>
+                    <Tooltip label="Say what’s new">
+                      <ActionIcon
+                        variant="subtle"
+                        color="gray"
+                        aria-label="Say what’s new"
+                        onClick={() => {
+                          actions.clearError();
+                          setIsSpeaking(true);
+                        }}
+                      >
+                        <MicrophoneIcon size={18} />
+                      </ActionIcon>
+                    </Tooltip>
                     <Tooltip label="Paste an email or chat">
                       <ActionIcon
                         variant="subtle"
@@ -192,7 +215,7 @@ export const IssueInbox = ({ issues, members, categories, onRefresh }: IssueInbo
                   }}
                 />
               </div>
-              {actions.error && !open && !isPasting && (
+              {actions.error && !open && !isPasting && !isSpeaking && (
                 <div className={classes.problem}>
                   <Notice tone="danger">{actions.error}</Notice>
                 </div>
@@ -244,14 +267,26 @@ export const IssueInbox = ({ issues, members, categories, onRefresh }: IssueInbo
           maxText={MAX_COMMENT}
           error={actions.error}
           onDraft={actions.draft}
-          onPost={async ({ issueId, title, text }) =>
-            issueId === null
-              ? await actions.create({ title, description: text })
-              : await actions.comment({ id: issueId, text, fileIds: [] })
-          }
+          onPost={postDraft}
           onClose={() => {
             actions.clearError();
             setIsPasting(false);
+          }}
+        />
+      )}
+      {isSpeaking && (
+        <IssueSpeakDialog
+          issues={unfinished}
+          maxSeconds={MAX_ROUND_SECONDS}
+          maxTitle={MAX_ISSUE_TITLE}
+          maxText={MAX_COMMENT}
+          error={actions.error}
+          onWrite={sendRecording}
+          onDraft={actions.draft}
+          onPost={postDraft}
+          onClose={() => {
+            actions.clearError();
+            setIsSpeaking(false);
           }}
         />
       )}

@@ -2,9 +2,10 @@ import { logger } from "@graffiti/shared/utils/logger.ts";
 import { Badge } from "@graffiti/ui/Badge";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { SkeletonLine } from "@graffiti/ui/loading/Skeletons";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Section } from "@graffiti/ui/Section";
 import { Sections } from "@graffiti/ui/Sections";
-import { Button, Group, Table } from "@mantine/core";
+import { Group, Table } from "@mantine/core";
 import { DateTime } from "luxon";
 import { useState } from "react";
 import { UAParser } from "ua-parser-js";
@@ -216,9 +217,15 @@ const SessionRevokeButton = ({
     <Group gap="sm" justify="flex-end" wrap="nowrap">
       <ControlNote>{hasFailed && "Failed to revoke session"}</ControlNote>
 
-      <Button color="red" size="xs" onClick={handleRevoke} loading={isLoading}>
+      <LoadingButton
+        color="red"
+        size="xs"
+        onClick={handleRevoke}
+        loading={isLoading}
+        loadingLabel="Revoking…"
+      >
         Revoke
-      </Button>
+      </LoadingButton>
     </Group>
   );
 };

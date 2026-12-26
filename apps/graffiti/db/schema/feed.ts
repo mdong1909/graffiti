@@ -2,6 +2,7 @@ import { generateDatabaseId } from "@graffiti/shared/id.ts";
 import {
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -47,6 +48,8 @@ export const feedPostEvents = pgTable(
     postId: text()
       .notNull()
       .references(() => feedPosts.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    // What the post shows in place of the event's own data, when the event took in ones just before it.
+    data: jsonb(),
   },
   (t) => [index("FeedPostEvent_postId_idx").on(t.postId)],
 );
@@ -83,6 +86,27 @@ export const feedReactions = pgTable(
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.postId, t.userId, t.emoji] })],
+);
+
+/** Reactions to the comments under a post, an issue's included. */
+export const feedCommentReactions = pgTable(
+  "FeedCommentReaction",
+  {
+    // One of `feedComments` or `issueComments`, so not a foreign key. `dropCommentReactions` deletes these with it.
+    commentId: text().notNull(),
+    postId: text()
+      .notNull()
+      .references(() => feedPosts.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    userId: integer()
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
+    emoji: text().notNull(),
+    createdAt: timestamp({ precision: 3, mode: "date" }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.commentId, t.userId, t.emoji] }),
+    index("FeedCommentReaction_postId_idx").on(t.postId),
+  ],
 );
 
 /** How far each person has read the feed. */

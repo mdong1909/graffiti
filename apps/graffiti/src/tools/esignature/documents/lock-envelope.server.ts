@@ -29,6 +29,7 @@ const isLockNotAvailable = (error: unknown) => {
 type LockedEnvelope = {
   id: string;
   status: DocumentStatus;
+  authOptions: typeof envelopes.$inferSelect.authOptions;
   signatureLevel: string;
   deletedAt: Date | null;
 };
@@ -52,6 +53,7 @@ export const lockEnvelope = async (tx: Tx, envelopeId: string): Promise<LockedEn
     .select({
       id: envelopes.id,
       status: envelopes.status,
+      authOptions: envelopes.authOptions,
       signatureLevel: envelopes.signatureLevel,
       deletedAt: envelopes.deletedAt,
     })

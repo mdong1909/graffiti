@@ -6,7 +6,7 @@ import {
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
 import { isRecipientTurnBySigningOrder } from "@graffiti/shared/utils/recipient-groups.ts";
 import { isCcRecipient, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { envelopes, teamEmails, users } from "../../../../db/schema/index";
@@ -18,14 +18,17 @@ type SigningProgress = {
   isYourTurn: boolean;
 };
 
+type Viewer = {
+  id: number;
+  /** They also sign what the estate's own email was asked to. */
+  canSend: boolean;
+};
+
 type FindSigningProgressOptions = {
   envelopeIds: ReadonlyArray<string>;
   teamId: number;
-  viewer: {
-    id: number;
-    /** They also sign what the estate's own email was asked to. */
-    canSend: boolean;
-  };
+  /** Null when whose turn it is doesn't matter: `isYourTurn` is then always false. */
+  viewer: Viewer | null;
 };
 
 /** How far each request for signatures is, by its id. */
@@ -34,6 +37,10 @@ export const findSigningProgress = async ({
   teamId,
   viewer,
 }: FindSigningProgressOptions) => {
+  if (envelopeIds.length === 0) {
+    return new Map<string, SigningProgress>();
+  }
+
   const [requests, emails] = await Promise.all([
     db.query.envelopes.findMany({
       where: inArray(envelopes.id, [...envelopeIds]),
@@ -60,7 +67,7 @@ export const findSigningProgress = async ({
         },
       },
     }),
-    findSigningEmails(teamId, viewer),
+    viewer ? findSigningEmails(teamId, viewer) : new Set<string>(),
   ]);
 
   return new Map(
@@ -92,26 +99,15 @@ export const findSigningProgress = async ({
   );
 };
 
-const findSigningEmails = async (
-  teamId: number,
-  { id, canSend }: FindSigningProgressOptions["viewer"],
-) => {
-  const [user, teamEmail] = await Promise.all([
-    db.query.users.findFirst({
-      where: eq(users.id, id),
-      columns: {
-        email: true,
-      },
-    }),
-    canSend
-      ? db.query.teamEmails.findFirst({
-          where: eq(teamEmails.teamId, teamId),
-          columns: {
-            email: true,
-          },
-        })
-      : undefined,
-  ]);
+const findSigningEmails = async (teamId: number, { id, canSend }: Viewer) => {
+  const [found] = await db
+    .select({
+      own: users.email,
+      estates: teamEmails.email,
+    })
+    .from(users)
+    .leftJoin(teamEmails, canSend ? eq(teamEmails.teamId, teamId) : sql`false`)
+    .where(eq(users.id, id));
 
-  return new Set([user?.email, teamEmail?.email].filter((email) => email !== undefined));
+  return new Set([found?.own, found?.estates].filter((email) => typeof email === "string"));
 };

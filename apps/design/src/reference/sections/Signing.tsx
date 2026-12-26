@@ -1,6 +1,7 @@
 import type { TRecipientColor } from "@graffiti/shared/recipient-colors.ts";
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { Badge } from "@graffiti/ui/Badge";
+import { LeaveUnsavedDialog } from "@graffiti/ui/LeaveUnsavedDialog";
 import { RowList } from "@graffiti/ui/RowList";
 import { DocumentFrame } from "@graffiti/ui/signing/DocumentFrame";
 import { DocumentName } from "@graffiti/ui/signing/DocumentName";
@@ -19,6 +20,7 @@ import { SignerMenu } from "@graffiti/ui/signing/SignerMenu";
 import type { MenuSigner } from "@graffiti/ui/signing/SignerMenu";
 import { SignerRow } from "@graffiti/ui/signing/SignerRow";
 import { UndoButtons } from "@graffiti/ui/signing/UndoButtons";
+import { UnsavedStatus } from "@graffiti/ui/UnsavedStatus";
 import { Button, Center, Group, Stack, Text, TextInput } from "@mantine/core";
 import { CalendarIcon, SignatureIcon, TextAlignLeftIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -42,7 +44,7 @@ const BY_SIGNER: Array<FieldKind<DemoField>> = [
 ];
 
 const FOR_SIGNER: Array<FieldKind<DemoField>> = [
-  { type: "date", name: "Date signed", icon: CalendarIcon },
+  { type: "date", name: "Date signed", icon: CalendarIcon, isAutomatic: true },
 ];
 
 const ignore = () => undefined;
@@ -140,6 +142,27 @@ const ShareLinksDemo = () => {
   );
 };
 
+const LeaveDemo = ({ hasFailed }: { hasFailed: boolean }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const close = () => setIsOpen(false);
+
+  return (
+    <>
+      <Button variant="default" onClick={() => setIsOpen(true)}>
+        Back to file
+      </Button>
+      <LeaveUnsavedDialog
+        opened={isOpen}
+        hasFailed={hasFailed}
+        isSaving={!hasFailed}
+        onStay={close}
+        onLeave={close}
+        onTryAgain={close}
+      />
+    </>
+  );
+};
+
 const FrameDemo = () => {
   const [name, setName] = useState("Pool maintenance contract");
   const [activeId, setActiveId] = useState<MenuSigner["id"]>("pat");
@@ -182,7 +205,7 @@ const FrameDemo = () => {
           }
         >
           <FieldButtons title="Drag onto the document" kinds={BY_SIGNER} {...buttons} />
-          <FieldButtons title="Filled in for them" kinds={FOR_SIGNER} {...buttons} />
+          <FieldButtons title="Filled in automatically" kinds={FOR_SIGNER} {...buttons} />
         </FieldsPanel>
       </DocumentFrame>
     </div>
@@ -218,6 +241,44 @@ export function Signing() {
       </Entry>
 
       <Entry
+        name="UnsavedStatus"
+        from="@graffiti/ui/UnsavedStatus"
+        purpose="In place of the status of something that saves by itself, while a change of it couldn’t be saved. The badge’s tip says why, and what couldn’t be saved is kept until it is."
+      >
+        <Variant label="Tried again by itself, or from the button">
+          <Group gap="xs">
+            <UnsavedStatus
+              why="Check your connection. It’s kept here and tried again by itself, so keep this page open."
+              onTryAgain={ignore}
+            />
+          </Group>
+        </Variant>
+        <Variant label="Being tried again">
+          <Group gap="xs">
+            <UnsavedStatus why="Check your connection." isSaving onTryAgain={ignore} />
+          </Group>
+        </Variant>
+        <Variant label="Can’t be saved any more">
+          <Group gap="xs">
+            <UnsavedStatus why="This document has already been sent." />
+          </Group>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="LeaveUnsavedDialog"
+        from="@graffiti/ui/LeaveUnsavedDialog"
+        purpose="Asks before someone opens another page while a change isn’t saved. Void’s useConfirmLeave says when to ask."
+      >
+        <Variant label="It couldn’t be saved">
+          <LeaveDemo hasFailed />
+        </Variant>
+        <Variant label="It’s taking a while">
+          <LeaveDemo hasFailed={false} />
+        </Variant>
+      </Entry>
+
+      <Entry
         name="ShareLinksDialog"
         from="@graffiti/ui/signing/ShareLinksDialog"
         purpose="Everyone’s own signing link, to copy straight after they’re made, when nobody is emailed."
@@ -240,7 +301,7 @@ export function Signing() {
       <Entry
         name="FieldsPanel"
         from="@graffiti/ui/signing/FieldsPanel"
-        purpose="Who the fields are for, the fields to drag onto the page, and the button that finishes the document. FieldButtons is one group of them and says when one is picked up; the page it lands on is up to you."
+        purpose="Who the fields are for, the fields to drag onto the page, and the button that finishes the document. FieldButtons is one group of them and says when one is picked up, and which kinds fill themselves in; the page it lands on is up to you."
       >
         <Variant label="Ready to send">
           <RequestSignaturesButton missing={null} onClick={ignore} />

@@ -2,7 +2,6 @@ import { generateDatabaseId } from "@graffiti/shared/id.ts";
 import { sql } from "drizzle-orm";
 import {
   check,
-  date,
   index,
   integer,
   pgTable,
@@ -20,6 +19,7 @@ import {
   suggestionStatusEnum,
 } from "./enums";
 import { teams } from "./teams";
+import { tenderBids } from "./tenders";
 
 /** What a file can be about, "Finance" or "Lifts". The estate's admins and agents keep the list. */
 export const categories = pgTable(
@@ -37,21 +37,6 @@ export const categories = pgTable(
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("Category_teamId_name_key").on(t.teamId, sql`lower(${t.name})`)],
-);
-
-/** What categories were before. Nothing reads it: it stays until its table, and the area columns of `files`, are dropped. */
-export const workAreas = pgTable(
-  "WorkArea",
-  {
-    id: text().primaryKey(),
-    teamId: integer()
-      .notNull()
-      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
-    name: text().notNull(),
-    status: suggestionStatusEnum().notNull(),
-    createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
-  },
-  (t) => [uniqueIndex("WorkArea_teamId_name_key").on(t.teamId, sql`lower(${t.name})`)],
 );
 
 export const vendors = pgTable(
@@ -83,6 +68,8 @@ export const files = pgTable(
     uploadedById: integer()
       .notNull()
       .references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
+    // The vendor's bid it is, whose object is encrypted and stays shut until the tender closes. Null for any other file.
+    bidId: text().references(() => tenderBids.id, { onDelete: "cascade", onUpdate: "cascade" }),
     contentType: text().notNull(),
     name: text().notNull(),
     description: text().notNull().default(""),
@@ -90,26 +77,10 @@ export const files = pgTable(
     // Null until it is known.
     vendorId: text().references(() => vendors.id, { onUpdate: "cascade" }),
     vendorSetBy: filedValueSetByEnum(),
-    areaId: text().references(() => workAreas.id, { onUpdate: "cascade" }),
-    areaSetBy: filedValueSetByEnum(),
     // When the AI last answered which categories its newest upload is in. Null when it hasn't, or couldn't.
     categoriesCheckedAt: timestamp({ precision: 3, mode: "date" }),
     // When the last person signed it here. Null for a file that wasn't.
     signedAt: timestamp({ precision: 3, mode: "date" }),
-    startsOn: date({ mode: "string" }),
-    // The last day it covers. Null when the contract runs until someone ends it.
-    endsOn: date({ mode: "string" }),
-    datesSetBy: filedValueSetByEnum(),
-    datesConfirmedAt: timestamp({ precision: 3, mode: "date" }),
-    datesConfirmedById: integer().references(() => users.id, {
-      onDelete: "restrict",
-      onUpdate: "cascade",
-    }),
-    endedAt: timestamp({ precision: 3, mode: "date" }),
-    endedById: integer().references(() => users.id, {
-      onDelete: "restrict",
-      onUpdate: "cascade",
-    }),
     // When it went to the trash, which a daily job empties. Null for a file that isn't there.
     deletedAt: timestamp({ precision: 3, mode: "date" }),
     deletedById: integer().references(() => users.id, {
@@ -124,15 +95,9 @@ export const files = pgTable(
   },
   (t) => [
     index("File_teamId_createdAt_idx").on(t.teamId, t.createdAt),
+    uniqueIndex("File_bidId_key").on(t.bidId),
     index("File_vendorId_idx").on(t.vendorId),
-    index("File_areaId_idx").on(t.areaId),
     index("File_deletedAt_idx").on(t.deletedAt),
-    check("File_dates_check", sql`${t.endsOn} >= ${t.startsOn}`),
-    check(
-      "File_datesConfirmed_check",
-      sql`(${t.datesConfirmedAt} IS NULL) = (${t.datesConfirmedById} IS NULL)`,
-    ),
-    check("File_ended_check", sql`(${t.endedAt} IS NULL) = (${t.endedById} IS NULL)`),
     check("File_deleted_check", sql`(${t.deletedAt} IS NULL) = (${t.deletedById} IS NULL)`),
     check("File_signedStays_check", sql`${t.deletedAt} IS NULL OR ${t.signedAt} IS NULL`),
   ],
@@ -158,7 +123,7 @@ export const fileCategories = pgTable(
   ],
 );
 
-/** One stored object of a file, which never changes. The newest signed one is what people see, else the newest upload. */
+/** One stored object of a file, which never changes, except that a bid's is replaced until its tender closes. The newest signed one is what people see, else the newest upload. */
 export const fileVersions = pgTable(
   "FileVersion",
   {

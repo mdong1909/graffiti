@@ -68,42 +68,13 @@ const change = async (userId: number, name: string, input: object) =>
     kind: "mutation",
     name: `file.${name}`,
     input,
-    select: ["id", "vendor", "categories", "status", "datesConfirmedBy", "endedBy"],
+    select: ["id", "vendor", "categories"],
   });
 
 const findStored = async (id: string) =>
   await db.query.files.findFirst({
     where: eq(files.id, id),
   });
-
-const DATES = { startsOn: "2027-01-01", endsOn: "2099-12-31" };
-
-describe("file.end", () => {
-  it("marks a contract ended for everyone, and keeps who did it first", async () => {
-    const { owner, council, teamId } = await seedEstate();
-    const agent = await seedTeamMember({
-      teamId,
-      role: TeamMemberRole.AGENT,
-      name: "Agent Example",
-    });
-    const { id } = await seedFile({ teamId });
-
-    expect(await change(agent.id, "end", { id })).toMatchObject({
-      ok: true,
-      data: { status: "ended", endedBy: "Agent Example" },
-    });
-    expect(await change(owner.id, "end", { id })).toMatchObject({
-      data: { endedBy: "Agent Example" },
-    });
-    expect(await listFiles(council.id, ["files.status"])).toMatchObject({
-      data: {
-        files: {
-          items: [{ node: { status: "ended" } }],
-        },
-      },
-    });
-  });
-});
 
 describe("reading files", () => {
   it("shows a council member their estate's files, the last added first, and no other's", async () => {
@@ -125,6 +96,25 @@ describe("reading files", () => {
         },
       },
     });
+  });
+
+  it("opens one by its id, but not another estate's, or one someone else put in the trash", async () => {
+    const { owner, council, teamId } = await seedEstate();
+    const outsider = await seedEstate();
+    const { id } = await seedFile({ teamId, name: "Minutes", signedAt: null });
+    const open = async (userId: number) =>
+      await callFateAs(userId, {
+        kind: "query",
+        name: "file",
+        args: { id },
+        select: ["name"],
+      });
+
+    expect(await open(council.id)).toMatchObject({ data: { name: "Minutes" } });
+    expect(await open(outsider.owner.id)).toMatchObject({ ok: true, data: null });
+
+    await change(owner.id, "trash", { id });
+    expect(await open(council.id)).toMatchObject({ ok: true, data: null });
   });
 
   it("tells a council member how far each request is, and which waits for them", async () => {
@@ -178,6 +168,22 @@ describe("reading files", () => {
           ]),
         },
       },
+    });
+  });
+
+  it("gives the categories without the files, or with them, as asked", async () => {
+    const { owner, teamId } = await seedEstate();
+
+    await seedFile({ teamId, name: "Roof plan" });
+
+    const alone = await listFiles(owner.id, ["categories.name"]);
+    const both = await listFiles(owner.id, ["categories.name", "files.name"]);
+
+    expect(alone.ok).toBe(true);
+    expect(JSON.stringify(alone)).toContain("Cleaning");
+    expect(JSON.stringify(alone)).not.toContain("Roof plan");
+    expect(both).toMatchObject({
+      data: { files: { items: [{ node: { name: "Roof plan" } }] } },
     });
   });
 
@@ -243,7 +249,6 @@ describe("uploading a PDF", () => {
     const result = await listFiles(council.id, [
       "files.id",
       "files.name",
-      "files.status",
       "files.addedBy",
       "files.signedOn",
       "files.pdfId",
@@ -257,7 +262,6 @@ describe("uploading a PDF", () => {
               node: {
                 id,
                 name: "Minutes  May",
-                status: null,
                 addedBy: council.name,
                 signedOn: null,
               },
@@ -345,7 +349,6 @@ describe("changing a file", () => {
       name: "Lift contract",
       vendorSetBy: "PERSON",
       descriptionSetBy: null,
-      datesSetBy: null,
     });
   });
 
@@ -366,52 +369,15 @@ describe("changing a file", () => {
     expect((await findStored(id))?.vendorId).toBe(known.vendorId);
   });
 
-  it("refuses a council member the dates and ending it, and changes nothing", async () => {
-    const { council, teamId } = await seedEstate();
-    const { id } = await seedFile({ teamId });
-    const before = await findStored(id);
-
-    const results = [
-      await change(council.id, "update", { id, name: "Taken over", dates: DATES }),
-      await change(council.id, "confirmDates", { id, dates: DATES }),
-      await change(council.id, "end", { id }),
-    ];
-
-    expect(results.map(refusalCodeOf)).toEqual(Array(3).fill(AppErrorCode.UNAUTHORIZED));
-    expect(await findStored(id)).toEqual(before);
-  });
-
-  it("records who confirmed the dates and who ended it first", async () => {
-    const { owner, teamId } = await seedEstate();
-    const agent = await seedTeamMember({ teamId, role: TeamMemberRole.AGENT });
-    const { id } = await seedFile({ teamId });
-
-    expect(await change(owner.id, "confirmDates", { id, dates: DATES })).toMatchObject({
-      data: { status: "ongoing", datesConfirmedBy: "Owner Example" },
-    });
-
-    await change(owner.id, "end", { id });
-
-    expect(await change(agent.id, "end", { id })).toMatchObject({
-      data: { status: "ended", endedBy: "Owner Example" },
-    });
-  });
-
-  it("refuses dates in the wrong order and another estate's contract", async () => {
-    const { owner, teamId } = await seedEstate();
+  it("refuses another estate's file", async () => {
+    const { teamId } = await seedEstate();
     const other = await seedEstate();
     const { id } = await seedFile({ teamId });
     const before = await findStored(id);
-    const backwards = { startsOn: "2027-02-01", endsOn: "2027-01-01" };
 
-    const results = [
-      await change(owner.id, "confirmDates", { id, dates: backwards }),
-      await change(other.owner.id, "update", { id, vendor: "Taken over" }),
-      await change(other.owner.id, "confirmDates", { id, dates: DATES }),
-      await change(other.owner.id, "end", { id }),
-    ];
-
-    expect(results.map(({ ok }) => ok)).toEqual(Array(4).fill(false));
+    expect(await change(other.owner.id, "update", { id, vendor: "Taken over" })).toMatchObject({
+      ok: false,
+    });
     expect(await findStored(id)).toEqual(before);
   });
 });

@@ -5,6 +5,7 @@ import { Badge } from "@graffiti/ui/Badge";
 import { SHARED_CONCEPTS } from "@graffiti/ui/concepts";
 import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
 import { ControlNote } from "@graffiti/ui/ControlNote";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { RelativeTime } from "@graffiti/ui/RelativeTime";
 import { RequestCard } from "@graffiti/ui/RequestCard";
 import { Button, Group, Stack, Text } from "@mantine/core";
@@ -104,24 +105,26 @@ export function ProposalRow({
         actions={
           <>
             {mine ? (
-              <Button
+              <LoadingButton
                 size="xs"
                 variant="default"
                 loading={reject.pending}
+                loadingLabel="Withdrawing…"
                 onClick={() => reject.run()}
               >
                 Withdraw
-              </Button>
+              </LoadingButton>
             ) : (
               <>
-                <Button
+                <LoadingButton
                   size="xs"
                   leftSection={<CheckIcon size={14} weight="bold" />}
                   loading={approve.pending}
+                  loadingLabel="Approving…"
                   onClick={() => approve.run()}
                 >
                   {words.approve}
-                </Button>
+                </LoadingButton>
                 <Button
                   size="xs"
                   variant="default"
@@ -135,6 +138,7 @@ export function ProposalRow({
                   onClose={() => setConfirmingReject(false)}
                   title="Reject this proposal?"
                   action="Reject"
+                  loadingLabel="Rejecting…"
                   onConfirm={rejectNow}
                 >
                   {setting.label} keeps its current value. Changing it takes a new proposal.

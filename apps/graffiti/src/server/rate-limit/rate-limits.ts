@@ -122,6 +122,13 @@ export const pasteRateLimit = createRateLimit({
   window: "1d",
 });
 
+// Counted per person, for the same reason. Several go into one round of the estate.
+export const transcribeRateLimit = createRateLimit({
+  action: "issues.transcribe",
+  max: 60,
+  window: "1d",
+});
+
 export const feedbackFileRateLimit = createRateLimit({
   action: "api.feedback-file",
   max: 100,

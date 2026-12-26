@@ -1,6 +1,6 @@
 import type { IslandPicker } from "@graffiti/client/markdown/islandPicker.ts";
 import type { FileUploads } from "@graffiti/shared/upload/fileUploads.ts";
-import { ActionIcon, Button, CloseButton } from "@mantine/core";
+import { ActionIcon, CloseButton } from "@mantine/core";
 import { ArrowUpIcon, KeyReturnIcon, PaperPlaneTiltIcon, StopIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import type { Editor } from "@tiptap/core";
@@ -10,6 +10,7 @@ import type { ReactElement, ReactNode, Ref, RefObject } from "react";
 import { SHARED_CONCEPTS } from "../concepts.ts";
 import { Pending } from "../loading/Pending.tsx";
 import { PlaceholderShape } from "../loading/Placeholder.tsx";
+import { LoadingButton } from "../LoadingButton.tsx";
 import { Mark } from "../Mark.tsx";
 import { ShortcutKeys } from "../ShortcutKeys.tsx";
 import {
@@ -288,15 +289,16 @@ export function Composer({
         )}
         <div className={classes.end} data-ready={ready || undefined}>
           {busy && onStop && (
-            <Button
+            <LoadingButton
               size="compact-sm"
               variant="default"
               leftSection={stopping ? undefined : <StopIcon size={12} weight="fill" />}
               loading={stopping}
+              loadingLabel="Stopping…"
               onClick={onStop}
             >
               Stop
-            </Button>
+            </LoadingButton>
           )}
           {tip(
             sendWords && uploads ? (
@@ -311,15 +313,16 @@ export function Composer({
                 {sendWords}
               </UploadButton>
             ) : sendWords ? (
-              <Button
+              <LoadingButton
                 size="compact-sm"
                 leftSection={SendWordsIcon && <SendWordsIcon size={14} />}
                 disabled={!canSend}
                 loading={sending}
+                loadingLabel="Sending…"
                 onClick={onSend}
               >
                 {sendWords}
-              </Button>
+              </LoadingButton>
             ) : (
               <ActionIcon
                 size={32}

@@ -3,8 +3,9 @@ import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { ListRow } from "@graffiti/ui/ListRow";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { RowList } from "@graffiti/ui/RowList";
-import { Button, Text } from "@mantine/core";
+import { Text } from "@mantine/core";
 import { TrashIcon } from "@phosphor-icons/react";
 import { useFateClient } from "react-fate";
 
@@ -66,15 +67,16 @@ const TrashedFile = ({ file }: { file: FileRow }) => {
         )
       }
       end={
-        <Button
+        <LoadingButton
           size="compact-sm"
           variant="default"
           aria-label={`Restore ${file.name}`}
           loading={restore.pending}
+          loadingLabel="Restoring…"
           onClick={() => restore.run()}
         >
           Restore
-        </Button>
+        </LoadingButton>
       }
     />
   );

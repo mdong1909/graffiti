@@ -11,6 +11,7 @@ import type { SigningViewer } from "./signer-account.server";
 type ConfirmSignerOptions = {
   recipient: Parameters<typeof lockSigner>[1]["recipient"] & { id: number };
   teamId: number;
+  isCodeRequired: boolean;
   viewer: SigningViewer | undefined;
   confirmationId: string | undefined;
 
@@ -19,13 +20,19 @@ type ConfirmSignerOptions = {
 };
 
 /**
- * Decides, in the transaction that signs, who is signing and whether they have proved it. Someone with an account must
- * be signed in to it, still active, and use up a confirmation they made for this recipient at this session, or have just
- * signed in to it where that is enough. A vendor holds the link and needs nothing more.
+ * Always check the account under lock. Only a request with a verification code needs
+ * additional proof, but validate any proof supplied by an older signing page.
  */
 export const confirmSigner = async (
   tx: Tx,
-  { recipient, teamId, viewer, confirmationId, isRecentSignInEnough = false }: ConfirmSignerOptions,
+  {
+    recipient,
+    teamId,
+    viewer,
+    confirmationId,
+    isCodeRequired,
+    isRecentSignInEnough = false,
+  }: ConfirmSignerOptions,
 ) => {
   const signer = await lockSigner(tx, {
     recipient,
@@ -33,9 +40,9 @@ export const confirmSigner = async (
     viewerId: viewer?.userId,
   });
 
-  if (signer.type !== "ACCOUNT" || !viewer) {
+  if (signer.type !== "ACCOUNT" || !viewer || (!isCodeRequired && !confirmationId)) {
     return {
-      userId: null,
+      userId: signer.type === "ACCOUNT" ? signer.userId : null,
       confirmedWith: undefined,
       confirmedAtSignIn: undefined,
     };

@@ -15,6 +15,7 @@ import type { Action } from "../actions.ts";
 import { ControlNote } from "../ControlNote.tsx";
 import { Dialog } from "../Dialog.tsx";
 import { ListRow } from "../ListRow.tsx";
+import { LoadingButton } from "../LoadingButton.tsx";
 import { Mark } from "../Mark.tsx";
 import { QuotedNote } from "../QuotedNote.tsx";
 import { RelativeTime } from "../RelativeTime.tsx";
@@ -162,9 +163,14 @@ function HoldForm<Job extends string>({
           <Button variant="default" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" loading={hold.pending} disabled={reason.trim() === ""}>
+          <LoadingButton
+            type="submit"
+            loading={hold.pending}
+            loadingLabel="Holding…"
+            disabled={reason.trim() === ""}
+          >
             Hold
-          </Button>
+          </LoadingButton>
         </>
       }
     >

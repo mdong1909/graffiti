@@ -33,12 +33,11 @@ const TREADMILLS: Equipment = {
   retiredOn: null,
   items: [makeItem(1), makeItem(2)],
   files: [
-    { id: "all", fileId: "file_1", name: "Contract", endsOn: null, itemId: null, unitId: null },
+    { id: "all", fileId: "file_1", name: "Contract", itemId: null, unitId: null },
     {
       id: "first",
       fileId: "file_2",
       name: "Warranty",
-      endsOn: null,
       itemId: "treadmill-1",
       unitId: "unit-1",
     },

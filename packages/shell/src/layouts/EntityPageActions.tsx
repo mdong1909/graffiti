@@ -7,6 +7,7 @@ import { AppLink } from "@graffiti/ui/AppLink";
 import { AuditButton } from "@graffiti/ui/AuditButton";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { CopyButton } from "@graffiti/ui/CopyButton";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Button, Menu, Stack, Tooltip } from "@mantine/core";
 import { ArrowSquareOutIcon, ArrowUpRightIcon, CaretDownIcon } from "@phosphor-icons/react";
 import { fbs } from "fbtee";
@@ -35,6 +36,8 @@ export type EntityPageAction = Action & {
   mark?: ReactNode | undefined;
   /** It's running, so the button waits. */
   pending?: boolean | undefined;
+  /** What the button says while `pending`: "Archiving…". */
+  loadingLabel?: string | undefined;
   /** What an audited action records and who it tells, a sentence: the button's tip. */
   audit?: string | undefined;
   /**
@@ -176,6 +179,7 @@ function EntityPageActionButton({ action }: { action: EntityPageAction }) {
         className={classes.action}
         data-tour={action.tour}
         loading={pending}
+        loadingLabel={action.loadingLabel}
         onClick={onSelect}
       >
         {action.short ?? label}
@@ -233,5 +237,12 @@ function EntityPageActionButton({ action }: { action: EntityPageAction }) {
     );
   }
   // One that does nothing yet is a link whose address the page hasn't loaded: it holds its place.
-  return <Button {...shared} disabled={!onSelect} onClick={onSelect} />;
+  return (
+    <LoadingButton
+      {...shared}
+      loadingLabel={action.loadingLabel}
+      disabled={!onSelect}
+      onClick={onSelect}
+    />
+  );
 }

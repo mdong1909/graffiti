@@ -1,12 +1,6 @@
 import type { BadgeTone } from "@graffiti/ui/Badge";
 
-import {
-  CONTRACT_STATUSES,
-  FILED_CONTRACTS,
-  formatDay,
-  getContractStatus,
-  TODAY,
-} from "./filed-contracts";
+import { FILED_CONTRACTS, formatDay, TODAY } from "./filed-contracts";
 import type { FiledContract } from "./filed-contracts";
 
 export type Signer = {
@@ -53,6 +47,10 @@ export type EstateFile = FiledContract & {
   signing: Signing | null;
   /** It needs a password, so nothing can draw its first page. */
   isLocked?: boolean;
+  /** The day its tender closes, for a vendor's bid that nobody can open yet. */
+  opensOn?: string;
+  /** Its details don't load the first time it's opened on home. */
+  failsAtFirst?: boolean;
   /** The day it went to the trash, or empty. */
   deletedOn: string;
 };
@@ -71,7 +69,7 @@ const isWaitingForYou = ({ signing }: Pick<EstateFile, "signing">) =>
 
 /** What the status column says, or null for a plain upload. */
 export const getFileStatus = (file: EstateFile): { label: string; tone: BadgeTone } | null => {
-  const { signing, signedOn, startsOn, endsOn } = file;
+  const { signing, signedOn } = file;
 
   switch (signing?.status) {
     case "draft":
@@ -88,15 +86,13 @@ export const getFileStatus = (file: EstateFile): { label: string; tone: BadgeTon
     case "cancelled":
       return { label: "Cancelled", tone: "neutral" };
     default:
-      return signedOn === "" && startsOn === "" && endsOn === ""
-        ? null
-        : CONTRACT_STATUSES[getContractStatus(file, TODAY)];
+      return signedOn === "" ? null : { label: "Signed", tone: "positive" };
   }
 };
 
 /** The one thing to do next with a file's signatures, for the admin. Null once it's signed. */
 export const getMainAction = (file: EstateFile): MainAction | null => {
-  if (file.photo !== undefined) {
+  if (file.photo !== undefined || file.opensOn !== undefined) {
     return null;
   }
 
@@ -114,9 +110,7 @@ export const getMainAction = (file: EstateFile): MainAction | null => {
 
 /** Every word typed is somewhere in what the app shows about the file, or in its PDF. */
 export const matchesFile = (file: EstateFile, pdfText: string, words: string) => {
-  const days = [file.addedOn, file.signedOn, file.startsOn, file.endsOn].filter(
-    (day) => day !== "",
-  );
+  const days = [file.addedOn, file.signedOn].filter((day) => day !== "");
 
   const text = [
     file.name,
@@ -125,7 +119,6 @@ export const matchesFile = (file: EstateFile, pdfText: string, words: string) =>
     ...file.categories,
     file.addedBy,
     getFileStatus(file)?.label ?? "",
-    file.signedOn === "" ? "" : "Signed",
     ...(file.signing?.signers.map(({ name }) => name) ?? []),
     ...days,
     ...days.map(formatDay),
@@ -198,9 +191,6 @@ export const makeUpload = (id: string, name: string, sample = "scan"): EstateFil
   unsureCategories: [],
   areCategoriesChecked: true,
   signedOn: "",
-  startsOn: "",
-  endsOn: "",
-  endedBy: null,
   files: ["PDF"],
   addedOn: TODAY,
   addedBy: "You",
@@ -237,6 +227,14 @@ const SIGNED_FILES = FILED_CONTRACTS.map((contract): EstateFile => ({
 }));
 
 const FILES: ReadonlyArray<EstateFile> = [
+  {
+    ...makeUpload("bid", "Uppity Example Lifts - Lift modernisation", "lifts"),
+    vendor: "Uppity Example Lifts",
+    areCategoriesChecked: false,
+    addedOn: "2027-01-09",
+    addedBy: "Uppity Example Lifts",
+    opensOn: "2027-01-09",
+  },
   {
     ...makeUpload("pool", "Pool maintenance contract", "scan"),
     description: "Weekly cleaning of the pool and a monthly check of the pumps.",
@@ -316,6 +314,12 @@ const FILES: ReadonlyArray<EstateFile> = [
     },
   },
   {
+    ...makeUpload("lift-report", "Lift inspection report", "lifts"),
+    categories: ["Lifts"],
+    addedBy: AGENT,
+    failsAtFirst: true,
+  },
+  {
     ...makeUpload("minutes", "Council minutes, November", "agent"),
     description: "Minutes of the council meeting on 26 November.",
     addedOn: "2026-12-01",
@@ -379,8 +383,6 @@ const FILES: ReadonlyArray<EstateFile> = [
     addedOn: "2026-12-23",
     addedBy: AGENT,
     signedOn: "2026-12-23",
-    startsOn: "2027-01-01",
-    endsOn: "2027-12-31",
     signing: {
       status: "signed",
       signers: SIGNED_FILES.find(({ id }) => id === "housekeeping")?.signing?.signers ?? [],
@@ -414,5 +416,5 @@ const makeActivity = (file: EstateFile): Array<FileEvent> => [
 
 export const ESTATE_FILES: ReadonlyArray<EstateFile> = FILES.map((file) => ({
   ...file,
-  activity: makeActivity(file),
+  activity: file.opensOn === undefined ? makeActivity(file) : [],
 }));

@@ -4,10 +4,11 @@ import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { Badge } from "@graffiti/ui/Badge";
 import { ListRow } from "@graffiti/ui/ListRow";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
-import { Button, Stack, Tooltip } from "@mantine/core";
+import { Stack, Tooltip } from "@mantine/core";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
@@ -80,15 +81,16 @@ export const VendorRows = ({ tender, onOpenBid }: VendorRowsProps) => {
                 canManage &&
                 !isClosed && (
                   <Tooltip label="Emails a new link. The old one stops working.">
-                    <Button
+                    <LoadingButton
                       size="compact-xs"
                       variant="subtle"
                       aria-label={`Resend ${name} their invite`}
                       loading={resend.running?.[0] === id}
+                      loadingLabel="Sending…"
                       onClick={() => resend.run(id)}
                     >
                       Resend
-                    </Button>
+                    </LoadingButton>
                   </Tooltip>
                 )
               }

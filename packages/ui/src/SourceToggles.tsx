@@ -1,3 +1,4 @@
+import "@mantine/core/styles/Toolbar.layer.css";
 import {
   ACCENT_CLASS,
   accentStyle,

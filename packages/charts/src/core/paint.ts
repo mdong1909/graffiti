@@ -1,3 +1,4 @@
+import "@graffiti/ui/theme/chart-colors.css";
 import { SERIES_COLORS } from "@graffiti/shared/theme/color.ts";
 import type { ToolColor } from "@graffiti/shared/theme/color.ts";
 import { contrastRatio } from "@graffiti/shared/theme/oklch.ts";

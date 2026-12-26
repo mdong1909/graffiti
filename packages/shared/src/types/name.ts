@@ -47,7 +47,7 @@ const hasInvalidEscapeSequence = (value: string) => {
   return false;
 };
 
-const hasInvalidTextCharacters = (value: string) =>
+export const hasInvalidTextCharacters = (value: string) =>
   hasInvalidCharacter(value) || hasInvalidEscapeSequence(value);
 
 /**

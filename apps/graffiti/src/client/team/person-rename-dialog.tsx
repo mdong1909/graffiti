@@ -2,6 +2,7 @@ import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { ZNameSchema } from "@graffiti/shared/types/name.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Button, TextInput } from "@mantine/core";
 import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -66,9 +67,9 @@ export const PersonRenameDialog = ({ user }: PersonRenameDialogProps) => {
             <Button variant="default" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" loading={save.pending}>
+            <LoadingButton type="submit" loading={save.pending} loadingLabel="Saving…">
               Save
-            </Button>
+            </LoadingButton>
           </>
         }
       >

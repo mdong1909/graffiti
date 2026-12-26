@@ -12,7 +12,7 @@ import { ANYWHERE } from "~/shared/anywhere-shortcuts";
 
 import { SentFeedbackView } from "./views";
 
-/** The header's Feedback button and the form it opens, on F anywhere. */
+/** The header's Feedback button and the form it opens. */
 export const SendFeedback = () => {
   const fate = useFateClient();
 
@@ -52,7 +52,7 @@ export const SendFeedback = () => {
 
 export const SEND_FEEDBACK = defineShortcut({
   id: "feedback.open",
-  keys: "F",
+  keys: "mod+F",
   does: "Send feedback",
   icon: ChatCenteredTextIcon,
   group: ANYWHERE,

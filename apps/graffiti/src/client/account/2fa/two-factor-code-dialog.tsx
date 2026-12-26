@@ -1,5 +1,6 @@
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Button, Fieldset, Input, TextInput } from "@mantine/core";
 import { ShieldCheckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -32,6 +33,8 @@ export type TwoFactorCodeDialogProps<T extends FieldValues> = {
   onOpenChange: (open: boolean) => void;
   isSubmitting?: boolean;
   submitLabel: React.ReactNode;
+  /** What the submit button says while `isSubmitting`. */
+  loadingLabel: string;
 
   /**
    * Called when the user submits the code. Typically the parent form's submit handler.
@@ -49,6 +52,7 @@ export const TwoFactorCodeDialog = <T extends FieldValues & TTwoFactorCodeFieldS
   onOpenChange,
   isSubmitting,
   submitLabel,
+  loadingLabel,
   onSubmit,
 }: TwoFactorCodeDialogProps<T>) => {
   const [method, setMethod] = useState<TwoFactorMethod>("totp");
@@ -93,9 +97,9 @@ export const TwoFactorCodeDialog = <T extends FieldValues & TTwoFactorCodeFieldS
             {method === "totp" ? "Use Backup Code" : "Use Authenticator"}
           </Button>
 
-          <Button loading={isSubmitting} onClick={onSubmit}>
+          <LoadingButton loading={isSubmitting} loadingLabel={loadingLabel} onClick={onSubmit}>
             {submitLabel}
-          </Button>
+          </LoadingButton>
         </>
       }
     >

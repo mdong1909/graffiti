@@ -2,6 +2,7 @@ import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { createFormDraft } from "@graffiti/shared/formDraft.ts";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { OverlayFooter } from "@graffiti/ui/OverlayFooter";
 import { SidePanel, SidePanelForm } from "@graffiti/ui/SidePanel";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
@@ -111,9 +112,9 @@ export const NewTenderPanel = ({ onClose, onCreated }: NewTenderPanelProps) => {
             <Button variant="default" onClick={cancel}>
               Cancel
             </Button>
-            <Button type="submit" loading={create.pending}>
+            <LoadingButton type="submit" loading={create.pending} loadingLabel="Opening…">
               Open tender
-            </Button>
+            </LoadingButton>
           </OverlayFooter>
         }
       >

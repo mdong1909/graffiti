@@ -45,12 +45,13 @@ export const toCheckboxCustomText = (checkedValues: Array<number>): string => {
   return JSON.stringify(checkedValues);
 };
 
+/** What an empty field says on the page. */
 export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
   [FieldType.TEXT]: "Text",
   [FieldType.CHECKBOX]: "Checkbox",
   [FieldType.SIGNATURE]: "Signature",
   [FieldType.INITIALS]: "Initials",
   [FieldType.NAME]: "Name",
-  [FieldType.DATE]: "Date",
-  [FieldType.EMAIL]: "Email",
+  [FieldType.DATE]: "Date (auto)",
+  [FieldType.EMAIL]: "Email (auto)",
 };

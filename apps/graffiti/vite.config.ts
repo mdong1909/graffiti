@@ -11,6 +11,7 @@ import { voidPlugin } from "void";
 import { inlineChunks } from "./vite-plugins/inline-chunks";
 import { lazyPhosphorIcons } from "./vite-plugins/lazy-phosphor-icons";
 import { seedStorage } from "./vite-plugins/seed-storage";
+import { usedIconWeights } from "./vite-plugins/used-icon-weights";
 
 const pdfjsDistPath = path.dirname(fileURLToPath(import.meta.resolve("pdfjs-dist/package.json")));
 const cMapsDir = normalizePath(path.join(pdfjsDistPath, "cmaps"));
@@ -60,6 +61,7 @@ export default defineConfig({
     voidPlugin(),
     seedStorage(),
     inlineChunks(),
+    usedIconWeights(),
     voidReact({
       react: { compiler: true },
       prefetch: {

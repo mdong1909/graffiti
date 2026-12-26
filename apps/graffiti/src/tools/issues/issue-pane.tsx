@@ -2,36 +2,24 @@ import { useHydrated } from "@graffiti/client/useHydrated.ts";
 import { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import { PaneHeader } from "@graffiti/shell/PaneHeader.tsx";
+import { CopyButton } from "@graffiti/ui/CopyButton";
 import { IssueCategoryPicker } from "@graffiti/ui/issues/IssueCategoryPicker";
 import { IssueDueMenu } from "@graffiti/ui/issues/IssueDueMenu";
 import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
 import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
 import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
-import { EDIT_ISSUE, FOLLOW_ISSUE, CLOSE_ISSUE } from "@graffiti/ui/issues/shortcuts";
+import { FOLLOW_ISSUE, CLOSE_ISSUE } from "@graffiti/ui/issues/shortcuts";
+import { PromptSuspense } from "@graffiti/ui/loading/PromptSuspense";
 import { SkeletonLines } from "@graffiti/ui/loading/Skeletons";
 import { Notice } from "@graffiti/ui/Notice";
 import { OverlapStack } from "@graffiti/ui/OverlapStack";
 import { Section } from "@graffiti/ui/Section";
 import { ShortcutPress } from "@graffiti/ui/ShortcutPress";
 import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
-import {
-  ActionIcon,
-  Button,
-  Group,
-  Stack,
-  Text,
-  Textarea,
-  TextInput,
-  Tooltip,
-} from "@mantine/core";
-import {
-  ArrowLeftIcon,
-  LinkSimpleIcon,
-  ListChecksIcon,
-  PencilSimpleIcon,
-} from "@phosphor-icons/react";
-import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from "react";
+import { ActionIcon, Button, Group } from "@mantine/core";
+import { ArrowLeftIcon, LinkSimpleIcon, ListChecksIcon } from "@phosphor-icons/react";
+import { use, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useSession } from "../../client/auth/session";
 import { useReadWhileOpen } from "../../client/notifications/notifications-provider";
@@ -40,10 +28,12 @@ import { IssueFiles } from "./issue-files";
 import { IssueLinkPicker } from "./issue-link-picker";
 import { getIssueLinks } from "./issue-links";
 import { IssueTimeline } from "./issue-timeline";
+import { formatIssuePath } from "./paths";
 import { IssueMembersContext, PersonFace } from "./person-face";
 import { MAX_ISSUE_TITLE } from "./schema";
 import type { IssueActions } from "./use-issue-actions";
 import { useIssueActivity } from "./use-issue-activity";
+import { useTaggablePeople } from "./use-taggable-people";
 import type { IssueRow } from "./views";
 
 import classes from "./issues.module.css";
@@ -60,24 +50,33 @@ type IssuePaneProps = {
 /** One issue with its facts down the side, over the text where there's no room. */
 export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps) => {
   const { id, number, title, description, dueOn, isUnread } = issue;
-  const [isEditing, setIsEditing] = useState(false);
+
   const [isLinking, setIsLinking] = useState(false);
+  const people = useTaggablePeople();
   // The server sends the list alone, and a request it didn't answer fails while the page hydrates.
   const isHydrated = useHydrated();
 
   useReadWhileOpen(`issue:${id}`);
 
-  const onSeen = useEffectEvent(() => void actions.read(id));
+  const isOpening = useRef(true);
+  const onSeen = useEffectEvent(() => void actions.read(id, { withActivity: !isOpening.current }));
 
   useEffect(() => {
     if (isUnread) {
       onSeen();
     }
+
+    isOpening.current = false;
   }, [isUnread]);
 
   return (
     <IssueTicket
       title={title}
+      edit={{
+        description,
+        maxTitle: MAX_ISSUE_TITLE,
+        onSave: (changes) => actions.update({ id, ...changes }),
+      }}
       header={
         <PaneHeader
           icon={ListChecksIcon}
@@ -86,26 +85,11 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
           actions={
             <Group gap="xs">
               <FollowButton issue={issue} actions={actions} />
-              <Tooltip label="Link a tender or file">
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  aria-label="Link a tender or file"
-                  onClick={() => setIsLinking(true)}
-                >
-                  <LinkSimpleIcon size={18} />
-                </ActionIcon>
-              </Tooltip>
-              <ShortcutPress shortcut={EDIT_ISSUE} position="bottom">
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  aria-label="Edit the title and description"
-                  onClick={() => setIsEditing(true)}
-                >
-                  <PencilSimpleIcon size={18} />
-                </ActionIcon>
-              </ShortcutPress>
+              <CopyButton
+                icon={LinkSimpleIcon}
+                label="Copy issue link"
+                value={() => new URL(formatIssuePath(number), window.location.origin).href}
+              />
             </Group>
           }
           back={
@@ -180,6 +164,8 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
       ]}
       foot={
         <IssueComposer
+          onLink={() => setIsLinking(true)}
+          people={people}
           onSend={async (text, fileIds) => await actions.comment({ id, text, fileIds })}
         />
       }
@@ -190,19 +176,10 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
           {`No update for ${issue.quietDays} days. Say where it stands, even if nothing has changed.`}
         </Notice>
       )}
-      {isEditing ? (
-        <EditIssue issue={issue} actions={actions} onClose={() => setIsEditing(false)} />
-      ) : (
-        description !== "" && (
-          <Text size="sm" className={classes.description}>
-            {description}
-          </Text>
-        )
-      )}
       {isHydrated ? (
-        <Suspense fallback={<ActivitySkeleton />}>
+        <PromptSuspense fallback={<ActivitySkeleton />}>
           <IssueActivity id={id} isDone={issue.status === IssueStatus.DONE} actions={actions} />
-        </Suspense>
+        </PromptSuspense>
       ) : (
         <ActivitySkeleton />
       )}
@@ -311,23 +288,25 @@ const IssueActivity = ({ id, isDone, actions }: IssueActivityProps) => {
 
   return (
     <>
-      {links.length > 0 && (
-        <IssueLinks
-          links={links}
-          onUnlink={(link) =>
-            void (link.kind === "tender"
-              ? actions.removeTender(id, link.id)
-              : actions.removeFile(id, link.id))
-          }
-        />
-      )}
-      {files.length > 0 && (
-        <Section title="Files">
-          <IssueFiles
-            files={files}
-            isSmall
-            onRemove={(file) => void actions.removeFile(id, file.id)}
-          />
+      {(links.length > 0 || files.length > 0) && (
+        <Section title="Attachments">
+          {links.length > 0 && (
+            <IssueLinks
+              links={links}
+              onUnlink={(link) =>
+                void (link.kind === "tender"
+                  ? actions.removeTender(id, link.id)
+                  : actions.removeFile(id, link.id))
+              }
+            />
+          )}
+          {files.length > 0 && (
+            <IssueFiles
+              files={files}
+              isSmall
+              onRemove={(file) => void actions.removeFile(id, file.id)}
+            />
+          )}
         </Section>
       )}
       <Section title="Activity">
@@ -337,61 +316,5 @@ const IssueActivity = ({ id, isDone, actions }: IssueActivityProps) => {
         </div>
       </Section>
     </>
-  );
-};
-
-type EditIssueProps = Pick<IssuePaneProps, "issue" | "actions"> & {
-  onClose: () => void;
-};
-
-const EditIssue = ({ issue, actions, onClose }: EditIssueProps) => {
-  const [title, setTitle] = useState(issue.title);
-  const [description, setDescription] = useState(issue.description);
-  const [isSaving, setIsSaving] = useState(false);
-
-  const save = async () => {
-    setIsSaving(true);
-
-    if (await actions.update({ id: issue.id, title, description })) {
-      onClose();
-    }
-
-    setIsSaving(false);
-  };
-
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        void save();
-      }}
-    >
-      <Stack gap="xs">
-        <TextInput
-          label="Title"
-          required
-          autoFocus
-          maxLength={MAX_ISSUE_TITLE}
-          value={title}
-          onChange={(event) => setTitle(event.currentTarget.value)}
-        />
-        <Textarea
-          label="Description"
-          autosize
-          minRows={3}
-          maxLength={5000}
-          value={description}
-          onChange={(event) => setDescription(event.currentTarget.value)}
-        />
-        <Group gap={6}>
-          <Button type="submit" size="xs" loading={isSaving} disabled={title.trim() === ""}>
-            Save
-          </Button>
-          <Button size="xs" variant="default" onClick={onClose}>
-            Cancel
-          </Button>
-        </Group>
-      </Stack>
-    </form>
   );
 };

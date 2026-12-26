@@ -3,6 +3,7 @@ import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import { ZDefaultRecipientsSchema } from "@graffiti/shared/types/default-recipients.ts";
 import { ZDocumentMetaDateFormatSchema } from "@graffiti/shared/types/document-meta.ts";
 import { ZNameSchema } from "@graffiti/shared/types/name.ts";
+import { ZMcstNumberSchema } from "@graffiti/shared/types/team/mcst-number.ts";
 import { ZMemberAccessSchema } from "@graffiti/shared/types/team/member-access.ts";
 import type { TUpdateTeamSettingsRequest } from "@graffiti/shared/types/team/update-team-settings.types.ts";
 import { isDeepEqual } from "remeda";
@@ -13,6 +14,7 @@ import type { TTeamSettings } from "./views";
 /** Everything the team settings page saves with its one bar. */
 export const ZTeamSettingsFormSchema = z.object({
   name: ZNameSchema,
+  mcstNumber: ZMcstNumberSchema,
   documentDateFormat: ZDocumentMetaDateFormatSchema,
   // Null means the signer's local time zone.
   documentTimezone: z.string().nullable(),
@@ -39,6 +41,7 @@ export const getTeamSettingsForm = (name: string, settings: TTeamSettings): TTea
 
   return {
     name,
+    mcstNumber: settings.mcstNumber ?? "",
     documentDateFormat: dateFormat.success ? dateFormat.data : DEFAULT_DOCUMENT_DATE_FORMAT,
     documentTimezone: settings.documentTimezone,
     delegateDocumentOwnership: settings.delegateDocumentOwnership,
@@ -103,6 +106,7 @@ export const getTeamSettingsChanges = (
 };
 
 const SETTING_KEYS = [
+  "mcstNumber",
   "documentDateFormat",
   "documentTimezone",
   "delegateDocumentOwnership",

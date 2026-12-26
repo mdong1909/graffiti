@@ -1,3 +1,4 @@
+import "@graffiti/ui/theme/chart-colors.css";
 import { fbs } from "fbtee";
 
 import type { ChartLegendItem } from "../ChartLegend.tsx";

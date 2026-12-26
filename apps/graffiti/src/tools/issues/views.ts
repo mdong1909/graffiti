@@ -42,6 +42,16 @@ export const IssueView = view<Issue>()({
   activity: true,
 });
 
+/**
+ * What the open issue reads again as it refreshes. The list has the rest, but whether it's unread comes with the
+ * activity, so an update that was on screen is marked read.
+ */
+export const IssueActivityView = view<Issue>()({
+  id: true,
+  isUnread: true,
+  activity: true,
+});
+
 export const IssueListView = {
   items: {
     node: IssueRowView,
@@ -62,13 +72,13 @@ export const issuesRequest = () =>
     },
   }) as const;
 
-export const issueRequest = (id: string) =>
+export const issueActivityRequest = (id: string) =>
   ({
     issue: {
       args: {
         id,
       },
-      view: IssueView,
+      view: IssueActivityView,
     },
   }) as const;
 

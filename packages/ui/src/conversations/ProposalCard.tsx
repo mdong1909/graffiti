@@ -1,6 +1,6 @@
 import { useConversationSlots } from "@graffiti/client/conversations/slots.ts";
 import type { CommentPerson } from "@graffiti/client/conversations/slots.ts";
-import { Button, Group, Text, UnstyledButton } from "@mantine/core";
+import { Group, Text, UnstyledButton } from "@mantine/core";
 import {
   CaretDownIcon,
   ChatCircleIcon,
@@ -16,6 +16,7 @@ import type { ReactNode } from "react";
 import type { Action } from "../actions.ts";
 import { SHARED_CONCEPTS } from "../concepts.ts";
 import { ContextMenu } from "../ContextMenu.tsx";
+import { LoadingButton } from "../LoadingButton.tsx";
 import { Mark } from "../Mark.tsx";
 import { permalinkMenu, PermalinkTime } from "../permalink.ts";
 import type { Permalink } from "../permalink.ts";
@@ -145,36 +146,39 @@ export function ProposalCard({
           )}
           {decision ? (
             <Group gap="xs">
-              <Button
+              <LoadingButton
                 size="compact-sm"
                 leftSection={<PaperPlaneTiltIcon size={14} />}
                 loading={decision.pending === "send"}
+                loadingLabel="Sending…"
                 disabled={decision.pending !== undefined && decision.pending !== "send"}
                 onClick={decision.onSend}
               >
                 Send
-              </Button>
-              <Button
+              </LoadingButton>
+              <LoadingButton
                 size="compact-sm"
                 variant="default"
                 leftSection={<PencilSimpleIcon size={14} />}
                 loading={decision.pending === "edit"}
+                loadingLabel="Sending…"
                 disabled={decision.pending !== undefined && decision.pending !== "edit"}
                 onClick={decision.onEdit}
               >
                 Edit then send
-              </Button>
-              <Button
+              </LoadingButton>
+              <LoadingButton
                 size="compact-sm"
                 variant="subtle"
                 color="gray"
                 leftSection={<XIcon size={14} />}
                 loading={decision.pending === "decline"}
+                loadingLabel="Declining…"
                 disabled={decision.pending !== undefined && decision.pending !== "decline"}
                 onClick={decision.onDecline}
               >
                 Decline
-              </Button>
+              </LoadingButton>
             </Group>
           ) : (
             <Group gap={6} wrap="nowrap" c="dimmed">

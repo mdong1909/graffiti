@@ -45,24 +45,24 @@ export const DOCUMENT = {
   path: "/samples/esignature/pool.pdf",
 };
 
-/** What the signer writes or picks. */
+/** What the signer writes, picks or clicks to fill in. */
 export const FILLED_BY_SIGNER: ReadonlyArray<FieldKind<FieldType>> = [
   { type: "signature", name: "Signature", icon: SignatureIcon },
   { type: "initials", name: "Initials", icon: AddressBookIcon },
+  { type: "name", name: "Name", icon: UserIcon },
   { type: "text", name: "Text", icon: TextAlignLeftIcon },
   { type: "checkbox", name: "Checkbox", icon: CheckSquareIcon },
 ];
 
-/** What comes from their record, or the moment they sign. */
-export const FILLED_FOR_SIGNER: ReadonlyArray<FieldKind<FieldType>> = [
-  { type: "name", name: "Name", icon: UserIcon },
-  { type: "email", name: "Email", icon: EnvelopeIcon },
-  { type: "date", name: "Date signed", icon: CalendarIcon },
+/** Their email, filled in when the document is sent, and the moment they complete it. */
+export const FILLED_AUTOMATICALLY: ReadonlyArray<FieldKind<FieldType>> = [
+  { type: "email", name: "Email", icon: EnvelopeIcon, isAutomatic: true },
+  { type: "date", name: "Date signed", icon: CalendarIcon, isAutomatic: true },
 ];
 
 export const FIELD_KINDS: ReadonlyArray<FieldKind<FieldType>> = [
   ...FILLED_BY_SIGNER,
-  ...FILLED_FOR_SIGNER,
+  ...FILLED_AUTOMATICALLY,
 ];
 
 const NAMEY: Signer = {

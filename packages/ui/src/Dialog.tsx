@@ -5,6 +5,7 @@ import type { Icon } from "@phosphor-icons/react";
 import { fbs } from "fbtee";
 import type { FormEvent, ReactNode } from "react";
 
+import { hasFloatingPanelOverDialogs } from "./FloatingPanel.tsx";
 import { Notice } from "./Notice.tsx";
 import { OverlayFooter } from "./OverlayFooter.tsx";
 import { OverlayHeader } from "./OverlayHeader.tsx";
@@ -99,7 +100,12 @@ export function Dialog({
     <Modal.Root
       {...(fills && { variant: "form" })}
       opened={opened}
-      onClose={onClose}
+      onClose={() => {
+        // Mantine handles Escape in capture, before the floating panel receives it.
+        if (!hasFloatingPanelOverDialogs()) {
+          onClose();
+        }
+      }}
       keepMounted={keepMounted}
       // Modal.Root reads its defaults from `ModalRoot`, not the theme's `Modal`.
       centered

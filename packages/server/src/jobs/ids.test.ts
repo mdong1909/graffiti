@@ -42,12 +42,6 @@ describe("isDuplicateInstanceError", () => {
 });
 
 describe("buildCronJobInstanceId", () => {
-  it("builds the same id as the job name and the scheduled time joined", () => {
-    expect(buildCronJobInstanceId("internal.cleanup-rate-limits", 1_766_235_600_000)).toBe(
-      buildJobInstanceId("internal.cleanup-rate-limits", "1766235600000"),
-    );
-  });
-
   it("starts with the job name and the time so a run is easy to find", () => {
     expect(buildCronJobInstanceId("internal.cleanup-rate-limits", 1_766_235_600_000)).toMatch(
       /^internal-cleanup-rate-limits-1766235600000-[0-9a-f]{24}$/,

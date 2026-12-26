@@ -75,6 +75,10 @@ export const ZDraftIssuesSchema = z.object({
   text: z.string().trim().min(1).max(MAX_PASTE),
 });
 
+/** Whisper takes long recordings, but a slip of the thumb shouldn't leave the microphone on. */
+export const MAX_UPDATE_SECONDS = 120;
+export const MAX_ROUND_SECONDS = 300;
+
 /** What the AI drafted: an update to an open issue, or a new issue. */
 export const ZIssueDraftsSchema = z.array(
   z.object({

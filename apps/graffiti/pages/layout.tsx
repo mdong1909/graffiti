@@ -1,6 +1,7 @@
 import "../src/app.css";
 import { DEFAULT_APPEARANCE } from "@graffiti/shared/theme/appearance.ts";
 import type { Appearance, ColorMode } from "@graffiti/shared/theme/appearance.ts";
+import { themeBase } from "@graffiti/shared/theme/bases.ts";
 import { AppProvider } from "@graffiti/ui/AppProvider";
 import { TimeProvider } from "@graffiti/ui/TimeProvider";
 import { useNonce, useRouter, useShared } from "@void/react";
@@ -82,6 +83,9 @@ const AppSessionProvider = ({
 
 const COLOR_MODE_CHANNEL = "color-mode";
 
+// Only light or dark can be changed here, so the other bases' CSS would be dead weight in every page.
+const THEME_BASES = [themeBase(DEFAULT_APPEARANCE.base)];
+
 // The person's light or dark choice, kept in a cookie so the server draws it. `initialMode` is the server's snapshot
 // from page load; a change here is saved and sent to the browser's other tabs.
 const SavedAppProvider = ({
@@ -113,7 +117,11 @@ const SavedAppProvider = ({
     },
   };
 
-  return <AppProvider appearance={appearance}>{children}</AppProvider>;
+  return (
+    <AppProvider appearance={appearance} bases={THEME_BASES}>
+      {children}
+    </AppProvider>
+  );
 };
 
 // A failed save only means the next page load has the old mode. It must not reject, because `AppProvider` runs each

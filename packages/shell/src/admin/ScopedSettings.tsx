@@ -5,6 +5,7 @@ import type { ToolColor } from "@graffiti/shared/theme/color.ts";
 import type { Action } from "@graffiti/ui/actions";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { ListRow } from "@graffiti/ui/ListRow";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Mark } from "@graffiti/ui/Mark";
 import { RelativeTime } from "@graffiti/ui/RelativeTime";
 import { RowList } from "@graffiti/ui/RowList";
@@ -292,14 +293,15 @@ function ScopedForm({
         <Button size="compact-sm" variant="default" onClick={onClose}>
           Cancel
         </Button>
-        <Button
+        <LoadingButton
           size="compact-sm"
           loading={save.pending}
+          loadingLabel={reset ? "Resetting…" : "Saving…"}
           disabled={note.trim() === "" || (!reset && problem !== null)}
           onClick={() => void save.run()}
         >
           {reset ? "Use the admins’ value" : "Save"}
-        </Button>
+        </LoadingButton>
       </Group>
     </Stack>
   );

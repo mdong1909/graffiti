@@ -7,6 +7,7 @@ type Comment = {
   author: string;
   text: string;
   minutesAgo: number;
+  reactions?: ReadonlyArray<ReactionGroup>;
 };
 
 export type Talk = {
@@ -39,7 +40,13 @@ export const SAMPLE_TALK: Readonly<Record<string, Talk>> = {
     reactions: [react("👍", CASEY, TESTY, VIEWER), react("🎉", SAMPLE, CASEY)],
     comments: [
       { id: "a", author: TESTY, text: "Do they start on 1 January or the Monday?", minutesAgo: 3 },
-      { id: "b", author: CASEY, text: "The 1st. Six cleaners from day one.", minutesAgo: 2 },
+      {
+        id: "b",
+        author: CASEY,
+        text: "The 1st. Six cleaners from day one.",
+        minutesAgo: 2,
+        reactions: [react("👍", TESTY, VIEWER), react("🎉", SAMPLE)],
+      },
     ],
   },
   "opened-42": {
@@ -56,6 +63,7 @@ export const SAMPLE_TALK: Readonly<Record<string, Talk>> = {
         author: TESTY,
         text: "I’ve asked them. They’ll call back today.",
         minutesAgo: 120,
+        reactions: [react("🙏", CASEY)],
       },
     ],
   },

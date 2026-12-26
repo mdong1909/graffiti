@@ -50,7 +50,7 @@ test("[FILES]: search finds a contract", async ({ page }) => {
   await page.getByRole("option", { name: "Show every file for “contract”" }).click();
   await expect(page.getByRole("heading", { name: "2 files for “contract”" })).toBeVisible();
 
-  await page.goto("/files?q=leafy+ongoing");
+  await page.goto("/files?q=leafy+signed");
   await expect(tileOf(page, "Garden contract")).toBeVisible();
   await expect(tileOf(page, "Lift contract")).toHaveCount(0);
 });
@@ -143,6 +143,13 @@ test("[FILES]: a council member uploads a PDF, and anything else is refused", as
   // The magic number of a WebP file.
   expect((await preview.body()).subarray(8, 12).toString()).toBe("WEBP");
   expect((await anonymousApi.get(previewPath)).status()).toBe(401);
+
+  const tilePicture = await page.request.get(`${previewPath}?for=tile`);
+
+  expect(tilePicture.headers()["cache-control"]).toBe("private, no-store");
+  expect((await tilePicture.body()).subarray(8, 12).toString()).toBe("WEBP");
+  expect((await tilePicture.body()).length).toBeLessThan((await preview.body()).length);
+  expect((await anonymousApi.get(`${previewPath}?for=tile`)).status()).toBe(401);
 
   await panel.locator("label").filter({ hasText: "Details" }).click();
   await expect(panel.getByRole("definition").filter({ hasText: council.name })).toBeVisible();
@@ -242,7 +249,25 @@ test("[FILES]: a deleted file goes to the trash, and comes back when it's restor
   await expect(tileOf(page, "Old minutes")).toBeVisible();
 });
 
-test("[FILES]: home says a file was deleted, and keeps what's said about it", async ({ page }) => {
+test("[FILES]: home opens a linked file that none of its posts is about", async ({ page }) => {
+  const { user, team } = await seedUser();
+  const { id } = await seedFile({ teamId: team.id, name: "Old minutes", vendor: "Up Example" });
+
+  await apiSignin({ page, email: user.email, redirectPath: `/?file=${id}` });
+
+  const panel = page.getByRole("dialog", { name: "Old minutes" });
+
+  await expect(panel).toBeVisible();
+  await panel.locator("label").filter({ hasText: "Details" }).click();
+  await expect(panel.getByRole("button", { name: "Edit categories" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(page).toHaveURL("/");
+});
+
+test("[FILES]: home keeps the post of a file that was deleted, and what's said about it", async ({
+  page,
+}) => {
   const { user, team } = await seedUser();
 
   await seedDraftDocument(user, team.id, [], { createDocumentOptions: { title: "Roof repairs" } });
@@ -259,7 +284,7 @@ test("[FILES]: home says a file was deleted, and keeps what's said about it", as
   const post = page
     .getByRole("region", { name: "Activity" })
     .getByRole("article")
-    .filter({ hasText: "moved Roof repairs to the trash" });
+    .filter({ hasText: "uploaded Roof repairs" });
 
   await post.getByRole("button", { name: "Add reaction" }).click();
   await page.getByRole("button", { name: "React with 👍" }).click();

@@ -1,39 +1,37 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { DocumentStatus, RecipientRole, SigningStatus } from "@graffiti/shared/records/enums.ts";
-import { and, eq, inArray } from "drizzle-orm";
+import type { Envelope, Recipient } from "@graffiti/shared/records/rows.ts";
+import type { TSigningStatus } from "@graffiti/shared/types/signing/recipient-signing.ts";
+import { eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { envelopes, recipients } from "../../../../db/schema/index";
 
-export type EnvelopeSigningStatus = "PENDING" | "PROCESSING" | "COMPLETED" | "REJECTED";
-
 /**
- * Where the document of the recipient holding `token` is in signing. `PROCESSING` means every signer is done, or one
- * rejected, and the document is being sealed.
+ * Where the document of the recipient holding `token` is in signing.
  */
 export const getSigningStatusByToken = async ({
   token,
 }: {
   token: string;
-}): Promise<EnvelopeSigningStatus> => {
+}): Promise<TSigningStatus> => {
   const envelope = await db.query.envelopes.findFirst({
-    where: and(
-      inArray(
-        envelopes.id,
-        db
-          .select({
-            envelopeId: recipients.envelopeId,
-          })
-          .from(recipients)
-          .where(eq(recipients.token, token)),
-      ),
+    where: inArray(
+      envelopes.id,
+      db
+        .select({
+          envelopeId: recipients.envelopeId,
+        })
+        .from(recipients)
+        .where(eq(recipients.token, token)),
     ),
+    columns: {
+      status: true,
+      deletedAt: true,
+    },
     with: {
       recipients: {
         columns: {
-          id: true,
-          name: true,
-          email: true,
           signingStatus: true,
           role: true,
         },
@@ -47,6 +45,17 @@ export const getSigningStatusByToken = async ({
     });
   }
 
+  return toSigningStatus(envelope);
+};
+
+type SigningEnvelope = Pick<Envelope, "status" | "deletedAt"> & {
+  recipients: Array<Pick<Recipient, "signingStatus" | "role">>;
+};
+
+/**
+ * `PROCESSING` means every signer is done, or one rejected, and the document is being sealed.
+ */
+export const toSigningStatus = (envelope: SigningEnvelope): TSigningStatus => {
   if (envelope.status === DocumentStatus.REJECTED) {
     return "REJECTED";
   }
@@ -62,5 +71,12 @@ export const getSigningStatusByToken = async ({
         recipient.role === RecipientRole.CC || recipient.signingStatus === SigningStatus.SIGNED,
     );
 
-  return isComplete ? "PROCESSING" : "PENDING";
+  // Before the cancelled check: a document cancelled while it is being sealed still ends up sealed.
+  if (isComplete) {
+    return "PROCESSING";
+  }
+
+  const isCancelled = envelope.status === DocumentStatus.CANCELLED || envelope.deletedAt !== null;
+
+  return isCancelled ? "CANCELLED" : "PENDING";
 };

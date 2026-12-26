@@ -203,6 +203,39 @@ describe("signing in parallel", () => {
   });
 });
 
+describe("a signing link opened again", () => {
+  it("brings back the person's own signature and nobody else's", async () => {
+    const { signers, openLink } = await seedSentDocument([{}, {}], {
+      signingOrder: DocumentSigningOrder.PARALLEL,
+      fieldTypes: [FieldType.TEXT, FieldType.SIGNATURE],
+    });
+    const signature = signers[0].fields.find(({ type }) => type === FieldType.SIGNATURE);
+
+    await signField(signers[0].token, signature?.id ?? "", {
+      type: FieldType.SIGNATURE,
+      value: "Ann Example",
+    });
+
+    expect(JSON.parse((await openLink(0)).body)).toMatchObject({
+      payload: {
+        envelopeForSigning: {
+          recipientSignature: {
+            signatureImageAsBase64: null,
+            typedSignature: "Ann Example",
+          },
+        },
+      },
+    });
+    expect(JSON.parse((await openLink(1)).body)).toMatchObject({
+      payload: {
+        envelopeForSigning: {
+          recipientSignature: null,
+        },
+      },
+    });
+  });
+});
+
 describe("the link to a closed document", () => {
   it("says it was cancelled to everyone, whether or not they had signed or were waiting", async () => {
     const { document, openLink } = await seedSentDocument([
@@ -228,9 +261,7 @@ describe("the link to a closed document", () => {
 
     expect((await openLink(2, "/waiting")).goesTo).toBe("/sign/:token");
     expect(JSON.parse((await openLink(0, "/complete")).body)).toMatchObject({
-      document: {
-        status: DocumentStatus.CANCELLED,
-      },
+      signingStatus: "CANCELLED",
     });
   });
 
@@ -246,6 +277,39 @@ describe("the link to a closed document", () => {
 
     await complete(1);
     expect(JSON.parse((await openLink(1, "/complete")).body)).toMatchObject({
+      signingStatus: "PROCESSING",
+    });
+  });
+
+  it("sends the page after signing only what it shows", async () => {
+    const { document, signers, complete, openLink } = await seedSentDocument([{}, {}], {
+      signingOrder: DocumentSigningOrder.PARALLEL,
+    });
+
+    await complete(0);
+
+    expect(JSON.parse((await openLink(0, "/complete")).body)).toEqual({
+      isDocumentAccessValid: true,
+      token: signers[0].token,
+      title: document.title,
+      envelopeItem: {
+        id: expect.any(String),
+        envelopeId: document.id,
+        title: expect.any(String),
+      },
+      signingStatus: "PENDING",
+    });
+  });
+
+  it("still says the PDF is being made when it was cancelled after the last signature", async () => {
+    const { document, openLink } = await seedSentDocument([
+      { signingStatus: SigningStatus.SIGNED },
+      { signingStatus: SigningStatus.SIGNED },
+    ]);
+
+    await closeDocument(document.id, DocumentStatus.CANCELLED);
+
+    expect(JSON.parse((await openLink(0, "/complete")).body)).toMatchObject({
       signingStatus: "PROCESSING",
     });
   });

@@ -1,5 +1,6 @@
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Fieldset, PasswordInput, Stack } from "@mantine/core";
 import { ShieldCheckIcon } from "@phosphor-icons/react";
@@ -77,9 +78,14 @@ export const DisableAuthenticatorAppDialog = () => {
             <Button type="button" variant="default" onClick={onCloseTwoFactorDisableDialog}>
               Cancel
             </Button>
-            <Button type="submit" color="red" loading={isDisable2FASubmitting}>
+            <LoadingButton
+              type="submit"
+              color="red"
+              loading={isDisable2FASubmitting}
+              loadingLabel="Disabling…"
+            >
               Disable 2FA
-            </Button>
+            </LoadingButton>
           </>
         }
       >

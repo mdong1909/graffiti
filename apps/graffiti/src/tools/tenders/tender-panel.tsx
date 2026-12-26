@@ -2,6 +2,7 @@ import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { Badge } from "@graffiti/ui/Badge";
 import { FactGrid } from "@graffiti/ui/FactGrid";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { SidePanel, SidePanelContent } from "@graffiti/ui/SidePanel";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
@@ -62,16 +63,17 @@ export const TenderPanel = ({ tender, onPrevious, onNext, onClose }: TenderPanel
     }
   });
   const downloadAll = vendors.filter(({ bid }) => bid !== null).length > 1 && (
-    <Button
+    <LoadingButton
       size="compact-sm"
       variant="default"
       ml="auto"
       leftSection={<DownloadSimpleIcon size={14} />}
       loading={download.pending}
+      loadingLabel="Downloading…"
       onClick={() => download.run()}
     >
       Download all bids
-    </Button>
+    </LoadingButton>
   );
   const downloadProblem = download.error && (
     <Box mx="md" mb="sm">

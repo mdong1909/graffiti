@@ -93,7 +93,7 @@ export const EnvelopeSignerCompleteDialog = () => {
     handleDocumentCompleted();
   };
 
-  const { derivedRecipientAccessAuth } = extractDocumentAuthMethods({
+  const { isCodeRequired } = extractDocumentAuthMethods({
     documentAuth: envelope.authOptions,
     recipientAuth: recipient.authOptions,
   });
@@ -105,7 +105,7 @@ export const EnvelopeSignerCompleteDialog = () => {
       isSubmitting={isSubmitting}
       confirmation={confirmation}
       confirmedUntil={confirmedUntil}
-      isCodeRequired={derivedRecipientAccessAuth.includes("TWO_FACTOR_AUTH")}
+      isCodeRequired={isCodeRequired}
       onSignatureComplete={handleOnCompleteClick}
       documentTitle={envelope.title}
       isComplete={pendingRecipientFields.length === 0}

@@ -368,6 +368,10 @@ it("says how a tender and a contract stand, and leaves the contract out of the f
     },
   });
 
+  await expect.element(page.getByRole("heading", { name: "Attachments" })).toBeVisible();
+  for (const name of ["Lobby painting", "Lift contract", "Quote"]) {
+    await expect.element(page.getByRole("button", { name: `Remove ${name}` })).toBeVisible();
+  }
   const links = page.getByRole("list", { name: "Tenders and contracts" });
 
   await expect.element(links.getByText("Closes Jan 5, 2027")).toBeVisible();
@@ -492,6 +496,27 @@ it("types letters in a field instead of answering them", async () => {
   await expect.element(page.getByRole("article", { name: LIFT.title })).toBeVisible();
 });
 
+it("leaves the new issue line on Escape, so the other keys answer again", async () => {
+  await drawIssuesPage({ issues: [LIFT, GATE], address: "/issues?issue=42" });
+
+  const lift = page.getByRole("article", { name: LIFT.title });
+  const line = page.getByRole("textbox", { name: "New issue" });
+
+  await expect.element(lift).toBeVisible();
+  await userEvent.keyboard("c");
+  await expect.element(line).toHaveFocus();
+  await userEvent.keyboard("Broken tap");
+  await userEvent.keyboard("{Escape}");
+
+  await expect.element(line).not.toHaveFocus();
+  await expect.element(line).toHaveValue("Broken tap");
+  await expect.element(lift).toBeVisible();
+
+  await userEvent.keyboard("j");
+  await expect.element(page.getByRole("article", { name: GATE.title })).toBeVisible();
+  await expect.element(line).toHaveValue("Broken tap");
+});
+
 it("shows every control's keys while asked to, and hides them again", async () => {
   await drawIssuesPage({ issues: [LIFT], address: "/issues?issue=42" });
 
@@ -558,6 +583,71 @@ it("shows what someone else did after 30 seconds, without moving the page or wha
     .toHaveValue("Half a thought");
 });
 
+it("shows the update that made an issue unread, whether it's open already or opened again", async () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+  onTestFinished(() => void vi.useRealTimers());
+
+  let isUnread = true;
+  let entries = [makeEntry({ id: "first", text: "They come on Monday" })];
+  const readLift = () => ({
+    ...makeIssue({ ...LIFT, isUnread }),
+    activity: { entries, files: [], tenders: [], contracts: [] },
+  });
+  const gate = {
+    ...makeIssue({ id: "gate", number: 43, title: "Fix the gate" }),
+    activity: { entries: [], files: [], tenders: [], contracts: [] },
+  };
+
+  await drawIssuesPage({
+    issues: [LIFT],
+    answers: {
+      issues: () => ({
+        id: "issues",
+        issues: listOf([readLift(), gate]),
+        members: [],
+        categories: [],
+      }),
+      issue: ({ id }) => (id === gate.id ? gate : readLift()),
+      "issue.read": () => {
+        isUnread = false;
+
+        return readLift();
+      },
+    },
+  });
+
+  const row = page.getByRole("button", { name: /Replace the lift sensor.*#42/ });
+  const issue = page.getByRole("article", { name: LIFT.title });
+
+  // Opened between two refreshes of the list, so the next one comes before the issue's own.
+  await vi.advanceTimersByTimeAsync(20_000);
+  await row.click();
+  await expect.element(issue.getByText("They come on Monday")).toBeInTheDocument();
+  await expect.poll(() => isUnread).toBe(false);
+
+  isUnread = true;
+  entries = [makeEntry({ id: "second", text: "They came early" }), ...entries];
+  await vi.advanceTimersByTimeAsync(10_000);
+  await expect.element(issue.getByText("They came early")).toBeInTheDocument();
+  await expect.poll(() => isUnread).toBe(false);
+
+  // The issue's own refresh, 30 seconds after it was opened, comes before the list's.
+  isUnread = true;
+  entries = [makeEntry({ id: "between", text: "They need a part" }), ...entries];
+  await vi.advanceTimersByTimeAsync(20_000);
+  await expect.element(issue.getByText("They need a part")).toBeInTheDocument();
+  await expect.poll(() => isUnread).toBe(false);
+
+  await page.getByRole("button", { name: /Fix the gate.*#43/ }).click();
+  await expect.element(issue).not.toBeInTheDocument();
+
+  isUnread = true;
+  entries = [makeEntry({ id: "third", text: "It works again" }), ...entries];
+  await row.click();
+  await expect.element(issue.getByText("It works again")).toBeInTheDocument();
+  await expect.poll(() => isUnread).toBe(false);
+});
+
 it("brings the viewer's own update into view", async () => {
   let entries = Array.from({ length: 40 }, (_, index) =>
     makeEntry({ id: `old-${index}`, text: `Older update ${index}` }),
@@ -591,4 +681,109 @@ it("brings the viewer's own update into view", async () => {
   await issue.getByRole("button", { name: "Post update" }).click();
 
   await expect.element(issue.getByText("They came today")).toBeInViewport();
+});
+
+it("tags someone picked after an @, and leaves the viewer out", async () => {
+  const sent: Array<string> = [];
+  let entries: IssueActivityRow["entries"] = [];
+
+  const readLift = () => ({
+    ...makeIssue(LIFT),
+    activity: { entries, files: [], tenders: [], contracts: [] },
+  });
+
+  await drawIssuesPage({
+    issues: [LIFT],
+    address: "/issues?issue=42",
+    answers: {
+      issue: readLift,
+      "issue.comment": ({ text }) => {
+        sent.push(String(text));
+        entries = [makeEntry({ id: "mine", byId: SESSION.user.id, text: String(text) })];
+
+        return readLift();
+      },
+    },
+  });
+
+  const issue = page.getByRole("article", { name: LIFT.title });
+
+  await issue.getByRole("textbox", { name: "Update" }).click();
+  await userEvent.keyboard("Ask @");
+
+  const options = page.getByRole("option");
+
+  await expect
+    .poll(() => options.elements().map((each) => each.textContent))
+    .toEqual([expect.stringContaining(OTHER.name)]);
+  await userEvent.keyboard("{Enter}today");
+  await issue.getByRole("button", { name: "Post update" }).click();
+
+  await expect.poll(() => sent).toEqual([`Ask @${OTHER.name} today`]);
+  await expect
+    .poll(() => document.querySelector("[data-mention]")?.textContent)
+    .toBe(`@${OTHER.name}`);
+});
+
+it("copies the direct issue URL without opening the picker", async () => {
+  const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+  onTestFinished(() => {
+    write.mockRestore();
+  });
+  await drawIssuesPage({ issues: [LIFT], address: "/issues?issue=42&extra=1" });
+  await page.getByRole("button", { name: "Copy issue link" }).click();
+  expect(write).toHaveBeenCalledWith(`${window.location.origin}/issues?issue=42`);
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+});
+
+it("edits the title above the facts on a phone and keeps the description", async () => {
+  const before = { width: window.innerWidth, height: window.innerHeight };
+  onTestFinished(async () => await page.viewport(before.width, before.height));
+  await page.viewport(390, 844);
+  const { writes } = await drawIssuesPage({
+    issues: [{ ...LIFT, description: "Level 3" }],
+    address: "/issues?issue=42",
+  });
+  const title = page.getByRole("button", { name: "Edit title: Replace the lift sensor" });
+  await title.click();
+  const field = page.getByRole("textbox", { name: "Title" });
+  await expect.element(field).toHaveFocus();
+  expect(field.element().getBoundingClientRect().top).toBeLessThan(
+    page.getByText("Status", { exact: true }).element().getBoundingClientRect().top,
+  );
+  await field.fill("Repair the lift");
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByRole("article", { name: "Repair the lift" })).toBeVisible();
+  expect(writes).toEqual([JSON.stringify({ title: "Repair the lift" })]);
+});
+
+it("opens the file and tender picker from the paperclip", async () => {
+  await drawIssuesPage({
+    issues: [LIFT],
+    address: "/issues?issue=42",
+    answers: {
+      files: () => ({ id: "files", files: listOf([]), categories: listOf([]) }),
+      tenders: () => ({ id: "tenders", tenders: listOf([]) }),
+    },
+  });
+  await page.getByRole("button", { name: "Attach", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Add existing" }).click();
+  await expect
+    .element(page.getByRole("textbox", { name: "Search tenders and files" }))
+    .toBeVisible();
+});
+
+it("adds a description in place, saves on blur and discards a later edit on Escape", async () => {
+  const { writes } = await drawIssuesPage({ issues: [LIFT], address: "/issues?issue=42" });
+  await page.getByRole("button", { name: "Add description" }).click();
+  const field = page.getByRole("textbox", { name: "Description" });
+  await field.fill("Door sticks");
+  await page.getByRole("textbox", { name: "Update" }).click();
+  const description = page.getByRole("button", { name: "Edit description" });
+  await expect.element(description).toHaveTextContent("Door sticks");
+  await description.click();
+  await field.fill("Discard this");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(description).toHaveTextContent("Door sticks");
+  expect(writes).toEqual([JSON.stringify({ description: "Door sticks" })]);
 });

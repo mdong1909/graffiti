@@ -2,6 +2,7 @@ import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { ControlNote } from "@graffiti/ui/ControlNote";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
 import { Button } from "@mantine/core";
 import { useState } from "react";
@@ -107,9 +108,15 @@ export const AvatarRow = ({ team }: AvatarRowProps) => {
               Remove
             </Button>
           )}
-          <Button variant="default" size="xs" loading={save.pending} onClick={open}>
+          <LoadingButton
+            variant="default"
+            size="xs"
+            loading={save.pending}
+            loadingLabel="Saving…"
+            onClick={open}
+          >
             Upload
-          </Button>
+          </LoadingButton>
           <input {...getInputProps()} />
         </>
       }

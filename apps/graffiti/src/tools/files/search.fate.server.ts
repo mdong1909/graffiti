@@ -34,7 +34,9 @@ export type FileSearch = Entity<typeof fileSearchDataView, "FileSearch">;
 export const fileSearchType = fateType<FileSearchRecord>({
   view: fileSearchDataView,
   byIds: async ({ ctx, ids }) => {
-    const viewer = requireViewer(ctx);
+    requireViewer(ctx);
+
+    const membership = await ctx.getMembership();
 
     const records = await Promise.all(
       ids.map(async (id) => {
@@ -49,7 +51,7 @@ export const fileSearchType = fateType<FileSearchRecord>({
           files,
           ids: fileIds,
         } = await searchFiles({
-          userId: viewer.id,
+          membership,
           words: args.query,
           now: new Date(),
         });

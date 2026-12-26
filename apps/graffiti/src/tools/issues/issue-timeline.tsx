@@ -1,11 +1,14 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { Action } from "@graffiti/ui/actions";
 import { ActionsButton } from "@graffiti/ui/ActionsButton";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { MessageEventLine } from "@graffiti/ui/MessageEventLine";
 import { MessageRow } from "@graffiti/ui/MessageRow";
 import { MessageStack } from "@graffiti/ui/MessageStack";
+import { MentionedText } from "@graffiti/ui/people/MentionedText";
+import { MentionTextarea } from "@graffiti/ui/people/MentionTextarea";
 import { RelativeTime } from "@graffiti/ui/RelativeTime";
-import { Button, Group, Stack, Text, Textarea } from "@mantine/core";
+import { Button, Group, Stack, Text } from "@mantine/core";
 import {
   CheckCircleIcon,
   CircleHalfIcon,
@@ -14,7 +17,7 @@ import {
   DotOutlineIcon,
   EraserIcon,
   GavelIcon,
-  LinkSimpleIcon,
+  PaperclipIcon,
   PencilSimpleIcon,
   PlusIcon,
   SignatureIcon,
@@ -22,14 +25,15 @@ import {
   UserIcon,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { use, useState } from "react";
 
 import { useSession } from "../../client/auth/session";
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { IssueFiles } from "./issue-files";
-import { PersonFace } from "./person-face";
+import { IssueMembersContext, PersonFace } from "./person-face";
 import { MAX_COMMENT } from "./schema";
 import type { IssueActions } from "./use-issue-actions";
+import { useTaggablePeople } from "./use-taggable-people";
 import type { IssueEntryRow } from "./views";
 
 import classes from "./issues.module.css";
@@ -79,6 +83,7 @@ type CommentEntryProps = {
 
 const CommentEntry = ({ entry, canErase, actions }: CommentEntryProps) => {
   const { user } = useSession();
+  const members = use(IssueMembersContext);
   const [isEditing, setIsEditing] = useState(false);
   const { id, byId, by, at, text, isEdited, files } = entry;
   const isOwn = byId === user.id;
@@ -102,6 +107,7 @@ const CommentEntry = ({ entry, canErase, actions }: CommentEntryProps) => {
         title: "Delete this comment?",
         body: "A line stays here saying that you deleted one. An admin can still read it.",
         action: "Delete",
+        loadingLabel: "Deleting…",
         onConfirm: async () => {
           await actions.deleteComment(id);
         },
@@ -139,7 +145,7 @@ const CommentEntry = ({ entry, canErase, actions }: CommentEntryProps) => {
         <Stack gap={6}>
           {text !== "" && (
             <Text size="sm" className={classes.description}>
-              {text}
+              <MentionedText text={text} people={members} />
             </Text>
           )}
           <EarlierTexts texts={entry.earlierTexts} />
@@ -184,6 +190,7 @@ const DeletedEntry = ({ entry, canErase, actions }: CommentEntryProps) => {
                     title: "Erase this comment’s words?",
                     body: "For when it says something personal that shouldn’t be kept. Nobody can read them again, admins included.",
                     action: "Erase",
+                    loadingLabel: "Erasing…",
                     onConfirm: async () => {
                       await actions.eraseComment(id);
                     },
@@ -218,6 +225,7 @@ type EditCommentProps = {
 };
 
 const EditComment = ({ text, onSave, onCancel }: EditCommentProps) => {
+  const people = useTaggablePeople();
   const [edited, setEdited] = useState(text);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -229,23 +237,25 @@ const EditComment = ({ text, onSave, onCancel }: EditCommentProps) => {
 
   return (
     <Stack gap={6}>
-      <Textarea
+      <MentionTextarea
         aria-label="Your comment"
         autosize
         autoFocus
         maxLength={MAX_COMMENT}
+        people={people}
         value={edited}
-        onChange={(event) => setEdited(event.currentTarget.value)}
+        onChange={setEdited}
       />
       <Group gap={6}>
-        <Button
+        <LoadingButton
           size="compact-sm"
           loading={isSaving}
+          loadingLabel="Saving…"
           disabled={edited.trim() === ""}
           onClick={() => void save()}
         >
           Save
-        </Button>
+        </LoadingButton>
         <Button size="compact-sm" variant="default" onClick={onCancel}>
           Cancel
         </Button>
@@ -262,8 +272,12 @@ const EVENT_ICONS: Readonly<Record<string, Icon>> = {
   "issues.reopened": ClockCounterClockwiseIcon,
   "issues.assigned": UserIcon,
   "issues.taken": UserIcon,
-  "issues.linked": LinkSimpleIcon,
+  "issues.linked": PaperclipIcon,
+  "issues.signingRefused": CheckCircleIcon,
+  "issues.signingCancelled": CheckCircleIcon,
   "issues.signed": CheckCircleIcon,
+  "issues.biddingEnded": CheckCircleIcon,
+  "tenders.opened": GavelIcon,
   "tenders.invited": GavelIcon,
   "tenders.bid": GavelIcon,
   "tenders.declined": GavelIcon,

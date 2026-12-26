@@ -75,6 +75,7 @@ export const TeamEmailSchema = z.object({
 
 const TeamGlobalSettingsSchema = z.object({
   id: z.string(),
+  mcstNumber: z.string().nullable(),
   includeSenderDetails: z.boolean(),
   includeSigningCertificate: z.boolean(),
   documentTimezone: z.string().nullable(),

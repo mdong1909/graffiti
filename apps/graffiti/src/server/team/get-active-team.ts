@@ -91,7 +91,7 @@ export const hasActivePermission = async (userId: number, permission: Permission
   return membership !== null && hasPermission(membership, permission);
 };
 
-const ownActiveMembership = (userId: number) =>
+export const ownActiveMembership = (userId: number) =>
   and(eq(teamMembers.userId, userId), isActiveMember(teamMembers));
 
-const OLDEST_FIRST = [asc(teamMembers.createdAt), asc(teamMembers.id)];
+export const OLDEST_FIRST = [asc(teamMembers.createdAt), asc(teamMembers.id)];

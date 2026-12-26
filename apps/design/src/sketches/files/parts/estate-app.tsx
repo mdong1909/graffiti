@@ -4,10 +4,11 @@ import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
 import { CornerNotice } from "@graffiti/ui/CornerNotice";
 import type { CategoryDraft } from "@graffiti/ui/files/CategoryDialog";
 import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
+import { FileDetailsWaiting } from "@graffiti/ui/files/FileDetailsWaiting";
 import { PageDropZone } from "@graffiti/ui/PageDropZone";
 import { UploadNotice } from "@graffiti/ui/UploadNotice";
 import { Button, Stack } from "@mantine/core";
-import { FlagCheckeredIcon, ProhibitIcon } from "@phosphor-icons/react";
+import { ProhibitIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { AppSigning, AppSigningActions } from "./app-signing";
@@ -24,6 +25,7 @@ import type { Place } from "./files-view";
 import { ReadingPanel } from "./reading-panel";
 import { sendNowhere } from "./send-nowhere";
 import { DeleteFileDialog, TrashDialog } from "./trash";
+import { useDetails } from "./use-details";
 import { usePdfText } from "./use-pdf-text";
 
 type EstateAppProps = {
@@ -55,6 +57,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
   const [dialog, setDialog] = useState<Dialog | null>(null);
 
   const open = files.find(({ id }) => id === openId);
+  const details = useDetails(open, place === "home");
 
   const find = (typed: string) =>
     files.filter((file) => matchesFile(file, pdfText.get(file.sample) ?? "", typed.trim()));
@@ -146,7 +149,6 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
           ...every,
         ]);
         break;
-      case "end":
       case "cancel":
       case "delete":
         setDialog({ kind: action, ids });
@@ -227,33 +229,23 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
           isBehindDialog={dialog !== null}
           actions={<AppSigningActions file={open} />}
           details={
-            <Stack gap="xl">
-              <FileDetails
-                file={open}
-                onEditCategories={() => setDialog({ kind: "file-categories", ids: [open.id] })}
-                onEnd={() => onAction("end", [open])}
-              />
-              {open.signing && <AppSigning file={open} />}
-              <FileActivity activity={open.activity} />
-            </Stack>
+            details.isIn ? (
+              <Stack gap="xl">
+                <FileDetails
+                  file={open}
+                  onEditCategories={() => setDialog({ kind: "file-categories", ids: [open.id] })}
+                />
+                {open.signing && <AppSigning file={open} />}
+                <FileActivity activity={open.activity} />
+              </Stack>
+            ) : (
+              <FileDetailsWaiting hasFailed={details.hasFailed} onRetry={details.retry} />
+            )
           }
           onPrevious={previous && (() => setOpenId(previous.id))}
           onNext={next && (() => setOpenId(next.id))}
           onClose={() => setOpenId(null)}
         />
-      )}
-
-      {first && dialog?.kind === "end" && (
-        <ConfirmModal
-          opened
-          onClose={onClose}
-          icon={FlagCheckeredIcon}
-          title="Mark this contract ended?"
-          action="Mark ended"
-          onConfirm={async () => onChange([first.id], { endedBy: "You" })}
-        >
-          {first.name} moves to Ended from today. Its file stays here.
-        </ConfirmModal>
       )}
 
       {first?.signing && dialog?.kind === "cancel" && (
@@ -263,6 +255,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
           icon={ProhibitIcon}
           title="Cancel this request?"
           action="Cancel request"
+          loadingLabel="Canceling…"
           onConfirm={async () => {
             for (const { id, signing } of about) {
               if (signing) {
@@ -322,7 +315,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
 const SAMPLES = FILED_CONTRACTS.map(({ id }) => ({ id, files: ["PDF"] }));
 
 type Dialog = {
-  kind: "end" | "cancel" | "delete" | "file-categories" | "trash";
+  kind: "cancel" | "delete" | "file-categories" | "trash";
   /** The files it's about. */
   ids: ReadonlyArray<string>;
 };

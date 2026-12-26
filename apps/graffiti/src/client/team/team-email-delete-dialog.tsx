@@ -4,6 +4,7 @@ import type { Team, TeamEmail } from "@graffiti/shared/records/rows.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Paper, Text, Button } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
 import { TrashIcon } from "@phosphor-icons/react";
@@ -132,9 +133,14 @@ export const TeamEmailDeleteDialog = ({
             <Button variant="default" disabled={confirm.pending} onClick={() => setIsOpen(false)}>
               Cancel
             </Button>
-            <Button color="red" loading={confirm.pending} onClick={() => confirm.run()}>
+            <LoadingButton
+              color="red"
+              loading={confirm.pending}
+              loadingLabel="Removing…"
+              onClick={() => confirm.run()}
+            >
               Remove
-            </Button>
+            </LoadingButton>
           </>
         }
       >

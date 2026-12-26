@@ -1,10 +1,10 @@
 import { PaneHeader } from "@graffiti/shell/PaneHeader.tsx";
+import { CopyButton } from "@graffiti/ui/CopyButton";
 import { Group } from "@mantine/core";
-import { ListChecksIcon } from "@phosphor-icons/react";
+import { ListChecksIcon, LinkSimpleIcon } from "@phosphor-icons/react";
 
 import { BackButton, FollowButton } from "./issue-parts";
 import type { IssuePaneProps } from "./issue-parts";
-import { LinkButton } from "./link-button";
 import { Ticket } from "./ticket";
 
 /** One issue beside the list. */
@@ -20,7 +20,11 @@ export const TicketPane = ({ issue, desk, onBack }: IssuePaneProps) => (
         actions={
           <Group gap="xs">
             <FollowButton issue={issue} desk={desk} />
-            <LinkButton issue={issue} desk={desk} />
+            <CopyButton
+              label="Copy issue link"
+              icon={LinkSimpleIcon}
+              value={() => window.location.href}
+            />
           </Group>
         }
         back={<BackButton onClick={onBack} />}

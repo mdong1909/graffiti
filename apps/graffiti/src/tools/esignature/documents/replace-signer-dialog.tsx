@@ -2,6 +2,7 @@ import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Fieldset, Stack, TextInput } from "@mantine/core";
 import { UserSwitchIcon } from "@phosphor-icons/react";
@@ -113,9 +114,9 @@ export const ReplaceSignerDialog = ({ envelopeId, recipient }: ReplaceSignerDial
               Cancel
             </Button>
 
-            <Button type="submit" loading={isSubmitting}>
+            <LoadingButton type="submit" loading={isSubmitting} loadingLabel="Replacing…">
               Replace signer
-            </Button>
+            </LoadingButton>
           </>
         }
       >

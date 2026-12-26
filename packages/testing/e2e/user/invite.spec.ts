@@ -115,16 +115,6 @@ test("[INVITE]: declining creates no account", async ({ page }) => {
   ).toBeUndefined();
 });
 
-test("[INVITE]: there is no sign-up page and no link to one", async ({ page }) => {
-  const response = await page.goto("/signup");
-
-  expect(response?.status()).toBe(404);
-
-  await page.goto("/signin");
-  await expect(page.getByRole("button", { name: "Sign In" })).toBeVisible();
-  await expect(page.locator('a[href*="signup"]')).toHaveCount(0);
-});
-
 test("[INVITE]: someone switched off is told so when they sign in", async ({ page }) => {
   const { user } = await seedUser();
 

@@ -7,6 +7,7 @@ import { logger } from "@graffiti/shared/utils/logger.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Button,
@@ -251,13 +252,14 @@ export const TeamMemberInviteDialog = ({ trigger }: TeamMemberInviteDialogProps)
               <Button type="button" variant="default" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
-              <Button
+              <LoadingButton
                 type="submit"
                 leftSection={<EnvelopeIcon size={16} />}
                 loading={form.formState.isSubmitting}
+                loadingLabel="Inviting…"
               >
                 Invite
-              </Button>
+              </LoadingButton>
             </>
           )
         }

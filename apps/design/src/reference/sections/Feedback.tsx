@@ -1,3 +1,4 @@
+import "@mantine/core/styles/Notification.layer.css";
 import { UpdateNotice } from "@graffiti/ui/UpdateNotice";
 import { Alert, Notification, SimpleGrid, Stack } from "@mantine/core";
 

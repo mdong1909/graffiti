@@ -209,7 +209,8 @@ overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@8.4.4001
 
 patchedDependencies:
-  harfbuzzjs: 757fc8ee3b8c70b192e2392d917d71a11649bb234fe44e8e35f5c3c80dd44890
+  '@libpdf/core@0.5.4': 62f3476beaaedfcb550285f5b81a4af09046c3ca57ef0a0171c179527f931940
+  harfbuzzjs: 22f1af03aa0c7023ac8315f615ecd4961a54079001dbc3b8d65076e328caf80c
   void@1.20.0: da78775d285c7e9a402f251e8d90e9570d045b54f35d0ae3292ae9e5d927e2a3
 
 importers:
@@ -372,7 +373,7 @@ importers:
         version: 5.9.2(@standard-schema/spec@1.0.0)(ajv@8.18.0)(arktype@3.0.10)(react-hook-form@7.66.1(react@19.3.1))(valibot@1.4.2(typescript@7.1.2))(zod@4.6.7)
       '@libpdf/core':
         specifier: ^0.5.4
-        version: 0.5.4
+        version: 0.5.4(patch_hash=62f3476beaaedfcb550285f5b81a4af09046c3ca57ef0a0171c179527f931940)
       '@mantine/core':
         specifier: 9.9.0
         version: 9.9.0(@mantine/hooks@9.9.0(react@19.3.1))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -414,7 +415,7 @@ importers:
         version: 0.8.3
       harfbuzzjs:
         specifier: ^1.6.4
-        version: 1.6.4(patch_hash=757fc8ee3b8c70b192e2392d917d71a11649bb234fe44e8e35f5c3c80dd44890)
+        version: 1.6.4(patch_hash=22f1af03aa0c7023ac8315f615ecd4961a54079001dbc3b8d65076e328caf80c)
       hono:
         specifier: ^4.13.27
         version: 4.13.27
@@ -672,13 +673,13 @@ importers:
     dependencies:
       '@libpdf/core':
         specifier: ^0.5.4
-        version: 0.5.4
+        version: 0.5.4(patch_hash=62f3476beaaedfcb550285f5b81a4af09046c3ca57ef0a0171c179527f931940)
       colord:
         specifier: ^2.9.3
         version: 2.10.0
       harfbuzzjs:
         specifier: ^1.6.4
-        version: 1.6.4(patch_hash=757fc8ee3b8c70b192e2392d917d71a11649bb234fe44e8e35f5c3c80dd44890)
+        version: 1.6.4(patch_hash=22f1af03aa0c7023ac8315f615ecd4961a54079001dbc3b8d65076e328caf80c)
     devDependencies:
       '@graffiti/testing':
         specifier: workspace:*
@@ -709,7 +710,7 @@ importers:
         version: link:../signing
       '@libpdf/core':
         specifier: ^0.5.4
-        version: 0.5.4
+        version: 0.5.4(patch_hash=62f3476beaaedfcb550285f5b81a4af09046c3ca57ef0a0171c179527f931940)
       '@noble/ciphers':
         specifier: 0.6.0
         version: 0.6.0
@@ -946,7 +947,7 @@ importers:
         version: link:../shared
       '@libpdf/core':
         specifier: ^0.5.4
-        version: 0.5.4
+        version: 0.5.4(patch_hash=62f3476beaaedfcb550285f5b81a4af09046c3ca57ef0a0171c179527f931940)
       remeda:
         specifier: ^2.32.0
         version: 2.32.0
@@ -968,7 +969,7 @@ importers:
         version: 0.5.3
       '@libpdf/core':
         specifier: ^0.5.4
-        version: 0.5.4
+        version: 0.5.4(patch_hash=62f3476beaaedfcb550285f5b81a4af09046c3ca57ef0a0171c179527f931940)
       '@playwright/test':
         specifier: 1.64.1
         version: 1.64.1
@@ -7040,7 +7041,7 @@ snapshots:
 
   '@levischuck/tiny-cbor@0.2.11': {}
 
-  '@libpdf/core@0.5.4':
+  '@libpdf/core@0.5.4(patch_hash=62f3476beaaedfcb550285f5b81a4af09046c3ca57ef0a0171c179527f931940)':
     dependencies:
       '@noble/ciphers': 2.4.0
       '@noble/hashes': 2.4.0
@@ -9219,7 +9220,7 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  harfbuzzjs@1.6.4(patch_hash=757fc8ee3b8c70b192e2392d917d71a11649bb234fe44e8e35f5c3c80dd44890): {}
+  harfbuzzjs@1.6.4(patch_hash=22f1af03aa0c7023ac8315f615ecd4961a54079001dbc3b8d65076e328caf80c): {}
 
   has-flag@5.0.1: {}
 

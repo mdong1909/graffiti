@@ -1,3 +1,4 @@
+import { usePointerRest } from "@graffiti/client/hooks/use-pointer-rest.ts";
 import type { BadgeTone } from "@graffiti/shared/badgeTone.ts";
 import { Text, UnstyledButton } from "@mantine/core";
 import type { Icon } from "@phosphor-icons/react";
@@ -19,6 +20,8 @@ export type PostPicture = {
   picture: ReactNode;
   /** Left out when it can't be opened. */
   onOpen?: (() => void) | undefined;
+  /** The pointer rests on it or presses it, so what it opens can start loading. */
+  onAboutToOpen?: (() => void) | undefined;
 };
 
 export type PostThing = {
@@ -31,6 +34,8 @@ export type PostThing = {
   state: { label: string; tone: BadgeTone } | null;
   /** Opens it here, in place of `href`. */
   onOpen?: (() => void) | undefined;
+  /** The pointer rests on it or presses it, so what it opens can start loading. */
+  onAboutToOpen?: (() => void) | undefined;
   /** Null when it can't be opened. */
   href: string | null;
 };
@@ -120,7 +125,15 @@ type PictureProps = Omit<PostPicture, "id"> & {
   more?: number;
 };
 
-function Picture({ label, picture, onOpen, isWide = false, more = 0 }: PictureProps) {
+function Picture({
+  label,
+  picture,
+  onOpen,
+  onAboutToOpen,
+  isWide = false,
+  more = 0,
+}: PictureProps) {
+  const rest = usePointerRest(onAboutToOpen);
   const content = (
     <>
       {picture}
@@ -134,6 +147,7 @@ function Picture({ label, picture, onOpen, isWide = false, more = 0 }: PicturePr
       data-wide={isWide || undefined}
       aria-label={`Open ${label}`}
       onClick={onOpen}
+      {...rest}
     >
       {content}
     </UnstyledButton>
@@ -151,9 +165,11 @@ function Thing({
   lines,
   state,
   onOpen,
+  onAboutToOpen,
   href,
   hasPicture,
 }: PostThing & { hasPicture: boolean }) {
+  const rest = usePointerRest(onAboutToOpen);
   const content = (
     <>
       {!hasPicture && <Mark icon={icon} color={color} />}
@@ -181,7 +197,7 @@ function Thing({
 
   if (onOpen) {
     return (
-      <UnstyledButton {...look} data-opens onClick={onOpen}>
+      <UnstyledButton {...look} data-opens onClick={onOpen} {...rest}>
         {content}
       </UnstyledButton>
     );

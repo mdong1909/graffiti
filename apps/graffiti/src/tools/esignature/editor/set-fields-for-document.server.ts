@@ -14,6 +14,7 @@ import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
 import { assertFieldIdsUnique } from "@graffiti/shared/utils/fields.ts";
 import { canRecipientHaveFields } from "@graffiti/shared/utils/recipients.ts";
 import { and, eq, inArray } from "drizzle-orm";
+import { isDeepEqual } from "remeda";
 
 import { db } from "../../../../db/client";
 import { documentAuditLogs, fields as fieldsTable } from "../../../../db/schema/index";
@@ -162,6 +163,12 @@ export const setFieldsForDocument = async ({
         const persistedField =
           field._persisted?.envelopeItemId === field.envelopeItemId ? field._persisted : undefined;
 
+        if (persistedField && isStoredAs(persistedField, fieldValues)) {
+          const { recipient: _recipient, ...unchangedField } = persistedField;
+
+          return unchangedField;
+        }
+
         const [upsertedField] = persistedField
           ? await tx
               .update(fieldsTable)
@@ -281,6 +288,20 @@ export const setFieldsForDocument = async ({
     fields: [...unchangedFields, ...persistedFields],
   };
 };
+
+type StoredValues = Pick<
+  typeof fieldsTable.$inferSelect,
+  "page" | "positionX" | "positionY" | "width" | "height" | "fieldMeta"
+>;
+type SentValues = Omit<StoredValues, "fieldMeta"> & {
+  /** Undefined leaves the stored ones as they are. */
+  fieldMeta: FieldMeta | undefined;
+};
+
+/** The editor sends every field with each save, so most are already stored as they were sent. */
+const isStoredAs = (stored: StoredValues, sent: SentValues) =>
+  diffFieldChanges(stored, sent).length === 0 &&
+  (sent.fieldMeta === undefined || isDeepEqual<unknown>(stored.fieldMeta, sent.fieldMeta));
 
 /**
  * A new field's id must be one the editor made, and not one another field already has: the id is the primary key,

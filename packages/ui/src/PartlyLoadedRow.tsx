@@ -1,12 +1,13 @@
 import type { PartRetry } from "@graffiti/client/errors/usePartRetry.ts";
 /// <reference types="fbtee/ReactTypes.d.ts" />
-import { Button, Group, Stack, Text } from "@mantine/core";
+import { Group, Stack, Text } from "@mantine/core";
 import { ArrowClockwiseIcon, CaretDownIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { fbs } from "fbtee";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { ListRow } from "./ListRow.tsx";
+import { LoadingButton } from "./LoadingButton.tsx";
 import { WarnedMark } from "./WarnedMark.tsx";
 
 import classes from "./PartlyLoadedRow.module.css";
@@ -86,18 +87,19 @@ export function PartlyLoadedRow({
       }
       end={
         again > 0 && (
-          <Button
+          <LoadingButton
             size="compact-sm"
             variant="default"
             leftSection={<ArrowClockwiseIcon size={14} />}
             loading={retrying}
+            loadingLabel="Retrying…"
             onClick={() => void retry()}
           >
             {fbs(
               ["Retry ", fbs.param("count", again)],
               "Button on a row saying a list loaded in part, asking again for as many as can still load: Retry 2",
             )}
-          </Button>
+          </LoadingButton>
         )
       }
       label={title}

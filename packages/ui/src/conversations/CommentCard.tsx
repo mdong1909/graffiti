@@ -28,6 +28,7 @@ import { ClockTime } from "../ClockTime.tsx";
 import { ConfirmModal } from "../ConfirmModal.tsx";
 import { ContextMenu } from "../ContextMenu.tsx";
 import { ControlNote } from "../ControlNote.tsx";
+import { LoadingButton } from "../LoadingButton.tsx";
 import { PermalinkTime, usePermalinkTarget } from "../permalink.ts";
 import { TimePlace } from "../timePlace.ts";
 import { UploadButton } from "../UploadButton.tsx";
@@ -172,6 +173,7 @@ export function CommentCard({
               title: deleteTitle,
               body: note,
               action: "Delete",
+              loadingLabel: "Deleting…",
               onConfirm: () => actions.remove(comment.id),
             },
           } satisfies Action,
@@ -317,6 +319,7 @@ export function CommentCard({
             onClose={() => setConfirmingDelete(false)}
             title={deleteTitle}
             action="Delete"
+            loadingLabel="Deleting…"
             onConfirm={() => actions.remove(comment.id)}
           >
             {note}
@@ -348,9 +351,15 @@ function Moderation({
   if (as === "subject" || !ModeratorButton) {
     return (
       <Group gap="xs">
-        <Button size="compact-xs" variant="default" loading={restoring} onClick={onRestore}>
+        <LoadingButton
+          size="compact-xs"
+          variant="default"
+          loading={restoring}
+          loadingLabel="Restoring…"
+          onClick={onRestore}
+        >
           Restore
-        </Button>
+        </LoadingButton>
         <Button size="compact-xs" variant="default" color="red" onClick={onDelete}>
           Delete
         </Button>
@@ -365,6 +374,7 @@ function Moderation({
       <ModeratorButton
         audit="Shows it again and dismisses its reports. The author gets notified, and it’s recorded in the audit log."
         loading={restoring}
+        loadingLabel="Restoring…"
         onClick={onRestore}
       >
         Restore

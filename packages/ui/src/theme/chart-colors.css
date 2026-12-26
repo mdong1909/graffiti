@@ -1,0 +1,402 @@
+/*
+ * Charts' colors and sizes (`@graffiti/charts`). The quiet parts (the gridlines, the band under the
+ * pointer, and a calendar day with nothing in it) sit a step off the card in each scheme so the
+ * data stays in front. Canvas charts resolve these at draw time and redraw when the theme changes.
+ * Apart from `theme.css`, so a page without a chart doesn't load them: what draws with them imports this
+ * file, which `chart-colors.test.ts` checks.
+ * Set on body: Mantine's PostCSS writes the dark half of `light-dark()` under
+ * `[data-mantine-color-scheme=dark] <selector>`, which never matches `:root` itself.
+ */
+body {
+  --graffiti-chart-grid: light-dark(
+    color-mix(in srgb, var(--mantine-color-gray-4) 80%, transparent),
+    color-mix(in srgb, var(--mantine-color-dark-3) 60%, transparent)
+  );
+  --graffiti-chart-cursor: light-dark(
+    color-mix(in srgb, var(--mantine-color-gray-4) 20%, transparent),
+    color-mix(in srgb, var(--mantine-color-dark-3) 15%, transparent)
+  );
+  --graffiti-chart-empty: light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+  /* Each palette color in six parts: solid for bars, areas, and dots, line for what's too thin to
+     read in it (a line, an icon, a word), fill for a bar holding text, ink for the text on a fill,
+     edge for a fill that's hovered or selected, and outline for a row's bar, so its pale fill reads
+     on a white card (none on a dark one, where the fill already reads). Light hues' lines mix toward
+     black on a white card, and plum and grape take a lighter shade on a dark one, to keep their
+     contrast. */
+  --graffiti-chart-plum-solid: light-dark(var(--mantine-color-plum-6), var(--mantine-color-plum-4));
+  --graffiti-chart-plum-line: var(--graffiti-chart-plum-solid);
+  --graffiti-chart-plum-fill: light-dark(
+    var(--mantine-color-plum-1),
+    color-mix(in srgb, var(--mantine-color-plum-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-plum-ink: light-dark(var(--mantine-color-plum-9), var(--mantine-color-plum-1));
+  --graffiti-chart-plum-edge: light-dark(var(--mantine-color-plum-5), var(--mantine-color-plum-4));
+  --graffiti-chart-plum-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-plum-line) 45%, var(--graffiti-chart-plum-fill)),
+    transparent
+  );
+  --graffiti-chart-blue-solid: light-dark(var(--mantine-color-blue-6), var(--mantine-color-blue-6));
+  --graffiti-chart-blue-line: var(--graffiti-chart-blue-solid);
+  --graffiti-chart-blue-fill: light-dark(
+    var(--mantine-color-blue-1),
+    color-mix(in srgb, var(--mantine-color-blue-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-blue-ink: light-dark(var(--mantine-color-blue-9), var(--mantine-color-blue-1));
+  --graffiti-chart-blue-edge: light-dark(var(--mantine-color-blue-5), var(--mantine-color-blue-4));
+  --graffiti-chart-blue-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-blue-line) 45%, var(--graffiti-chart-blue-fill)),
+    transparent
+  );
+  --graffiti-chart-cyan-solid: var(--mantine-color-cyan-6);
+  --graffiti-chart-cyan-line: light-dark(
+    color-mix(in oklab, var(--mantine-color-cyan-6) 82%, var(--mantine-color-black)),
+    var(--mantine-color-cyan-6)
+  );
+  --graffiti-chart-cyan-fill: light-dark(
+    var(--mantine-color-cyan-1),
+    color-mix(in srgb, var(--mantine-color-cyan-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-cyan-ink: light-dark(
+    color-mix(in oklab, var(--mantine-color-cyan-9) 70%, var(--mantine-color-black)),
+    var(--mantine-color-cyan-1)
+  );
+  --graffiti-chart-cyan-edge: light-dark(var(--mantine-color-cyan-5), var(--mantine-color-cyan-4));
+  --graffiti-chart-cyan-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-cyan-line) 45%, var(--graffiti-chart-cyan-fill)),
+    transparent
+  );
+  --graffiti-chart-teal-solid: var(--mantine-color-teal-6);
+  --graffiti-chart-teal-line: light-dark(
+    color-mix(in oklab, var(--mantine-color-teal-6) 78%, var(--mantine-color-black)),
+    var(--mantine-color-teal-6)
+  );
+  --graffiti-chart-teal-fill: light-dark(
+    var(--mantine-color-teal-1),
+    color-mix(in srgb, var(--mantine-color-teal-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-teal-ink: light-dark(
+    color-mix(in oklab, var(--mantine-color-teal-9) 66%, var(--mantine-color-black)),
+    var(--mantine-color-teal-1)
+  );
+  --graffiti-chart-teal-edge: light-dark(var(--mantine-color-teal-5), var(--mantine-color-teal-4));
+  --graffiti-chart-teal-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-teal-line) 45%, var(--graffiti-chart-teal-fill)),
+    transparent
+  );
+  --graffiti-chart-green-solid: var(--mantine-color-green-6);
+  --graffiti-chart-green-line: light-dark(
+    color-mix(in oklab, var(--mantine-color-green-6) 72%, var(--mantine-color-black)),
+    var(--mantine-color-green-6)
+  );
+  --graffiti-chart-green-fill: light-dark(
+    var(--mantine-color-green-1),
+    color-mix(in srgb, var(--mantine-color-green-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-green-ink: light-dark(
+    color-mix(in oklab, var(--mantine-color-green-9) 60%, var(--mantine-color-black)),
+    var(--mantine-color-green-1)
+  );
+  --graffiti-chart-green-edge: light-dark(
+    var(--mantine-color-green-5),
+    var(--mantine-color-green-4)
+  );
+  --graffiti-chart-green-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-green-line) 45%, var(--graffiti-chart-green-fill)),
+    transparent
+  );
+  --graffiti-chart-lime-solid: var(--mantine-color-lime-6);
+  --graffiti-chart-lime-line: light-dark(
+    color-mix(in oklab, var(--mantine-color-lime-6) 60%, var(--mantine-color-black)),
+    var(--mantine-color-lime-6)
+  );
+  --graffiti-chart-lime-fill: light-dark(
+    var(--mantine-color-lime-1),
+    color-mix(in srgb, var(--mantine-color-lime-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-lime-ink: light-dark(
+    color-mix(in oklab, var(--mantine-color-lime-9) 48%, var(--mantine-color-black)),
+    var(--mantine-color-lime-1)
+  );
+  --graffiti-chart-lime-edge: light-dark(var(--mantine-color-lime-5), var(--mantine-color-lime-4));
+  --graffiti-chart-lime-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-lime-line) 45%, var(--graffiti-chart-lime-fill)),
+    transparent
+  );
+  --graffiti-chart-yellow-solid: var(--mantine-color-yellow-6);
+  --graffiti-chart-yellow-line: light-dark(
+    color-mix(in oklab, var(--mantine-color-yellow-7) 62%, var(--mantine-color-black)),
+    var(--mantine-color-yellow-7)
+  );
+  --graffiti-chart-yellow-fill: light-dark(
+    var(--mantine-color-yellow-1),
+    color-mix(in srgb, var(--mantine-color-yellow-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-yellow-ink: light-dark(
+    color-mix(in oklab, var(--mantine-color-yellow-9) 50%, var(--mantine-color-black)),
+    var(--mantine-color-yellow-1)
+  );
+  --graffiti-chart-yellow-edge: light-dark(
+    var(--mantine-color-yellow-5),
+    var(--mantine-color-yellow-4)
+  );
+  --graffiti-chart-yellow-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-yellow-line) 45%, var(--graffiti-chart-yellow-fill)),
+    transparent
+  );
+  --graffiti-chart-orange-solid: light-dark(
+    var(--mantine-color-orange-7),
+    var(--mantine-color-orange-7)
+  );
+  --graffiti-chart-orange-line: var(--graffiti-chart-orange-solid);
+  --graffiti-chart-orange-fill: light-dark(
+    var(--mantine-color-orange-1),
+    color-mix(in srgb, var(--mantine-color-orange-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-orange-ink: light-dark(
+    var(--mantine-color-orange-9),
+    var(--mantine-color-orange-1)
+  );
+  --graffiti-chart-orange-edge: light-dark(
+    var(--mantine-color-orange-5),
+    var(--mantine-color-orange-4)
+  );
+  --graffiti-chart-orange-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-orange-line) 45%, var(--graffiti-chart-orange-fill)),
+    transparent
+  );
+  --graffiti-chart-red-solid: light-dark(var(--mantine-color-red-6), var(--mantine-color-red-6));
+  --graffiti-chart-red-line: var(--graffiti-chart-red-solid);
+  --graffiti-chart-red-fill: light-dark(
+    var(--mantine-color-red-1),
+    color-mix(in srgb, var(--mantine-color-red-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-red-ink: light-dark(var(--mantine-color-red-9), var(--mantine-color-red-1));
+  --graffiti-chart-red-edge: light-dark(var(--mantine-color-red-5), var(--mantine-color-red-4));
+  --graffiti-chart-red-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-red-line) 45%, var(--graffiti-chart-red-fill)),
+    transparent
+  );
+  --graffiti-chart-pink-solid: light-dark(var(--mantine-color-pink-6), var(--mantine-color-pink-6));
+  --graffiti-chart-pink-line: var(--graffiti-chart-pink-solid);
+  --graffiti-chart-pink-fill: light-dark(
+    var(--mantine-color-pink-1),
+    color-mix(in srgb, var(--mantine-color-pink-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-pink-ink: light-dark(var(--mantine-color-pink-9), var(--mantine-color-pink-1));
+  --graffiti-chart-pink-edge: light-dark(var(--mantine-color-pink-5), var(--mantine-color-pink-4));
+  --graffiti-chart-pink-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-pink-line) 45%, var(--graffiti-chart-pink-fill)),
+    transparent
+  );
+  --graffiti-chart-grape-solid: light-dark(
+    var(--mantine-color-grape-6),
+    var(--mantine-color-grape-5)
+  );
+  --graffiti-chart-grape-line: var(--graffiti-chart-grape-solid);
+  --graffiti-chart-grape-fill: light-dark(
+    var(--mantine-color-grape-1),
+    color-mix(in srgb, var(--mantine-color-grape-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-grape-ink: light-dark(
+    var(--mantine-color-grape-9),
+    var(--mantine-color-grape-1)
+  );
+  --graffiti-chart-grape-edge: light-dark(
+    var(--mantine-color-grape-5),
+    var(--mantine-color-grape-4)
+  );
+  --graffiti-chart-grape-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-grape-line) 45%, var(--graffiti-chart-grape-fill)),
+    transparent
+  );
+  --graffiti-chart-violet-solid: light-dark(
+    var(--mantine-color-violet-6),
+    var(--mantine-color-violet-6)
+  );
+  --graffiti-chart-violet-line: var(--graffiti-chart-violet-solid);
+  --graffiti-chart-violet-fill: light-dark(
+    var(--mantine-color-violet-1),
+    color-mix(in srgb, var(--mantine-color-violet-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-violet-ink: light-dark(
+    var(--mantine-color-violet-9),
+    var(--mantine-color-violet-1)
+  );
+  --graffiti-chart-violet-edge: light-dark(
+    var(--mantine-color-violet-5),
+    var(--mantine-color-violet-4)
+  );
+  --graffiti-chart-violet-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-violet-line) 45%, var(--graffiti-chart-violet-fill)),
+    transparent
+  );
+  --graffiti-chart-indigo-solid: light-dark(
+    var(--mantine-color-indigo-6),
+    var(--mantine-color-indigo-6)
+  );
+  --graffiti-chart-indigo-line: var(--graffiti-chart-indigo-solid);
+  --graffiti-chart-indigo-fill: light-dark(
+    var(--mantine-color-indigo-1),
+    color-mix(in srgb, var(--mantine-color-indigo-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-indigo-ink: light-dark(
+    var(--mantine-color-indigo-9),
+    var(--mantine-color-indigo-1)
+  );
+  --graffiti-chart-indigo-edge: light-dark(
+    var(--mantine-color-indigo-5),
+    var(--mantine-color-indigo-4)
+  );
+  --graffiti-chart-indigo-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-indigo-line) 45%, var(--graffiti-chart-indigo-fill)),
+    transparent
+  );
+  --graffiti-chart-gray-solid: light-dark(var(--mantine-color-gray-6), var(--mantine-color-gray-6));
+  --graffiti-chart-gray-line: var(--graffiti-chart-gray-solid);
+  --graffiti-chart-gray-fill: light-dark(
+    var(--mantine-color-gray-1),
+    color-mix(in srgb, var(--mantine-color-gray-9) 62%, var(--mantine-color-dark-7))
+  );
+  --graffiti-chart-gray-ink: light-dark(var(--mantine-color-gray-9), var(--mantine-color-gray-1));
+  --graffiti-chart-gray-edge: light-dark(var(--mantine-color-gray-5), var(--mantine-color-gray-6));
+  --graffiti-chart-gray-outline: light-dark(
+    color-mix(in oklab, var(--graffiti-chart-gray-line) 45%, var(--graffiti-chart-gray-fill)),
+    transparent
+  );
+  /* Series in order: neighbors stay apart for every kind of color blindness. */
+  --graffiti-chart-series-1: var(--graffiti-chart-grape-solid);
+  --graffiti-chart-series-2: var(--graffiti-chart-orange-solid);
+  --graffiti-chart-series-3: var(--graffiti-chart-blue-solid);
+  --graffiti-chart-series-4: var(--graffiti-chart-teal-solid);
+  --graffiti-chart-series-5: var(--graffiti-chart-violet-solid);
+  --graffiti-chart-series-6: var(--graffiti-chart-cyan-solid);
+  --graffiti-chart-series-7: var(--graffiti-chart-indigo-solid);
+  /* Nine steps from nothing to the most, in blue; another hue mixes the same way in code. */
+  --graffiti-chart-heat-0: var(--graffiti-chart-empty);
+  --graffiti-chart-heat-1: color-mix(
+    in oklab,
+    light-dark(var(--mantine-color-blue-8), var(--mantine-color-blue-3)) 21%,
+    var(--graffiti-chart-empty)
+  );
+  --graffiti-chart-heat-2: color-mix(
+    in oklab,
+    light-dark(var(--mantine-color-blue-8), var(--mantine-color-blue-3)) 32%,
+    var(--graffiti-chart-empty)
+  );
+  --graffiti-chart-heat-3: color-mix(
+    in oklab,
+    light-dark(var(--mantine-color-blue-8), var(--mantine-color-blue-3)) 44%,
+    var(--graffiti-chart-empty)
+  );
+  --graffiti-chart-heat-4: color-mix(
+    in oklab,
+    light-dark(var(--mantine-color-blue-8), var(--mantine-color-blue-3)) 55%,
+    var(--graffiti-chart-empty)
+  );
+  --graffiti-chart-heat-5: color-mix(
+    in oklab,
+    light-dark(var(--mantine-color-blue-8), var(--mantine-color-blue-3)) 66%,
+    var(--graffiti-chart-empty)
+  );
+  --graffiti-chart-heat-6: color-mix(
+    in oklab,
+    light-dark(var(--mantine-color-blue-8), var(--mantine-color-blue-3)) 78%,
+    var(--graffiti-chart-empty)
+  );
+  --graffiti-chart-heat-7: color-mix(
+    in oklab,
+    light-dark(var(--mantine-color-blue-8), var(--mantine-color-blue-3)) 89%,
+    var(--graffiti-chart-empty)
+  );
+  --graffiti-chart-heat-8: color-mix(
+    in oklab,
+    light-dark(var(--mantine-color-blue-8), var(--mantine-color-blue-3)) 100%,
+    var(--graffiti-chart-empty)
+  );
+  /* Nine steps of change, blue (better) through gray to red (worse). */
+  --graffiti-chart-diff-0: color-mix(
+    in oklab,
+    var(--mantine-color-blue-6) 100%,
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4))
+  );
+  --graffiti-chart-diff-1: color-mix(
+    in oklab,
+    var(--mantine-color-blue-6) 75%,
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4))
+  );
+  --graffiti-chart-diff-2: color-mix(
+    in oklab,
+    var(--mantine-color-blue-6) 50%,
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4))
+  );
+  --graffiti-chart-diff-3: color-mix(
+    in oklab,
+    var(--mantine-color-blue-6) 25%,
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4))
+  );
+  --graffiti-chart-diff-4: color-mix(
+    in oklab,
+    var(--mantine-color-red-6) 0%,
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4))
+  );
+  --graffiti-chart-diff-5: color-mix(
+    in oklab,
+    var(--mantine-color-red-6) 25%,
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4))
+  );
+  --graffiti-chart-diff-6: color-mix(
+    in oklab,
+    var(--mantine-color-red-6) 50%,
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4))
+  );
+  --graffiti-chart-diff-7: color-mix(
+    in oklab,
+    var(--mantine-color-red-6) 75%,
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4))
+  );
+  --graffiti-chart-diff-8: color-mix(
+    in oklab,
+    var(--mantine-color-red-6) 100%,
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4))
+  );
+  /* States, and the chart's own parts. Healthy follows the color-blind status setting. */
+  --graffiti-chart-ok: var(--mantine-color-positive-6);
+  --graffiti-chart-slow: var(--mantine-color-yellow-6);
+  --graffiti-chart-failing: var(--mantine-color-red-6);
+  --graffiti-chart-idle: light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-4));
+  --graffiti-chart-error: var(--graffiti-chart-red-solid);
+  --graffiti-chart-panel: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+  --graffiti-chart-axis: var(--mantine-color-dimmed);
+  --graffiti-chart-text: var(--mantine-color-text);
+  --graffiti-chart-cursor-line: light-dark(
+    var(--mantine-color-gray-7),
+    var(--mantine-color-dark-1)
+  );
+  /* See-through, so a row washed on the overlay keeps its marks; over the panel it reads as the default hover. */
+  --graffiti-chart-hover: light-dark(
+    color-mix(in srgb, var(--mantine-color-black) 3%, transparent),
+    color-mix(in srgb, var(--mantine-color-white) 7%, transparent)
+  );
+  --graffiti-chart-selection: color-mix(
+    in srgb,
+    var(--mantine-primary-color-filled) 12%,
+    transparent
+  );
+  --graffiti-chart-brush: color-mix(in srgb, var(--mantine-primary-color-filled) 22%, transparent);
+  --graffiti-chart-focus: var(--mantine-primary-color-filled);
+  --graffiti-chart-cursor-label: light-dark(
+    var(--mantine-color-gray-9),
+    var(--mantine-color-dark-4)
+  );
+  --graffiti-chart-cursor-label-ink: light-dark(
+    var(--mantine-color-white),
+    var(--mantine-color-dark-0)
+  );
+  --graffiti-chart-font-size: 11px;
+  --graffiti-chart-row: 24px;
+  --graffiti-chart-bar: 16px;
+  --graffiti-chart-gap: 1px;
+  --graffiti-chart-radius: var(--mantine-radius-xs);
+  --graffiti-chart-tick-gap: 90px;
+  --graffiti-chart-label-min: 36px;
+}

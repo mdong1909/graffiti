@@ -1,18 +1,10 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { ZSetUpEstateSchema } from "@graffiti/shared/types/auth/set-up-estate.ts";
 import type { TSetUpEstate } from "@graffiti/shared/types/auth/set-up-estate.ts";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  Box,
-  Button,
-  Divider,
-  Fieldset,
-  PasswordInput,
-  Text,
-  TextInput,
-  Title,
-} from "@mantine/core";
+import { Box, Divider, Fieldset, PasswordInput, Text, TextInput, Title } from "@mantine/core";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
@@ -149,9 +141,9 @@ export const SetUpEstateForm = () => {
               )}
             />
 
-            <Button type="submit" size="md" loading={isSubmitting}>
+            <LoadingButton type="submit" size="md" loading={isSubmitting} loadingLabel="Creating…">
               Create admin
-            </Button>
+            </LoadingButton>
           </Fieldset>
         </form>
       </div>

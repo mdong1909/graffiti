@@ -19,9 +19,7 @@ test("[USER] cannot sign in with a wrong password", async ({ page }: { page: Pag
   expect(await checkSessionValid(page)).toBe(false);
 });
 
-test("[USER] the sign-in button stays busy, with its label, until the next page opens", async ({
-  page,
-}) => {
+test("[USER] the sign-in button stays busy until the next page opens", async ({ page }) => {
   const { user } = await seedUser();
 
   await page.goto("/signin");
@@ -53,9 +51,13 @@ test("[USER] the sign-in button stays busy, with its label, until the next page 
   await page.getByRole("button", { name: "Sign In" }).click();
   await expect(page).toHaveURL("/");
 
-  expect(await page.evaluate(() => sessionStorage.getItem("button-states"))).toBe(
+  const states = await page.evaluate(() => sessionStorage.getItem("button-states"));
+
+  // A fast navigation finishes before the delayed label appears.
+  expect([
     JSON.stringify(["Sign In, busy"]),
-  );
+    JSON.stringify(["Sign In, busy", "Signing in…, busy"]),
+  ]).toContain(states);
 });
 
 test("[USER] a sign-in sent before the page has loaded its script keeps the password out of the URL", async ({

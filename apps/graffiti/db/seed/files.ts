@@ -25,19 +25,15 @@ type SeedFileOptions = {
   /** Null for a plain upload. */
   signedAt?: Date | null;
   createdAt?: Date;
-  startsOn?: string;
-  endsOn?: string;
 };
 
-/** A signed contract whose dates nobody has confirmed. Its PDF has a key, but nothing is stored there. */
+/** A signed contract. Its PDF has a key, but nothing is stored there. */
 export const seedFile = async ({
   teamId,
   name = "Lift contract",
   vendor,
   signedAt = new Date("2026-12-10T04:00:00Z"),
   createdAt,
-  startsOn,
-  endsOn,
 }: SeedFileOptions) => {
   const team = assertFound(
     await db.query.teams.findFirst({
@@ -66,8 +62,6 @@ export const seedFile = async ({
       name,
       signedAt,
       createdAt,
-      startsOn,
-      endsOn,
       vendorId: vendorRow?.id,
     })
     .returning();

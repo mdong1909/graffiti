@@ -47,6 +47,8 @@ export interface ShortcutBinding {
    * only while that overlay, or a dialog of its own inside it, is the topmost one.
    */
   layer?: (() => Element | null) | undefined;
+  /** Also answers while a dialog or menu owns the keyboard. */
+  inLayers?: boolean | undefined;
   /** Answers in text fields and editors too, like ⌘K and ⌘Enter. */
   inText?: boolean | undefined;
   /** A held key repeats it, for J, K, and arrows. */
@@ -239,7 +241,7 @@ export function createShortcutRuntime({
       if (!own || !context.layer || !own.contains(context.layer)) {
         return false;
       }
-    } else if (context.layer && !(scope && context.layer.contains(scope))) {
+    } else if (!binding.inLayers && context.layer && !(scope && context.layer.contains(scope))) {
       return false;
     }
     const target = context.target;

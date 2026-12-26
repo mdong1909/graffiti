@@ -7,6 +7,7 @@ import { formatDate } from "@graffiti/shared/utils/format-date.ts";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { ListRow } from "@graffiti/ui/ListRow";
 import { SkeletonRows } from "@graffiti/ui/loading/Skeletons";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
 import { Section } from "@graffiti/ui/Section";
@@ -184,14 +185,15 @@ export const DocumentAuditLogs = ({ envelopeId, userId }: DocumentAuditLogsProps
                 </RowList>
               </Box>
               {nextCursor && (
-                <Button
+                <LoadingButton
                   variant="default"
                   size="xs"
                   loading={isFetchingNextPage}
+                  loadingLabel="Loading…"
                   onClick={() => void fetchNextPage()}
                 >
                   Show older
-                </Button>
+                </LoadingButton>
               )}
             </Stack>
           )}

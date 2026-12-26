@@ -1,6 +1,7 @@
 import { ZNameSchema } from "@graffiti/shared/types/name.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Fieldset, Stack, TextInput } from "@mantine/core";
@@ -140,9 +141,13 @@ export const PasskeyCreateDialog = ({ trigger, onSuccess }: PasskeyCreateDialogP
                 Cancel
               </Button>
 
-              <Button type="submit" loading={form.formState.isSubmitting}>
+              <LoadingButton
+                type="submit"
+                loading={form.formState.isSubmitting}
+                loadingLabel="Creating…"
+              >
                 Continue
-              </Button>
+              </LoadingButton>
             </>
           )
         }

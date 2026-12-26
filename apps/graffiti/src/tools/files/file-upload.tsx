@@ -6,6 +6,7 @@ import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { PageDropZone } from "@graffiti/ui/PageDropZone";
 import { UploadNotice } from "@graffiti/ui/UploadNotice";
 import { Button } from "@mantine/core";
+import { useTimeout } from "@mantine/hooks";
 import { Link, useRouter } from "@void/react";
 import { createContext, use, useEffect, useEffectEvent, useState } from "react";
 import type { ReactNode } from "react";
@@ -109,10 +110,21 @@ export const EstateUploadsNotice = () => {
   );
 };
 
-/** Runs when uploads have stopped and at least one is in, for a page that lists files. */
-export const useFilesUploaded = (onUploaded: () => void) => {
+type UploadedOptions = {
+  /** Uploads have stopped and at least one is in. */
+  onUploaded: () => void;
+  /** The AI has had time to pick their categories. */
+  onCategorized: () => void;
+};
+
+/** For a page that shows files, to read them again after an upload. */
+export const useFilesUploaded = ({ onUploaded, onCategorized }: UploadedOptions) => {
   const { listeners } = useEstateUploads();
-  const listener = useEffectEvent(onUploaded);
+  const { start: waitForCategories } = useTimeout(onCategorized, CATEGORIZED_AFTER_MS);
+  const listener = useEffectEvent(() => {
+    onUploaded();
+    waitForCategories();
+  });
 
   useEffect(() => {
     const onStopped = () => listener();
@@ -124,6 +136,9 @@ export const useFilesUploaded = (onUploaded: () => void) => {
     };
   }, [listeners]);
 };
+
+/** Long enough for the AI to have picked the categories of most uploads. */
+const CATEGORIZED_AFTER_MS = 8000;
 
 /** Uploads the files picked with it. */
 export const FileUploadButton = () => {

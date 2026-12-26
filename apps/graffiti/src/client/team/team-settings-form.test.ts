@@ -48,6 +48,18 @@ describe("getTeamSettingsChanges", () => {
     });
   });
 
+  it("sends an MCST number that was cleared, and nothing for one never set", () => {
+    const withNumber = getTeamSettingsForm("Harbour View", {
+      ...generateDefaultTeamSettings(),
+      mcstNumber: "1234",
+    });
+
+    expect(getTeamSettingsChanges(withNumber, { ...withNumber, mcstNumber: "" }).settings).toEqual({
+      mcstNumber: "",
+    });
+    expect(getTeamSettingsChanges(saved, { ...saved, mcstNumber: "" }).count).toBe(0);
+  });
+
   it("counts each member and keeps removals apart from new access", () => {
     const changes = getTeamSettingsChanges(saved, {
       ...saved,

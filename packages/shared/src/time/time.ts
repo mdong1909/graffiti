@@ -23,6 +23,7 @@
 
 import { DEFAULT_APPEARANCE } from "../theme/appearance.ts";
 import type { RegionFormats } from "../theme/appearance.ts";
+import { keepLatest } from "../utils/keep-latest.ts";
 
 export type { RegionFormats };
 
@@ -96,7 +97,7 @@ export interface WallClock {
   time: string;
 }
 
-const wallFormats = new Map<string, Intl.DateTimeFormat>();
+const getWallFormat = keepLatest<Intl.DateTimeFormat>(100);
 
 function pad(n: number): string {
   return String(n).padStart(2, "0");
@@ -107,20 +108,20 @@ function pad(n: number): string {
  * doesn't know; check one from outside with `timeZoneId` first.
  */
 export function wallClock(at: number, timeZone: string): WallClock {
-  let format = wallFormats.get(timeZone);
-  if (!format) {
-    format = new Intl.DateTimeFormat("en-US", {
-      timeZone,
-      year: "numeric",
-      month: "numeric",
-      day: "numeric",
-      weekday: "short",
-      hour: "numeric",
-      minute: "numeric",
-      hourCycle: "h23",
-    });
-    wallFormats.set(timeZone, format);
-  }
+  const format = getWallFormat(
+    timeZone,
+    () =>
+      new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+        weekday: "short",
+        hour: "numeric",
+        minute: "numeric",
+        hourCycle: "h23",
+      }),
+  );
   const parts = format.formatToParts(at);
   const get = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((part) => part.type === type)?.value ?? "";

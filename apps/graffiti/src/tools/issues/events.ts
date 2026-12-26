@@ -13,6 +13,15 @@ export const ZCommentEventSchema = ZIssueEventSchema.extend({
   commentId: z.string(),
 });
 
+const ZSigningClosureSchema = ZIssueEventSchema.extend({
+  contract: z.string(),
+});
+
+const ZBiddingEndedSchema = ZIssueEventSchema.extend({
+  tenderId: z.string(),
+  tender: z.string(),
+});
+
 export const issuesEvents = defineToolEvents({
   permission: "issues.view",
   thingType: "issue",
@@ -23,45 +32,94 @@ export const issuesEvents = defineToolEvents({
     "issues.commented": defineEvent(ZCommentEventSchema, () => ({
       sentence: `${LINE_ACTOR} updated ${LINE_TARGET}`,
     })),
-    "issues.started": defineEvent(ZIssueEventSchema, () => ({
-      sentence: `${LINE_ACTOR} started on ${LINE_TARGET}`,
-    })),
-    "issues.paused": defineEvent(ZIssueEventSchema, () => ({
-      sentence: `${LINE_ACTOR} moved ${LINE_TARGET} back to To do`,
-    })),
-    "issues.finished": defineEvent(ZIssueEventSchema, () => ({
-      sentence: `${LINE_ACTOR} finished ${LINE_TARGET}`,
-    })),
-    "issues.reopened": defineEvent(ZIssueEventSchema, () => ({
-      sentence: `${LINE_ACTOR} reopened ${LINE_TARGET}`,
-    })),
+    "issues.started": defineEvent(
+      ZIssueEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} started on ${LINE_TARGET}`,
+      }),
+      { joining: { series: "status" } },
+    ),
+    "issues.paused": defineEvent(
+      ZIssueEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} moved ${LINE_TARGET} back to To do`,
+      }),
+      { joining: { series: "status" } },
+    ),
+    "issues.finished": defineEvent(
+      ZIssueEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} finished ${LINE_TARGET}`,
+      }),
+      { joining: { series: "status" } },
+    ),
+    "issues.reopened": defineEvent(
+      ZIssueEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} reopened ${LINE_TARGET}`,
+      }),
+      { joining: { series: "status" } },
+    ),
     "issues.assigned": defineEvent(
       ZIssueEventSchema.extend({ owner: z.string() }),
       ({ owner }) => ({
         sentence: `${LINE_ACTOR} gave ${LINE_TARGET} to someone else`,
         detail: `Now with ${owner}`,
       }),
+      { joining: { series: "owner" } },
     ),
-    "issues.taken": defineEvent(ZIssueEventSchema, () => ({
-      sentence: `${LINE_ACTOR} took ${LINE_TARGET}`,
-    })),
+    "issues.taken": defineEvent(
+      ZIssueEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} took ${LINE_TARGET}`,
+      }),
+      { joining: { series: "owner" } },
+    ),
     "issues.linked": defineEvent(
-      ZIssueEventSchema.extend({ linked: z.string() }),
-      ({ linked }) => ({
-        sentence: `${LINE_ACTOR} linked ${linked} to ${LINE_TARGET}`,
+      ZIssueEventSchema.extend({
+        linked: z.string(),
+        /** How many were linked just before it, which only home says in one line. */
+        more: z.number().optional(),
       }),
-    ),
-    "issues.signed": defineEvent(
-      ZIssueEventSchema.extend({ contract: z.string() }),
-      ({ contract }) => ({
-        sentence: `Closed ${LINE_TARGET} because everyone signed ${contract}`,
+      ({ linked, more = 0 }) => ({
+        sentence: `${LINE_ACTOR} added ${linked}${more > 0 ? ` and ${more} more` : ""} to ${LINE_TARGET}`,
       }),
+      {
+        joining: {
+          join: (earlier, later) => ({
+            ...later,
+            more: (earlier.more ?? 0) + 1,
+          }),
+        },
+      },
     ),
-    "issues.quiet": defineEvent(ZIssueEventSchema.extend({ days: z.number() }), ({ days }) => ({
-      sentence: `Nobody has updated ${LINE_TARGET} for ${days} days`,
+    "issues.signed": defineEvent(ZSigningClosureSchema, ({ contract }) => ({
+      sentence: `Closed ${LINE_TARGET} because everyone signed ${contract}`,
     })),
+    "issues.signingRefused": defineEvent(ZSigningClosureSchema, ({ contract }) => ({
+      sentence: `Closed ${LINE_TARGET} because a signer refused to sign ${contract}`,
+    })),
+    "issues.signingCancelled": defineEvent(ZSigningClosureSchema, ({ contract }) => ({
+      sentence: `Closed ${LINE_TARGET} because the signing request for ${contract} was cancelled`,
+    })),
+    "issues.biddingEnded": defineEvent(ZBiddingEndedSchema, ({ tender }) => ({
+      sentence: `Closed ${LINE_TARGET} because bidding for ${tender} ended`,
+    })),
+    "issues.quiet": defineEvent(
+      ZIssueEventSchema.extend({ days: z.number() }),
+      ({ days }) => ({
+        sentence: `Nobody has updated ${LINE_TARGET} for ${days} days`,
+      }),
+      { isPosted: false },
+    ),
   },
 });
+
+export const SIGNING_CLOSURES = {
+  "esignature.completed": "issues.signed",
+  "esignature.refused": "issues.signingRefused",
+  "esignature.cancelled": "issues.signingCancelled",
+} as const;
 
 /** What says that an issue moved, which counts as an update. */
 export const PROGRESS_KINDS = [
@@ -70,19 +128,19 @@ export const PROGRESS_KINDS = [
   "issues.finished",
   "issues.reopened",
   "issues.linked",
-  "issues.signed",
+  "issues.biddingEnded",
+  ...Object.values(SIGNING_CLOSURES),
 ] as const;
 
 /** What tenders and signing report that moves an issue along, once it links what it's about. */
 export const LINKED_PROGRESS_KINDS: ReadonlyArray<string> = [
+  "tenders.opened",
   "tenders.invited",
   "tenders.bid",
   "tenders.declined",
   "esignature.sent",
   "esignature.signed",
-  "esignature.refused",
-  "esignature.completed",
-  "esignature.cancelled",
+  ...Object.keys(SIGNING_CLOSURES),
   "esignature.signerReplaced",
 ];
 

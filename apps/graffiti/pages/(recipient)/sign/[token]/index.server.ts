@@ -75,7 +75,7 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
     return c.redirect(`/sign/${token}/waiting`);
   }
 
-  const { derivedRecipientAccessAuth } = extractDocumentAuthMethods({
+  const { derivedRecipientAccessAuth, isCodeRequired } = extractDocumentAuthMethods({
     documentAuth: envelope.authOptions,
     recipientAuth: recipient.authOptions,
   });
@@ -94,9 +94,10 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
 
   const { signer } = recipientAccess;
 
-  // How they will confirm at the end. Null for a vendor, who signs by link.
   const confirmation =
-    signer.type === "ACCOUNT" ? await getConfirmationMethods(signer.userId) : null;
+    isCodeRequired && signer.type === "ACCOUNT"
+      ? await getConfirmationMethods(signer.userId)
+      : null;
 
   // Asked for before the contract is shown, not once it has been read and filled in.
   if (confirmation && !confirmation.hasPassword && !confirmation.hasPasskey) {
@@ -106,7 +107,7 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
     } as const;
   }
 
-  // Until when the way they signed in saves them from confirming. A remote signature always takes a confirmation.
+  // Until when the way they signed in saves them from confirming. Remote signing cannot reuse a recent sign-in.
   const recentSignIn =
     confirmation && sessionState && !isTspEnvelope(envelope)
       ? await findRecentSignIn(db, {

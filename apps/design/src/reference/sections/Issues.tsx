@@ -1,19 +1,27 @@
+import { useDictation } from "@graffiti/client/audio/useDictation.ts";
 import { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { IssueCategoryPicker } from "@graffiti/ui/issues/IssueCategoryPicker";
 import { IssueDueMenu } from "@graffiti/ui/issues/IssueDueMenu";
-import { IssueLinkChoices, IssueLinkDialog } from "@graffiti/ui/issues/IssueLinkDialog";
+import {
+  IssueAttachmentMenu,
+  IssueLinkChoices,
+  IssueLinkDialog,
+} from "@graffiti/ui/issues/IssueLinkDialog";
 import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
 import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
 import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
 import { IssuePasteDialog } from "@graffiti/ui/issues/IssuePasteDialog";
+import { IssueSpeakDialog } from "@graffiti/ui/issues/IssueSpeakDialog";
 import { IssueStatusMark, IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
+import { RecordingStrip } from "@graffiti/ui/RecordingStrip";
 import { Box, Button, Group, Stack, Text } from "@mantine/core";
 import { CheckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
+import { recordMadeUp, writeMadeUp } from "../../estate/made-up-microphone";
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
 
 export function Issues() {
@@ -26,7 +34,7 @@ export function Issues() {
       <Entry
         name="IssueTicket"
         from="@graffiti/ui/issues/IssueTicket"
-        purpose="One issue with its facts down the side, over the text where there’s no room. The box for an update stays at the bottom. Leave the title out in a panel, which has it in its header."
+        purpose="One issue with its facts down the side, over the text where there’s no room. Select the title or description to edit it in place. Leave the title out in a panel, which has it in its header."
       >
         <TicketDemo />
       </Entry>
@@ -78,7 +86,7 @@ export function Issues() {
       <Entry
         name="IssueLinks"
         from="@graffiti/ui/issues/IssueLinks"
-        purpose="The tenders and contracts an issue follows, each with how it stands now. Taking one off is in its menu."
+        purpose="The tenders and contracts an issue follows, each with how it stands now. The × removes it from this issue."
       >
         <Box maw={560}>
           <LinksDemo />
@@ -87,7 +95,7 @@ export function Issues() {
       <Entry
         name="IssueLinkDialog"
         from="@graffiti/ui/issues/IssueLinkDialog"
-        purpose="Finds a tender, a contract or another file by name and links it with one press. The dialog holds IssueLinkChoices, or a skeleton while they load."
+        purpose="The paperclip offers a new upload or a search for existing tenders, contracts and files."
       >
         <Group>
           <LinkDialogDemo />
@@ -103,9 +111,32 @@ export function Issues() {
         </Group>
       </Entry>
       <Entry
+        name="IssueSpeakDialog"
+        from="@graffiti/ui/issues/IssueSpeakDialog"
+        purpose="Records as it opens, and turns what’s said into the same drafts, with what it heard over them. A recording that couldn’t be written down can be tried again."
+      >
+        <Group>
+          <SpeakDialogDemo />
+        </Group>
+      </Entry>
+      <Entry
+        name="RecordingStrip"
+        from="@graffiti/ui/RecordingStrip"
+        purpose="Takes the place of a field while someone speaks, with useDictation: how long, how loud, and a way to throw it away. When it can’t be written down it says why and keeps the recording to try again."
+      >
+        <Stack maw={420}>
+          <Variant label="Recording">
+            <RecordingDemo />
+          </Variant>
+          <Variant label="Couldn’t be written down">
+            <RecordingDemo fails />
+          </Variant>
+        </Stack>
+      </Entry>
+      <Entry
         name="NewIssueLine"
         from="@graffiti/ui/issues/NewIssueLine"
-        purpose="A new issue from its title alone. Enter adds it and clears the line for the next, and what was typed stays when it didn’t work."
+        purpose="A new issue from its title alone. Enter adds it and clears the line for the next, and what was typed stays when it didn’t work. Esc leaves the line and keeps what was typed."
       >
         <Box maw={380}>
           <NewIssueLine ownerName="Testy Placeholder" maxLength={255} onCreate={() => true} />
@@ -115,26 +146,37 @@ export function Issues() {
   );
 }
 
-const TicketDemo = () => (
-  <Box h={360} display="flex" bd="1px solid var(--mantine-color-default-border)">
-    <IssueTicket
-      title="Replace lift 2’s door sensor"
-      facts={[
-        { label: "Status", value: <StatusWords /> },
-        { label: "Owner", value: <OwnerDemo /> },
-        { label: "Categories", isPlain: true, value: <CategoriesDemo /> },
-      ]}
-      foot={
-        <Text size="sm" c="dimmed" p="md">
-          The box for an update
-        </Text>
-      }
-    >
-      <Text size="sm">The door on level 3 reopens twice before it closes.</Text>
-    </IssueTicket>
-  </Box>
-);
-
+const TicketDemo = () => {
+  const [issue, setIssue] = useState({
+    title: "Replace lift 2’s door sensor",
+    description: "The door on level 3 reopens twice before it closes.",
+  });
+  return (
+    <Box h={360} display="flex" bd="1px solid var(--mantine-color-default-border)">
+      <IssueTicket
+        title={issue.title}
+        edit={{
+          description: issue.description,
+          maxTitle: 255,
+          onSave: (changes) => {
+            setIssue((current) => ({ ...current, ...changes }));
+            return true;
+          },
+        }}
+        facts={[
+          { label: "Status", value: <StatusWords /> },
+          { label: "Owner", value: <OwnerDemo /> },
+          { label: "Categories", isPlain: true, value: <CategoriesDemo /> },
+        ]}
+        foot={
+          <Text size="sm" c="dimmed" p="md">
+            The box for an update
+          </Text>
+        }
+      />
+    </Box>
+  );
+};
 const StatusWords = () => {
   const [status, setStatus] = useState<IssueStatus>(IssueStatus.DOING);
 
@@ -190,21 +232,26 @@ const LinksDemo = () => {
   const [links, setLinks] = useState(LINKS);
 
   return (
-    <IssueLinks
-      links={links}
-      onUnlink={({ id }) => setLinks(links.filter((link) => link.id !== id))}
-    />
+    <Stack gap="xs">
+      <Text size="sm">Attachments</Text>
+      <IssueLinks
+        links={links}
+        onUnlink={({ id }) => setLinks(links.filter((link) => link.id !== id))}
+      />
+    </Stack>
   );
 };
 
 const LinkDialogDemo = () => {
+  const [files, setFiles] = useState<File[]>([]);
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <>
-      <Button variant="default" onClick={() => setIsOpen(true)}>
-        Link a tender or file
-      </Button>
+      <IssueAttachmentMenu onLink={() => setIsOpen(true)} onUpload={setFiles} />
+      {files.map((file) => (
+        <Text key={file.name}>{file.name}</Text>
+      ))}
       {isOpen && (
         <IssueLinkDialog onClose={() => setIsOpen(false)}>
           <IssueLinkChoices
@@ -222,6 +269,79 @@ const LinkDialogDemo = () => {
         </IssueLinkDialog>
       )}
     </>
+  );
+};
+
+const SpeakDialogDemo = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="default" onClick={() => setIsOpen(true)}>
+        Say what’s new
+      </Button>
+      {isOpen && (
+        <IssueSpeakDialog
+          issues={[{ id: "lift", number: 12, title: "Replace lift 2’s door sensor" }]}
+          maxSeconds={300}
+          maxTitle={255}
+          maxText={5000}
+          error={null}
+          record={recordMadeUp}
+          onWrite={async () => await writeMadeUp("The sensor for lift 2 comes on Tuesday.")}
+          onDraft={async () =>
+            await Promise.resolve([
+              { issueId: "lift", title: "", text: "The sensor arrives on Tuesday." },
+            ])
+          }
+          onPost={async () => await Promise.resolve(true)}
+          onClose={() => setIsOpen(false)}
+        />
+      )}
+    </>
+  );
+};
+
+const RecordingDemo = ({ fails = false }: { fails?: boolean }) => {
+  const [heard, setHeard] = useState("");
+
+  const dictation = useDictation({
+    write: async () => {
+      const words = await writeMadeUp("The sensor comes on Tuesday.");
+
+      if (fails) {
+        throw new Error("You seem to be offline.");
+      }
+
+      return words;
+    },
+    onWords: setHeard,
+    maxSeconds: 20,
+    record: recordMadeUp,
+  });
+
+  if (dictation.state === "idle") {
+    return (
+      <Group>
+        <Button variant="default" onClick={dictation.start}>
+          Say it
+        </Button>
+        <Text size="sm">{heard}</Text>
+      </Group>
+    );
+  }
+
+  return (
+    <Stack gap="xs" align="flex-start">
+      <Box w="100%">
+        <RecordingStrip dictation={dictation} />
+      </Box>
+      {dictation.state === "recording" && (
+        <Button size="compact-sm" onClick={dictation.stop}>
+          Stop
+        </Button>
+      )}
+    </Stack>
   );
 };
 

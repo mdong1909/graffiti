@@ -17,13 +17,15 @@ import { useEffect } from "react";
 export function CopyButton({
   value,
   label,
+  icon: Icon = CopyIcon,
   withText = false,
   variant,
   size,
   className,
   onCopied,
 }: {
-  value: string;
+  value: string | (() => string);
+  icon?: typeof CopyIcon;
   /** What it copies, as an action: "Copy path", "Copy command". */
   label: string;
   /** A button with `label` written on it, rather than an icon. */
@@ -59,10 +61,10 @@ export function CopyButton({
   ) : copied ? (
     <CheckIcon size={iconSize} />
   ) : (
-    <CopyIcon size={iconSize} />
+    <Icon size={iconSize} />
   );
   const handlers = {
-    onClick: () => clipboard.copy(value),
+    onClick: () => clipboard.copy(typeof value === "function" ? value() : value),
     onMouseLeave: clearFailure,
     onBlur: clearFailure,
   };

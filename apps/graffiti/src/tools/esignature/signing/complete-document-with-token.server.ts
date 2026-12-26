@@ -17,6 +17,7 @@ import {
 import type { TDocumentAccessAuth } from "@graffiti/shared/types/document-auth.ts";
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
+import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import type { EnvelopeIdOptions } from "@graffiti/shared/utils/envelope.ts";
 import {
   getRecipientsInActiveSigningStep,
@@ -179,6 +180,10 @@ export const completeDocumentWithToken = async ({
     const { userId, confirmedWith, confirmedAtSignIn } = await confirmSigner(tx, {
       recipient: lockedRecipient,
       teamId: envelope.teamId,
+      isCodeRequired: extractDocumentAuthMethods({
+        documentAuth: lockedEnvelope.authOptions,
+        recipientAuth: lockedRecipient.authOptions,
+      }).isCodeRequired,
       viewer,
       confirmationId,
       isRecentSignInEnough: true,

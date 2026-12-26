@@ -83,7 +83,7 @@ export const EstateShell = ({
   );
 
   return (
-    <div className={classes.frame}>
+    <div className={classes.frame} data-pull-surface>
       <AppHeader
         brand={
           <UnstyledButton

@@ -7,6 +7,8 @@ type ImagesTransform = {
   width?: number;
   height?: number;
   fit?: ImagesFit;
+  /** Which edge is kept when `cover` or `crop` cuts some off. The middle when left out. */
+  gravity?: "top";
 };
 
 type ImagesOutputFormat = "image/png" | "image/jpeg" | "image/webp";

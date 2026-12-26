@@ -1,4 +1,5 @@
 import { ControlNote } from "@graffiti/ui/ControlNote";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Button, Stack } from "@mantine/core";
 import { CheckIcon } from "@phosphor-icons/react";
 import { match } from "ts-pattern";
@@ -35,9 +36,15 @@ export const PasswordSetupRequestButton = () => {
 
   return (
     <Stack gap={4} align="flex-end" className={classes.noShrink}>
-      <Button variant="default" size="xs" loading={isPending} onClick={requestSetupLink}>
+      <LoadingButton
+        variant="default"
+        size="xs"
+        loading={isPending}
+        loadingLabel="Sending…"
+        onClick={requestSetupLink}
+      >
         Send setup link
-      </Button>
+      </LoadingButton>
 
       <ControlNote>
         {errorCode &&

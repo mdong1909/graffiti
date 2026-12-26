@@ -110,6 +110,7 @@ export const teamEmailVerifications = pgTable("TeamEmailVerification", {
 
 export const teamGlobalSettings = pgTable("TeamGlobalSettings", {
   id: text().primaryKey(),
+  mcstNumber: text(),
   includeSenderDetails: boolean().notNull().default(true),
   includeSigningCertificate: boolean().notNull().default(true),
   documentTimezone: text().default("Asia/Singapore"),

@@ -1,10 +1,11 @@
-import { Button, Group } from "@mantine/core";
+import { Group } from "@mantine/core";
 import { CheckIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
 import { AccountAvatar } from "../AccountAvatar.tsx";
 import { ControlNote } from "../ControlNote.tsx";
 import { ListRow } from "../ListRow.tsx";
+import { LoadingButton } from "../LoadingButton.tsx";
 
 type RecipientRowProps = {
   email: string;
@@ -41,14 +42,15 @@ type ResendButtonProps = {
 
 /** Emails someone their request again, and then says it did. */
 export const ResendButton = ({ isSending = false, isSent, onResend }: ResendButtonProps) => (
-  <Button
+  <LoadingButton
     size="xs"
     variant="default"
     leftSection={isSent ? <CheckIcon size={14} /> : <PaperPlaneTiltIcon size={14} />}
     loading={isSending}
+    loadingLabel="Sending…"
     disabled={isSent}
     onClick={onResend}
   >
     {isSent ? "Sent" : "Resend"}
-  </Button>
+  </LoadingButton>
 );

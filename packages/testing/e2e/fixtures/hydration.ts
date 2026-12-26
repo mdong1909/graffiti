@@ -25,3 +25,19 @@ export const waitForHydration = async (page: Page, selector: string, timeout = 1
     { timeout },
   );
 };
+
+/** Collects what React says when the page it draws differs from the one the server sent. */
+export const watchHydration = (page: Page) => {
+  const problems: Array<string> = [];
+
+  const keepHydrationProblem = (message: string) => {
+    if (/hydrat|didn't match/i.test(message)) {
+      problems.push(message);
+    }
+  };
+
+  page.on("pageerror", (error) => keepHydrationProblem(error.message));
+  page.on("console", (message) => keepHydrationProblem(message.text()));
+
+  return problems;
+};

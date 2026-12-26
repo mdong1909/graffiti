@@ -20,6 +20,7 @@ import { PersonLog } from "@graffiti/ui/PersonLog";
 import { POST_FACE_SIZE, PostCard } from "@graffiti/ui/posts/PostCard";
 import { PostList } from "@graffiti/ui/posts/PostList";
 import { PostTalk } from "@graffiti/ui/posts/PostTalk";
+import type { PostComment } from "@graffiti/ui/posts/PostTalk";
 import { PriorityMark } from "@graffiti/ui/PriorityMark";
 import { ProgressLabel } from "@graffiti/ui/ProgressLabel";
 import { QuotedNote } from "@graffiti/ui/QuotedNote";
@@ -55,6 +56,7 @@ import {
   ChatCircleIcon,
   ChatCircleTextIcon,
   CheckCircleIcon,
+  FilePdfIcon,
   FolderSimpleIcon,
   GitMergeIcon,
   GavelIcon,
@@ -76,6 +78,8 @@ import { PersonName } from "../../app/client/identity/PersonName.tsx";
 import { UnreachableService } from "../../app/client/services/UnreachableService.tsx";
 import { NEWS_SOURCE_LABELS } from "../../app/tools/news/item.ts";
 import { SOURCE_LOOKS } from "../../app/tools/news/looks.ts";
+import { getPdfPath } from "../../sketches/files/parts/filed-contracts";
+import { PdfPage } from "../../sketches/files/parts/pdf-page";
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
 
 /** A retry that takes a moment, so the demo shows Retrying… while it waits. */
@@ -1131,13 +1135,14 @@ export function Rows() {
           <Entry
             name="PostList"
             from="@graffiti/ui/posts/PostList"
-            purpose="A feed of what happened, as posts to react to and comment on. Each is a PostCard, with a PostTalk under it. A line shows where the reader left off, and until they get there a pill over the page says how many posts are new, and goes to it."
+            purpose="A feed of what happened, as posts to react to and comment on. Each is a PostCard, with a PostTalk under it, where each comment takes reactions too. A line shows where the reader left off, and until they get there a pill over the page says how many posts are new, and goes to it. Rest the pointer on a post’s picture or the row under it, or press one, and it says so, for what it opens to start loading."
             props={[
               ["posts", "the last active first; isOwn ones aren’t news to the reader"],
               ["readAt", "up to when they had read as the page opened, where the line goes"],
               ["newCount", "how many are new, the ones that haven’t loaded included"],
               ["onRead", "told once they get to the line"],
               ["loadMore", "loads earlier posts, null once there are none"],
+              ["first", "a post the reader came for, before the rest"],
             ]}
             insteadOf="a line for every event, with nowhere to answer"
           >
@@ -1365,17 +1370,62 @@ function SplitViewDemo({ initial }: { initial: string | null }) {
 
 const DEMO_VIEWER = "Namey McFakerson";
 
+function FilePostDemo({ at }: { at: number }) {
+  const [pointedAt, setPointedAt] = useState<"picture" | "row" | null>(null);
+
+  return (
+    <PostCard
+      face={<AccountAvatar name="Casey Example" size={POST_FACE_SIZE} />}
+      title="Casey Example uploaded a file"
+      at={at}
+      icon={FilePdfIcon}
+      words={
+        pointedAt === null
+          ? "Rest the pointer on the picture or the row under it"
+          : `Starts loading, from the ${pointedAt}`
+      }
+      pictures={[
+        {
+          id: "file",
+          label: "Lift maintenance",
+          picture: <PdfPage path={getPdfPath({ id: "lifts" })} pageNumber={1} pixelsPerPoint={2} />,
+          onOpen: () => {},
+          onAboutToOpen: () => setPointedAt("picture"),
+        },
+      ]}
+      thing={{
+        icon: FilePdfIcon,
+        color: "blue",
+        title: "Lift maintenance",
+        lines: [],
+        state: null,
+        href: null,
+        onOpen: () => {},
+        onAboutToOpen: () => setPointedAt("row"),
+      }}
+    />
+  );
+}
+
 function PostsDemo({ now }: { now: number }) {
   const [reactions, setReactions] = useState<ReadonlyArray<ReactionGroup>>([
     { emoji: "👍", count: 1, mine: false, people: [{ username: "casey", name: "Casey Example" }] },
   ]);
-  const [comments, setComments] = useState([
+  const [comments, setComments] = useState<ReadonlyArray<PostComment>>([
     {
       id: "1",
       authorName: "Casey Example",
       text: "They come on Tuesday.",
       at: now - 5 * 60_000,
       canDelete: false,
+      reactions: [
+        {
+          emoji: "🎉",
+          count: 1,
+          mine: false,
+          people: [{ username: "fakey", name: "Fakey McFakeface" }],
+        },
+      ],
     },
   ]);
   const [draft, setDraft] = useState("");
@@ -1385,6 +1435,7 @@ function PostsDemo({ now }: { now: number }) {
       label="Example posts"
       posts={[
         { id: "issue", activeAt: now - 5 * 60_000, isOwn: false },
+        { id: "file", activeAt: now - 2 * 60 * 60_000, isOwn: false },
         { id: "photo", activeAt: now - 3 * 60 * 60_000, isOwn: false },
       ]}
       loadMore={null}
@@ -1393,7 +1444,9 @@ function PostsDemo({ now }: { now: number }) {
       onRead={() => {}}
     >
       {({ id, activeAt }) =>
-        id === "issue" ? (
+        id === "file" ? (
+          <FilePostDemo at={activeAt} />
+        ) : id === "issue" ? (
           <PostCard
             face={<AccountAvatar name="Fakey McFakeface" size={POST_FACE_SIZE} />}
             title="Fakey McFakeface opened an issue"
@@ -1418,6 +1471,21 @@ function PostsDemo({ now }: { now: number }) {
                 )
               }
               comments={comments}
+              onReactToComment={async (id, emoji) =>
+                setComments((all) =>
+                  all.map((comment) =>
+                    comment.id === id
+                      ? {
+                          ...comment,
+                          reactions: toggleGroups(comment.reactions, emoji, {
+                            username: DEMO_VIEWER,
+                            name: DEMO_VIEWER,
+                          }),
+                        }
+                      : comment,
+                  ),
+                )
+              }
               draft={draft}
               onDraftChange={setDraft}
               onComment={async (text) =>
@@ -1429,6 +1497,7 @@ function PostsDemo({ now }: { now: number }) {
                     text,
                     at: now,
                     canDelete: true,
+                    reactions: [],
                   },
                 ])
               }

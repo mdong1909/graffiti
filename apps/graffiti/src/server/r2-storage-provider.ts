@@ -3,9 +3,7 @@ import { buildStorageKey } from "@graffiti/server/upload/storage-key.ts";
 import { storage } from "void/storage";
 
 export const r2StorageProvider: StorageProvider = {
-  uploadFile: async ({ name, type, body }) => {
-    const key = buildStorageKey(name);
-
+  uploadFile: async ({ name, type, body, key = buildStorageKey(name) }) => {
     await storage.put(key, body, {
       httpMetadata: {
         contentType: type,

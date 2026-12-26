@@ -1,7 +1,9 @@
 import { toolColorVars } from "@graffiti/shared/theme/color.ts";
 import type { ToolColor } from "@graffiti/shared/theme/color.ts";
-import { Button, Text } from "@mantine/core";
+import { Text } from "@mantine/core";
 import type { Icon } from "@phosphor-icons/react";
+
+import { LoadingButton } from "../../LoadingButton.tsx";
 
 import classes from "./ConnectPanel.module.css";
 
@@ -41,16 +43,17 @@ export function ConnectLine({
       <Text size="sm" c={error ? "red" : "dimmed"} className={classes.promptText}>
         {error ?? sentence}
       </Text>
-      <Button
+      <LoadingButton
         variant="light"
         size="compact-sm"
         radius="md"
         loading={pending}
+        loadingLabel="Connecting…"
         onClick={onConnect}
         aria-label={label}
       >
         {error ? "Try again" : "Connect"}
-      </Button>
+      </LoadingButton>
     </div>
   );
 }

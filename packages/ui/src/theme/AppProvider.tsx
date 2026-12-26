@@ -8,7 +8,8 @@ import { pageNonce } from "@graffiti/client/csp/nonce.ts";
 import type { ShortcutKeymap } from "@graffiti/shared/shortcuts/runtime.ts";
 import { appearanceCss } from "@graffiti/shared/theme/appearance.ts";
 import type { CustomColor } from "@graffiti/shared/theme/appearance.ts";
-import { customBase, themeBaseCss } from "@graffiti/shared/theme/bases.ts";
+import { customBase, THEME_BASES, themeBaseCss } from "@graffiti/shared/theme/bases.ts";
+import type { ThemeBase } from "@graffiti/shared/theme/bases.ts";
 import { MantineProvider } from "@mantine/core";
 import { setNonce } from "get-nonce";
 import { useLayoutEffect, useMemo } from "react";
@@ -42,12 +43,22 @@ function shareNonceWithScrollLock(): void {
   }
 }
 
+const appearanceSheets = new WeakMap<ReadonlyArray<ThemeBase>, string>();
+
 /**
  * The built bases, and the code fonts and sizes, keyed on `<html>`'s attributes (`bases.ts`,
  * `appearance.ts`). The company's base is drawn by `CompanyProvider`, and a person's own color
- * below, from their appearance.
+ * below, from their appearance. Kept for each list, so a server writes it once, not for every page.
  */
-const APPEARANCE_CSS = `${themeBaseCss()}\n${appearanceCss()}`;
+function appearanceSheet(bases: ReadonlyArray<ThemeBase>): string {
+  const kept = appearanceSheets.get(bases);
+  if (kept !== undefined) {
+    return kept;
+  }
+  const sheet = `${themeBaseCss(bases)}\n${appearanceCss()}`;
+  appearanceSheets.set(bases, sheet);
+  return sheet;
+}
 
 /**
  * The person's own base, drawn only while it's picked. Inline rather than `<style href precedence>`,
@@ -83,11 +94,17 @@ const HYDRATED_MARK = "app:hydrated";
  */
 export function AppProvider({
   appearance,
+  bases = THEME_BASES,
   shortcuts,
   children,
 }: {
   /** Where the person's appearance is kept: their account, through the app's own data. */
   appearance?: AppearanceStore | undefined;
+  /**
+   * The built bases a person can pick, all of them by default. Their CSS is in every page, so an app
+   * with no picker passes only the one it's drawn in. Keep the list outside the component.
+   */
+  bases?: ReadonlyArray<ThemeBase> | undefined;
   /** @deprecated Call `useShortcutKeymap` where the app reads the viewer’s settings. */
   shortcuts?: ShortcutKeymap | undefined;
   children: ReactNode;
@@ -120,7 +137,7 @@ export function AppProvider({
     >
       {/* The built bases, and code fonts and sizes; attributes on <html> pick them. */}
       <style href="graffiti-theme-bases" precedence="default" nonce={pageNonce()}>
-        {APPEARANCE_CSS}
+        {appearanceSheet(bases)}
       </style>
       <CustomBaseStyle
         custom={state.appearance.custom}

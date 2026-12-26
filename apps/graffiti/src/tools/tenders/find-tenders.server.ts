@@ -1,11 +1,13 @@
-import { asc, desc, eq, and, inArray, isNotNull, sql } from "drizzle-orm";
+import { asc, count, desc, eq, and, inArray, isNotNull, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { tenderBids, tenderInvites, tenders, users } from "../../../db/schema/index";
 import { findActivity } from "../../server/events/find-activity";
+import type { Thing } from "../define-thing";
 import { FOR_TENDER, tendersEvents } from "./events";
 import { isClosed } from "./is-closed.server";
 import { formatTenderPath } from "./paths";
+import { getTenderBadge } from "./tender-status";
 
 /** The team's tenders, or those of `ids` that are theirs, the last to close first. */
 export const findTenders = async (teamId: number, ids?: ReadonlyArray<string>) => {
@@ -56,16 +58,39 @@ export const findTenders = async (teamId: number, ids?: ReadonlyArray<string>) =
 
 export type TenderRecord = Awaited<ReturnType<typeof findTenders>>[number];
 
-/** Where each tender opens, by id. */
-export const findTenderLinks = async (teamId: number, ids: ReadonlyArray<string>) => {
-  const rows = await db
+/** How the team's tenders among `ids` stand. Of a sealed one's bids, it says only how many there are. */
+export const findTenderSummaries = async (teamId: number, ids: ReadonlyArray<string>) =>
+  await db
     .select({
       id: tenders.id,
+      title: tenders.title,
+      closesAt: tenders.closesAt,
+      isClosed,
+      bidCount: count(tenderBids.id),
     })
     .from(tenders)
-    .where(and(eq(tenders.teamId, teamId), inArray(tenders.id, [...ids])));
+    .leftJoin(tenderInvites, eq(tenderInvites.tenderId, tenders.id))
+    .leftJoin(tenderBids, eq(tenderBids.inviteId, tenderInvites.id))
+    .where(and(eq(tenders.teamId, teamId), inArray(tenders.id, [...ids])))
+    .groupBy(tenders.id);
 
-  return new Map(rows.map(({ id }) => [id, formatTenderPath(id)]));
+/** Where each tender opens and how it stands, by id. */
+export const findTenderThings = async (teamId: number, ids: ReadonlyArray<string>) => {
+  if (ids.length === 0) {
+    return new Map<string, Thing>();
+  }
+
+  const summaries = await findTenderSummaries(teamId, ids);
+
+  return new Map(
+    summaries.map((tender): [string, Thing] => [
+      tender.id,
+      {
+        href: formatTenderPath(tender.id),
+        state: getTenderBadge(tender),
+      },
+    ]),
+  );
 };
 
 const findInvites = async (tenderIds: ReadonlyArray<string>) =>

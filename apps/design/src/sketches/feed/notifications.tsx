@@ -9,13 +9,14 @@ import { useState } from "react";
 import { PageColumn } from "../../components/page-column";
 import { TOOLS } from "../../tools";
 import type { SketchInfo } from "../sketch";
-import { EstateBell, NEWS } from "./parts/estate-bell";
+import { ASKS, EstateBell, NEWS } from "./parts/estate-bell";
 
 export const sketch: SketchInfo = {
   title: "Notifications",
   summary:
-    "A bell in the header lists what involves you, a row for each thing, and a dot marks each tool with news.",
-  tradeOff: "It only reaches someone who has the app open: there is no email or push.",
+    "A bell in the header lists what waits for you, then a line for each thing with news. A dot marks each tool with news.",
+  tradeOff:
+    "What was said only shows once a row is opened, and it only reaches someone who has the app open.",
   status: "mirror",
   order: 2,
 };
@@ -27,7 +28,7 @@ export const Sketch = () => {
   return (
     <PageColumn
       title="Notifications"
-      description="Open the bell: the count and the dots clear, and what was new stays marked until it’s opened again."
+      description="Open the bell: the count and the dots clear, and what was new stays marked until it’s opened again. What needs you stays until it’s done."
     >
       <Paper withBorder>
         <AppHeader
@@ -48,7 +49,8 @@ export const Sketch = () => {
               mark={(face) => (
                 <UnreadMark
                   isUnread={
-                    !hasRead && NEWS.some((each) => each.slug === slug && each.newCount > 0)
+                    !hasRead &&
+                    [...ASKS, ...NEWS].some((each) => each.slug === slug && each.newCount > 0)
                   }
                 >
                   {face}

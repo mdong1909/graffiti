@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../db/client";
-import { events } from "../../../db/schema/index";
+import { events, feedPosts } from "../../../db/schema/index";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
@@ -83,17 +83,17 @@ describe("importing the map", () => {
     expect(reported.map(({ kind, data }) => ({ kind, data }))).toEqual([
       { kind: "map.imported", data: { title: "Kestrel Gardens map" } },
     ]);
+    expect(await db.$count(feedPosts, eq(feedPosts.teamId, team.id))).toBe(0);
   });
 
   it("is only for admins", async () => {
-    const { user: admin, team } = await seedUser();
+    const { team } = await seedUser();
     const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
 
     expect(refusalCodeOf(await change(agent.id, "import", { file: EXAMPLE }))).toBe(
       AppErrorCode.UNAUTHORIZED,
     );
     expect(await findMap(team.id)).toBeNull();
-    expect(admin.id).not.toBe(agent.id);
   });
 
   it("refuses a file with a mistake and keeps the map there was", async () => {

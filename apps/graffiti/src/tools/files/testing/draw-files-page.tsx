@@ -114,8 +114,6 @@ export const drawFilesPage = async ({
 
       return readRequest(envelopeId);
     },
-    "file.end": ({ id }) =>
-      changeFile(id, { status: "ended", endedOn: TODAY, endedBy: SESSION.user.name }),
     "file.trash": ({ id }) =>
       changeFile(id, { deletedOn: TODAY, deletedBy: SESSION.user.name, goneOn: "2026-02-01" }),
     "envelope.cancel": ({ envelopeId }) => {
@@ -204,7 +202,7 @@ const TODAY = "2026-01-02";
 const LONG_AGO = "2026-01-01T00:00:00.000Z";
 
 /** An uploaded file nobody was asked to sign. */
-const makeFile = (file: NamedFile): FileRow => ({
+export const makeFile = (file: NamedFile): FileRow => ({
   description: "",
   vendor: null,
   categories: [],
@@ -213,13 +211,6 @@ const makeFile = (file: NamedFile): FileRow => ({
   addedOn: "2026-01-01",
   addedBy: SESSION.user.name,
   signedOn: null,
-  startsOn: null,
-  endsOn: null,
-  status: null,
-  areDatesConfirmed: false,
-  datesConfirmedBy: null,
-  endedOn: null,
-  endedBy: null,
   deletedOn: null,
   deletedBy: null,
   goneOn: null,
@@ -227,14 +218,14 @@ const makeFile = (file: NamedFile): FileRow => ({
   pdfId: `pdf_${file.id}`,
   isPhoto: false,
   hasPreview: false,
-  daysLeft: null,
   envelopeId: null,
   envelopeStatus: null,
   earlierEnvelopeIds: [],
+  tenderId: null,
+  lockedUntil: null,
   signedCount: 0,
   signerCount: 1,
   isYourTurn: false,
-  hasSignerLeft: false,
   signers: [],
   issues: [],
   activity: [],

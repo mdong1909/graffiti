@@ -77,6 +77,8 @@ export interface ActionConfirmation {
   body: ReactNode;
   /** The red button's verb: “Delete”. */
   action: string;
+  /** What it says while it runs: “Deleting…”. */
+  loadingLabel: string;
   /** Runs it once confirmed, resolving to an error message to show, or nothing once it worked. */
   onConfirm: () => Promise<PendingActionOutcome>;
 }

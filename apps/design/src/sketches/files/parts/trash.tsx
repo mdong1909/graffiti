@@ -47,6 +47,7 @@ export const DeleteFileDialog = ({ files, onDelete, onClose }: DeleteFileDialogP
     onClose={onClose}
     title={files.length === 1 ? "Delete this file?" : `Delete ${files.length} files?`}
     action="Delete"
+    loadingLabel="Deleting…"
     onConfirm={async () => {
       onDelete();
     }}

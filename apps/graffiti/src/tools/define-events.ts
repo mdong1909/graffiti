@@ -15,6 +15,16 @@ type EventOptions = {
    * is then one post on home, "uploaded 5 files".
    */
   album?: string;
+  /** False for what only the thing's own history says. The people it involves are still told in the bell. */
+  isPosted?: boolean;
+};
+
+/** For what someone does several times in a row to one thing: on home, one line says it all. */
+type Joining<Data> = {
+  /** What the kinds that count as the same are called, such as every change of status. Only its own kind without it. */
+  series?: string;
+  /** What the one line then says. Left out when the last says enough. */
+  join?: (earlier: Data, later: Data) => Data;
 };
 
 type EventData = {
@@ -28,10 +38,22 @@ type EventData = {
 export const defineEvent = <Schema extends z.ZodType<EventData>>(
   data: Schema,
   write: (data: z.infer<Schema>) => EventText,
-  { album }: EventOptions = {},
+  { album, isPosted = true, joining }: EventOptions & { joining?: Joining<z.infer<Schema>> } = {},
 ) => ({
   data,
+  joining: joining && {
+    series: joining.series ?? null,
+    /** Null when the later one speaks for itself, as it does with stored data that doesn't fit. */
+    join: (earlier: unknown, later: unknown) => {
+      const [before, after] = [data.safeParse(earlier), data.safeParse(later)];
+
+      return before.success && after.success
+        ? (joining.join?.(before.data, after.data) ?? null)
+        : null;
+    },
+  },
   album: album ?? null,
+  isPosted,
   read: (stored: unknown) => {
     const parsed = data.safeParse(stored);
 

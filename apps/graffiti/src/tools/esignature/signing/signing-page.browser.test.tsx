@@ -212,6 +212,18 @@ describe("the tint of a field under the pointer", () => {
   });
 });
 
+it("leaves the date to be filled in on completing, and doesn't wait for it", async () => {
+  const { countCompletions, saves } = await drawSigningPage([DATE]);
+
+  expect(readFieldText("date")).toBe("Date (auto)");
+  await expectFieldsLeft("0 Fields Remaining");
+
+  await clickField("date");
+  await complete();
+  await expect.poll(countCompletions).toBe(1);
+  expect(saves).toEqual([]);
+});
+
 describe("filling in a text field", () => {
   it("opens on release, ready to type over what's there", async () => {
     await drawSigningPage([SIGNATURE, TEXT]);
@@ -361,6 +373,14 @@ const SIGNATURE = {
   type: FieldType.SIGNATURE,
   positionX: "60",
   positionY: "5",
+};
+
+const DATE = {
+  id: "date",
+  type: FieldType.DATE,
+  positionX: "5",
+  positionY: "5",
+  fieldMeta: { type: "date" as const },
 };
 
 const TEXT = {

@@ -230,6 +230,7 @@ function panelActions(): ReadonlyArray<Action> {
         title: "Remove Example panel from your homepage?",
         body: "You can add it back from Customize homepage.",
         action: "Remove",
+        loadingLabel: "Removing…",
         onConfirm: async () => null,
       },
     },

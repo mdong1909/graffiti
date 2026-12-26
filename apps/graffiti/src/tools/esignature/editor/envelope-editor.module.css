@@ -22,6 +22,17 @@
     margin: 1rem auto 0;
   }
 
+  /* Stays in view while the pages scroll: nothing is being saved until it's dealt with. */
+  .problem {
+    position: sticky;
+    top: 0.5rem;
+    z-index: 20;
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 800px;
+    margin: 0.5rem auto 0;
+  }
+
   .document {
     display: flex;
     flex-direction: column;

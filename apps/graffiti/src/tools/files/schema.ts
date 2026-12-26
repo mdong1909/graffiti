@@ -1,17 +1,5 @@
 import { z } from "zod";
 
-const ZDaySchema = z.iso.date().nullable();
-
-/** Null for a day the contract doesn't have. */
-const ZContractDatesSchema = z
-  .object({
-    startsOn: ZDaySchema,
-    endsOn: ZDaySchema,
-  })
-  .refine(({ startsOn, endsOn }) => startsOn === null || endsOn === null || startsOn <= endsOn, {
-    message: "The last day is before the first",
-  });
-
 /** Only what the person changed, since each value sent counts as theirs and the AI then leaves it alone. */
 export const ZUpdateFileSchema = z.object({
   id: z.string(),
@@ -19,13 +7,6 @@ export const ZUpdateFileSchema = z.object({
   description: z.string().trim().max(2000).optional(),
   /** By name, made if there is none yet. Null when it isn't known. */
   vendor: z.string().trim().min(1).max(255).nullable().optional(),
-  dates: ZContractDatesSchema.optional(),
-});
-
-/** The dates the person was shown, so they never confirm ones they didn't see. */
-export const ZConfirmFileDatesSchema = z.object({
-  id: z.string(),
-  dates: ZContractDatesSchema,
 });
 
 export const ZFileIdSchema = z.object({
@@ -56,4 +37,3 @@ export type CreateCategoryInput = z.infer<typeof ZCreateCategoryInputSchema>;
 export type UpdateCategoryInput = z.infer<typeof ZUpdateCategoryInputSchema>;
 export type SetFileCategoriesInput = z.infer<typeof ZSetFileCategoriesInputSchema>;
 export type UpdateFileInput = z.infer<typeof ZUpdateFileSchema>;
-export type ConfirmFileDatesInput = z.infer<typeof ZConfirmFileDatesSchema>;

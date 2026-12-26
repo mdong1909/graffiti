@@ -1,16 +1,25 @@
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import {
+  FileCategoryStatus,
+  FiledValueSetBy,
+  SigningStatus,
+  TeamMemberRole,
+} from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../db/client";
-import { files } from "../../../db/schema/index";
+import { categories, fileCategories, files, recipients } from "../../../db/schema/index";
 import { seedDraftDocument, seedPendingDocument } from "../../../db/seed/documents";
 import { seedFile } from "../../../db/seed/files";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
+import { getActiveMembership } from "../../server/team/get-active-team";
 import { addSignedVersion, insertUploadedFile, replaceUploadedFile } from "./add-file.server";
+import { findFiles } from "./find-files.server";
+import { matchesWords } from "./matches-words";
+import { rankFiles } from "./rank-files";
 import { searchFiles } from "./search-files.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -44,7 +53,7 @@ const addFile = async (teamId: number, userId: number, name: string, text: strin
 };
 
 const search = async (userId: number, words: string) =>
-  await searchFiles({ userId, words, now: NOW });
+  await searchFiles({ membership: await getActiveMembership(userId), words, now: NOW });
 
 const searchNames = async (userId: number, words: string) =>
   (await search(userId, words)).files.map(({ name }) => name).sort();
@@ -62,7 +71,12 @@ describe("searchFiles", () => {
     const { user: owner, team } = await seedUser();
     const { user: signer } = await seedUser();
 
-    await seedFile({ teamId: team.id, name: "Lifts", vendor: "Up Example", endsOn: "2099-12-31" });
+    await seedFile({
+      teamId: team.id,
+      name: "Lifts",
+      vendor: "Up Example",
+      signedAt: new Date("2099-12-31"),
+    });
     await seedPendingDocument(owner, team.id, [signer], {
       createDocumentOptions: { title: "Repainting" },
     });
@@ -71,10 +85,108 @@ describe("searchFiles", () => {
       const { id } = await seedTeamMember({ teamId: team.id, role });
 
       expect(await searchNames(id, "up example")).toEqual(["Lifts"]);
-      expect(await searchNames(id, "ongoing 2099")).toEqual(["Lifts"]);
+      expect(await searchNames(id, "signed 2099")).toEqual(["Lifts"]);
       expect(await searchNames(id, "Dec 31, 2099")).toEqual(["Lifts"]);
       expect(await searchNames(id, "waiting")).toEqual(["Repainting"]);
       expect(await searchNames(id, signer.email)).toEqual(["Repainting"]);
+    }
+  });
+
+  it("matches and ranks files as the page does by their details, for a manager and for others", async () => {
+    const { user: owner, team } = await seedUser({ name: "Uploader Placeholder" });
+    const { user: signer } = await seedUser({ name: "Signer Placeholder" });
+    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const garden = await seedFile({
+      teamId: team.id,
+      name: "Garden",
+      signedAt: new Date("2099-12-31"),
+    });
+
+    await db
+      .update(files)
+      .set({
+        description: "Placeholder for the hedges",
+      })
+      .where(eq(files.id, garden.id));
+
+    const [ponds, barriers] = await db
+      .insert(categories)
+      .values([
+        {
+          teamId: team.id,
+          name: "Ponds",
+          description: "",
+        },
+        {
+          teamId: team.id,
+          name: "Barriers",
+          description: "",
+        },
+      ])
+      .returning();
+
+    await db.insert(fileCategories).values([
+      {
+        fileId: garden.id,
+        categoryId: ponds.id,
+        status: FileCategoryStatus.APPLIED,
+        setBy: FiledValueSetBy.PERSON,
+      },
+      {
+        fileId: garden.id,
+        categoryId: barriers.id,
+        status: FileCategoryStatus.UNSURE,
+        setBy: FiledValueSetBy.AI,
+      },
+    ]);
+    await seedFile({ teamId: team.id, name: "Placeholder", vendor: "Hedge Example" });
+
+    // Everyone has signed, and the signed PDF is still being made.
+    const walls = await seedPendingDocument(owner, team.id, [signer], {
+      createDocumentOptions: { title: "Garden walls" },
+    });
+
+    await db
+      .update(recipients)
+      .set({
+        signingStatus: SigningStatus.SIGNED,
+      })
+      .where(eq(recipients.envelopeId, walls.id));
+    await seedDraftDocument(owner, team.id, [], {
+      createDocumentOptions: { title: "Old garden" },
+    });
+
+    const shown = await findFiles({
+      teamId: team.id,
+      viewer: {
+        id: owner.id,
+        canManage: true,
+        canSend: true,
+        canSeeIssues: true,
+      },
+      now: NOW,
+    });
+
+    for (const [words, count] of [
+      ["garden", 3],
+      ["placeholder", 4],
+      ["hedge", 2],
+      ["signer", 1],
+      ["ponds signed", 1],
+      ["barriers", 0],
+      ["dec 2099", 1],
+      ["signed", 3],
+      ["waiting", 1],
+      ["draft", 1],
+    ] as const) {
+      const expected = rankFiles(
+        shown.filter((file) => matchesWords(file, words)),
+        words,
+      ).map(({ id }) => id);
+
+      expect(expected, words).toHaveLength(count);
+      expect((await search(owner.id, words)).ids, words).toEqual(expected);
+      expect((await search(member.id, words)).ids, words).toEqual(expected);
     }
   });
 
@@ -112,7 +224,7 @@ describe("searchFiles", () => {
 
     expect(found.map(({ name, href, status }) => [name, href, status?.label])).toEqual([
       ["Lease draft", `/files?file=${draft.envelopeItems[0].fileId}`, "Draft"],
-      ["Lease signed", `/files?file=${file.id}`, "Ongoing"],
+      ["Lease signed", `/files?file=${file.id}`, "Signed"],
     ]);
   });
 
@@ -144,6 +256,7 @@ describe("searchFiles", () => {
     expect(await searchNames(user.id, "repaint")).toEqual(["Minutes"]);
     expect(await searchNames(user.id, "MINUTES gate")).toEqual(["Minutes"]);
     expect(await searchNames(user.id, "gate barrier")).toEqual([]);
+    expect(await searchNames(user.id, "gate pump repaint")).toEqual(["Minutes"]);
     expect(await searchNames(stranger.id, "repainted")).toEqual([]);
 
     await db.transaction(
@@ -157,6 +270,17 @@ describe("searchFiles", () => {
 
     expect(await searchNames(user.id, "repainted")).toEqual([]);
     expect(await searchNames(user.id, "barrier")).toEqual(["Minutes"]);
+  });
+
+  it("needs every word in the same file", async () => {
+    const { user, team } = await seedUser();
+
+    await addFile(team.id, user.id, "Older minutes", "The gate was repainted.");
+    await addFile(team.id, user.id, "Newer minutes", "The barrier was repainted.");
+
+    expect(await searchNames(user.id, "gate repainted")).toEqual(["Older minutes"]);
+    expect(await searchNames(user.id, "barrier repainted")).toEqual(["Newer minutes"]);
+    expect(await searchNames(user.id, "gate barrier")).toEqual([]);
   });
 
   it("still finds a signed PDF by the words it was uploaded with", async () => {

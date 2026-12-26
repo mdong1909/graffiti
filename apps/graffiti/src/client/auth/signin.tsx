@@ -4,6 +4,7 @@ import { getConfig } from "@graffiti/shared/utils/config.ts";
 import { zEmail } from "@graffiti/shared/utils/zod.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Fieldset, Input, PasswordInput, Stack, TextInput } from "@mantine/core";
@@ -447,9 +448,14 @@ export const SignInForm = ({
               />
             )}
 
-            <Button type="submit" size="md" loading={isSubmitting}>
+            <LoadingButton
+              type="submit"
+              size="md"
+              loading={isSubmitting}
+              loadingLabel="Signing in…"
+            >
               Sign In
-            </Button>
+            </LoadingButton>
           </>
 
           {hasSocialAuthEnabled && <AuthDivider label="Or continue with" />}
@@ -494,6 +500,7 @@ export const SignInForm = ({
             icon={<KeyIcon size={24} className={classes.providerIcon} />}
             disabled={isSubmitting}
             loading={isPasskeyLoading}
+            loadingLabel="Signing in…"
             onClick={onSignInWithPasskey}
           >
             Passkey
@@ -523,9 +530,9 @@ export const SignInForm = ({
                 <>Use Authenticator</>
               )}
             </Button>
-            <Button type="submit" loading={isSubmitting}>
+            <LoadingButton type="submit" loading={isSubmitting} loadingLabel="Signing in…">
               Sign In
-            </Button>
+            </LoadingButton>
           </>
         }
       >

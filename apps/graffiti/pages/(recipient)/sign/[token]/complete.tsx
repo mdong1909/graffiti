@@ -1,14 +1,15 @@
-import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
+import { useRefreshWhileVisible } from "@graffiti/client/useRefreshWhileVisible.ts";
+import { ONE_SECOND } from "@graffiti/shared/constants/time.ts";
+import type { TSigningStatus } from "@graffiti/shared/types/signing/recipient-signing.ts";
 import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { Notice } from "@graffiti/ui/Notice";
 import { Button } from "@mantine/core";
 import { CheckCircleIcon, ClockIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { match } from "ts-pattern";
 
 import { useOptionalSession } from "~/client/auth/session";
-import { toHref } from "~/client/url/href";
 import { DocumentSigningAuthPageView } from "~/tools/esignature/signing/auth/document-signing-auth-page";
 import { fetchSigningStatus } from "~/tools/esignature/signing/sign-routes";
 import { SignedPdfButton } from "~/tools/esignature/signing/signed-pdf-button";
@@ -32,56 +33,48 @@ const CompletedSigning = (props: AllowedProps) => {
   const { sessionData } = useOptionalSession();
   const user = sessionData?.user;
 
-  const { document, recipient, returnToHomePath } = props;
+  const { token, title, envelopeItem } = props;
 
-  const isCancelled = document.status === DocumentStatus.CANCELLED || document.deletedAt !== null;
-
-  const signingStatus = useSigningStatus(recipient.token, props.signingStatus);
+  const signingStatus = useSigningStatus(token, props.signingStatus);
 
   return (
     <StatusPage
       isOnEstate
       icon={CheckCircleIcon}
       color="positive"
-      eyebrow={<SigningDocumentName title={document.title} />}
+      eyebrow={<SigningDocumentName title={title} />}
       title="Document Signed"
       actions={
         <>
           {(signingStatus === "COMPLETED" || signingStatus === "PROCESSING") && (
             <SignedPdfButton
-              envelopeItem={document.envelopeItems[0]}
-              token={recipient.token}
+              envelopeItem={envelopeItem}
+              token={token}
               isReady={signingStatus === "COMPLETED"}
             />
           )}
 
           {user && (
-            <Button
-              size="xs"
-              variant="subtle"
-              color="gray"
-              component={Link}
-              href={toHref(returnToHomePath)}
-            >
+            <Button size="xs" variant="subtle" color="gray" component={Link} href="/">
               Go Back Home
             </Button>
           )}
         </>
       }
     >
-      {match({ status: signingStatus, isCancelled })
-        .with({ status: "COMPLETED" }, () => (
+      {match(signingStatus)
+        .with("COMPLETED", () => (
           <Notice tone="positive" title="Everyone has signed" className={classes.notice}>
             Download the signed PDF here. We’ll email you a copy too.
           </Notice>
         ))
-        .with({ status: "PROCESSING" }, () => (
+        .with("PROCESSING", () => (
           <Notice tone="info" title="Preparing your PDF" running className={classes.notice}>
             Everyone has signed. You can download the signed PDF here in a moment, and we’ll email
             you a copy.
           </Notice>
         ))
-        .with({ isCancelled: false }, () => (
+        .with("PENDING", "REJECTED", () => (
           <Notice
             tone="info"
             title="Waiting for others to sign"
@@ -91,7 +84,7 @@ const CompletedSigning = (props: AllowedProps) => {
             You will receive an email copy of the signed document once everyone has signed.
           </Notice>
         ))
-        .otherwise(() => (
+        .with("CANCELLED", () => (
           <Notice
             tone="warning"
             title="Document no longer available to sign"
@@ -100,50 +93,31 @@ const CompletedSigning = (props: AllowedProps) => {
             This document has been cancelled by the owner and is no longer available for others to
             sign.
           </Notice>
-        ))}
+        ))
+        .exhaustive()}
     </StatusPage>
   );
 };
 
-const POLL_MS = {
-  // Waiting on people, which can take days.
-  PENDING: 3000,
-  // Waiting on the sealed PDF, which takes seconds.
-  PROCESSING: 1000,
-};
-
-type SigningStatus = Awaited<ReturnType<typeof fetchSigningStatus>>;
-
 /**
- * The document's signing status, polled from `/api/sign/:token/status` until it's final.
+ * The document's signing status, kept up to date until it's final. Other people can take days to sign, while the
+ * sealed PDF takes seconds.
  */
-const useSigningStatus = (token: string, initialStatus: SigningStatus) => {
+const useSigningStatus = (token: string, initialStatus: TSigningStatus) => {
   const [status, setStatus] = useState(initialStatus);
 
-  useEffect(() => {
-    if (status === "COMPLETED" || status === "REJECTED") {
-      return;
-    }
-
-    let isCurrent = true;
-
-    const interval = setInterval(() => {
-      fetchSigningStatus(token)
-        .then((nextStatus) => {
-          if (isCurrent) {
-            setStatus(nextStatus);
-          }
-        })
-        .catch(() => {
-          // A failed poll keeps the last status; the next one tries again.
-        });
-    }, POLL_MS[status]);
-
-    return () => {
-      isCurrent = false;
-      clearInterval(interval);
-    };
-  }, [token, status]);
+  useRefreshWhileVisible(
+    async () => setStatus(await fetchSigningStatus(token)),
+    CHECK_EVERY[status],
+  );
 
   return status;
+};
+
+const CHECK_EVERY: Record<TSigningStatus, number | null> = {
+  PENDING: 30 * ONE_SECOND,
+  PROCESSING: ONE_SECOND,
+  COMPLETED: null,
+  REJECTED: null,
+  CANCELLED: null,
 };

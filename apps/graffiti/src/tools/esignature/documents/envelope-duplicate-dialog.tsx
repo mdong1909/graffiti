@@ -1,5 +1,6 @@
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Button, Checkbox, Stack } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
 import { CopyIcon } from "@phosphor-icons/react";
@@ -121,9 +122,14 @@ export const EnvelopeDuplicateDialog = ({
               Cancel
             </Button>
 
-            <Button type="button" loading={isDuplicating} onClick={onDuplicate}>
+            <LoadingButton
+              type="button"
+              loading={isDuplicating}
+              loadingLabel="Duplicating…"
+              onClick={onDuplicate}
+            >
               Duplicate
-            </Button>
+            </LoadingButton>
           </>
         }
       >

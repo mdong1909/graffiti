@@ -116,6 +116,12 @@ const toCentre = ({ x, y, width, height }: DOMRectInit) =>
 export const getFieldCentre = (fieldId: string) =>
   toCentre(getFieldRect(fieldId).getClientRect({ skipStroke: true }));
 
+/** The middle of every field's box, in the window. The editor names a field's shape by an id of its own. */
+export const getFieldCentres = () =>
+  (getStage()?.find<Konva.Rect>(".field-rect") ?? []).map((rect) =>
+    toCentre(rect.getClientRect({ skipStroke: true })),
+  );
+
 export const clickField = async (fieldId: string) => await clickAt(getFieldCentre(fieldId));
 
 /** The text a field shows: what was filled in, else its label. */

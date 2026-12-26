@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 
 import { defineSeed } from "void/seed";
 
+import { closeNodeDb } from "./client";
 import { seedDatabase as seedInitialData } from "./seed/initial-seed";
 import { seedDatabase as seedMediumAccount } from "./seed/medium-account-seed";
 import { seedReferenceData } from "./seed/reference-data";
@@ -14,10 +15,15 @@ export default defineSeed(async () => {
     process.loadEnvFile(".env");
   }
 
-  await seedReferenceData();
-  await seedInitialData();
+  try {
+    await seedReferenceData();
+    await seedInitialData();
 
-  if (process.env.SKIP_MEDIUM_ACCOUNT_SEED !== "true") {
-    await seedMediumAccount();
+    if (process.env.SKIP_MEDIUM_ACCOUNT_SEED !== "true") {
+      await seedMediumAccount();
+    }
+  } finally {
+    // An idle connection keeps the process, and an E2E run waiting for it, alive for another ten seconds.
+    await closeNodeDb();
   }
 });

@@ -1,7 +1,7 @@
 import { defineHandler } from "void";
 import type { InferProps } from "void";
 
-import { getDocumentAndSenderByToken } from "~/tools/esignature/signing/get-document-by-token.server";
+import { getDocumentByToken } from "~/tools/esignature/signing/get-document-by-token.server";
 import { findRecipientAccess } from "~/tools/esignature/signing/recipient-access.server";
 
 import { getOptionalSessionState } from "../../../../src/server/require-session";
@@ -33,7 +33,7 @@ export const loader = defineHandler(async (c) => {
     } as const;
   }
 
-  const document = await getDocumentAndSenderByToken({
+  const document = await getDocumentByToken({
     token,
   }).catch(() => null);
 

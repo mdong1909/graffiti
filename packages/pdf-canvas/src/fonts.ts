@@ -44,11 +44,11 @@ export type Face = {
 };
 
 /**
- * Positions are in em units. `codePoint` is the first character the glyph was shaped from.
+ * Positions are in em units. `text` is what the glyph stands for when the PDF's text is copied.
  */
-type ShapedGlyph = {
+export type ShapedGlyph = {
   gid: number;
-  codePoint: number;
+  text: string;
   xAdvance: number;
   xOffset: number;
   yOffset: number;
@@ -82,7 +82,8 @@ const pendingFaces = new Map<string, Promise<void>>();
  * and harfbuzz instantiates that instead. Call it before the first render. Node needs no call.
  *
  * VOID-WORKAROUND(harfbuzz-wasm): `patches/harfbuzzjs.patch` makes harfbuzzjs read its Emscripten
- * options from this global. Drop both when harfbuzzjs takes a wasm module argument.
+ * options from this global and, when it is set, not take the Worker for Node, whose way of finding the
+ * wasm file fails in a built Worker. Drop both when harfbuzzjs takes a wasm module argument.
  */
 export const setHarfbuzzWasm = (wasmModule: WebAssembly.Module) => {
   Reflect.set(globalThis, "__HARFBUZZ_MODULE_ARG__", {
@@ -106,6 +107,40 @@ const loadHarfbuzz = () => import("harfbuzzjs");
 // Loaded on first use too: it is large, and the Worker loads this file each time it starts.
 const loadLibpdf = () => import("@libpdf/core");
 
+const MISSING_GLYPH = 0;
+
+/**
+ * The text each glyph stands for. Glyphs shaped together share a cluster: a ligature is one glyph for
+ * several characters, and an accent can be a glyph beside its letter. A character goes to its own glyph
+ * when that was drawn, and what is left goes to the first glyph without one.
+ */
+const getGlyphTexts = (
+  text: string,
+  glyphs: Array<{ gid: number; cluster: number }>,
+  getGlyphId: (codePoint: number) => number,
+): Array<string> => {
+  const starts = [...new Set(glyphs.map((glyph) => glyph.cluster))].sort((a, b) => a - b);
+  const unclaimed = new Map(
+    starts.map((start, index) => [start, Array.from(text.slice(start, starts[index + 1]))]),
+  );
+
+  const ownCharacters = glyphs.map(({ gid, cluster }) => {
+    const characters = unclaimed.get(cluster) ?? [];
+    const index = characters.findIndex((char) => getGlyphId(char.codePointAt(0) ?? 0) === gid);
+
+    return index === -1 ? null : characters.splice(index, 1)[0];
+  });
+
+  return glyphs.map(({ gid, cluster }, index) => {
+    // Every character the font lacks is drawn as this one box, so it can't stand for any of them.
+    if (gid === MISSING_GLYPH) {
+      return "\uFFFD";
+    }
+
+    return ownCharacters[index] ?? unclaimed.get(cluster)?.splice(0).join("") ?? "";
+  });
+};
+
 const parseFace = (
   { PDF }: Awaited<ReturnType<typeof loadLibpdf>>,
   harfbuzz: Awaited<ReturnType<typeof loadHarfbuzz>>,
@@ -125,10 +160,15 @@ const parseFace = (
 
     const infos = buffer.getGlyphInfos();
     const positions = buffer.getGlyphPositions();
+    const texts = getGlyphTexts(
+      text,
+      infos.map((info) => ({ gid: info.codepoint, cluster: info.cluster })),
+      (codePoint) => program.getGlyphId(codePoint),
+    );
 
     return infos.map((info, index) => ({
       gid: info.codepoint,
-      codePoint: text.codePointAt(info.cluster) ?? 0,
+      text: texts[index],
       xAdvance: positions[index].xAdvance * scale,
       xOffset: positions[index].xOffset * scale,
       yOffset: positions[index].yOffset * scale,

@@ -117,7 +117,7 @@ describe("the editor's canvas", () => {
 
     await drag(onPage({ x: 30, y: 90 }), onPage({ x: 300, y: 300 }));
     await expect.poll(countSelected).toBe(2);
-    await changeType("Date signed");
+    await changeType("Date signed Auto");
 
     expect(readTypes(await readSaved())).toEqual([
       [FieldType.DATE, "date"],

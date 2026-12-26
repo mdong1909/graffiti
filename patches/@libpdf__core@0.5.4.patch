@@ -1,0 +1,40 @@
+diff --git a/dist/index.mjs b/dist/index.mjs
+index 6e86c4afd1e326812f18ba49662e3c91faf717e1..713887c6d88dda44e046348853817fac5c13caa8 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -37381,6 +37381,8 @@ function toHex4(n) {
+ * For characters outside BMP, this is 8 hex digits (UTF-16 surrogate pair).
+ */
+ function toUnicodeHex(codePoint) {
++	// A ligature stands for several characters, so its text is given as a string.
++	if (typeof codePoint === "string") return Array.from({ length: codePoint.length }, (_, i) => toHex4(codePoint.charCodeAt(i))).join("");
+ 	if (codePoint <= 65535) return toHex4(codePoint);
+ 	const high = Math.floor((codePoint - 65536) / 1024) + 55296;
+ 	const low = (codePoint - 65536) % 1024 + 56320;
+@@ -37663,8 +37665,9 @@ function subsetFont(program, usedGlyphIds, usedCodePoints) {
+ 			fontFileKey: "FontFile3",
+ 			fontFileSubtype: "OpenType"
+ 		};
++		// No "cmap" or "OS/2": a CID font is drawn by glyph id and needs neither, and with no code points added
++		// the subsetter would copy the whole font's cmap, whose ids are wrong for the subset.
+ 		const subsetter = new TTFSubsetter(ttf, { keepTables: [
+-			"cmap",
+ 			"glyf",
+ 			"head",
+ 			"hhea",
+@@ -37673,13 +37676,14 @@ function subsetFont(program, usedGlyphIds, usedCodePoints) {
+ 			"maxp",
+ 			"name",
+ 			"post",
+-			"OS/2",
+ 			"cvt ",
+ 			"fpgm",
+ 			"prep",
+ 			"gasp"
+ 		] });
+ 		for (const codePoint of usedCodePoints.keys()) subsetter.add(codePoint);
++		// Shaped glyphs (ligatures, contextual forms) are drawn by id and no code point leads to them.
++		for (const gid of usedGlyphIds) subsetter.glyphIds.add(gid);
+ 		const oldToNewGidMap = subsetter.getOldToNewGIDMap();
+ 		return {
+ 			data: subsetter.write(),

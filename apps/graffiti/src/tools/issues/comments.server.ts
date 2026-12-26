@@ -16,13 +16,15 @@ import {
 import { recordEvent } from "../../server/events/record-event";
 import { RECORDING_TIME } from "../../server/events/recording-time";
 import { takeBack } from "../../server/notifications/notify";
-import { getActiveMembership } from "../../server/team/get-active-team";
+import { dropCommentReactions } from "../feed/comment-reactions.server";
+import { dropIssueComment } from "../feed/post-activity.server";
 import { lockIssue } from "./change-issue.server";
 import { PROGRESS_KINDS } from "./events";
 import { markRead } from "./insert-issue.server";
 import { findLinkedEvents } from "./linked-events.server";
-import { requireIssuesTeam } from "./require-issues-team.server";
+import { requireIssuesMembership, requireIssuesTeam } from "./require-issues-team.server";
 import type { CommentIssueInput, EditCommentInput } from "./schema";
+import { tellOfEdit } from "./tell.server";
 
 /** Adds an update to an issue: words, files the estate already has, or both. */
 export const commentOnIssue = async (userId: number, { id, text, fileIds }: CommentIssueInput) => {
@@ -103,7 +105,7 @@ export const commentOnIssue = async (userId: number, { id, text, fileIds }: Comm
 
 /** Changes one's own comment. What it said before is kept for an admin. */
 export const editComment = async (userId: number, { commentId, text }: EditCommentInput) =>
-  await changeComment(userId, commentId, async (tx, comment) => {
+  await changeComment(userId, commentId, async (tx, { comment, issue }) => {
     if (comment.authorId !== userId) {
       throw refused();
     }
@@ -125,11 +127,12 @@ export const editComment = async (userId: number, { commentId, text }: EditComme
         editedAt: now,
       })
       .where(eq(issueComments.id, commentId));
+    await tellOfEdit(tx, { id: commentId, authorId: userId, issue, text });
   });
 
 /** Deletes one's own comment, or anyone's with `issues.erase`. A line stays in its place. */
 export const deleteComment = async (userId: number, commentId: string) =>
-  await changeComment(userId, commentId, async (tx, comment, canErase) => {
+  await changeComment(userId, commentId, async (tx, { comment, canErase }) => {
     if (comment.authorId !== userId && !canErase) {
       throw refused();
     }
@@ -146,12 +149,14 @@ export const deleteComment = async (userId: number, commentId: string) =>
       })
       .where(eq(issueComments.id, commentId));
     await takeBack(tx, commentId);
+    await dropCommentReactions(tx, commentId);
+    await dropIssueComment(tx, { issueId: comment.issueId, commentId });
     await resetLastUpdate(tx, comment.issueId);
   });
 
 /** Removes every text a comment has had, for good, and deletes it if it wasn't. */
 export const eraseComment = async (userId: number, commentId: string) =>
-  await changeComment(userId, commentId, async (tx, comment, canErase) => {
+  await changeComment(userId, commentId, async (tx, { comment, canErase }) => {
     if (!canErase) {
       throw refused();
     }
@@ -174,20 +179,27 @@ export const eraseComment = async (userId: number, commentId: string) =>
       })
       .where(eq(issueComments.id, commentId));
     await takeBack(tx, commentId);
+    await dropCommentReactions(tx, commentId);
+    await dropIssueComment(tx, { issueId: comment.issueId, commentId });
     await resetLastUpdate(tx, comment.issueId);
   });
 
-type Comment = typeof issueComments.$inferSelect;
+type FoundComment = {
+  comment: typeof issueComments.$inferSelect;
+  issue: typeof issues.$inferSelect;
+  /** Whether the person may erase anyone's. */
+  canErase: boolean;
+};
 
 /** Runs a change to a comment of the person's estate, with its issue locked, and gives the issue's id. */
 const changeComment = async (
   userId: number,
   commentId: string,
-  change: (tx: Tx, comment: Comment, canErase: boolean) => Promise<void>,
+  change: (tx: Tx, found: FoundComment) => Promise<void>,
 ) => {
-  const teamId = await requireIssuesTeam(userId, "issues.update");
-  const membership = await getActiveMembership(userId);
-  const canErase = membership !== null && hasPermission(membership, "issues.erase");
+  const membership = await requireIssuesMembership(userId, "issues.update");
+  const { teamId } = membership;
+  const canErase = hasPermission(membership, "issues.erase");
 
   return await db.transaction(async (tx) => {
     const [found] = await tx
@@ -201,12 +213,12 @@ const changeComment = async (
       throw notFound();
     }
 
-    await lockIssue(tx, teamId, found.issueId);
+    const issue = await lockIssue(tx, teamId, found.issueId);
 
     // Read again under the lock, for what someone else did to it meanwhile.
     const [comment] = await tx.select().from(issueComments).where(eq(issueComments.id, commentId));
 
-    await change(tx, comment, canErase);
+    await change(tx, { comment, issue, canErase });
 
     return found.issueId;
   });

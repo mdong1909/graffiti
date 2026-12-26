@@ -180,6 +180,7 @@ export function ConversationSettings({
           "Let everyone see",
           "Button that opens comments only chosen people could see to everyone",
         )}
+        loadingLabel="Opening…"
         onConfirm={() => actions.configure(conversation.id, { visibility: "everyone" })}
       >
         <fbt desc="What opening comments to everyone does: how many comments they'll be able to read. subject: what the comments are on, like your profile">

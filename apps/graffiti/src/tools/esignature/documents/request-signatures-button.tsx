@@ -1,6 +1,7 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
-import { Button, Text } from "@mantine/core";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
+import { Text } from "@mantine/core";
 import { SignatureIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { useFateClient } from "react-fate";
@@ -38,13 +39,14 @@ export const RequestSignaturesButton = ({ fileId }: { fileId: string }) => {
 
   return (
     <>
-      <Button
+      <LoadingButton
         leftSection={<SignatureIcon size={16} />}
         loading={request.pending}
+        loadingLabel="Preparing…"
         onClick={() => request.run()}
       >
         Request signatures
-      </Button>
+      </LoadingButton>
       {request.error && (
         <Text size="sm" c="red" role="alert">
           {request.error}

@@ -1,6 +1,7 @@
 import { formatPhone, readPhone } from "@graffiti/shared/phone.ts";
 import { ZPhoneNumberSchema } from "@graffiti/shared/types/phone-number.ts";
 import { PhoneInput } from "@graffiti/ui/forms/PhoneInput";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Button, Divider, Fieldset, Text, Title } from "@mantine/core";
@@ -71,9 +72,9 @@ export const WhatsappNumberForm = ({ returnTo }: { returnTo: string }) => {
               )}
             />
 
-            <Button type="submit" size="md" loading={isSubmitting}>
+            <LoadingButton type="submit" size="md" loading={isSubmitting} loadingLabel="Saving…">
               Continue
-            </Button>
+            </LoadingButton>
 
             <Button variant="subtle" color="gray" onClick={signOut}>
               Sign out

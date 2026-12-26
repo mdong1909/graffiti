@@ -74,7 +74,8 @@
  * how a busy one looks, and each animation only holds it at rest until the delay is over, so where
  * animations are off it looks busy at once.
  *
- * It keeps its label, a little dimmed, with the tree before it (`AppProvider`) rather than over
+ * Its label, a little dimmed, stays or becomes `LoadingButton`'s "Saving…" (`useLooksBusy` waits as
+ * long as this does), with the tree before it (`AppProvider`) rather than over
  * it. Mantine centers its loader over a hidden label; here the loader joins the row instead, so a
  * button with no icon widens by the loader while it works.
  */
@@ -107,16 +108,20 @@
 
 /*
  * The tree takes the place of the icon before the words, in `leftSection` or first in the label, so
- * there's one mark at a time. A caret in `rightSection` stays.
+ * there's one mark at a time. The icon goes by its width, not `display`, so the animation can hold it
+ * there until the tree comes. A caret in `rightSection` stays.
  */
 .mantine-Button-root[data-loading] .mantine-Button-section[data-position="left"],
 .mantine-Button-root[data-loading] .mantine-Button-label > svg:first-child {
-  display: none;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  animation: graffiti-busy-mark 1ms var(--graffiti-delay-busy) both;
 }
 
-/* Spaced as the icon was, so the button hardly changes width. */
-.mantine-Button-root[data-loading][data-with-left-section] {
-  gap: var(--mantine-spacing-xs);
+.mantine-Button-root[data-loading] .mantine-Button-section[data-position="left"] {
+  margin-inline-end: 0;
+  animation-name: graffiti-busy-section;
 }
 
 /* Mantine moves it in and out with an inline transform; in the row it only appears. */
@@ -127,6 +132,11 @@
   transform: none !important;
   margin-inline-end: calc(var(--button-height) / 6);
   animation: graffiti-busy-loader 1ms var(--graffiti-delay-busy) both;
+}
+
+/* Spaced as the icon was, so the button hardly changes width. */
+.mantine-Button-root[data-with-left-section] > .mantine-Button-loader {
+  margin-inline-end: var(--mantine-spacing-xs);
 }
 
 /* An icon button has no room beside its icon, so the orbit takes the icon's place. */
@@ -159,6 +169,21 @@
 
 @keyframes graffiti-busy-label {
   from {
+    opacity: 1;
+  }
+}
+
+@keyframes graffiti-busy-mark {
+  from {
+    max-width: 4em;
+    opacity: 1;
+  }
+}
+
+@keyframes graffiti-busy-section {
+  from {
+    max-width: 4em;
+    margin-inline-end: var(--mantine-spacing-xs);
     opacity: 1;
   }
 }

@@ -2,6 +2,7 @@ import { useIsMounted } from "@graffiti/client/hooks/use-is-mounted.ts";
 import { ONE_DAY, ONE_SECOND } from "@graffiti/shared/constants/time.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Button, Text } from "@mantine/core";
 import { EnvelopeSimpleIcon, WarningIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
@@ -93,13 +94,14 @@ export const VerifyEmailBanner = ({ email }: VerifyEmailBannerProps) => {
         title="Verify your email address"
         error={sendError}
         footer={
-          <Button
+          <LoadingButton
             disabled={isButtonDisabled}
             loading={isPending}
+            loadingLabel="Sending…"
             onClick={onResendConfirmationEmail}
           >
-            {isPending ? <>Sending...</> : <>Resend Confirmation Email</>}
-          </Button>
+            Resend Confirmation Email
+          </LoadingButton>
         }
       >
         <FormSection>

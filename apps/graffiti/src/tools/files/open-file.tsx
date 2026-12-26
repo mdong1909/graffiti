@@ -1,6 +1,7 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
 import { useState } from "react";
+import type { ReactNode } from "react";
 
 import { useReadWhileOpen } from "../../client/notifications/notifications-provider";
 import { useCurrentTeam } from "../../client/team/team-provider";
@@ -12,15 +13,18 @@ import {
 } from "../esignature/documents/file-signing";
 import { FileSigningPdf } from "../esignature/documents/file-signing-pdf";
 import { RequestSignaturesButton } from "../esignature/documents/request-signatures-button";
-import { EndContractDialog } from "./end-contract-dialog";
 import { FilePanel } from "./file-panel";
 import { getFilePicturePath } from "./file-picture";
 import { canRequestSignatures, isBeingSigned } from "./file-status";
 import { useCategoryActions } from "./use-category-actions";
-import type { CategoryRow, FileRow } from "./views";
+import type { BriefFileRow, CategoryRow, FileRow } from "./views";
 
 type OpenFileProps = {
-  file: FileRow;
+  file: BriefFileRow;
+  /** The rest of it, or null until it's in. */
+  details: FileRow | null;
+  /** In place of the details until then. */
+  waiting?: ReactNode;
   categories: ReadonlyArray<CategoryRow>;
   /** One of the page's own dialogs is over it. */
   isBehindDialog: boolean;
@@ -35,6 +39,8 @@ type OpenFileProps = {
 /** The panel with the file that's open, and the dialog it opens. */
 export const OpenFile = ({
   file,
+  details,
+  waiting,
   categories,
   isBehindDialog,
   onChanged,
@@ -48,15 +54,17 @@ export const OpenFile = ({
   useReadWhileOpen(file.envelopeId && `contract:${file.envelopeId}`);
 
   const categoryActions = useCategoryActions(onChanged);
-  const [dialog, setDialog] = useState<"end" | "categories" | null>(null);
+  const [isEditingCategories, setIsEditingCategories] = useState(false);
   // Not behind a dialog, where the arrow keys would change which file it is about.
-  const canStep = dialog === null && !isBehindDialog;
+  const canStep = !isEditingCategories && !isBehindDialog;
 
   return (
     <>
       <FileSigningProvider envelopeId={file.envelopeId} onChanged={onChanged}>
         <FilePanel
           file={file}
+          details={details}
+          waiting={waiting}
           isBehindDialog={!canStep}
           pdf={
             file.envelopeId && isBeingSigned(file) ? (
@@ -85,26 +93,22 @@ export const OpenFile = ({
               </>
             )
           }
-          onEditCategories={() => setDialog("categories")}
-          onEnd={() => setDialog("end")}
+          onEditCategories={() => setIsEditingCategories(true)}
           onPrevious={canStep ? onPrevious : undefined}
           onNext={canStep ? onNext : undefined}
           onClose={onClose}
         />
       </FileSigningProvider>
 
-      {dialog === "end" && (
-        <EndContractDialog file={file} onChanged={onChanged} onClose={() => setDialog(null)} />
-      )}
-      {dialog === "categories" && (
+      {details && isEditingCategories && (
         <FileCategoriesDialog
           fileName={file.name}
           categories={categories}
-          current={file.categories}
-          unsure={file.unsureCategories}
+          current={details.categories}
+          unsure={details.unsureCategories}
           onSave={async (changes) => await categoryActions.setOnFile(file.id, changes)}
           onCreate={categoryActions.create}
-          onClose={() => setDialog(null)}
+          onClose={() => setIsEditingCategories(false)}
         />
       )}
     </>

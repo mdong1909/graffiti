@@ -51,6 +51,12 @@ export const getPendingFields = (fields: Array<Field>): Array<PendingField> =>
   });
 
 /**
+ * The fields the recipient fills in themselves, so not the date, which is filled in as they complete.
+ */
+export const getFieldsToFillIn = (fields: Array<Field>): Array<Field> =>
+  fields.filter(({ type }) => type !== FieldType.DATE);
+
+/**
  * Every field still to be filled in, optional or not.
  */
 export const getRemainingFields = (fields: Array<Field>): Array<Field> =>

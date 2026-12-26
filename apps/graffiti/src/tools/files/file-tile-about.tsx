@@ -1,25 +1,35 @@
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import { Badge } from "@graffiti/ui/Badge";
 import { Group, Text } from "@mantine/core";
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon, LockSimpleIcon } from "@phosphor-icons/react";
 
 import { getShownStatus, isSignedByAll } from "./file-status";
+import { useOpeningDay } from "./locked-bid";
 import type { FileRow } from "./views";
 
-/** What stands out about a file. Most contracts are ongoing, so that goes unsaid and it says until when. */
+/** What stands out about a file: how its request for signatures stands, or when it was added. */
 export const FileTileAbout = ({ file }: { file: FileRow }) => {
+  const opensOn = useOpeningDay(file.lockedUntil);
   const badge = getBadge(file);
 
-  if (badge?.label === "Signed") {
+  if (opensOn) {
     return (
       <>
         <Group flex="none">
-          <Badge tone={badge.tone} size="xs" icon={<CheckIcon size={12} weight="bold" />}>
-            {badge.label}
+          <Badge size="xs" icon={<LockSimpleIcon size={12} weight="bold" />}>
+            Locked
           </Badge>
         </Group>
-        {file.endsOn !== null && <Line>{getDate(file)}</Line>}
+        <Line>{`Opens ${opensOn}`}</Line>
       </>
+    );
+  }
+
+  if (badge?.label === "Signed") {
+    return (
+      <Badge tone={badge.tone} size="xs" icon={<CheckIcon size={12} weight="bold" />}>
+        {badge.label}
+      </Badge>
     );
   }
 
@@ -31,7 +41,7 @@ export const FileTileAbout = ({ file }: { file: FileRow }) => {
     );
   }
 
-  return <Line>{getDate(file)}</Line>;
+  return <Line>{`Added ${formatDay(file.addedOn)}`}</Line>;
 };
 
 const Line = ({ children }: { children: string }) => (
@@ -45,9 +55,7 @@ const getBadge = (file: FileRow) => {
     return { label: "To sign", tone: "warning" } as const;
   }
 
-  const status = getShownStatus(file);
-
-  if (isSignedByAll(file) && status?.label !== "Ended") {
+  if (file.signedOn !== null || isSignedByAll(file)) {
     return { label: "Signed", tone: "positive" } as const;
   }
 
@@ -55,13 +63,5 @@ const getBadge = (file: FileRow) => {
     return { label: `${file.signedCount} of ${file.signerCount} signed`, tone: "info" } as const;
   }
 
-  return status?.label === "Ongoing" ? null : status;
-};
-
-const getDate = ({ status, endsOn, addedOn }: FileRow) => {
-  if (status === null) {
-    return `Added ${formatDay(addedOn)}`;
-  }
-
-  return endsOn === null ? "No end date" : `Ends ${formatDay(endsOn)}`;
+  return getShownStatus(file);
 };

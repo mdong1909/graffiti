@@ -1,9 +1,12 @@
 import { IssueCategoryPicker } from "@graffiti/ui/issues/IssueCategoryPicker";
+import { IssueLinkChoices, IssueLinkDialog } from "@graffiti/ui/issues/IssueLinkDialog";
+import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
 import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
 import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
 import { Section } from "@graffiti/ui/Section";
 import { Group, Text } from "@mantine/core";
+import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { joinNames } from "../../../estate/days";
@@ -38,12 +41,25 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
 
     return found ? [found.item?.name ?? found.equipment.name] : [];
   });
+  const [isLinking, setIsLinking] = useState(false);
   const canFollow = header === undefined && owner !== VIEWER;
 
   return (
     <IssueTicket
       title={header === undefined ? undefined : title}
       header={header}
+      edit={
+        header === undefined
+          ? undefined
+          : {
+              description,
+              maxTitle: 255,
+              onSave: (changes) => {
+                desk.edit(number, changes);
+                return true;
+              },
+            }
+      }
       facts={[
         {
           label: "Status",
@@ -92,21 +108,42 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
           ),
         },
       ]}
-      foot={<Composer onSend={(text, sent) => desk.comment(number, text, sent)} />}
+      foot={
+        <Composer
+          onLink={() => setIsLinking(true)}
+          onSend={(text, sent) => desk.comment(number, text, sent)}
+        />
+      }
     >
       <QuietNotice issue={issue} />
       <IssueVisit issue={issue} desk={desk} onFoundProblem={onFoundProblem} />
-      {description !== "" && (
+      {header === undefined && description !== "" && (
         <Text size="sm" className={classes.description}>
           {description}
         </Text>
       )}
-      {links.length > 0 && (
-        <IssueLinks links={links} onUnlink={(link) => desk.unlink(number, link.id)} />
+      {isLinking && (
+        <IssueLinkDialog onClose={() => setIsLinking(false)}>
+          <IssueLinkChoices
+            choices={CHOICES.filter(({ id }) => !links.some((link) => link.id === id))}
+            onPick={({ id }) => {
+              const link = CHOICES.find((each) => each.id === id);
+              if (link) {
+                desk.link(number, link);
+              }
+              setIsLinking(false);
+            }}
+          />
+        </IssueLinkDialog>
       )}
-      {files.length > 0 && (
-        <Section title="Files">
-          <FileChips names={files} isSmall />
+      {(links.length > 0 || files.length > 0) && (
+        <Section title="Attachments">
+          {links.length > 0 && (
+            <IssueLinks links={links} onUnlink={(link) => desk.unlink(number, link.id)} />
+          )}
+          {files.length > 0 && (
+            <FileChips names={files} isSmall onRemove={(name) => desk.removeFile(number, name)} />
+          )}
         </Section>
       )}
       <Section title="Activity">
@@ -124,3 +161,15 @@ const toCategory = (name: string) => ({
 const CATEGORIES = [...new Set(ISSUES.flatMap(({ categories }) => categories))]
   .toSorted()
   .map(toCategory);
+
+const CHOICES: ReadonlyArray<IssueLink> = [
+  ...ISSUES.flatMap(({ links }) => links),
+  {
+    id: "Pool pump servicing",
+    kind: "tender",
+    name: "Pool pump servicing",
+    about: "Closes Jan 8",
+    state: "1 bid",
+    tone: "info",
+  },
+];

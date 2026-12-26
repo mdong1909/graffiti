@@ -73,8 +73,8 @@ export const setupTypedSignature = async (page: Page, signature = "Signature") =
  * Inserts each field on the signing canvas and waits until the server has stored it. Text
  * fields are filled with `TEXT`. Signature fields need `setupTypedSignature` first.
  *
- * Date fields are skipped: the signing page shows them prefilled and read-only, and stores
- * them when the recipient completes.
+ * Date fields are skipped: the signing page shows them empty and read-only, and they
+ * are filled in when the recipient completes.
  */
 export const insertSigningFields = async (
   page: Page,

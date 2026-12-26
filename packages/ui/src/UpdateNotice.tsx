@@ -1,7 +1,8 @@
-import { Button, CloseButton, Paper, Stack, Text } from "@mantine/core";
+import { CloseButton, Paper, Stack, Text } from "@mantine/core";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
+import { LoadingButton } from "./LoadingButton.tsx";
 import { OverlayHeader } from "./OverlayHeader.tsx";
 
 /**
@@ -41,9 +42,14 @@ export function UpdateNotice({
         <Text size="sm" c="dimmed">
           Refresh the page to use it. Save anything you’re working on first.
         </Text>
-        <Button size="xs" loading={isRefreshing} onClick={refresh}>
+        <LoadingButton
+          size="xs"
+          loading={isRefreshing}
+          loadingLabel="Refreshing…"
+          onClick={refresh}
+        >
           Refresh
-        </Button>
+        </LoadingButton>
       </Stack>
     </Paper>
   );

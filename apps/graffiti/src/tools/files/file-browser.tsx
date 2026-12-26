@@ -1,8 +1,7 @@
-import { whenIdle } from "@graffiti/client/long-list/idle.ts";
 import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { FileTile } from "@graffiti/ui/files/FileTile";
-import { useTimeout } from "@mantine/hooks";
-import { useEffect, useState } from "react";
+import { LockSimpleIcon } from "@phosphor-icons/react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { useFateClient } from "react-fate";
 
@@ -11,17 +10,16 @@ import { EnvelopeCancelDialog } from "../esignature/documents/envelope-cancel-di
 import { EnvelopeDuplicateDialog } from "../esignature/documents/envelope-duplicate-dialog";
 import { EnvelopeScreenRefreshProvider } from "../esignature/documents/envelope-screen-refresh";
 import { envelopeRequest } from "../esignature/documents/views";
-import { preparePdf } from "../esignature/viewer/pdf-bytes";
-import { preparePdfViewer } from "../esignature/viewer/pdf-viewer-lazy";
+import { usePdfViewerWhenIdle } from "../esignature/viewer/use-pdf-viewer-when-idle";
 import { DeleteFilesDialog } from "./delete-files-dialog";
 import { formatCategories } from "./file-categories";
-import { getFilePicture } from "./file-picture";
-import { isBeingSigned } from "./file-status";
 import { FileTileAbout } from "./file-tile-about";
 import { FileTileMenu } from "./file-tile-menu";
 import { useFilesUploaded } from "./file-upload";
 import { OpenFile } from "./open-file";
-import { formatPdfPath, OPEN_FILE_PARAM } from "./paths";
+import { OPEN_FILE_PARAM } from "./paths";
+import { getFilePreparation } from "./prepare-file";
+import { getTilePicture } from "./tile-picture";
 import { TrashDialog } from "./trash-dialog";
 import type { CategoryRow, FileRow } from "./views";
 
@@ -52,25 +50,11 @@ export const FileBrowser = ({
 }: FileBrowserProps) => {
   const fate = useFateClient();
 
-  const { start: refreshLater } = useTimeout(() => void onChanged(), CATEGORIZED_AFTER_MS);
-
-  useFilesUploaded(() => {
-    void onChanged();
-    refreshLater();
+  useFilesUploaded({
+    onUploaded: () => void onChanged(),
+    onCategorized: () => void onChanged(),
   });
-
-  const hasFiles = all.length > 0;
-
-  useEffect(
-    () =>
-      hasFiles
-        ? whenIdle(() => {
-            // Opening a file loads it again, and says when that fails.
-            preparePdfViewer().catch(() => {});
-          })
-        : undefined,
-    [hasFiles],
-  );
+  usePdfViewerWhenIdle(all.length > 0);
 
   const files = all.filter(({ deletedOn }) => deletedOn === null);
   const trashed = all.filter(({ deletedOn }) => deletedOn !== null);
@@ -100,23 +84,26 @@ export const FileBrowser = ({
     <FileTile
       key={file.id}
       name={file.name}
-      picture={getFilePicture(file)}
+      picture={getTilePicture(file)}
+      preview={
+        file.lockedUntil !== null && (
+          <LockSimpleIcon size={24} color="var(--mantine-color-dimmed)" />
+        )
+      }
       about={<FileTileAbout file={file} />}
       category={formatCategories(file)}
-      // One being signed shows signing's own copy instead.
-      onAboutToOpen={
-        isBeingSigned(file) || file.isPhoto
-          ? undefined
-          : () => preparePdf(formatPdfPath(file.pdfId))
-      }
+      onAboutToOpen={getFilePreparation(file)}
       onOpen={() => setOpenId(file.id)}
       menu={
-        <FileTileMenu
-          file={file}
-          onDuplicate={() => setDialog({ kind: "duplicate", ids: [file.id] })}
-          onCancel={() => setDialog({ kind: "cancel", ids: [file.id] })}
-          onDelete={() => setDialog({ kind: "delete", ids: [file.id] })}
-        />
+        // Until it opens there is nothing to do with a bid.
+        file.lockedUntil === null && (
+          <FileTileMenu
+            file={file}
+            onDuplicate={() => setDialog({ kind: "duplicate", ids: [file.id] })}
+            onCancel={() => setDialog({ kind: "cancel", ids: [file.id] })}
+            onDelete={() => setDialog({ kind: "delete", ids: [file.id] })}
+          />
+        )
       }
     />
   );
@@ -134,6 +121,7 @@ export const FileBrowser = ({
       {open && (
         <OpenFile
           file={open}
+          details={open}
           categories={categories}
           isBehindDialog={dialog !== null}
           onChanged={onChanged}
@@ -161,9 +149,6 @@ export const FileBrowser = ({
     </EnvelopeScreenRefreshProvider>
   );
 };
-
-/** Long enough for the AI to have picked the categories of most uploads. */
-const CATEGORIZED_AFTER_MS = 8000;
 
 type Dialog = {
   kind: "delete" | "duplicate" | "cancel" | "trash";
