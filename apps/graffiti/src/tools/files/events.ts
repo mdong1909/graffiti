@@ -31,45 +31,65 @@ export const filesEvents = defineToolEvents({
       }),
       { album: "files" },
     ),
-    "files.replaced": defineEvent(ZFileEventSchema, () => ({
-      sentence: `${LINE_ACTOR} uploaded a new version of ${LINE_TARGET}`,
-    })),
-    "files.compressed": defineEvent(ZFileCompressedSchema, ({ from, to }) => ({
-      sentence: `Made smaller to upload, from ${formatMegabytes(from)} to ${formatMegabytes(to)}`,
-    })),
-    "files.categorized": defineEvent(ZFileCategorizedSchema, ({ categories, isUnsure }) => {
-      if (categories.length > 0) {
-        return {
-          sentence: "The AI chose its categories",
-          detail: categories.join(", "),
-        };
-      }
+    "files.replaced": defineEvent(
+      ZFileEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} uploaded a new version of ${LINE_TARGET}`,
+      }),
+      { isPosted: false },
+    ),
+    "files.compressed": defineEvent(
+      ZFileCompressedSchema,
+      ({ from, to }) => ({
+        sentence: `Made smaller to upload, from ${formatMegabytes(from)} to ${formatMegabytes(to)}`,
+      }),
+      { isPosted: false },
+    ),
+    "files.categorized": defineEvent(
+      ZFileCategorizedSchema,
+      ({ categories, isUnsure }) => {
+        if (categories.length > 0) {
+          return {
+            sentence: "The AI chose its categories",
+            detail: categories.join(", "),
+          };
+        }
 
-      return {
-        sentence: isUnsure
-          ? "The AI wasn’t sure of its category"
-          : "The AI found no category that fits",
-      };
-    }),
-    "files.categorizingFailed": defineEvent(ZFileEventSchema, () => ({
-      sentence: "The AI couldn’t check its categories",
-    })),
-    "files.ended": defineEvent(ZFileEventSchema, () => ({
-      sentence: `${LINE_ACTOR} marked ${LINE_TARGET} as ended`,
-    })),
+        return {
+          sentence: isUnsure
+            ? "The AI wasn’t sure of its category"
+            : "The AI found no category that fits",
+        };
+      },
+      { isPosted: false },
+    ),
+    "files.categorizingFailed": defineEvent(
+      ZFileEventSchema,
+      () => ({
+        sentence: "The AI couldn’t check its categories",
+      }),
+      { isPosted: false },
+    ),
+    "files.ended": defineEvent(
+      ZFileEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} marked ${LINE_TARGET} as ended`,
+      }),
+      { isPosted: false },
+    ),
     "files.trashed": defineEvent(
       ZFileEventSchema,
       () => ({
         sentence: `${LINE_ACTOR} moved ${LINE_TARGET} to the trash`,
       }),
-      { album: "files" },
+      { isPosted: false },
     ),
     "files.restored": defineEvent(
       ZFileEventSchema,
       () => ({
         sentence: `${LINE_ACTOR} restored ${LINE_TARGET} from the trash`,
       }),
-      { album: "files" },
+      { isPosted: false },
     ),
   },
 });

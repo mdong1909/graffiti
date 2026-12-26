@@ -12,16 +12,12 @@ import {
   feedReads,
   users,
 } from "../../../db/schema/index";
-import { findEquipmentLinks } from "../equipment/find-equipment.server";
-import { findContractLinks } from "../esignature/documents/find-contract-links.server";
+import type { ThingState } from "../define-thing";
 import { findEventKind, REPORTING_TOOLS, TOOL_EVENTS } from "../events";
-import type { ReportingTool } from "../events";
-import { findFileLinks } from "../files/find-file-links.server";
+import { findThings } from "../find-things.server";
 import { issuesEvents } from "../issues/events";
-import { findIssueLinks } from "../issues/find-issue-links.server";
-import { findMapLinks } from "../map/find-map.server";
-import { findTenderLinks } from "../tenders/find-tenders.server";
 import { findPostComments } from "./find-post-comments.server";
+import { nameAlbum } from "./name-album";
 
 export type FeedReader = MemberAccess & {
   teamId: number;
@@ -110,8 +106,7 @@ export const findReading = async (reader: FeedReader) => {
   const { teamId, userId } = reader;
   const [reading] = await db
     .select({
-      // When the query arrived, before it looks at any post, so that what comes in meanwhile is still new the next time.
-      loadedAt: sql<string>`floor(extract(epoch from statement_timestamp()) * 1000)::text`,
+      loadedAt: sql<string>`floor(extract(epoch from least(statement_timestamp(), ${EARLIEST_WRITE})) * 1000)::text`,
       readAt: feedReads.readAt,
       newCount: db.$count(
         feedPosts,
@@ -132,6 +127,17 @@ export const findReading = async (reader: FeedReader) => {
     newCount: Number(reading.newCount),
   };
 };
+
+/**
+ * When the oldest transaction that is still writing began, or null without one. What it reports is timed before it's
+ * saved, so a reader who loaded home in between must not be taken to have read up to a time after that. Read from
+ * the server's live state and not the query's snapshot, and before the posts are.
+ */
+const EARLIEST_WRITE = sql`(
+  select min(xact_start)
+  from pg_stat_activity
+  where datname = current_database() and backend_xid is not null and pid <> pg_backend_pid()
+)`;
 
 const isReadable = ({ teamId, ...access }: FeedReader) =>
   and(
@@ -156,28 +162,44 @@ const readPosts = async (reader: FeedReader, posts: ReadonlyArray<PostRow>) => {
     countThings(posts),
     readTalk(reader, posts),
   ]);
-  const links = await findLinks(reader.teamId, happened);
+  const issueIds = posts.flatMap(({ thingType, thingId }) =>
+    thingType === issuesEvents.thingType && thingId !== null ? thingId : [],
+  );
+  const things = await findThings(reader.teamId, (tool) => [
+    ...new Set([
+      ...happened.flatMap((event) => (event.tool === tool ? event.thingId : [])),
+      ...(tool === "issues" ? issueIds : []),
+    ]),
+  ]);
 
   return posts.flatMap((post, index): Array<FeedPostRecord> => {
-    const shown = happened
-      .filter(({ postId }) => postId === post.id)
-      .map(({ postId: _, thingId, tool, ...event }) => ({
-        ...event,
-        href: links[tool].get(thingId) ?? null,
-      }));
+    const own = happened.filter(({ postId }) => postId === post.id);
+    const shown = own.map(({ postId: _, thingId, tool, ...event }) => ({
+      ...event,
+      href: things[tool].get(thingId)?.href ?? null,
+    }));
+    const [last] = own;
     const count = counts.get(post.id) ?? 0;
+    // Whatever happened last, such as a contract being signed, an issue's post is about the issue.
+    const issue =
+      post.thingType === issuesEvents.thingType && post.thingId !== null
+        ? things.issues.get(post.thingId)
+        : undefined;
+    const album = last ? nameAlbum(post, { kind: last.kind, count }) : null;
 
-    return shown.length > 0
+    return last
       ? [
           {
             ...talks[index],
             activeAt: post.activeAt.getTime(),
             isOwn: post.activeById === reader.userId,
-            album:
-              post.thingId === null && count > 1
-                ? `${count} ${findEventKind(shown[0].kind)?.definition.album}`
-                : null,
+            album,
             count,
+            issue: issue?.title === undefined ? null : { title: issue.title, href: issue.href },
+            state:
+              album === null
+                ? ((issue ?? things[last.tool].get(last.thingId))?.state ?? null)
+                : null,
             events: shown,
             canComment: hasPermission(reader, getCommentPermission(post.thingType)),
           },
@@ -215,6 +237,10 @@ export type FeedPostRecord = {
   album: string | null;
   /** How many things it's about. */
   count: number;
+  /** The issue it's about, as it's called now. Null for a post about anything else. */
+  issue: { title: string; href: string } | null;
+  /** How the thing stands now, whatever has happened since the post. Null for an album, and when there's nothing to say. */
+  state: ThingState | null;
   /** The last of them first, one for each thing in an album. At least one. */
   events: Array<PostEvent>;
   /** The earliest first. */
@@ -299,10 +325,12 @@ const findShownEvents = async (posts: ReadonlyArray<PostRow>) => {
     .select({
       postId: ranked.postId,
       event: events,
+      joined: feedPostEvents.data,
       actorImageId: users.avatarImageId,
     })
     .from(ranked)
     .innerJoin(events, eq(events.id, ranked.eventId))
+    .innerJoin(feedPostEvents, eq(feedPostEvents.eventId, ranked.eventId))
     .leftJoin(users, eq(users.id, events.actorId))
     .where(sql`${ranked.place} <= ${SHOWN_EVENTS}`)
     .orderBy(asc(ranked.place));
@@ -313,12 +341,14 @@ const findShownEvents = async (posts: ReadonlyArray<PostRow>) => {
 type EventRow = {
   postId: string;
   event: typeof events.$inferSelect;
+  /** What it says for itself and those before it, or null when it's only itself. */
+  joined: unknown;
   actorImageId: string | null;
 };
 
-const readEvent = ({ postId, event, actorImageId }: EventRow) => {
+const readEvent = ({ postId, event, joined, actorImageId }: EventRow) => {
   const found = findEventKind(event.kind);
-  const text = found?.definition.read(event.data);
+  const text = found?.definition.read(joined ?? event.data);
 
   if (!found || !text) {
     logger.warn({ eventId: event.id, kind: event.kind }, "An event has data its kind can't read");
@@ -340,8 +370,6 @@ const readEvent = ({ postId, event, actorImageId }: EventRow) => {
     },
   ];
 };
-
-type ShownEvent = ReturnType<typeof readEvent>[number];
 
 const countThings = async (posts: ReadonlyArray<PostRow>) => {
   const rows = await db
@@ -370,20 +398,3 @@ const findReactions = async (posts: ReadonlyArray<PostRow>) =>
     .innerJoin(users, eq(users.id, feedReactions.userId))
     .where(inArray(feedReactions.postId, getIds(posts)))
     .orderBy(asc(feedReactions.createdAt), asc(feedReactions.userId));
-
-const findLinks = async (teamId: number, found: ReadonlyArray<ShownEvent>) => {
-  const idsOf = (tool: ReportingTool) => [
-    ...new Set(found.flatMap((event) => (event.tool === tool ? event.thingId : []))),
-  ];
-
-  const [equipment, esignature, files, issues, map, tenders] = await Promise.all([
-    findEquipmentLinks(teamId, idsOf("equipment")),
-    findContractLinks(teamId, idsOf("esignature")),
-    findFileLinks(teamId, idsOf("files")),
-    findIssueLinks(teamId, idsOf("issues")),
-    findMapLinks(teamId, idsOf("map")),
-    findTenderLinks(teamId, idsOf("tenders")),
-  ]);
-
-  return { equipment, esignature, files, issues, map, tenders };
-};

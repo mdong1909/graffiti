@@ -1,6 +1,6 @@
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
@@ -8,11 +8,15 @@ import { z } from "zod";
 import { db } from "../../../db/client";
 import {
   envelopeItems,
+  envelopes,
   events,
   feedCommentReactions,
   feedComments,
+  feedPosts,
   issueComments,
+  issues,
   teams,
+  tenders,
 } from "../../../db/schema/index";
 import { seedPendingDocumentWithFullFields } from "../../../db/seed/documents";
 import { seedFile } from "../../../db/seed/files";
@@ -24,10 +28,13 @@ import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
 import type { FateContext } from "../../server/fate/context";
 import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
 import { openPageAs } from "../../server/open-page-as";
+import { recordCompleted } from "../esignature/pdf/record-completed.server";
 import { completeDocumentWithToken } from "../esignature/signing/complete-document-with-token.server";
 import { rejectDocumentWithToken } from "../esignature/signing/reject-document-with-token.server";
 import { addUploadedPdf } from "../files/add-file.server";
 import { createIssue } from "../issues/change-issue.server";
+import { commentOnIssue } from "../issues/comments.server";
+import { followContractsAndTenders } from "../issues/follow-contracts-and-tenders.server";
 import { addPostFiles } from "./add-post-files.server";
 import { addToPost } from "./add-to-post.server";
 import { findPosts } from "./find-posts.server";
@@ -85,6 +92,8 @@ const SELECT = [
   "posts.isOwn",
   "posts.album",
   "posts.count",
+  "posts.issue",
+  "posts.state",
   "posts.events",
   "posts.reactions",
   "posts.comments",
@@ -97,6 +106,8 @@ const ZPost = z.object({
   isOwn: z.boolean(),
   album: z.string().nullable(),
   count: z.number(),
+  issue: z.object({ title: z.string(), href: z.string() }).nullable(),
+  state: z.object({ label: z.string(), tone: z.string() }).nullable(),
   events: z.array(
     z.object({
       kind: z.string(),
@@ -194,10 +205,10 @@ const report = async (teamId: number, userId: number, title: string) =>
     async () =>
       await db.transaction(async (tx) => {
         await recordEvent(tx, {
-          kind: "files.replaced",
+          kind: "equipment.replaced",
           teamId,
           actor: { userId },
-          thingId: `file_${title}`,
+          thingId: `equipment_${title}`,
           data: { title },
         });
       }),
@@ -212,6 +223,21 @@ const change = async (userId: number, name: string, id: string) => {
   });
 
   expect(refusalCodeOf(result)).toBeNull();
+};
+
+const openTender = async (userId: number, teamId: number, title: string) => {
+  const [{ id }] = await db
+    .insert(tenders)
+    .values({
+      teamId,
+      createdById: userId,
+      title,
+      description: "",
+      closesAt: new Date(Date.now() + 60 * 60 * 1000),
+    })
+    .returning();
+
+  return id;
 };
 
 const sendContract = async ({ owner, team }: Awaited<ReturnType<typeof seedEstate>>) => {
@@ -235,34 +261,23 @@ const sendContract = async ({ owner, team }: Awaited<ReturnType<typeof seedEstat
 };
 
 describe("the feed", () => {
-  it("says who uploaded, trashed and restored a file, the latest first, and links only what can be opened", async () => {
+  it("says who uploaded a file, links it only while it can be opened, and leaves its trips to the trash to Files", async () => {
     const { owner, council } = await seedEstate();
     const { id } = await uploadFile(owner.id, "Lift contract");
-
-    await change(owner.id, "file.trash", id);
-
-    const inTrash = await readFeed(council.id);
-
-    expect(inTrash.posts.map(({ events: [{ href }] }) => href)).toEqual([null, null]);
-
-    await change(owner.id, "file.restore", id);
-
-    const { posts } = await readFeed(council.id);
-    const shown = posts.map((post) => post.events[0]);
-
-    expect(shown.map(({ sentence }) => sentence)).toEqual([
-      "{actor} restored {target} from the trash",
-      "{actor} moved {target} to the trash",
-      "{actor} uploaded {target}",
-    ]);
-    expect(shown[2]).toEqual({
+    const uploaded = {
       kind: "files.uploaded",
       actorName: "Namey McFakerson",
       title: "Lift contract",
       sentence: "{actor} uploaded {target}",
       detail: null,
-      href: `/files?file=${id}`,
-    });
+    };
+    const readEvents = async () => (await readFeed(council.id)).posts.map((post) => post.events);
+
+    await change(owner.id, "file.trash", id);
+    expect(await readEvents()).toEqual([[{ ...uploaded, href: null }]]);
+
+    await change(owner.id, "file.restore", id);
+    expect(await readEvents()).toEqual([[{ ...uploaded, href: `/files?file=${id}` }]]);
   });
 
   it("names a signer from outside, who has no account", async () => {
@@ -483,18 +498,24 @@ const readPostFiles = async (userId: number, page: { first: number; after?: stri
   };
 };
 
-/** A file with a post of its own in `teamId`. */
+/** A file with a post of its own in `teamId`, as a new version had before only uploads were posted. */
 const postFile = async (teamId: number, userId: number, file: { id: string; name: string }) =>
   await inItsOwnMillisecond(
     async () =>
       await db.transaction(async (tx) => {
-        await recordEvent(tx, {
-          kind: "files.replaced",
-          teamId,
-          actor: { userId },
-          thingId: file.id,
-          data: { title: file.name },
-        });
+        const [event] = await tx
+          .insert(events)
+          .values({
+            teamId,
+            kind: "files.replaced",
+            actorId: userId,
+            thingType: "file",
+            thingId: file.id,
+            data: { title: file.name },
+          })
+          .returning();
+
+        await addToPost(tx, event);
       }),
   );
 
@@ -524,7 +545,7 @@ describe("the files of posts", () => {
     expect((await readPostFiles(owner.id, { first: 5 })).names).toEqual([[], ["Old minutes"]]);
 
     await change(owner.id, "file.trash", id);
-    expect((await readPostFiles(owner.id, { first: 5 })).names).toEqual([[], [], []]);
+    expect((await readPostFiles(owner.id, { first: 5 })).names).toEqual([[], []]);
   });
 
   it("come with whatever is asked of them, more than a post shows too", async () => {
@@ -695,6 +716,126 @@ describe("posts", () => {
 
     expect(titlesOf(after)).toEqual(["Second", "First"]);
     expect(after.posts[1]).toEqual(first);
+  });
+
+  it("go back down when a comment on their issue is deleted, and go when it was all they were about", async () => {
+    const { owner, council, team } = await seedEstate();
+    const issueId = await inItsOwnMillisecond(
+      async () => await createIssue(owner.id, { title: "Fix the gate", description: "" }),
+    );
+
+    // A tender from before they got issues: its issue has no post until something happens.
+    await openTender(owner.id, team.id, "Roof");
+    await followContractsAndTenders();
+
+    const before = await readFeed(owner.id);
+    const all = await db.select().from(issues).where(eq(issues.teamId, team.id));
+
+    for (const { id } of all) {
+      await inItsOwnMillisecond(
+        async () => await commentOnIssue(council.id, { id, text: "Oops", fileIds: [] }),
+      );
+    }
+
+    expect(all.map(({ id }) => id)).toContain(issueId);
+    expect((await readFeed(owner.id)).posts).toHaveLength(before.posts.length + 1);
+
+    const comments = await db
+      .select()
+      .from(issueComments)
+      .where(eq(issueComments.authorId, council.id));
+
+    // From home, where one of them takes its whole post with it.
+    for (const { id, issueId } of comments) {
+      const [post] = await db.select().from(feedPosts).where(eq(feedPosts.thingId, issueId));
+
+      expect(
+        await act(council.id, "feedPost.deleteComment", { id: post.id, commentId: id }),
+      ).toBeNull();
+    }
+
+    expect((await readFeed(owner.id)).posts).toEqual(before.posts);
+  });
+
+  it("are about the issue a contract is followed as, from when it's sent until it's signed", async () => {
+    const { owner, council, team } = await seedEstate();
+    const contract = await sendContract({ owner, council, team });
+
+    await inItsOwnMillisecond(
+      async () =>
+        await db.transaction(async (tx) => {
+          await recordEvent(tx, {
+            kind: "esignature.sent",
+            teamId: team.id,
+            actor: { userId: owner.id },
+            thingId: contract.id.id,
+            data: { title: contract.title, signerCount: 1 },
+          });
+        }),
+    );
+
+    const readContractPosts = async () =>
+      (await readFeed(council.id)).posts.filter(({ issue }) => issue !== null);
+
+    expect(await readContractPosts()).toMatchObject([
+      {
+        issue: { title: `Get ${contract.title} signed`, href: "/issues?issue=1" },
+        state: { label: "In progress" },
+        events: [{ kind: "esignature.sent", href: `/files?file=${contract.fileId}` }],
+      },
+    ]);
+
+    await db.transaction(async (tx) => {
+      await tx
+        .update(envelopes)
+        .set({ status: DocumentStatus.COMPLETED })
+        .where(eq(envelopes.id, contract.id.id));
+      await recordCompleted(tx, {
+        envelopeId: contract.id.id,
+        previousStatus: DocumentStatus.PENDING,
+      });
+    });
+
+    const posts = await readContractPosts();
+
+    expect(posts).toMatchObject([{ state: { label: "Done" } }]);
+    expect(posts[0].events.map(({ kind }) => kind)).toEqual([
+      "esignature.completed",
+      "esignature.sent",
+    ]);
+  });
+
+  it("say once whom one person invited in a row, and separately whom someone else did", async () => {
+    const { owner, council, team } = await seedEstate();
+    const tenderId = await openTender(owner.id, team.id, "Roof");
+    const invite = async (userId: number, ...vendors: Array<string>) =>
+      await inItsOwnMillisecond(
+        async () =>
+          await db.transaction(async (tx) => {
+            await recordEvent(tx, {
+              kind: "tenders.invited",
+              teamId: team.id,
+              actor: { userId },
+              thingId: tenderId,
+              data: { title: "Roof", vendors },
+            });
+          }),
+      );
+    const readSentences = async () =>
+      (await readFeed(owner.id)).posts.map((post) => post.events.map(({ sentence }) => sentence));
+
+    await invite(owner.id, "Acme");
+    await invite(owner.id, "Bolt", "Crane");
+    await invite(owner.id, "Drill");
+    expect(await readSentences()).toEqual([["{actor} invited 4 vendors to bid for {target}"]]);
+
+    await invite(council.id, "Elm");
+    expect(await readSentences()).toEqual([
+      ["{actor} invited Elm to bid for {target}", "{actor} invited 4 vendors to bid for {target}"],
+    ]);
+
+    // Each keeps its own event, for the tender's activity.
+    expect(await db.$count(events, eq(events.kind, "tenders.invited"))).toBe(4);
   });
 
   it("take each person's reaction once, and only their own back", async () => {

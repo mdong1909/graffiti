@@ -265,7 +265,9 @@ test("[FILES]: home opens a linked file that none of its posts is about", async 
   await expect(page).toHaveURL("/");
 });
 
-test("[FILES]: home says a file was deleted, and keeps what's said about it", async ({ page }) => {
+test("[FILES]: home keeps the post of a file that was deleted, and what's said about it", async ({
+  page,
+}) => {
   const { user, team } = await seedUser();
 
   await seedDraftDocument(user, team.id, [], { createDocumentOptions: { title: "Roof repairs" } });
@@ -282,7 +284,7 @@ test("[FILES]: home says a file was deleted, and keeps what's said about it", as
   const post = page
     .getByRole("region", { name: "Activity" })
     .getByRole("article")
-    .filter({ hasText: "moved Roof repairs to the trash" });
+    .filter({ hasText: "uploaded Roof repairs" });
 
   await post.getByRole("button", { name: "Add reaction" }).click();
   await page.getByRole("button", { name: "React with 👍" }).click();

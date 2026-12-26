@@ -10,7 +10,7 @@ import { getQuietDays, isQuietReportDue } from "./quiet";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Tells the feed about every issue that has gone quiet, again each week it stays so. Gives how many it told. */
+/** Tells the owner of every issue that has gone quiet, again each week it stays so. Gives how many it told. */
 export const reportQuietIssues = async (now: Date) => {
   // A day early, since the estate's day can be ahead. `isQuietReportDue` decides.
   const waiting = await db

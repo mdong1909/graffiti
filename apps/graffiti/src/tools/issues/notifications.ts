@@ -38,6 +38,7 @@ export const issuesNotifications = defineToolEvents({
     "issues.signingRefused": kinds["issues.signingRefused"],
     "issues.signingCancelled": kinds["issues.signingCancelled"],
     "issues.signed": kinds["issues.signed"],
+    "issues.biddingEnded": kinds["issues.biddingEnded"],
     "issues.quiet": kinds["issues.quiet"],
   },
 });

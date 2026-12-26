@@ -2,7 +2,9 @@ import { definePageRequests } from "@graffiti/shared/fate/pageRequests.ts";
 import { view } from "react-fate";
 
 import type { Feed, FeedPost } from "../../server/fate/server";
+import { OPEN_FILE_PARAM } from "../files/paths";
 import { BriefFileView, openFileRequest } from "../files/views";
+import { POST_PARAM } from "./paths";
 
 const PAGE_SIZE = 20;
 
@@ -18,6 +20,8 @@ export const FeedPostView = view<FeedPost>()({
   isOwn: true,
   album: true,
   count: true,
+  issue: true,
+  state: true,
   events: true,
   reactions: true,
   comments: true,
@@ -64,10 +68,34 @@ export const feedRequest = () =>
     },
   }) as const;
 
-/** Home's: the feed with its posts' files, and the file its address opens, which may be on none of them. */
-export const homePageRequests = definePageRequests((openFileId?: string) => ({
+/** One post, from the first ones or long ago. */
+export const feedPostRequest = (id: string) =>
+  ({
+    feedPost: {
+      args: {
+        id,
+      },
+      view: FeedPostView,
+    },
+  }) as const;
+
+type HomeAddress = {
+  /** The file it opens, which may be on none of the posts. */
+  fileId: string | null;
+  /** The post it shows first. */
+  postId: string | null;
+};
+
+export const readHomeAddress = (searchParams: URLSearchParams): HomeAddress => ({
+  fileId: searchParams.get(OPEN_FILE_PARAM),
+  postId: searchParams.get(POST_PARAM),
+});
+
+/** Home's: the feed with its posts' files, and what its address names. */
+export const homePageRequests = definePageRequests(({ fileId, postId }: HomeAddress) => ({
   feed: feedRequest(),
-  openFile: openFileId ? openFileRequest(openFileId) : null,
+  openFile: fileId ? openFileRequest(fileId) : null,
+  post: postId ? feedPostRequest(postId) : null,
 }));
 
 /** A post without its files, which `FeedList` takes together. */

@@ -22,6 +22,8 @@ import { useFeedActions } from "./use-feed-actions";
 import type { FeedPostRow } from "./views";
 
 type FeedListProps = {
+  /** The one the address names, which comes before the rest wherever it is among them. */
+  linked: FeedPostRow | null;
   /** The last active first. */
   posts: ReadonlyArray<FeedPostRow>;
   /** Loads the posts before these; null once there are none. */
@@ -38,33 +40,47 @@ type FeedListProps = {
 };
 
 /** What happened across the estate, as posts to react to and comment on. */
-export const FeedList = ({ posts, loadMore, reading, files, onOpenFile }: FeedListProps) => {
+export const FeedList = ({
+  linked: linkedPost,
+  posts: allPosts,
+  loadMore,
+  reading,
+  files,
+  onOpenFile,
+}: FeedListProps) => {
   const { read } = useFeedActions();
   const [drafts, setDrafts] = useState<Readonly<Record<string, string>>>({});
+  const [goneIds, setGoneIds] = useState<ReadonlyArray<string>>([]);
+  const linked = linkedPost && !goneIds.includes(linkedPost.id) ? linkedPost : null;
+  const posts = allPosts.filter(({ id }) => !goneIds.includes(id));
 
-  return posts.length === 0 && loadMore === null ? (
+  const drawPost = (post: FeedPostRow, isSeenFirst: boolean) => (
+    <FeedPostCard
+      post={post}
+      isSeenFirst={isSeenFirst}
+      files={files}
+      onOpenFile={onOpenFile}
+      draft={drafts[post.id] ?? ""}
+      onDraftChange={(draft) => setDrafts((all) => ({ ...all, [post.id]: draft }))}
+      onGone={() => setGoneIds((ids) => [...ids, post.id])}
+    />
+  );
+
+  return posts.length === 0 && loadMore === null && !linked ? (
     <EmptyNote icon={PulseIcon} bordered>
       Nothing has happened here yet
     </EmptyNote>
   ) : (
     <PostList
       label="Activity"
-      posts={posts}
+      first={linked && drawPost(linked, true)}
+      posts={posts.filter(({ id }) => id !== linked?.id)}
       loadMore={loadMore}
       readAt={reading.readAt}
       newCount={reading.newCount}
       onRead={() => void read(reading.loadedAt)}
     >
-      {(post) => (
-        <FeedPostCard
-          post={post}
-          isSeenFirst={posts.indexOf(post) < SEEN_FIRST}
-          files={files}
-          onOpenFile={onOpenFile}
-          draft={drafts[post.id] ?? ""}
-          onDraftChange={(draft) => setDrafts((all) => ({ ...all, [post.id]: draft }))}
-        />
-      )}
+      {(post) => drawPost(post, posts.indexOf(post) < SEEN_FIRST)}
     </PostList>
   );
 };
@@ -79,6 +95,8 @@ type FeedPostCardProps = Pick<FeedListProps, "files" | "onOpenFile"> & {
   /** What the viewer has typed under it so far. */
   draft: string;
   onDraftChange: (draft: string) => void;
+  /** Its only comment was deleted, which was all it was about. */
+  onGone: () => void;
 };
 
 const FeedPostCard = ({
@@ -88,13 +106,16 @@ const FeedPostCard = ({
   onOpenFile,
   draft,
   onDraftChange,
+  onGone,
 }: FeedPostCardProps) => {
   const [lead, ...earlier] = post.events;
   const look = findEventLook(lead.kind);
   const icon = look?.icon ?? PulseIcon;
   const color = look?.color ?? "gray";
   // A gray one is over, such as a deletion, so there's nothing to look at.
-  const pictures = color === "gray" ? [] : getPictures(post, { files, isSeenFirst, onOpenFile });
+  const found = color === "gray" ? [] : getPictures(post, { files, isSeenFirst, onOpenFile });
+  const pictures = post.album === null ? found.slice(0, 1) : found;
+  const issue = post.issue ?? null;
 
   return (
     <PostCard
@@ -126,23 +147,31 @@ const FeedPostCard = ({
           ? {
               icon,
               color,
-              title: lead.title,
+              title: issue?.title ?? lead.title,
               lines: earlier
                 // Shown as comments.
                 .filter(({ kind }) => kind !== "issues.commented")
-                .map(({ id, sentence, actorName }) => ({
+                .map(({ id, kind, title, sentence, actorName }) => ({
                   id: String(id),
-                  text: <LineSentence sentence={sentence} actor={actorName} target="it" />,
+                  text: (
+                    <LineSentence
+                      sentence={sentence}
+                      actor={actorName}
+                      target={issue && !kind.startsWith("issues.") ? title : "it"}
+                    />
+                  ),
                 })),
-              state: findState(post),
-              href: lead.href,
-              onOpen: pictures[0]?.onOpen,
-              onAboutToOpen: pictures[0]?.onAboutToOpen,
+              // A server from before posts said so leaves it out while a deploy goes out.
+              state: post.state ?? null,
+              // The picture on an issue is of its contract, and opens that.
+              href: issue?.href ?? lead.href,
+              onOpen: issue ? undefined : pictures[0]?.onOpen,
+              onAboutToOpen: issue ? undefined : pictures[0]?.onAboutToOpen,
             }
           : undefined
       }
     >
-      <FeedPostTalk post={post} draft={draft} onDraftChange={onDraftChange} />
+      <FeedPostTalk post={post} draft={draft} onDraftChange={onDraftChange} onGone={onGone} />
     </PostCard>
   );
 };
@@ -151,7 +180,8 @@ const FeedPostTalk = ({
   post,
   draft,
   onDraftChange,
-}: Pick<FeedPostCardProps, "post" | "draft" | "onDraftChange">) => {
+  onGone,
+}: Pick<FeedPostCardProps, "post" | "draft" | "onDraftChange" | "onGone">) => {
   const { user } = useSession();
   const { react, reactToComment, comment, deleteComment } = useFeedActions();
   const name = user.name || user.email;
@@ -194,11 +224,22 @@ const FeedPostTalk = ({
       draft={draft}
       onDraftChange={onDraftChange}
       onComment={post.canComment ? async (text) => await comment(post.id, text) : undefined}
-      onDeleteComment={async (commentId) => await deleteComment(post.id, commentId)}
+      onDeleteComment={async (commentId) => {
+        const problem = await deleteComment(post.id, commentId);
+
+        // Comments come after everything else that happened, so one that leads means there's nothing else.
+        if (problem === null && post.comments.length === 1 && isOnlyComments(post)) {
+          onGone();
+        }
+
+        return problem;
+      }}
       maxLength={MAX_COMMENT}
     />
   );
 };
+
+const isOnlyComments = ({ events: [lead] }: FeedPostRow) => lead.kind === "issues.commented";
 
 const getPictures = (
   { events }: FeedPostRow,
@@ -234,10 +275,6 @@ const listTitles = ({ events, count }: FeedPostRow) => {
 
   return more > 0 ? `${titles} and ${more} more` : titles;
 };
-
-/** Where the thing stands, from the last event that says. */
-const findState = ({ events }: FeedPostRow) =>
-  events.flatMap(({ kind }) => findEventLook(kind)?.state ?? [])[0] ?? null;
 
 /** What the viewer's press of an emoji does, or null when it's one that can't be given any more. */
 const toggleReaction = (

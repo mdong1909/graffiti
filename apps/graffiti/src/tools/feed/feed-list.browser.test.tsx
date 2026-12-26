@@ -21,6 +21,8 @@ const makePost = (post: Partial<FeedPostRow> & Pick<FeedPostRow, "id">): FeedPos
   isOwn: false,
   album: null,
   count: 1,
+  issue: null,
+  state: null,
   events: [
     {
       id: 1,
@@ -71,10 +73,18 @@ type DrawOptions = {
   newCount: number;
   answers?: Parameters<typeof createAnsweredFate>[0];
   files?: ReadonlyArray<FileRow>;
+  linked?: FeedPostRow | null;
 };
 
 /** The feed a page of posts at a time, and what it told the server was read. */
-const drawFeed = ({ posts, readAt, newCount, answers = {}, files = [] }: DrawOptions) => {
+const drawFeed = ({
+  posts,
+  readAt,
+  newCount,
+  answers = {},
+  files = [],
+  linked = null,
+}: DrawOptions) => {
   const read: Array<unknown> = [];
   const session = { ...SESSION, team: TEAM };
   const fate = createAnsweredFate({
@@ -91,6 +101,7 @@ const drawFeed = ({ posts, readAt, newCount, answers = {}, files = [] }: DrawOpt
 
     return (
       <FeedList
+        linked={linked}
         posts={posts.slice(0, count)}
         loadMore={count < posts.length ? async () => setCount(count + PAGE_SIZE) : null}
         reading={{ loadedAt: NOW, readAt, newCount }}
@@ -255,5 +266,74 @@ describe("FeedList", () => {
     await expect
       .poll(() => sent)
       .toEqual([{ id: "one", commentId: "second", emoji: "🎉", isOn: true }]);
+  });
+
+  it("drops a post with the only comment it was about", async () => {
+    const commented = makePost({ id: "commented" });
+
+    drawFeed({
+      posts: [
+        {
+          ...commented,
+          events: commented.events.map((event) => ({ ...event, kind: "issues.commented" })),
+          comments: [{ ...makeComment("comment_1", "Oops"), canDelete: true }],
+        },
+        makePost({ id: "other" }),
+      ],
+      readAt: NOW,
+      newCount: 0,
+      answers: {
+        "feedPost.deleteComment": () => ({ id: "commented", reactions: [], comments: [] }),
+      },
+    });
+
+    await expect.element(page.getByText("Oops")).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: /delete/i }));
+    await userEvent.click(page.getByRole("dialog").getByRole("button", { name: "Delete" }));
+
+    await expect.element(page.getByText("Oops")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("article")).toHaveLength(1);
+  });
+
+  it("draws what happened to a contract on the card of its issue", async () => {
+    const [event] = makePost({ id: "contract" }).events;
+
+    drawFeed({
+      posts: [
+        makePost({
+          id: "contract",
+          issue: { title: "Get Lift contract signed", href: "/issues?issue=1" },
+          state: { label: "In progress", tone: "info" },
+          events: [
+            {
+              ...event,
+              id: 2,
+              kind: "esignature.signed",
+              title: "Lift contract",
+              sentence: "{actor} signed {target}",
+              href: "/files?file=lift",
+            },
+            {
+              ...event,
+              kind: "esignature.sent",
+              title: "Lift contract",
+              sentence: "{actor} sent {target} to 2 signers",
+              href: "/files?file=lift",
+            },
+          ],
+        }),
+      ],
+      readAt: NOW,
+      newCount: 0,
+      files: [makeFile({ id: "lift", name: "Lift contract" })],
+    });
+
+    await expect
+      .element(
+        page.getByRole("link", {
+          name: /Get Lift contract signed.*Ann sent Lift contract to 2 signers.*In progress/,
+        }),
+      )
+      .toHaveAttribute("href", "/issues?issue=1");
   });
 });

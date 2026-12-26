@@ -158,7 +158,6 @@ const addUpload = async (
             from: originalSize,
             to: bytes.length,
           },
-          isPosted: false,
         });
       }
 
