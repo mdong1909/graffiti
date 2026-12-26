@@ -1,0 +1,167 @@
+import { assert, expect, it, onTestFinished, vi } from "vite-plus/test";
+import { page } from "vite-plus/test/browser";
+
+import { renderInBrowser } from "./browser-testing.tsx";
+import { EstateWordmark } from "./EstateWordmark.tsx";
+import { FloweringLogo } from "./FloweringWordmark.tsx";
+
+it("grows the crown and adds buds as the pull deepens, then reverses as the finger moves back", async () => {
+  const surface = await drawPhone();
+  const width = () => surface.querySelector("[data-crown]")?.getBoundingClientRect().width ?? 0;
+  const buds = () => surface.querySelectorAll("[data-bud]").length;
+  touch(surface, "touchstart", 100);
+  expect(touch(surface, "touchmove", 150)).toBe(true);
+  await expect.poll(width).toBeGreaterThan(0);
+  const small = width();
+  const logo = surface.querySelector("h1 svg");
+  const initialLeft = logo?.getBoundingClientRect().left ?? 0;
+  expect(buds()).toBe(0);
+  touch(surface, "touchmove", 360);
+  await expect.poll(buds).toBeGreaterThan(6);
+  expect(width()).toBeGreaterThan(small * 2);
+  const blooms = Array.from(
+    surface.querySelectorAll("[data-bud]"),
+    (bud) => bud.getBoundingClientRect().bottom,
+  );
+  const letters = logo?.querySelector("g")?.getBoundingClientRect();
+  expect(letters?.left).toBeGreaterThan(initialLeft);
+  expect(Math.max(...blooms)).toBeLessThan(letters?.top ?? 0);
+  touch(surface, "touchmove", 150);
+  await expect.poll(buds).toBe(0);
+  expect(width()).toBeCloseTo(small);
+  touch(surface, "touchcancel");
+  await expect.poll(width).toBe(0);
+});
+
+it("keeps the same tree during a pull and changes its visitors on the next pull", async () => {
+  const surface = await drawPhone();
+  const tree = () => surface.querySelector("[data-tree]")?.getAttribute("data-tree");
+  touch(surface, "touchstart", 100);
+  touch(surface, "touchmove", 210);
+  await expect.poll(tree).toBeTruthy();
+  const first = tree();
+  touch(surface, "touchmove", 360);
+  await expect.poll(() => surface.querySelectorAll("[data-bud]").length).toBeGreaterThan(6);
+  expect(tree()).toBe(first);
+  touch(surface, "touchend");
+  touch(surface, "touchstart", 100);
+  touch(surface, "touchmove", 360);
+  await expect.poll(() => tree() && tree() !== first).toBe(true);
+  touch(surface, "touchend");
+  await expect.poll(tree).toBeUndefined();
+});
+
+it("flies a bird to its perch and takes a bee between open cherry blossoms", () => {
+  const { container } = renderInBrowser(<FloweringLogo growth={{ tree: "Cherry", depth: 1 }} />);
+  const root = document.documentElement;
+  const previous = root.dataset.graffitiMotion;
+  root.dataset.graffitiMotion = "full";
+  onTestFinished(() => {
+    if (previous === undefined) {
+      delete root.dataset.graffitiMotion;
+    } else {
+      root.dataset.graffitiMotion = previous;
+    }
+  });
+  const bird = container.querySelector("[data-bird]");
+  const bee = container.querySelector("[data-bee]");
+  assert(bird);
+  assert(bee);
+  const animations = container.getAnimations({ subtree: true });
+  const seek = (time: number) => {
+    for (const animation of animations) {
+      animation.pause();
+      animation.currentTime = time;
+    }
+  };
+  const distanceToPerch = () => new DOMMatrix(getComputedStyle(bird).transform).e;
+  seek(150);
+  expect(distanceToPerch()).toBeGreaterThan(15);
+  seek(820);
+  expect(distanceToPerch()).toBeCloseTo(0);
+  const first = bee.getBoundingClientRect().x;
+  seek(1800);
+  expect(distanceToPerch()).toBeCloseTo(0);
+  expect(bee.getBoundingClientRect().x).toBeGreaterThan(first);
+});
+
+it("leaves upward swipes, horizontal swipes and pinches to the browser", async () => {
+  const surface = await drawPhone();
+  for (const [y, x, count] of [
+    [20, 100, 1],
+    [120, 200, 1],
+    [250, 100, 2],
+  ] as const) {
+    touch(surface, "touchstart", 100);
+    expect(touch(surface, "touchmove", y, x, count)).toBe(false);
+    touch(surface, "touchend");
+  }
+  expect(surface.querySelector("[data-tree]")).toBeNull();
+});
+
+it("keeps native scrolling after rejecting a gesture or starting below the top", async () => {
+  const surface = await drawPhone();
+  touch(surface, "touchstart", 150);
+  touch(surface, "touchmove", 110);
+  expect(touch(surface, "touchmove", 250)).toBe(false);
+  touch(surface, "touchend");
+  vi.stubGlobal("scrollY", 30);
+  touch(surface, "touchstart", 150);
+  vi.stubGlobal("scrollY", 0);
+  expect(touch(surface, "touchmove", 250)).toBe(false);
+});
+
+it("lets a scrolled panel return to the top before taking a new pull", async () => {
+  const surface = await drawPhone();
+  surface.style.height = "50px";
+  surface.style.overflowY = "auto";
+  surface.scrollTop = 25;
+  expect(surface.scrollTop).toBe(25);
+  touch(surface, "touchstart", 100);
+  touch(surface, "touchmove", 135);
+  expect(touch(surface, "touchmove", 210)).toBe(false);
+  touch(surface, "touchend");
+  surface.scrollTop = 0;
+  touch(surface, "touchstart", 100);
+  expect(touch(surface, "touchmove", 210)).toBe(true);
+  touch(surface, "touchcancel");
+});
+
+it("leaves pulls alone on a wide screen", async () => {
+  const container = await drawPhone(1024);
+  touch(container, "touchstart", 100);
+  expect(touch(container, "touchmove", 240)).toBe(false);
+});
+
+it("respects reduced motion on phones", async () => {
+  const surface = await drawPhone(390, true);
+  touch(surface, "touchstart", 100);
+  expect(touch(surface, "touchmove", 240)).toBe(false);
+});
+
+const drawPhone = async (width = 390, reduced = false) => {
+  await page.viewport(width, 844);
+  const match = window.matchMedia.bind(window);
+  vi.stubGlobal("matchMedia", (query: string) =>
+    match(
+      !reduced && query.includes("prefers-reduced-motion")
+        ? "not all"
+        : query.replace("(pointer: coarse)", "(min-width: 1px)"),
+    ),
+  );
+  const { container } = renderInBrowser(<EstateWordmark />);
+  if (width <= 640 && !reduced) {
+    await expect.poll(() => container.querySelector("[data-pull-ready]")).not.toBeNull();
+  }
+  return container;
+};
+
+const touch = (target: HTMLElement, type: string, y = 0, x = 100, count: number = 1) => {
+  const touches = Array.from(
+    { length: count },
+    (_, identifier) => new Touch({ identifier, target, clientX: x, clientY: y }),
+  );
+  const event = new TouchEvent(type, { touches, cancelable: true, bubbles: true });
+  target.dispatchEvent(event);
+  return event.defaultPrevented;
+};

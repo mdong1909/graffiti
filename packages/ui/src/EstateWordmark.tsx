@@ -1,11 +1,14 @@
+import { PHONE_QUERY } from "@graffiti/client/phone.ts";
+import type { Growth, Tree } from "@graffiti/client/useEstatePull.ts";
 import { Title, UnstyledButton } from "@mantine/core";
-import { useRef, useState } from "react";
+import { useMediaQuery } from "@mantine/hooks";
+import { useEffect, useRef, useState } from "react";
 
 import { EstateBackdrop } from "./EstateBackdrop.tsx";
 import { plantTree } from "./EstatePlan.tsx";
 import type { PlanTree } from "./EstatePlan.tsx";
 import { GraffitiLogo } from "./GraffitiLogo.tsx";
-import { prefersReducedMotion } from "./theme/reducedMotion.ts";
+import { useReducedMotion, prefersReducedMotion } from "./theme/reducedMotion.ts";
 
 import classes from "./EstateWordmark.module.css";
 
@@ -14,7 +17,21 @@ import classes from "./EstateWordmark.module.css";
  * icon plants a tree on the plan, until there's no room for more and the next press clears them. The page
  * has to be positioned and isolated (`isolation: isolate`), so the plan covers it and stays behind it.
  */
-export function EstateWordmark() {
+export function EstateWordmark({ preview }: { preview?: { tree: Tree } | undefined }) {
+  const heading = useRef<HTMLDivElement>(null);
+  const phone = useMediaQuery(`${PHONE_QUERY} and (pointer: coarse)`);
+  const reduced = useReducedMotion();
+  const enabled = !!phone && !reduced;
+  const active = enabled || (!!preview && !reduced);
+  const [animation, setAnimation] = useState<typeof import("./FloweringWordmark.tsx")>();
+
+  useEffect(() => {
+    if (!active || animation) {
+      return;
+    }
+    // A failed optional download must leave the ordinary logo and its button usable.
+    void import("./FloweringWordmark.tsx").then(setAnimation, () => undefined);
+  }, [active, animation]);
   const background = useRef<HTMLDivElement>(null);
   const [planted, setPlanted] = useState<ReadonlyArray<PlanTree>>([]);
   const [isSwaying, setIsSwaying] = useState(false);
@@ -28,22 +45,47 @@ export function EstateWordmark() {
     }
   };
 
+  const drawHeading = (growth?: Growth) => (
+    <div
+      ref={heading}
+      data-pull-ready={active && animation ? true : undefined}
+      className={classes.wordmark}
+      data-tree={growth?.tree}
+      style={
+        growth
+          ? {
+              paddingTop: `calc(4px + var(--logo-height) * ${growth.depth * 6.25})`,
+            }
+          : undefined
+      }
+    >
+      <div
+        className={classes.lockup}
+        data-swaying={isSwaying || undefined}
+        onAnimationEnd={() => setIsSwaying(false)}
+      >
+        <Title order={1} className={classes.title}>
+          {growth && animation ? (
+            <animation.FloweringLogo className={classes.logo} growth={growth} />
+          ) : (
+            <GraffitiLogo className={classes.logo} />
+          )}
+        </Title>
+        <UnstyledButton className={classes.icon} aria-label="Plant a tree" onClick={onPlant} />
+      </div>
+    </div>
+  );
+
   return (
     <>
       <EstateBackdrop ref={background} planted={planted} className={classes.background} />
-
-      <div className={classes.wordmark}>
-        <div
-          className={classes.lockup}
-          data-swaying={isSwaying || undefined}
-          onAnimationEnd={() => setIsSwaying(false)}
-        >
-          <Title order={1} className={classes.title}>
-            <GraffitiLogo className={classes.logo} />
-          </Title>
-          <UnstyledButton className={classes.icon} aria-label="Plant a tree" onClick={onPlant} />
-        </div>
-      </div>
+      {active && animation ? (
+        <animation.FloweringWordmark heading={heading} enabled={enabled} preview={preview}>
+          {drawHeading}
+        </animation.FloweringWordmark>
+      ) : (
+        drawHeading()
+      )}
     </>
   );
 }
