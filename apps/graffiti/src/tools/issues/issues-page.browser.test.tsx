@@ -9,6 +9,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import { SessionProvider } from "../../client/auth/session";
 import { createAnsweredFate, listOf } from "../../client/fate/answer-fate";
+import { FramedPage, skipToolDownloads } from "../../client/layouts/testing/framed-page";
 import { TeamProvider } from "../../client/team/team-provider";
 import { PageWithoutServer } from "../esignature/testing/browser-page";
 import { SESSION, TEAM } from "../esignature/testing/draw-editor";
@@ -26,6 +27,8 @@ type DrawOptions = {
   isAdmin?: boolean;
   address?: string;
   answers?: Parameters<typeof createAnsweredFate>[0];
+  /** Draws the app's header, sidebar and tabs around it. */
+  isFramed?: boolean;
 };
 
 const drawIssuesPage = async ({
@@ -35,6 +38,7 @@ const drawIssuesPage = async ({
   isAdmin = false,
   address = "/issues",
   answers = {},
+  isFramed = false,
 }: DrawOptions) => {
   let saved = issues.map(makeIssue);
   const writes: Array<string> = [];
@@ -101,6 +105,14 @@ const drawIssuesPage = async ({
     team,
   };
 
+  const inbox = (
+    <Suspense>
+      <Inbox />
+    </Suspense>
+  );
+
+  skipToolDownloads();
+
   await renderPageInBrowser(
     <PageWithoutServer fate={fate} address={address}>
       <SessionProvider
@@ -111,9 +123,7 @@ const drawIssuesPage = async ({
       >
         <TeamProvider team={team}>
           <TimeProvider clock={{ timeZone: "Asia/Singapore" }} renderedAt={NOW}>
-            <Suspense>
-              <Inbox />
-            </Suspense>
+            {isFramed ? <FramedPage>{inbox}</FramedPage> : inbox}
           </TimeProvider>
         </TeamProvider>
       </SessionProvider>
@@ -183,6 +193,8 @@ const makeEntry = (
 const refuse = () => {
   throw new Error("Refused");
 };
+
+const countKeys = () => document.querySelectorAll("kbd").length;
 
 const LIFT = { id: "lift", number: 42, title: "Replace the lift sensor" };
 
@@ -287,6 +299,32 @@ it("shows only the open issue where there's no room for the list, with a way bac
   await expect.element(list).not.toBeInTheDocument();
   await userEvent.keyboard("c");
   await expect.element(list).toHaveFocus();
+});
+
+it("shows no keys on a phone, even after someone types on it", async () => {
+  const before = { width: window.innerWidth, height: window.innerHeight };
+
+  onTestFinished(async () => await page.viewport(before.width, before.height));
+  await page.viewport(1280, 720);
+  await drawIssuesPage({ issues: [], isFramed: true });
+
+  const line = page.getByRole("textbox", { name: "New issue" });
+
+  await expect.element(line).toBeVisible();
+  await expect.poll(countKeys).toBeGreaterThan(0);
+  await page.viewport(390, 844);
+  await expect.poll(countKeys).toBe(0);
+
+  await line.click();
+  await userEvent.keyboard("Fix the pool gate{Enter}");
+  await page.getByText("Fix the pool gate").first().click();
+  await expect.element(page.getByRole("article")).toBeVisible();
+  expect(countKeys()).toBe(0);
+
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect.element(page.getByText("Sign Out")).toBeVisible();
+  expect(page.getByText("Keyboard shortcuts").query()).toBeNull();
+  expect(countKeys()).toBe(0);
 });
 
 it("says how a tender and a contract stand, and leaves the contract out of the files", async () => {

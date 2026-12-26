@@ -51,6 +51,7 @@ type FilesPageOptions = {
   /** The words inside each file, by its id. */
   words?: Readonly<Record<string, string>>;
   role?: TeamMemberRole;
+  address?: string;
 };
 
 /**
@@ -63,6 +64,7 @@ export const drawFilesPage = async ({
   requests = [],
   words = {},
   role = TeamMemberRole.AGENT,
+  address = "/files",
 }: FilesPageOptions) => {
   let savedFiles = files.map(makeFile);
   let savedRequests = [...requests];
@@ -142,7 +144,7 @@ export const drawFilesPage = async ({
   };
 
   await renderPageInBrowser(
-    <PageWithoutServer fate={fate} address="/files">
+    <PageWithoutServer fate={fate} address={address}>
       <SessionProvider
         initialSession={session}
         loadSession={async () => session}

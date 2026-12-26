@@ -10,8 +10,22 @@ import { PageWithoutServer } from "../../tools/esignature/testing/browser-page";
 import { SESSION, TEAM } from "../../tools/esignature/testing/draw-editor";
 import { SessionProvider } from "../auth/session";
 import { createAnsweredFate, listOf } from "../fate/answer-fate";
+import { FramedPage, skipToolDownloads } from "../layouts/testing/framed-page";
 import { TeamProvider } from "./team-provider";
 import { TeamSettingsEditor } from "./team-settings-editor";
+
+const ESTATE = {
+  ...TEAM,
+  access: {
+    ...TEAM.access,
+    isAdmin: true,
+  },
+};
+
+const ADMIN_SESSION = {
+  ...SESSION,
+  team: ESTATE,
+};
 
 const MEMBER = {
   id: "member_2",
@@ -37,11 +51,14 @@ const drawTeamSettings = async ({
   members = [MEMBER],
   issueOwnerId = null,
   refusals = 0,
+  isFramed = false,
 }: {
   members?: Array<typeof MEMBER>;
   issueOwnerId?: number | null;
   /** How many times saving the settings fails first. */
   refusals?: number;
+  /** Draws the app's header, sidebar and tabs around it. */
+  isFramed?: boolean;
 } = {}) => {
   let saved = members;
   let refusalsLeft = refusals;
@@ -52,26 +69,27 @@ const drawTeamSettings = async ({
     return { id: TEAM.id };
   });
 
+  const editor = <Editor issueOwnerId={issueOwnerId} readMembers={() => saved} />;
+
+  skipToolDownloads();
+
   await renderPageInBrowser(
     <PageWithoutServer
       address="/settings/estate"
       fate={createAnsweredFate({
-        adminUsers: () => ({
-          ...PAGE,
-          users: listOf([
-            {
-              id: MEMBER.userId,
-              name: MEMBER.name,
-              email: MEMBER.email,
-              role: MEMBER.role,
-              isAdmin: MEMBER.isAdmin,
-              documentCount: 0,
-              createdAt: MEMBER.createdAt,
-              lastSignedIn: null,
-              whatsappNumber: null,
-            },
-          ]),
-        }),
+        adminUsers: ({ query, isAdmin }) => {
+          const found = members.filter(
+            (member) => member.name.includes(String(query ?? "")) && (!isAdmin || member.isAdmin),
+          );
+
+          return {
+            ...PAGE,
+            // A page is known by what it was asked for.
+            id: JSON.stringify([query, isAdmin]),
+            count: found.length,
+            users: listOf(found.map(makePerson)),
+          };
+        },
         teamMembers: () => ({ ...PAGE, members: listOf([MEMBER]) }),
         teamMemberInvites: () => ({ ...PAGE, count: 0, invites: listOf([]) }),
         "team.updateMember": ({ memberId, data }) => {
@@ -96,13 +114,13 @@ const drawTeamSettings = async ({
       })}
     >
       <SessionProvider
-        initialSession={SESSION}
-        loadSession={async () => SESSION}
-        loadTeam={async () => TEAM}
+        initialSession={ADMIN_SESSION}
+        loadSession={async () => ADMIN_SESSION}
+        loadTeam={async () => ESTATE}
         pathname="/settings/estate"
       >
-        <TeamProvider team={TEAM}>
-          <Editor issueOwnerId={issueOwnerId} readMembers={() => saved} />
+        <TeamProvider team={ESTATE}>
+          {isFramed ? <FramedPage>{editor}</FramedPage> : editor}
         </TeamProvider>
       </SessionProvider>
     </PageWithoutServer>,
@@ -130,6 +148,18 @@ const Editor = ({ issueOwnerId, readMembers }: EditorProps) => {
     />
   );
 };
+
+const makePerson = ({ userId, name, email, role, isAdmin, createdAt }: typeof MEMBER) => ({
+  id: userId,
+  name,
+  email,
+  role,
+  isAdmin,
+  documentCount: 0,
+  createdAt,
+  lastSignedIn: null,
+  whatsappNumber: null,
+});
 
 const ZAccess = z.object({
   role: z.enum(TeamMemberRole),
@@ -216,4 +246,52 @@ it("doesn't make someone an agent twice when the settings after it had to be sav
 
   await expect.element(page.getByText("Changes saved")).toBeInTheDocument();
   expect(writes).toEqual(["access of member_2", '{"issueOwnerId":2}', '{"issueOwnerId":2}']);
+});
+
+it("finds members by name and by who is an admin", async () => {
+  const admin = { ...MEMBER, id: "member_3", userId: 3, name: "Ada Admin", isAdmin: true };
+  const agent = { ...MEMBER, id: "member_4", userId: 4, name: "Ada Agent" };
+
+  await drawTeamSettings({ members: [MEMBER, admin, agent] });
+
+  const members = page.getByRole("region", { name: "Members" });
+  const roleOf = (name: string) => members.getByRole("combobox", { name: `Role for ${name}` });
+
+  await expect.element(roleOf(MEMBER.name)).toBeVisible();
+  await members.getByRole("textbox", { name: "Search members" }).fill("Ada");
+  await expect.element(roleOf(MEMBER.name)).not.toBeInTheDocument();
+  await expect.element(roleOf(admin.name)).toBeVisible();
+  await expect.element(roleOf(agent.name)).toBeVisible();
+
+  await members.getByRole("button", { name: "Filter members" }).click();
+  await page.getByRole("button", { name: "Admin", exact: true }).click();
+  await expect.element(roleOf(agent.name)).not.toBeInTheDocument();
+  await expect.element(roleOf(admin.name)).toBeVisible();
+});
+
+it("jumps to a section from the list, with both below the header", async () => {
+  const before = { width: window.innerWidth, height: window.innerHeight };
+
+  onTestFinished(async () => {
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    await page.viewport(before.width, before.height);
+  });
+  // Short, so the page scrolls.
+  await page.viewport(1280, 720);
+  await drawTeamSettings({ isFramed: true });
+
+  const link = page
+    .getByRole("navigation", { name: "Sections" })
+    .getByRole("link", { name: "Email" });
+  const section = page.getByRole("region", { name: "Email", exact: true });
+  const header = page.getByTestId("app-bar");
+
+  await link.click();
+  await expect.poll(() => window.scrollY).toBeGreaterThan(0);
+  await expect.element(section).toBeInViewport();
+
+  const { bottom } = header.element().getBoundingClientRect();
+
+  expect(section.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(bottom);
+  expect(link.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(bottom);
 });

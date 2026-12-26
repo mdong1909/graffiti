@@ -222,6 +222,37 @@ describe("managing signers", () => {
     ]);
   });
 
+  it("saves the order signers are moved into, without one who was removed", async () => {
+    const { readSaved } = await drawEditor({
+      documentMeta: {
+        ...makeEnvelope().documentMeta,
+        signingOrder: DocumentSigningOrder.SEQUENTIAL,
+      },
+      recipients: ["a", "b", "c"].map((name, index) =>
+        makeRecipient({
+          id: index + 1,
+          name,
+          email: `${name}@example.com`,
+          signingOrder: index + 1,
+        }),
+      ),
+    });
+
+    await openManageSigners();
+    await page.getByTestId("remove-signer-button").nth(1).click();
+    await expect.poll(() => stepCards().elements()).toHaveLength(2);
+    await moveLastCardUp();
+
+    await expect
+      .poll(async () =>
+        (await readSaved()).recipients.map(({ email, signingOrder }) => [email, signingOrder]),
+      )
+      .toEqual([
+        ["c@example.com", 1],
+        ["a@example.com", 2],
+      ]);
+  });
+
   it("keeps someone who only gets a copy last, outside the order", async () => {
     const { readSaved } = await drawEditor({ recipients: [] });
 
@@ -296,6 +327,35 @@ const readTitles = ({ title, envelopeItems }: ReturnType<typeof makeEnvelope>) =
   title,
   envelopeItems[0].title,
 ];
+
+/** The first press offers to join the group above, and the second goes past it. */
+const moveLastCardUp = async () => {
+  const handle = page.getByTestId("step-drag-handle").last().element();
+
+  if (!(handle instanceof HTMLElement)) {
+    throw new Error("The group has no handle");
+  }
+
+  handle.focus();
+  await userEvent.keyboard(" ");
+  await expect.poll(isDragging).toBe(true);
+
+  for (const key of ["{ArrowUp}", "{ArrowUp}"]) {
+    await userEvent.keyboard(key);
+    await nextDraw();
+  }
+
+  await userEvent.keyboard(" ");
+  await expect.poll(isDragging).toBe(false);
+};
+
+const isDragging = () => document.querySelector("[data-dragging]") !== null;
+
+/** Two frames: one for the drag library to move things, and one for React to draw the result. */
+const nextDraw = () =>
+  new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  });
 
 const expectCopyLast = async () => {
   await expect

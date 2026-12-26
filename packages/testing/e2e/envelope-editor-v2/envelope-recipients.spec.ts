@@ -1,187 +1,72 @@
 import { db } from "@db/client";
 import { envelopes, recipients } from "@db/schema/index";
-import { assertFound } from "@db/seed/utils";
 import { DocumentSigningOrder, RecipientRole } from "@graffiti/shared/records/enums.ts";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 
 import {
-  assertRecipientRole,
   clickAddMyselfButton,
   clickAddSignerButton,
   closeManageSigners,
-  dragRecipientRowToGap,
   getRecipientEmailInputs,
   getRecipientNameInputs,
   getRecipientRemoveButtons,
-  getRecipientStepCards,
   openDocumentEnvelopeEditor,
   openManageSigners,
   setRecipientEmail,
   setRecipientName,
   setRecipientRole,
-  toggleSigningOrder,
+  turnOnSigningOrder,
 } from "../fixtures/envelope-editor";
-import type { TEnvelopeEditorSurface } from "../fixtures/envelope-editor";
-import { waitForEditorAutosave } from "../fixtures/page-canvas";
 import { expect, test } from "../fixtures/test";
 
-type RecipientFlowResult = {
-  expectedRecipientsBySigningOrder: Array<{
-    email: string;
-    name: string;
-    role: RecipientRole;
-    signingOrder: number;
-  }>;
-  removedRecipientEmail: string;
-};
+// The dialog's own behaviour, such as dragging signers into another order, is tested in browser mode.
+test("signers, their roles and their order are saved", async ({ page }) => {
+  const { root, envelopeId, userEmail, userName } = await openDocumentEnvelopeEditor(page);
 
-const TEST_RECIPIENT_VALUES = {
-  secondRecipient: {
-    email: "recipient-two@example.com",
-    name: "Recipient Two",
-  },
-  thirdRecipient: {
-    email: "recipient-three@example.com",
-    name: "Recipient Three",
-  },
-};
+  await openManageSigners(root);
+  await clickAddMyselfButton(root);
+  await expect(getRecipientEmailInputs(root).nth(0)).toHaveValue(userEmail);
 
-const runRecipientFlow = async (surface: TEnvelopeEditorSurface): Promise<RecipientFlowResult> => {
-  await openManageSigners(surface.root);
-  await clickAddMyselfButton(surface.root);
+  await clickAddSignerButton(root);
+  await clickAddSignerButton(root);
+  await clickAddSignerButton(root);
+  await setRecipientEmail(root, 1, "second@example.com");
+  await setRecipientName(root, 1, "Second Signer");
+  await setRecipientEmail(root, 2, "removed@example.com");
+  await setRecipientEmail(root, 3, "copy@example.com");
+  await setRecipientName(root, 3, "Copy Reader");
+  await setRecipientRole(root, 3, "Receives copy");
+  await getRecipientRemoveButtons(root).nth(2).click();
+  await expect(getRecipientEmailInputs(root)).toHaveCount(3);
+  await turnOnSigningOrder(root);
+  await closeManageSigners(root);
 
-  const primaryRecipient = {
-    email: surface.userEmail,
-    name: surface.userName,
-  };
+  await root.reload();
+  await openManageSigners(root);
+  await expect(getRecipientEmailInputs(root)).toHaveCount(3);
+  await expect(getRecipientEmailInputs(root).nth(1)).toHaveValue("second@example.com");
+  await expect(getRecipientNameInputs(root).nth(1)).toHaveValue("Second Signer");
+  await expect(root.locator("#signingOrder")).toBeChecked();
 
-  await expect(getRecipientEmailInputs(surface.root).nth(0)).toHaveValue(surface.userEmail);
-
-  await clickAddSignerButton(surface.root);
-  await clickAddSignerButton(surface.root);
-
-  await setRecipientEmail(surface.root, 1, TEST_RECIPIENT_VALUES.secondRecipient.email);
-  await setRecipientName(surface.root, 1, TEST_RECIPIENT_VALUES.secondRecipient.name);
-
-  await setRecipientEmail(surface.root, 2, TEST_RECIPIENT_VALUES.thirdRecipient.email);
-  await setRecipientName(surface.root, 2, TEST_RECIPIENT_VALUES.thirdRecipient.name);
-
-  await setRecipientRole(surface.root, 2, "Receives copy");
-
-  // The role selects must reflect the change immediately, without requiring a
-  // navigation or reload (regression: leaf controllers going stale after a
-  // root-level signers array update).
-  await assertRecipientRole(surface.root, 1, "Needs to sign");
-  await assertRecipientRole(surface.root, 2, "Receives copy");
-
-  await getRecipientRemoveButtons(surface.root).nth(2).click();
-  await expect(getRecipientEmailInputs(surface.root)).toHaveCount(2);
-
-  await toggleSigningOrder(surface.root, true);
-  await expect(getRecipientStepCards(surface.root)).toHaveCount(2);
-
-  // Let the debounced autosave from the edits above land before dragging —
-  // the editor re-rendering mid-drag would cancel the drag.
-  await waitForEditorAutosave(surface);
-
-  // Drag the first recipient's row into the gap after the last group,
-  // swapping the two.
-  await dragRecipientRowToGap(surface.root, 0, 2);
-
-  await closeManageSigners(surface.root);
-  await surface.root.reload();
-  await openManageSigners(surface.root);
-
-  const [firstRecipient, secondRecipient] = [
-    TEST_RECIPIENT_VALUES.secondRecipient,
-    primaryRecipient,
-  ];
-
-  await expect(getRecipientEmailInputs(surface.root)).toHaveCount(2);
-  await expect(getRecipientEmailInputs(surface.root).nth(0)).toHaveValue(firstRecipient.email);
-  await expect(getRecipientEmailInputs(surface.root).nth(1)).toHaveValue(secondRecipient.email);
-
-  await expect(getRecipientNameInputs(surface.root).nth(0)).toHaveValue(firstRecipient.name);
-  await expect(getRecipientNameInputs(surface.root).nth(1)).toHaveValue(secondRecipient.name);
-
-  await assertRecipientRole(surface.root, 0, "Needs to sign");
-  await assertRecipientRole(surface.root, 1, "Needs to sign");
-
-  await expect(surface.root.locator("#signingOrder")).toBeChecked();
-  await expect(surface.root.getByText("Group 1", { exact: true })).toBeVisible();
-  await expect(surface.root.getByText("Group 2", { exact: true })).toBeVisible();
-
-  return {
-    removedRecipientEmail: TEST_RECIPIENT_VALUES.thirdRecipient.email,
-    expectedRecipientsBySigningOrder: [
-      {
-        email: firstRecipient.email,
-        name: firstRecipient.name,
-        role: RecipientRole.SIGNER,
-        signingOrder: 1,
-      },
-      {
-        email: secondRecipient.email,
-        name: secondRecipient.name,
-        role: RecipientRole.SIGNER,
-        signingOrder: 2,
-      },
-    ],
-  };
-};
-
-const assertRecipientsPersistedInDatabase = async ({
-  surface,
-  expectedRecipientsBySigningOrder,
-  removedRecipientEmail,
-}: {
-  surface: TEnvelopeEditorSurface;
-  expectedRecipientsBySigningOrder: RecipientFlowResult["expectedRecipientsBySigningOrder"];
-  removedRecipientEmail: string;
-}) => {
-  const envelope = assertFound(
-    await db.query.envelopes.findFirst({
-      where: and(
-        eq(envelopes.id, surface.envelopeId),
-        eq(envelopes.userId, surface.userId),
-        eq(envelopes.teamId, surface.teamId),
-      ),
-      orderBy: desc(envelopes.createdAt),
-      with: {
-        documentMeta: true,
-        recipients: {
-          orderBy: asc(recipients.signingOrder),
+  const saved = await db.query.envelopes.findFirst({
+    where: eq(envelopes.id, envelopeId),
+    with: {
+      documentMeta: true,
+      recipients: {
+        columns: {
+          email: true,
+          name: true,
+          role: true,
         },
+        orderBy: asc(recipients.signingOrder),
       },
-    }),
-    "envelope",
-  );
-
-  expect(envelope.recipients).toHaveLength(expectedRecipientsBySigningOrder.length);
-  expect(envelope.documentMeta.signingOrder).toBe(DocumentSigningOrder.SEQUENTIAL);
-
-  expectedRecipientsBySigningOrder.forEach((expectedRecipient, index) => {
-    const recipient = envelope.recipients[index];
-
-    expect(recipient.email).toBe(expectedRecipient.email);
-    expect(recipient.name).toBe(expectedRecipient.name);
-    expect(recipient.role).toBe(expectedRecipient.role);
-    expect(recipient.signingOrder).toBe(expectedRecipient.signingOrder);
+    },
   });
 
-  expect(envelope.recipients.some((recipient) => recipient.email === removedRecipientEmail)).toBe(
-    false,
-  );
-};
-
-test.describe("document editor", () => {
-  test("add myself, CRUD, roles and signing order", async ({ page }) => {
-    const surface = await openDocumentEnvelopeEditor(page);
-    const result = await runRecipientFlow(surface);
-
-    await assertRecipientsPersistedInDatabase({
-      surface,
-      ...result,
-    });
-  });
+  expect(saved?.documentMeta.signingOrder).toBe(DocumentSigningOrder.SEQUENTIAL);
+  expect(saved?.recipients).toEqual([
+    { email: userEmail, name: userName, role: RecipientRole.SIGNER },
+    { email: "second@example.com", name: "Second Signer", role: RecipientRole.SIGNER },
+    { email: "copy@example.com", name: "Copy Reader", role: RecipientRole.CC },
+  ]);
 });

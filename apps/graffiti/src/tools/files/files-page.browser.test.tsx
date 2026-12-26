@@ -62,14 +62,21 @@ describe("the C shortcut", () => {
     await drawFilesPage({ files: [LIFT] });
     await expect.element(page.getByRole("button", { name: "Upload" })).toBeVisible();
 
-    const onPick = vi.fn((event: Event) => event.preventDefault());
-    const input = document.querySelector('input[type="file"]');
+    const onPick = watchFilePicker();
 
-    input?.addEventListener("click", onPick);
     await userEvent.keyboard("c");
     await vi.waitFor(() => expect(onPick).toHaveBeenCalledOnce());
   });
 });
+
+/** Keeps the browser's own file picker shut. */
+const watchFilePicker = () => {
+  const onPick = vi.fn((event: Event) => event.preventDefault());
+
+  document.querySelector('input[type="file"]')?.addEventListener("click", onPick);
+
+  return onPick;
+};
 
 const signing = (status: DocumentStatus) => [{ id: "request", fileId: LIFT.id, status }];
 
@@ -118,6 +125,16 @@ describe("a tile's label", () => {
 });
 
 describe("the panel of an open file", () => {
+  it("leaves the page's shortcuts on", async () => {
+    await drawFilesPage({ files: [LIFT] });
+    await openPanel(LIFT.name);
+
+    const onPick = watchFilePicker();
+
+    await userEvent.keyboard("c");
+    await vi.waitFor(() => expect(onPick).toHaveBeenCalledOnce());
+  });
+
   it("changes to another tile's file, and closes on a click beside the tiles", async () => {
     await drawFilesPage({ files: [LIFT, GARDEN] });
     await openPanel(LIFT.name);
@@ -221,12 +238,21 @@ describe("the PDF of an open file", () => {
     {
       who: "someone who has signed",
       signingStatus: SigningStatus.SIGNED,
+      isInserted: true,
       text: "Ann Lee",
       box: false,
     },
     {
       who: "someone who hasn't",
       signingStatus: SigningStatus.NOT_SIGNED,
+      isInserted: true,
+      text: "Signature",
+      box: true,
+    },
+    {
+      who: "someone who has yet to fill it in",
+      signingStatus: SigningStatus.NOT_SIGNED,
+      isInserted: false,
       text: "Signature",
       box: true,
     },
@@ -239,7 +265,7 @@ describe("the PDF of an open file", () => {
           fileId: LIFT.id,
           status: DocumentStatus.PENDING,
           recipient: { signingStatus: signer.signingStatus },
-          fields: [makeField({ type: FieldType.SIGNATURE, inserted: true })],
+          fields: [makeField({ type: FieldType.SIGNATURE, inserted: signer.isInserted })],
           typedSignatures: { field_1: "Ann Lee" },
         },
       ],
@@ -328,6 +354,28 @@ describe("a file's request for signatures", () => {
     await expect.element(panel.getByRole("button", { name: "Copy link" })).toBeVisible();
     expect(panel.getByRole("button", { name: "Resend" }).query()).toBeNull();
   });
+
+  // Someone else's signing link would let them sign in that person's place.
+  it.each([
+    { how: "email", isByLinks: false },
+    { how: "links", isByLinks: true },
+  ])(
+    "shows a council member who signs, and no link or resend, when shared by $how",
+    async (sent) => {
+      await drawFilesPage({
+        files: [LIFT],
+        requests: [{ ...pending, isByLinks: sent.isByLinks }],
+        role: TeamMemberRole.COUNCIL,
+      });
+
+      const panel = await openDetails(LIFT.name);
+
+      await expect.element(panel.getByText("ann@example.com")).toBeVisible();
+      expect(panel.getByRole("button", { name: /copy|resend/i }).query()).toBeNull();
+      expect(panel.getByRole("link", { name: "Continue draft" }).query()).toBeNull();
+      expect(panel.getByRole("link", { name: "Modify recipients" }).query()).toBeNull();
+    },
+  );
 
   it("downloads the PDF as it was sent, or with what's signed so far", async () => {
     await drawFilesPage({ files: [LIFT], requests: [pending] });
@@ -420,19 +468,29 @@ describe("a file's request for signatures", () => {
   });
 });
 
-describe("the category filter", () => {
-  it("keeps both of two picks made straight after each other", async () => {
-    const lifts = { id: "lifts", name: "Lifts", description: "" };
-    const gardens = { id: "gardens", name: "Gardens", description: "" };
+const CATEGORIZED = {
+  files: [
+    { ...LIFT, categories: ["Lifts"] },
+    { ...GARDEN, categories: ["Gardens"] },
+    { id: "minutes", name: "Minutes" },
+  ],
+  categories: [
+    { id: "lifts", name: "Lifts", description: "" },
+    { id: "gardens", name: "Gardens", description: "" },
+  ],
+};
 
-    await drawFilesPage({
-      files: [
-        { ...LIFT, categories: [lifts.name] },
-        { ...GARDEN, categories: [gardens.name] },
-        { id: "minutes", name: "Minutes" },
-      ],
-      categories: [lifts, gardens],
-    });
+describe("the category filter", () => {
+  it("is on from the start when the address has it", async () => {
+    await drawFilesPage({ ...CATEGORIZED, address: "/files?category=lifts,gardens" });
+
+    await expect.element(page.getByRole("button", { name: "Category: 2 picked" })).toBeVisible();
+    await expect.element(tileOf(LIFT.name)).toBeVisible();
+    await expect.element(tileOf("Minutes")).not.toBeInTheDocument();
+  });
+
+  it("keeps both of two picks made straight after each other", async () => {
+    await drawFilesPage(CATEGORIZED);
 
     await page.getByRole("button", { name: "Category" }).click();
     await page.getByRole("menuitemcheckbox", { name: /^Lifts/ }).click();
@@ -442,6 +500,9 @@ describe("the category filter", () => {
     await expect.element(tileOf(LIFT.name)).toBeVisible();
     await expect.element(tileOf(GARDEN.name)).toBeVisible();
     await expect.element(tileOf("Minutes")).not.toBeInTheDocument();
+    await expect
+      .poll(() => decodeURIComponent(page.getByTestId("address").element().textContent))
+      .toBe("/files?category=lifts,gardens");
   });
 });
 

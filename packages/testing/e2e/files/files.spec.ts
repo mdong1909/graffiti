@@ -55,43 +55,13 @@ test("[FILES]: search finds a contract", async ({ page }) => {
   await expect(tileOf(page, "Lift contract")).toHaveCount(0);
 });
 
-test("[FILES]: an agent marks a contract ended", async ({ page }) => {
-  const { team } = await seedUser();
-  const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
-
-  await seedFile({ teamId: team.id, name: "Lift contract" });
-  await openFiles(page, agent.email);
-  await tileOf(page, "Lift contract").click();
-
-  const panel = page.getByRole("dialog", { name: "Lift contract" });
-
-  // The page beside an open file stays in use, and so do its shortcuts.
-  await expect(panel).toBeVisible();
-  await page.keyboard.press("ControlOrMeta+K");
-  await expect(page.getByRole("combobox", { name: "Search", exact: true })).toBeFocused();
-
-  await panel.locator("label").filter({ hasText: "Details" }).click();
-  await panel.getByRole("button", { name: "Mark ended" }).click();
-  await page
-    .getByRole("dialog", { name: "Mark this contract ended?" })
-    .getByRole("button", { name: "Mark ended" })
-    .click();
-  await expect(panel.getByRole("button", { name: "Mark ended" })).toHaveCount(0);
-
-  await page.reload();
-  await expect(tileOf(page, "Lift contract")).toContainText("Ended");
-});
-
-test("[FILES]: an agent adds a category from a file, and a council member filters by it", async ({
+test("[FILES]: an agent adds a category from a file, and renames it in the settings", async ({
   page,
-  browser,
 }) => {
   const { team } = await seedUser();
   const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
 
   await seedFile({ teamId: team.id, name: "Tender report" });
-  await seedFile({ teamId: team.id, name: "Lift contract" });
   await openFiles(page, agent.email);
   await tileOf(page, "Tender report").click();
 
@@ -131,41 +101,6 @@ test("[FILES]: an agent adds a category from a file, and a council member filter
 
   await page.getByRole("link", { name: "Files" }).click();
   await expect(tileOf(page, "Tender report")).toContainText("Finance, Repaint");
-
-  const councilContext = await browser.newContext();
-  const councilPage = await councilContext.newPage();
-
-  await apiSignin({
-    page: councilPage,
-    email: council.email,
-    redirectPath: "/files",
-  });
-  await waitForHydration(councilPage, "main h1");
-  await expect(tileOf(councilPage, "Tender report")).toContainText("Finance, Repaint");
-  await expect(tileOf(councilPage, "Lift contract")).toContainText("No category");
-
-  await councilPage.getByRole("button", { name: "Category" }).click();
-  // Straight after each other, so the second comes before the address has the first.
-  await councilPage.getByRole("menuitemcheckbox", { name: "Lifts" }).click();
-  await councilPage.getByRole("menuitemcheckbox", { name: "Repaint" }).click();
-  await expect(councilPage.getByText("Category: 2 picked")).toBeVisible();
-  await expect(tileOf(councilPage, "Lift contract")).toHaveCount(0);
-  await expect(councilPage).toHaveURL(/category=[^&]+(,|%2C)[^&]+/);
-
-  // The filter is in the address, so it's still on after the page loads again.
-  await councilPage.reload();
-  await expect(councilPage.getByRole("button", { name: "Category: 2 picked" })).toBeVisible();
-  await waitForHydration(councilPage, "main h1");
-  await expect(tileOf(councilPage, "Lift contract")).toHaveCount(0);
-  await tileOf(councilPage, "Tender report").click();
-
-  const councilPanel = councilPage.getByRole("dialog", { name: "Tender report" });
-
-  await councilPanel.locator("label").filter({ hasText: "Details" }).click();
-  await expect(councilPanel.getByText("Repaint", { exact: true })).toBeVisible();
-  await expect(councilPanel.getByRole("button", { name: "Edit categories" })).toHaveCount(0);
-
-  await councilContext.close();
 });
 
 test("[FILES]: a council member uploads a PDF, and anything else is refused", async ({ page }) => {

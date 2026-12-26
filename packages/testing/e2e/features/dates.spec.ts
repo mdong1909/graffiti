@@ -46,21 +46,24 @@ const PAGES = [
 test.describe("in Singapore", () => {
   test.use({ timezoneId: "Asia/Singapore" });
 
-  for (const { path, text } of PAGES) {
-    test(`[DATES]: ${path} is served with the viewer's dates and keeps them`, async ({ page }) => {
-      const admin = await seedLateDates();
-      const problems = watchHydration(page);
+  test("[DATES]: pages are served with the viewer's dates and keep them", async ({ page }) => {
+    const admin = await seedLateDates();
+    const problems = watchHydration(page);
 
-      await apiSignin({ page, email: admin.email });
+    // The first page tells the server the time zone.
+    await apiSignin({ page, email: admin.email });
 
-      const response = await page.goto(path);
-      const shown = text("Jan 2, 2026");
+    for (const { path, text } of PAGES) {
+      await test.step(path, async () => {
+        const response = await page.goto(path);
+        const shown = text("Jan 2, 2026");
 
-      await expect(page.getByText(shown).first()).toBeVisible();
-      expect(problems).toEqual([]);
-      expect(readText(await response?.text()).includes(shown), "the date in the HTML").toBe(true);
-    });
-  }
+        await expect(page.getByText(shown).first()).toBeVisible();
+        expect(problems).toEqual([]);
+        expect(readText(await response?.text()).includes(shown), "the date in the HTML").toBe(true);
+      });
+    }
+  });
 });
 
 test.describe("in Los Angeles", () => {

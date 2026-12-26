@@ -28,23 +28,6 @@ const openPeople = async () => {
   };
 };
 
-test("[PEOPLE]: an admin finds people by name and by role", async ({ page }) => {
-  const { token, admin, agent } = await openPeople();
-
-  await apiSignin({ page, email: admin.email, redirectPath: "/settings/estate" });
-
-  const members = await searchMembers(page, token);
-
-  await expect(members.getByRole("cell", { name: admin.email })).toBeVisible();
-  await expect(members.getByRole("cell", { name: agent.email })).toBeVisible();
-  await expect(members.getByRole("row")).toHaveCount(3);
-
-  await members.getByRole("button", { name: "Filter members" }).click();
-  await page.getByRole("button", { name: "Admin", exact: true }).press("Enter");
-  await expect(members.getByRole("cell", { name: agent.email })).toHaveCount(0);
-  await expect(members.getByRole("cell", { name: admin.email })).toBeVisible();
-});
-
 test("[PEOPLE]: an admin renames someone, removes them and turns their account back on", async ({
   page,
 }) => {
