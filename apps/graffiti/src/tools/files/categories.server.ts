@@ -1,6 +1,7 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { FileCategoryStatus, FiledValueSetBy } from "@graffiti/shared/records/enums.ts";
 import { and, asc, eq, inArray, isNull, ne } from "drizzle-orm";
+import type { SQLWrapper } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { isUniqueViolation } from "../../../db/errors";
@@ -31,7 +32,7 @@ export type FileCategoryNames = {
 };
 
 /** The names of the categories of each file that has some, by the file's id. */
-export const findFileCategoryNames = async (fileIds: ReadonlyArray<string>) => {
+export const findFileCategoryNames = async (fileIds: ReadonlyArray<string> | SQLWrapper) => {
   const rows = await db
     .select({
       fileId: fileCategories.fileId,
@@ -42,7 +43,7 @@ export const findFileCategoryNames = async (fileIds: ReadonlyArray<string>) => {
     .innerJoin(categories, eq(categories.id, fileCategories.categoryId))
     .where(
       and(
-        inArray(fileCategories.fileId, [...fileIds]),
+        inArray(fileCategories.fileId, fileIds),
         ne(fileCategories.status, FileCategoryStatus.REMOVED),
       ),
     )

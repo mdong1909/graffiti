@@ -36,10 +36,10 @@ export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
 
   const hasTrash = files.some(({ deletedOn }) => deletedOn !== null);
   const kept = files.filter(({ deletedOn }) => deletedOn === null);
-  const insideIds = useFilesFoundInside(words, kept);
+  const insideIds = new Set(useFilesFoundInside(words, kept));
   const found = isSearch
     ? rankFiles(
-        kept.filter((file) => insideIds.includes(file.id) || matchesWords(file, words)),
+        kept.filter((file) => insideIds.has(file.id) || matchesWords(file, words)),
         words,
       )
     : kept;

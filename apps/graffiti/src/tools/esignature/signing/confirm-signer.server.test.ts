@@ -1,3 +1,4 @@
+import { generateTwoFactorTokenFromEmail } from "@graffiti/server/2fa/email/generate-2fa-token-from-email.ts";
 import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
 import {
   DocumentSigningOrder,
@@ -10,6 +11,7 @@ import {
   TeamMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
+import { setConfigSource, getConfig } from "@graffiti/shared/utils/config.ts";
 import { createDocumentAuthOptions } from "@graffiti/shared/utils/document-auth.ts";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
@@ -39,12 +41,16 @@ import type { SigningViewer } from "./signer-account.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
+const originalConfig = getConfig();
+
 beforeAll(async () => {
+  setConfigSource(() => ({ ...originalConfig, ENCRYPTION_KEY: "test-signing" }));
   testDb = await createTestDb();
   runJobsInProcess({ hold: ["internal.seal-document"] });
 });
 
 afterAll(async () => {
+  setConfigSource(() => originalConfig);
   await testDb.dispose();
 });
 
@@ -61,12 +67,17 @@ type Estate = Awaited<ReturnType<typeof seedEstate>>;
 const sendContract = async (
   { owner, team }: Estate,
   email: string,
-  options: { fields?: Array<FieldType>; role?: RecipientRole } = {},
+  options: { requireCode?: boolean; fields?: Array<FieldType>; role?: RecipientRole } = {},
 ) => {
   const { document, recipients: seeded } = await seedPendingDocumentWithFullFields({
     owner,
     teamId: team.id,
     recipients: [email],
+    updateDocumentOptions: {
+      authOptions: createDocumentAuthOptions({
+        globalAccessAuth: options.requireCode ? ["TWO_FACTOR_AUTH"] : [],
+      }),
+    },
     recipientsCreateOptions: [{ role: options.role ?? RecipientRole.SIGNER }],
     fields: options.fields ?? [],
   });
@@ -82,6 +93,16 @@ const sendContract = async (
         token: recipient.token,
         id,
         viewer,
+        accessAuthOptions: options.requireCode
+          ? {
+              type: "TWO_FACTOR_AUTH",
+              method: "email",
+              token: await generateTwoFactorTokenFromEmail({
+                envelopeId: document.id,
+                email: recipient.email,
+              }),
+            }
+          : undefined,
         confirmationId,
         agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
       }),
@@ -142,13 +163,30 @@ const WRONG_ACCOUNT = { code: "SIGNER_WRONG_ACCOUNT" };
 const SIGN_IN_REQUIRED = { code: "SIGNER_SIGN_IN_REQUIRED" };
 
 describe("completing as someone with an account", () => {
+  it("records the signed-in member without requiring or claiming a fresh confirmation", async () => {
+    const estate = await seedEstate();
+    const contract = await sendContract(estate, estate.council.email);
+    await expect(contract.complete()).rejects.toMatchObject(SIGN_IN_REQUIRED);
+    await expect(contract.complete(await signIn(estate.owner.id))).rejects.toMatchObject(
+      WRONG_ACCOUNT,
+    );
+    await contract.complete(await signIn(estate.council.id));
+    const log = await contract.findCompletedLog();
+    expect(log?.userId).toBe(estate.council.id);
+    expect(log?.data).not.toHaveProperty("confirmedWith");
+    expect((await contract.findRecipient())?.signingStatus).toBe(SigningStatus.SIGNED);
+  });
+
   it.each([
     { name: "no fields", fields: [] },
     { name: "only a date", fields: [FieldType.DATE] },
     { name: "only initials", fields: [FieldType.INITIALS] },
-  ])("needs a confirmation for a contract with $name", async ({ fields: fieldTypes }) => {
+  ])("needs a confirmation for a protected contract with $name", async ({ fields: fieldTypes }) => {
     const estate = await seedEstate();
-    const contract = await sendContract(estate, estate.council.email, { fields: fieldTypes });
+    const contract = await sendContract(estate, estate.council.email, {
+      fields: fieldTypes,
+      requireCode: true,
+    });
     const viewer = await signIn(estate.council.id);
 
     await db
@@ -187,8 +225,8 @@ describe("completing as someone with an account", () => {
 
     // It isn't used up, so it does for the next contract too.
     for (const contract of [
-      await sendContract(estate, estate.council.email),
-      await sendContract(estate, estate.council.email),
+      await sendContract(estate, estate.council.email, { requireCode: true }),
+      await sendContract(estate, estate.council.email, { requireCode: true }),
     ]) {
       await contract.complete(viewer);
 
@@ -201,7 +239,7 @@ describe("completing as someone with an account", () => {
 
   it("refuses a sign-in at another session, by another member or from too long ago", async () => {
     const estate = await seedEstate();
-    const contract = await sendContract(estate, estate.council.email);
+    const contract = await sendContract(estate, estate.council.email, { requireCode: true });
     const viewer = await signIn(estate.council.id);
     const otherSession = await signIn(estate.council.id);
     const otherViewer = await signIn(estate.owner.id);
@@ -224,7 +262,7 @@ describe("completing as someone with an account", () => {
 
   it("asks an admin for the same", async () => {
     const estate = await seedEstate();
-    const contract = await sendContract(estate, estate.owner.email);
+    const contract = await sendContract(estate, estate.owner.email, { requireCode: true });
 
     await expect(contract.complete(await signIn(estate.owner.id))).rejects.toMatchObject(
       CONFIRMATION_REQUIRED,
