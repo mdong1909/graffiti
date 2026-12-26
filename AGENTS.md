@@ -92,6 +92,10 @@ The layout follows gravity's: a package for each place code runs, and a folder f
 
 **Important:** Always set `CI=true` when running Playwright. Without it the browser runs headfully.
 
+**Important:** Don't loop or sleep to wait for a command you started. Run it in the foreground with a long enough timeout, or in the background and carry on until you're told it has finished.
+
+**Important:** ImageMagick and Python's PIL aren't installed. Put screenshots side by side with `ffmpeg` and its `hstack` filter.
+
 ## Working with Void
 
 - Read the Void docs in `node_modules/void/docs/` before working with Void: the guide for the feature you touch (`guide/database.md`, `guide/auth.md`, `guide/storage.md`, `guide/workflows.md`, ...) and `reference/cli.md` for commands. They match the installed version; what you remember of Void may not.

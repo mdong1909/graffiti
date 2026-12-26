@@ -6,6 +6,10 @@ import { formatFilePath } from "./paths";
 
 /** Where each file opens, by id. One in the trash or gone for good has nowhere. */
 export const findFileLinks = async (teamId: number, ids: ReadonlyArray<string>) => {
+  if (ids.length === 0) {
+    return new Map<string, string>();
+  }
+
   const rows = await db
     .select({
       id: files.id,

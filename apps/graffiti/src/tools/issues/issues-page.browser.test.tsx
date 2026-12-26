@@ -579,6 +579,62 @@ it("shows what someone else did after 30 seconds, without moving the page or wha
     .toHaveValue("Half a thought");
 });
 
+it("shows the update that made an issue unread, whether it's open already or opened again", async () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+  onTestFinished(() => void vi.useRealTimers());
+
+  let isUnread = true;
+  let entries = [makeEntry({ id: "first", text: "They come on Monday" })];
+  const readLift = () => ({
+    ...makeIssue({ ...LIFT, isUnread }),
+    activity: { entries, files: [], tenders: [], contracts: [] },
+  });
+  const gate = {
+    ...makeIssue({ id: "gate", number: 43, title: "Fix the gate" }),
+    activity: { entries: [], files: [], tenders: [], contracts: [] },
+  };
+
+  await drawIssuesPage({
+    issues: [LIFT],
+    answers: {
+      issues: () => ({
+        id: "issues",
+        issues: listOf([readLift(), gate]),
+        members: [],
+        categories: [],
+      }),
+      issue: ({ id }) => (id === gate.id ? gate : readLift()),
+      "issue.read": () => {
+        isUnread = false;
+
+        return readLift();
+      },
+    },
+  });
+
+  const row = page.getByRole("button", { name: /Replace the lift sensor.*#42/ });
+  const issue = page.getByRole("article", { name: LIFT.title });
+
+  // Opened between two refreshes of the list, so the next one comes before the issue's own.
+  await vi.advanceTimersByTimeAsync(20_000);
+  await row.click();
+  await expect.element(issue.getByText("They come on Monday")).toBeInTheDocument();
+  await expect.poll(() => isUnread).toBe(false);
+
+  isUnread = true;
+  entries = [makeEntry({ id: "second", text: "They came early" }), ...entries];
+  await vi.advanceTimersByTimeAsync(10_000);
+  await expect.element(issue.getByText("They came early")).toBeInTheDocument();
+
+  await page.getByRole("button", { name: /Fix the gate.*#43/ }).click();
+  await expect.element(issue).not.toBeInTheDocument();
+
+  isUnread = true;
+  entries = [makeEntry({ id: "third", text: "It works again" }), ...entries];
+  await row.click();
+  await expect.element(issue.getByText("It works again")).toBeInTheDocument();
+});
+
 it("brings the viewer's own update into view", async () => {
   let entries = Array.from({ length: 40 }, (_, index) =>
     makeEntry({ id: `old-${index}`, text: `Older update ${index}` }),
