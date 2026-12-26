@@ -165,9 +165,9 @@ export const TEAM_AREAS: ReadonlyArray<SettingsArea> = [
       {
         key: "issueOwner",
         label: "New issues go to",
-        description: "The agent who owns an issue until it’s given to someone else.",
+        description: "The member who owns an issue until it’s given to someone else.",
         kind: "choice",
-        options: PEOPLE.flatMap(({ name, role }) => (role === "Agent" ? [name] : [])),
+        options: PEOPLE.map(({ name }) => name),
         initial: "Testy Placeholder",
         standard: null,
       },

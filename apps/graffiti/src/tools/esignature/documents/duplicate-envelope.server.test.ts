@@ -1,13 +1,12 @@
 import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
-import { DocumentStatus, FileVersionKind, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, FileVersionKind } from "@graffiti/shared/records/enums.ts";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import { db } from "../../../../db/client";
 import { documentAuditLogs, envelopes, files, fileVersions } from "../../../../db/schema/index";
-import { seedTeamMember } from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
 import { assertFound } from "../../../../db/seed/utils";
 import { createTestDb } from "../../../../db/testing/test-db";
@@ -151,17 +150,12 @@ describe("envelope.duplicate", () => {
     expect([withoutFields.recipients.length, withoutFields.fields.length]).toEqual([1, 0]);
   });
 
-  it("refuses a council member and another estate's agent, and adds nothing", async () => {
+  it("refuses another estate's agent, and adds nothing", async () => {
     const document = await seedEditorDocument();
-    const council = await seedTeamMember({
-      teamId: document.team.id,
-      role: TeamMemberRole.COUNCIL,
-    });
     const other = await seedUser();
     const before = await db.$count(files);
 
     for (const result of [
-      await duplicate(council.id, document),
       await duplicate(other.user.id, document),
       await duplicate(other.user.id, { ...document, team: other.team }),
     ]) {

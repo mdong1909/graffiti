@@ -129,15 +129,15 @@ const findWorkingCopy = async (envelopeId: string) => {
 };
 
 describe("file.trash", () => {
-  it("lets a council member delete their own file, but not an agent's", async () => {
+  it("lets a council member delete their own file and an agent's", async () => {
     const { agent, council } = await seedEstate();
     const own = await upload(council.id);
     const theirs = await upload(agent.id);
 
     expect(await change(council.id, "trash", own.id)).toMatchObject({ ok: true });
-    expect(refusalCodeOf(await change(council.id, "trash", theirs.id))).toBe("UNAUTHORIZED");
+    expect(await change(council.id, "trash", theirs.id)).toMatchObject({ ok: true });
     expect(await findFile(own.id)).toMatchObject({ deletedById: council.id });
-    expect((await findFile(theirs.id))?.deletedAt).toBeNull();
+    expect(await findFile(theirs.id)).toMatchObject({ deletedById: council.id });
   });
 
   it("refuses every role a file that was signed or ever sent, and leaves its new draft alone", async () => {
@@ -206,20 +206,19 @@ describe("a file in the trash", () => {
     );
     expect(await listIds(agent.id)).toContain(file.id);
     expect(await listIds(council.id)).toContain(file.id);
-    expect(await listIds(other.id)).not.toContain(file.id);
+    expect(await listIds(other.id)).toContain(file.id);
   });
 
-  it("opens again once it is restored, which another council member can't do", async () => {
+  it("opens again once another council member restores it", async () => {
     const { council, teamId } = await seedEstate();
     const other = await seedTeamMember({ teamId, role: TeamMemberRole.COUNCIL });
     const file = await upload(council.id);
 
     await change(council.id, "trash", file.id);
 
-    expect(await change(other.id, "restore", file.id)).toMatchObject({ ok: false });
     expect(await readFileVersion(council.id, file.versionId)).toBeNull();
 
-    expect(await change(council.id, "restore", file.id)).toMatchObject({
+    expect(await change(other.id, "restore", file.id)).toMatchObject({
       ok: true,
       data: { deletedOn: null },
     });

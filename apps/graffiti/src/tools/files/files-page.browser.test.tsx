@@ -167,7 +167,7 @@ describe("the panel of an open file", () => {
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("only offers the download to a council member", async () => {
+  it("offers download and category editing to council", async () => {
     await drawFilesPage({
       files: [LIFT],
       role: TeamMemberRole.COUNCIL,
@@ -176,7 +176,7 @@ describe("the panel of an open file", () => {
     const panel = await openDetails(LIFT.name);
 
     await expect.element(panel.getByRole("link", { name: "Download" })).toBeVisible();
-    expect(panel.getByRole("button", { name: "Edit categories" }).query()).toBeNull();
+    await expect.element(panel.getByRole("button", { name: "Edit categories" })).toBeVisible();
   });
 
   it("takes a PDF dropped on it, and stays open when the notice about it is dismissed", async () => {
@@ -320,7 +320,7 @@ describe("a file's request for signatures", () => {
 
   it.each([
     { role: TeamMemberRole.AGENT, actions: ["Download", "Cancel"] },
-    { role: TeamMemberRole.COUNCIL, actions: ["Download"] },
+    { role: TeamMemberRole.COUNCIL, actions: ["Download", "Cancel"] },
   ])("has a menu while it's out, for a $role", async ({ role, actions }) => {
     await drawFilesPage({ files: [LIFT], requests: [pending], role });
 
@@ -369,27 +369,25 @@ describe("a file's request for signatures", () => {
     expect(panel.getByRole("button", { name: "Resend" }).query()).toBeNull();
   });
 
-  // Someone else's signing link would let them sign in that person's place.
   it.each([
     { how: "email", isByLinks: false },
     { how: "links", isByLinks: true },
-  ])(
-    "shows a council member who signs, and no link or resend, when shared by $how",
-    async (sent) => {
-      await drawFilesPage({
-        files: [LIFT],
-        requests: [{ ...pending, isByLinks: sent.isByLinks }],
-        role: TeamMemberRole.COUNCIL,
-      });
+  ])("offers council the signing action for requests shared by $how", async (sent) => {
+    await drawFilesPage({
+      files: [LIFT],
+      requests: [{ ...pending, isByLinks: sent.isByLinks }],
+      role: TeamMemberRole.COUNCIL,
+    });
 
-      const panel = await openDetails(LIFT.name);
+    const panel = await openDetails(LIFT.name);
 
-      await expect.element(panel.getByText("ann@example.com")).toBeVisible();
-      expect(panel.getByRole("button", { name: /copy|resend/i }).query()).toBeNull();
-      expect(panel.getByRole("link", { name: "Continue draft" }).query()).toBeNull();
-      expect(panel.getByRole("link", { name: "Modify recipients" }).query()).toBeNull();
-    },
-  );
+    await expect.element(panel.getByText("ann@example.com")).toBeVisible();
+    await expect
+      .element(panel.getByRole("button", { name: sent.isByLinks ? "Copy link" : "Resend" }))
+      .toBeVisible();
+    expect(panel.getByRole("link", { name: "Continue draft" }).query()).toBeNull();
+    expect(panel.getByRole("link", { name: "Modify recipients" }).query()).toBeNull();
+  });
 
   it("downloads the PDF as it was sent, or with what's signed so far", async () => {
     await drawFilesPage({ files: [LIFT], requests: [pending] });

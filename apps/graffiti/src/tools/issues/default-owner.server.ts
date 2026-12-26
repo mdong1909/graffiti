@@ -1,5 +1,5 @@
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { and, asc, eq, inArray, ne, notInArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, ne, notInArray, or, sql } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
 import { issues, teamGlobalSettings, teamMembers, teams } from "../../../db/schema/index";
@@ -7,7 +7,7 @@ import { isActiveMember } from "../../server/team/active-member";
 import { tellOfInherited } from "./tell.server";
 
 /**
- * Who gets an issue nobody was picked for: the agent in the estate's settings, or while there is none, the agent who
+ * Who gets an issue nobody was picked for: the member in the estate's settings, or while there is none, the agent who
  * has been a member the longest. Without agents it is the estate's owner, whose account can't be switched off.
  */
 export const findDefaultOwner = async (
@@ -15,7 +15,7 @@ export const findDefaultOwner = async (
   teamId: number,
   leavingUserIds: ReadonlyArray<number> = [],
 ) => {
-  const [agent] = await tx
+  const [member] = await tx
     .select({
       userId: teamMembers.userId,
     })
@@ -25,7 +25,10 @@ export const findDefaultOwner = async (
     .where(
       and(
         eq(teamMembers.teamId, teamId),
-        eq(teamMembers.role, TeamMemberRole.AGENT),
+        or(
+          eq(teamMembers.userId, teamGlobalSettings.issueOwnerId),
+          eq(teamMembers.role, TeamMemberRole.AGENT),
+        ),
         isActiveMember(teamMembers),
         notInArray(teamMembers.userId, [...leavingUserIds]),
       ),
@@ -37,8 +40,8 @@ export const findDefaultOwner = async (
     )
     .limit(1);
 
-  if (agent) {
-    return agent.userId;
+  if (member) {
+    return member.userId;
   }
 
   const [team] = await tx

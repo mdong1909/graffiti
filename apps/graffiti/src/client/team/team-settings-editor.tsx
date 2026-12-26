@@ -1,5 +1,4 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { generateDefaultTeamSettings } from "@graffiti/shared/utils/teams.ts";
 import { FormBar } from "@graffiti/ui/forms/FormBar";
 import { LoadingButton } from "@graffiti/ui/LoadingButton";
@@ -46,7 +45,7 @@ import type {
   TTeamSettingsFormInput,
 } from "./team-settings-form";
 import { CertificateRows, DocumentRows, EmailRows, IssueRows } from "./team-settings-rows";
-import type { IssueAgent } from "./team-settings-rows";
+import type { IssueOwnerOption } from "./team-settings-rows";
 import { useUpdateTeamSettings } from "./use-team-settings";
 import { TeamIdView } from "./views";
 import type { TTeamSettings } from "./views";
@@ -258,7 +257,10 @@ export const TeamSettingsEditor = ({
           </Section>
 
           <Section id="issues" title="Issues" icon={ListChecksIcon} card>
-            <IssueRows control={form.control} agents={findIssueAgents(members, memberChanges)} />
+            <IssueRows
+              control={form.control}
+              candidates={findIssueOwners(members, memberChanges)}
+            />
           </Section>
 
           {map}
@@ -302,9 +304,9 @@ export const TeamSettingsEditor = ({
                 .map(({ name, email }) => name || email)
             : []
         }
-        newIssueAgents={
+        newIssueOwners={
           removing && isRemovingIssueOwner(removing, saved.issueOwnerId, members)
-            ? findIssueAgents(members, removing.memberChanges)
+            ? findIssueOwners(members, removing.memberChanges)
             : []
         }
         onCancel={() => setRemoving(null)}
@@ -321,17 +323,14 @@ export const TeamSettingsEditor = ({
   );
 };
 
-/** The agents who will be left once `changes` are saved. */
-const findIssueAgents = (
+/** The members who will be left once `changes` are saved. */
+const findIssueOwners = (
   members: ReadonlyArray<TeamMemberItem>,
   changes: MemberChanges,
-): Array<IssueAgent> =>
-  members.flatMap(({ id, userId, name, email, role }) => {
-    const access = changes[id];
-    const newRole = access === undefined ? role : access?.role;
-
-    return newRole === TeamMemberRole.AGENT ? [{ userId, name: name || email }] : [];
-  });
+): Array<IssueOwnerOption> =>
+  members.flatMap(({ id, userId, name, email }) =>
+    changes[id] === null ? [] : [{ userId, name: name || email }],
+  );
 
 /** Whoever gets new issues is going, and nobody else was picked yet. */
 const isRemovingIssueOwner = (
@@ -393,7 +392,6 @@ const useWriteTeamSettings = (
     { access, ...changes }: TeamSettingsChanges,
     { onSettingsSaved, onNameSaved }: SaveProgress,
   ) => {
-    // Someone only becoming an agent now can be who gets new issues once they are one.
     const isNextOwner = ({ memberId }: { memberId: string }) =>
       members.some(
         ({ id, userId }) => id === memberId && userId === changes.settings?.issueOwnerId,

@@ -76,7 +76,7 @@ const findRowVersions = async (envelopeId: string) => {
 
 describe("envelope.setFields", () => {
   describe("access", () => {
-    it("refuses a signed-out caller, an outsider and a council member, who may only read", async () => {
+    it("refuses signed-out callers and outsiders and lets council edit", async () => {
       const document = await seedEditorDocument();
       const { user: outsider, team: outsiderTeam } = await seedUser();
       const council = await seedTeamMember({
@@ -91,8 +91,9 @@ describe("envelope.setFields", () => {
       expect((await saveFields({ ...document, team: outsiderTeam }, [], outsider.id)).ok).toBe(
         false,
       );
-      expect((await saveFields(document, [], council.id)).ok).toBe(false);
       expect(await findFields(document.envelopeId)).toEqual(before);
+      expect((await saveFields(document, [], council.id)).ok).toBe(true);
+      expect(await findFields(document.envelopeId)).toEqual([]);
 
       const readEnvelope = async (userId: number | null) =>
         await callFateAs(userId, {

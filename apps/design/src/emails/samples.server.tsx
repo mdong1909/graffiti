@@ -356,7 +356,7 @@ export const EMAIL_SAMPLES: ReadonlyArray<EmailSample> = [
     title: "Invited to bid",
     subject: "Riverside Estate invited you to bid: Lift maintenance",
     to: "Vendor",
-    when: "An agent or admin opens a tender, invites another vendor or sends a new link.",
+    when: "An estate member opens a tender, invites another vendor or sends a new link.",
     template: "tender-invite",
     sentFrom: "apps/graffiti/src/tools/tenders/invite-vendors.server.ts",
     react: (
