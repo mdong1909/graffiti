@@ -1,3 +1,4 @@
+import { QuestionIcon } from "@phosphor-icons/react";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { defineShortcut, defineShortcutGroup } from "./define.ts";
@@ -11,7 +12,7 @@ const HELP = defineShortcut({
   group: defineShortcutGroup({
     id: "anywhere",
     label: "Anywhere",
-    icon: () => null,
+    icon: QuestionIcon,
     color: "gray",
     where: "anywhere",
   }),

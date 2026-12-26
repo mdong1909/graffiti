@@ -2,6 +2,7 @@ import type { Permission } from "@graffiti/shared/constants/permissions.ts";
 import type { Shortcut } from "@graffiti/shared/shortcuts/define.ts";
 import type { ToolColor } from "@graffiti/shared/theme/color.ts";
 import type { Icon } from "@phosphor-icons/react";
+import type { LinkProps } from "@void/react";
 
 /**
  * One of the app's tools, as everything that lists tools reads it.
@@ -12,7 +13,7 @@ export type Tool = {
   /**
    * Its home. Every page under it belongs to the tool.
    */
-  href: string;
+  href: LinkProps["href"];
 
   icon: Icon;
   color: ToolColor;

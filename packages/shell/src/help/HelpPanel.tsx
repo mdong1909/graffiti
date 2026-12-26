@@ -5,6 +5,7 @@ import { ActionIcon, Stack, Text, Tooltip } from "@mantine/core";
 import { ArrowLeftIcon, ArrowsOutSimpleIcon, QuestionIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { Link, useRouter } from "@void/react";
+import type { LinkProps } from "@void/react";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
@@ -32,7 +33,7 @@ export interface HelpTopics<Topic extends string> {
   /** `false` for an app whose Help is that one topic, which then has no home to go back to. */
   hasHome?: boolean | undefined;
   /** A topic's own page, or Help's for `null`, for Open as a page. Leave out without pages. */
-  href?: ((topic: Topic | null) => string) | undefined;
+  href?: ((topic: Topic | null) => LinkProps["href"]) | undefined;
 }
 
 /** What `?help=` asks for: a topic, Help's home (`home`, for an empty or unknown value), or nothing. */

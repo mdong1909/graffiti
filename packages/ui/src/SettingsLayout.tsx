@@ -5,6 +5,7 @@ import type { ToolColor } from "@graffiti/shared/theme/color.ts";
 import { NavLink, Text } from "@mantine/core";
 import type { Icon } from "@phosphor-icons/react";
 import { isLinkActive, useNavigation, useRouter } from "@void/react";
+import type { LinkProps } from "@void/react";
 import { useEffect, useState } from "react";
 import type { ComponentPropsWithoutRef, CSSProperties, ReactNode } from "react";
 
@@ -52,7 +53,7 @@ export function settingsSectionIcon(mark: SettingsSectionMark): Icon | undefined
 
 export type SettingsNavLink = {
   label: string;
-  href: string;
+  href: LinkProps["href"];
   icon?: Icon | undefined;
   /** The color it takes while current, from its concept. */
   color?: SettingsEntryColor | undefined;
@@ -69,7 +70,7 @@ export type SettingsNavLink = {
  * Whether a link points at the page shown, or the one on its way while a link loads, so the
  * list follows a click at once, as the sidebar does.
  */
-function useShownLinkActive(href: string, activeMatch: "exact" | "prefix"): boolean {
+function useShownLinkActive(href: LinkProps["href"], activeMatch: "exact" | "prefix"): boolean {
   const router = useRouter();
   const navigation = useNavigation();
   const shown =

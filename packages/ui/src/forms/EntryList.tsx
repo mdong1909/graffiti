@@ -1,6 +1,6 @@
 import { ActionIcon, Button, Group, Text } from "@mantine/core";
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, TrashIcon } from "@phosphor-icons/react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { Section } from "../Section.tsx";
 
@@ -53,7 +53,7 @@ export const EntryList = <Entry extends { id: string | number }>({
         aria-label={`${noun} ${index + 1}`}
       >
         {!isUnordered && <span className={classes.number}>{index + 1}</span>}
-        <div className={classes.fields} style={{ "--entry-columns": columns }}>
+        <div className={classes.fields} style={getFieldsStyle(columns)}>
           {children(entry, index)}
         </div>
         <Group gap={0} wrap="nowrap" mt={4}>
@@ -120,3 +120,7 @@ const moveEntry = <Entry,>(entries: ReadonlyArray<Entry>, index: number, step: n
 
   return next;
 };
+
+const getFieldsStyle = (columns: string): CSSProperties & Record<"--entry-columns", string> => ({
+  "--entry-columns": columns,
+});

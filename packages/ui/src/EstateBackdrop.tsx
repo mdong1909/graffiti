@@ -17,7 +17,11 @@ type EstateBackdropProps = {
  * (`isolation: isolate`) so the plan stays behind that page's content and nothing else.
  */
 export const EstateBackdrop = ({ planted, className, ref }: EstateBackdropProps) => (
-  <Box ref={ref} className={[classes.backdrop, className]} aria-hidden>
+  <Box
+    ref={ref}
+    className={className ? `${classes.backdrop} ${className}` : classes.backdrop}
+    aria-hidden
+  >
     <EstatePlan planted={planted} />
   </Box>
 );

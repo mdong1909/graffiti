@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { isEquipmentIcon } from "./icons.ts";
+import type { EquipmentIconName } from "./icons.ts";
 
 /** The most that can be added at once, and the most a tile can count. */
 export const MAX_ITEMS_AT_ONCE = 200;
@@ -20,7 +21,7 @@ const ZItemsInputSchema = z.array(ZItemInputSchema).max(MAX_ITEMS_AT_ONCE);
 
 export const ZEquipmentDetailsSchema = z.object({
   name: ZNameSchema,
-  icon: z.string().refine((name) => isEquipmentIcon(name)),
+  icon: z.custom<EquipmentIconName>((name) => typeof name === "string" && isEquipmentIcon(name)),
   location: ZShortTextSchema,
   /** By name, made if there is none yet. Null when it isn't known. */
   vendor: ZShortTextSchema.min(1).nullable(),

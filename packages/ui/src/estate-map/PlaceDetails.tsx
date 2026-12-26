@@ -23,9 +23,9 @@ import {
   StairsIcon,
   ToolboxIcon,
 } from "@phosphor-icons/react";
-import { Link } from "@void/react";
 import type { ReactNode } from "react";
 
+import { AppLink } from "../AppLink.tsx";
 import { FactGrid } from "../FactGrid.tsx";
 import type { FactGroup } from "../FactGrid.tsx";
 import { ListRow } from "../ListRow.tsx";
@@ -80,7 +80,7 @@ export const PlaceDetails = ({
         <Group gap="xs">
           {picked.marker.href && (
             <Button
-              component={Link}
+              component={AppLink}
               href={picked.marker.href}
               variant="default"
               size="xs"

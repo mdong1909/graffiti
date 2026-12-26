@@ -1,5 +1,6 @@
 import type { SiteBannerLinks } from "@graffiti/shared/admin/banner/banner.ts";
 import type { Company } from "@graffiti/ui/company";
+import type { LinkProps } from "@void/react";
 
 /**
  * What an app tells the shell about itself. It grows as the shell's pieces move into the package:
@@ -16,7 +17,7 @@ export interface AppConfig {
    * The path of its homepage, which the header's mark links to: `"/"` unless it's elsewhere, as
    * for an app that opens on another page.
    */
-  home?: string | undefined;
+  home?: LinkProps["href"] | undefined;
   /**
    * The company an internal tool is for: its `name` in copy ("All of Cloudflare"), its `mark` in
    * the header's cobrand, and its `logo` on the new tab page. Put it in `CompanyProvider`

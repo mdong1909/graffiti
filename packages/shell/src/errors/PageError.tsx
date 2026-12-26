@@ -1,4 +1,4 @@
-import type { ErrorPageProps } from "@void/react";
+import type { ErrorPageProps, LinkProps } from "@void/react";
 import { useEffect } from "react";
 
 import { errorDebugText, failureMessage } from "./copy.ts";
@@ -33,7 +33,7 @@ export function PageError({
   debugContext?: (() => Promise<string>) | undefined;
   /** Report this; `ErrorReporting`'s by default. */
   onReport?: ((failure: RecentFailure) => void) | undefined;
-  homeHref?: string | undefined;
+  homeHref?: LinkProps["href"] | undefined;
 }) {
   const reporting = useErrorReporting();
   const addContext = debugContext ?? reporting.debugContext;

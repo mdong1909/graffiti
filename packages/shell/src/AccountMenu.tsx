@@ -1,6 +1,7 @@
 import { Menu, Tooltip } from "@mantine/core";
 import { CaretDownIcon, CaretUpDownIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
+import type { LinkProps } from "@void/react";
 import { useId, useState } from "react";
 import type { ReactNode, Ref } from "react";
 
@@ -18,7 +19,7 @@ export interface AccountMenuProps {
    * Their profile in the app. With one, the avatar links to it and a caret beside it opens the
    * menu; without, the avatar and caret are one button that opens it.
    */
-  profileHref?: string | null | undefined;
+  profileHref?: LinkProps["href"] | null | undefined;
   /** The avatar link's tip, such as their name and handle. */
   avatarTip?: string | undefined;
   /** The avatar link's accessible name. */

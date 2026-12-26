@@ -1,4 +1,4 @@
-import type { ToolColor } from "@graffiti/shared/theme/color.ts";
+import type { BrandColor, ToolColor } from "@graffiti/shared/theme/color.ts";
 import { Box, Group, Stack, Text } from "@mantine/core";
 import { PhosphorLogoIcon } from "@phosphor-icons/react";
 import type { Icon, IconWeight } from "@phosphor-icons/react";
@@ -24,7 +24,7 @@ export interface GlyphComparisonProps {
   /** What the glyph stands for, as its concept is named. */
   label: string;
   /** The glyph, and the color its mark takes. */
-  look: { icon: Icon; color: ToolColor | "gray" };
+  look: { icon: Icon; color: ToolColor | BrandColor | "gray" };
   /** Phosphor's nearest icon, the one the glyph is drawn instead of. */
   nearest: Icon;
   /** Why Phosphor's icon doesn't read right, in one line. */

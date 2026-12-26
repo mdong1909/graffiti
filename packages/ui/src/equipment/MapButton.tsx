@@ -1,10 +1,11 @@
 import { Button } from "@mantine/core";
 import { MapTrifoldIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
+import type { LinkProps } from "@void/react";
 
 type MapButtonProps = {
   /** Where the map opens on it, or starts putting it there. */
-  href: string;
+  href: LinkProps["href"];
   isMapped: boolean;
 };
 

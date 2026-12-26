@@ -13,7 +13,7 @@ const drawMap = async () => {
 
   const parsed = parseMapFile(JSON.stringify(exampleEstate));
 
-  if (!("estate" in parsed)) {
+  if (parsed.estate === null) {
     throw new Error("The example can't be read");
   }
 

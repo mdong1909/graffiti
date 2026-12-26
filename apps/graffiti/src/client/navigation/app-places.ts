@@ -3,6 +3,7 @@ import type { Shortcut } from "@graffiti/shared/shortcuts/define.ts";
 import type { ToolColor } from "@graffiti/shared/theme/color.ts";
 import type { Icon } from "@phosphor-icons/react";
 import { GearSixIcon, UsersThreeIcon } from "@phosphor-icons/react";
+import type { LinkProps } from "@void/react";
 
 import { defineGoToShortcut } from "../../shared/anywhere-shortcuts";
 import { canOpenEstateSettings, ESTATE_SETTINGS_PATH } from "../../shared/estate-settings";
@@ -11,7 +12,7 @@ import { canOpenEstateSettings, ESTATE_SETTINGS_PATH } from "../../shared/estate
 export type AppPlace = {
   name: string;
   /** Every page under it belongs to the place. */
-  href: string;
+  href: LinkProps["href"];
   icon: Icon;
   color: ToolColor;
   /** What opens it from any page. */

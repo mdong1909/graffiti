@@ -73,9 +73,9 @@ The layout follows gravity's: a package for each place code runs, and a folder f
 - `pnpm run setup:worktree` - Run once in a new git worktree, after `pnpm install`: creates its own local database and writes `apps/graffiti/.env` with it, a free port and test values. Never copy the main checkout's `.env` or point a worktree at its database: `void db seed` wipes whatever `.env` names. `pnpm run db:seed` and the E2E suite refuse to run when it does, but `void db seed` run directly does not check
 - `pnpm run setup:estate` - Create the estate and its first admin in an empty database (`README.md` has the options, and the `/setup` page that does the same). The seed already does it
 - `pnpm run dev` (or `vp dev` inside `apps/graffiti`) - Start the Void dev server
-- `pnpm run check:fix` (or `vp check --fix --continue-on-error`) - Format, auto-fix lint issues and type-check the app and every package. Use this to verify changes locally: it reports every remaining format, lint and type error in one run
+- `pnpm run check:fix` - Format, auto-fix lint issues and type-check both apps and every package (`vp check --fix`, then `pnpm run typecheck`, because `vp check` leaves out type errors in files lint ignores). Use this to verify changes locally: it reports every remaining format, lint and type error in one run
 - `pnpm run dev:design` - Start the design app on port 3001; it needs no database
-- `pnpm run check` (or `vp check --continue-on-error`) - The same check without fixing anything (what CI runs)
+- `pnpm run check` - The same check without fixing anything (what CI runs)
 - `pnpm run typegen` - Generate the Void and fate types the check reads. Run it on a fresh checkout and after changing routes, pages, the schema or fate types
 - `pnpm run format` - Format code with Oxfmt (`vp fmt`)
 - `pnpm run knip` - Find unused files, exports and dependencies (CI runs it). Run `pnpm run typegen` first on a fresh checkout, or knip cannot resolve the app's `~/*` alias

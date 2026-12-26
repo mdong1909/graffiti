@@ -2,6 +2,7 @@ import { EXTERNAL_LINK, isExternalHref } from "@graffiti/shared/links.ts";
 import { Card, Tooltip } from "@mantine/core";
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
+import type { LinkProps } from "@void/react";
 import type { CSSProperties, MouseEvent, ReactElement, ReactNode } from "react";
 
 import { InsideLink } from "./InsideLink.tsx";
@@ -49,7 +50,7 @@ export function Tile({
   end,
   footer,
 }: {
-  href?: string | undefined;
+  href?: LinkProps["href"] | undefined;
   /** A `Mark` at `sm` (`lg` when stacked), or an avatar or team mark, which bring their own. */
   mark: ReactNode;
   /** `undefined` while it isn't known. */

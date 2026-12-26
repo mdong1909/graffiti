@@ -2,6 +2,7 @@ import { ShortcutKeys } from "@graffiti/ui/ShortcutKeys";
 import type { Shortcut } from "@graffiti/ui/shortcuts";
 import { Button, Group, Text } from "@mantine/core";
 import { Link } from "@void/react";
+import type { LinkProps } from "@void/react";
 
 import { HelpSection } from "./HelpSection.tsx";
 
@@ -14,7 +15,7 @@ export function HelpShortcutsPreview({
   all,
 }: {
   shortcuts: ReadonlyArray<Shortcut>;
-  all: string | (() => void);
+  all: LinkProps["href"] | (() => void);
 }) {
   return (
     <HelpSection

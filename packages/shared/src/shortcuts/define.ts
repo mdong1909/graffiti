@@ -1,6 +1,6 @@
 import type { Icon } from "@phosphor-icons/react";
 
-import type { ToolColor } from "../theme/color.ts";
+import type { BrandColor, ToolColor } from "../theme/color.ts";
 import { isReserved, parseShortcutKeys, samePress } from "./keys.ts";
 import type { KeyPress, ShortcutKeySpec } from "./keys.ts";
 
@@ -13,7 +13,7 @@ export interface ShortcutGroup {
   /** How lists title it: “Anywhere”, “In Inbox”. */
   label: string;
   icon: Icon;
-  color: ToolColor | "gray";
+  color: ToolColor | BrandColor | "gray";
   /**
    * `anywhere`: works on every page, so it clashes with every other group. `place`: one page or
    * part of one. `field`: keys a text field or editor handles itself, listed but never bound.
