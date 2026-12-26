@@ -1,0 +1,365 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import type { MemberAccess, Permission } from "@graffiti/shared/constants/permissions.ts";
+import { logger } from "@graffiti/shared/utils/logger.ts";
+import { and, asc, countDistinct, desc, eq, gt, inArray, lt, or, sql } from "drizzle-orm";
+
+import { db } from "../../../db/client";
+import {
+  events,
+  feedPostEvents,
+  feedPosts,
+  feedReactions,
+  feedReads,
+  users,
+} from "../../../db/schema/index";
+import { findEquipmentLinks } from "../equipment/find-equipment.server";
+import { findContractLinks } from "../esignature/documents/find-contract-links.server";
+import { findEventKind, REPORTING_TOOLS, TOOL_EVENTS } from "../events";
+import type { ReportingTool } from "../events";
+import { findFileLinks } from "../files/find-file-links.server";
+import { issuesEvents } from "../issues/events";
+import { findIssueLinks } from "../issues/find-issue-links.server";
+import { findMapLinks } from "../map/find-map.server";
+import { findTenderLinks } from "../tenders/find-tenders.server";
+import { findPostComments } from "./find-post-comments.server";
+
+export type FeedReader = MemberAccess & {
+  teamId: number;
+  userId: number;
+};
+
+/** How many of a post's events are shown: what happened last with what led to it, or the pictures of an album. */
+const SHOWN_EVENTS = 4;
+
+/** Where a post was in the feed when it was read. It holds even if the post has moved since. */
+type PostPlace = Pick<FeedPostRecord, "id" | "activeAt">;
+
+export const getPostCursor = ({ id, activeAt }: PostPlace) => `${activeAt}:${id}`;
+
+/** The place a cursor names, or null when it isn't one of ours. */
+export const parsePostCursor = (cursor: string): PostPlace | null => {
+  const [, activeAt, id] = /^(\d{1,13}):(\w+)$/.exec(cursor) ?? [];
+
+  return activeAt && id ? { activeAt: Number(activeAt), id } : null;
+};
+
+type FindPostsOptions = {
+  /** The place these come after, active longer ago. From the latest when left out. */
+  after?: PostPlace;
+  take: number;
+};
+
+/** What happened in the team as posts, the last active first, from the tools the person may see. */
+export const findPosts = async (reader: FeedReader, { after, take }: FindPostsOptions) => {
+  const found: Array<FeedPostRecord> = [];
+  let place = after;
+
+  // Fewer posts than asked for means the feed has ended, so ones that can't be read are made up for.
+  while (found.length < take) {
+    const missing = take - found.length;
+    const rows = await db
+      .select()
+      .from(feedPosts)
+      .where(
+        and(
+          isReadable(reader),
+          place &&
+            or(
+              lt(feedPosts.activeAt, new Date(place.activeAt)),
+              and(eq(feedPosts.activeAt, new Date(place.activeAt)), lt(feedPosts.id, place.id)),
+            ),
+        ),
+      )
+      .orderBy(desc(feedPosts.activeAt), desc(feedPosts.id))
+      .limit(missing);
+
+    found.push(...(await readPosts(reader, rows)));
+
+    const last = rows.at(-1);
+
+    if (!last || rows.length < missing) {
+      break;
+    }
+
+    place = { id: last.id, activeAt: last.activeAt.getTime() };
+  }
+
+  return found;
+};
+
+export const findPostsByIds = async (reader: FeedReader, ids: ReadonlyArray<string>) =>
+  await readPosts(reader, await findReadablePosts(reader, ids));
+
+/** The posts among `ids` that the person may see. */
+export const findReadablePosts = async (reader: FeedReader, ids: ReadonlyArray<string>) =>
+  await db
+    .select()
+    .from(feedPosts)
+    .where(and(isReadable(reader), inArray(feedPosts.id, [...ids])));
+
+/** How far the person has read, and how many posts someone else has made active since. */
+export const findReading = async (reader: FeedReader) => {
+  const { teamId, userId } = reader;
+  // First, so that what comes in meanwhile is still new the next time.
+  const { rows } = await db.execute<{ now: string }>(
+    sql`select floor(extract(epoch from clock_timestamp()) * 1000)::text as "now"`,
+  );
+  const [read] = await db
+    .select({
+      readAt: feedReads.readAt,
+    })
+    .from(feedReads)
+    .where(and(eq(feedReads.teamId, teamId), eq(feedReads.userId, userId)));
+
+  return {
+    loadedAt: Number(rows[0].now),
+    readAt: read?.readAt.getTime() ?? null,
+    newCount: read
+      ? await db.$count(
+          feedPosts,
+          and(
+            isReadable(reader),
+            gt(feedPosts.activeAt, read.readAt),
+            or(sql`${feedPosts.activeById} is null`, sql`${feedPosts.activeById} <> ${userId}`),
+          ),
+        )
+      : 0,
+  };
+};
+
+const isReadable = ({ teamId, ...access }: FeedReader) =>
+  and(
+    eq(feedPosts.teamId, teamId),
+    inArray(
+      feedPosts.thingType,
+      REPORTING_TOOLS.filter((tool) => hasPermission(access, TOOL_EVENTS[tool].permission)).map(
+        (tool) => TOOL_EVENTS[tool].thingType,
+      ),
+    ),
+  );
+
+/** What a person needs to comment on a post, besides seeing it. */
+export const getCommentPermission = (thingType: string): Permission =>
+  thingType === issuesEvents.thingType ? "issues.update" : "feed.respond";
+
+type PostRow = typeof feedPosts.$inferSelect;
+
+const readPosts = async (reader: FeedReader, posts: ReadonlyArray<PostRow>) => {
+  const [happened, counts, reactions, comments] = await Promise.all([
+    findShownEvents(posts),
+    countThings(posts),
+    findReactions(posts),
+    findPostComments(reader, posts),
+  ]);
+  const links = await findLinks(reader.teamId, happened);
+
+  return posts.flatMap((post): Array<FeedPostRecord> => {
+    const shown = happened
+      .filter(({ postId }) => postId === post.id)
+      .map(({ postId: _, thingId, tool, ...event }) => ({
+        ...event,
+        href: links[tool].get(thingId) ?? null,
+      }));
+    const count = counts.get(post.id) ?? 0;
+
+    return shown.length > 0
+      ? [
+          {
+            id: post.id,
+            activeAt: post.activeAt.getTime(),
+            isOwn: post.activeById === reader.userId,
+            album:
+              post.thingId === null && count > 1
+                ? `${count} ${findEventKind(shown[0].kind)?.definition.album}`
+                : null,
+            count,
+            events: shown,
+            reactions: reactions
+              .filter(({ postId }) => postId === post.id)
+              .map(({ emoji, userId, name, email }) => ({ emoji, userId, name: name || email })),
+            comments: comments.get(post.id) ?? [],
+            canComment: hasPermission(reader, getCommentPermission(post.thingType)),
+          },
+        ]
+      : [];
+  });
+};
+
+export type FeedPostRecord = {
+  id: string;
+  /** When something last happened to it, or someone commented. In ms since the epoch, as every time here. */
+  activeAt: number;
+  /** The viewer did that themselves, so it isn't news to them. */
+  isOwn: boolean;
+  /** What a post about several things calls them: "5 files". Null for one about a single thing. */
+  album: string | null;
+  /** How many things it's about. */
+  count: number;
+  /** The last of them first, one for each thing in an album. At least one. */
+  events: Array<PostEvent>;
+  /** The earliest first. */
+  reactions: Array<PostReaction>;
+  /** The earliest first. */
+  comments: Array<PostComment>;
+  canComment: boolean;
+};
+
+type PostEvent = {
+  id: number;
+  kind: string;
+  /** Null when the app itself did it. */
+  actorName: string | null;
+  actorImageId: string | null;
+  title: string;
+  sentence: string;
+  detail: string | null;
+  /** Where what it happened to opens, or null when it can't be. */
+  href: string | null;
+  at: number;
+};
+
+type PostReaction = {
+  emoji: string;
+  userId: number;
+  name: string;
+};
+
+export type PostComment = {
+  id: string;
+  authorName: string;
+  authorImageId: string | null;
+  /** Empty for one that is only files. */
+  text: string;
+  /** The names of what came with it. */
+  fileNames: Array<string>;
+  at: number;
+  canDelete: boolean;
+};
+
+const getIds = (posts: ReadonlyArray<PostRow>) => posts.map(({ id }) => id);
+
+/** The last events of each post, one for each thing. An issue's comments are shown as comments, so they come last. */
+const findShownEvents = async (posts: ReadonlyArray<PostRow>) => {
+  const isComment = sql`(${events.kind} = 'issues.commented')`;
+  const latest = db
+    .select({
+      eventId: feedPostEvents.eventId,
+      postId: feedPostEvents.postId,
+      // A post about one thing shows what happened to it. An album shows each thing once.
+      turn: sql<number>`row_number() over (
+        partition by ${feedPostEvents.postId}, case when ${feedPosts.thingId} is null then ${events.thingId} end
+        order by ${isComment}, ${events.createdAt} desc, ${events.id} desc
+      )`.as("turn"),
+      isAlbum: sql<boolean>`${feedPosts.thingId} is null`.as("isAlbum"),
+      isComment: sql<boolean>`${isComment}`.as("isComment"),
+      createdAt: events.createdAt,
+    })
+    .from(feedPostEvents)
+    .innerJoin(feedPosts, eq(feedPosts.id, feedPostEvents.postId))
+    .innerJoin(events, eq(events.id, feedPostEvents.eventId))
+    .where(inArray(feedPostEvents.postId, getIds(posts)))
+    .as("latest");
+  const ranked = db
+    .select({
+      eventId: latest.eventId,
+      postId: latest.postId,
+      place: sql<number>`row_number() over (
+        partition by ${latest.postId}
+        order by ${latest.isComment}, ${latest.createdAt} desc, ${latest.eventId} desc
+      )`.as("place"),
+    })
+    .from(latest)
+    .where(sql`not ${latest.isAlbum} or ${latest.turn} = 1`)
+    .as("ranked");
+  const rows = await db
+    .select({
+      postId: ranked.postId,
+      event: events,
+      actorImageId: users.avatarImageId,
+    })
+    .from(ranked)
+    .innerJoin(events, eq(events.id, ranked.eventId))
+    .leftJoin(users, eq(users.id, events.actorId))
+    .where(sql`${ranked.place} <= ${SHOWN_EVENTS}`)
+    .orderBy(asc(ranked.place));
+
+  return rows.flatMap(readEvent);
+};
+
+type EventRow = {
+  postId: string;
+  event: typeof events.$inferSelect;
+  actorImageId: string | null;
+};
+
+const readEvent = ({ postId, event, actorImageId }: EventRow) => {
+  const found = findEventKind(event.kind);
+  const text = found?.definition.read(event.data);
+
+  if (!found || !text) {
+    logger.warn({ eventId: event.id, kind: event.kind }, "An event has data its kind can't read");
+
+    return [];
+  }
+
+  return [
+    {
+      id: event.id,
+      postId,
+      tool: found.tool,
+      thingId: event.thingId,
+      kind: event.kind,
+      actorName: event.actorName || event.actorEmail,
+      actorImageId,
+      ...text,
+      at: event.createdAt.getTime(),
+    },
+  ];
+};
+
+type ShownEvent = ReturnType<typeof readEvent>[number];
+
+const countThings = async (posts: ReadonlyArray<PostRow>) => {
+  const rows = await db
+    .select({
+      postId: feedPostEvents.postId,
+      count: countDistinct(events.thingId),
+    })
+    .from(feedPostEvents)
+    .innerJoin(events, eq(events.id, feedPostEvents.eventId))
+    .where(inArray(feedPostEvents.postId, getIds(posts)))
+    .groupBy(feedPostEvents.postId);
+
+  return new Map(rows.map(({ postId, count }) => [postId, count]));
+};
+
+const findReactions = async (posts: ReadonlyArray<PostRow>) =>
+  await db
+    .select({
+      postId: feedReactions.postId,
+      emoji: feedReactions.emoji,
+      userId: feedReactions.userId,
+      name: users.name,
+      email: users.email,
+    })
+    .from(feedReactions)
+    .innerJoin(users, eq(users.id, feedReactions.userId))
+    .where(inArray(feedReactions.postId, getIds(posts)))
+    .orderBy(asc(feedReactions.createdAt), asc(feedReactions.userId));
+
+const findLinks = async (teamId: number, found: ReadonlyArray<ShownEvent>) => {
+  const idsOf = (tool: ReportingTool) => [
+    ...new Set(found.flatMap((event) => (event.tool === tool ? event.thingId : []))),
+  ];
+
+  const [equipment, esignature, files, issues, map, tenders] = await Promise.all([
+    findEquipmentLinks(teamId, idsOf("equipment")),
+    findContractLinks(teamId, idsOf("esignature")),
+    findFileLinks(teamId, idsOf("files")),
+    findIssueLinks(teamId, idsOf("issues")),
+    findMapLinks(teamId, idsOf("map")),
+    findTenderLinks(teamId, idsOf("tenders")),
+  ]);
+
+  return { equipment, esignature, files, issues, map, tenders };
+};

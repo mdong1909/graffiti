@@ -86,45 +86,6 @@ export const getFileStatus = (file: EstateFile): { label: string; tone: BadgeTon
   }
 };
 
-/** What a file needs from the admin, the most pressing first. */
-export const ACTION_KINDS = ["sign", "refused", "replace", "ending", "draft", "category"] as const;
-
-export type ActionKind = (typeof ACTION_KINDS)[number];
-
-/** Null when the file needs nothing, or is waiting for someone else. */
-export const getActionKind = (file: EstateFile): ActionKind | null => {
-  if (isWaitingForYou(file)) {
-    return "sign";
-  }
-
-  if (file.signing?.status === "refused" || file.signing?.status === "draft") {
-    return file.signing.status;
-  }
-
-  if (
-    file.signing?.status === "sent" &&
-    file.signing.signers.some(({ state }) => state === "left")
-  ) {
-    return "replace";
-  }
-
-  const isEnding =
-    file.endsOn !== "" &&
-    getContractStatus(file, TODAY) === "ongoing" &&
-    getDaysLeft(file) <= ENDING_SOON_DAYS;
-
-  if (isEnding) {
-    return "ending";
-  }
-
-  return file.unsureCategories.length > 0 ? "category" : null;
-};
-
-export const getDaysLeft = ({ endsOn }: Pick<EstateFile, "endsOn">) =>
-  Math.round((Date.parse(endsOn) - Date.parse(TODAY)) / 86_400_000);
-
-const ENDING_SOON_DAYS = 30;
-
 /** The one thing to do next with a file's signatures, for the admin. Null once it's signed. */
 export const getMainAction = (file: EstateFile): MainAction | null => {
   if (file.photo !== undefined) {

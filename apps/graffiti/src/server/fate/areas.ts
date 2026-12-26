@@ -6,6 +6,7 @@ import recipientSuggestionsTypes from "../../tools/esignature/documents/recipien
 import envelopeEditorTypes from "../../tools/esignature/editor/fate.server";
 import { envelopeEditorMutations } from "../../tools/esignature/editor/mutations.server";
 import feedTypes from "../../tools/feed/fate.server";
+import { feedMutations } from "../../tools/feed/mutations.server";
 import { feedbackMutations } from "../../tools/feedback/mutations.server";
 import filesTypes from "../../tools/files/fate.server";
 import { filesMutations } from "../../tools/files/mutations.server";
@@ -41,6 +42,7 @@ export * from "../../tools/esignature/editor/fate.server";
 export * from "../../tools/esignature/documents/mutations.server";
 export * from "../../tools/esignature/documents/fate.server";
 export * from "../../tools/esignature/documents/recipient-suggestions.fate.server";
+export * from "../../tools/feed/mutations.server";
 export * from "../../tools/feed/fate.server";
 export * from "../../tools/feedback/mutations.server";
 export * from "../../tools/files/mutations.server";
@@ -87,6 +89,7 @@ export const AREA_MUTATIONS = {
   ...envelopeEditorMutations,
   ...adminMutations,
   ...equipmentMutations,
+  ...feedMutations,
   ...feedbackMutations,
   ...filesMutations,
   ...issuesMutations,

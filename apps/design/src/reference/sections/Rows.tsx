@@ -1,9 +1,11 @@
 import { usePartRetry } from "@graffiti/client/errors/usePartRetry.ts";
+import type { ReactionGroup } from "@graffiti/shared/reactions.ts";
+import { toggleGroups } from "@graffiti/shared/reactions.ts";
 import { ROW_STATUS_KINDS, ROW_STATUS_LOOKS } from "@graffiti/shared/rowStatuses.ts";
+import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import type { Action } from "@graffiti/ui/actions";
 import { ActivityLog, ActivityLogLine } from "@graffiti/ui/ActivityLog";
 import { Badge } from "@graffiti/ui/Badge";
-import { DayDigest } from "@graffiti/ui/DayDigest";
 import { DayDivider } from "@graffiti/ui/DayDivider";
 import { DayGroup } from "@graffiti/ui/DayGroup";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
@@ -14,6 +16,9 @@ import { ListRow } from "@graffiti/ui/ListRow";
 import { Mark } from "@graffiti/ui/Mark";
 import { MissingSources } from "@graffiti/ui/MissingSources";
 import { PartlyLoadedRow } from "@graffiti/ui/PartlyLoadedRow";
+import { POST_FACE_SIZE, PostCard } from "@graffiti/ui/posts/PostCard";
+import { PostList } from "@graffiti/ui/posts/PostList";
+import { PostTalk } from "@graffiti/ui/posts/PostTalk";
 import { PriorityMark } from "@graffiti/ui/PriorityMark";
 import { ProgressLabel } from "@graffiti/ui/ProgressLabel";
 import { QuotedNote } from "@graffiti/ui/QuotedNote";
@@ -178,7 +183,7 @@ export function Rows() {
           "DayGroup",
           "ActivityLog",
           "EventLine",
-          "DayDigest",
+          "PostList",
           "SentenceRow",
           "RowList in a menu",
           "Highlight",
@@ -1102,49 +1107,19 @@ export function Rows() {
           </Entry>
 
           <Entry
-            name="DayDigest"
-            from="@graffiti/ui/DayDigest"
-            purpose="A feed's events, a card for each day: a row for what matters, and one line that counts the routine and opens to list it. Earlier events load as it's scrolled."
+            name="PostList"
+            from="@graffiti/ui/posts/PostList"
+            purpose="A feed of what happened, as posts to react to and comment on. Each is a PostCard, with a PostTalk under it. A line shows where the reader left off, and until they get there a pill over the page says how many posts are new, and goes to it."
             props={[
-              ["events", "the latest first; ones with routine words fold into the day's line"],
-              ["loadMore", "loads earlier events, null once there are none"],
+              ["posts", "the last active first; isOwn ones aren’t news to the reader"],
+              ["readAt", "up to when they had read as the page opened, where the line goes"],
+              ["newCount", "how many are new, the ones that haven’t loaded included"],
+              ["onRead", "told once they get to the line"],
+              ["loadMore", "loads earlier posts, null once there are none"],
             ]}
-            insteadOf="a line for every event, where uploads bury a refusal"
+            insteadOf="a line for every event, with nowhere to answer"
           >
-            <Variant label="One day">
-              <DayDigest
-                label="Example activity"
-                loadMore={null}
-                events={[
-                  {
-                    id: "signed",
-                    at: now - 4 * 60_000,
-                    icon: CheckCircleIcon,
-                    color: "positive",
-                    actorName: "Namey McFakerson",
-                    title: "Example contract",
-                    sentence: "{actor} signed {target}",
-                    detail: null,
-                    href: null,
-                    state: { label: "Completed", tone: "positive" },
-                    routine: null,
-                  },
-                  ...["Example report", "Example plan"].map((title, index) => ({
-                    id: title,
-                    at: now - (5 + index) * 60_000,
-                    icon: GitMergeIcon,
-                    color: "orange" as const,
-                    actorName: "Fakey McFakeface",
-                    title,
-                    sentence: "{actor} uploaded {target}",
-                    detail: null,
-                    href: null,
-                    state: null,
-                    routine: { one: "file uploaded", many: "files uploaded" },
-                  })),
-                ]}
-              />
-            </Variant>
+            <PostsDemo now={now} />
           </Entry>
 
           <Entry
@@ -1335,5 +1310,93 @@ function SplitViewDemo({ initial }: { initial: string | null }) {
         }
       />
     </Paper>
+  );
+}
+
+const DEMO_VIEWER = "Namey McFakerson";
+
+function PostsDemo({ now }: { now: number }) {
+  const [reactions, setReactions] = useState<ReadonlyArray<ReactionGroup>>([
+    { emoji: "👍", count: 1, mine: false, people: [{ username: "casey", name: "Casey Example" }] },
+  ]);
+  const [comments, setComments] = useState([
+    {
+      id: "1",
+      authorName: "Casey Example",
+      text: "They come on Tuesday.",
+      at: now - 5 * 60_000,
+      canDelete: false,
+    },
+  ]);
+  const [draft, setDraft] = useState("");
+
+  return (
+    <PostList
+      label="Example posts"
+      posts={[
+        { id: "issue", activeAt: now - 5 * 60_000, isOwn: false },
+        { id: "photo", activeAt: now - 3 * 60 * 60_000, isOwn: false },
+      ]}
+      loadMore={null}
+      readAt={now - 60 * 60_000}
+      newCount={1}
+      onRead={() => {}}
+    >
+      {({ id, activeAt }) =>
+        id === "issue" ? (
+          <PostCard
+            face={<AccountAvatar name="Fakey McFakeface" size={POST_FACE_SIZE} />}
+            title="Fakey McFakeface opened an issue"
+            at={activeAt}
+            icon={CheckCircleIcon}
+            thing={{
+              icon: CheckCircleIcon,
+              color: "indigo",
+              title: "Example issue",
+              lines: [],
+              state: { label: "To do", tone: "neutral" },
+              href: null,
+            }}
+          >
+            <PostTalk
+              viewer={{ username: DEMO_VIEWER, name: DEMO_VIEWER }}
+              reactions={reactions}
+              emoji={["👍", "👀", "🎉"]}
+              onReact={async (emoji) =>
+                setReactions((groups) =>
+                  toggleGroups(groups, emoji, { username: DEMO_VIEWER, name: DEMO_VIEWER }),
+                )
+              }
+              comments={comments}
+              draft={draft}
+              onDraftChange={setDraft}
+              onComment={async (text) =>
+                setComments((all) => [
+                  ...all,
+                  {
+                    id: crypto.randomUUID(),
+                    authorName: DEMO_VIEWER,
+                    text,
+                    at: now,
+                    canDelete: true,
+                  },
+                ])
+              }
+              onDeleteComment={async (deleted) =>
+                setComments((all) => all.filter((comment) => comment.id !== deleted))
+              }
+              maxLength={500}
+            />
+          </PostCard>
+        ) : (
+          <PostCard
+            face={<Mark icon={GitMergeIcon} color="orange" size="md" />}
+            title="A post about nothing that opens"
+            at={activeAt}
+            words="What someone typed goes here."
+          />
+        )
+      }
+    </PostList>
   );
 }

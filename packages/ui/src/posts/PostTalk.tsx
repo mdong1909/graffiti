@@ -1,0 +1,285 @@
+import type { PendingActionOutcome } from "@graffiti/client/loading/usePendingAction.ts";
+import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
+import type { ReactionGroup } from "@graffiti/shared/reactions.ts";
+import { ActionIcon, Button, Group, Text, Textarea, UnstyledButton } from "@mantine/core";
+import { ChatCircleIcon, PaperPlaneRightIcon } from "@phosphor-icons/react";
+import { useRef, useState } from "react";
+import type { KeyboardEvent, RefObject } from "react";
+
+import { AccountAvatar } from "../AccountAvatar.tsx";
+import { ConfirmModal } from "../ConfirmModal.tsx";
+import { ControlNote } from "../ControlNote.tsx";
+import { ReactionAddButton } from "../ReactionAddButton.tsx";
+import { ReactionChips } from "../ReactionChips.tsx";
+import { RelativeTime } from "../RelativeTime.tsx";
+
+import classes from "./PostTalk.module.css";
+
+export type PostComment = {
+  id: string;
+  authorName: string;
+  authorPicture?: string | undefined;
+  text: string;
+  at: number;
+  canDelete: boolean;
+};
+
+type PostTalkProps = {
+  viewer: {
+    /** The viewer's in the reactions. */
+    username: string;
+    name: string;
+    picture?: string | undefined;
+  };
+  reactions: ReadonlyArray<ReactionGroup>;
+  /** What can be reacted with. */
+  emoji: ReadonlyArray<string>;
+  /** Adds the viewer's reaction, or takes it back. Resolves to why it didn't work, as each of these does. */
+  onReact: (emoji: string) => Promise<PendingActionOutcome>;
+  /** The earliest first. */
+  comments: ReadonlyArray<PostComment>;
+  /** What's typed so far. It belongs to the page, since a long list forgets a row that's far away. */
+  draft: string;
+  onDraftChange: (draft: string) => void;
+  /** Left out for someone who may only read. */
+  onComment?: ((text: string) => Promise<PendingActionOutcome>) | undefined;
+  onDeleteComment: (id: string) => Promise<PendingActionOutcome>;
+  maxLength: number;
+};
+
+const SHOWN_COMMENTS = 2;
+
+/** What people made of a post: their reactions, then the last comments in bubbles, with a box to add one. */
+export function PostTalk({
+  viewer,
+  reactions,
+  emoji,
+  onReact,
+  comments,
+  draft,
+  onDraftChange,
+  onComment,
+  onDeleteComment,
+  maxLength,
+}: PostTalkProps) {
+  const [isWriting, setIsWriting] = useState(false);
+  const [showsAll, setShowsAll] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const reacting = usePendingAction(onReact, { repeat: "overlap" });
+  const hidden = showsAll ? 0 : Math.max(0, comments.length - SHOWN_COMMENTS);
+  const showsBox = onComment !== undefined && (comments.length > 0 || isWriting || draft !== "");
+
+  return (
+    <div className={classes.talk}>
+      <div className={classes.actions}>
+        <ReactionChips
+          groups={reactions}
+          viewer={viewer.username}
+          variant="pill"
+          always
+          error={reacting.error}
+          onToggle={reacting.run}
+          add={() => (
+            <ReactionAddButton size="sm" always onPick={reacting.run}>
+              {({ pick }) => (
+                <Group gap={2}>
+                  {emoji.map((each) => (
+                    <ActionIcon
+                      key={each}
+                      variant="subtle"
+                      color="gray"
+                      size="lg"
+                      fz="lg"
+                      aria-label={`React with ${each}`}
+                      onClick={() => pick(each)}
+                    >
+                      {each}
+                    </ActionIcon>
+                  ))}
+                </Group>
+              )}
+            </ReactionAddButton>
+          )}
+        />
+        {onComment && (
+          <Button
+            variant="subtle"
+            color="gray"
+            size="compact-sm"
+            leftSection={<ChatCircleIcon size={16} />}
+            aria-label="Comment"
+            onClick={() => {
+              setIsWriting(true);
+              input.current?.focus();
+            }}
+          >
+            {comments.length > 0 ? comments.length : "Comment"}
+          </Button>
+        )}
+      </div>
+
+      {(comments.length > 0 || showsBox) && (
+        <div className={classes.comments}>
+          {hidden > 0 && (
+            <UnstyledButton className={classes.showAll} onClick={() => setShowsAll(true)}>
+              {hidden === 1 ? "View 1 earlier comment" : `View ${hidden} earlier comments`}
+            </UnstyledButton>
+          )}
+          {comments.slice(hidden).map((comment) => (
+            <CommentBubble
+              key={comment.id}
+              comment={comment}
+              onDelete={() => setDeletingId(comment.id)}
+            />
+          ))}
+          {showsBox && (
+            <CommentBox
+              viewer={viewer}
+              inputRef={input}
+              startsFocused={isWriting}
+              draft={draft}
+              onDraftChange={onDraftChange}
+              maxLength={maxLength}
+              onSend={onComment}
+            />
+          )}
+        </div>
+      )}
+
+      <ConfirmModal
+        opened={deletingId !== null}
+        onClose={() => setDeletingId(null)}
+        title="Delete this comment?"
+        action="Delete"
+        onConfirm={async () => (deletingId === null ? null : await onDeleteComment(deletingId))}
+      >
+        Nobody will see it here any more.
+      </ConfirmModal>
+    </div>
+  );
+}
+
+type CommentBubbleProps = {
+  comment: PostComment;
+  onDelete: () => void;
+};
+
+function CommentBubble({ comment, onDelete }: CommentBubbleProps) {
+  const { authorName, authorPicture, text, at, canDelete } = comment;
+
+  return (
+    <div className={classes.comment}>
+      <AccountAvatar name={authorName} src={authorPicture} size={32} />
+      <div className={classes.said}>
+        <div className={classes.bubble}>
+          <Text size="xs" fw={600}>
+            {authorName}
+          </Text>
+          <Text size="sm" className={classes.words}>
+            {text}
+          </Text>
+        </div>
+        <Text component="div" size="xs" c="dimmed" className={classes.under}>
+          <RelativeTime at={at} />
+          {canDelete && (
+            <UnstyledButton className={classes.delete} onClick={onDelete}>
+              Delete
+            </UnstyledButton>
+          )}
+        </Text>
+      </div>
+    </div>
+  );
+}
+
+type CommentBoxProps = {
+  viewer: PostTalkProps["viewer"];
+  inputRef: RefObject<HTMLTextAreaElement | null>;
+  /** Opened by pressing Comment, so typing can start at once. */
+  startsFocused: boolean;
+  draft: string;
+  onDraftChange: (draft: string) => void;
+  maxLength: number;
+  onSend: (text: string) => Promise<PendingActionOutcome>;
+};
+
+function CommentBox({
+  viewer,
+  inputRef,
+  startsFocused,
+  draft,
+  onDraftChange,
+  maxLength,
+  onSend,
+}: CommentBoxProps) {
+  const sending = usePendingAction(async () => {
+    const problem = await onSend(draft.trim());
+
+    if (!problem) {
+      onDraftChange("");
+    }
+
+    return problem;
+  });
+  const canSend = draft.trim() !== "" && !sending.pending;
+
+  const sendOnEnter = (event: KeyboardEvent) => {
+    // Enter also picks a word while someone types Chinese or Japanese.
+    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) {
+      return;
+    }
+
+    event.preventDefault();
+
+    if (canSend) {
+      sending.run();
+    }
+  };
+
+  return (
+    <form
+      className={classes.comment}
+      onSubmit={(event) => {
+        event.preventDefault();
+
+        if (canSend) {
+          sending.run();
+        }
+      }}
+    >
+      <AccountAvatar name={viewer.name} src={viewer.picture} size={32} />
+      <div className={classes.box}>
+        <Textarea
+          ref={inputRef}
+          // oxlint-disable-next-line jsx-a11y/no-autofocus -- The person just pressed Comment.
+          autoFocus={startsFocused}
+          autosize
+          minRows={1}
+          maxRows={8}
+          size="sm"
+          aria-label="Write a comment"
+          placeholder="Write a comment"
+          maxLength={maxLength}
+          readOnly={sending.pending}
+          value={draft}
+          onChange={(event) => onDraftChange(event.currentTarget.value)}
+          onKeyDown={sendOnEnter}
+          rightSection={
+            draft.trim() !== "" && (
+              <ActionIcon
+                type="submit"
+                variant="subtle"
+                aria-label="Post comment"
+                loading={sending.pending}
+              >
+                <PaperPlaneRightIcon size={18} />
+              </ActionIcon>
+            )
+          }
+        />
+        <ControlNote size="xs">{sending.error}</ControlNote>
+      </div>
+    </form>
+  );
+}

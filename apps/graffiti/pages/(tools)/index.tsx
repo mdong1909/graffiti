@@ -9,14 +9,15 @@ import { NAVIGATED_PAGE } from "../../src/shared/fate-page";
 import { FeedList } from "../../src/tools/feed/feed-list";
 import { Home } from "../../src/tools/feed/home";
 import {
-  FeedEventListView,
-  FeedEventView,
+  FeedPostListView,
+  FeedPostView,
   feedRequest,
   FeedView,
   homePageRequests,
 } from "../../src/tools/feed/views";
 import { SEARCH_PARAM } from "../../src/tools/files/paths";
 import { useFilesPage } from "../../src/tools/files/use-files-page";
+import type { FileRow } from "../../src/tools/files/views";
 import type { Props } from "./index.server";
 
 export const prefetch = homePageRequests.prefetch();
@@ -48,19 +49,37 @@ const HomeContent = ({ mode }: { mode: FatePageMode }) => {
         await Promise.all([refetchFiles(), refetchFeed()]);
       }}
     >
-      <HomeFeed mode={mode} />
+      {(openFile) => <HomeFeed mode={mode} files={files} onOpenFile={openFile} />}
     </Home>
   );
 };
 
-const HomeFeed = ({ mode }: { mode: FatePageMode }) => {
+type HomeFeedProps = {
+  mode: FatePageMode;
+  files: ReadonlyArray<FileRow>;
+  onOpenFile: (id: string) => void;
+};
+
+const HomeFeed = ({ mode, files, onOpenFile }: HomeFeedProps) => {
   const { feed } = usePageRequest(feedRequest(), { mode });
   const feedView = useView(FeedView, feed);
-  const [items = [], loadNext] = useListView(FeedEventListView, feedView?.events);
-  const events = useViews(
-    FeedEventView,
+  const [items = [], loadNext] = useListView(FeedPostListView, feedView?.posts);
+  const posts = useViews(
+    FeedPostView,
     items.map(({ node }) => node),
   );
 
-  return <FeedList events={events} loadMore={loadNext} />;
+  if (!feedView) {
+    return null;
+  }
+
+  return (
+    <FeedList
+      posts={posts}
+      loadMore={loadNext}
+      reading={feedView}
+      files={files}
+      onOpenFile={onOpenFile}
+    />
+  );
 };

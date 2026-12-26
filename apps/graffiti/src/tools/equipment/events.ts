@@ -15,9 +15,13 @@ export const equipmentEvents = defineToolEvents({
   permission: "equipment.view",
   thingType: "equipment",
   kinds: {
-    "equipment.added": defineEvent(ZEquipmentEventSchema, () => ({
-      sentence: `${LINE_ACTOR} added ${LINE_TARGET}`,
-    })),
+    "equipment.added": defineEvent(
+      ZEquipmentEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} added ${LINE_TARGET}`,
+      }),
+      { album: "pieces of equipment" },
+    ),
     "equipment.itemsAdded": defineEvent(ZItemsEventSchema, ({ count }) => ({
       sentence: `${LINE_ACTOR} added ${count} to ${LINE_TARGET}`,
     })),

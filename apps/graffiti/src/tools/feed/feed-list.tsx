@@ -1,49 +1,233 @@
-import { DayDigest } from "@graffiti/ui/DayDigest";
-import type { DigestEvent } from "@graffiti/ui/DayDigest";
+import type { ReactionGroup } from "@graffiti/shared/reactions.ts";
+import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
+import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import { LineSentence } from "@graffiti/ui/lines/LineSentence";
+import { Mark } from "@graffiti/ui/Mark";
+import { POST_FACE_SIZE, PostCard } from "@graffiti/ui/posts/PostCard";
+import { PostList } from "@graffiti/ui/posts/PostList";
+import { PostTalk } from "@graffiti/ui/posts/PostTalk";
 import { PulseIcon } from "@phosphor-icons/react";
-import { useMemo } from "react";
+import { useState } from "react";
 
+import { useSession } from "../../client/auth/session";
+import { getFilePicture } from "../files/file-picture";
+import { readFilePath } from "../files/paths";
+import type { FileRow } from "../files/views";
+import { MAX_COMMENT } from "../issues/schema";
 import { findEventLook } from "./event-looks";
-import type { FeedEventRow } from "./views";
+import { REACTION_EMOJI } from "./schema";
+import { useFeedActions } from "./use-feed-actions";
+import type { FeedPostRow } from "./views";
 
 type FeedListProps = {
-  /** The latest first. */
-  events: ReadonlyArray<FeedEventRow>;
-  /** Loads the events before these; null once there are none. */
+  /** The last active first. */
+  posts: ReadonlyArray<FeedPostRow>;
+  /** Loads the posts before these; null once there are none. */
   loadMore: (() => Promise<void>) | null;
-};
-
-/** What happened, digested by day. */
-export const FeedList = ({ events, loadMore }: FeedListProps) => {
-  const digested = useMemo(() => events.map(toDigestEvent), [events]);
-
-  if (events.length === 0) {
-    return (
-      <EmptyNote icon={PulseIcon} bordered>
-        Nothing has happened here yet
-      </EmptyNote>
-    );
-  }
-
-  return <DayDigest label="Activity" events={digested} loadMore={loadMore} />;
-};
-
-const toDigestEvent = (event: FeedEventRow): DigestEvent => {
-  const { id, kind, actorName, title, sentence, detail, href, at } = event;
-  const look = findEventLook(kind);
-
-  return {
-    id: String(id),
-    at,
-    actorName,
-    title,
-    sentence,
-    detail,
-    href,
-    icon: look?.icon ?? PulseIcon,
-    color: look?.color ?? "gray",
-    state: look?.state ?? null,
-    routine: look?.routine ?? null,
+  /** When these were read, up to when the viewer had read, and how many are new since. */
+  reading: {
+    loadedAt: number;
+    readAt: number | null;
+    newCount: number;
   };
+  /** The files that can be opened here, for their pictures. */
+  files: ReadonlyArray<FileRow>;
+  onOpenFile: (id: string) => void;
 };
+
+/** What happened across the estate, as posts to react to and comment on. */
+export const FeedList = ({ posts, loadMore, reading, files, onOpenFile }: FeedListProps) => {
+  const { read } = useFeedActions();
+  const [drafts, setDrafts] = useState<Readonly<Record<string, string>>>({});
+
+  return posts.length === 0 && loadMore === null ? (
+    <EmptyNote icon={PulseIcon} bordered>
+      Nothing has happened here yet
+    </EmptyNote>
+  ) : (
+    <PostList
+      label="Activity"
+      posts={posts}
+      loadMore={loadMore}
+      readAt={reading.readAt}
+      newCount={reading.newCount}
+      onRead={() => void read(reading.loadedAt)}
+    >
+      {(post) => (
+        <FeedPostCard
+          post={post}
+          files={files}
+          onOpenFile={onOpenFile}
+          draft={drafts[post.id] ?? ""}
+          onDraftChange={(draft) => setDrafts((all) => ({ ...all, [post.id]: draft }))}
+        />
+      )}
+    </PostList>
+  );
+};
+
+type FeedPostCardProps = Pick<FeedListProps, "files" | "onOpenFile"> & {
+  post: FeedPostRow;
+  /** What the viewer has typed under it so far. */
+  draft: string;
+  onDraftChange: (draft: string) => void;
+};
+
+const FeedPostCard = ({ post, files, onOpenFile, draft, onDraftChange }: FeedPostCardProps) => {
+  const [lead, ...earlier] = post.events;
+  const look = findEventLook(lead.kind);
+  const icon = look?.icon ?? PulseIcon;
+  const color = look?.color ?? "gray";
+  // A gray one is over, such as a deletion, so there's nothing to look at.
+  const pictures = color === "gray" ? [] : getPictures(post, files, onOpenFile);
+
+  return (
+    <PostCard
+      face={
+        lead.actorName === null ? (
+          <Mark icon={icon} color={color} size="md" />
+        ) : (
+          <AccountAvatar
+            name={lead.actorName}
+            src={formatAvatarUrl(lead.actorImageId)}
+            size={POST_FACE_SIZE}
+          />
+        )
+      }
+      title={
+        <LineSentence
+          sentence={lead.sentence}
+          actor={<strong>{lead.actorName}</strong>}
+          target={<strong>{post.album ?? lead.title}</strong>}
+        />
+      }
+      at={lead.at}
+      icon={lead.actorName === null ? undefined : icon}
+      words={post.album !== null && pictures.length === 0 ? listTitles(post) : lead.detail}
+      pictures={pictures}
+      pictureCount={post.album !== null && pictures.length > 0 ? post.count : undefined}
+      thing={
+        post.album === null
+          ? {
+              icon,
+              color,
+              title: lead.title,
+              lines: earlier
+                // Shown as comments.
+                .filter(({ kind }) => kind !== "issues.commented")
+                .map(({ id, sentence, actorName }) => ({
+                  id: String(id),
+                  text: <LineSentence sentence={sentence} actor={actorName} target="it" />,
+                })),
+              state: findState(post),
+              href: lead.href,
+              onOpen: pictures[0]?.onOpen,
+            }
+          : undefined
+      }
+    >
+      <FeedPostTalk post={post} draft={draft} onDraftChange={onDraftChange} />
+    </PostCard>
+  );
+};
+
+const FeedPostTalk = ({
+  post,
+  draft,
+  onDraftChange,
+}: Pick<FeedPostCardProps, "post" | "draft" | "onDraftChange">) => {
+  const { user } = useSession();
+  const { react, comment, deleteComment } = useFeedActions();
+  const name = user.name || user.email;
+
+  return (
+    <PostTalk
+      viewer={{
+        username: String(user.id),
+        name,
+        picture: formatAvatarUrl(user.avatarImageId),
+      }}
+      reactions={groupReactions(post.reactions, user.id)}
+      emoji={REACTION_EMOJI}
+      onReact={async (picked) => {
+        const emoji = REACTION_EMOJI.find((each) => each === picked);
+
+        if (!emoji) {
+          return null;
+        }
+
+        const others = post.reactions.filter(
+          (each) => each.emoji !== emoji || each.userId !== user.id,
+        );
+        const isOn = others.length === post.reactions.length;
+
+        return await react(post.id, {
+          emoji,
+          isOn,
+          shown: isOn ? [...others, { emoji, userId: user.id, name }] : others,
+        });
+      }}
+      comments={post.comments.map(({ authorImageId, fileNames, text, ...each }) => ({
+        ...each,
+        authorPicture: formatAvatarUrl(authorImageId),
+        text: text || `Added ${fileNames.length > 0 ? fileNames.join(", ") : "a file"}`,
+      }))}
+      draft={draft}
+      onDraftChange={onDraftChange}
+      onComment={post.canComment ? async (text) => await comment(post.id, text) : undefined}
+      onDeleteComment={async (commentId) => await deleteComment(post.id, commentId)}
+      maxLength={MAX_COMMENT}
+    />
+  );
+};
+
+const getPictures = (
+  { events }: FeedPostRow,
+  files: ReadonlyArray<FileRow>,
+  onOpenFile: (id: string) => void,
+) =>
+  events
+    .flatMap(({ href }) => (href && readFilePath(href)) || [])
+    .filter((id, index, ids) => ids.indexOf(id) === index)
+    .flatMap((id) => {
+      const file = files.find((each) => each.id === id && each.deletedOn === null);
+      const picture = file && getFilePicture(file);
+
+      return file && picture
+        ? [
+            {
+              id,
+              label: file.name,
+              picture,
+              onOpen: () => onOpenFile(id),
+            },
+          ]
+        : [];
+    });
+
+const listTitles = ({ events, count }: FeedPostRow) => {
+  const titles = events.map(({ title }) => title).join(", ");
+  const more = count - events.length;
+
+  return more > 0 ? `${titles} and ${more} more` : titles;
+};
+
+/** Where the thing stands, from the last event that says. */
+const findState = ({ events }: FeedPostRow) =>
+  events.flatMap(({ kind }) => findEventLook(kind)?.state ?? [])[0] ?? null;
+
+const groupReactions = (
+  reactions: FeedPostRow["reactions"],
+  viewerId: number,
+): Array<ReactionGroup> =>
+  [...new Set(reactions.map(({ emoji }) => emoji))].map((emoji) => {
+    const given = reactions.filter((each) => each.emoji === emoji);
+
+    return {
+      emoji,
+      count: given.length,
+      mine: given.some(({ userId }) => userId === viewerId),
+      people: given.map(({ userId, name }) => ({ username: String(userId), name })),
+    };
+  });

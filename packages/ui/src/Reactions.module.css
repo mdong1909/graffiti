@@ -31,6 +31,23 @@
   animation: var(--graffiti-motion-enter);
 }
 
+.row[data-variant="pill"] {
+  gap: 4px;
+}
+
+/* Alone, the add button's icon lines up with the words above it. */
+.row[data-variant="pill"][data-empty] {
+  margin-inline-start: -6px;
+}
+
+.chip[data-variant="pill"] {
+  gap: 6px;
+  padding-inline: 8px;
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+  color: var(--mantine-color-text);
+  font-weight: 600;
+}
+
 .chip[data-size="xs"] {
   height: 22px;
   gap: 4px;
@@ -54,7 +71,8 @@
  * The viewer's own, in the page's accent (a person's or team's color on their page, ink elsewhere)
  * with a hairline ring, so it's the one colored thing on the line.
  */
-.chip[data-mine] {
+.chip[data-mine],
+.chip[data-variant="pill"][data-mine] {
   background: var(--mantine-primary-color-light);
   box-shadow: inset 0 0 0 1px
     color-mix(in srgb, var(--mantine-primary-color-filled) 40%, transparent);
@@ -66,6 +84,10 @@
   .chip[data-mine]:hover {
     background: var(--mantine-primary-color-light-hover);
   }
+}
+
+.chip[data-variant="pill"][data-mine] {
+  box-shadow: inset 0 0 0 1px var(--mantine-primary-color-filled);
 }
 
 .count {

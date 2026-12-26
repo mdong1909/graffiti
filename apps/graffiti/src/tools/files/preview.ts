@@ -1,6 +1,6 @@
 import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
 
-/** Twice as wide as a tile shows it, for sharp screens. */
-export const PREVIEW_WIDTH = 480;
+/** Wide enough to be sharp in a post on home, the largest place it's shown. */
+export const PREVIEW_WIDTH = 960;
 
 export const MAX_PREVIEW_BYTES = megabytesToBytes(2);

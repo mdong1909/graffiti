@@ -6,7 +6,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import { db } from "../../../db/client";
-import { envelopeItems, events, teams } from "../../../db/schema/index";
+import {
+  envelopeItems,
+  events,
+  feedComments,
+  issueComments,
+  teams,
+} from "../../../db/schema/index";
 import { seedPendingDocumentWithFullFields } from "../../../db/seed/documents";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
@@ -17,6 +23,8 @@ import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
 import { completeDocumentWithToken } from "../esignature/signing/complete-document-with-token.server";
 import { rejectDocumentWithToken } from "../esignature/signing/reject-document-with-token.server";
 import { addUploadedPdf } from "../files/add-file.server";
+import { createIssue } from "../issues/change-issue.server";
+import { addToPost } from "./add-to-post.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
@@ -50,30 +58,61 @@ const uploadFile = async (userId: number, name: string) =>
   });
 
 const SELECT = [
-  "events.id",
-  "events.tool",
-  "events.kind",
-  "events.actorName",
-  "events.title",
-  "events.sentence",
-  "events.detail",
-  "events.href",
+  "readAt",
+  "loadedAt",
+  "newCount",
+  "posts.id",
+  "posts.activeAt",
+  "posts.isOwn",
+  "posts.album",
+  "posts.count",
+  "posts.events",
+  "posts.reactions",
+  "posts.comments",
+  "posts.canComment",
 ];
 
+const ZPost = z.object({
+  id: z.string(),
+  activeAt: z.number(),
+  isOwn: z.boolean(),
+  album: z.string().nullable(),
+  count: z.number(),
+  events: z.array(
+    z.object({
+      kind: z.string(),
+      actorName: z.string().nullable(),
+      title: z.string(),
+      sentence: z.string(),
+      detail: z.string().nullable(),
+      href: z.string().nullable(),
+    }),
+  ),
+  reactions: z.array(
+    z.object({
+      emoji: z.string(),
+      userId: z.number(),
+    }),
+  ),
+  comments: z.array(
+    z.object({
+      id: z.string(),
+      text: z.string(),
+      canDelete: z.boolean(),
+    }),
+  ),
+  canComment: z.boolean(),
+});
+
 const ZFeed = z.object({
-  events: z.object({
+  readAt: z.number().nullable(),
+  loadedAt: z.number(),
+  newCount: z.number(),
+  posts: z.object({
     items: z.array(
       z.object({
         cursor: z.string(),
-        node: z.object({
-          tool: z.string(),
-          kind: z.string(),
-          actorName: z.string().nullable(),
-          title: z.string(),
-          sentence: z.string(),
-          detail: z.string().nullable(),
-          href: z.string().nullable(),
-        }),
+        node: ZPost,
       }),
     ),
     pagination: z.object({
@@ -87,24 +126,51 @@ const readFeed = async (userId: number, page: { first?: number; after?: string }
     kind: "query",
     name: "feed",
     select: SELECT,
-    selectionArgs: { events: page },
+    selectionArgs: { posts: page },
   });
 
   if (!result.ok) {
     throw new Error(result.error.code);
   }
 
-  const { items, pagination } = ZFeed.parse(result.data).events;
+  const { posts, ...reading } = ZFeed.parse(result.data);
 
   return {
-    events: items.map(({ node }) => node),
-    hasNext: pagination.hasNext,
-    lastCursor: items.at(-1)?.cursor,
+    ...reading,
+    posts: posts.items.map(({ node }) => node),
+    hasNext: posts.pagination.hasNext,
+    lastCursor: posts.items.at(-1)?.cursor,
   };
 };
 
 const titlesOf = (feed: Awaited<ReturnType<typeof readFeed>>) =>
-  feed.events.map(({ title }) => title);
+  feed.posts.map(({ events: [{ title }] }) => title);
+
+const act = async (
+  userId: number,
+  name: string,
+  input: Record<string, string | number | boolean>,
+) =>
+  refusalCodeOf(
+    await callFateAs(userId, {
+      kind: "mutation",
+      name,
+      input,
+      select: ["id"],
+    }),
+  );
+
+/** Something that has a post of its own, unlike an upload. */
+const report = async (teamId: number, userId: number, title: string) =>
+  await db.transaction(async (tx) => {
+    await recordEvent(tx, {
+      kind: "files.replaced",
+      teamId,
+      actor: { userId },
+      thingId: `file_${title}`,
+      data: { title },
+    });
+  });
 
 const change = async (userId: number, name: string, id: string) => {
   const result = await callFateAs(userId, {
@@ -146,11 +212,12 @@ describe("the feed", () => {
 
     const inTrash = await readFeed(council.id);
 
-    expect(inTrash.events.map(({ href }) => href)).toEqual([null, null]);
+    expect(inTrash.posts.map(({ events: [{ href }] }) => href)).toEqual([null, null]);
 
     await change(owner.id, "file.restore", id);
 
-    const { events: shown } = await readFeed(council.id);
+    const { posts } = await readFeed(council.id);
+    const shown = posts.map((post) => post.events[0]);
 
     expect(shown.map(({ sentence }) => sentence)).toEqual([
       "{actor} restored {target} from the trash",
@@ -158,7 +225,6 @@ describe("the feed", () => {
       "{actor} uploaded {target}",
     ]);
     expect(shown[2]).toEqual({
-      tool: "files",
       kind: "files.uploaded",
       actorName: "Namey McFakerson",
       title: "Lift contract",
@@ -178,10 +244,10 @@ describe("the feed", () => {
       agreedDisclosure: SIGNATURE_DISCLOSURE_VERSION,
     });
 
-    const { events: shown } = await readFeed(estate.owner.id);
+    const { posts } = await readFeed(estate.owner.id);
+    const shown = posts.map((post) => post.events[0]);
 
     expect(shown[0]).toEqual({
-      tool: "esignature",
       kind: "esignature.signed",
       actorName: signer.name || signer.email,
       title,
@@ -202,7 +268,8 @@ describe("the feed", () => {
       select: ["id"],
     });
 
-    const { events: shown } = await readFeed(estate.owner.id);
+    const { posts } = await readFeed(estate.owner.id);
+    const shown = posts.map((post) => post.events[0]);
 
     expect(shown[0]).toMatchObject({
       kind: "esignature.cancelled",
@@ -222,7 +289,8 @@ describe("the feed", () => {
       reason: "Ask {actor} about {target}",
     });
 
-    const { events: shown } = await readFeed(estate.owner.id);
+    const { posts } = await readFeed(estate.owner.id);
+    const shown = posts.map((post) => post.events[0]);
 
     expect(shown[0]).toMatchObject({
       sentence: "{actor} refused to sign {target}",
@@ -230,19 +298,19 @@ describe("the feed", () => {
     });
   });
 
-  it("carries on after the last event shown, though newer ones came in since, until there are no more", async () => {
-    const { owner } = await seedEstate();
+  it("carries on after the last post shown, though newer ones came in since, until there are no more", async () => {
+    const { owner, team } = await seedEstate();
 
-    await uploadFile(owner.id, "First");
-    await uploadFile(owner.id, "Second");
-    await uploadFile(owner.id, "Third");
+    await report(team.id, owner.id, "First");
+    await report(team.id, owner.id, "Second");
+    await report(team.id, owner.id, "Third");
 
     const latest = await readFeed(owner.id, { first: 2 });
 
     expect(titlesOf(latest)).toEqual(["Third", "Second"]);
     expect(latest.hasNext).toBe(true);
 
-    await uploadFile(owner.id, "Fourth");
+    await report(team.id, owner.id, "Fourth");
 
     const earlier = await readFeed(owner.id, { first: 2, after: latest.lastCursor });
 
@@ -250,20 +318,54 @@ describe("the feed", () => {
     expect(earlier.hasNext).toBe(false);
   });
 
+  it("carries on from where the last post was, though it has moved down since", async () => {
+    const { owner, team } = await seedEstate();
+
+    for (const title of ["First", "Second", "Third"]) {
+      await report(team.id, owner.id, title);
+    }
+
+    const [, , first] = (await readFeed(owner.id)).posts;
+
+    await act(owner.id, "feedPost.comment", { id: first.id, text: "Wrong post" });
+
+    const latest = await readFeed(owner.id, { first: 1 });
+
+    expect(titlesOf(latest)).toEqual(["First"]);
+
+    await act(owner.id, "feedPost.deleteComment", {
+      id: first.id,
+      commentId: latest.posts[0].comments[0].id,
+    });
+
+    const earlier = await readFeed(owner.id, { first: 2, after: latest.lastCursor });
+
+    expect(titlesOf(earlier)).toEqual(["Third", "Second"]);
+  });
+
   it("goes on past events it can't read", async () => {
     const { owner, team } = await seedEstate();
 
-    await uploadFile(owner.id, "First");
-    await db.insert(events).values(
-      ["file_1", "file_2", "file_3"].map((thingId) => ({
-        teamId: team.id,
-        kind: "files.uploaded",
-        thingType: "file",
-        thingId,
-        data: { broken: true },
-      })),
-    );
-    await uploadFile(owner.id, "Last");
+    await report(team.id, owner.id, "First");
+    await db.transaction(async (tx) => {
+      const broken = await tx
+        .insert(events)
+        .values(
+          ["file_1", "file_2", "file_3"].map((thingId) => ({
+            teamId: team.id,
+            kind: "files.replaced",
+            thingType: "file",
+            thingId,
+            data: { broken: true },
+          })),
+        )
+        .returning();
+
+      for (const event of broken) {
+        await addToPost(tx, event);
+      }
+    });
+    await report(team.id, owner.id, "Last");
 
     const latest = await readFeed(owner.id, { first: 1 });
 
@@ -276,24 +378,24 @@ describe("the feed", () => {
     expect(earlier.hasNext).toBe(false);
   });
 
-  it("gives nothing after a cursor that isn't one of the team's events", async () => {
+  it("gives nothing after what isn't a cursor, and only the reader's own team's after another's", async () => {
     const theirs = await seedEstate();
-    const { owner } = await seedEstate();
+    const { owner, team } = await seedEstate();
 
-    await uploadFile(owner.id, "Ours");
-    await uploadFile(theirs.owner.id, "Theirs");
+    await report(team.id, owner.id, "Ours");
+    await report(theirs.team.id, theirs.owner.id, "Theirs");
 
     const { lastCursor } = await readFeed(theirs.owner.id);
 
-    expect((await readFeed(owner.id, { first: 5, after: lastCursor })).events).toEqual([]);
-    expect((await readFeed(owner.id, { first: 5, after: "not an id" })).events).toEqual([]);
-    expect((await readFeed(owner.id, { first: 5, after: "99999999999" })).events).toEqual([]);
+    expect(titlesOf(await readFeed(owner.id, { first: 5, after: lastCursor }))).toEqual(["Ours"]);
+    expect((await readFeed(owner.id, { first: 5, after: "not an id" })).posts).toEqual([]);
+    expect((await readFeed(owner.id, { first: 5, after: "99999999999" })).posts).toEqual([]);
   });
 
-  it("refuses a page of more than 100", async () => {
+  it("refuses a page of more than 50", async () => {
     const { owner } = await seedEstate();
 
-    await expect(readFeed(owner.id, { first: 101 })).rejects.toThrow("BAD_REQUEST");
+    await expect(readFeed(owner.id, { first: 51 })).rejects.toThrow("BAD_REQUEST");
   });
 
   it("shows nothing of another team, even to someone who asks for its feed by id", async () => {
@@ -302,14 +404,14 @@ describe("the feed", () => {
 
     await uploadFile(theirs.owner.id, "Private");
 
-    expect((await readFeed(outsider.id)).events).toEqual([]);
+    expect((await readFeed(outsider.id)).posts).toEqual([]);
 
     const readById = async (userId: number) => {
       const result = await callFateAs(userId, {
         kind: "byId",
         type: "Feed",
         ids: [String(theirs.team.id)],
-        select: ["events.title"],
+        select: ["posts.events"],
       });
 
       return JSON.stringify(result);
@@ -317,6 +419,256 @@ describe("the feed", () => {
 
     expect(await readById(theirs.owner.id)).toContain("Private");
     expect(await readById(outsider.id)).not.toContain("Private");
+  });
+});
+
+describe("posts", () => {
+  it("puts what one person uploaded in a day in one post, each file once", async () => {
+    const { owner, council } = await seedEstate();
+
+    await uploadFile(owner.id, "First");
+    await uploadFile(owner.id, "Second");
+    await uploadFile(council.id, "Third");
+
+    const { posts } = await readFeed(owner.id);
+
+    expect(posts).toMatchObject([
+      { album: null, count: 1, isOwn: false, events: [{ title: "Third" }] },
+      {
+        album: "2 files",
+        count: 2,
+        isOwn: true,
+        events: [{ title: "Second" }, { title: "First" }],
+      },
+    ]);
+  });
+
+  it("move to the top with a comment, but not with a reaction", async () => {
+    const { owner, council, team } = await seedEstate();
+
+    await report(team.id, owner.id, "First");
+    await report(team.id, owner.id, "Second");
+
+    const [, first] = (await readFeed(owner.id)).posts;
+
+    expect(
+      await act(council.id, "feedPost.react", { id: first.id, emoji: "👍", isOn: true }),
+    ).toBeNull();
+    expect(titlesOf(await readFeed(owner.id))).toEqual(["Second", "First"]);
+
+    expect(
+      await act(council.id, "feedPost.comment", { id: first.id, text: " Thanks " }),
+    ).toBeNull();
+
+    const { posts } = await readFeed(owner.id);
+
+    expect(posts[0]).toMatchObject({
+      id: first.id,
+      isOwn: false,
+      reactions: [{ emoji: "👍", userId: council.id }],
+      comments: [{ text: "Thanks" }],
+    });
+  });
+
+  it("stay with who was active last when an earlier event is recorded late", async () => {
+    const { owner, council, team } = await seedEstate();
+
+    await report(team.id, owner.id, "First");
+
+    const [{ id }] = (await readFeed(owner.id)).posts;
+
+    await act(council.id, "feedPost.comment", { id, text: "Thanks" });
+
+    const [commented] = (await readFeed(owner.id)).posts;
+
+    await db.transaction(async (tx) => {
+      const [event] = await tx.select().from(events).where(eq(events.teamId, team.id));
+      const [late] = await tx
+        .insert(events)
+        .values({
+          teamId: team.id,
+          kind: event.kind,
+          thingType: event.thingType,
+          thingId: event.thingId,
+          actorId: owner.id,
+          data: event.data,
+          createdAt: event.createdAt,
+        })
+        .returning();
+
+      await addToPost(tx, late);
+    });
+
+    expect((await readFeed(owner.id)).posts).toMatchObject([
+      { id, activeAt: commented.activeAt, isOwn: false },
+    ]);
+  });
+
+  it("go back down when the comment that moved them is deleted", async () => {
+    const { owner, team } = await seedEstate();
+
+    await report(team.id, owner.id, "First");
+    await report(team.id, owner.id, "Second");
+
+    const [, first] = (await readFeed(owner.id)).posts;
+
+    await act(owner.id, "feedPost.comment", { id: first.id, text: "Wrong post" });
+
+    const [{ comments }] = (await readFeed(owner.id)).posts;
+
+    await act(owner.id, "feedPost.deleteComment", { id: first.id, commentId: comments[0].id });
+
+    const after = await readFeed(owner.id);
+
+    expect(titlesOf(after)).toEqual(["Second", "First"]);
+    expect(after.posts[1]).toEqual(first);
+  });
+
+  it("take each person's reaction once, and only their own back", async () => {
+    const { owner, council, team } = await seedEstate();
+
+    await report(team.id, owner.id, "First");
+
+    const [{ id }] = (await readFeed(owner.id)).posts;
+    const react = async (userId: number, isOn: boolean) =>
+      await act(userId, "feedPost.react", { id, emoji: "🎉", isOn });
+
+    await react(owner.id, true);
+    await react(owner.id, true);
+    await react(council.id, true);
+    await react(owner.id, false);
+
+    expect((await readFeed(owner.id)).posts[0].reactions).toEqual([
+      { emoji: "🎉", userId: council.id },
+    ]);
+    expect(await act(owner.id, "feedPost.react", { id, emoji: "<b>", isOn: true })).toBe(
+      "VALIDATION_ERROR",
+    );
+  });
+
+  it("keep a comment on an issue's post with the issue", async () => {
+    const { owner, council } = await seedEstate();
+    const issueId = await createIssue(owner.id, { title: "Fix the gate", description: "" });
+    const [{ id }] = (await readFeed(council.id)).posts;
+
+    expect(await act(council.id, "feedPost.comment", { id, text: "Called them" })).toBeNull();
+
+    const kept = await db
+      .select({
+        issueId: issueComments.issueId,
+        authorId: issueComments.authorId,
+      })
+      .from(issueComments)
+      .where(eq(issueComments.issueId, issueId));
+
+    expect(kept).toEqual([{ issueId, authorId: council.id }]);
+    expect((await readFeed(owner.id)).posts).toMatchObject([
+      { id, isOwn: false, comments: [{ text: "Called them" }] },
+    ]);
+    expect(await db.$count(feedComments, eq(feedComments.postId, id))).toBe(0);
+  });
+
+  it("let nobody but its author and an admin delete a comment", async () => {
+    const { owner, council, team } = await seedEstate();
+    const other = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+
+    await report(team.id, owner.id, "First");
+
+    const [{ id }] = (await readFeed(owner.id)).posts;
+
+    await act(council.id, "feedPost.comment", { id, text: "Mine" });
+
+    const readComments = async (userId: number) => (await readFeed(userId)).posts[0].comments;
+    const [{ id: commentId }] = await readComments(council.id);
+
+    expect(await readComments(council.id)).toMatchObject([{ canDelete: true }]);
+    expect(await readComments(other.id)).toMatchObject([{ canDelete: false }]);
+    expect(await act(other.id, "feedPost.deleteComment", { id, commentId })).toBe("UNAUTHORIZED");
+    expect(await readComments(owner.id)).toMatchObject([{ canDelete: true }]);
+    expect(await act(owner.id, "feedPost.deleteComment", { id, commentId })).toBeNull();
+    expect(await readComments(owner.id)).toEqual([]);
+  });
+
+  it("can't be read, reacted to or commented on from another team", async () => {
+    const { owner, team } = await seedEstate();
+    const { owner: outsider, team: theirTeam } = await seedEstate();
+
+    await report(team.id, owner.id, "Private");
+    await report(theirTeam.id, outsider.id, "Theirs");
+
+    const [{ id }] = (await readFeed(owner.id)).posts;
+    const [theirs] = (await readFeed(outsider.id)).posts;
+
+    await act(owner.id, "feedPost.comment", { id, text: "Between us" });
+
+    const [{ comments }] = (await readFeed(owner.id)).posts;
+
+    expect(await act(outsider.id, "feedPost.react", { id, emoji: "👍", isOn: true })).toBe(
+      "NOT_FOUND",
+    );
+    expect(await act(outsider.id, "feedPost.comment", { id, text: "Hello" })).toBe("NOT_FOUND");
+    // Their own post, with the id of a comment on someone else's.
+    expect(
+      await act(outsider.id, "feedPost.deleteComment", {
+        id: theirs.id,
+        commentId: comments[0].id,
+      }),
+    ).toBe("NOT_FOUND");
+
+    const read = await callFateAs(outsider.id, {
+      kind: "byId",
+      type: "FeedPost",
+      ids: [id],
+      select: ["comments"],
+    });
+
+    expect(JSON.stringify(read)).not.toContain("Between us");
+    expect((await readFeed(owner.id)).posts[0].comments).toHaveLength(1);
+  });
+});
+
+describe("feed.read", () => {
+  it("counts what others did since, and not one's own", async () => {
+    const { owner, council, team } = await seedEstate();
+
+    await report(team.id, owner.id, "First");
+
+    const before = await readFeed(council.id);
+
+    expect(before).toMatchObject({ readAt: null, newCount: 0 });
+
+    await act(council.id, "feed.read", { upTo: before.loadedAt });
+    await report(team.id, owner.id, "Second");
+    await report(team.id, council.id, "Third");
+
+    expect(await readFeed(council.id)).toMatchObject({ readAt: before.loadedAt, newCount: 1 });
+
+    const [, , first] = (await readFeed(owner.id)).posts;
+
+    await act(owner.id, "feedPost.comment", { id: first.id, text: "Look again" });
+
+    const after = await readFeed(council.id);
+
+    expect(after.newCount).toBe(2);
+
+    await act(council.id, "feed.read", { upTo: after.loadedAt });
+    expect((await readFeed(council.id)).newCount).toBe(0);
+    expect((await readFeed(owner.id)).readAt).toBeNull();
+  });
+
+  it("never goes back, nor past now", async () => {
+    const { owner } = await seedEstate();
+    const { loadedAt } = await readFeed(owner.id);
+
+    await act(owner.id, "feed.read", { upTo: loadedAt + 1_000_000_000 });
+
+    const { readAt, loadedAt: later } = await readFeed(owner.id);
+
+    expect(readAt).toBeGreaterThanOrEqual(loadedAt);
+    expect(readAt).toBeLessThanOrEqual(later);
+
+    await act(owner.id, "feed.read", { upTo: 0 });
+    expect((await readFeed(owner.id)).readAt).toBe(readAt);
   });
 });
 
@@ -338,7 +690,7 @@ describe("events", () => {
       })
       .catch(() => null);
 
-    expect((await readFeed(owner.id)).events).toEqual([]);
+    expect((await readFeed(owner.id)).posts).toEqual([]);
   });
 
   it("can't be changed or deleted, except with their whole team", async () => {

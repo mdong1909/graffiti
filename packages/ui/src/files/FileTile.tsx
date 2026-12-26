@@ -1,21 +1,11 @@
 import { useNearScreen } from "@graffiti/client/hooks/use-near-screen.ts";
-import { Checkbox, Text, UnstyledButton } from "@mantine/core";
+import { Text, UnstyledButton } from "@mantine/core";
 import { FileIcon, TagIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { Children, createContext, use, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 import classes from "./FileTile.module.css";
-
-/** `short` is a card with a strip of the page. `bare` is the page itself, with no card. */
-type TileSize = "short" | "bare";
-
-export interface FileTileSelection {
-  isSelected: boolean;
-  /** Something is picked, so every tile shows its box. */
-  isSelecting: boolean;
-  onChange: (isSelected: boolean) => void;
-}
 
 interface FileTileProps {
   name: string;
@@ -29,9 +19,6 @@ interface FileTileProps {
   category?: string | undefined;
   /** Leads that line, when it says something else. */
   categoryIcon?: Icon | undefined;
-  size?: TileSize | undefined;
-  /** Gives it a box to pick it with. Left out where files are only opened. */
-  selection?: FileTileSelection | undefined;
   onOpen: () => void;
   /** The pointer rests on it or presses it, so what it opens can start loading. */
   onAboutToOpen?: (() => void) | undefined;
@@ -40,7 +27,7 @@ interface FileTileProps {
 }
 
 /**
- * A file as its name, its first page, and one thing about it. All of it opens the file. Far down a `FileTiles` it is
+ * A file as a card: its name, a strip of its first page, and one thing about it. All of it opens the file. Far down a `FileTiles` it is
  * only its name, at its full size, until it comes near the screen.
  */
 export function FileTile({
@@ -50,8 +37,6 @@ export function FileTile({
   about,
   category,
   categoryIcon: CategoryIcon = TagIcon,
-  size = "short",
-  selection,
   onOpen,
   onAboutToOpen,
   menu,
@@ -60,25 +45,8 @@ export function FileTile({
   const { ref, isNear } = useNearScreen<HTMLElement>(use(IsDrawnAtOnce));
 
   return (
-    <article
-      ref={ref}
-      aria-label={name}
-      data-opens-file
-      className={classes.tile}
-      data-size={size}
-      data-selected={selection?.isSelected || undefined}
-    >
+    <article ref={ref} aria-label={name} data-opens-file className={classes.tile}>
       <div className={classes.head}>
-        {isNear && selection && (
-          <span className={classes.mark} data-selecting={selection.isSelecting || undefined}>
-            <Checkbox
-              size="xs"
-              aria-label={`Pick ${name}`}
-              checked={selection.isSelected}
-              onChange={(event) => selection.onChange(event.currentTarget.checked)}
-            />
-          </span>
-        )}
         <UnstyledButton className={classes.open} title={name} onClick={onOpen} {...rest}>
           {name}
         </UnstyledButton>
@@ -117,15 +85,9 @@ const DRAWN_AT_ONCE = 60;
 const IsDrawnAtOnce = createContext(true);
 
 /** As many tiles in a row as fit. A long list is drawn as it's scrolled to. */
-export function FileTiles({
-  size = "short",
-  children,
-}: {
-  size?: TileSize | undefined;
-  children: ReactNode;
-}) {
+export function FileTiles({ children }: { children: ReactNode }) {
   return (
-    <div className={classes.tiles} data-size={size}>
+    <div className={classes.tiles}>
       {Children.map(children, (tile, index) => (
         <IsDrawnAtOnce value={index < DRAWN_AT_ONCE}>{tile}</IsDrawnAtOnce>
       ))}
@@ -133,7 +95,7 @@ export function FileTiles({
   );
 }
 
-export function FirstPage({ picture }: { picture?: ReactNode }) {
+function FirstPage({ picture }: { picture?: ReactNode }) {
   return picture ? (
     <div className={classes.page}>{picture}</div>
   ) : (

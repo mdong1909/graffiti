@@ -10,7 +10,6 @@ import { Button, Stack } from "@mantine/core";
 import { FlagCheckeredIcon, ProhibitIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
-import type { ExtraEvent } from "../../feed/parts/estate-feed";
 import { AppSigning, AppSigningActions } from "./app-signing";
 import { ESTATE_CATEGORIES } from "./estate-categories";
 import { ESTATE_FILES, makeUpload, matchesFile, signAsYou } from "./estate-files";
@@ -30,12 +29,10 @@ type EstateAppProps = {
   startsOn: Place;
   /** The file open in the panel at first. */
   startsAt?: string;
-  /** What a sketch adds to the activity on home. */
-  feedExtra?: ReadonlyArray<ExtraEvent>;
 };
 
 /** The whole app as the admin sees it, going between home, the files and what a search found, with a file open beside them. */
-export const EstateApp = ({ startsOn, startsAt, feedExtra }: EstateAppProps) => {
+export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
   const [place, setPlace] = useState(startsOn);
   const pdfText = usePdfText(SAMPLES);
 
@@ -213,7 +210,6 @@ export const EstateApp = ({ startsOn, startsAt, feedExtra }: EstateAppProps) => 
         onPickedChange={setPickedIds}
         searched={searched}
         hasTrash={trashed.length > 0}
-        feedExtra={feedExtra}
         onOpen={setOpenId}
         onAction={onAction}
         onUpload={onUpload}

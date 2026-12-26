@@ -38,6 +38,10 @@ export type Permission =
   | "equipment.update"
   /** Read what happened across the estate. Each tool's events also need the permission that shows the tool. */
   | "feed.view"
+  /** React to what happened, and comment on it. A comment on an issue also needs `issues.update`. */
+  | "feed.respond"
+  /** Delete anyone's comment on what happened. An issue's comments go by `issues.erase` instead. */
+  | "feed.moderate"
   /** See the estate and who belongs to it. */
   | "estate.view"
   /** Change the estate's name, picture, email and settings. */
@@ -72,6 +76,7 @@ const ROLE_PERMISSIONS = {
     "equipment.view",
     "equipment.update",
     "feed.view",
+    "feed.respond",
     "estate.view",
   ],
   [TeamMemberRole.COUNCIL]: [
@@ -87,6 +92,7 @@ const ROLE_PERMISSIONS = {
     "equipment.view",
     "equipment.update",
     "feed.view",
+    "feed.respond",
     "estate.view",
   ],
 } satisfies Record<TeamMemberRole, Array<Permission>>;

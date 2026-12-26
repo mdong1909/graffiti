@@ -1,0 +1,87 @@
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+
+import type { FateContext } from "../../server/fate/context";
+import { readRecord, viewerMutation } from "../../server/fate/define";
+import type { FateSelection } from "../../server/fate/define";
+import { EMPTY_PAGE, feedDataView, feedPostDataView, getFeedReader } from "./fate.server";
+import { findPostsByIds, findReading } from "./find-posts.server";
+import { commentOnPost, deletePostComment, reactToPost, readFeed } from "./respond.server";
+import {
+  ZCommentFeedPostSchema,
+  ZDeleteFeedPostCommentSchema,
+  ZReactFeedPostSchema,
+  ZReadFeedSchema,
+} from "./schema";
+
+export const feedMutations = {
+  "feedPost.react": viewerMutation({
+    type: "FeedPost",
+    input: ZReactFeedPostSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      await reactToPost(viewer.id, input);
+
+      return await readPost(ctx, input.id, selection);
+    },
+  }),
+
+  "feedPost.comment": viewerMutation({
+    type: "FeedPost",
+    input: ZCommentFeedPostSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      await commentOnPost(viewer.id, input);
+
+      return await readPost(ctx, input.id, selection);
+    },
+  }),
+
+  "feedPost.deleteComment": viewerMutation({
+    type: "FeedPost",
+    input: ZDeleteFeedPostCommentSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      await deletePostComment(viewer.id, input);
+
+      return await readPost(ctx, input.id, selection);
+    },
+  }),
+
+  "feed.read": viewerMutation({
+    type: "Feed",
+    input: ZReadFeedSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      await readFeed(viewer.id, input.upTo);
+
+      const reader = await getFeedReader(ctx);
+
+      if (!reader) {
+        throw notFound();
+      }
+
+      return await readRecord(
+        ctx,
+        feedDataView,
+        {
+          id: String(reader.teamId),
+          ...(await findReading(reader)),
+          posts: EMPTY_PAGE,
+        },
+        selection,
+      );
+    },
+  }),
+};
+
+const readPost = async (ctx: FateContext, id: string, selection: FateSelection) => {
+  const reader = await getFeedReader(ctx);
+  const [post] = reader ? await findPostsByIds(reader, [id]) : [];
+
+  if (!post) {
+    throw notFound();
+  }
+
+  return await readRecord(ctx, feedPostDataView, post, selection);
+};
+
+const notFound = () =>
+  new AppError(AppErrorCode.NOT_FOUND, {
+    message: "Post not found",
+  });

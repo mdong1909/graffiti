@@ -7,6 +7,7 @@ export * from "./schema/documents";
 export * from "./schema/envelopes";
 export * from "./schema/equipment";
 export * from "./schema/events";
+export * from "./schema/feed";
 export * from "./schema/feedback";
 export * from "./schema/fields";
 export * from "./schema/files";

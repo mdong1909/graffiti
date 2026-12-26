@@ -2,8 +2,6 @@ import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import { Badge } from "@graffiti/ui/Badge";
 import { Text } from "@mantine/core";
 
-import { formatDaysLeft } from "./file-needs";
-import type { FileNeed } from "./file-needs";
 import { getShownStatus } from "./file-status";
 import type { FileRow } from "./views";
 
@@ -21,15 +19,6 @@ export const FileTileAbout = ({ file }: { file: FileRow }) => {
 
   return <Line>{getDate(file)}</Line>;
 };
-
-/** When a file began to need something, or how long it has, under a pile that already says what. */
-export const FileNeedAbout = ({ file, need }: { file: FileRow; need: FileNeed }) => (
-  <Line>
-    {need === "ending" && file.daysLeft !== null
-      ? formatDaysLeft(file.daysLeft)
-      : `Added ${formatDay(file.addedOn)}`}
-  </Line>
-);
 
 const Line = ({ children }: { children: string }) => (
   <Text size="xs" c="dimmed" truncate>

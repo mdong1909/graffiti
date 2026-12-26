@@ -4,6 +4,7 @@ import type { Tx } from "../../../db/client";
 import { events, users } from "../../../db/schema/index";
 import { findEventKind } from "../../tools/events";
 import type { EventDataOf, EventKind } from "../../tools/events";
+import { addToPost } from "../../tools/feed/add-to-post.server";
 import { reportProgress } from "../../tools/issues/report-progress.server";
 import { RECORDING_TIME } from "./recording-time";
 
@@ -44,15 +45,20 @@ export const recordEvent = async <Kind extends EventKind>(
   // First, so that an issue it reaches was linked before the event's time and shows the event.
   const closed = await reportProgress(tx, { kind, teamId, thingId });
 
-  await tx.insert(events).values({
-    teamId,
-    kind,
-    ...(await readActor(tx, actor)),
-    thingType: found.thingType,
-    thingId,
-    data,
-    createdAt: RECORDING_TIME,
-  });
+  const [event] = await tx
+    .insert(events)
+    .values({
+      teamId,
+      kind,
+      ...(await readActor(tx, actor)),
+      thingType: found.thingType,
+      thingId,
+      data,
+      createdAt: RECORDING_TIME,
+    })
+    .returning();
+
+  await addToPost(tx, event);
 
   for (const issue of closed) {
     await recordEvent(tx, {

@@ -1,0 +1,56 @@
+.feed {
+  max-width: 560px;
+  margin-inline: auto;
+}
+
+.row {
+  padding-bottom: 16px;
+  list-style: none;
+}
+
+.seen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: light-dark(var(--mantine-color-red-7), var(--mantine-color-red-4));
+}
+
+.seen::before,
+.seen::after {
+  flex: 1;
+  height: 1px;
+  background: currentcolor;
+  content: "";
+}
+
+/* No height of its own, so the posts stay where they are when it goes. */
+.newPosts {
+  position: sticky;
+  top: 36px;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  height: 0;
+  pointer-events: none;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding-inline: 14px;
+  border-radius: 15px;
+  background: light-dark(var(--mantine-color-red-7), var(--mantine-color-red-8));
+  box-shadow: var(--mantine-shadow-md);
+  color: white;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  pointer-events: auto;
+  translate: 0 -80%;
+  animation: var(--graffiti-motion-enter);
+}
+
+.pill:hover {
+  background: light-dark(var(--mantine-color-red-8), var(--mantine-color-red-9));
+}

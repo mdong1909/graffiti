@@ -38,7 +38,9 @@ type DatabaseIdPrefix =
   | "equipment"
   | "equipment_item"
   | "equipment_unit"
-  | "equipment_file";
+  | "equipment_file"
+  | "feed_post"
+  | "feed_comment";
 
 export const generateDatabaseId = (prefix: DatabaseIdPrefix) => prefixedId(prefix, 16);
 

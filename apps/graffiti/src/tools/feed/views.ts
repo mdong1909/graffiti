@@ -1,39 +1,55 @@
 import { definePageRequests } from "@graffiti/shared/fate/pageRequests.ts";
 import { view } from "react-fate";
 
-import type { Feed, FeedEvent } from "../../server/fate/server";
+import type { Feed, FeedPost } from "../../server/fate/server";
 import { filesRequest } from "../files/views";
 
-// Large, because a day's routine events fold into one line: a day of a thousand uploads fills no more of the screen than
-// a day of one, so the list keeps asking for pages until it has the whole day. `/fate` limits how often it may ask.
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 20;
 
-export const FeedEventView = view<FeedEvent>()({
+export const FeedPostView = view<FeedPost>()({
   id: true,
-  kind: true,
-  actorName: true,
-  title: true,
-  sentence: true,
-  detail: true,
-  href: true,
-  at: true,
+  activeAt: true,
+  isOwn: true,
+  album: true,
+  count: true,
+  events: true,
+  reactions: true,
+  comments: true,
+  canComment: true,
 });
 
-export const FeedEventListView = {
+/** What a response changes. A post stays where it is, and as new as it was, until the feed is read again. */
+export const FeedPostTalkView = view<FeedPost>()({
+  id: true,
+  reactions: true,
+  comments: true,
+});
+
+export const FeedPostListView = {
   args: {
     first: PAGE_SIZE,
   },
   items: {
-    node: FeedEventView,
+    node: FeedPostView,
   },
 } as const;
 
 export const FeedView = view<Feed>()({
   id: true,
-  events: FeedEventListView,
+  loadedAt: true,
+  readAt: true,
+  newCount: true,
+  posts: FeedPostListView,
 });
 
-/** The feed, from the latest event. */
+/** How far the viewer has read. */
+export const FeedReadingView = view<Feed>()({
+  id: true,
+  readAt: true,
+  newCount: true,
+});
+
+/** The feed, from the last active post. */
 export const feedRequest = () =>
   ({
     feed: {
@@ -41,11 +57,10 @@ export const feedRequest = () =>
     },
   }) as const;
 
-/** Home's: the feed, and the files that may need something. */
+/** Home's: the feed, and the files its posts show and open. */
 export const homePageRequests = definePageRequests(() => ({
   feed: feedRequest(),
   files: filesRequest(),
 }));
 
-/** An event as the page draws it: its kind already says which tool it came from. */
-export type FeedEventRow = Pick<FeedEvent, Exclude<keyof FeedEvent, "__typename" | "tool">>;
+export type FeedPostRow = Pick<FeedPost, Exclude<keyof FeedPost, "__typename">>;

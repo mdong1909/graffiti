@@ -1,80 +1,153 @@
 import { renderInBrowser } from "@graffiti/ui/browser-testing";
 import { useState } from "react";
 import { describe, expect, it } from "vite-plus/test";
-import { page } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 
+import { SessionProvider } from "../../client/auth/session";
+import { createAnsweredFate } from "../../client/fate/answer-fate";
+import { PageWithoutServer } from "../esignature/testing/browser-page";
+import { SESSION, TEAM } from "../esignature/testing/draw-editor";
 import { FeedList } from "./feed-list";
-import type { FeedEventRow } from "./views";
+import type { FeedPostRow } from "./views";
 
-describe("FeedList", () => {
-  it("loads earlier events as it's scrolled, and counts a day once all of it is in", async () => {
-    let loads = 0;
+const NOW = Date.now();
+const HOUR = 60 * 60 * 1000;
+const PAGE_SIZE = 20;
 
-    // Two pages of recent events that each get a row, then a day that takes three pages.
-    const events = [
-      ...Array.from({ length: 40 }, (_, index) =>
-        makeEvent({ id: index, kind: "files.deleted", at: NOW - (index + 1) * HOUR }),
-      ),
-      ...Array.from({ length: 60 }, (_, index) =>
-        makeEvent({
-          id: 100 + index,
-          kind: "files.uploaded",
-          title: `Report ${60 - index}`,
-          at: NOW - 30 * 24 * HOUR - index,
-        }),
-      ),
-    ];
-
-    const Feed = () => {
-      const [count, setCount] = useState(PAGE_SIZE);
-
-      return (
-        <FeedList
-          events={events.slice(0, count)}
-          loadMore={
-            count < events.length
-              ? async () => {
-                  loads += 1;
-                  setCount(count + PAGE_SIZE);
-                }
-              : null
-          }
-        />
-      );
-    };
-
-    renderInBrowser(<Feed />);
-
-    const longDay = page.getByRole("button", { name: "60 files uploaded" });
-
-    expect(page.getByRole("button", { name: /files uploaded/ }).query()).toBeNull();
-
-    await expect
-      .poll(() => {
-        window.scrollBy(0, 2000);
-
-        return longDay.query() !== null;
-      })
-      .toBe(true);
-    expect(loads).toBe(4);
-
-    await longDay.click();
-    await expect.poll(() => page.getByText(/^Report \d+$/).elements().length).toBe(60);
-    expect(page.getByText("Report 1", { exact: true }).elements()).toHaveLength(1);
-  });
+const makePost = (post: Partial<FeedPostRow> & Pick<FeedPostRow, "id">): FeedPostRow => ({
+  activeAt: NOW,
+  isOwn: false,
+  album: null,
+  count: 1,
+  events: [
+    {
+      id: 1,
+      kind: "issues.opened",
+      actorName: "Ann",
+      actorImageId: null,
+      title: `Lease ${post.id}`,
+      sentence: "{actor} opened {target}",
+      detail: null,
+      href: null,
+      at: NOW,
+    },
+  ],
+  reactions: [],
+  comments: [],
+  canComment: true,
+  ...post,
 });
 
-const PAGE_SIZE = 20;
-const HOUR = 60 * 60 * 1000;
-const NOW = Date.now();
+type DrawOptions = {
+  posts: ReadonlyArray<FeedPostRow>;
+  readAt: number | null;
+  newCount: number;
+  answers?: Parameters<typeof createAnsweredFate>[0];
+};
 
-const makeEvent = (
-  event: Pick<FeedEventRow, "kind" | "at"> & { id: number; title?: string },
-): FeedEventRow => ({
-  actorName: "Ann",
-  title: `Lease ${event.id}`,
-  sentence: "{actor} added {target}",
-  detail: null,
-  href: null,
-  ...event,
+/** The feed a page of posts at a time, and what it told the server was read. */
+const drawFeed = ({ posts, readAt, newCount, answers = {} }: DrawOptions) => {
+  const read: Array<unknown> = [];
+  const session = { ...SESSION, team: TEAM };
+  const fate = createAnsweredFate({
+    "feed.read": ({ upTo }) => {
+      read.push(upTo);
+
+      return { id: "1", readAt: Number(upTo), newCount: 0 };
+    },
+    ...answers,
+  });
+
+  const Feed = () => {
+    const [count, setCount] = useState(PAGE_SIZE);
+
+    return (
+      <FeedList
+        posts={posts.slice(0, count)}
+        loadMore={count < posts.length ? async () => setCount(count + PAGE_SIZE) : null}
+        reading={{ loadedAt: NOW, readAt, newCount }}
+        files={[]}
+        onOpenFile={() => {}}
+      />
+    );
+  };
+
+  renderInBrowser(
+    <PageWithoutServer fate={fate}>
+      <SessionProvider
+        initialSession={session}
+        loadSession={async () => session}
+        loadTeam={async () => TEAM}
+        pathname="/"
+      >
+        <Feed />
+      </SessionProvider>
+    </PageWithoutServer>,
+  );
+
+  return read;
+};
+
+describe("FeedList", () => {
+  // First, since a scroll left over from another test would hide that none is needed.
+  it("says it's read when the line is on screen as it opens, in a feed too short to scroll", async () => {
+    await page.viewport(1000, 1200);
+
+    const read = drawFeed({
+      posts: [makePost({ id: "new" }), makePost({ id: "old", activeAt: NOW - 2 * HOUR })],
+      readAt: NOW - HOUR,
+      newCount: 1,
+    });
+
+    await expect.element(page.getByText(/^Last seen/)).toBeInViewport();
+    expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(window.innerHeight);
+    await expect.poll(() => read).toEqual([NOW]);
+    expect(page.getByRole("button", { name: "1 new post" }).query()).toBeNull();
+  });
+
+  it("goes from the pill to where the viewer left off, though that hasn't loaded, and only then says it's read", async () => {
+    const read = drawFeed({
+      posts: Array.from({ length: 60 }, (_, index) =>
+        makePost({ id: `post_${index}`, activeAt: NOW - index * HOUR }),
+      ),
+      readAt: NOW - 44.5 * HOUR,
+      newCount: 45,
+    });
+    const line = page.getByText(/^Last seen/);
+
+    await expect.element(page.getByRole("button", { name: "45 new posts" })).toBeVisible();
+    expect(line.query()).toBeNull();
+    expect(read).toEqual([]);
+
+    await page.getByRole("button", { name: "45 new posts" }).click();
+    await expect.element(line).toBeInViewport();
+    expect(page.getByRole("button", { name: /new post/ }).query()).toBeNull();
+    await expect.poll(() => read).toEqual([NOW]);
+  });
+
+  it("has no pill or line when only the viewer has done anything since", async () => {
+    const read = drawFeed({
+      posts: [
+        makePost({ id: "own", isOwn: true }),
+        makePost({ id: "old", activeAt: NOW - 2 * HOUR }),
+      ],
+      readAt: NOW - HOUR,
+      newCount: 0,
+    });
+
+    await expect.poll(() => read).toEqual([NOW]);
+    expect(page.getByRole("article").elements()).toHaveLength(2);
+    expect(page.getByText(/^Last seen/).query()).toBeNull();
+    expect(page.getByRole("button", { name: /new post/ }).query()).toBeNull();
+  });
+
+  it("keeps what was typed when a comment can't be saved, and says so", async () => {
+    drawFeed({ posts: [makePost({ id: "one" })], readAt: null, newCount: 0 });
+
+    await page.getByRole("button", { name: "Comment", exact: true }).click();
+    await userEvent.keyboard("They come on Tuesday{Enter}");
+
+    await expect.element(page.getByRole("alert")).toBeVisible();
+    await expect.element(page.getByRole("textbox")).toHaveValue("They come on Tuesday");
+  });
 });

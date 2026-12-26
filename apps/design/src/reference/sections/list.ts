@@ -120,7 +120,7 @@ export const SECTION_GROUPS = [
           "DayGroup",
           "ActivityLog",
           "EventLine",
-          "DayDigest",
+          "PostList",
           "SentenceRow",
           "RowList in a menu",
           "Highlight",
@@ -528,13 +528,7 @@ export const SECTION_GROUPS = [
       {
         id: "files",
         label: "Files",
-        entries: [
-          "UploadFilesButton",
-          "FileTile",
-          "FilePile",
-          "FileCategoriesDialog",
-          "CategoriesSection",
-        ],
+        entries: ["UploadFilesButton", "FileTile", "FileCategoriesDialog", "CategoriesSection"],
       },
       {
         id: "issues",

@@ -1,5 +1,5 @@
-import type { RoutineWords } from "@graffiti/shared/lines/dayDigest.ts";
-import type { DigestEvent } from "@graffiti/ui/DayDigest";
+import type { MarkColor } from "@graffiti/ui/Mark";
+import type { PostThing } from "@graffiti/ui/posts/PostCard";
 import type { Icon } from "@phosphor-icons/react";
 import {
   ChatCenteredTextIcon,
@@ -27,18 +27,15 @@ import type { EventKind } from "../events";
 
 type EventLook = {
   icon: Icon;
-  color: DigestEvent["color"];
+  color: MarkColor;
   /** Where the thing stands once this has happened. */
-  state?: NonNullable<DigestEvent["state"]>;
-  /** Happens often and rarely matters by itself, so a day's fold into one line. */
-  routine?: RoutineWords;
+  state?: NonNullable<PostThing["state"]>;
 };
 
 const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "equipment.added": {
     icon: ToolboxIcon,
     color: "green",
-    routine: { one: "piece of equipment added", many: "pieces of equipment added" },
   },
   "equipment.itemsAdded": {
     icon: ToolboxIcon,
@@ -91,12 +88,10 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "files.uploaded": {
     icon: FolderIcon,
     color: "orange",
-    routine: { one: "file uploaded", many: "files uploaded" },
   },
   "files.replaced": {
     icon: FolderIcon,
     color: "orange",
-    routine: { one: "new version uploaded", many: "new versions uploaded" },
   },
   "files.ended": {
     icon: FolderIcon,
@@ -106,12 +101,10 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "files.trashed": {
     icon: TrashIcon,
     color: "gray",
-    routine: { one: "file moved to the trash", many: "files moved to the trash" },
   },
   "files.restored": {
     icon: ClockCounterClockwiseIcon,
     color: "orange",
-    routine: { one: "file restored", many: "files restored" },
   },
   "issues.opened": {
     icon: PlusCircleIcon,
@@ -145,17 +138,14 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "issues.assigned": {
     icon: UserIcon,
     color: "indigo",
-    routine: { one: "issue given to someone", many: "issues given to someone" },
   },
   "issues.taken": {
     icon: UserIcon,
     color: "indigo",
-    routine: { one: "issue taken", many: "issues taken" },
   },
   "issues.linked": {
     icon: LinkSimpleIcon,
     color: "indigo",
-    routine: { one: "link added to an issue", many: "links added to issues" },
   },
   "issues.signed": {
     icon: CheckCircleIcon,
@@ -183,22 +173,18 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "tenders.invited": {
     icon: GavelIcon,
     color: "teal",
-    routine: { one: "later invite", many: "later invites" },
   },
   "tenders.resent": {
     icon: GavelIcon,
     color: "teal",
-    routine: { one: "invite resent", many: "invites resent" },
   },
   "tenders.bid": {
     icon: GavelIcon,
     color: "teal",
-    routine: { one: "sealed bid", many: "sealed bids" },
   },
   "tenders.declined": {
     icon: GavelIcon,
     color: "gray",
-    routine: { one: "vendor declined", many: "vendors declined" },
   },
 };
 

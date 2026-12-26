@@ -42,7 +42,7 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   Equipment: "equipment.view",
   EquipmentPage: "equipment.view",
 
-  FeedEvent: "feed.view",
+  FeedPost: "feed.view",
   Feed: "feed.view",
 
   Team: "estate.view",
@@ -124,6 +124,13 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "issue.removeFile": "issues.update",
   "issue.addTender": "issues.update",
   "issue.removeTender": "issues.update",
+
+  "feedPost.react": "feed.respond",
+  // `issues.update` as well on an issue's post.
+  "feedPost.comment": "feed.respond",
+  // `feed.moderate` as well for a comment someone else wrote, or `issues.erase` on an issue's post.
+  "feedPost.deleteComment": "feed.respond",
+  "feed.read": "feed.view",
 
   "estateMap.import": "map.manage",
   "estateMap.addPin": "map.annotate",

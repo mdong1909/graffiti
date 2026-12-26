@@ -4,6 +4,7 @@ export * from "./documents";
 export * from "./envelopes";
 export * from "./equipment";
 export * from "./events";
+export * from "./feed";
 export * from "./feedback";
 export * from "./fields";
 export * from "./files";

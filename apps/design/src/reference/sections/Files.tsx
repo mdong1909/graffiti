@@ -2,7 +2,6 @@ import { Badge } from "@graffiti/ui/Badge";
 import { CategoriesSection } from "@graffiti/ui/files/CategoriesSection";
 import { CategoryDialog } from "@graffiti/ui/files/CategoryDialog";
 import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
-import { FilePile, FilePiles } from "@graffiti/ui/files/FilePiles";
 import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { SidePanel, SidePanelContent } from "@graffiti/ui/SidePanel";
@@ -20,7 +19,7 @@ export function Files() {
     <Stack gap={48}>
       <SectionHeader
         title="Files"
-        description="A file as its first page, on home and wherever files are picked out by eye."
+        description="A file as its first page, wherever files are picked out by eye."
       />
       <Entry
         name="UploadFilesButton"
@@ -33,13 +32,13 @@ export function Files() {
       <Entry
         name="FileTile"
         from="@graffiti/ui/files/FileTile"
-        purpose="A file as its name, its first page and one thing about it. All of it opens the file, and its menu shows when it’s pointed at. It can also say its category, and have a box to pick it with. Rest the pointer on one or press it, and it says so, for what it opens to start loading. Lay them out in FileTiles, which draws a long list as it’s scrolled to: a tile further down is only its name until then."
+        purpose="A file as its name, its first page and one thing about it. All of it opens the file, and its menu shows when it’s pointed at. It can also say its category. Rest the pointer on one or press it, and it says so, for what it opens to start loading. Lay them out in FileTiles, which draws a long list as it’s scrolled to: a tile further down is only its name until then."
       >
         <Stack gap="lg">
-          <Variant label="Short, for a page of files, with their categories">
-            <TilesDemo size="short" />
+          <Variant label="For a page of files, with their categories">
+            <TilesDemo />
           </Variant>
-          <Variant label="Short, for a photo, which fills the space with its middle">
+          <Variant label="For a photo, which fills the space with its middle">
             <FileTiles>
               <FileTile
                 name="Leak at basement 2"
@@ -54,7 +53,7 @@ export function Files() {
               />
             </FileTiles>
           </Variant>
-          <Variant label="Short, for something that isn’t a file, with what stands for it in the middle">
+          <Variant label="For something that isn’t a file, with what stands for it in the middle">
             <FileTiles>
               <FileTile
                 name="Lift maintenance"
@@ -70,17 +69,7 @@ export function Files() {
               />
             </FileTiles>
           </Variant>
-          <Variant label="Bare, for a few files that belong together, with a box to pick them">
-            <TilesDemo size="bare" />
-          </Variant>
         </Stack>
-      </Entry>
-      <Entry
-        name="FilePile"
-        from="@graffiti/ui/files/FilePiles"
-        purpose="Files that need the same thing. A pile lays its files out below it, and a pile of one opens its file. Lay them out in FilePiles."
-      >
-        <PilesDemo />
       </Entry>
       <Entry
         name="SidePanel"
@@ -111,33 +100,19 @@ export function Files() {
   );
 }
 
-function TilesDemo({ size }: { size: "short" | "bare" }) {
-  const [picked, setPicked] = useState<ReadonlyArray<string>>([]);
+function TilesDemo() {
   const [loading, setLoading] = useState<string | null>(null);
 
   return (
     <Stack gap="xs">
-      <FileTiles size={size}>
+      <FileTiles>
         {FILES.map(({ name, sample, category, about }) => (
           <FileTile
             key={name}
             name={name}
             picture={sample && drawPage(sample)}
             about={about}
-            size={size}
-            category={size === "short" ? category : undefined}
-            selection={
-              size === "bare"
-                ? {
-                    isSelected: picked.includes(name),
-                    isSelecting: picked.length > 0,
-                    onChange: (isPicked) =>
-                      setPicked((names) =>
-                        isPicked ? [...names, name] : names.filter((n) => n !== name),
-                      ),
-                  }
-                : undefined
-            }
+            category={category}
             onAboutToOpen={() => setLoading(name)}
             onOpen={() => {}}
             menu={
@@ -152,29 +127,6 @@ function TilesDemo({ size }: { size: "short" | "bare" }) {
         {loading === null ? "Rest the pointer on a file" : `Starts loading: ${loading}`}
       </Text>
     </Stack>
-  );
-}
-
-function PilesDemo() {
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <FilePiles>
-      <FilePile
-        title="To sign"
-        about="3 files"
-        pictures={["guards", "lifts", "roof"].map(drawPage)}
-        isOpen={isOpen}
-        onClick={() => setIsOpen(!isOpen)}
-      />
-      <FilePile
-        title="Refused"
-        about="Repainting, Blocks A and B"
-        pictures={[drawPage("roof")]}
-        onClick={() => {}}
-      />
-      <FilePile title="Drafts" about="Gate repair" pictures={[null]} onClick={() => {}} />
-    </FilePiles>
   );
 }
 

@@ -21,6 +21,12 @@ export type ReactionRenderers = {
   renderPerson?: ((person: Reactor, label: string) => ReactNode) | undefined;
 };
 
+/**
+ * `quiet` has nothing around it at rest, and shows up to three people's faces. `pill` is filled and always shows the
+ * count, as in Slack, for a row that people press rather than read.
+ */
+export type ReactionVariant = "quiet" | "pill";
+
 /** How many people the tooltip names before "and N others". */
 const LISTED = 8;
 
@@ -36,6 +42,7 @@ export function ReactionChip({
   group,
   viewer,
   size,
+  variant = "quiet",
   onToggle,
   renderEmoji = defaultEmoji,
   renderAvatar = defaultAvatar,
@@ -45,11 +52,12 @@ export function ReactionChip({
   /** The viewer's username, or `null` when nobody is signed in. */
   viewer: string | null;
   size: "xs" | "sm";
+  variant?: ReactionVariant | undefined;
   onToggle: () => void;
 } & ReactionRenderers) {
   const people = viewerFirst(group.people, viewer);
   const face = size === "xs" ? 16 : 18;
-  const faces = people.length <= MAX_FACES ? people : null;
+  const faces = variant === "quiet" && people.length <= MAX_FACES ? people : null;
   const who = `${reactorNames(group.people, viewer)} reacted with ${group.emoji}`;
   const listed = people.slice(0, LISTED);
   return (
@@ -74,6 +82,7 @@ export function ReactionChip({
         type="button"
         className={classes.chip}
         data-size={size}
+        data-variant={variant}
         data-mine={group.mine || undefined}
         aria-pressed={group.mine}
         aria-label={`${who}. ${group.mine ? "Remove your reaction" : "Add your reaction"}`}

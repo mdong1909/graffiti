@@ -12,6 +12,12 @@ export const OPEN_FILE_PARAM = "file";
 
 export const formatFilePath = (fileId: string) => `${FILES_PATH}?${OPEN_FILE_PARAM}=${fileId}`;
 
+/** The id of the file an address opens, or null for one that opens something else. */
+export const readFilePath = (path: string) =>
+  path.startsWith(`${FILES_PATH}?`)
+    ? new URLSearchParams(path.slice(FILES_PATH.length)).get(OPEN_FILE_PARAM)
+    : null;
+
 export const formatSearchPath = (words: string) =>
   `${FILES_PATH}?${new URLSearchParams({ [SEARCH_PARAM]: words }).toString()}`;
 
