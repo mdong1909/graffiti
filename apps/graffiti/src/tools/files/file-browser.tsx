@@ -99,7 +99,7 @@ export const FileBrowser = ({
     <FileTile
       key={file.id}
       name={file.name}
-      picture={getFilePicture(file)}
+      picture={getFilePicture(file, { isForTile: true })}
       about={<FileTileAbout file={file} />}
       category={formatCategories(file)}
       onAboutToOpen={getFilePreparation(file)}

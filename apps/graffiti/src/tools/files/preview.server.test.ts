@@ -1,7 +1,10 @@
+import { setWebpCodec } from "@graffiti/server/images/crop-webp.ts";
 import { setImagesBinding } from "@graffiti/server/images/images.ts";
+import { loadWebpCodecFromDisk } from "@graffiti/server/images/load-webp-codec-from-disk.ts";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { desc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
@@ -17,6 +20,7 @@ import {
   insertUploadedFile,
 } from "./add-file.server";
 import { MAX_PREVIEW_BYTES } from "./preview";
+import { getTilePictureKey } from "./preview.server";
 import { readFilePreview, readFileVersion } from "./read-file.server";
 import { emptyTrash } from "./trash.server";
 
@@ -31,9 +35,7 @@ beforeAll(async () => {
   testDb = await createTestDb();
 
   setStorageProvider({
-    uploadFile: async ({ name, body }) => {
-      const key = `${crypto.randomUUID()}/${name}`;
-
+    uploadFile: async ({ name, body, key = `${crypto.randomUUID()}/${name}` }) => {
       stored.set(key, new Uint8Array(body));
 
       return { key };
@@ -43,6 +45,8 @@ beforeAll(async () => {
       stored.delete(key);
     },
   });
+
+  setWebpCodec(loadWebpCodecFromDisk);
 
   // Refuses what it can't decode, as Cloudflare Images does.
   setImagesBinding({
@@ -214,6 +218,107 @@ describe("readFilePreview", () => {
   });
 });
 
+/** An upload whose picture is `height` tall: red down to `red`, then white, then blue from `blue`. */
+const uploadDrawn = async (
+  userId: number,
+  { height = 1358, red = 0, blue }: { height?: number; red?: number; blue?: number } = {},
+) => {
+  const added = await upload(userId);
+  const canvas = createCanvas(960, height);
+  const context = canvas.getContext("2d");
+
+  context.fillStyle = "white";
+  context.fillRect(0, 0, 960, height);
+  context.fillStyle = "red";
+  context.fillRect(0, 0, 960, red);
+  context.fillStyle = "blue";
+  context.fillRect(0, blue ?? height, 960, height);
+
+  const picture = new Uint8Array(await canvas.encode("webp"));
+
+  stored.set(added.version.previewKey ?? "", picture);
+
+  return { ...added, picture };
+};
+
+const readTile = async (userId: number, versionId: string) =>
+  await readFilePreview(userId, versionId, { isForTile: true });
+
+const look = async (picture: Uint8Array | null) => {
+  const image = await loadImage(picture ?? new Uint8Array());
+  const context = createCanvas(image.width, image.height).getContext("2d");
+
+  context.drawImage(image, 0, 0);
+
+  const colorAt = (y: number) => {
+    const [red, green, blue] = context.getImageData(image.width / 2, y, 1, 1).data;
+
+    return green > 128 ? "white" : red > blue ? "red" : "blue";
+  };
+
+  return {
+    size: [image.width, image.height],
+    top: colorAt(2),
+    bottom: colorAt(image.height - 3),
+  };
+};
+
+describe("readFilePreview for a tile", () => {
+  it("is the top of a page, and is kept for the next time", async () => {
+    const { user } = await seedUser();
+    const { version } = await uploadDrawn(user.id, { red: 100, blue: 360 });
+    const tile = await readTile(user.id, version.id);
+
+    expect(await look(tile)).toEqual({ size: [640, 231], top: "red", bottom: "white" });
+    expect(stored.get(getTilePictureKey(version.previewKey ?? ""))).toEqual(tile);
+    expect(await readTile(user.id, version.id)).toEqual(tile);
+  });
+
+  it("is the middle of a photo", async () => {
+    const { user } = await seedUser();
+    const { id, version } = await uploadDrawn(user.id, { height: 720, red: 200, blue: 520 });
+
+    await db
+      .update(files)
+      .set({
+        contentType: "image/jpeg",
+      })
+      .where(eq(files.id, id));
+
+    expect(await look(await readTile(user.id, version.id))).toEqual({
+      size: [640, 183],
+      top: "white",
+      bottom: "white",
+    });
+  });
+
+  it("is the whole picture when it can't be cut or is too large to open", async () => {
+    const { user } = await seedUser();
+    const { version: broken } = await upload(user.id);
+    const { version: tall, picture } = await uploadDrawn(user.id, { height: 5000 });
+
+    expect(await readTile(user.id, broken.id)).toEqual(REDRAWN);
+    expect(await readTile(user.id, tall.id)).toEqual(picture);
+    expect(stored.has(getTilePictureKey(tall.previewKey ?? ""))).toBe(false);
+  });
+
+  it("opens for nobody the whole picture doesn't, even once it's kept", async () => {
+    const { user: owner, team } = await seedUser();
+    const { user: stranger } = await seedUser();
+    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const { id, version } = await uploadDrawn(owner.id);
+    const tile = await readTile(council.id, version.id);
+
+    expect(tile).not.toBeNull();
+    expect(await readTile(stranger.id, version.id)).toBeNull();
+    expect(await readTile(owner.id, "file_version_nothing")).toBeNull();
+
+    await putInTrash(id, owner.id, new Date());
+
+    expect(await readTile(owner.id, version.id)).toBeNull();
+  });
+});
+
 describe("emptyTrash", () => {
   it("removes a file's picture with it, unless a copy of the file uses the same one", async () => {
     const { user, team } = await seedUser();
@@ -231,12 +336,19 @@ describe("emptyTrash", () => {
       });
     });
 
-    for (const { id } of [alone, copied]) {
+    for (const { id, version } of [alone, copied]) {
+      stored.set(getTilePictureKey(version.previewKey ?? ""), REDRAWN);
       await putInTrash(id, user.id, new Date("2026-01-01T00:00:00Z"));
     }
 
     expect(await emptyTrash(new Date("2026-02-01T00:00:00Z"), 50)).toBe(2);
-    expect(stored.has(alone.version.previewKey ?? "")).toBe(false);
-    expect(stored.has(copied.version.previewKey ?? "")).toBe(true);
+
+    for (const [{ version }, isKept] of [
+      [alone, false],
+      [copied, true],
+    ] as const) {
+      expect(stored.has(version.previewKey ?? "")).toBe(isKept);
+      expect(stored.has(getTilePictureKey(version.previewKey ?? ""))).toBe(isKept);
+    }
   });
 });
