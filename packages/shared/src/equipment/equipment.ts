@@ -21,7 +21,6 @@ export type EquipmentFile = {
   id: string;
   fileId: string;
   name: string;
-  endsOn: string | null;
   /** Null when it covers the whole tile. */
   itemId: string | null;
   /** Set when it's only about what was there then, like a warranty. */

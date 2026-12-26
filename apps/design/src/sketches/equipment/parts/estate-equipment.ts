@@ -30,8 +30,6 @@ type ListedItem = {
 
 type ListedFile = {
   name: string;
-  /** Null when it doesn't end. */
-  endsOn: string | null;
   /** Tiles or items. */
   equipmentIds: ReadonlyArray<string>;
 };
@@ -197,47 +195,38 @@ const EVERYTHING: ReadonlyArray<ListedEquipment> = [
 const EQUIPMENT_FILES: ReadonlyArray<ListedFile> = [
   {
     name: "Lift maintenance contract",
-    endsOn: "2027-01-09",
     equipmentIds: ["lifts"],
   },
   {
     name: "Lift 2 door motor warranty",
-    endsOn: "2027-01-30",
     equipmentIds: ["lift-2"],
   },
   {
     name: "Lift 2 certificate 2026",
-    endsOn: null,
     equipmentIds: ["lift-2"],
   },
   {
     name: "Riser 5 manual",
-    endsOn: null,
     equipmentIds: ["lifts"],
   },
   {
     name: "Treadmill warranty",
-    endsOn: "2028-03-01",
     equipmentIds: ["treadmills"],
   },
   {
     name: "Jog 200 manual",
-    endsOn: null,
     equipmentIds: ["treadmills"],
   },
   {
     name: "Fire alarm testing",
-    endsOn: "2027-05-31",
     equipmentIds: ["fire-alarm", "extinguishers"],
   },
   {
     name: "Pool servicing contract",
-    endsOn: "2027-06-30",
     equipmentIds: ["pool"],
   },
   {
     name: "Water pump 1 warranty",
-    endsOn: "2027-08-14",
     equipmentIds: ["pump-1"],
   },
 ];
@@ -275,7 +264,6 @@ const toEquipment = (listed: ListedEquipment): Equipment => {
           id: `${file.name} ${about}`,
           fileId: file.name,
           name: file.name,
-          endsOn: file.endsOn,
           itemId: about === id ? null : about,
           unitId: null,
         })),

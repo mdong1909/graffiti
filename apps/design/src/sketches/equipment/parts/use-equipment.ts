@@ -96,7 +96,6 @@ export const useEquipment = (
                 id: crypto.randomUUID(),
                 fileId,
                 name: fileId,
-                endsOn: null,
                 itemId,
                 unitId: (isOnlyThisUnit && item && getCurrentUnit(item)?.id) || null,
               },

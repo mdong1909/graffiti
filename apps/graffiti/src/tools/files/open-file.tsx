@@ -13,7 +13,6 @@ import {
 } from "../esignature/documents/file-signing";
 import { FileSigningPdf } from "../esignature/documents/file-signing-pdf";
 import { RequestSignaturesButton } from "../esignature/documents/request-signatures-button";
-import { EndContractDialog } from "./end-contract-dialog";
 import { FilePanel } from "./file-panel";
 import { getFilePicturePath } from "./file-picture";
 import { canRequestSignatures, isBeingSigned } from "./file-status";
@@ -55,9 +54,9 @@ export const OpenFile = ({
   useReadWhileOpen(file.envelopeId && `contract:${file.envelopeId}`);
 
   const categoryActions = useCategoryActions(onChanged);
-  const [dialog, setDialog] = useState<"end" | "categories" | null>(null);
+  const [isEditingCategories, setIsEditingCategories] = useState(false);
   // Not behind a dialog, where the arrow keys would change which file it is about.
-  const canStep = dialog === null && !isBehindDialog;
+  const canStep = !isEditingCategories && !isBehindDialog;
 
   return (
     <>
@@ -94,18 +93,14 @@ export const OpenFile = ({
               </>
             )
           }
-          onEditCategories={() => setDialog("categories")}
-          onEnd={() => setDialog("end")}
+          onEditCategories={() => setIsEditingCategories(true)}
           onPrevious={canStep ? onPrevious : undefined}
           onNext={canStep ? onNext : undefined}
           onClose={onClose}
         />
       </FileSigningProvider>
 
-      {details && dialog === "end" && (
-        <EndContractDialog file={details} onChanged={onChanged} onClose={() => setDialog(null)} />
-      )}
-      {details && dialog === "categories" && (
+      {details && isEditingCategories && (
         <FileCategoriesDialog
           fileName={file.name}
           categories={categories}
@@ -113,7 +108,7 @@ export const OpenFile = ({
           unsure={details.unsureCategories}
           onSave={async (changes) => await categoryActions.setOnFile(file.id, changes)}
           onCreate={categoryActions.create}
-          onClose={() => setDialog(null)}
+          onClose={() => setIsEditingCategories(false)}
         />
       )}
     </>

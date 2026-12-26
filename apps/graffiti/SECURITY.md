@@ -68,7 +68,7 @@ Everyone in the estate is an agent or a council member, kept on their membership
 | `files.view`       | See and open every file                                                                                  | Yes   | Yes     | Yes   |
 | `files.upload`     | Upload PDFs                                                                                              | Yes   | Yes     | Yes   |
 | `files.tag`        | Fix a file's name, description or vendor                                                                 | Yes   | Yes     | Yes   |
-| `files.manage`     | Confirm a file's dates, mark a contract ended, and change categories                                     | Yes   | No      | Yes   |
+| `files.manage`     | Change categories                                                                                        | Yes   | No      | Yes   |
 | `issues.view`      | See every issue                                                                                          | Yes   | Yes     | Yes   |
 | `issues.update`    | Open, change, close and comment on issues, delete one's own comment, and pick the categories of an issue | Yes   | Yes     | Yes   |
 | `issues.erase`     | Delete anyone's comment on an issue, read what deleted and edited ones said, and erase their words       | No    | No      | Yes   |

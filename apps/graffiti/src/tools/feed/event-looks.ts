@@ -101,10 +101,6 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
     icon: TagIcon,
     color: "red",
   },
-  "files.ended": {
-    icon: FolderIcon,
-    color: "orange",
-  },
   "files.trashed": {
     icon: TrashIcon,
     color: "gray",
