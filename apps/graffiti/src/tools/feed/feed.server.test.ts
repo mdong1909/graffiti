@@ -16,6 +16,7 @@ import {
   files,
   issueComments,
   issues,
+  notifications,
   teams,
   tenders,
 } from "../../../db/schema/index";
@@ -864,7 +865,7 @@ describe("posts", () => {
   });
 
   it("say once what one person does to many pieces of equipment, or adds to one in a row", async () => {
-    const { owner, team } = await seedEstate();
+    const { owner, council, team } = await seedEstate();
     const about = { teamId: team.id, actor: { userId: owner.id } };
     const tell = async (event: ItemEvent) =>
       await inItsOwnMillisecond(
@@ -894,7 +895,9 @@ describe("posts", () => {
       data: { title: "Lamp", count: 3 },
     });
 
-    expect((await readFeed(owner.id)).posts).toMatchObject([
+    const { posts } = await readFeed(owner.id);
+
+    expect(posts).toMatchObject([
       { album: null, events: [{ sentence: "{actor} added 5 to {target}" }] },
       {
         album: "3 pieces of equipment",
@@ -902,6 +905,16 @@ describe("posts", () => {
         events: [{ title: "Lift" }, { title: "Old pump" }, { title: "Pump" }],
       },
     ]);
+
+    // The bell calls it the same.
+    await act(council.id, "feedPost.comment", { id: posts[1].id, text: "Good" });
+
+    const [told] = await db
+      .select()
+      .from(notifications)
+      .where(and(eq(notifications.userId, owner.id), eq(notifications.kind, "feed.commented")));
+
+    expect(told.data).toMatchObject({ title: "3 pieces of equipment" });
   });
 
   it("say only where an issue ended up when one person moves it several times in a row", async () => {

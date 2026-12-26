@@ -16,6 +16,7 @@ import type { ThingState } from "../define-thing";
 import { findEventKind, REPORTING_TOOLS, TOOL_EVENTS } from "../events";
 import { findThings } from "../find-things.server";
 import { issuesEvents } from "../issues/events";
+import { ALBUM_THING } from "./album-thing.server";
 import { findPostComments } from "./find-post-comments.server";
 import { nameAlbum } from "./name-album";
 
@@ -297,7 +298,7 @@ const findShownEvents = async (posts: ReadonlyArray<PostRow>) => {
       postId: feedPostEvents.postId,
       // A post about one thing shows what happened to it. An album shows each thing once.
       turn: sql<number>`row_number() over (
-        partition by ${feedPostEvents.postId}, case when ${feedPosts.thingId} is null then ${THING} end
+        partition by ${feedPostEvents.postId}, case when ${feedPosts.thingId} is null then ${ALBUM_THING} end
         order by ${isComment}, ${events.createdAt} desc, ${events.id} desc
       )`.as("turn"),
       isAlbum: sql<boolean>`${feedPosts.thingId} is null`.as("isAlbum"),
@@ -371,14 +372,11 @@ const readEvent = ({ postId, event, joined, actorImageId }: EventRow) => {
   ];
 };
 
-/** One thing of an album. A piece of equipment can have several items, and what's reported says which. */
-const THING = sql`(${events.thingId}, ${events.data} ->> 'itemId')`;
-
 const countThings = async (posts: ReadonlyArray<PostRow>) => {
   const rows = await db
     .select({
       postId: feedPostEvents.postId,
-      count: countDistinct(THING),
+      count: countDistinct(ALBUM_THING),
     })
     .from(feedPostEvents)
     .innerJoin(events, eq(events.id, feedPostEvents.eventId))
