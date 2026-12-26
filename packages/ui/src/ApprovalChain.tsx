@@ -1,3 +1,4 @@
+import "@mantine/core/styles/Timeline.layer.css";
 import { Group, Text, ThemeIcon, Timeline } from "@mantine/core";
 import { ClockIcon, HourglassIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";

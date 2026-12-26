@@ -133,10 +133,10 @@ export const turnOnSigningOrder = async (root: Page) => {
 
 export type TEnvelopeEditorFieldButtonName =
   | "Signature"
-  | "Email"
+  | "Email Auto"
   | "Name"
   | "Initials"
-  | "Date signed"
+  | "Date signed Auto"
   | "Text"
   | "Checkbox";
 

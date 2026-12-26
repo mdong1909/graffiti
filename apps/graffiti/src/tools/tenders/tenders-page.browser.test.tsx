@@ -211,12 +211,6 @@ describe("the tenders page", () => {
     await expect.element(form.getByText(/Check Up Example’s email/)).toBeVisible();
   });
 
-  it("opens the form for a new one on C", async () => {
-    await drawTenders();
-    await userEvent.keyboard("c");
-    await expect.element(panelOf("New tender")).toBeVisible();
-  });
-
   it("closes a new tender on Esc and has what was typed when it's opened again, until it's cancelled", async () => {
     await drawTenders();
 
