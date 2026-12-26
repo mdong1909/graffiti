@@ -1,12 +1,6 @@
-import {
-  ChatCenteredTextIcon,
-  CheckCircleIcon,
-  MoonIcon,
-  PlusCircleIcon,
-  WrenchIcon,
-} from "@phosphor-icons/react";
+import { CheckCircleIcon, MoonIcon, PlusCircleIcon, WrenchIcon } from "@phosphor-icons/react";
 
-import type { ExtraEvent } from "../../feed/parts/estate-feed";
+import type { FeedEvent } from "../../feed/parts/feed-events";
 
 const DAY = 24 * 60;
 
@@ -16,21 +10,13 @@ const getIssueHref = (number: number) => `/tools/issues/issues?issue=${number}`;
 const EVENT = {
   actorName: null,
   detail: null,
-  routine: null,
+  album: null,
 };
 
 const QUIET = {
   ...EVENT,
   icon: MoonIcon,
   color: "yellow",
-} as const;
-
-const UPDATE = {
-  ...EVENT,
-  icon: ChatCenteredTextIcon,
-  color: "indigo",
-  sentence: "{actor} updated {target}",
-  state: null,
 } as const;
 
 const OPENED = {
@@ -42,7 +28,7 @@ const OPENED = {
 } as const;
 
 /** What issues and servicing add to the feed. One that's still quiet comes back each week. */
-export const ISSUE_EVENTS: ReadonlyArray<ExtraEvent> = [
+export const ISSUE_EVENTS: ReadonlyArray<FeedEvent> = [
   {
     ...QUIET,
     id: "quiet-31",
@@ -53,13 +39,12 @@ export const ISSUE_EVENTS: ReadonlyArray<ExtraEvent> = [
     minutesAgo: 90,
   },
   {
-    ...UPDATE,
-    id: "update-42",
+    ...OPENED,
+    id: "opened-42",
     href: getIssueHref(42),
     actorName: "Casey Example",
     title: "Replace lift 2’s door sensor",
-    detail: "Signed. Can they come before New Year?",
-    minutesAgo: 150,
+    minutesAgo: 3 * DAY,
   },
   {
     ...OPENED,

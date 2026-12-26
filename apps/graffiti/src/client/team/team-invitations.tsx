@@ -100,7 +100,7 @@ const InvitationItem = ({ invitation }: InvitationItemProps) => {
         <AvatarWithText
           avatarSrc={formatAvatarUrl(invitation.team.avatarImageId)}
           className={classes.avatar}
-          avatarFallback={invitation.team.name.slice(0, 1)}
+          avatarName={invitation.team.name}
           primaryText={<span className={classes.teamName}>{invitation.team.name}</span>}
           rightSideComponent={
             <Group gap="xs" wrap="nowrap" className={classes.actions}>

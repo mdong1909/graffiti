@@ -6,7 +6,7 @@ import equipmentPins from "./equipment-pins.json";
 /** The made-up estate that the app's seed imports too. */
 export const KESTREL_GARDENS = parseMapFile(JSON.stringify(exampleEstate)).estate;
 
-/** With equipment on it, which the app can't have yet. */
+/** With some of its equipment on it. */
 export const KESTREL_WITH_EQUIPMENT = parseMapFile(
   JSON.stringify({
     ...exampleEstate,

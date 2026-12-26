@@ -44,6 +44,11 @@ export default defineConfig({
   },
   environments: {
     void_worker: {
+      build: {
+        // Each map is a file of the Worker to upload, nearly half of them, and a Void platform doesn't pass maps on to
+        // Cloudflare. Void's security scans read the sources saved with them, so take this out if those are turned on.
+        sourcemap: false,
+      },
       optimizeDeps: {
         include: FATE_DEPS,
         exclude: FATE_CLIENT,

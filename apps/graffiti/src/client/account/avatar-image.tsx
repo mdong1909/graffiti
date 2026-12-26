@@ -1,9 +1,9 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
-import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
+import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
-import { Avatar, Button } from "@mantine/core";
+import { Button } from "@mantine/core";
 import { useState } from "react";
 import { ErrorCode, useDropzone } from "react-dropzone";
 import { match } from "ts-pattern";
@@ -85,9 +85,11 @@ export const AvatarRow = ({ team }: AvatarRowProps) => {
     <SettingsRow
       label="Picture"
       value={
-        <Avatar size={32} src={avatarImageId ? formatAvatarUrl(avatarImageId) : null}>
-          {extractInitials(team?.name || user.name || "")}
-        </Avatar>
+        <AccountAvatar
+          name={team?.name || user.name || user.email}
+          src={formatAvatarUrl(avatarImageId)}
+          size={32}
+        />
       }
       actions={
         <>

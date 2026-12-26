@@ -286,8 +286,10 @@ function accentMarkVars(
 const QUIET_WASH = "light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6))";
 
 /** Tooltips' colors, shared by a popover drawn as one (`variant="tip"`). */
-const TIP_BG = "light-dark(var(--mantine-color-gray-9), var(--mantine-color-dark-4))";
-const TIP_COLOR = "light-dark(var(--mantine-color-white), var(--mantine-color-dark-0))";
+const TIP_BG = "light-dark(var(--mantine-color-white), var(--mantine-color-dark-5))";
+const TIP_COLOR = "var(--mantine-color-text)";
+const TIP_BORDER = "1px solid var(--mantine-color-default-border)";
+const TIP_SHADOW = "var(--mantine-shadow-md)";
 
 /** The space a menu keeps from the window's edges, in pixels. */
 const MENU_ROOM = { padding: 8 };
@@ -613,9 +615,8 @@ export const theme = createTheme({
         };
       },
     }),
-    // Mantine inverts tooltips per scheme, which in dark is a near-white slab.
-    // Keep them dark in both: ink in light, a raised surface (one step above
-    // hover) in dark. An explicit `color` prop still wins.
+    // Mantine inverts tooltips per scheme. These are a small card in both, like a menu, so keycaps
+    // and dimmed words read on them as they do on the page. An explicit `color` prop still wins.
     Tooltip: Tooltip.extend({
       vars: (_theme, props) => {
         if (props.color) {
@@ -624,7 +625,10 @@ export const theme = createTheme({
         return { tooltip: { "--tooltip-bg": TIP_BG, "--tooltip-color": TIP_COLOR } };
       },
       defaultProps: NO_ARROW.defaultProps,
-      styles: { tooltip: { boxShadow: "var(--mantine-shadow-sm)" }, arrow: NO_ARROW.styles.arrow },
+      styles: (_theme, props) => ({
+        tooltip: { boxShadow: TIP_SHADOW, ...(!props.color && { border: TIP_BORDER }) },
+        arrow: NO_ARROW.styles.arrow,
+      }),
     }),
     TabsList: TabsList.extend({ defaultProps: TABS_ROW }),
     // No taller than the window has room for, like a popover panel: the rest of a long one scrolls
@@ -646,11 +650,11 @@ export const theme = createTheme({
             ? {
                 maxWidth: 280,
                 padding: "calc(var(--mantine-spacing-xs) / 2) var(--mantine-spacing-xs)",
-                border: 0,
+                border: TIP_BORDER,
                 background: TIP_BG,
                 color: TIP_COLOR,
                 fontSize: "var(--mantine-font-size-sm)",
-                boxShadow: "var(--mantine-shadow-sm)",
+                boxShadow: TIP_SHADOW,
               }
             : {},
       }),

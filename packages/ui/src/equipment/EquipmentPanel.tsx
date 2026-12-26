@@ -34,12 +34,14 @@ import { Section } from "../Section.tsx";
 import { ShowMoreRow } from "../ShowMoreRow.tsx";
 import { SidePanel, SidePanelContent } from "../SidePanel.tsx";
 
-/** What else is known about a tile or an item, for an app that keeps issues about them. */
+/** What else is known about a tile or an item, for an app that keeps issues about them, or a map they're on. */
 export type EquipmentExtras = {
   /** Beside its name. */
   badge?: (found: FoundEquipment) => ReactNode;
   /** Before its own facts. */
   facts?: (found: FoundEquipment) => ReadonlyArray<LabeledFact>;
+  /** Buttons before its own. */
+  actions?: (found: FoundEquipment) => ReactNode;
   /** Sections before its items and files. */
   first?: (found: FoundEquipment) => ReactNode;
   /** Sections after everything else. */
@@ -95,6 +97,8 @@ export const EquipmentPanel = ({
   const { retiredOn } = item ?? equipment;
   // An item is out of use with its tile, and only the tile can be put back then.
   const isInUse = equipment.retiredOn === null && retiredOn === null;
+
+  const moreActions = extras?.actions?.(found);
 
   const listActions = (): ReadonlyArray<Action> => [
     ...(about
@@ -189,17 +193,22 @@ export const EquipmentPanel = ({
             ]}
           />
 
-          {changes && isInUse && (
+          {(moreActions || (changes && isInUse)) && (
             <Group gap="xs">
-              <Button
-                size="xs"
-                variant="default"
-                leftSection={<PencilSimpleIcon size={14} />}
-                onClick={() => changes.onStart("edit")}
-              >
-                Edit
-              </Button>
-              <ActionsButton size="sm" variant="default" actions={listActions} />
+              {moreActions}
+              {changes && isInUse && (
+                <>
+                  <Button
+                    size="xs"
+                    variant="default"
+                    leftSection={<PencilSimpleIcon size={14} />}
+                    onClick={() => changes.onStart("edit")}
+                  >
+                    Edit
+                  </Button>
+                  <ActionsButton size="sm" variant="default" actions={listActions} />
+                </>
+              )}
             </Group>
           )}
 

@@ -2,6 +2,7 @@ import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
 import { useState } from "react";
 
+import { useReadWhileOpen } from "../../client/notifications/notifications-provider";
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { EarlierRequests } from "../esignature/documents/earlier-requests";
 import {
@@ -43,6 +44,8 @@ export const OpenFile = ({
 }: OpenFileProps) => {
   const team = useCurrentTeam();
   const canSend = hasPermission(team.access, "esignature.send");
+
+  useReadWhileOpen(file.envelopeId && `contract:${file.envelopeId}`);
 
   const categoryActions = useCategoryActions(onChanged);
   const [dialog, setDialog] = useState<"end" | "categories" | null>(null);

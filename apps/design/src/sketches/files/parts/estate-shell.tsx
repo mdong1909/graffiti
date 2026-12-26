@@ -7,7 +7,7 @@ import { Sidebar, SidebarLink } from "@graffiti/shell/Sidebar.tsx";
 import { TabBar, TabBarLink } from "@graffiti/shell/TabBar.tsx";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { GraffitiMark } from "@graffiti/ui/GraffitiMark";
-import { Avatar, Menu, UnstyledButton } from "@mantine/core";
+import { Menu, UnstyledButton } from "@mantine/core";
 import {
   ChatCenteredTextIcon,
   FolderIcon,
@@ -20,6 +20,7 @@ import { Link } from "@void/react";
 import { useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
+import { EstateBell } from "../../feed/parts/estate-bell";
 import type { EstateFile } from "./estate-files";
 import { EstateSearch } from "./estate-search";
 import type { Place } from "./files-view";
@@ -98,12 +99,14 @@ export const EstateShell = ({
         centerOnPhone
         end={
           <>
+            <EstateBell />
+
             {isPhone ? (
               <PhoneMenu
                 user={{
                   name: "You",
                   email: "you@example.com",
-                  avatar: <Avatar size={32}>YO</Avatar>,
+                  avatar: <AccountAvatar name="You" size={32} />,
                   href: "/tools/settings",
                 }}
               >

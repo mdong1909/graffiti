@@ -1,9 +1,11 @@
 import { setClefFlash } from "@graffiti/server/ai/clef-flash.ts";
 import type { AskClefFlash } from "@graffiti/server/ai/clef-flash.ts";
+import { createWorkflowJobIo } from "@graffiti/server/jobs/workflow-io.ts";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { FileCategoryStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vite-plus/test";
+import { z } from "zod";
 
 import { db } from "../../../db/client";
 import { categories, fileCategories } from "../../../db/schema/index";
@@ -13,6 +15,7 @@ import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs } from "../../server/fate/call-fate-as";
 import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
 import { addUploadedPdf, replaceUploadedFile } from "./add-file.server";
+import { CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION } from "./categorize-files-job.server";
 import { categorizeFile } from "./categorize-files.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -123,6 +126,31 @@ const readFile = async (userId: number, id: string) => {
 
   return result.ok ? result.data : null;
 };
+
+const readActivity = async (userId: number, id: string) => {
+  const result = await callFateAs(userId, {
+    kind: "byId",
+    type: "File",
+    ids: [id],
+    select: ["id", "activity"],
+  });
+
+  expect(result).toMatchObject({ ok: true });
+
+  const [file] = result.ok ? ZFilesWithActivitySchema.parse(result.data) : [];
+
+  return file.activity.map(({ text }) => text);
+};
+
+const ZFilesWithActivitySchema = z.array(
+  z.object({
+    activity: z.array(
+      z.object({
+        text: z.string(),
+      }),
+    ),
+  }),
+);
 
 const setOnFile = async (userId: number, fileId: string, name: string, isIn: boolean) => {
   const team = await db.query.files.findFirst({ where: (file) => eq(file.id, fileId) });
@@ -256,6 +284,9 @@ describe("categorizeFile", () => {
 
     expect(await findCategoriesOf(fileId)).toEqual(["Finance APPLIED AI"]);
     expect(asked).toEqual([12, 1]);
+    expect((await readActivity(user.id, fileId)).slice(1)).toEqual([
+      "The AI chose its categories: Finance",
+    ]);
     expect(await readFile(user.id, fileId)).toEqual([
       expect.objectContaining({ areCategoriesChecked: true }),
     ]);
@@ -323,6 +354,36 @@ describe("areCategoriesChecked", () => {
 });
 
 describe("a category reworded while the AI read", () => {
+  it("never says that none fit when the reworded one does", async () => {
+    const { user, team } = await seedUser();
+    const fileId = await upload(user.id);
+    let runs = 0;
+
+    await categorizeFile({
+      fileId,
+      ask: async (request) => {
+        runs += 1;
+
+        if (runs > 1) {
+          return await answerWith({ Lifts: 0.9 })(request);
+        }
+
+        await db
+          .update(categories)
+          .set({
+            description: "Only the yearly lift inspection",
+          })
+          .where(and(eq(categories.teamId, team.id), eq(categories.name, "Lifts")));
+
+        return await answerWith({})(request);
+      },
+    });
+
+    expect((await readActivity(user.id, fileId)).slice(1)).toEqual([
+      "The AI chose its categories: Lifts",
+    ]);
+  });
+
   it("leaves the file unchecked when asking about it again fails", async () => {
     const { user, team } = await seedUser();
     const fileId = await upload(user.id);
@@ -349,6 +410,7 @@ describe("a category reworded while the AI read", () => {
     });
 
     await expect(run).rejects.toThrow("Unavailable");
+    expect((await readActivity(user.id, fileId)).join()).not.toContain("The AI");
     expect(await readFile(user.id, fileId)).toEqual([
       expect.objectContaining({ areCategoriesChecked: false }),
     ]);
@@ -395,6 +457,58 @@ describe("a new or reworded category", () => {
     expect(await findCategoriesOf(strangers)).toEqual([]);
   });
 
+  it("is in a file's activity once, though another file's check had to be tried again", async () => {
+    const { user, team } = await seedUser();
+    const ids = [await upload(user.id), await upload(user.id)];
+    const [category] = await db
+      .insert(categories)
+      .values({
+        teamId: team.id,
+        name: "R&R",
+        description: "Repairs and repainting",
+      })
+      .returning();
+    let hasFailed = false;
+
+    setClefFlash({
+      isOn: () => true,
+      run: async ({ questions }) => {
+        if (!hasFailed) {
+          hasFailed = true;
+
+          throw new Error("Unavailable");
+        }
+
+        return JSON.stringify({
+          answers: Object.fromEntries(
+            Object.entries(questions).map(([id, { instructions }]) => [
+              id,
+              { noul: scoreOf(instructions, { "R&R": 0.9 }) },
+            ]),
+          ),
+        });
+      },
+    });
+
+    await CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION.handler({
+      payload: { teamId: team.id, categoryId: category.id },
+      io: createWorkflowJobIo({
+        instanceId: "test-retry",
+        step: {
+          do: async (_name, callback) => await callback().catch(async () => await callback()),
+          sleep: async () => {},
+        },
+        startJob: async () => {},
+      }),
+    });
+
+    for (const id of ids) {
+      expect((await readActivity(user.id, id)).slice(1)).toEqual([
+        "The AI chose its categories: R&R",
+      ]);
+    }
+  });
+
   it("is saved even when the AI can't be reached", async () => {
     const { user, team } = await seedUser();
 
@@ -412,5 +526,90 @@ describe("a new or reworded category", () => {
     const saved = await db.select().from(categories).where(eq(categories.teamId, team.id));
 
     expect(saved.map(({ name }) => name)).toContain("Parking");
+  });
+});
+
+describe("a file's activity", () => {
+  it("says which categories the AI chose", async () => {
+    const { user } = await seedUser({ name: "Casey Example" });
+
+    turnOn({ Finance: 0.9, Cleaning: 0.8, Lifts: 0.5 });
+
+    expect(await readActivity(user.id, await upload(user.id))).toEqual([
+      "Casey Example uploaded it",
+      "The AI chose its categories: Cleaning, Finance",
+    ]);
+  });
+
+  it("says when no category fits, and not again when a new one doesn't either", async () => {
+    const { user } = await seedUser({ name: "Casey Example" });
+
+    turnOn({ Finance: 0.2 });
+
+    const id = await upload(user.id);
+
+    await save(user.id, "category.create", { name: "Parking", description: "Season parking" });
+
+    expect(await readActivity(user.id, id)).toEqual([
+      "Casey Example uploaded it",
+      "The AI found no category that fits",
+    ]);
+  });
+
+  it("doesn't name a category the AI isn't sure of", async () => {
+    const { user } = await seedUser({ name: "Casey Example" });
+
+    turnOn({ Lifts: 0.5 });
+
+    expect(await readActivity(user.id, await upload(user.id))).toEqual([
+      "Casey Example uploaded it",
+      "The AI wasn’t sure of its category",
+    ]);
+  });
+
+  it("says when the AI had nothing to read", async () => {
+    const { user } = await seedUser({ name: "Casey Example" });
+
+    turnOn({ Finance: 0.9 });
+
+    expect(await readActivity(user.id, await upload(user.id, null))).toEqual([
+      "Casey Example uploaded it",
+      "The AI couldn’t check its categories",
+    ]);
+  });
+
+  it("says when the AI couldn't be reached", async () => {
+    const { user } = await seedUser({ name: "Casey Example" });
+
+    runJobsInProcess();
+    setClefFlash({
+      isOn: () => true,
+      run: async () => {
+        throw new Error("Unavailable");
+      },
+    });
+
+    expect(await readActivity(user.id, await upload(user.id))).toEqual([
+      "Casey Example uploaded it",
+      "The AI couldn’t check its categories",
+    ]);
+  });
+
+  it("says how much smaller the browser made it, and ignores a size that isn't larger", async () => {
+    const { user } = await seedUser({ name: "Casey Example" });
+    const pdf = {
+      name: "Scan.pdf",
+      bytes: new Uint8Array(2_000_000),
+      preview: null,
+      sample: null,
+    };
+    const smaller = await addUploadedPdf(user.id, { ...pdf, originalSize: 61_400_000 });
+    const same = await addUploadedPdf(user.id, { ...pdf, originalSize: 2_000_000 });
+
+    expect(await readActivity(user.id, smaller.id)).toEqual([
+      "Casey Example uploaded it",
+      "Made smaller to upload, from 61.4 MB to 2 MB",
+    ]);
+    expect(await readActivity(user.id, same.id)).toEqual(["Casey Example uploaded it"]);
   });
 });

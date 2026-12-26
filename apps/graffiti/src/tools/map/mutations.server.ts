@@ -4,8 +4,7 @@ import type { FateContext } from "../../server/fate/context";
 import { readRecord, viewerMutation } from "../../server/fate/define";
 import type { FateSelection } from "../../server/fate/define";
 import { addMapPin, removeMapPin, updateMapPin } from "./change-pins.server";
-import { estateMapDataView } from "./fate.server";
-import { findMap } from "./find-map.server";
+import { estateMapDataView, findMapRecord } from "./fate.server";
 import { importMap } from "./import-map.server";
 import { ZImportMapInputSchema, ZMapPinInputSchema, ZRemoveMapPinInputSchema } from "./schema";
 
@@ -54,7 +53,7 @@ export const mapMutations = {
 /** The whole map as it is now, so the browser also gets what others changed. */
 const readMap = async (ctx: FateContext, selection: FateSelection) => {
   const membership = await ctx.getMembership();
-  const map = membership && (await findMap(membership.teamId));
+  const map = membership && (await findMapRecord(membership.teamId));
 
   if (!map) {
     throw new AppError(AppErrorCode.NOT_FOUND, {

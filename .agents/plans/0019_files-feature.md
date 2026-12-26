@@ -114,7 +114,7 @@ upload ──▶ listed at once ──▶ Clef-flash, in a job ──▶ categor
 
 - Only admins and agents change categories, both the list and the ones on a file (owner, 2026-12-25). Council members see them. Today they can set a file's area, so step 5 takes that away.
 - Each category on a file records whether the AI or a person set it. A category a person added or removed is never changed by a later run.
-- If the job fails, the file is still listed, as uncategorized.
+- If the job fails, the file is still listed, as uncategorized. Its details say what the AI chose, that nothing fits, or that it couldn't check.
 - A file's text comes from outside the estate, so it is only ever data. Clef-flash can't write text or call tools: its answers are only scores.
 
 Tried on 2026-12-25 with four of the estate's PDFs and three categories, without their file names:
@@ -128,7 +128,7 @@ Tried on 2026-12-25 with four of the estate's PDFs and three categories, without
 
 Without R&R, the tender evaluation scored at most 0.06 for the other two. With the ten areas of work added, each described in one line, the right category still came first for all four (0.86 to 0.95). The only other score above 0.31 was the tender evaluation's 0.70 for building repairs, so categories that overlap need descriptions that say which files belong where. Each request took 1 to 2.6 seconds from a laptop, and all four cost about $0.0008.
 
-With the final twelve descriptions, building repairs dropped to 0.15 for the tender evaluation, and no wrong category passed 0.31. Uploaded through the app, the accounts and minutes were categorized 1 to 4 seconds after they were chosen. The payment listing, whose pages are pictures, scored about 0.8, the lowest of the right ones. The tender evaluation is 61 MB, over the 50 MB an upload may be.
+With the final twelve descriptions, building repairs dropped to 0.15 for the tender evaluation, and no wrong category passed 0.31. Uploaded through the app, the accounts and minutes were categorized 1 to 4 seconds after they were chosen. The payment listing, whose pages are pictures, scored about 0.8, the lowest of the right ones. The tender evaluation is 61 MB, over the 50 MB an upload may be. Since then a PDF's pictures are made smaller before it is sent, and the limit is for the result.
 
 - In development the AI is off, so a test or a seed never sends anything. `CATEGORIZE_UPLOADS_IN_DEV=true` in `apps/graffiti/.env` turns it on, with `void cloudflare login`.
 - Files added before this have no sample, so nothing categorizes them.

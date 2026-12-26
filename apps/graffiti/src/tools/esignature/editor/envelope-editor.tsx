@@ -3,6 +3,7 @@ import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { Badge } from "@graffiti/ui/Badge";
 import { Notice } from "@graffiti/ui/Notice";
 import { DocumentFrame } from "@graffiti/ui/signing/DocumentFrame";
+import { UndoButtons } from "@graffiti/ui/signing/UndoButtons";
 import { Button } from "@mantine/core";
 import { LockSimpleIcon } from "@phosphor-icons/react";
 import { useRef } from "react";
@@ -20,7 +21,8 @@ import { EnvelopeFieldsPanel } from "./envelope-fields-panel";
 import classes from "./envelope-editor.module.css";
 
 export const EnvelopeEditor = ({ fileId }: { fileId: string }) => {
-  const { envelope, isEditable, isAutosaving, autosaveError } = useCurrentEnvelopeEditor();
+  const { envelope, editorFields, isEditable, isAutosaving, autosaveError } =
+    useCurrentEnvelopeEditor();
 
   const scrollerRef = useRef<HTMLDivElement>(null);
 
@@ -66,6 +68,16 @@ export const EnvelopeEditor = ({ fileId }: { fileId: string }) => {
               scrollParentRef={scrollerRef}
               errorMessage={PDF_VIEWER_ERROR_MESSAGES.editor}
               toolbar={["zoom", "fields"]}
+              toolbarActions={
+                isEditable && (
+                  <UndoButtons
+                    canUndo={editorFields.canUndo}
+                    canRedo={editorFields.canRedo}
+                    onUndo={editorFields.undo}
+                    onRedo={editorFields.redo}
+                  />
+                )
+              }
             />
           </div>
         </div>

@@ -35,7 +35,7 @@ import type { IssueEntryRow } from "./views";
 import classes from "./issues.module.css";
 
 type IssueTimelineProps = {
-  /** The latest last. */
+  /** The latest first. */
   entries: ReadonlyArray<IssueEntryRow>;
   actions: IssueActions;
 };

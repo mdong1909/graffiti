@@ -8,7 +8,8 @@ import { useState } from "react";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
-import { findVendorProblem, newVendorEntry, toVendors, VendorEntries } from "./vendor-entries";
+import { findVendorProblem } from "./find-vendor-problem";
+import { newVendorEntry, toVendors, VendorEntries } from "./vendor-entries";
 import type { VendorEntry } from "./vendor-entries";
 import { TenderView } from "./views";
 

@@ -1,0 +1,34 @@
+/* The latest, scrolling inside the panel. */
+.list {
+  max-height: min(440px, 60dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* What it happened to, with its tool's icon when a face leads the row. */
+.target svg {
+  display: inline;
+  margin-right: 3px;
+  vertical-align: -2px;
+  color: var(--tool-color);
+}
+
+.more {
+  font-weight: 400;
+  color: var(--mantine-color-dimmed);
+}
+
+.lead {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+/* Hangs in the row's padding, so the mark starts on the same edge as the panel's title, new or not. */
+.unreadDot {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 4px);
+  display: flex;
+  translate: 0 -50%;
+}

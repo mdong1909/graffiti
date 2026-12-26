@@ -4,7 +4,7 @@ import path from "node:path";
 import { parseEnv } from "node:util";
 
 // Local Postgres from `docker/development/compose.yml`.
-export const LOCAL_DATABASE_URL = "postgres://documenso:password@127.0.0.1:54320/documenso";
+export const LOCAL_DATABASE_URL = "postgres://graffiti:password@127.0.0.1:54320/graffiti";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 

@@ -1,7 +1,10 @@
 import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
+import { WRITE_ISSUE_UPDATE } from "@graffiti/ui/issues/shortcuts";
+import { ShortcutHint } from "@graffiti/ui/ShortcutHint";
+import { useShortcut, useShortcutProps } from "@graffiti/ui/shortcuts";
 import { ActionIcon, FileButton, Group, Stack, Textarea } from "@mantine/core";
 import { CameraIcon, PaperPlaneRightIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { getFileIcon } from "./file-rows";
 
@@ -14,8 +17,13 @@ type ComposerProps = {
 /** An update in one line, with photos and PDFs, always in reach at the foot of an issue. */
 export const Composer = ({ onSend }: ComposerProps) => {
   const [text, setText] = useState("");
+  const input = useRef<HTMLTextAreaElement>(null);
   const [files, setFiles] = useState<ReadonlyArray<string>>([]);
   const canSend = text.trim() !== "" || files.length > 0;
+
+  useShortcut(WRITE_ISSUE_UPDATE, () => input.current?.focus());
+
+  const shortcutProps = useShortcutProps(WRITE_ISSUE_UPDATE);
 
   return (
     <form
@@ -63,6 +71,9 @@ export const Composer = ({ onSend }: ComposerProps) => {
           </Group>
         )}
         <Textarea
+          ref={input}
+          {...shortcutProps}
+          rightSection={text === "" && <ShortcutHint shortcut={WRITE_ISSUE_UPDATE} />}
           aria-label="Update"
           placeholder="What’s the latest?"
           autosize

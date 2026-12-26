@@ -1,8 +1,10 @@
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
+import { CheckIcon } from "@phosphor-icons/react";
 
 import { toHref } from "../../client/url/href";
+import { isSignedByAll } from "../files/file-status";
 import { formatFilePath } from "../files/paths";
 import { formatTenderPath } from "../tenders/paths";
 import type { IssueActivityRow } from "./views";
@@ -46,30 +48,41 @@ const formatBids = (count: number) => {
 
 type ContractRow = IssueActivityRow["contracts"][number];
 
-const describeContract = ({ status, signedOn }: ContractRow, isDone: boolean) => {
-  if (status === DocumentStatus.PENDING) {
-    return isDone ? "Out for signing" : "Closes this issue once everyone has signed";
+const describeContract = (contract: ContractRow, isDone: boolean) => {
+  const { status, signedOn } = contract;
+
+  if (isContractSigned(contract)) {
+    return signedOn ? `Signed ${formatDay(signedOn)}` : "Everyone has signed";
   }
 
-  if (status === DocumentStatus.COMPLETED) {
-    return signedOn ? `Signed ${formatDay(signedOn)}` : "Everyone has signed";
+  if (status === DocumentStatus.PENDING) {
+    return isDone ? "Out for signing" : "Closes this issue once everyone has signed";
   }
 
   return "Ask for signatures again in Files";
 };
 
-const getContractState = ({ status, signedCount, signerCount, isYourTurn }: ContractRow) => {
+const getContractState = (contract: ContractRow) => {
+  const { status, signedCount, signerCount, isYourTurn } = contract;
+
+  if (isContractSigned(contract)) {
+    return { state: "Signed", tone: "positive", stateIcon: CheckIcon } as const;
+  }
+
   if (status === DocumentStatus.PENDING) {
     return isYourTurn
       ? ({ state: "To sign", tone: "warning" } as const)
       : ({ state: `${signedCount} of ${signerCount} signed`, tone: "info" } as const);
   }
 
-  if (status === DocumentStatus.COMPLETED) {
-    return { state: "Signed", tone: "positive" } as const;
-  }
-
   return status === DocumentStatus.REJECTED
     ? ({ state: "Refused", tone: "danger" } as const)
     : ({ state: "Cancelled", tone: "neutral" } as const);
 };
+
+const isContractSigned = ({ status, signedCount, signerCount }: ContractRow) =>
+  isSignedByAll({
+    envelopeStatus: status,
+    signedCount,
+    signerCount,
+  });

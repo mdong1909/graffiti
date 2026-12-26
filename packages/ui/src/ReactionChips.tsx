@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { ControlNote } from "./ControlNote.tsx";
 import { ReactionChip } from "./ReactionChip.tsx";
-import type { ReactionRenderers } from "./ReactionChip.tsx";
+import type { ReactionRenderers, ReactionVariant } from "./ReactionChip.tsx";
 
 import classes from "./Reactions.module.css";
 
@@ -27,6 +27,7 @@ export function ReactionChips({
   groups,
   viewer,
   size = "sm",
+  variant,
   add,
   always = false,
   addAt = "after",
@@ -38,6 +39,7 @@ export function ReactionChips({
   /** The viewer's username, or `null` when nobody is signed in. */
   viewer: string | null;
   size?: "xs" | "sm" | undefined;
+  variant?: ReactionVariant | undefined;
   /** The add button, if the viewer can add one. */
   add?: ((options: { always: boolean }) => ReactNode) | undefined;
   /**
@@ -55,6 +57,7 @@ export function ReactionChips({
       group={group}
       viewer={viewer}
       size={size}
+      variant={variant}
       onToggle={() => onToggle(group.emoji)}
       {...renderers}
     />
@@ -66,6 +69,7 @@ export function ReactionChips({
     <div
       className={classes.row}
       data-size={size}
+      data-variant={variant}
       data-add={addAt}
       data-empty={groups.length === 0 || undefined}
       data-collapsed={(groups.length === 0 && addAt === "after" && !always) || undefined}

@@ -6,8 +6,8 @@ import {
   parseMainCheckout,
 } from "./worktree-database";
 
-const MAIN_URL = "postgres://documenso:password@127.0.0.1:54320/documenso";
-const OWN_URL = "postgres://documenso:password@127.0.0.1:54320/graffiti_wt_mine";
+const MAIN_URL = "postgres://graffiti:password@127.0.0.1:54320/graffiti";
+const OWN_URL = "postgres://graffiti:password@127.0.0.1:54320/graffiti_wt_mine";
 
 describe("findDatabaseProblem", () => {
   it("accepts a worktree with its own database", () => {
@@ -25,7 +25,7 @@ describe("findDatabaseProblem", () => {
   it("refuses the main checkout's database, however its address is written", () => {
     expect(
       findDatabaseProblem({
-        fileUrl: "postgresql://someone:else@localhost:54320/documenso?sslmode=disable",
+        fileUrl: "postgresql://someone:else@localhost:54320/graffiti?sslmode=disable",
         processUrl: undefined,
         mainUrls: [MAIN_URL],
       }),
@@ -35,7 +35,7 @@ describe("findDatabaseProblem", () => {
   it("refuses the main checkout's database when its name is percent-encoded", () => {
     expect(
       findDatabaseProblem({
-        fileUrl: "postgres://documenso:password@127.0.0.1:54320/%64ocumenso",
+        fileUrl: "postgres://graffiti:password@127.0.0.1:54320/%67raffiti",
         processUrl: undefined,
         mainUrls: [MAIN_URL],
       }),

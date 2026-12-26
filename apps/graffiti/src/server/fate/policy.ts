@@ -42,11 +42,12 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   Equipment: "equipment.view",
   EquipmentPage: "equipment.view",
 
-  FeedEvent: "feed.view",
+  FeedPost: "feed.view",
   Feed: "feed.view",
 
   // Their issues and what they did also ask for `issues.view` and `feed.view`, or are left empty.
   Person: "estate.view",
+  PersonEvent: "feed.view",
   PeoplePage: "estate.view",
 
   Team: "estate.view",
@@ -62,6 +63,9 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
 
   // The same for everyone signed in: which build is live.
   AppVersion: "own",
+
+  // What each row needs is asked when they are read.
+  Notifications: "own",
 
   Viewer: "own",
   PasskeyProof: "own",
@@ -105,6 +109,9 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "file.trash": "files.upload",
   "file.restore": "files.upload",
 
+  // Kept without who searched. Nothing in the app reads it back.
+  "search.log": "files.view",
+
   "tender.create": "tenders.manage",
   "tender.inviteVendors": "tenders.manage",
   "tender.resendInvite": "tenders.manage",
@@ -125,6 +132,13 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "issue.removeFile": "issues.update",
   "issue.addTender": "issues.update",
   "issue.removeTender": "issues.update",
+
+  "feedPost.react": "feed.respond",
+  // `issues.update` as well on an issue's post.
+  "feedPost.comment": "feed.respond",
+  // `feed.moderate` as well for a comment someone else wrote, or `issues.erase` on an issue's post.
+  "feedPost.deleteComment": "feed.respond",
+  "feed.read": "feed.view",
 
   "estateMap.import": "map.manage",
   "estateMap.addPin": "map.annotate",
@@ -153,6 +167,8 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "teamEmail.deleteVerification": "estate.manage",
   // The person whose address it is may take it back; `deleteTeamEmail` asks anyone else for `estate.manage`.
   "teamEmail.delete": "own",
+
+  "notifications.read": "own",
 
   "viewer.updateProfile": "own",
   "passkeyProof.createChallenge": "own",

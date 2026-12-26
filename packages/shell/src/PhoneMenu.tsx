@@ -1,4 +1,7 @@
+import { MOTION_MS } from "@graffiti/ui/theme";
+import { useReducedMotion } from "@graffiti/ui/theme/reducedMotion";
 import { ActionIcon, CloseButton, Drawer } from "@mantine/core";
+import type { MantineTransition, TransitionProps } from "@mantine/core";
 import { ListIcon } from "@phosphor-icons/react";
 import { Link, useRouter } from "@void/react";
 import type { LinkProps } from "@void/react";
@@ -16,6 +19,20 @@ export interface PhoneMenuProps {
   account?: ((close: () => void) => ReactNode) | undefined;
 }
 
+/** In from the right edge, solid all the way: Mantine's own slide also fades, which hides most of the move. */
+const SLIDE: MantineTransition = {
+  in: { transform: "translateX(0)" },
+  out: { transform: "translateX(100%)" },
+  transitionProperty: "transform",
+};
+
+const SLIDE_PROPS: Partial<Omit<TransitionProps, "mounted">> = {
+  transition: SLIDE,
+  duration: MOTION_MS.move,
+  exitDuration: MOTION_MS.base,
+  timingFunction: "var(--graffiti-ease-settle)",
+};
+
 /**
  * Phones only: the button at the header's right end that opens everything the sidebar and the
  * account menu hold, so the header can stay short. Going to another page closes it.
@@ -30,6 +47,7 @@ export function PhoneMenu({ user, children, account }: PhoneMenuProps) {
   }
   const opened = openedOn === path;
   const close = () => setOpenedOn(null);
+  const isMotionReduced = useReducedMotion();
 
   return (
     <>
@@ -51,6 +69,8 @@ export function PhoneMenu({ user, children, account }: PhoneMenuProps) {
         position="right"
         size={320}
         withCloseButton={false}
+        // Left to the theme when motion is reduced: durations given here would override its none.
+        transitionProps={isMotionReduced ? undefined : SLIDE_PROPS}
         // On the dialog itself: a label on `Drawer` lands on its root, and the dialog goes unnamed.
         attributes={{ content: { "aria-label": "Menu" } }}
         classNames={{ body: classes.body }}

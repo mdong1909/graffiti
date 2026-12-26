@@ -117,9 +117,10 @@ const seedContract = async (
 
 type Contract = Awaited<ReturnType<typeof seedContract>>;
 
-const switchOff = async (userId: number) => {
+const switchOff = async ({ agent }: Pick<Contract, "agent">, userId: number) => {
   await endMemberships({
     userIds: [userId],
+    endedById: agent.id,
     requestMetadata: METADATA,
   });
 };
@@ -127,7 +128,7 @@ const switchOff = async (userId: number) => {
 const seedStuckContract = async (signingOrder?: DocumentSigningOrder) => {
   const contract = await seedContract(signingOrder);
 
-  await switchOff(contract.council.id);
+  await switchOff(contract, contract.council.id);
 
   return contract;
 };
@@ -242,7 +243,7 @@ describe("envelope.replaceSigner", () => {
     const contract = await seedStuckContract();
     const alsoLeft = await seedTeamMember({ teamId: contract.team.id });
 
-    await switchOff(alsoLeft.id);
+    await switchOff(contract, alsoLeft.id);
 
     const before = await findRecipients(contract);
 
@@ -369,7 +370,7 @@ describe("envelope.replaceSigner", () => {
         userId: later.id,
       })
       .where(eq(recipients.id, contract.signers[1].id));
-    await switchOff(later.id);
+    await switchOff(contract, later.id);
 
     const email = seedTestEmail();
 
@@ -396,7 +397,7 @@ describe("envelope.replaceSigner", () => {
     await signField(previous.token, signature.id, { type: FieldType.SIGNATURE, value: "Old" });
     await signField(previous.token, ownNote.id, { type: FieldType.TEXT, value: "Old words" });
 
-    await switchOff(contract.council.id);
+    await switchOff(contract, contract.council.id);
     assertAccepted(await replace(contract));
 
     const after = await findFields(contract.envelopeId);
@@ -430,7 +431,7 @@ describe("envelope.replaceSigner", () => {
       keyType: "RSA",
       digestAlgorithm: "SHA-256",
     });
-    await switchOff(contract.council.id);
+    await switchOff(contract, contract.council.id);
     assertAccepted(await replace(contract));
 
     const [current] = await findRecipients(contract);
@@ -483,7 +484,7 @@ describe("envelope.replaceSigner", () => {
 
     expect((await opened()).opened).not.toBeNull();
 
-    await switchOff(contract.council.id);
+    await switchOff(contract, contract.council.id);
 
     const email = seedTestEmail();
 
@@ -532,7 +533,7 @@ describe("Envelope.leftRecipientIds", () => {
 
     expect(await read()).toMatchObject({ leftRecipientIds: "[]" });
 
-    await switchOff(contract.council.id);
+    await switchOff(contract, contract.council.id);
     expect(await read()).toMatchObject({ leftRecipientIds: `[${contract.signers[0].id}]` });
 
     assertAccepted(await replace(contract));

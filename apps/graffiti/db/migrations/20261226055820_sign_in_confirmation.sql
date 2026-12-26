@@ -1,0 +1,1 @@
+ALTER TYPE "public"."IdentityConfirmationPurpose" ADD VALUE 'SIGN_IN';

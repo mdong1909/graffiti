@@ -2,8 +2,12 @@ name: CI
 
 on:
   pull_request:
+    # Files nothing is built from. `docs.yml` checks their format. List folders rather than every `.md`: the app may
+    # bundle one some day. Keep this list, the one below and the one in `docs.yml` the same.
+    paths-ignore: ["*.md", ".agents/**", "apps/*/*.md", "apps/*/docs/**", "packages/*/*.md"]
   push:
     branches: [main]
+    paths-ignore: ["*.md", ".agents/**", "apps/*/*.md", "apps/*/docs/**", "packages/*/*.md"]
 
 permissions:
   contents: read
@@ -44,53 +48,11 @@ jobs:
       - if: ${{ !cancelled() && steps.typegen.outcome == 'success' }}
         run: pnpm --filter graffiti exec vp build
 
-  e2e:
-    # One `vp dev` on a 4-vCPU runner slows to seconds per request under the whole suite, so each
-    # shard gets its own runner, database and server. `--shard` splits by test count in project order,
-    # so sharding both projects together leaves some shards with only the slow UI tests.
-    name: E2E (${{ matrix.name }})
+  browser:
+    name: Browser tests
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: ui-1
-            args: --project=ui --shard=1/4
-          - name: ui-2
-            args: --project=ui --shard=2/4
-          - name: ui-3
-            args: --project=ui --shard=3/4
-          - name: ui-4
-            args: --project=ui --shard=4/4
-          - name: api
-            args: --project=api
-    services:
-      postgres:
-        image: postgres:15
-        env:
-          POSTGRES_USER: documenso
-          POSTGRES_PASSWORD: password
-          POSTGRES_DB: documenso
-        ports:
-          - 5432:5432
-        # Postgres is up within a second or two, and the job waits for the first check that says so.
-        options: >-
-          --health-cmd "pg_isready -U documenso -d documenso"
-          --health-interval 1s
-          --health-timeout 5s
-          --health-retries 30
-    env:
-      CI: true
-      DATABASE_URL: postgres://documenso:password@127.0.0.1:5432/documenso
-      E2E_PLAYWRIGHT_ARGS: ${{ matrix.args }}
-      # No test signs in to the account with 1,000 documents, which is for trying the app by hand.
-      SKIP_MEDIUM_ACCOUNT_SEED: true
-      # `--shard` splits by test count, in file order, and the editor's tests are the slowest, so the four
-      # UI shards get the share of tests that takes each about as long. Reset these when one runs well
-      # past the others. A project run with another number of shards refuses them.
-      PWTEST_SHARD_WEIGHTS: ${{ startsWith(matrix.name, 'ui-') && '17:21:29:32' || '' }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Sets up Node, pnpm and Vite+ at the versions this repo pins, then installs.
@@ -104,9 +66,55 @@ jobs:
       # Only the shell, which is what runs headless tests, and not `--with-deps`: the runner's image already has
       # the libraries Chromium needs, and that would mostly add fonts.
       - run: pnpm exec playwright install --only-shell chromium
-      # Here because this job has Chromium already and is the shortest of them.
-      - if: matrix.name == 'api'
-        run: pnpm run test:browser
+      - run: pnpm run test:browser
+
+  e2e:
+    # One `vp dev` on a 4-vCPU runner slows to seconds per request under the whole suite, so each
+    # shard gets its own runner, database and server.
+    name: E2E (${{ matrix.shard }})
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: graffiti
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: graffiti
+        ports:
+          - 5432:5432
+        # Postgres is up within a second or two, and the job waits for the first check that says so.
+        options: >-
+          --health-cmd "pg_isready -U graffiti -d graffiti"
+          --health-interval 1s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      CI: true
+      DATABASE_URL: postgres://graffiti:password@127.0.0.1:5432/graffiti
+      E2E_PLAYWRIGHT_ARGS: --shard=${{ matrix.shard }}/5
+      # No test signs in to the account with 1,000 documents, which is for trying the app by hand.
+      SKIP_MEDIUM_ACCOUNT_SEED: true
+      # `--shard` splits by test count, in file order with the API tests last, and some tests are far slower than
+      # others, so each shard gets the share of tests that takes about as long as the others'. Reset these when one
+      # runs well past the rest. A run with another number of shards refuses them.
+      PWTEST_SHARD_WEIGHTS: "20:21:15:20:32"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Sets up Node, pnpm and Vite+ at the versions this repo pins, then installs.
+      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+        with:
+          node-version: 24
+          cache: true
+          run-install: |
+            - args: ['--frozen-lockfile']
+      - run: pnpm run typegen
+      - run: pnpm exec playwright install --only-shell chromium
       # Void reads `.env` from the app's folder (and rejects a `.env.example` beside it), and `void db seed`
       # reads DATABASE_URL only from that file, not the shell. Playwright loads the same file for its
       # own helpers. These are test values; `env.ts` lists every key.
@@ -122,12 +130,6 @@ jobs:
           SIGNING_TRANSPORT=local
           VITE_DOCUMENT_SIZE_UPLOAD_LIMIT=5
           EOF
-      # What Vite makes of the app's dependencies before the dev server's first page. Vite checks the lockfile and most
-      # of its config itself, but not what the plugins do, so the key covers their code too.
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: apps/graffiti/node_modules/.vite
-          key: vite-deps-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**', 'apps/graffiti/vite.config.ts', 'apps/graffiti/vite-plugins/**', 'packages/tooling/src/vite.ts') }}
       # Seeding resets the schema by itself, so apply the real migrations first: Void refuses a destructive
       # migration without its pragma, and only a migrate run shows that.
       - run: pnpm --filter graffiti exec void db migrate
@@ -135,7 +137,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: playwright-report-${{ matrix.name }}
+          name: playwright-report-${{ matrix.shard }}
           path: packages/testing/playwright-report
 
   deploy:

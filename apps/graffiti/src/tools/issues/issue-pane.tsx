@@ -8,10 +8,13 @@ import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
 import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
 import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
+import { EDIT_ISSUE, FOLLOW_ISSUE, CLOSE_ISSUE } from "@graffiti/ui/issues/shortcuts";
 import { SkeletonLines } from "@graffiti/ui/loading/Skeletons";
 import { Notice } from "@graffiti/ui/Notice";
 import { OverlapStack } from "@graffiti/ui/OverlapStack";
 import { Section } from "@graffiti/ui/Section";
+import { ShortcutPress } from "@graffiti/ui/ShortcutPress";
+import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
 import {
   ActionIcon,
   Button,
@@ -31,6 +34,7 @@ import {
 import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useSession } from "../../client/auth/session";
+import { useReadWhileOpen } from "../../client/notifications/notifications-provider";
 import { IssueComposer } from "./issue-composer";
 import { IssueFiles } from "./issue-files";
 import { IssueLinkPicker } from "./issue-link-picker";
@@ -61,6 +65,8 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
   // The server sends the list alone, and a request it didn't answer fails while the page hydrates.
   const isHydrated = useHydrated();
 
+  useReadWhileOpen(`issue:${id}`);
+
   const onSeen = useEffectEvent(() => void actions.read(id));
 
   useEffect(() => {
@@ -90,7 +96,7 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
                   <LinkSimpleIcon size={18} />
                 </ActionIcon>
               </Tooltip>
-              <Tooltip label="Edit">
+              <ShortcutPress shortcut={EDIT_ISSUE} position="bottom">
                 <ActionIcon
                   variant="subtle"
                   color="gray"
@@ -99,13 +105,20 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
                 >
                   <PencilSimpleIcon size={18} />
                 </ActionIcon>
-              </Tooltip>
+              </ShortcutPress>
             </Group>
           }
           back={
-            <ActionIcon variant="subtle" color="gray" aria-label="Back to Issues" onClick={onBack}>
-              <ArrowLeftIcon size={18} />
-            </ActionIcon>
+            <ShortcutTooltip shortcut={CLOSE_ISSUE} position="bottom">
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                aria-label="Back to Issues"
+                onClick={onBack}
+              >
+                <ArrowLeftIcon size={18} />
+              </ActionIcon>
+            </ShortcutTooltip>
           }
         />
       }
@@ -114,6 +127,7 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
           label: "Status",
           value: (
             <IssueStatusPicker
+              hasShortcut
               status={issue.status}
               onChange={(status) => void actions.setStatus(id, status)}
             />
@@ -124,6 +138,7 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
           label: "Due",
           value: (issue.status !== IssueStatus.DONE || dueOn) && (
             <IssueDueMenu
+              hasShortcut
               dueOn={dueOn}
               label={dueOn && formatDay(dueOn)}
               isOverdue={issue.isOverdue}
@@ -136,6 +151,7 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
           isPlain: true,
           value: (
             <IssueCategoryPicker
+              hasShortcut
               picked={issue.categories}
               categories={categories}
               onChange={(categoryIds) =>
@@ -213,13 +229,15 @@ const FollowButton = ({ issue, actions }: Pick<IssuePaneProps, "issue" | "action
 
   return (
     issue.ownerId !== user.id && (
-      <Button
-        size="compact-sm"
-        variant="default"
-        onClick={() => void actions.follow(issue.id, !isFollowing)}
-      >
-        {isFollowing ? "Unfollow" : "Follow"}
-      </Button>
+      <ShortcutPress shortcut={FOLLOW_ISSUE} position="bottom">
+        <Button
+          size="compact-sm"
+          variant="default"
+          onClick={() => void actions.follow(issue.id, !isFollowing)}
+        >
+          {isFollowing ? "Unfollow" : "Follow"}
+        </Button>
+      </ShortcutPress>
     )
   );
 };
@@ -230,6 +248,7 @@ const OwnerFact = ({ issue, actions }: Pick<IssuePaneProps, "issue" | "actions">
 
   return (
     <IssueOwnerMenu
+      hasShortcut
       owner={toPerson(issue.ownerId, issue.ownerName)}
       people={members.map(({ userId, name }) => toPerson(userId, name))}
       viewerId={String(user.id)}
@@ -262,20 +281,24 @@ type IssueActivityProps = {
   actions: IssueActions;
 };
 
-/** What it links, its files, and what was said and done. A new entry comes into view. */
+/**
+ * What it links, its files, and what was said and done. The viewer's own new entry comes into view; someone else's
+ * doesn't, since it would move the page as they read.
+ */
 const IssueActivity = ({ id, isDone, actions }: IssueActivityProps) => {
   const activity = useIssueActivity(id);
-  const count = activity?.entries.length ?? 0;
-  const end = useRef<HTMLDivElement>(null);
-  const shownCount = useRef(count);
+  const { user } = useSession();
+  const ownCount = activity?.entries.filter(({ byId }) => byId === user.id).length ?? 0;
+  const latest = useRef<HTMLDivElement>(null);
+  const shownCount = useRef(ownCount);
 
   useEffect(() => {
-    if (count > shownCount.current) {
-      end.current?.scrollIntoView({ block: "end" });
+    if (ownCount > shownCount.current) {
+      latest.current?.scrollIntoView({ block: "nearest" });
     }
 
-    shownCount.current = count;
-  }, [count]);
+    shownCount.current = ownCount;
+  }, [ownCount]);
 
   if (!activity) {
     return null;
@@ -309,8 +332,8 @@ const IssueActivity = ({ id, isDone, actions }: IssueActivityProps) => {
       )}
       <Section title="Activity">
         <div>
+          <div ref={latest} className={classes.latest} />
           <IssueTimeline entries={activity.entries} actions={actions} />
-          <div ref={end} />
         </div>
       </Section>
     </>

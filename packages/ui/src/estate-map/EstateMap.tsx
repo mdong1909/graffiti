@@ -7,6 +7,7 @@ import {
   findFloorId,
   findPicked,
   findSpot,
+  listEquipmentToAdd,
   MARKER_KIND_ORDER,
   MARKER_KINDS,
 } from "@graffiti/shared/estate-map/estate.ts";
@@ -50,6 +51,10 @@ type EstateMapProps = {
   estate: Estate;
   /** Items people can put on the map, for an app that keeps some. Without it there's no equipment. */
   equipment?: ReadonlyArray<EquipmentItem> | undefined;
+  /**
+   * What it opens on: something on the map, or a piece of equipment. One that isn't there yet starts being put on it.
+   */
+  openOn?: string | null | undefined;
   /** What else is known about what's picked, as sections. */
   renderDetails?: ((picked: Picked) => ReactNode) | undefined;
   /** Leaves out adding and changing what's on it. */
@@ -63,15 +68,17 @@ type EstateMapProps = {
 export const EstateMap = ({
   estate,
   equipment,
+  openOn = null,
   renderDetails,
   isReadOnly = false,
   onSave,
   onRemove,
 }: EstateMapProps) => {
   const isPhone = usePhone() === true;
-  const [floorId, setFloorId] = useState(estate.floors[0]?.id);
-  const [pickedId, setPickedId] = useState<string | null>(null);
-  const [draft, setDraft] = useState<MarkerDraft | null>(null);
+  const [start] = useState(() => getStart(estate, { equipment, openOn, canAdd: !isReadOnly }));
+  const [floorId, setFloorId] = useState(start.floorId);
+  const [pickedId, setPickedId] = useState(start.pickedId);
+  const [draft, setDraft] = useState(start.draft);
   const [hiddenKinds, setHiddenKinds] = useState<ReadonlyArray<string>>([]);
   const [isRemoving, setIsRemoving] = useState(false);
 
@@ -338,22 +345,20 @@ export const EstateMap = ({
             </Anchor>
           }
         >
-          Press the map where the {draft.kind} {draft.kind === "note" ? "goes" : "is"}.
+          Press the map where {nameDraft(draft, equipment)} {draft.kind === "note" ? "goes" : "is"}.
         </Notice>
       )}
 
       <div className={classes.body}>
         <Stack gap="xs" miw={0}>
-          <div className={classes.map}>
-            <MapPlan
-              estate={estate}
-              floor={floor}
-              markers={shownMarkers}
-              pickedId={draft?.id ?? pickedId}
-              onPick={onPick}
-              onPlace={draft ? onPlace : undefined}
-            />
-          </div>
+          <MapPlan
+            estate={estate}
+            floor={floor}
+            markers={shownMarkers}
+            pickedId={draft?.id ?? pickedId}
+            onPick={onPick}
+            onPlace={draft ? onPlace : undefined}
+          />
           <Group justify="space-between" gap="sm">
             <Checkbox.Group
               value={kinds.filter((kind) => !hiddenKinds.includes(kind))}
@@ -416,6 +421,50 @@ export const EstateMap = ({
       </ConfirmModal>
     </Stack>
   );
+};
+
+const nameDraft = ({ kind, equipmentId }: MarkerDraft, equipment: EstateMapProps["equipment"]) =>
+  equipment?.find(({ id }) => id === equipmentId)?.name ?? `the ${kind}`;
+
+type StartOptions = Pick<EstateMapProps, "equipment" | "openOn"> & {
+  canAdd: boolean;
+};
+
+type Start = {
+  floorId: string | undefined;
+  pickedId: string | null;
+  draft: MarkerDraft | null;
+};
+
+/** What shows first. */
+const getStart = (estate: Estate, { equipment = [], openOn, canAdd }: StartOptions): Start => {
+  const named = estate.markers.map((marker) => describeMarker(marker, equipment));
+  const markerId = named.find(({ equipmentId }) => equipmentId === openOn)?.id;
+  const picked = openOn ? findPicked(estate, named, markerId ?? openOn) : null;
+  const floorId = estate.floors[0]?.id;
+
+  if (picked) {
+    return { floorId: findFloorId(estate, picked), pickedId: picked.id, draft: null };
+  }
+
+  const item = listEquipmentToAdd(equipment, estate.markers, undefined).find(
+    ({ id }) => id === openOn,
+  );
+
+  return {
+    floorId,
+    pickedId: null,
+    draft:
+      item && canAdd && floorId
+        ? {
+            id: generateDatabaseId("map_pin"),
+            kind: "equipment",
+            equipmentId: item.id,
+            floorId,
+            at: null,
+          }
+        : null,
+  };
 };
 
 /** Everything that can be found by name, under the floor or tower it's in. */

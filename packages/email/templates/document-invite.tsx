@@ -23,9 +23,9 @@ export type DocumentInviteEmailTemplateProps = Partial<TemplateDocumentInvitePro
 };
 
 export const DocumentInviteEmailTemplate = ({
-  inviterName = "Lucas Smith",
-  inviterEmail = "lucas@example.com",
-  documentName = "Open Source Pledge.pdf",
+  inviterName = "John Doe",
+  inviterEmail = "john@example.com",
+  documentName = "Example Contract.pdf",
   signDocumentLink = "https://example.com",
   assetBaseUrl = "http://localhost:3002",
   customBody,

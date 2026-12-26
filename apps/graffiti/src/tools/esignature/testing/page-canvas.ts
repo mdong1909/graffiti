@@ -140,6 +140,7 @@ export const readFieldBox = (fieldId: string) => {
     drawnAs: rect._id,
     fill: rect.fill(),
     stroke: rect.stroke(),
+    isVisible: rect.visible(),
     hoverListeners: getField(fieldId).eventListeners.mouseenter?.length ?? 0,
   };
 };

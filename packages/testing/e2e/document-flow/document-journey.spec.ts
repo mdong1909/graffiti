@@ -107,13 +107,16 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
   await insertSigningFields(signerPage, canvas, placedFields);
   await completeSigning(signerPage);
   await signerPage.waitForURL(/\/sign\/[^/]+\/complete$/);
-  await expect(signerPage.getByText("Everyone has signed")).toBeVisible({ timeout: 30_000 });
-
-  await signerPage.getByRole("button", { name: "Download", exact: true }).click();
+  await expect(signerPage.getByText("Document Signed")).toBeVisible();
+  // The only signer has nobody to wait for.
+  await expect(signerPage.getByText("Waiting for others to sign")).toBeHidden();
+  await expect(signerPage.getByRole("button", { name: "Download PDF" })).toBeEnabled({
+    timeout: 30_000,
+  });
 
   const [download] = await Promise.all([
     signerPage.waitForEvent("download"),
-    signerPage.getByRole("button", { name: "Signed", exact: true }).click(),
+    signerPage.getByRole("button", { name: "Download PDF" }).click(),
   ]);
 
   const sealedPdf = fs.readFileSync(await download.path());
@@ -136,7 +139,7 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
   await page.goto("/files");
   await waitForHydration(page, "article");
   await expect(page.getByRole("article")).toHaveCount(1);
-  await expect(page.getByRole("article")).toContainText("No end date");
+  await expect(page.getByRole("article")).toContainText("Signed");
   await page.getByRole("article").click();
   await expect(page.locator("[data-pdf-content] img").first()).toBeVisible({ timeout: 30_000 });
 });

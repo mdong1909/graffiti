@@ -4,7 +4,7 @@ import { useNow } from "@graffiti/ui/TimeProvider";
 
 import { PEOPLE, VIEWER } from "../../estate/settings/people";
 import type { Role } from "../../estate/settings/people";
-import { EVENTS } from "../feed/parts/estate-feed";
+import { FEED_EVENTS } from "../feed/parts/feed-events";
 import type { SketchInfo } from "../sketch";
 
 export const sketch: SketchInfo = {
@@ -21,7 +21,7 @@ export const Sketch = () => {
 
   const listRole = (role: Role) =>
     PEOPLE.filter((person) => person.role === role).map(({ id, name, isAdmin }) => {
-      const last = EVENTS.find(({ actorName }) => actorName === name);
+      const last = FEED_EVENTS.find(({ actorName }) => actorName === name);
 
       return {
         id,

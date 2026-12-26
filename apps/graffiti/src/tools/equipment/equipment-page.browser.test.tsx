@@ -1,8 +1,8 @@
 import type { Equipment, EquipmentItem } from "@graffiti/shared/equipment/equipment.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
-import { describe, expect, it, vi } from "vite-plus/test";
-import { page } from "vite-plus/test/browser";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
 
 import { createAnsweredFate } from "../../client/fate/answer-fate";
 import { TeamProvider } from "../../client/team/team-provider";
@@ -77,6 +77,7 @@ const drawEquipment = async (answers: Answers = {}, address = "/equipment") =>
             { ...CHAIRS, id: "old", name: "Old pump", retiredOn: "2026-01-02" },
           ]}
           files={[{ id: "file_1", name: "Contract" }]}
+          mapped={["treadmill-1"]}
           today="2026-12-26"
           onAdded={async () => {}}
         />
@@ -114,6 +115,79 @@ describe("EquipmentPage", () => {
 
     await item.getByRole("button", { name: "Treadmills" }).click();
     await expect.element(panelOf("Treadmills").getByText("Warranty")).toBeVisible();
+  });
+
+  it("links what's on the map to its place, and offers to put the rest there", async () => {
+    await drawEquipment({}, "/equipment?open=treadmill-1");
+
+    await expect
+      .element(panelOf("Treadmill 1").getByRole("link", { name: "Show on the map" }))
+      .toHaveAttribute("href", "/map?open=treadmill-1");
+
+    await panelOf("Treadmill 1").getByRole("button", { name: "Treadmills" }).click();
+    await expect.element(panelOf("Treadmills")).toBeVisible();
+    expect(
+      panelOf("Treadmills")
+        .getByRole("link", { name: /the map/ })
+        .query(),
+    ).toBeNull();
+
+    await panelOf("Treadmills")
+      .getByRole("button", { name: /^Treadmill 2/ })
+      .click();
+    await expect
+      .element(panelOf("Treadmill 2").getByRole("link", { name: "Put on the map" }))
+      .toHaveAttribute("href", "/map?open=treadmill-2");
+  });
+
+  it("opens the form for a new one on C, but not while C is typed in the search", async () => {
+    await drawEquipment({});
+
+    await page.getByRole("searchbox", { name: "Find equipment" }).click();
+    await userEvent.keyboard("c");
+    await expect.element(page.getByRole("searchbox", { name: "Find equipment" })).toHaveValue("c");
+    expect(panelOf("Add equipment").query()).toBeNull();
+
+    await userEvent.tab();
+    await userEvent.keyboard("c");
+    await expect.element(panelOf("Add equipment")).toBeVisible();
+  });
+
+  it("opens the form on C where the button is an icon", async () => {
+    const before = { width: window.innerWidth, height: window.innerHeight };
+
+    onTestFinished(async () => await page.viewport(before.width, before.height));
+    await page.viewport(400, 800);
+    await drawEquipment({});
+    await expect.element(page.getByRole("button", { name: "Add equipment" })).toBeVisible();
+    await userEvent.keyboard("c");
+    await expect.element(panelOf("Add equipment")).toBeVisible();
+  });
+
+  it("closes a new one on Esc and has what was typed when it's opened again, until it's saved", async () => {
+    await drawEquipment({ "equipment.create": () => ({ ...TREADMILLS, id: "pump" }) });
+    await userEvent.keyboard("c");
+
+    const form = panelOf("Add equipment");
+    const name = form.getByRole("textbox", { name: "Name" }).first();
+
+    await name.fill("Pumps");
+    await form.getByRole("textbox", { name: "How many" }).fill("2");
+    await form.getByRole("textbox", { name: "Serial number" }).last().fill("SN-2");
+    await userEvent.keyboard("{Escape}");
+    await expect.element(form).not.toBeInTheDocument();
+
+    await userEvent.keyboard("c");
+    await expect.element(name).toHaveValue("Pumps");
+    await expect
+      .element(form.getByRole("textbox", { name: "Serial number" }).last())
+      .toHaveValue("SN-2");
+    await form.getByRole("button", { name: "Add equipment" }).click();
+    await expect.element(form).not.toBeInTheDocument();
+
+    await page.getByRole("button", { name: "Add equipment" }).click();
+    await expect.element(name).toHaveValue("");
+    await form.getByRole("button", { name: "Cancel" }).click();
   });
 
   it("names several at once after what they are, and sends each one", async () => {

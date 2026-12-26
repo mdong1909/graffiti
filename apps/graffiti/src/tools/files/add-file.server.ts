@@ -117,31 +117,53 @@ const storePhoto = async ({
 type NewUpload = {
   name: string;
   bytes: Uint8Array;
+  /** Its bytes before the browser made it smaller, as the browser says. */
+  originalSize?: number;
 };
 
 /** Adds a PDF to the uploader's estate's files. The caller checks it is one. */
 export const addUploadedPdf = async (userId: number, upload: UploadParts & NewUpload) =>
-  await addUpload(userId, async () => await storeUpload(upload));
+  await addUpload(userId, upload, async () => await storeUpload(upload));
 
 /** Adds a photo to the uploader's estate's files. `type` is what its bytes say it is. */
 export const addUploadedPhoto = async (
   userId: number,
   photo: NewUpload & { type: Exclude<UploadType, typeof PDF_TYPE> },
-) => await addUpload(userId, async () => await storePhoto(photo));
+) => await addUpload(userId, photo, async () => await storePhoto(photo));
 
-const addUpload = async (userId: number, store: () => Promise<StoredUpload>) => {
+const addUpload = async (
+  userId: number,
+  { bytes, originalSize = 0 }: NewUpload,
+  store: () => Promise<StoredUpload>,
+) => {
   const teamId = await requireFilesTeam(userId, "files.upload");
   const stored = await store();
 
   const id = await db
-    .transaction(
-      async (tx) =>
-        await insertUploadedFile(tx, {
-          ...stored,
+    .transaction(async (tx) => {
+      const fileId = await insertUploadedFile(tx, {
+        ...stored,
+        teamId,
+        uploadedById: userId,
+      });
+
+      if (originalSize > bytes.length) {
+        await recordEvent(tx, {
+          kind: "files.compressed",
           teamId,
-          uploadedById: userId,
-        }),
-    )
+          actor: null,
+          thingId: fileId,
+          data: {
+            title: stored.name,
+            from: originalSize,
+            to: bytes.length,
+          },
+          isPosted: false,
+        });
+      }
+
+      return fileId;
+    })
     .catch(async (error: unknown) => {
       await deleteUnusedObjects(getStoredKeys(stored));
 

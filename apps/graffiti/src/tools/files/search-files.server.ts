@@ -5,6 +5,7 @@ import { findFilesWithWord } from "./find-files-with-word.server";
 import { findFiles } from "./find-files.server";
 import { matchesWords, splitWords } from "./matches-words";
 import { formatFilePath } from "./paths";
+import { rankFiles } from "./rank-files";
 import { requireFilesTeam } from "./require-files-team.server";
 import type { FoundFile } from "./search-results";
 import { FILE_SEARCH_LIMIT } from "./search-results";
@@ -16,7 +17,7 @@ type SearchFilesOptions = {
   now: Date;
 };
 
-/** The files of the person's estate that match, the last added first. Nothing in the trash. */
+/** The files of the person's estate that match, the best match first. Nothing in the trash. */
 export const searchFiles = async ({
   userId,
   words,
@@ -42,8 +43,11 @@ export const searchFiles = async ({
         .map(async (word) => [word, await findFilesWithWord(teamId, word)] as const),
     ),
   );
-  const found = files.filter((file) =>
-    matchesWords(file, words, (word) => inside.get(word)?.has(file.id) ?? false),
+  const found = rankFiles(
+    files.filter((file) =>
+      matchesWords(file, words, (word) => inside.get(word)?.has(file.id) ?? false),
+    ),
+    words,
   );
 
   return {

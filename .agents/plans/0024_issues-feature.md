@@ -48,12 +48,13 @@ Don't reopen these without the owner.
 17. An issue can link several files and tenders, and a file can be in several issues. The file shows which. Taking one off an issue only unlinks it.
 18. Attachments live in Files, so Files learns to take photos first.
 19. A linked contract closes its issue once everyone has signed. Anyone can reopen it. The owner wants to look at this rule again after trying it on real work.
+20. A document sent for signing opens an issue, owned by whoever sent it. Home shows one post for both, the document's (decided 2026-12-26).
 
 **AI**
 
-20. The first use is pasting an email or a chat, and later forwarding an email: the AI drafts updates to the issues they are about, and a person confirms each one.
-21. The AI never posts by itself, and a draft nobody confirmed isn't an update.
-22. It runs on Cloudflare Workers AI, and costs matter. This adds a second model to the one that [`0019`](0019_files-feature.md) allows.
+21. The first use is pasting an email or a chat, and later forwarding an email: the AI drafts updates to the issues they are about, and a person confirms each one.
+22. The AI never posts by itself, and a draft nobody confirmed isn't an update.
+23. It runs on Cloudflare Workers AI, and costs matter. This adds a second model to the one that [`0019`](0019_files-feature.md) allows.
 
 ## How big an issue should be
 
@@ -143,6 +144,7 @@ These came up while writing and weren't asked:
 - An issue with news someone hasn't seen shows as unread to them until they open it, so the app keeps when each person last opened each issue.
 - An issue that has gone quiet is a row in the feed, and comes back each week it stays quiet.
 - When the agent who gets new issues leaves, an admin picks another as part of removing them, and their open issues go to the new one.
+- The issue a sent document opens is called "Get _name_ signed", starts in progress and links the document. None opens when an unfinished issue has the document already. Rule 19 closes it. A refused or cancelled document leaves it open, because someone has to decide what's next.
 - A due date that has passed shows as overdue and does nothing else.
 - Agents and admins keep the list of categories, as in Files. Council can put them on an issue.
 
@@ -152,6 +154,6 @@ These came up while writing and weren't asked:
 - Anything from the app residents use, or accounts for residents and vendors.
 - A weekly summary email for the council. The owner wants it later.
 - Starting a tender or a signature request from an issue.
-- Notifications. They come with the notification system in `0018`, which would then replace the emails here.
+- Notifications. They came later, in the bell (`0028_notifications.md`), and the emails here stayed.
 - Filling Issues with what is already open when it launches.
 - Equipment and regular servicing, planned in [`0025`](0025_equipment-feature.md).

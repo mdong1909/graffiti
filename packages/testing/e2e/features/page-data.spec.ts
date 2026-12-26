@@ -13,24 +13,26 @@ const PAGES = [
   { name: "Settings", path: "/settings", reads: "viewerTeamEmail" },
 ];
 
-for (const { name, path, reads } of PAGES) {
-  test(`[PAGES]: ${name} asks for its data without waiting for its loader`, async ({ page }) => {
-    const { user } = await seedUser();
+test("[PAGES]: a page asks for its data without waiting for its loader", async ({ page }) => {
+  const { user } = await seedUser();
 
-    await apiSignin({ page, email: user.email });
+  await apiSignin({ page, email: user.email });
 
-    // The loader only answers once the page's data was asked for, so asking after it never opens the page.
-    const asked = waitForRead(page, reads);
+  for (const { name, path, reads } of PAGES) {
+    await test.step(name, async () => {
+      // The loader only answers once the page's data was asked for, so asking after it never opens the page.
+      const asked = waitForRead(page, reads);
 
-    await page.route(`**${path}`, async (route) => {
-      await asked;
-      await route.continue();
+      await page.route(`**${path}`, async (route) => {
+        await asked;
+        await route.continue();
+      });
+
+      await page.getByTestId("app-sidebar").getByRole("link", { name }).click();
+      await expect(page).toHaveURL(path);
     });
-
-    await page.getByTestId("app-sidebar").getByRole("link", { name }).click();
-    await expect(page).toHaveURL(path);
-  });
-}
+  }
+});
 
 const waitForRead = async (page: Page, name: string) =>
   await page.waitForRequest(

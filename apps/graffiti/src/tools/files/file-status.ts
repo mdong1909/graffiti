@@ -52,6 +52,11 @@ type StatusOfFile = {
   envelopeStatus: DocumentStatus | null;
 };
 
+type SigningOfFile = Pick<StatusOfFile, "envelopeStatus"> & {
+  signedCount: number;
+  signerCount: number;
+};
+
 /** How its request for signatures stands, or once that is signed, how the contract does. Null for a plain upload. */
 export const getShownStatus = ({ status, envelopeStatus }: StatusOfFile) => {
   if (envelopeStatus !== null && envelopeStatus !== "COMPLETED") {
@@ -61,10 +66,16 @@ export const getShownStatus = ({ status, envelopeStatus }: StatusOfFile) => {
   return status && FILE_STATUSES[status];
 };
 
+/** Everyone has signed. Its request stays pending a little longer, while the signed PDF is made. */
+export const isSignedByAll = ({ envelopeStatus, signedCount, signerCount }: SigningOfFile) =>
+  envelopeStatus === "COMPLETED" ||
+  (envelopeStatus === "PENDING" && signerCount > 0 && signedCount === signerCount);
+
 /** Every word search finds a file's status by. */
-export const getStatusWords = (file: StatusOfFile) => [
+export const getStatusWords = (file: StatusOfFile & SigningOfFile) => [
   file.status && FILE_STATUSES[file.status].label,
   getShownStatus(file)?.label,
+  isSignedByAll(file) ? "Signed" : null,
   file.envelopeStatus && OTHER_STATUS_WORDS[file.envelopeStatus],
 ];
 

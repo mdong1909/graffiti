@@ -69,7 +69,7 @@ test("[USER] password update API rejects a missing or wrong 2FA code when 2FA is
 }) => {
   const { user } = await seedUser();
 
-  await apiSignin({ page, email: user.email, redirectPath: "/settings" });
+  await apiSignin({ page, email: user.email, redirectPath: null });
 
   await apiEnableTwoFactor({ page, password: "password" });
 

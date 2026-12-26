@@ -13,7 +13,9 @@ import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
 import { getTeamSession } from "../../server/team/get-active-team";
-import { findMap } from "./find-map.server";
+import { addItems, createEquipment, setRetired } from "../equipment/change-equipment.server";
+import { findEquipmentForMap } from "../equipment/find-equipment-for-map.server";
+import { findMap, findMappedEquipment } from "./find-map.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
@@ -26,6 +28,7 @@ afterAll(async () => {
 });
 
 const EXAMPLE = JSON.stringify(exampleEstate);
+const NO_PINS = JSON.stringify({ ...exampleEstate, markers: [] });
 
 const change = async (userId: number, name: string, input: unknown) =>
   await callFateAs(userId, {
@@ -239,6 +242,137 @@ describe("notes and cameras", () => {
       AppErrorCode.NOT_FOUND,
     );
     expect((await readEstate(team.id)).markers).toEqual([]);
+  });
+});
+
+const addEquipment = async (userId: number, changes: object = {}) => {
+  const id = await createEquipment(userId, {
+    name: "Lifts",
+    icon: "elevator",
+    location: "Every block",
+    vendor: null,
+    model: "",
+    notes: "",
+    count: null,
+    items: ["Lift 1", "Lift 2"].map((name) => ({ name, location: "", serialNumber: "" })),
+    ...changes,
+  });
+
+  return id;
+};
+
+const findId = async (teamId: number, name: string) => {
+  const found = (await findEquipmentForMap(teamId)).find((each) => each.name === name);
+
+  if (!found) {
+    throw new Error(`There's no ${name}`);
+  }
+
+  return found.id;
+};
+
+const makePin = (equipmentId: string, changes: object = {}) =>
+  makeNote({ kind: "equipment", note: undefined, equipmentId, ...changes });
+
+describe("equipment", () => {
+  it("goes on the map as an item or a whole tile, and Equipment knows which are there", async () => {
+    const { admin, council, team } = await seedEstate(NO_PINS);
+
+    await addEquipment(admin.id);
+
+    const chairs = await addEquipment(admin.id, { name: "Chairs", count: 12, items: [] });
+    const lift = await findId(team.id, "Lift 1");
+
+    await change(council.id, "addPin", makePin(lift));
+    await change(council.id, "addPin", makePin(chairs));
+
+    expect((await readEstate(team.id)).markers.map(({ equipmentId }) => equipmentId)).toEqual([
+      lift,
+      chairs,
+    ]);
+    expect(await findMappedEquipment(team.id)).toEqual([lift, chairs]);
+  });
+
+  it("is on the map once", async () => {
+    const { admin, team } = await seedEstate(NO_PINS);
+
+    await addEquipment(admin.id);
+
+    const [one, two] = [await findId(team.id, "Lift 1"), await findId(team.id, "Lift 2")];
+    const second = makePin(two);
+
+    await change(admin.id, "addPin", makePin(one));
+    await change(admin.id, "addPin", second);
+
+    for (const [name, pin] of [
+      ["addPin", makePin(one)],
+      ["updatePin", { ...second, equipmentId: one }],
+    ] as const) {
+      expect(refusalCodeOf(await change(admin.id, name, pin))).toBe(AppErrorCode.INVALID_REQUEST);
+    }
+
+    expect(await findMappedEquipment(team.id)).toEqual([one, two]);
+  });
+
+  it("can't be placed once it's retired or told apart, but what's there can still be moved", async () => {
+    const { admin, team } = await seedEstate(NO_PINS);
+    const lifts = await addEquipment(admin.id);
+    const chairs = await addEquipment(admin.id, { name: "Chairs", count: 2, items: [] });
+    const [one, two] = [await findId(team.id, "Lift 1"), await findId(team.id, "Lift 2")];
+    const pin = makePin(one);
+
+    await change(admin.id, "addPin", pin);
+    await setRetired(admin.id, { id: lifts, itemId: null, isRetired: true });
+    await addItems(admin.id, {
+      id: chairs,
+      items: [{ name: "Chair 1", location: "", serialNumber: "" }],
+    });
+
+    for (const id of [two, chairs]) {
+      expect(refusalCodeOf(await change(admin.id, "addPin", makePin(id)))).toBe(
+        AppErrorCode.INVALID_REQUEST,
+      );
+    }
+
+    await change(admin.id, "updatePin", { ...pin, at: [100, 120] });
+    expect((await readEstate(team.id)).markers).toMatchObject([
+      { equipmentId: one, at: [100, 120] },
+    ]);
+  });
+
+  it("can't be another estate's, by a pin or a map file", async () => {
+    const { admin, team } = await seedEstate(NO_PINS);
+    const other = await seedEstate(NO_PINS);
+
+    await addEquipment(other.admin.id);
+
+    const pin = makePin(await findId(other.team.id, "Lift 1"));
+    const file = JSON.stringify({ ...exampleEstate, markers: [pin] });
+
+    expect(refusalCodeOf(await change(admin.id, "addPin", pin))).toBe(AppErrorCode.INVALID_REQUEST);
+    expect(refusalCodeOf(await change(admin.id, "import", { file }))).toBe(
+      AppErrorCode.INVALID_REQUEST,
+    );
+    expect((await readEstate(team.id)).markers).toEqual([]);
+  });
+
+  it("comes back from a downloaded map file once the map has no pins", async () => {
+    const { admin, team } = await seedEstate(NO_PINS);
+
+    await addEquipment(admin.id);
+
+    const lift = await findId(team.id, "Lift 1");
+    const pin = makePin(lift);
+
+    await change(admin.id, "addPin", pin);
+
+    const file = (await findMap(team.id))?.file;
+
+    await change(admin.id, "removePin", { id: pin.id });
+    expect(await findMappedEquipment(team.id)).toEqual([]);
+
+    await change(admin.id, "import", { file });
+    expect(await findMappedEquipment(team.id)).toEqual([lift]);
   });
 });
 

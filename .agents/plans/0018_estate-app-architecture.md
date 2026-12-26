@@ -98,7 +98,7 @@ A stored "sign this" task would be a second copy of the contract's state, and th
 
 - Something waiting on a person whose account is off shows in the admin's list, to be given to someone else.
 - Tasks people type in themselves are issues, planned in [`0024_issues-feature.md`](0024_issues-feature.md). They're one more source beside the tools.
-- Notifications store one thing for each person: when they last looked.
+- Notifications are a row for each person told, with when they read it (`0028_notifications.md`). Who owns something changes, so who to tell is worked out when it happens.
 - Email goes out when something starts waiting on you, and when a contract is refused or completed.
 - A contract's signer needs a link to their account, since `Recipient` holds only an email today. Step 8 of the esignature plan adds it.
 

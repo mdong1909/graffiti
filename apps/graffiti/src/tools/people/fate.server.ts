@@ -5,14 +5,32 @@ import type { Entity } from "@nkzw/fate/server";
 
 import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
-import { feedEventDataView, MAX_EVENTS_PAGE_SIZE } from "../feed/fate.server";
-import type { FeedEvent } from "../feed/fate.server";
-import { countDailyEvents, findEvents, findLastEvents } from "../feed/find-events.server";
-import type { DailyEventCounts, FeedEventRecord } from "../feed/find-events.server";
+import { countDailyEvents, findEvents, findLastEvents } from "./find-events.server";
+import type { DailyEventCounts, PersonEventRecord } from "./find-events.server";
 import { findPeople } from "./find-people.server";
 import type { PersonDetails } from "./find-people.server";
 
-type LastEvent = Pick<FeedEventRecord, "kind" | "title" | "sentence" | "at">;
+const MAX_EVENTS_PAGE_SIZE = 100;
+
+export const personEventDataView = dataView<PersonEventRecord>("PersonEvent")({
+  id: true,
+  kind: true,
+  title: true,
+  sentence: true,
+  detail: true,
+  href: true,
+  at: true,
+});
+
+export type PersonEvent = Entity<typeof personEventDataView, "PersonEvent">;
+
+/** Read only as part of a person. */
+export const personEventType = fateType<PersonEventRecord>({
+  view: personEventDataView,
+  byIds: async () => [],
+});
+
+type LastEvent = Pick<PersonEventRecord, "kind" | "title" | "sentence" | "at">;
 
 /** Someone in the estate, by their account's id. */
 type PersonRecord = PersonDetails & {
@@ -21,7 +39,7 @@ type PersonRecord = PersonDetails & {
   /** How much they did each day of the last year, from the tools the viewer may see. Only on their own page. */
   activity?: DailyEventCounts | null;
   /** What they did, the latest first, from the tools the viewer may see. Empty in the list of people. */
-  events: Array<FeedEventRecord>;
+  events: Array<PersonEventRecord>;
 };
 
 export const personDataView = dataView<PersonRecord>("Person")({
@@ -35,10 +53,10 @@ export const personDataView = dataView<PersonRecord>("Person")({
   joinedAt: true,
   lastEvent: true,
   activity: true,
-  events: list(feedEventDataView),
+  events: list(personEventDataView),
 });
 
-export type Person = Entity<typeof personDataView, "Person", { events: Array<FeedEvent> }>;
+export type Person = Entity<typeof personDataView, "Person", { events: Array<PersonEvent> }>;
 
 type PeoplePageRecord = {
   /** The team's id. */
@@ -155,4 +173,4 @@ export const peoplePageType = fateType<PeoplePageRecord>({
   },
 });
 
-export default [personType, peoplePageType];
+export default [personEventType, personType, peoplePageType];

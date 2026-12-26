@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { EventLine } from "./EventLine.tsx";
 import { Mark } from "./Mark.tsx";
 import type { MarkColor } from "./Mark.tsx";
+import { RelativeTime } from "./RelativeTime.tsx";
+import { Section } from "./Section.tsx";
 
 import classes from "./ActivityLog.module.css";
 
@@ -13,6 +15,33 @@ export const ActivityLog = ({ children }: { children: ReactNode }) => (
     {children}
   </ul>
 );
+
+type RecentActivityProps = {
+  /** The latest last. */
+  activity: ReadonlyArray<{
+    id: string;
+    icon: Icon;
+    color?: MarkColor;
+    /** The whole sentence. */
+    text: string;
+    /** In ms since the epoch. */
+    at: number;
+  }>;
+};
+
+/** The section of a thing's details with what has happened to it. Nothing at all when nothing has. */
+export const RecentActivity = ({ activity }: RecentActivityProps) =>
+  activity.length > 0 && (
+    <Section title="Recent activity">
+      <ActivityLog>
+        {activity.map(({ id, icon, color, text, at }) => (
+          <ActivityLogLine key={id} icon={icon} color={color} time={<RelativeTime at={at} />}>
+            {text}
+          </ActivityLogLine>
+        ))}
+      </ActivityLog>
+    </Section>
+  );
 
 type ActivityLogLineProps = {
   icon: Icon;

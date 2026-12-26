@@ -11,9 +11,9 @@ export interface DocumentRecipientSignedEmailTemplateProps {
 }
 
 export const DocumentRecipientSignedEmailTemplate = ({
-  documentName = "Open Source Pledge.pdf",
+  documentName = "Example Contract.pdf",
   recipientName = "John Doe",
-  recipientEmail = "lucas@example.com",
+  recipientEmail = "john@example.com",
   assetBaseUrl = "http://localhost:3002",
 }: DocumentRecipientSignedEmailTemplateProps) => {
   const recipientReference = recipientName || recipientEmail;

@@ -26,7 +26,7 @@ export type FileAction =
   | "delete";
 
 /** What the admin can do with a file, the next thing first. */
-export const getFileActions = (file: EstateFile): ReadonlyArray<FileAction> => {
+const getFileActions = (file: EstateFile): ReadonlyArray<FileAction> => {
   const main = getMainAction(file);
   const isOut = file.signing?.status === "sent";
 
@@ -41,7 +41,7 @@ export const getFileActions = (file: EstateFile): ReadonlyArray<FileAction> => {
   ];
 };
 
-export const FILE_ACTIONS: Record<FileAction, { label: string; icon: Icon; isDanger?: boolean }> = {
+const FILE_ACTIONS: Record<FileAction, { label: string; icon: Icon; isDanger?: boolean }> = {
   request: { label: "Request signatures", icon: SignatureIcon },
   continue: { label: "Continue draft", icon: PencilSimpleIcon },
   sign: { label: "Sign", icon: SignatureIcon },

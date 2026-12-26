@@ -11,6 +11,7 @@ import { IssueStatusMark, IssueStatusPicker } from "@graffiti/ui/issues/IssueSta
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
 import { Box, Button, Group, Stack, Text } from "@mantine/core";
+import { CheckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
@@ -39,7 +40,7 @@ export function Issues() {
       <Entry
         name="IssueOwnerMenu"
         from="@graffiti/ui/issues/IssueOwnerMenu"
-        purpose="Who has an issue. Whoever is looking can take it, or give it to someone else."
+        purpose="Who has an issue. Whoever is looking can take it, or give it to someone else. Whoever has it is ticked."
       >
         <Group>
           <OwnerDemo />
@@ -48,7 +49,7 @@ export function Issues() {
       <Entry
         name="IssueDueMenu"
         from="@graffiti/ui/issues/IssueDueMenu"
-        purpose="When an issue is due. The date is kept once Save is pressed, since a date is typed a part at a time."
+        purpose="When an issue is due. The date is kept once Save is pressed, since a date is typed a part at a time. On a touch screen a press opens the device’s own date picker."
       >
         <Group>
           <Variant label="None">
@@ -281,6 +282,7 @@ const LINKS: ReadonlyArray<IssueLink> = [
     about: "Signed Dec 21, 2026",
     state: "Signed",
     tone: "positive",
+    stateIcon: CheckIcon,
   },
 ];
 

@@ -3,7 +3,7 @@ import type { TEditorEnvelope } from "@graffiti/shared/types/envelope-editor.ts"
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { makeGate } from "../../testing/browser-page";
+import { loadFractionalPdf, makeGate } from "../../testing/browser-page";
 import { drawEditor } from "../../testing/draw-editor";
 import { makeRecipient } from "../../testing/make-recipient";
 import { chooseSigner, closeManageSigners, openManageSigners } from "../../testing/manage-signers";
@@ -271,6 +271,156 @@ describe("placing a field", () => {
     expect(countFields()).toBe(1);
   });
 });
+
+describe("undo and redo", () => {
+  it("take back a placed field and put it back, from the toolbar and the keyboard", async () => {
+    const { readSaved } = await drawEditor();
+
+    await expect.element(undoButton()).toBeDisabled();
+    await expect.element(redoButton()).toBeDisabled();
+
+    await placeField("Signature", { x: 150, y: 150 });
+    const [placed] = (await readSaved()).fields;
+
+    await undoButton().click();
+    await expect.poll(countFields).toBe(0);
+    expect((await readSaved()).fields).toEqual([]);
+    await expect.element(undoButton()).toBeDisabled();
+
+    await userEvent.keyboard(REDO_KEYS);
+    await expect.poll(countFields).toBe(1);
+    expect((await readSaved()).fields).toEqual([placed]);
+
+    await userEvent.keyboard(UNDO_KEYS);
+    await expect.poll(countFields).toBe(0);
+
+    // A new change leaves nothing to redo.
+    await placeField("Text", { x: 150, y: 260 });
+    await expect.element(redoButton()).toBeDisabled();
+  });
+
+  it("put a field back where it was, at its size, and as the type it was", async () => {
+    const { readSaved } = await drawEditor();
+
+    await placeField("Signature", { x: 200, y: 200 });
+    const placed = (await readSaved()).fields;
+    const placedBox = getSelectionBox();
+
+    const start = onPage({ x: 200, y: 200 });
+    await drag(start, { x: start.x + 60, y: start.y + 180 });
+
+    const handle = getHandle("bottom-right");
+    await dragPastBar(handle, { x: handle.x + 90, y: handle.y + 60 });
+    await expect.poll(() => getSelectionBox().height).toBeGreaterThan(placedBox.height + 20);
+
+    await changeType("Text");
+    const changed = (await readSaved()).fields;
+    expect(changed.map(({ type }) => type)).toEqual([FieldType.TEXT]);
+
+    await userEvent.keyboard(UNDO_KEYS);
+    await userEvent.keyboard(UNDO_KEYS);
+    await userEvent.keyboard(UNDO_KEYS);
+
+    expect((await readSaved()).fields).toEqual(placed);
+    await expect.poll(() => Math.abs(getSelectionBox().top - placedBox.top)).toBeLessThan(1);
+    await expect.poll(() => Math.abs(getSelectionBox().height - placedBox.height)).toBeLessThan(1);
+
+    await userEvent.keyboard(REDO_KEYS);
+    await userEvent.keyboard(REDO_KEYS);
+    await userEvent.keyboard(REDO_KEYS);
+
+    expect((await readSaved()).fields).toEqual(changed);
+  });
+
+  it("move several fields back in one step", async () => {
+    const { readSaved } = await drawEditor();
+
+    await placeField("Signature", { x: 150, y: 150 });
+    await placeField("Name", { x: 150, y: 250 });
+    const placed = (await readSaved()).fields;
+
+    await drag(onPage({ x: 30, y: 90 }), onPage({ x: 300, y: 300 }));
+    await expect.poll(countSelected).toBe(2);
+    await drag(onPage({ x: 150, y: 150 }), onPage({ x: 250, y: 350 }));
+
+    const moved = (await readSaved()).fields;
+    expect(moved[0].positionY).not.toBe(placed[0].positionY);
+    expect(moved[1].positionY).not.toBe(placed[1].positionY);
+
+    await undoButton().click();
+    expect((await readSaved()).fields).toEqual(placed);
+  });
+
+  it("count a click on a field's handle as no change", async () => {
+    await drawEditor();
+    await placeField("Signature", { x: 160, y: 160 });
+
+    await pastBar(async () => await clickAt(getHandle("bottom-right")));
+    await nextDraw();
+
+    await undoButton().click();
+    await expect.poll(countFields).toBe(0);
+  });
+
+  it("count a click on a handle as no change on a page of a fractional size", async () => {
+    await drawEditor({}, undefined, undefined, loadFractionalPdf);
+    await placeField("Signature", { x: 160, y: 160 });
+
+    await pastBar(async () => await clickAt(getHandle("bottom-right")));
+    await nextDraw();
+
+    await undoButton().click();
+    await expect.poll(countFields).toBe(0);
+  });
+
+  // The server refuses a field whose signer is gone, and every save after it.
+  it("don't bring back the fields of a signer who was removed", async () => {
+    const { readSaved } = await drawEditor({
+      recipients: [
+        makeRecipient({ id: 1, name: "Ann", email: "ann@example.com" }),
+        makeRecipient({ id: 2, name: "Bo", email: "bo@example.com" }),
+      ],
+    });
+
+    await placeField("Signature", { x: 150, y: 140 });
+    await chooseSigner("Bo");
+    await placeField("Text", { x: 220, y: 240 });
+    await page.getByTitle("Remove").click();
+    await expect.poll(countFields).toBe(1);
+
+    await openManageSigners();
+    await page.getByRole("button", { name: "Remove signer 2" }).click();
+    await closeManageSigners();
+
+    // Only placing Ann's field is left to undo.
+    await undoButton().click();
+    await expect.poll(countFields).toBe(0);
+    await expect.element(undoButton()).toBeDisabled();
+
+    await redoButton().click();
+    await expect.poll(countFields).toBe(1);
+    await expect.element(redoButton()).toBeDisabled();
+    expect((await readSaved()).fields.map(({ recipientId }) => recipientId)).toEqual([1]);
+  });
+
+  it("leave the keys to a text field being typed in", async () => {
+    await drawEditor();
+    await placeField("Signature", { x: 150, y: 150 });
+
+    await page.getByRole("button", { name: "Rename" }).click();
+    await userEvent.keyboard(UNDO_KEYS);
+    await nextDraw();
+
+    expect(countFields()).toBe(1);
+  });
+});
+
+const undoButton = () => page.getByRole("button", { name: "Undo" });
+const redoButton = () => page.getByRole("button", { name: "Redo" });
+
+const MOD = /Mac/.test(navigator.platform) ? "Meta" : "Control";
+const UNDO_KEYS = `{${MOD}>}z{/${MOD}}`;
+const REDO_KEYS = `{${MOD}>}y{/${MOD}}`;
 
 const fieldButton = (name: string) => page.getByRole("button", { name, exact: true });
 

@@ -78,6 +78,33 @@ const findStored = async (id: string) =>
 
 const DATES = { startsOn: "2027-01-01", endsOn: "2099-12-31" };
 
+describe("file.end", () => {
+  it("marks a contract ended for everyone, and keeps who did it first", async () => {
+    const { owner, council, teamId } = await seedEstate();
+    const agent = await seedTeamMember({
+      teamId,
+      role: TeamMemberRole.AGENT,
+      name: "Agent Example",
+    });
+    const { id } = await seedFile({ teamId });
+
+    expect(await change(agent.id, "end", { id })).toMatchObject({
+      ok: true,
+      data: { status: "ended", endedBy: "Agent Example" },
+    });
+    expect(await change(owner.id, "end", { id })).toMatchObject({
+      data: { endedBy: "Agent Example" },
+    });
+    expect(await listFiles(council.id, ["files.status"])).toMatchObject({
+      data: {
+        files: {
+          items: [{ node: { status: "ended" } }],
+        },
+      },
+    });
+  });
+});
+
 describe("reading files", () => {
   it("shows a council member their estate's files, the last added first, and no other's", async () => {
     const { council, teamId } = await seedEstate();

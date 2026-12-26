@@ -5,6 +5,7 @@ import { Tooltip } from "@mantine/core";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
+import type { LinkProps } from "@void/react";
 import { fbs } from "fbtee";
 import type { ReactNode } from "react";
 
@@ -25,7 +26,7 @@ export interface AppHeaderTool {
   /** Its mark's color, as the sidebar tints the tool's entry. */
   color?: ToolColor | "gray" | undefined;
   /** Its home: the name links there. */
-  href?: string | undefined;
+  href?: LinkProps["href"] | undefined;
   /** A tip on the name, so a tool's home needs no line saying what the tool is. */
   description?: ToolCopy | undefined;
   /**

@@ -9,6 +9,14 @@ type EventText = {
   detail?: string | null;
 };
 
+type EventOptions = {
+  /**
+   * What several are called, for what often happens to many things at once: everything one person did it to in a day
+   * is then one post on home, "uploaded 5 files".
+   */
+  album?: string;
+};
+
 type EventData = {
   /** What the thing was called at that moment. */
   title: string;
@@ -20,8 +28,10 @@ type EventData = {
 export const defineEvent = <Schema extends z.ZodType<EventData>>(
   data: Schema,
   write: (data: z.infer<Schema>) => EventText,
+  { album }: EventOptions = {},
 ) => ({
   data,
+  album: album ?? null,
   read: (stored: unknown) => {
     const parsed = data.safeParse(stored);
 

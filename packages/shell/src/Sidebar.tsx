@@ -2,8 +2,9 @@ import { linkAttributes } from "@graffiti/shared/links.ts";
 import { ACCENT_CLASS, accentStyle, BRAND_COLOR } from "@graffiti/shared/theme/color.ts";
 import type { AccentColor } from "@graffiti/shared/theme/color.ts";
 import { InsideLink } from "@graffiti/ui/InsideLink";
+import { KeyCaps } from "@graffiti/ui/KeyCaps";
 import { RedactedText } from "@graffiti/ui/RedactedSecret";
-import { useShortcutProps } from "@graffiti/ui/shortcuts";
+import { useNextKey, useShortcutProps } from "@graffiti/ui/shortcuts";
 import type { Shortcut } from "@graffiti/ui/shortcuts";
 import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
 import { NavLink, Tooltip, UnstyledButton } from "@mantine/core";
@@ -247,8 +248,16 @@ export interface SidebarLinkProps extends Omit<
   depth?: SidebarDepth | undefined;
   /** Dimmed further, for something idle or finished, like a worker with nothing to do. */
   muted?: boolean | undefined;
+  /**
+   * What opens it, shown in its tip, which then shows, without the name, when the sidebar is open too. Once the first
+   * key of a sequence (G) is pressed, the key left to press is in place of `end`, or in the tip on
+   * the rail. The app binds it.
+   */
+  shortcut?: Shortcut | undefined;
   /** A lock at its right, for something that can't be used until it's set up. Its page says how. */
   isLocked?: boolean | undefined;
+  /** Wraps the icon, to mark it: an unread dot. */
+  mark?: ((icon: ReactNode) => ReactNode) | undefined;
 }
 
 /** How deep a `SidebarLink` sits in a tree of entries: the top level, or one or two under it. */
@@ -270,41 +279,69 @@ export function SidebarLink({
   depth = 0,
   muted = false,
   isLocked = false,
+  shortcut,
+  mark,
   disabled,
   onClick,
   onKeyDown,
   ...rest
 }: SidebarLinkProps) {
+  const shortcutProps = useShortcutProps(shortcut ?? null);
+  const nextKey = useNextKey(shortcut ?? null);
   const active = useShownLinkActive(href, { activeMatch });
   const inEntry = use(SidebarEntryContext);
   if (!expanded && depth > 0) {
     return null;
   }
   const shownName = isLocked ? `${name} (locked)` : name;
-  return (
+  const entryIcon = <SidebarEntryIcon icon={icon} active={active} />;
+  const link = (
+    <NavLink
+      {...shortcutProps}
+      {...rest}
+      // A drag that starts on a link is the browser's own, of its address, not the entry's.
+      {...(inEntry && { draggable: false })}
+      {...(disabled !== undefined && { disabled })}
+      {...(onClick !== undefined && { onClick })}
+      {...(onKeyDown !== undefined && { onKeyDown })}
+      component={Link}
+      href={href}
+      // Another site, like another Void app's tool, opens in a new tab; Void leaves its click alone.
+      {...linkAttributes(href)}
+      activeMatch={activeMatch}
+      active={active}
+      className={active ? `${classes.item} ${ACCENT_CLASS}` : classes.item}
+      style={active ? accentStyle(color ?? BRAND_COLOR) : undefined}
+      data-depth={depth > 0 ? depth : undefined}
+      data-muted={muted || isLocked ? "true" : undefined}
+      aria-label={expanded ? undefined : shownName}
+      leftSection={mark ? mark(entryIcon) : entryIcon}
+      label={<RedactedText text={name} />}
+      rightSection={
+        nextKey ? (
+          // `aria-keyshortcuts` has the keys already, and they would change the link's name.
+          <span className={classes.end} aria-hidden="true">
+            <KeyCaps keys={nextKey} />
+          </span>
+        ) : (
+          entryEnd(isLocked ? <LockSimpleIcon size={14} aria-label="Locked" /> : end)
+        )
+      }
+    />
+  );
+  return shortcut && !inEntry ? (
+    <ShortcutTooltip
+      shortcut={shortcut}
+      label={tip ?? (expanded ? null : shownName)}
+      showsKeys={expanded && nextKey !== null}
+      position="right"
+      openDelay={expanded ? 600 : 120}
+    >
+      {link}
+    </ShortcutTooltip>
+  ) : (
     <RailTip label={tip ?? shownName} expanded={expanded || inEntry}>
-      <NavLink
-        {...rest}
-        // A drag that starts on a link is the browser's own, of its address, not the entry's.
-        {...(inEntry && { draggable: false })}
-        {...(disabled !== undefined && { disabled })}
-        {...(onClick !== undefined && { onClick })}
-        {...(onKeyDown !== undefined && { onKeyDown })}
-        component={Link}
-        href={href}
-        // Another site, like another Void app's tool, opens in a new tab; Void leaves its click alone.
-        {...linkAttributes(href)}
-        activeMatch={activeMatch}
-        active={active}
-        className={active ? `${classes.item} ${ACCENT_CLASS}` : classes.item}
-        style={active ? accentStyle(color ?? BRAND_COLOR) : undefined}
-        data-depth={depth > 0 ? depth : undefined}
-        data-muted={muted || isLocked ? "true" : undefined}
-        aria-label={expanded ? undefined : shownName}
-        leftSection={<SidebarEntryIcon icon={icon} active={active} />}
-        label={<RedactedText text={name} />}
-        rightSection={entryEnd(isLocked ? <LockSimpleIcon size={14} aria-label="Locked" /> : end)}
-      />
+      {link}
     </RailTip>
   );
 }
@@ -322,7 +359,7 @@ export interface SidebarButtonProps extends Omit<
   tip?: string | undefined;
   /**
    * What the button's shortcut is. The sidebar is always on screen, so its keys show only in
-   * the tip, which then shows when the sidebar is open too.
+   * the tip, which then shows, without the name, when the sidebar is open too.
    */
   shortcut?: Shortcut | undefined;
 }
@@ -359,7 +396,12 @@ export function SidebarButton({
     />
   );
   return shortcut ? (
-    <ShortcutTooltip shortcut={shortcut} label={tip ?? name} position="right" openDelay={120}>
+    <ShortcutTooltip
+      shortcut={shortcut}
+      label={tip ?? (expanded ? null : name)}
+      position="right"
+      openDelay={120}
+    >
       {entry}
     </ShortcutTooltip>
   ) : (

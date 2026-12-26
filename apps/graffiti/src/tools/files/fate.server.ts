@@ -45,6 +45,7 @@ export const fileDataView = dataView<FileDetailsRecord>("File")({
   hasSignerLeft: true,
   signers: true,
   issues: true,
+  activity: true,
 });
 
 export type FileRecord = Entity<typeof fileDataView, "File">;
@@ -57,6 +58,9 @@ export const categoryDataView = dataView<CategoryDetails>("Category")({
 });
 
 export type CategoryRecord = Entity<typeof categoryDataView, "Category">;
+
+// fate's generated client imports each type by its data view's name.
+export type { CategoryRecord as Category, FileRecord as File };
 
 type FilesPageRecord = {
   /** The team's id. */

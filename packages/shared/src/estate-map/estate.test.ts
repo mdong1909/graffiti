@@ -113,7 +113,7 @@ describe("describeMarker", () => {
 
   it("still names a pin whose item is gone", () => {
     expect(describeMarker(pin, [])).toMatchObject({
-      label: "Equipment that isn’t listed any more",
+      label: "Equipment",
       isOverdue: false,
     });
   });

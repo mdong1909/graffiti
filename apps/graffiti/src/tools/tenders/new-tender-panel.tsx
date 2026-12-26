@@ -1,5 +1,6 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import { createFormDraft } from "@graffiti/shared/formDraft.ts";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { OverlayFooter } from "@graffiti/ui/OverlayFooter";
 import { SidePanel, SidePanelForm } from "@graffiti/ui/SidePanel";
@@ -9,7 +10,8 @@ import { useState } from "react";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
-import { findVendorProblem, newVendorEntry, toVendors, VendorEntries } from "./vendor-entries";
+import { findVendorProblem } from "./find-vendor-problem";
+import { newVendorEntry, toVendors, VendorEntries } from "./vendor-entries";
 import type { VendorEntry } from "./vendor-entries";
 import { TenderView } from "./views";
 import { readZonedTime } from "./zoned-time";
@@ -24,12 +26,17 @@ type NewTenderPanelProps = {
 export const NewTenderPanel = ({ onClose, onCreated }: NewTenderPanelProps) => {
   const fate = useFateClient();
   const { timeZone } = useTimeClock();
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [closesAt, setClosesAt] = useState("");
-  const [vendors, setVendors] = useState<ReadonlyArray<VendorEntry>>(() => [newVendorEntry()]);
+  const [draft] = useState(() => NEW_TENDER_DRAFT.read());
+  const [title, setTitle] = useState(draft?.title ?? "");
+  const [description, setDescription] = useState(draft?.description ?? "");
+  const [closesAt, setClosesAt] = useState(draft?.closesAt ?? "");
+  const [vendors, setVendors] = useState(() => draft?.vendors ?? [newVendorEntry()]);
 
   const create = usePendingAction(async () => {
+    if (title.trim() === "") {
+      return "Give the tender a title.";
+    }
+
     const closes = readZonedTime(closesAt, timeZone);
 
     if (!closes) {
@@ -59,6 +66,7 @@ export const NewTenderPanel = ({ onClose, onCreated }: NewTenderPanelProps) => {
         }),
       );
 
+      NEW_TENDER_DRAFT.clear();
       await onCreated(`${id}`);
     } catch (error) {
       return AppError.parseError(error).userMessage ?? "Couldn’t open the tender. Try again.";
@@ -69,8 +77,29 @@ export const NewTenderPanel = ({ onClose, onCreated }: NewTenderPanelProps) => {
     [title, description, closesAt].some((value) => value !== "") ||
     vendors.some(({ name, email }) => name !== "" || email !== "");
 
+  const closeAndKeep = () => {
+    if (hasTyped) {
+      NEW_TENDER_DRAFT.keep({ title, description, closesAt, vendors });
+    } else {
+      NEW_TENDER_DRAFT.clear();
+    }
+
+    onClose();
+  };
+
+  const cancel = () => {
+    NEW_TENDER_DRAFT.clear();
+    onClose();
+  };
+
   return (
-    <SidePanel title="New tender" isModal isHeld={hasTyped} onClose={onClose}>
+    <SidePanel
+      title="New tender"
+      isModal
+      isHeld={hasTyped}
+      closesOnEscape={!create.pending}
+      onClose={closeAndKeep}
+    >
       <SidePanelForm
         onSubmit={() => create.run()}
         isSaving={create.pending}
@@ -79,7 +108,7 @@ export const NewTenderPanel = ({ onClose, onCreated }: NewTenderPanelProps) => {
             note="Every vendor is emailed a link once it’s open. It can’t be changed after that."
             error={create.error}
           >
-            <Button variant="default" onClick={onClose}>
+            <Button variant="default" onClick={cancel}>
               Cancel
             </Button>
             <Button type="submit" loading={create.pending}>
@@ -123,3 +152,10 @@ export const NewTenderPanel = ({ onClose, onCreated }: NewTenderPanelProps) => {
     </SidePanel>
   );
 };
+
+const NEW_TENDER_DRAFT = createFormDraft<{
+  title: string;
+  description: string;
+  closesAt: string;
+  vendors: ReadonlyArray<VendorEntry>;
+}>();

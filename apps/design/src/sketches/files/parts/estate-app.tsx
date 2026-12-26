@@ -10,13 +10,13 @@ import { Button, Stack } from "@mantine/core";
 import { FlagCheckeredIcon, ProhibitIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
-import type { ExtraEvent } from "../../feed/parts/estate-feed";
 import { AppSigning, AppSigningActions } from "./app-signing";
 import { ESTATE_CATEGORIES } from "./estate-categories";
 import { ESTATE_FILES, makeUpload, matchesFile, signAsYou } from "./estate-files";
 import type { EstateFile } from "./estate-files";
 import { EstateShell } from "./estate-shell";
 import type { FileAction } from "./file-actions";
+import { FileActivity } from "./file-activity";
 import { FileDetails } from "./file-details";
 import { FILED_CONTRACTS, TODAY } from "./filed-contracts";
 import { FilesView, getShownFiles } from "./files-view";
@@ -30,12 +30,10 @@ type EstateAppProps = {
   startsOn: Place;
   /** The file open in the panel at first. */
   startsAt?: string;
-  /** What a sketch adds to the activity on home. */
-  feedExtra?: ReadonlyArray<ExtraEvent>;
 };
 
 /** The whole app as the admin sees it, going between home, the files and what a search found, with a file open beside them. */
-export const EstateApp = ({ startsOn, startsAt, feedExtra }: EstateAppProps) => {
+export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
   const [place, setPlace] = useState(startsOn);
   const pdfText = usePdfText(SAMPLES);
 
@@ -213,7 +211,6 @@ export const EstateApp = ({ startsOn, startsAt, feedExtra }: EstateAppProps) => 
         onPickedChange={setPickedIds}
         searched={searched}
         hasTrash={trashed.length > 0}
-        feedExtra={feedExtra}
         onOpen={setOpenId}
         onAction={onAction}
         onUpload={onUpload}
@@ -237,6 +234,7 @@ export const EstateApp = ({ startsOn, startsAt, feedExtra }: EstateAppProps) => 
                 onEnd={() => onAction("end", [open])}
               />
               {open.signing && <AppSigning file={open} />}
+              <FileActivity activity={open.activity} />
             </Stack>
           }
           onPrevious={previous && (() => setOpenId(previous.id))}

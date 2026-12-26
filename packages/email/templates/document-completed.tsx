@@ -8,7 +8,7 @@ export type DocumentCompletedEmailTemplateProps = Partial<TemplateDocumentComple
 
 export const DocumentCompletedEmailTemplate = ({
   downloadLink = "https://example.com",
-  documentName = "Open Source Pledge.pdf",
+  documentName = "Example Contract.pdf",
   assetBaseUrl = "http://localhost:3002",
 }: DocumentCompletedEmailTemplateProps) => {
   const previewText = "Completed Document";

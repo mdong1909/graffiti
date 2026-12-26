@@ -38,7 +38,7 @@ export const PEOPLE_SOURCE: SearchSource = { id: "people", filters: [] };
 export const searchFiles = async (
   fate: FateClient,
   query: string,
-): Promise<Array<SearchResult>> => {
+): Promise<{ total: number; results: Array<SearchResult> }> => {
   // Asked again each time: a file may have been added or signed since the same words were last typed.
   const { fileSearch } = await fate.request(fileSearchRequest(query), { mode: "network-only" });
 
@@ -50,9 +50,9 @@ export const searchFiles = async (
   const { total } = data;
   const files = ZFoundFilesSchema.parse(JSON.parse(data.files));
   const group =
-    total > files.length ? `Files (the newest ${FILE_SEARCH_LIMIT} of ${total})` : "Files";
+    total > files.length ? `Files (the best ${FILE_SEARCH_LIMIT} of ${total})` : "Files";
 
-  return files.map(({ id, name, about, isPhoto, status, href }) => ({
+  const results: Array<SearchResult> = files.map(({ id, name, about, isPhoto, status, href }) => ({
     id,
     title: name,
     subtitle: about,
@@ -62,6 +62,8 @@ export const searchFiles = async (
     color: isPhoto ? "blue" : "red",
     status,
   }));
+
+  return { total, results };
 };
 
 /** The estate has few enough people to match them here. */

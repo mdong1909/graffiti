@@ -82,7 +82,7 @@ export const toSinkArguments = (
   };
 };
 
-const consoleSink: LogSink = (level, message, fields) => {
+export const consoleSink: LogSink = (level, message, fields) => {
   const line = JSON.stringify({ level, message, ...fields });
 
   if (level === "error") {

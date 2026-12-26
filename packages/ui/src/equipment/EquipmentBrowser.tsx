@@ -7,7 +7,7 @@ import {
   matchesWords,
 } from "@graffiti/shared/equipment/equipment.ts";
 import type { Equipment } from "@graffiti/shared/equipment/equipment.ts";
-import { ActionIcon, Button, Group, Stack, TextInput } from "@mantine/core";
+import { Button, Group, Stack, TextInput } from "@mantine/core";
 import {
   ArchiveIcon,
   ArrowLeftIcon,
@@ -20,6 +20,7 @@ import { useState } from "react";
 import { ConfirmModal } from "../ConfirmModal.tsx";
 import { EmptyNote } from "../EmptyNote.tsx";
 import { Mark } from "../Mark.tsx";
+import { PageActionButton } from "../PageActionButton.tsx";
 import { Tile } from "../Tile.tsx";
 import { Tiles } from "../Tiles.tsx";
 import { AddItemsForm } from "./AddItemsForm.tsx";
@@ -30,6 +31,7 @@ import { EquipmentForm } from "./EquipmentForm.tsx";
 import { getEquipmentIcon } from "./equipmentIcons.ts";
 import { EquipmentPanel } from "./EquipmentPanel.tsx";
 import type { EquipmentExtras, PanelTask } from "./EquipmentPanel.tsx";
+import { ADD_EQUIPMENT } from "./shortcuts.ts";
 
 type EquipmentBrowserProps = {
   /** From A to Z, retired ones too. */
@@ -118,7 +120,15 @@ export const EquipmentBrowser = ({
               {isRetiredList ? "In use" : "Retired"}
             </Button>
           )}
-          {actions && <AddButton onClick={() => setTask("add")} />}
+          {actions && (
+            <PageActionButton
+              shortcut={ADD_EQUIPMENT}
+              icon={PlusIcon}
+              label="Add"
+              name="Add equipment"
+              onClick={() => setTask("add")}
+            />
+          )}
         </Group>
 
         {shown.length > 0 ? (
@@ -220,25 +230,6 @@ export const EquipmentBrowser = ({
     </>
   );
 };
-
-/** On a phone it's an icon, as Upload is in Files. */
-const AddButton = ({ onClick }: { onClick: () => void }) => (
-  <>
-    <Button visibleFrom="xs" leftSection={<PlusIcon size={16} />} onClick={onClick}>
-      Add equipment
-    </Button>
-    <ActionIcon
-      hiddenFrom="xs"
-      size="lg"
-      variant="filled"
-      color="var(--mantine-primary-color-filled)"
-      aria-label="Add equipment"
-      onClick={onClick}
-    >
-      <PlusIcon size={18} />
-    </ActionIcon>
-  </>
-);
 
 const listVendors = (everything: ReadonlyArray<Equipment>) =>
   [...new Set(everything.flatMap(({ vendor }) => vendor ?? []))].sort((one, other) =>

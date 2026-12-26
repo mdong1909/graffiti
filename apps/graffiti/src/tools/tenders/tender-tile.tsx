@@ -1,9 +1,10 @@
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
+import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { Badge } from "@graffiti/ui/Badge";
 import { FileTile } from "@graffiti/ui/files/FileTile";
 import { OverlapStack } from "@graffiti/ui/OverlapStack";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
-import { Avatar, Text } from "@mantine/core";
+import { Text } from "@mantine/core";
 import { UsersIcon } from "@phosphor-icons/react";
 
 import { getTenderBadge } from "./tender-status";
@@ -31,7 +32,7 @@ export const TenderTile = ({ tender, onOpen }: TenderTileProps) => {
           items={vendors.map(({ id, name }) => ({
             key: id,
             name,
-            mark: <Avatar name={name} color="initials" size={28} />,
+            mark: <AccountAvatar name={name} size={28} />,
           }))}
         />
       }

@@ -1,0 +1,104 @@
+import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
+import { expect, it, onTestFinished } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
+
+import { PageWithoutServer } from "../../tools/esignature/testing/browser-page";
+import { SESSION, TEAM } from "../../tools/esignature/testing/draw-editor";
+import { SessionProvider } from "../auth/session";
+import { createAnsweredFate } from "../fate/answer-fate";
+import { FramedPage, skipToolDownloads } from "./testing/framed-page";
+
+const drawFrame = async ({ width, height }: { width: number; height: number }) => {
+  const before = { width: window.innerWidth, height: window.innerHeight };
+
+  onTestFinished(async () => await page.viewport(before.width, before.height));
+  await page.viewport(width, height);
+  skipToolDownloads();
+
+  await renderPageInBrowser(
+    <PageWithoutServer
+      fate={createAnsweredFate({
+        fileSearch: ({ query }) => ({ id: String(query), total: 0, files: "[]", fileIds: [] }),
+        "search.log": () => ({ id: 1 }),
+      })}
+    >
+      <SessionProvider
+        initialSession={SESSION}
+        loadSession={async () => SESSION}
+        loadTeam={async () => TEAM}
+        pathname="/"
+      >
+        <FramedPage>The page</FramedPage>
+      </SessionProvider>
+    </PageWithoutServer>,
+  );
+};
+
+const WIDE = { width: 1280, height: 720 };
+const PHONE = { width: 390, height: 844 };
+
+const search = page.getByRole("combobox", { name: "Search", exact: true });
+const menuButton = page.getByRole("button", { name: "Menu", exact: true });
+const address = page.getByTestId("address");
+
+it("puts the cursor in the search on its shortcut", async () => {
+  await drawFrame(WIDE);
+  await expect.element(search).toBeVisible();
+
+  await userEvent.keyboard("{ControlOrMeta>}k{/ControlOrMeta}");
+  await expect.element(search).toHaveFocus();
+});
+
+it("changes the theme from the search", async () => {
+  await drawFrame(WIDE);
+  await search.fill("dark");
+  await page.getByRole("option", { name: "Dark theme" }).click();
+
+  await expect
+    .poll(() => document.documentElement.getAttribute("data-mantine-color-scheme"))
+    .toBe("dark");
+});
+
+it("gives the search a phone's whole header while it's used", async () => {
+  await drawFrame(PHONE);
+  await expect.element(menuButton).toBeVisible();
+
+  await search.click();
+  await expect.element(menuButton).not.toBeInTheDocument();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(menuButton).toBeVisible();
+
+  await search.click();
+  await search.fill("profile");
+  await page.getByRole("option", { name: /^Profile/ }).click();
+  await expect.element(address).toHaveTextContent("/settings");
+  await expect.element(menuButton).toBeVisible();
+});
+
+it("keeps the page shortcuts on a phone, whose header has no room for the tool's name", async () => {
+  await drawFrame(PHONE);
+  await expect.element(menuButton).toBeVisible();
+
+  await userEvent.keyboard("gf");
+  await expect.element(address).toHaveTextContent("/files");
+  await expect
+    .poll(
+      () =>
+        page
+          .getByRole("banner")
+          .getByText("Files", { exact: true })
+          .element()
+          .getBoundingClientRect().width,
+    )
+    .toBe(1);
+});
+
+it("gives a phone tabs instead of the sidebar", async () => {
+  await drawFrame(PHONE);
+
+  const tabs = page.getByRole("navigation", { name: "Main" });
+
+  await expect.element(page.getByTestId("app-sidebar")).not.toBeVisible();
+  await tabs.getByRole("link", { name: "Settings" }).click();
+  await expect.element(address).toHaveTextContent("/settings");
+});

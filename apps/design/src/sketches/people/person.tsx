@@ -8,7 +8,7 @@ import { Stack } from "@mantine/core";
 import { PencilSimpleIcon, UsersThreeIcon } from "@phosphor-icons/react";
 
 import { PEOPLE, VIEWER } from "../../estate/settings/people";
-import { EVENTS } from "../feed/parts/estate-feed";
+import { FEED_EVENTS } from "../feed/parts/feed-events";
 import type { SketchInfo } from "../sketch";
 
 export const sketch: SketchInfo = {
@@ -92,7 +92,7 @@ const Log = () => {
     <PersonLog
       label="Activity"
       loadMore={null}
-      events={EVENTS.filter(({ actorName }) => actorName === PERSON?.name).map(
+      events={FEED_EVENTS.filter(({ actorName }) => actorName === PERSON?.name).map(
         ({ minutesAgo, ...event }) => ({
           ...event,
           at: now - minutesAgo * 60_000,

@@ -18,6 +18,7 @@ import { SignerList } from "@graffiti/ui/signing/SignerList";
 import { SignerMenu } from "@graffiti/ui/signing/SignerMenu";
 import type { MenuSigner } from "@graffiti/ui/signing/SignerMenu";
 import { SignerRow } from "@graffiti/ui/signing/SignerRow";
+import { UndoButtons } from "@graffiti/ui/signing/UndoButtons";
 import { Button, Center, Group, Stack, Text, TextInput } from "@mantine/core";
 import { CalendarIcon, SignatureIcon, TextAlignLeftIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -51,6 +52,24 @@ const PEOPLE = [
   { formId: "pat", name: "Pat Placeholder", email: "pat@example.com", signingOrder: 1 },
   { formId: "mo", name: "Mo Mockup", email: "mo@example.com", signingOrder: 2 },
 ].map((person) => ({ ...person, role: RecipientRole.SIGNER }));
+
+const UndoDemo = () => {
+  const [step, setStep] = useState(2);
+
+  return (
+    <Group gap={2}>
+      <UndoButtons
+        canUndo={step > 0}
+        canRedo={step < 3}
+        onUndo={() => setStep(step - 1)}
+        onRedo={() => setStep(step + 1)}
+      />
+      <Text size="xs" c="dimmed">
+        Step {step} of 3
+      </Text>
+    </Group>
+  );
+};
 
 const SignerListDemo = ({ isInOrder }: { isInOrder: boolean }) => {
   const [people, setPeople] = useState(PEOPLE);
@@ -268,6 +287,16 @@ export function Signing() {
               <SignerDot key={color} color={color} />
             ))}
           </Group>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="UndoButtons"
+        from="@graffiti/ui/signing/UndoButtons"
+        purpose="Undo and redo, for the toolbar under the pages. ⌘Z undoes and ⌘Y or ⌘⇧Z redoes while they’re on the page, except in a text field. useEditorFields keeps the steps."
+      >
+        <Variant label="Partway through">
+          <UndoDemo />
         </Variant>
       </Entry>
     </Stack>

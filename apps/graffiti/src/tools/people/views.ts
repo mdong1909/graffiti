@@ -1,8 +1,9 @@
 import { definePageRequests } from "@graffiti/shared/fate/pageRequests.ts";
 import { view } from "react-fate";
 
-import type { PeoplePage, Person } from "../../server/fate/server";
-import { FeedEventListView } from "../feed/views";
+import type { PeoplePage, Person, PersonEvent } from "../../server/fate/server";
+
+const EVENTS_PAGE_SIZE = 100;
 
 /** Someone in the list. */
 export const PersonRowView = view<Person>()({
@@ -26,6 +27,25 @@ export const PeoplePageView = view<PeoplePage>()({
   people: PersonListView,
 });
 
+export const PersonEventView = view<PersonEvent>()({
+  id: true,
+  kind: true,
+  title: true,
+  sentence: true,
+  detail: true,
+  href: true,
+  at: true,
+});
+
+export const PersonEventListView = {
+  args: {
+    first: EVENTS_PAGE_SIZE,
+  },
+  items: {
+    node: PersonEventView,
+  },
+} as const;
+
 /** Someone's own page. */
 export const PersonView = view<Person>()({
   id: true,
@@ -37,7 +57,7 @@ export const PersonView = view<Person>()({
   isAdmin: true,
   joinedAt: true,
   activity: true,
-  events: FeedEventListView,
+  events: PersonEventListView,
 });
 
 export const peopleRequest = () =>
@@ -65,6 +85,7 @@ export const personPageRequests = definePageRequests((id: string) => ({
   person: personRequest(id),
 }));
 
+export type PersonEventRow = Pick<PersonEvent, Exclude<keyof PersonEvent, "__typename">>;
 export type PersonRow = Pick<
   Person,
   "id" | "name" | "email" | "avatarImageId" | "role" | "isAdmin" | "lastEvent"

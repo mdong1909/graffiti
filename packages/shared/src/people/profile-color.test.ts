@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  NAME_COLORS,
   PROFILE_COLOR_SWATCHES,
   defaultProfileColor,
+  nameColor,
   profileColor,
   profileColorSchema,
   randomProfileColor,
@@ -36,6 +38,23 @@ describe("defaultProfileColor", () => {
   it("spreads usernames across the swatches", () => {
     const used = new Set(Array.from({ length: 200 }, (_, i) => defaultProfileColor(`user${i}`)));
     expect(used.size).toBe(PROFILE_COLOR_SWATCHES.length);
+  });
+});
+
+describe("nameColor", () => {
+  it("keeps the color a name has today, so nobody's changes between releases", () => {
+    expect(nameColor("Priya Shah")).toBe("orange");
+    expect(nameColor("jordan.lee@example.com")).toBe("magenta");
+  });
+
+  it("ignores case, spaces around the name and how its accents are encoded", () => {
+    expect(nameColor("  priya SHAH ")).toBe(nameColor("Priya Shah"));
+    expect(nameColor("Jose\u0301")).toBe(nameColor("Jos\u00e9"));
+  });
+
+  it("spreads names across every color", () => {
+    const used = new Set(Array.from({ length: 400 }, (_, i) => nameColor(`Person ${i}`)));
+    expect(used.size).toBe(NAME_COLORS.length);
   });
 });
 

@@ -125,10 +125,13 @@ export function Overlays() {
       <Entry
         name="HelpPanel"
         from="@graffiti/shell/help/index.ts"
-        purpose="Help, a md FloatingPanel that stays open while you use the page, the same in every app: ? opens it at the app’s shortcuts topic and closes it again, ?help=<topic> opens it over any page and follows it while it’s open, and a topic has Back to Help and, when the app gives topics pages, Open as a page. The app makes its store once with createHelpStore, passes its topics, and draws each topic’s body and its home. The home is built from HelpSection, HelpShortcutsPreview, and HelpFoot, with Send feedback (HelpFeedbackButton) and Debug details in the foot. Shown here without the panel, which the page’s own Help already holds."
+        purpose="Help, a md FloatingPanel that stays open while you use the page, the same in every app: a tap on ? opens it at the app’s shortcuts topic and closes it again, holding ? shows every control’s keys on the page, ?help=<topic> opens it over any page and follows it while it’s open, and a topic has Back to Help and, when the app gives topics pages, Open as a page. The app makes its store once with createHelpStore, passes its topics, and draws each topic’s body and its home. The home is built from HelpSection, HelpShortcutsPreview, and HelpFoot, with Send feedback (HelpFeedbackButton) and Debug details in the foot. Shown here without the panel, which the page’s own Help already holds."
         props={[
           ["store", "createHelpStore’s openHelp, closeHelp, toggleHelp, and useHelpPanel"],
-          ["topics", "each topic’s heading, which values name one, the shortcuts topic, and href"],
+          [
+            "topics",
+            "each topic’s heading, which values name one, the shortcuts topic, href, and hasHome, off for an app with only that topic",
+          ],
           ["children", "a topic’s body, or Help’s home for null, drawn under a Pending"],
           [
             "fill",

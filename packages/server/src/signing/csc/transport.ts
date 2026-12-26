@@ -49,8 +49,8 @@ export type CscTransport = {
 };
 
 declare global {
-  var __documenso_csc_transport__: CscTransport | undefined;
-  var __documenso_csc_transport_promise__: Promise<CscTransport> | undefined;
+  var __graffiti_csc_transport__: CscTransport | undefined;
+  var __graffiti_csc_transport_promise__: Promise<CscTransport> | undefined;
 }
 
 /**
@@ -65,22 +65,22 @@ declare global {
  * awaits the same promise instead of starting a duplicate request.
  */
 export const getCscTransport = async (): Promise<CscTransport> => {
-  if (globalThis.__documenso_csc_transport__) {
-    return globalThis.__documenso_csc_transport__;
+  if (globalThis.__graffiti_csc_transport__) {
+    return globalThis.__graffiti_csc_transport__;
   }
 
-  if (!globalThis.__documenso_csc_transport_promise__) {
-    globalThis.__documenso_csc_transport_promise__ = buildCscTransport()
+  if (!globalThis.__graffiti_csc_transport_promise__) {
+    globalThis.__graffiti_csc_transport_promise__ = buildCscTransport()
       .then((transport) => {
-        globalThis.__documenso_csc_transport__ = transport;
+        globalThis.__graffiti_csc_transport__ = transport;
         return transport;
       })
       .finally(() => {
-        globalThis.__documenso_csc_transport_promise__ = undefined;
+        globalThis.__graffiti_csc_transport_promise__ = undefined;
       });
   }
 
-  return await globalThis.__documenso_csc_transport_promise__;
+  return await globalThis.__graffiti_csc_transport_promise__;
 };
 
 const buildCscTransport = async (): Promise<CscTransport> => {

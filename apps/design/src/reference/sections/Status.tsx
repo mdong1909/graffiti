@@ -6,6 +6,7 @@ import { StatusDot, StatusDotOn } from "@graffiti/ui/StatusDot";
 import { StatusDots } from "@graffiti/ui/StatusDots";
 import { StatusIcon } from "@graffiti/ui/StatusIcon";
 import type { StatusIconColor, StatusIconSize } from "@graffiti/ui/StatusIcon";
+import { UnreadMark } from "@graffiti/ui/UnreadMark";
 import { ActionIcon, Avatar, Group, Indicator, SegmentedControl, Stack, Text } from "@mantine/core";
 import {
   BellIcon,
@@ -157,6 +158,7 @@ export function StatusSection() {
           "StatusDotOn",
           "StatusDots",
           "StatusIcon",
+          "UnreadMark",
           "ToolUnreadMark",
           "OfflineNote",
           "Indicator",
@@ -320,6 +322,23 @@ export function StatusSection() {
           <Dotted words="Retry failed webhooks with backoff">
             <StatusIcon icon={TerminalIcon} color="blue" live label="Running a command" />
           </Dotted>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="UnreadMark"
+        from="@graffiti/ui/UnreadMark"
+        purpose="An icon with the bell’s red dot on its corner while something from it is unread. SidebarLink and TabBarLink take it as their mark. Never a number: the count is the bell’s."
+      >
+        <Variant label="Unread, and all read">
+          <Group>
+            <UnreadMark isUnread>
+              <BellIcon size={20} />
+            </UnreadMark>
+            <UnreadMark isUnread={false}>
+              <BellIcon size={20} />
+            </UnreadMark>
+          </Group>
         </Variant>
       </Entry>
 

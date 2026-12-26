@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { IdentityAccent } from "../theme/color.ts";
+
 /**
  * The color someone picks on their profile. It tints their profile's header, colors their
  * initials when they have no photo, and is theirs wherever Graffiti draws them in color. Stored as
@@ -49,6 +51,31 @@ export function defaultProfileColor(username: string): string {
     throw new Error("PROFILE_COLOR_SWATCHES is empty");
   }
   return swatch;
+}
+
+/**
+ * The accents a name can get, about 40° of hue apart. The accents between them are left out: as an
+ * avatar's pale tint, lime, green and teal side by side look like one color.
+ */
+export const NAME_COLORS = [
+  "red",
+  "orange",
+  "yellow",
+  "lime",
+  "teal",
+  "sky",
+  "indigo",
+  "purple",
+  "magenta",
+] as const satisfies ReadonlyArray<IdentityAccent>;
+
+/**
+ * The color of an avatar known only by its name (or email): the same for the same name everywhere,
+ * whatever its case or the spaces around it.
+ */
+export function nameColor(name: string): IdentityAccent {
+  const key = name.normalize("NFC").trim().toLowerCase();
+  return NAME_COLORS[hash(key) % NAME_COLORS.length] ?? NAME_COLORS[0];
 }
 
 /** The stored color when there is a valid one, otherwise the default for `username`. */

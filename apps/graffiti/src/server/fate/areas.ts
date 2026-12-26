@@ -6,6 +6,7 @@ import recipientSuggestionsTypes from "../../tools/esignature/documents/recipien
 import envelopeEditorTypes from "../../tools/esignature/editor/fate.server";
 import { envelopeEditorMutations } from "../../tools/esignature/editor/mutations.server";
 import feedTypes from "../../tools/feed/fate.server";
+import { feedMutations } from "../../tools/feed/mutations.server";
 import { feedbackMutations } from "../../tools/feedback/mutations.server";
 import filesTypes from "../../tools/files/fate.server";
 import { filesMutations } from "../../tools/files/mutations.server";
@@ -23,6 +24,9 @@ import { adminMutations } from "./admin/mutations";
 // `import.meta.glob` does not exist, so an area is listed here by hand; `areas.test.ts` fails until it is.
 import adminTypes from "./admin/types";
 import appVersionTypes from "./app-version/types";
+import { notificationsMutations } from "./notifications/mutations";
+import notificationsTypes from "./notifications/types";
+import { searchMutations } from "./search/mutations";
 import teamAnalyticsTypes from "./team-analytics/types";
 import { teamEmailMutations } from "./team-email/mutations";
 import teamEmailTypes from "./team-email/types";
@@ -41,6 +45,7 @@ export * from "../../tools/esignature/editor/fate.server";
 export * from "../../tools/esignature/documents/mutations.server";
 export * from "../../tools/esignature/documents/fate.server";
 export * from "../../tools/esignature/documents/recipient-suggestions.fate.server";
+export * from "../../tools/feed/mutations.server";
 export * from "../../tools/feed/fate.server";
 export * from "../../tools/feedback/mutations.server";
 export * from "../../tools/files/mutations.server";
@@ -54,6 +59,9 @@ export * from "../../tools/map/fate.server";
 export * from "../../tools/people/fate.server";
 export * from "../../tools/tenders/mutations.server";
 export * from "../../tools/tenders/fate.server";
+export * from "./notifications/mutations";
+export * from "./notifications/types";
+export * from "./search/mutations";
 export * from "./team-analytics/types";
 export * from "./team-email/mutations";
 export * from "./team-email/types";
@@ -74,6 +82,7 @@ export const AREA_TYPES = [
   ...issueDraftsTypes,
   ...issuesTypes,
   ...mapTypes,
+  ...notificationsTypes,
   ...peopleTypes,
   ...recipientSuggestionsTypes,
   ...teamAnalyticsTypes,
@@ -88,10 +97,13 @@ export const AREA_MUTATIONS = {
   ...envelopeEditorMutations,
   ...adminMutations,
   ...equipmentMutations,
+  ...feedMutations,
   ...feedbackMutations,
   ...filesMutations,
   ...issuesMutations,
   ...mapMutations,
+  ...notificationsMutations,
+  ...searchMutations,
   ...teamEmailMutations,
   ...teamMutations,
   ...tendersMutations,

@@ -2,7 +2,6 @@ import type { TeamEmailVerification } from "@db/types";
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import type { Team, TeamEmail } from "@graffiti/shared/records/rows.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
-import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { Paper, Text, Button } from "@mantine/core";
@@ -152,7 +151,7 @@ export const TeamEmailDeleteDialog = ({
             <AvatarWithText
               avatarClass={classes.avatarLarge}
               avatarSrc={formatAvatarUrl(team.avatarImageId)}
-              avatarFallback={extractInitials((teamEmail?.name || emailVerification?.name) ?? "")}
+              avatarName={teamEmail?.name || emailVerification?.name || teamName}
               primaryText={
                 <Text span fw={600} size="sm">
                   {teamEmail?.name || emailVerification?.name}

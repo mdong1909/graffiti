@@ -39,6 +39,25 @@ export const toPercentageBox = (rect: Rect, page: Size): PercentageBox => ({
   height: toPercentage(rect.height, page.height),
 });
 
+// Far more than the rounding (about 1e-14), and far less than a pixel of any page.
+const ROUNDING_TOLERANCE = 1e-6;
+
+/**
+ * Puts back the values of `previous` that `next` differs from only by rounding, since a percentage turned into
+ * pixels and back is rarely the exact number it was.
+ */
+export const ignoreRounding = (previous: PercentageBox, next: PercentageBox): PercentageBox => {
+  const keep = (key: keyof PercentageBox) =>
+    Math.abs(next[key] - previous[key]) < ROUNDING_TOLERANCE ? previous[key] : next[key];
+
+  return {
+    positionX: keep("positionX"),
+    positionY: keep("positionY"),
+    width: keep("width"),
+    height: keep("height"),
+  };
+};
+
 export const clampPercentageBox = <T extends PercentageBox>(box: T): T => ({
   ...box,
   positionX: clampPercentage(box.positionX),

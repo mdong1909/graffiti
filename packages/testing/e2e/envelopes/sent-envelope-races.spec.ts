@@ -242,7 +242,7 @@ test("[SENT_ENVELOPE]: an agent replaces a signer who left, and only the new lin
   }
 
   const successorApi = await apiSignInAs(successor);
-  const complete = async (confirmationId?: string) =>
+  const complete = async (confirmationId: string) =>
     await postSignRoute(successorApi, token, "complete", {
       envelopeId: document.id,
       confirmationId,
@@ -250,7 +250,7 @@ test("[SENT_ENVELOPE]: an agent replaces a signer who left, and only the new lin
     });
 
   expect((await successorApi.get(filesOf(token)[0])).ok()).toBe(true);
-  expect((await complete()).ok()).toBe(false);
+  expect((await complete("made-up")).ok()).toBe(false);
   expect((await complete(await confirmSigningViaApi(successorApi, token))).ok()).toBe(true);
   expect((await findRecipient(signer.id)).signingStatus).toBe(SigningStatus.SIGNED);
 });

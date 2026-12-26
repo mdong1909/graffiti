@@ -24,7 +24,7 @@ test("[USER] password reset invalidates all sessions", async ({ page }: { page: 
     page,
     email: user.email,
     password: oldPassword,
-    redirectPath: "/settings",
+    redirectPath: null,
   });
 
   expect(await checkSessionValid(page)).toBe(true);
@@ -88,7 +88,7 @@ test("[USER] password update invalidates other sessions but keeps current", asyn
     page,
     email: user.email,
     password: oldPassword,
-    redirectPath: "/settings",
+    redirectPath: null,
   });
 
   expect(await checkSessionValid(page)).toBe(true);
@@ -100,7 +100,7 @@ test("[USER] password update invalidates other sessions but keeps current", asyn
     page,
     email: user.email,
     password: oldPassword,
-    redirectPath: "/settings",
+    redirectPath: null,
   });
 
   expect(await checkSessionValid(page)).toBe(true);
@@ -137,7 +137,7 @@ test("[USER] password update invalidates other sessions but keeps current", asyn
     page,
     email: user.email,
     password: newPassword,
-    redirectPath: "/settings",
+    redirectPath: null,
   });
   expect(await checkSessionValid(page)).toBe(true);
 });

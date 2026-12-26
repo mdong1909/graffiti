@@ -19,16 +19,22 @@ type ViewportBounds = {
   right: number;
 };
 
+type ScrollToSigningFieldOptions = {
+  /** Leaves the page where it is when the whole field can already be seen. */
+  isStillWhenVisible?: boolean;
+};
+
 /**
  * Scrolls the signing page so the field is centred vertically and within view
  * horizontally.
  */
-export const scrollToSigningField = (field: SigningFieldPosition) => {
+export const scrollToSigningField = (
+  field: SigningFieldPosition,
+  { isStillWhenVisible = false }: ScrollToSigningFieldOptions = {},
+) => {
   // Give the viewer a moment to render the target pages before scrolling.
   setTimeout(() => {
-    const $page = document.querySelector<HTMLElement>(
-      `${PDF_VIEWER_PAGE_SELECTOR}[data-page-number="${field.page}"]`,
-    );
+    const $page = findPage(field.page);
 
     if (!$page) {
       // Page not in the DOM yet (virtualised away), so ask the viewer to scroll to it.
@@ -36,12 +42,18 @@ export const scrollToSigningField = (field: SigningFieldPosition) => {
         .querySelector(PDF_VIEWER_CONTENT_SELECTOR)
         ?.setAttribute("data-scroll-to-page", String(field.page));
 
+      scrollOncePageIsDrawn(field);
+
       return;
     }
 
     const fieldBounds = getFieldViewportBounds($page, field);
     const $scrollContainer = findScrollContainer($page);
     const visibleBounds = getVisibleViewportBounds($scrollContainer);
+
+    if (isStillWhenVisible && isWithin(fieldBounds, visibleBounds)) {
+      return;
+    }
 
     const fieldCentre = (fieldBounds.top + fieldBounds.bottom) / 2;
     const visibleCentre = (visibleBounds.top + visibleBounds.bottom) / 2;
@@ -61,6 +73,45 @@ export const scrollToSigningField = (field: SigningFieldPosition) => {
     ($scrollContainer ?? window).scrollBy({ top, left, behavior: "smooth" });
   }, 50);
 };
+
+const findPage = (pageNumber: number) =>
+  document.querySelector<HTMLElement>(
+    `${PDF_VIEWER_PAGE_SELECTOR}[data-page-number="${pageNumber}"]`,
+  );
+
+const PAGE_DRAWN_TIMEOUT_MS = 3000;
+
+let stopWaitingForPage: (() => void) | undefined;
+
+/**
+ * Goes on to the field once the viewer, on its way to the page, has drawn it. Only the last field asked for counts.
+ */
+const scrollOncePageIsDrawn = (field: SigningFieldPosition) => {
+  stopWaitingForPage?.();
+
+  const observer = new MutationObserver(() => {
+    if (findPage(field.page)) {
+      stop();
+      scrollToSigningField(field);
+    }
+  });
+
+  const stop = () => {
+    observer.disconnect();
+    clearTimeout(timeout);
+  };
+
+  const timeout = setTimeout(stop, PAGE_DRAWN_TIMEOUT_MS);
+
+  stopWaitingForPage = stop;
+  observer.observe(document.body, { childList: true, subtree: true });
+};
+
+const isWithin = (inner: ViewportBounds, outer: ViewportBounds) =>
+  inner.top >= outer.top &&
+  inner.bottom <= outer.bottom &&
+  inner.left >= outer.left &&
+  inner.right <= outer.right;
 
 /**
  * The field's extent in viewport coordinates.

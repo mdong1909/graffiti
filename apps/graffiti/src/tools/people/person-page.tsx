@@ -7,6 +7,7 @@ import type { EntityPageAction } from "@graffiti/shell/layouts/EntityPageActions
 import { PersonProfile } from "@graffiti/shell/people/PersonProfile.tsx";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { PersonLog } from "@graffiti/ui/PersonLog";
+import type { PersonLogEvent } from "@graffiti/ui/PersonLog";
 import { Section } from "@graffiti/ui/Section";
 import { Stack } from "@mantine/core";
 import { PencilSimpleIcon, PulseIcon, UsersThreeIcon } from "@phosphor-icons/react";
@@ -15,15 +16,13 @@ import { useMemo } from "react";
 import { useSession } from "../../client/auth/session";
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { ESTATE_SETTINGS_PATH } from "../../shared/estate-settings";
-import { EVENT_SOURCES } from "../feed/event-looks";
-import { toDigestEvent } from "../feed/feed-list";
-import type { FeedEventRow } from "../feed/views";
-import type { PersonProfileRow } from "./views";
+import { EVENT_SOURCES, toEventLook } from "../feed/event-looks";
+import type { PersonEventRow, PersonProfileRow } from "./views";
 
 type PersonPageProps = {
   person: PersonProfileRow;
   /** What they did, the latest first. */
-  events: ReadonlyArray<FeedEventRow>;
+  events: ReadonlyArray<PersonEventRow>;
   /** Loads the events before these; null once there are none. */
   loadMore: (() => Promise<void>) | null;
 };
@@ -33,7 +32,7 @@ export const PersonPage = ({ person, events, loadMore }: PersonPageProps) => {
   const { access } = useCurrentTeam();
   const { name, avatarImageId, role, isAdmin, email, whatsappNumber, joinedAt, activity } = person;
 
-  const logged = useMemo(() => events.map(toDigestEvent), [events]);
+  const logged = useMemo(() => events.map(toLogEvent), [events]);
   const actions: Array<EntityPageAction> = [];
 
   if (Number(person.id) === user.id) {
@@ -84,3 +83,9 @@ export const PersonPage = ({ person, events, loadMore }: PersonPageProps) => {
     </PersonProfile>
   );
 };
+
+const toLogEvent = ({ id, kind, ...event }: PersonEventRow): PersonLogEvent => ({
+  ...event,
+  ...toEventLook(kind),
+  id: String(id),
+});

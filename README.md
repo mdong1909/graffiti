@@ -38,7 +38,7 @@ Graffiti is a document signing app: upload a PDF, place fields, send it to recip
 2. Create `apps/graffiti/.env`. It is the only file Void reads, and it is gitignored. The minimum for local work:
 
    ```sh
-   DATABASE_URL=postgres://documenso:password@127.0.0.1:54320/documenso
+   DATABASE_URL=postgres://graffiti:password@127.0.0.1:54320/graffiti
    APP_URL=http://localhost:5173
    EMAIL_FROM=graffiti+noreply@localhost.test
    ENCRYPTION_KEY=<any random string>
@@ -69,7 +69,7 @@ Graffiti is a document signing app: upload a PDF, place fields, send it to recip
 - **App**: the URL `vp dev` prints, `http://localhost:5173` by default. The seed creates one estate with `admin@graffiti.test` (its owner and an admin), `example@graffiti.test` and `medium-account@graffiti.test` (agents) and `council@graffiti.test` (a council member); their test password is the default in `apps/graffiti/db/seed/users.ts`.
 - **Seeded files**: the dev server puts the seeded documents' PDFs in its local storage when it starts, which needs `AUTH_TRUSTED_KEY` in `apps/graffiti/.env`.
 - **Email inbox**: Void captures every email in development. The dev server prints the inbox URL (`/__void/inbox`, with an access token from `apps/graffiti/.void/dev-trigger-token`) when it starts.
-- **Database**: Postgres on `127.0.0.1:54320`, user `documenso`, password `password`. `pnpm run db:studio` opens Drizzle Studio on it.
+- **Database**: Postgres on `127.0.0.1:54320`, user `graffiti`, password `password`. `pnpm run db:studio` opens Drizzle Studio on it.
 
 ### Common commands
 

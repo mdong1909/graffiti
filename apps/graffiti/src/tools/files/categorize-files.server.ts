@@ -1,4 +1,5 @@
 import type { AskClefFlash } from "@graffiti/server/ai/clef-flash.ts";
+import { isPhotoType } from "@graffiti/shared/files/file-types.ts";
 import {
   FileCategoryStatus,
   FiledValueSetBy,
@@ -10,16 +11,25 @@ import { and, asc, desc, eq, gt, inArray, isNull, ne, notExists } from "drizzle-
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
 import { categories, fileCategories, files, fileVersions } from "../../../db/schema/index";
+import { recordEvent } from "../../server/events/record-event";
 import { findCategories } from "./categories.server";
 import type { CategoryDetails } from "./categories.server";
 import { readSample } from "./sample.server";
+
+type Answers = {
+  /** It asked about every category the estate has. */
+  asksAll: boolean;
+  /** The names of the ones the file was put in. */
+  applied: ReadonlyArray<string>;
+  isUnsure: boolean;
+};
 
 type CategorizeFileOptions = {
   fileId: string;
   /** Only these. Every one the estate has, when left out or when the AI never got through them all. */
   categoryIds?: ReadonlyArray<string>;
-  /** `categoryIds` are what is left of a run whose other answers are saved. */
-  isRest?: boolean;
+  /** What a run whose answers are saved found, when `categoryIds` are what is left of it. */
+  soFar?: Answers;
   ask: AskClefFlash;
 };
 
@@ -27,12 +37,13 @@ type CategorizeFileOptions = {
 export const categorizeFile = async ({
   fileId,
   categoryIds,
-  isRest = false,
+  soFar,
   ask,
 }: CategorizeFileOptions) => {
   const [file] = await db
     .select({
       teamId: files.teamId,
+      name: files.name,
       checkedAt: files.categoriesCheckedAt,
     })
     .from(files)
@@ -42,13 +53,15 @@ export const categorizeFile = async ({
   const sample = upload?.sampleKey ? await readSample(upload.sampleKey) : null;
 
   if (!sample) {
+    if (categoryIds === undefined) {
+      await recordCategorizingFailed(fileId);
+    }
+
     return;
   }
 
-  const asked = await findCategories(
-    file.teamId,
-    file.checkedAt || isRest ? categoryIds : undefined,
-  );
+  const only = file.checkedAt || soFar ? categoryIds : undefined;
+  const asked = await findCategories(file.teamId, only);
 
   if (asked.length === 0) {
     return;
@@ -69,7 +82,7 @@ export const categorizeFile = async ({
     "The AI scored a file's categories",
   );
 
-  const reworded = await db.transaction(async (tx) => {
+  const { left, found } = await db.transaction(async (tx) => {
     // The same lock a person's change takes, so neither writes over what the other hasn't seen.
     await tx
       .select({
@@ -81,7 +94,7 @@ export const categorizeFile = async ({
 
     // Replaced while the AI read it: the newer upload has a run of its own.
     if ((await findNewestUpload(tx, fileId))?.id !== upload.id) {
-      return [];
+      return { left: [], found: undefined };
     }
 
     const questions = await findQuestionsNow(
@@ -91,11 +104,16 @@ export const categorizeFile = async ({
     const isCurrent = (category: CategoryDetails) =>
       questions.get(category.id) === buildQuestion(category);
 
-    for (const category of asked.filter(isCurrent)) {
+    const answers = asked.filter(isCurrent).map((category) => ({
+      category,
+      status: getStatus(scores.get(category.id) ?? 0),
+    }));
+
+    for (const { category, status } of answers) {
       await saveAnswer(tx, {
         fileId,
         categoryId: category.id,
-        status: getStatus(scores.get(category.id) ?? 0),
+        status,
       });
     }
 
@@ -109,13 +127,73 @@ export const categorizeFile = async ({
       })
       .where(eq(files.id, fileId));
 
-    return left;
+    const answered: Answers = {
+      asksAll: soFar?.asksAll ?? only === undefined,
+      applied: [
+        ...(soFar?.applied ?? []),
+        ...answers.flatMap(({ category, status }) =>
+          status === FileCategoryStatus.APPLIED ? category.name : [],
+        ),
+      ],
+      isUnsure:
+        (soFar?.isUnsure ?? false) ||
+        answers.some(({ status }) => status === FileCategoryStatus.UNSURE),
+    };
+    const { applied, isUnsure, asksAll } = answered;
+
+    // Said once, when nothing is left to ask. "None fit" is only true of every category at once, and a check of a new
+    // one would say it for each file.
+    if (left.length === 0 && (applied.length > 0 || isUnsure || asksAll)) {
+      await recordEvent(tx, {
+        kind: "files.categorized",
+        teamId: file.teamId,
+        actor: null,
+        thingId: fileId,
+        data: {
+          title: file.name,
+          categories: [...applied],
+          isUnsure,
+        },
+        isPosted: false,
+      });
+    }
+
+    return { left, found: answered };
   });
 
   // Asked again here, because the check that rewording starts skips a file this run put in another category.
-  if (reworded.length > 0) {
-    await categorizeFile({ fileId, categoryIds: reworded, isRest: true, ask });
+  if (left.length > 0) {
+    await categorizeFile({ fileId, categoryIds: left, soFar: found, ask });
   }
+};
+
+/** Says in a file's log that the AI gave no answer. A photo's says nothing, because the AI never reads one. */
+export const recordCategorizingFailed = async (fileId: string) => {
+  await db.transaction(async (tx) => {
+    const [file] = await tx
+      .select({
+        teamId: files.teamId,
+        name: files.name,
+        contentType: files.contentType,
+      })
+      .from(files)
+      .where(and(eq(files.id, fileId), isNull(files.deletedAt)));
+
+    if (!file || isPhotoType(file.contentType)) {
+      return;
+    }
+
+    await recordEvent(tx, {
+      kind: "files.categorizingFailed",
+      teamId: file.teamId,
+      actor: null,
+      thingId: fileId,
+      data: {
+        title: file.name,
+      },
+      isPosted: false,
+    });
+  });
 };
 
 /** The next files, after `afterId`, that are in no category and wait for nobody to check one. */

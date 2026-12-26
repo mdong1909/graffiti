@@ -1,8 +1,9 @@
-import type { RoutineWords } from "@graffiti/shared/lines/dayDigest.ts";
 import type { ToolColor } from "@graffiti/shared/theme/color.ts";
-import type { DigestEvent } from "@graffiti/ui/DayDigest";
+import type { MarkColor } from "@graffiti/ui/Mark";
+import type { PostThing } from "@graffiti/ui/posts/PostCard";
 import type { Icon } from "@phosphor-icons/react";
 import {
+  ArrowsInSimpleIcon,
   ChatCenteredTextIcon,
   CheckCircleIcon,
   CircleHalfIcon,
@@ -13,10 +14,12 @@ import {
   LinkSimpleIcon,
   MoonIcon,
   MapTrifoldIcon,
+  PulseIcon,
   PaperPlaneTiltIcon,
   PlusCircleIcon,
   ProhibitIcon,
   SignatureIcon,
+  TagIcon,
   ToolboxIcon,
   TrashIcon,
   UserIcon,
@@ -28,18 +31,15 @@ import type { EventKind, ReportingTool } from "../events";
 
 type EventLook = {
   icon: Icon;
-  color: DigestEvent["color"];
+  color: MarkColor;
   /** Where the thing stands once this has happened. */
-  state?: NonNullable<DigestEvent["state"]>;
-  /** Happens often and rarely matters by itself, so a day's fold into one line. */
-  routine?: RoutineWords;
+  state?: NonNullable<PostThing["state"]>;
 };
 
 const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "equipment.added": {
     icon: ToolboxIcon,
     color: "green",
-    routine: { one: "piece of equipment added", many: "pieces of equipment added" },
   },
   "equipment.itemsAdded": {
     icon: ToolboxIcon,
@@ -92,12 +92,22 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "files.uploaded": {
     icon: FolderIcon,
     color: "orange",
-    routine: { one: "file uploaded", many: "files uploaded" },
   },
   "files.replaced": {
     icon: FolderIcon,
     color: "orange",
-    routine: { one: "new version uploaded", many: "new versions uploaded" },
+  },
+  "files.compressed": {
+    icon: ArrowsInSimpleIcon,
+    color: "gray",
+  },
+  "files.categorized": {
+    icon: TagIcon,
+    color: "blue",
+  },
+  "files.categorizingFailed": {
+    icon: TagIcon,
+    color: "red",
   },
   "files.ended": {
     icon: FolderIcon,
@@ -107,12 +117,10 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "files.trashed": {
     icon: TrashIcon,
     color: "gray",
-    routine: { one: "file moved to the trash", many: "files moved to the trash" },
   },
   "files.restored": {
     icon: ClockCounterClockwiseIcon,
     color: "orange",
-    routine: { one: "file restored", many: "files restored" },
   },
   "issues.opened": {
     icon: PlusCircleIcon,
@@ -146,17 +154,14 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "issues.assigned": {
     icon: UserIcon,
     color: "indigo",
-    routine: { one: "issue given to someone", many: "issues given to someone" },
   },
   "issues.taken": {
     icon: UserIcon,
     color: "indigo",
-    routine: { one: "issue taken", many: "issues taken" },
   },
   "issues.linked": {
     icon: LinkSimpleIcon,
     color: "indigo",
-    routine: { one: "link added to an issue", many: "links added to issues" },
   },
   "issues.signed": {
     icon: CheckCircleIcon,
@@ -184,22 +189,18 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "tenders.invited": {
     icon: GavelIcon,
     color: "teal",
-    routine: { one: "later invite", many: "later invites" },
   },
   "tenders.resent": {
     icon: GavelIcon,
     color: "teal",
-    routine: { one: "invite resent", many: "invites resent" },
   },
   "tenders.bid": {
     icon: GavelIcon,
     color: "teal",
-    routine: { one: "sealed bid", many: "sealed bids" },
   },
   "tenders.declined": {
     icon: GavelIcon,
     color: "gray",
-    routine: { one: "vendor declined", many: "vendors declined" },
   },
 };
 
@@ -208,6 +209,13 @@ const isEventKind = (kind: string): kind is EventKind => Object.hasOwn(EVENT_LOO
 /** Null for a kind this page is too old to know, reported by a newer server. */
 export const findEventLook = (kind: string): EventLook | null =>
   isEventKind(kind) ? EVENT_LOOKS[kind] : null;
+
+/** A kind's icon and color, also for one this page is too old to know. */
+export const toEventLook = (kind: string): Pick<EventLook, "icon" | "color"> => {
+  const { icon = PulseIcon, color = "gray" } = findEventLook(kind) ?? {};
+
+  return { icon, color };
+};
 
 const TOOL_LOOKS: Record<ReportingTool, { label: string; color: ToolColor }> = {
   files: { label: "Files", color: "orange" },

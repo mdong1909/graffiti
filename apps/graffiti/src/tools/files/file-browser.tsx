@@ -1,5 +1,4 @@
 import { whenIdle } from "@graffiti/client/long-list/idle.ts";
-import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { FileTile } from "@graffiti/ui/files/FileTile";
 import { useTimeout } from "@mantine/hooks";
@@ -7,26 +6,22 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useFateClient } from "react-fate";
 
-import { useCurrentTeam } from "../../client/team/team-provider";
 import { useLinkedId } from "../../client/url/use-linked-id";
 import { EnvelopeCancelDialog } from "../esignature/documents/envelope-cancel-dialog";
 import { EnvelopeDuplicateDialog } from "../esignature/documents/envelope-duplicate-dialog";
 import { EnvelopeScreenRefreshProvider } from "../esignature/documents/envelope-screen-refresh";
-import { EnvelopesBulkCancelDialog } from "../esignature/documents/envelopes-bulk-cancel-dialog";
 import { envelopeRequest } from "../esignature/documents/views";
 import { preparePdf } from "../esignature/viewer/pdf-bytes";
 import { preparePdfViewer } from "../esignature/viewer/pdf-viewer-lazy";
 import { DeleteFilesDialog } from "./delete-files-dialog";
 import { formatCategories } from "./file-categories";
-import type { FileNeed } from "./file-needs";
 import { getFilePicture } from "./file-picture";
 import { isBeingSigned } from "./file-status";
-import { FileNeedAbout, FileTileAbout } from "./file-tile-about";
+import { FileTileAbout } from "./file-tile-about";
 import { FileTileMenu } from "./file-tile-menu";
 import { useFilesUploaded } from "./file-upload";
 import { OpenFile } from "./open-file";
 import { formatPdfPath, OPEN_FILE_PARAM } from "./paths";
-import { PickedFiles } from "./picked-files";
 import { TrashDialog } from "./trash-dialog";
 import type { CategoryRow, FileRow } from "./views";
 
@@ -34,34 +29,28 @@ type FileBrowserProps = {
   /** With the ones in the trash that the viewer can put back. */
   files: ReadonlyArray<FileRow>;
   categories: ReadonlyArray<CategoryRow>;
-  /** The ones the page shows, in its order, for going from one to the next and picking several. */
+  /** The ones the page shows, in its order, for going from one to the next. */
   shown: ReadonlyArray<FileRow>;
-  /** Tiles have a box, and what's picked can be changed together. */
-  canPick?: boolean;
   /** A file was uploaded, or one or its request changed, so the page is out of date. */
   onChanged: () => Promise<void>;
   children: (browser: Browser) => ReactNode;
 };
 
 type Browser = {
-  /** A file's tile. With what it needs, it says that and is drawn as in an open pile. */
-  renderTile: (file: FileRow, need?: FileNeed) => ReactNode;
+  renderTile: (file: FileRow) => ReactNode;
   openFile: (id: string) => void;
   openTrash: () => void;
 };
 
-/** A page that shows files: their tiles, what can be done to one or several, and the panel with the one that's open. */
+/** A page that shows files: their tiles, what can be done to one, and the panel with the one that's open. */
 export const FileBrowser = ({
   files: all,
   categories,
   shown,
-  canPick = false,
   onChanged,
   children,
 }: FileBrowserProps) => {
   const fate = useFateClient();
-  const team = useCurrentTeam();
-  const canSend = hasPermission(team.access, "esignature.send");
 
   const { start: refreshLater } = useTimeout(() => void onChanged(), CATEGORIZED_AFTER_MS);
 
@@ -87,17 +76,12 @@ export const FileBrowser = ({
   const trashed = all.filter(({ deletedOn }) => deletedOn !== null);
 
   const [openId, setOpenId] = useLinkedId(OPEN_FILE_PARAM, ["action"]);
-  const [pickedIds, setPickedIds] = useState<ReadonlyArray<string>>([]);
   const [dialog, setDialog] = useState<Dialog | null>(null);
 
   const open = files.find(({ id }) => id === openId);
   const openIndex = shown.findIndex(({ id }) => id === openId);
   const previous = openIndex === -1 ? undefined : shown[openIndex - 1];
   const next = openIndex === -1 ? undefined : shown[openIndex + 1];
-
-  // A picked file can leave the page when it changes, and nothing may happen to one that isn't shown.
-  const picked = shown.filter(({ id }) => pickedIds.includes(id));
-  const shownPickedIds = picked.map(({ id }) => id);
 
   const onCloseDialog = () => setDialog(null);
   const dialogFiles = files.filter(({ id }) => dialog?.ids.includes(id));
@@ -112,26 +96,13 @@ export const FileBrowser = ({
     ]);
   };
 
-  const renderTile = (file: FileRow, need?: FileNeed) => (
+  const renderTile = (file: FileRow) => (
     <FileTile
       key={file.id}
       name={file.name}
       picture={getFilePicture(file)}
-      about={need ? <FileNeedAbout file={file} need={need} /> : <FileTileAbout file={file} />}
-      category={need ? undefined : formatCategories(file)}
-      size={need ? "bare" : "short"}
-      selection={
-        canPick
-          ? {
-              isSelected: pickedIds.includes(file.id),
-              isSelecting: picked.length > 0,
-              onChange: (isPicked) =>
-                setPickedIds((ids) =>
-                  isPicked ? [...ids, file.id] : ids.filter((id) => id !== file.id),
-                ),
-            }
-          : undefined
-      }
+      about={<FileTileAbout file={file} />}
+      category={formatCategories(file)}
       // One being signed shows signing's own copy instead.
       onAboutToOpen={
         isBeingSigned(file) || file.isPhoto
@@ -158,19 +129,7 @@ export const FileBrowser = ({
 
   return (
     <EnvelopeScreenRefreshProvider refresh={refresh}>
-      <TilesPage>
-        {children({ renderTile, openFile: setOpenId, openTrash })}
-
-        {picked.length > 0 && (
-          <PickedFiles
-            files={picked}
-            canSend={canSend}
-            onCancel={() => setDialog({ kind: "cancel-picked", ids: shownPickedIds })}
-            onDelete={() => setDialog({ kind: "delete", ids: shownPickedIds })}
-            onClear={() => setPickedIds([])}
-          />
-        )}
-      </TilesPage>
+      <TilesPage>{children({ renderTile, openFile: setOpenId, openTrash })}</TilesPage>
 
       {open && (
         <OpenFile
@@ -185,12 +144,7 @@ export const FileBrowser = ({
       )}
 
       {first && dialog?.kind === "delete" && (
-        <DeleteFilesDialog
-          files={dialogFiles}
-          onDeleted={() => setPickedIds((ids) => ids.filter((id) => !dialog.ids.includes(id)))}
-          onChanged={onChanged}
-          onClose={onCloseDialog}
-        />
+        <DeleteFilesDialog files={dialogFiles} onChanged={onChanged} onClose={onCloseDialog} />
       )}
       {first?.envelopeId && dialog?.kind === "duplicate" && (
         <EnvelopeDuplicateDialog envelopeId={first.envelopeId} open onOpenChange={onCloseDialog} />
@@ -203,14 +157,6 @@ export const FileBrowser = ({
           onOpenChange={onCloseDialog}
         />
       )}
-      {dialog?.kind === "cancel-picked" && (
-        <EnvelopesBulkCancelDialog
-          envelopeIds={requestIds}
-          open
-          onOpenChange={onCloseDialog}
-          onSuccess={() => setPickedIds([])}
-        />
-      )}
       {dialog?.kind === "trash" && <TrashDialog files={trashed} onClose={onCloseDialog} />}
     </EnvelopeScreenRefreshProvider>
   );
@@ -220,7 +166,7 @@ export const FileBrowser = ({
 const CATEGORIZED_AFTER_MS = 8000;
 
 type Dialog = {
-  kind: "delete" | "duplicate" | "cancel" | "cancel-picked" | "trash";
+  kind: "delete" | "duplicate" | "cancel" | "trash";
   /** The files it's about. */
   ids: ReadonlyArray<string>;
 };

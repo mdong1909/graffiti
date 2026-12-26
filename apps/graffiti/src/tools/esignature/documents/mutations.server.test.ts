@@ -2,6 +2,7 @@ import {
   DocumentDistributionMethod,
   DocumentSigningOrder,
   DocumentStatus,
+  IssueStatus,
   SendStatus,
   TeamMemberRole,
 } from "@graffiti/shared/records/enums.ts";
@@ -9,7 +10,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import { documentMetas, envelopes, recipients } from "../../../../db/schema/index";
+import { documentMetas, envelopes, issues, recipients } from "../../../../db/schema/index";
 import { seedBlankDocument } from "../../../../db/seed/documents";
 import { seedTeamMember } from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
@@ -144,6 +145,18 @@ describe("envelope.distribute", () => {
     expect(sent.sendStatus).toBe(SendStatus.SENT);
     expect(daysUntil(sent.expiresAt)).toBeCloseTo(30, 2);
     expect(emailsTo(signer.email)).toHaveLength(1);
+  });
+
+  it("opens one issue for the document", async () => {
+    const document = await seedEditorDocument();
+
+    assertAccepted(await sendDocument(document));
+
+    expect(
+      await db.query.issues.findMany({
+        where: eq(issues.teamId, document.team.id),
+      }),
+    ).toMatchObject([{ status: IssueStatus.DOING, createdById: document.owner.id }]);
   });
 
   it("emails nobody when the sender shares the links themselves", async () => {

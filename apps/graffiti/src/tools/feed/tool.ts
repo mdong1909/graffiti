@@ -1,5 +1,6 @@
 import { HouseIcon } from "@phosphor-icons/react";
 
+import { defineGoToShortcut } from "../../shared/anywhere-shortcuts";
 import { defineTool } from "../define";
 
 export default defineTool({
@@ -9,4 +10,5 @@ export default defineTool({
   color: "pink",
   description: "What is waiting for you, and what happened across the estate.",
   permission: "feed.view",
+  shortcut: defineGoToShortcut({ id: "home", name: "Home", icon: HouseIcon, key: "H" }),
 });

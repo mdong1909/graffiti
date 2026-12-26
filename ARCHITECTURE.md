@@ -162,4 +162,4 @@ pnpm run test:browser # component tests in Chromium
 pnpm run test:e2e    # Playwright against vp dev on port 3000
 ```
 
-`docker/development/compose.yml` runs one Postgres 15 container named `database` on port 54320 (user `documenso`, password `password`). Nothing else runs in Docker.
+`docker/development/compose.yml` runs one Postgres 15 container named `database` on port 54320 (user `graffiti`, password `password`). Nothing else runs in Docker.

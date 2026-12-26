@@ -17,7 +17,7 @@ import { defineHandler } from "void";
 import type { InferProps } from "void";
 
 import { toHref } from "~/client/url/href";
-import { getConfirmationMethods } from "~/server/auth/identity-confirmation";
+import { findRecentSignIn, getConfirmationMethods } from "~/server/auth/identity-confirmation";
 import { assertSenderNotDisabled } from "~/server/user/assert-user-not-disabled";
 import { getEnvelopeForRecipientSigning } from "~/tools/esignature/signing/get-envelope-for-recipient-signing.server";
 import { findRecipientAccess } from "~/tools/esignature/signing/recipient-access.server";
@@ -33,7 +33,8 @@ type PageContext = Parameters<Parameters<typeof defineHandler>[0]>[0];
 const handleSigningLoader = async (c: PageContext, token: string) => {
   const { requestMetadata } = getRequestInfo();
 
-  const user = getOptionalSessionState()?.user;
+  const sessionState = getOptionalSessionState();
+  const user = sessionState?.user;
 
   const recipientAccess = await findRecipientAccess({
     token,
@@ -104,6 +105,15 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
       isPasskeyNeeded: true,
     } as const;
   }
+
+  // Until when the way they signed in saves them from confirming. A remote signature always takes a confirmation.
+  const recentSignIn =
+    confirmation && sessionState && !isTspEnvelope(envelope)
+      ? await findRecentSignIn(db, {
+          userId: sessionState.user.id,
+          sessionId: sessionState.session.id,
+        })
+      : null;
 
   await viewedDocument({
     token,
@@ -176,6 +186,7 @@ const handleSigningLoader = async (c: PageContext, token: string) => {
     isDocumentAccessValid: true,
     isPasskeyNeeded: false,
     confirmation,
+    confirmedUntil: recentSignIn?.expiresAt ?? null,
     envelopeForSigning,
   } as const;
 };

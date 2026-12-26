@@ -22,7 +22,7 @@ in-app signing surfaces.
 | Transactional emails (logo)                       | Logo shown                      | Logo links to `brandingUrl` when it is a safe http(s) URL; otherwise plain image |
 | Transactional emails (footer)                     | n/a                             | `brandingUrl` rendered as a link in the footer when it is a safe http(s) URL     |
 | Signing pages (V1 + V2, normal + direct-template) | Logo shown                      | Ignored — logo is a plain image with no link                                     |
-| Signing pages (no custom logo)                    | Documenso fallback shown        | Fallback keeps its internal `/` link                                             |
+| Signing pages (no custom logo)                    | default fallback shown          | Fallback keeps its internal `/` link                                             |
 | Embedded signing                                  | Logo shown                      | Ignored (logo not linked)                                                        |
 | Embedded authoring/editor                         | Logo shown                      | Ignored                                                                          |
 | Settings / admin branding previews                | n/a                             | Unchanged (display only)                                                         |
@@ -42,7 +42,7 @@ Rationale:
   - The shared email logo component links the custom branding logo to `brandingUrl`.
   - The shared email footer renders `brandingUrl` as a link.
 - On signing surfaces, render a configured custom branding logo as a plain image with no
-  link wrapper. Leave the Documenso fallback logo's internal `/` link untouched.
+  link wrapper. Leave the default fallback logo's internal `/` link untouched.
 - Do not change embedded signing, embedded authoring/editor, or settings/admin previews.
 - No Prisma schema or database migration. `brandingUrl` already exists and is editable.
 
@@ -64,7 +64,7 @@ absolute `http:` or `https:` URL.
   (`TemplateBrandingLogo`) renders either:
   - the custom branding logo, wrapped in a `Link` to the safe `brandingUrl` with
     `target="_blank"` when one exists, or a plain `Img` when not; or
-  - the Documenso fallback logo (`/static/logo.png`) when custom branding is disabled or
+  - the default fallback logo (`/static/logo.png`) when custom branding is disabled or
     no logo is set.
 - This component replaced the duplicated `brandingEnabled && brandingLogo ? <Img/> : <fallback/>`
   ternary that was copy-pasted across all transactional email templates.
@@ -83,7 +83,7 @@ required.
   and loader payload no longer carry it.
 - `apps/graffiti/app/components/general/envelope-signing/envelope-signer-header.tsx` (V2,
   shared by normal and direct-template signing): custom logo renders as a bare `<img>`; the
-  Documenso fallback keeps its `<Link to="/">`.
+  default fallback keeps its `<Link to="/">`.
 - `apps/graffiti/app/routes/_recipient+/sign.$token+/_index.tsx`: V1 loader branding payload no
   longer includes `brandingUrl`.
 - `packages/lib/server-only/envelope/get-envelope-for-recipient-signing.ts` and
@@ -105,14 +105,14 @@ signing payload additions were removed.
 - V1 normal `/sign/:token`: custom logo is a plain image, not inside a link, and no
   `brandingUrl` link is present.
 - V2 normal `/sign/:token` and V2 direct-template: same plain-image assertions.
-- V2 with no custom logo: Documenso fallback still links to `/`.
+- V2 with no custom logo: default fallback still links to `/`.
 - Embedded signing: no custom-logo Brand Website link is rendered.
 
 # Acceptance criteria
 
 - A custom branding logo on any signing surface (V1, V2 normal, V2 direct-template, embedded)
   renders as a plain image with no link, and `brandingUrl` is never rendered as a link there.
-- Documenso fallback logos continue linking to `/`.
+- default fallback logos continue linking to `/`.
 - In transactional emails, when a custom logo and a safe `brandingUrl` are configured, the
   email logo links to `brandingUrl` (new tab) and the footer shows the Brand Website link.
 - In transactional emails, when `brandingUrl` is empty/invalid/relative/non-http(s), the logo

@@ -1,12 +1,8 @@
-import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { EstateWordmark } from "@graffiti/ui/EstateWordmark";
-import { Box, Stack } from "@mantine/core";
+import { Box } from "@mantine/core";
 import type { ReactNode } from "react";
 
-import { useCurrentTeam } from "../../client/team/team-provider";
-import { ActionItems } from "../files/action-items";
 import { FileBrowser } from "../files/file-browser";
-import { groupByNeed } from "../files/file-needs";
 import type { CategoryRow, FileRow } from "../files/views";
 
 import classes from "./home.module.css";
@@ -17,45 +13,23 @@ type HomeProps = {
   categories: ReadonlyArray<CategoryRow>;
   /** A file or its request changed, so the page is out of date. */
   onChanged: () => Promise<void>;
-  /** What happened across the estate. */
-  children: ReactNode;
+  /** What happened across the estate, given what opens a file here. */
+  children: (openFile: (id: string) => void) => ReactNode;
 };
 
-/** The wordmark, the files that need something from the viewer, then what happened. */
-export const Home = ({ files, categories, onChanged, children }: HomeProps) => {
-  const team = useCurrentTeam();
-  const groups = groupByNeed(
-    files.filter(({ deletedOn }) => deletedOn === null),
-    {
-      canSend: hasPermission(team.access, "esignature.send"),
-      canManage: hasPermission(team.access, "files.manage"),
-    },
-  );
+/** The wordmark, then what happened. */
+export const Home = ({ files, categories, onChanged, children }: HomeProps) => (
+  <div className={classes.home}>
+    <FileBrowser files={files} categories={categories} shown={[]} onChanged={onChanged}>
+      {({ openFile }) => (
+        <>
+          <EstateWordmark />
 
-  return (
-    <div className={classes.home}>
-      <FileBrowser
-        files={files}
-        categories={categories}
-        shown={groups.flatMap((group) => group.files)}
-        canPick
-        onChanged={onChanged}
-      >
-        {({ renderTile, openFile }) => (
-          <>
-            <EstateWordmark />
-
-            <Stack gap="var(--graffiti-section-gap)">
-              {groups.length > 0 && (
-                <ActionItems groups={groups} renderTile={renderTile} onOpenFile={openFile} />
-              )}
-              <Box component="section" aria-label="Activity" w="100%" maw={688} mx="auto">
-                {children}
-              </Box>
-            </Stack>
-          </>
-        )}
-      </FileBrowser>
-    </div>
-  );
-};
+          <Box component="section" aria-label="Activity">
+            {children(openFile)}
+          </Box>
+        </>
+      )}
+    </FileBrowser>
+  </div>
+);

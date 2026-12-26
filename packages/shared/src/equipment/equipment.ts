@@ -97,6 +97,26 @@ export const findEquipment = (
   return null;
 };
 
+/**
+ * What a panel is about that has a place on the map: its item, or a tile whose things aren't told apart. A tile put there
+ * before they were stays. Null when it isn't there and can't be.
+ */
+export const findOnMap = ({ equipment, item }: FoundEquipment, mapped: ReadonlyArray<string>) => {
+  const about = item ?? getOnlyItem(equipment);
+  const mappedId = [about?.id, item ? undefined : equipment.id].find(
+    (id) => id !== undefined && mapped.includes(id),
+  );
+
+  if (mappedId !== undefined) {
+    return { id: mappedId, isMapped: true };
+  }
+
+  const id = about?.id ?? (equipment.count === null ? undefined : equipment.id);
+  const isRetired = equipment.retiredOn !== null || (about?.retiredOn ?? null) !== null;
+
+  return id === undefined || isRetired ? null : { id, isMapped: false };
+};
+
 /** What covers a tile covers its items. What is about one item shows on the tile and on no other item. */
 export const listFiles = ({ equipment, item }: FoundEquipment) =>
   equipment.files.filter(({ itemId }) => !item || itemId === null || itemId === item.id);

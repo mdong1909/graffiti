@@ -33,7 +33,8 @@ export const RecipientAvatar = ({ recipient, status, size = 24 }: RecipientAvata
       <AccountAvatar
         name={recipient.name || recipient.email}
         size={size}
-        {...(color && { variant: "light", color })}
+        // Gray, not their name's color, until they open it: color here says how far they've got.
+        {...(color ? { variant: "light", color } : { variant: "default" })}
       />
     </AvatarBadge>
   );

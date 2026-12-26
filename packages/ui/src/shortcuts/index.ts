@@ -18,8 +18,10 @@ export type { ShortcutKeySpec, PressDisplay } from "@graffiti/shared/shortcuts/k
 export { DEFAULT_KEYMAP } from "@graffiti/shared/shortcuts/runtime.ts";
 export type { ShortcutKeymap } from "@graffiti/shared/shortcuts/runtime.ts";
 export {
+  revealShortcuts,
   ShortcutListener,
   useHasKeyboard,
+  useNextKey,
   useShortcut,
   useShortcutBound,
   useShortcutKeymap,

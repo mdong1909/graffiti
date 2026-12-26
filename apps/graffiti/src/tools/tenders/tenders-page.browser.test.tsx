@@ -197,7 +197,27 @@ describe("the tenders page", () => {
     expect(emails.all()).toHaveLength(2);
   });
 
-  it("closes an untouched new tender on Esc, and keeps one with something typed", async () => {
+  it("says which vendor's email is wrong when the browser would take it", async () => {
+    await drawTenders();
+    await page.getByRole("button", { name: "New tender" }).click();
+
+    const form = panelOf("New tender");
+
+    await form.getByRole("textbox", { name: "Title" }).fill("Roof repair");
+    await form.getByLabelText(/^Deadline/).fill("2099-01-31T09:00");
+    await form.getByRole("textbox", { name: "Vendor name" }).fill("Up Example");
+    await form.getByRole("textbox", { name: "Vendor email" }).fill("up@example.c");
+    await form.getByRole("button", { name: "Open tender" }).click();
+    await expect.element(form.getByText(/Check Up Example’s email/)).toBeVisible();
+  });
+
+  it("opens the form for a new one on C", async () => {
+    await drawTenders();
+    await userEvent.keyboard("c");
+    await expect.element(panelOf("New tender")).toBeVisible();
+  });
+
+  it("closes a new tender on Esc and has what was typed when it's opened again, until it's cancelled", async () => {
     await drawTenders();
 
     const form = panelOf("New tender");
@@ -209,8 +229,21 @@ describe("the tenders page", () => {
 
     await page.getByRole("button", { name: "New tender" }).click();
     await form.getByRole("textbox", { name: "Title" }).fill("Roof repair");
-    await userEvent.keyboard("{Escape}");
+    await form.getByRole("textbox", { name: "Vendor name" }).fill("Up Example");
     await userEvent.click(document.body, { position: { x: 8, y: 300 }, force: true });
+    await expect.element(form).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(form).not.toBeInTheDocument();
+
+    await userEvent.keyboard("c");
     await expect.element(form.getByRole("textbox", { name: "Title" })).toHaveValue("Roof repair");
+    await expect
+      .element(form.getByRole("textbox", { name: "Vendor name" }))
+      .toHaveValue("Up Example");
+    await form.getByRole("button", { name: "Cancel" }).click();
+    await expect.element(form).not.toBeInTheDocument();
+
+    await userEvent.keyboard("c");
+    await expect.element(form.getByRole("textbox", { name: "Title" })).toHaveValue("");
   });
 });

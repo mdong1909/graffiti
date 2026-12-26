@@ -196,7 +196,22 @@ describe("searchFiles", () => {
     }
   });
 
-  it("shows the newest 8 and counts the rest", async () => {
+  it("puts a file named for the words above newer ones that only mention them", async () => {
+    const { user, team } = await seedUser();
+
+    await seedFile({ teamId: team.id, name: "Lift", createdAt: new Date("2026-01-01") });
+
+    for (let copy = 1; copy <= 9; copy += 1) {
+      await addFile(team.id, user.id, `Minutes ${copy}`, "The lift was serviced.");
+    }
+
+    const { total, files: found } = await search(user.id, "lift");
+
+    expect(total).toBe(10);
+    expect(found[0].name).toBe("Lift");
+  });
+
+  it("shows 8, the newest first when they match equally, and counts the rest", async () => {
     const { user, team } = await seedUser();
 
     for (let day = 1; day <= 9; day += 1) {

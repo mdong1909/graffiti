@@ -2,12 +2,12 @@ import { failedPhotos } from "@graffiti/client/people/failedPhotos.ts";
 import { ACCENT_CLASS, accentStyle } from "@graffiti/shared/theme/color.ts";
 import { Anchor } from "@mantine/core";
 import type { AvatarProps } from "@mantine/core";
-import { Link } from "@void/react";
 import { useCallback, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 
 import { AccountAvatar, avatarPixels } from "../AccountAvatar.tsx";
 import type { AvatarHere } from "../AccountAvatar.tsx";
+import { AppLink } from "../AppLink.tsx";
 import { useInsideLink } from "../InsideLink.tsx";
 import { AvatarPresence } from "../presence/AvatarPresence.tsx";
 import { ReferenceHoverCard } from "../ReferenceHoverCard.tsx";
@@ -86,6 +86,7 @@ export function PersonAvatar({
       name={person.name}
       size={size}
       {...(person.color && { variant: "light", color: "accent" })}
+      {...(!given && { variant: "default" })}
       {...props}
       {...(person.color && {
         className: props.className ? `${ACCENT_CLASS} ${props.className}` : ACCENT_CLASS,
@@ -124,7 +125,7 @@ export function PersonAvatar({
   return (
     <PersonCardOn id={person.id} name={person.name} handle={person.handle} position="right-start">
       <Anchor
-        component={Link}
+        component={AppLink}
         href={href}
         aria-label={person.name}
         tabIndex={focusable ? undefined : -1}

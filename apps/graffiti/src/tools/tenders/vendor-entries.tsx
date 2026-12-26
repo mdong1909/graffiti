@@ -119,10 +119,3 @@ export const VendorEntries = ({ entries, onChange }: VendorEntriesProps) => {
 
 export const toVendors = (entries: ReadonlyArray<VendorEntry>): Array<VendorInput> =>
   entries.map(({ name, email }) => ({ name, email }));
-
-/** What is wrong that the fields can't say themselves, or null. */
-export const findVendorProblem = (entries: ReadonlyArray<VendorEntry>) => {
-  const emails = entries.map(({ email }) => email.trim().toLowerCase());
-
-  return new Set(emails).size === emails.length ? null : "Two vendors have the same email.";
-};

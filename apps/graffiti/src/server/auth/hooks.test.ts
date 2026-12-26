@@ -3,11 +3,12 @@ import { desc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../db/client";
-import { userSecurityAuditLogs } from "../../../db/schema/index";
+import { sessions, userSecurityAuditLogs } from "../../../db/schema/index";
 import { seedInvite } from "../../../db/seed/teams";
 import { seedTestEmail, seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { assertInvited, onSessionCreated } from "./hooks";
+import { findRecentSignIn } from "./identity-confirmation";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
@@ -19,10 +20,30 @@ afterAll(async () => {
   await testDb.dispose();
 });
 
-const signInFrom = async (headers: Record<string, string>) => {
+const openSession = async (ctx: Parameters<typeof onSessionCreated>[1]) => {
   const { user } = await seedUser();
+  const now = new Date();
+  const [session] = await db
+    .insert(sessions)
+    .values({
+      userId: user.id,
+      token: crypto.randomUUID(),
+      expiresAt: new Date(now.getTime() + 60 * 60 * 1000),
+      createdAt: now,
+      updatedAt: now,
+    })
+    .returning();
 
-  await onSessionCreated({ userId: String(user.id) }, new Headers(headers));
+  await onSessionCreated({ id: String(session.id), userId: String(user.id) }, ctx);
+
+  return { user, session };
+};
+
+const signInFrom = async (headers: Record<string, string>) => {
+  const { user } = await openSession({
+    headers: new Headers(headers),
+    context: { session: null },
+  });
 
   return await db.query.userSecurityAuditLogs.findFirst({
     where: eq(userSecurityAuditLogs.userId, user.id),
@@ -49,6 +70,25 @@ describe("onSessionCreated", () => {
       type: "SIGN_IN",
       ipAddress: null,
     });
+  });
+});
+
+describe("a sign-in that counts as confirming a signature", () => {
+  it.each([
+    { path: "/sign-in/email", open: null, expected: "PASSWORD" },
+    { path: "/two-factor/verify-totp", open: null, expected: "PASSWORD" },
+    { path: "/passkey/verify-authentication", open: null, expected: "PASSKEY" },
+    // Whoever finds an open session can link a provider of their own.
+    { path: "/callback/:id", open: null, expected: undefined },
+    { path: "/oauth2/callback/:providerId", open: null, expected: undefined },
+    { path: "/verify-email", open: null, expected: undefined },
+    // Turning on two-factor may replace a session that has been open for long.
+    { path: "/two-factor/verify-totp", open: {}, expected: undefined },
+  ])("is $expected for $path with $open open", async ({ path, open, expected }) => {
+    const { user, session } = await openSession({ path, context: { session: open } });
+    const signIn = await findRecentSignIn(db, { userId: user.id, sessionId: session.id });
+
+    expect(signIn?.method).toBe(expected);
   });
 });
 

@@ -54,7 +54,8 @@ export type CompleteDocumentWithTokenOptions = {
   viewer?: SigningViewer;
 
   /**
-   * The confirmation a signer with an account made for this document (`/api/sign/:token/confirm`).
+   * The confirmation a signer with an account made for this document (`/api/sign/:token/confirm`). Not needed for a few
+   * minutes after they sign in with their password or passkey.
    */
   confirmationId?: string;
   /** The signature disclosure they were shown when they pressed Sign. */
@@ -175,11 +176,12 @@ export const completeDocumentWithToken = async ({
       });
     }
 
-    const { userId, confirmedWith } = await confirmSigner(tx, {
+    const { userId, confirmedWith, confirmedAtSignIn } = await confirmSigner(tx, {
       recipient: lockedRecipient,
       teamId: envelope.teamId,
       viewer,
       confirmationId,
+      isRecentSignInEnough: true,
     });
 
     let fields = await tx.query.fields.findMany({
@@ -325,6 +327,7 @@ export const completeDocumentWithToken = async ({
           recipientId: lockedRecipient.id,
           recipientRole: lockedRecipient.role,
           confirmedWith,
+          confirmedAtSignIn,
           agreedDisclosure,
         },
       }),

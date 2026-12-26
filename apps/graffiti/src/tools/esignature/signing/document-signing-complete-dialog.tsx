@@ -49,6 +49,11 @@ export type DocumentSigningCompleteDialogProps = {
    * What the signer confirms with. Null for a vendor, who signs by link.
    */
   confirmation: TConfirmationMethods | null;
+
+  /**
+   * Until when the signer needn't confirm, because they have just signed in.
+   */
+  confirmedUntil?: Date | null;
   buttonSize?: "xs" | "md";
 
   /** When provided, replaces the confirmation form (and 2FA step) as the dialog body. */
@@ -71,7 +76,8 @@ export const DocumentSigningCompleteDialog = ({
   recipient,
   disabled = false,
   isCodeRequired,
-  confirmation,
+  confirmation: confirmationMethods,
+  confirmedUntil = null,
   buttonSize = "md",
   children,
   onOpenChange,
@@ -82,8 +88,12 @@ export const DocumentSigningCompleteDialog = ({
   const [showTwoFactorForm, setShowTwoFactorForm] = useState(false);
   const [twoFactorValidationError, setTwoFactorValidationError] = useState<string | null>(null);
 
+  // Decided when the dialog opens. The server decides again, and asks for it if the time has run out since.
+  const [isConfirmationNeeded, setIsConfirmationNeeded] = useState(true);
+  const confirmation = isConfirmationNeeded ? confirmationMethods : null;
+
   // Set by the button pressed, so a second choice does not need its own form.
-  const [isUsingPasskey, setIsUsingPasskey] = useState(confirmation?.hasPassword === false);
+  const [isUsingPasskey, setIsUsingPasskey] = useState(confirmationMethods?.hasPassword === false);
 
   const form = useForm<CompletionForm>({
     defaultValues: {
@@ -98,6 +108,7 @@ export const DocumentSigningCompleteDialog = ({
 
     if (open) {
       setCompletionError(null);
+      setIsConfirmationNeeded(!confirmedUntil || confirmedUntil <= new Date());
 
       form.reset({
         password: "",
@@ -134,6 +145,10 @@ export const DocumentSigningCompleteDialog = ({
         setCompletionError(PASSKEY_NOT_USED_ERROR);
 
         return;
+      }
+
+      if (err.code === "CONFIRMATION_REQUIRED") {
+        setIsConfirmationNeeded(true);
       }
 
       if (err.code === "IDENTITY_NOT_CONFIRMED" && !isUsingPasskey) {

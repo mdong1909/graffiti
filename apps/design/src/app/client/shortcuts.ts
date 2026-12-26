@@ -1,7 +1,11 @@
 import { FEEDBACK_SHORTCUT_LIST } from "@graffiti/shell/feedback/client/index.ts";
 import { OPEN_HELP } from "@graffiti/shell/help/index.ts";
+import { EQUIPMENT_SHORTCUTS } from "@graffiti/ui/equipment/shortcuts";
+import { FILE_SHORTCUTS } from "@graffiti/ui/files/shortcuts";
+import { ISSUE_SHORTCUTS } from "@graffiti/ui/issues/shortcuts";
 import { defineShortcut, defineShortcutGroup } from "@graffiti/ui/shortcuts";
 import type { Shortcut } from "@graffiti/ui/shortcuts";
+import { FIELD_EDITOR_SHORTCUTS } from "@graffiti/ui/signing/shortcuts";
 import { SKETCH_SHORTCUTS } from "@graffiti/ui/sketches/shortcuts";
 import {
   BookmarkSimpleIcon,
@@ -264,6 +268,10 @@ export const GRAFFITI_SHORTCUTS: ReadonlyArray<Shortcut> = [
   GO_INBOX,
   ...SEARCH_BOX_KEYS,
   ...INBOX_SHORTCUT_LIST,
+  ...ISSUE_SHORTCUTS,
+  ...FILE_SHORTCUTS,
+  ...FIELD_EDITOR_SHORTCUTS,
+  ...EQUIPMENT_SHORTCUTS,
   ...FEEDBACK_SHORTCUT_LIST,
   TOGGLE_CONTENTS,
   STOP_EDITING,

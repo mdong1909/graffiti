@@ -6,7 +6,7 @@ status: done
 
 ## Goal
 
-Signing still carries most of Documenso's options. The owner went through every feature beside Google's eSignature and chose what stays. Afterwards, sending a contract is: one PDF, signers in order, a few kinds of field, a message, send.
+Signing still carries most of the options it was forked with. The owner went through every feature beside Google's eSignature and chose what stays. Afterwards, sending a contract is: one PDF, signers in order, a few kinds of field, a message, send.
 
 ## Owner decisions (2026-12-24)
 

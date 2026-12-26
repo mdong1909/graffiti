@@ -19,6 +19,11 @@
   padding-inline-start: 16px;
 }
 
+/* A phone's header has no room for the whole hint. */
+.box input::placeholder {
+  text-overflow: ellipsis;
+}
+
 /* Until the chips are measured, the text and placeholder would sit under them. */
 input[data-chips-unmeasured],
 input[data-chips-unmeasured]::placeholder {

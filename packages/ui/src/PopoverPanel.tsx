@@ -2,6 +2,7 @@ import { usePhone } from "@graffiti/client/phone.ts";
 import { Divider, UnstyledButton } from "@mantine/core";
 import type { Icon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
+import type { LinkProps } from "@void/react";
 import type { ReactElement, ReactNode } from "react";
 
 import { PhoneSheet } from "./PhoneSheet.tsx";
@@ -15,7 +16,7 @@ export interface PopoverPanelFooter {
   label: ReactNode;
   icon?: Icon | undefined;
   /** A page in the app; or leave it out and pass `onClick`. */
-  href?: string | undefined;
+  href?: LinkProps["href"] | undefined;
   onClick?: (() => void) | undefined;
   /** Dimmed at the item's end, like how many are picked. */
   end?: ReactNode | undefined;

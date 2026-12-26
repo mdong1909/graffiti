@@ -1,5 +1,6 @@
 import type { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
+import { CheckIcon } from "@phosphor-icons/react";
 
 import { addDays, daysBetween, formatShortDay, joinNames } from "../../../estate/days";
 import { TODAY } from "../../files/parts/filed-contracts";
@@ -432,6 +433,7 @@ export const ISSUES: ReadonlyArray<Issue> = [
         about: "Signed Dec 21",
         state: "Signed",
         tone: "positive",
+        stateIcon: CheckIcon,
       },
     ],
     entries: [

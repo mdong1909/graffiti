@@ -30,7 +30,7 @@ import { seedPendingDocumentWithFullFields } from "../../../../db/seed/documents
 import { seedInvite, seedTeamMember } from "../../../../db/seed/teams";
 import { seedTestEmail, seedUser } from "../../../../db/seed/users";
 import { createTestDb } from "../../../../db/testing/test-db";
-import { confirmWithPassword } from "../../../server/auth/identity-confirmation";
+import { confirmWithPassword, recordSignIn } from "../../../server/auth/identity-confirmation";
 import { runJobsInProcess } from "../../../server/jobs/run-jobs-in-process";
 import { completeDocumentWithToken } from "./complete-document-with-token.server";
 import { findRecipientAccess } from "./recipient-access.server";
@@ -177,6 +177,49 @@ describe("completing as someone with an account", () => {
         confirmedWith: IdentityConfirmationMethod.PASSWORD,
       },
     });
+  });
+
+  it("takes having just signed in with a password or passkey, and keeps that it did", async () => {
+    const estate = await seedEstate();
+    const viewer = await signIn(estate.council.id);
+
+    await recordSignIn({ ...viewer, method: IdentityConfirmationMethod.PASSKEY });
+
+    // It isn't used up, so it does for the next contract too.
+    for (const contract of [
+      await sendContract(estate, estate.council.email),
+      await sendContract(estate, estate.council.email),
+    ]) {
+      await contract.complete(viewer);
+
+      expect((await contract.findCompletedLog())?.data).toMatchObject({
+        confirmedWith: IdentityConfirmationMethod.PASSKEY,
+        confirmedAtSignIn: true,
+      });
+    }
+  });
+
+  it("refuses a sign-in at another session, by another member or from too long ago", async () => {
+    const estate = await seedEstate();
+    const contract = await sendContract(estate, estate.council.email);
+    const viewer = await signIn(estate.council.id);
+    const otherSession = await signIn(estate.council.id);
+    const otherViewer = await signIn(estate.owner.id);
+
+    await recordSignIn({ ...otherSession, method: IdentityConfirmationMethod.PASSWORD });
+    await recordSignIn({ ...otherViewer, method: IdentityConfirmationMethod.PASSWORD });
+
+    await expect(contract.complete(viewer)).rejects.toMatchObject(CONFIRMATION_REQUIRED);
+    await expect(contract.complete(otherViewer)).rejects.toMatchObject(WRONG_ACCOUNT);
+
+    await db
+      .update(identityConfirmations)
+      .set({
+        expiresAt: new Date(Date.now() - 1000),
+      })
+      .where(eq(identityConfirmations.sessionId, otherSession.sessionId));
+
+    await expect(contract.complete(otherSession)).rejects.toMatchObject(CONFIRMATION_REQUIRED);
   });
 
   it("asks an admin for the same", async () => {

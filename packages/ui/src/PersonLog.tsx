@@ -1,15 +1,16 @@
 import { lineText, withoutActor } from "@graffiti/shared/lines/lineSentence.ts";
 import { tintText } from "@graffiti/shared/theme/color.ts";
 import { splitByDay } from "@graffiti/shared/time/time.ts";
+import type { Icon } from "@phosphor-icons/react";
 import { useMemo } from "react";
 
 import { AppLink } from "./AppLink.tsx";
-import type { DigestEvent } from "./DayDigest.tsx";
 import { DayGroup } from "./DayGroup.tsx";
 import { EventLine } from "./EventLine.tsx";
 import { InlineReference } from "./InlineReference.tsx";
 import { LineSentence } from "./lines/LineSentence.tsx";
 import { LongList } from "./long-list/LongList.tsx";
+import type { MarkColor } from "./Mark.tsx";
 import { RelativeTime } from "./RelativeTime.tsx";
 import { useRowPlace } from "./rowPlace.ts";
 import { HeadingDay } from "./timePlace.ts";
@@ -17,10 +18,21 @@ import { useTimeClock } from "./TimeProvider.tsx";
 
 import classes from "./PersonLog.module.css";
 
-export type PersonLogEvent = Pick<
-  DigestEvent,
-  "id" | "at" | "icon" | "color" | "title" | "sentence" | "detail" | "href"
->;
+export type PersonLogEvent = {
+  id: string;
+  /** In ms since the epoch. */
+  at: number;
+  icon: Icon;
+  color: MarkColor;
+  /** What they did it to. */
+  title: string;
+  /** With `{actor}` and `{target}` where who did it and what it was done to go (`lineSentence.ts`). */
+  sentence: string;
+  /** What they typed, such as a reason, quoted after the sentence. */
+  detail: string | null;
+  /** Null when what they did it to can't be opened. */
+  href: string | null;
+};
 
 type PersonLogProps = {
   label: string;

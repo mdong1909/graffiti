@@ -4,6 +4,7 @@ import { DayDivider } from "@graffiti/ui/DayDivider";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { IssuePasteDialog } from "@graffiti/ui/issues/IssuePasteDialog";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
+import { useIssueListShortcuts } from "@graffiti/ui/issues/useIssueListShortcuts";
 import { ListHeader } from "@graffiti/ui/ListHeader";
 import { RowList } from "@graffiti/ui/RowList";
 import { SplitView } from "@graffiti/ui/SplitView";
@@ -82,6 +83,18 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
     setOpenNumber(number);
     setUnread(unread.filter((each) => each !== number));
   };
+
+  const list = useIssueListShortcuts({
+    numbers: groups.flatMap(({ issues }) => issues.map(({ number }) => number)),
+    open: openNumber,
+    onOpen: (number) => {
+      if (number === null) {
+        setOpenNumber(null);
+      } else {
+        onOpen(number);
+      }
+    },
+  });
 
   return (
     <ToolHomePage tool={{ name: () => "Issues" }} width="full">
@@ -162,7 +175,13 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
               }
             />
             <div className={classes.newLine}>
-              <NewIssueLine ownerName={DEFAULT_OWNER} maxLength={255} onCreate={onCreate} />
+              <NewIssueLine
+                hasShortcut
+                onShow={() => setOpenNumber(null)}
+                ownerName={DEFAULT_OWNER}
+                maxLength={255}
+                onCreate={onCreate}
+              />
             </div>
           </>
         }
@@ -170,7 +189,7 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
           groups.length === 0 ? (
             <EmptyNote icon={ListChecksIcon}>Nothing here</EmptyNote>
           ) : (
-            <RowList className={classes.inbox}>
+            <RowList ref={list} className={classes.inbox}>
               {groups.map(({ title, issues }) => (
                 <Fragment key={title}>
                   {view === "open" && <DayDivider>{title}</DayDivider>}

@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-  ESTATE_FILES,
-  getActionKind,
-  getFileStatus,
-  getMainAction,
-  matchesFile,
-  signAsYou,
-} from "./estate-files";
+import { ESTATE_FILES, getFileStatus, getMainAction, matchesFile, signAsYou } from "./estate-files";
 
 const getFile = (id: string) => {
   const file = ESTATE_FILES.find((each) => each.id === id);
@@ -30,31 +23,6 @@ describe("a file's status and next action", () => {
   ])("reads %s as %s", (id, label, action) => {
     expect(getFileStatus(getFile(id))?.label).toBe(label);
     expect(getMainAction(getFile(id))).toBe(action);
-  });
-});
-
-describe("getActionKind", () => {
-  it.each([
-    ["pool", "sign"],
-    ["paint", "refused"],
-    ["pumps", "replace"],
-    ["lifts", "ending"],
-    ["gate", "draft"],
-    ["quote", "category"],
-    ["water", null],
-    ["minutes", null],
-  ])("reads %s as %s", (id, kind) => {
-    expect(getActionKind(getFile(id))).toBe(kind);
-  });
-
-  it("asks for nothing once a contract has ended or been marked ended", () => {
-    expect(getActionKind({ ...getFile("lifts"), endsOn: "2026-12-22" })).toBeNull();
-    expect(getActionKind({ ...getFile("lifts"), endedBy: "You" })).toBeNull();
-  });
-
-  it("counts a contract ending in 30 days, and not in 31", () => {
-    expect(getActionKind({ ...getFile("lifts"), endsOn: "2027-01-22" })).toBe("ending");
-    expect(getActionKind({ ...getFile("lifts"), endsOn: "2027-01-23" })).toBeNull();
   });
 });
 

@@ -9,7 +9,7 @@ const DROPDOWN_OPEN_ATTEMPTS = 3;
  * the menu opens, the trigger it measured is gone and the menu stays off screen, so a click on an
  * item fails with "outside of the viewport". Reopen until the menu is on screen.
  */
-export const openDropdownMenu = async (page: Page, dropdownButton: Locator) => {
+const openDropdownMenu = async (page: Page, dropdownButton: Locator) => {
   const menu = page.getByRole("menu");
 
   for (let attempt = 1; attempt <= DROPDOWN_OPEN_ATTEMPTS; attempt++) {

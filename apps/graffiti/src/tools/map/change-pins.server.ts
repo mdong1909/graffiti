@@ -7,12 +7,13 @@ import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
 import { estateMaps, mapPins } from "../../../db/schema/index";
 import { findMarkers } from "./find-map.server";
+import { checkCanPlace, findPinnedEquipment } from "./find-pinned-equipment.server";
 import { readOrRefuse } from "./read-or-refuse.server";
 import { requireMapTeam } from "./require-map-team.server";
 import type { MapPinInput } from "./schema";
 import { toPinRow } from "./to-pin-row.server";
 
-/** Puts a note or camera on the estate's map. Sent again, it changes nothing. */
+/** Puts a note, camera or piece of equipment on the estate's map. Sent again, it changes nothing. */
 export const addMapPin = async (userId: number, pin: MapPinInput) => {
   await changePins(userId, async (tx, map, markers) => {
     if (markers.some(({ id }) => id === pin.id)) {
@@ -21,10 +22,14 @@ export const addMapPin = async (userId: number, pin: MapPinInput) => {
 
     checkMarkers(map, [...markers, pin]);
 
+    const pinned = await findPinnedEquipment(tx, map.teamId, [pin]);
+
+    await checkCanPlace(tx, map.teamId, pin.equipmentId);
+
     const added = await tx
       .insert(mapPins)
       .values({
-        ...toPinRow(pin),
+        ...toPinRow(pin, pinned),
         mapId: map.id,
         createdById: userId,
         updatedById: userId,
@@ -41,7 +46,9 @@ export const addMapPin = async (userId: number, pin: MapPinInput) => {
 
 export const updateMapPin = async (userId: number, pin: MapPinInput) => {
   await changePins(userId, async (tx, map, markers) => {
-    if (!markers.some(({ id }) => id === pin.id)) {
+    const current = markers.find(({ id }) => id === pin.id);
+
+    if (!current) {
       throw notFound();
     }
 
@@ -50,10 +57,17 @@ export const updateMapPin = async (userId: number, pin: MapPinInput) => {
       markers.map((marker) => (marker.id === pin.id ? pin : marker)),
     );
 
+    const pinned = await findPinnedEquipment(tx, map.teamId, [pin]);
+
+    // What's there can be moved, even once it's retired.
+    if (pin.equipmentId !== current.equipmentId) {
+      await checkCanPlace(tx, map.teamId, pin.equipmentId);
+    }
+
     await tx
       .update(mapPins)
       .set({
-        ...toPinRow(pin),
+        ...toPinRow(pin, pinned),
         updatedById: userId,
       })
       .where(eq(mapPins.id, pin.id));

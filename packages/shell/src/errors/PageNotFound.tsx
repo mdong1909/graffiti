@@ -1,7 +1,9 @@
+import type { LinkProps } from "@void/react";
+
 import { ErrorView } from "./ErrorView.tsx";
 
 /** The body of an app's `pages/_not-found.tsx`. */
-export function PageNotFound({ homeHref }: { homeHref?: string | undefined }) {
+export function PageNotFound({ homeHref }: { homeHref?: LinkProps["href"] | undefined }) {
   return (
     <ErrorView
       status={404}

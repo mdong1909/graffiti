@@ -13,6 +13,7 @@ import { filterByCategories, getCategoryOptions } from "./file-categories";
 import { FileUploadButton } from "./file-upload";
 import { matchesWords } from "./matches-words";
 import { CATEGORY_PARAM, SEARCH_PARAM } from "./paths";
+import { rankFiles } from "./rank-files";
 import { useFilesFoundInside } from "./use-files-found-inside";
 import type { CategoryRow, FileRow } from "./views";
 
@@ -24,7 +25,7 @@ type FilesListProps = {
   onChanged: () => Promise<void>;
 };
 
-/** Every file as a tile, or the ones in any of the picked categories. With words in the address, only the files that match them. */
+/** Every file as a tile, or the ones in any of the picked categories. With words in the address, only the files that match them, the best match first. */
 export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
   const team = useCurrentTeam();
   const canUpload = hasPermission(team.access, "files.upload");
@@ -37,7 +38,10 @@ export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
   const kept = files.filter(({ deletedOn }) => deletedOn === null);
   const insideIds = useFilesFoundInside(words, kept);
   const found = isSearch
-    ? kept.filter((file) => insideIds.includes(file.id) || matchesWords(file, words))
+    ? rankFiles(
+        kept.filter((file) => insideIds.includes(file.id) || matchesWords(file, words)),
+        words,
+      )
     : kept;
 
   const [pickedIds, setPickedIds] = usePickedParam(CATEGORY_PARAM);

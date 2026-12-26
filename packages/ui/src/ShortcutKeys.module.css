@@ -1,4 +1,4 @@
-/* Ways to press a shortcut, and the steps of a sequence, joined by a quiet word. */
+/* Ways to press a shortcut, and the steps of a sequence, joined by a quiet word or arrow. */
 .keys {
   display: inline-flex;
   align-items: center;

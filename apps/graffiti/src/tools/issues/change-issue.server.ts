@@ -1,6 +1,6 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { IssueStatus } from "@graffiti/shared/records/enums.ts";
-import { and, eq, inArray, max, sql } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
@@ -11,57 +11,29 @@ import {
   issueReads,
   issues,
   teamMembers,
-  teams,
   users,
 } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { isActiveMember } from "../../server/team/active-member";
 import { findDefaultOwner } from "./default-owner.server";
 import { getStatusKind } from "./events";
+import { insertIssue, lockTeam, markRead } from "./insert-issue.server";
 import { requireIssuesTeam } from "./require-issues-team.server";
 import type { CreateIssueInput, UpdateIssueInput } from "./schema";
+import { tellOfInherited } from "./tell.server";
 
 /** Opens an issue, which goes to whoever gets new ones. Whoever opened it follows it. */
 export const createIssue = async (userId: number, { title, description }: CreateIssueInput) => {
   const teamId = await requireIssuesTeam(userId, "issues.update");
-  const now = new Date();
 
   return await db.transaction(async (tx) => {
-    // The next number is read under this lock, so two issues opened at once can't get the same one.
-    await lockTeam(tx, teamId);
+    const id = await insertIssue(tx, {
+      teamId,
+      createdById: userId,
+      title,
+      description,
+    });
 
-    const [{ last }] = await tx
-      .select({
-        last: max(issues.number),
-      })
-      .from(issues)
-      .where(eq(issues.teamId, teamId));
-    const ownerId = await findDefaultOwner(tx, teamId);
-
-    const [{ id }] = await tx
-      .insert(issues)
-      .values({
-        teamId,
-        number: (last ?? 0) + 1,
-        title,
-        description,
-        ownerId,
-        createdById: userId,
-        createdAt: now,
-        lastUpdateAt: now,
-      })
-      .returning({
-        id: issues.id,
-      });
-
-    if (ownerId !== userId) {
-      await tx.insert(issueFollowers).values({
-        issueId: id,
-        userId,
-      });
-    }
-
-    await markRead(tx, userId, [id], now);
     await recordEvent(tx, {
       kind: "issues.opened",
       teamId,
@@ -221,20 +193,6 @@ export const readIssues = async (userId: number, ids?: ReadonlyArray<string>) =>
   });
 };
 
-/**
- * Someone's membership can't end while this is held, so nobody keeps an issue they were given as they left. Ending one
- * takes it before the issues, so everything else has to as well, or the two could wait on each other.
- */
-export const lockTeam = async (tx: Tx, teamId: number) => {
-  await tx
-    .select({
-      id: teams.id,
-    })
-    .from(teams)
-    .where(eq(teams.id, teamId))
-    .for("no key update");
-};
-
 /** Holds an issue and its team. Refuses one of another estate as if it didn't exist. */
 export const lockIssue = async (tx: Tx, teamId: number, id: string) => {
   await lockTeam(tx, teamId);
@@ -252,33 +210,6 @@ export const lockIssue = async (tx: Tx, teamId: number, id: string) => {
   }
 
   return issue;
-};
-
-export const markRead = async (
-  tx: Tx,
-  userId: number,
-  issueIds: ReadonlyArray<string>,
-  readAt: Date,
-) => {
-  if (issueIds.length === 0) {
-    return;
-  }
-
-  await tx
-    .insert(issueReads)
-    .values(
-      issueIds.map((issueId) => ({
-        issueId,
-        userId,
-        readAt,
-      })),
-    )
-    .onConflictDoUpdate({
-      target: [issueReads.issueId, issueReads.userId],
-      set: {
-        readAt: sql`greatest(${issueReads.readAt}, excluded."readAt")`,
-      },
-    });
 };
 
 type GiveIssueOptions = {
@@ -343,12 +274,15 @@ const replaceOwnerWhoLeft = async (
     );
 
   if (!member) {
-    await tx
+    const given = await tx
       .update(issues)
       .set({
         ownerId: await findDefaultOwner(tx, teamId),
       })
-      .where(eq(issues.id, id));
+      .where(eq(issues.id, id))
+      .returning();
+
+    await tellOfInherited(tx, given);
   }
 };
 

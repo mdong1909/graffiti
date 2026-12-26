@@ -17,7 +17,10 @@ export function EquipmentTiles() {
           ["files", "the files there are to link"],
           ["openId, onOpenChange", "the tile or item that’s open"],
           ["actions", "each saves a change, and resolves to what to say when it didn’t work"],
-          ["extras", "what else is known about one: a badge, facts, and sections"],
+          [
+            "extras",
+            "what else is known about one: a badge, facts, buttons such as `MapButton`, and sections",
+          ],
         ]}
         wide
       >

@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import { db } from "../../../db/client";
-import { events, teamMembers, users } from "../../../db/schema/index";
+import { events, issueComments, issues, teamMembers, users } from "../../../db/schema/index";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
@@ -31,7 +31,11 @@ const ZPerson = z.object({
     days: z.array(z.object({ date: z.string(), source: z.string(), count: z.number() })),
   }),
   events: z.object({
-    items: z.array(z.object({ node: z.object({ title: z.string(), sentence: z.string() }) })),
+    items: z.array(
+      z.object({
+        node: z.object({ title: z.string(), sentence: z.string(), detail: z.string().nullable() }),
+      }),
+    ),
     pagination: z.object({ hasNext: z.boolean() }),
   }),
 });
@@ -62,7 +66,14 @@ const readPerson = async (viewerId: number, id: number | string, first = 20) => 
     kind: "query",
     name: "person",
     args: { id: String(id) },
-    select: ["name", "whatsappNumber", "activity", "events.title", "events.sentence"],
+    select: [
+      "name",
+      "whatsappNumber",
+      "activity",
+      "events.title",
+      "events.sentence",
+      "events.detail",
+    ],
     selectionArgs: { events: { first } },
   });
 
@@ -94,6 +105,19 @@ const openIssue = async (userId: number, title: string) => {
     kind: "mutation",
     name: "issue.create",
     input: { title },
+    select: ["id"],
+  });
+
+  if (!result.ok) {
+    throw new Error(result.error.code);
+  }
+};
+
+const changeIssue = async (userId: number, name: string, input: object) => {
+  const result = await callFateAs(userId, {
+    kind: "mutation",
+    name,
+    input,
     select: ["id"],
   });
 
@@ -196,6 +220,34 @@ describe("a person", () => {
 
     expect(firstPage?.events.items).toHaveLength(1);
     expect(firstPage?.events.pagination.hasNext).toBe(true);
+  });
+
+  it("quotes a comment as it reads now, and not once it's deleted", async () => {
+    const { agent, council } = await seedEstate();
+    const readQuotes = async () =>
+      (await readPerson(council.id, agent.id))?.events.items.map(({ node }) => node.detail);
+
+    await openIssue(agent.id, "Leaking roof");
+
+    const issue = await db.query.issues.findFirst({
+      where: eq(issues.title, "Leaking roof"),
+    });
+    const id = issue?.id;
+
+    await changeIssue(agent.id, "issue.comment", { id, text: "Frist draft", fileIds: [] });
+
+    const comment = await db.query.issueComments.findFirst({
+      where: eq(issueComments.issueId, String(id)),
+    });
+    const commentId = comment?.id;
+
+    await changeIssue(agent.id, "issue.editComment", { commentId, text: "First draft" });
+
+    expect(await readQuotes()).toEqual(["First draft", null]);
+
+    await changeIssue(agent.id, "issue.deleteComment", { commentId });
+
+    expect(await readQuotes()).toEqual([null, null]);
   });
 });
 

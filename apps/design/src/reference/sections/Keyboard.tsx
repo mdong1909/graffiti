@@ -1,28 +1,40 @@
 import { OPEN_HELP } from "@graffiti/shell/help/index.ts";
+import { Sidebar, SidebarLink } from "@graffiti/shell/Sidebar.tsx";
 import { shortcutAction } from "@graffiti/ui/actions";
 import type { Action } from "@graffiti/ui/actions";
 import { KeyCaps } from "@graffiti/ui/KeyCaps";
 import { ListRow } from "@graffiti/ui/ListRow";
 import { Mark } from "@graffiti/ui/Mark";
+import { PageActionButton } from "@graffiti/ui/PageActionButton";
 import { RowList } from "@graffiti/ui/RowList";
 import { ShortcutHint } from "@graffiti/ui/ShortcutHint";
 import { ShortcutKeys } from "@graffiti/ui/ShortcutKeys";
 import { ShortcutList } from "@graffiti/ui/ShortcutList";
+import { ShortcutPress } from "@graffiti/ui/ShortcutPress";
 import { defineShortcut, defineShortcutGroup, useShortcut } from "@graffiti/ui/shortcuts";
 import type { Shortcut } from "@graffiti/ui/shortcuts";
 import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
 import { SingleKeyShortcutsSwitch } from "@graffiti/ui/SingleKeyShortcutsSwitch";
-import { ActionIcon, Button, Group, Stack, Text } from "@mantine/core";
+import { ActionIcon, Box, Button, Group, Stack, Text } from "@mantine/core";
 import {
   ArchiveIcon,
   ArrowRightIcon,
   EnvelopeSimpleIcon,
+  HouseIcon,
   KanbanIcon,
   KeyboardIcon,
+  PlusIcon,
+  TrayIcon,
 } from "@phosphor-icons/react";
 import { useState } from "react";
 
-import { GO_INBOX, SEARCH, SEARCH_TAP, TOGGLE_CONTENTS } from "../../app/client/shortcuts.ts";
+import {
+  GO_HOME,
+  GO_INBOX,
+  SEARCH,
+  SEARCH_TAP,
+  TOGGLE_CONTENTS,
+} from "../../app/client/shortcuts.ts";
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
 
 /** This page’s own shortcuts, bound while it’s open, so every demo’s keys work. */
@@ -57,6 +69,20 @@ const DEMO_UNREAD = defineShortcut({
   group: ON_THIS_PAGE,
 });
 
+const DEMO_SNOOZE = defineShortcut({
+  id: "demo.snooze",
+  keys: "X",
+  does: "Snooze",
+  group: ON_THIS_PAGE,
+});
+
+const DEMO_ADD = defineShortcut({
+  id: "demo.add",
+  keys: "N",
+  does: "Add another",
+  group: ON_THIS_PAGE,
+});
+
 const DEMO_LIST: ReadonlyArray<Shortcut> = [
   DEMO_NEXT,
   DEMO_ARCHIVE,
@@ -83,6 +109,8 @@ export function Keyboard() {
   const [archived, setArchived] = useState<ReadonlySet<number>>(() => new Set());
   const [unread, setUnread] = useState<ReadonlySet<number>>(() => new Set([1]));
   const [singleKey, setSingleKey] = useState(true);
+  const [snoozes, setSnoozes] = useState(0);
+  const [added, setAdded] = useState(0);
   const archive = () => setArchived((current) => toggle(current, selected));
   const markUnread = () => setUnread((current) => toggle(current, selected));
   useShortcut(DEMO_NEXT, () => setSelected((index) => (index + 1) % TICKETS.length), {
@@ -90,6 +118,8 @@ export function Keyboard() {
   });
   useShortcut(DEMO_ARCHIVE, archive);
   useShortcut(DEMO_UNREAD, markUnread);
+  useShortcut(GO_HOME, noop);
+  useShortcut(GO_INBOX, noop);
 
   const actionsFor = (index: number) => (): ReadonlyArray<Action> => {
     const open = index === selected;
@@ -110,7 +140,7 @@ export function Keyboard() {
     <Stack gap={48}>
       <SectionHeader
         title="Keyboard"
-        description="Every key an app answers is declared once with defineShortcut and bound with useShortcut where it works. Hints, tooltips, menu items, aria-keyshortcuts, and Help’s list all read that declaration, so none of them names a key that does nothing. This page binds J, E, and U, so try them."
+        description="Every key an app answers is declared once with defineShortcut and bound with useShortcut where it works. Hints, tooltips, menu items, aria-keyshortcuts, and Help’s list all read that declaration, so none of them names a key that does nothing. This page binds J, E, U, X, and G then H or I, so try them."
       />
 
       <Entry
@@ -146,7 +176,7 @@ export function Keyboard() {
       <Entry
         name="ShortcutKeys"
         from="@graffiti/ui/ShortcutKeys"
-        purpose="A shortcut’s keys through the person’s keymap: each way to press it joined by “or”, a sequence by “then”. Draws nothing once it’s turned off. Lists use it; a control’s hint is ShortcutHint."
+        purpose="A shortcut’s keys through the person’s keymap: each way to press it joined by “or”, a sequence by an arrow. Draws nothing once it’s turned off. Lists use it; a control’s hint is ShortcutHint."
         props={[
           ["shortcut", "the declaration"],
           ["first", "only the first way to press it"],
@@ -187,7 +217,7 @@ export function Keyboard() {
       <Entry
         name="ShortcutTooltip"
         from="@graffiti/ui/ShortcutTooltip"
-        purpose="A control’s tip with its keys after the label. It wraps the control, so the tip and the key can’t disagree; the label defaults to the shortcut’s own."
+        purpose="A control’s tip with its keys after the label. It wraps the control, so the tip and the key can’t disagree; the label defaults to the shortcut’s own, and null leaves only the keys, for a control with its name on it. While ? is held, every one on the page shows its keys alone, and after the first key of a sequence, the key left to press."
         insteadOf="a Tooltip with KeyCaps in its label"
       >
         <Variant label="hover or focus">
@@ -196,6 +226,56 @@ export function Keyboard() {
               <EnvelopeSimpleIcon size={18} />
             </ActionIcon>
           </ShortcutTooltip>
+        </Variant>
+        <Variant label="only the keys">
+          <ShortcutTooltip shortcut={DEMO_ARCHIVE} label={null}>
+            <Button variant="default" onClick={archive}>
+              Archive
+            </Button>
+          </ShortcutTooltip>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="useNextKey"
+        from="@graffiti/ui/shortcuts"
+        purpose="The key left to press once a sequence has started, so its control can show it. SidebarLink puts it at the end of its row, and beside the icon on the rail. It goes after the next key, or after three seconds."
+      >
+        <Variant label="press G: the open sidebar">
+          <DemoGoToSidebar expanded />
+        </Variant>
+        <Variant label="press G: the rail">
+          <DemoGoToSidebar expanded={false} />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="ShortcutPress"
+        from="@graffiti/ui/ShortcutPress"
+        purpose="A control its shortcut clicks: it binds the key, puts it in the tip, and sets aria-keyshortcuts. Goes around a button, or the Menu.Target or Popover.Target around one, so the key opens the menu."
+        insteadOf="useShortcut, useShortcutProps, and ShortcutTooltip on one button"
+      >
+        <Variant label="press X, or hover">
+          <ShortcutPress shortcut={DEMO_SNOOZE}>
+            <Button variant="default" onClick={() => setSnoozes(snoozes + 1)}>
+              {`Snoozed ${snoozes} times`}
+            </Button>
+          </ShortcutPress>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="PageActionButton"
+        from="@graffiti/ui/PageActionButton"
+        purpose="What a page is mostly for, like adding to its list, by a click or a key that its tip shows. On a phone it’s only its icon, and the key still works."
+      >
+        <Variant label="press N, or hover">
+          <PageActionButton
+            shortcut={DEMO_ADD}
+            icon={PlusIcon}
+            label={`Add (${added})`}
+            onClick={() => setAdded(added + 1)}
+          />
         </Variant>
       </Entry>
 
@@ -244,5 +324,30 @@ export function Keyboard() {
         </Variant>
       </Entry>
     </Stack>
+  );
+}
+
+/** Two places in a sidebar. The keys do nothing here but show. */
+function DemoGoToSidebar({ expanded }: { expanded: boolean }) {
+  return (
+    <Box display="flex" h={100}>
+      <Sidebar expanded={expanded} aria-label="Demo places" style={{ display: "flex" }}>
+        <SidebarLink
+          href="/"
+          name="Home"
+          icon={HouseIcon}
+          activeMatch="exact"
+          shortcut={GO_HOME}
+          expanded={expanded}
+        />
+        <SidebarLink
+          href="/tools/inbox"
+          name="Inbox"
+          icon={TrayIcon}
+          shortcut={GO_INBOX}
+          expanded={expanded}
+        />
+      </Sidebar>
+    </Box>
   );
 }

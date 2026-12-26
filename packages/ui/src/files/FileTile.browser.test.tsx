@@ -1,6 +1,7 @@
 import { Text } from "@mantine/core";
 import { describe, expect, it } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
+import type { Locator } from "vite-plus/test/browser";
 
 import { renderInBrowser } from "../browser-testing.tsx";
 import { FileTile, FileTiles } from "./FileTile.tsx";
@@ -19,7 +20,7 @@ describe("FileTiles", () => {
       .element(page.getByRole("button", { name: "More for File 1", exact: true }))
       .toBeInTheDocument();
     expect(last.getByRole("button", { name: `More for ${LAST}` }).query()).toBeNull();
-    expect(last.element().offsetHeight).toBe(tileHeight("File 1"));
+    expect(getElement(last).offsetHeight).toBe(tileHeight("File 1"));
 
     last.element().scrollIntoView();
 
@@ -34,7 +35,7 @@ describe("FileTiles", () => {
     const opened: Array<string> = [];
 
     drawTiles((name) => opened.push(name));
-    page.getByRole("button", { name: LAST, exact: true }).element().click();
+    getElement(page.getByRole("button", { name: LAST, exact: true })).click();
 
     expect(opened).toEqual([LAST]);
   });
@@ -57,4 +58,14 @@ const drawTiles = (onOpen: (name: string) => void = () => {}) =>
   );
 
 const tileHeight = (name: string) =>
-  page.getByRole("article", { name, exact: true }).element().offsetHeight;
+  getElement(page.getByRole("article", { name, exact: true })).offsetHeight;
+
+const getElement = (locator: Locator) => {
+  const element = locator.element();
+
+  if (!(element instanceof HTMLElement)) {
+    throw new Error("Not an HTML element");
+  }
+
+  return element;
+};

@@ -1,7 +1,5 @@
-import { ActivityLog, ActivityLogLine } from "@graffiti/ui/ActivityLog";
+import { RecentActivity } from "@graffiti/ui/ActivityLog";
 import type { MarkColor } from "@graffiti/ui/Mark";
-import { RelativeTime } from "@graffiti/ui/RelativeTime";
-import { Section } from "@graffiti/ui/Section";
 import {
   DotOutlineIcon,
   GavelIcon,
@@ -16,19 +14,14 @@ import type { TenderRow } from "./views";
 
 /** What has happened to a tender, the latest last. */
 export const TenderActivity = ({ activity }: Pick<TenderRow, "activity">) => (
-  <Section title="Recent activity">
-    <ActivityLog>
-      {activity.map(({ id, kind, text, at }) => {
-        const { icon, color } = ACTIVITY_MARKS[kind] ?? { icon: DotOutlineIcon, color: "gray" };
-
-        return (
-          <ActivityLogLine key={id} icon={icon} color={color} time={<RelativeTime at={at} />}>
-            {text}
-          </ActivityLogLine>
-        );
-      })}
-    </ActivityLog>
-  </Section>
+  <RecentActivity
+    activity={activity.map(({ id, kind, text, at }) => ({
+      id,
+      text,
+      at,
+      ...(ACTIVITY_MARKS[kind] ?? { icon: DotOutlineIcon, color: "gray" }),
+    }))}
+  />
 );
 
 const ACTIVITY_MARKS: Partial<Record<string, { icon: Icon; color: MarkColor }>> = {

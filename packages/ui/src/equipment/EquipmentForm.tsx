@@ -11,6 +11,7 @@ import {
 } from "@graffiti/shared/equipment/forms.ts";
 import type { EquipmentFormValues } from "@graffiti/shared/equipment/forms.ts";
 import { MAX_COUNT, MAX_ITEMS_AT_ONCE } from "@graffiti/shared/equipment/inputs.ts";
+import { createFormDraft } from "@graffiti/shared/formDraft.ts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Autocomplete,
@@ -43,7 +44,9 @@ type EquipmentFormProps = {
 
 /** What a tile says about itself, for a new one or to change one. */
 export const EquipmentForm = ({ equipment, vendors, actions, onClose }: EquipmentFormProps) => {
-  const [before] = useState(() => readEquipmentForm(equipment));
+  const isNew = equipment === undefined;
+  const [draft] = useState(() => (isNew ? NEW_EQUIPMENT.read() : undefined));
+  const [before] = useState(() => draft ?? readEquipmentForm(equipment));
   const form = useForm<EquipmentFormValues>({
     resolver: zodResolver(ZEquipmentFormSchema),
     defaultValues: before,
@@ -55,7 +58,8 @@ export const EquipmentForm = ({ equipment, vendors, actions, onClose }: Equipmen
     name: ["name", "count", "tellsApart", "items"],
   });
 
-  const isNew = equipment === undefined;
+  const hasTyped = isDirty || draft !== undefined;
+
   const isSeveral = isNew && (count ?? 1) > 1;
   const canTellApart = (count ?? 1) <= MAX_ITEMS_AT_ONCE;
   const isSingle = isNew ? !isSeveral : getOnlyItem(equipment) !== null;
@@ -81,22 +85,43 @@ export const EquipmentForm = ({ equipment, vendors, actions, onClose }: Equipmen
       return;
     }
 
+    if (isNew) {
+      NEW_EQUIPMENT.clear();
+    }
+
     onClose();
   });
+
+  const closeAndKeep = () => {
+    if (isNew && hasTyped) {
+      NEW_EQUIPMENT.keep(form.getValues());
+    }
+
+    onClose();
+  };
+
+  const cancel = () => {
+    if (isNew) {
+      NEW_EQUIPMENT.clear();
+    }
+
+    onClose();
+  };
 
   return (
     <SidePanel
       title={isNew ? "Add equipment" : `Edit ${equipment.name}`}
       isModal
-      isHeld={isDirty}
-      onClose={onClose}
+      isHeld={hasTyped}
+      closesOnEscape={isNew && !isSubmitting}
+      onClose={closeAndKeep}
     >
       <SidePanelForm
         onSubmit={() => void save()}
         isSaving={isSubmitting}
         footer={
           <OverlayFooter error={errors.root?.message}>
-            <Button variant="default" onClick={onClose}>
+            <Button variant="default" onClick={cancel}>
               Cancel
             </Button>
             <Button type="submit" loading={isSubmitting}>
@@ -258,3 +283,5 @@ export const EquipmentForm = ({ equipment, vendors, actions, onClose }: Equipmen
     </SidePanel>
   );
 };
+
+const NEW_EQUIPMENT = createFormDraft<EquipmentFormValues>();

@@ -2,12 +2,13 @@ import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { feedbackReceiptSchema } from "@graffiti/shared/feedback/feedback.ts";
 import { attachFeedbackFile, SendFeedbackButton } from "@graffiti/shell/feedback/client/index.ts";
 import type { FeedbackHost } from "@graffiti/shell/feedback/client/index.ts";
-import { defineShortcut, defineShortcutGroup } from "@graffiti/ui/shortcuts";
-import { ChatCenteredTextIcon, KeyboardIcon } from "@phosphor-icons/react";
+import { defineShortcut } from "@graffiti/ui/shortcuts";
+import { ChatCenteredTextIcon } from "@phosphor-icons/react";
 import { useMemo } from "react";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "~/client/fate/unwrap-mutation";
+import { ANYWHERE } from "~/shared/anywhere-shortcuts";
 
 import { SentFeedbackView } from "./views";
 
@@ -19,9 +20,8 @@ export const SendFeedback = () => {
     () => ({
       app: "Graffiti",
       company: "Graffiti",
-      audience:
-        "It’s emailed to the person who runs Graffiti, with its screenshots, files and what’s sent with it.",
-      sentNote: "It’s on its way to the person who runs Graffiti, who can reply to you by email.",
+      audience: "It’s sent to the developers, with its screenshots, files and what’s sent with it.",
+      sentNote: "It’s on its way to the developers.",
       send: async (report) => {
         try {
           const sent = await unwrapMutation(
@@ -55,11 +55,5 @@ export const SEND_FEEDBACK = defineShortcut({
   keys: "F",
   does: "Send feedback",
   icon: ChatCenteredTextIcon,
-  group: defineShortcutGroup({
-    id: "anywhere",
-    label: "Anywhere",
-    icon: KeyboardIcon,
-    color: "blue",
-    where: "anywhere",
-  }),
+  group: ANYWHERE,
 });

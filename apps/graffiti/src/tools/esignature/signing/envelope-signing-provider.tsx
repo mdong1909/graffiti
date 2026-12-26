@@ -8,7 +8,7 @@ import type {
   TSignEnvelopeFieldValue,
 } from "@graffiti/shared/types/signing/sign-envelope-field.ts";
 import { isRequiredField } from "@graffiti/shared/utils/advanced-fields-helpers.ts";
-import { getPendingFields } from "@graffiti/shared/utils/signing-items.ts";
+import { getPendingFields, isFinishedBySave } from "@graffiti/shared/utils/signing-items.ts";
 import type { PendingField } from "@graffiti/shared/utils/signing-items.ts";
 import { DateTime } from "luxon";
 import { createContext, useContext, useMemo, useRef, useState } from "react";
@@ -16,6 +16,7 @@ import { createContext, useContext, useMemo, useRef, useState } from "react";
 import type { EnvelopeForSigningResponse } from "~/tools/esignature/signing/get-envelope-for-recipient-signing.server";
 
 import { createFieldSaveQueue } from "./field-save-queue";
+import { scrollToSigningField } from "./scroll-to-signing-field";
 import { signField as signFieldWithToken } from "./sign-routes";
 
 type EnvelopeSigningContextValue = {
@@ -36,6 +37,11 @@ type EnvelopeSigningContextValue = {
    * What the signer can confirm with when they complete. Null for a vendor, who signs by link.
    */
   confirmation: TConfirmationMethods | null;
+
+  /**
+   * Until when having signed in counts as confirming. Null when it doesn't.
+   */
+  confirmedUntil: Date | null;
 
   recipient: EnvelopeForSigningResponse["recipient"];
   recipientFields: Array<Field>;
@@ -101,6 +107,7 @@ export interface EnvelopeSigningProviderProps {
   signature?: string | null;
   envelopeData: EnvelopeForSigningResponse;
   confirmation: TConfirmationMethods | null;
+  confirmedUntil?: Date | null;
   children: React.ReactNode;
 }
 
@@ -152,6 +159,7 @@ export const EnvelopeSigningProvider = ({
   signature: initialSignature,
   envelopeData: initialEnvelopeData,
   confirmation,
+  confirmedUntil = null,
   children,
 }: EnvelopeSigningProviderProps) => {
   const [envelopeData, setEnvelopeData] = useState(() => prefillDateFields(initialEnvelopeData));
@@ -255,11 +263,34 @@ export const EnvelopeSigningProvider = ({
           fieldValue: typeof value === "function" ? value(getLatestField(fieldId)) : value,
         });
 
+        const before = findRecipientField(fieldId);
+
         setSignedField(signedField);
+
+        const after = findRecipientField(fieldId);
+
+        if (before && after && isFinishedBySave({ before, after })) {
+          goToNextField();
+        }
       });
     } finally {
       setSavingFieldIds((previous) => previous.toSpliced(previous.indexOf(fieldId), 1));
     }
+  };
+
+  const findRecipientField = (fieldId: string) =>
+    latestEnvelopeData.current.recipient.fields.find(({ id }) => id === fieldId);
+
+  const goToNextField = () => {
+    const [nextField] = getPendingFields(latestEnvelopeData.current.recipient.fields);
+
+    if (!nextField) {
+      setShowPendingFieldTooltip(false);
+      return;
+    }
+
+    setShowPendingFieldTooltip(true);
+    scrollToSigningField(nextField.field, { isStillWhenVisible: true });
   };
 
   const getLatestField = (fieldId: string) => {
@@ -278,6 +309,7 @@ export const EnvelopeSigningProvider = ({
     <EnvelopeSigningContext.Provider
       value={{
         confirmation,
+        confirmedUntil,
         fullName,
         setFullName,
         email,

@@ -1,9 +1,11 @@
+import { useRefreshWhileVisible } from "@graffiti/client/useRefreshWhileVisible.ts";
 import { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import { ToolHomePage } from "@graffiti/shell/layouts/ToolHomePage.tsx";
 import { DayDivider } from "@graffiti/ui/DayDivider";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { IssuePasteDialog } from "@graffiti/ui/issues/IssuePasteDialog";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
+import { useIssueListShortcuts } from "@graffiti/ui/issues/useIssueListShortcuts";
 import { ListHeader } from "@graffiti/ui/ListHeader";
 import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
@@ -34,15 +36,18 @@ type IssueInboxProps = {
   members: ReadonlyArray<IssueMemberRow>;
   /** The estate's own list. */
   categories: ReadonlyArray<{ id: string; name: string }>;
-  /** An issue was opened, so the list is out of date. */
-  onCreated: () => Promise<void>;
+  /** Reads the list again: after one is opened here, and for what other people did. */
+  onRefresh: () => Promise<void>;
 };
 
 type View = "open" | "done";
 
 /** Every issue down the left and the open one beside it. A phone shows one at a time. */
-export const IssueInbox = ({ issues, members, categories, onCreated }: IssueInboxProps) => {
-  const actions = useIssueActions(onCreated);
+export const IssueInbox = ({ issues, members, categories, onRefresh }: IssueInboxProps) => {
+  const actions = useIssueActions(onRefresh);
+
+  useRefreshWhileVisible(onRefresh);
+
   const [openNumber, setOpenNumber] = useLinkedId(OPEN_ISSUE_PARAM);
   const [view, setView] = useState<View>("open");
   const [owners, setOwners] = useState<ReadonlyArray<string>>([]);
@@ -74,6 +79,12 @@ export const IssueInbox = ({ issues, members, categories, onCreated }: IssueInbo
     actions.clearError();
     setOpenNumber(number === null ? null : String(number));
   };
+
+  const list = useIssueListShortcuts({
+    numbers: parts.flatMap((part) => part.issues.map(({ number }) => number)),
+    open: open?.number ?? null,
+    onOpen,
+  });
 
   const clearFilters = () => {
     setOwners([]);
@@ -164,6 +175,8 @@ export const IssueInbox = ({ issues, members, categories, onCreated }: IssueInbo
               />
               <div className={classes.newLine}>
                 <NewIssueLine
+                  hasShortcut
+                  onShow={() => onOpen(null)}
                   maxLength={MAX_ISSUE_TITLE}
                   ownerName={members.find(({ isDefaultOwner }) => isDefaultOwner)?.name}
                   onCreate={async (title) => {
@@ -192,7 +205,7 @@ export const IssueInbox = ({ issues, members, categories, onCreated }: IssueInbo
                 {issues.length === 0 ? "No issues yet" : "Nothing here"}
               </EmptyNote>
             ) : (
-              <RowList className={classes.list}>
+              <RowList ref={list} className={classes.list}>
                 {parts.map((part) => (
                   <Fragment key={part.title}>
                     {view === "open" && <DayDivider>{part.title}</DayDivider>}

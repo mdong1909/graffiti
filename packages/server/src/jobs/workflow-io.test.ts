@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vite-plus/test";
+import type { LogFields } from "@graffiti/shared/utils/logger.ts";
+import { consoleSink, setLogSink } from "@graffiti/shared/utils/logger.ts";
+import { describe, expect, it, onTestFinished } from "vite-plus/test";
 
 import { buildJobInstanceId } from "./ids.ts";
 import type { JobStep } from "./workflow-io.ts";
@@ -18,6 +20,19 @@ const createStep = (): JobStep & { names: Array<string> } => {
       names.push(name);
     },
   };
+};
+
+const recordErrors = () => {
+  const logged: Array<LogFields> = [];
+
+  setLogSink((level, _message, fields) => {
+    if (level === "error") {
+      logged.push(fields);
+    }
+  });
+  onTestFinished(() => setLogSink(consoleSink));
+
+  return logged;
 };
 
 describe("createWorkflowJobIo", () => {
@@ -85,5 +100,35 @@ describe("createWorkflowJobIo", () => {
     await io.wait("pause", 1000);
 
     expect(step.names).toEqual(["pause"]);
+  });
+
+  it("logs why a task failed, each time it is tried, and still fails the step", async () => {
+    const logged = recordErrors();
+    const io = createWorkflowJobIo({
+      instanceId: "run-1",
+      step: createStep(),
+      startJob: async () => {},
+    });
+
+    const seal = async () =>
+      await io.runTask("sign-pdf", async () => {
+        throw new Error("Wrong passphrase");
+      });
+
+    await expect(seal()).rejects.toThrow("Wrong passphrase");
+    await expect(seal()).rejects.toThrow("Wrong passphrase");
+
+    expect(logged).toEqual([
+      {
+        jobId: "run-1",
+        task: "sign-pdf",
+        err: expect.objectContaining({ message: "Wrong passphrase" }),
+      },
+      {
+        jobId: "run-1",
+        task: "sign-pdf",
+        err: expect.objectContaining({ message: "Wrong passphrase" }),
+      },
+    ]);
   });
 });

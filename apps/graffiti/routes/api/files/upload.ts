@@ -15,7 +15,8 @@ import { MAX_SAMPLE_BYTES } from "~/tools/files/sample";
 const FORM_OVERHEAD_BYTES = MAX_PREVIEW_BYTES + MAX_SAMPLE_BYTES + megabytesToBytes(1);
 
 /** Adds one PDF or photo to the files of the uploader's estate: `file`, and with a PDF optionally `preview`, a picture of its first
- * page, `sample`, what the AI reads of it, and `text`, its words for search. */
+ * page, `sample`, what the AI reads of it, `text`, its words for search, and
+ * `originalSize`, its bytes before the browser made it smaller. */
 export const POST = defineHandler(async (c) => {
   const user = requireAuth(c);
   const userId = Number(user.id);
@@ -67,7 +68,11 @@ export const POST = defineHandler(async (c) => {
     await addUploadedPdf(userId, {
       name: file.name,
       bytes,
+      originalSize: readOriginalSize(body?.originalSize),
       ...readUploadParts((name) => body?.[name]),
     }),
   );
 });
+
+const readOriginalSize = (part: unknown) =>
+  typeof part === "string" && /^\d{1,12}$/.test(part) ? Number(part) : undefined;

@@ -31,13 +31,13 @@ type IssueTimelineProps = {
   onDelete: (id: string) => void;
 };
 
-/** What people said and what happened, in one order, the latest last. */
+/** What people said and what happened, in one order, the latest first. */
 export const IssueTimeline = ({ entries, onEdit, onDelete }: IssueTimelineProps) => {
   const [editingId, setEditingId] = useState<string | null>(null);
 
   return (
     <MessageStack>
-      {entries.map((entry) => {
+      {entries.toReversed().map((entry) => {
         const { id, kind, by, on, text, files = [], isEdited, isDeleted } = entry;
 
         if (isDeleted || kind === "event") {

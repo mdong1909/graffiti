@@ -8,9 +8,12 @@ import { moveOpenIssues } from "../../tools/issues/default-owner.server";
 import { jobs } from "../jobs/client";
 import { isActiveMember } from "./active-member";
 import { moveOpenEnvelopes } from "./move-open-envelopes";
+import { tellOfLeaving } from "./tell-admins";
 
 type EndMembershipsOptions = {
   userIds: Array<number>;
+  /** Who ends them. */
+  endedById: number;
   requestMetadata: ApiRequestMetadata;
 };
 
@@ -19,7 +22,11 @@ type EndMembershipsOptions = {
  * keeps their name, and an admin takes over what they had open (`moveOpenEnvelopes`). Their open
  * issues go to whoever gets new ones.
  */
-export const endMemberships = async ({ userIds, requestMetadata }: EndMembershipsOptions) => {
+export const endMemberships = async ({
+  userIds,
+  endedById,
+  requestMetadata,
+}: EndMembershipsOptions) => {
   if (userIds.length === 0) {
     return;
   }
@@ -82,6 +89,14 @@ export const endMemberships = async ({ userIds, requestMetadata }: EndMembership
         banned: true,
       })
       .where(inArray(users.id, userIds));
+
+    for (const { teamId, userId } of ended) {
+      await tellOfLeaving(tx, {
+        teamId,
+        userId,
+        endedById,
+      });
+    }
 
     await tx.delete(sessions).where(inArray(sessions.userId, userIds));
 

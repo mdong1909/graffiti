@@ -4,6 +4,7 @@ import { Notice } from "@graffiti/ui/Notice";
 import { FileTextIcon } from "@phosphor-icons/react";
 import { clsx } from "clsx";
 import { useRef } from "react";
+import type { ReactNode } from "react";
 
 import { useCurrentEnvelopeRender } from "./envelope-render-provider";
 import type { PDFViewerProps } from "./pdf-viewer";
@@ -22,12 +23,16 @@ export type EnvelopePdfViewerProps = {
   toolbar?: Array<EnvelopePdfViewerToolbarControl>;
 
   toolbarClassName?: string;
+
+  /** Buttons before the toolbar's own. */
+  toolbarActions?: ReactNode;
 } & Omit<PDFViewerProps, "data">;
 
 export const EnvelopePdfViewer = ({
   errorMessage,
   toolbar,
   toolbarClassName,
+  toolbarActions,
   className,
   ...props
 }: EnvelopePdfViewerProps) => {
@@ -71,6 +76,7 @@ export const EnvelopePdfViewer = ({
           controls={toolbar}
           scrollParentRef={props.scrollParentRef}
           className={toolbarClassName}
+          actions={toolbarActions}
         />
       )}
     </>

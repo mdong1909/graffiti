@@ -1,22 +1,22 @@
-name: documenso-development
+name: graffiti-development
 
 services:
   database:
     image: postgres:15
     container_name: database
     volumes:
-      - documenso_database:/var/lib/postgresql/data
+      - graffiti_database:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 10s
       timeout: 5s
       retries: 5
     environment:
-      - POSTGRES_USER=documenso
+      - POSTGRES_USER=graffiti
       - POSTGRES_PASSWORD=password
-      - POSTGRES_DB=documenso
+      - POSTGRES_DB=graffiti
     ports:
       - 54320:5432
 
 volumes:
-  documenso_database:
+  graffiti_database:

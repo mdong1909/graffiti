@@ -348,9 +348,10 @@ export const formatDocumentAuditLogAction = (auditLog: TDocumentAuditLog, userId
       user: `${user} sent the document`,
     }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_COMPLETED }, ({ data }) => {
+      const when = data.confirmedAtSignIn ? " when signing in" : "";
       const confirmation = match(data.confirmedWith)
-        .with("PASSWORD", () => ", confirmed with their password")
-        .with("PASSKEY", () => ", confirmed with their passkey")
+        .with("PASSWORD", () => `, confirmed with their password${when}`)
+        .with("PASSKEY", () => `, confirmed with their passkey${when}`)
         .with(undefined, () => "")
         .exhaustive();
 

@@ -3,6 +3,7 @@ import { PAGE_ACCENT_WASH_CLASS } from "@graffiti/shell/layouts/PageAccentWash.t
 import { useShownUrl } from "@graffiti/shell/navigation.ts";
 import { Sidebar, SidebarLink, useSidebarExpanded } from "@graffiti/shell/Sidebar.tsx";
 import { TabBar, TabBarLink } from "@graffiti/shell/TabBar.tsx";
+import { UnreadMark } from "@graffiti/ui/UnreadMark";
 import { useRouter, useShared } from "@void/react";
 import type { ReactNode } from "react";
 
@@ -13,6 +14,8 @@ import { getVisibleTools, isToolLocked } from "~/tools/registry";
 import { APP_PLACES } from "../navigation/app-places";
 import { ToolLink } from "../navigation/tool-link";
 import { useLoadTools } from "../navigation/use-load-tools";
+import { hasUnread } from "../notifications/notification-tool";
+import { useNotifications } from "../notifications/notifications-provider";
 import { AppBar } from "./app-bar";
 import { getHeaderTool } from "./header-tool";
 
@@ -32,6 +35,7 @@ type AppFrameProps = {
 export const AppFrame = ({ team, banners, children }: AppFrameProps) => {
   const shared = useShared();
   const { path } = useRouter();
+  const { rows } = useNotifications();
 
   const [isExpanded, setIsExpanded] = useSidebarExpanded(shared.isSidebarExpanded, SIDEBAR_COOKIE);
 
@@ -55,13 +59,14 @@ export const AppFrame = ({ team, banners, children }: AppFrameProps) => {
             data-testid="app-sidebar"
             expanded={isExpanded}
             onToggle={() => setIsExpanded(!isExpanded)}
-            bottom={APP_PLACES.map(({ href, name, icon, color }) => (
+            bottom={APP_PLACES.map(({ href, name, icon, color, shortcut }) => (
               <SidebarLink
                 key={href}
                 href={toHref(href)}
                 name={name}
                 icon={icon}
                 color={color}
+                shortcut={shortcut}
                 expanded={isExpanded}
                 prefetch
               />
@@ -96,6 +101,9 @@ export const AppFrame = ({ team, banners, children }: AppFrameProps) => {
             color={each.color}
             activeMatch={getActiveMatch(each.href)}
             isLocked={isToolLocked(each, team)}
+            mark={(icon) => (
+              <UnreadMark isUnread={hasUnread(toHref(each.href), rows)}>{icon}</UnreadMark>
+            )}
             prefetch
           />
         ))}

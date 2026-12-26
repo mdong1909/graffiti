@@ -23,7 +23,7 @@ import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
 import type { FateResult } from "../../server/fate/call-fate-as";
 import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
 import { getActiveMembership } from "../../server/team/get-active-team";
-import { findEvents } from "../feed/find-events.server";
+import { findPosts } from "../feed/find-posts.server";
 import { reportQuietIssues } from "./report-quiet.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -108,7 +108,7 @@ const comment = async (userId: number, id: string, text: string, fileIds: Array<
   const issue = issueOf(await mutate(userId, "comment", { id, text, fileIds }));
 
   return assertFound(
-    issue.activity.entries.findLast(({ kind }) => kind === "comment"),
+    issue.activity.entries.find(({ kind }) => kind === "comment"),
     "comment",
   );
 };
@@ -443,7 +443,7 @@ describe("someone whose membership ended", () => {
 const readFeed = async (userId: number) => {
   const membership = assertFound(await getActiveMembership(userId), "membership");
 
-  return await findEvents({ teamId: membership.teamId, access: membership, take: 20 });
+  return await findPosts({ ...membership, userId }, { take: 20 });
 };
 
 describe("issues in the feed", () => {
@@ -453,15 +453,22 @@ describe("issues in the feed", () => {
     const { id: commentId } = await comment(agent.id, id, "Called tem");
 
     await mutate(agent.id, "editComment", { commentId, text: "Called them" });
-    expect((await readFeed(agent.id))[0]).toMatchObject({
-      kind: "issues.commented",
-      title: "Fix the gate",
-      detail: "Called them",
-      href: `/issues?issue=${number}`,
-    });
+    expect(await readFeed(agent.id)).toMatchObject([
+      {
+        events: [
+          {
+            kind: "issues.opened",
+            title: "Fix the gate",
+            href: `/issues?issue=${number}`,
+          },
+          { kind: "issues.commented" },
+        ],
+        comments: [{ id: commentId, text: "Called them" }],
+      },
+    ]);
 
     await mutate(agent.id, "deleteComment", { commentId });
-    expect((await readFeed(agent.id))[0]).toMatchObject({ detail: null });
+    expect(await readFeed(agent.id)).toMatchObject([{ comments: [] }]);
   });
 
   it("says that one has gone quiet, once a week, until someone updates it", async () => {
@@ -469,7 +476,9 @@ describe("issues in the feed", () => {
     const { id } = await open(agent.id);
     const now = new Date("2027-03-10T00:07:00Z");
     const countQuiet = async () =>
-      (await readFeed(agent.id)).filter(({ kind }) => kind === "issues.quiet").length;
+      (await readFeed(agent.id))
+        .flatMap(({ events }) => events)
+        .filter(({ kind }) => kind === "issues.quiet").length;
 
     await makeLastUpdate(id, new Date(now.getTime() - 6 * DAY));
     await reportQuietIssues(now);

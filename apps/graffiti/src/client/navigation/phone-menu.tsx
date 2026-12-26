@@ -1,10 +1,10 @@
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
-import { extractInitials } from "@graffiti/shared/utils/recipient-formatter.ts";
 import { ColorSchemeControl } from "@graffiti/shell/ColorSchemeControl.tsx";
 import { openFeedback } from "@graffiti/shell/feedback/client/index.ts";
 import { PhoneMenu } from "@graffiti/shell/PhoneMenu.tsx";
 import { sidebarItemClasses, SidebarLink } from "@graffiti/shell/Sidebar.tsx";
-import { Avatar, Group, NavLink, Text } from "@mantine/core";
+import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
+import { Group, NavLink, Text } from "@mantine/core";
 import { ChatCenteredTextIcon, SignOutIcon } from "@phosphor-icons/react";
 
 import { toHref } from "~/client/url/href";
@@ -27,11 +27,7 @@ export const AppPhoneMenu = () => {
       user={{
         name,
         email: user.email,
-        avatar: (
-          <Avatar size={32} src={formatAvatarUrl(user.avatarImageId)} alt="">
-            {extractInitials(name)}
-          </Avatar>
-        ),
+        avatar: <AccountAvatar name={name} src={formatAvatarUrl(user.avatarImageId)} size={32} />,
         href: "/settings",
       }}
       account={(close) => (

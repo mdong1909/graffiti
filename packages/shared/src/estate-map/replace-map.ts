@@ -11,12 +11,7 @@ type MapToSave =
  */
 export const replaceMap = (file: Estate, markers: ReadonlyArray<Marker>): MapToSave => {
   if (markers.length === 0) {
-    return file.markers.some(({ kind }) => kind === "equipment")
-      ? {
-          estate: null,
-          problems: ["It has equipment on it, which can’t be put on the map yet"],
-        }
-      : { estate: file, problems: null };
+    return { estate: file, problems: null };
   }
 
   const floorIds = new Set(file.floors.map(({ id }) => id));
@@ -26,7 +21,7 @@ export const replaceMap = (file: Estate, markers: ReadonlyArray<Marker>): MapToS
     return {
       estate: null,
       problems: [
-        `It leaves out a floor that has ${stranded.length === 1 ? "a note or camera" : `${stranded.length} notes or cameras`} on it`,
+        `It leaves out a floor that has ${stranded.length === 1 ? "a pin" : `${stranded.length} pins`} on it`,
       ],
     };
   }

@@ -12,6 +12,7 @@ import {
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
+import type { LinkProps } from "@void/react";
 import type { ReactNode } from "react";
 
 import { CenteredPage } from "../layouts/CenteredPage.tsx";
@@ -38,7 +39,7 @@ export interface ErrorViewProps {
   /** Opens the app's way to report it (`ErrorReporting`'s `onReport`). Left out without one. */
   onReport?: (() => void) | undefined;
   /** Where Go home leads. */
-  homeHref?: string | undefined;
+  homeHref?: LinkProps["href"] | undefined;
 }
 
 type Tone = "missing" | "refused" | "broken";

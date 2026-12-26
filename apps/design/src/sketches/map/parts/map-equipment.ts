@@ -1,3 +1,4 @@
+import { listEquipmentForMap } from "@graffiti/shared/equipment/equipment-for-map.ts";
 import type { EquipmentItem } from "@graffiti/shared/estate-map/estate.ts";
 
 import {
@@ -30,17 +31,22 @@ const describeOpen = (count: number) => {
   return count === 1 ? "1 open issue" : `${count} open issues`;
 };
 
-/** Everything that has a place of its own: each item where they're told apart, and otherwise the whole tile. */
-export const MAP_EQUIPMENT: ReadonlyArray<EquipmentItem> = EQUIPMENT.flatMap(
-  ({ id, name, items }): ReadonlyArray<Pick<EquipmentItem, "id" | "name">> =>
-    items.length > 1 ? items : [{ id, name }],
-).map(({ id, name }) => {
-  const openIssues = describePinned(id)?.openIssues ?? [];
+/** What can go on the map, as the app lists it. */
+export const MAP_EQUIPMENT: ReadonlyArray<EquipmentItem> = listEquipmentForMap(EQUIPMENT).map(
+  (each) => ({
+    ...each,
+    href: "/tools/equipment",
+    isOverdue: false,
+  }),
+);
+
+/** The same with how each stands, once Issues can be about equipment. */
+export const MAP_EQUIPMENT_WITH_ISSUES: ReadonlyArray<EquipmentItem> = MAP_EQUIPMENT.map((each) => {
+  const openIssues = describePinned(each.id)?.openIssues ?? [];
 
   return {
-    id,
-    name,
-    summary: describeOpen(openIssues.length),
+    ...each,
+    summary: describeOpen(openIssues.length) ?? each.summary,
     isOverdue: hasOverdue(openIssues),
   };
 });

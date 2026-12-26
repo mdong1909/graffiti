@@ -245,7 +245,7 @@ export default defineAuth(({ defaults, env }) => {
           after: async (session, ctx) => {
             const { onSessionCreated } = await import("./src/server/auth/hooks");
 
-            await onSessionCreated(session, ctx?.headers);
+            await onSessionCreated(session, ctx);
           },
         },
       },

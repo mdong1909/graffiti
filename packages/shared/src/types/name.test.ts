@@ -34,7 +34,7 @@ describe("ZNameSchema", () => {
 
     it("accepts names at the maximum length", () => {
       const name =
-        "DocumensoUser DocumensoUser DocumensoUser DocumensoUser DocumensoUser DocumensoUser DocumensoUser Do";
+        "ExampleSigner ExampleSigner ExampleSigner ExampleSigner ExampleSigner ExampleSigner ExampleSigner Do";
 
       expect(name.length).toBe(100);
       expect(ZNameSchema.safeParse(name)).toEqual({
@@ -56,7 +56,7 @@ describe("ZNameSchema", () => {
 
     it("rejects names longer than 100 characters", () => {
       const name =
-        "DocumensoUser DocumensoUser DocumensoUser DocumensoUser DocumensoUser DocumensoUser DocumensoUser Doc";
+        "ExampleSigner ExampleSigner ExampleSigner ExampleSigner ExampleSigner ExampleSigner ExampleSigner Doc";
 
       expect(name.length).toBe(101);
       expect(ZNameSchema.safeParse(name)).toMatchObject({

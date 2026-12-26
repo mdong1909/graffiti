@@ -32,7 +32,7 @@ import { seedPendingDocument } from "./documents";
 import { seedEquipment } from "./equipment";
 import { seedItemFile } from "./files";
 import { insertSeedPassword } from "./insert-user";
-import { seedMap } from "./maps";
+import { seedMap, seedMapEquipment } from "./maps";
 import { repoPath } from "./repo-path";
 import { seedStorageKey } from "./storage-objects";
 import { seedTeamMembers } from "./teams";
@@ -280,6 +280,7 @@ export const seedDatabase = async () => {
 
   await seedMap(owner.id);
   await seedEquipment(owner.id, estate.id);
+  await seedMapEquipment(owner.id, estate.id);
 
   const [agent] = await seedTeamMembers({
     teamId: estate.id,

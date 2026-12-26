@@ -64,6 +64,7 @@ export const deleteTeamMembers = async ({
 
   await endMemberships({
     userIds: membersToDelete.map((member) => member.userId),
+    endedById: userId,
     requestMetadata,
   });
 };

@@ -3,6 +3,7 @@ import type { InferProps } from "void";
 
 import { getDocumentAndSenderByToken } from "~/tools/esignature/signing/get-document-by-token.server";
 import { getRecipientByToken } from "~/tools/esignature/signing/get-recipient-by-token.server";
+import { getSigningStatusByToken } from "~/tools/esignature/signing/get-signing-status-by-token.server";
 import { findRecipientAccess } from "~/tools/esignature/signing/recipient-access.server";
 
 import { getOptionalSessionState } from "../../../../src/server/require-session";
@@ -48,12 +49,15 @@ export const loader = defineHandler(async (c) => {
     return c.notFound();
   }
 
+  const signingStatus = await getSigningStatusByToken({ token });
+
   const returnToHomePath = "/";
 
   return {
     isDocumentAccessValid: true,
     document,
     recipient,
+    signingStatus,
     returnToHomePath,
   } as const;
 });

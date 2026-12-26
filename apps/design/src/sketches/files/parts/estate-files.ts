@@ -48,11 +48,19 @@ export type EstateFile = FiledContract & {
   photo?: string;
   addedOn: string;
   addedBy: string;
+  /** What has happened to it, the latest last. */
+  activity: ReadonlyArray<FileEvent>;
   signing: Signing | null;
   /** It needs a password, so nothing can draw its first page. */
   isLocked?: boolean;
   /** The day it went to the trash, or empty. */
   deletedOn: string;
+};
+
+export type FileEvent = {
+  kind: "uploaded" | "compressed" | "categorized";
+  text: string;
+  on: string;
 };
 
 export type MainAction = "request" | "continue" | "sign" | "resend";
@@ -86,45 +94,6 @@ export const getFileStatus = (file: EstateFile): { label: string; tone: BadgeTon
   }
 };
 
-/** What a file needs from the admin, the most pressing first. */
-export const ACTION_KINDS = ["sign", "refused", "replace", "ending", "draft", "category"] as const;
-
-export type ActionKind = (typeof ACTION_KINDS)[number];
-
-/** Null when the file needs nothing, or is waiting for someone else. */
-export const getActionKind = (file: EstateFile): ActionKind | null => {
-  if (isWaitingForYou(file)) {
-    return "sign";
-  }
-
-  if (file.signing?.status === "refused" || file.signing?.status === "draft") {
-    return file.signing.status;
-  }
-
-  if (
-    file.signing?.status === "sent" &&
-    file.signing.signers.some(({ state }) => state === "left")
-  ) {
-    return "replace";
-  }
-
-  const isEnding =
-    file.endsOn !== "" &&
-    getContractStatus(file, TODAY) === "ongoing" &&
-    getDaysLeft(file) <= ENDING_SOON_DAYS;
-
-  if (isEnding) {
-    return "ending";
-  }
-
-  return file.unsureCategories.length > 0 ? "category" : null;
-};
-
-export const getDaysLeft = ({ endsOn }: Pick<EstateFile, "endsOn">) =>
-  Math.round((Date.parse(endsOn) - Date.parse(TODAY)) / 86_400_000);
-
-const ENDING_SOON_DAYS = 30;
-
 /** The one thing to do next with a file's signatures, for the admin. Null once it's signed. */
 export const getMainAction = (file: EstateFile): MainAction | null => {
   if (file.photo !== undefined) {
@@ -156,6 +125,7 @@ export const matchesFile = (file: EstateFile, pdfText: string, words: string) =>
     ...file.categories,
     file.addedBy,
     getFileStatus(file)?.label ?? "",
+    file.signedOn === "" ? "" : "Signed",
     ...(file.signing?.signers.map(({ name }) => name) ?? []),
     ...days,
     ...days.map(formatDay),
@@ -234,6 +204,7 @@ export const makeUpload = (id: string, name: string, sample = "scan"): EstateFil
   files: ["PDF"],
   addedOn: TODAY,
   addedBy: "You",
+  activity: [{ kind: "uploaded", text: "You uploaded it", on: TODAY }],
   signing: null,
   deletedOn: "",
 });
@@ -246,6 +217,7 @@ const SIGNED_FILES = FILED_CONTRACTS.map((contract): EstateFile => ({
   files: ["PDF"],
   addedOn: contract.signedOn,
   addedBy: AGENT,
+  activity: [],
   deletedOn: "",
   signing: {
     status: "signed",
@@ -264,7 +236,7 @@ const SIGNED_FILES = FILED_CONTRACTS.map((contract): EstateFile => ({
   },
 }));
 
-export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
+const FILES: ReadonlyArray<EstateFile> = [
   {
     ...makeUpload("pool", "Pool maintenance contract", "scan"),
     description: "Weekly cleaning of the pool and a monthly check of the pumps.",
@@ -415,3 +387,32 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
     },
   },
 ];
+
+const describeCategories = ({ categories, unsureCategories }: EstateFile) => {
+  if (categories.length > 0) {
+    return `The AI chose its categories: ${categories.join(", ")}`;
+  }
+
+  return unsureCategories.length > 0
+    ? "The AI wasn’t sure of its category"
+    : "The AI found no category that fits";
+};
+
+const makeActivity = (file: EstateFile): Array<FileEvent> => [
+  { kind: "uploaded", text: `${file.addedBy} uploaded it`, on: file.addedOn },
+  ...(file.id === "pool"
+    ? [
+        {
+          kind: "compressed" as const,
+          text: "Made smaller to upload, from 61.4 MB to 22 MB",
+          on: file.addedOn,
+        },
+      ]
+    : []),
+  { kind: "categorized", text: describeCategories(file), on: file.addedOn },
+];
+
+export const ESTATE_FILES: ReadonlyArray<EstateFile> = FILES.map((file) => ({
+  ...file,
+  activity: makeActivity(file),
+}));

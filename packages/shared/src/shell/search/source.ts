@@ -21,7 +21,14 @@ export interface SearchResultBase {
 export type SearchResponse<
   Result extends SearchResultBase = SearchResultBase,
   Service extends string = string,
-> = { status: "ok"; results: Array<Result> } | { status: "unavailable"; service: Service };
+> =
+  | {
+      status: "ok";
+      results: Array<Result>;
+      /** How many matched, when `results` holds only some of them. */
+      total?: number | undefined;
+    }
+  | { status: "unavailable"; service: Service };
 
 /** What a source is asked. */
 export interface SearchInput<User = unknown, Kind extends string = string> {

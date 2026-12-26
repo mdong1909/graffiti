@@ -67,9 +67,16 @@ test("[ISSUES]: a council member opens one and updates it with a photo, and it's
   await expect(issue.getByRole("button", { name: `Owner: ${agent.name}` })).toBeVisible();
 
   await page.goto("/");
-  await page.getByRole("link", { name: /Fix the pool gate.*updated it/ }).click();
+  await waitForHydration(page, "main h1");
+
+  const post = page.getByRole("article").filter({ hasText: "The hinge broke this morning" });
+
+  await post.getByRole("textbox", { name: "Write a comment" }).fill("Someone comes tomorrow");
+  await page.keyboard.press("Enter");
+  await expect(post.getByRole("textbox")).toHaveValue("");
+  await post.getByRole("link", { name: /Fix the pool gate.*started on it/ }).click();
   await expect(page).toHaveURL(/\/issues\?issue=1/);
-  await expect(issue).toBeVisible();
+  await expect(issue.getByText("Someone comes tomorrow")).toBeVisible();
 });
 
 test("[ISSUES]: a tender and a contract from the estate's own are linked, and show how they stand", async ({

@@ -4,6 +4,7 @@ import { and, asc, eq, inArray, ne, notInArray, sql } from "drizzle-orm";
 import type { Tx } from "../../../db/client";
 import { issues, teamGlobalSettings, teamMembers, teams } from "../../../db/schema/index";
 import { isActiveMember } from "../../server/team/active-member";
+import { tellOfInherited } from "./tell.server";
 
 /**
  * Who gets an issue nobody was picked for: the agent in the estate's settings, or while there is none, the agent who
@@ -55,12 +56,15 @@ export const moveOpenIssues = async (
   tx: Tx,
   { teamId, userIds }: { teamId: number; userIds: Array<number> },
 ) => {
-  await tx
+  const moved = await tx
     .update(issues)
     .set({
       ownerId: await findDefaultOwner(tx, teamId, userIds),
     })
     .where(
       and(eq(issues.teamId, teamId), inArray(issues.ownerId, userIds), ne(issues.status, "DONE")),
-    );
+    )
+    .returning();
+
+  await tellOfInherited(tx, moved);
 };

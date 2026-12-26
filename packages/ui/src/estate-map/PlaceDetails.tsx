@@ -21,9 +21,11 @@ import {
   PlusIcon,
   StackIcon,
   StairsIcon,
+  ToolboxIcon,
 } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
+import { AppLink } from "../AppLink.tsx";
 import { FactGrid } from "../FactGrid.tsx";
 import type { FactGroup } from "../FactGrid.tsx";
 import { ListRow } from "../ListRow.tsx";
@@ -32,7 +34,7 @@ import { PageFact } from "../PageFact.tsx";
 import { RowList } from "../RowList.tsx";
 import { Section } from "../Section.tsx";
 import { Sections } from "../Sections.tsx";
-import { PIN_ICONS } from "./MapShape.tsx";
+import { getPinIcon, PIN_ICONS } from "./MapShape.tsx";
 
 import classes from "./estate-map.module.css";
 
@@ -66,19 +68,38 @@ export const PlaceDetails = ({
       {picked.kind === "marker" && picked.marker.kind === "note" && (
         <Text className={classes.note}>{picked.marker.note}</Text>
       )}
+      {picked.kind === "marker" && picked.marker.kind === "equipment" && picked.marker.summary && (
+        <Text size="sm" c="dimmed">
+          {picked.marker.summary}
+        </Text>
+      )}
 
       <FactGrid groups={[getFacts(estate, picked, onPick)]} />
 
-      {picked.kind === "marker" && onEdit && (
-        <Button
-          variant="default"
-          size="xs"
-          leftSection={<PencilSimpleIcon size={14} />}
-          onClick={() => onEdit(picked.id)}
-          w="fit-content"
-        >
-          Edit
-        </Button>
+      {picked.kind === "marker" && (onEdit || picked.marker.href) && (
+        <Group gap="xs">
+          {picked.marker.href && (
+            <Button
+              component={AppLink}
+              href={picked.marker.href}
+              variant="default"
+              size="xs"
+              leftSection={<ToolboxIcon size={14} />}
+            >
+              Open in Equipment
+            </Button>
+          )}
+          {onEdit && (
+            <Button
+              variant="default"
+              size="xs"
+              leftSection={<PencilSimpleIcon size={14} />}
+              onClick={() => onEdit(picked.id)}
+            >
+              Edit
+            </Button>
+          )}
+        </Group>
       )}
 
       {picked.kind !== "marker" && onAddNote && (
@@ -102,10 +123,16 @@ export const PlaceDetails = ({
           ofKind.length > 0 && (
             <Section key={kind} title={MARKER_KINDS[kind].plural}>
               <RowList bordered>
-                {ofKind.map(({ id, label, summary }) => (
+                {ofKind.map(({ id, label, summary, icon }) => (
                   <ListRow
                     key={id}
-                    mark={<Mark size="sm" color={MARKER_COLORS[kind]} icon={PIN_ICONS[kind]} />}
+                    mark={
+                      <Mark
+                        size="sm"
+                        color={MARKER_COLORS[kind]}
+                        icon={getPinIcon({ kind, icon })}
+                      />
+                    }
                     title={label}
                     summary={summary}
                     onClick={() => onPick(id)}

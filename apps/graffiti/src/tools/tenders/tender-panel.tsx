@@ -14,6 +14,7 @@ import {
 } from "@phosphor-icons/react";
 import { useState } from "react";
 
+import { useReadWhileOpen } from "../../client/notifications/notifications-provider";
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { PdfReader } from "../files/pdf-reader";
 import { formatBidCompany } from "./company";
@@ -48,6 +49,9 @@ export const TenderPanel = ({ tender, onPrevious, onNext, onClose }: TenderPanel
   const [isInviting, setIsInviting] = useState(false);
 
   const { id, title, closesAt, isClosed, bidCount, vendors } = tender;
+
+  useReadWhileOpen(`tender:${id}`);
+
   const closes = formatZonedTime(new Date(closesAt), timeZone);
   const canInvite = canManage && !isClosed;
   const download = usePendingAction(async () => {

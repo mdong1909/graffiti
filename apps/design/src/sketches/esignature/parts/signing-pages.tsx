@@ -1,6 +1,7 @@
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { SignerDot, signerColorStyle } from "@graffiti/ui/signing/SignerDot";
-import { ActionIcon, Group, Menu, Paper, Text } from "@mantine/core";
+import { UndoButtons } from "@graffiti/ui/signing/UndoButtons";
+import { ActionIcon, Divider, Group, Menu, Paper, Text } from "@mantine/core";
 import {
   CopySimpleIcon,
   MagnifyingGlassMinusIcon,
@@ -71,6 +72,17 @@ export const SigningPages = ({ draft }: SigningPagesProps) => {
 
       <Paper withBorder shadow="md" radius="lg" className={classes.bar}>
         <Group gap={2} wrap="nowrap">
+          {isEditable && (
+            <>
+              <UndoButtons
+                canUndo={draft.canUndo}
+                canRedo={draft.canRedo}
+                onUndo={draft.undo}
+                onRedo={draft.redo}
+              />
+              <Divider orientation="vertical" my={4} mx={4} />
+            </>
+          )}
           <ActionIcon
             variant="subtle"
             color="gray"
@@ -215,6 +227,7 @@ const EditableField = ({ field, draft }: { field: SigningField; draft: SigningDr
       box: field,
       page: page.getBoundingClientRect(),
       change,
+      hasMoved: false,
     };
   };
 
@@ -234,7 +247,9 @@ const EditableField = ({ field, draft }: { field: SigningField; draft: SigningDr
           ((event.clientY - from.y) / page.height) * 100,
         ),
       ),
+      { isSameStep: drag.current.hasMoved },
     );
+    drag.current.hasMoved = true;
   };
 
   const dragEnd = {
@@ -412,4 +427,5 @@ type Drag = {
   box: FieldBox;
   page: DOMRect;
   change: typeof moveBox;
+  hasMoved: boolean;
 };

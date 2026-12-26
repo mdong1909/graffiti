@@ -32,11 +32,3 @@
   min-width: round(nearest, 1.75em, 1px);
   padding-inline: 0.5em;
 }
-
-/* On a tooltip's dark fill, the cap is a lighter glass of it. */
-:where(.mantine-Tooltip-tooltip) .root.root {
-  color: inherit;
-  background: color-mix(in srgb, var(--mantine-color-white) 10%, transparent);
-  border-color: color-mix(in srgb, var(--mantine-color-white) 30%, transparent);
-  border-bottom-color: color-mix(in srgb, var(--mantine-color-white) 45%, transparent);
-}

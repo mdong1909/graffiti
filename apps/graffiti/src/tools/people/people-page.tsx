@@ -6,7 +6,7 @@ import { PeopleDirectory } from "@graffiti/ui/people/PeopleDirectory";
 
 import { useSession } from "../../client/auth/session";
 import { useCurrentTeam } from "../../client/team/team-provider";
-import { toEventLook } from "../feed/feed-list";
+import { toEventLook } from "../feed/event-looks";
 import { formatPersonPath } from "./paths";
 import type { PersonRow } from "./views";
 

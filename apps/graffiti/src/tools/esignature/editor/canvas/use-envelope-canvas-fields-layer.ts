@@ -9,6 +9,7 @@ import type { FieldType } from "@graffiti/shared/records/enums.ts";
 import { FIELD_META_DEFAULT_VALUES } from "@graffiti/shared/types/field-meta.ts";
 import { getOverlappingFieldPairs } from "@graffiti/shared/utils/fields-overlap.ts";
 import { FIELD_TYPE_LABELS } from "@graffiti/shared/utils/fields.ts";
+import { ignoreRounding, toPercentageBox } from "@graffiti/shared/utils/geometry.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { canRecipientHaveFields } from "@graffiti/shared/utils/recipients.ts";
 import Konva from "konva";
@@ -100,38 +101,27 @@ export const useEnvelopeCanvasFieldsLayer = ({
     }
     const fieldFormId = fieldGroup.id();
 
-    // Note: This values are scaled.
-    const {
-      width: fieldPixelWidth,
-      height: fieldPixelHeight,
-      x: fieldX,
-      y: fieldY,
-    } = fieldGroup.getClientRect({
+    const field = editorFields.getFieldByFormId(fieldFormId);
+
+    if (!field) {
+      return;
+    }
+
+    const scaledRect = fieldGroup.getClientRect({
       skipStroke: true,
       skipShadow: true,
     });
 
-    const pageHeight = scaledViewport.height;
-    const pageWidth = scaledViewport.width;
+    // A click on a handle ends a resize too, and must not count as a change.
+    const { positionX, positionY, width, height } = ignoreRounding(
+      field,
+      toPercentageBox(scaledRect, scaledViewport),
+    );
 
-    const positionPercentX = (fieldX / pageWidth) * 100;
-    const positionPercentY = (fieldY / pageHeight) * 100;
-
-    const fieldPageWidth = (fieldPixelWidth / pageWidth) * 100;
-    const fieldPageHeight = (fieldPixelHeight / pageHeight) * 100;
-
-    const fieldUpdates: Partial<TLocalField> = {
-      positionX: positionPercentX,
-      positionY: positionPercentY,
-    };
-
-    // Do not update the width/height unless the field has actually been resized.
-    // This is because our calculations will shift the width/height slightly
-    // due to the way we convert between pixel and percentage.
-    if (!isDragEvent) {
-      fieldUpdates.width = fieldPageWidth;
-      fieldUpdates.height = fieldPageHeight;
-    }
+    // A move leaves the size alone.
+    const fieldUpdates: Partial<TLocalField> = isDragEvent
+      ? { positionX, positionY }
+      : { positionX, positionY, width, height };
 
     editorFields.updateFieldByFormId(fieldFormId, fieldUpdates);
 

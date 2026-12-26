@@ -14,9 +14,11 @@ import {
   Select,
   Slider,
   Stack,
+  Text,
   Textarea,
   TextInput,
 } from "@mantine/core";
+import type { ComboboxParsedItem } from "@mantine/core";
 
 import { Notice } from "../Notice.tsx";
 
@@ -89,6 +91,15 @@ export const MarkerForm = ({
               value: id,
               label: name,
             }))}
+            filter={({ options, search }) => findEquipmentOptions(options, equipment, search)}
+            renderOption={({ option }) => (
+              <Stack gap={0}>
+                <Text size="sm">{option.label}</Text>
+                <Text size="xs" c="dimmed">
+                  {equipment.find(({ id }) => id === option.value)?.summary}
+                </Text>
+              </Stack>
+            )}
             value={draft.equipmentId ?? null}
             onChange={(equipmentId) => onChange({ equipmentId: equipmentId ?? undefined })}
           />
@@ -179,6 +190,24 @@ export const MarkerForm = ({
       </Stack>
     </form>
   );
+};
+
+/** By its name or where it is, since "Lift 1" says little. */
+const findEquipmentOptions = (
+  options: ReadonlyArray<ComboboxParsedItem>,
+  equipment: ReadonlyArray<EquipmentItem>,
+  search: string,
+) => {
+  const words = search.toLowerCase().split(/\s+/);
+  const matching = new Set(
+    equipment.flatMap(({ id, name, summary = "" }) => {
+      const text = `${name} ${summary}`.toLowerCase();
+
+      return words.every((word) => text.includes(word)) ? [id] : [];
+    }),
+  );
+
+  return options.filter((option) => "value" in option && matching.has(`${option.value}`));
 };
 
 const isComplete = ({ kind, name = "", equipmentId, note = "" }: MarkerDraft) => {

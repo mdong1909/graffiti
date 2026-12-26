@@ -55,38 +55,13 @@ test("[FILES]: search finds a contract", async ({ page }) => {
   await expect(tileOf(page, "Lift contract")).toHaveCount(0);
 });
 
-test("[FILES]: an agent marks a contract ended", async ({ page }) => {
-  const { team } = await seedUser();
-  const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
-
-  await seedFile({ teamId: team.id, name: "Lift contract" });
-  await openFiles(page, agent.email);
-  await tileOf(page, "Lift contract").click();
-
-  const panel = page.getByRole("dialog", { name: "Lift contract" });
-
-  await panel.locator("label").filter({ hasText: "Details" }).click();
-  await panel.getByRole("button", { name: "Mark ended" }).click();
-  await page
-    .getByRole("dialog", { name: "Mark this contract ended?" })
-    .getByRole("button", { name: "Mark ended" })
-    .click();
-  await expect(panel.getByRole("button", { name: "Mark ended" })).toHaveCount(0);
-
-  await page.reload();
-  await expect(tileOf(page, "Lift contract")).toContainText("Ended");
-});
-
-test("[FILES]: an agent adds a category from a file, and a council member filters by it", async ({
+test("[FILES]: an agent adds a category from a file, and renames it in the settings", async ({
   page,
-  browser,
 }) => {
   const { team } = await seedUser();
   const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
 
   await seedFile({ teamId: team.id, name: "Tender report" });
-  await seedFile({ teamId: team.id, name: "Lift contract" });
   await openFiles(page, agent.email);
   await tileOf(page, "Tender report").click();
 
@@ -126,41 +101,6 @@ test("[FILES]: an agent adds a category from a file, and a council member filter
 
   await page.getByRole("link", { name: "Files" }).click();
   await expect(tileOf(page, "Tender report")).toContainText("Finance, Repaint");
-
-  const councilContext = await browser.newContext();
-  const councilPage = await councilContext.newPage();
-
-  await apiSignin({
-    page: councilPage,
-    email: council.email,
-    redirectPath: "/files",
-  });
-  await waitForHydration(councilPage, "main h1");
-  await expect(tileOf(councilPage, "Tender report")).toContainText("Finance, Repaint");
-  await expect(tileOf(councilPage, "Lift contract")).toContainText("No category");
-
-  await councilPage.getByRole("button", { name: "Category" }).click();
-  // Straight after each other, so the second comes before the address has the first.
-  await councilPage.getByRole("menuitemcheckbox", { name: "Lifts" }).click();
-  await councilPage.getByRole("menuitemcheckbox", { name: "Repaint" }).click();
-  await expect(councilPage.getByText("Category: 2 picked")).toBeVisible();
-  await expect(tileOf(councilPage, "Lift contract")).toHaveCount(0);
-  await expect(councilPage).toHaveURL(/category=[^&]+(,|%2C)[^&]+/);
-
-  // The filter is in the address, so it's still on after the page loads again.
-  await councilPage.reload();
-  await expect(councilPage.getByRole("button", { name: "Category: 2 picked" })).toBeVisible();
-  await waitForHydration(councilPage, "main h1");
-  await expect(tileOf(councilPage, "Lift contract")).toHaveCount(0);
-  await tileOf(councilPage, "Tender report").click();
-
-  const councilPanel = councilPage.getByRole("dialog", { name: "Tender report" });
-
-  await councilPanel.locator("label").filter({ hasText: "Details" }).click();
-  await expect(councilPanel.getByText("Repaint", { exact: true })).toBeVisible();
-  await expect(councilPanel.getByRole("button", { name: "Edit categories" })).toHaveCount(0);
-
-  await councilContext.close();
 });
 
 test("[FILES]: a council member uploads a PDF, and anything else is refused", async ({ page }) => {
@@ -302,58 +242,33 @@ test("[FILES]: a deleted file goes to the trash, and comes back when it's restor
   await expect(tileOf(page, "Old minutes")).toBeVisible();
 });
 
-test("[FILES]: a pile lays its files out, and picked ones are deleted together", async ({
-  page,
-}) => {
-  const { user, team } = await seedUser();
-
-  for (const title of ["First draft", "Second draft"]) {
-    await seedDraftDocument(user, team.id, [], { createDocumentOptions: { title } });
-  }
-
-  await openFiles(page, user.email);
-  await tileOf(page, "First draft").hover();
-  await expect(page.getByRole("checkbox")).toHaveCount(0);
-
-  const actions = page.getByRole("group", { name: "Actions for the picked files" });
-  const pick = async (name: string) => {
-    await tileOf(page, name).hover();
-    await page.getByRole("checkbox", { name: `Pick ${name}` }).check();
-  };
-
-  await page.goto("/");
-  await waitForHydration(page, "main h1");
-  await expect(tileOf(page, "First draft")).toHaveCount(0);
-  await page.getByRole("button", { name: "Drafts 2 files" }).click();
-  await pick("First draft");
-  await pick("Second draft");
-  await actions.getByRole("button", { name: "Delete" }).click();
-  await page
-    .getByRole("dialog", { name: "Delete 2 files?" })
-    .getByRole("button", { name: "Delete" })
-    .click();
-  await expect(page.getByRole("button", { name: /^Drafts/ })).toHaveCount(0);
-
-  await page.goto("/files");
-  await expect(page.getByRole("button", { name: "Trash" })).toBeVisible();
-});
-
-test("[FILES]: home's activity says a file was deleted as soon as it is", async ({ page }) => {
+test("[FILES]: home says a file was deleted, and keeps what's said about it", async ({ page }) => {
   const { user, team } = await seedUser();
 
   await seedDraftDocument(user, team.id, [], { createDocumentOptions: { title: "Roof repairs" } });
-  await seedDraftDocument(user, team.id, [], { createDocumentOptions: { title: "Gate repairs" } });
-  await apiSignin({ page, email: user.email, redirectPath: "/" });
-  await waitForHydration(page, "main h1");
-
-  await page.getByRole("button", { name: /^Drafts/ }).click();
+  await openFiles(page, user.email);
   await tileOf(page, "Roof repairs").hover();
   await page.getByRole("button", { name: "More for Roof repairs" }).click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(tileOf(page, "Roof repairs")).toHaveCount(0);
 
-  const activity = page.getByRole("region", { name: "Activity" });
+  await page.goto("/");
+  await waitForHydration(page, "main h1");
 
-  await activity.getByRole("button", { name: "1 file moved to the trash" }).click();
-  await expect(activity.getByTitle("moved Roof repairs to the trash")).toBeVisible();
+  const post = page
+    .getByRole("region", { name: "Activity" })
+    .getByRole("article")
+    .filter({ hasText: "moved Roof repairs to the trash" });
+
+  await post.getByRole("button", { name: "Add reaction" }).click();
+  await page.getByRole("button", { name: "React with 👍" }).click();
+  await post.getByRole("button", { name: "Comment", exact: true }).click();
+  await page.keyboard.type("We have a newer one");
+  await page.keyboard.press("Enter");
+  await expect(post.getByRole("textbox")).toHaveValue("");
+
+  await page.reload();
+  await expect(post.getByText("We have a newer one", { exact: true })).toBeVisible();
+  await expect(post.getByRole("button", { name: /👍/ })).toHaveAttribute("aria-pressed", "true");
 });

@@ -3,6 +3,8 @@ import type { Point } from "@graffiti/shared/estate-map/shapes.ts";
 import { NoteIcon, SecurityCameraIcon, ToolboxIcon } from "@phosphor-icons/react";
 import type { KeyboardEvent, ReactNode } from "react";
 
+import { getEquipmentIcon } from "../equipment/equipmentIcons.ts";
+
 import classes from "./estate-map.module.css";
 
 type MapShapeProps = {
@@ -38,8 +40,21 @@ export const MapShape = ({ id, label, pickedId, onPick, children }: MapShapeProp
   );
 };
 
-type PlaceNameProps = {
+type UprightProps = {
   at: Point;
+  /** How far the map is turned, which this turns back. */
+  degrees: number;
+  /** How large to draw it, against the map. */
+  size: number;
+  children: ReactNode;
+};
+
+/** Something drawn around a spot that stays level and readable however the map is turned and enlarged. */
+export const Upright = ({ at: [x, y], degrees, size, children }: UprightProps) => (
+  <g transform={`translate(${x} ${y}) rotate(${-degrees}) scale(${size})`}>{children}</g>
+);
+
+type PlaceNameProps = {
   name: string;
   /** How much room there is for it. Without enough, only pointing at the place shows its name. */
   width: number;
@@ -47,7 +62,7 @@ type PlaceNameProps = {
 };
 
 /** On one line where it fits, else a line for each word. */
-export const PlaceName = ({ at: [x, y], name, width, height }: PlaceNameProps) => {
+export const PlaceName = ({ name, width, height }: PlaceNameProps) => {
   const words = name.length * LETTER_WIDTH < width ? [name] : name.split(" ");
   const longest = Math.max(...words.map(({ length }) => length));
 
@@ -60,8 +75,8 @@ export const PlaceName = ({ at: [x, y], name, width, height }: PlaceNameProps) =
       {words.map((word, index) => (
         <tspan
           key={`${index} ${word}`}
-          x={x}
-          y={y + 4 + (index - (words.length - 1) / 2) * LINE_HEIGHT}
+          x={0}
+          y={4 + (index - (words.length - 1) / 2) * LINE_HEIGHT}
         >
           {word}
         </tspan>
@@ -70,36 +85,34 @@ export const PlaceName = ({ at: [x, y], name, width, height }: PlaceNameProps) =
   );
 };
 
-type TowerLabelProps = {
-  at: Point;
-  name: string;
-};
-
-export const TowerLabel = ({ at: [x, y], name }: TowerLabelProps) => (
+export const TowerLabel = ({ name }: { name: string }) => (
   <g className={classes.towerLabel}>
-    <rect x={x - 31} y={y - 10} width="62" height="20" rx="10" />
-    <text x={x} y={y + 4}>
-      {name}
-    </text>
+    <rect x={-31} y={-10} width="62" height="20" rx="10" />
+    <text y={4}>{name}</text>
   </g>
 );
 
 type PinProps = {
-  at: Point;
   kind: MarkerKind;
+  /** An equipment icon's name. */
+  icon?: string | undefined;
   isOverdue: boolean;
 };
 
-export const Pin = ({ at: [x, y], kind, isOverdue }: PinProps) => {
-  const KindIcon = PIN_ICONS[kind];
+export const Pin = ({ kind, icon, isOverdue }: PinProps) => {
+  const KindIcon = getPinIcon({ kind, icon });
 
   return (
     <g className={classes.pin} data-kind={kind} data-overdue={isOverdue || undefined}>
-      <circle cx={x} cy={y} r="11" />
-      <KindIcon x={x - 7} y={y - 7} size={14} weight="fill" />
+      <circle r="11" />
+      <KindIcon x={-7} y={-7} size={14} weight="fill" />
     </g>
   );
 };
+
+/** What marks it: equipment by what it is, and the rest by their kind. */
+export const getPinIcon = ({ kind, icon }: Pick<PinProps, "kind" | "icon">) =>
+  kind === "equipment" && icon !== undefined ? getEquipmentIcon(icon) : PIN_ICONS[kind];
 
 export const PIN_ICONS = {
   camera: SecurityCameraIcon,

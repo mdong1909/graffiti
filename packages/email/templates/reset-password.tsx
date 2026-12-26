@@ -16,8 +16,8 @@ export type ResetPasswordTemplateProps = Partial<TemplateResetPasswordProps> & {
 };
 
 export const ResetPasswordTemplate = ({
-  userName = "Lucas Smith",
-  userEmail = "lucas@example.com",
+  userName = "John Doe",
+  userEmail = "john@example.com",
   assetBaseUrl = "http://localhost:3002",
   source = "RESET",
 }: ResetPasswordTemplateProps) => {

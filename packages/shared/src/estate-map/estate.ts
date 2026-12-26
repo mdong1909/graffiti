@@ -12,6 +12,10 @@ export type Picked =
 export type ShownMarker = Marker & {
   label: string;
   summary?: string | undefined;
+  /** An equipment icon's name. */
+  icon?: string | undefined;
+  /** Where what it marks opens. */
+  href?: string | undefined;
   /** Its servicing should have been done by now. */
   isOverdue: boolean;
 };
@@ -20,9 +24,15 @@ export type ShownMarker = Marker & {
 export type EquipmentItem = {
   id: string;
   name: string;
-  /** What to say under its name, such as when it's due. */
+  /** What to say under its name, such as where it is. */
   summary?: string | undefined;
+  /** An equipment icon's name. */
+  icon?: string | undefined;
+  /** Where it opens in the tool that keeps it. */
+  href?: string | undefined;
   isOverdue: boolean;
+  /** One that can't be put on the map any more, but keeps its name if it's already there. */
+  isPast?: boolean | undefined;
 };
 
 export const describeMarker = (
@@ -39,8 +49,10 @@ export const describeMarker = (
 
       return {
         ...marker,
-        label: item?.name ?? "Equipment that isn’t listed any more",
+        label: item?.name ?? "Equipment",
         summary: item?.summary,
+        icon: item?.icon,
+        href: item?.href,
         isOverdue: item?.isOverdue === true,
       };
     }
@@ -55,7 +67,7 @@ export const listEquipmentToAdd = (
 ) => {
   const placed = new Set(markers.map(({ equipmentId }) => equipmentId));
 
-  return equipment.filter(({ id }) => id === currentId || !placed.has(id));
+  return equipment.filter(({ id, isPast }) => id === currentId || (!isPast && !placed.has(id)));
 };
 
 export const MARKER_KINDS: Record<MarkerKind, { name: string; plural: string }> = {

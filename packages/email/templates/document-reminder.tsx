@@ -18,7 +18,7 @@ type DocumentReminderEmailTemplateProps = {
 
 export const DocumentReminderEmailTemplate = ({
   recipientName = "John Doe",
-  documentName = "Open Source Pledge.pdf",
+  documentName = "Example Contract.pdf",
   signDocumentLink = "https://example.com",
   assetBaseUrl = "http://localhost:3002",
   customBody,

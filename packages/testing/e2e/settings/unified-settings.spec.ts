@@ -6,7 +6,6 @@ import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
-import { waitForHydration } from "../fixtures/hydration";
 import { expect, test } from "../fixtures/test";
 
 test.describe("Settings", () => {
@@ -45,31 +44,6 @@ test.describe("Settings", () => {
       .click();
     await expect(page).toHaveURL("/settings");
     await expect(page.getByRole("region", { name: "Profile" })).toBeVisible();
-  });
-
-  test("the list jumps to a section, below the header", async ({ page }) => {
-    const { owner } = await seedTeam();
-
-    // Short, so the page scrolls.
-    await page.setViewportSize({ width: 1280, height: 720 });
-
-    await apiSignin({ page, email: owner.email, redirectPath: "/settings/estate" });
-    await waitForHydration(page, '[data-testid="document-date-format-trigger"]');
-
-    const link = page.locator('a[href="#email"]').first();
-
-    await link.click();
-    await expect(page).toHaveURL("/settings/estate#email");
-
-    const heading = page.getByRole("region", { name: "Email", exact: true });
-
-    await expect
-      .poll(async () => (await heading.boundingBox())?.y ?? 0)
-      .toBeGreaterThanOrEqual(HEADER_HEIGHT);
-    await expect(heading).toBeInViewport();
-
-    // The list stays beside the section, clear of the header too.
-    expect((await link.boundingBox())?.y).toBeGreaterThanOrEqual(HEADER_HEIGHT);
   });
 
   test("the app sidebar opens tools and settings, and stays collapsed once collapsed", async ({
@@ -210,22 +184,6 @@ test.describe("Settings", () => {
     await expect(page).toHaveURL(/\/signin/);
   });
 
-  test("a phone gets tabs instead of the app sidebar", async ({ page }) => {
-    const { owner } = await seedTeam();
-
-    await page.setViewportSize({ width: 390, height: 844 });
-
-    await apiSignin({ page, email: owner.email, redirectPath: "/" });
-
-    await expect(page.getByTestId("app-sidebar")).toBeHidden();
-
-    await page
-      .getByRole("navigation", { name: "Main" })
-      .getByRole("link", { name: "Settings" })
-      .click();
-    await expect(page).toHaveURL("/settings");
-  });
-
   test("a council member who isn't an admin has only their own settings", async ({ page }) => {
     const { team } = await seedTeam();
 
@@ -254,5 +212,3 @@ test.describe("Settings", () => {
     await expect(page.getByRole("radio", { name: "Estate", exact: true })).toHaveCount(0);
   });
 });
-
-const HEADER_HEIGHT = 52;

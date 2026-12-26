@@ -10,11 +10,11 @@ The PDF editing tests catch a broken editor, and no two of them check the same t
 
 **Done when** each of the six bugs under [What the tests miss](#what-the-tests-miss) makes a test fail, the gaps in steps 1 to 3 have tests, and the duplicates in step 4 are gone.
 
-## Are the tests worse than Documenso's?
+## Are the tests worse than before the fork?
 
-Mostly no. What remains works as well as Documenso's, and the biggest gaps came from Documenso. One check was lost along the way: that duplicating a document copies its contents.
+Mostly no. What remains works as well as the original tests, and the biggest gaps were already in them. One check was lost along the way: that duplicating a document copies its contents.
 
-Documenso's `packages/app-tests/e2e` at `1af802789` (2026-12-22) is identical to the commit graffiti forked from (`9ffe6f6dd`), so there is one baseline.
+The original project's tests had not changed since the fork, so there is one baseline.
 
 ### What the tests catch
 
@@ -35,7 +35,7 @@ Measured on 2026-12-23 at `fe05a622f`, by adding bugs to throwaway copies of the
 
 With all six of these in the app at once, the same 115 tests and the unit tests in `apps/graffiti`, `shared`, `client` and `server` still passed.
 
-| Deliberate bug                                 | Did Documenso test it?                                         |
+| Deliberate bug                                 | Did the original test it?                                      |
 | ---------------------------------------------- | -------------------------------------------------------------- |
 | Moving or resizing a field isn't saved         | No                                                             |
 | "Duplicate on all pages" does nothing          | No                                                             |
@@ -46,7 +46,7 @@ With all six of these in the app at once, the same 115 tests and the unit tests 
 
 ### What changed since the fork
 
-| Area                      | Documenso                                   | Graffiti                                                                                                     |
+| Area                      | Original                                    | Graffiti                                                                                                     |
 | ------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Fields                    | 6 tests, each on 4 editors                  | The same 6 on the one editor left                                                                            |
 | Field groups              | 4 tests on 4 editors, 16 API tests          | The same 4. The API rules moved to `set-fields-for-document`, `field-groups` and `envelope-items` unit tests |
@@ -62,10 +62,10 @@ With all six of these in the app at once, the same 115 tests and the unit tests 
 
 Two things that could have hidden a weaker test, and didn't:
 
-- **The reference images were regenerated** in #29, when the PDF renderer was replaced, and two again in #40 for the new email addresses. Six pages compared by eye with Documenso's have the same layout. They differ in line thickness and the email text.
+- **The reference images were regenerated** in #29, when the PDF renderer was replaced, and two again in #40 for the new email addresses. Six pages compared by eye with the originals have the same layout. They differ in line thickness and the email text.
 - **Autosave waits** now watch the editor's `aria-busy` instead of sleeping 2.5s, and "Envelope updated" toasts became checks for the saved state. The database checks after them are unchanged.
 
-CI is stricter than Documenso's about flakiness: 1 retry instead of 4.
+CI is stricter than the original about flakiness: 1 retry instead of 4.
 
 ## Steps
 
@@ -85,7 +85,7 @@ Mostly unit tests, because they need no browser:
 
 - `normalizePdf`: refuses bytes that aren't a PDF and a PDF that needs a password, with `INVALID_DOCUMENT_FILE`. Opens one with only an owner password.
 - `insertFormValuesInPdf`: the filled values can be read back from the PDF.
-- `duplicateEnvelope`: copies contents to the matching files, shares the image, leaves them out when asked, and logs them. This restores what Documenso checked.
+- `duplicateEnvelope`: copies contents to the matching files, shares the image, leaves them out when asked, and logs them. This restores what the original tests checked.
 - One Playwright test: dropping an invalid or oversized PDF shows why, and a failed replacement keeps the old file and its fields.
 
 ### 3. Several files, slow saves and the preview

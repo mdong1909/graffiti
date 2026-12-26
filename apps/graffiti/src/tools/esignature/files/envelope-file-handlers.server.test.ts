@@ -204,6 +204,7 @@ describe("envelope file responses", () => {
 
     await endMemberships({
       userIds: [council.id],
+      endedById: file.user.id,
       requestMetadata: METADATA,
     });
 
@@ -232,6 +233,7 @@ describe("envelope file responses", () => {
 
     await endMemberships({
       userIds: [leaver.id],
+      endedById: owner.id,
       requestMetadata: METADATA,
     });
 

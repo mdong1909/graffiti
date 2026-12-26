@@ -6,6 +6,7 @@ import {
 } from "@phosphor-icons/react";
 import { clsx } from "clsx";
 import { useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 import {
   ENVELOPE_VIEWER_MAX_ZOOM,
@@ -26,12 +27,16 @@ export type EnvelopePdfViewerToolbarProps = {
   scrollParentRef: ScrollTarget;
 
   className?: string;
+
+  /** Buttons before the toolbar's own. */
+  actions?: ReactNode;
 };
 
 export const EnvelopePdfViewerToolbar = ({
   controls = ["zoom"],
   scrollParentRef,
   className,
+  actions,
 }: EnvelopePdfViewerToolbarProps) => {
   const { viewerControls } = useCurrentEnvelopeRender();
 
@@ -117,6 +122,13 @@ export const EnvelopePdfViewerToolbar = ({
         bottom: position.bottom,
       }}
     >
+      {actions && (
+        <>
+          {actions}
+          <div className={classes.toolbarDivider} />
+        </>
+      )}
+
       {showZoom && (
         <>
           <button

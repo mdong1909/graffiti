@@ -18,14 +18,18 @@ export function EstateMaps() {
           <Entry
             name="EstateMap"
             from="@graffiti/ui/estate-map/EstateMap"
-            purpose="The whole map: its floors, search, the details of what’s pressed, and adding, moving and removing notes and cameras. The page saves them. Give it equipment and people can put that on the map too."
+            purpose="The whole map: its floors, search, the details of what’s pressed, and adding, moving and removing what’s on it. The plan drags, zooms (a pinch, Ctrl or ⌘ and the wheel, or + and −) and turns (two fingers, Shift and a drag, or [ and ]). The page saves the changes. Give it equipment and people can put that on the map too, each item once, and it can open on one or start putting it there."
             props={[
               ["estate", "the map file’s contents, with what’s on it now"],
               [
                 "onSave, onRemove",
                 "saves a change, and resolves to what to say when it didn’t work",
               ],
-              ["equipment", "the items there are to put on the map"],
+              [
+                "equipment",
+                "the items there are to put on the map, with their icons and where they open",
+              ],
+              ["openOn", "what it opens on, or a piece of equipment to put on it"],
               ["renderDetails", "more sections about what’s pressed"],
               ["isReadOnly", "leaves out adding and changing"],
             ]}

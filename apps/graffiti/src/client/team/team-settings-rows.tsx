@@ -1,6 +1,5 @@
 import { DATE_FORMATS } from "@graffiti/shared/constants/date-formats.ts";
 import { TIME_ZONES } from "@graffiti/shared/constants/time-zones.ts";
-import { recipientAbbreviation } from "@graffiti/shared/utils/recipient-formatter.ts";
 import { FormRow } from "@graffiti/ui/FormRow";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
 import { RecipientRoleSelect } from "@graffiti/ui/signing/RecipientRoleSelect";
@@ -96,7 +95,7 @@ export const DocumentRows = ({ control, teamId }: RowsProps & { teamId: number }
                 >
                   <AvatarWithText
                     className={formClasses.grow}
-                    avatarFallback={recipientAbbreviation(recipient)}
+                    avatarName={recipient.name || recipient.email}
                     primaryText={
                       <Text span size="sm" fw={500}>
                         {recipient.name || recipient.email}
