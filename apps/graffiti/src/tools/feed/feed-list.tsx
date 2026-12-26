@@ -138,7 +138,7 @@ const FeedPostTalk = ({
   onDraftChange,
 }: Pick<FeedPostCardProps, "post" | "draft" | "onDraftChange">) => {
   const { user } = useSession();
-  const { react, comment, deleteComment } = useFeedActions();
+  const { react, reactToComment, comment, deleteComment } = useFeedActions();
   const name = user.name || user.email;
 
   return (
@@ -151,28 +151,31 @@ const FeedPostTalk = ({
       reactions={groupReactions(post.reactions, user.id)}
       emoji={REACTION_EMOJI}
       onReact={async (picked) => {
-        const emoji = REACTION_EMOJI.find((each) => each === picked);
+        const change = toggleReaction(post.reactions, picked, { userId: user.id, name });
 
-        if (!emoji) {
-          return null;
-        }
-
-        const others = post.reactions.filter(
-          (each) => each.emoji !== emoji || each.userId !== user.id,
-        );
-        const isOn = others.length === post.reactions.length;
-
-        return await react(post.id, {
-          emoji,
-          isOn,
-          shown: isOn ? [...others, { emoji, userId: user.id, name }] : others,
-        });
+        return change && (await react(post.id, change));
       }}
-      comments={post.comments.map(({ authorImageId, fileNames, text, ...each }) => ({
+      comments={post.comments.map(({ authorImageId, fileNames, text, reactions, ...each }) => ({
         ...each,
         authorPicture: formatAvatarUrl(authorImageId),
         text: text || `Added ${fileNames.length > 0 ? fileNames.join(", ") : "a file"}`,
+        reactions: groupReactions(reactions, user.id),
       }))}
+      onReactToComment={async (commentId, picked) => {
+        const reactions = post.comments.find(({ id }) => id === commentId)?.reactions ?? [];
+        const change = toggleReaction(reactions, picked, { userId: user.id, name });
+
+        return (
+          change &&
+          (await reactToComment(post.id, {
+            ...change,
+            commentId,
+            shown: post.comments.map((each) =>
+              each.id === commentId ? { ...each, reactions: change.shown } : each,
+            ),
+          }))
+        );
+      }}
       draft={draft}
       onDraftChange={onDraftChange}
       onComment={post.canComment ? async (text) => await comment(post.id, text) : undefined}
@@ -216,6 +219,28 @@ const listTitles = ({ events, count }: FeedPostRow) => {
 /** Where the thing stands, from the last event that says. */
 const findState = ({ events }: FeedPostRow) =>
   events.flatMap(({ kind }) => findEventLook(kind)?.state ?? [])[0] ?? null;
+
+/** What the viewer's press of an emoji does, or null when it's one that can't be given any more. */
+const toggleReaction = (
+  reactions: FeedPostRow["reactions"],
+  picked: string,
+  viewer: Omit<FeedPostRow["reactions"][number], "emoji">,
+) => {
+  const emoji = REACTION_EMOJI.find((each) => each === picked);
+
+  if (!emoji) {
+    return null;
+  }
+
+  const others = reactions.filter((each) => each.emoji !== emoji || each.userId !== viewer.userId);
+  const isOn = others.length === reactions.length;
+
+  return {
+    emoji,
+    isOn,
+    shown: isOn ? [...others, { emoji, ...viewer }] : others,
+  };
+};
 
 const groupReactions = (
   reactions: FeedPostRow["reactions"],

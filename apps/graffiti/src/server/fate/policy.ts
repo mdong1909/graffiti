@@ -133,6 +133,7 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "feedPost.comment": "feed.respond",
   // `feed.moderate` as well for a comment someone else wrote, or `issues.erase` on an issue's post.
   "feedPost.deleteComment": "feed.respond",
+  "feedPost.reactToComment": "feed.respond",
   "feed.read": "feed.view",
 
   "estateMap.import": "map.manage",

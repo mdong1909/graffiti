@@ -38,6 +38,7 @@ Don't reopen these without the owner.
 | A sealed bid comes in, a vendor declines, or a tender closes  | Whoever opened the tender. Who bid stays secret                         |
 | A comment on a post on home                                   | Whoever did what the post shows first, and everyone who commented on it |
 | A reaction to a post on home                                  | Whoever did what the post shows first                                   |
+| A reaction to a comment on home                               | Whoever wrote the comment                                               |
 | Someone joins the estate, or their membership ends            | Admins                                                                  |
 
 Links on an issue, and progress on its linked tenders and contracts, ring nobody.
