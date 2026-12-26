@@ -290,10 +290,10 @@ describe("the feed", () => {
     expect((await readFeed(owner.id, { first: 5, after: "99999999999" })).events).toEqual([]);
   });
 
-  it("refuses a page of more than 50", async () => {
+  it("refuses a page of more than 100", async () => {
     const { owner } = await seedEstate();
 
-    await expect(readFeed(owner.id, { first: 51 })).rejects.toThrow("BAD_REQUEST");
+    await expect(readFeed(owner.id, { first: 101 })).rejects.toThrow("BAD_REQUEST");
   });
 
   it("shows nothing of another team, even to someone who asks for its feed by id", async () => {
