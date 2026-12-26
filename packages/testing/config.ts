@@ -1,6 +1,10 @@
+import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
 
 import type { UserConfig } from "vite-plus";
+
+// Past this, starting another worker and importing the app in it takes longer than it saves (`vp test doctor`).
+const MAX_WORKERS = 8;
 
 /**
  * The unit test settings every package shares. A package's `vitest.config.ts` passes this to
@@ -16,6 +20,8 @@ export const testConfig = (): UserConfig => ({
     // can't count on fresh module state; `vp test doctor` checks that they don't, in a shuffled order.
     isolate: false,
     pool: "threads",
+    // One core stays free for Vite, as in Vitest's own default.
+    maxWorkers: Math.min(MAX_WORKERS, Math.max(availableParallelism() - 1, 1)),
     // Prints only failures and the totals. Naming a reporter drops Vitest's defaults, which annotate
     // failures on GitHub, so that one is added back there.
     reporters: process.env.GITHUB_ACTIONS === "true" ? ["agent", "github-actions"] : ["agent"],

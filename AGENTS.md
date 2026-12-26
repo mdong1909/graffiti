@@ -158,7 +158,7 @@ Never merge a PR that ports changes from gravity without the owner's express per
 - Forms are react-hook-form `Controller`s around Mantine inputs (`error={fieldState.error?.message}`), with `<Fieldset variant="unstyled" disabled={isSubmitting}>` while loading
 - Icons come from Phosphor (`@phosphor-icons/react`), imported by their `…Icon` names (`HouseIcon`, not `House`), with these rules:
   - Sizes: 16px in rows and buttons, 14px in menus and small buttons, 18px for icon-only buttons
-  - Weights: regular by default; `bold` at 12px; `fill` for a state that's on (a picked choice, a toggle that's on, a status glyph in its colour); `duotone` only for large empty or error icons and the active entry in a list of places. Never `thin` or `light`
+  - Weights: regular by default; `bold` at 12px; `fill` for a state that's on (a picked choice, a toggle that's on, a status glyph in its colour); `duotone` only for large empty or error icons and the active entry in a list of places. Never `thin` or `light`: the app's build leaves them out and draws `regular` instead
 
 ## Data (fate)
 
