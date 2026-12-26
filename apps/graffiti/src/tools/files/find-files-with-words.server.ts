@@ -1,18 +1,31 @@
 import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
 import { and, eq, gt, isNull, notExists, sql } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
+import { alias, unionAll } from "drizzle-orm/pg-core";
 
 import { db } from "../../../db/client";
 import { files, fileVersions } from "../../../db/schema/index";
 
-/** The team's files whose newest upload has a word that starts with this one. */
-export const findFilesWithWord = async (teamId: number, word: string): Promise<Set<string>> => {
+/** For each word, the ids of the team's files whose newest upload has a word that starts with it. */
+export const findFilesWithWords = async (teamId: number, words: ReadonlyArray<string>) => {
+  const [first, second, ...rest] = words.map((word) => selectFilesWithWord(teamId, word));
+  const rows = words.length > 1 ? await unionAll(first, second, ...rest) : await first;
+  const found = new Map(words.map((word) => [word, new Set<string>()]));
+
+  for (const { word, id } of rows) {
+    found.get(word)?.add(id);
+  }
+
+  return found;
+};
+
+const selectFilesWithWord = (teamId: number, word: string) => {
   const newer = alias(fileVersions, "newer");
   // Quoted, so what was typed is only ever words and never the operators of a search.
   const query = `'${word.replaceAll(/['\\]/g, (character) => character + character)}':*`;
 
-  const rows = await db
+  return db
     .select({
+      word: sql<string>`${word}::text`.as("word"),
       id: files.id,
     })
     .from(fileVersions)
@@ -39,6 +52,4 @@ export const findFilesWithWord = async (teamId: number, word: string): Promise<S
         ),
       ),
     );
-
-  return new Set(rows.map(({ id }) => id));
 };
