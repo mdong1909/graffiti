@@ -1,11 +1,12 @@
 import { setImagesBinding } from "@graffiti/server/images/images.ts";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
+import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { desc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../db/client";
-import { files, fileVersions } from "../../../db/schema/index";
+import { files, fileVersions, teamMembers } from "../../../db/schema/index";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
@@ -193,6 +194,23 @@ describe("readFilePreview", () => {
     await putInTrash(id, owner.id, new Date());
 
     expect(await readFilePreview(owner.id, version.id)).toBeNull();
+  });
+
+  it("refuses someone whose membership ended", async () => {
+    const { user: owner, team } = await seedUser();
+    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const { version } = await upload(owner.id);
+
+    await db
+      .update(teamMembers)
+      .set({
+        endedAt: new Date(),
+      })
+      .where(eq(teamMembers.userId, council.id));
+
+    await expect(readFilePreview(council.id, version.id)).rejects.toMatchObject({
+      code: AppErrorCode.UNAUTHORIZED,
+    });
   });
 });
 

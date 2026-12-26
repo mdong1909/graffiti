@@ -13,6 +13,7 @@ import { useState } from "react";
 import { useSession } from "../../client/auth/session";
 import { getFilePicture } from "../files/file-picture";
 import { readFilePath } from "../files/paths";
+import { getFilePreparation } from "../files/prepare-file";
 import type { FileRow } from "../files/views";
 import { MAX_COMMENT } from "../issues/schema";
 import { findEventLook } from "./event-looks";
@@ -57,6 +58,7 @@ export const FeedList = ({ posts, loadMore, reading, files, onOpenFile }: FeedLi
       {(post) => (
         <FeedPostCard
           post={post}
+          isSeenFirst={posts.indexOf(post) < SEEN_FIRST}
           files={files}
           onOpenFile={onOpenFile}
           draft={drafts[post.id] ?? ""}
@@ -67,20 +69,32 @@ export const FeedList = ({ posts, loadMore, reading, files, onOpenFile }: FeedLi
   );
 };
 
+/** How many posts about fill a screen as home opens. Their pictures load before anything further down. */
+const SEEN_FIRST = 3;
+
 type FeedPostCardProps = Pick<FeedListProps, "files" | "onOpenFile"> & {
   post: FeedPostRow;
+  /** It's on the screen as home opens. */
+  isSeenFirst: boolean;
   /** What the viewer has typed under it so far. */
   draft: string;
   onDraftChange: (draft: string) => void;
 };
 
-const FeedPostCard = ({ post, files, onOpenFile, draft, onDraftChange }: FeedPostCardProps) => {
+const FeedPostCard = ({
+  post,
+  isSeenFirst,
+  files,
+  onOpenFile,
+  draft,
+  onDraftChange,
+}: FeedPostCardProps) => {
   const [lead, ...earlier] = post.events;
   const look = findEventLook(lead.kind);
   const icon = look?.icon ?? PulseIcon;
   const color = look?.color ?? "gray";
   // A gray one is over, such as a deletion, so there's nothing to look at.
-  const pictures = color === "gray" ? [] : getPictures(post, files, onOpenFile);
+  const pictures = color === "gray" ? [] : getPictures(post, { files, isSeenFirst, onOpenFile });
 
   return (
     <PostCard
@@ -123,6 +137,7 @@ const FeedPostCard = ({ post, files, onOpenFile, draft, onDraftChange }: FeedPos
               state: findState(post),
               href: lead.href,
               onOpen: pictures[0]?.onOpen,
+              onAboutToOpen: pictures[0]?.onAboutToOpen,
             }
           : undefined
       }
@@ -187,15 +202,18 @@ const FeedPostTalk = ({
 
 const getPictures = (
   { events }: FeedPostRow,
-  files: ReadonlyArray<FileRow>,
-  onOpenFile: (id: string) => void,
+  {
+    files,
+    isSeenFirst,
+    onOpenFile,
+  }: Pick<FeedPostCardProps, "files" | "isSeenFirst" | "onOpenFile">,
 ) =>
   events
     .flatMap(({ href }) => (href && readFilePath(href)) || [])
     .filter((id, index, ids) => ids.indexOf(id) === index)
     .flatMap((id) => {
       const file = files.find((each) => each.id === id && each.deletedOn === null);
-      const picture = file && getFilePicture(file);
+      const picture = file && getFilePicture(file, { isUrgent: isSeenFirst });
 
       return file && picture
         ? [
@@ -204,6 +222,7 @@ const getPictures = (
               label: file.name,
               picture,
               onOpen: () => onOpenFile(id),
+              onAboutToOpen: getFilePreparation(file),
             },
           ]
         : [];

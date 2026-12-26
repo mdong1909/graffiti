@@ -1,12 +1,14 @@
 import { renderInBrowser } from "@graffiti/ui/browser-testing";
 import { useState } from "react";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { SessionProvider } from "../../client/auth/session";
 import { createAnsweredFate } from "../../client/fate/answer-fate";
 import { PageWithoutServer } from "../esignature/testing/browser-page";
 import { SESSION, TEAM } from "../esignature/testing/draw-editor";
+import { makeFile } from "../files/testing/draw-files-page";
+import type { FileRow } from "../files/views";
 import { FeedList } from "./feed-list";
 import type { FeedPostRow } from "./views";
 
@@ -49,15 +51,30 @@ const makeComment = (id: string, text: string): FeedPostRow["comments"][number] 
   reactions: [],
 });
 
+/** A post about the upload of the file with this id. */
+const makeFilePost = (id: string) => {
+  const post = makePost({ id });
+
+  return {
+    ...post,
+    events: post.events.map((event) => ({
+      ...event,
+      kind: "files.uploaded",
+      href: `/files?file=${id}`,
+    })),
+  };
+};
+
 type DrawOptions = {
   posts: ReadonlyArray<FeedPostRow>;
   readAt: number | null;
   newCount: number;
   answers?: Parameters<typeof createAnsweredFate>[0];
+  files?: ReadonlyArray<FileRow>;
 };
 
 /** The feed a page of posts at a time, and what it told the server was read. */
-const drawFeed = ({ posts, readAt, newCount, answers = {} }: DrawOptions) => {
+const drawFeed = ({ posts, readAt, newCount, answers = {}, files = [] }: DrawOptions) => {
   const read: Array<unknown> = [];
   const session = { ...SESSION, team: TEAM };
   const fate = createAnsweredFate({
@@ -77,7 +94,7 @@ const drawFeed = ({ posts, readAt, newCount, answers = {} }: DrawOptions) => {
         posts={posts.slice(0, count)}
         loadMore={count < posts.length ? async () => setCount(count + PAGE_SIZE) : null}
         reading={{ loadedAt: NOW, readAt, newCount }}
-        files={[]}
+        files={files}
         onOpenFile={() => {}}
       />
     );
@@ -160,6 +177,54 @@ describe("FeedList", () => {
 
     await expect.element(page.getByRole("alert")).toBeVisible();
     await expect.element(page.getByRole("textbox")).toHaveValue("They come on Tuesday");
+  });
+
+  it("loads the pictures of the first posts at once, and the rest as they come near", async () => {
+    const names = ["one", "two", "three", "four"];
+
+    drawFeed({
+      posts: names.map((id) => makeFilePost(id)),
+      readAt: null,
+      newCount: 0,
+      files: names.map((id) => makeFile({ id, name: id, hasPreview: true })),
+    });
+
+    await expect.element(page.getByRole("button", { name: "Open four" })).toBeInTheDocument();
+
+    const loading = names.map(
+      (name) =>
+        page
+          .getByRole("button", { name: `Open ${name}` })
+          .element()
+          .querySelector("img")?.loading,
+    );
+
+    expect(loading).toEqual(["eager", "eager", "eager", "lazy"]);
+  });
+
+  it("loads a file's PDF when the pointer rests on its picture", async () => {
+    const fetched: Array<unknown> = [];
+
+    vi.stubGlobal("fetch", async (url: unknown) => {
+      fetched.push(url);
+
+      return new Response("");
+    });
+
+    drawFeed({
+      posts: [makeFilePost("lift")],
+      readAt: null,
+      newCount: 0,
+      files: [makeFile({ id: "lift", name: "Lift contract", hasPreview: true })],
+    });
+
+    const picture = page.getByRole("button", { name: "Open Lift contract" });
+
+    await expect.element(picture).toBeVisible();
+    expect(fetched).toEqual([]);
+
+    await picture.hover();
+    await expect.poll(() => fetched).toEqual(["/api/files/pdf/pdf_lift"]);
   });
 
   it("adds the viewer's reaction to the comment it was picked under, and to no other", async () => {
