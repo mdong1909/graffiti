@@ -51,14 +51,7 @@ export const findVendorHistory = async ({ teamId, viewer, timeZone }: FindHistor
         title: tender.title,
         day: getDay(tender.createdAt, timeZone),
         href: formatTenderPath(tender.id),
-        status: getVendorBadge(
-          {
-            isInviteSent: tender.sentAt !== null,
-            hasDeclined: tender.declinedAt !== null,
-            hasBid: tender.hasBid,
-          },
-          isClosed,
-        ),
+        status: getVendorBadge(tender, isClosed),
         isOpen: !isClosed,
       }),
     })),

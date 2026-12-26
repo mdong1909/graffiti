@@ -129,6 +129,8 @@ const seedBid = async (
       .where(eq(tenders.id, tender.id));
     await db.execute(sql`ALTER TABLE "Tender" ENABLE TRIGGER "Tender_refuse_change"`);
   }
+
+  return tender.id;
 };
 
 const HOUR = 60 * 60 * 1000;
@@ -174,6 +176,27 @@ describe("vendor history", () => {
 
     expect((await readOne(admin.id, teamId, sealed))?.bidUen).toBeNull();
     expect((await readOne(admin.id, teamId, closed))?.bidUen?.uen).toBe("201912345K");
+  });
+
+  it("shows a tender once when two of a vendor's addresses were invited, with the bid one of them sent", async () => {
+    const { admin, teamId } = await seedEstate();
+    const id = await add(admin.id, "Up Example");
+    const tenderId = await seedBid({ teamId, userId: admin.id }, id, { isClosed: false });
+
+    await db.insert(tenderInvites).values({
+      tenderId,
+      vendorId: id,
+      vendorName: "Up Example",
+      email: "second@example.com",
+      tokenHash: `${tenderId}-second`,
+      declinedAt: new Date(),
+    });
+
+    const vendor = await readOne(admin.id, teamId, id);
+
+    expect(vendor?.history.map(({ title, status }) => [title, status?.label])).toEqual([
+      ["Lift servicing", "Bid sent"],
+    ]);
   });
 
   it("shows another estate nothing", async () => {
