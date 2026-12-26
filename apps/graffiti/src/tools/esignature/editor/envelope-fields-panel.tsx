@@ -1,4 +1,5 @@
 import { FieldType } from "@graffiti/shared/records/enums.ts";
+import { FIELD_TYPE_LABELS } from "@graffiti/shared/utils/fields.ts";
 import { canRecipientHaveFields } from "@graffiti/shared/utils/recipients.ts";
 import { getRecipientLabel } from "@graffiti/shared/utils/signing-request.ts";
 import { FieldButtons, FieldsPanel } from "@graffiti/ui/signing/FieldsPanel";
@@ -7,10 +8,9 @@ import { SignerMenu } from "@graffiti/ui/signing/SignerMenu";
 import { useState } from "react";
 
 import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
-import { FILLED_BY_SIGNER, FILLED_FOR_SIGNER } from "./field-kinds";
+import { FILLED_BY_SIGNER, FILLED_AUTOMATICALLY } from "./field-kinds";
 import { ManageSignersDialog } from "./manage-signers-dialog";
 import { RequestSignatures } from "./request-signatures";
-import { FRIENDLY_FIELD_TYPE } from "./types";
 import { useFieldPlacement } from "./use-field-placement";
 
 import classes from "./envelope-fields-panel.module.css";
@@ -67,7 +67,11 @@ export const EnvelopeFieldsPanel = () => {
         footer={<RequestSignatures isDisabled={isSavingSigners} />}
       >
         <FieldButtons title="Drag onto the document" kinds={FILLED_BY_SIGNER} {...fieldButtons} />
-        <FieldButtons title="Filled in for them" kinds={FILLED_FOR_SIGNER} {...fieldButtons} />
+        <FieldButtons
+          title="Filled in automatically"
+          kinds={FILLED_AUTOMATICALLY}
+          {...fieldButtons}
+        />
       </FieldsPanel>
 
       {placement.held && (
@@ -82,7 +86,7 @@ export const EnvelopeFieldsPanel = () => {
             left: placement.held.point.x - placement.held.size.width / 2,
           }}
         >
-          {FRIENDLY_FIELD_TYPE[placement.held.type]}
+          {FIELD_TYPE_LABELS[placement.held.type]}
         </div>
       )}
 

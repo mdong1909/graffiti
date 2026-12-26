@@ -42,7 +42,7 @@ const BY_SIGNER: Array<FieldKind<DemoField>> = [
 ];
 
 const FOR_SIGNER: Array<FieldKind<DemoField>> = [
-  { type: "date", name: "Date signed", icon: CalendarIcon },
+  { type: "date", name: "Date signed", icon: CalendarIcon, isAutomatic: true },
 ];
 
 const ignore = () => undefined;
@@ -182,7 +182,7 @@ const FrameDemo = () => {
           }
         >
           <FieldButtons title="Drag onto the document" kinds={BY_SIGNER} {...buttons} />
-          <FieldButtons title="Filled in for them" kinds={FOR_SIGNER} {...buttons} />
+          <FieldButtons title="Filled in automatically" kinds={FOR_SIGNER} {...buttons} />
         </FieldsPanel>
       </DocumentFrame>
     </div>
@@ -240,7 +240,7 @@ export function Signing() {
       <Entry
         name="FieldsPanel"
         from="@graffiti/ui/signing/FieldsPanel"
-        purpose="Who the fields are for, the fields to drag onto the page, and the button that finishes the document. FieldButtons is one group of them and says when one is picked up; the page it lands on is up to you."
+        purpose="Who the fields are for, the fields to drag onto the page, and the button that finishes the document. FieldButtons is one group of them and says when one is picked up, and which kinds fill themselves in; the page it lands on is up to you."
       >
         <Variant label="Ready to send">
           <RequestSignaturesButton missing={null} onClick={ignore} />
