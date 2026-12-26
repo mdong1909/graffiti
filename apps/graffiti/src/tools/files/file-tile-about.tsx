@@ -7,7 +7,7 @@ import { getShownStatus, isSignedByAll } from "./file-status";
 import { useOpeningDay } from "./locked-bid";
 import type { FileRow } from "./views";
 
-/** What stands out about a file. Most contracts are ongoing, so that goes unsaid and it says until when. */
+/** What stands out about a file: how its request for signatures stands, or when it was added. */
 export const FileTileAbout = ({ file }: { file: FileRow }) => {
   const opensOn = useOpeningDay(file.lockedUntil);
   const badge = getBadge(file);
@@ -27,14 +27,9 @@ export const FileTileAbout = ({ file }: { file: FileRow }) => {
 
   if (badge?.label === "Signed") {
     return (
-      <>
-        <Group flex="none">
-          <Badge tone={badge.tone} size="xs" icon={<CheckIcon size={12} weight="bold" />}>
-            {badge.label}
-          </Badge>
-        </Group>
-        {file.endsOn !== null && <Line>{getDate(file)}</Line>}
-      </>
+      <Badge tone={badge.tone} size="xs" icon={<CheckIcon size={12} weight="bold" />}>
+        {badge.label}
+      </Badge>
     );
   }
 
@@ -46,7 +41,7 @@ export const FileTileAbout = ({ file }: { file: FileRow }) => {
     );
   }
 
-  return <Line>{getDate(file)}</Line>;
+  return <Line>{`Added ${formatDay(file.addedOn)}`}</Line>;
 };
 
 const Line = ({ children }: { children: string }) => (
@@ -60,9 +55,7 @@ const getBadge = (file: FileRow) => {
     return { label: "To sign", tone: "warning" } as const;
   }
 
-  const status = getShownStatus(file);
-
-  if (isSignedByAll(file) && status?.label !== "Ended") {
+  if (file.signedOn !== null || isSignedByAll(file)) {
     return { label: "Signed", tone: "positive" } as const;
   }
 
@@ -70,13 +63,5 @@ const getBadge = (file: FileRow) => {
     return { label: `${file.signedCount} of ${file.signerCount} signed`, tone: "info" } as const;
   }
 
-  return status?.label === "Ongoing" ? null : status;
-};
-
-const getDate = ({ status, endsOn, addedOn }: FileRow) => {
-  if (status === null) {
-    return `Added ${formatDay(addedOn)}`;
-  }
-
-  return endsOn === null ? "No end date" : `Ends ${formatDay(endsOn)}`;
+  return getShownStatus(file);
 };

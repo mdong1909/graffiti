@@ -4,18 +4,16 @@ import { NoValue } from "@graffiti/ui/tables/NoValue";
 import { Button, Group, Stack, Text } from "@mantine/core";
 import { DownloadSimpleIcon, TagIcon } from "@phosphor-icons/react";
 
-import { getFileStatus } from "./estate-files";
 import type { EstateFile } from "./estate-files";
 import { formatDay } from "./filed-contracts";
 
 type FileDetailsProps = {
   file: EstateFile;
   onEditCategories: () => void;
-  onEnd: () => void;
 };
 
 /** What's known about one file, with its PDF to keep. */
-export const FileDetails = ({ file, onEditCategories, onEnd }: FileDetailsProps) => (
+export const FileDetails = ({ file, onEditCategories }: FileDetailsProps) => (
   <Stack gap="lg">
     {file.description !== "" && <Text size="sm">{file.description}</Text>}
     <FactGrid groups={getFacts(file)} />
@@ -28,11 +26,6 @@ export const FileDetails = ({ file, onEditCategories, onEnd }: FileDetailsProps)
       <Button variant="default" leftSection={<TagIcon size={16} />} onClick={onEditCategories}>
         Edit categories
       </Button>
-      {getFileStatus(file)?.label === "Ongoing" && (
-        <Button variant="default" onClick={onEnd}>
-          Mark ended
-        </Button>
-      )}
     </Group>
   </Stack>
 );
@@ -66,6 +59,5 @@ const getFacts = (file: EstateFile) => [
       ? { label: "Added", value: `${formatDay(file.addedOn)} by ${file.addedBy}` }
       : { label: "Opens", value: formatDay(file.opensOn) },
     { label: "Signed", value: file.signedOn !== "" && formatDay(file.signedOn) },
-    { label: "Ended by", value: file.endedBy },
   ],
 ];

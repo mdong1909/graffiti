@@ -1,36 +1,15 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { getFileStatus, getDay } from "./file-status";
+import { getDay, getShownStatus } from "./file-status";
 
-const lasting = (endsOn: string | null, endedAt: Date | null = null) => ({
-  signedAt: new Date("2026-12-10"),
-  startsOn: null,
-  endsOn,
-  endedAt,
-});
+const labelOf = (file: Parameters<typeof getShownStatus>[0]) => getShownStatus(file)?.label;
 
-describe("getFileStatus", () => {
-  it("is ongoing through the last day, and ended the day after", () => {
-    expect(getFileStatus(lasting("2027-03-31"), "2027-03-31")).toBe("ongoing");
-    expect(getFileStatus(lasting("2027-03-31"), "2027-04-01")).toBe("ended");
-  });
-
-  it("is ongoing with no last day until someone ends it", () => {
-    expect(getFileStatus(lasting(null), "2099-01-01")).toBe("ongoing");
-    expect(getFileStatus(lasting(null, new Date()), "2027-01-01")).toBe("ended");
-  });
-
-  it("is ended early when someone ends it before its last day", () => {
-    expect(getFileStatus(lasting("2027-03-31", new Date()), "2027-01-01")).toBe("ended");
-  });
-});
-
-describe("a file that was never signed here", () => {
-  const upload = { ...lasting(null), signedAt: null };
-
-  it("has no status until someone gives it dates", () => {
-    expect(getFileStatus(upload, "2027-01-01")).toBeNull();
-    expect(getFileStatus({ ...upload, startsOn: "2027-01-01" }, "2027-01-01")).toBe("ongoing");
+describe("getShownStatus", () => {
+  it("is Signed once the signed PDF is in, how its request stands before that, and nothing for an upload", () => {
+    expect(labelOf({ signedOn: "2027-03-31", envelopeStatus: null })).toBe("Signed");
+    expect(labelOf({ signedOn: null, envelopeStatus: "COMPLETED" })).toBe("Signed");
+    expect(labelOf({ signedOn: null, envelopeStatus: "PENDING" })).toBe("Pending");
+    expect(getShownStatus({ signedOn: null, envelopeStatus: null })).toBeNull();
   });
 });
 

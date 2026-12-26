@@ -57,7 +57,7 @@ From [`0018_estate-app-architecture.md`](0018_estate-app-architecture.md): `esig
 
 From 0019's decision 4 and "The screen": tiles replace the list, the panel beside it stays, and the one search box moves to the shell.
 
-Everything else holds: no folders, no filters, who confirms dates, and all the signing and locking rules.
+Everything else holds: no folders, no filters, and all the signing and locking rules. Files have no dates or Ongoing and Ended statuses since 2026-12-26 (see [`0019_files-feature.md`](0019_files-feature.md)), so what is said of them below no longer holds.
 
 ## How it works
 

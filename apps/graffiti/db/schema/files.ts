@@ -2,7 +2,6 @@ import { generateDatabaseId } from "@graffiti/shared/id.ts";
 import { sql } from "drizzle-orm";
 import {
   check,
-  date,
   index,
   integer,
   pgTable,
@@ -82,20 +81,6 @@ export const files = pgTable(
     categoriesCheckedAt: timestamp({ precision: 3, mode: "date" }),
     // When the last person signed it here. Null for a file that wasn't.
     signedAt: timestamp({ precision: 3, mode: "date" }),
-    startsOn: date({ mode: "string" }),
-    // The last day it covers. Null when the contract runs until someone ends it.
-    endsOn: date({ mode: "string" }),
-    datesSetBy: filedValueSetByEnum(),
-    datesConfirmedAt: timestamp({ precision: 3, mode: "date" }),
-    datesConfirmedById: integer().references(() => users.id, {
-      onDelete: "restrict",
-      onUpdate: "cascade",
-    }),
-    endedAt: timestamp({ precision: 3, mode: "date" }),
-    endedById: integer().references(() => users.id, {
-      onDelete: "restrict",
-      onUpdate: "cascade",
-    }),
     // When it went to the trash, which a daily job empties. Null for a file that isn't there.
     deletedAt: timestamp({ precision: 3, mode: "date" }),
     deletedById: integer().references(() => users.id, {
@@ -113,12 +98,6 @@ export const files = pgTable(
     uniqueIndex("File_bidId_key").on(t.bidId),
     index("File_vendorId_idx").on(t.vendorId),
     index("File_deletedAt_idx").on(t.deletedAt),
-    check("File_dates_check", sql`${t.endsOn} >= ${t.startsOn}`),
-    check(
-      "File_datesConfirmed_check",
-      sql`(${t.datesConfirmedAt} IS NULL) = (${t.datesConfirmedById} IS NULL)`,
-    ),
-    check("File_ended_check", sql`(${t.endedAt} IS NULL) = (${t.endedById} IS NULL)`),
     check("File_deleted_check", sql`(${t.deletedAt} IS NULL) = (${t.deletedById} IS NULL)`),
     check("File_signedStays_check", sql`${t.deletedAt} IS NULL OR ${t.signedAt} IS NULL`),
   ],

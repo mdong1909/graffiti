@@ -4,7 +4,7 @@ import type { FateContext } from "../../server/fate/context";
 import { readRecord, viewerMutation } from "../../server/fate/define";
 import type { FateSelection } from "../../server/fate/define";
 import { createCategory, setFileCategories, updateCategory } from "./categories.server";
-import { confirmFileDates, endFile, updateFile } from "./change-file.server";
+import { updateFile } from "./change-file.server";
 import {
   categoryDataView,
   fileDataView,
@@ -12,7 +12,6 @@ import {
   findFileRecords,
 } from "./fate.server";
 import {
-  ZConfirmFileDatesSchema,
   ZCreateCategoryInputSchema,
   ZFileIdSchema,
   ZSetFileCategoriesInputSchema,
@@ -27,16 +26,6 @@ export const filesMutations = {
     input: ZUpdateFileSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       await updateFile(viewer.id, input);
-
-      return await readFileRecord(ctx, input.id, selection);
-    },
-  }),
-
-  "file.confirmDates": viewerMutation({
-    type: "File",
-    input: ZConfirmFileDatesSchema,
-    resolve: async ({ ctx, viewer, input, selection }) => {
-      await confirmFileDates(viewer.id, input);
 
       return await readFileRecord(ctx, input.id, selection);
     },
@@ -69,16 +58,6 @@ export const filesMutations = {
       await updateCategory(viewer.id, input);
 
       return await readCategoryRecord(ctx, input.id, selection);
-    },
-  }),
-
-  "file.end": viewerMutation({
-    type: "File",
-    input: ZFileIdSchema,
-    resolve: async ({ ctx, viewer, input, selection }) => {
-      await endFile(viewer.id, input.id);
-
-      return await readFileRecord(ctx, input.id, selection);
     },
   }),
 

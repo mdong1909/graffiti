@@ -71,7 +71,12 @@ describe("searchFiles", () => {
     const { user: owner, team } = await seedUser();
     const { user: signer } = await seedUser();
 
-    await seedFile({ teamId: team.id, name: "Lifts", vendor: "Up Example", endsOn: "2099-12-31" });
+    await seedFile({
+      teamId: team.id,
+      name: "Lifts",
+      vendor: "Up Example",
+      signedAt: new Date("2099-12-31"),
+    });
     await seedPendingDocument(owner, team.id, [signer], {
       createDocumentOptions: { title: "Repainting" },
     });
@@ -80,7 +85,7 @@ describe("searchFiles", () => {
       const { id } = await seedTeamMember({ teamId: team.id, role });
 
       expect(await searchNames(id, "up example")).toEqual(["Lifts"]);
-      expect(await searchNames(id, "ongoing 2099")).toEqual(["Lifts"]);
+      expect(await searchNames(id, "signed 2099")).toEqual(["Lifts"]);
       expect(await searchNames(id, "Dec 31, 2099")).toEqual(["Lifts"]);
       expect(await searchNames(id, "waiting")).toEqual(["Repainting"]);
       expect(await searchNames(id, signer.email)).toEqual(["Repainting"]);
@@ -90,19 +95,17 @@ describe("searchFiles", () => {
   it("matches and ranks files as the page does by their details, for a manager and for others", async () => {
     const { user: owner, team } = await seedUser({ name: "Uploader Placeholder" });
     const { user: signer } = await seedUser({ name: "Signer Placeholder" });
-    const { user: ender } = await seedUser({ name: "Ender Placeholder" });
-    const { user: confirmer } = await seedUser({ name: "Confirmer Placeholder" });
     const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
-    const garden = await seedFile({ teamId: team.id, name: "Garden", endsOn: "2099-12-31" });
+    const garden = await seedFile({
+      teamId: team.id,
+      name: "Garden",
+      signedAt: new Date("2099-12-31"),
+    });
 
     await db
       .update(files)
       .set({
         description: "Placeholder for the hedges",
-        endedAt: NOW,
-        endedById: ender.id,
-        datesConfirmedAt: NOW,
-        datesConfirmedById: confirmer.id,
       })
       .where(eq(files.id, garden.id));
 
@@ -168,13 +171,11 @@ describe("searchFiles", () => {
       ["garden", 3],
       ["placeholder", 4],
       ["hedge", 2],
-      ["ender", 1],
-      ["confirmer", 1],
       ["signer", 1],
-      ["ponds ended", 1],
+      ["ponds signed", 1],
       ["barriers", 0],
       ["dec 2099", 1],
-      ["signed", 1],
+      ["signed", 3],
       ["waiting", 1],
       ["draft", 1],
     ] as const) {
@@ -223,7 +224,7 @@ describe("searchFiles", () => {
 
     expect(found.map(({ name, href, status }) => [name, href, status?.label])).toEqual([
       ["Lease draft", `/files?file=${draft.envelopeItems[0].fileId}`, "Draft"],
-      ["Lease signed", `/files?file=${file.id}`, "Ongoing"],
+      ["Lease signed", `/files?file=${file.id}`, "Signed"],
     ]);
   });
 

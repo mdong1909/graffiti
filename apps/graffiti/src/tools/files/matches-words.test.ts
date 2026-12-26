@@ -13,14 +13,7 @@ const LIFTS: FileRow = {
   areCategoriesChecked: true,
   addedOn: "2025-01-06",
   addedBy: "Lorem Agent",
-  signedOn: "2025-01-06",
-  startsOn: "2025-01-10",
-  endsOn: "2027-01-09",
-  status: "ongoing",
-  areDatesConfirmed: true,
-  datesConfirmedBy: "Namey McFakerson",
-  endedOn: null,
-  endedBy: null,
+  signedOn: "2027-01-09",
   deletedOn: null,
   deletedBy: null,
   goneOn: null,
@@ -28,7 +21,6 @@ const LIFTS: FileRow = {
   isPhoto: false,
   pdfId: "file_version_1",
   hasPreview: false,
-  daysLeft: 379,
   envelopeId: "envelope_1",
   envelopeStatus: "COMPLETED",
   earlierEnvelopeIds: [],
@@ -46,10 +38,10 @@ describe("matchesWords", () => {
   it.each([
     ["nothing typed", " "],
     ["the vendor", "up and down"],
-    ["a category and status, in any order", "ONGOING lifts"],
+    ["a category and status, in any order", "SIGNED lifts"],
     ["a day as it is shown", "Jan 9, 2027"],
     ["who added it", "lorem"],
-    ["words from different places", "call-out namey 2025"],
+    ["words from different places", "call-out lorem 2025"],
   ])("finds a contract by %s", (_, words) => {
     expect(matchesWords(LIFTS, words)).toBe(true);
   });
@@ -57,7 +49,7 @@ describe("matchesWords", () => {
   it("finds a file by its request's status, in the words people have for it, and by its signers", () => {
     const pending: FileRow = {
       ...LIFTS,
-      status: null,
+      signedOn: null,
       envelopeStatus: "PENDING",
       signers: ["Testy Placeholder", "testy@example.com"],
     };
@@ -71,7 +63,7 @@ describe("matchesWords", () => {
   it("finds a file by Signed once everyone has signed, before the signed PDF is made too", () => {
     const pending: FileRow = {
       ...LIFTS,
-      status: null,
+      signedOn: null,
       envelopeStatus: "PENDING",
     };
 
@@ -98,7 +90,7 @@ describe("matchesWords", () => {
 
     for (const [at, month] of months.entries()) {
       const number = String(at + 1).padStart(2, "0");
-      const file = { ...LIFTS, endsOn: `2031-${number}-28` };
+      const file = { ...LIFTS, signedOn: `2031-${number}-28` };
 
       for (const words of [
         `${month} 28, 2031`,

@@ -7,6 +7,8 @@ status: approved, steps 1 to 4 are done
 > [`0021_merge-files-and-esignature.md`](0021_merge-files-and-esignature.md) merges signing into Files. It replaces decisions 1 and 2, widens decision 3 to anything ever sent, and replaces "Filing" and "Records" below. Steps 4 to 6 still stand and come after it, covering uploads too.
 >
 > On 2026-12-25 the owner narrowed the AI to one job: Clef-flash picks each file's categories. Areas of work became those categories, one list. This changes decisions 5, 6, 9, 13 and 14 and step 5, and replaces "Reading". Descriptions and dates are typed by hand for now.
+>
+> On 2026-12-26 the owner dropped contract dates, "Mark ended" and the Ongoing and Ended statuses, with what was saved of them. Decisions 8 to 10 and everything below about dates or a contract's status no longer hold: a file only shows how its request for signatures stands, or that it's signed.
 
 ## Goal
 

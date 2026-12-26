@@ -17,11 +17,10 @@ import type { FileRow } from "./views";
 type FileDetailsProps = {
   file: FileRow;
   onEditCategories: () => void;
-  onEnd: () => void;
 };
 
 /** What's known about one file, with the file to keep. */
-export const FileDetails = ({ file, onEditCategories, onEnd }: FileDetailsProps) => {
+export const FileDetails = ({ file, onEditCategories }: FileDetailsProps) => {
   const team = useCurrentTeam();
   const canManage = hasPermission(team.access, "files.manage");
 
@@ -44,11 +43,6 @@ export const FileDetails = ({ file, onEditCategories, onEnd }: FileDetailsProps)
         {canManage && (
           <Button variant="default" leftSection={<TagIcon size={16} />} onClick={onEditCategories}>
             Edit categories
-          </Button>
-        )}
-        {canManage && file.status === "ongoing" && (
-          <Button variant="default" onClick={onEnd}>
-            Mark ended
           </Button>
         )}
       </Group>
@@ -109,9 +103,5 @@ const getFacts = (file: FileRow) => [
       value: file.tenderId !== null && formatDay(file.addedOn),
     },
     { label: "Signed", value: file.signedOn && formatDay(file.signedOn) },
-    {
-      label: "Ended by",
-      value: file.endedOn && `${file.endedBy ?? "Someone"}, ${formatDay(file.endedOn)}`,
-    },
   ],
 ];

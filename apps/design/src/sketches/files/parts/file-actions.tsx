@@ -16,14 +16,7 @@ import { getMainAction } from "./estate-files";
 import type { EstateFile, MainAction } from "./estate-files";
 import { canDeleteFile } from "./trash";
 
-export type FileAction =
-  | MainAction
-  | "end"
-  | "links"
-  | "download"
-  | "duplicate"
-  | "cancel"
-  | "delete";
+export type FileAction = MainAction | "links" | "download" | "duplicate" | "cancel" | "delete";
 
 /** What the admin can do with a file, the next thing first. */
 const getFileActions = (file: EstateFile): ReadonlyArray<FileAction> => {
@@ -46,7 +39,6 @@ const FILE_ACTIONS: Record<FileAction, { label: string; icon: Icon; isDanger?: b
   continue: { label: "Continue draft", icon: PencilSimpleIcon },
   sign: { label: "Sign", icon: SignatureIcon },
   resend: { label: "Send a reminder", icon: PaperPlaneTiltIcon },
-  end: { label: "Mark ended", icon: ProhibitIcon },
   links: { label: "Copy signing links", icon: LinkSimpleIcon },
   download: { label: "Download", icon: DownloadSimpleIcon },
   duplicate: { label: "Duplicate", icon: CopySimpleIcon },

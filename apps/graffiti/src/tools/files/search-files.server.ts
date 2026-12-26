@@ -27,7 +27,7 @@ export const searchFiles = async ({
 }: SearchFilesOptions): Promise<{ total: number; files: Array<FoundFile>; ids: Array<string> }> => {
   const { teamId } = checkFilesPermission(membership, "files.view");
 
-  const files = await findSearchedFiles(teamId, now);
+  const files = await findSearchedFiles(teamId);
   const inside = await findFilesWithWords(teamId, splitWords(words).slice(0, MAX_WORDS_INSIDE));
   const found = rankFiles(
     files.filter((file) =>

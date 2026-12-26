@@ -14,7 +14,7 @@ export const matchesWords = (
 ) => {
   const typed = splitWords(words);
   const days = typed.some(isMaybeOfDay)
-    ? [file.addedOn, file.signedOn, file.startsOn, file.endsOn].filter((day) => day !== null)
+    ? [file.addedOn, file.signedOn].filter((day) => day !== null)
     : [];
 
   const text = [
@@ -24,8 +24,6 @@ export const matchesWords = (
     ...file.categories,
     ...getStatusWords(file),
     file.addedBy,
-    file.datesConfirmedBy,
-    file.endedBy,
     ...days,
     ...days.map(formatDay),
     ...file.signers,

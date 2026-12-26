@@ -19,7 +19,7 @@ describe("a file's status and next action", () => {
     ["pool", "Waiting for you", "sign"],
     ["water", "0 of 2 signed", "resend"],
     ["paint", "Refused", "request"],
-    ["lifts", "Ongoing", null],
+    ["lifts", "Signed", null],
   ])("reads %s as %s", (id, label, action) => {
     expect(getFileStatus(getFile(id))?.label).toBe(label);
     expect(getMainAction(getFile(id))).toBe(action);
@@ -44,7 +44,7 @@ const signIt = (id: string) => {
 
 describe("signAsYou", () => {
   it("makes it a signed contract when nobody is left", () => {
-    expect(getFileStatus(signIt("cctv"))?.label).toBe("Ongoing");
+    expect(getFileStatus(signIt("cctv"))?.label).toBe("Signed");
     expect(getMainAction(signIt("cctv"))).toBeNull();
   });
 
