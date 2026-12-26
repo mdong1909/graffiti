@@ -105,7 +105,7 @@ export function Issues() {
       <Entry
         name="NewIssueLine"
         from="@graffiti/ui/issues/NewIssueLine"
-        purpose="A new issue from its title alone. Enter adds it and clears the line for the next, and what was typed stays when it didn’t work."
+        purpose="A new issue from its title alone. Enter adds it and clears the line for the next, and what was typed stays when it didn’t work. Esc leaves the line and keeps what was typed."
       >
         <Box maw={380}>
           <NewIssueLine ownerName="Testy Placeholder" maxLength={255} onCreate={() => true} />
