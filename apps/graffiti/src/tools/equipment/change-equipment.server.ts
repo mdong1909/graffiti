@@ -204,6 +204,7 @@ export const replaceUnit = async (
       thingId: id,
       data: {
         title: locked.items.length === 1 ? locked.tile.name : item.name,
+        itemId: item.id,
       },
     });
   });
@@ -247,6 +248,7 @@ export const setRetired = async (userId: number, { id, itemId, isRetired }: SetR
       thingId: id,
       data: {
         title: target.name,
+        itemId,
       },
     });
   });

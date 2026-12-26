@@ -32,7 +32,6 @@ export const tendersEvents = defineToolEvents({
       }),
       {
         joining: {
-          minutes: 10,
           join: (earlier, later) => ({
             ...later,
             vendors: [...earlier.vendors, ...later.vendors],

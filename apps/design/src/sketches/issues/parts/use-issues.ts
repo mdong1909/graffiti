@@ -66,7 +66,7 @@ export const useIssues = (startsWith: ReadonlyArray<Issue> = ISSUES) => {
     link: (number: number, link: IssueLink) =>
       change(number, ({ links, entries }) => ({
         links: [...links, link],
-        entries: [...entries, did(`linked ${link.name} to it`, true)],
+        entries: [...entries, did(`added ${link.name} to it`, true)],
       })),
 
     removeFile: (number: number, name: string) =>

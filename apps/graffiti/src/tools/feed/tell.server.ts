@@ -6,6 +6,7 @@ import type { feedPosts } from "../../../db/schema/index";
 import { findActor } from "../../server/notifications/find-actor";
 import { notify } from "../../server/notifications/notify";
 import { findEventKind } from "../events";
+import { ALBUM_THING } from "./album-thing.server";
 import { nameAlbum } from "./name-album";
 
 type Response = {
@@ -106,7 +107,7 @@ const findHeadline = async (tx: Tx, post: Response["post"]) => {
     .limit(1);
   const [{ count }] = await tx
     .select({
-      count: countDistinct(events.thingId),
+      count: countDistinct(ALBUM_THING),
     })
     .from(feedPostEvents)
     .innerJoin(events, eq(events.id, feedPostEvents.eventId))

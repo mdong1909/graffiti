@@ -111,7 +111,7 @@ test("[ISSUES]: a tender and a contract from the estate's own are linked, and sh
   const links = issue.getByRole("list", { name: "Tenders and contracts" });
   const link = async (words: string, name: string) => {
     await issue.getByRole("button", { name: "Attach", exact: true }).click();
-    await page.getByRole("menuitem", { name: "Link existing" }).click();
+    await page.getByRole("menuitem", { name: "Add existing" }).click();
 
     const dialog = page.getByRole("dialog");
 

@@ -7,6 +7,11 @@ const ZEquipmentEventSchema = z.object({
   title: z.string(),
 });
 
+/** One item of a tile, or all of it when it names none. */
+const ZItemEventSchema = ZEquipmentEventSchema.extend({
+  itemId: z.string().nullable().optional(),
+});
+
 const ZItemsEventSchema = ZEquipmentEventSchema.extend({
   count: z.number(),
 });
@@ -22,17 +27,40 @@ export const equipmentEvents = defineToolEvents({
       }),
       { album: "pieces of equipment" },
     ),
-    "equipment.itemsAdded": defineEvent(ZItemsEventSchema, ({ count }) => ({
-      sentence: `${LINE_ACTOR} added ${count} to ${LINE_TARGET}`,
-    })),
-    "equipment.replaced": defineEvent(ZEquipmentEventSchema, () => ({
-      sentence: `${LINE_ACTOR} replaced ${LINE_TARGET}`,
-    })),
-    "equipment.retired": defineEvent(ZEquipmentEventSchema, () => ({
-      sentence: `${LINE_ACTOR} retired ${LINE_TARGET}`,
-    })),
-    "equipment.returned": defineEvent(ZEquipmentEventSchema, () => ({
-      sentence: `${LINE_ACTOR} put ${LINE_TARGET} back in use`,
-    })),
+    "equipment.itemsAdded": defineEvent(
+      ZItemsEventSchema,
+      ({ count }) => ({
+        sentence: `${LINE_ACTOR} added ${count} to ${LINE_TARGET}`,
+      }),
+      {
+        joining: {
+          join: (earlier, later) => ({
+            ...later,
+            count: earlier.count + later.count,
+          }),
+        },
+      },
+    ),
+    "equipment.replaced": defineEvent(
+      ZItemEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} replaced ${LINE_TARGET}`,
+      }),
+      { album: "pieces of equipment" },
+    ),
+    "equipment.retired": defineEvent(
+      ZItemEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} retired ${LINE_TARGET}`,
+      }),
+      { album: "pieces of equipment" },
+    ),
+    "equipment.returned": defineEvent(
+      ZItemEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} put ${LINE_TARGET} back in use`,
+      }),
+      { album: "pieces of equipment" },
+    ),
   },
 });

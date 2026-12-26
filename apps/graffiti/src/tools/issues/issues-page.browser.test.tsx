@@ -767,7 +767,7 @@ it("opens the file and tender picker from the paperclip", async () => {
     },
   });
   await page.getByRole("button", { name: "Attach", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Link existing" }).click();
+  await page.getByRole("menuitem", { name: "Add existing" }).click();
   await expect
     .element(page.getByRole("textbox", { name: "Search tenders and files" }))
     .toBeVisible();

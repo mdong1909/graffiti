@@ -1,10 +1,11 @@
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
 import { events, feedPostEvents, feedPosts } from "../../../db/schema/index";
 import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
-import { findEventKind } from "../events";
+import { findEventKind, TOOL_EVENTS } from "../events";
 import { issuesEvents } from "../issues/events";
+import { dropUploads } from "./post-activity.server";
 import { getPostKey } from "./post-key";
 
 type EventRow = typeof events.$inferSelect;
@@ -50,6 +51,10 @@ export const addToPost = async (tx: Tx, event: EventRow, issueId: string | null 
     postId: post.id,
     data: await takeInEarlier(tx, event, post.id),
   });
+
+  if (thingType === issuesEvents.thingType && thingId !== null && actorId !== null) {
+    await dropUploads(tx, { issueId: thingId, actorId, at: createdAt });
+  }
 };
 
 /**
@@ -61,7 +66,8 @@ const takeInEarlier = async (
   { kind, thingId, actorId, data, createdAt }: EventRow,
   postId: string,
 ) => {
-  const joining = findEventKind(kind)?.definition.joining;
+  const found = findEventKind(kind);
+  const joining = found?.definition.joining;
 
   if (!joining || actorId === null) {
     return null;
@@ -77,21 +83,34 @@ const takeInEarlier = async (
     .where(
       and(
         eq(feedPostEvents.postId, postId),
-        eq(events.kind, kind),
+        inArray(events.kind, getSeries(found.tool, kind)),
         eq(events.thingId, thingId),
         eq(events.actorId, actorId),
-        gte(events.createdAt, new Date(createdAt.getTime() - joining.minutes * 60 * 1000)),
+        gte(events.createdAt, new Date(createdAt.getTime() - JOINED_WITHIN_MS)),
       ),
     )
     .orderBy(desc(events.createdAt), desc(events.id))
     .limit(1);
-  const joined = earlier && joining.join(earlier.data, data);
 
-  if (!joined) {
+  if (!earlier) {
     return null;
   }
 
   await tx.delete(feedPostEvents).where(eq(feedPostEvents.eventId, earlier.eventId));
 
-  return joined;
+  return joining.join(earlier.data, data);
+};
+
+/** Each has to come this soon after the one before. */
+const JOINED_WITHIN_MS = 10 * 60 * 1000;
+
+/** The kinds that count as the same as `kind`, itself included. */
+const getSeries = (tool: keyof typeof TOOL_EVENTS, kind: string) => {
+  const series = findEventKind(kind)?.definition.joining?.series ?? null;
+
+  return series === null
+    ? [kind]
+    : Object.entries(TOOL_EVENTS[tool].kinds).flatMap(([name, { joining }]) =>
+        joining?.series === series ? name : [],
+      );
 };

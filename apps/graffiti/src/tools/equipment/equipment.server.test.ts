@@ -279,6 +279,7 @@ describe("retiring", () => {
       "equipment.retired",
       "equipment.returned",
     ]);
+    expect(reported[1].data).toMatchObject({ itemId: ids.itemId });
   });
 });
 

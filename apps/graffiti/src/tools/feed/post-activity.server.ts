@@ -1,7 +1,14 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, notInArray, sql } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
-import { events, feedComments, feedPostEvents, feedPosts } from "../../../db/schema/index";
+import {
+  events,
+  feedComments,
+  feedPostEvents,
+  feedPosts,
+  feedReactions,
+  issueFiles,
+} from "../../../db/schema/index";
 
 /** Holds a post, so that nothing makes it active while its last activity is worked out. */
 export const lockPost = async (tx: Tx, postId: string) =>
@@ -49,6 +56,65 @@ export const resetActive = async (tx: Tx, postId: string) => {
     })
     .where(eq(feedPosts.id, postId));
 };
+
+/**
+ * Takes what someone uploaded just now out of its own post once it's on an issue, sent for signing or attached, because
+ * the issue's post says so. A post that only it was in stays if anyone responded to it.
+ */
+export const dropUploads = async (
+  tx: Tx,
+  { issueId, actorId, at }: { issueId: string; actorId: number; at: Date },
+) => {
+  const uploads = await tx
+    .select({
+      eventId: feedPostEvents.eventId,
+      postId: feedPostEvents.postId,
+    })
+    .from(feedPostEvents)
+    .innerJoin(events, eq(events.id, feedPostEvents.eventId))
+    .innerJoin(issueFiles, eq(issueFiles.fileId, events.thingId))
+    .where(
+      and(
+        eq(issueFiles.issueId, issueId),
+        eq(events.kind, "files.uploaded"),
+        eq(events.actorId, actorId),
+        gte(events.createdAt, new Date(at.getTime() - UPLOADED_WITHIN_MS)),
+      ),
+    );
+
+  for (const postId of new Set(uploads.map((upload) => upload.postId))) {
+    const eventIds = uploads.flatMap((upload) => (upload.postId === postId ? upload.eventId : []));
+
+    const [post] = await lockPost(tx, postId);
+
+    // Someone else's change can have just removed it.
+    if (!post) {
+      continue;
+    }
+
+    const [{ others, responses }] = await tx
+      .select({
+        others: tx.$count(
+          feedPostEvents,
+          and(eq(feedPostEvents.postId, postId), notInArray(feedPostEvents.eventId, eventIds)),
+        ),
+        responses:
+          sql<number>`${tx.$count(feedReactions, eq(feedReactions.postId, postId))} + ${tx.$count(feedComments, eq(feedComments.postId, postId))}`.mapWith(
+            Number,
+          ),
+      })
+      .from(feedPosts)
+      .where(eq(feedPosts.id, postId));
+
+    if (others > 0 || responses === 0) {
+      await tx.delete(feedPostEvents).where(inArray(feedPostEvents.eventId, eventIds));
+      await resetActive(tx, postId);
+    }
+  }
+};
+
+/** Long enough to place the fields of a contract before it's sent. */
+const UPLOADED_WITHIN_MS = 60 * 60 * 1000;
 
 /** Takes a deleted comment on an issue out of the issue's post. Its event stays, since none is ever deleted. */
 export const dropIssueComment = async (
