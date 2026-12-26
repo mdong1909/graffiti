@@ -11,17 +11,16 @@ import { EnvelopeCancelDialog } from "../esignature/documents/envelope-cancel-di
 import { EnvelopeDuplicateDialog } from "../esignature/documents/envelope-duplicate-dialog";
 import { EnvelopeScreenRefreshProvider } from "../esignature/documents/envelope-screen-refresh";
 import { envelopeRequest } from "../esignature/documents/views";
-import { preparePdf } from "../esignature/viewer/pdf-bytes";
 import { preparePdfViewer } from "../esignature/viewer/pdf-viewer-lazy";
 import { DeleteFilesDialog } from "./delete-files-dialog";
 import { formatCategories } from "./file-categories";
 import { getFilePicture } from "./file-picture";
-import { isBeingSigned } from "./file-status";
 import { FileTileAbout } from "./file-tile-about";
 import { FileTileMenu } from "./file-tile-menu";
 import { useFilesUploaded } from "./file-upload";
 import { OpenFile } from "./open-file";
-import { formatPdfPath, OPEN_FILE_PARAM } from "./paths";
+import { OPEN_FILE_PARAM } from "./paths";
+import { getFilePreparation } from "./prepare-file";
 import { TrashDialog } from "./trash-dialog";
 import type { CategoryRow, FileRow } from "./views";
 
@@ -103,12 +102,7 @@ export const FileBrowser = ({
       picture={getFilePicture(file)}
       about={<FileTileAbout file={file} />}
       category={formatCategories(file)}
-      // One being signed shows signing's own copy instead.
-      onAboutToOpen={
-        isBeingSigned(file) || file.isPhoto
-          ? undefined
-          : () => preparePdf(formatPdfPath(file.pdfId))
-      }
+      onAboutToOpen={getFilePreparation(file)}
       onOpen={() => setOpenId(file.id)}
       menu={
         <FileTileMenu
