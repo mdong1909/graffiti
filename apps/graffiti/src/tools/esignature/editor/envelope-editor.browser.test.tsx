@@ -1,3 +1,4 @@
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import {
   DocumentSigningOrder,
   DocumentStatus,
@@ -20,7 +21,7 @@ import {
   signerMenu,
   signersDialog,
 } from "../testing/manage-signers";
-import { countFields } from "../testing/page-canvas";
+import { countFields, drag, getFieldCentres } from "../testing/page-canvas";
 
 describe("the editor's title", () => {
   it("is renamed in place, with the PDF", async () => {
@@ -139,7 +140,133 @@ describe("the editor of a sent document", () => {
   });
 });
 
+describe("a change that couldn't be saved", () => {
+  it("is still there, and saved, after opening Request signatures", async () => {
+    const { readSaved, movedTo } = await moveSignature({ failures: 1 });
+
+    await expect.element(saveStatus()).toBeVisible();
+    await page.getByRole("button", { name: "Request signatures" }).click();
+    await expect.element(page.getByRole("button", { name: "Send" })).toBeEnabled();
+
+    expect(getFieldCentres()).toEqual([movedTo]);
+    expect(Number((await readSaved()).fields[0].positionX)).toBeLessThan(40);
+    await expect.element(saveStatus()).not.toBeInTheDocument();
+  });
+
+  it("keeps the document from being sent until it's saved, and says why", async () => {
+    const { server } = await moveSignature({ failures: Number.POSITIVE_INFINITY });
+
+    await expect.element(saveStatus()).toBeVisible();
+    await page.getByRole("button", { name: "Request signatures" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Request signatures" });
+
+    await expect
+      .element(dialog.getByRole("alert"))
+      .toMatchTextContent(/Your last change isn’t saved yet.*can be sent once it’s saved/);
+    await expect.element(dialog.getByRole("button", { name: "Send" })).toBeDisabled();
+
+    server.failures = 0;
+    await dialog.getByRole("button", { name: "Try again" }).click();
+    await expect.element(dialog.getByRole("button", { name: "Send" })).toBeEnabled();
+    // Trying again only saves. An alert here would be from sending it too.
+    expect(dialog.getByRole("alert").query()).toBeNull();
+  });
+
+  it("is sent as soon as the connection is back", async () => {
+    const { server } = await moveSignature({ failures: 1 });
+
+    await expect.element(saveStatus()).toBeVisible();
+    window.dispatchEvent(new Event("online"));
+
+    await expect.poll(() => server.saves, { timeout: 500 }).toBe(2);
+    await expect.element(saveStatus()).not.toBeInTheDocument();
+  });
+
+  it("isn't tried again once the document was sent, and says so", async () => {
+    const { server } = await moveSignature({
+      failures: 1,
+      error: new AppError(AppErrorCode.ENVELOPE_LOCKED),
+    });
+
+    await expect
+      .element(page.getByRole("heading", { name: "This document has already been sent" }))
+      .toBeVisible();
+    window.dispatchEvent(new Event("online"));
+    // The first retry of an error that may pass comes after two seconds.
+    await new Promise((resolve) => {
+      setTimeout(resolve, 2500);
+    });
+
+    expect(server.saves).toBe(1);
+    await expect.element(page.getByRole("button", { name: "Reload" })).toBeVisible();
+  });
+
+  it("asks before the tab closes, until it's saved", async () => {
+    const { server } = await moveSignature({ failures: Number.POSITIVE_INFINITY });
+
+    await expect.element(saveStatus()).toBeVisible();
+    expect(asksBeforeClosing()).toBe(true);
+
+    server.failures = 0;
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect.element(saveStatus()).not.toBeInTheDocument();
+    expect(asksBeforeClosing()).toBe(false);
+  });
+});
+
 describe("managing signers", () => {
+  it("keeps a signer who couldn't be saved for when the dialog opens again", async () => {
+    let isOffline = true;
+
+    const { readSaved } = await drawEditor({ recipients: [] }, ({ setRecipients }) => ({
+      setRecipients: async (request) => {
+        if (isOffline) {
+          throw new TypeError("Failed to fetch");
+        }
+
+        return await setRecipients(request);
+      },
+    }));
+
+    await openManageSigners();
+    await emailInputs().fill("alice@example.com");
+    await signersDialog().getByRole("button", { name: "Done" }).click();
+    await expect.element(signersDialog()).not.toBeInTheDocument();
+    await expect.element(saveStatus()).toBeVisible();
+
+    await openManageSigners();
+    await expect.element(emailInputs()).toHaveValue("alice@example.com");
+
+    isOffline = false;
+    expect((await readSaved()).recipients).toMatchObject([{ email: "alice@example.com" }]);
+  });
+
+  // A name put back matches what's stored, so nothing was sent and the failed name was saved after all.
+  it("saves a name put back while the other one couldn't be saved", async () => {
+    const names: Array<string | undefined> = [];
+
+    const { readSaved } = await drawEditor({}, ({ setRecipients }) => ({
+      setRecipients: async (request) => {
+        names.push(request.recipients[0].name);
+
+        if (names.length === 1) {
+          throw new TypeError("Failed to fetch");
+        }
+
+        return await setRecipients(request);
+      },
+    }));
+
+    await openManageSigners();
+    await nameInputs().fill("Bea");
+    await expect.poll(() => names).toEqual(["Bea"]);
+    await nameInputs().fill("Ann");
+
+    expect((await readSaved()).recipients).toMatchObject([{ name: "Ann" }]);
+    expect(names.at(-1)).toBe("Ann");
+  });
+
   // Closing waited for the save in flight and returned without sending what was typed since.
   it("saves signers typed while an earlier save is still in flight", async () => {
     const save = makeGate();
@@ -370,4 +497,47 @@ const expectCopyLast = async () => {
   await expect.element(page.getByText("Group 2", { exact: true })).toBeVisible();
   expect(stepCards().elements()).toHaveLength(2);
   expect(page.getByTestId("recipient-row-drag-handle").elements()).toHaveLength(2);
+};
+
+const saveStatus = () => page.getByText("Changes not saved");
+
+const asksBeforeClosing = () =>
+  !window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+
+/** Moves a signature to the left on the page, with a server that fails the first saves of it. */
+const moveSignature = async ({
+  failures,
+  error = new TypeError("Failed to fetch"),
+}: {
+  failures: number;
+  error?: Error;
+}) => {
+  const server = { failures, saves: 0 };
+
+  const editor = await drawEditor(
+    {
+      fields: [makeField({ type: FieldType.SIGNATURE, positionX: "50", positionY: "20" })],
+    },
+    ({ setFields }) => ({
+      setFields: async (request) => {
+        server.saves += 1;
+
+        if (server.saves <= server.failures) {
+          throw error;
+        }
+
+        return await setFields(request);
+      },
+    }),
+  );
+
+  const [from] = getFieldCentres();
+
+  await drag(from, { x: from.x - 200, y: from.y });
+
+  const [movedTo] = getFieldCentres();
+
+  expect(movedTo.x).toBeLessThan(from.x - 100);
+
+  return { ...editor, server, movedTo };
 };

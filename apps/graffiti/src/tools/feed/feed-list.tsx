@@ -14,7 +14,7 @@ import { useSession } from "../../client/auth/session";
 import { getFilePicture } from "../files/file-picture";
 import { readFilePath } from "../files/paths";
 import { getFilePreparation } from "../files/prepare-file";
-import type { FileRow } from "../files/views";
+import type { BriefFileRow } from "../files/views";
 import { MAX_COMMENT } from "../issues/schema";
 import { findEventLook } from "./event-looks";
 import { REACTION_EMOJI } from "./schema";
@@ -32,8 +32,8 @@ type FeedListProps = {
     readAt: number | null;
     newCount: number;
   };
-  /** The files that can be opened here, for their pictures. */
-  files: ReadonlyArray<FileRow>;
+  /** The ones the posts are about, for their pictures. */
+  files: ReadonlyArray<BriefFileRow>;
   onOpenFile: (id: string) => void;
 };
 

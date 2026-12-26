@@ -16,8 +16,15 @@ import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 import { RecipientStepList } from "./recipient-step-list";
 
 export const EnvelopeEditorRecipientForm = () => {
-  const { envelope, setRecipientsDebounced, updateEnvelope, editorRecipients, isCscMode } =
-    useCurrentEnvelopeEditor();
+  const {
+    envelope,
+    setRecipientsDebounced,
+    updateEnvelope,
+    editorRecipients,
+    isCscMode,
+    hasUnsavedRecipients,
+    hasUnsavedSettings,
+  } = useCurrentEnvelopeEditor();
 
   const { sessionData } = useOptionalSession();
 
@@ -164,11 +171,12 @@ export const EnvelopeEditorRecipientForm = () => {
         );
       });
 
-    if (hasSignersChanged) {
+    // What's put back as it's stored still has to replace the edit that's waiting to be saved.
+    if (hasSignersChanged || hasUnsavedRecipients) {
       setRecipientsDebounced(envelopeRecipients);
     }
 
-    if (hasSigningOrderChanged) {
+    if (hasSigningOrderChanged || hasUnsavedSettings) {
       updateEnvelope({
         meta: {
           signingOrder: validatedFormValues.data.signingOrder,

@@ -4,6 +4,7 @@ import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
 import { CornerNotice } from "@graffiti/ui/CornerNotice";
 import type { CategoryDraft } from "@graffiti/ui/files/CategoryDialog";
 import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
+import { FileDetailsWaiting } from "@graffiti/ui/files/FileDetailsWaiting";
 import { PageDropZone } from "@graffiti/ui/PageDropZone";
 import { UploadNotice } from "@graffiti/ui/UploadNotice";
 import { Button, Stack } from "@mantine/core";
@@ -24,6 +25,7 @@ import type { Place } from "./files-view";
 import { ReadingPanel } from "./reading-panel";
 import { sendNowhere } from "./send-nowhere";
 import { DeleteFileDialog, TrashDialog } from "./trash";
+import { useDetails } from "./use-details";
 import { usePdfText } from "./use-pdf-text";
 
 type EstateAppProps = {
@@ -55,6 +57,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
   const [dialog, setDialog] = useState<Dialog | null>(null);
 
   const open = files.find(({ id }) => id === openId);
+  const details = useDetails(open, place === "home");
 
   const find = (typed: string) =>
     files.filter((file) => matchesFile(file, pdfText.get(file.sample) ?? "", typed.trim()));
@@ -227,15 +230,19 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
           isBehindDialog={dialog !== null}
           actions={<AppSigningActions file={open} />}
           details={
-            <Stack gap="xl">
-              <FileDetails
-                file={open}
-                onEditCategories={() => setDialog({ kind: "file-categories", ids: [open.id] })}
-                onEnd={() => onAction("end", [open])}
-              />
-              {open.signing && <AppSigning file={open} />}
-              <FileActivity activity={open.activity} />
-            </Stack>
+            details.isIn ? (
+              <Stack gap="xl">
+                <FileDetails
+                  file={open}
+                  onEditCategories={() => setDialog({ kind: "file-categories", ids: [open.id] })}
+                  onEnd={() => onAction("end", [open])}
+                />
+                {open.signing && <AppSigning file={open} />}
+                <FileActivity activity={open.activity} />
+              </Stack>
+            ) : (
+              <FileDetailsWaiting hasFailed={details.hasFailed} onRetry={details.retry} />
+            )
           }
           onPrevious={previous && (() => setOpenId(previous.id))}
           onNext={next && (() => setOpenId(next.id))}

@@ -4,7 +4,6 @@ import type { Entity } from "@nkzw/fate/server";
 
 import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
-import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
 import { findCategories } from "../files/categories.server";
 import { findIssueActivity } from "./find-issue-activity.server";
 import type { IssueActivity } from "./find-issue-activity.server";
@@ -13,7 +12,7 @@ import type { IssueMember } from "./find-issue-members.server";
 import { findIssues, findTeamIssues } from "./find-issues.server";
 import type { IssueDetails } from "./find-issues.server";
 
-type IssueRecord = IssueDetails & {
+type IssueRecord = Omit<IssueDetails, "timeZone"> & {
   /** What was said and done, and the files. Loaded only when selected; null in a list. */
   activity: IssueActivity | null;
 };
@@ -104,22 +103,16 @@ export const findIssueRecords = async (
     return [];
   }
 
-  const { teamId } = membership;
   const viewerId = ctx.viewer.id;
-  const askedTimeZone = getEstateTimeZone(teamId);
-  const [found, timeZone] = await Promise.all([
-    findIssues({
-      teamId,
-      viewerId,
-      ids,
-      timeZone: askedTimeZone,
-      now: new Date(),
-    }),
-    askedTimeZone,
-  ]);
+  const found = await findIssues({
+    teamId: membership.teamId,
+    viewerId,
+    ids,
+    now: new Date(),
+  });
 
   return await Promise.all(
-    found.map(async (issue) => ({
+    found.map(async ({ timeZone, ...issue }) => ({
       ...issue,
       activity: withActivity
         ? await findActivity(membership, { issueId: issue.id, viewerId, timeZone })

@@ -7,12 +7,16 @@ import { FileActivity } from "./file-activity";
 import { FileDetails } from "./file-details";
 import { getFilePicturePath } from "./file-picture";
 import { FilePdfReader, FilePhotoReader } from "./pdf-reader";
-import type { FileRow } from "./views";
+import type { BriefFileRow, FileRow } from "./views";
 
 type PanelTab = "file" | "details";
 
 type FilePanelProps = {
-  file: FileRow;
+  file: BriefFileRow;
+  /** The rest of it, or null until it's in. */
+  details: FileRow | null;
+  /** In place of the details until then. */
+  waiting?: ReactNode;
   /** One of its dialogs is open, so a click or Esc there isn't meant for the panel. */
   isBehindDialog: boolean;
   /** In place of the plain PDF: one with the fields to sign. */
@@ -32,6 +36,8 @@ type FilePanelProps = {
 /** A file's PDF or photo, and its details, in the panel at the side. */
 export const FilePanel = ({
   file,
+  details,
+  waiting,
   isBehindDialog,
   pdf,
   actions,
@@ -78,11 +84,15 @@ export const FilePanel = ({
         )
       ) : (
         <SidePanelContent>
-          <Stack gap="xl">
-            <FileDetails file={file} onEditCategories={onEditCategories} onEnd={onEnd} />
-            {signing}
-            <FileActivity activity={file.activity} />
-          </Stack>
+          {details ? (
+            <Stack gap="xl">
+              <FileDetails file={details} onEditCategories={onEditCategories} onEnd={onEnd} />
+              {signing}
+              <FileActivity activity={details.activity} />
+            </Stack>
+          ) : (
+            waiting
+          )}
         </SidePanelContent>
       )}
     </SidePanel>

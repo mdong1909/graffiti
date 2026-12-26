@@ -15,12 +15,13 @@ import {
   FeedView,
   homePageRequests,
 } from "../../src/tools/feed/views";
-import { SEARCH_PARAM } from "../../src/tools/files/paths";
-import { useFilesPage } from "../../src/tools/files/use-files-page";
-import type { FileRow } from "../../src/tools/files/views";
+import { OPEN_FILE_PARAM, SEARCH_PARAM } from "../../src/tools/files/paths";
+import { BriefFileView } from "../../src/tools/files/views";
 import type { Props } from "./index.server";
 
-export const prefetch = homePageRequests.prefetch();
+export const prefetch = homePageRequests.prefetch(
+  ({ url }) => url.searchParams.get(OPEN_FILE_PARAM) ?? undefined,
+);
 
 // The files were at this address, and only the loader sends a search saved then on to them.
 export const clientProps: PageClientProps<"/"> = ({ query }) =>
@@ -37,49 +38,41 @@ export default function HomePage(page: Props) {
 }
 
 const HomeContent = ({ mode }: { mode: FatePageMode }) => {
-  const { files, categories, refetch: refetchFiles } = useFilesPage(mode);
-  const refetchFeed = useRefetch(feedRequest());
-
-  return (
-    <Home
-      files={files}
-      categories={categories}
-      onChanged={async () => {
-        // What was done to a file is news too.
-        await Promise.all([refetchFiles(), refetchFeed()]);
-      }}
-    >
-      {(openFile) => <HomeFeed mode={mode} files={files} onOpenFile={openFile} />}
-    </Home>
-  );
-};
-
-type HomeFeedProps = {
-  mode: FatePageMode;
-  files: ReadonlyArray<FileRow>;
-  onOpenFile: (id: string) => void;
-};
-
-const HomeFeed = ({ mode, files, onOpenFile }: HomeFeedProps) => {
   const { feed } = usePageRequest(feedRequest(), { mode });
+  const refetch = useRefetch(feedRequest());
   const feedView = useView(FeedView, feed);
   const [items = [], loadNext] = useListView(FeedPostListView, feedView?.posts);
   const posts = useViews(
     FeedPostView,
     items.map(({ node }) => node),
   );
-
-  if (!feedView) {
-    return null;
-  }
+  const files = useViews(
+    BriefFileView,
+    posts.flatMap((post) => getNodes(post.files)),
+  );
 
   return (
-    <FeedList
-      posts={posts}
-      loadMore={loadNext}
-      reading={feedView}
+    <Home
       files={files}
-      onOpenFile={onOpenFile}
-    />
+      onChanged={async () => {
+        await refetch();
+      }}
+    >
+      {(openFile) =>
+        feedView && (
+          <FeedList
+            posts={posts}
+            loadMore={loadNext}
+            reading={feedView}
+            files={files}
+            onOpenFile={openFile}
+          />
+        )
+      }
+    </Home>
   );
 };
+
+/** None for null, which a server from before posts had files answers while a deploy goes out. */
+const getNodes = <Node,>(list: { items: ReadonlyArray<{ node: Node }> } | null) =>
+  list?.items.map(({ node }) => node) ?? [];
