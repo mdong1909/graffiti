@@ -20,6 +20,7 @@ export const FeedPostView = view<FeedPost>()({
   isOwn: true,
   album: true,
   count: true,
+  issue: true,
   state: true,
   events: true,
   reactions: true,

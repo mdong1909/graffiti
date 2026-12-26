@@ -19,6 +19,13 @@ type EventOptions = {
   isPosted?: boolean;
 };
 
+/** For what someone does several times in a row: on home, one line says it all. */
+type Joining<Data> = {
+  /** Several by one person count as one when each comes within this many minutes of the one before. */
+  minutes: number;
+  join: (earlier: Data, later: Data) => Data;
+};
+
 type EventData = {
   /** What the thing was called at that moment. */
   title: string;
@@ -30,9 +37,18 @@ type EventData = {
 export const defineEvent = <Schema extends z.ZodType<EventData>>(
   data: Schema,
   write: (data: z.infer<Schema>) => EventText,
-  { album, isPosted = true }: EventOptions = {},
+  { album, isPosted = true, joining }: EventOptions & { joining?: Joining<z.infer<Schema>> } = {},
 ) => ({
   data,
+  joining: joining && {
+    minutes: joining.minutes,
+    /** Null for stored data that doesn't fit. */
+    join: (earlier: unknown, later: unknown) => {
+      const [before, after] = [data.safeParse(earlier), data.safeParse(later)];
+
+      return before.success && after.success ? joining.join(before.data, after.data) : null;
+    },
+  },
   album: album ?? null,
   isPosted,
   read: (stored: unknown) => {

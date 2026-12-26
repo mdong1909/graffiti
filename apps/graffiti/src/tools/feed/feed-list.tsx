@@ -113,7 +113,9 @@ const FeedPostCard = ({
   const icon = look?.icon ?? PulseIcon;
   const color = look?.color ?? "gray";
   // A gray one is over, such as a deletion, so there's nothing to look at.
-  const pictures = color === "gray" ? [] : getPictures(post, { files, isSeenFirst, onOpenFile });
+  const found = color === "gray" ? [] : getPictures(post, { files, isSeenFirst, onOpenFile });
+  const pictures = post.album === null ? found.slice(0, 1) : found;
+  const issue = post.issue ?? null;
 
   return (
     <PostCard
@@ -145,19 +147,26 @@ const FeedPostCard = ({
           ? {
               icon,
               color,
-              title: lead.title,
+              title: issue?.title ?? lead.title,
               lines: earlier
                 // Shown as comments.
                 .filter(({ kind }) => kind !== "issues.commented")
-                .map(({ id, sentence, actorName }) => ({
+                .map(({ id, kind, title, sentence, actorName }) => ({
                   id: String(id),
-                  text: <LineSentence sentence={sentence} actor={actorName} target="it" />,
+                  text: (
+                    <LineSentence
+                      sentence={sentence}
+                      actor={actorName}
+                      target={issue && !kind.startsWith("issues.") ? title : "it"}
+                    />
+                  ),
                 })),
               // A server from before posts said so leaves it out while a deploy goes out.
               state: post.state ?? null,
-              href: lead.href,
-              onOpen: pictures[0]?.onOpen,
-              onAboutToOpen: pictures[0]?.onAboutToOpen,
+              // The picture on an issue is of its contract, and opens that.
+              href: issue?.href ?? lead.href,
+              onOpen: issue ? undefined : pictures[0]?.onOpen,
+              onAboutToOpen: issue ? undefined : pictures[0]?.onAboutToOpen,
             }
           : undefined
       }

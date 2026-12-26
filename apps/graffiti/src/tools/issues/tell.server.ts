@@ -11,7 +11,7 @@ import { findTagged } from "./find-tagged.server";
 type EventRow = typeof events.$inferSelect;
 
 /** Tells the owner of an issue what happened to it, and its followers how it's going. */
-export const tellOfIssue = async (tx: Tx, event: EventRow) => {
+export const tellOfIssue = async (tx: Tx, event: EventRow, knowing: ReadonlyArray<number>) => {
   const { kind } = event;
 
   switch (kind) {
@@ -23,16 +23,18 @@ export const tellOfIssue = async (tx: Tx, event: EventRow) => {
     case "issues.reopened":
     case "issues.signingRefused":
     case "issues.signingCancelled":
-    case "issues.signed": {
+    case "issues.signed":
+    case "issues.biddingEnded": {
       const definition = issuesEvents.kinds[kind];
       const isForOwner = kind === "issues.opened" || kind === "issues.assigned";
 
       await notify(tx, {
         ...toNotice(event),
         kind,
-        userIds: isForOwner
+        userIds: (isForOwner
           ? [await findOwner(tx, event.thingId)]
-          : await findInvolved(tx, event.thingId),
+          : await findInvolved(tx, event.thingId)
+        ).filter((userId) => !knowing.includes(userId)),
         data: definition.data.parse(event.data),
       });
       break;

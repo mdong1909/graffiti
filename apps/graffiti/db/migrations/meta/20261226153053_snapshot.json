@@ -1,6 +1,6 @@
 {
-  "id": "3233a671-fdab-4d20-8021-77f4c25d85cc",
-  "prevId": "adf70434-c6c6-4505-8f79-e00fdb857e53",
+  "id": "b37e3546-6953-4963-89b0-384b92f2939a",
+  "prevId": "ff030ad6-d106-4044-a2ce-295e4bb1e107",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -2543,6 +2543,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "bidId": {
+          "name": "bidId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "contentType": {
           "name": "contentType",
           "type": "text",
@@ -2577,19 +2583,6 @@
         },
         "vendorSetBy": {
           "name": "vendorSetBy",
-          "type": "FiledValueSetBy",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "areaId": {
-          "name": "areaId",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "areaSetBy": {
-          "name": "areaSetBy",
           "type": "FiledValueSetBy",
           "typeSchema": "public",
           "primaryKey": false,
@@ -2698,26 +2691,26 @@
           "method": "btree",
           "with": {}
         },
-        "File_vendorId_idx": {
-          "name": "File_vendorId_idx",
+        "File_bidId_key": {
+          "name": "File_bidId_key",
           "columns": [
             {
-              "expression": "vendorId",
+              "expression": "bidId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             }
           ],
-          "isUnique": false,
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
         },
-        "File_areaId_idx": {
-          "name": "File_areaId_idx",
+        "File_vendorId_idx": {
+          "name": "File_vendorId_idx",
           "columns": [
             {
-              "expression": "areaId",
+              "expression": "vendorId",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -2771,25 +2764,25 @@
           "onDelete": "restrict",
           "onUpdate": "cascade"
         },
+        "File_bidId_TenderBid_id_fk": {
+          "name": "File_bidId_TenderBid_id_fk",
+          "tableFrom": "File",
+          "tableTo": "TenderBid",
+          "columnsFrom": [
+            "bidId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
         "File_vendorId_Vendor_id_fk": {
           "name": "File_vendorId_Vendor_id_fk",
           "tableFrom": "File",
           "tableTo": "Vendor",
           "columnsFrom": [
             "vendorId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "cascade"
-        },
-        "File_areaId_WorkArea_id_fk": {
-          "name": "File_areaId_WorkArea_id_fk",
-          "tableFrom": "File",
-          "tableTo": "WorkArea",
-          "columnsFrom": [
-            "areaId"
           ],
           "columnsTo": [
             "id"
@@ -2928,87 +2921,6 @@
         "Vendor_teamId_Team_id_fk": {
           "name": "Vendor_teamId_Team_id_fk",
           "tableFrom": "Vendor",
-          "tableTo": "Team",
-          "columnsFrom": [
-            "teamId"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "cascade"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.WorkArea": {
-      "name": "WorkArea",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "teamId": {
-          "name": "teamId",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "SuggestionStatus",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "createdAt": {
-          "name": "createdAt",
-          "type": "timestamp (3)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "WorkArea_teamId_name_key": {
-          "name": "WorkArea_teamId_name_key",
-          "columns": [
-            {
-              "expression": "teamId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "lower(\"name\")",
-              "asc": true,
-              "isExpression": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "WorkArea_teamId_Team_id_fk": {
-          "name": "WorkArea_teamId_Team_id_fk",
-          "tableFrom": "WorkArea",
           "tableTo": "Team",
           "columnsFrom": [
             "teamId"

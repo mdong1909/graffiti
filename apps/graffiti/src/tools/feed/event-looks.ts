@@ -149,6 +149,7 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "issues.signed": closedIssue,
   "issues.signingRefused": closedIssue,
   "issues.signingCancelled": closedIssue,
+  "issues.biddingEnded": closedIssue,
   "issues.quiet": {
     icon: MoonIcon,
     color: "yellow",

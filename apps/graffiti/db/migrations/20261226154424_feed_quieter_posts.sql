@@ -1,3 +1,4 @@
+ALTER TABLE "FeedPostEvent" ADD COLUMN "data" jsonb;--> statement-breakpoint
 -- Takes out of home what is no longer posted there (`isPosted: false` in the tools' `events.ts`), and comments on issues
 -- that were deleted. The events themselves stay. A post that would be left empty is kept if anyone reacted to it or
 -- commented on it, so nothing people wrote is lost.
@@ -6,7 +7,7 @@ WITH hidden AS (
 	FROM "FeedPostEvent" pe
 	JOIN "Event" e ON e."id" = pe."eventId"
 	LEFT JOIN "IssueComment" c ON e."kind" = 'issues.commented' AND c."id" = e."data" ->> 'commentId'
-	WHERE e."kind" IN ('files.trashed', 'files.restored', 'tenders.resent', 'issues.quiet', 'map.imported', 'map.replaced')
+	WHERE e."kind" IN ('files.trashed', 'files.restored', 'tenders.resent', 'issues.quiet', 'map.imported', 'map.replaced', 'files.replaced', 'files.ended', 'esignature.signerReplaced')
 		OR c."deletedAt" IS NOT NULL
 )
 DELETE FROM "FeedPostEvent" pe

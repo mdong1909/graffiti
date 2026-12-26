@@ -162,8 +162,14 @@ const readPosts = async (reader: FeedReader, posts: ReadonlyArray<PostRow>) => {
     countThings(posts),
     readTalk(reader, posts),
   ]);
+  const issueIds = posts.flatMap(({ thingType, thingId }) =>
+    thingType === issuesEvents.thingType && thingId !== null ? thingId : [],
+  );
   const things = await findThings(reader.teamId, (tool) => [
-    ...new Set(happened.flatMap((event) => (event.tool === tool ? event.thingId : []))),
+    ...new Set([
+      ...happened.flatMap((event) => (event.tool === tool ? event.thingId : [])),
+      ...(tool === "issues" ? issueIds : []),
+    ]),
   ]);
 
   return posts.flatMap((post, index): Array<FeedPostRecord> => {
@@ -174,6 +180,11 @@ const readPosts = async (reader: FeedReader, posts: ReadonlyArray<PostRow>) => {
     }));
     const [last] = own;
     const count = counts.get(post.id) ?? 0;
+    // Whatever happened last, such as a contract being signed, an issue's post is about the issue.
+    const issue =
+      post.thingType === issuesEvents.thingType && post.thingId !== null
+        ? things.issues.get(post.thingId)
+        : undefined;
     const album = last ? nameAlbum(post, { kind: last.kind, count }) : null;
 
     return last
@@ -184,7 +195,11 @@ const readPosts = async (reader: FeedReader, posts: ReadonlyArray<PostRow>) => {
             isOwn: post.activeById === reader.userId,
             album,
             count,
-            state: album === null ? (things[last.tool].get(last.thingId)?.state ?? null) : null,
+            issue: issue?.title === undefined ? null : { title: issue.title, href: issue.href },
+            state:
+              album === null
+                ? ((issue ?? things[last.tool].get(last.thingId))?.state ?? null)
+                : null,
             events: shown,
             canComment: hasPermission(reader, getCommentPermission(post.thingType)),
           },
@@ -222,6 +237,8 @@ export type FeedPostRecord = {
   album: string | null;
   /** How many things it's about. */
   count: number;
+  /** The issue it's about, as it's called now. Null for a post about anything else. */
+  issue: { title: string; href: string } | null;
   /** How the thing stands now, whatever has happened since the post. Null for an album, and when there's nothing to say. */
   state: ThingState | null;
   /** The last of them first, one for each thing in an album. At least one. */
@@ -308,10 +325,12 @@ const findShownEvents = async (posts: ReadonlyArray<PostRow>) => {
     .select({
       postId: ranked.postId,
       event: events,
+      joined: feedPostEvents.data,
       actorImageId: users.avatarImageId,
     })
     .from(ranked)
     .innerJoin(events, eq(events.id, ranked.eventId))
+    .innerJoin(feedPostEvents, eq(feedPostEvents.eventId, ranked.eventId))
     .leftJoin(users, eq(users.id, events.actorId))
     .where(sql`${ranked.place} <= ${SHOWN_EVENTS}`)
     .orderBy(asc(ranked.place));
@@ -322,12 +341,14 @@ const findShownEvents = async (posts: ReadonlyArray<PostRow>) => {
 type EventRow = {
   postId: string;
   event: typeof events.$inferSelect;
+  /** What it says for itself and those before it, or null when it's only itself. */
+  joined: unknown;
   actorImageId: string | null;
 };
 
-const readEvent = ({ postId, event, actorImageId }: EventRow) => {
+const readEvent = ({ postId, event, joined, actorImageId }: EventRow) => {
   const found = findEventKind(event.kind);
-  const text = found?.definition.read(event.data);
+  const text = found?.definition.read(joined ?? event.data);
 
   if (!found || !text) {
     logger.warn({ eventId: event.id, kind: event.kind }, "An event has data its kind can't read");

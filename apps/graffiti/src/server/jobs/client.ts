@@ -21,6 +21,7 @@ import {
   CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION,
 } from "../../tools/files/categorize-files-job.server";
 import { EMPTY_FILES_TRASH_JOB_DEFINITION } from "../../tools/files/empty-files-trash.server";
+import { FOLLOW_CONTRACTS_AND_TENDERS_JOB_DEFINITION } from "../../tools/issues/follow-contracts-and-tenders-job.server";
 import { REPORT_QUIET_ISSUES_JOB_DEFINITION } from "../../tools/issues/report-quiet-job.server";
 import { SEND_TEAM_MEMBER_JOINED_EMAIL_JOB_DEFINITION } from "./definitions/emails/send-team-member-joined-email";
 import { SEND_TEAM_MEMBER_LEFT_EMAIL_JOB_DEFINITION } from "./definitions/emails/send-team-member-left-email";
@@ -55,5 +56,6 @@ export const jobs = new JobClient([
   CATEGORIZE_FILE_JOB_DEFINITION,
   CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION,
   REPORT_QUIET_ISSUES_JOB_DEFINITION,
+  FOLLOW_CONTRACTS_AND_TENDERS_JOB_DEFINITION,
   DELETE_OLD_SEARCH_LOGS_JOB_DEFINITION,
 ] as const);

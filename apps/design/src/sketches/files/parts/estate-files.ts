@@ -53,6 +53,8 @@ export type EstateFile = FiledContract & {
   signing: Signing | null;
   /** It needs a password, so nothing can draw its first page. */
   isLocked?: boolean;
+  /** The day its tender closes, for a vendor's bid that nobody can open yet. */
+  opensOn?: string;
   /** Its details don't load the first time it's opened on home. */
   failsAtFirst?: boolean;
   /** The day it went to the trash, or empty. */
@@ -98,7 +100,7 @@ export const getFileStatus = (file: EstateFile): { label: string; tone: BadgeTon
 
 /** The one thing to do next with a file's signatures, for the admin. Null once it's signed. */
 export const getMainAction = (file: EstateFile): MainAction | null => {
-  if (file.photo !== undefined) {
+  if (file.photo !== undefined || file.opensOn !== undefined) {
     return null;
   }
 
@@ -239,6 +241,14 @@ const SIGNED_FILES = FILED_CONTRACTS.map((contract): EstateFile => ({
 }));
 
 const FILES: ReadonlyArray<EstateFile> = [
+  {
+    ...makeUpload("bid", "Uppity Example Lifts - Lift modernisation", "lifts"),
+    vendor: "Uppity Example Lifts",
+    areCategoriesChecked: false,
+    addedOn: "2027-01-09",
+    addedBy: "Uppity Example Lifts",
+    opensOn: "2027-01-09",
+  },
   {
     ...makeUpload("pool", "Pool maintenance contract", "scan"),
     description: "Weekly cleaning of the pool and a monthly check of the pumps.",
@@ -422,5 +432,5 @@ const makeActivity = (file: EstateFile): Array<FileEvent> => [
 
 export const ESTATE_FILES: ReadonlyArray<EstateFile> = FILES.map((file) => ({
   ...file,
-  activity: makeActivity(file),
+  activity: file.opensOn === undefined ? makeActivity(file) : [],
 }));

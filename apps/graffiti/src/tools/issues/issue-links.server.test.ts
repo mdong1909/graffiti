@@ -30,6 +30,7 @@ import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
 import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
 import { recordCompleted } from "../esignature/pdf/record-completed.server";
 import { rejectDocumentWithToken } from "../esignature/signing/reject-document-with-token.server";
+import { followContractsAndTenders } from "./follow-contracts-and-tenders.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
@@ -406,7 +407,7 @@ describe("a contract that goes out for signing", () => {
     expect((await read(estate.council.id, id)).status).toBe("DONE");
   });
 
-  it("has one post on home, for the contract, sent and signed", async () => {
+  it("has one post on home, for the issue, sent and signed", async () => {
     const estate = await seedEstate();
     const contract = await seedContract(estate, "Painting contract");
 
@@ -418,7 +419,7 @@ describe("a contract that goes out for signing", () => {
     });
 
     // The other is the upload of its file.
-    expect(posts.map(({ thingType }) => thingType).toSorted()).toEqual(["contract", "file"]);
+    expect(posts.map(({ thingType }) => thingType).toSorted()).toEqual(["file", "issue"]);
   });
 
   it("goes to whoever gets new ones when the sender has just left", async () => {
@@ -693,5 +694,98 @@ describe("another estate's tender or file", () => {
     expect(
       refusalCodeOf(await mutate(other.council.id, "addTender", { id, tenderId: tender.id })),
     ).toBe(AppErrorCode.NOT_FOUND);
+  });
+});
+
+const HOUR = 60 * 60 * 1000;
+
+/** One opened two hours ago, whose bidding ended since: a deadline can't be moved once it's set. */
+const seedEndedTender = async (estate: Estate) => {
+  const tender = await seedTender(estate, new Date(Date.now() - HOUR));
+
+  await db.transaction(async (tx) => {
+    await recordEvent(tx, {
+      kind: "tenders.opened",
+      teamId: estate.teamId,
+      actor: { userId: estate.admin.id },
+      thingId: tender.id,
+      data: { title: tender.title },
+    });
+  });
+  await db
+    .update(issueTenders)
+    .set({
+      createdAt: new Date(Date.now() - 2 * HOUR),
+    })
+    .where(eq(issueTenders.tenderId, tender.id));
+
+  return tender;
+};
+
+describe("a tender", () => {
+  it("is an issue in progress for whoever opened it, with one post, which closes at the deadline", async () => {
+    const estate = await seedEstate();
+    const tender = await seedEndedTender(estate);
+
+    await reportBid(estate.teamId, tender.id);
+
+    const [{ id, ...issue }, ...others] = await findTeamIssues(estate.teamId);
+
+    expect(others).toEqual([]);
+    expect(issue).toMatchObject({
+      title: "Get bids for Lobby painting",
+      status: "DOING",
+      ownerId: estate.admin.id,
+    });
+
+    await followContractsAndTenders();
+    expect(await read(estate.council.id, id)).toMatchObject({
+      status: "DONE",
+      news: "Closed it because bidding for Lobby painting ended",
+    });
+    expect(
+      await db.query.feedPosts.findMany({ where: eq(feedPosts.teamId, estate.teamId) }),
+    ).toMatchObject([{ thingType: "issue", thingId: id }]);
+  });
+
+  it("stays open once someone reopens its issue", async () => {
+    const estate = await seedEstate();
+
+    await seedEndedTender(estate);
+    await followContractsAndTenders();
+
+    const [{ id }] = await findTeamIssues(estate.teamId);
+
+    await change(estate.council.id, "update", { id, status: "DOING" });
+    await followContractsAndTenders();
+
+    expect((await read(estate.council.id, id)).status).toBe("DOING");
+  });
+
+  it("closes nothing when it had closed before it was linked", async () => {
+    const estate = await seedEstate();
+    const tender = await seedTender(estate, new Date(Date.now() - HOUR));
+    const { id } = await open(estate.council.id);
+
+    await change(estate.council.id, "addTender", { id, tenderId: tender.id });
+    await followContractsAndTenders();
+
+    expect((await read(estate.council.id, id)).status).toBe("TODO");
+  });
+});
+
+describe("what's under way without an issue", () => {
+  it("gets one, once", async () => {
+    const estate = await seedEstate();
+
+    await seedTender(estate);
+    await seedContract(estate, "Painting contract");
+    await followContractsAndTenders();
+    await followContractsAndTenders();
+
+    expect(await findTeamIssues(estate.teamId)).toMatchObject([
+      { title: "Get bids for Lobby painting", status: "DOING" },
+      { title: "Get Painting contract signed", status: "DOING" },
+    ]);
   });
 });

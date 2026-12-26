@@ -11,6 +11,7 @@ import type { Tx } from "../../../db/client";
 import { isTenderClosedError } from "../../../db/errors";
 import { teams, tenderBids, tenderInvites, tenders } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
+import { putBidInFiles } from "../files/bid-file.server";
 import type { AcraEntry } from "./company";
 import { isClosed } from "./is-closed.server";
 import { lookUpUen } from "./look-up-uen.server";
@@ -31,6 +32,7 @@ export const findBidPage = async (token: string) => {
       tender: {
         id: tenders.id,
         teamId: tenders.teamId,
+        createdById: tenders.createdById,
         title: tenders.title,
         description: tenders.description,
         closesAt: tenders.closesAt,
@@ -81,7 +83,7 @@ export const submitBid = async (
     throw tenderClosed();
   }
 
-  const { inviteId, tender } = page;
+  const { inviteId, vendorName, tender } = page;
   const storage = getStorageProvider();
   const fileName = name.slice(0, 255);
   const sha256 = hashBytes(bytes);
@@ -122,7 +124,7 @@ export const submitBid = async (
         submittedAt: sql`clock_timestamp()`,
       };
 
-      const [{ submittedAt }] = await tx
+      const [{ id, submittedAt }] = await tx
         .insert(tenderBids)
         .values({
           inviteId,
@@ -133,8 +135,16 @@ export const submitBid = async (
           set: values,
         })
         .returning({
+          id: tenderBids.id,
           submittedAt: tenderBids.submittedAt,
         });
+
+      await putBidInFiles(tx, {
+        id,
+        storageKey: key,
+        vendorName,
+        tender,
+      });
 
       await tx
         .update(tenderInvites)

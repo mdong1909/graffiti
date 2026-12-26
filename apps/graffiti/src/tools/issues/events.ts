@@ -17,6 +17,11 @@ const ZSigningClosureSchema = ZIssueEventSchema.extend({
   contract: z.string(),
 });
 
+const ZBiddingEndedSchema = ZIssueEventSchema.extend({
+  tenderId: z.string(),
+  tender: z.string(),
+});
+
 export const issuesEvents = defineToolEvents({
   permission: "issues.view",
   thingType: "issue",
@@ -64,6 +69,9 @@ export const issuesEvents = defineToolEvents({
     "issues.signingCancelled": defineEvent(ZSigningClosureSchema, ({ contract }) => ({
       sentence: `Closed ${LINE_TARGET} because the signing request for ${contract} was cancelled`,
     })),
+    "issues.biddingEnded": defineEvent(ZBiddingEndedSchema, ({ tender }) => ({
+      sentence: `Closed ${LINE_TARGET} because bidding for ${tender} ended`,
+    })),
     "issues.quiet": defineEvent(
       ZIssueEventSchema.extend({ days: z.number() }),
       ({ days }) => ({
@@ -87,11 +95,13 @@ export const PROGRESS_KINDS = [
   "issues.finished",
   "issues.reopened",
   "issues.linked",
+  "issues.biddingEnded",
   ...Object.values(SIGNING_CLOSURES),
 ] as const;
 
 /** What tenders and signing report that moves an issue along, once it links what it's about. */
 export const LINKED_PROGRESS_KINDS: ReadonlyArray<string> = [
+  "tenders.opened",
   "tenders.invited",
   "tenders.bid",
   "tenders.declined",

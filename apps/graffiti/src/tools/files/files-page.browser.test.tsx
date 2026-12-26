@@ -124,6 +124,37 @@ describe("a tile's label", () => {
   });
 });
 
+describe("a vendor's bid", () => {
+  const BID = { id: "bid", name: "Up Example - Lifts", vendor: "Up Example", tenderId: "tender_1" };
+
+  it("is locked until its tender closes, with nothing to open or download", async () => {
+    await drawFilesPage({
+      files: [{ ...BID, canDelete: false, lockedUntil: "2027-01-09T04:00:00.000Z" }],
+    });
+    await expect.element(tileOf(BID.name)).toMatchTextContent(/Locked.*Opens Jan 9, 2027/);
+    expect(page.getByRole("button", { name: `More for ${BID.name}` }).query()).toBeNull();
+
+    const panel = await openPanel(BID.name);
+
+    await expect.element(panel.getByText(/Nobody here can open it/)).toBeVisible();
+    await expect.element(panel.getByRole("link", { name: "Open tender" })).toBeVisible();
+    expect(panel.getByRole("button", { name: "Request signatures" }).query()).toBeNull();
+
+    await panel.getByText("Details", { exact: true }).click();
+    await expect.element(panel.getByText("Opens", { exact: true })).toBeVisible();
+    expect(panel.getByRole("link", { name: "Download" }).query()).toBeNull();
+  });
+
+  it("opens as any PDF does after that", async () => {
+    await drawFilesPage({ files: [{ ...BID, canDelete: false }] });
+    expect(tileOf(BID.name).getByText("Locked").query()).toBeNull();
+
+    const panel = await openDetails(BID.name);
+
+    await expect.element(panel.getByRole("link", { name: "Download" })).toBeVisible();
+  });
+});
+
 describe("the panel of an open file", () => {
   it("leaves the page's shortcuts on", async () => {
     await drawFilesPage({ files: [LIFT] });

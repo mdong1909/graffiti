@@ -1,12 +1,11 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
-import { events, users } from "../../../db/schema/index";
+import { events, notifications, users } from "../../../db/schema/index";
 import { findEventKind } from "../../tools/events";
 import type { EventDataOf, EventKind } from "../../tools/events";
-import { addToPost, hasIssuePost } from "../../tools/feed/add-to-post.server";
-import { SIGNING_CLOSURES } from "../../tools/issues/events";
-import { openSigningIssue } from "../../tools/issues/open-signing-issue.server";
+import { addToPost } from "../../tools/feed/add-to-post.server";
+import { findOrOpenIssue, isFollowed } from "../../tools/issues/find-or-open-issue.server";
 import { reportProgress } from "../../tools/issues/report-progress.server";
 import { tellOfEvent } from "../notifications/tell-of-event";
 import { RECORDING_TIME } from "./recording-time";
@@ -31,16 +30,17 @@ type RecordEventOptions<Kind extends EventKind> = {
   data: EventDataOf<Kind>;
   /** False when another event says the same on home. A kind that is never posted says so in its tool's `events.ts`. */
   isPosted?: boolean;
+  /** Who has just heard the same another way, so the bell leaves them out. */
+  knowing?: ReadonlyArray<number>;
 };
 
 /**
- * Reports what happened, in the transaction that made it happen, so there is never one without the other. Issues that
- * link what it happened to hear of it here, and a contract that goes out for signing gets one, so the tools themselves
- * know nothing about them.
+ * Reports what happened, in the transaction that made it happen, so there is never one without the other. Contracts and
+ * tenders are followed as issues, which hear of it here, so the tools themselves know nothing about them.
  */
 export const recordEvent = async <Kind extends EventKind>(
   tx: Tx,
-  { kind, teamId, actor, thingId, data, isPosted = true }: RecordEventOptions<Kind>,
+  { kind, teamId, actor, thingId, data, isPosted = true, knowing }: RecordEventOptions<Kind>,
 ) => {
   const found = findEventKind(kind);
 
@@ -48,31 +48,25 @@ export const recordEvent = async <Kind extends EventKind>(
     throw new Error(`No tool reports ${kind}.`);
   }
 
+  const { thingType, definition } = found;
+  const showsOnHome = isPosted && definition.isPosted;
+
   // Both first, so that an issue it reaches was linked before the event's time and shows the event.
-  const opened =
-    kind === "esignature.sent" && actor?.userId
-      ? await openSigningIssue(tx, {
+  const issue =
+    showsOnHome && isFollowed(thingType)
+      ? await openIssueFor(tx, {
           teamId,
-          envelopeId: thingId,
-          title: data.title,
-          senderId: actor.userId,
+          thingType,
+          thingId,
+          senderId: kind === "esignature.sent" ? (actor?.userId ?? undefined) : undefined,
         })
       : null;
-
-  if (opened) {
-    await recordEvent(tx, {
-      kind: "issues.opened",
-      teamId,
-      actor,
-      thingId: opened.id,
-      data: {
-        title: opened.title,
-      },
-      isPosted: false,
-    });
-  }
-
-  const closed = await reportProgress(tx, { kind, teamId, thingId, openedId: opened?.id });
+  const closed = await reportProgress(tx, {
+    kind,
+    teamId,
+    thingId,
+    openedId: issue?.isNew && OPENING_KINDS.has(kind) ? issue.id : undefined,
+  });
 
   const [event] = await tx
     .insert(events)
@@ -80,35 +74,75 @@ export const recordEvent = async <Kind extends EventKind>(
       teamId,
       kind,
       ...(await readActor(tx, actor)),
-      thingType: found.thingType,
+      thingType,
       thingId,
       data,
       createdAt: RECORDING_TIME,
     })
     .returning();
 
-  if (isPosted && found.definition.isPosted) {
-    await addToPost(tx, event);
+  if (showsOnHome) {
+    await addToPost(tx, event, issue?.id);
   }
 
-  // The contract already tells the sender how signing ended.
-  if (isPosted || !Object.values(SIGNING_CLOSURES).some((closure) => closure === kind)) {
-    await tellOfEvent(tx, event);
-  }
+  await tellOfEvent(tx, event, knowing);
 
-  for (const issue of closed) {
+  for (const { id, kind: closure, title } of closed) {
     await recordEvent(tx, {
-      kind: issue.kind,
+      kind: closure,
       teamId,
       actor: null,
-      thingId: issue.id,
+      thingId: id,
       data: {
-        title: issue.title,
+        title,
         contract: data.title,
       },
-      isPosted: await hasIssuePost(tx, teamId, issue.id),
+      // The post of the contract's own issue says how signing ended already.
+      isPosted: id !== issue?.id,
+      knowing: await findWhoKnows(tx, event),
     });
   }
+};
+
+/** What a contract's or tender's issue is opened for, so there's nothing to catch up on. */
+const OPENING_KINDS: ReadonlySet<string> = new Set(["esignature.sent", "tenders.opened"]);
+
+/** The issue a contract or tender is followed as, opened and reported when it has none. */
+export const openIssueFor = async (tx: Tx, thing: Parameters<typeof findOrOpenIssue>[1]) => {
+  const { id, opened } = await findOrOpenIssue(tx, thing);
+
+  if (opened) {
+    await recordEvent(tx, {
+      kind: "issues.opened",
+      teamId: thing.teamId,
+      actor: {
+        userId: opened.openedById,
+      },
+      thingId: id,
+      data: {
+        title: opened.title,
+      },
+      // What happened to the contract or tender is the news.
+      isPosted: false,
+    });
+  }
+
+  return { id, isNew: opened !== null };
+};
+
+/** Whoever did it, and whoever the bell just told of it. */
+const findWhoKnows = async (
+  tx: Tx,
+  { kind, thingId, actorId }: Pick<typeof events.$inferSelect, "kind" | "thingId" | "actorId">,
+) => {
+  const told = await tx
+    .select({
+      userId: notifications.userId,
+    })
+    .from(notifications)
+    .where(and(eq(notifications.thingId, thingId), eq(notifications.kind, kind)));
+
+  return [...told.map(({ userId }) => userId), ...(actorId === null ? [] : [actorId])];
 };
 
 const readActor = async (tx: Tx, actor: EventActor) => {

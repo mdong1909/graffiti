@@ -8,6 +8,8 @@ export type ThingState = {
 
 /** What an event or a notification is about, as it is now. */
 export type Thing = {
+  /** What it's called now. Only an issue says, since its post is also about the contract or tender it follows. */
+  title?: string;
   /** Where it opens. */
   href: string;
   /** Null when there is nothing to say of it. */

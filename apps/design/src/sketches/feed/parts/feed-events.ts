@@ -18,6 +18,8 @@ export type FeedEvent = {
   /** Null when the app itself did it. */
   actorName: string | null;
   title: string;
+  /** The issue a contract is followed as, which its post is about. */
+  issue?: string;
   sentence: string;
   detail: string | null;
   href: string | null;
@@ -31,26 +33,26 @@ const LOOKS = {
   completed: {
     icon: CheckCircleIcon,
     color: "positive",
-    state: { label: "Completed", tone: "positive" },
+    state: { label: "Done", tone: "positive" },
     album: null,
   },
   signed: {
     icon: SignatureIcon,
     color: "violet",
-    state: { label: "Out for signing", tone: "info" },
+    state: { label: "In progress", tone: "info" },
     album: null,
   },
   refused: {
     icon: XCircleIcon,
     color: "red",
-    state: { label: "Refused", tone: "danger" },
+    state: { label: "Done", tone: "positive" },
     album: null,
   },
   sent: {
     icon: PaperPlaneTiltIcon,
     color: "violet",
-    // How the contract stands now: it was signed the day after.
-    state: { label: "Completed", tone: "positive" },
+    // How its issue stands now: everyone signed the day after.
+    state: { label: "Done", tone: "positive" },
     album: null,
   },
   uploaded: {
@@ -67,6 +69,7 @@ type SampleEvent = {
   /** Null when the app itself did it. */
   actorName: string | null;
   title: string;
+  issue?: string;
   sentence: string;
   detail?: string;
   minutesAgo: number;
@@ -80,6 +83,7 @@ const LATEST: ReadonlyArray<SampleEvent> = [
     look: "completed",
     actorName: null,
     title: "Housekeeping contract 2027",
+    issue: "Get Housekeeping contract 2027 signed",
     sentence: "Everyone has signed {target}",
     minutesAgo: 4,
   },
@@ -88,6 +92,7 @@ const LATEST: ReadonlyArray<SampleEvent> = [
     look: "signed",
     actorName: "Casey Example",
     title: "Housekeeping contract 2027",
+    issue: "Get Housekeeping contract 2027 signed",
     sentence: "{actor} signed {target}",
     minutesAgo: 4,
   },
@@ -104,6 +109,7 @@ const LATEST: ReadonlyArray<SampleEvent> = [
     look: "refused",
     actorName: "Casey Example",
     title: "Landscaping contract",
+    issue: "Get Landscaping contract signed",
     sentence: "{actor} refused to sign {target}",
     detail: "The price differs from the quote",
     minutesAgo: DAY,
@@ -113,6 +119,7 @@ const LATEST: ReadonlyArray<SampleEvent> = [
     look: "sent",
     actorName: "Namey McFakerson",
     title: "Housekeeping contract 2027",
+    issue: "Get Housekeeping contract 2027 signed",
     sentence: "{actor} sent {target} to 2 signers",
     minutesAgo: DAY + 80,
   },

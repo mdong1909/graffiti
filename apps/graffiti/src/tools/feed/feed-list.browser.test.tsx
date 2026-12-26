@@ -21,6 +21,7 @@ const makePost = (post: Partial<FeedPostRow> & Pick<FeedPostRow, "id">): FeedPos
   isOwn: false,
   album: null,
   count: 1,
+  issue: null,
   state: null,
   events: [
     {
@@ -292,5 +293,47 @@ describe("FeedList", () => {
 
     await expect.element(page.getByText("Oops")).not.toBeInTheDocument();
     await expect.element(page.getByRole("article")).toHaveLength(1);
+  });
+
+  it("draws what happened to a contract on the card of its issue", async () => {
+    const [event] = makePost({ id: "contract" }).events;
+
+    drawFeed({
+      posts: [
+        makePost({
+          id: "contract",
+          issue: { title: "Get Lift contract signed", href: "/issues?issue=1" },
+          state: { label: "In progress", tone: "info" },
+          events: [
+            {
+              ...event,
+              id: 2,
+              kind: "esignature.signed",
+              title: "Lift contract",
+              sentence: "{actor} signed {target}",
+              href: "/files?file=lift",
+            },
+            {
+              ...event,
+              kind: "esignature.sent",
+              title: "Lift contract",
+              sentence: "{actor} sent {target} to 2 signers",
+              href: "/files?file=lift",
+            },
+          ],
+        }),
+      ],
+      readAt: NOW,
+      newCount: 0,
+      files: [makeFile({ id: "lift", name: "Lift contract" })],
+    });
+
+    await expect
+      .element(
+        page.getByRole("link", {
+          name: /Get Lift contract signed.*Ann sent Lift contract to 2 signers.*In progress/,
+        }),
+      )
+      .toHaveAttribute("href", "/issues?issue=1");
   });
 });

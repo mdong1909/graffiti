@@ -8,7 +8,15 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 
 import { db } from "../../../db/client";
 import { isTenderClosedError } from "../../../db/errors";
-import { events, teams, tenderBids, tenderInvites, tenders } from "../../../db/schema/index";
+import {
+  events,
+  files,
+  fileVersions,
+  teams,
+  tenderBids,
+  tenderInvites,
+  tenders,
+} from "../../../db/schema/index";
 import { seedNonAdmin, seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
@@ -16,9 +24,12 @@ import { GET as getCompany } from "../../../routes/api/bid/[token]/company";
 import { POST as postDecline } from "../../../routes/api/bid/[token]/decline";
 import { GET as getOwnBid } from "../../../routes/api/bid/[token]/file";
 import { POST as postBid } from "../../../routes/api/bid/[token]/index";
+import { GET as getFilePdf } from "../../../routes/api/files/pdf/[id]";
 import { GET as getBid } from "../../../routes/api/tenders/bids/[id]";
 import { callRouteAs } from "../../server/call-route-as";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
+import { readUploadedPdf } from "../files/read-file.server";
+import { trashFile } from "../files/trash.server";
 import {
   declineToBid,
   findBidPage,
@@ -207,6 +218,115 @@ describe("a sealed bid", () => {
     expect(reported.filter(({ kind }) => kind === "tenders.bid")).toMatchObject([
       { actorId: null, actorName: null, actorEmail: null, data: { title: "Lift maintenance" } },
     ]);
+  });
+});
+
+const findBidFile = async (inviteId: string) => {
+  const { id: bidId } = await findBid(inviteId);
+  const [file] = await db
+    .select({ id: files.id, versionId: fileVersions.id })
+    .from(files)
+    .innerJoin(fileVersions, eq(fileVersions.fileId, files.id))
+    .where(eq(files.bidId, bidId));
+
+  return file;
+};
+
+const readBidFile = async (userId: number, id: string) =>
+  await callFateAs(userId, {
+    kind: "query",
+    name: "file",
+    args: { id },
+    select: ["name", "vendor", "addedBy", "addedOn", "canDelete", "tenderId", "lockedUntil"],
+  });
+
+const openFilePdf = async (userId: number, versionId: string) =>
+  await callRouteAs(
+    userId,
+    { pattern: "/api/files/pdf/:id", route: getFilePdf },
+    `/api/files/pdf/${versionId}`,
+  );
+
+describe("a bid in Files", () => {
+  it("is listed but locked until the deadline, for an admin too, then opens", async () => {
+    const { agent, team, tender, invite, token } = await openTender();
+    const admin = await seedTeamMember({ teamId: team.id, isAdmin: true });
+
+    await submitBid(token, { name: "price.pdf", bytes: FIRST, uen: UEN });
+
+    const { id, versionId } = await findBidFile(invite.id);
+
+    for (const user of [agent, admin]) {
+      const file = await readBidFile(user.id, id);
+
+      expect(file).toMatchObject({
+        data: {
+          name: "Up Example - Lift maintenance",
+          vendor: "Up Example",
+          addedBy: "Up Example",
+          canDelete: false,
+          tenderId: tender.id,
+          lockedUntil: tender.closesAt.toISOString(),
+        },
+      });
+      expect(JSON.stringify(file)).not.toContain("price");
+      expect((await openFilePdf(user.id, versionId)).status).toBe(404);
+    }
+
+    await closeTender(tender.id);
+
+    expect(await readBidFile(agent.id, id)).toMatchObject({ data: { lockedUntil: null } });
+
+    const opened = await openFilePdf(agent.id, versionId);
+
+    expect(opened.status).toBe(200);
+    expect(new Uint8Array(await opened.arrayBuffer())).toEqual(FIRST);
+  });
+
+  it("stays one file with the same version when the bid is replaced, and opens the last one", async () => {
+    const { agent, tender, invite, token } = await openTender();
+
+    await submitBid(token, { name: "first.pdf", bytes: FIRST, uen: UEN });
+
+    const before = await findBidFile(invite.id);
+
+    await submitBid(token, { name: "second.pdf", bytes: SECOND, uen: UEN });
+
+    expect(await findBidFile(invite.id)).toEqual(before);
+
+    await closeTender(tender.id);
+
+    const opened = await openFilePdf(agent.id, before.versionId);
+
+    expect(new Uint8Array(await opened.arrayBuffer())).toEqual(SECOND);
+  });
+
+  it("stays closed to another estate after the deadline", async () => {
+    const { tender, invite, token } = await openTender();
+    const { user: stranger } = await seedUser();
+
+    await submitBid(token, { name: "price.pdf", bytes: FIRST, uen: UEN });
+    await closeTender(tender.id);
+
+    expect((await openFilePdf(stranger.id, (await findBidFile(invite.id)).versionId)).status).toBe(
+      404,
+    );
+  });
+
+  it("can't be deleted or sent for signatures, before or after the deadline", async () => {
+    const { agent, team, tender, invite, token } = await openTender();
+
+    await submitBid(token, { name: "price.pdf", bytes: FIRST, uen: UEN });
+
+    const { id } = await findBidFile(invite.id);
+
+    await expect(trashFile(agent.id, id)).rejects.toMatchObject({ statusCode: 409 });
+    expect(await readUploadedPdf(team.id, id)).toBeNull();
+
+    await closeTender(tender.id);
+
+    await expect(trashFile(agent.id, id)).rejects.toMatchObject({ statusCode: 409 });
+    expect(await readUploadedPdf(team.id, id)).toBeNull();
   });
 });
 

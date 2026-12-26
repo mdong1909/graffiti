@@ -342,6 +342,7 @@ export const lockFiles = async (tx: Tx, teamId: number, ids: ReadonlyArray<strin
       id: files.id,
       signedAt: files.signedAt,
       contentType: files.contentType,
+      bidId: files.bidId,
     })
     .from(files)
     .where(and(eq(files.teamId, teamId), inArray(files.id, [...ids]), isNull(files.deletedAt)))

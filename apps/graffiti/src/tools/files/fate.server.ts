@@ -41,6 +41,8 @@ export const fileDataView = dataView<FileDetailsRecord>("File")({
   envelopeId: true,
   envelopeStatus: true,
   earlierEnvelopeIds: true,
+  tenderId: true,
+  lockedUntil: true,
   signedCount: true,
   signerCount: true,
   isYourTurn: true,
@@ -130,6 +132,8 @@ const BRIEF_FIELDS: Record<keyof BriefFile, true> = {
   envelopeId: true,
   envelopeStatus: true,
   earlierEnvelopeIds: true,
+  tenderId: true,
+  lockedUntil: true,
 };
 
 /** The files a post links to. Those of `fields` alone are filled in when they are all `BriefFileView` has. */

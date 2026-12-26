@@ -21,15 +21,17 @@ export const findIssueThings = async (teamId: number, ids: ReadonlyArray<string>
     .select({
       id: issues.id,
       number: issues.number,
+      title: issues.title,
       status: issues.status,
     })
     .from(issues)
     .where(and(eq(issues.teamId, teamId), inArray(issues.id, [...ids])));
 
   return new Map(
-    rows.map(({ id, number, status }): [string, Thing] => [
+    rows.map(({ id, number, title, status }): [string, Thing] => [
       id,
       {
+        title,
         href: formatIssuePath(number),
         state: { label: ISSUE_STATUS_NAMES[status], tone: ISSUE_STATUS_TONES[status] },
       },

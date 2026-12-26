@@ -1,5 +1,5 @@
 import { DocumentStatus, IssueStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
-import { and, asc, eq, inArray, isNull, ne, notExists } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne, not, notExists } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
 import {
@@ -10,7 +10,9 @@ import {
   issueTenders,
   recipients,
   teams,
+  tenders,
 } from "../../../db/schema/index";
+import { isClosed } from "../tenders/is-closed.server";
 import { LINKED_PROGRESS_KINDS, SIGNING_CLOSURES } from "./events";
 
 type Progress = {
@@ -24,7 +26,7 @@ type Progress = {
 
 /**
  * Tells the issues that link a tender or a contract that it moved, in the transaction that reported it. An issue whose
- * signing request ends is done, unless another one on it is still out for signing. Answers with the issues
+ * signing request ends is done, unless another one on it is still out for signing, or a tender still takes bids. Answers with the issues
  * that closes, for `recordEvent` to report.
  */
 export const reportProgress = async (tx: Tx, { kind, teamId, thingId, openedId }: Progress) => {
@@ -89,11 +91,13 @@ export const reportProgress = async (tx: Tx, { kind, teamId, thingId, openedId }
   }
 
   // Asked under the issues' locks, so of two contracts completed at once the second sees the first.
-  const stillOut = await findIssuesOutForSigning(
+  const stillGoing = await findUnsettledIssues(
     tx,
     linked.map(({ id }) => id),
   );
-  const done = linked.filter(({ id, status }) => status !== IssueStatus.DONE && !stillOut.has(id));
+  const done = linked.filter(
+    ({ id, status }) => status !== IssueStatus.DONE && !stillGoing.has(id),
+  );
 
   await tx
     .update(issues)
@@ -129,8 +133,16 @@ const selectContractIssues = (tx: Tx, envelopeId: string) =>
     .innerJoin(envelopeItems, eq(envelopeItems.fileId, issueFiles.fileId))
     .where(eq(envelopeItems.envelopeId, envelopeId));
 
-const findIssuesOutForSigning = async (tx: Tx, issueIds: ReadonlyArray<string>) => {
-  const rows = await tx
+/** The ones among `issueIds` with a contract still out for signing or a tender still taking bids. */
+export const findUnsettledIssues = async (tx: Tx, issueIds: ReadonlyArray<string>) => {
+  const bidding = await tx
+    .select({
+      issueId: issueTenders.issueId,
+    })
+    .from(issueTenders)
+    .innerJoin(tenders, eq(tenders.id, issueTenders.tenderId))
+    .where(and(inArray(issueTenders.issueId, [...issueIds]), not(isClosed)));
+  const signing = await tx
     .select({
       issueId: issueFiles.issueId,
     })
@@ -159,5 +171,5 @@ const findIssuesOutForSigning = async (tx: Tx, issueIds: ReadonlyArray<string>) 
       ),
     );
 
-  return new Set(rows.map(({ issueId }) => issueId));
+  return new Set([...bidding, ...signing].map(({ issueId }) => issueId));
 };

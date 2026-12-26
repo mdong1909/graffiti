@@ -18,7 +18,8 @@ import { getTrashCutoff } from "./trash";
 
 /**
  * Puts a file in the trash, and deletes the draft request it is in. `files.manage` allows it for any file and
- * `files.upload` for one's own. One that was signed or ever sent for signatures stays, for every role.
+ * `files.upload` for one's own. One that was signed or ever sent for signatures stays, for every role,
+ * and so does a bid.
  */
 export const trashFile = async (userId: number, id: string) => {
   const { teamId, isTheirs } = await findTrashScope(userId);
@@ -27,12 +28,21 @@ export const trashFile = async (userId: number, id: string) => {
     where: and(eq(files.id, id), eq(files.teamId, teamId), isNull(files.deletedAt)),
     columns: {
       id: true,
+      bidId: true,
     },
   });
 
   if (!file) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
       message: "File not found",
+    });
+  }
+
+  if (file.bidId !== null) {
+    throw new AppError(AppErrorCode.INVALID_REQUEST, {
+      message: "The file is a vendor's bid",
+      userMessage: "This file is a bid for a tender, so it can’t be deleted.",
+      statusCode: 409,
     });
   }
 

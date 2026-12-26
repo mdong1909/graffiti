@@ -1,6 +1,6 @@
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
-import { DocumentStatus, SigningStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
@@ -15,7 +15,6 @@ import {
   feedPosts,
   issueComments,
   issues,
-  recipients,
   teams,
   tenders,
 } from "../../../db/schema/index";
@@ -29,11 +28,13 @@ import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
 import type { FateContext } from "../../server/fate/context";
 import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
 import { openPageAs } from "../../server/open-page-as";
+import { recordCompleted } from "../esignature/pdf/record-completed.server";
 import { completeDocumentWithToken } from "../esignature/signing/complete-document-with-token.server";
 import { rejectDocumentWithToken } from "../esignature/signing/reject-document-with-token.server";
 import { addUploadedPdf } from "../files/add-file.server";
 import { createIssue } from "../issues/change-issue.server";
 import { commentOnIssue } from "../issues/comments.server";
+import { followContractsAndTenders } from "../issues/follow-contracts-and-tenders.server";
 import { addPostFiles } from "./add-post-files.server";
 import { addToPost } from "./add-to-post.server";
 import { findPosts } from "./find-posts.server";
@@ -91,6 +92,7 @@ const SELECT = [
   "posts.isOwn",
   "posts.album",
   "posts.count",
+  "posts.issue",
   "posts.state",
   "posts.events",
   "posts.reactions",
@@ -104,6 +106,7 @@ const ZPost = z.object({
   isOwn: z.boolean(),
   album: z.string().nullable(),
   count: z.number(),
+  issue: z.object({ title: z.string(), href: z.string() }).nullable(),
   state: z.object({ label: z.string(), tone: z.string() }).nullable(),
   events: z.array(
     z.object({
@@ -202,10 +205,10 @@ const report = async (teamId: number, userId: number, title: string) =>
     async () =>
       await db.transaction(async (tx) => {
         await recordEvent(tx, {
-          kind: "files.replaced",
+          kind: "equipment.replaced",
           teamId,
           actor: { userId },
-          thingId: `file_${title}`,
+          thingId: `equipment_${title}`,
           data: { title },
         });
       }),
@@ -220,6 +223,21 @@ const change = async (userId: number, name: string, id: string) => {
   });
 
   expect(refusalCodeOf(result)).toBeNull();
+};
+
+const openTender = async (userId: number, teamId: number, title: string) => {
+  const [{ id }] = await db
+    .insert(tenders)
+    .values({
+      teamId,
+      createdById: userId,
+      title,
+      description: "",
+      closesAt: new Date(Date.now() + 60 * 60 * 1000),
+    })
+    .returning();
+
+  return id;
 };
 
 const sendContract = async ({ owner, team }: Awaited<ReturnType<typeof seedEstate>>) => {
@@ -480,18 +498,24 @@ const readPostFiles = async (userId: number, page: { first: number; after?: stri
   };
 };
 
-/** A file with a post of its own in `teamId`. */
+/** A file with a post of its own in `teamId`, as a new version had before only uploads were posted. */
 const postFile = async (teamId: number, userId: number, file: { id: string; name: string }) =>
   await inItsOwnMillisecond(
     async () =>
       await db.transaction(async (tx) => {
-        await recordEvent(tx, {
-          kind: "files.replaced",
-          teamId,
-          actor: { userId },
-          thingId: file.id,
-          data: { title: file.name },
-        });
+        const [event] = await tx
+          .insert(events)
+          .values({
+            teamId,
+            kind: "files.replaced",
+            actorId: userId,
+            thingType: "file",
+            thingId: file.id,
+            data: { title: file.name },
+          })
+          .returning();
+
+        await addToPost(tx, event);
       }),
   );
 
@@ -696,24 +720,13 @@ describe("posts", () => {
 
   it("go back down when a comment on their issue is deleted, and go when it was all they were about", async () => {
     const { owner, council, team } = await seedEstate();
-    const contract = await sendContract({ owner, council, team });
     const issueId = await inItsOwnMillisecond(
       async () => await createIssue(owner.id, { title: "Fix the gate", description: "" }),
     );
 
-    // Opens an issue of its own, which has no post until someone updates it.
-    await inItsOwnMillisecond(
-      async () =>
-        await db.transaction(async (tx) => {
-          await recordEvent(tx, {
-            kind: "esignature.sent",
-            teamId: team.id,
-            actor: { userId: owner.id },
-            thingId: contract.id.id,
-            data: { title: "Lift contract", signerCount: 1 },
-          });
-        }),
-    );
+    // A tender from before they got issues: its issue has no post until something happens.
+    await openTender(owner.id, team.id, "Roof");
+    await followContractsAndTenders();
 
     const before = await readFeed(owner.id);
     const all = await db.select().from(issues).where(eq(issues.teamId, team.id));
@@ -744,66 +757,85 @@ describe("posts", () => {
     expect((await readFeed(owner.id)).posts).toEqual(before.posts);
   });
 
-  it("say how what they're about stands now, though it changed on a later day or by itself", async () => {
+  it("are about the issue a contract is followed as, from when it's sent until it's signed", async () => {
     const { owner, council, team } = await seedEstate();
     const contract = await sendContract({ owner, council, team });
-    const [tender] = await db
-      .insert(tenders)
-      .values({
-        teamId: team.id,
-        createdById: owner.id,
-        title: "Roof",
-        description: "",
-        closesAt: new Date(Date.now() + 60 * 60 * 1000),
-      })
-      .returning();
+
+    await inItsOwnMillisecond(
+      async () =>
+        await db.transaction(async (tx) => {
+          await recordEvent(tx, {
+            kind: "esignature.sent",
+            teamId: team.id,
+            actor: { userId: owner.id },
+            thingId: contract.id.id,
+            data: { title: contract.title, signerCount: 1 },
+          });
+        }),
+    );
+
+    const readContractPosts = async () =>
+      (await readFeed(council.id)).posts.filter(({ issue }) => issue !== null);
+
+    expect(await readContractPosts()).toMatchObject([
+      {
+        issue: { title: `Get ${contract.title} signed`, href: "/issues?issue=1" },
+        state: { label: "In progress" },
+        events: [{ kind: "esignature.sent", href: `/files?file=${contract.fileId}` }],
+      },
+    ]);
 
     await db.transaction(async (tx) => {
-      const about = { teamId: team.id, actor: { userId: owner.id } };
-
-      await recordEvent(tx, {
-        ...about,
-        kind: "esignature.sent",
-        thingId: contract.id.id,
-        data: { title: "Lift contract", signerCount: 1 },
-      });
-      await recordEvent(tx, {
-        ...about,
-        kind: "tenders.opened",
-        thingId: tender.id,
-        data: { title: "Roof" },
+      await tx
+        .update(envelopes)
+        .set({ status: DocumentStatus.COMPLETED })
+        .where(eq(envelopes.id, contract.id.id));
+      await recordCompleted(tx, {
+        envelopeId: contract.id.id,
+        previousStatus: DocumentStatus.PENDING,
       });
     });
 
-    const readStates = async () =>
-      Object.fromEntries(
-        (await readFeed(council.id)).posts.map(({ events: [{ kind }], state }) => [
-          kind,
-          state?.label ?? null,
-        ]),
+    const posts = await readContractPosts();
+
+    expect(posts).toMatchObject([{ state: { label: "Done" } }]);
+    expect(posts[0].events.map(({ kind }) => kind)).toEqual([
+      "esignature.completed",
+      "esignature.sent",
+    ]);
+  });
+
+  it("say once whom one person invited in a row, and separately whom someone else did", async () => {
+    const { owner, council, team } = await seedEstate();
+    const tenderId = await openTender(owner.id, team.id, "Roof");
+    const invite = async (userId: number, ...vendors: Array<string>) =>
+      await inItsOwnMillisecond(
+        async () =>
+          await db.transaction(async (tx) => {
+            await recordEvent(tx, {
+              kind: "tenders.invited",
+              teamId: team.id,
+              actor: { userId },
+              thingId: tenderId,
+              data: { title: "Roof", vendors },
+            });
+          }),
       );
+    const readSentences = async () =>
+      (await readFeed(owner.id)).posts.map((post) => post.events.map(({ sentence }) => sentence));
 
-    expect(await readStates()).toMatchObject({
-      "esignature.sent": "Out for signing",
-      "tenders.opened": "Accepting",
-    });
+    await invite(owner.id, "Acme");
+    await invite(owner.id, "Bolt", "Crane");
+    await invite(owner.id, "Drill");
+    expect(await readSentences()).toEqual([["{actor} invited 4 vendors to bid for {target}"]]);
 
-    // Without the events that would say so, as when they're in another day's post.
-    await db
-      .update(recipients)
-      .set({ signingStatus: SigningStatus.REJECTED })
-      .where(eq(recipients.envelopeId, contract.id.id));
-    expect(await readStates()).toMatchObject({ "esignature.sent": "Refused" });
+    await invite(council.id, "Elm");
+    expect(await readSentences()).toEqual([
+      ["{actor} invited Elm to bid for {target}", "{actor} invited 4 vendors to bid for {target}"],
+    ]);
 
-    await db
-      .update(recipients)
-      .set({ signingStatus: SigningStatus.SIGNED })
-      .where(eq(recipients.envelopeId, contract.id.id));
-    await db
-      .update(envelopes)
-      .set({ status: DocumentStatus.COMPLETED })
-      .where(eq(envelopes.id, contract.id.id));
-    expect(await readStates()).toMatchObject({ "esignature.sent": "Completed" });
+    // Each keeps its own event, for the tender's activity.
+    expect(await db.$count(events, eq(events.kind, "tenders.invited"))).toBe(4);
   });
 
   it("take each person's reaction once, and only their own back", async () => {

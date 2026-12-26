@@ -31,9 +31,13 @@ export const filesEvents = defineToolEvents({
       }),
       { album: "files" },
     ),
-    "files.replaced": defineEvent(ZFileEventSchema, () => ({
-      sentence: `${LINE_ACTOR} uploaded a new version of ${LINE_TARGET}`,
-    })),
+    "files.replaced": defineEvent(
+      ZFileEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} uploaded a new version of ${LINE_TARGET}`,
+      }),
+      { isPosted: false },
+    ),
     "files.compressed": defineEvent(
       ZFileCompressedSchema,
       ({ from, to }) => ({
@@ -66,9 +70,13 @@ export const filesEvents = defineToolEvents({
       }),
       { isPosted: false },
     ),
-    "files.ended": defineEvent(ZFileEventSchema, () => ({
-      sentence: `${LINE_ACTOR} marked ${LINE_TARGET} as ended`,
-    })),
+    "files.ended": defineEvent(
+      ZFileEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} marked ${LINE_TARGET} as ended`,
+      }),
+      { isPosted: false },
+    ),
     "files.trashed": defineEvent(
       ZFileEventSchema,
       () => ({

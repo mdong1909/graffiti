@@ -6,7 +6,7 @@ import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { FilterButtons } from "@graffiti/ui/FilterButtons";
 import { Box, Button, Group, Stack, Text, VisuallyHidden } from "@mantine/core";
-import { FolderIcon, MagnifyingGlassIcon, TagIcon } from "@phosphor-icons/react";
+import { FolderIcon, LockSimpleIcon, MagnifyingGlassIcon, TagIcon } from "@phosphor-icons/react";
 
 import { EstateFeed } from "../../feed/parts/estate-feed";
 import type { EstateFile } from "./estate-files";
@@ -61,10 +61,19 @@ export const FilesView = ({
       key={file.id}
       name={file.name}
       picture={getPicture(file, 1)}
+      preview={
+        file.opensOn !== undefined && (
+          <LockSimpleIcon size={24} color="var(--mantine-color-dimmed)" />
+        )
+      }
       about={<FileState file={file} />}
       category={formatCategories(file)}
       onOpen={() => onOpen(file.id)}
-      menu={<FileMenu file={file} size="sm" onAction={(action) => onAction(action, [file])} />}
+      menu={
+        file.opensOn === undefined && (
+          <FileMenu file={file} size="sm" onAction={(action) => onAction(action, [file])} />
+        )
+      }
     />
   );
 

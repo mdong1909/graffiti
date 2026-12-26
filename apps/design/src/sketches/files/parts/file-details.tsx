@@ -20,9 +20,11 @@ export const FileDetails = ({ file, onEditCategories, onEnd }: FileDetailsProps)
     {file.description !== "" && <Text size="sm">{file.description}</Text>}
     <FactGrid groups={getFacts(file)} />
     <Group grow gap="sm">
-      <Button variant="default" leftSection={<DownloadSimpleIcon size={16} />}>
-        Download
-      </Button>
+      {file.opensOn === undefined && (
+        <Button variant="default" leftSection={<DownloadSimpleIcon size={16} />}>
+          Download
+        </Button>
+      )}
       <Button variant="default" leftSection={<TagIcon size={16} />} onClick={onEditCategories}>
         Edit categories
       </Button>
@@ -60,7 +62,9 @@ const getFacts = (file: EstateFile) => [
           <NoValue>{file.areCategoriesChecked ? "None fit" : "None"}</NoValue>
         ),
     },
-    { label: "Added", value: `${formatDay(file.addedOn)} by ${file.addedBy}` },
+    file.opensOn === undefined
+      ? { label: "Added", value: `${formatDay(file.addedOn)} by ${file.addedBy}` }
+      : { label: "Opens", value: formatDay(file.opensOn) },
     { label: "Signed", value: file.signedOn !== "" && formatDay(file.signedOn) },
     { label: "Ended by", value: file.endedBy },
   ],
