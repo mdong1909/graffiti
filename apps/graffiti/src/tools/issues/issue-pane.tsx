@@ -9,21 +9,15 @@ import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
 import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
 import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
-import { EDIT_ISSUE, FOLLOW_ISSUE, CLOSE_ISSUE } from "@graffiti/ui/issues/shortcuts";
+import { FOLLOW_ISSUE, CLOSE_ISSUE } from "@graffiti/ui/issues/shortcuts";
 import { SkeletonLines } from "@graffiti/ui/loading/Skeletons";
 import { Notice } from "@graffiti/ui/Notice";
 import { OverlapStack } from "@graffiti/ui/OverlapStack";
 import { Section } from "@graffiti/ui/Section";
 import { ShortcutPress } from "@graffiti/ui/ShortcutPress";
 import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
-import { ActionIcon, Button, Group, Text, Tooltip } from "@mantine/core";
-import {
-  ArrowLeftIcon,
-  LinkSimpleIcon,
-  PlusIcon,
-  ListChecksIcon,
-  PencilSimpleIcon,
-} from "@phosphor-icons/react";
+import { ActionIcon, Button, Group } from "@mantine/core";
+import { ArrowLeftIcon, LinkSimpleIcon, ListChecksIcon } from "@phosphor-icons/react";
 import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useSession } from "../../client/auth/session";
@@ -55,7 +49,7 @@ type IssuePaneProps = {
 /** One issue with its facts down the side, over the text where there's no room. */
 export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps) => {
   const { id, number, title, description, dueOn, isUnread } = issue;
-  const [isEditing, setIsEditing] = useState(false);
+
   const [isLinking, setIsLinking] = useState(false);
   const people = useTaggablePeople();
   // The server sends the list alone, and a request it didn't answer fails while the page hydrates.
@@ -78,8 +72,6 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
     <IssueTicket
       title={title}
       edit={{
-        isEditing,
-        setIsEditing,
         description,
         maxTitle: MAX_ISSUE_TITLE,
         onSave: (changes) => actions.update({ id, ...changes }),
@@ -97,26 +89,6 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
                 label="Copy issue link"
                 value={() => new URL(formatIssuePath(number), window.location.origin).href}
               />
-              <Tooltip label="Link a tender or file">
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  aria-label="Link a tender or file"
-                  onClick={() => setIsLinking(true)}
-                >
-                  <PlusIcon size={18} />
-                </ActionIcon>
-              </Tooltip>
-              <ShortcutPress shortcut={EDIT_ISSUE} position="bottom">
-                <ActionIcon
-                  variant="subtle"
-                  color="gray"
-                  aria-label="Edit the title and description"
-                  onClick={() => setIsEditing(true)}
-                >
-                  <PencilSimpleIcon size={18} />
-                </ActionIcon>
-              </ShortcutPress>
             </Group>
           }
           back={
@@ -191,6 +163,7 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
       ]}
       foot={
         <IssueComposer
+          onLink={() => setIsLinking(true)}
           people={people}
           onSend={async (text, fileIds) => await actions.comment({ id, text, fileIds })}
         />
@@ -201,11 +174,6 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
         <Notice tone="warning">
           {`No update for ${issue.quietDays} days. Say where it stands, even if nothing has changed.`}
         </Notice>
-      )}
-      {!isEditing && description !== "" && (
-        <Text size="sm" className={classes.description}>
-          {description}
-        </Text>
       )}
       {isHydrated ? (
         <Suspense fallback={<ActivitySkeleton />}>
@@ -319,23 +287,25 @@ const IssueActivity = ({ id, isDone, actions }: IssueActivityProps) => {
 
   return (
     <>
-      {links.length > 0 && (
-        <IssueLinks
-          links={links}
-          onUnlink={(link) =>
-            void (link.kind === "tender"
-              ? actions.removeTender(id, link.id)
-              : actions.removeFile(id, link.id))
-          }
-        />
-      )}
-      {files.length > 0 && (
-        <Section title="Files">
-          <IssueFiles
-            files={files}
-            isSmall
-            onRemove={(file) => void actions.removeFile(id, file.id)}
-          />
+      {(links.length > 0 || files.length > 0) && (
+        <Section title="Attachments">
+          {links.length > 0 && (
+            <IssueLinks
+              links={links}
+              onUnlink={(link) =>
+                void (link.kind === "tender"
+                  ? actions.removeTender(id, link.id)
+                  : actions.removeFile(id, link.id))
+              }
+            />
+          )}
+          {files.length > 0 && (
+            <IssueFiles
+              files={files}
+              isSmall
+              onRemove={(file) => void actions.removeFile(id, file.id)}
+            />
+          )}
         </Section>
       )}
       <Section title="Activity">

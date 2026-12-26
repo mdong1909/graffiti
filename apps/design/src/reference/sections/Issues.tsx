@@ -3,7 +3,11 @@ import { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { IssueCategoryPicker } from "@graffiti/ui/issues/IssueCategoryPicker";
 import { IssueDueMenu } from "@graffiti/ui/issues/IssueDueMenu";
-import { IssueLinkChoices, IssueLinkDialog } from "@graffiti/ui/issues/IssueLinkDialog";
+import {
+  IssueAttachmentMenu,
+  IssueLinkChoices,
+  IssueLinkDialog,
+} from "@graffiti/ui/issues/IssueLinkDialog";
 import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
 import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
 import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
@@ -30,7 +34,7 @@ export function Issues() {
       <Entry
         name="IssueTicket"
         from="@graffiti/ui/issues/IssueTicket"
-        purpose="One issue with its facts down the side, over the text where there’s no room. The box for an update stays at the bottom. Leave the title out in a panel, which has it in its header."
+        purpose="One issue with its facts down the side, over the text where there’s no room. Select the title or description to edit it in place. Leave the title out in a panel, which has it in its header."
       >
         <TicketDemo />
       </Entry>
@@ -82,7 +86,7 @@ export function Issues() {
       <Entry
         name="IssueLinks"
         from="@graffiti/ui/issues/IssueLinks"
-        purpose="The tenders and contracts an issue follows, each with how it stands now. Taking one off is in its menu."
+        purpose="The tenders and contracts an issue follows, each with how it stands now. The × removes it from this issue."
       >
         <Box maw={560}>
           <LinksDemo />
@@ -91,7 +95,7 @@ export function Issues() {
       <Entry
         name="IssueLinkDialog"
         from="@graffiti/ui/issues/IssueLinkDialog"
-        purpose="Finds a tender, a contract or another file by name and links it with one press. The dialog holds IssueLinkChoices, or a skeleton while they load."
+        purpose="The paperclip offers a new upload or a search for existing tenders, contracts and files."
       >
         <Group>
           <LinkDialogDemo />
@@ -143,7 +147,6 @@ export function Issues() {
 }
 
 const TicketDemo = () => {
-  const [isEditing, setIsEditing] = useState(false);
   const [issue, setIssue] = useState({
     title: "Replace lift 2’s door sensor",
     description: "The door on level 3 reopens twice before it closes.",
@@ -153,12 +156,10 @@ const TicketDemo = () => {
       <IssueTicket
         title={issue.title}
         edit={{
-          isEditing,
-          setIsEditing,
           description: issue.description,
           maxTitle: 255,
           onSave: (changes) => {
-            setIssue(changes);
+            setIssue((current) => ({ ...current, ...changes }));
             return true;
           },
         }}
@@ -172,9 +173,7 @@ const TicketDemo = () => {
             The box for an update
           </Text>
         }
-      >
-        {!isEditing && <Text size="sm">{issue.description}</Text>}
-      </IssueTicket>
+      />
     </Box>
   );
 };
@@ -233,21 +232,26 @@ const LinksDemo = () => {
   const [links, setLinks] = useState(LINKS);
 
   return (
-    <IssueLinks
-      links={links}
-      onUnlink={({ id }) => setLinks(links.filter((link) => link.id !== id))}
-    />
+    <Stack gap="xs">
+      <Text size="sm">Attachments</Text>
+      <IssueLinks
+        links={links}
+        onUnlink={({ id }) => setLinks(links.filter((link) => link.id !== id))}
+      />
+    </Stack>
   );
 };
 
 const LinkDialogDemo = () => {
+  const [files, setFiles] = useState<File[]>([]);
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <>
-      <Button variant="default" onClick={() => setIsOpen(true)}>
-        Link a tender or file
-      </Button>
+      <IssueAttachmentMenu onLink={() => setIsOpen(true)} onUpload={setFiles} />
+      {files.map((file) => (
+        <Text key={file.name}>{file.name}</Text>
+      ))}
       {isOpen && (
         <IssueLinkDialog onClose={() => setIsOpen(false)}>
           <IssueLinkChoices
