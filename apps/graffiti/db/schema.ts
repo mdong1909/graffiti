@@ -15,6 +15,7 @@ export * from "./schema/issues";
 export * from "./schema/maps";
 export * from "./schema/misc";
 export * from "./schema/recipients";
+export * from "./schema/searches";
 export * from "./schema/teams";
 export * from "./schema/tenders";
 export * from "./schema/users";

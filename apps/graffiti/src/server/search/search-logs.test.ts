@@ -1,0 +1,88 @@
+import { eq } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+
+import { db } from "../../../db/client";
+import { searchLogs } from "../../../db/schema/index";
+import { seedFile } from "../../../db/seed/files";
+import { seedUser } from "../../../db/seed/users";
+import { createTestDb } from "../../../db/testing/test-db";
+import { callFateAs, refusalCodeOf } from "../fate/call-fate-as";
+import { deleteOldSearchLogs } from "./search-logs";
+
+let testDb: Awaited<ReturnType<typeof createTestDb>>;
+
+beforeAll(async () => {
+  testDb = await createTestDb();
+});
+
+afterAll(async () => {
+  await testDb.dispose();
+});
+
+const log = async (userId: number | null, input: object) =>
+  await callFateAs(userId, {
+    kind: "mutation",
+    name: "search.log",
+    input: {
+      query: "lease",
+      resultCount: 2,
+      picked: null,
+      ...input,
+    },
+    select: ["id"],
+  });
+
+const findLogs = async (teamId: number) =>
+  await db.query.searchLogs.findMany({
+    where: eq(searchLogs.teamId, teamId),
+    orderBy: searchLogs.id,
+  });
+
+describe("search.log", () => {
+  it("keeps the words, the count and what was opened, and nothing about who searched", async () => {
+    const { user, team } = await seedUser();
+    const file = await seedFile({ teamId: team.id, name: "Lease" });
+
+    await log(user.id, { query: " lease ", picked: { kind: "file", id: file.id } });
+    await log(user.id, { query: "orchids", resultCount: 0 });
+
+    const kept = { id: expect.any(Number), teamId: team.id, createdAt: expect.any(Date) };
+
+    expect(await findLogs(team.id)).toEqual([
+      { ...kept, query: "lease", resultCount: 2, pickedKind: "file", pickedId: file.id },
+      { ...kept, query: "orchids", resultCount: 0, pickedKind: null, pickedId: null },
+    ]);
+  });
+
+  it("refuses another estate's file, and someone signed out", async () => {
+    const { user, team } = await seedUser();
+    const { team: otherTeam } = await seedUser();
+    const file = await seedFile({ teamId: otherTeam.id, name: "Lease" });
+
+    const picked = { kind: "file", id: file.id };
+
+    expect(refusalCodeOf(await log(user.id, { picked }))).toBe("NOT_FOUND");
+    expect(refusalCodeOf(await log(null, {}))).toBe("UNAUTHORIZED");
+    expect(await findLogs(team.id)).toEqual([]);
+  });
+});
+
+describe("deleteOldSearchLogs", () => {
+  it("deletes searches past 90 days, up to the limit", async () => {
+    const { team } = await seedUser();
+    const now = new Date("2026-12-26T00:00:00Z");
+
+    await db.insert(searchLogs).values(
+      ["2026-09-25", "2026-09-26", "2026-09-28"].map((day) => ({
+        teamId: team.id,
+        query: day,
+        resultCount: 0,
+        createdAt: new Date(`${day}T00:00:00Z`),
+      })),
+    );
+
+    expect(await deleteOldSearchLogs(now, 1)).toBe(1);
+    expect(await deleteOldSearchLogs(now, 10)).toBe(1);
+    expect((await findLogs(team.id)).map(({ query }) => query)).toEqual(["2026-09-28"]);
+  });
+});

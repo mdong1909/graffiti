@@ -101,6 +101,9 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "file.trash": "files.upload",
   "file.restore": "files.upload",
 
+  // Kept without who searched. Nothing in the app reads it back.
+  "search.log": "files.view",
+
   "tender.create": "tenders.manage",
   "tender.inviteVendors": "tenders.manage",
   "tender.resendInvite": "tenders.manage",

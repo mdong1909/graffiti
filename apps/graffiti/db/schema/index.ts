@@ -12,6 +12,7 @@ export * from "./issues";
 export * from "./maps";
 export * from "./misc";
 export * from "./recipients";
+export * from "./searches";
 export * from "./teams";
 export * from "./tenders";
 export * from "./users";

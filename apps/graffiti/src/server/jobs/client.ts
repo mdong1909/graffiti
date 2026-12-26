@@ -25,6 +25,7 @@ import { REPORT_QUIET_ISSUES_JOB_DEFINITION } from "../../tools/issues/report-qu
 import { SEND_TEAM_MEMBER_JOINED_EMAIL_JOB_DEFINITION } from "./definitions/emails/send-team-member-joined-email";
 import { SEND_TEAM_MEMBER_LEFT_EMAIL_JOB_DEFINITION } from "./definitions/emails/send-team-member-left-email";
 import { CLEANUP_RATE_LIMITS_JOB_DEFINITION } from "./definitions/internal/cleanup-rate-limits";
+import { DELETE_OLD_SEARCH_LOGS_JOB_DEFINITION } from "./definitions/internal/delete-old-search-logs";
 
 /**
  * The `as const` assertion is load bearing as it provides the correct level of type inference for
@@ -54,4 +55,5 @@ export const jobs = new JobClient([
   CATEGORIZE_FILE_JOB_DEFINITION,
   CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION,
   REPORT_QUIET_ISSUES_JOB_DEFINITION,
+  DELETE_OLD_SEARCH_LOGS_JOB_DEFINITION,
 ] as const);

@@ -39,6 +39,7 @@ import { getVisibleTools, isToolLocked } from "~/tools/registry";
 import { getSearchedPlaces } from "./app-places";
 import { FILES_SOURCE, searchFiles } from "./search-sources";
 import type { SearchResult } from "./search-sources";
+import { useSearchLog } from "./use-search-log";
 
 import classes from "./app-search.module.css";
 
@@ -63,7 +64,7 @@ export const AppSearch = () => {
     sources: access === null ? [] : [FILES_SOURCE],
     search: async (_source, asked) => ({
       status: "ok" as const,
-      results: await searchFiles(fate, asked),
+      ...(await searchFiles(fate, asked)),
     }),
   });
 
@@ -75,6 +76,30 @@ export const AppSearch = () => {
   const places = words === "" ? [] : rankBySearch(getPlaces(team), words, ({ title }) => title);
   const themes = words === "" ? [] : rankBySearch(THEMES, words, ({ title }) => `${title} mode`);
 
+  const fileCount = answers.reduce(
+    (sum, { response }) =>
+      response.status === "ok" ? sum + (response.total ?? response.results.length) : sum,
+    0,
+  );
+
+  const { onFocus, onBlur, onPick } = useSearchLog({
+    words,
+    resultCount: fileCount + places.length + themes.length,
+    isAnswered: access !== null && !remote.loading && !remote.failed,
+  });
+
+  const getPick = (id: string) => {
+    if (id === ALL_FILES) {
+      return { kind: "allFiles", id } as const;
+    }
+
+    if (files.some((file) => file.id === id)) {
+      return { kind: "file", id } as const;
+    }
+
+    return { kind: themes.some((theme) => theme.id === id) ? "theme" : "page", id } as const;
+  };
+
   const sections = [
     ...groupResults(files),
     { label: "Go to", items: places },
@@ -83,6 +108,9 @@ export const AppSearch = () => {
 
   const onOptionSubmit = (id: string) => {
     const theme = themes.find((item) => item.id === id);
+
+    onPick(getPick(id));
+
     const item = [...files, ...places].find((option) => option.id === id);
 
     if (theme) {
@@ -123,6 +151,7 @@ export const AppSearch = () => {
       onOptionSubmit={onOptionSubmit}
       resultsKey={sections.flatMap(({ items }) => items.map(({ id }) => id)).join("|")}
       dropdownHidden={words === ""}
+      inputProps={{ onFocus, onBlur }}
     >
       <SearchHighlight query={words}>
         {remote.loading && (
@@ -143,7 +172,7 @@ export const AppSearch = () => {
         {sections.map(({ label, items }) => (
           <SearchGroup key={label} label={label}>
             {items.map((item) => (
-              <ResultOption key={item.id} {...item} />
+              <ResultOption key={item.id} {...item} onOpenAside={() => onPick(getPick(item.id))} />
             ))}
           </SearchGroup>
         ))}
@@ -168,7 +197,10 @@ const ALL_FILES = "all-files";
 
 type ResultOptionProps = Pick<SearchResult, "id" | "title" | "subtitle" | "icon" | "color"> &
   Partial<Pick<SearchResult, "href" | "status">> &
-  Pick<Place, "alpha">;
+  Pick<Place, "alpha"> & {
+    /** Opened with a modifier key, so in a new tab, which leaves the search as it is. */
+    onOpenAside: () => void;
+  };
 
 const ResultOption = ({
   id,
@@ -179,6 +211,7 @@ const ResultOption = ({
   color,
   href,
   status,
+  onOpenAside,
 }: ResultOptionProps) => {
   const row = (
     <ResultRow
@@ -199,7 +232,12 @@ const ResultOption = ({
   return (
     <SearchOption value={id}>
       {href ? (
-        <a href={href} tabIndex={-1} className={classes.link} onClick={onLinkClick}>
+        <a
+          href={href}
+          tabIndex={-1}
+          className={classes.link}
+          onClick={(event) => onLinkClick(event, onOpenAside)}
+        >
           {row}
         </a>
       ) : (
@@ -210,9 +248,10 @@ const ResultOption = ({
 };
 
 /** A plain click is the option's to answer. One with a modifier key is the browser's, for a new tab. */
-const onLinkClick = (event: MouseEvent) => {
+const onLinkClick = (event: MouseEvent, onOpenAside: () => void) => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
     event.stopPropagation();
+    onOpenAside();
     return;
   }
 

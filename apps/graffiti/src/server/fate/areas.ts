@@ -22,6 +22,7 @@ import { adminMutations } from "./admin/mutations";
 // `import.meta.glob` does not exist, so an area is listed here by hand; `areas.test.ts` fails until it is.
 import adminTypes from "./admin/types";
 import appVersionTypes from "./app-version/types";
+import { searchMutations } from "./search/mutations";
 import teamAnalyticsTypes from "./team-analytics/types";
 import { teamEmailMutations } from "./team-email/mutations";
 import teamEmailTypes from "./team-email/types";
@@ -52,6 +53,7 @@ export * from "../../tools/map/mutations.server";
 export * from "../../tools/map/fate.server";
 export * from "../../tools/tenders/mutations.server";
 export * from "../../tools/tenders/fate.server";
+export * from "./search/mutations";
 export * from "./team-analytics/types";
 export * from "./team-email/mutations";
 export * from "./team-email/types";
@@ -89,6 +91,7 @@ export const AREA_MUTATIONS = {
   ...filesMutations,
   ...issuesMutations,
   ...mapMutations,
+  ...searchMutations,
   ...teamEmailMutations,
   ...teamMutations,
   ...tendersMutations,
