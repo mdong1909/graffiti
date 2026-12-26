@@ -3,7 +3,7 @@ import type { TEditorEnvelope } from "@graffiti/shared/types/envelope-editor.ts"
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { makeGate } from "../../testing/browser-page";
+import { loadFractionalPdf, makeGate } from "../../testing/browser-page";
 import { drawEditor } from "../../testing/draw-editor";
 import { makeRecipient } from "../../testing/make-recipient";
 import { chooseSigner, closeManageSigners, openManageSigners } from "../../testing/manage-signers";
@@ -353,6 +353,17 @@ describe("undo and redo", () => {
 
   it("count a click on a field's handle as no change", async () => {
     await drawEditor();
+    await placeField("Signature", { x: 160, y: 160 });
+
+    await pastBar(async () => await clickAt(getHandle("bottom-right")));
+    await nextDraw();
+
+    await undoButton().click();
+    await expect.poll(countFields).toBe(0);
+  });
+
+  it("count a click on a handle as no change on a page of a fractional size", async () => {
+    await drawEditor({}, undefined, undefined, loadFractionalPdf);
     await placeField("Signature", { x: 160, y: 160 });
 
     await pastBar(async () => await clickAt(getHandle("bottom-right")));

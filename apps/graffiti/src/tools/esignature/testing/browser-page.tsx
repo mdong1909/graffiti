@@ -4,9 +4,13 @@ import type { ComponentProps, ReactNode } from "react";
 import { FateClient, createClient } from "react-fate";
 
 import examplePdf from "../../../../../../assets/example.pdf?url";
+import fractionalPdf from "../../../../../../assets/field-overflow.pdf?url";
 
 /** Read before `fetch` is stubbed. */
 export const loadExamplePdf = async () => await (await fetch(examplePdf)).blob();
+
+/** Its pages are 595.92 by 842.88, the A4 that Chrome prints. Read before `fetch` is stubbed. */
+export const loadFractionalPdf = async () => await (await fetch(fractionalPdf)).blob();
 
 /** Holds a save open until the test lets it go. */
 export const makeGate = () => {

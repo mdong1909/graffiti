@@ -29,6 +29,7 @@ export const drawEditor = async (
   ) => Partial<EnvelopeEditorTransport> = () => ({}),
   /** Answers what the editor asks of the server itself, such as sending the document. */
   fate?: ComponentProps<typeof PageWithoutServer>["fate"],
+  loadPdf = loadExamplePdf,
 ) => {
   let saved = makeEnvelope(envelopeOverrides);
   let nextRecipientId = 100;
@@ -87,7 +88,7 @@ export const drawEditor = async (
     loadEnvelope: async () => saved,
   };
 
-  const pdf = await loadExamplePdf();
+  const pdf = await loadPdf();
 
   vi.stubGlobal("fetch", async () => new Response(pdf));
 
