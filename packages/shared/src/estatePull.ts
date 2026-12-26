@@ -1,6 +1,19 @@
 /** One is a fully grown tree. The last bit of stretch moves the feed without enlarging the artwork. */
-export const pullDepth = (distance: number) => {
-  const travel = Math.max(0, distance) / 310;
+export const pullDepth = (distance: number, available: number) => {
+  const depth = resistedDepth(distance);
+  // A low starting point can leave too little screen to finish the pull. Ease in the missing
+  // growth near the bottom, keeping the same resistance for the first part of every swipe.
+  const limit = Math.max(220, available * 0.86);
+  const missing = 1 - resistedDepth(limit);
+  if (missing <= 0 || distance <= limit * 0.6) {
+    return depth;
+  }
+  const progress = Math.min(1, (distance / limit - 0.6) / 0.4);
+  return Math.min(1.1, depth + missing * progress ** 2 * (3 - 2 * progress));
+};
+
+const resistedDepth = (distance: number) => {
+  const travel = Math.max(0, distance) / 480;
   if (travel <= 0.5) {
     return travel;
   }

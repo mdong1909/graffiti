@@ -16,7 +16,7 @@ it("grows the crown and adds buds as the pull deepens, then reverses as the fing
   const logo = surface.querySelector("h1 svg");
   const initialLeft = logo?.getBoundingClientRect().left ?? 0;
   expect(buds()).toBe(0);
-  touch(surface, "touchmove", 360);
+  touch(surface, "touchmove", 510);
   await expect.poll(buds).toBeGreaterThan(6);
   expect(width()).toBeGreaterThan(small * 2);
   const blooms = Array.from(
@@ -42,18 +42,44 @@ it("signals full bloom just once per pull even after backing up and crossing it 
   });
   onTestFinished(() => vibrate.mockRestore());
   touch(surface, "touchstart", 100);
-  touch(surface, "touchmove", 460);
+  touch(surface, "touchmove", 680);
   expect(pulses).toEqual([]);
-  touch(surface, "touchmove", 480);
+  touch(surface, "touchmove", 690);
   await expect.poll(() => surface.querySelector("[data-bloomed]")).not.toBeNull();
   touch(surface, "touchmove", 230);
-  touch(surface, "touchmove", 530);
+  touch(surface, "touchmove", 730);
   touch(surface, "touchend");
   expect(pulses).toEqual([10]);
   touch(surface, "touchstart", 100);
-  touch(surface, "touchmove", 490);
+  touch(surface, "touchmove", 710);
   expect(pulses).toEqual([10, 10]);
   touch(surface, "touchcancel");
+});
+
+it("keeps full bloom open for the visitors, then snaps back without another touch", async () => {
+  const surface = await drawPhone();
+  touch(surface, "touchstart", 100);
+  touch(surface, "touchmove", 710);
+  const crown = () => surface.querySelector("[data-bloomed]")?.getBoundingClientRect().width ?? 0;
+  await expect.poll(crown).toBeGreaterThan(0);
+  vi.useFakeTimers({
+    toFake: [
+      "performance",
+      "requestAnimationFrame",
+      "cancelAnimationFrame",
+      "setTimeout",
+      "clearTimeout",
+    ],
+  });
+  try {
+    touch(surface, "touchend");
+    await vi.advanceTimersByTimeAsync(4500);
+    expect(crown()).toBeGreaterThan(100);
+    await vi.advanceTimersByTimeAsync(700);
+  } finally {
+    vi.useRealTimers();
+  }
+  await expect.poll(() => surface.querySelector("[data-tree]")).toBeNull();
 });
 
 it("keeps the same tree during a pull and changes its visitors on the next pull", async () => {
@@ -63,12 +89,12 @@ it("keeps the same tree during a pull and changes its visitors on the next pull"
   touch(surface, "touchmove", 210);
   await expect.poll(tree).toBeTruthy();
   const first = tree();
-  touch(surface, "touchmove", 360);
+  touch(surface, "touchmove", 510);
   await expect.poll(() => surface.querySelectorAll("[data-bud]").length).toBeGreaterThan(6);
   expect(tree()).toBe(first);
   touch(surface, "touchend");
   touch(surface, "touchstart", 100);
-  touch(surface, "touchmove", 360);
+  touch(surface, "touchmove", 510);
   await expect.poll(() => tree() && tree() !== first).toBe(true);
   touch(surface, "touchend");
   await expect.poll(tree).toBeUndefined();
@@ -147,7 +173,7 @@ it("counts only the part of a continuous pull after the page scrolls to the top"
   touch(surface, "touchmove", 400, 100, 1, false);
   await expect.poll(() => surface.querySelector("[data-tree]")).not.toBeNull();
   expect(surface.querySelector("[data-bud]")).toBeNull();
-  touch(surface, "touchmove", 630, 100, 1, false);
+  touch(surface, "touchmove", 710, 100, 1, false);
   await expect.poll(() => surface.querySelectorAll("[data-bud]").length).toBeGreaterThan(6);
   touch(surface, "touchcancel");
 });
