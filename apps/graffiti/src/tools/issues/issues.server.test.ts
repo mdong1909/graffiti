@@ -306,6 +306,7 @@ describe("a deleted comment", () => {
     const { id: commentId } = await comment(agent.id, id, "Unit 5 owes money");
 
     await mutate(agent.id, "editComment", { commentId, text: "A unit owes money" });
+    expect((await read(council.id, id)).news).toBe("Agent: A unit owes money");
 
     const readComment = async (userId: number) =>
       (await read(userId, id)).activity.entries.find((entry) => entry.id === commentId);
