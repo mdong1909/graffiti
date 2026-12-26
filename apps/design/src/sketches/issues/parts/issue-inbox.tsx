@@ -2,7 +2,9 @@ import { ToolHomePage } from "@graffiti/shell/layouts/ToolHomePage.tsx";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { DayDivider } from "@graffiti/ui/DayDivider";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
+import type { IssueUpdateDraft } from "@graffiti/ui/issues/IssueDraftsDialog";
 import { IssuePasteDialog } from "@graffiti/ui/issues/IssuePasteDialog";
+import { IssueSpeakDialog } from "@graffiti/ui/issues/IssueSpeakDialog";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
 import { useIssueListShortcuts } from "@graffiti/ui/issues/useIssueListShortcuts";
 import { ListHeader } from "@graffiti/ui/ListHeader";
@@ -14,9 +16,11 @@ import {
   ChecksIcon,
   ClipboardTextIcon,
   ListChecksIcon,
+  MicrophoneIcon,
 } from "@phosphor-icons/react";
 import { Fragment, useState } from "react";
 
+import { recordMadeUp, writeMadeUp } from "../../../estate/made-up-microphone";
 import { PEOPLE } from "../../../estate/settings/people";
 import { TODAY } from "../../files/parts/filed-contracts";
 import { DEFAULT_OWNER, groupIssues, ISSUES, UNREAD_NUMBERS } from "./estate-issues";
@@ -44,6 +48,7 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
   const [unread, setUnread] = useState(() => UNREAD_NUMBERS.filter((each) => each !== startsAt));
 
   const [isPasting, setIsPasting] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
 
   const picked = desk.issues.filter(
     (issue) =>
@@ -63,6 +68,18 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
 
   const unfinished = desk.issues.filter(({ status }) => status !== "DONE");
   const open = desk.issues.find(({ number }) => number === openNumber);
+
+  const choices = unfinished.map(({ number, title }) => ({ id: String(number), number, title }));
+
+  const postDraft = async ({ issueId, title, text }: IssueUpdateDraft) => {
+    if (issueId === null) {
+      desk.create({ ...EMPTY_DRAFT, title, description: text });
+    } else {
+      desk.comment(Number(issueId), text, []);
+    }
+
+    return await Promise.resolve(true);
+  };
 
   const clearFilters = () => {
     setOwners([]);
@@ -151,6 +168,16 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
               }}
               actions={
                 <>
+                  <Tooltip label="Say what’s new">
+                    <ActionIcon
+                      variant="subtle"
+                      color="gray"
+                      aria-label="Say what’s new"
+                      onClick={() => setIsSpeaking(true)}
+                    >
+                      <MicrophoneIcon size={18} />
+                    </ActionIcon>
+                  </Tooltip>
                   <Tooltip label="Paste an email or chat">
                     <ActionIcon
                       variant="subtle"
@@ -221,22 +248,28 @@ export const IssueInbox = ({ startsAt }: IssueInboxProps) => {
       />
       {isPasting && (
         <IssuePasteDialog
-          issues={unfinished.map(({ number, title }) => ({ id: String(number), number, title }))}
+          issues={choices}
           maxPaste={20_000}
           maxTitle={255}
           maxText={5000}
           error={null}
           onDraft={async () => await Promise.resolve(draftFor(unfinished))}
-          onPost={async ({ issueId, title, text }) => {
-            if (issueId === null) {
-              desk.create({ ...EMPTY_DRAFT, title, description: text });
-            } else {
-              desk.comment(Number(issueId), text, []);
-            }
-
-            return await Promise.resolve(true);
-          }}
+          onPost={postDraft}
           onClose={() => setIsPasting(false)}
+        />
+      )}
+      {isSpeaking && (
+        <IssueSpeakDialog
+          issues={choices}
+          maxSeconds={300}
+          maxTitle={255}
+          maxText={5000}
+          error={null}
+          record={recordMadeUp}
+          onWrite={async () => await writeMadeUp(HEARD)}
+          onDraft={async () => await Promise.resolve(SPOKEN_DRAFTS)}
+          onPost={postDraft}
+          onClose={() => setIsSpeaking(false)}
         />
       )}
     </ToolHomePage>
@@ -257,6 +290,27 @@ const draftFor = (issues: ReadonlyArray<Issue>) => [
     issueId: null,
     title: "Repair the playground swing",
     text: "A resident says a chain has come off.",
+  },
+];
+
+const HEARD =
+  "Okay, Block C stairs, the leak is still there, the plumber is coming Thursday and he quoted three hundred and eighty dollars. The drop-off lights, two more went out, so it’s five now. And the gate by the bicycle racks doesn’t lock, someone needs to look at it.";
+
+const SPOKEN_DRAFTS: ReadonlyArray<IssueUpdateDraft> = [
+  {
+    issueId: "45",
+    title: "",
+    text: "Still leaking. The plumber is coming on Thursday and quoted $380.",
+  },
+  {
+    issueId: "46",
+    title: "",
+    text: "Two more lights went out, so five are out now.",
+  },
+  {
+    issueId: null,
+    title: "Repair the lock on the bicycle rack gate",
+    text: "The gate by the bicycle racks doesn’t lock.",
   },
 ];
 

@@ -21,6 +21,7 @@ describe("isAllowedSameSite", () => {
       "/api/files/upload",
       "/api/csc/oauth/callback",
       "/api/invite/token/accept",
+      "/api/issues/transcribe",
       "/api/setup",
       "/api/sign/token/field",
     ]) {
