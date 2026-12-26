@@ -1,3 +1,4 @@
+import "@mantine/core/styles/Chip.layer.css";
 import { getLastDay } from "@graffiti/shared/utils/last-day.ts";
 import { Chip, Group, Input, Text, TextInput } from "@mantine/core";
 

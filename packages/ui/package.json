@@ -388,6 +388,7 @@
     "./theme": "./src/theme/theme.ts",
     "./theme/accentFill": "./src/theme/accentFill.ts",
     "./theme/AccountAppProvider": "./src/theme/AccountAppProvider.tsx",
+    "./theme/chart-colors.css": "./src/theme/chart-colors.css",
     "./theme/reducedMotion": "./src/theme/reducedMotion.ts",
     "./theme/reset.css": "./src/theme/reset.css",
     "./theme/themeColor": "./src/theme/themeColor.ts",

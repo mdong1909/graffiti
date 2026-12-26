@@ -727,6 +727,24 @@ describe("reading", () => {
     expect((await bellOf(estate.agent.id))[0].unreadIds).toEqual([]);
   });
 
+  it("answers with the bell as it is now, for whoever asks for it", async () => {
+    const estate = await seedEstate();
+    const id = await openIssue(estate);
+    const [{ unreadIds }] = await bellOf(estate.agent.id);
+
+    const result = await callFateAs(estate.agent.id, {
+      kind: "mutation",
+      name: "notifications.read",
+      input: { ids: unreadIds },
+      select: ["rows"],
+    });
+
+    expect(result).toMatchObject({
+      ok: true,
+      data: { rows: [{ id: `issue:${id}`, title: "Fix the gate", unreadIds: [] }] },
+    });
+  });
+
   it("gives nobody another person's bell", async () => {
     const estate = await seedEstate();
 
