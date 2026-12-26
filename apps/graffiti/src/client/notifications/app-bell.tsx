@@ -9,7 +9,7 @@ import { useNotifications } from "./notifications-provider";
 /** The header's bell. Opening it reads everything in it, and what was new stays marked until it's opened again. */
 export const AppBell = () => {
   const { path } = useRouter();
-  const { rows, hasFailed, readHere, read } = useNotifications();
+  const { asks, rows, unread, hasFailed, readHere, read } = useNotifications();
 
   // The page it was opened on. Going anywhere else closes it and forgets the page, so coming back doesn't open it.
   const [openedOn, setOpenedOn] = useState<string | null>(null);
@@ -20,7 +20,6 @@ export const AppBell = () => {
   }
 
   const isOpen = openedOn === path;
-  const unread = rows?.filter(({ unreadIds }) => unreadIds.length > 0) ?? [];
 
   // Also what comes in while it's open.
   const isReading = isOpen && unread.length > 0;
@@ -48,6 +47,12 @@ export const AppBell = () => {
       error={hasFailed ? "Couldn’t load your notifications. They’ll be tried again soon." : null}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
+      asks={
+        asks?.map(({ source, ...ask }) => ({
+          ...ask,
+          tool: getNotificationTool(source),
+        })) ?? null
+      }
       notifications={
         rows?.map(({ id, source, actorName, actorImageId, unreadIds, ...row }) => ({
           ...row,

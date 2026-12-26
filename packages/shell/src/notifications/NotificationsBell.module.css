@@ -1,21 +1,57 @@
-/* The latest, scrolling inside the panel. */
-.list {
+/* What waits and the latest, scrolling inside the panel. */
+.scroll {
   max-height: min(440px, 60dvh);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-/* What it happened to, with its tool's icon when a face leads the row. */
-.target svg {
-  display: inline;
-  margin-right: 3px;
-  vertical-align: -2px;
-  color: var(--tool-color);
+.heading {
+  margin: 0;
+  padding: 8px var(--mantine-spacing-sm) 6px;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: var(--mantine-color-dimmed);
+  user-select: none;
 }
 
-.more {
-  font-weight: 400;
-  color: var(--mantine-color-dimmed);
+.asks,
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.asks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 0 8px 8px;
+}
+
+.row,
+.ask {
+  display: flex;
+  align-items: center;
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.4;
+  color: var(--mantine-color-text);
+  text-decoration: none;
+}
+
+:is(a.row, .ask):hover {
+  background: var(--mantine-color-default-hover);
+}
+
+:is(a.row, .ask):focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+/* Its mark is under the ones in the cards above, which leaves room before it for the dot. */
+.row {
+  gap: 10px;
+  padding: 7px 12px 7px 21px;
+  border-radius: var(--popover-radius, var(--mantine-radius-default));
 }
 
 .lead {
@@ -24,11 +60,61 @@
   flex: none;
 }
 
-/* Hangs in the row's padding, so the mark starts on the same edge as the panel's title, new or not. */
+/* Hangs in the row's padding, so the marks line up, new or not. */
 .unreadDot {
   position: absolute;
   top: 50%;
-  right: calc(100% + 4px);
+  right: calc(100% + 7px);
   display: flex;
   translate: 0 -50%;
+}
+
+.sentence,
+.askTitle,
+.askReason {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sentence {
+  flex: 1;
+  min-width: 0;
+}
+
+.sentence strong {
+  font-weight: 600;
+}
+
+.ask {
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+}
+
+.askText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.askTitle {
+  font-weight: 600;
+}
+
+.askReason {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+}
+
+.askAction {
+  flex: none;
+  padding: 4px 12px;
+  border-radius: var(--mantine-radius-default);
+  background: var(--mantine-primary-color-filled);
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  color: var(--mantine-primary-color-contrast);
 }
