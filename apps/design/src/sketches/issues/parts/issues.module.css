@@ -42,6 +42,11 @@
     overflow-wrap: anywhere;
   }
 
+  /* What comes into view with the top of the activity: its title over it, and the latest entry under it. */
+  .latest {
+    scroll-margin-block: 48px 120px;
+  }
+
   .newLine {
     padding: 12px 14px 0;
   }

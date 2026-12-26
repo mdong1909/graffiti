@@ -1,5 +1,5 @@
 import { Button, Menu } from "@mantine/core";
-import { CaretDownIcon, UserPlusIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, CheckIcon, UserPlusIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
 export type IssuePerson = {
@@ -18,7 +18,7 @@ type IssueOwnerMenuProps = {
   onChange: (id: string) => void;
 };
 
-/** Who has an issue, to press and give to someone else. */
+/** Who has an issue, to press and give to someone else. Whoever has it is in the menu too, ticked. */
 export const IssueOwnerMenu = ({ owner, people, viewerId, onChange }: IssueOwnerMenuProps) => (
   <Menu position="bottom-start">
     <Menu.Target>
@@ -45,9 +45,19 @@ export const IssueOwnerMenu = ({ owner, people, viewerId, onChange }: IssueOwner
       )}
       {people.map(
         ({ id, name, face }) =>
-          id !== owner.id &&
-          id !== viewerId && (
-            <Menu.Item key={id} leftSection={face} onClick={() => onChange(id)}>
+          // "Take it" stands for the viewer.
+          (id === owner.id || id !== viewerId) && (
+            <Menu.Item
+              key={id}
+              leftSection={face}
+              rightSection={id === owner.id && <CheckIcon size={14} />}
+              aria-current={id === owner.id || undefined}
+              onClick={() => {
+                if (id !== owner.id) {
+                  onChange(id);
+                }
+              }}
+            >
               {name}
             </Menu.Item>
           ),

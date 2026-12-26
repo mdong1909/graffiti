@@ -16,6 +16,8 @@ import { OwnerFace } from "./owner-face";
 import type { Issues } from "./use-issues";
 import { VisitRecorder } from "./visit-recorder";
 
+import classes from "./issues.module.css";
+
 /** What a pane needs to show one issue beside the list. */
 export type IssuePaneProps = {
   issue: Issue;
@@ -95,12 +97,12 @@ export const FollowButton = ({ issue, desk }: PartProps) =>
 /** What people said and what happened. A new one comes into view. */
 export const IssueActivity = ({ issue, desk }: PartProps) => {
   const { number, entries } = issue;
-  const end = useRef<HTMLDivElement>(null);
+  const latest = useRef<HTMLDivElement>(null);
   const shownCount = useRef(entries.length);
 
   useEffect(() => {
     if (entries.length > shownCount.current) {
-      end.current?.scrollIntoView({ block: "end" });
+      latest.current?.scrollIntoView({ block: "nearest" });
     }
 
     shownCount.current = entries.length;
@@ -108,12 +110,12 @@ export const IssueActivity = ({ issue, desk }: PartProps) => {
 
   return (
     <div>
+      <div ref={latest} className={classes.latest} />
       <IssueTimeline
         entries={entries}
         onEdit={(id, text) => desk.editComment(number, id, text)}
         onDelete={(id) => desk.deleteComment(number, id)}
       />
-      <div ref={end} />
     </div>
   );
 };

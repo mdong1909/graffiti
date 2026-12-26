@@ -108,7 +108,7 @@ const comment = async (userId: number, id: string, text: string, fileIds: Array<
   const issue = issueOf(await mutate(userId, "comment", { id, text, fileIds }));
 
   return assertFound(
-    issue.activity.entries.findLast(({ kind }) => kind === "comment"),
+    issue.activity.entries.find(({ kind }) => kind === "comment"),
     "comment",
   );
 };

@@ -39,7 +39,7 @@ export function Issues() {
       <Entry
         name="IssueOwnerMenu"
         from="@graffiti/ui/issues/IssueOwnerMenu"
-        purpose="Who has an issue. Whoever is looking can take it, or give it to someone else."
+        purpose="Who has an issue. Whoever is looking can take it, or give it to someone else. Whoever has it is ticked."
       >
         <Group>
           <OwnerDemo />
@@ -48,7 +48,7 @@ export function Issues() {
       <Entry
         name="IssueDueMenu"
         from="@graffiti/ui/issues/IssueDueMenu"
-        purpose="When an issue is due. The date is kept once Save is pressed, since a date is typed a part at a time."
+        purpose="When an issue is due. The date is kept once Save is pressed, since a date is typed a part at a time. On a touch screen a press opens the device’s own date picker."
       >
         <Group>
           <Variant label="None">

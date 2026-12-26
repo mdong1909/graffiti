@@ -266,12 +266,12 @@ type IssueActivityProps = {
 const IssueActivity = ({ id, isDone, actions }: IssueActivityProps) => {
   const activity = useIssueActivity(id);
   const count = activity?.entries.length ?? 0;
-  const end = useRef<HTMLDivElement>(null);
+  const latest = useRef<HTMLDivElement>(null);
   const shownCount = useRef(count);
 
   useEffect(() => {
     if (count > shownCount.current) {
-      end.current?.scrollIntoView({ block: "end" });
+      latest.current?.scrollIntoView({ block: "nearest" });
     }
 
     shownCount.current = count;
@@ -309,8 +309,8 @@ const IssueActivity = ({ id, isDone, actions }: IssueActivityProps) => {
       )}
       <Section title="Activity">
         <div>
+          <div ref={latest} className={classes.latest} />
           <IssueTimeline entries={activity.entries} actions={actions} />
-          <div ref={end} />
         </div>
       </Section>
     </>

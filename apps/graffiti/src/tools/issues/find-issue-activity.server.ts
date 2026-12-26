@@ -31,7 +31,7 @@ type FindIssueActivityOptions = {
   };
 };
 
-/** What people said about an issue and what happened to it, the latest last, with its files. */
+/** What people said about an issue and what happened to it, the latest first, with its files. */
 export const findIssueActivity = async ({
   teamId,
   issueId,
@@ -125,7 +125,7 @@ export const findIssueActivity = async ({
 
   return {
     entries: entries.toSorted(
-      (a, b) => a.at - b.at || a.id.localeCompare(b.id, "en", { numeric: true }),
+      (a, b) => b.at - a.at || b.id.localeCompare(a.id, "en", { numeric: true }),
     ),
     files: attached.map(({ signedAt: _, ...file }) => file),
     tenders,

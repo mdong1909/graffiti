@@ -195,7 +195,7 @@ describe("a contract on an issue", () => {
       status: "DONE",
       news: "Closed it because everyone signed Painting contract",
     });
-    expect(issue.activity.entries.at(-1)).toMatchObject({
+    expect(issue.activity.entries[0]).toMatchObject({
       kind: "issues.signed",
       text: "Closed it because everyone signed Painting contract",
     });
@@ -215,8 +215,8 @@ describe("a contract on an issue", () => {
       activity: { contracts: [{ status: "COMPLETED" }] },
     });
     expect(issue.activity.entries.map(({ kind }) => kind)).toEqual([
-      "issues.opened",
       "issues.linked",
+      "issues.opened",
     ]);
   });
 
