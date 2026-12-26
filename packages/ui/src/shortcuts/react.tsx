@@ -112,6 +112,8 @@ export interface UseShortcutOptions {
    * but only while that overlay is the topmost one. For a tour or a flow over the page.
    */
   layer?: RefObject<Element | null> | undefined;
+  /** Also answers while a dialog or menu owns the keyboard. */
+  inLayers?: boolean | undefined;
   /** Answers in text fields and editors too, like ⌘K and ⌘Enter. */
   inText?: boolean | undefined;
   /** A held key repeats it, for J, K, and arrows. Off by default. */
@@ -130,7 +132,15 @@ export interface UseShortcutOptions {
 export function useShortcut(
   shortcut: Shortcut,
   run: () => boolean | void,
-  { when = true, scope, layer, inText = false, repeat = false, hold }: UseShortcutOptions = {},
+  {
+    when = true,
+    scope,
+    layer,
+    inLayers = false,
+    inText = false,
+    repeat = false,
+    hold,
+  }: UseShortcutOptions = {},
 ): void {
   const latest = useRef(run);
   useLayoutEffect(() => {
@@ -145,12 +155,13 @@ export function useShortcut(
       run: () => latest.current(),
       scope: scope ? () => scope.current : undefined,
       layer: layer ? () => layer.current : undefined,
+      inLayers,
       inText,
       repeat,
       hold,
       since: performance.now(),
     });
-  }, [shortcut, when, scope, layer, inText, repeat, hold]);
+  }, [shortcut, when, scope, layer, inLayers, inText, repeat, hold]);
 }
 
 /** Whether every control's keys show at once, while the key that asks for it is held. */

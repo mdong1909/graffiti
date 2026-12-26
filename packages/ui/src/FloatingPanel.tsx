@@ -72,6 +72,7 @@ export function FloatingPanel({
   hidden = false,
   closeOnClickAway = true,
   fill = false,
+  isOverDialogs = false,
   ref,
   children,
 }: {
@@ -107,6 +108,8 @@ export function FloatingPanel({
   closeOnClickAway?: boolean | undefined;
   /** Takes the screen's height whatever its content, for content that loads or changes. */
   fill?: boolean | undefined;
+  /** Opens above a dialog or drawer and handles Escape before it. */
+  isOverDialogs?: boolean | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
   children: ReactNode;
 }) {
@@ -125,7 +128,11 @@ export function FloatingPanel({
 
   // Focus inside it, this panel's; anywhere else, the newest panel's.
   useShortcut(exit, onClose, { when: shown, scope: panel, inText: true });
-  useShortcut(exit, onClose, { when: shown, scope: PAGE, inText: true });
+  useShortcut(exit, onClose, {
+    when: shown,
+    ...(isOverDialogs ? { layer: panel } : { scope: PAGE }),
+    inText: true,
+  });
 
   // A click away closes it. Menus, tips, and dialogs opened from inside are portaled elsewhere,
   // so a click in any other portal doesn't count; nor does one on the button that toggles it.
@@ -174,13 +181,17 @@ export function FloatingPanel({
     const before = document.activeElement;
     const target = element?.querySelector<HTMLElement>("[data-autofocus]") ?? element;
     target?.focus({ preventScroll: true });
-    const returnTo = anchor?.current ?? (isFocusable(before) ? before : null);
+    const previous = isFocusable(before) ? before : null;
+    const returnTo =
+      isOverDialogs && previous?.closest('[role="dialog"]')
+        ? previous
+        : (anchor?.current ?? previous);
     return () => {
       if (element?.contains(document.activeElement) || document.activeElement === document.body) {
         returnTo?.focus({ preventScroll: true });
       }
     };
-  }, [shown, anchor]);
+  }, [shown, anchor, isOverDialogs]);
 
   if (!rendered) {
     return null;
@@ -215,10 +226,8 @@ export function FloatingPanel({
         }
       }}
       data-floating-panel
-      // Not a layer for shortcuts: the page behind it stays usable, keys included, and a modal
-      // opened from it owns the keys though it comes earlier in the document. Its own shortcuts
-      // pass `scope`, as `exit` does.
-      data-shortcut-layer="none"
+      data-over-dialogs={isOverDialogs || undefined}
+      data-shortcut-layer={isOverDialogs ? undefined : "none"}
     >
       <OverlayHeader
         icon={icon}

@@ -62,7 +62,7 @@ export const BOOKMARK = defineShortcut({
 
 export const SEND_FEEDBACK = defineShortcut({
   id: "feedback.open",
-  keys: "F",
+  keys: "mod+F",
   does: "Send feedback",
   icon: ChatCenteredTextIcon,
   group: ANYWHERE,
