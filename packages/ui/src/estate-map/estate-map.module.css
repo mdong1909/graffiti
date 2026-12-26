@@ -5,20 +5,54 @@
 }
 
 .map {
-  overflow-x: auto;
+  position: relative;
+  overflow: hidden;
   border: 1px solid var(--mantine-color-default-border);
   border-radius: var(--mantine-radius-lg);
 }
 
-/* Wider than a phone, which scrolls it sideways: a stack has to be big enough to press. */
 .plan {
   display: block;
-  width: 860px;
+  width: 100%;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* One finger still scrolls the page past the whole map. */
+.plan[data-whole] {
+  touch-action: pan-y;
+}
+
+.controls {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  padding: 2px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-xs);
 }
 
 .plan[data-placing],
 .plan[data-placing] .shape {
   cursor: crosshair;
+}
+
+.plan[data-dragging],
+.plan[data-dragging] .shape {
+  cursor: grabbing;
+}
+
+/* Zooming makes room, not thicker lines. */
+.ground,
+.bays,
+.core,
+.face {
+  vector-effect: non-scaling-stroke;
 }
 
 .ground {
@@ -163,7 +197,8 @@
   pointer-events: none;
 }
 
-.shape[aria-pressed="true"] > text {
+.shape[aria-pressed="true"] .stackNumber,
+.shape[aria-pressed="true"] .placeName {
   fill: var(--mantine-primary-color-contrast);
   font-weight: 600;
 }
@@ -234,12 +269,6 @@
   border: 1px solid light-dark(var(--mantine-color-gray-5), var(--mantine-color-dark-2));
   border-radius: var(--mantine-radius-xs);
   background: var(--face);
-}
-
-@media (min-width: 640.02px) {
-  .plan {
-    width: 100%;
-  }
 }
 
 @media (min-width: 1000px) {

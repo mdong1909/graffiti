@@ -11,6 +11,7 @@ export default defineTool({
   color: "green",
   description: "The estate’s plan, with notes and cameras.",
   permission: "map.view",
+  alpha: true,
   needs: "map",
   shortcut: defineGoToShortcut({ id: "map", name: "Map", icon: MapTrifoldIcon, key: "M" }),
 });

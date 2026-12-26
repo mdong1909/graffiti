@@ -31,17 +31,15 @@ export const MapPreview = ({ estate }: MapPreviewProps) => {
             w="fit-content"
           />
         )}
-        <div className={classes.map}>
-          {floor && (
-            <MapPlan
-              estate={estate}
-              floor={floor}
-              markers={markers}
-              pickedId={null}
-              onPick={() => {}}
-            />
-          )}
-        </div>
+        {floor && (
+          <MapPlan
+            estate={estate}
+            floor={floor}
+            markers={markers}
+            pickedId={null}
+            onPick={() => {}}
+          />
+        )}
       </Stack>
       <EstateSummary estate={estate} kinds={kinds} markers={markers} />
     </div>

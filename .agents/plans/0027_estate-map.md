@@ -46,6 +46,10 @@ What is saved is always a map file that would pass those checks, so **Download m
 
 The map is added and replaced in the estate settings, in a section of its own (2026-12-26). Until it's there, Map is locked for everyone: it has a lock wherever it's listed, and opening it says why, with a link to the settings for an admin.
 
+### Moving around it
+
+The plan can be dragged, zoomed and turned (2026-12-26). Names and pins stay level, and stop growing at their own size, so zooming in makes room between pins that are close together. On a phone one finger scrolls the page past the whole map, and drags the map once it's enlarged. The plain wheel scrolls the page; with Ctrl or ⌘ it zooms, as on Graffiti's diagrams.
+
 ### Importing again
 
 - The new drawing replaces the old one, and the pins people have added stay where they are.

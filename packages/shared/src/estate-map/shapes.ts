@@ -3,7 +3,7 @@ export type Point = readonly [x: number, y: number];
 export type Shape = ReadonlyArray<Point>;
 
 /** Where a point goes when it's turned clockwise around another. */
-const turnPoint = ([x, y]: Point, degrees: number, [aroundX, aroundY]: Point): Point => {
+export const turnPoint = ([x, y]: Point, degrees: number, [aroundX, aroundY]: Point): Point => {
   const angle = (degrees * Math.PI) / 180;
   const across = x - aroundX;
   const down = y - aroundY;

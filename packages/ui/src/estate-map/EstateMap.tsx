@@ -344,16 +344,14 @@ export const EstateMap = ({
 
       <div className={classes.body}>
         <Stack gap="xs" miw={0}>
-          <div className={classes.map}>
-            <MapPlan
-              estate={estate}
-              floor={floor}
-              markers={shownMarkers}
-              pickedId={draft?.id ?? pickedId}
-              onPick={onPick}
-              onPlace={draft ? onPlace : undefined}
-            />
-          </div>
+          <MapPlan
+            estate={estate}
+            floor={floor}
+            markers={shownMarkers}
+            pickedId={draft?.id ?? pickedId}
+            onPick={onPick}
+            onPlace={draft ? onPlace : undefined}
+          />
           <Group justify="space-between" gap="sm">
             <Checkbox.Group
               value={kinds.filter((kind) => !hiddenKinds.includes(kind))}
