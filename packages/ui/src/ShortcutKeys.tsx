@@ -9,7 +9,7 @@ import classes from "./ShortcutKeys.module.css";
 
 /**
  * A shortcut’s keys as caps, read through the person’s keymap: each way to press it joined by
- * “or”, a sequence’s two keys by “then”. `first` draws only the first way, for a hint at the end
+ * “or”, a sequence’s two keys by an arrow. `first` draws only the first way, for a hint at the end
  * of a menu item or button. Draws nothing when the shortcut is turned off.
  */
 export function ShortcutKeys({ shortcut, first = false }: { shortcut: Shortcut; first?: boolean }) {
@@ -36,7 +36,11 @@ function Press({ press }: { press: PressDisplay }) {
   }
   return press.steps.map((caps, index) => (
     <Fragment key={index}>
-      {index > 0 && <span className={classes.word}>then</span>}
+      {index > 0 && (
+        <span className={classes.word} role="img" aria-label="then">
+          →
+        </span>
+      )}
       <KeyCaps keys={caps} />
     </Fragment>
   ));

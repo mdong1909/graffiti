@@ -190,10 +190,14 @@ function useRuntimeVersion(): number {
  * unchanged; Ctrl replaces ⌘ elsewhere right after.
  */
 export function useShortcutKeys(shortcut: Shortcut): ReadonlyArray<PressDisplay> {
-  const version = useRuntimeVersion();
-  const hydrated = version !== -1;
-  const presses = hydrated ? runtime.presses(shortcut) : shortcut.defaults;
-  const mac = hydrated ? isMacPlatform() : true;
+  // Read as the snapshot: React Compiler would keep the keys from before a keymap change if they were
+  // read from the runtime during render.
+  const presses = useSyncExternalStore(
+    runtime.subscribe,
+    () => runtime.presses(shortcut),
+    () => shortcut.defaults,
+  );
+  const mac = useSyncExternalStore(runtime.subscribe, isMacPlatform, () => true);
   return presses.map((press) => displayPress(press, mac));
 }
 
@@ -215,8 +219,11 @@ export function useNextKey(shortcut: Shortcut | null): ReadonlyArray<string> | n
 
 /** Whether something on the page has the shortcut bound right now. False on the server. */
 export function useShortcutBound(shortcut: Shortcut): boolean {
-  const version = useRuntimeVersion();
-  return version !== -1 && runtime.isBound(shortcut);
+  return useSyncExternalStore(
+    runtime.subscribe,
+    () => runtime.isBound(shortcut),
+    () => false,
+  );
 }
 
 /**

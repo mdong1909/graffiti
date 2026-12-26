@@ -249,7 +249,7 @@ export interface SidebarLinkProps extends Omit<
   /** Dimmed further, for something idle or finished, like a worker with nothing to do. */
   muted?: boolean | undefined;
   /**
-   * What opens it, shown in its tip, which then shows when the sidebar is open too. Once the first
+   * What opens it, shown in its tip, which then shows, without the name, when the sidebar is open too. Once the first
    * key of a sequence (G) is pressed, the key left to press is in place of `end`, or in the tip on
    * the rail. The app binds it.
    */
@@ -328,7 +328,7 @@ export function SidebarLink({
   return shortcut && !inEntry ? (
     <ShortcutTooltip
       shortcut={shortcut}
-      label={tip ?? shownName}
+      label={tip ?? (expanded ? null : shownName)}
       showsKeys={expanded && nextKey !== null}
       position="right"
       openDelay={expanded ? 600 : 120}
@@ -355,7 +355,7 @@ export interface SidebarButtonProps extends Omit<
   tip?: string | undefined;
   /**
    * What the button's shortcut is. The sidebar is always on screen, so its keys show only in
-   * the tip, which then shows when the sidebar is open too.
+   * the tip, which then shows, without the name, when the sidebar is open too.
    */
   shortcut?: Shortcut | undefined;
 }
@@ -392,7 +392,12 @@ export function SidebarButton({
     />
   );
   return shortcut ? (
-    <ShortcutTooltip shortcut={shortcut} label={tip ?? name} position="right" openDelay={120}>
+    <ShortcutTooltip
+      shortcut={shortcut}
+      label={tip ?? (expanded ? null : name)}
+      position="right"
+      openDelay={120}
+    >
       {entry}
     </ShortcutTooltip>
   ) : (

@@ -166,7 +166,7 @@ export function Keyboard() {
       <Entry
         name="ShortcutKeys"
         from="@graffiti/ui/ShortcutKeys"
-        purpose="A shortcut’s keys through the person’s keymap: each way to press it joined by “or”, a sequence by “then”. Draws nothing once it’s turned off. Lists use it; a control’s hint is ShortcutHint."
+        purpose="A shortcut’s keys through the person’s keymap: each way to press it joined by “or”, a sequence by an arrow. Draws nothing once it’s turned off. Lists use it; a control’s hint is ShortcutHint."
         props={[
           ["shortcut", "the declaration"],
           ["first", "only the first way to press it"],
@@ -207,7 +207,7 @@ export function Keyboard() {
       <Entry
         name="ShortcutTooltip"
         from="@graffiti/ui/ShortcutTooltip"
-        purpose="A control’s tip with its keys after the label. It wraps the control, so the tip and the key can’t disagree; the label defaults to the shortcut’s own. While ? is held, every one on the page shows its keys alone, and after the first key of a sequence, the key left to press."
+        purpose="A control’s tip with its keys after the label. It wraps the control, so the tip and the key can’t disagree; the label defaults to the shortcut’s own, and null leaves only the keys, for a control with its name on it. While ? is held, every one on the page shows its keys alone, and after the first key of a sequence, the key left to press."
         insteadOf="a Tooltip with KeyCaps in its label"
       >
         <Variant label="hover or focus">
@@ -215,6 +215,13 @@ export function Keyboard() {
             <ActionIcon variant="subtle" color="gray" aria-label="Mark unread" onClick={markUnread}>
               <EnvelopeSimpleIcon size={18} />
             </ActionIcon>
+          </ShortcutTooltip>
+        </Variant>
+        <Variant label="only the keys">
+          <ShortcutTooltip shortcut={DEMO_ARCHIVE} label={null}>
+            <Button variant="default" onClick={archive}>
+              Archive
+            </Button>
           </ShortcutTooltip>
         </Variant>
       </Entry>
