@@ -8,6 +8,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .canopy[data-bloomed] {
+    transform-origin: 32px 41px;
+    animation: bloom 260ms ease-out;
+  }
+
   .bird {
     animation: land 820ms linear both;
   }
@@ -32,6 +37,15 @@
 
   .wings {
     animation: flutter 66ms linear alternate infinite;
+  }
+}
+
+@keyframes bloom {
+  30% {
+    transform: scale(1.055, 1.07);
+  }
+  65% {
+    transform: scale(0.985, 0.98);
   }
 }
 

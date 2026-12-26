@@ -29,8 +29,14 @@ export const FloweringLogo = ({ growth, className }: { growth: Growth; className
         <>
           {layout.frame}
           <g data-crown="" transform={layout.crownTransform}>
-            <GraffitiMarkFoliage />
-            <Bloom {...growth} />
+            <g
+              key={growth.tree}
+              className={classes.canopy}
+              data-bloomed={growth.hasBloomed || undefined}
+            >
+              <GraffitiMarkFoliage />
+              <Bloom {...growth} />
+            </g>
           </g>
         </>
       }

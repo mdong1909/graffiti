@@ -33,6 +33,29 @@ it("grows the crown and adds buds as the pull deepens, then reverses as the fing
   await expect.poll(width).toBe(0);
 });
 
+it("signals full bloom just once per pull even after backing up and crossing it again", async () => {
+  const surface = await drawPhone();
+  const pulses: number[] = [];
+  const vibrate = vi.spyOn(navigator, "vibrate").mockImplementation((duration) => {
+    pulses.push(Number(duration));
+    return true;
+  });
+  onTestFinished(() => vibrate.mockRestore());
+  touch(surface, "touchstart", 100);
+  touch(surface, "touchmove", 460);
+  expect(pulses).toEqual([]);
+  touch(surface, "touchmove", 480);
+  await expect.poll(() => surface.querySelector("[data-bloomed]")).not.toBeNull();
+  touch(surface, "touchmove", 230);
+  touch(surface, "touchmove", 530);
+  touch(surface, "touchend");
+  expect(pulses).toEqual([10]);
+  touch(surface, "touchstart", 100);
+  touch(surface, "touchmove", 490);
+  expect(pulses).toEqual([10, 10]);
+  touch(surface, "touchcancel");
+});
+
 it("keeps the same tree during a pull and changes its visitors on the next pull", async () => {
   const surface = await drawPhone();
   const tree = () => surface.querySelector("[data-tree]")?.getAttribute("data-tree");
