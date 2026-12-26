@@ -226,6 +226,20 @@ export function FloatingPanel({
         }
       }}
       data-floating-panel
+      onKeyDown={(event) => {
+        // ProseMirror prevents Escape even when the editor has nothing to dismiss.
+        if (
+          isOverDialogs &&
+          event.key === "Escape" &&
+          event.defaultPrevented &&
+          !event.nativeEvent.isComposing &&
+          event.target instanceof HTMLElement &&
+          event.target.isContentEditable &&
+          event.currentTarget.contains(event.target)
+        ) {
+          onClose();
+        }
+      }}
       data-over-dialogs={isOverDialogs || undefined}
       data-shortcut-layer={isOverDialogs ? undefined : "none"}
     >
@@ -274,3 +288,7 @@ function markBody(viewport: HTMLDivElement | null) {
 function clamp(value: number, max: number): number {
   return Math.min(Math.max(value, 0), max);
 }
+
+export const hasFloatingPanelOverDialogs = () =>
+  document.querySelector("[data-floating-panel][data-over-dialogs]:not([hidden], [inert])") !==
+  null;

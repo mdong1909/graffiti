@@ -10,6 +10,8 @@ import {
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { hasFloatingPanelOverDialogs } from "./FloatingPanel.tsx";
+
 import classes from "./SidePanel.module.css";
 
 type SidePanelProps = {
@@ -196,8 +198,7 @@ const STAYS_OPEN_FOR = `[data-opens-file], [data-corner-notice], ${MENUS_AND_POP
  */
 const hasDialogOver = () =>
   document.querySelectorAll("[role='dialog'][aria-modal='true']").length > 1 ||
-  document.querySelector("[data-floating-panel][data-over-dialogs]:not([hidden], [inert])") !==
-    null;
+  hasFloatingPanelOverDialogs();
 
 /** Whether a menu, popover or field's suggestions are showing, which Esc closes first. Some stay in the page while hidden. */
 const hasMenuOpen = () =>

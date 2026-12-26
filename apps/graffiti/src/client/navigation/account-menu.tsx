@@ -5,6 +5,7 @@ import { OPEN_HELP } from "@graffiti/shell/help/index.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { ShortcutHint } from "@graffiti/ui/ShortcutHint";
 import { useHasKeyboard } from "@graffiti/ui/shortcuts";
+import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
 import { Menu } from "@mantine/core";
 import { ChatCenteredTextIcon, KeyboardIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
@@ -34,13 +35,14 @@ export const AccountMenu = () => {
       appearance="theme"
       footer={
         <>
-          <Menu.Item
-            leftSection={<ChatCenteredTextIcon size={15} />}
-            rightSection={<ShortcutHint shortcut={SEND_FEEDBACK} />}
-            onClick={() => openFeedback()}
-          >
-            Send feedback
-          </Menu.Item>
+          <ShortcutTooltip shortcut={SEND_FEEDBACK} label={null} position="left">
+            <Menu.Item
+              leftSection={<ChatCenteredTextIcon size={15} />}
+              onClick={() => openFeedback()}
+            >
+              Send feedback
+            </Menu.Item>
+          </ShortcutTooltip>
           {hasKeyboard && (
             <Menu.Item
               leftSection={<KeyboardIcon size={15} />}

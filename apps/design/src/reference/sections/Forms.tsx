@@ -91,7 +91,7 @@ export function Forms() {
       <Entry
         name="Dialog"
         from="@graffiti/ui/Dialog"
-        purpose="Every form, list, details, or picker over the page: its icon, bare in the text’s color, the title, an optional line under it, FormSections, and a footer with the buttons. Everything starts on one 20px edge. It fills the screen on phones, except a confirmation, and with onSubmit it’s one form, so Enter submits."
+        purpose="Every form, list, details, or picker over the page: its icon, bare in the text’s color, the title, an optional line under it, FormSections, and a footer with the buttons. Escape leaves the dialog open while feedback is above it. Everything starts on one 20px edge. It fills the screen on phones, except a confirmation, and with onSubmit it’s one form, so Enter submits."
         props={[
           ["icon, title, description", "what it is, and a line under the title"],
           ["size", "xs 400px, sm 480px, md 560px, lg 720px, xl 1120px, or full"],
