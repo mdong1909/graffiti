@@ -117,6 +117,7 @@ export const matchesFile = (file: EstateFile, pdfText: string, words: string) =>
     ...file.categories,
     file.addedBy,
     getFileStatus(file)?.label ?? "",
+    file.signedOn === "" ? "" : "Signed",
     ...(file.signing?.signers.map(({ name }) => name) ?? []),
     ...days,
     ...days.map(formatDay),

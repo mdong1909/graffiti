@@ -66,6 +66,18 @@ describe("matchesWords", () => {
     expect(matchesWords(LIFTS, "waiting")).toBe(false);
   });
 
+  it("finds a file by Signed once everyone has signed, before the signed PDF is made too", () => {
+    const pending: FileRow = {
+      ...LIFTS,
+      status: null,
+      envelopeStatus: "PENDING",
+    };
+
+    expect(matchesWords(LIFTS, "signed")).toBe(true);
+    expect(matchesWords(pending, "signed")).toBe(true);
+    expect(matchesWords({ ...pending, signerCount: 2 }, "signed")).toBe(false);
+  });
+
   it("needs every word", () => {
     expect(matchesWords(LIFTS, "lifts cleaning")).toBe(false);
   });
