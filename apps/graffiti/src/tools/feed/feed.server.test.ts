@@ -572,6 +572,36 @@ describe("posts", () => {
     );
   });
 
+  it("answer a response with the reactions and comments the feed then shows", async () => {
+    const { owner, team } = await seedEstate();
+
+    await report(team.id, owner.id, "First");
+    await createIssue(owner.id, { title: "Fix the gate", description: "" });
+
+    for (const { id } of (await readFeed(owner.id)).posts) {
+      await act(owner.id, "feedPost.comment", { id, text: "Look" });
+
+      const answer = await callFateAs(owner.id, {
+        kind: "mutation",
+        name: "feedPost.react",
+        input: { id, emoji: "🎉", isOn: true },
+        // As the browser asks, which has shown the reaction already.
+        select: ["id", "reactions", "comments", "reactions.emoji", "reactions.userId"],
+      });
+      const shown = (await readFeed(owner.id)).posts.find((post) => post.id === id);
+
+      expect(shown?.comments).toHaveLength(1);
+      expect(answer).toMatchObject({
+        ok: true,
+        data: {
+          id,
+          reactions: [{ emoji: "🎉", userId: owner.id }],
+          comments: shown?.comments,
+        },
+      });
+    }
+  });
+
   it("take reactions to a comment, an issue's too, and forget them with it", async () => {
     const { owner, council, team } = await seedEstate();
 

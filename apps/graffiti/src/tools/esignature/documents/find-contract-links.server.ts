@@ -6,6 +6,10 @@ import { formatFilePath } from "../../files/paths";
 
 /** Where each contract opens, by id: on its file. A deleted one has nowhere. */
 export const findContractLinks = async (teamId: number, ids: ReadonlyArray<string>) => {
+  if (ids.length === 0) {
+    return new Map<string, string>();
+  }
+
   const rows = await db
     .select({
       id: envelopes.id,
