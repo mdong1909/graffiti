@@ -45,36 +45,41 @@ export function EstateWordmark({ preview }: { preview?: { tree: Tree } | undefin
     }
   };
 
-  const drawHeading = (growth?: Growth) => (
-    <div
-      ref={heading}
-      data-pull-ready={active && animation ? true : undefined}
-      className={classes.wordmark}
-      data-tree={growth?.tree}
-      style={
-        growth
-          ? {
-              paddingTop: `calc(4px + var(--logo-height) * ${growth.depth * 6.25})`,
-            }
-          : undefined
-      }
-    >
+  const drawHeading = (growth?: Growth) => {
+    const offset = (growth?.depth ?? 0) * 6.25;
+    const tree = growth && { ...growth, depth: Math.min(1, Math.max(0, growth.depth)) };
+    return (
       <div
-        className={classes.lockup}
-        data-swaying={isSwaying || undefined}
-        onAnimationEnd={() => setIsSwaying(false)}
+        ref={heading}
+        data-pull-ready={active && animation ? true : undefined}
+        className={classes.wordmark}
+        data-tree={growth?.tree}
+        style={
+          growth
+            ? {
+                paddingTop: `calc(4px + var(--logo-height) * ${Math.max(0, offset)})`,
+                marginTop: `calc(var(--logo-height) * ${Math.min(0, offset)})`,
+              }
+            : undefined
+        }
       >
-        <Title order={1} className={classes.title}>
-          {growth && animation ? (
-            <animation.FloweringLogo className={classes.logo} growth={growth} />
-          ) : (
-            <GraffitiLogo className={classes.logo} />
-          )}
-        </Title>
-        <UnstyledButton className={classes.icon} aria-label="Plant a tree" onClick={onPlant} />
+        <div
+          className={classes.lockup}
+          data-swaying={isSwaying || undefined}
+          onAnimationEnd={() => setIsSwaying(false)}
+        >
+          <Title order={1} className={classes.title}>
+            {tree && animation ? (
+              <animation.FloweringLogo className={classes.logo} growth={tree} />
+            ) : (
+              <GraffitiLogo className={classes.logo} />
+            )}
+          </Title>
+          <UnstyledButton className={classes.icon} aria-label="Plant a tree" onClick={onPlant} />
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <>
