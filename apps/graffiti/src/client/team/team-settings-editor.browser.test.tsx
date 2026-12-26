@@ -295,3 +295,27 @@ it("jumps to a section from the list, with both below the header", async () => {
   expect(section.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(bottom);
   expect(link.element().getBoundingClientRect().top).toBeGreaterThanOrEqual(bottom);
 });
+
+it("saves a trimmed MCST number and leaves nothing unsaved", async () => {
+  const { writes } = await drawTeamSettings();
+  const field = page.getByRole("textbox", { name: "MCST number" });
+  const save = page.getByRole("button", { name: "Save changes" });
+
+  await field.fill("   ");
+  await save.click();
+  await expect.element(save).not.toBeInTheDocument();
+  expect(writes).toEqual([]);
+
+  await field.fill("1".repeat(51));
+  await save.click();
+  await expect
+    .element(page.getByText("MCST number cannot be more than 50 characters.").first())
+    .toBeVisible();
+  expect(writes).toEqual([]);
+
+  await field.fill(" 1234 ");
+  await save.click();
+  await expect.element(save).not.toBeInTheDocument();
+  await expect.element(field).toHaveValue("1234");
+  expect(writes).toEqual(['{"mcstNumber":"1234"}']);
+});
