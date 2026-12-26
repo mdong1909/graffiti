@@ -8,7 +8,8 @@ import { fateType } from "../../server/fate/define";
 import { findCategories } from "./categories.server";
 import type { CategoryDetails } from "./categories.server";
 import { filesEvents } from "./events";
-import { findFiles } from "./find-files.server";
+import { findBriefFiles, findFiles } from "./find-files.server";
+import type { BriefFile } from "./find-files.server";
 
 /** Days are `YYYY-MM-DD`, in the estate's time zone. */
 export const fileDataView = dataView<FileDetailsRecord>("File")({
@@ -115,6 +116,50 @@ export const findFileRecords = async (ctx: FateContext, ids?: ReadonlyArray<stri
 };
 
 type FileDetailsRecord = Awaited<ReturnType<typeof findFileRecords>>[number];
+
+const BRIEF_FIELDS: Record<keyof BriefFile, true> = {
+  id: true,
+  name: true,
+  vendor: true,
+  addedBy: true,
+  signedOn: true,
+  deletedOn: true,
+  pdfId: true,
+  isPhoto: true,
+  hasPreview: true,
+  envelopeId: true,
+  envelopeStatus: true,
+  earlierEnvelopeIds: true,
+};
+
+/** The files a post links to. Those of `fields` alone are filled in when they are all `BriefFileView` has. */
+export const findLinkedFileRecords = async (
+  ctx: FateContext,
+  { ids, fields }: { ids: ReadonlyArray<string>; fields: ReadonlyArray<string> },
+): Promise<Array<FileDetailsRecord>> => {
+  if (fields.some((field) => !(field in BRIEF_FIELDS))) {
+    return await findFileRecords(ctx, ids);
+  }
+
+  const membership = await ctx.getMembership();
+
+  if (!ctx.viewer || !membership) {
+    return [];
+  }
+
+  const files = await findBriefFiles({
+    teamId: membership.teamId,
+    viewer: {
+      id: ctx.viewer.id,
+      canManage: hasPermission(membership, "files.manage"),
+    },
+    ids,
+    now: new Date(),
+  });
+
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- fate reads only the selected fields, and these are all of them.
+  return files as Array<FileDetailsRecord>;
+};
 
 export const fileType = fateType<FileDetailsRecord>({
   view: fileDataView,

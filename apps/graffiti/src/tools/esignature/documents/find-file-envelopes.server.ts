@@ -5,7 +5,7 @@ import type { SQLWrapper } from "drizzle-orm";
 import { db } from "../../../../db/client";
 import { envelopeItems, envelopes } from "../../../../db/schema/index";
 
-type FileEnvelopes = {
+export type FileEnvelopes = {
   /** The last request. */
   envelopeId: string;
   status: DocumentStatus;

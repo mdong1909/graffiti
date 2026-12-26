@@ -4,7 +4,7 @@ import { dataView } from "@nkzw/fate/server";
 import type { FateContext } from "../../server/fate/context";
 import { readRecord, viewerMutation } from "../../server/fate/define";
 import type { FateSelection } from "../../server/fate/define";
-import { addPostFiles } from "./add-post-files.server";
+import { addPostFiles, getFileFields } from "./add-post-files.server";
 import { EMPTY_PAGE, feedDataView, feedPostDataView, getFeedReader } from "./fate.server";
 import { findPostsByIds, findPostTalk, findReading } from "./find-posts.server";
 import type { PostTalk } from "./find-posts.server";
@@ -110,7 +110,7 @@ const readPost = async (ctx: FateContext, id: string, selection: FateSelection) 
   }
 
   const [shown] = await addPostFiles(ctx, [post], {
-    isAskedFor: selection.select.some((path) => path.startsWith("files.")),
+    fields: getFileFields(selection.select, "files"),
   });
 
   return await readRecord(ctx, feedPostDataView, shown, selection);
