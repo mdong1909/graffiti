@@ -144,6 +144,20 @@ describe("FeedList", () => {
     expect(page.getByRole("button", { name: "1 new post" }).query()).toBeNull();
   });
 
+  it("says it's read when the only new post is the one the address names", async () => {
+    const linked = makePost({ id: "linked", activeAt: NOW - HOUR });
+    const read = drawFeed({
+      linked,
+      posts: [linked, makePost({ id: "seen", activeAt: NOW - 3 * HOUR })],
+      readAt: NOW - 2 * HOUR,
+      newCount: 1,
+    });
+
+    await expect.poll(() => read).toEqual([NOW]);
+    expect(page.getByText("Lease linked").elements()).toHaveLength(2);
+    await expect.element(page.getByText(/new post/)).not.toBeInTheDocument();
+  });
+
   it("goes from the pill to where the viewer left off, though that hasn't loaded, and only then says it's read", async () => {
     const read = drawFeed({
       posts: Array.from({ length: 60 }, (_, index) =>

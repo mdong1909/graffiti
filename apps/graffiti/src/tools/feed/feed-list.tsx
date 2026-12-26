@@ -73,14 +73,14 @@ export const FeedList = ({
   ) : (
     <PostList
       label="Activity"
-      first={linked && drawPost(linked, true)}
-      posts={posts.filter(({ id }) => id !== linked?.id)}
+      first={linked}
+      posts={posts}
       loadMore={loadMore}
       readAt={reading.readAt}
       newCount={reading.newCount}
       onRead={() => void read(reading.loadedAt)}
     >
-      {(post) => drawPost(post, posts.indexOf(post) < SEEN_FIRST)}
+      {(post) => drawPost(post, post.id === linked?.id || posts.indexOf(post) < SEEN_FIRST)}
     </PostList>
   );
 };
