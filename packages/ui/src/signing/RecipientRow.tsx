@@ -1,7 +1,8 @@
-import { Avatar, Button, Group } from "@mantine/core";
+import { Button, Group } from "@mantine/core";
 import { CheckIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 
+import { AccountAvatar } from "../AccountAvatar.tsx";
 import { ControlNote } from "../ControlNote.tsx";
 import { ListRow } from "../ListRow.tsx";
 
@@ -19,7 +20,7 @@ type RecipientRowProps = {
 /** Someone asked to sign, in a `RowList`: how far they have got, level with what can be done about them. */
 export const RecipientRow = ({ email, role, status, action, error }: RecipientRowProps) => (
   <ListRow
-    mark={<Avatar size={28}>{email.slice(0, 1).toUpperCase()}</Avatar>}
+    mark={<AccountAvatar name={email} size={28} />}
     title={email}
     summary={role}
     end={

@@ -7,7 +7,7 @@ import { Sidebar, SidebarLink } from "@graffiti/shell/Sidebar.tsx";
 import { TabBar, TabBarLink } from "@graffiti/shell/TabBar.tsx";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { GraffitiMark } from "@graffiti/ui/GraffitiMark";
-import { Avatar, Menu, UnstyledButton } from "@mantine/core";
+import { Menu, UnstyledButton } from "@mantine/core";
 import {
   ChatCenteredTextIcon,
   FolderIcon,
@@ -103,7 +103,7 @@ export const EstateShell = ({
                 user={{
                   name: "You",
                   email: "you@example.com",
-                  avatar: <Avatar size={32}>YO</Avatar>,
+                  avatar: <AccountAvatar name="You" size={32} />,
                   href: "/tools/settings",
                 }}
               >

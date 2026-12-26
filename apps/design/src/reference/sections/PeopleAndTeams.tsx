@@ -82,6 +82,15 @@ import { Entry, SectionHeader, Variant } from "../Reference.tsx";
 const NAMEY = { name: "Namey McFakerson", email: null, hasPhoto: false };
 const FAKEY = { name: "Fakey McFakeface", email: null, hasPhoto: false };
 const SIZES = [20, 28, 40, 64];
+const NAME_COLOR_PEOPLE = [
+  "Namey McFakerson",
+  "Fakey McFakeface",
+  "Madeup Tan",
+  "Priya Shah",
+  "Rosa Diaz",
+  "Maya Okafor",
+  "someone@example.com",
+];
 
 /** An agent's sizes, with two model families' logos to show it, as an app's catalog would. */
 const AGENT_SIZES = [16, 20, 28, 36, 40] as const;
@@ -158,7 +167,6 @@ function BadgedRows({ on }: { on: (size: number, face: ReactNode) => ReactNode }
                 <AccountAvatar
                   name="Namey McFakerson"
                   src={face === "photo" ? STAND_IN_PHOTO : null}
-                  color="initials"
                   size={size}
                 />,
               )}
@@ -448,7 +456,7 @@ export function PeopleAndTeams() {
         name="AccountAvatar"
         from="@graffiti/ui/AccountAvatar"
         imports={`import { AccountAvatar } from "@graffiti/ui/AccountAvatar"`}
-        purpose="An account’s photo, falling back to its initials or an icon, at the theme’s sizes and corner. PersonAvatar and TeamMark build on it; use it directly for accounts known only by name, like a commit’s author or a bot. Lint refuses Mantine’s Avatar everywhere else."
+        purpose="An account’s photo, falling back to its initials, in a color picked from the name, or an icon, at the theme’s sizes and corner. PersonAvatar and TeamMark build on it; use it directly for accounts known only by name, like a commit’s author or a bot. Lint refuses Mantine’s Avatar everywhere else."
         props={[
           ["name", "whose it is, for the initials"],
           ["src", "their photo"],
@@ -479,6 +487,13 @@ export function PeopleAndTeams() {
                 size={size}
                 icon={<RobotIcon size={size * 0.6} weight="bold" />}
               />
+            ))}
+          </Group>
+        </Variant>
+        <Variant label="A color from the name">
+          <Group gap="md">
+            {NAME_COLOR_PEOPLE.map((name) => (
+              <AccountAvatar key={name} name={name} size={40} aria-label={name} />
             ))}
           </Group>
         </Variant>

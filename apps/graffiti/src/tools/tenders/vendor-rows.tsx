@@ -1,12 +1,13 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
+import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { Badge } from "@graffiti/ui/Badge";
 import { ListRow } from "@graffiti/ui/ListRow";
 import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
-import { Avatar, Button, Stack, Tooltip } from "@mantine/core";
+import { Button, Stack, Tooltip } from "@mantine/core";
 import { useFateClient } from "react-fate";
 
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
@@ -63,7 +64,7 @@ export const VendorRows = ({ tender, onOpenBid }: VendorRowsProps) => {
               key={id}
               onClick={bid ? () => onOpenBid(bid.id) : undefined}
               dim={isClosed && !bid}
-              mark={<Avatar name={name} color="initials" size={28} />}
+              mark={<AccountAvatar name={name} size={28} />}
               title={name}
               summary={[bid && formatBidCompany(bid), email].filter(Boolean).join(" · ")}
               extra={

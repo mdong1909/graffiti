@@ -1,10 +1,11 @@
+import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { MapSection } from "@graffiti/ui/estate-map/MapSection";
 import { CategoriesSection } from "@graffiti/ui/files/CategoriesSection";
 import { FormRow } from "@graffiti/ui/FormRow";
 import { FormBar } from "@graffiti/ui/forms/FormBar";
 import { Section } from "@graffiti/ui/Section";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
-import { Avatar, Button } from "@mantine/core";
+import { Button } from "@mantine/core";
 import { MapTrifoldIcon, TagIcon, UserPlusIcon, UsersIcon } from "@phosphor-icons/react";
 import { Fragment, useState } from "react";
 
@@ -149,7 +150,7 @@ const CATEGORIES_LINK = { id: "categories", label: "Categories", icon: TagIcon }
 const TeamPicture = () => (
   <SettingsRow
     label="Picture"
-    value={<Avatar name={TEAM_NAME} color="initials" size={32} />}
+    value={<AccountAvatar name={TEAM_NAME} size={32} />}
     actions={
       <Button variant="default" size="xs">
         Upload

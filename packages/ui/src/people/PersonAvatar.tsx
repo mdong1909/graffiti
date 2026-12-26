@@ -86,6 +86,7 @@ export function PersonAvatar({
       name={person.name}
       size={size}
       {...(person.color && { variant: "light", color: "accent" })}
+      {...(!given && { variant: "default" })}
       {...props}
       {...(person.color && {
         className: props.className ? `${ACCENT_CLASS} ${props.className}` : ACCENT_CLASS,

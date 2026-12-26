@@ -26,7 +26,7 @@ export interface IdentityPerson {
    * A photo that fails to load falls back to initials too, and isn't asked for again in this tab.
    */
   photo?: string | ((pixels: number) => string | null) | null | undefined;
-  /** The color they picked (`#rrggbb`), which their initials take; neutral without one. */
+  /** The color they picked (`#rrggbb`), which their initials take; one from their name without it. */
   color?:
     | string
     | null

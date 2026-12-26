@@ -1,12 +1,13 @@
 import { formatMemberAccess } from "@graffiti/shared/constants/teams-translations.ts";
 import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
+import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { ListRow } from "@graffiti/ui/ListRow";
 import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
 import { Section } from "@graffiti/ui/Section";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
-import { ActionIcon, Avatar, Menu, Text } from "@mantine/core";
+import { ActionIcon, Menu, Text } from "@mantine/core";
 import { ClockCounterClockwiseIcon, DotsThreeIcon, TrashIcon } from "@phosphor-icons/react";
 import { Suspense, useState } from "react";
 import { useFateClient, useRequest, useView } from "react-fate";
@@ -132,7 +133,7 @@ const TeamMemberInvitesTableContent = () => {
         {results.data.map((invite) => (
           <ListRow
             key={invite.id}
-            mark={<Avatar size={28}>{invite.email.slice(0, 1).toUpperCase()}</Avatar>}
+            mark={<AccountAvatar name={invite.email} size={28} />}
             title={invite.email}
             summary={
               <>

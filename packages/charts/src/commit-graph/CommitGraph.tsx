@@ -588,7 +588,12 @@ function CommitDetail({
   return (
     <Group gap="var(--graffiti-section-gap)" wrap="wrap" align="flex-start">
       <Group gap={10} wrap="nowrap" style={{ minWidth: 0, flex: "1 1 280px" }}>
-        <AccountAvatar name={commit.author.name} src={commit.author.image} size={28} />
+        <AccountAvatar
+          name={commit.author.name}
+          src={commit.author.image}
+          size={28}
+          {...personAvatarTint(commit.author)}
+        />
         <Stack gap={2} style={{ minWidth: 0 }}>
           <Text fz="sm" fw={600} style={{ overflowWrap: "anywhere" }}>
             {commit.message}

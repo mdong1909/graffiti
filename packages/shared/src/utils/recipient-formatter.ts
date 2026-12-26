@@ -1,5 +1,3 @@
-import type { Recipient } from "../records/rows.ts";
-
 export const extractInitials = (text: string) =>
   text
     .trim()
@@ -23,9 +21,3 @@ export const extractFullInitials = (text: string) =>
     .filter(Boolean)
     .slice(0, MAX_FULL_INITIALS)
     .join("");
-
-export const recipientAbbreviation = (recipient: Pick<Recipient, "name" | "email">) => {
-  return (
-    extractFullInitials(recipient.name).slice(0, 3) || recipient.email.slice(0, 1).toUpperCase()
-  );
-};

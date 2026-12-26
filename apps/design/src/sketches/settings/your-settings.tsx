@@ -1,9 +1,10 @@
 import { formatPhoneText } from "@graffiti/shared/phone.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
+import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { Section } from "@graffiti/ui/Section";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
-import { Avatar, Button, Group, PasswordInput, Stack } from "@mantine/core";
+import { Button, Group, PasswordInput, Stack } from "@mantine/core";
 import { LockSimpleIcon, SignatureIcon, SignInIcon, UserIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
@@ -25,7 +26,7 @@ export const Sketch = () => (
     <Section id="profile" title="Profile" icon={UserIcon} card>
       <SettingsRow
         label="Picture"
-        value={<Avatar name={ACCOUNT.name} color="initials" size={32} />}
+        value={<AccountAvatar name={ACCOUNT.name} size={32} />}
         actions={
           <Button variant="default" size="xs">
             Upload

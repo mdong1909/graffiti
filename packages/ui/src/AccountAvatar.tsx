@@ -1,5 +1,6 @@
 import type { AvatarHere } from "@graffiti/shared/avatarHere.ts";
 import { avatarInitials } from "@graffiti/shared/initials.ts";
+import { nameColor } from "@graffiti/shared/people/profile-color.ts";
 import { ACCENT_CLASS, accentStyle } from "@graffiti/shared/theme/color.ts";
 import { Avatar } from "@mantine/core";
 import type { AvatarProps } from "@mantine/core";
@@ -60,6 +61,9 @@ type AccountAvatarProps = {
  * Every part of it is a span or an image, so it can sit in a line of text, even inside a `<p>`
  * (Mantine's `Text`), and still hydrate.
  *
+ * Its initials are tinted in a color picked from `name`, so people without a photo tell apart. Give
+ * it a `color` where the app knows theirs, or `variant="default"` for gray.
+ *
  * While its photo loads it's a plain fill, and its initials show only when there's no photo or it
  * fails, so a face never starts as letters. A photo that fails before the page hydrates has no
  * error handler yet to swap in the initials, so the image carries them as `data-initials`, which
@@ -72,13 +76,14 @@ export function AccountAvatar({
   size = 28,
   here,
   ref,
+  variant,
+  color,
   imageProps,
   style,
   className,
   ...props
 }: AccountAvatarProps) {
   const placeholder = usePlaceholder();
-  const ownStyle = here ? [accentStyle(here.color), style] : style;
   if (name === undefined) {
     return placeholder ? (
       <Avatar
@@ -89,7 +94,7 @@ export function AccountAvatar({
         aria-hidden
         {...props}
         className={className}
-        style={ownStyle}
+        style={style}
         styles={{ placeholder: { background: "var(--graffiti-color-bone)", border: 0 } }}
       >
         {/* Something, so Mantine draws no icon of its own in the gray. */}
@@ -100,6 +105,8 @@ export function AccountAvatar({
   const initials = icon
     ? undefined
     : avatarInitials(name, avatarPixels(size) < TWO_INITIALS_MIN ? 1 : 2);
+  const isNameColored = !here && !icon && !color && variant !== "default";
+  const accent = here?.color ?? (isNameColored ? nameColor(name) : undefined);
   return (
     <Avatar
       component="span"
@@ -107,18 +114,17 @@ export function AccountAvatar({
       src={src ?? null}
       alt=""
       size={size}
-      variant="default"
+      variant={variant ?? (accent || color ? "light" : "default")}
+      color={color ?? (accent && "accent")}
       imageProps={{
         ...imageProps,
         ...(initials && { "data-initials": initials }),
       }}
       data-initials={initials}
-      // Someone here has their initials in their color, as a tint, like a profile's.
-      {...(here && { variant: "light", color: "accent" })}
       {...props}
       {...(here && { "data-here": here.idle ? "idle" : "active" })}
-      className={here ? [ACCENT_CLASS, className].filter(Boolean).join(" ") : className}
-      style={ownStyle}
+      className={accent ? [ACCENT_CLASS, className].filter(Boolean).join(" ") : className}
+      style={accent ? [accentStyle(accent), style] : style}
     >
       {icon ?? initials}
     </Avatar>
