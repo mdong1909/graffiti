@@ -74,9 +74,9 @@ test.describe("V2 envelope field insertion during signing", () => {
     // All fields should now be complete.
     await expect(page.getByText("0 Fields Remaining").first()).toBeVisible({ timeout: 10_000 });
 
-    await page.getByRole("button", { name: "Complete" }).click();
-    await expect(page.getByRole("heading", { name: "Are you sure?" })).toBeVisible();
-    await page.getByRole("dialog").getByRole("button", { name: "Sign" }).click();
+    await page.getByRole("button", { name: "Review and sign" }).click();
+    await expect(page.getByRole("heading", { name: "Review and sign" })).toBeVisible();
+    await page.getByRole("dialog").getByRole("button", { name: "Sign document" }).click();
 
     await page.waitForURL(`/sign/${token}/complete`);
     await expect(page.getByText("Document Signed")).toBeVisible();

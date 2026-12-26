@@ -7,7 +7,16 @@
     overflow: hidden;
   }
 
+  .certificate {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mantine-spacing-sm);
+    flex-wrap: wrap;
+    padding: var(--mantine-spacing-md);
+  }
   .item {
+    flex-wrap: wrap;
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -36,12 +45,12 @@
 
   .details {
     flex: 1;
-    min-width: 0;
+    min-width: min(120px, 60%);
   }
 
   .actions {
     display: flex;
-    flex-shrink: 0;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
   }

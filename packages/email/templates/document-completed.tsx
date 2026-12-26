@@ -4,14 +4,19 @@ import type { TemplateDocumentCompletedProps } from "../template-components/temp
 import { TemplateDocumentCompleted } from "../template-components/template-document-completed";
 import { TemplateFooter } from "../template-components/template-footer";
 
-export type DocumentCompletedEmailTemplateProps = Partial<TemplateDocumentCompletedProps> & {};
+export type DocumentCompletedEmailTemplateProps = Partial<TemplateDocumentCompletedProps>;
 
 export const DocumentCompletedEmailTemplate = ({
+  signedPdfLink,
+  attached = true,
+  owner = false,
   downloadLink = "https://example.com",
   documentName = "Example Contract.pdf",
   assetBaseUrl = "http://localhost:3002",
 }: DocumentCompletedEmailTemplateProps) => {
-  const previewText = "Completed Document";
+  const previewText = attached
+    ? "Your signed PDF is attached."
+    : "Your signed PDF is ready online.";
 
   return (
     <Html>
@@ -25,6 +30,9 @@ export const DocumentCompletedEmailTemplate = ({
               <TemplateBrandingLogo assetBaseUrl={assetBaseUrl} className="mb-4 h-6" />
 
               <TemplateDocumentCompleted
+                signedPdfLink={signedPdfLink}
+                attached={attached}
+                owner={owner}
                 downloadLink={downloadLink}
                 documentName={documentName}
                 assetBaseUrl={assetBaseUrl}

@@ -17,7 +17,7 @@ type PdfReaderProps = {
   /** Where the PDF is. */
   url: string;
   /** Where to download it, when that's another address. */
-  downloadUrl?: string;
+  downloadUrl?: string | null;
   /** The address of a picture of its first page, to show until the PDF is there. */
   picture?: string;
   /** What to draw instead of it, or null while that isn't known yet. Download still gives the one at the address. */
@@ -57,7 +57,7 @@ export const PdfReader = ({
 );
 
 type ReaderProps = {
-  downloadUrl: string;
+  downloadUrl: string | null;
   children: (view: { zoom: number; scroller: RefObject<HTMLDivElement | null> }) => ReactNode;
 };
 
@@ -94,18 +94,20 @@ const Reader = ({ downloadUrl, children }: ReaderProps) => {
               <MagnifyingGlassPlusIcon size={16} />
             </ActionIcon>
           </Tooltip>
-          <Tooltip label="Download">
-            <ActionIcon
-              component="a"
-              href={downloadUrl}
-              download
-              variant="subtle"
-              color="gray"
-              aria-label="Download"
-            >
-              <DownloadSimpleIcon size={16} />
-            </ActionIcon>
-          </Tooltip>
+          {downloadUrl && (
+            <Tooltip label="Download">
+              <ActionIcon
+                component="a"
+                href={downloadUrl}
+                download
+                variant="subtle"
+                color="gray"
+                aria-label="Download"
+              >
+                <DownloadSimpleIcon size={16} />
+              </ActionIcon>
+            </Tooltip>
+          )}
         </Group>
       </Group>
 
@@ -119,11 +121,16 @@ const Reader = ({ downloadUrl, children }: ReaderProps) => {
 type FilePdfReaderProps = Omit<PdfReaderProps, "url" | "downloadUrl"> & {
   /** The id of the version to show. */
   pdfId: string;
+  hideDownload?: boolean;
 };
 
 /** One version of a file, to read. */
-export const FilePdfReader = ({ pdfId, ...props }: FilePdfReaderProps) => (
-  <PdfReader {...props} url={formatPdfPath(pdfId)} downloadUrl={formatDownloadPath(pdfId)} />
+export const FilePdfReader = ({ pdfId, hideDownload, ...props }: FilePdfReaderProps) => (
+  <PdfReader
+    {...props}
+    url={formatPdfPath(pdfId)}
+    downloadUrl={hideDownload ? null : formatDownloadPath(pdfId)}
+  />
 );
 
 /** A photo, as wide as the panel until it's zoomed. */

@@ -36,7 +36,6 @@ type CertificateRecipient = {
   name: string;
   email: string;
   roleName: string;
-  signingReason: string;
   rejectionReason: string | null;
   signingStatus: SigningStatus;
   signatureField?: Pick<Field, "id" | "recipientId"> & {
@@ -204,10 +203,6 @@ const columnPadding = 10;
 type RenderColumnOptions = {
   recipient: CertificateRecipient;
   width: number;
-  envelopeOwner: {
-    name: string;
-    email: string;
-  };
 };
 
 const renderColumnOne = (options: RenderColumnOptions) => {
@@ -419,7 +414,7 @@ const formatMoment = (moment: Date) =>
   DateTime.fromJSDate(moment).setLocale("en-US").toFormat("yyyy-MM-dd hh:mm:ss a (ZZZZ)");
 
 const renderColumnThree = (options: RenderColumnOptions) => {
-  const { recipient, width, envelopeOwner } = options;
+  const { recipient, width } = options;
 
   const column = new Konva.Group();
 
@@ -461,18 +456,9 @@ const renderColumnThree = (options: RenderColumnOptions) => {
     });
   }
 
-  const isOwner = recipient.email.toLowerCase() === envelopeOwner.email.toLowerCase();
-
-  itemsToRender.push({
-    label: "Reason",
-    value:
-      recipient.signingStatus === SigningStatus.REJECTED
-        ? recipient.rejectionReason || ""
-        : isOwner
-          ? "I am the owner of this document"
-          : recipient.signingReason,
-  });
-
+  if (recipient.signingStatus === SigningStatus.REJECTED && recipient.rejectionReason) {
+    itemsToRender.push({ label: "Reason for declining", value: recipient.rejectionReason });
+  }
   for (const [index, item] of itemsToRender.entries()) {
     const labelAndText = renderLabelAndText({
       label: item.label,
@@ -491,14 +477,10 @@ const renderColumnThree = (options: RenderColumnOptions) => {
 type RenderSignerRowOptions = {
   recipient: CertificateRecipient;
   columnWidths: ColumnWidths;
-  envelopeOwner: {
-    name: string;
-    email: string;
-  };
 };
 
 const renderSignerRow = (options: RenderSignerRowOptions) => {
-  const { recipient, columnWidths, envelopeOwner } = options;
+  const { recipient, columnWidths } = options;
 
   const rowGroup = new Konva.Group();
 
@@ -517,7 +499,6 @@ const renderSignerRow = (options: RenderSignerRowOptions) => {
   const columnGroup = renderColumnOne({
     recipient,
     width: columnWidths[0],
-    envelopeOwner,
   });
   columnGroup.setAttrs({
     x: rowPadding,
@@ -528,7 +509,6 @@ const renderSignerRow = (options: RenderSignerRowOptions) => {
   const columnTwoGroup = renderColumnTwo({
     recipient,
     width: columnWidths[1],
-    envelopeOwner,
   });
   columnTwoGroup.setAttrs({
     x: rowPadding + columnWidths[0],
@@ -540,7 +520,6 @@ const renderSignerRow = (options: RenderSignerRowOptions) => {
   const columnThreeGroup = renderColumnThree({
     recipient,
     width: columnWidths[2],
-    envelopeOwner,
   });
   columnThreeGroup.setAttrs({
     x: rowPadding + columnWidths[0] + columnWidths[1],
@@ -850,7 +829,6 @@ const drawCertificate = async ({
             const row = renderSignerRow({
               recipient,
               columnWidths: signerColumnWidths,
-              envelopeOwner,
             });
 
             return { row, height: row.getClientRect().height };

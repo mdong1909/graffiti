@@ -401,7 +401,7 @@ describe("a file's request for signatures", () => {
 
     const dialog = page.getByRole("dialog", { name: "Download Files" });
 
-    await expect.element(dialog.getByRole("button", { name: "Original" })).toBeVisible();
+    await expect.element(dialog.getByRole("button", { name: "Original PDF" })).toBeVisible();
     await expect.element(dialog.getByRole("button", { name: "Partial" })).toBeVisible();
   });
 

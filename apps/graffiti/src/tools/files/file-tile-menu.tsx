@@ -51,7 +51,7 @@ export const FileTileMenu = ({ file, onDuplicate, onCancel, onDelete }: FileTile
           download
           leftSection={<DownloadSimpleIcon size={14} />}
         >
-          Download
+          {file.envelopeStatus === "COMPLETED" ? "Download signed PDF" : "Download"}
         </Menu.Item>
         {canSend && file.envelopeId && (
           <Menu.Item leftSection={<CopyIcon size={14} />} onClick={onDuplicate}>

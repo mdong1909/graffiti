@@ -15,6 +15,7 @@ import { useFateClient } from "react-fate";
 import { DialogTrigger } from "~/client/ui/dialog-trigger";
 
 import { fetchEnvelopeItemsByToken } from "../signing/sign-routes";
+import { DocumentCertificateDownloadButton } from "./document-certificate-download-button";
 import { loadEnvelopeItems } from "./envelope-items";
 
 import classes from "./envelope-download-dialog.module.css";
@@ -23,6 +24,7 @@ type EnvelopeItemToDownload = Pick<EnvelopeItem, "id" | "envelopeId" | "title">;
 
 type EnvelopeDownloadDialogProps = {
   envelopeId: string;
+  certificateTeamId?: number;
   envelopeStatus: DocumentStatus;
   envelopeItems?: Array<EnvelopeItemToDownload>;
 
@@ -42,6 +44,7 @@ const generateDownloadKey = (envelopeItemId: string, version: "original" | "sign
 
 export const EnvelopeDownloadDialog = ({
   envelopeId,
+  certificateTeamId,
   envelopeStatus,
   envelopeItems: initialEnvelopeItems,
   token,
@@ -70,7 +73,7 @@ export const EnvelopeDownloadDialog = ({
     if (envelopeStatus === DocumentStatus.COMPLETED) {
       return {
         version: "signed",
-        label: "Signed",
+        label: "Signed PDF",
       };
     }
 
@@ -146,7 +149,7 @@ export const EnvelopeDownloadDialog = ({
         onClose={() => setIsOpen(false)}
         icon={DownloadSimpleIcon}
         title="Download Files"
-        description="Select the files you would like to download."
+        description="Choose a version to save."
         error={error}
       >
         <FormSection>
@@ -170,7 +173,6 @@ export const EnvelopeDownloadDialog = ({
                     </div>
 
                     <div className={classes.details}>
-                      {/* Todo: Envelopes - Fix overflow */}
                       <Text component="h4" size="sm" fw={500} truncate title={item.title}>
                         {item.title}
                       </Text>
@@ -188,7 +190,7 @@ export const EnvelopeDownloadDialog = ({
                         loadingLabel="Downloading…"
                       >
                         <DownloadSimpleIcon size={16} className={classes.buttonIcon} />
-                        Original
+                        Original PDF
                       </LoadingButton>
 
                       {secondaryDownload && (
@@ -210,6 +212,16 @@ export const EnvelopeDownloadDialog = ({
                   </div>
                 ))}
           </div>
+          {certificateTeamId && envelopeStatus === DocumentStatus.COMPLETED && (
+            <div className={classes.certificate}>
+              <Text size="sm">Latest signing history and file hash</Text>
+              <DocumentCertificateDownloadButton
+                teamId={certificateTeamId}
+                envelopeId={envelopeId}
+                documentStatus={envelopeStatus}
+              />
+            </div>
+          )}
         </FormSection>
       </Dialog>
     </>

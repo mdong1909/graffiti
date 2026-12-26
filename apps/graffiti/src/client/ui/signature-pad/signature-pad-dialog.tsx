@@ -102,6 +102,7 @@ export const SignaturePadDialog = ({
 
       <button
         data-testid="signature-pad-dialog-button"
+        aria-label={value ? "Edit signature" : "Create signature"}
         type="button"
         disabled={disabled}
         className={classes.dialogButton}

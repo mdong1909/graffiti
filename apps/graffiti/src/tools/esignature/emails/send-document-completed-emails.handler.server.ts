@@ -8,6 +8,7 @@ import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { isSentByEmail } from "@graffiti/shared/utils/document.ts";
+import { getEnvelopeItemPdfUrl } from "@graffiti/shared/utils/envelope-download.ts";
 import { removePdfExtension, unsafeBuildEnvelopeIdQuery } from "@graffiti/shared/utils/envelope.ts";
 import { isRecipientEmailValidForSending } from "@graffiti/shared/utils/recipients.ts";
 import { createElement } from "react";
@@ -98,7 +99,7 @@ export const run = async ({
       const file = await getFileServerSide(envelopeItem.documentData);
 
       return {
-        filename: `${removePdfExtension(envelopeItem.title)}.pdf`,
+        filename: `${removePdfExtension(envelopeItem.title)}_signed.pdf`,
         content: toBuffer(file),
         contentType: "application/pdf",
       };
@@ -109,15 +110,31 @@ export const run = async ({
 
   const documentOwnerDownloadLink = `${getAppUrl()}${formatFilePath(envelope.envelopeItems[0].fileId)}`;
 
+  const signedPdfLink = (token?: string) =>
+    new URL(
+      getEnvelopeItemPdfUrl({
+        type: "download",
+        version: "signed",
+        token,
+        envelopeItem: envelope.envelopeItems[0],
+      }),
+      getAppUrl(),
+    ).href;
+  const subject = `Signed · ${envelope.title.replaceAll(/[\r\n]+/g, " ")}`;
+
   // Each delivery is its own durable step, keyed by who it goes to: a failed send is retried on its
   // own, and a restarted run does not resend mail that already went out.
   if (shouldEmailOwner) {
     await io.runTask("send-owner-completed-email", async () => {
-      const template = createElement(DocumentCompletedEmailTemplate, {
-        documentName: envelope.title,
-        assetBaseUrl,
-        downloadLink: documentOwnerDownloadLink,
-      });
+      const template = (attached: boolean) =>
+        createElement(DocumentCompletedEmailTemplate, {
+          attached,
+          documentName: envelope.title,
+          assetBaseUrl,
+          owner: true,
+          signedPdfLink: signedPdfLink(),
+          downloadLink: documentOwnerDownloadLink,
+        });
 
       await sendMail({
         to: [
@@ -126,8 +143,9 @@ export const run = async ({
             address: owner.email,
           },
         ],
-        subject: "Signing Complete!",
-        react: template,
+        subject,
+        react: template(true),
+        onAttachmentsTooLarge: async () => template(false),
         attachments: completedDocumentEmailAttachments,
       });
 
@@ -165,11 +183,14 @@ export const run = async ({
 
         const downloadLink = `${getAppUrl()}/sign/${recipient.token}/complete`;
 
-        const template = createElement(DocumentCompletedEmailTemplate, {
-          documentName: envelope.title,
-          assetBaseUrl,
-          downloadLink: recipient.email === owner.email ? documentOwnerDownloadLink : downloadLink,
-        });
+        const template = (attached: boolean) =>
+          createElement(DocumentCompletedEmailTemplate, {
+            attached,
+            documentName: envelope.title,
+            assetBaseUrl,
+            signedPdfLink: signedPdfLink(recipient.token),
+            downloadLink,
+          });
 
         await sendMail({
           to: [
@@ -178,8 +199,9 @@ export const run = async ({
               address: recipient.email,
             },
           ],
-          subject: "Signing Complete!",
-          react: template,
+          subject,
+          react: template(true),
+          onAttachmentsTooLarge: async () => template(false),
           attachments: completedDocumentEmailAttachments,
         });
 

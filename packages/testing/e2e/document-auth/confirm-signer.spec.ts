@@ -48,9 +48,9 @@ test.describe("signing on screen", () => {
 
     const dialog = page.getByRole("dialog");
 
-    await expect(dialog.getByRole("button", { name: "Sign", exact: true })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Sign document", exact: true })).toBeVisible();
     await expect(dialog.getByLabel("Password", { exact: true })).toBeHidden();
-    await dialog.getByRole("button", { name: "Sign", exact: true }).click();
+    await dialog.getByRole("button", { name: "Sign document", exact: true }).click();
     await page.waitForURL(`/sign/${recipient.token}/complete`);
 
     expect(await findConfirmations(recipient.envelopeId)).toEqual([null]);
@@ -73,17 +73,17 @@ test.describe("signing on screen", () => {
 
     // The page still counts on the sign-in, and the server no longer does.
     await expireSignIn(council.id);
-    await dialog.getByRole("button", { name: "Sign", exact: true }).click();
+    await dialog.getByRole("button", { name: "Sign document", exact: true }).click();
     await enterSigningCode(page, recipient);
     await expect(dialog.getByText("Please confirm it’s you")).toBeVisible();
 
     await dialog.getByLabel("Password", { exact: true }).fill("wrong-password");
-    await dialog.getByRole("button", { name: "Sign", exact: true }).click();
+    await dialog.getByRole("button", { name: "Sign document", exact: true }).click();
     await expect(dialog.getByText("That password isn't right")).toBeVisible();
     expect(await getSigningStatus(recipient.id)).toBe(SigningStatus.NOT_SIGNED);
 
     await dialog.getByLabel("Password", { exact: true }).fill(PASSWORD);
-    await dialog.getByRole("button", { name: "Sign", exact: true }).click();
+    await dialog.getByRole("button", { name: "Sign document", exact: true }).click();
     await page.waitForURL(`/sign/${recipient.token}/complete`);
 
     expect(await findConfirmations(recipient.envelopeId)).toEqual(["PASSWORD"]);
@@ -141,7 +141,10 @@ test.describe("signing on screen", () => {
 
     await waitForSigningCanvas(page);
     await getCompleteButton(page).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Sign", exact: true }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Sign document", exact: true })
+      .click();
     await enterSigningCode(page, recipient);
     await page.waitForURL(`/sign/${recipient.token}/complete`);
 
@@ -298,7 +301,7 @@ test.describe("adding a passkey", () => {
     await page.waitForURL(`/sign/${recipient.token}`);
     await waitForSigningCanvas(page);
     await getCompleteButton(page).click();
-    await dialog.getByRole("button", { name: "Sign", exact: true }).click();
+    await dialog.getByRole("button", { name: "Sign document", exact: true }).click();
     await page.waitForURL(`/sign/${recipient.token}/complete`);
 
     expect(await findConfirmations(recipient.envelopeId)).toEqual([null]);

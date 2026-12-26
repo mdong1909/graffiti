@@ -37,7 +37,7 @@ export const waitForSigningCanvas = async (page: Page) => {
  * Clicks the centre of a field on the signing canvas. Field positions are stored as
  * percentages of the page.
  */
-const clickSigningField = async (canvas: Locator, field: TSigningFieldPosition) => {
+export const clickSigningField = async (canvas: Locator, field: TSigningFieldPosition) => {
   await canvas.click({ position: await getSigningFieldCentre(canvas, field) });
 };
 
@@ -132,14 +132,14 @@ const expectFieldsInDatabase = async (
 };
 
 export const getCompleteButton = (page: Page) =>
-  page.getByRole("button", { name: "Complete", exact: true }).first();
+  page.getByRole("button", { name: "Review and sign", exact: true }).first();
 
 /**
  * Opens the completion dialog and confirms signing.
  */
 export const completeSigning = async (page: Page) => {
   await getCompleteButton(page).click();
-  await expect(page.getByRole("heading", { name: "Are you sure?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Review and sign" })).toBeVisible();
 
-  await page.getByRole("dialog").getByRole("button", { name: "Sign" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Sign document" }).click();
 };

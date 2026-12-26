@@ -111,6 +111,7 @@ export const EnvelopeSignerCompleteDialog = () => {
       isComplete={pendingRecipientFields.length === 0}
       fieldsValidated={handleOnNextFieldClick}
       recipient={recipient}
+      signature={recipient.fields.find((field) => field.inserted && field.signature)?.signature}
       buttonSize="xs"
     />
   );

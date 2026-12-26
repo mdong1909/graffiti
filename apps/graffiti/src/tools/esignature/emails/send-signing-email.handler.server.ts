@@ -110,8 +110,6 @@ export const run = async ({
 
   const recipientEmailType = RECIPIENT_ROLE_TO_EMAIL_TYPE[recipient.role];
 
-  const selfSigner = recipient.email === user.email;
-
   const recipientActionVerb = RECIPIENT_ROLES_DESCRIPTION[recipient.role].actionVerb.toLowerCase();
 
   const emailSubject = `${team.name} invited you to ${recipientActionVerb} a document`;
@@ -137,7 +135,6 @@ export const run = async ({
     signDocumentLink,
     customBody: emailMessage,
     role: recipient.role,
-    selfSigner,
     teamName: team?.name,
     teamEmail: team?.teamEmail?.email,
     includeSenderDetails: settings.includeSenderDetails,

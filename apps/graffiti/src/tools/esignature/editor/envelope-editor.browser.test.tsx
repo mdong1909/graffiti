@@ -7,7 +7,7 @@ import {
 } from "@graffiti/shared/records/enums.ts";
 import type { TSetEnvelopeRecipientsRequest } from "@graffiti/shared/types/envelope/set-envelope-recipients.ts";
 import { mouse } from "@graffiti/testing/mouse";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, onTestFinished } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { createAnsweredFate } from "../../../client/fate/answer-fate";
@@ -265,6 +265,43 @@ describe("managing signers", () => {
 
     expect((await readSaved()).recipients).toMatchObject([{ name: "Ann" }]);
     expect(names.at(-1)).toBe("Ann");
+  });
+
+  it("cycles between signers and skips people receiving a copy", async () => {
+    await drawEditor({
+      recipients: [
+        makeRecipient({ id: 1, name: "Ann", email: "ann@example.com" }),
+        makeRecipient({ id: 2, name: "Cat", email: "cat@example.com", role: RecipientRole.CC }),
+        makeRecipient({ id: 3, name: "Bob", email: "bob@example.com" }),
+      ],
+    });
+    await page.getByRole("button", { name: "Next signer, Bob" }).click();
+    await expect.element(page.getByRole("button", { name: "Fields for Bob" })).toBeVisible();
+    await page.getByRole("button", { name: "Next signer, Ann" }).click();
+    await expect.element(page.getByRole("button", { name: "Fields for Ann" })).toBeVisible();
+  });
+
+  it("groups repeated fields in the review before sending", async () => {
+    await drawEditor({
+      recipients: [makeRecipient({ id: 1, name: "Sam", email: "sam@example.com" })],
+      fields: [
+        makeField({ id: "sig", recipientId: 1, type: FieldType.SIGNATURE }),
+        makeField({ id: "one", recipientId: 1, type: FieldType.INITIALS }),
+        makeField({ id: "two", recipientId: 1, type: FieldType.INITIALS }),
+      ],
+    });
+    await page.getByRole("button", { name: "Request signatures" }).click();
+    const review = page.getByRole("dialog", { name: "Request signatures" });
+    await expect.element(review.getByText("sam@example.com")).toBeVisible();
+    await expect.element(review.getByText("Signature · Initials × 2")).toBeVisible();
+    await expect.element(review.getByText("3 fields")).toBeVisible();
+
+    const { innerWidth, innerHeight } = window;
+    onTestFinished(async () => await page.viewport(innerWidth, innerHeight));
+    await page.viewport(390, 844);
+    await expect.element(review.getByText("Signature · Initials × 2")).not.toBeVisible();
+    await expect.element(review.getByText("sam@example.com")).toBeVisible();
+    await expect.element(review.getByText("3 fields")).toBeVisible();
   });
 
   // Closing waited for the save in flight and returned without sending what was typed since.

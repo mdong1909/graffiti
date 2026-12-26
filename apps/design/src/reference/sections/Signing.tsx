@@ -19,6 +19,7 @@ import { SignerList } from "@graffiti/ui/signing/SignerList";
 import { SignerMenu } from "@graffiti/ui/signing/SignerMenu";
 import type { MenuSigner } from "@graffiti/ui/signing/SignerMenu";
 import { SignerRow } from "@graffiti/ui/signing/SignerRow";
+import { SignerSummary } from "@graffiti/ui/signing/SignerSummary";
 import { UndoButtons } from "@graffiti/ui/signing/UndoButtons";
 import { UnsavedStatus } from "@graffiti/ui/UnsavedStatus";
 import { Button, Center, Group, Stack, Text, TextInput } from "@mantine/core";
@@ -314,7 +315,7 @@ export function Signing() {
       <Entry
         name="SignerMenu"
         from="@graffiti/ui/signing/SignerMenu"
-        purpose="Picks who the next fields are for, in their color. Manage signers is its last choice, and with nobody yet it’s a button that goes straight there."
+        purpose="Picks who the next fields are for. The arrow cycles through signers. Manage signers is its last choice, and with nobody yet it’s a button that goes straight there."
       >
         <Variant label="Someone picked">
           <SignerMenu signers={SIGNERS} activeId="namey" onChoose={ignore} onManage={ignore} />
@@ -337,6 +338,23 @@ export function Signing() {
         </Variant>
       </Entry>
 
+      <Entry
+        name="SignerSummary"
+        from="@graffiti/ui/signing/SignerSummary"
+        purpose="Check addresses and field assignments before sending."
+      >
+        <Variant label="Signs">
+          <SignerSummary
+            name="Sam Park"
+            email="sam@example.com"
+            color="green"
+            fields={["Signature", "Initials", "Initials", "Date (auto)"]}
+          />
+        </Variant>
+        <Variant label="Copy">
+          <SignerSummary name="Alex Chen" email="alex@example.com" color={null} fields={[]} />
+        </Variant>
+      </Entry>
       <Entry
         name="SignerDot"
         from="@graffiti/ui/signing/SignerDot"

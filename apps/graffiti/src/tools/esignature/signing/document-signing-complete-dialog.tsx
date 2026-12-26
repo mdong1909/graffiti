@@ -1,5 +1,5 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import type { Recipient } from "@graffiti/shared/records/rows.ts";
+import type { Recipient, Signature } from "@graffiti/shared/records/rows.ts";
 import type { TDocumentAccessAuth } from "@graffiti/shared/types/document-auth.ts";
 import type { TConfirmationMethods } from "@graffiti/shared/types/identity-confirmation.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
@@ -14,6 +14,7 @@ import { match } from "ts-pattern";
 
 import { isPasskeyPromptError } from "~/client/auth/ask-for-passkey";
 import { DialogTrigger } from "~/client/ui/dialog-trigger";
+import { SignatureRender } from "~/client/ui/signature-pad/signature-render";
 
 import { getSigningCompletionErrorMessage } from "../documents/error-messages";
 import { AccessAuth2FAForm } from "./auth/access-auth-2fa-form";
@@ -38,7 +39,8 @@ export type DocumentSigningCompleteDialogProps = {
     accessAuthOptions?: TDocumentAccessAuth,
     proof?: SigningProof,
   ) => void | Promise<void>;
-  recipient: Pick<Recipient, "token">;
+  recipient: Pick<Recipient, "token" | "email">;
+  signature?: Pick<Signature, "typedSignature" | "signatureImageAsBase64"> | null;
   disabled?: boolean;
 
   /**
@@ -75,6 +77,7 @@ export const DocumentSigningCompleteDialog = ({
   fieldsValidated,
   onSignatureComplete,
   recipient,
+  signature,
   disabled = false,
   isCodeRequired,
   confirmation: confirmationMethods,
@@ -207,6 +210,7 @@ export const DocumentSigningCompleteDialog = ({
     void form.handleSubmit(onFormSubmit)();
   };
 
+  const preview = signature?.signatureImageAsBase64 || signature?.typedSignature;
   const isConfirming = !children && !showTwoFactorForm;
 
   return (
@@ -221,7 +225,7 @@ export const DocumentSigningCompleteDialog = ({
           loadingLabel="Completing…"
           disabled={disabled}
         >
-          {isComplete ? "Complete" : "Next Field"}
+          {isComplete ? "Review and sign" : "Next Field"}
         </LoadingButton>
       </DialogTrigger>
 
@@ -229,8 +233,8 @@ export const DocumentSigningCompleteDialog = ({
         opened={showDialog}
         onClose={() => handleOpenChange(false)}
         icon={SignatureIcon}
-        title="Are you sure?"
-        description="You are about to complete signing the following document"
+        title="Review and sign"
+        description="Check the document and your signing details. Signing is final."
         error={isConfirming && completionError}
         // The two-factor step is a form of its own, so the dialog is one only while confirming.
         onSubmit={isConfirming ? form.handleSubmit(onFormSubmit) : undefined}
@@ -243,7 +247,7 @@ export const DocumentSigningCompleteDialog = ({
                 onClick={() => setShowDialog(false)}
                 disabled={form.formState.isSubmitting}
               >
-                Cancel
+                Back to document
               </Button>
 
               <LoadingButton
@@ -252,7 +256,7 @@ export const DocumentSigningCompleteDialog = ({
                 loading={form.formState.isSubmitting}
                 loadingLabel="Signing…"
               >
-                Sign
+                Sign document
               </LoadingButton>
             </>
           )
@@ -263,10 +267,20 @@ export const DocumentSigningCompleteDialog = ({
             <Group gap="xs" wrap="nowrap">
               <FileTextIcon size={16} className={classes.titleIcon} aria-hidden />
 
-              <Text size="sm" fw={500} truncate title={documentTitle}>
+              <Text size="sm" fw={500} className={classes.reviewText}>
                 {documentTitle}
               </Text>
             </Group>
+            <Text size="sm" c="dimmed" mt="xs" className={classes.reviewText}>
+              Signing as {recipient.email}
+            </Text>
+            {preview && (
+              <Group justify="center" mt="xs">
+                <div className={classes.signaturePreview}>
+                  <SignatureRender value={preview} />
+                </div>
+              </Group>
+            )}
           </Paper>
         </FormSection>
 

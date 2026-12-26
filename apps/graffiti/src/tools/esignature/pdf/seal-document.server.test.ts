@@ -22,6 +22,7 @@ import { assertFound } from "../../../../db/seed/utils";
 import { createTestDb } from "../../../../db/testing/test-db";
 import { jobs } from "../../../server/jobs/client";
 import { runJobsInProcess } from "../../../server/jobs/run-jobs-in-process";
+import { getDocumentHistory } from "../documents/get-document-certificate-audit-logs.server";
 import {
   assertAccepted,
   completeSigning,
@@ -153,6 +154,18 @@ describe("sealing a document", () => {
 
     expect(uploaded).toEqual([size]);
     expect(sealed).toEqual([size, size]);
+  });
+
+  it("records one completion time for the envelope and audit history", async () => {
+    const { envelopeId } = await signAndSeal("letter-size.pdf");
+    const event = (await getDocumentHistory(envelopeId)).find(
+      (row) => row.type === "DOCUMENT_COMPLETED",
+    );
+    const envelope = await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelopeId),
+    });
+    expect(event?.createdAt).toBeInstanceOf(Date);
+    expect(event?.createdAt).toEqual(envelope?.completedAt);
   });
 
   it("adds no certificate when the estate turned it off", async () => {

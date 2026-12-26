@@ -346,6 +346,7 @@
     "./signing/SignerDot": "./src/signing/SignerDot.tsx",
     "./signing/SignerList": "./src/signing/SignerList.tsx",
     "./signing/SignerMenu": "./src/signing/SignerMenu.tsx",
+    "./signing/SignerSummary": "./src/signing/SignerSummary.tsx",
     "./signing/SignerRow": "./src/signing/SignerRow.tsx",
     "./signing/UndoButtons": "./src/signing/UndoButtons.tsx",
     "./signing/shortcuts": "./src/signing/shortcuts.ts",
