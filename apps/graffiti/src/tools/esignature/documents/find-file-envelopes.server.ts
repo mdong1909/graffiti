@@ -1,5 +1,6 @@
 import type { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { desc, eq, inArray } from "drizzle-orm";
+import type { SQLWrapper } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { envelopeItems, envelopes } from "../../../../db/schema/index";
@@ -15,7 +16,7 @@ type FileEnvelopes = {
 };
 
 /** The requests for signatures on each file, by the file's id. A file that was never in one is left out. */
-export const findFileEnvelopes = async (fileIds: ReadonlyArray<string>) => {
+export const findFileEnvelopes = async (fileIds: ReadonlyArray<string> | SQLWrapper) => {
   const requests = await db
     .select({
       fileId: envelopeItems.fileId,
@@ -24,7 +25,7 @@ export const findFileEnvelopes = async (fileIds: ReadonlyArray<string>) => {
     })
     .from(envelopeItems)
     .innerJoin(envelopes, eq(envelopes.id, envelopeItems.envelopeId))
-    .where(inArray(envelopeItems.fileId, [...fileIds]))
+    .where(inArray(envelopeItems.fileId, fileIds))
     .orderBy(desc(envelopes.createdAt), desc(envelopes.id));
 
   const byFile = new Map<string, FileEnvelopes>();
