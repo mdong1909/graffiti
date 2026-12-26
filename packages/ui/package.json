@@ -97,6 +97,7 @@
     "./files/CategoriesSection": "./src/files/CategoriesSection.tsx",
     "./files/CategoryDialog": "./src/files/CategoryDialog.tsx",
     "./files/FileCategoriesDialog": "./src/files/FileCategoriesDialog.tsx",
+    "./files/FileDetailsWaiting": "./src/files/FileDetailsWaiting.tsx",
     "./files/FileTile": "./src/files/FileTile.tsx",
     "./files/UploadFilesButton": "./src/files/UploadFilesButton.tsx",
     "./files/shortcuts": "./src/files/shortcuts.ts",

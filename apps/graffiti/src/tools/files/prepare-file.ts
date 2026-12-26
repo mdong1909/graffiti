@@ -1,9 +1,9 @@
 import { preparePdf } from "../esignature/viewer/pdf-bytes";
 import { isBeingSigned } from "./file-status";
 import { formatPdfPath } from "./paths";
-import type { FileRow } from "./views";
+import type { BriefFileRow } from "./views";
 
 /** What starts loading a file that's about to be opened, or undefined when there's nothing to load early. */
-export const getFilePreparation = (file: FileRow) =>
+export const getFilePreparation = (file: BriefFileRow) =>
   // One being signed shows signing's own copy instead.
   isBeingSigned(file) || file.isPhoto ? undefined : () => preparePdf(formatPdfPath(file.pdfId));

@@ -2,9 +2,15 @@ import { definePageRequests } from "@graffiti/shared/fate/pageRequests.ts";
 import { view } from "react-fate";
 
 import type { Feed, FeedPost } from "../../server/fate/server";
-import { filesRequest } from "../files/views";
+import { BriefFileView, openFileRequest } from "../files/views";
 
 const PAGE_SIZE = 20;
+
+const PostFileListView = {
+  items: {
+    node: BriefFileView,
+  },
+} as const;
 
 export const FeedPostView = view<FeedPost>()({
   id: true,
@@ -16,6 +22,7 @@ export const FeedPostView = view<FeedPost>()({
   reactions: true,
   comments: true,
   canComment: true,
+  files: PostFileListView,
 });
 
 /** What a response changes. A post stays where it is, and as new as it was, until the feed is read again. */
@@ -57,10 +64,11 @@ export const feedRequest = () =>
     },
   }) as const;
 
-/** Home's: the feed, and the files its posts show and open. */
-export const homePageRequests = definePageRequests(() => ({
+/** Home's: the feed with its posts' files, and the file its address opens, which may be on none of them. */
+export const homePageRequests = definePageRequests((openFileId?: string) => ({
   feed: feedRequest(),
-  files: filesRequest(),
+  openFile: openFileId ? openFileRequest(openFileId) : null,
 }));
 
-export type FeedPostRow = Pick<FeedPost, Exclude<keyof FeedPost, "__typename">>;
+/** A post without its files, which `FeedList` takes together. */
+export type FeedPostRow = Pick<FeedPost, Exclude<keyof FeedPost, "__typename" | "files">>;

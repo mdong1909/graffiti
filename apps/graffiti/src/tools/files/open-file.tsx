@@ -1,6 +1,7 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
 import { useState } from "react";
+import type { ReactNode } from "react";
 
 import { useReadWhileOpen } from "../../client/notifications/notifications-provider";
 import { useCurrentTeam } from "../../client/team/team-provider";
@@ -17,10 +18,14 @@ import { FilePanel } from "./file-panel";
 import { getFilePicturePath } from "./file-picture";
 import { canRequestSignatures, isBeingSigned } from "./file-status";
 import { useCategoryActions } from "./use-category-actions";
-import type { CategoryRow, FileRow } from "./views";
+import type { BriefFileRow, CategoryRow, FileRow } from "./views";
 
 type OpenFileProps = {
-  file: FileRow;
+  file: BriefFileRow;
+  /** The rest of it, or null until it's in. */
+  details: FileRow | null;
+  /** In place of the details until then. */
+  waiting?: ReactNode;
   categories: ReadonlyArray<CategoryRow>;
   /** One of the page's own dialogs is over it. */
   isBehindDialog: boolean;
@@ -35,6 +40,8 @@ type OpenFileProps = {
 /** The panel with the file that's open, and the dialog it opens. */
 export const OpenFile = ({
   file,
+  details,
+  waiting,
   categories,
   isBehindDialog,
   onChanged,
@@ -57,6 +64,8 @@ export const OpenFile = ({
       <FileSigningProvider envelopeId={file.envelopeId} onChanged={onChanged}>
         <FilePanel
           file={file}
+          details={details}
+          waiting={waiting}
           isBehindDialog={!canStep}
           pdf={
             file.envelopeId && isBeingSigned(file) ? (
@@ -93,15 +102,15 @@ export const OpenFile = ({
         />
       </FileSigningProvider>
 
-      {dialog === "end" && (
-        <EndContractDialog file={file} onChanged={onChanged} onClose={() => setDialog(null)} />
+      {details && dialog === "end" && (
+        <EndContractDialog file={details} onChanged={onChanged} onClose={() => setDialog(null)} />
       )}
-      {dialog === "categories" && (
+      {details && dialog === "categories" && (
         <FileCategoriesDialog
           fileName={file.name}
           categories={categories}
-          current={file.categories}
-          unsure={file.unsureCategories}
+          current={details.categories}
+          unsure={details.unsureCategories}
           onSave={async (changes) => await categoryActions.setOnFile(file.id, changes)}
           onCreate={categoryActions.create}
           onClose={() => setDialog(null)}
