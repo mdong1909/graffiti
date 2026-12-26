@@ -204,7 +204,7 @@ const TODAY = "2026-01-02";
 const LONG_AGO = "2026-01-01T00:00:00.000Z";
 
 /** An uploaded file nobody was asked to sign. */
-const makeFile = (file: NamedFile): FileRow => ({
+export const makeFile = (file: NamedFile): FileRow => ({
   description: "",
   vendor: null,
   categories: [],

@@ -1,12 +1,14 @@
 import { renderInBrowser } from "@graffiti/ui/browser-testing";
 import { useState } from "react";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { SessionProvider } from "../../client/auth/session";
 import { createAnsweredFate } from "../../client/fate/answer-fate";
 import { PageWithoutServer } from "../esignature/testing/browser-page";
 import { SESSION, TEAM } from "../esignature/testing/draw-editor";
+import { makeFile } from "../files/testing/draw-files-page";
+import type { FileRow } from "../files/views";
 import { FeedList } from "./feed-list";
 import type { FeedPostRow } from "./views";
 
@@ -43,10 +45,11 @@ type DrawOptions = {
   readAt: number | null;
   newCount: number;
   answers?: Parameters<typeof createAnsweredFate>[0];
+  files?: ReadonlyArray<FileRow>;
 };
 
 /** The feed a page of posts at a time, and what it told the server was read. */
-const drawFeed = ({ posts, readAt, newCount, answers = {} }: DrawOptions) => {
+const drawFeed = ({ posts, readAt, newCount, answers = {}, files = [] }: DrawOptions) => {
   const read: Array<unknown> = [];
   const session = { ...SESSION, team: TEAM };
   const fate = createAnsweredFate({
@@ -66,7 +69,7 @@ const drawFeed = ({ posts, readAt, newCount, answers = {} }: DrawOptions) => {
         posts={posts.slice(0, count)}
         loadMore={count < posts.length ? async () => setCount(count + PAGE_SIZE) : null}
         reading={{ loadedAt: NOW, readAt, newCount }}
-        files={[]}
+        files={files}
         onOpenFile={() => {}}
       />
     );
@@ -149,5 +152,42 @@ describe("FeedList", () => {
 
     await expect.element(page.getByRole("alert")).toBeVisible();
     await expect.element(page.getByRole("textbox")).toHaveValue("They come on Tuesday");
+  });
+
+  it("loads a file's picture at once, and its PDF when the pointer rests on the picture", async () => {
+    const fetched: Array<unknown> = [];
+
+    vi.stubGlobal("fetch", async (url: unknown) => {
+      fetched.push(url);
+
+      return new Response("");
+    });
+
+    const post = makePost({ id: "one" });
+
+    drawFeed({
+      posts: [
+        {
+          ...post,
+          events: post.events.map((event) => ({
+            ...event,
+            kind: "files.uploaded",
+            href: "/files?file=lift",
+          })),
+        },
+      ],
+      readAt: null,
+      newCount: 0,
+      files: [makeFile({ id: "lift", name: "Lift contract", hasPreview: true })],
+    });
+
+    const picture = page.getByRole("button", { name: "Open Lift contract" });
+
+    await expect.element(picture).toBeVisible();
+    expect(picture.element().querySelector("img")?.loading).toBe("eager");
+    expect(fetched).toEqual([]);
+
+    await picture.hover();
+    await expect.poll(() => fetched).toEqual(["/api/files/pdf/pdf_lift"]);
   });
 });

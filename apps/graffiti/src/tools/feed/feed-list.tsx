@@ -13,6 +13,7 @@ import { useState } from "react";
 import { useSession } from "../../client/auth/session";
 import { getFilePicture } from "../files/file-picture";
 import { readFilePath } from "../files/paths";
+import { getFilePreparation } from "../files/prepare-file";
 import type { FileRow } from "../files/views";
 import { MAX_COMMENT } from "../issues/schema";
 import { findEventLook } from "./event-looks";
@@ -123,6 +124,7 @@ const FeedPostCard = ({ post, files, onOpenFile, draft, onDraftChange }: FeedPos
               state: findState(post),
               href: lead.href,
               onOpen: pictures[0]?.onOpen,
+              onAboutToOpen: pictures[0]?.onAboutToOpen,
             }
           : undefined
       }
@@ -192,7 +194,7 @@ const getPictures = (
     .filter((id, index, ids) => ids.indexOf(id) === index)
     .flatMap((id) => {
       const file = files.find((each) => each.id === id && each.deletedOn === null);
-      const picture = file && getFilePicture(file);
+      const picture = file && getFilePicture(file, { isUrgent: true });
 
       return file && picture
         ? [
@@ -201,6 +203,7 @@ const getPictures = (
               label: file.name,
               picture,
               onOpen: () => onOpenFile(id),
+              onAboutToOpen: getFilePreparation(file),
             },
           ]
         : [];
