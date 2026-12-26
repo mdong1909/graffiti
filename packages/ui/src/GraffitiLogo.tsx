@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { GraffitiMarkDrawing } from "./GraffitiMark.tsx";
 
@@ -10,7 +10,15 @@ import classes from "./GraffitiLogo.module.css";
  * It takes the color of the text around it. Size it by height from `className`; the capitals are
  * three fifths of that and sit at its middle, so it centers in a row by its letters.
  */
-export function GraffitiLogo({ className }: { className?: string | undefined }) {
+export function GraffitiLogo({
+  className,
+  mark,
+  letterOffset,
+}: {
+  className?: string | undefined;
+  mark?: ReactNode;
+  letterOffset?: number | undefined;
+}) {
   const id = useId();
   const edge: CSSProperties & { "--graffiti-logo-edge": string } = {
     "--graffiti-logo-edge": `url(#${id})`,
@@ -39,7 +47,11 @@ export function GraffitiLogo({ className }: { className?: string | undefined }) 
           </feMerge>
         </filter>
       </defs>
-      <g className={classes.letters} style={edge}>
+      <g
+        className={classes.letters}
+        style={edge}
+        transform={letterOffset ? `translate(${letterOffset} 0)` : undefined}
+      >
         {LETTERS.map(({ d, x }) => (
           <path
             key={x}
@@ -51,9 +63,7 @@ export function GraffitiLogo({ className }: { className?: string | undefined }) 
         ))}
       </g>
       {/* The arch's feet stand on the letters' baseline. */}
-      <g transform="translate(121.86 -4.79) scale(0.3203)">
-        <GraffitiMarkDrawing />
-      </g>
+      <g transform="translate(121.86 -4.79) scale(0.3203)">{mark ?? <GraffitiMarkDrawing />}</g>
     </svg>
   );
 }

@@ -7,7 +7,9 @@
 .wordmark {
   display: flex;
   justify-content: center;
-  height: 90px;
+  --logo-height: clamp(44px, 13vw, 63px);
+  box-sizing: content-box;
+  height: 86px;
   padding-top: 4px;
 }
 
@@ -22,7 +24,7 @@
 
 .logo {
   width: auto;
-  height: clamp(44px, 13vw, 63px);
+  height: var(--logo-height);
 }
 
 /* Over the logo's arch, which is the last seventh of its drawing. */
@@ -42,10 +44,16 @@
   }
 
   .wordmark {
-    height: 112px;
+    --logo-height: 73px;
+    height: 108px;
   }
+}
 
-  .logo {
-    height: 73px;
-  }
+.wordmark[data-tree] {
+  overflow: clip;
+  overflow-clip-margin: 14px;
+}
+
+.wordmark[data-tree] .logo {
+  overflow: visible;
 }
