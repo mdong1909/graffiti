@@ -139,7 +139,25 @@ export const fileSearchRequest = (query: string) =>
 export type FileRow = Pick<FileRecord, Exclude<keyof FileRecord, "__typename">>;
 
 /** What search looks through. */
-export type SearchedFile = Omit<FileRow, "activity">;
+export type SearchedFile = Pick<
+  FileRow,
+  | "name"
+  | "description"
+  | "vendor"
+  | "categories"
+  | "status"
+  | "envelopeStatus"
+  | "signedCount"
+  | "signerCount"
+  | "addedBy"
+  | "datesConfirmedBy"
+  | "endedBy"
+  | "addedOn"
+  | "signedOn"
+  | "startsOn"
+  | "endsOn"
+  | "signers"
+>;
 
 export type CategoryRow = Pick<CategoryRecord, Exclude<keyof CategoryRecord, "__typename">>;
 

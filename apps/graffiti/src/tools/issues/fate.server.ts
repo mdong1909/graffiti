@@ -10,7 +10,7 @@ import { findIssueActivity } from "./find-issue-activity.server";
 import type { IssueActivity } from "./find-issue-activity.server";
 import { findIssueMembers } from "./find-issue-members.server";
 import type { IssueMember } from "./find-issue-members.server";
-import { findIssues } from "./find-issues.server";
+import { findIssues, findTeamIssues } from "./find-issues.server";
 import type { IssueDetails } from "./find-issues.server";
 
 type IssueRecord = IssueDetails & {
@@ -64,6 +64,36 @@ type FindRecordsOptions = {
   withActivity: boolean;
 };
 
+/** What the open issue asks for as it refreshes. */
+const ACTIVITY_FIELDS: ReadonlySet<string> = new Set(["id", "isUnread", "activity"]);
+
+/** The same activity as `findIssueRecords` finds, without the queries only the rest of an issue needs. */
+const findActivityRecords = async (
+  ctx: FateContext,
+  ids: ReadonlyArray<string>,
+): Promise<Array<Pick<IssueRecord, "id" | "isUnread" | "activity">>> => {
+  const membership = await ctx.getMembership();
+
+  if (!ctx.viewer || !membership) {
+    return [];
+  }
+
+  const viewerId = ctx.viewer.id;
+  const found = await findTeamIssues({
+    teamId: membership.teamId,
+    viewerId,
+    ids,
+  });
+
+  return await Promise.all(
+    found.map(async ({ id, isUnread, timeZone }) => ({
+      id,
+      isUnread,
+      activity: await findActivity(membership, { issueId: id, viewerId, timeZone }),
+    })),
+  );
+};
+
 export const findIssueRecords = async (
   ctx: FateContext,
   { ids, withActivity }: FindRecordsOptions,
@@ -92,28 +122,44 @@ export const findIssueRecords = async (
     found.map(async (issue) => ({
       ...issue,
       activity: withActivity
-        ? await findIssueActivity({
-            teamId,
-            issueId: issue.id,
-            timeZone,
-            canErase: hasPermission(membership, "issues.erase"),
-            viewer: {
-              id: viewerId,
-              canSend: hasPermission(membership, "esignature.send"),
-            },
-          })
+        ? await findActivity(membership, { issueId: issue.id, viewerId, timeZone })
         : null,
     })),
   );
 };
 
+type Membership = NonNullable<Awaited<ReturnType<FateContext["getMembership"]>>>;
+
+const findActivity = async (
+  membership: Membership,
+  { issueId, viewerId, timeZone }: { issueId: string; viewerId: number; timeZone: string },
+) =>
+  await findIssueActivity({
+    teamId: membership.teamId,
+    issueId,
+    timeZone,
+    canErase: hasPermission(membership, "issues.erase"),
+    viewer: {
+      id: viewerId,
+      canSend: hasPermission(membership, "esignature.send"),
+    },
+  });
+
 export const issueType = fateType<IssueRecord>({
   view: issueDataView,
-  byIds: async ({ ctx, ids, plan }) =>
-    await findIssueRecords(ctx, {
+  byIds: async ({ ctx, ids, plan }) => {
+    const withActivity = plan.selectedPaths.has("activity");
+
+    if (withActivity && [...plan.selectedPaths].every((path) => ACTIVITY_FIELDS.has(path))) {
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- fate reads only the selected fields, and these are all of them.
+      return (await findActivityRecords(ctx, ids)) as Array<IssueRecord>;
+    }
+
+    return await findIssueRecords(ctx, {
       ids,
-      withActivity: plan.selectedPaths.has("activity"),
-    }),
+      withActivity,
+    });
+  },
   root: {
     name: "issue",
     id: (_ctx, args) => (typeof args?.id === "string" ? args.id : null),

@@ -214,6 +214,11 @@ const findAttachedFiles = async (
     .innerJoin(files, eq(files.id, issueFiles.fileId))
     .where(and(eq(issueFiles.issueId, issueId), eq(files.teamId, teamId), isNull(files.deletedAt)))
     .orderBy(desc(issueFiles.createdAt), asc(files.name));
+
+  if (rows.length === 0) {
+    return [];
+  }
+
   const versions = await db
     .selectDistinctOn([fileVersions.fileId], {
       id: fileVersions.id,

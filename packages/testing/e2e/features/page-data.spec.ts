@@ -1,7 +1,9 @@
+import { seedFile } from "@db/seed/files";
 import { seedUser } from "@db/seed/users";
 import type { Page } from "@playwright/test";
 
 import { apiSignin } from "../fixtures/authentication";
+import { waitForHydration, watchHydration } from "../fixtures/hydration";
 import { expect, test } from "../fixtures/test";
 
 const PAGES = [
@@ -32,6 +34,41 @@ test("[PAGES]: a page asks for its data without waiting for its loader", async (
     });
   }
 });
+
+test("[PAGES]: a name that looks like markup stays text in the page's data, and the page opens on it", async ({
+  page,
+}) => {
+  const name = "</script><script>window.injected = true</script><!-- \u2028 Lift contract";
+  const { user, team } = await seedUser();
+
+  await seedFile({ teamId: team.id, name });
+  await apiSignin({ page, email: user.email, redirectPath: null });
+
+  const problems = watchHydration(page);
+  const reads: Array<string> = [];
+
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/fate") {
+      reads.push(request.postData() ?? "");
+    }
+  });
+
+  const response = await page.goto("/files");
+  const pageData = readPageData(await response?.text());
+
+  expect(pageData).toContain("window.injected = true");
+  expect(pageData).not.toMatch(/[<>&\u2028\u2029]/);
+
+  await waitForHydration(page, "main h1");
+  await expect(page.getByRole("article").filter({ hasText: "window.injected" })).toBeVisible();
+  expect(await page.evaluate(() => "injected" in window)).toBe(false);
+  expect(problems).toEqual([]);
+  expect(reads.filter((body) => body.includes(`"name":"files"`))).toEqual([]);
+});
+
+/** What the browser takes as the page's data: everything up to the first closing tag. */
+const readPageData = (html = "") =>
+  /<script id="__VOID_PAGE_DATA__"[^>]*>(.*?)<\/script>/s.exec(html)?.[1] ?? "";
 
 const waitForRead = async (page: Page, name: string) =>
   await page.waitForRequest(

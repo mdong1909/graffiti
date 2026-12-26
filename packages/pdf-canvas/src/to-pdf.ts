@@ -73,5 +73,6 @@ export const toPdfBytes = async (canvas: PdfCanvas): Promise<Uint8Array> => {
 
   page.drawOperators(operators);
 
-  return await pdf.save();
+  // Each page is its own PDF, so whole fonts would be copied into the signed document once per page.
+  return await pdf.save({ subsetFonts: true });
 };

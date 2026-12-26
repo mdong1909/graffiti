@@ -144,6 +144,13 @@ test("[FILES]: a council member uploads a PDF, and anything else is refused", as
   expect((await preview.body()).subarray(8, 12).toString()).toBe("WEBP");
   expect((await anonymousApi.get(previewPath)).status()).toBe(401);
 
+  const tilePicture = await page.request.get(`${previewPath}?for=tile`);
+
+  expect(tilePicture.headers()["cache-control"]).toBe("private, no-store");
+  expect((await tilePicture.body()).subarray(8, 12).toString()).toBe("WEBP");
+  expect((await tilePicture.body()).length).toBeLessThan((await preview.body()).length);
+  expect((await anonymousApi.get(`${previewPath}?for=tile`)).status()).toBe(401);
+
   await panel.locator("label").filter({ hasText: "Details" }).click();
   await expect(panel.getByRole("definition").filter({ hasText: council.name })).toBeVisible();
 

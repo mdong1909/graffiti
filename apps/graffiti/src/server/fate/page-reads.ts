@@ -26,6 +26,6 @@ export const loadFatePage = async <T>(
 
   return {
     status: "found",
-    snapshot: result.snapshot,
+    snapshot: JSON.stringify(result.snapshot),
   };
 };

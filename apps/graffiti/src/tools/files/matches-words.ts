@@ -12,9 +12,10 @@ export const matchesWords = (
   words: string,
   isInside: (word: string) => boolean = () => false,
 ) => {
-  const days = [file.addedOn, file.signedOn, file.startsOn, file.endsOn].filter(
-    (day) => day !== null,
-  );
+  const typed = splitWords(words);
+  const days = typed.some(isMaybeOfDay)
+    ? [file.addedOn, file.signedOn, file.startsOn, file.endsOn].filter((day) => day !== null)
+    : [];
 
   const text = [
     file.name,
@@ -32,7 +33,10 @@ export const matchesWords = (
     .join(" ")
     .toLowerCase();
 
-  return splitWords(words).every((word) => text.includes(word) || isInside(word));
+  return typed.every((word) => text.includes(word) || isInside(word));
 };
+
+/** It could be in "2027-01-05" or "Jan 5, 2027". Writing days is most of a search's work, so other words skip it. */
+const isMaybeOfDay = (word: string) => /^(?:[\d,-]*|[a-z]{1,3})$/.test(word);
 
 export const splitWords = (words: string) => [...new Set(words.trim().toLowerCase().split(/\s+/))];

@@ -32,6 +32,7 @@ export const extractDocumentAuthMethods = ({
   const recipientAccessAuthRequired = derivedRecipientAccessAuth.length > 0;
 
   return {
+    isCodeRequired: derivedRecipientAccessAuth.includes("TWO_FACTOR_AUTH"),
     derivedRecipientAccessAuth,
     recipientAccessAuthRequired,
     documentAuthOption,

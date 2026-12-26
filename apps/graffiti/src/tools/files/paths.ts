@@ -31,3 +31,6 @@ export const formatPdfPath = (pdfId: string) => `/api/files/pdf/${pdfId}`;
 export const formatDownloadPath = (pdfId: string) => `${formatPdfPath(pdfId)}?download=1`;
 
 export const formatPreviewPath = (pdfId: string) => `/api/files/preview/${pdfId}`;
+
+/** The part of that picture a file's tile shows, much smaller to load. */
+export const formatTilePicturePath = (pdfId: string) => `${formatPreviewPath(pdfId)}?for=tile`;
