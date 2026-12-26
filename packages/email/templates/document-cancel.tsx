@@ -7,9 +7,9 @@ import { TemplateFooter } from "../template-components/template-footer";
 export type DocumentCancelEmailTemplateProps = Partial<TemplateDocumentCancelProps>;
 
 export const DocumentCancelTemplate = ({
-  inviterName = "Lucas Smith",
-  inviterEmail = "lucas@example.com",
-  documentName = "Open Source Pledge.pdf",
+  inviterName = "John Doe",
+  inviterEmail = "john@example.com",
+  documentName = "Example Contract.pdf",
   assetBaseUrl = "http://localhost:3002",
   cancellationReason,
 }: DocumentCancelEmailTemplateProps) => {

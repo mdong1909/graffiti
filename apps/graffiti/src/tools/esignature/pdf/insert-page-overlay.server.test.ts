@@ -64,10 +64,7 @@ const createSignedField = (): FieldWithSignature => ({
  */
 const RENDER_WIDTH = 2400;
 
-const FIXTURE = path.join(
-  import.meta.dirname,
-  "../../../../../../packages/assets/documenso-supporter-pledge.pdf",
-);
+const FIXTURE = path.join(import.meta.dirname, "../../../../../../assets/example.pdf");
 
 beforeAll(() => {
   setPdfFontSource(testFontSource);

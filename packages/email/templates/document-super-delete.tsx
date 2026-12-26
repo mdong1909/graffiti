@@ -7,7 +7,7 @@ import { TemplateFooter } from "../template-components/template-footer";
 export type DocumentDeleteEmailTemplateProps = Partial<TemplateDocumentDeleteProps>;
 
 export const DocumentSuperDeleteEmailTemplate = ({
-  documentName = "Open Source Pledge.pdf",
+  documentName = "Example Contract.pdf",
   assetBaseUrl = "http://localhost:3002",
   reason = "Unknown",
 }: DocumentDeleteEmailTemplateProps) => {

@@ -83,20 +83,20 @@ jobs:
       postgres:
         image: postgres:15
         env:
-          POSTGRES_USER: documenso
+          POSTGRES_USER: graffiti
           POSTGRES_PASSWORD: password
-          POSTGRES_DB: documenso
+          POSTGRES_DB: graffiti
         ports:
           - 5432:5432
         # Postgres is up within a second or two, and the job waits for the first check that says so.
         options: >-
-          --health-cmd "pg_isready -U documenso -d documenso"
+          --health-cmd "pg_isready -U graffiti -d graffiti"
           --health-interval 1s
           --health-timeout 5s
           --health-retries 30
     env:
       CI: true
-      DATABASE_URL: postgres://documenso:password@127.0.0.1:5432/documenso
+      DATABASE_URL: postgres://graffiti:password@127.0.0.1:5432/graffiti
       E2E_PLAYWRIGHT_ARGS: --shard=${{ matrix.shard }}/5
       # No test signs in to the account with 1,000 documents, which is for trying the app by hand.
       SKIP_MEDIUM_ACCOUNT_SEED: true

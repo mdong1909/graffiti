@@ -7,7 +7,7 @@ import { TemplateRecipientExpired } from "../template-components/template-recipi
 export type RecipientExpiredEmailTemplateProps = Partial<TemplateRecipientExpiredProps>;
 
 export const RecipientExpiredTemplate = ({
-  documentName = "Open Source Pledge.pdf",
+  documentName = "Example Contract.pdf",
   recipientName = "John Doe",
   recipientEmail = "john@example.com",
   documentLink = "https://example.com",

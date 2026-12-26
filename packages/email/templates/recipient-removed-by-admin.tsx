@@ -7,9 +7,9 @@ import type { TemplateRecipientRemovedByAdminProps } from "../template-component
 type RecipientRemovedByAdminEmailTemplateProps = Partial<TemplateRecipientRemovedByAdminProps>;
 
 export const RecipientRemovedByAdminEmailTemplate = ({
-  documentName = "Open Source Pledge.pdf",
-  recipientName = "Lucas Smith",
-  recipientEmail = "lucas@example.com",
+  documentName = "Example Contract.pdf",
+  recipientName = "John Doe",
+  recipientEmail = "john@example.com",
   assetBaseUrl = "http://localhost:3002",
 }: RecipientRemovedByAdminEmailTemplateProps) => {
   const previewText = `${recipientName} has been removed from the document "${documentName}" by an administrator.`;
