@@ -139,12 +139,6 @@
     -moz-osx-font-smoothing: grayscale;
     font-optical-sizing: auto;
     font-synthesis: style;
-    /*
-     * The window doesn't bounce past its ends, which would pull the sticky header and the phone's
-     * tab bar away from the screen's edges. Only up and down: sideways also turns off the swipe
-     * that goes back a page.
-     */
-    overscroll-behavior-y: none;
   }
 
   body {
