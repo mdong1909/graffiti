@@ -1,4 +1,5 @@
 import { hashPassword } from "@graffiti/server/auth/password-hash.ts";
+import { isDisposableEmail } from "@graffiti/server/email/is-disposable-email.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { and, eq, sql } from "drizzle-orm";
 
@@ -6,7 +7,7 @@ import { db } from "../../../db/client";
 import { isUniqueViolation } from "../../../db/errors";
 import { accounts, teamMemberInvites, users } from "../../../db/schema/index";
 import { jobs } from "../jobs/client";
-import { isBlockedEmail } from "../user/is-blocked-email";
+import { getEmailBlocklistDomains } from "../site-settings/get-email-blocklist-domains";
 import { notifyMemberJoined } from "./notify-member-joined";
 import { isPendingInvite, takeUpInvite } from "./pending-invite";
 
@@ -29,6 +30,9 @@ export const registerFromInvite = async ({
 }: RegisterFromInviteOptions) => {
   // Hashing is slow on purpose, so it happens before the invite is locked.
   const passwordHash = hashPassword(password);
+
+  // Read before the transaction, which would otherwise hold a connection while this waits for another.
+  const blockedDomains = await getEmailBlocklistDomains();
 
   const { user, teamId } = await db
     .transaction(async (tx) => {
@@ -58,7 +62,7 @@ export const registerFromInvite = async ({
         });
       }
 
-      if (await isBlockedEmail(email)) {
+      if (isDisposableEmail(email, blockedDomains)) {
         throw new AppError("SIGNUP_DISPOSABLE_EMAIL", {
           message: "Disposable email addresses are not accepted",
         });
