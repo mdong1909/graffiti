@@ -148,18 +148,18 @@ export const CertificateRows = ({ control }: RowsProps) => (
 );
 
 type IssueRowsProps = RowsProps & {
-  agents: ReadonlyArray<IssueAgent>;
+  candidates: ReadonlyArray<IssueOwnerOption>;
 };
 
 /** Without one picked, or once they have left, it goes to the agent who has been here the longest. */
-export const IssueRows = ({ control, agents }: IssueRowsProps) => (
+export const IssueRows = ({ control, candidates }: IssueRowsProps) => (
   <Controller
     control={control}
     name="issueOwnerId"
     render={({ field, fieldState }) => (
       <FormRow
         label="New issues go to"
-        description="The agent who owns an issue until it’s given to someone else."
+        description="The member who owns an issue until it’s given to someone else."
         error={fieldState.error?.message}
       >
         {({ labelId, descriptionId }) => (
@@ -167,11 +167,13 @@ export const IssueRows = ({ control, agents }: IssueRowsProps) => (
             className={classes.select}
             aria-labelledby={labelId}
             aria-describedby={descriptionId}
-            data={agents.map(({ userId, name }) => ({ value: String(userId), label: name }))}
+            data={candidates.map(({ userId, name }) => ({ value: String(userId), label: name }))}
             allowDeselect={false}
             placeholder="The longest-serving agent"
-            nothingFoundMessage="The estate has no agents"
-            value={agents.some(({ userId }) => userId === field.value) ? String(field.value) : null}
+            nothingFoundMessage="The estate has no members"
+            value={
+              candidates.some(({ userId }) => userId === field.value) ? String(field.value) : null
+            }
             onChange={(value) => field.onChange(value === null ? null : Number(value))}
           />
         )}
@@ -181,7 +183,7 @@ export const IssueRows = ({ control, agents }: IssueRowsProps) => (
 );
 
 /** Someone new issues can go to. */
-export type IssueAgent = {
+export type IssueOwnerOption = {
   userId: number;
   name: string;
 };

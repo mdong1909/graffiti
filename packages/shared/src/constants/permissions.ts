@@ -59,42 +59,29 @@ export type MemberAccess = {
   isAdmin: boolean;
 };
 
+const MEMBER_PERMISSIONS: Array<Permission> = [
+  "esignature.view",
+  "esignature.send",
+  "files.view",
+  "files.upload",
+  "files.tag",
+  "files.manage",
+  "tenders.view",
+  "tenders.manage",
+  "issues.view",
+  "issues.update",
+  "map.view",
+  "map.annotate",
+  "equipment.view",
+  "equipment.update",
+  "feed.view",
+  "feed.respond",
+  "estate.view",
+];
+
 const ROLE_PERMISSIONS = {
-  [TeamMemberRole.AGENT]: [
-    "esignature.view",
-    "esignature.send",
-    "files.view",
-    "files.upload",
-    "files.tag",
-    "files.manage",
-    "tenders.view",
-    "tenders.manage",
-    "issues.view",
-    "issues.update",
-    "map.view",
-    "map.annotate",
-    "equipment.view",
-    "equipment.update",
-    "feed.view",
-    "feed.respond",
-    "estate.view",
-  ],
-  [TeamMemberRole.COUNCIL]: [
-    "esignature.view",
-    "files.view",
-    "files.upload",
-    "files.tag",
-    "tenders.view",
-    "issues.view",
-    "issues.update",
-    "map.view",
-    "map.annotate",
-    "equipment.view",
-    "equipment.update",
-    "feed.view",
-    "feed.respond",
-    "estate.view",
-  ],
+  [TeamMemberRole.AGENT]: MEMBER_PERMISSIONS,
+  [TeamMemberRole.COUNCIL]: MEMBER_PERMISSIONS,
 } satisfies Record<TeamMemberRole, Array<Permission>>;
 
 /** An admin holds every permission, whatever their role. */

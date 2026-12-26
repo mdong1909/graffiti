@@ -22,7 +22,7 @@ export const ZTeamSettingsFormSchema = z.object({
   defaultRecipients: ZDefaultRecipientsSchema,
   includeSenderDetails: z.boolean(),
   includeSigningCertificate: z.boolean(),
-  // The agent new issues go to. Null while nobody was picked.
+  // The member new issues go to. Null while nobody was picked.
   issueOwnerId: z.number().nullable(),
   /** By member id: their new access, or null to remove them. Members left as they are aren't in it. */
   memberChanges: z.record(z.string(), ZMemberAccessSchema.nullable()),

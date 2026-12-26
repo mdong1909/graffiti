@@ -174,15 +174,15 @@ describe("opening an issue", () => {
     expect((await open(agent.id)).followers).toEqual([]);
   });
 
-  it("refuses a council member or someone from another estate as the agent in the settings", async () => {
+  it("accepts a council member as default owner and refuses another estate’s member", async () => {
     const { admin, council, teamId } = await seedEstate();
     const other = await seedEstate();
 
-    for (const userId of [council.id, other.agent.id]) {
-      expect(refusalCodeOf(await setIssueOwner(admin.id, teamId, userId))).toBe(
-        AppErrorCode.INVALID_REQUEST,
-      );
-    }
+    expect(await setIssueOwner(admin.id, teamId, council.id)).toMatchObject({ ok: true });
+    expect(refusalCodeOf(await setIssueOwner(admin.id, teamId, other.agent.id))).toBe(
+      AppErrorCode.INVALID_REQUEST,
+    );
+    expect(await open(admin.id)).toMatchObject({ ownerId: council.id });
   });
 });
 

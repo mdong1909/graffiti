@@ -189,7 +189,7 @@ describe("categorizeFile", () => {
     ]);
   });
 
-  it("shows what it isn't sure of only to those who can say", async () => {
+  it("shows uncertain categories to council and admins", async () => {
     const { user, team } = await seedUser();
     const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
 
@@ -201,7 +201,7 @@ describe("categorizeFile", () => {
       expect.objectContaining({ categories: ["Finance"], unsureCategories: ["Lifts"] }),
     ]);
     expect(await readFile(council.id, id)).toEqual([
-      expect.objectContaining({ categories: ["Finance"], unsureCategories: [] }),
+      expect.objectContaining({ categories: ["Finance"], unsureCategories: ["Lifts"] }),
     ]);
   });
 

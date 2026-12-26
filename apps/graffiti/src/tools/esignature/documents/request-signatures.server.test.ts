@@ -1,6 +1,6 @@
 import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
-import { DocumentStatus, RecipientRole, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { PDF } from "@libpdf/core";
 import { asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
@@ -17,7 +17,6 @@ import {
   vendors,
 } from "../../../../db/schema/index";
 import { seedFile } from "../../../../db/seed/files";
-import { seedTeamMember } from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
 import { assertFound } from "../../../../db/seed/utils";
 import { createTestDb } from "../../../../db/testing/test-db";
@@ -171,9 +170,8 @@ describe("envelope.requestSignatures", () => {
     },
   );
 
-  it("refuses a council member, another estate's agent, and a signed file, and starts nothing", async () => {
+  it("refuses another estate's agent, and a signed file, and starts nothing", async () => {
     const { teamId, fileId, owner } = await seedUpload();
-    const council = await seedTeamMember({ teamId, role: TeamMemberRole.COUNCIL });
     const other = await seedUser();
     const signed = await seedFile({ teamId });
 
@@ -183,13 +181,12 @@ describe("envelope.requestSignatures", () => {
     );
 
     const results = [
-      await request(council.id, teamId, fileId),
       await request(other.user.id, teamId, fileId),
       await request(other.user.id, other.team.id, fileId),
       await request(owner.id, teamId, signed.id),
     ];
 
-    expect(results.map(({ ok }) => ok)).toEqual(Array(4).fill(false));
+    expect(results.map(({ ok }) => ok)).toEqual(Array(3).fill(false));
     expect([...(await findItems(fileId)), ...(await findItems(signed.id))]).toEqual([]);
   });
 
