@@ -1,3 +1,4 @@
+import { ISSUE_STATUS_NAMES } from "@graffiti/shared/issues/issueStatus.ts";
 import { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import { ActionIcon, Button, Menu } from "@mantine/core";
 import { CaretDownIcon, CheckCircleIcon, CircleHalfIcon, CircleIcon } from "@phosphor-icons/react";
@@ -81,12 +82,6 @@ const StatusGlyph = ({ status, size = 14 }: { status: IssueStatus; size?: number
       color={`var(--mantine-color-${color}-6)`}
     />
   );
-};
-
-export const ISSUE_STATUS_NAMES: Readonly<Record<IssueStatus, string>> = {
-  [IssueStatus.TODO]: "To do",
-  [IssueStatus.DOING]: "In progress",
-  [IssueStatus.DONE]: "Done",
 };
 
 const STATUS_LOOKS = {

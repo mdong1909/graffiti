@@ -1,4 +1,4 @@
-import { CheckCircleIcon, MoonIcon, PlusCircleIcon, WrenchIcon } from "@phosphor-icons/react";
+import { CheckCircleIcon, PlusCircleIcon, WrenchIcon } from "@phosphor-icons/react";
 
 import type { FeedEvent } from "../../feed/parts/feed-events";
 
@@ -13,12 +13,6 @@ const EVENT = {
   album: null,
 };
 
-const QUIET = {
-  ...EVENT,
-  icon: MoonIcon,
-  color: "yellow",
-} as const;
-
 const OPENED = {
   ...EVENT,
   icon: PlusCircleIcon,
@@ -27,17 +21,8 @@ const OPENED = {
   state: { label: "To do", tone: "neutral" },
 } as const;
 
-/** What issues and servicing add to the feed. One that's still quiet comes back each week. */
+/** What issues and servicing add to the feed. That one has gone quiet is only in the bell. */
 export const ISSUE_EVENTS: ReadonlyArray<FeedEvent> = [
-  {
-    ...QUIET,
-    id: "quiet-31",
-    href: getIssueHref(31),
-    title: "Get the car park barrier to read season passes",
-    sentence: "Nobody has updated {target} for 14 days",
-    state: { label: "Gone quiet", tone: "warning" },
-    minutesAgo: 90,
-  },
   {
     ...OPENED,
     id: "opened-42",

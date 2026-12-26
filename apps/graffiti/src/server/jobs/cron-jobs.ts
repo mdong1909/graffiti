@@ -11,4 +11,5 @@ export const CRON_JOB_NAMES = {
   emptyFilesTrash: "internal.empty-files-trash",
   deleteOldSearchLogs: "internal.delete-old-search-logs",
   reportQuietIssues: "internal.report-quiet-issues",
+  followContractsAndTenders: "internal.follow-contracts-and-tenders",
 } as const;

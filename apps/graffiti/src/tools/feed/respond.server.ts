@@ -1,26 +1,25 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { Permission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
 import {
-  events,
   feedCommentReactions,
   feedComments,
-  feedPostEvents,
   feedPosts,
   feedReactions,
   feedReads,
   issueComments,
 } from "../../../db/schema/index";
-import { takeBack } from "../../server/notifications/notify";
+import { DATABASE_NOW, takeBack } from "../../server/notifications/notify";
 import { getActiveMembership } from "../../server/team/get-active-team";
 import { commentOnIssue, deleteComment } from "../issues/comments.server";
 import { issuesEvents } from "../issues/events";
 import { dropCommentReactions, getCommentReactionSourceId } from "./comment-reactions.server";
 import { findReadablePosts, getCommentPermission } from "./find-posts.server";
+import { lockPost, resetActive } from "./post-activity.server";
 import type {
   CommentFeedPostInput,
   DeleteFeedPostCommentInput,
@@ -134,7 +133,7 @@ export const commentOnPost = async (userId: number, { id, text }: CommentFeedPos
         postId: id,
         authorId: userId,
         text,
-        createdAt: NOW,
+        createdAt: DATABASE_NOW,
       })
       .returning({
         id: feedComments.id,
@@ -207,7 +206,7 @@ export const readFeed = async (userId: number, upTo: number) => {
     throw refused();
   }
 
-  const readAt = sql`least(${new Date(upTo).toISOString()}::timestamp, ${NOW})`;
+  const readAt = sql`least(${new Date(upTo).toISOString()}::timestamp, ${DATABASE_NOW})`;
 
   await db
     .insert(feedReads)
@@ -283,47 +282,6 @@ const lockCommentAuthor = async (
 
   return comment.authorId;
 };
-
-const lockPost = async (tx: Tx, postId: string) =>
-  await tx.select().from(feedPosts).where(eq(feedPosts.id, postId)).for("update");
-
-/** Back to the last thing that's left, so a deleted comment doesn't keep a post at the top. */
-const resetActive = async (tx: Tx, postId: string) => {
-  // The lock keeps an event that's coming in from being passed over.
-  await lockPost(tx, postId);
-
-  const [comment] = await tx
-    .select({
-      at: feedComments.createdAt,
-      byId: feedComments.authorId,
-    })
-    .from(feedComments)
-    .where(eq(feedComments.postId, postId))
-    .orderBy(desc(feedComments.createdAt))
-    .limit(1);
-  const [event] = await tx
-    .select({
-      at: events.createdAt,
-      byId: events.actorId,
-    })
-    .from(feedPostEvents)
-    .innerJoin(events, eq(events.id, feedPostEvents.eventId))
-    .where(eq(feedPostEvents.postId, postId))
-    .orderBy(desc(events.createdAt))
-    .limit(1);
-  const last = comment && comment.at > event.at ? comment : event;
-
-  await tx
-    .update(feedPosts)
-    .set({
-      activeAt: last.at,
-      activeById: last.byId,
-    })
-    .where(eq(feedPosts.id, postId));
-};
-
-/** The database's clock, which events are timed by, as the columns keep it. */
-const NOW = sql`(clock_timestamp() at time zone 'UTC')`;
 
 const notFound = (what: "Post" | "Comment") =>
   new AppError(AppErrorCode.NOT_FOUND, {

@@ -6,6 +6,7 @@ import type { feedPosts } from "../../../db/schema/index";
 import { findActor } from "../../server/notifications/find-actor";
 import { notify } from "../../server/notifications/notify";
 import { findEventKind } from "../events";
+import { nameAlbum } from "./name-album";
 
 type Response = {
   post: typeof feedPosts.$inferSelect;
@@ -110,13 +111,13 @@ const findHeadline = async (tx: Tx, post: Response["post"]) => {
     .from(feedPostEvents)
     .innerJoin(events, eq(events.id, feedPostEvents.eventId))
     .where(eq(feedPostEvents.postId, post.id));
-  const definition = first && findEventKind(first.kind)?.definition;
-  const isAlbum = post.thingId === null && count > 1;
 
   return {
     actorId: first?.actorId ?? null,
-    title: isAlbum
-      ? `${count} ${definition?.album ?? "things"}`
-      : (definition?.read(first.data)?.title ?? "a post"),
+    title:
+      (first &&
+        (nameAlbum(post, { kind: first.kind, count }) ??
+          findEventKind(first.kind)?.definition.read(first.data)?.title)) ??
+      "a post",
   };
 };

@@ -6,14 +6,13 @@ import { db } from "../../../db/client";
 import { feedComments, notifications, users } from "../../../db/schema/index";
 import { ESTATE_SETTINGS_PATH } from "../../shared/estate-settings";
 import { TOOL_ASKS } from "../../tools/asks.server";
-import { findContractLinks } from "../../tools/esignature/documents/find-contract-links.server";
 import { findReadablePosts } from "../../tools/feed/find-posts.server";
 import type { FeedReader } from "../../tools/feed/find-posts.server";
+import { formatPostPath } from "../../tools/feed/paths";
+import { findThings } from "../../tools/find-things.server";
 import { findCommentTexts } from "../../tools/issues/comment-texts.server";
-import { findIssueLinks } from "../../tools/issues/find-issue-links.server";
 import { findNotificationKind } from "../../tools/notifications";
 import type { NotificationSource } from "../../tools/notifications";
-import { findTenderLinks } from "../../tools/tenders/find-tenders.server";
 import { groupNotifications } from "./group-notifications";
 import type { AskRow } from "./group-notifications";
 import { DATABASE_NOW } from "./notify";
@@ -51,7 +50,7 @@ export const findNotifications = async (reader: FeedReader) => {
   const rows = groupNotifications(
     news.flatMap(({ thingId, sourceId, ...notification }) => {
       const { source } = notification;
-      const href = links[source].get(thingId) ?? null;
+      const href = links[source].get(thingId)?.href ?? null;
 
       // A post is only left out of the links when the person may not see what it's about.
       return source === "feed" && href === null
@@ -157,25 +156,21 @@ const findAsks = async (reader: FeedReader, told: Readable): Promise<Array<AskRo
 const findLinks = async (
   reader: FeedReader,
   readable: Readable,
-): Promise<Record<NotificationSource, ReadonlyMap<string, string>>> => {
+): Promise<Record<NotificationSource, ReadonlyMap<string, { href: string }>>> => {
   const { teamId } = reader;
-  const idsOf = (source: NotificationSource) => [
+  const idsOf = (source: string) => [
     ...new Set(readable.flatMap((each) => (each.source === source ? each.thingId : []))),
   ];
   const postIds = idsOf("feed");
-  const [esignature, posts, issues, tenders] = await Promise.all([
-    findContractLinks(teamId, idsOf("esignature")),
+  const [things, posts] = await Promise.all([
+    findThings(teamId, idsOf),
     postIds.length > 0 ? findReadablePosts(reader, postIds) : [],
-    findIssueLinks(teamId, idsOf("issues")),
-    findTenderLinks(teamId, idsOf("tenders")),
   ]);
 
   return {
-    esignature,
-    feed: new Map(posts.map(({ id }) => [id, "/"])),
-    issues,
-    people: new Map(idsOf("people").map((id) => [id, ESTATE_SETTINGS_PATH])),
-    tenders,
+    ...things,
+    feed: new Map(posts.map(({ id }) => [id, { href: formatPostPath(id) }])),
+    people: new Map(idsOf("people").map((id) => [id, { href: ESTATE_SETTINGS_PATH }])),
   };
 };
 

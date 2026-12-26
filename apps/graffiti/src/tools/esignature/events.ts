@@ -52,6 +52,7 @@ export const esignatureEvents = defineToolEvents({
         sentence: `${LINE_ACTOR} replaced a signer of ${LINE_TARGET}`,
         detail: `${to} instead of ${from}`,
       }),
+      { isPosted: false },
     ),
   },
 });

@@ -2,6 +2,7 @@ import { generateDatabaseId } from "@graffiti/shared/id.ts";
 import {
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
   text,
@@ -47,6 +48,8 @@ export const feedPostEvents = pgTable(
     postId: text()
       .notNull()
       .references(() => feedPosts.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    // What the post shows in place of the event's own data, when the event took in ones just before it.
+    data: jsonb(),
   },
   (t) => [index("FeedPostEvent_postId_idx").on(t.postId)],
 );

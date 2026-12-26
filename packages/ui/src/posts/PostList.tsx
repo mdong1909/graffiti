@@ -31,6 +31,8 @@ type PostListProps<Post extends ListedPost> = {
   newCount: number;
   /** Told once that the reader has got to where they left off, or had nothing new to read. */
   onRead: () => void;
+  /** A post that someone came for, before the rest wherever it is among them. */
+  first?: Post | null;
   children: (post: Post) => ReactNode;
 };
 
@@ -47,6 +49,7 @@ export function PostList<Post extends ListedPost>({
   readAt,
   newCount,
   onRead,
+  first = null,
   children,
 }: PostListProps<Post>) {
   const [seenAt] = useState(readAt);
@@ -56,8 +59,8 @@ export function PostList<Post extends ListedPost>({
   const line = useRef<HTMLDivElement>(null);
 
   const rows = useMemo(
-    () => toRows(posts, { seenAt, isWhole: loadMore === null }),
-    [posts, seenAt, loadMore],
+    () => toRows(posts, { first, seenAt, isWhole: loadMore === null }),
+    [posts, first, seenAt, loadMore],
   );
   const isWhole = loadMore === null;
   const hasLine = rows.some(({ kind }) => kind === "seen");
@@ -139,6 +142,7 @@ export function PostList<Post extends ListedPost>({
 
   return (
     <div className={classes.feed}>
+      {first && <div className={classes.row}>{children(first)}</div>}
       {!isRead && newCount > 0 && (
         <NewPostsPill count={newCount} isBusy={isGoing} onClick={() => setIsGoing(true)} />
       )}
@@ -204,6 +208,8 @@ function PostRow({ children }: { children: ReactNode }) {
 }
 
 type RowsOptions = {
+  /** Shown above the rows, so it isn't one of them. */
+  first: ListedPost | null;
   seenAt: number | null;
   /** Every post has loaded. */
   isWhole: boolean;
@@ -211,21 +217,23 @@ type RowsOptions = {
 
 const toRows = <Post extends ListedPost>(
   posts: ReadonlyArray<Post>,
-  { seenAt, isWhole }: RowsOptions,
+  { first, seenAt, isWhole }: RowsOptions,
 ): ReadonlyArray<Row<Post>> => {
   const ids = posts.map(({ id }) => id);
   // One that moved up while older ones loaded comes twice.
-  const once = posts.filter(({ id }, index) => ids.indexOf(id) === index);
+  const once = posts.filter(({ id }, index) => id !== first?.id && ids.indexOf(id) === index);
   const rows = once.map((post): Row<Post> => ({ kind: "post", post }));
 
   if (seenAt === null) {
     return rows;
   }
 
-  const newer = once.findLastIndex(({ activeAt, isOwn }) => activeAt > seenAt && !isOwn) + 1;
+  const isNew = ({ activeAt, isOwn }: ListedPost) => activeAt > seenAt && !isOwn;
+  const newer = once.findLastIndex(isNew) + 1;
+  const hasNew = newer > 0 || (first !== null && isNew(first));
 
   // Until an older post has loaded, more new ones may still come.
-  return newer === 0 || (newer === once.length && !isWhole)
+  return !hasNew || (newer === once.length && !isWhole)
     ? rows
     : rows.toSpliced(newer, 0, { kind: "seen", at: seenAt });
 };
