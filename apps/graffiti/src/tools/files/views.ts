@@ -32,6 +32,8 @@ export const FileView = view<FileRecord>()({
   envelopeId: true,
   envelopeStatus: true,
   earlierEnvelopeIds: true,
+  tenderId: true,
+  lockedUntil: true,
   signedCount: true,
   signerCount: true,
   isYourTurn: true,
@@ -54,6 +56,8 @@ export const BriefFileView = view<FileRecord>()({
   envelopeId: true,
   envelopeStatus: true,
   earlierEnvelopeIds: true,
+  tenderId: true,
+  lockedUntil: true,
 });
 
 export const FileListView = {
@@ -175,4 +179,6 @@ export type BriefFileRow = Pick<
   | "envelopeId"
   | "envelopeStatus"
   | "earlierEnvelopeIds"
+  | "tenderId"
+  | "lockedUntil"
 >;

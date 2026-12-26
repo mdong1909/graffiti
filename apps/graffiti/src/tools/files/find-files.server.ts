@@ -1,7 +1,7 @@
 import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
 import { isPhotoType } from "@graffiti/shared/files/file-types.ts";
 import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
-import { and, asc, desc, eq, gt, inArray, isNull, or } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import { db } from "../../../db/client";
@@ -10,6 +10,9 @@ import {
   files,
   teamGlobalSettings,
   teams,
+  tenderBids,
+  tenderInvites,
+  tenders,
   users,
   vendors,
 } from "../../../db/schema/index";
@@ -18,6 +21,7 @@ import type { FileEnvelopes } from "../esignature/documents/find-file-envelopes.
 import { findFileSigners } from "../esignature/documents/find-file-signers.server";
 import { findSigningProgress } from "../esignature/documents/find-signing-progress.server";
 import { findFileIssues } from "../issues/find-file-issues.server";
+import { isClosed } from "../tenders/is-closed.server";
 import { findFileCategoryNames } from "./categories.server";
 import { getDay, getDaysBetween, getFileStatus } from "./file-status";
 import { getTrashCutoff, getTrashEnd } from "./trash";
@@ -51,10 +55,14 @@ const findRows = async ({ teamId, viewer, ids, now }: FindRowsOptions) => {
       pdfId: shownVersions.id,
       previewKey: shownVersions.previewKey,
       vendor: vendors.name,
-      addedBy: uploaders.name,
+      addedBy: ADDED_BY,
       datesConfirmedBy: confirmers.name,
       endedBy: enders.name,
       deletedBy: deleters.name,
+      tenderId: tenders.id,
+      closesAt: tenders.closesAt,
+      // Null for a file that isn't a bid.
+      isOpen: sql<boolean | null>`${isClosed}`,
       estateTimeZone: teamGlobalSettings.documentTimezone,
     })
     .from(files)
@@ -63,6 +71,9 @@ const findRows = async ({ teamId, viewer, ids, now }: FindRowsOptions) => {
     .innerJoin(shownVersions, eq(shownVersions.fileId, files.id))
     .innerJoin(uploaders, eq(uploaders.id, files.uploadedById))
     .leftJoin(vendors, eq(vendors.id, files.vendorId))
+    .leftJoin(tenderBids, eq(tenderBids.id, files.bidId))
+    .leftJoin(tenderInvites, eq(tenderInvites.id, tenderBids.inviteId))
+    .leftJoin(tenders, eq(tenders.id, tenderInvites.tenderId))
     .leftJoin(confirmers, eq(confirmers.id, files.datesConfirmedById))
     .leftJoin(enders, eq(enders.id, files.endedById))
     .leftJoin(deleters, eq(deleters.id, files.deletedById))
@@ -112,6 +123,10 @@ const describeBriefly = (row: FileRow, request: FileEnvelopes | undefined) => {
     envelopeStatus: request?.status ?? null,
     /** The requests before the last, the newest first. */
     earlierEnvelopeIds: request?.earlierIds ?? [],
+    /** The tender it is a vendor's bid for. */
+    tenderId: row.tenderId,
+    /** When a bid opens, in ISO 8601. Null once it has, and for any other file. */
+    lockedUntil: row.closesAt && !row.isOpen ? row.closesAt.toISOString() : null,
   };
 };
 
@@ -161,6 +176,7 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
       /** The day the trash lets go of it. */
       goneOn: file.deletedAt && getDay(getTrashEnd(file.deletedAt), timeZone),
       canDelete:
+        file.bidId === null &&
         file.signedAt === null &&
         !request?.wasSent &&
         (viewer.canManage || file.uploadedById === viewer.id),
@@ -195,6 +211,10 @@ const selectShownVersions = (fileIds: ReadonlyArray<string> | undefined) =>
     .as("shownVersions");
 
 const uploaders = alias(users, "uploaders");
+
+/** Who a file is from: a bid is the vendor's, who has no account. */
+const ADDED_BY = sql<string | null>`coalesce(${tenderInvites.vendorName}, ${uploaders.name})`;
+
 const confirmers = alias(users, "confirmers");
 const enders = alias(users, "enders");
 const deleters = alias(users, "deleters");

@@ -1,6 +1,6 @@
 import { Badge } from "@graffiti/ui/Badge";
 import { Group, Text } from "@mantine/core";
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon, LockSimpleIcon } from "@phosphor-icons/react";
 
 import { getFileStatus } from "./estate-files";
 import type { EstateFile } from "./estate-files";
@@ -26,6 +26,19 @@ export const getPicture = (file: EstateFile, pixelsPerPoint = 0.5) => {
 export const FileState = ({ file }: { file: EstateFile }) => {
   const status = getFileStatus(file);
   const isOngoing = status === CONTRACT_STATUSES.ongoing;
+
+  if (file.opensOn !== undefined) {
+    return (
+      <>
+        <Group flex="none">
+          <Badge size="xs" icon={<LockSimpleIcon size={12} weight="bold" />}>
+            Locked
+          </Badge>
+        </Group>
+        <Line>{`Opens ${formatDay(file.opensOn)}`}</Line>
+      </>
+    );
+  }
 
   if (status && !isOngoing) {
     return (

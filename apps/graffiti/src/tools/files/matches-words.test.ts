@@ -32,6 +32,8 @@ const LIFTS: FileRow = {
   envelopeId: "envelope_1",
   envelopeStatus: "COMPLETED",
   earlierEnvelopeIds: [],
+  tenderId: null,
+  lockedUntil: null,
   signedCount: 1,
   signerCount: 1,
   isYourTurn: false,
