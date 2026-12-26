@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { useFateClient } from "react-fate";
 
 import type { AskRow, NotificationRow } from "../../server/notifications/group-notifications";
-import { NotificationsView } from "./views";
+import { NotificationsIdView, NotificationsView } from "./views";
 
 type Rows = ReadonlyArray<NotificationRow>;
 
@@ -97,7 +97,7 @@ export const NotificationsProvider = ({
         input: {
           ids: entries.map(([id]) => id),
         },
-        view: NotificationsView,
+        view: NotificationsIdView,
       })
       .catch(() => {});
   };

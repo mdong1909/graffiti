@@ -1,4 +1,5 @@
 import type { FieldType } from "@graffiti/shared/records/enums.ts";
+import { AutomaticTag } from "@graffiti/ui/signing/FieldsPanel";
 import { clsx } from "clsx";
 
 import { FIELD_KINDS } from "../field-kinds";
@@ -21,7 +22,7 @@ export const EnvelopeCanvasPendingFieldMenu = ({
           onClick={() => onSelectType(field.type)}
           className={classes.pendingMenuButton}
         >
-          {field.name}
+          {field.name} {field.isAutomatic && <AutomaticTag />}
         </button>
       ))}
     </div>

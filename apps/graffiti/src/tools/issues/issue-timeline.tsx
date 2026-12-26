@@ -273,6 +273,8 @@ const EVENT_ICONS: Readonly<Record<string, Icon>> = {
   "issues.assigned": UserIcon,
   "issues.taken": UserIcon,
   "issues.linked": LinkSimpleIcon,
+  "issues.signingRefused": CheckCircleIcon,
+  "issues.signingCancelled": CheckCircleIcon,
   "issues.signed": CheckCircleIcon,
   "tenders.invited": GavelIcon,
   "tenders.bid": GavelIcon,

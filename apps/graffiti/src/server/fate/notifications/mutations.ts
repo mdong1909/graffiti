@@ -21,12 +21,15 @@ export const notificationsMutations = {
 
       await readNotifications(reader, input.ids);
 
+      const isIdOnly = selection.select.every((path) => path === "id");
+      const found = isIdOnly ? { asks: [], rows: [] } : await findNotifications(reader);
+
       return await readRecord(
         ctx,
         notificationsDataView,
         {
           id: String(reader.userId),
-          ...(await findNotifications(reader)),
+          ...found,
         },
         selection,
       );

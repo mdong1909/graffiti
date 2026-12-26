@@ -1,9 +1,14 @@
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import {
+  FileCategoryStatus,
+  FiledValueSetBy,
+  SigningStatus,
+  TeamMemberRole,
+} from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../db/client";
-import { files } from "../../../db/schema/index";
+import { categories, fileCategories, files, recipients } from "../../../db/schema/index";
 import { seedDraftDocument, seedPendingDocument } from "../../../db/seed/documents";
 import { seedFile } from "../../../db/seed/files";
 import { seedTeamMember } from "../../../db/seed/teams";
@@ -11,6 +16,9 @@ import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
 import { addSignedVersion, insertUploadedFile, replaceUploadedFile } from "./add-file.server";
+import { findFiles } from "./find-files.server";
+import { matchesWords } from "./matches-words";
+import { rankFiles } from "./rank-files";
 import { searchFiles } from "./search-files.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
@@ -75,6 +83,108 @@ describe("searchFiles", () => {
       expect(await searchNames(id, "Dec 31, 2099")).toEqual(["Lifts"]);
       expect(await searchNames(id, "waiting")).toEqual(["Repainting"]);
       expect(await searchNames(id, signer.email)).toEqual(["Repainting"]);
+    }
+  });
+
+  it("matches and ranks files as the page does by their details, for a manager and for others", async () => {
+    const { user: owner, team } = await seedUser({ name: "Uploader Placeholder" });
+    const { user: signer } = await seedUser({ name: "Signer Placeholder" });
+    const { user: ender } = await seedUser({ name: "Ender Placeholder" });
+    const { user: confirmer } = await seedUser({ name: "Confirmer Placeholder" });
+    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const garden = await seedFile({ teamId: team.id, name: "Garden", endsOn: "2099-12-31" });
+
+    await db
+      .update(files)
+      .set({
+        description: "Placeholder for the hedges",
+        endedAt: NOW,
+        endedById: ender.id,
+        datesConfirmedAt: NOW,
+        datesConfirmedById: confirmer.id,
+      })
+      .where(eq(files.id, garden.id));
+
+    const [ponds, barriers] = await db
+      .insert(categories)
+      .values([
+        {
+          teamId: team.id,
+          name: "Ponds",
+          description: "",
+        },
+        {
+          teamId: team.id,
+          name: "Barriers",
+          description: "",
+        },
+      ])
+      .returning();
+
+    await db.insert(fileCategories).values([
+      {
+        fileId: garden.id,
+        categoryId: ponds.id,
+        status: FileCategoryStatus.APPLIED,
+        setBy: FiledValueSetBy.PERSON,
+      },
+      {
+        fileId: garden.id,
+        categoryId: barriers.id,
+        status: FileCategoryStatus.UNSURE,
+        setBy: FiledValueSetBy.AI,
+      },
+    ]);
+    await seedFile({ teamId: team.id, name: "Placeholder", vendor: "Hedge Example" });
+
+    // Everyone has signed, and the signed PDF is still being made.
+    const walls = await seedPendingDocument(owner, team.id, [signer], {
+      createDocumentOptions: { title: "Garden walls" },
+    });
+
+    await db
+      .update(recipients)
+      .set({
+        signingStatus: SigningStatus.SIGNED,
+      })
+      .where(eq(recipients.envelopeId, walls.id));
+    await seedDraftDocument(owner, team.id, [], {
+      createDocumentOptions: { title: "Old garden" },
+    });
+
+    const shown = await findFiles({
+      teamId: team.id,
+      viewer: {
+        id: owner.id,
+        canManage: true,
+        canSend: true,
+        canSeeIssues: true,
+      },
+      now: NOW,
+    });
+
+    for (const [words, count] of [
+      ["garden", 3],
+      ["placeholder", 4],
+      ["hedge", 2],
+      ["ender", 1],
+      ["confirmer", 1],
+      ["signer", 1],
+      ["ponds ended", 1],
+      ["barriers", 0],
+      ["dec 2099", 1],
+      ["signed", 1],
+      ["waiting", 1],
+      ["draft", 1],
+    ] as const) {
+      const expected = rankFiles(
+        shown.filter((file) => matchesWords(file, words)),
+        words,
+      ).map(({ id }) => id);
+
+      expect(expected, words).toHaveLength(count);
+      expect((await search(owner.id, words)).ids, words).toEqual(expected);
+      expect((await search(member.id, words)).ids, words).toEqual(expected);
     }
   });
 

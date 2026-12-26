@@ -41,8 +41,10 @@ export const ZRejectDocumentWithTokenRequestSchema = z.object({
 });
 
 export const ZSigningStatusResponseSchema = z.object({
-  status: z.enum(["PENDING", "PROCESSING", "COMPLETED", "REJECTED"]),
+  status: z.enum(["PENDING", "PROCESSING", "COMPLETED", "REJECTED", "CANCELLED"]),
 });
+
+export type TSigningStatus = z.infer<typeof ZSigningStatusResponseSchema>["status"];
 
 export const ZEnvelopeIdQuerySchema = z.object({
   envelopeId: z.string().min(1),

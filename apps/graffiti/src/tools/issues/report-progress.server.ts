@@ -1,5 +1,5 @@
-import { DocumentStatus, IssueStatus } from "@graffiti/shared/records/enums.ts";
-import { and, asc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { DocumentStatus, IssueStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { and, asc, eq, inArray, isNull, ne, notExists } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
 import {
@@ -8,9 +8,10 @@ import {
   issueFiles,
   issues,
   issueTenders,
+  recipients,
   teams,
 } from "../../../db/schema/index";
-import { LINKED_PROGRESS_KINDS } from "./events";
+import { LINKED_PROGRESS_KINDS, SIGNING_CLOSURES } from "./events";
 
 type Progress = {
   kind: string;
@@ -23,7 +24,7 @@ type Progress = {
 
 /**
  * Tells the issues that link a tender or a contract that it moved, in the transaction that reported it. An issue whose
- * contract everyone has now signed is done, unless another one on it is still out for signing. Answers with the issues
+ * signing request ends is done, unless another one on it is still out for signing. Answers with the issues
  * that closes, for `recordEvent` to report.
  */
 export const reportProgress = async (tx: Tx, { kind, teamId, thingId, openedId }: Progress) => {
@@ -81,7 +82,9 @@ export const reportProgress = async (tx: Tx, { kind, teamId, thingId, openedId }
       ),
     );
 
-  if (kind !== "esignature.completed") {
+  const closure = Object.entries(SIGNING_CLOSURES).find(([event]) => event === kind)?.[1];
+
+  if (!closure) {
     return [];
   }
 
@@ -106,7 +109,7 @@ export const reportProgress = async (tx: Tx, { kind, teamId, thingId, openedId }
       ),
     );
 
-  return done;
+  return done.map(({ id, title }) => ({ id, title, kind: closure }));
 };
 
 const selectTenderIssues = (tx: Tx, tenderId: string) =>
@@ -139,6 +142,20 @@ const findIssuesOutForSigning = async (tx: Tx, issueIds: ReadonlyArray<string>) 
         inArray(issueFiles.issueId, [...issueIds]),
         eq(envelopes.status, DocumentStatus.PENDING),
         isNull(envelopes.deletedAt),
+        // A refusal ends signing immediately. The sealing job changes the envelope status later.
+        notExists(
+          tx
+            .select({
+              id: recipients.id,
+            })
+            .from(recipients)
+            .where(
+              and(
+                eq(recipients.envelopeId, envelopes.id),
+                eq(recipients.signingStatus, SigningStatus.REJECTED),
+              ),
+            ),
+        ),
       ),
     );
 

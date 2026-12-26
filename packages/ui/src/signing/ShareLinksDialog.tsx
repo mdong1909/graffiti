@@ -38,17 +38,9 @@ export const ShareLinksDialog = ({
     description="Send each person their own link. No email goes out."
     note="They stay in the file’s details."
     footer={
-      <>
-        <CopyButton
-          withText
-          size="sm"
-          label="Copy all"
-          value={signers.map(({ label, link }) => `${label}: ${link}`).join("\n")}
-        />
-        <LoadingButton loading={isLeaving} loadingLabel="Closing…" onClick={onClose}>
-          Done
-        </LoadingButton>
-      </>
+      <LoadingButton loading={isLeaving} loadingLabel="Closing…" onClick={onClose}>
+        Done
+      </LoadingButton>
     }
   >
     <FormSection>

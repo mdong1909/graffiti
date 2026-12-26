@@ -253,6 +253,7 @@ export function FeedbackComposer({
   return (
     <>
       <FloatingPanel
+        isOverDialogs
         opened={opened}
         onClose={close}
         exit={CLOSE_FEEDBACK}

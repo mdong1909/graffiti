@@ -1,5 +1,11 @@
+import { closeFeedback } from "@graffiti/shell/feedback/client/index.ts";
 import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
-import { expect, it, onTestFinished } from "vite-plus/test";
+import { Dialog } from "@graffiti/ui/Dialog";
+import { SidePanel } from "@graffiti/ui/SidePanel";
+import { PlusIcon } from "@phosphor-icons/react";
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { PageWithoutServer } from "../../tools/esignature/testing/browser-page";
@@ -7,8 +13,13 @@ import { SESSION, TEAM } from "../../tools/esignature/testing/draw-editor";
 import { SessionProvider } from "../auth/session";
 import { createAnsweredFate } from "../fate/answer-fate";
 import { FramedPage, skipToolDownloads } from "./testing/framed-page";
+import { UpdatePrompt } from "./update-prompt";
 
-const drawFrame = async ({ width, height }: { width: number; height: number }) => {
+const drawFrame = async (
+  { width, height }: { width: number; height: number },
+  children: ReactNode = "The page",
+) => {
+  onTestFinished(closeFeedback);
   const before = { width: window.innerWidth, height: window.innerHeight };
 
   onTestFinished(async () => await page.viewport(before.width, before.height));
@@ -18,6 +29,7 @@ const drawFrame = async ({ width, height }: { width: number; height: number }) =
   await renderPageInBrowser(
     <PageWithoutServer
       fate={createAnsweredFate({
+        appVersion: () => ({ id: "app", build: "next" }),
         fileSearch: ({ query }) => ({ id: String(query), total: 0, files: "[]", fileIds: [] }),
         "search.log": () => ({ id: 1 }),
       })}
@@ -28,7 +40,7 @@ const drawFrame = async ({ width, height }: { width: number; height: number }) =
         loadTeam={async () => TEAM}
         pathname="/"
       >
-        <FramedPage>The page</FramedPage>
+        <FramedPage>{children}</FramedPage>
       </SessionProvider>
     </PageWithoutServer>,
   );
@@ -112,8 +124,92 @@ it("opens the feedback form on its shortcut, with the errors from before it load
   await userEvent.keyboard("f");
 
   const form = page.getByRole("dialog", { name: "Send feedback" });
+  await expect.element(form).not.toBeInTheDocument();
+  await userEvent.keyboard("{ControlOrMeta>}f{/ControlOrMeta}");
 
   await expect.element(form.getByRole("textbox")).toHaveFocus();
   await form.getByRole("button", { name: "What’s sent with it" }).click();
   await expect.element(page.getByText(/console error/)).toBeVisible();
+});
+
+const CreationDrawer = () => {
+  const [opened, setOpened] = useState(true);
+  return opened ? (
+    <SidePanel title="Create" isModal onClose={() => setOpened(false)}>
+      <input aria-label="Title" />
+    </SidePanel>
+  ) : null;
+};
+
+it("opens feedback over a creation drawer and returns to the field when toggled closed", async () => {
+  await drawFrame(WIDE, <CreationDrawer />);
+  const title = page.getByRole("textbox", { name: "Title" });
+  await title.fill("Draft");
+  await userEvent.keyboard("{ControlOrMeta>}f{/ControlOrMeta}");
+  const form = page.getByRole("dialog", { name: "Send feedback" });
+  const message = form.getByRole("textbox");
+  await expect.element(message).toHaveFocus();
+  await message.click();
+  await userEvent.keyboard("{ControlOrMeta>}f{/ControlOrMeta}");
+  await expect.element(form).not.toBeInTheDocument();
+  await expect.element(title).toHaveFocus();
+  await expect.element(title).toHaveValue("Draft");
+});
+
+it("lets someone dismiss a new version above a creation drawer", async () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  await drawFrame(
+    PHONE,
+    <>
+      <CreationDrawer />
+      <meta name="void-pages-build" content="current" />
+      <UpdatePrompt />
+    </>,
+  );
+  await vi.advanceTimersByTimeAsync(120_000);
+  await page.getByRole("button", { name: "Dismiss" }).click();
+  await expect.element(page.getByText("A new version is available")).not.toBeInTheDocument();
+  await expect.element(page.getByRole("dialog", { name: "Create" })).toBeVisible();
+});
+
+const CreationDialog = () => {
+  const [opened, setOpened] = useState(true);
+  return (
+    <Dialog opened={opened} title="Add email" icon={PlusIcon} onClose={() => setOpened(false)}>
+      <input aria-label="Email" />
+    </Dialog>
+  );
+};
+
+it("dismisses feedback on Escape without closing the dialog underneath", async () => {
+  await drawFrame(WIDE, <CreationDialog />);
+  const email = page.getByRole("textbox", { name: "Email" });
+  await email.fill("draft@example.com");
+  await userEvent.keyboard("{ControlOrMeta>}f{/ControlOrMeta}");
+  const form = page.getByRole("dialog", { name: "Send feedback" });
+  await expect.element(form.getByRole("textbox")).toHaveFocus();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(form).not.toBeInTheDocument();
+  await expect.element(email).toHaveFocus();
+  await expect.element(email).toHaveValue("draft@example.com");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(email).not.toBeInTheDocument();
+});
+
+it("shows the feedback keys in a tooltip instead of on the header button", async () => {
+  await drawFrame(WIDE);
+  const feedback = page.getByRole("button", { name: "Send feedback" });
+  await expect.poll(() => feedback.element().textContent).toBe("Feedback");
+  await userEvent.hover(feedback);
+  await expect
+    .poll(() =>
+      page
+        .getByRole("tooltip")
+        .elements()
+        .map((tip) => tip.textContent),
+    )
+    .toEqual([expect.stringMatching(/^(⌘|Ctrl)F$/)]);
 });

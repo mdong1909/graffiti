@@ -12,7 +12,9 @@ import {
   feedPosts,
   issues,
   issueTenders,
+  teamGlobalSettings,
   teamMembers,
+  teams,
   tenderBids,
   tenderInvites,
   tenders,
@@ -25,12 +27,15 @@ import { createTestDb } from "../../../db/testing/test-db";
 import { recordEvent } from "../../server/events/record-event";
 import { RECORDING_TIME } from "../../server/events/recording-time";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
+import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
 import { recordCompleted } from "../esignature/pdf/record-completed.server";
+import { rejectDocumentWithToken } from "../esignature/signing/reject-document-with-token.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
 beforeAll(async () => {
   testDb = await createTestDb();
+  runJobsInProcess({ hold: ["internal.seal-document", "send.document.cancelled.emails"] });
 });
 
 afterAll(async () => {
@@ -67,7 +72,7 @@ const seedEstate = async () => {
 type Estate = Awaited<ReturnType<typeof seedEstate>>;
 
 const seedContract = async ({ admin, teamId }: Estate, title: string) => {
-  const { id } = await seedPendingDocument(admin, teamId, ["signer@example.com"], {
+  const { id, recipients } = await seedPendingDocument(admin, teamId, ["signer@example.com"], {
     createDocumentOptions: { title },
   });
   const { fileId } = assertFound(
@@ -77,7 +82,7 @@ const seedContract = async ({ admin, teamId }: Estate, title: string) => {
     "envelope item",
   );
 
-  return { id, fileId, title, teamId };
+  return { id, fileId, title, teamId, token: recipients[0].token };
 };
 
 type Contract = Awaited<ReturnType<typeof seedContract>>;
@@ -90,18 +95,12 @@ const complete = async ({ id }: Contract) => {
   });
 };
 
-const refuse = async ({ id, title, teamId }: Contract) => {
-  await db.transaction(async (tx) => {
-    await setEnvelopeStatus(tx, id, DocumentStatus.REJECTED);
-    await recordEvent(tx, {
-      kind: "esignature.refused",
-      teamId,
-      actor: { userId: null, name: "Signer Example", email: "signer@example.com" },
-      thingId: id,
-      data: { title, reason: "Too dear" },
-    });
+const refuse = async ({ id, token }: Contract) =>
+  await rejectDocumentWithToken({
+    id: { type: "envelopeId", id },
+    token,
+    reason: "Too dear",
   });
-};
 
 const setEnvelopeStatus = async (
   tx: Pick<typeof db, "update">,
@@ -135,7 +134,10 @@ const findTeamIssues = async (teamId: number) =>
     orderBy: (issue, { asc }) => asc(issue.number),
   });
 
-const seedTender = async ({ admin, teamId }: Estate) => {
+const seedTender = async (
+  { admin, teamId }: Estate,
+  closesAt = new Date(Date.now() + 24 * 60 * 60 * 1000),
+) => {
   const [tender] = await db
     .insert(tenders)
     .values({
@@ -143,7 +145,7 @@ const seedTender = async ({ admin, teamId }: Estate) => {
       createdById: admin.id,
       title: "Lobby painting",
       description: "",
-      closesAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      closesAt,
     })
     .returning();
 
@@ -206,13 +208,14 @@ const change = async (userId: number, name: string, input: unknown) => {
 
 const open = async (userId: number) => await change(userId, "create", { title: "Pick a painter" });
 
+/** What the open issue asks for every 30 seconds. */
+const REFRESHED = ["id", "isUnread", "activity"];
+
+const readFields = async (userId: number, id: string, select: Array<string>) =>
+  await callFateAs(userId, { kind: "query", name: "issue", args: { id }, select });
+
 const read = async (userId: number, id: string) => {
-  const result = await callFateAs(userId, {
-    kind: "query",
-    name: "issue",
-    args: { id },
-    select: SELECT,
-  });
+  const result = await readFields(userId, id, SELECT);
 
   return ZIssue.parse(result.ok ? result.data : null);
 };
@@ -272,7 +275,7 @@ describe("a contract on an issue", () => {
     ]);
   });
 
-  it("closes nothing when it's refused, which is still an update", async () => {
+  it("closes it on refusal before the rejected PDF is sealed", async () => {
     const estate = await seedEstate();
     const contract = await seedContract(estate, "Painting contract");
     const { id } = await open(estate.council.id);
@@ -284,10 +287,29 @@ describe("a contract on an issue", () => {
     const issue = await read(estate.council.id, id);
 
     expect(issue).toMatchObject({
-      status: "TODO",
-      news: "Signer Example refused to sign Painting contract. Too dear",
+      status: "DONE",
+      news: "Closed it because a signer refused to sign Painting contract",
     });
     expect(issue.updatedAt).toBeGreaterThan(LONG_AGO.getTime());
+  });
+
+  it("closes the issue opened by sending when the sender cancels", async () => {
+    const estate = await seedEstate();
+    const contract = await seedContract(estate, "Painting contract");
+    await send(estate.admin.id, contract);
+    const [{ id }] = await findTeamIssues(estate.teamId);
+
+    await callFateAs(estate.admin.id, {
+      kind: "mutation",
+      name: "envelope.cancel",
+      input: { teamId: estate.teamId, envelopeId: contract.id },
+      select: ["id"],
+    });
+
+    expect(await read(estate.council.id, id)).toMatchObject({
+      status: "DONE",
+      news: "Closed it because the signing request for Painting contract was cancelled",
+    });
   });
 
   it("keeps it open while another one is out for signing", async () => {
@@ -299,7 +321,7 @@ describe("a contract on an issue", () => {
     await change(estate.council.id, "addFile", { id, fileId: first.fileId });
     await change(estate.council.id, "addFile", { id, fileId: second.fileId });
 
-    await complete(first);
+    await refuse(first);
     expect((await read(estate.council.id, id)).status).toBe("TODO");
 
     await complete(second);
@@ -589,6 +611,68 @@ describe("a tender on an issue", () => {
     const linked = await db.select().from(events).where(eq(events.thingId, id));
 
     expect(linked.map(({ kind }) => kind)).toEqual(["issues.opened", "issues.linked"]);
+  });
+});
+
+describe("an open issue as it refreshes", () => {
+  it("has the activity the whole issue has, with days in the estate's time zone", async () => {
+    const estate = await seedEstate();
+    // The 1st in the default time zone, and the 2nd in Auckland.
+    const tender = await seedTender(estate, new Date("2099-03-01T13:00:00Z"));
+    const contract = await seedContract(estate, "Painting contract");
+    const { teamGlobalSettingsId } = assertFound(
+      await db.query.teams.findFirst({
+        where: eq(teams.id, estate.teamId),
+      }),
+      "team",
+    );
+
+    await db
+      .update(teamGlobalSettings)
+      .set({
+        documentTimezone: "Pacific/Auckland",
+      })
+      .where(eq(teamGlobalSettings.id, teamGlobalSettingsId));
+
+    const { id } = await open(estate.council.id);
+
+    await change(estate.council.id, "addTender", { id, tenderId: tender.id });
+    await change(estate.council.id, "addFile", { id, fileId: contract.fileId });
+    await change(estate.council.id, "comment", { id, text: "They can start", fileIds: [] });
+
+    const whole = await readFields(estate.admin.id, id, ["id", "isUnread", "news", "activity"]);
+    const refreshed = await readFields(estate.admin.id, id, REFRESHED);
+
+    expect(refreshed).toMatchObject({
+      ok: true,
+      data: {
+        isUnread: true,
+        activity: {
+          entries: [{ text: "They can start" }, {}, {}, {}],
+          tenders: [{ id: tender.id, closesOn: "2099-03-02" }],
+          contracts: [{ id: contract.fileId, status: "PENDING" }],
+        },
+      },
+    });
+    expect(whole).toEqual({
+      ok: true,
+      data: {
+        ...(refreshed.ok && z.object({}).loose().parse(refreshed.data)),
+        news: "Council: They can start",
+      },
+    });
+  });
+
+  it("isn't found by another estate, whose people could otherwise read what it links", async () => {
+    const estate = await seedEstate();
+    const other = await seedEstate();
+    const tender = await seedTender(estate);
+    const { id } = await open(estate.council.id);
+
+    await change(estate.council.id, "addTender", { id, tenderId: tender.id });
+
+    expect(await readFields(other.admin.id, id, REFRESHED)).toEqual({ ok: true, data: null });
+    expect(await readFields(other.admin.id, id, ["activity"])).toEqual({ ok: true, data: null });
   });
 });
 

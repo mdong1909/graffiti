@@ -1,3 +1,4 @@
+import "@graffiti/ui/theme/chart-colors.css";
 /** How much of a line the tests ran: all of it, some of its branches, or none. */
 export type CoverageState = "covered" | "partial" | "missed";
 

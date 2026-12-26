@@ -169,6 +169,13 @@
       "when": 1798270614491,
       "tag": "20261226073654_feed_comment_reactions",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798274096108,
+      "tag": "20261226083456_event_thing_index",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,8 @@ type UploadFileInput = {
   name: string;
   type: string;
   body: ArrayBuffer | Uint8Array;
+  /** Where to store it, in place of what is there. The provider chooses a new key when left out. */
+  key?: string;
 };
 
 type UploadFileResult = {
@@ -14,7 +16,7 @@ type UploadFileResult = {
  */
 export type StorageProvider = {
   /**
-   * Stores the bytes under a key the provider chooses.
+   * Stores the bytes and gives their key.
    */
   uploadFile: (input: UploadFileInput) => Promise<UploadFileResult>;
 
