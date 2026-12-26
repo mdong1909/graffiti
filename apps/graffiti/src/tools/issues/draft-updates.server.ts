@@ -13,7 +13,7 @@ import type { IssueDraft } from "./schema";
 
 type DraftUpdatesOptions = {
   userId: number;
-  /** An email or a chat, as it was pasted. */
+  /** An email or a chat, as it was pasted, or what someone said. */
   text: string;
   ask: AskGemma;
 };
@@ -87,7 +87,7 @@ export const draftUpdates = async ({
 const describeIssue = ({ number, title, news }: { number: number; title: string; news: string }) =>
   `${number}. ${title} (latest: ${news.slice(0, 200)})`;
 
-const INSTRUCTIONS = `You help the people who run a condo keep their list of issues up to date. You are given the open issues, then a pasted email or chat.
+const INSTRUCTIONS = `You help the people who run a condo keep their list of issues up to date. You are given the open issues, then a pasted email or chat, or what someone said, written down by a machine that can mishear names.
 
 Draft one update for each open issue the pasted text has news about:
 - "issue" is the issue's number from the list. Never use a number that isn't in the list.

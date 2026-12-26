@@ -74,6 +74,8 @@ export default defineEnv({
   CATEGORIZE_UPLOADS_IN_DEV: boolean().default(false),
   // The same for drafting issue updates from pasted text.
   DRAFT_ISSUES_IN_DEV: boolean().default(false),
+  // The same for writing down what someone says about an issue.
+  TRANSCRIBE_IN_DEV: boolean().default(false),
 
   // "true" turns every rate limit off. Dev and E2E only: a build ignores it.
   DANGEROUS_BYPASS_RATE_LIMITS: boolean().default(false),

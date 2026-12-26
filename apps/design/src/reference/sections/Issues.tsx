@@ -1,3 +1,4 @@
+import { useDictation } from "@graffiti/client/audio/useDictation.ts";
 import { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { IssueCategoryPicker } from "@graffiti/ui/issues/IssueCategoryPicker";
@@ -7,13 +8,16 @@ import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
 import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
 import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
 import { IssuePasteDialog } from "@graffiti/ui/issues/IssuePasteDialog";
+import { IssueSpeakDialog } from "@graffiti/ui/issues/IssueSpeakDialog";
 import { IssueStatusMark, IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
+import { RecordingStrip } from "@graffiti/ui/RecordingStrip";
 import { Box, Button, Group, Stack, Text } from "@mantine/core";
 import { CheckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
+import { recordMadeUp, writeMadeUp } from "../../estate/made-up-microphone";
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
 
 export function Issues() {
@@ -101,6 +105,29 @@ export function Issues() {
         <Group>
           <PasteDialogDemo />
         </Group>
+      </Entry>
+      <Entry
+        name="IssueSpeakDialog"
+        from="@graffiti/ui/issues/IssueSpeakDialog"
+        purpose="Records as it opens, and turns what’s said into the same drafts, with what it heard over them. A recording that couldn’t be written down can be tried again."
+      >
+        <Group>
+          <SpeakDialogDemo />
+        </Group>
+      </Entry>
+      <Entry
+        name="RecordingStrip"
+        from="@graffiti/ui/RecordingStrip"
+        purpose="Takes the place of a field while someone speaks, with useDictation: how long, how loud, and a way to throw it away. When it can’t be written down it says why and keeps the recording to try again."
+      >
+        <Stack maw={420}>
+          <Variant label="Recording">
+            <RecordingDemo />
+          </Variant>
+          <Variant label="Couldn’t be written down">
+            <RecordingDemo fails />
+          </Variant>
+        </Stack>
       </Entry>
       <Entry
         name="NewIssueLine"
@@ -222,6 +249,79 @@ const LinkDialogDemo = () => {
         </IssueLinkDialog>
       )}
     </>
+  );
+};
+
+const SpeakDialogDemo = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="default" onClick={() => setIsOpen(true)}>
+        Say what’s new
+      </Button>
+      {isOpen && (
+        <IssueSpeakDialog
+          issues={[{ id: "lift", number: 12, title: "Replace lift 2’s door sensor" }]}
+          maxSeconds={300}
+          maxTitle={255}
+          maxText={5000}
+          error={null}
+          record={recordMadeUp}
+          onWrite={async () => await writeMadeUp("The sensor for lift 2 comes on Tuesday.")}
+          onDraft={async () =>
+            await Promise.resolve([
+              { issueId: "lift", title: "", text: "The sensor arrives on Tuesday." },
+            ])
+          }
+          onPost={async () => await Promise.resolve(true)}
+          onClose={() => setIsOpen(false)}
+        />
+      )}
+    </>
+  );
+};
+
+const RecordingDemo = ({ fails = false }: { fails?: boolean }) => {
+  const [heard, setHeard] = useState("");
+
+  const dictation = useDictation({
+    write: async () => {
+      const words = await writeMadeUp("The sensor comes on Tuesday.");
+
+      if (fails) {
+        throw new Error("You seem to be offline.");
+      }
+
+      return words;
+    },
+    onWords: setHeard,
+    maxSeconds: 20,
+    record: recordMadeUp,
+  });
+
+  if (dictation.state === "idle") {
+    return (
+      <Group>
+        <Button variant="default" onClick={dictation.start}>
+          Say it
+        </Button>
+        <Text size="sm">{heard}</Text>
+      </Group>
+    );
+  }
+
+  return (
+    <Stack gap="xs" align="flex-start">
+      <Box w="100%">
+        <RecordingStrip dictation={dictation} />
+      </Box>
+      {dictation.state === "recording" && (
+        <Button size="compact-sm" onClick={dictation.stop}>
+          Stop
+        </Button>
+      )}
+    </Stack>
   );
 };
 
