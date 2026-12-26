@@ -10,6 +10,7 @@ it("leaves out an uploaded photo that was taken off, and holds the rest while it
 
   renderInBrowser(
     <IssueComposer
+      people={[]}
       sendFile={async ({ name }) => await Promise.resolve(`id of ${name}`)}
       onSend={async (_text, fileIds) => {
         posted.push(fileIds);

@@ -44,6 +44,7 @@ import { IssueMembersContext, PersonFace } from "./person-face";
 import { MAX_ISSUE_TITLE } from "./schema";
 import type { IssueActions } from "./use-issue-actions";
 import { useIssueActivity } from "./use-issue-activity";
+import { useTaggablePeople } from "./use-taggable-people";
 import type { IssueRow } from "./views";
 
 import classes from "./issues.module.css";
@@ -62,6 +63,7 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
   const { id, number, title, description, dueOn, isUnread } = issue;
   const [isEditing, setIsEditing] = useState(false);
   const [isLinking, setIsLinking] = useState(false);
+  const people = useTaggablePeople();
   // The server sends the list alone, and a request it didn't answer fails while the page hydrates.
   const isHydrated = useHydrated();
 
@@ -180,6 +182,7 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
       ]}
       foot={
         <IssueComposer
+          people={people}
           onSend={async (text, fileIds) => await actions.comment({ id, text, fileIds })}
         />
       }

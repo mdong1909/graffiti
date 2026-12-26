@@ -28,6 +28,9 @@ export const issuesNotifications = defineToolEvents({
     "issues.commented": defineEvent(ZIssueSchema, () => ({
       sentence: `${LINE_ACTOR} commented on ${LINE_TARGET}`,
     })),
+    "issues.mentioned": defineEvent(ZIssueSchema, () => ({
+      sentence: `${LINE_ACTOR} mentioned you on ${LINE_TARGET}`,
+    })),
     "issues.started": kinds["issues.started"],
     "issues.paused": kinds["issues.paused"],
     "issues.finished": kinds["issues.finished"],

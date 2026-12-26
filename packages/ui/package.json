@@ -229,6 +229,8 @@
     "./people/IdentityCardLayout": "./src/people/IdentityCardLayout.tsx",
     "./people/LinkedRow.module.css": "./src/people/LinkedRow.module.css",
     "./people/MembersFact": "./src/people/MembersFact.tsx",
+    "./people/MentionedText": "./src/people/MentionedText.tsx",
+    "./people/MentionTextarea": "./src/people/MentionTextarea.tsx",
     "./people/OnLeaveBadge": "./src/people/OnLeaveBadge.tsx",
     "./people/PeoplePicker": "./src/people/PeoplePicker.tsx",
     "./people/PeopleProvider": "./src/people/PeopleProvider.tsx",

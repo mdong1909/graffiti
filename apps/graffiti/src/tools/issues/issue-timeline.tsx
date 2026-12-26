@@ -4,8 +4,10 @@ import { ActionsButton } from "@graffiti/ui/ActionsButton";
 import { MessageEventLine } from "@graffiti/ui/MessageEventLine";
 import { MessageRow } from "@graffiti/ui/MessageRow";
 import { MessageStack } from "@graffiti/ui/MessageStack";
+import { MentionedText } from "@graffiti/ui/people/MentionedText";
+import { MentionTextarea } from "@graffiti/ui/people/MentionTextarea";
 import { RelativeTime } from "@graffiti/ui/RelativeTime";
-import { Button, Group, Stack, Text, Textarea } from "@mantine/core";
+import { Button, Group, Stack, Text } from "@mantine/core";
 import {
   CheckCircleIcon,
   CircleHalfIcon,
@@ -22,14 +24,15 @@ import {
   UserIcon,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { use, useState } from "react";
 
 import { useSession } from "../../client/auth/session";
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { IssueFiles } from "./issue-files";
-import { PersonFace } from "./person-face";
+import { IssueMembersContext, PersonFace } from "./person-face";
 import { MAX_COMMENT } from "./schema";
 import type { IssueActions } from "./use-issue-actions";
+import { useTaggablePeople } from "./use-taggable-people";
 import type { IssueEntryRow } from "./views";
 
 import classes from "./issues.module.css";
@@ -79,6 +82,7 @@ type CommentEntryProps = {
 
 const CommentEntry = ({ entry, canErase, actions }: CommentEntryProps) => {
   const { user } = useSession();
+  const members = use(IssueMembersContext);
   const [isEditing, setIsEditing] = useState(false);
   const { id, byId, by, at, text, isEdited, files } = entry;
   const isOwn = byId === user.id;
@@ -139,7 +143,7 @@ const CommentEntry = ({ entry, canErase, actions }: CommentEntryProps) => {
         <Stack gap={6}>
           {text !== "" && (
             <Text size="sm" className={classes.description}>
-              {text}
+              <MentionedText text={text} people={members} />
             </Text>
           )}
           <EarlierTexts texts={entry.earlierTexts} />
@@ -218,6 +222,7 @@ type EditCommentProps = {
 };
 
 const EditComment = ({ text, onSave, onCancel }: EditCommentProps) => {
+  const people = useTaggablePeople();
   const [edited, setEdited] = useState(text);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -229,13 +234,14 @@ const EditComment = ({ text, onSave, onCancel }: EditCommentProps) => {
 
   return (
     <Stack gap={6}>
-      <Textarea
+      <MentionTextarea
         aria-label="Your comment"
         autosize
         autoFocus
         maxLength={MAX_COMMENT}
+        people={people}
         value={edited}
-        onChange={(event) => setEdited(event.currentTarget.value)}
+        onChange={setEdited}
       />
       <Group gap={6}>
         <Button

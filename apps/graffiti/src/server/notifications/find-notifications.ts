@@ -138,10 +138,10 @@ const findLinks = async (
 
 /** What the comments say now, by their ids. */
 const findWords = async (readable: Readable) => {
-  const idsOf = (kind: string) =>
-    readable.flatMap((each) => (each.kind === kind && each.sourceId ? each.sourceId : []));
+  const idsOf = (...kinds: ReadonlyArray<string>) =>
+    readable.flatMap((each) => (kinds.includes(each.kind) && each.sourceId ? each.sourceId : []));
   const [onIssues, onPosts] = await Promise.all([
-    findCommentTexts(idsOf("issues.commented")),
+    findCommentTexts(idsOf("issues.commented", "issues.mentioned")),
     db
       .select({
         id: feedComments.id,

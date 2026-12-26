@@ -1,10 +1,12 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
-import { issueFollowers, issues } from "../../../db/schema/index";
+import { issueCommentTexts, issueFollowers, issues, notifications } from "../../../db/schema/index";
 import type { events } from "../../../db/schema/index";
+import { findActor } from "../../server/notifications/find-actor";
 import { getEventActor, notify } from "../../server/notifications/notify";
 import { issuesEvents } from "./events";
+import { findTagged } from "./find-tagged.server";
 
 type EventRow = typeof events.$inferSelect;
 
@@ -36,15 +38,22 @@ export const tellOfIssue = async (tx: Tx, event: EventRow) => {
 
     case "issues.commented": {
       const { title, commentId } = issuesEvents.kinds[kind].data.parse(event.data);
-
-      await notify(tx, {
+      const tagged = await findTagged(tx, event.teamId, await findText(tx, commentId));
+      const involved = await findInvolved(tx, event.thingId);
+      const notice = {
         ...toNotice(event),
-        kind,
-        userIds: await findInvolved(tx, event.thingId),
         data: {
           title,
         },
         sourceId: commentId,
+      };
+
+      // Told once each: that they were tagged says more than that someone commented.
+      await notify(tx, { ...notice, kind: "issues.mentioned", userIds: tagged });
+      await notify(tx, {
+        ...notice,
+        kind,
+        userIds: involved.filter((userId) => !tagged.includes(userId)),
       });
       break;
     }
@@ -59,6 +68,41 @@ export const tellOfIssue = async (tx: Tx, event: EventRow) => {
       break;
     default:
   }
+};
+
+type EditedComment = {
+  id: string;
+  authorId: number;
+  issue: Pick<typeof issues.$inferSelect, "id" | "teamId" | "title">;
+  text: string;
+};
+
+/** Tells whoever an edit tags. Someone the comment tagged already isn't told again. */
+export const tellOfEdit = async (tx: Tx, { id, authorId, issue, text }: EditedComment) => {
+  const tagged = await findTagged(tx, issue.teamId, text);
+
+  if (tagged.length === 0) {
+    return;
+  }
+
+  const told = await tx
+    .select({
+      userId: notifications.userId,
+    })
+    .from(notifications)
+    .where(and(eq(notifications.sourceId, id), eq(notifications.kind, "issues.mentioned")));
+
+  await notify(tx, {
+    kind: "issues.mentioned",
+    teamId: issue.teamId,
+    userIds: tagged.filter((userId) => !told.some((each) => each.userId === userId)),
+    actor: await findActor(tx, authorId),
+    thingId: issue.id,
+    data: {
+      title: issue.title,
+    },
+    sourceId: id,
+  });
 };
 
 type InheritedIssue = Pick<typeof issues.$inferSelect, "id" | "teamId" | "ownerId" | "title">;
@@ -84,6 +128,20 @@ const toNotice = (event: EventRow) => ({
   actor: getEventActor(event),
   thingId: event.thingId,
 });
+
+/** What a comment says now. */
+const findText = async (tx: Tx, commentId: string) => {
+  const [latest] = await tx
+    .select({
+      text: issueCommentTexts.text,
+    })
+    .from(issueCommentTexts)
+    .where(eq(issueCommentTexts.commentId, commentId))
+    .orderBy(desc(issueCommentTexts.createdAt), desc(issueCommentTexts.id))
+    .limit(1);
+
+  return latest.text;
+};
 
 const findOwner = async (tx: Tx, issueId: string) => {
   const [issue] = await tx
