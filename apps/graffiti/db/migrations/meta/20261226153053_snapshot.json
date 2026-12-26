@@ -1,6 +1,6 @@
 {
-  "id": "924c8899-db69-4fcd-9a05-e05bea947ccd",
-  "prevId": "adf70434-c6c6-4505-8f79-e00fdb857e53",
+  "id": "b37e3546-6953-4963-89b0-384b92f2939a",
+  "prevId": "ff030ad6-d106-4044-a2ce-295e4bb1e107",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -2543,6 +2543,12 @@
           "primaryKey": false,
           "notNull": true
         },
+        "bidId": {
+          "name": "bidId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "contentType": {
           "name": "contentType",
           "type": "text",
@@ -2685,6 +2691,21 @@
           "method": "btree",
           "with": {}
         },
+        "File_bidId_key": {
+          "name": "File_bidId_key",
+          "columns": [
+            {
+              "expression": "bidId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "File_vendorId_idx": {
           "name": "File_vendorId_idx",
           "columns": [
@@ -2741,6 +2762,19 @@
             "id"
           ],
           "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "File_bidId_TenderBid_id_fk": {
+          "name": "File_bidId_TenderBid_id_fk",
+          "tableFrom": "File",
+          "tableTo": "TenderBid",
+          "columnsFrom": [
+            "bidId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
           "onUpdate": "cascade"
         },
         "File_vendorId_Vendor_id_fk": {

@@ -1,14 +1,29 @@
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import { Badge } from "@graffiti/ui/Badge";
 import { Group, Text } from "@mantine/core";
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon, LockSimpleIcon } from "@phosphor-icons/react";
 
 import { getShownStatus, isSignedByAll } from "./file-status";
+import { useOpeningDay } from "./locked-bid";
 import type { FileRow } from "./views";
 
 /** What stands out about a file. Most contracts are ongoing, so that goes unsaid and it says until when. */
 export const FileTileAbout = ({ file }: { file: FileRow }) => {
+  const opensOn = useOpeningDay(file.lockedUntil);
   const badge = getBadge(file);
+
+  if (opensOn) {
+    return (
+      <>
+        <Group flex="none">
+          <Badge size="xs" icon={<LockSimpleIcon size={12} weight="bold" />}>
+            Locked
+          </Badge>
+        </Group>
+        <Line>{`Opens ${opensOn}`}</Line>
+      </>
+    );
+  }
 
   if (badge?.label === "Signed") {
     return (

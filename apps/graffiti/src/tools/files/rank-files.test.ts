@@ -32,6 +32,8 @@ const makeFile = (name: string, details: Partial<FileRow> = {}): FileRow => ({
   envelopeId: null,
   envelopeStatus: null,
   earlierEnvelopeIds: [],
+  tenderId: null,
+  lockedUntil: null,
   signedCount: 0,
   signerCount: 0,
   isYourTurn: false,

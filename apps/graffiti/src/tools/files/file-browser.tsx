@@ -1,5 +1,6 @@
 import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { FileTile } from "@graffiti/ui/files/FileTile";
+import { LockSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useFateClient } from "react-fate";
@@ -84,17 +85,25 @@ export const FileBrowser = ({
       key={file.id}
       name={file.name}
       picture={getTilePicture(file)}
+      preview={
+        file.lockedUntil !== null && (
+          <LockSimpleIcon size={24} color="var(--mantine-color-dimmed)" />
+        )
+      }
       about={<FileTileAbout file={file} />}
       category={formatCategories(file)}
       onAboutToOpen={getFilePreparation(file)}
       onOpen={() => setOpenId(file.id)}
       menu={
-        <FileTileMenu
-          file={file}
-          onDuplicate={() => setDialog({ kind: "duplicate", ids: [file.id] })}
-          onCancel={() => setDialog({ kind: "cancel", ids: [file.id] })}
-          onDelete={() => setDialog({ kind: "delete", ids: [file.id] })}
-        />
+        // Until it opens there is nothing to do with a bid.
+        file.lockedUntil === null && (
+          <FileTileMenu
+            file={file}
+            onDuplicate={() => setDialog({ kind: "duplicate", ids: [file.id] })}
+            onCancel={() => setDialog({ kind: "cancel", ids: [file.id] })}
+            onDelete={() => setDialog({ kind: "delete", ids: [file.id] })}
+          />
+        )
       }
     />
   );

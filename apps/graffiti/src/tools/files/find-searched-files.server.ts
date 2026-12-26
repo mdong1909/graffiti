@@ -1,6 +1,6 @@
 import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
 import { isPhotoType } from "@graffiti/shared/files/file-types.ts";
-import { and, asc, desc, eq, exists, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, exists, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import { db } from "../../../db/client";
@@ -9,6 +9,9 @@ import {
   files,
   teamGlobalSettings,
   teams,
+  tenderBids,
+  tenderInvites,
+  tenders,
   users,
   vendors,
 } from "../../../db/schema/index";
@@ -39,7 +42,7 @@ export const findSearchedFiles = async (
       endsOn: files.endsOn,
       endedAt: files.endedAt,
       vendor: vendors.name,
-      addedBy: uploaders.name,
+      addedBy: ADDED_BY,
       datesConfirmedBy: confirmers.name,
       endedBy: enders.name,
       estateTimeZone: teamGlobalSettings.documentTimezone,
@@ -49,6 +52,9 @@ export const findSearchedFiles = async (
     .innerJoin(teamGlobalSettings, eq(teamGlobalSettings.id, teams.teamGlobalSettingsId))
     .innerJoin(uploaders, eq(uploaders.id, files.uploadedById))
     .leftJoin(vendors, eq(vendors.id, files.vendorId))
+    .leftJoin(tenderBids, eq(tenderBids.id, files.bidId))
+    .leftJoin(tenderInvites, eq(tenderInvites.id, tenderBids.inviteId))
+    .leftJoin(tenders, eq(tenders.id, tenderInvites.tenderId))
     .leftJoin(confirmers, eq(confirmers.id, files.datesConfirmedById))
     .leftJoin(enders, eq(enders.id, files.endedById))
     .where(
@@ -115,5 +121,9 @@ export const findSearchedFiles = async (
 };
 
 const uploaders = alias(users, "uploaders");
+
+/** Who a file is from: a bid is the vendor's, who has no account. */
+const ADDED_BY = sql<string | null>`coalesce(${tenderInvites.vendorName}, ${uploaders.name})`;
+
 const confirmers = alias(users, "confirmers");
 const enders = alias(users, "enders");
