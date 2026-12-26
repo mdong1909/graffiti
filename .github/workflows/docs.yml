@@ -1,0 +1,29 @@
+name: Docs
+
+# `ci.yml` skips a pull request that only changes these files, but the format check covers them too.
+on:
+  pull_request:
+    paths: ["*.md", ".agents/**", "apps/*/*.md", "apps/*/docs/**", "packages/*/*.md"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Sets up Node, pnpm and Vite+ at the versions this repo pins, then installs.
+      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+        with:
+          node-version: 24
+          cache: true
+          run-install: |
+            - args: ['--frozen-lockfile']
+      - run: pnpm exec vp fmt --check
