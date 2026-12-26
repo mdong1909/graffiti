@@ -1,6 +1,6 @@
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { eq, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
@@ -740,6 +740,27 @@ describe("a tender", () => {
     expect(
       await db.query.feedPosts.findMany({ where: eq(feedPosts.teamId, estate.teamId) }),
     ).toMatchObject([{ thingType: "issue", thingId: id }]);
+  });
+
+  it("stays open once reopened when two tenders on it had ended", async () => {
+    const estate = await seedEstate();
+    const tender = await seedEndedTender(estate);
+    const [{ id }] = await findTeamIssues(estate.teamId);
+    const other = await seedTender(estate, new Date(Date.now() - HOUR));
+
+    await change(estate.council.id, "addTender", { id, tenderId: other.id });
+    await db
+      .update(issueTenders)
+      .set({
+        createdAt: new Date(Date.now() - 2 * HOUR),
+      })
+      .where(inArray(issueTenders.tenderId, [tender.id, other.id]));
+    await followContractsAndTenders();
+    expect((await read(estate.council.id, id)).status).toBe("DONE");
+
+    await change(estate.council.id, "update", { id, status: "TODO" });
+    await followContractsAndTenders();
+    expect((await read(estate.council.id, id)).status).toBe("TODO");
   });
 
   it("closes each issue it's on, except one with something else under way", async () => {

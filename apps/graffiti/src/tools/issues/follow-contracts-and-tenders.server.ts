@@ -1,5 +1,18 @@
 import { DocumentStatus, IssueStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
-import { and, asc, eq, exists, gt, isNotNull, isNull, ne, not, notExists, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  exists,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  ne,
+  not,
+  notExists,
+  sql,
+} from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
@@ -15,6 +28,7 @@ import {
 } from "../../../db/schema/index";
 import { openIssueFor, recordEvent } from "../../server/events/record-event";
 import { isClosed } from "../tenders/is-closed.server";
+import { SIGNING_CLOSURES } from "./events";
 import { lockTeam } from "./insert-issue.server";
 import { findUnsettledIssues } from "./report-progress.server";
 
@@ -92,7 +106,7 @@ const closeIssues = async (tx: Tx, { id: tenderId, teamId, title, createdById }:
         eq(issueTenders.tenderId, tenderId),
         ne(issues.status, IssueStatus.DONE),
         wasLinkedInTime,
-        // Someone can reopen it, and then it stays open.
+        // Closed or reopened since the deadline, it has had its turn, so one that someone reopens stays open.
         notExists(
           tx
             .select({
@@ -102,8 +116,8 @@ const closeIssues = async (tx: Tx, { id: tenderId, teamId, title, createdById }:
             .where(
               and(
                 eq(events.thingId, issues.id),
-                eq(events.kind, "issues.biddingEnded"),
-                sql`${events.data} ->> 'tenderId' = ${tenderId}`,
+                inArray(events.kind, [...ENDING_KINDS]),
+                sql`${events.createdAt} at time zone 'UTC' >= ${tenders.closesAt}`,
               ),
             ),
         ),
@@ -143,6 +157,13 @@ const closeIssues = async (tx: Tx, { id: tenderId, teamId, title, createdById }:
     });
   }
 };
+
+const ENDING_KINDS = [
+  "issues.finished",
+  "issues.reopened",
+  "issues.biddingEnded",
+  ...Object.values(SIGNING_CLOSURES),
+] as const;
 
 /** Before the deadline, which has a time zone, unlike when it was linked. */
 const wasLinkedInTime = sql`${issueTenders.createdAt} at time zone 'UTC' < ${tenders.closesAt}`;
