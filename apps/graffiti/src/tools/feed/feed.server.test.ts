@@ -9,6 +9,7 @@ import { db } from "../../../db/client";
 import {
   envelopeItems,
   events,
+  feedCommentReactions,
   feedComments,
   issueComments,
   teams,
@@ -99,6 +100,12 @@ const ZPost = z.object({
       id: z.string(),
       text: z.string(),
       canDelete: z.boolean(),
+      reactions: z.array(
+        z.object({
+          emoji: z.string(),
+          userId: z.number(),
+        }),
+      ),
     }),
   ),
   canComment: z.boolean(),
@@ -546,6 +553,38 @@ describe("posts", () => {
     );
   });
 
+  it("take reactions to a comment, an issue's too, and forget them with it", async () => {
+    const { owner, council, team } = await seedEstate();
+
+    await report(team.id, owner.id, "First");
+    await createIssue(owner.id, { title: "Fix the gate", description: "" });
+
+    for (const { id } of (await readFeed(owner.id)).posts) {
+      await act(owner.id, "feedPost.comment", { id, text: "Look" });
+
+      const readComments = async () =>
+        (await readFeed(owner.id)).posts.find((post) => post.id === id)?.comments;
+      const [{ id: commentId }] = (await readComments()) ?? [];
+      const react = async (userId: number, isOn: boolean) =>
+        await act(userId, "feedPost.reactToComment", { id, commentId, emoji: "🎉", isOn });
+
+      expect(await react(owner.id, true)).toBeNull();
+      expect(await react(council.id, true)).toBeNull();
+      expect(await react(council.id, true)).toBeNull();
+      expect(await react(owner.id, false)).toBeNull();
+      expect(await readComments()).toMatchObject([
+        { reactions: [{ emoji: "🎉", userId: council.id }] },
+      ]);
+
+      await act(owner.id, "feedPost.deleteComment", { id, commentId });
+
+      expect(await react(council.id, true)).toBe("NOT_FOUND");
+      expect(
+        await db.$count(feedCommentReactions, eq(feedCommentReactions.commentId, commentId)),
+      ).toBe(0);
+    }
+  });
+
   it("keep a comment on an issue's post with the issue", async () => {
     const { owner, council } = await seedEstate();
     const issueId = await createIssue(owner.id, { title: "Fix the gate", description: "" });
@@ -614,6 +653,17 @@ describe("posts", () => {
         commentId: comments[0].id,
       }),
     ).toBe("NOT_FOUND");
+
+    for (const postId of [id, theirs.id]) {
+      expect(
+        await act(outsider.id, "feedPost.reactToComment", {
+          id: postId,
+          commentId: comments[0].id,
+          emoji: "👍",
+          isOn: true,
+        }),
+      ).toBe("NOT_FOUND");
+    }
 
     const read = await callFateAs(outsider.id, {
       kind: "byId",

@@ -5,10 +5,17 @@ import { readRecord, viewerMutation } from "../../server/fate/define";
 import type { FateSelection } from "../../server/fate/define";
 import { EMPTY_PAGE, feedDataView, feedPostDataView, getFeedReader } from "./fate.server";
 import { findPostsByIds, findReading } from "./find-posts.server";
-import { commentOnPost, deletePostComment, reactToPost, readFeed } from "./respond.server";
+import {
+  commentOnPost,
+  deletePostComment,
+  reactToComment,
+  reactToPost,
+  readFeed,
+} from "./respond.server";
 import {
   ZCommentFeedPostSchema,
   ZDeleteFeedPostCommentSchema,
+  ZReactFeedPostCommentSchema,
   ZReactFeedPostSchema,
   ZReadFeedSchema,
 } from "./schema";
@@ -39,6 +46,16 @@ export const feedMutations = {
     input: ZDeleteFeedPostCommentSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       await deletePostComment(viewer.id, input);
+
+      return await readPost(ctx, input.id, selection);
+    },
+  }),
+
+  "feedPost.reactToComment": viewerMutation({
+    type: "FeedPost",
+    input: ZReactFeedPostCommentSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      await reactToComment(viewer.id, input);
 
       return await readPost(ctx, input.id, selection);
     },

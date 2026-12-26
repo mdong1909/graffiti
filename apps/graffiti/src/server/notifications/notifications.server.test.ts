@@ -15,6 +15,7 @@ import { db } from "../../../db/client";
 import {
   documentMetas,
   envelopes,
+  issueComments,
   issues,
   notifications,
   recipients,
@@ -460,6 +461,40 @@ describe("a post on home", () => {
     await act(estate.agent.id, "feedPost.react", { id, emoji: "🎉", isOn: false });
 
     expect(await bellOf(estate.council.id)).toEqual([]);
+  });
+
+  it("rings a comment's author for a reaction to it, until the comment is deleted", async () => {
+    const estate = await seedEstate();
+
+    await openIssue(estate, "Fix the lift");
+
+    const id = await findPost(estate, "Fix the lift");
+
+    await act(estate.agent.id, "feedPost.comment", { id, text: "On it" });
+
+    const [comment] = await db
+      .select()
+      .from(issueComments)
+      .where(eq(issueComments.authorId, estate.agent.id));
+    const reaction = { id, commentId: comment.id, emoji: "🎉", isOn: true };
+    const findRung = async () =>
+      (await bellOf(estate.agent.id)).filter(({ kind }) => kind === "feed.commentReacted");
+
+    await act(estate.agent.id, "feedPost.reactToComment", reaction);
+    expect(await findRung()).toEqual([]);
+
+    await act(estate.council.id, "feedPost.reactToComment", reaction);
+    expect(await findRung()).toMatchObject([
+      {
+        actorName: "Council Example",
+        sentence: "{actor} reacted 🎉 to your comment on {target}",
+        title: "Fix the lift",
+        href: "/",
+      },
+    ]);
+
+    await act(estate.agent.id, "issue.deleteComment", { commentId: comment.id });
+    expect(await findRung()).toEqual([]);
   });
 });
 

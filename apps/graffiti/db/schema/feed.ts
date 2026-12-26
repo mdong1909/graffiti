@@ -85,6 +85,27 @@ export const feedReactions = pgTable(
   (t) => [primaryKey({ columns: [t.postId, t.userId, t.emoji] })],
 );
 
+/** Reactions to the comments under a post, an issue's included. */
+export const feedCommentReactions = pgTable(
+  "FeedCommentReaction",
+  {
+    // One of `feedComments` or `issueComments`, so not a foreign key. `dropCommentReactions` deletes these with it.
+    commentId: text().notNull(),
+    postId: text()
+      .notNull()
+      .references(() => feedPosts.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    userId: integer()
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
+    emoji: text().notNull(),
+    createdAt: timestamp({ precision: 3, mode: "date" }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.commentId, t.userId, t.emoji] }),
+    index("FeedCommentReaction_postId_idx").on(t.postId),
+  ],
+);
+
 /** How far each person has read the feed. */
 export const feedReads = pgTable(
   "FeedRead",

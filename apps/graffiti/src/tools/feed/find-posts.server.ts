@@ -218,7 +218,7 @@ type PostEvent = {
   at: number;
 };
 
-type PostReaction = {
+export type PostReaction = {
   emoji: string;
   userId: number;
   name: string;
@@ -234,6 +234,8 @@ export type PostComment = {
   fileNames: Array<string>;
   at: number;
   canDelete: boolean;
+  /** The earliest first. */
+  reactions: Array<PostReaction>;
 };
 
 const getIds = (posts: ReadonlyArray<PostRow>) => posts.map(({ id }) => id);

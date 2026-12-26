@@ -40,6 +40,17 @@ const makePost = (post: Partial<FeedPostRow> & Pick<FeedPostRow, "id">): FeedPos
   ...post,
 });
 
+const makeComment = (id: string, text: string): FeedPostRow["comments"][number] => ({
+  id,
+  authorName: "Ann",
+  authorImageId: null,
+  text,
+  fileNames: [],
+  at: NOW,
+  canDelete: false,
+  reactions: [],
+});
+
 type DrawOptions = {
   posts: ReadonlyArray<FeedPostRow>;
   readAt: number | null;
@@ -189,5 +200,35 @@ describe("FeedList", () => {
 
     await picture.hover();
     await expect.poll(() => fetched).toEqual(["/api/files/pdf/pdf_lift"]);
+  });
+
+  it("adds the viewer's reaction to the comment it was picked under, and to no other", async () => {
+    const sent: Array<unknown> = [];
+
+    drawFeed({
+      posts: [
+        makePost({
+          id: "one",
+          comments: [makeComment("first", "Tuesday?"), makeComment("second", "Yes")],
+        }),
+      ],
+      readAt: null,
+      newCount: 0,
+      answers: {
+        "feedPost.reactToComment": (input) => {
+          sent.push(input);
+
+          return { id: "one", reactions: [], comments: [] };
+        },
+      },
+    });
+
+    // The first is the post's own.
+    await page.getByRole("button", { name: "Add reaction" }).nth(2).click();
+    await page.getByRole("button", { name: "React with 🎉" }).click();
+
+    await expect
+      .poll(() => sent)
+      .toEqual([{ id: "one", commentId: "second", emoji: "🎉", isOn: true }]);
   });
 });

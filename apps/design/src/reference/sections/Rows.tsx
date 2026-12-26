@@ -19,6 +19,7 @@ import { PartlyLoadedRow } from "@graffiti/ui/PartlyLoadedRow";
 import { POST_FACE_SIZE, PostCard } from "@graffiti/ui/posts/PostCard";
 import { PostList } from "@graffiti/ui/posts/PostList";
 import { PostTalk } from "@graffiti/ui/posts/PostTalk";
+import type { PostComment } from "@graffiti/ui/posts/PostTalk";
 import { PriorityMark } from "@graffiti/ui/PriorityMark";
 import { ProgressLabel } from "@graffiti/ui/ProgressLabel";
 import { QuotedNote } from "@graffiti/ui/QuotedNote";
@@ -1132,7 +1133,7 @@ export function Rows() {
           <Entry
             name="PostList"
             from="@graffiti/ui/posts/PostList"
-            purpose="A feed of what happened, as posts to react to and comment on. Each is a PostCard, with a PostTalk under it. A line shows where the reader left off, and until they get there a pill over the page says how many posts are new, and goes to it. Rest the pointer on a post’s picture or the row under it, or press one, and it says so, for what it opens to start loading."
+            purpose="A feed of what happened, as posts to react to and comment on. Each is a PostCard, with a PostTalk under it, where each comment takes reactions too. A line shows where the reader left off, and until they get there a pill over the page says how many posts are new, and goes to it. Rest the pointer on a post’s picture or the row under it, or press one, and it says so, for what it opens to start loading."
             props={[
               ["posts", "the last active first; isOwn ones aren’t news to the reader"],
               ["readAt", "up to when they had read as the page opened, where the line goes"],
@@ -1379,13 +1380,21 @@ function PostsDemo({ now }: { now: number }) {
   const [reactions, setReactions] = useState<ReadonlyArray<ReactionGroup>>([
     { emoji: "👍", count: 1, mine: false, people: [{ username: "casey", name: "Casey Example" }] },
   ]);
-  const [comments, setComments] = useState([
+  const [comments, setComments] = useState<ReadonlyArray<PostComment>>([
     {
       id: "1",
       authorName: "Casey Example",
       text: "They come on Tuesday.",
       at: now - 5 * 60_000,
       canDelete: false,
+      reactions: [
+        {
+          emoji: "🎉",
+          count: 1,
+          mine: false,
+          people: [{ username: "fakey", name: "Fakey McFakeface" }],
+        },
+      ],
     },
   ]);
   const [draft, setDraft] = useState("");
@@ -1431,6 +1440,21 @@ function PostsDemo({ now }: { now: number }) {
                 )
               }
               comments={comments}
+              onReactToComment={async (id, emoji) =>
+                setComments((all) =>
+                  all.map((comment) =>
+                    comment.id === id
+                      ? {
+                          ...comment,
+                          reactions: toggleGroups(comment.reactions, emoji, {
+                            username: DEMO_VIEWER,
+                            name: DEMO_VIEWER,
+                          }),
+                        }
+                      : comment,
+                  ),
+                )
+              }
               draft={draft}
               onDraftChange={setDraft}
               onComment={async (text) =>
@@ -1442,6 +1466,7 @@ function PostsDemo({ now }: { now: number }) {
                     text,
                     at: now,
                     canDelete: true,
+                    reactions: [],
                   },
                 ])
               }
