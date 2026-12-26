@@ -35,7 +35,6 @@ const makeFile = (name: string, details: Partial<FileRow> = {}): FileRow => ({
   signedCount: 0,
   signerCount: 0,
   isYourTurn: false,
-  hasSignerLeft: false,
   issues: [],
   activity: [],
   signers: [],
