@@ -22,8 +22,7 @@ import { and, asc, eq, inArray, ne } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "../../../../db/client";
-import { envelopes, fields, recipients, signatures } from "../../../../db/schema/index";
-import { getTeamSettings } from "../../../server/team/get-team-settings";
+import { envelopes, recipients } from "../../../../db/schema/index";
 import { assertSenderNotDisabled } from "../../../server/user/assert-user-not-disabled";
 
 export type GetRecipientEnvelopeByTokenOptions = {
@@ -194,7 +193,7 @@ export const getEnvelopeForRecipientSigning = async ({
           teamEmail: true,
           teamGlobalSettings: {
             columns: {
-              includeSigningCertificate: true,
+              includeSenderDetails: true,
             },
           },
         },
@@ -221,20 +220,10 @@ export const getEnvelopeForRecipientSigning = async ({
     await assertSenderNotDisabled({ envelopeId: envelope.id });
   }
 
-  const settings = await getTeamSettings({ teamId: envelope.teamId });
+  const { includeSenderDetails } = envelope.team.teamGlobalSettings;
 
   // Get the signature if they have put it in already.
-  const [recipientSignature = null] = await db
-    .select({
-      id: signatures.id,
-      recipientId: signatures.recipientId,
-      signatureImageAsBase64: signatures.signatureImageAsBase64,
-      typedSignature: signatures.typedSignature,
-    })
-    .from(signatures)
-    .innerJoin(fields, eq(signatures.fieldId, fields.id))
-    .where(and(eq(fields.recipientId, recipient.id), eq(fields.envelopeId, envelope.id)))
-    .limit(1);
+  const recipientSignature = recipient.fields.find(({ signature }) => signature)?.signature ?? null;
 
   const isRecipientsTurn =
     envelope.documentMeta.signingOrder !== DocumentSigningOrder.SEQUENTIAL ||
@@ -242,7 +231,7 @@ export const getEnvelopeForRecipientSigning = async ({
       strictlySequential: isTspEnvelope(envelope),
     });
 
-  const sender = settings.includeSenderDetails
+  const sender = includeSenderDetails
     ? {
         email: envelope.user.email,
         name: envelope.user.name || "",
@@ -271,7 +260,7 @@ export const getEnvelopeForRecipientSigning = async ({
     isExpired: isRecipientExpired(recipient),
     sender,
     settings: {
-      includeSenderDetails: settings.includeSenderDetails,
+      includeSenderDetails,
     },
   } satisfies EnvelopeForSigningResponse);
 };
