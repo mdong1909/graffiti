@@ -6,6 +6,7 @@ import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
 import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
 import { getDay } from "../files/file-status";
+import { findMappedEquipment } from "../map/find-map.server";
 import { findEquipment, findLinkableFiles } from "./find-equipment.server";
 
 /** Days are `YYYY-MM-DD`, in the estate's time zone. */
@@ -32,6 +33,8 @@ type EquipmentPageRecord = {
   equipment: Array<EquipmentDetails>;
   /** Every file there is to link. */
   linkableFiles: Awaited<ReturnType<typeof findLinkableFiles>>;
+  /** The ids of the items and tiles that are on the map. */
+  mapped: Array<string>;
 };
 
 export const equipmentPageDataView = dataView<EquipmentPageRecord>("EquipmentPage")({
@@ -39,6 +42,7 @@ export const equipmentPageDataView = dataView<EquipmentPageRecord>("EquipmentPag
   today: true,
   equipment: list(equipmentDataView),
   linkableFiles: true,
+  mapped: true,
 });
 
 export type EquipmentPage = Entity<
@@ -68,9 +72,10 @@ export const equipmentPageType = fateType<EquipmentPageRecord>({
     }
 
     const { teamId } = membership;
-    const [equipment, linkableFiles, timeZone] = await Promise.all([
+    const [equipment, linkableFiles, mapped, timeZone] = await Promise.all([
       findEquipment(teamId),
       findLinkableFiles(teamId),
+      findMappedEquipment(teamId),
       getEstateTimeZone(teamId),
     ]);
 
@@ -80,6 +85,7 @@ export const equipmentPageType = fateType<EquipmentPageRecord>({
         today: getDay(new Date(), timeZone),
         equipment,
         linkableFiles,
+        mapped,
       },
     ];
   },

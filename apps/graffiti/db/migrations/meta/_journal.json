@@ -127,6 +127,13 @@
       "when": 1798253807735,
       "tag": "20261226025647_search_log",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798259428028,
+      "tag": "20261226043028_map_equipment",
+      "breakpoints": true
     }
   ]
 }

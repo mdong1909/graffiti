@@ -78,7 +78,7 @@ export const ZMarkerSchema = z.object({
   kind: z.enum(["camera", "equipment", "note"]),
   /** What a camera is called. */
   name: z.string().trim().min(1).max(120).optional(),
-  /** The item in Equipment, which has everything else about it. */
+  /** The item or tile in Equipment, which has everything else about it. */
   equipmentId: ZIdSchema.optional(),
   floorId: ZIdSchema,
   at: ZPointSchema,
@@ -153,6 +153,10 @@ const ZMapFileSchema = ZMapFileShapeSchema.superRefine((estate, context) => {
     }
   }
 
+  const pinned = markers.flatMap(({ kind, equipmentId }) =>
+    kind === "equipment" && equipmentId ? [equipmentId] : [],
+  );
+
   for (const { id, kind, name, equipmentId, note } of markers) {
     if (kind === "camera" && !name) {
       report(`The camera “${id}” has no name`);
@@ -165,6 +169,10 @@ const ZMapFileSchema = ZMapFileShapeSchema.superRefine((estate, context) => {
     if (kind === "note" && !note) {
       report(`The note “${id}” is empty`);
     }
+  }
+
+  if (new Set(pinned).size < pinned.length) {
+    report("The same equipment is on the map twice");
   }
 
   for (const { id, name = id, floorId } of [...places, ...markers]) {

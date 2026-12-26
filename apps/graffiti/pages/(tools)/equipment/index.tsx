@@ -49,6 +49,7 @@ const EquipmentContent = ({ mode }: { mode: FatePageMode }) => {
     <EquipmentPage
       equipment={rows}
       files={page.linkableFiles}
+      mapped={page.mapped}
       today={page.today}
       onAdded={async () => {
         await refetch();

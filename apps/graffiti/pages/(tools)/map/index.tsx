@@ -28,5 +28,5 @@ const MapContent = ({ mode }: { mode: FatePageMode }) => {
   const { estateMap } = usePageRequest(mapRequest(), { mode });
   const map = useView(EstateMapView, estateMap);
 
-  return <MapPage file={map?.file ?? null} />;
+  return <MapPage file={map?.file ?? null} equipment={map?.equipment ?? []} />;
 };

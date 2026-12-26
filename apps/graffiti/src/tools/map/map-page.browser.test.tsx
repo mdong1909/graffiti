@@ -1,7 +1,8 @@
+import type { EquipmentForMap } from "@graffiti/shared/equipment/equipment-for-map.ts";
 import exampleEstate from "@graffiti/shared/estate-map/example-estate.json";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 
 import { createAnsweredFate } from "../../client/fate/answer-fate";
@@ -16,13 +17,33 @@ type DrawMapOptions = {
   isAdmin?: boolean;
   file?: string | null;
   answers?: Answers;
+  equipment?: ReadonlyArray<EquipmentForMap>;
+  address?: string;
 };
 
 const EXAMPLE = JSON.stringify(exampleEstate);
 
-const drawMap = async ({ isAdmin = false, file = EXAMPLE, answers = {} }: DrawMapOptions) => {
+const EQUIPMENT = [
+  { id: "lift-1", name: "Lift 1", icon: "elevator", summary: "Lifts · Block A", isPast: false },
+];
+
+const LIFT_PIN = {
+  id: "pin",
+  kind: "equipment",
+  equipmentId: "lift-1",
+  floorId: "ground",
+  at: [344, 192],
+};
+
+const drawMap = async ({
+  isAdmin = false,
+  file = EXAMPLE,
+  answers = {},
+  equipment = [],
+  address = "/map",
+}: DrawMapOptions) => {
   await renderPageInBrowser(
-    <PageWithoutServer fate={createAnsweredFate(answers)} address="/map">
+    <PageWithoutServer fate={createAnsweredFate(answers)} address={address}>
       <TeamProvider
         team={{
           ...TEAM,
@@ -32,7 +53,7 @@ const drawMap = async ({ isAdmin = false, file = EXAMPLE, answers = {} }: DrawMa
           },
         }}
       >
-        <MapPage file={file} />
+        <MapPage file={file} equipment={equipment} />
       </TeamProvider>
     </PageWithoutServer>,
   );
@@ -68,7 +89,7 @@ describe("MapPage", () => {
       .toHaveValue("Pump cover is loose");
   });
 
-  it("offers notes and cameras, and no equipment", async () => {
+  it("offers no equipment before there is any", async () => {
     await drawMap({});
 
     await page.getByRole("button", { name: "Add", exact: true }).click();
@@ -76,5 +97,36 @@ describe("MapPage", () => {
     await expect.element(page.getByRole("menuitem", { name: "Camera" })).toBeVisible();
     await expect.element(page.getByRole("menuitem", { name: "Note" })).toBeVisible();
     expect(page.getByRole("menuitem", { name: "Equipment" }).elements()).toEqual([]);
+  });
+
+  it("puts the equipment it was opened for where the map is pressed", async () => {
+    const addPin = vi.fn(() => ({ id: "map", file: EXAMPLE, equipment: EQUIPMENT }));
+
+    await drawMap({
+      equipment: EQUIPMENT,
+      address: "/map?open=lift-1",
+      answers: { "estateMap.addPin": addPin },
+    });
+
+    await expect.element(page.getByText("Press the map where Lift 1 is.")).toBeVisible();
+    await page.getByRole("button", { name: "Main pool", exact: true }).click();
+    await page.getByRole("button", { name: "Add equipment" }).click();
+
+    await expect
+      .poll(() => addPin.mock.calls)
+      .toMatchObject([[{ kind: "equipment", equipmentId: "lift-1", placeId: "main-pool" }]]);
+  });
+
+  it("opens on equipment that's on the map, with a way back to it", async () => {
+    await drawMap({
+      equipment: EQUIPMENT,
+      address: "/map?open=lift-1",
+      file: JSON.stringify({ ...exampleEstate, markers: [LIFT_PIN] }),
+    });
+
+    await expect.element(page.getByRole("heading", { name: "Lift 1" })).toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: "Open in Equipment" }))
+      .toHaveAttribute("href", "/equipment?open=lift-1");
   });
 });

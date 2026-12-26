@@ -28,6 +28,7 @@ export const EquipmentPageView = view<EquipmentPage>()({
   today: true,
   equipment: EquipmentListView,
   linkableFiles: true,
+  mapped: true,
 });
 
 export const equipmentRequest = () =>

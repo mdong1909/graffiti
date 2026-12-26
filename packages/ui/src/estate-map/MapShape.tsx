@@ -3,6 +3,8 @@ import type { Point } from "@graffiti/shared/estate-map/shapes.ts";
 import { NoteIcon, SecurityCameraIcon, ToolboxIcon } from "@phosphor-icons/react";
 import type { KeyboardEvent, ReactNode } from "react";
 
+import { getEquipmentIcon } from "../equipment/equipmentIcons.ts";
+
 import classes from "./estate-map.module.css";
 
 type MapShapeProps = {
@@ -92,11 +94,13 @@ export const TowerLabel = ({ name }: { name: string }) => (
 
 type PinProps = {
   kind: MarkerKind;
+  /** An equipment icon's name. */
+  icon?: string | undefined;
   isOverdue: boolean;
 };
 
-export const Pin = ({ kind, isOverdue }: PinProps) => {
-  const KindIcon = PIN_ICONS[kind];
+export const Pin = ({ kind, icon, isOverdue }: PinProps) => {
+  const KindIcon = getPinIcon({ kind, icon });
 
   return (
     <g className={classes.pin} data-kind={kind} data-overdue={isOverdue || undefined}>
@@ -105,6 +109,10 @@ export const Pin = ({ kind, isOverdue }: PinProps) => {
     </g>
   );
 };
+
+/** What marks it: equipment by what it is, and the rest by their kind. */
+export const getPinIcon = ({ kind, icon }: Pick<PinProps, "kind" | "icon">) =>
+  kind === "equipment" && icon !== undefined ? getEquipmentIcon(icon) : PIN_ICONS[kind];
 
 export const PIN_ICONS = {
   camera: SecurityCameraIcon,

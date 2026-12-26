@@ -4,10 +4,10 @@ import { KESTREL_RECORDS, KESTREL_WITH_EQUIPMENT } from "./parts/kestrel-gardens
 import { SketchedMap } from "./parts/sketched-map";
 
 export const sketch: SketchInfo = {
-  title: "With equipment and issues",
+  title: "With issues",
   summary:
-    "The same map once Equipment and Issues are in the app. Its pins come from the Equipment tool, and one is red while an issue about it is overdue. A place also shows its open issues and its files.",
-  tradeOff: "Equipment has to be in the Equipment tool before it can go on the map.",
+    "The same map once an issue can be about a place or a piece of equipment. A pin is red while an issue about it is overdue. A place also shows its open issues and its files.",
+  tradeOff: "A place says what is open there only when whoever reported it said where it is.",
   status: "proposed",
   order: 3,
 };

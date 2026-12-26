@@ -1,6 +1,6 @@
 import { writeMapFile } from "@graffiti/shared/estate-map/map-file.ts";
 import type { Marker } from "@graffiti/shared/estate-map/map-file.ts";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
@@ -46,17 +46,32 @@ export const findMarkers = async (tx: Tx, mapId: string): Promise<Array<Marker>>
     .where(eq(mapPins.mapId, mapId))
     .orderBy(asc(mapPins.createdAt), asc(mapPins.id));
 
-  return pins.map(({ id, kind, name, note, floorId, x, y, placeId, level, facing }) => ({
-    id,
-    kind,
-    floorId,
-    at: [x, y],
-    name: name ?? undefined,
-    note: note ?? undefined,
-    placeId: placeId ?? undefined,
-    level: level ?? undefined,
-    facing: facing ?? undefined,
+  return pins.map((pin) => ({
+    id: pin.id,
+    kind: pin.kind,
+    floorId: pin.floorId,
+    at: [pin.x, pin.y],
+    name: pin.name ?? undefined,
+    note: pin.note ?? undefined,
+    equipmentId: pin.equipmentItemId ?? pin.equipmentId ?? undefined,
+    placeId: pin.placeId ?? undefined,
+    level: pin.level ?? undefined,
+    facing: pin.facing ?? undefined,
   }));
+};
+
+/** The ids of the items and tiles that are on a team's map. */
+export const findMappedEquipment = async (teamId: number) => {
+  const pins = await db
+    .select({
+      equipmentId: mapPins.equipmentId,
+      itemId: mapPins.equipmentItemId,
+    })
+    .from(mapPins)
+    .innerJoin(estateMaps, eq(estateMaps.id, mapPins.mapId))
+    .where(and(eq(estateMaps.teamId, teamId), eq(mapPins.kind, "equipment")));
+
+  return pins.flatMap(({ equipmentId, itemId }) => itemId ?? equipmentId ?? []);
 };
 
 /** Every event about the map opens it. */

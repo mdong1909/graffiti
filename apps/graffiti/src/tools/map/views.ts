@@ -6,6 +6,7 @@ import type { EstateMap } from "../../server/fate/server";
 export const EstateMapView = view<EstateMap>()({
   id: true,
   file: true,
+  equipment: true,
 });
 
 export const mapRequest = () =>

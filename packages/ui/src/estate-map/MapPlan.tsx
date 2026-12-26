@@ -264,13 +264,13 @@ const PlanDrawing = memo(
 
         {markers
           .filter(({ floorId }) => floorId === floor.id)
-          .map(({ id, label, kind, at, facing, isOverdue }) => (
+          .map(({ id, label, kind, icon, at, facing, isOverdue }) => (
             <MapShape key={id} id={id} label={label} pickedId={pickedId} onPick={onPick}>
               {facing !== undefined && (
                 <path d={toPath(getView(at, facing))} className={classes.view} />
               )}
               <Upright at={at} degrees={degrees} size={labelSize}>
-                <Pin kind={kind} isOverdue={isOverdue} />
+                <Pin kind={kind} icon={icon} isOverdue={isOverdue} />
               </Upright>
             </MapShape>
           ))}

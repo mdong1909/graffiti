@@ -59,11 +59,11 @@ The plan can be dragged, zoomed and turned (2026-12-26). Names and pins stay lev
 
 ### Permissions
 
-| Permission     | Allows                                   | Who                    |
-| -------------- | ---------------------------------------- | ---------------------- |
-| `map.view`     | See the map with its notes and cameras   | Admin, agents, council |
-| `map.annotate` | Add, change and remove notes and cameras | Admin, agents, council |
-| `map.manage`   | Import the map, or replace it            | Admin                  |
+| Permission     | Allows                                 | Who                    |
+| -------------- | -------------------------------------- | ---------------------- |
+| `map.view`     | See the map with its notes and cameras | Admin, agents, council |
+| `map.annotate` | Add, change and remove pins            | Admin, agents, council |
+| `map.manage`   | Import the map, or replace it          | Admin                  |
 
 ### Shared code
 
@@ -72,8 +72,8 @@ The map's parts are in `packages/ui/src/estate-map`, and what they work out is i
 ## Steps
 
 1. **Version 1.** The tables, permissions, import, the page, notes and cameras, and the example estate in the seed. Tests: a bad file, another estate's map, an agent importing, a pin at a place that doesn't exist, replacing a map that has pins, and a note that is still there after a reload.
-2. **Equipment**, once step 2 of `0025` has put equipment in the app. A pin points at an item, which gives its name. Once `0024` is built, it also says how many issues are open about it and whether one is overdue. An item can be on the map once, and its own page links to it.
-3. **Issues**, once `0024` is built. An issue can say which stack or place it is about, and the place shows its open ones.
+2. **Equipment** (2026-12-26). A pin points at an item, or at a tile whose things are only counted, and shows its name, icon and place from the Equipment tool. An item can be on the map once. Its panel in Equipment links to it, or starts putting it there. Retired equipment stays where it is and says so, but can't be added.
+3. **Issues**. An issue can say which stack, place or piece of equipment it is about. The place shows its open ones, and an equipment pin says how many are open about it and whether one is overdue.
 
 ## Assumed, for the owner to check
 
@@ -83,7 +83,6 @@ The map's parts are in `packages/ui/src/estate-map`, and what they work out is i
 
 ## Not in this version
 
-- Equipment on the map. Equipment isn't in the app yet, so there is nothing to choose from.
 - Drawing or correcting the map inside the app.
 - Undoing an import. Download the map file first.
 - Photos on a note, and who wrote it. The person is saved, but not shown.

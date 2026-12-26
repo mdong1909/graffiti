@@ -1,8 +1,10 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { findOnMap } from "@graffiti/shared/equipment/equipment.ts";
 import type { Equipment } from "@graffiti/shared/equipment/equipment.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { EquipmentBrowser } from "@graffiti/ui/equipment/EquipmentBrowser";
+import { MapButton } from "@graffiti/ui/equipment/MapButton";
 import { VisuallyHidden } from "@mantine/core";
 import type { ComponentProps } from "react";
 import { useFateClient } from "react-fate";
@@ -11,6 +13,7 @@ import { unwrapMutation } from "../../client/fate/unwrap-mutation";
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { useLinkedId } from "../../client/url/use-linked-id";
 import { formatFilePath } from "../files/paths";
+import { formatMapPath } from "../map/paths";
 import { OPEN_EQUIPMENT_PARAM } from "./paths";
 import { EquipmentView } from "./views";
 
@@ -20,14 +23,18 @@ type EquipmentPageProps = {
   equipment: ReadonlyArray<Equipment>;
   /** Every file there is to link. */
   files: BrowserProps["files"];
+  /** The ids of the items and tiles that are on the map. */
+  mapped: ReadonlyArray<string>;
   /** Today in the estate, as `YYYY-MM-DD`. */
   today: string;
   /** A new tile was saved. Settles once it's in the list. */
   onAdded: () => Promise<void>;
 };
 
-export const EquipmentPage = ({ equipment, files, today, onAdded }: EquipmentPageProps) => {
-  const canUpdate = hasPermission(useCurrentTeam().access, "equipment.update");
+export const EquipmentPage = ({ equipment, files, mapped, today, onAdded }: EquipmentPageProps) => {
+  const { access, hasMap } = useCurrentTeam();
+  const canUpdate = hasPermission(access, "equipment.update");
+  const canMap = hasPermission(access, "map.annotate");
   const [openId, setOpenId] = useLinkedId(OPEN_EQUIPMENT_PARAM);
   const actions = useEquipmentActions(async (id) => {
     await onAdded();
@@ -45,10 +52,23 @@ export const EquipmentPage = ({ equipment, files, today, onAdded }: EquipmentPag
         onOpenChange={setOpenId}
         getFileHref={formatFilePath}
         actions={canUpdate ? actions : undefined}
+        extras={
+          hasMap && hasPermission(access, "map.view")
+            ? {
+                actions: (found) => renderMapButton(findOnMap(found, mapped), canMap),
+              }
+            : undefined
+        }
       />
     </TilesPage>
   );
 };
+
+const renderMapButton = (place: ReturnType<typeof findOnMap>, canAdd: boolean) =>
+  place &&
+  (place.isMapped || canAdd) && (
+    <MapButton href={formatMapPath(place.id)} isMapped={place.isMapped} />
+  );
 
 const useEquipmentActions = (
   onCreated: (id: string) => Promise<void>,

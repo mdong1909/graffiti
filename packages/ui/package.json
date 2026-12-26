@@ -81,6 +81,7 @@
     "./Elapsed": "./src/Elapsed.tsx",
     "./EmptyNote": "./src/EmptyNote.tsx",
     "./equipment/EquipmentBrowser": "./src/equipment/EquipmentBrowser.tsx",
+    "./equipment/MapButton": "./src/equipment/MapButton.tsx",
     "./estate-map/EstateMap": "./src/estate-map/EstateMap.tsx",
     "./estate-map/MapLocked": "./src/estate-map/MapLocked.tsx",
     "./estate-map/MapSection": "./src/estate-map/MapSection.tsx",

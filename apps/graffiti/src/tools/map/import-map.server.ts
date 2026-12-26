@@ -9,6 +9,7 @@ import type { Tx } from "../../../db/client";
 import { estateMaps, mapPins, teams } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { findMarkers } from "./find-map.server";
+import { findPinnedEquipment } from "./find-pinned-equipment.server";
 import { readOrRefuse } from "./read-or-refuse.server";
 import { requireMapTeam } from "./require-map-team.server";
 import { toPinRow } from "./to-pin-row.server";
@@ -52,7 +53,7 @@ export const importMap = async (userId: number, text: string) => {
     }
 
     if (before.length === 0) {
-      await addMarkers(tx, { userId, mapId, markers });
+      await addMarkers(tx, { userId, teamId, mapId, markers });
     } else {
       await letGoOfPlaces(tx, before, markers);
     }
@@ -73,6 +74,7 @@ export const importMap = async (userId: number, text: string) => {
 
 type AddMarkersOptions = {
   userId: number;
+  teamId: number;
   mapId: string;
   markers: Estate["markers"];
 };
@@ -83,9 +85,10 @@ const withOwnIds = (estate: Estate): Estate => ({
   markers: estate.markers.map((marker) => ({ ...marker, id: generateDatabaseId("map_pin") })),
 });
 
-const addMarkers = async (tx: Tx, { userId, mapId, markers }: AddMarkersOptions) => {
+const addMarkers = async (tx: Tx, { userId, teamId, mapId, markers }: AddMarkersOptions) => {
+  const pinned = await findPinnedEquipment(tx, teamId, markers);
   const rows = markers.map((marker) => ({
-    ...toPinRow(marker),
+    ...toPinRow(marker, pinned),
     mapId,
     createdById: userId,
     updatedById: userId,

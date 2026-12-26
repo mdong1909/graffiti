@@ -7,12 +7,9 @@ export const ZImportMapInputSchema = z.object({
   file: z.string().max(MAX_MAP_FILE_LENGTH),
 });
 
-export const ZMapPinInputSchema = ZMarkerSchema.omit({
-  equipmentId: true,
-}).extend({
+export const ZMapPinInputSchema = ZMarkerSchema.extend({
   // The browser makes it, so sending the same new pin twice can't add two.
   id: z.string().refine((id) => isGeneratedDatabaseId("map_pin", id)),
-  kind: z.enum(["note", "camera"]),
 });
 
 export const ZRemoveMapPinInputSchema = z.object({

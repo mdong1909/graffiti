@@ -77,6 +77,7 @@ const drawEquipment = async (answers: Answers = {}, address = "/equipment") =>
             { ...CHAIRS, id: "old", name: "Old pump", retiredOn: "2026-01-02" },
           ]}
           files={[{ id: "file_1", name: "Contract" }]}
+          mapped={["treadmill-1"]}
           today="2026-12-26"
           onAdded={async () => {}}
         />
@@ -114,6 +115,29 @@ describe("EquipmentPage", () => {
 
     await item.getByRole("button", { name: "Treadmills" }).click();
     await expect.element(panelOf("Treadmills").getByText("Warranty")).toBeVisible();
+  });
+
+  it("links what's on the map to its place, and offers to put the rest there", async () => {
+    await drawEquipment({}, "/equipment?open=treadmill-1");
+
+    await expect
+      .element(panelOf("Treadmill 1").getByRole("link", { name: "Show on the map" }))
+      .toHaveAttribute("href", "/map?open=treadmill-1");
+
+    await panelOf("Treadmill 1").getByRole("button", { name: "Treadmills" }).click();
+    await expect.element(panelOf("Treadmills")).toBeVisible();
+    expect(
+      panelOf("Treadmills")
+        .getByRole("link", { name: /the map/ })
+        .query(),
+    ).toBeNull();
+
+    await panelOf("Treadmills")
+      .getByRole("button", { name: /^Treadmill 2/ })
+      .click();
+    await expect
+      .element(panelOf("Treadmill 2").getByRole("link", { name: "Put on the map" }))
+      .toHaveAttribute("href", "/map?open=treadmill-2");
   });
 
   it("names several at once after what they are, and sends each one", async () => {

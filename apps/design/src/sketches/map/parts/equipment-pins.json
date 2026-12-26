@@ -2,7 +2,7 @@
   {
     "id": "pin-barrier",
     "kind": "equipment",
-    "equipmentId": "barrier",
+    "equipmentId": "barrier-only",
     "floorId": "ground",
     "at": [902, 236],
     "placeId": "guard-house"
@@ -10,7 +10,7 @@
   {
     "id": "pin-fire-alarm",
     "kind": "equipment",
-    "equipmentId": "fire-alarm",
+    "equipmentId": "fire-alarm-only",
     "floorId": "ground",
     "at": [830, 284],
     "placeId": "guard-house"
@@ -42,7 +42,7 @@
   {
     "id": "pin-pool",
     "kind": "equipment",
-    "equipmentId": "pool",
+    "equipmentId": "pool-only",
     "floorId": "ground",
     "at": [204, 300],
     "placeId": "main-pool"
@@ -66,7 +66,7 @@
   {
     "id": "pin-generator",
     "kind": "equipment",
-    "equipmentId": "generator",
+    "equipmentId": "generator-only",
     "floorId": "basement",
     "at": [762, 230],
     "placeId": "switch-room"
