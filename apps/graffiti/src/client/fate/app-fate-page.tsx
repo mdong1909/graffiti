@@ -1,3 +1,4 @@
+import { useHydrated } from "@graffiti/client/useHydrated.ts";
 import { Center, Loader } from "@mantine/core";
 import { useMemo } from "react";
 import type { ReactNode } from "react";
@@ -28,6 +29,7 @@ type AppFatePageProps = FatePageLoaderData & {
  * 404 layout for a missing record, and nothing for `unavailable` (loaders redirect signed-out users first).
  */
 export const AppFatePage = ({ snapshot, record, preview, missing, children }: AppFatePageProps) => {
+  const isHydrated = useHydrated();
   // fate tells one snapshot from another by identity, so the same text has to give the same object.
   const parsedSnapshot = useMemo(
     () => (snapshot === null ? null : parseSnapshot(snapshot)),
@@ -54,6 +56,11 @@ export const AppFatePage = ({ snapshot, record, preview, missing, children }: Ap
         {children}
       </FatePage>
     );
+  }
+
+  // A full page load without its data. Only the browser can fetch it, so the server draws what it shows meanwhile.
+  if (!isHydrated) {
+    return loading;
   }
 
   return (
