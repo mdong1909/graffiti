@@ -1,5 +1,6 @@
 import { getFileServerSide } from "@graffiti/server/upload/get-file.ts";
 import { toArrayBufferBytes } from "@graffiti/shared/bytes.ts";
+import { formatPath } from "@graffiti/shared/constants/app.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import type { EnvelopeItem } from "@graffiti/shared/records/rows.ts";
@@ -13,6 +14,7 @@ import { envelopeItems, envelopes, recipients } from "../../../../db/schema/inde
 import type { DocumentData } from "../../../../db/types";
 import { PRIVATE_FILE_HEADERS } from "../../../server/private-file-headers";
 import { getOptionalSessionState } from "../../../server/require-session";
+import { formatFilePath } from "../../files/paths";
 import { findRecipientAccess } from "../signing/recipient-access.server";
 import { checkEnvelopeFileAccess, handleEnvelopeItemFileRequest } from "./files.helpers.server";
 
@@ -98,6 +100,10 @@ export const handleSessionEnvelopeItemFile = async (
   const session = getOptionalSessionState();
 
   if (!session) {
+    const fileId = c.req.query("file");
+    if (fileId && isDownload && version === "signed" && c.req.query("from") === "email") {
+      return c.redirect(formatPath(formatFilePath(encodeURIComponent(fileId))));
+    }
     return c.json({ error: "Unauthorized" }, 401);
   }
 
@@ -211,6 +217,9 @@ export const handleTokenEnvelopeItemFile = async (
   });
 
   if (!envelopeItem || !(await isTokenUsableByViewer(token))) {
+    if (isDownload && version === "signed" && c.req.query("from") === "email") {
+      return c.redirect(formatPath("/sign/" + encodeURIComponent(token) + "/complete"));
+    }
     return c.json({ error: "Envelope item not found" }, 404);
   }
 

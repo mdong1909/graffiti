@@ -110,8 +110,8 @@ export const run = async ({
 
   const documentOwnerDownloadLink = `${getAppUrl()}${formatFilePath(envelope.envelopeItems[0].fileId)}`;
 
-  const signedPdfLink = (token?: string) =>
-    new URL(
+  const signedPdfLink = (token?: string) => {
+    const url = new URL(
       getEnvelopeItemPdfUrl({
         type: "download",
         version: "signed",
@@ -119,7 +119,13 @@ export const run = async ({
         envelopeItem: envelope.envelopeItems[0],
       }),
       getAppUrl(),
-    ).href;
+    );
+    url.searchParams.set("from", "email");
+    if (!token) {
+      url.searchParams.set("file", envelope.envelopeItems[0].fileId);
+    }
+    return url.href;
+  };
   const subject = `Signed · ${envelope.title.replaceAll(/[\r\n]+/g, " ")}`;
 
   // Each delivery is its own durable step, keyed by who it goes to: a failed send is retried on its

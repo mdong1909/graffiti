@@ -94,11 +94,16 @@ const findRecipient = async (envelopeId: string) =>
 
 type Serve = (c: Context) => Promise<Response>;
 
-const open = async (userId: number | null, serve: Serve, headers: Record<string, string> = {}) =>
+const open = async (
+  userId: number | null,
+  serve: Serve,
+  headers: Record<string, string> = {},
+  path = "/",
+) =>
   await runSignedInAs(userId, async () => {
     const app = new Hono().get("/", serve);
 
-    return await app.request("/", {
+    return await app.request(path, {
       headers,
     });
   });
@@ -159,6 +164,50 @@ const expectNoCopyKept = (response: Response, route: string) => {
 };
 
 describe("envelope file responses", () => {
+  it("takes signed-out owners to the file page only for an emailed download", async () => {
+    const file = await seedFile();
+    const serve = (c: Context) =>
+      handleSessionEnvelopeItemFile(c, {
+        envelopeId: file.envelopeId,
+        envelopeItemId: file.envelopeItemId,
+        version: "signed",
+        isDownload: true,
+      });
+    const response = await open(null, serve, {}, "/?from=email&file=file_1");
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe("/files?file=file_1");
+    expect((await open(null, serve)).status).toBe(401);
+    expectNoCopyKept(await open(file.user.id, serve, {}, "/?from=email&file=file_1"), "owner");
+  });
+
+  it("keeps guest downloads direct and routes protected links to the signing receipt", async () => {
+    const file = await seedFile();
+    const serve = (c: Context) =>
+      handleTokenEnvelopeItemFile(c, {
+        token: file.token,
+        envelopeItemId: file.envelopeItemId,
+        version: "signed",
+        isDownload: true,
+      });
+    const email = "/?from=email";
+    expectNoCopyKept(await open(null, serve, {}, email), "guest");
+    const member = await seedTeamMember({ teamId: file.team.id, role: TeamMemberRole.COUNCIL });
+    await db
+      .update(recipients)
+      .set({
+        userId: member.id,
+        email: member.email,
+      })
+      .where(eq(recipients.token, file.token));
+    for (const viewer of [null, file.user.id]) {
+      const response = await open(viewer, serve, {}, email);
+      expect(response.status).toBe(302);
+      expect(response.headers.get("location")).toBe("/sign/" + file.token + "/complete");
+      expect((await open(viewer, serve)).status).toBe(404);
+    }
+    expectNoCopyKept(await open(member.id, serve, {}, email), "member");
+  });
+
   it("lets no cache keep a file opened by a member, a signing link or a QR code", async () => {
     const file = await seedFile();
 
