@@ -31,6 +31,8 @@ type PostListProps<Post extends ListedPost> = {
   newCount: number;
   /** Told once that the reader has got to where they left off, or had nothing new to read. */
   onRead: () => void;
+  /** A post that someone came for, before the rest. Leave it out of `posts`. */
+  first?: ReactNode;
   children: (post: Post) => ReactNode;
 };
 
@@ -47,6 +49,7 @@ export function PostList<Post extends ListedPost>({
   readAt,
   newCount,
   onRead,
+  first,
   children,
 }: PostListProps<Post>) {
   const [seenAt] = useState(readAt);
@@ -139,6 +142,7 @@ export function PostList<Post extends ListedPost>({
 
   return (
     <div className={classes.feed}>
+      {first && <div className={classes.row}>{first}</div>}
       {!isRead && newCount > 0 && (
         <NewPostsPill count={newCount} isBusy={isGoing} onClick={() => setIsGoing(true)} />
       )}

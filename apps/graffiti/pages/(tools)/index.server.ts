@@ -5,8 +5,8 @@ import { toHref } from "../../src/client/url/href";
 import { loadFatePage } from "../../src/server/fate/page-reads";
 import { getPageTeam } from "../../src/server/request-state";
 import { requireSession } from "../../src/server/require-session";
-import { homePageRequests } from "../../src/tools/feed/views";
-import { formatSearchPath, OPEN_FILE_PARAM, SEARCH_PARAM } from "../../src/tools/files/paths";
+import { homePageRequests, readHomeAddress } from "../../src/tools/feed/views";
+import { formatSearchPath, SEARCH_PARAM } from "../../src/tools/files/paths";
 
 export type Props = InferProps<typeof loader>;
 
@@ -30,6 +30,6 @@ export const loader = defineHandler(async (c) => {
   }
 
   return await loadFatePage(c, (fate) =>
-    homePageRequests.load(fate, searchParams.get(OPEN_FILE_PARAM) ?? undefined),
+    homePageRequests.load(fate, readHomeAddress(searchParams)),
   );
 });

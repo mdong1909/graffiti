@@ -21,6 +21,7 @@ const makePost = (post: Partial<FeedPostRow> & Pick<FeedPostRow, "id">): FeedPos
   isOwn: false,
   album: null,
   count: 1,
+  state: null,
   events: [
     {
       id: 1,
@@ -71,10 +72,18 @@ type DrawOptions = {
   newCount: number;
   answers?: Parameters<typeof createAnsweredFate>[0];
   files?: ReadonlyArray<FileRow>;
+  linked?: FeedPostRow | null;
 };
 
 /** The feed a page of posts at a time, and what it told the server was read. */
-const drawFeed = ({ posts, readAt, newCount, answers = {}, files = [] }: DrawOptions) => {
+const drawFeed = ({
+  posts,
+  readAt,
+  newCount,
+  answers = {},
+  files = [],
+  linked = null,
+}: DrawOptions) => {
   const read: Array<unknown> = [];
   const session = { ...SESSION, team: TEAM };
   const fate = createAnsweredFate({
@@ -91,6 +100,7 @@ const drawFeed = ({ posts, readAt, newCount, answers = {}, files = [] }: DrawOpt
 
     return (
       <FeedList
+        linked={linked}
         posts={posts.slice(0, count)}
         loadMore={count < posts.length ? async () => setCount(count + PAGE_SIZE) : null}
         reading={{ loadedAt: NOW, readAt, newCount }}

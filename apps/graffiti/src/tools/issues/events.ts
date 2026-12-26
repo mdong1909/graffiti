@@ -64,9 +64,13 @@ export const issuesEvents = defineToolEvents({
     "issues.signingCancelled": defineEvent(ZSigningClosureSchema, ({ contract }) => ({
       sentence: `Closed ${LINE_TARGET} because the signing request for ${contract} was cancelled`,
     })),
-    "issues.quiet": defineEvent(ZIssueEventSchema.extend({ days: z.number() }), ({ days }) => ({
-      sentence: `Nobody has updated ${LINE_TARGET} for ${days} days`,
-    })),
+    "issues.quiet": defineEvent(
+      ZIssueEventSchema.extend({ days: z.number() }),
+      ({ days }) => ({
+        sentence: `Nobody has updated ${LINE_TARGET} for ${days} days`,
+      }),
+      { isPosted: false },
+    ),
   },
 });
 

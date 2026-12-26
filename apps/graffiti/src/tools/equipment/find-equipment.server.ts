@@ -12,6 +12,7 @@ import {
   vendors,
 } from "../../../db/schema/index";
 import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
+import type { Thing } from "../define-thing";
 import { getDay } from "../files/file-status";
 import { formatEquipmentPath } from "./paths";
 
@@ -107,19 +108,28 @@ export const findEquipment = async (
 };
 
 /** Every event about equipment opens its tile. */
-export const findEquipmentLinks = async (teamId: number, ids: ReadonlyArray<string>) => {
+export const findEquipmentThings = async (teamId: number, ids: ReadonlyArray<string>) => {
   if (ids.length === 0) {
-    return new Map<string, string>();
+    return new Map<string, Thing>();
   }
 
   const rows = await db
     .select({
       id: equipment.id,
+      retiredAt: equipment.retiredAt,
     })
     .from(equipment)
     .where(and(eq(equipment.teamId, teamId), inArray(equipment.id, [...ids])));
 
-  return new Map(rows.map(({ id }) => [id, formatEquipmentPath(id)]));
+  return new Map(
+    rows.map(({ id, retiredAt }): [string, Thing] => [
+      id,
+      {
+        href: formatEquipmentPath(id),
+        state: retiredAt && { label: "Retired", tone: "neutral" },
+      },
+    ]),
+  );
 };
 
 /** The team's files there are to link, by name. */

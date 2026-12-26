@@ -29,7 +29,7 @@ type RecordEventOptions<Kind extends EventKind> = {
   actor: EventActor;
   thingId: string;
   data: EventDataOf<Kind>;
-  /** False when another event says the same on home. */
+  /** False when another event says the same on home. A kind that is never posted says so in its tool's `events.ts`. */
   isPosted?: boolean;
 };
 
@@ -87,7 +87,7 @@ export const recordEvent = async <Kind extends EventKind>(
     })
     .returning();
 
-  if (isPosted) {
+  if (isPosted && found.definition.isPosted) {
     await addToPost(tx, event);
   }
 

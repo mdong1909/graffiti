@@ -6,7 +6,6 @@ import {
   FolderIcon,
   PaperPlaneTiltIcon,
   SignatureIcon,
-  TrashIcon,
   XCircleIcon,
 } from "@phosphor-icons/react";
 
@@ -50,18 +49,13 @@ const LOOKS = {
   sent: {
     icon: PaperPlaneTiltIcon,
     color: "violet",
-    state: { label: "Out for signing", tone: "info" },
+    // How the contract stands now: it was signed the day after.
+    state: { label: "Completed", tone: "positive" },
     album: null,
   },
   uploaded: {
     icon: FolderIcon,
     color: "orange",
-    state: null,
-    album: "files",
-  },
-  trashed: {
-    icon: TrashIcon,
-    color: "gray",
     state: null,
     album: "files",
   },
@@ -121,14 +115,6 @@ const LATEST: ReadonlyArray<SampleEvent> = [
     title: "Housekeeping contract 2027",
     sentence: "{actor} sent {target} to 2 signers",
     minutesAgo: DAY + 80,
-  },
-  {
-    id: 3,
-    look: "trashed",
-    actorName: "Namey McFakerson",
-    title: "Old parking plan",
-    sentence: "{actor} moved {target} to the trash",
-    minutesAgo: 2 * DAY,
   },
   {
     id: 2,

@@ -22,6 +22,8 @@ import { useFeedActions } from "./use-feed-actions";
 import type { FeedPostRow } from "./views";
 
 type FeedListProps = {
+  /** The one the address names, which comes before the rest wherever it is among them. */
+  linked: FeedPostRow | null;
   /** The last active first. */
   posts: ReadonlyArray<FeedPostRow>;
   /** Loads the posts before these; null once there are none. */
@@ -38,33 +40,43 @@ type FeedListProps = {
 };
 
 /** What happened across the estate, as posts to react to and comment on. */
-export const FeedList = ({ posts, loadMore, reading, files, onOpenFile }: FeedListProps) => {
+export const FeedList = ({
+  linked,
+  posts,
+  loadMore,
+  reading,
+  files,
+  onOpenFile,
+}: FeedListProps) => {
   const { read } = useFeedActions();
   const [drafts, setDrafts] = useState<Readonly<Record<string, string>>>({});
 
-  return posts.length === 0 && loadMore === null ? (
+  const drawPost = (post: FeedPostRow, isSeenFirst: boolean) => (
+    <FeedPostCard
+      post={post}
+      isSeenFirst={isSeenFirst}
+      files={files}
+      onOpenFile={onOpenFile}
+      draft={drafts[post.id] ?? ""}
+      onDraftChange={(draft) => setDrafts((all) => ({ ...all, [post.id]: draft }))}
+    />
+  );
+
+  return posts.length === 0 && loadMore === null && !linked ? (
     <EmptyNote icon={PulseIcon} bordered>
       Nothing has happened here yet
     </EmptyNote>
   ) : (
     <PostList
       label="Activity"
-      posts={posts}
+      first={linked && drawPost(linked, true)}
+      posts={posts.filter(({ id }) => id !== linked?.id)}
       loadMore={loadMore}
       readAt={reading.readAt}
       newCount={reading.newCount}
       onRead={() => void read(reading.loadedAt)}
     >
-      {(post) => (
-        <FeedPostCard
-          post={post}
-          isSeenFirst={posts.indexOf(post) < SEEN_FIRST}
-          files={files}
-          onOpenFile={onOpenFile}
-          draft={drafts[post.id] ?? ""}
-          onDraftChange={(draft) => setDrafts((all) => ({ ...all, [post.id]: draft }))}
-        />
-      )}
+      {(post) => drawPost(post, posts.indexOf(post) < SEEN_FIRST)}
     </PostList>
   );
 };
@@ -134,7 +146,8 @@ const FeedPostCard = ({
                   id: String(id),
                   text: <LineSentence sentence={sentence} actor={actorName} target="it" />,
                 })),
-              state: findState(post),
+              // A server from before posts said so leaves it out while a deploy goes out.
+              state: post.state ?? null,
               href: lead.href,
               onOpen: pictures[0]?.onOpen,
               onAboutToOpen: pictures[0]?.onAboutToOpen,
@@ -234,10 +247,6 @@ const listTitles = ({ events, count }: FeedPostRow) => {
 
   return more > 0 ? `${titles} and ${more} more` : titles;
 };
-
-/** Where the thing stands, from the last event that says. */
-const findState = ({ events }: FeedPostRow) =>
-  events.flatMap(({ kind }) => findEventLook(kind)?.state ?? [])[0] ?? null;
 
 /** What the viewer's press of an emoji does, or null when it's one that can't be given any more. */
 const toggleReaction = (

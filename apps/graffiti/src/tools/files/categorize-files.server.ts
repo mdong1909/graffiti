@@ -154,7 +154,6 @@ export const categorizeFile = async ({
           categories: [...applied],
           isUnsure,
         },
-        isPosted: false,
       });
     }
 
@@ -191,7 +190,6 @@ export const recordCategorizingFailed = async (fileId: string) => {
       data: {
         title: file.name,
       },
-      isPosted: false,
     });
   });
 };

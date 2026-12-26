@@ -1,6 +1,6 @@
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, SigningStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
@@ -8,11 +8,15 @@ import { z } from "zod";
 import { db } from "../../../db/client";
 import {
   envelopeItems,
+  envelopes,
   events,
   feedCommentReactions,
   feedComments,
   issueComments,
+  issues,
+  recipients,
   teams,
+  tenders,
 } from "../../../db/schema/index";
 import { seedPendingDocumentWithFullFields } from "../../../db/seed/documents";
 import { seedFile } from "../../../db/seed/files";
@@ -28,6 +32,7 @@ import { completeDocumentWithToken } from "../esignature/signing/complete-docume
 import { rejectDocumentWithToken } from "../esignature/signing/reject-document-with-token.server";
 import { addUploadedPdf } from "../files/add-file.server";
 import { createIssue } from "../issues/change-issue.server";
+import { commentOnIssue, deleteComment } from "../issues/comments.server";
 import { addPostFiles } from "./add-post-files.server";
 import { addToPost } from "./add-to-post.server";
 import { findPosts } from "./find-posts.server";
@@ -85,6 +90,7 @@ const SELECT = [
   "posts.isOwn",
   "posts.album",
   "posts.count",
+  "posts.state",
   "posts.events",
   "posts.reactions",
   "posts.comments",
@@ -97,6 +103,7 @@ const ZPost = z.object({
   isOwn: z.boolean(),
   album: z.string().nullable(),
   count: z.number(),
+  state: z.object({ label: z.string(), tone: z.string() }).nullable(),
   events: z.array(
     z.object({
       kind: z.string(),
@@ -235,34 +242,23 @@ const sendContract = async ({ owner, team }: Awaited<ReturnType<typeof seedEstat
 };
 
 describe("the feed", () => {
-  it("says who uploaded, trashed and restored a file, the latest first, and links only what can be opened", async () => {
+  it("says who uploaded a file, links it only while it can be opened, and leaves its trips to the trash to Files", async () => {
     const { owner, council } = await seedEstate();
     const { id } = await uploadFile(owner.id, "Lift contract");
-
-    await change(owner.id, "file.trash", id);
-
-    const inTrash = await readFeed(council.id);
-
-    expect(inTrash.posts.map(({ events: [{ href }] }) => href)).toEqual([null, null]);
-
-    await change(owner.id, "file.restore", id);
-
-    const { posts } = await readFeed(council.id);
-    const shown = posts.map((post) => post.events[0]);
-
-    expect(shown.map(({ sentence }) => sentence)).toEqual([
-      "{actor} restored {target} from the trash",
-      "{actor} moved {target} to the trash",
-      "{actor} uploaded {target}",
-    ]);
-    expect(shown[2]).toEqual({
+    const uploaded = {
       kind: "files.uploaded",
       actorName: "Namey McFakerson",
       title: "Lift contract",
       sentence: "{actor} uploaded {target}",
       detail: null,
-      href: `/files?file=${id}`,
-    });
+    };
+    const readEvents = async () => (await readFeed(council.id)).posts.map((post) => post.events);
+
+    await change(owner.id, "file.trash", id);
+    expect(await readEvents()).toEqual([[{ ...uploaded, href: null }]]);
+
+    await change(owner.id, "file.restore", id);
+    expect(await readEvents()).toEqual([[{ ...uploaded, href: `/files?file=${id}` }]]);
   });
 
   it("names a signer from outside, who has no account", async () => {
@@ -524,7 +520,7 @@ describe("the files of posts", () => {
     expect((await readPostFiles(owner.id, { first: 5 })).names).toEqual([[], ["Old minutes"]]);
 
     await change(owner.id, "file.trash", id);
-    expect((await readPostFiles(owner.id, { first: 5 })).names).toEqual([[], [], []]);
+    expect((await readPostFiles(owner.id, { first: 5 })).names).toEqual([[], []]);
   });
 
   it("come with whatever is asked of them, more than a post shows too", async () => {
@@ -695,6 +691,113 @@ describe("posts", () => {
 
     expect(titlesOf(after)).toEqual(["Second", "First"]);
     expect(after.posts[1]).toEqual(first);
+  });
+
+  it("go back down when a comment on their issue is deleted, and go when it was all they were about", async () => {
+    const { owner, council, team } = await seedEstate();
+    const contract = await sendContract({ owner, council, team });
+    const issueId = await inItsOwnMillisecond(
+      async () => await createIssue(owner.id, { title: "Fix the gate", description: "" }),
+    );
+
+    // Opens an issue of its own, which has no post until someone updates it.
+    await inItsOwnMillisecond(
+      async () =>
+        await db.transaction(async (tx) => {
+          await recordEvent(tx, {
+            kind: "esignature.sent",
+            teamId: team.id,
+            actor: { userId: owner.id },
+            thingId: contract.id.id,
+            data: { title: "Lift contract", signerCount: 1 },
+          });
+        }),
+    );
+
+    const before = await readFeed(owner.id);
+    const all = await db.select().from(issues).where(eq(issues.teamId, team.id));
+
+    for (const { id } of all) {
+      await inItsOwnMillisecond(
+        async () => await commentOnIssue(council.id, { id, text: "Oops", fileIds: [] }),
+      );
+    }
+
+    expect(all.map(({ id }) => id)).toContain(issueId);
+    expect((await readFeed(owner.id)).posts).toHaveLength(before.posts.length + 1);
+
+    const comments = await db
+      .select()
+      .from(issueComments)
+      .where(eq(issueComments.authorId, council.id));
+
+    for (const { id } of comments) {
+      await deleteComment(council.id, id);
+    }
+
+    expect((await readFeed(owner.id)).posts).toEqual(before.posts);
+  });
+
+  it("say how what they're about stands now, though it changed on a later day or by itself", async () => {
+    const { owner, council, team } = await seedEstate();
+    const contract = await sendContract({ owner, council, team });
+    const [tender] = await db
+      .insert(tenders)
+      .values({
+        teamId: team.id,
+        createdById: owner.id,
+        title: "Roof",
+        description: "",
+        closesAt: new Date(Date.now() + 60 * 60 * 1000),
+      })
+      .returning();
+
+    await db.transaction(async (tx) => {
+      const about = { teamId: team.id, actor: { userId: owner.id } };
+
+      await recordEvent(tx, {
+        ...about,
+        kind: "esignature.sent",
+        thingId: contract.id.id,
+        data: { title: "Lift contract", signerCount: 1 },
+      });
+      await recordEvent(tx, {
+        ...about,
+        kind: "tenders.opened",
+        thingId: tender.id,
+        data: { title: "Roof" },
+      });
+    });
+
+    const readStates = async () =>
+      Object.fromEntries(
+        (await readFeed(council.id)).posts.map(({ events: [{ kind }], state }) => [
+          kind,
+          state?.label ?? null,
+        ]),
+      );
+
+    expect(await readStates()).toMatchObject({
+      "esignature.sent": "Out for signing",
+      "tenders.opened": "Accepting",
+    });
+
+    // Without the events that would say so, as when they're in another day's post.
+    await db
+      .update(recipients)
+      .set({ signingStatus: SigningStatus.REJECTED })
+      .where(eq(recipients.envelopeId, contract.id.id));
+    expect(await readStates()).toMatchObject({ "esignature.sent": "Refused" });
+
+    await db
+      .update(recipients)
+      .set({ signingStatus: SigningStatus.SIGNED })
+      .where(eq(recipients.envelopeId, contract.id.id));
+    await db
+      .update(envelopes)
+      .set({ status: DocumentStatus.COMPLETED })
+      .where(eq(envelopes.id, contract.id.id));
+    expect(await readStates()).toMatchObject({ "esignature.sent": "Completed" });
   });
 
   it("take each person's reaction once, and only their own back", async () => {

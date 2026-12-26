@@ -1140,6 +1140,7 @@ export function Rows() {
               ["newCount", "how many are new, the ones that haven’t loaded included"],
               ["onRead", "told once they get to the line"],
               ["loadMore", "loads earlier posts, null once there are none"],
+              ["first", "a post the reader came for, before the rest"],
             ]}
             insteadOf="a line for every event, with nowhere to answer"
           >

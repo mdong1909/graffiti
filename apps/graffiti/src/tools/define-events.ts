@@ -15,6 +15,8 @@ type EventOptions = {
    * is then one post on home, "uploaded 5 files".
    */
   album?: string;
+  /** False for what only the thing's own history says. The people it involves are still told in the bell. */
+  isPosted?: boolean;
 };
 
 type EventData = {
@@ -28,10 +30,11 @@ type EventData = {
 export const defineEvent = <Schema extends z.ZodType<EventData>>(
   data: Schema,
   write: (data: z.infer<Schema>) => EventText,
-  { album }: EventOptions = {},
+  { album, isPosted = true }: EventOptions = {},
 ) => ({
   data,
   album: album ?? null,
+  isPosted,
   read: (stored: unknown) => {
     const parsed = data.safeParse(stored);
 

@@ -1,5 +1,4 @@
 import type { MarkColor } from "@graffiti/ui/Mark";
-import type { PostThing } from "@graffiti/ui/posts/PostCard";
 import type { Icon } from "@phosphor-icons/react";
 import {
   ArrowsInSimpleIcon,
@@ -30,14 +29,11 @@ import type { EventKind } from "../events";
 type EventLook = {
   icon: Icon;
   color: MarkColor;
-  /** Where the thing stands once this has happened. */
-  state?: NonNullable<PostThing["state"]>;
 };
 
 const closedIssue: EventLook = {
   icon: CheckCircleIcon,
   color: "positive",
-  state: { label: "Done", tone: "positive" },
 };
 
 const EVENT_LOOKS: Record<EventKind, EventLook> = {
@@ -56,42 +52,34 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "equipment.retired": {
     icon: ToolboxIcon,
     color: "gray",
-    state: { label: "Retired", tone: "neutral" },
   },
   "equipment.returned": {
     icon: ToolboxIcon,
     color: "green",
-    state: { label: "In use", tone: "positive" },
   },
   "esignature.sent": {
     icon: PaperPlaneTiltIcon,
     color: "violet",
-    state: { label: "Out for signing", tone: "info" },
   },
   "esignature.signed": {
     icon: SignatureIcon,
     color: "violet",
-    state: { label: "Out for signing", tone: "info" },
   },
   "esignature.refused": {
     icon: XCircleIcon,
     color: "red",
-    state: { label: "Refused", tone: "danger" },
   },
   "esignature.completed": {
     icon: CheckCircleIcon,
     color: "positive",
-    state: { label: "Completed", tone: "positive" },
   },
   "esignature.cancelled": {
     icon: ProhibitIcon,
     color: "gray",
-    state: { label: "Cancelled", tone: "neutral" },
   },
   "esignature.signerReplaced": {
     icon: UserSwitchIcon,
     color: "violet",
-    state: { label: "Out for signing", tone: "info" },
   },
   "files.uploaded": {
     icon: FolderIcon,
@@ -116,7 +104,6 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "files.ended": {
     icon: FolderIcon,
     color: "orange",
-    state: { label: "Ended", tone: "neutral" },
   },
   "files.trashed": {
     icon: TrashIcon,
@@ -129,7 +116,6 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "issues.opened": {
     icon: PlusCircleIcon,
     color: "indigo",
-    state: { label: "To do", tone: "neutral" },
   },
   "issues.commented": {
     icon: ChatCenteredTextIcon,
@@ -138,18 +124,15 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "issues.started": {
     icon: CircleHalfIcon,
     color: "indigo",
-    state: { label: "In progress", tone: "info" },
   },
   "issues.paused": {
     icon: CircleIcon,
     color: "gray",
-    state: { label: "To do", tone: "neutral" },
   },
   "issues.finished": closedIssue,
   "issues.reopened": {
     icon: ClockCounterClockwiseIcon,
     color: "indigo",
-    state: { label: "Reopened", tone: "info" },
   },
   "issues.assigned": {
     icon: UserIcon,
@@ -169,7 +152,6 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "issues.quiet": {
     icon: MoonIcon,
     color: "yellow",
-    state: { label: "Gone quiet", tone: "warning" },
   },
   "map.imported": {
     icon: MapTrifoldIcon,
@@ -182,7 +164,6 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "tenders.opened": {
     icon: GavelIcon,
     color: "teal",
-    state: { label: "Accepting", tone: "info" },
   },
   "tenders.invited": {
     icon: GavelIcon,

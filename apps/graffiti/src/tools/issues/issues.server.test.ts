@@ -1,6 +1,6 @@
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
@@ -472,14 +472,13 @@ describe("issues in the feed", () => {
     expect(await readFeed(agent.id)).toMatchObject([{ comments: [] }]);
   });
 
-  it("says that one has gone quiet, once a week, until someone updates it", async () => {
+  it("leaves out that one has gone quiet, which is kept once a week until someone updates it", async () => {
     const { agent } = await seedEstate();
     const { id } = await open(agent.id);
     const now = new Date("2027-03-10T00:07:00Z");
+    const before = await readFeed(agent.id);
     const countQuiet = async () =>
-      (await readFeed(agent.id))
-        .flatMap(({ events }) => events)
-        .filter(({ kind }) => kind === "issues.quiet").length;
+      await db.$count(events, and(eq(events.thingId, id), eq(events.kind, "issues.quiet")));
 
     await makeLastUpdate(id, new Date(now.getTime() - 6 * DAY));
     await reportQuietIssues(now);
@@ -491,6 +490,7 @@ describe("issues in the feed", () => {
 
     await reportQuietIssues(new Date(now.getTime() + 8 * DAY));
     expect(await countQuiet()).toBe(2);
+    expect(await readFeed(agent.id)).toEqual(before);
 
     await mutate(agent.id, "update", { id, status: "DONE" });
     await reportQuietIssues(new Date(now.getTime() + 30 * DAY));
