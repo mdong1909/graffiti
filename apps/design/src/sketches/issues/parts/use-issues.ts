@@ -33,6 +33,8 @@ export const useIssues = (startsWith: ReadonlyArray<Issue> = ISSUES) => {
   return {
     issues,
 
+    edit: (number: number, changes: Pick<Issue, "title" | "description">) =>
+      change(number, () => changes),
     setStatus: (number: number, status: IssueStatus) =>
       change(number, (issue) =>
         issue.status === status

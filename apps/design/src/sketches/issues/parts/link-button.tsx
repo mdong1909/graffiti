@@ -1,7 +1,8 @@
+import { CopyButton } from "@graffiti/ui/CopyButton";
 import { IssueLinkChoices, IssueLinkDialog } from "@graffiti/ui/issues/IssueLinkDialog";
 import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
 import { ActionIcon, Tooltip } from "@mantine/core";
-import { LinkSimpleIcon } from "@phosphor-icons/react";
+import { LinkSimpleIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { ISSUES } from "./estate-issues";
@@ -23,6 +24,11 @@ export const LinkButton = ({ issue, desk }: Pick<IssuePaneProps, "issue" | "desk
 
   return (
     <>
+      <CopyButton
+        label="Copy issue link"
+        icon={LinkSimpleIcon}
+        value={() => window.location.href}
+      />
       <Tooltip label="Link a tender or file">
         <ActionIcon
           variant="subtle"
@@ -30,7 +36,7 @@ export const LinkButton = ({ issue, desk }: Pick<IssuePaneProps, "issue" | "desk
           aria-label="Link a tender or file"
           onClick={() => setIsOpen(true)}
         >
-          <LinkSimpleIcon size={18} />
+          <PlusIcon size={18} />
         </ActionIcon>
       </Tooltip>
       {isOpen && (
