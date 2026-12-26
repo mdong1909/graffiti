@@ -3,8 +3,8 @@ import type { InferProps } from "void";
 
 import { toHref } from "../../src/client/url/href";
 import { loadFatePage } from "../../src/server/fate/page-reads";
+import { getPageTeam } from "../../src/server/request-state";
 import { requireSession } from "../../src/server/require-session";
-import { getActiveMembership } from "../../src/server/team/get-active-team";
 import { homePageRequests } from "../../src/tools/feed/views";
 import { formatSearchPath, SEARCH_PARAM } from "../../src/tools/files/paths";
 
@@ -14,10 +14,10 @@ export const head = defineHead(() => ({ title: "Home" }));
 
 export const loader = defineHandler(async (c) => {
   const { user } = requireSession(c);
-  const membership = await getActiveMembership(user.id);
+  const team = await getPageTeam(user.id);
 
   // Every role may see home. Without a membership it is empty, and the settings show invitations waiting.
-  if (!membership) {
+  if (!team) {
     return c.redirect("/settings");
   }
 

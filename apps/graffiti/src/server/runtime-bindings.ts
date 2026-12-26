@@ -1,4 +1,4 @@
-import { createAssetFontSource } from "@graffiti/pdf-canvas";
+import { createAssetFontSource } from "@graffiti/pdf-canvas/src/fonts";
 import { setImagesBinding } from "@graffiti/server/images/images.ts";
 import { setPdfFontSource } from "@graffiti/server/pdf/fonts.ts";
 

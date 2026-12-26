@@ -1,5 +1,6 @@
-import type { FontSource } from "@graffiti/pdf-canvas/index";
-import { withFonts } from "@graffiti/pdf-canvas/index";
+// Not the package's index, which loads the whole PDF library: the Worker loads this file each time it starts.
+import { withFonts } from "@graffiti/pdf-canvas/src/fonts";
+import type { FontSource } from "@graffiti/pdf-canvas/src/fonts";
 
 let fontSource: FontSource | undefined;
 

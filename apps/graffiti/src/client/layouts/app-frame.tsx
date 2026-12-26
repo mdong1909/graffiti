@@ -11,6 +11,7 @@ import { getVisibleTools, isToolLocked } from "~/tools/registry";
 
 import { APP_PLACES } from "../navigation/app-places";
 import { ToolLink } from "../navigation/tool-link";
+import { useLoadTools } from "../navigation/use-load-tools";
 import { AppBar } from "./app-bar";
 import { getHeaderTool } from "./header-tool";
 
@@ -34,6 +35,8 @@ export const AppFrame = ({ team, banners, children }: AppFrameProps) => {
   const [isExpanded, setIsExpanded] = useSidebarExpanded(shared.isSidebarExpanded, SIDEBAR_COOKIE);
 
   const tools = getVisibleTools(team?.access ?? null);
+
+  useLoadTools(tools);
 
   // It names the page on its way as soon as a link is clicked, as the sidebar does. One without this header, such as the
   // editor, leaves it as it was until that page takes over.

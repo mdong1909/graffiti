@@ -1,5 +1,5 @@
 import { setEmailSender } from "@graffiti/email/mailer";
-import { setHarfbuzzWasm } from "@graffiti/pdf-canvas";
+import { setHarfbuzzWasm } from "@graffiti/pdf-canvas/src/fonts";
 import { setClefFlash } from "@graffiti/server/ai/clef-flash.ts";
 import { setGemma } from "@graffiti/server/ai/gemma.ts";
 import { setDevAuthSecret } from "@graffiti/server/auth/auth-secret.ts";
@@ -25,7 +25,8 @@ import { kvSiteSettingsCache } from "./site-settings-cache";
 
 // Packages never import `void/*` (its types pull Worker globals into every package program), so the
 // app hands them the real implementations here, once per isolate. Request middleware imports this,
-// and so must every workflow and cron entry, since those never pass through middleware.
+// and so must every workflow and cron entry, since those never pass through middleware. All of it loads
+// each time a Worker starts, while someone waits for a page, so what it imports loads large libraries on first use.
 
 // Packages read their settings through `getConfig()`, which calls this per read: in a Worker the
 // environment only exists inside a request, so nothing may copy it at import.

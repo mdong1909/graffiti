@@ -79,11 +79,11 @@ export type ActiveTeam = NonNullable<Awaited<ReturnType<typeof getActiveTeam>>>;
 /**
  * The same team as the browser's session holds it.
  */
-export const getTeamSession = async (userId: number): Promise<TeamSession | null> => {
-  const team = await getActiveTeam(userId);
+export const getTeamSession = async (userId: number): Promise<TeamSession | null> =>
+  toTeamSession(await getActiveTeam(userId));
 
-  return team && ZTeamSessionSchema.parse(team);
-};
+export const toTeamSession = (team: ActiveTeam | null): TeamSession | null =>
+  team && ZTeamSessionSchema.parse(team);
 
 export const hasActivePermission = async (userId: number, permission: Permission) => {
   const membership = await getActiveMembership(userId);

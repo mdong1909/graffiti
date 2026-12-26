@@ -1,5 +1,4 @@
 import { getConfig } from "@graffiti/shared/utils/config.ts";
-import { P12Signer } from "@libpdf/core";
 
 import { resolveP12Config } from "./p12-config";
 
@@ -29,6 +28,9 @@ export const createLocalSigner = async ({ buildChain = true }: CreateLocalSigner
     passphrase: getConfig().SIGNING_PASSPHRASE,
     loadDevCertificate: devCertificateLoader,
   });
+
+  // Loaded with the first signature: it is large, and the Worker loads this file each time it starts.
+  const { P12Signer } = await import("@libpdf/core");
 
   return await P12Signer.create(p12, passphrase, {
     buildChain,

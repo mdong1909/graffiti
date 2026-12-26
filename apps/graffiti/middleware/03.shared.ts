@@ -11,10 +11,11 @@ import { logger } from "@graffiti/shared/utils/logger.ts";
 import { defineMiddleware } from "void";
 
 import { getSiteSettings } from "~/server/site-settings/get-site-settings";
-import { getTeamSession } from "~/server/team/get-active-team";
+import { toTeamSession } from "~/server/team/get-active-team";
 
 import type { AppSession } from "../src/client/auth/session";
 import { isAnimationsDisabled, isSidebarExpanded, readColorMode } from "../src/server/cookies";
+import { getPageTeam } from "../src/server/request-state";
 import { getOptionalSessionState } from "../src/server/require-session";
 import { CLOCK_COOKIE } from "../src/shared/clock-cookie";
 
@@ -47,7 +48,7 @@ export default defineMiddleware(async (c, next) => {
   const sessionState = isPage ? getOptionalSessionState() : null;
 
   const [team, banner] = await Promise.all([
-    sessionState ? getTeamSession(sessionState.user.id) : null,
+    sessionState ? getPageTeam(sessionState.user.id) : null,
     isPage ? getBanner() : null,
   ]);
 
@@ -68,7 +69,7 @@ export default defineMiddleware(async (c, next) => {
     session: sessionState
       ? {
           ...sessionState,
-          team,
+          team: toTeamSession(team),
         }
       : null,
     banner,
