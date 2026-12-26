@@ -4,9 +4,88 @@
  * server, a page's chunks, and a navigation each settle in their own order: a linked name lost its
  * layout to `Anchor`'s `display: inline` on one page and kept it on the next. Words' defaults sit
  * under Mantine's, so a `Text` inside Markdown keeps its own spacing.
+ *
+ * Only the components the apps use, in the order of Mantine's own `styles.layer.css`, because every page waits
+ * for this sheet before it paints. `mantine.test.ts` names the file to add for a new component.
  */
 @layer words, mantine;
-@import "@mantine/core/styles.layer.css";
+@import "@mantine/core/styles/baseline.layer.css";
+@import "@mantine/core/styles/default-css-variables.layer.css";
+@import "@mantine/core/styles/global.layer.css";
+@import "@mantine/core/styles/ScrollArea.layer.css";
+@import "@mantine/core/styles/UnstyledButton.layer.css";
+@import "@mantine/core/styles/VisuallyHidden.layer.css";
+@import "@mantine/core/styles/Paper.layer.css";
+@import "@mantine/core/styles/Overlay.layer.css";
+@import "@mantine/core/styles/Popover.layer.css";
+@import "@mantine/core/styles/Loader.layer.css";
+@import "@mantine/core/styles/ActionIcon.layer.css";
+@import "@mantine/core/styles/CloseButton.layer.css";
+@import "@mantine/core/styles/Group.layer.css";
+@import "@mantine/core/styles/ModalBase.layer.css";
+@import "@mantine/core/styles/Input.layer.css";
+@import "@mantine/core/styles/Flex.layer.css";
+@import "@mantine/core/styles/FloatingIndicator.layer.css";
+@import "@mantine/core/styles/Accordion.layer.css";
+@import "@mantine/core/styles/Alert.layer.css";
+@import "@mantine/core/styles/Text.layer.css";
+@import "@mantine/core/styles/Anchor.layer.css";
+@import "@mantine/core/styles/Combobox.layer.css";
+@import "@mantine/core/styles/InlineInput.layer.css";
+@import "@mantine/core/styles/CheckboxCard.layer.css";
+@import "@mantine/core/styles/CheckboxIndicator.layer.css";
+@import "@mantine/core/styles/Checkbox.layer.css";
+@import "@mantine/core/styles/Avatar.layer.css";
+@import "@mantine/core/styles/Badge.layer.css";
+@import "@mantine/core/styles/Breadcrumbs.layer.css";
+@import "@mantine/core/styles/Button.layer.css";
+@import "@mantine/core/styles/Card.layer.css";
+@import "@mantine/core/styles/Center.layer.css";
+@import "@mantine/core/styles/Chip.layer.css";
+@import "@mantine/core/styles/Code.layer.css";
+@import "@mantine/core/styles/ColorSwatch.layer.css";
+@import "@mantine/core/styles/ColorPicker.layer.css";
+@import "@mantine/core/styles/ColorInput.layer.css";
+@import "@mantine/core/styles/Container.layer.css";
+@import "@mantine/core/styles/Divider.layer.css";
+@import "@mantine/core/styles/Drawer.layer.css";
+@import "@mantine/core/styles/EmptyState.layer.css";
+@import "@mantine/core/styles/Fieldset.layer.css";
+@import "@mantine/core/styles/Mark.layer.css";
+@import "@mantine/core/styles/Indicator.layer.css";
+@import "@mantine/core/styles/Kbd.layer.css";
+@import "@mantine/core/styles/List.layer.css";
+@import "@mantine/core/styles/Menu.layer.css";
+@import "@mantine/core/styles/Modal.layer.css";
+@import "@mantine/core/styles/Pill.layer.css";
+@import "@mantine/core/styles/PillsInput.layer.css";
+@import "@mantine/core/styles/NavLink.layer.css";
+@import "@mantine/core/styles/Notification.layer.css";
+@import "@mantine/core/styles/NumberInput.layer.css";
+@import "@mantine/core/styles/Pagination.layer.css";
+@import "@mantine/core/styles/PasswordInput.layer.css";
+@import "@mantine/core/styles/Progress.layer.css";
+@import "@mantine/core/styles/RadioCard.layer.css";
+@import "@mantine/core/styles/RadioIndicator.layer.css";
+@import "@mantine/core/styles/Radio.layer.css";
+@import "@mantine/core/styles/RollingNumber.layer.css";
+@import "@mantine/core/styles/Tooltip.layer.css";
+@import "@mantine/core/styles/RingProgress.layer.css";
+@import "@mantine/core/styles/SegmentedControl.layer.css";
+@import "@mantine/core/styles/SimpleGrid.layer.css";
+@import "@mantine/core/styles/Skeleton.layer.css";
+@import "@mantine/core/styles/Slider.layer.css";
+@import "@mantine/core/styles/Stack.layer.css";
+@import "@mantine/core/styles/Stat.layer.css";
+@import "@mantine/core/styles/Stepper.layer.css";
+@import "@mantine/core/styles/Switch.layer.css";
+@import "@mantine/core/styles/Table.layer.css";
+@import "@mantine/core/styles/Tabs.layer.css";
+@import "@mantine/core/styles/ThemeIcon.layer.css";
+@import "@mantine/core/styles/Timeline.layer.css";
+@import "@mantine/core/styles/Title.layer.css";
+@import "@mantine/core/styles/Toolbar.layer.css";
+@import "@mantine/core/styles/Typography.layer.css";
 
 /* A drawer scrolls as one piece, so a bounce past its ends would carry its header off the edge. */
 .mantine-Drawer-content {

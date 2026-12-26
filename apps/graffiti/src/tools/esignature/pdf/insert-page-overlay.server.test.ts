@@ -162,18 +162,20 @@ const roundtrip = async ({ size, rotation, cropBox, mediaBox, inherit }: PageSet
   await pdfjsPage.render({ canvasContext: context as never, viewport, canvas: canvas as never })
     .promise;
 
-  const image = context.getImageData(0, 0, canvas.width, canvas.height);
+  // Read once: each `width`, `height` or `data` here is a call into the native canvas, too slow to make per pixel.
+  const { width, height } = canvas;
+  const { data } = context.getImageData(0, 0, width, height);
 
   let minX = Number.POSITIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;
   let maxX = Number.NEGATIVE_INFINITY;
   let maxY = Number.NEGATIVE_INFINITY;
 
-  for (let y = 0; y < canvas.height; y++) {
-    for (let x = 0; x < canvas.width; x++) {
-      const i = (y * canvas.width + x) * 4;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
 
-      if (isBlue(image.data[i], image.data[i + 1], image.data[i + 2])) {
+      if (isBlue(data[i], data[i + 1], data[i + 2])) {
         minX = Math.min(minX, x);
         maxX = Math.max(maxX, x);
         minY = Math.min(minY, y);
