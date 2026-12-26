@@ -93,6 +93,17 @@ export function GraffitiMarkCrown({ fill }: { fill?: string | undefined }) {
 
 /** The mark's tree, for a drawing that moves it apart from the arch (`TreeLoader`). */
 export function GraffitiMarkTree() {
+  return (
+    <g className={classes.tree}>
+      <path d="M32 47V59" {...LINE} />
+      <g className={classes.crown}>
+        <GraffitiMarkFoliage />
+      </g>
+    </g>
+  );
+}
+
+export function GraffitiMarkFoliage() {
   const id = useId();
 
   return (
@@ -105,19 +116,14 @@ export function GraffitiMarkTree() {
           <feGaussianBlur stdDeviation="3" />
         </filter>
       </defs>
-      <g className={classes.tree}>
-        <path d="M32 47V59" {...LINE} />
-        <g className={classes.crown}>
-          <g clipPath={`url(#${id}-crown)`}>
-            <rect width="64" height="64" fill="#12834b" />
-            <g filter={`url(#${id}-blur)`}>
-              <ellipse cx="17" cy="24" rx="6" ry="24" fill="#04502d" transform="rotate(35 17 24)" />
-              <ellipse cx="28" cy="58" rx="5" ry="16" fill="#04502d" transform="rotate(35 28 58)" />
-              <ellipse cx="45" cy="30" rx="5" ry="20" fill="#a5d64c" transform="rotate(35 45 30)" />
-              <ellipse cx="36" cy="10" rx="3" ry="10" fill="#d9f08a" transform="rotate(35 36 10)" />
-              <ellipse cx="50" cy="52" rx="4" ry="10" fill="#5fbf5a" transform="rotate(35 50 52)" />
-            </g>
-          </g>
+      <g clipPath={`url(#${id}-crown)`}>
+        <rect width="64" height="64" fill="#12834b" />
+        <g filter={`url(#${id}-blur)`}>
+          <ellipse cx="17" cy="24" rx="6" ry="24" fill="#04502d" transform="rotate(35 17 24)" />
+          <ellipse cx="28" cy="58" rx="5" ry="16" fill="#04502d" transform="rotate(35 28 58)" />
+          <ellipse cx="45" cy="30" rx="5" ry="20" fill="#a5d64c" transform="rotate(35 45 30)" />
+          <ellipse cx="36" cy="10" rx="3" ry="10" fill="#d9f08a" transform="rotate(35 36 10)" />
+          <ellipse cx="50" cy="52" rx="4" ry="10" fill="#5fbf5a" transform="rotate(35 50 52)" />
         </g>
       </g>
     </>
