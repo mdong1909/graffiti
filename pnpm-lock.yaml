@@ -367,9 +367,6 @@ importers:
       '@hookform/resolvers':
         specifier: ^5
         version: 5.9.2(@standard-schema/spec@1.0.0)(ajv@8.18.0)(arktype@3.0.10)(react-hook-form@7.66.1(react@19.3.1))(valibot@1.4.2(typescript@7.1.2))(zod@4.6.7)
-      '@jsquash/webp':
-        specifier: 1.5.0
-        version: 1.5.0
       '@libpdf/core':
         specifier: ^0.5.4
         version: 0.5.4
@@ -707,9 +704,6 @@ importers:
       '@graffiti/signing':
         specifier: workspace:*
         version: link:../signing
-      '@jsquash/webp':
-        specifier: 1.5.0
-        version: 1.5.0
       '@libpdf/core':
         specifier: ^0.5.4
         version: 0.5.4
@@ -2184,9 +2178,6 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
-
-  '@jsquash/webp@1.5.0':
-    resolution: {integrity: sha512-KggLoj2MnRSfIqTeKe1EmbljTX2vuV7mh79k89PCL1pyqiDULcPM1L47twxXt0hkb68F70bXiL31MxsuoZtKFw==}
 
   '@levischuck/tiny-cbor@0.2.11':
     resolution: {integrity: sha512-llBRm4dT4Z89aRsm6u2oEZ8tfwL/2l6BwpZ7JcyieouniDECM5AqNgr/y08zalEIvW3RSK4upYyybDcmjXqAow==}
@@ -6269,9 +6260,6 @@ packages:
     resolution: {integrity: sha512-3hu+tD8YzSLGuFYtPRb48vdhKMi0KQV5sn+uWr8+7dMEq/2G/dtLrdDinkLjqq5TIbIBjYJ4Ax/n3YiaW7QM8A==}
     engines: {node: 20 || >=22}
 
-  wasm-feature-detect@1.10.1:
-    resolution: {integrity: sha512-+wz9+WpMKgQ7H1tm41nJbFwAvwX4DqY0jNY8Blw5Qe6hHg1yhCJ+AqU0R4lgX7p3pyo8irYIl1+mMNoBwSj2Zg==}
-
   whatwg-mimetype@3.0.0:
     resolution: {integrity: sha512-nt+N2dzIutVRxARx1nghPKGv1xHikU7HKdfafKkLNLindmPU/ch3U31NOCGGA/dmPcmb1VlofO0vnKAcsm0o/Q==}
     engines: {node: '>=12'}
@@ -7046,10 +7034,6 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
-
-  '@jsquash/webp@1.5.0':
-    dependencies:
-      wasm-feature-detect: 1.10.1
 
   '@levischuck/tiny-cbor@0.2.11': {}
 
@@ -11131,8 +11115,6 @@ snapshots:
   w3c-keyname@2.2.8: {}
 
   walk-up-path@4.0.0: {}
-
-  wasm-feature-detect@1.10.1: {}
 
   whatwg-mimetype@3.0.0: {}
 

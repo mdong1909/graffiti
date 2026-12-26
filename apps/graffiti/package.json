@@ -29,7 +29,6 @@
     "@graffiti/ui": "workspace:*",
     "@hono/standard-validator": "^0.2.0",
     "@hookform/resolvers": "^5",
-    "@jsquash/webp": "1.5.0",
     "@libpdf/core": "^0.5.4",
     "@mantine/core": "9.9.0",
     "@mantine/hooks": "9.9.0",

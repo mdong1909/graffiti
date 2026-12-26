@@ -1,4 +1,3 @@
-import { cropWebp } from "@graffiti/server/images/crop-webp.ts";
 import { transformImage } from "@graffiti/server/images/images.ts";
 import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
@@ -59,11 +58,22 @@ const TILE_WIDTH = 640;
 const PHOTO_STRIP = 2 / 7;
 const PAGE_STRIP = 0.36;
 
+type TilePictureOptions = {
+  previewKey: string;
+  isPhoto: boolean;
+  /** False once the file is gone for good. Asked after the strip is stored, so none is left behind. */
+  isStillThere: () => Promise<boolean>;
+};
+
 /**
- * The part of a file's picture that its tile shows, a tenth of the bytes. It's cut the first time someone asks, then kept, so files
- * from before there were any get theirs too. The whole picture, which looks the same there, when it can't be cut.
+ * The part of a file's picture that its tile shows, a tenth of the bytes. It's cut the first time someone asks, then kept: each cut
+ * is billed, and files from before there were any get theirs too. The whole picture, which looks the same there, when it can't be cut.
  */
-export const readTilePicture = async (previewKey: string, isPhoto: boolean) => {
+export const readTilePicture = async ({
+  previewKey,
+  isPhoto,
+  isStillThere,
+}: TilePictureOptions) => {
   const storage = getStorageProvider();
   const key = getTilePictureKey(previewKey);
   const kept = await storage.getFile(key);
@@ -74,26 +84,23 @@ export const readTilePicture = async (previewKey: string, isPhoto: boolean) => {
 
   const picture = await storage.getFile(previewKey);
 
+  if (!picture) {
+    return null;
+  }
+
   try {
-    const strip =
-      picture &&
-      (await cropWebp(picture, {
+    const strip = await transformImage(picture, {
+      transform: {
         width: TILE_WIDTH,
-        getCrop: ({ width, height }) => {
-          const shown = Math.min(height, Math.ceil(width * (isPhoto ? PHOTO_STRIP : PAGE_STRIP)));
-
-          return {
-            left: 0,
-            top: isPhoto ? Math.floor((height - shown) / 2) : 0,
-            width,
-            height: shown,
-          };
-        },
-      }));
-
-    if (!strip) {
-      return picture;
-    }
+        height: Math.ceil(TILE_WIDTH * (isPhoto ? PHOTO_STRIP : PAGE_STRIP)),
+        fit: "cover",
+        gravity: isPhoto ? undefined : "top",
+      },
+      output: {
+        format: PREVIEW_TYPE,
+        quality: 80,
+      },
+    });
 
     await storage.uploadFile({
       name: "tile.webp",
@@ -101,6 +108,10 @@ export const readTilePicture = async (previewKey: string, isPhoto: boolean) => {
       body: strip,
       key,
     });
+
+    if (!(await isStillThere())) {
+      await storage.deleteFile(key);
+    }
 
     return strip;
   } catch (error) {

@@ -4,7 +4,6 @@ import { setClefFlash } from "@graffiti/server/ai/clef-flash.ts";
 import { setGemma } from "@graffiti/server/ai/gemma.ts";
 import { setWhisper } from "@graffiti/server/ai/whisper.ts";
 import { setDevAuthSecret } from "@graffiti/server/auth/auth-secret.ts";
-import { setWebpCodec } from "@graffiti/server/images/crop-webp.ts";
 import { setSiteSettingsCache } from "@graffiti/server/site-settings/cache.ts";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { setConfigSource } from "@graffiti/shared/utils/config.ts";
@@ -79,15 +78,6 @@ setWhisper({
 });
 
 setHarfbuzzWasm(harfbuzzWasm);
-
-setWebpCodec(async () => {
-  const [decoder, encoder] = await Promise.all([
-    import("@jsquash/webp/codec/dec/webp_dec.wasm?module"),
-    import("@jsquash/webp/codec/enc/webp_enc_simd.wasm?module"),
-  ]);
-
-  return { decoder: decoder.default, encoder: encoder.default };
-});
 
 setSiteSettingsCache(kvSiteSettingsCache);
 

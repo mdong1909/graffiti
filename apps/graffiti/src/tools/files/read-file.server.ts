@@ -32,8 +32,25 @@ export const readFilePreview = async (
   }
 
   return isForTile
-    ? await readTilePicture(version.previewKey, version.contentType !== PDF_TYPE)
+    ? await readTilePicture({
+        previewKey: version.previewKey,
+        isPhoto: version.contentType !== PDF_TYPE,
+        isStillThere: async () => await isVersionThere(versionId),
+      })
     : await getStorageProvider().getFile(version.previewKey);
+};
+
+/** False once its file is deleted for good. Waits for a deletion that has begun, which holds a lock on it. */
+const isVersionThere = async (versionId: string) => {
+  const found = await db
+    .select({
+      id: fileVersions.id,
+    })
+    .from(fileVersions)
+    .where(eq(fileVersions.id, versionId))
+    .for("key share");
+
+  return found.length > 0;
 };
 
 /**

@@ -14,13 +14,13 @@ import { envelopeRequest } from "../esignature/documents/views";
 import { preparePdfViewer } from "../esignature/viewer/pdf-viewer-lazy";
 import { DeleteFilesDialog } from "./delete-files-dialog";
 import { formatCategories } from "./file-categories";
-import { getFilePicture } from "./file-picture";
 import { FileTileAbout } from "./file-tile-about";
 import { FileTileMenu } from "./file-tile-menu";
 import { useFilesUploaded } from "./file-upload";
 import { OpenFile } from "./open-file";
 import { OPEN_FILE_PARAM } from "./paths";
 import { getFilePreparation } from "./prepare-file";
+import { getTilePicture } from "./tile-picture";
 import { TrashDialog } from "./trash-dialog";
 import type { CategoryRow, FileRow } from "./views";
 
@@ -99,7 +99,7 @@ export const FileBrowser = ({
     <FileTile
       key={file.id}
       name={file.name}
-      picture={getFilePicture(file, { isForTile: true })}
+      picture={getTilePicture(file)}
       about={<FileTileAbout file={file} />}
       category={formatCategories(file)}
       onAboutToOpen={getFilePreparation(file)}
