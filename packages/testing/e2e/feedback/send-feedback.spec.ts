@@ -15,7 +15,7 @@ test("[FEEDBACK]: what someone sends from the header is emailed with its file", 
 
   await apiSignin({ page, email: user.email, redirectPath: "/" });
   await waitForHydration(page, '[aria-label="Send feedback"]');
-  await page.keyboard.press("f");
+  await page.keyboard.press("ControlOrMeta+f");
 
   const form = page.getByRole("dialog", { name: "Send feedback" });
 

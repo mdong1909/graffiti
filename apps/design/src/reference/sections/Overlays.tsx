@@ -103,6 +103,7 @@ export function Overlays() {
         props={[
           ["opened, onClose", "whether it shows, and closing it"],
           ["exit", "the app’s Esc shortcut for it, shown on the close button"],
+          ["isOverDialogs", "keeps the panel above open drawers and dialogs, as feedback does"],
           ["anchor", "a ref to the button that opens it"],
           [
             "title, icon, description",
@@ -238,6 +239,7 @@ function FloatingPanelDemo() {
         Open a floating panel
       </Button>
       <FloatingPanel
+        isOverDialogs
         opened={opened}
         onClose={() => setOpened(false)}
         exit={CLOSE_DEMO_PANEL}
