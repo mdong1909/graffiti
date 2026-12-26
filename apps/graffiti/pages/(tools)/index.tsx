@@ -1,8 +1,11 @@
+import { useHead } from "@void/react";
 import { useListView, useRefetch, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
+import type { PageClientProps } from "void/routes";
 
 import { AppFatePage } from "../../src/client/fate/app-fate-page";
+import { NAVIGATED_PAGE } from "../../src/shared/fate-page";
 import { FeedList } from "../../src/tools/feed/feed-list";
 import { Home } from "../../src/tools/feed/home";
 import {
@@ -12,12 +15,19 @@ import {
   FeedView,
   homePageRequests,
 } from "../../src/tools/feed/views";
+import { SEARCH_PARAM } from "../../src/tools/files/paths";
 import { useFilesPage } from "../../src/tools/files/use-files-page";
 import type { Props } from "./index.server";
 
 export const prefetch = homePageRequests.prefetch();
 
+// The files were at this address, and only the loader sends a search saved then on to them.
+export const clientProps: PageClientProps<"/"> = ({ query }) =>
+  query[SEARCH_PARAM] === undefined ? NAVIGATED_PAGE : undefined;
+
 export default function HomePage(page: Props) {
+  useHead({ title: "Home" });
+
   return (
     <AppFatePage {...page} record="home">
       {(mode) => <HomeContent mode={mode} />}

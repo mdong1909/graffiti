@@ -2,6 +2,7 @@ import { setServerNonceReader } from "@graffiti/shared/csp/requestNonce.ts";
 import { requestLocal } from "void";
 
 import type { RequestInfo } from "./request-metadata";
+import { getActiveTeam } from "./team/get-active-team";
 
 const requestInfo = requestLocal<RequestInfo | null>(() => null);
 
@@ -20,6 +21,21 @@ export const getRequestInfo = (): RequestInfo => {
   }
 
   return info;
+};
+
+const activeTeams = requestLocal(() => new Map<number, ReturnType<typeof getActiveTeam>>());
+
+/**
+ * `getActiveTeam`, read once per request: a page's shared data and its loader both need it. For what opens a page, not
+ * for a write, which must see the membership as it is then.
+ */
+export const getPageTeam = async (userId: number) => {
+  const teams = activeTeams.get();
+  const team = teams.get(userId) ?? getActiveTeam(userId);
+
+  teams.set(userId, team);
+
+  return await team;
 };
 
 const pageNonce = requestLocal<string | undefined>(() => undefined);

@@ -10,4 +10,5 @@ export default defineTool({
   color: "indigo",
   description: "What needs following up, and who has it.",
   permission: "issues.view",
+  alpha: true,
 });

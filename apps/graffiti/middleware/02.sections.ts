@@ -34,7 +34,12 @@ export default defineMiddleware(async (c, next) => {
     throwRedirect: getSignInPath(c.req),
   });
 
-  if (c.req.method === "GET" && (await needsWhatsappNumber(Number(user.id)))) {
+  // The session already has the number of nearly everyone, which saves every page a query.
+  if (
+    c.req.method === "GET" &&
+    !user.whatsappNumber &&
+    (await needsWhatsappNumber(Number(user.id)))
+  ) {
     const { pathname, search } = new URL(c.req.url);
 
     return Response.redirect(

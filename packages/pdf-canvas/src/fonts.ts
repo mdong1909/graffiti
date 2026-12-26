@@ -1,5 +1,3 @@
-import { PDF } from "@libpdf/core";
-
 import { createFontNotLoadedError, isFontNotLoadedError } from "./errors";
 
 export type FontSource = {
@@ -105,7 +103,11 @@ export const setHarfbuzzWasm = (wasmModule: WebAssembly.Module) => {
 // run before the app has called `setHarfbuzzWasm`.
 const loadHarfbuzz = () => import("harfbuzzjs");
 
+// Loaded on first use too: it is large, and the Worker loads this file each time it starts.
+const loadLibpdf = () => import("@libpdf/core");
+
 const parseFace = (
+  { PDF }: Awaited<ReturnType<typeof loadLibpdf>>,
   harfbuzz: Awaited<ReturnType<typeof loadHarfbuzz>>,
   file: string,
   bytes: Uint8Array,
@@ -165,9 +167,13 @@ const loadFace = async (file: string, source: FontSource) => {
 
   if (!pending) {
     pending = (async () => {
-      const [bytes, harfbuzz] = await Promise.all([source.load(file), loadHarfbuzz()]);
+      const [bytes, libpdf, harfbuzz] = await Promise.all([
+        source.load(file),
+        loadLibpdf(),
+        loadHarfbuzz(),
+      ]);
 
-      faceCache.set(file, parseFace(harfbuzz, file, bytes));
+      faceCache.set(file, parseFace(libpdf, harfbuzz, file, bytes));
     })().finally(() => {
       pendingFaces.delete(file);
     });

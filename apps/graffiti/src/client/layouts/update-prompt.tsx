@@ -8,7 +8,7 @@ import type { AppVersion } from "../../server/fate/server";
 
 /**
  * Offers a refresh once a deploy has replaced the build this page came from. Void loads a stale tab afresh when it
- * next follows a link; this is for one that stays on its page.
+ * next asks for a page's data, which most tools' pages don't.
  */
 export const UpdatePrompt = () => {
   const fate = useFateClient();

@@ -6,7 +6,6 @@ import { attachmentsFitInMessage } from "./attachment-size";
 import type { EmailAddress, MailAddress } from "./email-address";
 import { toEmailAddress } from "./email-address";
 import { nextScopedIdempotencyKey } from "./idempotency-scope";
-import { render } from "./render";
 
 type MailAttachment = {
   filename: string;
@@ -136,8 +135,12 @@ export const sendMail = async (options: SendMailOptions) => {
   }
 };
 
-const renderBody = (react: ReactElement) =>
-  Promise.all([render(react), render(react, { plainText: true })]);
+// Loaded with the first email: Tailwind and React Email are large, and the Worker loads this file each time it starts.
+const renderBody = async (react: ReactElement) => {
+  const { render } = await import("./render");
+
+  return await Promise.all([render(react), render(react, { plainText: true })]);
+};
 
 const describeFailure = (result: Exclude<EmailSendResult, { ok: true }>) => {
   if ("error" in result) {

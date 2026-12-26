@@ -7,6 +7,7 @@ import {
   SearchOption,
 } from "@graffiti/shell/search/SearchBox.tsx";
 import { useRemoteSearch } from "@graffiti/shell/search/useRemoteSearch.ts";
+import { ToolStageBadge } from "@graffiti/shell/ToolStageBadge.tsx";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { Badge } from "@graffiti/ui/Badge";
 import { SkeletonRows } from "@graffiti/ui/loading/Skeletons";
@@ -172,12 +173,14 @@ export const AppSearch = () => {
 const ALL_FILES = "all-files";
 
 type ResultOptionProps = Pick<SearchResult, "id" | "title" | "subtitle" | "icon" | "color"> &
-  Partial<Pick<SearchResult, "href" | "status" | "avatar">>;
+  Partial<Pick<SearchResult, "href" | "status" | "avatar">> &
+  Pick<Place, "alpha">;
 
 const ResultOption = ({
   id,
   title,
   subtitle,
+  alpha,
   icon,
   color,
   href,
@@ -189,6 +192,7 @@ const ResultOption = ({
       icon={avatar ? <AccountAvatar {...avatar} size={28} /> : <Mark color={color} icon={icon} />}
       title={title}
       subtitle={subtitle}
+      badge={alpha && <ToolStageBadge tool={{ name: () => title, alpha }} explains={false} />}
       label={
         status && (
           <Badge tone={status.tone} size="xs">
@@ -232,6 +236,7 @@ type Place = {
   id: string;
   title: string;
   subtitle?: string;
+  alpha?: true;
   href: string;
   icon: Icon;
   color: MarkColor;
@@ -242,6 +247,7 @@ const getPlaces = (team: TeamSession | null): Array<Place> => [
     id: tool.href,
     title: tool.name,
     subtitle: isToolLocked(tool, team) ? "Locked" : tool.description,
+    alpha: tool.alpha,
     href: tool.href,
     icon: tool.icon,
     color: tool.color,

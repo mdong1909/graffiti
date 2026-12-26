@@ -23,10 +23,10 @@ interface SessionProviderProps {
   initialSession: AppSession | null;
 
   /**
-   * Reads the signed-in session, or `null` when signed out. The app passes one that calls Better
+   * Reads the signed-in session, `null` when signed out, or `undefined` when it couldn't be read. The app passes one that calls Better
    * Auth through `void/client`, which a package cannot import.
    */
-  loadSession: () => Promise<SessionState | null>;
+  loadSession: () => Promise<SessionState | null | undefined>;
 
   /**
    * Reads the signed-in user's team, as the server puts them in the shared page data.
@@ -143,13 +143,29 @@ const readSession = async (
   loadSession: SessionProviderProps["loadSession"],
   loadTeam: SessionProviderProps["loadTeam"],
 ): Promise<AppSession | null | undefined> => {
-  const newSession = await loadSession();
+  // Both at once: signed out, the team's answer is left unused.
+  const [newSession, team] = await Promise.all([loadSession(), readTeam(loadTeam)]);
 
   if (!newSession) {
-    return null;
+    return newSession;
   }
 
-  const team = await loadTeam().catch((error: unknown) => {
+  // Skip session update if the team fetch was aborted due to a transient
+  // network error (e.g. page refresh while fetch was in-flight).
+  if (team === undefined) {
+    return undefined;
+  }
+
+  return {
+    session: newSession.session,
+    user: newSession.user,
+    team,
+  };
+};
+
+/** The team, or `undefined` on a transient network error. */
+const readTeam = async (loadTeam: SessionProviderProps["loadTeam"]) =>
+  await loadTeam().catch((error: unknown) => {
     const errorMessage = error instanceof Error ? error.message.toLowerCase() : "";
 
     const isNetworkError =
@@ -164,16 +180,3 @@ const readSession = async (
     // Todo: (RR7) Log
     return null;
   });
-
-  // Skip session update if the team fetch was aborted due to a transient
-  // network error (e.g. page refresh while fetch was in-flight).
-  if (team === undefined) {
-    return undefined;
-  }
-
-  return {
-    session: newSession.session,
-    user: newSession.user,
-    team,
-  };
-};

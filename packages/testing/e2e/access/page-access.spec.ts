@@ -67,6 +67,8 @@ test("[ACCESS]: a link followed after the session ended comes back to that page,
   await page.getByRole("link", { name: "Files" }).click();
 
   await expect(page).toHaveURL("/signin?returnTo=%2Ffiles");
+  // The page was loaded afresh, and what is typed before it is ready is lost.
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   await signInOnPage(page, owner.email);
   await expect(page).toHaveURL("/files");
 });

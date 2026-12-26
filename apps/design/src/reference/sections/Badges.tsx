@@ -213,7 +213,10 @@ export function BadgesSection() {
         from="@graffiti/shell/ToolStageBadge.tsx"
         purpose="How far along a tool is, beside its name wherever it’s listed and in the header. Draws nothing for a tool that’s ready."
         props={[
-          ["tool", "its definition; comingSoon or alpha set the stage"],
+          [
+            "tool",
+            "its definition; comingSoon or alpha set the stage, and alpha: true gives no reasons",
+          ],
           ["explains", "false for only the word, inside a control that can’t hold a button"],
         ]}
       >
@@ -222,6 +225,9 @@ export function BadgesSection() {
         </Variant>
         <Variant label="Alpha, opening its reasons">
           <ToolStageBadge tool={ALPHA_TOOL} />
+        </Variant>
+        <Variant label="Alpha, with no reasons to open">
+          <ToolStageBadge tool={{ name: () => "Example", alpha: true }} />
         </Variant>
         <Variant label="Alpha, inside an option in Search">
           <ToolStageBadge tool={ALPHA_TOOL} explains={false} />

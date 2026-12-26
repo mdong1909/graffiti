@@ -3,8 +3,8 @@ import type { Permission } from "@graffiti/shared/constants/permissions.ts";
 import type { SessionState } from "@graffiti/shared/types/session-user.ts";
 import { HTTPException } from "hono/http-exception";
 
+import { getPageTeam } from "./request-state";
 import { requireSession } from "./require-session";
-import { getActiveTeam } from "./team/get-active-team";
 import type { ActiveTeam } from "./team/get-active-team";
 
 type SessionContext = Parameters<typeof requireSession>[0];
@@ -23,7 +23,7 @@ export const requirePermission = async (
 ): Promise<SessionState & { team: ActiveTeam }> => {
   const state = requireSession(c);
 
-  const team = await getActiveTeam(state.user.id);
+  const team = await getPageTeam(state.user.id);
 
   const permissions = typeof permission === "string" ? [permission] : permission;
 

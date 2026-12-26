@@ -25,6 +25,7 @@ export const EquipmentListView = {
 
 export const EquipmentPageView = view<EquipmentPage>()({
   id: true,
+  today: true,
   equipment: EquipmentListView,
   linkableFiles: true,
 });
