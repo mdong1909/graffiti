@@ -7,6 +7,11 @@ const ZEquipmentEventSchema = z.object({
   title: z.string(),
 });
 
+/** One item of a tile, or all of it when it names none. */
+const ZItemEventSchema = ZEquipmentEventSchema.extend({
+  itemId: z.string().nullable().optional(),
+});
+
 const ZItemsEventSchema = ZEquipmentEventSchema.extend({
   count: z.number(),
 });
@@ -37,21 +42,21 @@ export const equipmentEvents = defineToolEvents({
       },
     ),
     "equipment.replaced": defineEvent(
-      ZEquipmentEventSchema,
+      ZItemEventSchema,
       () => ({
         sentence: `${LINE_ACTOR} replaced ${LINE_TARGET}`,
       }),
       { album: "pieces of equipment" },
     ),
     "equipment.retired": defineEvent(
-      ZEquipmentEventSchema,
+      ZItemEventSchema,
       () => ({
         sentence: `${LINE_ACTOR} retired ${LINE_TARGET}`,
       }),
       { album: "pieces of equipment" },
     ),
     "equipment.returned": defineEvent(
-      ZEquipmentEventSchema,
+      ZItemEventSchema,
       () => ({
         sentence: `${LINE_ACTOR} put ${LINE_TARGET} back in use`,
       }),

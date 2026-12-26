@@ -182,7 +182,7 @@ const readFeed = async (userId: number, page: { first?: number; after?: string }
 };
 
 type ItemEvent =
-  | { kind: "equipment.retired"; thingId: string; data: { title: string } }
+  | { kind: "equipment.retired"; thingId: string; data: { title: string; itemId: string | null } }
   | { kind: "equipment.itemsAdded"; thingId: string; data: { title: string; count: number } };
 
 /** As if everything so far had happened that long before. Events can't be changed, except here. */
@@ -874,10 +874,15 @@ describe("posts", () => {
           }),
       );
 
-    // Two are items of the same tile.
-    await tell({ kind: "equipment.retired", thingId: "equipment_pump", data: { title: "Pump 1" } });
-    await tell({ kind: "equipment.retired", thingId: "equipment_pump", data: { title: "Pump 2" } });
-    await tell({ kind: "equipment.retired", thingId: "equipment_lift", data: { title: "Lift" } });
+    const retire = async (thingId: string, itemId: string | null, title: string) => {
+      await tell({ kind: "equipment.retired", thingId, data: { title, itemId } });
+    };
+
+    // Two items of one tile with the same name, one of them again under a new name, and a whole tile.
+    await retire("equipment_pump", "equipment_item_1", "Pump");
+    await retire("equipment_pump", "equipment_item_2", "Pump");
+    await retire("equipment_pump", "equipment_item_2", "Old pump");
+    await retire("equipment_lift", null, "Lift");
     await tell({
       kind: "equipment.itemsAdded",
       thingId: "equipment_lamp",
@@ -891,7 +896,11 @@ describe("posts", () => {
 
     expect((await readFeed(owner.id)).posts).toMatchObject([
       { album: null, events: [{ sentence: "{actor} added 5 to {target}" }] },
-      { album: "3 pieces of equipment", count: 3 },
+      {
+        album: "3 pieces of equipment",
+        count: 3,
+        events: [{ title: "Lift" }, { title: "Old pump" }, { title: "Pump" }],
+      },
     ]);
   });
 

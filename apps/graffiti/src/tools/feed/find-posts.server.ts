@@ -371,8 +371,8 @@ const readEvent = ({ postId, event, joined, actorImageId }: EventRow) => {
   ];
 };
 
-/** One thing of an album. A piece of equipment can have several, which only their names tell apart. */
-const THING = sql`(${events.thingId}, ${events.data} ->> 'title')`;
+/** One thing of an album. A piece of equipment can have several items, and what's reported says which. */
+const THING = sql`(${events.thingId}, ${events.data} ->> 'itemId')`;
 
 const countThings = async (posts: ReadonlyArray<PostRow>) => {
   const rows = await db
