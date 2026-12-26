@@ -18,7 +18,7 @@ import { ZSignatureLevelSchema, isTspEnvelope } from "@graffiti/shared/types/sig
 import { isDocumentCompleted } from "@graffiti/shared/utils/document.ts";
 import { isRecipientTurnBySigningOrder } from "@graffiti/shared/utils/recipient-groups.ts";
 import { isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
-import { and, asc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, eq, ne } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "../../../../db/client";
@@ -156,12 +156,15 @@ export const getEnvelopeForRecipientSigning = async ({
   const envelope = await db.query.envelopes.findFirst({
     where: and(
       ne(envelopes.status, DocumentStatus.DRAFT),
-      inArray(
+      // `=`, not `in`: this query has more joins than Postgres will reorder, so with `in` it builds every sent
+      // envelope, signature images included, before it looks at the token.
+      eq(
         envelopes.id,
         db
           .select({ envelopeId: recipients.envelopeId })
           .from(recipients)
-          .where(eq(recipients.token, token)),
+          .where(eq(recipients.token, token))
+          .limit(1),
       ),
     ),
     with: {

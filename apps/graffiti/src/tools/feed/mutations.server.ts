@@ -1,10 +1,12 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { dataView } from "@nkzw/fate/server";
 
 import type { FateContext } from "../../server/fate/context";
 import { readRecord, viewerMutation } from "../../server/fate/define";
 import type { FateSelection } from "../../server/fate/define";
 import { EMPTY_PAGE, feedDataView, feedPostDataView, getFeedReader } from "./fate.server";
-import { findPostsByIds, findReading } from "./find-posts.server";
+import { findPostsByIds, findPostTalk, findReading } from "./find-posts.server";
+import type { PostTalk } from "./find-posts.server";
 import {
   commentOnPost,
   deletePostComment,
@@ -89,6 +91,17 @@ export const feedMutations = {
 
 const readPost = async (ctx: FateContext, id: string, selection: FateSelection) => {
   const reader = await getFeedReader(ctx);
+
+  if (selection.select.every(isOfTalk)) {
+    const talk = reader && (await findPostTalk(reader, id));
+
+    if (!talk) {
+      throw notFound();
+    }
+
+    return await readRecord(ctx, postTalkDataView, talk, selection);
+  }
+
   const [post] = reader ? await findPostsByIds(reader, [id]) : [];
 
   if (!post) {
@@ -97,6 +110,16 @@ const readPost = async (ctx: FateContext, id: string, selection: FateSelection) 
 
   return await readRecord(ctx, feedPostDataView, post, selection);
 };
+
+/** What the feed asks for after a response, which needs none of the post's events, counts and links. */
+const postTalkDataView = dataView<PostTalk>("FeedPost")({
+  id: true,
+  reactions: true,
+  comments: true,
+});
+
+/** The browser also names what is inside a field it has already shown, as in `reactions.emoji`. */
+const isOfTalk = (path: string) => path.split(".")[0] in postTalkDataView.fields;
 
 const notFound = () =>
   new AppError(AppErrorCode.NOT_FOUND, {

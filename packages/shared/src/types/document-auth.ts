@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 /**
- * What a sender can ask of a recipient before they open a document. How a recipient confirms their signature is not a
- * choice: the app decides it from who they are (`signer-account.server.ts` in the e-signature tool).
+ * ACCOUNT gates opening the document. TWO_FACTOR_AUTH gates completion and also requires
+ * account signers to confirm with a password or passkey.
  */
 export const ZDocumentAccessAuthTypesSchema = z
   .enum(["ACCOUNT", "TWO_FACTOR_AUTH"])

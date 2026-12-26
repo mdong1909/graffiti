@@ -23,6 +23,8 @@ import { findLinkedEvents } from "./linked-events.server";
 type FindIssueActivityOptions = {
   teamId: number;
   issueId: string;
+  /** The estate's. */
+  timeZone: string;
   /** May read what deleted and edited comments said. */
   canErase: boolean;
   viewer: {
@@ -35,6 +37,7 @@ type FindIssueActivityOptions = {
 export const findIssueActivity = async ({
   teamId,
   issueId,
+  timeZone,
   canErase,
   viewer,
 }: FindIssueActivityOptions) => {
@@ -66,12 +69,13 @@ export const findIssueActivity = async ({
       ),
     findLinkedEvents(db, teamId, [issueId]),
     findAttachedFiles(teamId, issueId),
-    findIssueTenders(teamId, issueId),
+    findIssueTenders({ teamId, issueId, timeZone }),
   ]);
   const [texts, contracts] = await Promise.all([
     findCommentTexts(comments.map(({ comment }) => comment.id)),
     findIssueContracts({
       teamId,
+      timeZone,
       viewer,
       files: attached,
     }),
@@ -210,6 +214,11 @@ const findAttachedFiles = async (
     .innerJoin(files, eq(files.id, issueFiles.fileId))
     .where(and(eq(issueFiles.issueId, issueId), eq(files.teamId, teamId), isNull(files.deletedAt)))
     .orderBy(desc(issueFiles.createdAt), asc(files.name));
+
+  if (rows.length === 0) {
+    return [];
+  }
+
   const versions = await db
     .selectDistinctOn([fileVersions.fileId], {
       id: fileVersions.id,

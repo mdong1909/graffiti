@@ -16,6 +16,7 @@ import type { TCscSessionItems } from "@graffiti/shared/types/csc-session.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
+import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
 import { assertRecipientFieldsComplete } from "@graffiti/shared/utils/signing-items.ts";
 import { PDF } from "@libpdf/core";
@@ -284,6 +285,10 @@ export const prepareCscRecipientSigning = async (
     const { confirmedWith } = await confirmSigner(tx, {
       recipient: lockedRecipient,
       teamId: envelope.teamId,
+      isCodeRequired: extractDocumentAuthMethods({
+        documentAuth: lockedEnvelope.authOptions,
+        recipientAuth: lockedRecipient.authOptions,
+      }).isCodeRequired,
       viewer,
       confirmationId,
     });

@@ -17,12 +17,19 @@ import {
   insertUploadedFile,
 } from "./add-file.server";
 import { MAX_PREVIEW_BYTES } from "./preview";
+import { getTilePictureKey } from "./preview.server";
 import { readFilePreview, readFileVersion } from "./read-file.server";
 import { emptyTrash } from "./trash.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
 const stored = new Map<string, Uint8Array>();
+
+/** What the image service was asked for. */
+const transforms: Array<unknown> = [];
+
+/** What else happens just before something is stored. */
+let beforeStoring: (key: string) => Promise<void> = async () => {};
 
 const PICTURE = "a picture";
 const REDRAWN = new TextEncoder().encode("drawn again");
@@ -31,9 +38,8 @@ beforeAll(async () => {
   testDb = await createTestDb();
 
   setStorageProvider({
-    uploadFile: async ({ name, body }) => {
-      const key = `${crypto.randomUUID()}/${name}`;
-
+    uploadFile: async ({ name, body, key = `${crypto.randomUUID()}/${name}` }) => {
+      await beforeStoring(key);
       stored.set(key, new Uint8Array(body));
 
       return { key };
@@ -48,7 +54,11 @@ beforeAll(async () => {
   setImagesBinding({
     input: (stream) => {
       const transformer = {
-        transform: () => transformer,
+        transform: (transform: unknown) => {
+          transforms.push(transform);
+
+          return transformer;
+        },
         output: async () => {
           if ((await new Response(stream).text()) !== PICTURE) {
             throw new Error("Not an image");
@@ -214,6 +224,92 @@ describe("readFilePreview", () => {
   });
 });
 
+const readTile = async (userId: number, versionId: string) =>
+  await readFilePreview(userId, versionId, { isForTile: true });
+
+/** An upload whose picture, as it's stored, the image service can open. */
+const uploadDrawn = async (userId: number) => {
+  const added = await upload(userId);
+  const previewKey = added.version.previewKey ?? "";
+
+  stored.set(previewKey, new TextEncoder().encode(PICTURE));
+  transforms.length = 0;
+
+  return { ...added, previewKey, tileKey: getTilePictureKey(previewKey) };
+};
+
+describe("readFilePreview for a tile", () => {
+  it("cuts the top of a page once, and keeps it", async () => {
+    const { user } = await seedUser();
+    const { version, tileKey } = await uploadDrawn(user.id);
+
+    expect(await readTile(user.id, version.id)).toEqual(REDRAWN);
+    expect(await readTile(user.id, version.id)).toEqual(REDRAWN);
+    expect(stored.get(tileKey)).toEqual(REDRAWN);
+    expect(transforms).toEqual([{ width: 640, height: 231, fit: "cover", gravity: "top" }]);
+  });
+
+  it("cuts the middle of a photo", async () => {
+    const { user } = await seedUser();
+    const { id, version } = await uploadDrawn(user.id);
+
+    await db
+      .update(files)
+      .set({
+        contentType: "image/jpeg",
+      })
+      .where(eq(files.id, id));
+
+    await readTile(user.id, version.id);
+
+    expect(transforms).toEqual([{ width: 640, height: 183, fit: "cover", gravity: undefined }]);
+  });
+
+  it("is the whole picture when it can't be cut", async () => {
+    const { user } = await seedUser();
+    const { version, previewKey, tileKey } = await uploadDrawn(user.id);
+    const whole = new TextEncoder().encode("not a picture");
+
+    stored.set(previewKey, whole);
+
+    expect(await readTile(user.id, version.id)).toEqual(whole);
+    expect(stored.has(tileKey)).toBe(false);
+  });
+
+  it("leaves none behind when the file is deleted for good while it's cut", async () => {
+    const { user } = await seedUser();
+    const { id, version, tileKey } = await uploadDrawn(user.id);
+
+    beforeStoring = async (key) => {
+      if (key === tileKey) {
+        await putInTrash(id, user.id, new Date("2026-01-01T00:00:00Z"));
+        await emptyTrash(new Date("2026-02-01T00:00:00Z"), 50);
+      }
+    };
+
+    await readTile(user.id, version.id);
+    beforeStoring = async () => {};
+
+    expect(transforms).toHaveLength(1);
+    expect(stored.has(tileKey)).toBe(false);
+  });
+
+  it("opens for nobody the whole picture doesn't, even once it's kept", async () => {
+    const { user: owner, team } = await seedUser();
+    const { user: stranger } = await seedUser();
+    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const { id, version } = await uploadDrawn(owner.id);
+
+    expect(await readTile(council.id, version.id)).toEqual(REDRAWN);
+    expect(await readTile(stranger.id, version.id)).toBeNull();
+    expect(await readTile(owner.id, "file_version_nothing")).toBeNull();
+
+    await putInTrash(id, owner.id, new Date());
+
+    expect(await readTile(owner.id, version.id)).toBeNull();
+  });
+});
+
 describe("emptyTrash", () => {
   it("removes a file's picture with it, unless a copy of the file uses the same one", async () => {
     const { user, team } = await seedUser();
@@ -231,12 +327,19 @@ describe("emptyTrash", () => {
       });
     });
 
-    for (const { id } of [alone, copied]) {
+    for (const { id, version } of [alone, copied]) {
+      stored.set(getTilePictureKey(version.previewKey ?? ""), REDRAWN);
       await putInTrash(id, user.id, new Date("2026-01-01T00:00:00Z"));
     }
 
     expect(await emptyTrash(new Date("2026-02-01T00:00:00Z"), 50)).toBe(2);
-    expect(stored.has(alone.version.previewKey ?? "")).toBe(false);
-    expect(stored.has(copied.version.previewKey ?? "")).toBe(true);
+
+    for (const [{ version }, isKept] of [
+      [alone, false],
+      [copied, true],
+    ] as const) {
+      expect(stored.has(version.previewKey ?? "")).toBe(isKept);
+      expect(stored.has(getTilePictureKey(version.previewKey ?? ""))).toBe(isKept);
+    }
   });
 });
