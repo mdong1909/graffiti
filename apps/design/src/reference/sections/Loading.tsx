@@ -8,6 +8,7 @@ import { ListRow } from "@graffiti/ui/ListRow";
 import { FateLoading } from "@graffiti/ui/loading/FateLoading";
 import { Pending } from "@graffiti/ui/loading/Pending";
 import { Placeholder, PlaceholderText } from "@graffiti/ui/loading/Placeholder";
+import { PromptSuspense } from "@graffiti/ui/loading/PromptSuspense";
 import {
   SkeletonAvatar,
   SkeletonBlock,
@@ -318,6 +319,30 @@ function PendingDemo() {
 
 const DEMO_PEOPLE = ["Namey McFakerson", "Example Person", "Testy Placeholder"];
 
+function PromptSuspenseDemo() {
+  const [visit, setVisit] = useState(() => ({ id: 0, arrival: pause(400) }));
+
+  return (
+    <Stack gap="sm" align="flex-start">
+      <PromptSuspense key={visit.id} fallback={<SkeletonLines lines={1} />}>
+        <Arrived arrival={visit.arrival} />
+      </PromptSuspense>
+      <Button
+        variant="default"
+        size="xs"
+        onClick={() => setVisit(({ id }) => ({ id: id + 1, arrival: pause(100) }))}
+      >
+        Load again in 100 ms
+      </Button>
+    </Stack>
+  );
+}
+
+function Arrived({ arrival }: { arrival: Promise<unknown> }) {
+  use(arrival);
+  return <Text size="sm">The history, as soon as it’s here</Text>;
+}
+
 function RowsDemo() {
   const stage = useStage();
   return (
@@ -597,6 +622,19 @@ export function Loading() {
         insteadOf="a bare Suspense, or a useMounted check"
       >
         <PendingDemo />
+      </Entry>
+
+      <Entry
+        name="PromptSuspense"
+        from="@graffiti/ui/loading/PromptSuspense"
+        purpose="A Suspense that shows its content the moment it’s ready. React keeps a plain one’s fallback up for at least 300ms, which most of our requests don’t need."
+        props={[
+          ["fallback", "what to show meanwhile"],
+          ["patience", "a promise: until it settles, a navigation keeps the page before on screen"],
+        ]}
+        insteadOf="a bare Suspense around something fetched on a click"
+      >
+        <PromptSuspenseDemo />
       </Entry>
 
       <Entry
