@@ -32,11 +32,7 @@ export const useTouchPull = (
       if (window.scrollY > 0 || event.touches.length !== 1 || event.defaultPrevented) {
         return;
       }
-      for (
-        let node = event.target;
-        node instanceof Element && node !== surface;
-        node = node.parentElement
-      ) {
+      for (let node = event.target; node instanceof Element; node = node.parentElement) {
         if (node.matches("input,textarea,select,[contenteditable=true]") || node.scrollTop > 0) {
           return;
         }

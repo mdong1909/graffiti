@@ -111,6 +111,22 @@ it("keeps native scrolling after rejecting a gesture or starting below the top",
   expect(touch(surface, "touchmove", 250)).toBe(false);
 });
 
+it("lets a scrolled panel return to the top before taking a new pull", async () => {
+  const surface = await drawPhone();
+  surface.style.height = "50px";
+  surface.style.overflowY = "auto";
+  surface.scrollTop = 25;
+  expect(surface.scrollTop).toBe(25);
+  touch(surface, "touchstart", 100);
+  touch(surface, "touchmove", 135);
+  expect(touch(surface, "touchmove", 210)).toBe(false);
+  touch(surface, "touchend");
+  surface.scrollTop = 0;
+  touch(surface, "touchstart", 100);
+  expect(touch(surface, "touchmove", 210)).toBe(true);
+  touch(surface, "touchcancel");
+});
+
 it("leaves pulls alone on a wide screen", async () => {
   const container = await drawPhone(1024);
   touch(container, "touchstart", 100);
