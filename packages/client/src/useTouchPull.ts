@@ -1,7 +1,11 @@
 import { useEffect, useEffectEvent } from "react";
 import type { RefObject } from "react";
 
-/** A downward touch starting at the top of a page. Give other directions to the browser. */
+import { scrollParent } from "./scrollParent.ts";
+
+const DRAG_DISTANCE = 5;
+
+/** Let the browser scroll to the top, then follow the rest of the downward pull. */
 export const useTouchPull = (
   heading: RefObject<HTMLElement | null>,
   enabled: boolean,
@@ -12,15 +16,20 @@ export const useTouchPull = (
   const release = useEffectEvent(onRelease);
 
   useEffect(() => {
-    const surface = heading.current?.parentElement;
-    if (!surface || !enabled) {
+    const element = heading.current;
+    if (!element || !enabled) {
+      return;
+    }
+    const surface = element.closest<HTMLElement>("[data-pull-surface]") ?? element.parentElement;
+    if (!surface) {
       return;
     }
 
-    let origin: Touch | undefined;
+    let origin: { x: number; y: number } | undefined;
+    let scroller: HTMLElement;
+    let atTop = false;
     let dragging = false;
     const finish = (cancelled: boolean) => {
-      surface.removeEventListener("touchmove", move);
       origin = undefined;
       if (dragging) {
         dragging = false;
@@ -29,43 +38,73 @@ export const useTouchPull = (
     };
     const start = (event: TouchEvent) => {
       finish(true);
-      if (window.scrollY > 0 || event.touches.length !== 1 || event.defaultPrevented) {
+      const touch = event.touches[0];
+      if (!touch || event.touches.length !== 1 || event.defaultPrevented) {
         return;
       }
-      for (let node = event.target; node instanceof Element; node = node.parentElement) {
-        if (node.matches("input,textarea,select,[contenteditable=true]") || node.scrollTop > 0) {
+      scroller = scrollParent(element);
+      for (
+        let node = event.target;
+        node instanceof Element && node !== scroller;
+        node = node.parentElement
+      ) {
+        if (
+          node.matches("input,textarea,select,[contenteditable=true],[role=dialog],[role=menu]") ||
+          node.scrollTop > 0
+        ) {
           return;
         }
       }
-      origin = event.touches[0];
-      surface.addEventListener("touchmove", move, { passive: false });
+      atTop = scroller.scrollTop <= DRAG_DISTANCE;
+      origin = { x: touch.clientX, y: touch.clientY };
     };
     const move = (event: TouchEvent) => {
       const touch = event.touches[0];
       if (!origin || !touch) {
         return;
       }
-      if (
-        !event.cancelable ||
-        event.defaultPrevented ||
-        event.touches.length !== 1 ||
-        window.scrollY > 0
-      ) {
+      if (event.defaultPrevented || event.touches.length !== 1) {
         finish(true);
         return;
       }
-      const dy = touch.clientY - origin.clientY;
-      if (!dragging && dy <= Math.abs(touch.clientX - origin.clientX)) {
-        finish(true);
+
+      const dx = touch.clientX - origin.x;
+      const dy = touch.clientY - origin.y;
+      if (!dragging) {
+        if (Math.hypot(dx, dy) < DRAG_DISTANCE) {
+          return;
+        }
+        if (dy <= Math.abs(dx)) {
+          finish(true);
+          return;
+        }
+      }
+      if (atTop && !dragging && scroller.scrollTop > 0 && scroller.scrollTop <= DRAG_DISTANCE) {
+        scroller.scrollTop = 0;
+      }
+      if (scroller.scrollTop > 0) {
+        if (dragging) {
+          finish(true);
+        }
         return;
       }
-      event.preventDefault();
+      if (!atTop) {
+        atTop = true;
+        origin = { x: touch.clientX, y: touch.clientY };
+        return;
+      }
+      // After native scrolling starts, moves can still drive the tree even when they can't cancel scrolling.
+      if (event.cancelable) {
+        event.preventDefault();
+      }
       dragging = true;
       pull(Math.max(0, dy));
     };
     const end = () => finish(false);
     const cancel = () => finish(true);
     surface.addEventListener("touchstart", start, { passive: true });
+    // Install before the first touch so the browser knows this surface can claim a pull.
+    surface.addEventListener("touchmove", move, { passive: false });
     surface.addEventListener("touchend", end);
     surface.addEventListener("touchcancel", cancel);
     return () => {

@@ -99,31 +99,50 @@ it("leaves upward swipes, horizontal swipes and pinches to the browser", async (
   expect(surface.querySelector("[data-tree]")).toBeNull();
 });
 
-it("keeps native scrolling after rejecting a gesture or starting below the top", async () => {
+it("waits for a clear direction but leaves an upward swipe alone even if it reverses", async () => {
   const surface = await drawPhone();
   touch(surface, "touchstart", 150);
   touch(surface, "touchmove", 110);
   expect(touch(surface, "touchmove", 250)).toBe(false);
   touch(surface, "touchend");
-  vi.stubGlobal("scrollY", 30);
   touch(surface, "touchstart", 150);
-  vi.stubGlobal("scrollY", 0);
-  expect(touch(surface, "touchmove", 250)).toBe(false);
+  expect(touch(surface, "touchmove", 151, 102)).toBe(false);
+  expect(touch(surface, "touchmove", 250)).toBe(true);
+  touch(surface, "touchcancel");
 });
 
-it("lets a scrolled panel return to the top before taking a new pull", async () => {
+it("counts only the part of a continuous pull after the page scrolls to the top", async () => {
   const surface = await drawPhone();
   surface.style.height = "50px";
   surface.style.overflowY = "auto";
   surface.scrollTop = 25;
   expect(surface.scrollTop).toBe(25);
   touch(surface, "touchstart", 100);
-  touch(surface, "touchmove", 135);
-  expect(touch(surface, "touchmove", 210)).toBe(false);
-  touch(surface, "touchend");
+  expect(touch(surface, "touchmove", 135)).toBe(false);
   surface.scrollTop = 0;
+  touch(surface, "touchmove", 360);
+  touch(surface, "touchmove", 400, 100, 1, false);
+  await expect.poll(() => surface.querySelector("[data-tree]")).not.toBeNull();
+  expect(surface.querySelector("[data-bud]")).toBeNull();
+  touch(surface, "touchmove", 630, 100, 1, false);
+  await expect.poll(() => surface.querySelectorAll("[data-bud]").length).toBeGreaterThan(6);
+  touch(surface, "touchcancel");
+});
+
+it("accepts a pull a pixel from the top without taking touches from fields", async () => {
+  const surface = await drawPhone();
+  surface.style.height = "50px";
+  surface.style.overflowY = "auto";
+  surface.scrollTop = 1;
+  const input = document.createElement("textarea");
+  surface.append(input);
+  touch(input, "touchstart", 100);
+  expect(touch(input, "touchmove", 180)).toBe(false);
+  touch(input, "touchend");
+  expect(surface.scrollTop).toBe(1);
   touch(surface, "touchstart", 100);
-  expect(touch(surface, "touchmove", 210)).toBe(true);
+  expect(touch(surface, "touchmove", 180)).toBe(true);
+  expect(surface.scrollTop).toBe(0);
   touch(surface, "touchcancel");
 });
 
@@ -156,12 +175,19 @@ const drawPhone = async (width = 390, reduced = false) => {
   return container;
 };
 
-const touch = (target: HTMLElement, type: string, y = 0, x = 100, count: number = 1) => {
+const touch = (
+  target: HTMLElement,
+  type: string,
+  y = 0,
+  x = 100,
+  count: number = 1,
+  cancelable = true,
+) => {
   const touches = Array.from(
     { length: count },
     (_, identifier) => new Touch({ identifier, target, clientX: x, clientY: y }),
   );
-  const event = new TouchEvent(type, { touches, cancelable: true, bubbles: true });
+  const event = new TouchEvent(type, { touches, cancelable, bubbles: true });
   target.dispatchEvent(event);
   return event.defaultPrevented;
 };
