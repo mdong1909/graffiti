@@ -20,6 +20,7 @@ import {
   suggestionStatusEnum,
 } from "./enums";
 import { teams } from "./teams";
+import { tenderBids } from "./tenders";
 
 /** What a file can be about, "Finance" or "Lifts". The estate's admins and agents keep the list. */
 export const categories = pgTable(
@@ -83,6 +84,8 @@ export const files = pgTable(
     uploadedById: integer()
       .notNull()
       .references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
+    // The vendor's bid it is, whose object is encrypted and stays shut until the tender closes. Null for any other file.
+    bidId: text().references(() => tenderBids.id, { onDelete: "cascade", onUpdate: "cascade" }),
     contentType: text().notNull(),
     name: text().notNull(),
     description: text().notNull().default(""),
@@ -124,6 +127,7 @@ export const files = pgTable(
   },
   (t) => [
     index("File_teamId_createdAt_idx").on(t.teamId, t.createdAt),
+    uniqueIndex("File_bidId_key").on(t.bidId),
     index("File_vendorId_idx").on(t.vendorId),
     index("File_areaId_idx").on(t.areaId),
     index("File_deletedAt_idx").on(t.deletedAt),
@@ -158,7 +162,7 @@ export const fileCategories = pgTable(
   ],
 );
 
-/** One stored object of a file, which never changes. The newest signed one is what people see, else the newest upload. */
+/** One stored object of a file, which never changes, except that a bid's is replaced until its tender closes. The newest signed one is what people see, else the newest upload. */
 export const fileVersions = pgTable(
   "FileVersion",
   {

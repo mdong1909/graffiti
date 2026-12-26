@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { FileActivity } from "./file-activity";
 import { FileDetails } from "./file-details";
 import { getFilePicturePath } from "./file-picture";
+import { LockedBid } from "./locked-bid";
 import { FilePdfReader, FilePhotoReader } from "./pdf-reader";
 import type { BriefFileRow, FileRow } from "./views";
 
@@ -75,7 +76,9 @@ export const FilePanel = ({
         {actions && <Group gap="xs">{actions}</Group>}
       </Group>
       {tab === "file" ? (
-        file.isPhoto ? (
+        file.lockedUntil !== null ? (
+          <LockedBid until={file.lockedUntil} tenderId={file.tenderId} />
+        ) : file.isPhoto ? (
           <FilePhotoReader key={file.pdfId} pdfId={file.pdfId} name={file.name} />
         ) : (
           (pdf ?? (

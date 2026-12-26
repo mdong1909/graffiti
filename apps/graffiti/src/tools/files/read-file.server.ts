@@ -1,15 +1,27 @@
+import { openSealedBytes } from "@graffiti/server/crypto/sealed-bytes.ts";
 import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { PDF_TYPE } from "@graffiti/shared/files/file-types.ts";
 import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { fileVersions, files, teamMembers } from "../../../db/schema/index";
+import {
+  fileVersions,
+  files,
+  teamMembers,
+  tenderBids,
+  tenderInvites,
+  tenders,
+} from "../../../db/schema/index";
 import { OLDEST_FIRST, ownActiveMembership } from "../../server/team/get-active-team";
+import { isClosed } from "../tenders/is-closed.server";
 import { readTilePicture } from "./preview.server";
 import { checkFilesPermission } from "./require-files-team.server";
 
-/** One version of a file, or null when the person's team has none with that id. One in the trash doesn't open. */
+/**
+ * One version of a file, or null when the person's team has none with that id. One in the trash doesn't open, and
+ * neither does a bid until its tender has closed.
+ */
 export const readFileVersion = async (userId: number, versionId: string) => {
   const file = await findVersion(userId, versionId);
 
@@ -72,6 +84,9 @@ const findVersion = async (userId: number, versionId: string) => {
         name: files.name,
         contentType: files.contentType,
       },
+      inviteId: tenderBids.inviteId,
+      // Null for a file that isn't a bid.
+      isOpen: sql<boolean | null>`${isClosed}`,
     })
     .from(teamMembers)
     .leftJoin(fileVersions, eq(fileVersions.id, versionId))
@@ -83,22 +98,30 @@ const findVersion = async (userId: number, versionId: string) => {
         isNull(files.deletedAt),
       ),
     )
+    .leftJoin(tenderBids, eq(tenderBids.id, files.bidId))
+    .leftJoin(tenderInvites, eq(tenderInvites.id, tenderBids.inviteId))
+    .leftJoin(tenders, eq(tenders.id, tenderInvites.tenderId))
     .where(ownActiveMembership(userId))
     .orderBy(...OLDEST_FIRST)
     .limit(1);
 
   checkFilesPermission(found?.member, "files.view");
 
+  const { file, version, inviteId, isOpen } = found;
+
   // The version alone may be another team's, or in the trash.
-  return found?.file && found.version
-    ? {
-        ...found.version,
-        ...found.file,
-      }
-    : null;
+  if (!file || !version || (inviteId !== null && !isOpen)) {
+    return null;
+  }
+
+  return {
+    ...version,
+    ...file,
+    inviteId,
+  };
 };
 
-/** The newest upload of a team's PDF, signed or not, or null when the team has no such file or it is a photo. */
+/** The newest upload of a team's PDF, signed or not, or null when the team has no such file, or it is a photo or a bid. */
 export const readUploadedPdf = async (teamId: number, fileId: string) => {
   const [file] = await db
     .select({
@@ -113,6 +136,7 @@ export const readUploadedPdf = async (teamId: number, fileId: string) => {
         eq(files.id, fileId),
         eq(files.teamId, teamId),
         eq(files.contentType, PDF_TYPE),
+        isNull(files.bidId),
         isNull(files.deletedAt),
         eq(fileVersions.kind, FileVersionKind.UPLOADED),
       ),
@@ -127,14 +151,20 @@ type StoredFile = {
   storageKey: string;
   name: string;
   contentType: string;
+  /** What a bid was encrypted for. */
+  inviteId?: string | null;
 };
 
-const readStored = async ({ storageKey, name, contentType }: StoredFile) => {
+const readStored = async ({ storageKey, name, contentType, inviteId }: StoredFile) => {
   const bytes = await getStorageProvider().getFile(storageKey);
 
   if (!bytes) {
     throw new Error(`${storageKey} is not in storage.`);
   }
 
-  return { name, contentType, bytes };
+  return {
+    name,
+    contentType,
+    bytes: inviteId ? await openSealedBytes(bytes, inviteId) : bytes,
+  };
 };

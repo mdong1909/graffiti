@@ -231,6 +231,8 @@ export const makeFile = (file: NamedFile): FileRow => ({
   envelopeId: null,
   envelopeStatus: null,
   earlierEnvelopeIds: [],
+  tenderId: null,
+  lockedUntil: null,
   signedCount: 0,
   signerCount: 1,
   isYourTurn: false,
