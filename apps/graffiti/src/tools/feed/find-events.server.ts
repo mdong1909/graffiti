@@ -1,11 +1,13 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
+import { wallClock } from "@graffiti/shared/time/time.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "../../../db/client";
 import { events } from "../../../db/schema/index";
+import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
 import { findEquipmentLinks } from "../equipment/find-equipment.server";
 import { findContractLinks } from "../esignature/documents/find-contract-links.server";
 import { findEventKind, REPORTING_TOOLS, TOOL_EVENTS } from "../events";
@@ -104,11 +106,71 @@ export const findLastEvents = async ({
   return new Map(
     rows.flatMap((row) =>
       readRow(row).map(
-        ({ title, sentence, at }) => [row.actorId, { title, sentence, at }] as const,
+        ({ kind, title, sentence, at }) => [row.actorId, { kind, title, sentence, at }] as const,
       ),
     ),
   );
 };
+
+const DAY = 86_400_000;
+
+/**
+ * How many things one person did in each tool on each day, in the estate's time zone, from the Sunday 52 weeks before
+ * this one through today. Days with nothing are left out.
+ */
+export const countDailyEvents = async ({
+  teamId,
+  access,
+  actorId,
+}: Pick<FindEventsOptions, "teamId" | "access"> & { actorId: number }) => {
+  const timeZone = await getEstateTimeZone(teamId);
+  const end = wallClock(Date.now(), timeZone).date;
+  const endAt = Date.parse(`${end}T00:00:00Z`);
+  const start = new Date(endAt - (52 * 7 + new Date(endAt).getUTCDay()) * DAY)
+    .toISOString()
+    .slice(0, 10);
+
+  const rows = await db
+    .select({
+      // The column holds UTC without saying so.
+      date: sql<string>`to_char((${events.createdAt} at time zone 'UTC') at time zone ${timeZone}, 'YYYY-MM-DD')`.as(
+        "date",
+      ),
+      kind: events.kind,
+      count: count(),
+    })
+    .from(events)
+    .where(
+      and(
+        eq(events.teamId, teamId),
+        eq(events.actorId, actorId),
+        inArray(events.kind, listReadableKinds(access)),
+        sql`${events.createdAt} >= (${start}::timestamp at time zone ${timeZone}) at time zone 'UTC'`,
+      ),
+    )
+    .groupBy(sql`date`, events.kind)
+    .orderBy(sql`date`, events.kind);
+
+  const days = new Map<string, { date: string; source: ReportingTool; count: number }>();
+
+  for (const row of rows) {
+    const source = findEventKind(row.kind)?.tool;
+
+    if (source) {
+      const key = `${row.date} ${source}`;
+
+      days.set(key, {
+        date: row.date,
+        source,
+        count: (days.get(key)?.count ?? 0) + row.count,
+      });
+    }
+  }
+
+  return { start, end, days: [...days.values()] };
+};
+
+export type DailyEventCounts = Awaited<ReturnType<typeof countDailyEvents>>;
 
 const findRows = async ({ teamId, access, actorId, afterId, take }: FindRowsOptions) =>
   await db

@@ -7,17 +7,19 @@ import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
 import { feedEventDataView, MAX_EVENTS_PAGE_SIZE } from "../feed/fate.server";
 import type { FeedEvent } from "../feed/fate.server";
-import { findEvents, findLastEvents } from "../feed/find-events.server";
-import type { FeedEventRecord } from "../feed/find-events.server";
+import { countDailyEvents, findEvents, findLastEvents } from "../feed/find-events.server";
+import type { DailyEventCounts, FeedEventRecord } from "../feed/find-events.server";
 import { findPeople } from "./find-people.server";
 import type { PersonDetails } from "./find-people.server";
 
-type LastEvent = Pick<FeedEventRecord, "title" | "sentence" | "at">;
+type LastEvent = Pick<FeedEventRecord, "kind" | "title" | "sentence" | "at">;
 
 /** Someone in the estate, by their account's id. */
 type PersonRecord = PersonDetails & {
   /** The latest thing they did. Only in the list of people, since their own page has every event. */
   lastEvent?: LastEvent | null;
+  /** How much they did each day of the last year, from the tools the viewer may see. Only on their own page. */
+  activity?: DailyEventCounts | null;
   /** What they did, the latest first, from the tools the viewer may see. Empty in the list of people. */
   events: Array<FeedEventRecord>;
 };
@@ -32,6 +34,7 @@ export const personDataView = dataView<PersonRecord>("Person")({
   isAdmin: true,
   joinedAt: true,
   lastEvent: true,
+  activity: true,
   events: list(feedEventDataView),
 });
 
@@ -82,12 +85,21 @@ export const personType = fateType<PersonRecord>({
     }
 
     const people = await findPeopleFor(ctx, ids);
+    const canReadEvents = hasPermission(membership, "feed.view");
 
     return await Promise.all(
       people.map(async (person) => ({
         ...person,
+        activity:
+          canReadEvents && plan.selectedPaths.has("activity")
+            ? await countDailyEvents({
+                teamId,
+                access: membership,
+                actorId: Number(person.id),
+              })
+            : null,
         events:
-          window && hasPermission(membership, "feed.view")
+          window && canReadEvents
             ? await findEvents({
                 teamId,
                 access: membership,

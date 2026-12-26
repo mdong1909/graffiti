@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import { db } from "../../../db/client";
-import { teamMembers, users } from "../../../db/schema/index";
+import { events, teamMembers, users } from "../../../db/schema/index";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
@@ -26,6 +26,10 @@ afterAll(async () => {
 const ZPerson = z.object({
   name: z.string(),
   whatsappNumber: z.string().nullable(),
+  activity: z.object({
+    end: z.string(),
+    days: z.array(z.object({ date: z.string(), source: z.string(), count: z.number() })),
+  }),
   events: z.object({
     items: z.array(z.object({ node: z.object({ title: z.string(), sentence: z.string() }) })),
     pagination: z.object({ hasNext: z.boolean() }),
@@ -58,7 +62,7 @@ const readPerson = async (viewerId: number, id: number | string, first = 20) => 
     kind: "query",
     name: "person",
     args: { id: String(id) },
-    select: ["name", "whatsappNumber", "events.title", "events.sentence"],
+    select: ["name", "whatsappNumber", "activity", "events.title", "events.sentence"],
     selectionArgs: { events: { first } },
   });
 
@@ -96,6 +100,26 @@ const openIssue = async (userId: number, title: string) => {
   if (!result.ok) {
     throw new Error(result.error.code);
   }
+};
+
+const DAY = 86_400_000;
+
+const toDate = (at: number) => new Date(at).toISOString().slice(0, 10);
+
+/** Something the person did, again at another time. Events can't be changed once they're recorded. */
+const copyEventTo = async (actorId: number, createdAt: Date) => {
+  const event = await db.query.events.findFirst({ where: eq(events.actorId, actorId) });
+
+  if (!event) {
+    throw new Error("They haven't done anything");
+  }
+
+  const { id: _, ...copied } = event;
+
+  await db.insert(events).values({
+    ...copied,
+    createdAt,
+  });
 };
 
 const endMembership = async (userId: number) =>
@@ -172,6 +196,33 @@ describe("a person", () => {
 
     expect(firstPage?.events.items).toHaveLength(1);
     expect(firstPage?.events.pagination.hasNext).toBe(true);
+  });
+});
+
+describe("a person's year", () => {
+  it("counts only what they did, by day and tool, and nothing older", async () => {
+    const { admin, agent, council } = await seedEstate();
+
+    await openIssue(agent.id, "First by Bo");
+    await openIssue(agent.id, "Second by Bo");
+    await openIssue(admin.id, "By Ada");
+    await copyEventTo(agent.id, new Date(Date.now() - 500 * DAY));
+
+    const activity = (await readPerson(council.id, agent.id))?.activity;
+
+    expect(activity?.days).toEqual([{ date: activity?.end, source: "issues", count: 2 }]);
+  });
+
+  it("puts each thing on its day in the estate's time zone", async () => {
+    const { agent, council } = await seedEstate();
+
+    await openIssue(agent.id, "Today");
+    // 18:00 in UTC is already the next day in Singapore, the default.
+    await copyEventTo(agent.id, new Date(`${toDate(Date.now() - 30 * DAY)}T18:00:00Z`));
+
+    expect((await readPerson(council.id, agent.id))?.activity.days[0]?.date).toBe(
+      toDate(Date.now() - 29 * DAY),
+    );
   });
 });
 

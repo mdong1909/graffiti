@@ -1,17 +1,18 @@
 import { lineText, withoutActor } from "@graffiti/shared/lines/lineSentence.ts";
+import { tintText } from "@graffiti/shared/theme/color.ts";
 import { splitByDay } from "@graffiti/shared/time/time.ts";
 import { useMemo } from "react";
 
 import { AppLink } from "./AppLink.tsx";
-import { ClockTime } from "./ClockTime.tsx";
 import type { DigestEvent } from "./DayDigest.tsx";
 import { DayGroup } from "./DayGroup.tsx";
 import { EventLine } from "./EventLine.tsx";
 import { InlineReference } from "./InlineReference.tsx";
 import { LineSentence } from "./lines/LineSentence.tsx";
 import { LongList } from "./long-list/LongList.tsx";
-import { Mark } from "./Mark.tsx";
+import { RelativeTime } from "./RelativeTime.tsx";
 import { useRowPlace } from "./rowPlace.ts";
+import { HeadingDay } from "./timePlace.ts";
 import { useTimeClock } from "./TimeProvider.tsx";
 
 import classes from "./PersonLog.module.css";
@@ -29,64 +30,92 @@ type PersonLogProps = {
   loadMore: (() => Promise<void>) | null;
 };
 
+type LogRow =
+  | { kind: "day"; id: string; at: number }
+  /** `day` is any moment in the day whose label it's under, or null in a log without them. */
+  | { kind: "event"; id: string; event: PersonLogEvent; day: number | null };
+
+/** Logs shorter than this read fine from their times alone, with no day labels. */
+const DAY_LABELS_FROM = 7;
+
 /**
- * Everything one person did, a card for each day and a line for each thing with its time of day. Nothing is
- * folded or counted, and no line names them. Earlier events load as the end comes near.
+ * Everything one person did, in one card: a line for each thing, what they did it to in bold behind its
+ * colored icon, and how long ago. Nothing is folded or counted, and no line names them. A long log whose
+ * days hold a few lines each labels the days. Earlier events load as the end comes near.
  */
 export const PersonLog = ({ label, events, loadMore }: PersonLogProps) => {
   const { timeZone } = useTimeClock();
-
-  const days = useMemo(() => splitByDay(events, ({ at }) => at, timeZone), [events, timeZone]);
-  const groups = useMemo(
-    () => days.map(({ day, items }) => ({ id: String(day), rows: items.length })),
-    [days],
-  );
+  const rows = useMemo(() => listRows(events, timeZone), [events, timeZone]);
 
   return (
     <LongList
       label={label}
-      rows={events}
+      rows={rows}
       rowKey={getKey}
-      typicalHeight={41}
+      typicalHeight={30}
       bordered
-      groups={groups}
-      groupHeading={({ id }) => (
-        <DayGroup at={days.find(({ day }) => String(day) === id)?.at ?? null} heading={3} />
-      )}
+      divided={false}
       loadAfter={loadMore}
       placeholder={{ rows: 3, time: true }}
     >
-      {(event) => <PersonLogLine event={event} />}
+      {(row) => (row.kind === "day" ? <DayRow at={row.at} /> : <PersonLogLine {...row} />)}
     </LongList>
   );
 };
 
-const PersonLogLine = ({ event }: { event: PersonLogEvent }) => {
-  const { icon, color, title, detail, href, at } = event;
+const listRows = (events: ReadonlyArray<PersonLogEvent>, timeZone: string): Array<LogRow> => {
+  const days = splitByDay(events, ({ at }) => at, timeZone);
+  // One day throughout says nothing the times don't, and a label over nearly every line is noise.
+  const labelled =
+    events.length >= DAY_LABELS_FROM && days.length > 1 && days.length * 2 <= events.length;
+
+  return days.flatMap(({ day, at, items }) => [
+    ...(labelled && at !== null ? [{ kind: "day" as const, id: `day-${day}`, at }] : []),
+    ...items.map((event) => ({
+      kind: "event" as const,
+      id: event.id,
+      event,
+      day: labelled ? at : null,
+    })),
+  ]);
+};
+
+const DayRow = ({ at }: { at: number }) => (
+  <li {...useRowPlace()} className={classes.day}>
+    <DayGroup at={at} heading={3} />
+  </li>
+);
+
+const PersonLogLine = ({ event, day }: { event: PersonLogEvent; day: number | null }) => {
+  const { icon: EventIcon, color, title, detail, href, at } = event;
   const sentence = withoutActor(event.sentence);
   const quote = detail ? `: “${detail}”` : "";
 
   return (
-    <li {...useRowPlace()} className={classes.line}>
-      <EventLine
-        mark={<Mark icon={icon} color={color} size="xs" />}
-        time={<ClockTime at={at} timeOnly />}
-        title={`${lineText(sentence, { target: title })}${quote}`}
-      >
-        <LineSentence
-          sentence={sentence}
-          target={
-            <InlineReference
-              href={href ?? undefined}
-              component={href === null ? undefined : AppLink}
-              label={title}
-            />
-          }
-        />
-        {quote}
-      </EventLine>
+    <li {...useRowPlace()}>
+      <HeadingDay value={day}>
+        <EventLine
+          quiet
+          time={<RelativeTime at={at} />}
+          title={`${lineText(sentence, { target: title })}${quote}`}
+        >
+          <LineSentence
+            sentence={sentence}
+            target={
+              <InlineReference
+                href={href ?? undefined}
+                component={href === null ? undefined : AppLink}
+                mark={<EventIcon weight="bold" />}
+                markColor={tintText(color)}
+                label={title}
+              />
+            }
+          />
+          {quote}
+        </EventLine>
+      </HeadingDay>
     </li>
   );
 };
 
-const getKey = ({ id }: PersonLogEvent) => id;
+const getKey = ({ id }: LogRow) => id;

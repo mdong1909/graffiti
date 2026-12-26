@@ -29,6 +29,13 @@ export const FeedList = ({ events, loadMore }: FeedListProps) => {
   return <DayDigest label="Activity" events={digested} loadMore={loadMore} />;
 };
 
+/** A kind's icon and color, also for one this page is too old to know. */
+export const toEventLook = (kind: string): Pick<DigestEvent, "icon" | "color"> => {
+  const { icon = PulseIcon, color = "gray" } = findEventLook(kind) ?? {};
+
+  return { icon, color };
+};
+
 /** An event with its look. */
 export const toDigestEvent = (event: FeedEventRow): DigestEvent => {
   const { id, kind, actorName, title, sentence, detail, href, at } = event;
@@ -42,8 +49,7 @@ export const toDigestEvent = (event: FeedEventRow): DigestEvent => {
     sentence,
     detail,
     href,
-    icon: look?.icon ?? PulseIcon,
-    color: look?.color ?? "gray",
+    ...toEventLook(kind),
     state: look?.state ?? null,
     routine: look?.routine ?? null,
   };

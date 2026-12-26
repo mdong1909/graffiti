@@ -44,7 +44,7 @@ import { simpleIcon } from "@graffiti/ui/simpleIcon";
 import { StatusDotOn } from "@graffiti/ui/StatusDot";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { Box, Button, Group, Paper, Stack, Text } from "@mantine/core";
-import { HardDrivesIcon, RobotIcon, ShieldCheckIcon } from "@phosphor-icons/react";
+import { HardDrivesIcon, RobotIcon, ShieldCheckIcon, SignatureIcon } from "@phosphor-icons/react";
 import { Fragment } from "react";
 import type { ReactNode } from "react";
 import { FateClient, useView } from "react-fate";
@@ -910,14 +910,16 @@ import { permalinkId, usePermalinkTarget } from "@graffiti/ui/permalink"`}
         name="PeopleDirectory"
         from="packages/ui/src/people/PeopleDirectory.tsx"
         imports={`import { PeopleDirectory } from "@graffiti/ui/people/PeopleDirectory"`}
-        purpose="Everyone in an estate, a card for each group, with the last thing each person did. Each row opens the person’s log. A group with nobody in it is left out."
+        purpose="Everyone in an estate: the viewer, the estate with who’s been active this week, then a grid of faces for each group, with the last thing each did. A face opens the person’s page. A group with nobody else in it is left out."
         props={[
+          ["estate", "its name and picture"],
           ["groups", "each group’s title and people, in the order they show"],
-          ["lastEvent", "a person’s latest event, or null for nothing yet"],
+          ["lastEvent", "a person’s latest event with its icon and color, or null for nothing yet"],
         ]}
       >
         <Variant label="One group">
           <PeopleDirectory
+            estate={{ id: "1", name: "Example Gardens" }}
             groups={[
               {
                 title: "Managing agents",
@@ -926,9 +928,11 @@ import { permalinkId, usePermalinkTarget } from "@graffiti/ui/permalink"`}
                     id: "1",
                     name: "Namey McFakerson",
                     href: "/tools/people/person",
-                    isAdmin: true,
+                    role: "Agent, admin",
                     isViewer: true,
                     lastEvent: {
+                      icon: SignatureIcon,
+                      color: "violet",
                       title: "Example contract",
                       sentence: "{actor} signed {target}",
                       at: Date.parse("2026-12-01T09:00:00+08:00"),
@@ -938,7 +942,7 @@ import { permalinkId, usePermalinkTarget } from "@graffiti/ui/permalink"`}
                     id: "2",
                     name: "Testy Placeholder",
                     href: "/tools/people/person",
-                    isAdmin: false,
+                    role: "Agent",
                     isViewer: false,
                     lastEvent: null,
                   },

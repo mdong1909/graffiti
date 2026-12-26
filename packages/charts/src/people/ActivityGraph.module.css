@@ -1,0 +1,4 @@
+/* A year is wider than a phone, so it scrolls in its card. */
+.scroll {
+  overflow-x: auto;
+}

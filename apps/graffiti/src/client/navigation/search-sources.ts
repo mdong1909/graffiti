@@ -1,9 +1,11 @@
 import { formatMemberAccess } from "@graffiti/shared/constants/teams-translations.ts";
+import { defaultProfileColor } from "@graffiti/shared/people/profile-color.ts";
 import type { SearchResultBase } from "@graffiti/shared/shell/search/source.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { matchesSearch } from "@graffiti/shared/utils/search-match.ts";
 import type { BadgeTone } from "@graffiti/ui/Badge";
 import type { MarkColor } from "@graffiti/ui/Mark";
+import type { IdentityPerson } from "@graffiti/ui/people/identity";
 import { FilePdfIcon, ImageIcon, UserIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import type { useFateClient } from "react-fate";
@@ -20,7 +22,7 @@ export type SearchResult = SearchResultBase & {
   color: MarkColor;
   status?: { label: string; tone: BadgeTone } | null;
   /** For a person, drawn in the icon's place. */
-  avatar?: { name: string; src: string | undefined };
+  person?: IdentityPerson;
 };
 
 type FateClient = ReturnType<typeof useFateClient>;
@@ -88,9 +90,11 @@ export const searchPeople = async (
       group: "People",
       icon: UserIcon,
       color: "blue",
-      avatar: {
+      person: {
+        id: String(person.id),
         name: person.name,
-        src: formatAvatarUrl(person.avatarImageId),
+        photo: formatAvatarUrl(person.avatarImageId),
+        color: defaultProfileColor(String(person.id)),
       },
     }));
 };

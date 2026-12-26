@@ -8,11 +8,11 @@ import {
 } from "@graffiti/shell/search/SearchBox.tsx";
 import { useRemoteSearch } from "@graffiti/shell/search/useRemoteSearch.ts";
 import { ToolStageBadge } from "@graffiti/shell/ToolStageBadge.tsx";
-import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { Badge } from "@graffiti/ui/Badge";
 import { SkeletonRows } from "@graffiti/ui/loading/Skeletons";
 import { Mark } from "@graffiti/ui/Mark";
 import type { MarkColor } from "@graffiti/ui/Mark";
+import { PersonAvatar } from "@graffiti/ui/people/PersonAvatar";
 import { ResultRow } from "@graffiti/ui/ResultRow";
 import { SearchHighlight } from "@graffiti/ui/SearchHighlight";
 import { useAppearance } from "@graffiti/ui/theme/useAppearance";
@@ -173,7 +173,7 @@ export const AppSearch = () => {
 const ALL_FILES = "all-files";
 
 type ResultOptionProps = Pick<SearchResult, "id" | "title" | "subtitle" | "icon" | "color"> &
-  Partial<Pick<SearchResult, "href" | "status" | "avatar">> &
+  Partial<Pick<SearchResult, "href" | "status" | "person">> &
   Pick<Place, "alpha">;
 
 const ResultOption = ({
@@ -185,11 +185,13 @@ const ResultOption = ({
   color,
   href,
   status,
-  avatar,
+  person,
 }: ResultOptionProps) => {
   const row = (
     <ResultRow
-      icon={avatar ? <AccountAvatar {...avatar} size={28} /> : <Mark color={color} icon={icon} />}
+      icon={
+        person ? <PersonAvatar person={person} size={28} /> : <Mark color={color} icon={icon} />
+      }
       title={title}
       subtitle={subtitle}
       badge={alpha && <ToolStageBadge tool={{ name: () => title, alpha }} explains={false} />}

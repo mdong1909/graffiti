@@ -1152,7 +1152,7 @@ export function Rows() {
           <Entry
             name="PersonLog"
             from="@graffiti/ui/PersonLog"
-            purpose="Everything one person did, a card for each day and a line for each thing with its time. Nothing is folded, and no line names them. Earlier events load as it's scrolled."
+            purpose="Everything one person did, in one card: a line for each thing, what they did it to in bold behind its colored icon, and how long ago. Nothing is folded, and no line names them. A long log labels its days. Earlier events load as it's scrolled."
             props={[
               ["events", "the latest first"],
               ["loadMore", "loads earlier events, null once there are none"],

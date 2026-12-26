@@ -1,9 +1,10 @@
 import { formatPhoneText } from "@graffiti/shared/phone.ts";
 import { formatDate } from "@graffiti/shared/utils/format-date.ts";
-import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { Badge } from "@graffiti/ui/Badge";
 import { PageFact } from "@graffiti/ui/PageFact";
 import { EmailFact } from "@graffiti/ui/people/EmailFact";
+import { PersonAvatar } from "@graffiti/ui/people/PersonAvatar";
+import { RelativeTime } from "@graffiti/ui/RelativeTime";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { CalendarBlankIcon, WhatsappLogoIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
@@ -13,8 +14,10 @@ import type { EntityPageAction } from "../layouts/EntityPageActions.tsx";
 
 type PersonProfileProps = {
   name: string;
-  /** Their picture. Without one they get their initials. */
+  /** Their picture. Without one they get their initials, in their color. */
   src?: string | undefined;
+  /** Their color (`#rrggbb`), which washes the top of the page. */
+  color: string;
   role: string;
   isAdmin: boolean;
   email: string;
@@ -22,6 +25,8 @@ type PersonProfileProps = {
   whatsappNumber: string | null;
   /** In ms since the epoch. */
   joinedAt: number;
+  /** When they last did something, in ms since the epoch, or null for never. */
+  lastActiveAt: number | null;
   actions: ReadonlyArray<EntityPageAction>;
   /** The page's sections: what they did. */
   children: ReactNode;
@@ -31,11 +36,13 @@ type PersonProfileProps = {
 export const PersonProfile = ({
   name,
   src,
+  color,
   role,
   isAdmin,
   email,
   whatsappNumber,
   joinedAt,
+  lastActiveAt,
   actions,
   children,
 }: PersonProfileProps) => {
@@ -43,7 +50,8 @@ export const PersonProfile = ({
 
   return (
     <EntityPage
-      mark={<AccountAvatar name={name} src={src} size={80} />}
+      color={color}
+      mark={<PersonAvatar person={{ id: null, name, photo: src, color }} size={80} />}
       title={name}
       badge={
         <>
@@ -58,6 +66,10 @@ export const PersonProfile = ({
             value: (
               <PageFact icon={CalendarBlankIcon}>{formatDate(joinedAt, { timeZone })}</PageFact>
             ),
+          },
+          lastActiveAt !== null && {
+            label: "Active",
+            value: <RelativeTime at={lastActiveAt} />,
           },
         ],
         [

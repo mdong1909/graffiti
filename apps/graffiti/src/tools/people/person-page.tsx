@@ -1,17 +1,21 @@
+import { ActivityGraph } from "@graffiti/charts/people/ActivityGraph.tsx";
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { TEAM_MEMBER_ROLE_MAP } from "@graffiti/shared/constants/teams-translations.ts";
+import { defaultProfileColor } from "@graffiti/shared/people/profile-color.ts";
 import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import type { EntityPageAction } from "@graffiti/shell/layouts/EntityPageActions.tsx";
 import { PersonProfile } from "@graffiti/shell/people/PersonProfile.tsx";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { PersonLog } from "@graffiti/ui/PersonLog";
 import { Section } from "@graffiti/ui/Section";
+import { Stack } from "@mantine/core";
 import { PencilSimpleIcon, PulseIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import { useMemo } from "react";
 
 import { useSession } from "../../client/auth/session";
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { ESTATE_SETTINGS_PATH } from "../../shared/estate-settings";
+import { EVENT_SOURCES } from "../feed/event-looks";
 import { toDigestEvent } from "../feed/feed-list";
 import type { FeedEventRow } from "../feed/views";
 import type { PersonProfileRow } from "./views";
@@ -27,7 +31,7 @@ type PersonPageProps = {
 export const PersonPage = ({ person, events, loadMore }: PersonPageProps) => {
   const { user } = useSession();
   const { access } = useCurrentTeam();
-  const { name, avatarImageId, role, isAdmin, email, whatsappNumber, joinedAt } = person;
+  const { name, avatarImageId, role, isAdmin, email, whatsappNumber, joinedAt, activity } = person;
 
   const logged = useMemo(() => events.map(toDigestEvent), [events]);
   const actions: Array<EntityPageAction> = [];
@@ -54,11 +58,13 @@ export const PersonPage = ({ person, events, loadMore }: PersonPageProps) => {
     <PersonProfile
       name={name}
       src={formatAvatarUrl(avatarImageId)}
+      color={defaultProfileColor(String(person.id))}
       role={TEAM_MEMBER_ROLE_MAP[role]}
       isAdmin={isAdmin}
       email={email}
       whatsappNumber={whatsappNumber}
       joinedAt={joinedAt}
+      lastActiveAt={events[0]?.at ?? null}
       actions={actions}
     >
       {hasPermission(access, "feed.view") && (
@@ -68,7 +74,10 @@ export const PersonPage = ({ person, events, loadMore }: PersonPageProps) => {
               Nothing yet
             </EmptyNote>
           ) : (
-            <PersonLog label="Activity" events={logged} loadMore={loadMore} />
+            <Stack gap="md">
+              {activity && <ActivityGraph activity={activity} sources={EVENT_SOURCES} />}
+              <PersonLog label="Activity" events={logged} loadMore={loadMore} />
+            </Stack>
           )}
         </Section>
       )}

@@ -36,6 +36,7 @@ export const PersonView = view<Person>()({
   role: true,
   isAdmin: true,
   joinedAt: true,
+  activity: true,
   events: FeedEventListView,
 });
 
