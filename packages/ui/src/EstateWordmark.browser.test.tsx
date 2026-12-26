@@ -56,7 +56,7 @@ it("signals full bloom just once per pull even after backing up and crossing it 
   touch(surface, "touchcancel");
 });
 
-it("keeps full bloom open for the visitors, then snaps back without another touch", async () => {
+it("keeps full bloom open for two seconds, then snaps back without another touch", async () => {
   const surface = await drawPhone();
   touch(surface, "touchstart", 100);
   touch(surface, "touchmove", 710);
@@ -73,9 +73,9 @@ it("keeps full bloom open for the visitors, then snaps back without another touc
   });
   try {
     touch(surface, "touchend");
-    await vi.advanceTimersByTimeAsync(4500);
+    await vi.advanceTimersByTimeAsync(1950);
     expect(crown()).toBeGreaterThan(100);
-    await vi.advanceTimersByTimeAsync(700);
+    await vi.advanceTimersByTimeAsync(450);
   } finally {
     vi.useRealTimers();
   }
