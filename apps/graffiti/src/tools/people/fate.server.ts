@@ -5,14 +5,12 @@ import type { Entity } from "@nkzw/fate/server";
 
 import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
-import { feedEventDataView } from "../feed/fate.server";
+import { feedEventDataView, MAX_EVENTS_PAGE_SIZE } from "../feed/fate.server";
 import type { FeedEvent } from "../feed/fate.server";
 import { findEvents, findLastEvents } from "../feed/find-events.server";
 import type { FeedEventRecord } from "../feed/find-events.server";
 import { findPeople } from "./find-people.server";
 import type { PersonDetails } from "./find-people.server";
-
-const MAX_PAGE_SIZE = 50;
 
 type LastEvent = Pick<FeedEventRecord, "title" | "sentence" | "at">;
 
@@ -66,7 +64,7 @@ const findPeopleFor = async (ctx: FateContext, ids?: ReadonlyArray<string>) => {
 
 export const personType = fateType<PersonRecord>({
   view: personDataView,
-  maxPageSize: MAX_PAGE_SIZE,
+  maxPageSize: MAX_EVENTS_PAGE_SIZE,
   byIds: async ({ ctx, ids, plan }) => {
     const membership = await ctx.getMembership();
 

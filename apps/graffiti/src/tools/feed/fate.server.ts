@@ -6,7 +6,8 @@ import { fateType } from "../../server/fate/define";
 import { findEvents } from "./find-events.server";
 import type { FeedEventRecord } from "./find-events.server";
 
-const MAX_PAGE_SIZE = 100;
+/** The most events a list may ask for at once. A person's page shares it, since it shares the list's view. */
+export const MAX_EVENTS_PAGE_SIZE = 100;
 
 export const feedEventDataView = dataView<FeedEventRecord>("FeedEvent")({
   id: true,
@@ -44,7 +45,7 @@ export const feedEventType = fateType<FeedEventRecord>({
 /** What happened in the viewer's team, a page of events at a time. An id naming another team loads nothing. */
 export const feedType = fateType<FeedRecord>({
   view: feedDataView,
-  maxPageSize: MAX_PAGE_SIZE,
+  maxPageSize: MAX_EVENTS_PAGE_SIZE,
   byIds: async ({ ctx, ids, plan }) => {
     const membership = await ctx.getMembership();
     const id = String(membership?.teamId);
