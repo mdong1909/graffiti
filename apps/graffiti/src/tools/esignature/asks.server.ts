@@ -1,11 +1,11 @@
 import { DocumentStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { findWhoseTurn } from "@graffiti/shared/utils/recipient-groups.ts";
 import { isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
 import { and, eq, exists, isNull } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { recipients } from "../../../db/schema/index";
 import { defineAsks } from "../define-asks";
-import { findWhoseTurn } from "./whose-turn";
 
 /** The contracts someone can sign now. */
 export const signatureAsks = defineAsks({

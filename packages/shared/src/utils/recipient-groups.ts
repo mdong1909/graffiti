@@ -1,5 +1,6 @@
-import { SigningStatus } from "../records/enums.ts";
+import { DocumentSigningOrder, SigningStatus } from "../records/enums.ts";
 import type { Recipient } from "../records/rows.ts";
+import { isTspEnvelope } from "../types/signature-level.ts";
 import type { PositionedRecipient } from "./recipients.ts";
 import {
   hasSigningOrder,
@@ -341,4 +342,32 @@ export const getRecipientsInActiveSigningStep = <T extends SignableRecipient>(
       isRecipientBefore(recipient, earliest, options) ? recipient : earliest,
     ),
   ];
+};
+
+type SentContract<Signer> = {
+  signatureLevel: Parameters<typeof isTspEnvelope>[0]["signatureLevel"];
+  documentMeta: {
+    signingOrder: DocumentSigningOrder;
+  };
+  recipients: Array<Signer>;
+};
+
+/** The signers of a sent contract who can sign it now. */
+export const findWhoseTurn = <Signer extends SignableRecipient>({
+  signatureLevel,
+  documentMeta,
+  recipients,
+}: SentContract<Signer>): Array<Signer> => {
+  if (documentMeta.signingOrder !== DocumentSigningOrder.SEQUENTIAL) {
+    return recipients.filter(
+      (recipient) =>
+        !isCcRecipient(recipient) && recipient.signingStatus === SigningStatus.NOT_SIGNED,
+    );
+  }
+
+  const strictlySequential = isTspEnvelope({ signatureLevel });
+
+  return getRecipientsInActiveSigningStep(recipients, { strictlySequential }).filter((recipient) =>
+    isRecipientTurnBySigningOrder(recipients, recipient, { strictlySequential }),
+  );
 };
