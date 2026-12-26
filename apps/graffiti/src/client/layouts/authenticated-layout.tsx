@@ -9,6 +9,7 @@ import { EstateUploads, EstateUploadsNotice } from "~/tools/files/file-upload";
 import { getToolForPath, getVisibleTools } from "~/tools/registry";
 
 import { useOptionalSession, useSession } from "../auth/session";
+import { SessionEnded } from "../auth/session-ended";
 import { VerifyEmailBanner } from "../auth/verify-email-banner";
 import { NotificationsProvider } from "../notifications/notifications-provider";
 import { TeamProvider } from "../team/team-provider";
@@ -27,18 +28,6 @@ export const AuthenticatedLayout = ({ children }: { children: ReactNode }) => {
   const { sessionData } = useOptionalSession();
 
   return sessionData ? <SignedInLayout>{children}</SignedInLayout> : <SessionEnded />;
-};
-
-/**
- * The session ended while the app was open. A client navigation opens a page without asking the server, so this loads
- * the page afresh: the server sends the person to sign in, and nothing they had read stays in the tab.
- */
-const SessionEnded = () => {
-  useEffect(() => {
-    window.location.reload();
-  }, []);
-
-  return null;
 };
 
 const SignedInLayout = ({ children }: { children: ReactNode }) => {
