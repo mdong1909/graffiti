@@ -18,14 +18,17 @@ type SigningProgress = {
   isYourTurn: boolean;
 };
 
+type Viewer = {
+  id: number;
+  /** They also sign what the estate's own email was asked to. */
+  canSend: boolean;
+};
+
 type FindSigningProgressOptions = {
   envelopeIds: ReadonlyArray<string>;
   teamId: number;
-  viewer: {
-    id: number;
-    /** They also sign what the estate's own email was asked to. */
-    canSend: boolean;
-  };
+  /** Null when whose turn it is doesn't matter: `isYourTurn` is then always false. */
+  viewer: Viewer | null;
 };
 
 /** How far each request for signatures is, by its id. */
@@ -64,7 +67,7 @@ export const findSigningProgress = async ({
         },
       },
     }),
-    findSigningEmails(teamId, viewer),
+    viewer ? findSigningEmails(teamId, viewer) : new Set<string>(),
   ]);
 
   return new Map(
@@ -96,10 +99,7 @@ export const findSigningProgress = async ({
   );
 };
 
-const findSigningEmails = async (
-  teamId: number,
-  { id, canSend }: FindSigningProgressOptions["viewer"],
-) => {
+const findSigningEmails = async (teamId: number, { id, canSend }: Viewer) => {
   const [found] = await db
     .select({
       own: users.email,

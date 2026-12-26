@@ -1,10 +1,17 @@
+import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
 import { isPhotoType } from "@graffiti/shared/files/file-types.ts";
 import { and, asc, desc, eq, exists, isNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import { db } from "../../../db/client";
-import { fileVersions, files, users, vendors } from "../../../db/schema/index";
-import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
+import {
+  fileVersions,
+  files,
+  teamGlobalSettings,
+  teams,
+  users,
+  vendors,
+} from "../../../db/schema/index";
 import { findFileEnvelopes } from "../esignature/documents/find-file-envelopes.server";
 import { findFileSigners } from "../esignature/documents/find-file-signers.server";
 import { findSigningProgress } from "../esignature/documents/find-signing-progress.server";
@@ -18,7 +25,6 @@ import type { SearchedFile } from "./views";
  */
 export const findSearchedFiles = async (
   teamId: number,
-  viewerId: number,
   now: Date,
 ): Promise<Array<SearchedFile & { id: string; isPhoto: boolean }>> => {
   const rows = await db
@@ -36,8 +42,11 @@ export const findSearchedFiles = async (
       addedBy: uploaders.name,
       datesConfirmedBy: confirmers.name,
       endedBy: enders.name,
+      estateTimeZone: teamGlobalSettings.documentTimezone,
     })
     .from(files)
+    .innerJoin(teams, eq(teams.id, files.teamId))
+    .innerJoin(teamGlobalSettings, eq(teamGlobalSettings.id, teams.teamGlobalSettingsId))
     .innerJoin(uploaders, eq(uploaders.id, files.uploadedById))
     .leftJoin(vendors, eq(vendors.id, files.vendorId))
     .leftJoin(confirmers, eq(confirmers.id, files.datesConfirmedById))
@@ -65,11 +74,10 @@ export const findSearchedFiles = async (
     })
     .from(files)
     .where(and(eq(files.teamId, teamId), isNull(files.deletedAt)));
-  const [requests, signers, categoryNames, timeZone] = await Promise.all([
+  const [requests, signers, categoryNames] = await Promise.all([
     findFileEnvelopes(fileIds),
     findFileSigners(fileIds),
     findFileCategoryNames(fileIds),
-    getEstateTimeZone(teamId),
   ]);
   // How many have signed says something only while a request is out.
   const progress = await findSigningProgress({
@@ -77,14 +85,12 @@ export const findSearchedFiles = async (
       status === "PENDING" ? [envelopeId] : [],
     ),
     teamId,
-    viewer: {
-      id: viewerId,
-      canSend: false,
-    },
+    viewer: null,
   });
+  const timeZone = rows.at(0)?.estateTimeZone ?? DEFAULT_DOCUMENT_TIME_ZONE;
   const today = getDay(now, timeZone);
 
-  return rows.map(({ contentType, createdAt, signedAt, endedAt, ...file }) => {
+  return rows.map(({ contentType, createdAt, signedAt, endedAt, estateTimeZone: _, ...file }) => {
     const request = requests.get(file.id);
     const signing = request && progress.get(request.envelopeId);
 
