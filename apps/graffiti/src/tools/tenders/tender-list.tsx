@@ -3,7 +3,8 @@ import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { FileTiles } from "@graffiti/ui/files/FileTile";
 import { FilterButtons } from "@graffiti/ui/FilterButtons";
-import { ActionIcon, Button, Group, Stack, VisuallyHidden } from "@mantine/core";
+import { PageActionButton } from "@graffiti/ui/PageActionButton";
+import { Group, Stack, VisuallyHidden } from "@mantine/core";
 import { CircleHalfIcon, GavelIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
@@ -12,6 +13,7 @@ import { useLinkedId } from "../../client/url/use-linked-id";
 import { usePickedParam } from "../../client/url/use-picked-param";
 import { NewTenderPanel } from "./new-tender-panel";
 import { OPEN_TENDER_PARAM, STATUS_PARAM } from "./paths";
+import { NEW_TENDER } from "./shortcuts";
 import { TenderPanel } from "./tender-panel";
 import { getStatusOptions, getTenderStatus } from "./tender-status";
 import { TenderTile } from "./tender-tile";
@@ -63,7 +65,17 @@ export const TenderList = ({ tenders, onChanged }: TenderListProps) => {
                 },
               ]}
             />
-            {canManage && <NewTenderButton onClick={onCreate} />}
+            {canManage && (
+              <Group ml="auto">
+                <PageActionButton
+                  shortcut={NEW_TENDER}
+                  icon={PlusIcon}
+                  label="New tender"
+                  size="compact-sm"
+                  onClick={onCreate}
+                />
+              </Group>
+            )}
           </Group>
 
           {shown.length > 0 ? (
@@ -102,29 +114,3 @@ export const TenderList = ({ tenders, onChanged }: TenderListProps) => {
     </>
   );
 };
-
-/** On a phone it is an icon, as Upload is in Files. */
-const NewTenderButton = ({ onClick }: { onClick: () => void }) => (
-  <>
-    <Button
-      visibleFrom="xs"
-      size="compact-sm"
-      ml="auto"
-      leftSection={<PlusIcon size={14} />}
-      onClick={onClick}
-    >
-      New tender
-    </Button>
-    <ActionIcon
-      hiddenFrom="xs"
-      size="lg"
-      ml="auto"
-      variant="filled"
-      color="var(--mantine-primary-color-filled)"
-      aria-label="New tender"
-      onClick={onClick}
-    >
-      <PlusIcon size={18} />
-    </ActionIcon>
-  </>
-);

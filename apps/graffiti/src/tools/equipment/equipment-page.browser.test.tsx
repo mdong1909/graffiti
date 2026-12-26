@@ -164,6 +164,32 @@ describe("EquipmentPage", () => {
     await expect.element(panelOf("Add equipment")).toBeVisible();
   });
 
+  it("closes a new one on Esc and has what was typed when it's opened again, until it's saved", async () => {
+    await drawEquipment({ "equipment.create": () => ({ ...TREADMILLS, id: "pump" }) });
+    await userEvent.keyboard("c");
+
+    const form = panelOf("Add equipment");
+    const name = form.getByRole("textbox", { name: "Name" }).first();
+
+    await name.fill("Pumps");
+    await form.getByRole("textbox", { name: "How many" }).fill("2");
+    await form.getByRole("textbox", { name: "Serial number" }).last().fill("SN-2");
+    await userEvent.keyboard("{Escape}");
+    await expect.element(form).not.toBeInTheDocument();
+
+    await userEvent.keyboard("c");
+    await expect.element(name).toHaveValue("Pumps");
+    await expect
+      .element(form.getByRole("textbox", { name: "Serial number" }).last())
+      .toHaveValue("SN-2");
+    await form.getByRole("button", { name: "Add equipment" }).click();
+    await expect.element(form).not.toBeInTheDocument();
+
+    await page.getByRole("button", { name: "Add equipment" }).click();
+    await expect.element(name).toHaveValue("");
+    await form.getByRole("button", { name: "Cancel" }).click();
+  });
+
   it("names several at once after what they are, and sends each one", async () => {
     const create = vi.fn(() => ({ ...TREADMILLS, id: "chairs" }));
 

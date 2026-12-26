@@ -5,6 +5,7 @@ import type { Action } from "@graffiti/ui/actions";
 import { KeyCaps } from "@graffiti/ui/KeyCaps";
 import { ListRow } from "@graffiti/ui/ListRow";
 import { Mark } from "@graffiti/ui/Mark";
+import { PageActionButton } from "@graffiti/ui/PageActionButton";
 import { RowList } from "@graffiti/ui/RowList";
 import { ShortcutHint } from "@graffiti/ui/ShortcutHint";
 import { ShortcutKeys } from "@graffiti/ui/ShortcutKeys";
@@ -22,6 +23,7 @@ import {
   HouseIcon,
   KanbanIcon,
   KeyboardIcon,
+  PlusIcon,
   TrayIcon,
 } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -74,6 +76,13 @@ const DEMO_SNOOZE = defineShortcut({
   group: ON_THIS_PAGE,
 });
 
+const DEMO_ADD = defineShortcut({
+  id: "demo.add",
+  keys: "N",
+  does: "Add another",
+  group: ON_THIS_PAGE,
+});
+
 const DEMO_LIST: ReadonlyArray<Shortcut> = [
   DEMO_NEXT,
   DEMO_ARCHIVE,
@@ -101,6 +110,7 @@ export function Keyboard() {
   const [unread, setUnread] = useState<ReadonlySet<number>>(() => new Set([1]));
   const [singleKey, setSingleKey] = useState(true);
   const [snoozes, setSnoozes] = useState(0);
+  const [added, setAdded] = useState(0);
   const archive = () => setArchived((current) => toggle(current, selected));
   const markUnread = () => setUnread((current) => toggle(current, selected));
   useShortcut(DEMO_NEXT, () => setSelected((index) => (index + 1) % TICKETS.length), {
@@ -251,6 +261,21 @@ export function Keyboard() {
               {`Snoozed ${snoozes} times`}
             </Button>
           </ShortcutPress>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="PageActionButton"
+        from="@graffiti/ui/PageActionButton"
+        purpose="What a page is mostly for, like adding to its list, by a click or a key that its tip shows. On a phone it’s only its icon, and the key still works."
+      >
+        <Variant label="press N, or hover">
+          <PageActionButton
+            shortcut={DEMO_ADD}
+            icon={PlusIcon}
+            label={`Add (${added})`}
+            onClick={() => setAdded(added + 1)}
+          />
         </Variant>
       </Entry>
 

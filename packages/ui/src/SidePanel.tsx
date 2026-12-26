@@ -27,6 +27,8 @@ type SidePanelProps = {
   isModal?: boolean;
   /** Something typed here would be lost, so only its own buttons close it, not a click outside or Esc. */
   isHeld?: boolean;
+  /** Esc closes it even when it's held, for a form that keeps what was typed (`createFormDraft`). */
+  closesOnEscape?: boolean;
   onClose: () => void;
   /** Fills what's under the header, and scrolls on its own: a PDF, or `SidePanelContent`. */
   children: ReactNode;
@@ -45,6 +47,7 @@ export const SidePanel = ({
   isBehindDialog = false,
   isModal = false,
   isHeld = false,
+  closesOnEscape = false,
   onClose,
   children,
 }: SidePanelProps) => {
@@ -70,12 +73,13 @@ export const SidePanel = ({
   // Heard before anything else, while whatever else Esc is about to close is still there to be found.
   useWindowEvent(
     "keydown",
-    ({ key }) => {
+    ({ key, isComposing }) => {
       if (
         key === "Escape" &&
-        canDismiss &&
+        !isComposing &&
+        (canDismiss || (closesOnEscape && !isBehindDialog)) &&
         !hasDialogOver() &&
-        !document.querySelector(MENUS_AND_POPOVERS)
+        !hasMenuOpen()
       ) {
         onClose();
       }
@@ -192,6 +196,12 @@ const STAYS_OPEN_FOR = `[data-opens-file], [data-corner-notice], ${MENUS_AND_POP
  */
 const hasDialogOver = () =>
   document.querySelectorAll("[role='dialog'][aria-modal='true']").length > 1;
+
+/** Whether a menu, popover or field's suggestions are showing, which Esc closes first. Some stay in the page while hidden. */
+const hasMenuOpen = () =>
+  [...document.querySelectorAll(MENUS_AND_POPOVERS)].some(
+    (menu) => menu.getClientRects().length > 0,
+  );
 
 type StepperProps = Pick<SidePanelProps, "onPrevious" | "onNext"> & { noun: string };
 

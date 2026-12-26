@@ -321,6 +321,7 @@
     "./ShortcutKeys": "./src/ShortcutKeys.tsx",
     "./ShortcutList": "./src/ShortcutList.tsx",
     "./shortcuts": "./src/shortcuts/index.ts",
+    "./PageActionButton": "./src/PageActionButton.tsx",
     "./ShortcutPress": "./src/ShortcutPress.tsx",
     "./ShortcutTooltip": "./src/ShortcutTooltip.tsx",
     "./ShowMoreRow": "./src/ShowMoreRow.tsx",

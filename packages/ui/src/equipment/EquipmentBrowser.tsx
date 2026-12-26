@@ -7,7 +7,7 @@ import {
   matchesWords,
 } from "@graffiti/shared/equipment/equipment.ts";
 import type { Equipment } from "@graffiti/shared/equipment/equipment.ts";
-import { ActionIcon, Button, Group, Stack, TextInput } from "@mantine/core";
+import { Button, Group, Stack, TextInput } from "@mantine/core";
 import {
   ArchiveIcon,
   ArrowLeftIcon,
@@ -20,8 +20,7 @@ import { useState } from "react";
 import { ConfirmModal } from "../ConfirmModal.tsx";
 import { EmptyNote } from "../EmptyNote.tsx";
 import { Mark } from "../Mark.tsx";
-import { useShortcut, useShortcutProps } from "../shortcuts/react.tsx";
-import { ShortcutTooltip } from "../ShortcutTooltip.tsx";
+import { PageActionButton } from "../PageActionButton.tsx";
 import { Tile } from "../Tile.tsx";
 import { Tiles } from "../Tiles.tsx";
 import { AddItemsForm } from "./AddItemsForm.tsx";
@@ -121,7 +120,15 @@ export const EquipmentBrowser = ({
               {isRetiredList ? "In use" : "Retired"}
             </Button>
           )}
-          {actions && <AddButton onClick={() => setTask("add")} />}
+          {actions && (
+            <PageActionButton
+              shortcut={ADD_EQUIPMENT}
+              icon={PlusIcon}
+              label="Add"
+              name="Add equipment"
+              onClick={() => setTask("add")}
+            />
+          )}
         </Group>
 
         {shown.length > 0 ? (
@@ -220,40 +227,6 @@ export const EquipmentBrowser = ({
           It’s no longer counted. Its files and history stay, and you can put it back in use.
         </ConfirmModal>
       )}
-    </>
-  );
-};
-
-/** On a phone it's an icon, as Upload is in Files. */
-const AddButton = ({ onClick }: { onClick: () => void }) => {
-  useShortcut(ADD_EQUIPMENT, onClick);
-
-  const shortcutProps = useShortcutProps(ADD_EQUIPMENT);
-
-  return (
-    <>
-      <ShortcutTooltip shortcut={ADD_EQUIPMENT} openDelay={250}>
-        <Button
-          {...shortcutProps}
-          visibleFrom="xs"
-          leftSection={<PlusIcon size={16} />}
-          aria-label="Add equipment"
-          onClick={onClick}
-        >
-          Add
-        </Button>
-      </ShortcutTooltip>
-      <ActionIcon
-        {...shortcutProps}
-        hiddenFrom="xs"
-        size="lg"
-        variant="filled"
-        color="var(--mantine-primary-color-filled)"
-        aria-label="Add equipment"
-        onClick={onClick}
-      >
-        <PlusIcon size={18} />
-      </ActionIcon>
     </>
   );
 };
