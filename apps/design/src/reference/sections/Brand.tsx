@@ -79,7 +79,7 @@ export function BrandSection() {
         props={[
           [
             "preview",
-            "Preview a full pull. On phones, pull down on Home to grow the tree. Hold to watch birds land and bees visit the flowers.",
+            "Preview a full pull. On phones, pull down anywhere on Home to grow the tree once you reach the top. Hold to watch birds land and bees visit the flowers.",
           ],
         ]}
       >
