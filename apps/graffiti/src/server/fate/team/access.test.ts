@@ -44,6 +44,30 @@ const updateTeamSettings = async (userId: number | null, teamId: number) =>
     select: ["id"],
   });
 
+const updateMcstNumber = async (userId: number | null, teamId: number, mcstNumber: string | null) =>
+  await callFateAs(userId, {
+    kind: "mutation",
+    name: "team.updateSettings",
+    input: {
+      teamId,
+      data: {
+        mcstNumber,
+      },
+    },
+    select: ["id", "teamSettings"],
+  });
+
+const findMcstNumber = async (teamId: number) => {
+  const team = await db.query.teams.findFirst({
+    where: eq(teams.id, teamId),
+    with: {
+      teamGlobalSettings: true,
+    },
+  });
+
+  return assertFound(team, "team").teamGlobalSettings.mcstNumber;
+};
+
 const findIncludeSigningCertificate = async (teamId: number) => {
   const [settings] = await db
     .select({
@@ -173,6 +197,51 @@ describe("team access through fate", () => {
     expect(refusalCodeOf(update)).toBe(AppErrorCode.UNAUTHORIZED);
     expect(await findIncludeSigningCertificate(team.id)).toBe(true);
     expect(refusalCodeOf(invites)).toBe(AppErrorCode.UNAUTHORIZED);
+  });
+
+  it("saves the estate's MCST number trimmed, and clears it when it's empty", async () => {
+    const { team, owner } = await seedTeam();
+
+    const update = await updateMcstNumber(owner.id, team.id, "  MCST Plan No. 1234 ");
+
+    expect(update.ok).toBe(true);
+    expect(JSON.stringify(update)).toContain("MCST Plan No. 1234");
+    expect(await findMcstNumber(team.id)).toBe("MCST Plan No. 1234");
+
+    // Another setting's save leaves it alone.
+    await updateTeamSettings(owner.id, team.id);
+    expect(await findMcstNumber(team.id)).toBe("MCST Plan No. 1234");
+
+    expect((await updateMcstNumber(owner.id, team.id, "   ")).ok).toBe(true);
+    expect(await findMcstNumber(team.id)).toBeNull();
+  });
+
+  it("refuses an MCST number that is too long or holds invisible characters", async () => {
+    const { team, owner } = await seedTeam();
+
+    await updateMcstNumber(owner.id, team.id, "1234");
+
+    expect((await updateMcstNumber(owner.id, team.id, "1".repeat(51))).ok).toBe(false);
+    expect((await updateMcstNumber(owner.id, team.id, "12\u200b34")).ok).toBe(false);
+    expect((await updateMcstNumber(owner.id, team.id, "12\u000034")).ok).toBe(false);
+    expect(await findMcstNumber(team.id)).toBe("1234");
+  });
+
+  it("keeps anyone who can't manage the estate from changing its MCST number", async () => {
+    const { team, owner } = await seedTeam();
+    const { user: outsider } = await seedUser();
+    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+
+    await updateMcstNumber(owner.id, team.id, "1234");
+
+    for (const userId of [null, outsider.id, council.id, agent.id]) {
+      const update = await updateMcstNumber(userId, team.id, "9999");
+
+      expect(refusalCodeOf(update)).toBe(AppErrorCode.UNAUTHORIZED);
+    }
+
+    expect(await findMcstNumber(team.id)).toBe("1234");
   });
 
   it("lists only the invites sent to the viewer", async () => {
