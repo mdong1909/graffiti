@@ -6,7 +6,7 @@ import { readRecord, viewerMutation } from "../../server/fate/define";
 import type { FateSelection } from "../../server/fate/define";
 import { addPostFiles, getFileFields } from "./add-post-files.server";
 import { EMPTY_PAGE, feedDataView, feedPostDataView, getFeedReader } from "./fate.server";
-import { findPostsByIds, findPostTalk, findReading } from "./find-posts.server";
+import { findPostsByIds, findPostTalk, findReadablePosts, findReading } from "./find-posts.server";
 import type { PostTalk } from "./find-posts.server";
 import {
   commentOnPost,
@@ -49,6 +49,18 @@ export const feedMutations = {
     input: ZDeleteFeedPostCommentSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
       await deletePostComment(viewer.id, input);
+
+      const reader = await getFeedReader(ctx);
+
+      // The post goes with the comment when that was all it was about.
+      if (reader && (await findReadablePosts(reader, [input.id])).length === 0) {
+        return await readRecord(
+          ctx,
+          postTalkDataView,
+          { id: input.id, reactions: [], comments: [] },
+          selection,
+        );
+      }
 
       return await readPost(ctx, input.id, selection);
     },

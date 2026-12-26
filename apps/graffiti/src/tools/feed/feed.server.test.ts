@@ -12,6 +12,7 @@ import {
   events,
   feedCommentReactions,
   feedComments,
+  feedPosts,
   issueComments,
   issues,
   recipients,
@@ -32,7 +33,7 @@ import { completeDocumentWithToken } from "../esignature/signing/complete-docume
 import { rejectDocumentWithToken } from "../esignature/signing/reject-document-with-token.server";
 import { addUploadedPdf } from "../files/add-file.server";
 import { createIssue } from "../issues/change-issue.server";
-import { commentOnIssue, deleteComment } from "../issues/comments.server";
+import { commentOnIssue } from "../issues/comments.server";
 import { addPostFiles } from "./add-post-files.server";
 import { addToPost } from "./add-to-post.server";
 import { findPosts } from "./find-posts.server";
@@ -731,8 +732,13 @@ describe("posts", () => {
       .from(issueComments)
       .where(eq(issueComments.authorId, council.id));
 
-    for (const { id } of comments) {
-      await deleteComment(council.id, id);
+    // From home, where one of them takes its whole post with it.
+    for (const { id, issueId } of comments) {
+      const [post] = await db.select().from(feedPosts).where(eq(feedPosts.thingId, issueId));
+
+      expect(
+        await act(council.id, "feedPost.deleteComment", { id: post.id, commentId: id }),
+      ).toBeNull();
     }
 
     expect((await readFeed(owner.id)).posts).toEqual(before.posts);

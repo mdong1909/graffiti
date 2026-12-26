@@ -266,4 +266,31 @@ describe("FeedList", () => {
       .poll(() => sent)
       .toEqual([{ id: "one", commentId: "second", emoji: "🎉", isOn: true }]);
   });
+
+  it("drops a post with the only comment it was about", async () => {
+    const commented = makePost({ id: "commented" });
+
+    drawFeed({
+      posts: [
+        {
+          ...commented,
+          events: commented.events.map((event) => ({ ...event, kind: "issues.commented" })),
+          comments: [{ ...makeComment("comment_1", "Oops"), canDelete: true }],
+        },
+        makePost({ id: "other" }),
+      ],
+      readAt: NOW,
+      newCount: 0,
+      answers: {
+        "feedPost.deleteComment": () => ({ id: "commented", reactions: [], comments: [] }),
+      },
+    });
+
+    await expect.element(page.getByText("Oops")).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: /delete/i }));
+    await userEvent.click(page.getByRole("dialog").getByRole("button", { name: "Delete" }));
+
+    await expect.element(page.getByText("Oops")).not.toBeInTheDocument();
+    await expect.element(page.getByRole("article")).toHaveLength(1);
+  });
 });

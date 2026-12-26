@@ -41,8 +41,8 @@ type FeedListProps = {
 
 /** What happened across the estate, as posts to react to and comment on. */
 export const FeedList = ({
-  linked,
-  posts,
+  linked: linkedPost,
+  posts: allPosts,
   loadMore,
   reading,
   files,
@@ -50,6 +50,9 @@ export const FeedList = ({
 }: FeedListProps) => {
   const { read } = useFeedActions();
   const [drafts, setDrafts] = useState<Readonly<Record<string, string>>>({});
+  const [goneIds, setGoneIds] = useState<ReadonlyArray<string>>([]);
+  const linked = linkedPost && !goneIds.includes(linkedPost.id) ? linkedPost : null;
+  const posts = allPosts.filter(({ id }) => !goneIds.includes(id));
 
   const drawPost = (post: FeedPostRow, isSeenFirst: boolean) => (
     <FeedPostCard
@@ -59,6 +62,7 @@ export const FeedList = ({
       onOpenFile={onOpenFile}
       draft={drafts[post.id] ?? ""}
       onDraftChange={(draft) => setDrafts((all) => ({ ...all, [post.id]: draft }))}
+      onGone={() => setGoneIds((ids) => [...ids, post.id])}
     />
   );
 
@@ -91,6 +95,8 @@ type FeedPostCardProps = Pick<FeedListProps, "files" | "onOpenFile"> & {
   /** What the viewer has typed under it so far. */
   draft: string;
   onDraftChange: (draft: string) => void;
+  /** Its only comment was deleted, which was all it was about. */
+  onGone: () => void;
 };
 
 const FeedPostCard = ({
@@ -100,6 +106,7 @@ const FeedPostCard = ({
   onOpenFile,
   draft,
   onDraftChange,
+  onGone,
 }: FeedPostCardProps) => {
   const [lead, ...earlier] = post.events;
   const look = findEventLook(lead.kind);
@@ -155,7 +162,7 @@ const FeedPostCard = ({
           : undefined
       }
     >
-      <FeedPostTalk post={post} draft={draft} onDraftChange={onDraftChange} />
+      <FeedPostTalk post={post} draft={draft} onDraftChange={onDraftChange} onGone={onGone} />
     </PostCard>
   );
 };
@@ -164,7 +171,8 @@ const FeedPostTalk = ({
   post,
   draft,
   onDraftChange,
-}: Pick<FeedPostCardProps, "post" | "draft" | "onDraftChange">) => {
+  onGone,
+}: Pick<FeedPostCardProps, "post" | "draft" | "onDraftChange" | "onGone">) => {
   const { user } = useSession();
   const { react, reactToComment, comment, deleteComment } = useFeedActions();
   const name = user.name || user.email;
@@ -207,11 +215,22 @@ const FeedPostTalk = ({
       draft={draft}
       onDraftChange={onDraftChange}
       onComment={post.canComment ? async (text) => await comment(post.id, text) : undefined}
-      onDeleteComment={async (commentId) => await deleteComment(post.id, commentId)}
+      onDeleteComment={async (commentId) => {
+        const problem = await deleteComment(post.id, commentId);
+
+        // Comments come after everything else that happened, so one that leads means there's nothing else.
+        if (problem === null && post.comments.length === 1 && isOnlyComments(post)) {
+          onGone();
+        }
+
+        return problem;
+      }}
       maxLength={MAX_COMMENT}
     />
   );
 };
+
+const isOnlyComments = ({ events: [lead] }: FeedPostRow) => lead.kind === "issues.commented";
 
 const getPictures = (
   { events }: FeedPostRow,

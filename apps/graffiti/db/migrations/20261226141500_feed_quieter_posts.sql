@@ -6,7 +6,7 @@ WITH hidden AS (
 	FROM "FeedPostEvent" pe
 	JOIN "Event" e ON e."id" = pe."eventId"
 	LEFT JOIN "IssueComment" c ON e."kind" = 'issues.commented' AND c."id" = e."data" ->> 'commentId'
-	WHERE e."kind" IN ('files.trashed', 'files.restored', 'tenders.resent', 'issues.quiet')
+	WHERE e."kind" IN ('files.trashed', 'files.restored', 'tenders.resent', 'issues.quiet', 'map.imported', 'map.replaced')
 		OR c."deletedAt" IS NOT NULL
 )
 DELETE FROM "FeedPostEvent" pe
