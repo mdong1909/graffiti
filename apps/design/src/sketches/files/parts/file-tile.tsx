@@ -4,7 +4,7 @@ import { CheckIcon, LockSimpleIcon } from "@phosphor-icons/react";
 
 import { getFileStatus } from "./estate-files";
 import type { EstateFile } from "./estate-files";
-import { CONTRACT_STATUSES, formatDay, getPdfPath } from "./filed-contracts";
+import { formatDay, getPdfPath } from "./filed-contracts";
 import { PdfPage } from "./pdf-page";
 
 /** Null where nothing can draw it, as for a PDF with a password. */
@@ -22,10 +22,9 @@ export const getPicture = (file: EstateFile, pixelsPerPoint = 0.5) => {
   );
 };
 
-/** What stands out about a file. Most contracts are ongoing, so that goes unsaid and it says until when. */
+/** What stands out about a file: how its request for signatures stands, or when it was added. */
 export const FileState = ({ file }: { file: EstateFile }) => {
   const status = getFileStatus(file);
-  const isOngoing = status === CONTRACT_STATUSES.ongoing;
 
   if (file.opensOn !== undefined) {
     return (
@@ -40,28 +39,19 @@ export const FileState = ({ file }: { file: EstateFile }) => {
     );
   }
 
-  if (status && !isOngoing) {
+  if (status) {
     return (
-      <Badge tone={status.tone} size="xs">
+      <Badge
+        tone={status.tone}
+        size="xs"
+        icon={status.label === "Signed" && <CheckIcon size={12} weight="bold" />}
+      >
         {status.label}
       </Badge>
     );
   }
 
-  if (isOngoing && file.signedOn !== "") {
-    return (
-      <>
-        <Group flex="none">
-          <Badge tone="positive" size="xs" icon={<CheckIcon size={12} weight="bold" />}>
-            Signed
-          </Badge>
-        </Group>
-        {file.endsOn !== "" && <Line>{getEnd(file)}</Line>}
-      </>
-    );
-  }
-
-  return <Line>{isOngoing ? getEnd(file) : `Added ${formatDay(file.addedOn)}`}</Line>;
+  return <Line>{`Added ${formatDay(file.addedOn)}`}</Line>;
 };
 
 const Line = ({ children }: { children: string }) => (
@@ -69,6 +59,3 @@ const Line = ({ children }: { children: string }) => (
     {children}
   </Text>
 );
-
-const getEnd = ({ endsOn }: EstateFile) =>
-  endsOn === "" ? "No end date" : `Ends ${formatDay(endsOn)}`;

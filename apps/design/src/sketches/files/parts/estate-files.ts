@@ -1,12 +1,6 @@
 import type { BadgeTone } from "@graffiti/ui/Badge";
 
-import {
-  CONTRACT_STATUSES,
-  FILED_CONTRACTS,
-  formatDay,
-  getContractStatus,
-  TODAY,
-} from "./filed-contracts";
+import { FILED_CONTRACTS, formatDay, TODAY } from "./filed-contracts";
 import type { FiledContract } from "./filed-contracts";
 
 export type Signer = {
@@ -75,7 +69,7 @@ const isWaitingForYou = ({ signing }: Pick<EstateFile, "signing">) =>
 
 /** What the status column says, or null for a plain upload. */
 export const getFileStatus = (file: EstateFile): { label: string; tone: BadgeTone } | null => {
-  const { signing, signedOn, startsOn, endsOn } = file;
+  const { signing, signedOn } = file;
 
   switch (signing?.status) {
     case "draft":
@@ -92,9 +86,7 @@ export const getFileStatus = (file: EstateFile): { label: string; tone: BadgeTon
     case "cancelled":
       return { label: "Cancelled", tone: "neutral" };
     default:
-      return signedOn === "" && startsOn === "" && endsOn === ""
-        ? null
-        : CONTRACT_STATUSES[getContractStatus(file, TODAY)];
+      return signedOn === "" ? null : { label: "Signed", tone: "positive" };
   }
 };
 
@@ -118,9 +110,7 @@ export const getMainAction = (file: EstateFile): MainAction | null => {
 
 /** Every word typed is somewhere in what the app shows about the file, or in its PDF. */
 export const matchesFile = (file: EstateFile, pdfText: string, words: string) => {
-  const days = [file.addedOn, file.signedOn, file.startsOn, file.endsOn].filter(
-    (day) => day !== "",
-  );
+  const days = [file.addedOn, file.signedOn].filter((day) => day !== "");
 
   const text = [
     file.name,
@@ -129,7 +119,6 @@ export const matchesFile = (file: EstateFile, pdfText: string, words: string) =>
     ...file.categories,
     file.addedBy,
     getFileStatus(file)?.label ?? "",
-    file.signedOn === "" ? "" : "Signed",
     ...(file.signing?.signers.map(({ name }) => name) ?? []),
     ...days,
     ...days.map(formatDay),
@@ -202,9 +191,6 @@ export const makeUpload = (id: string, name: string, sample = "scan"): EstateFil
   unsureCategories: [],
   areCategoriesChecked: true,
   signedOn: "",
-  startsOn: "",
-  endsOn: "",
-  endedBy: null,
   files: ["PDF"],
   addedOn: TODAY,
   addedBy: "You",
@@ -397,8 +383,6 @@ const FILES: ReadonlyArray<EstateFile> = [
     addedOn: "2026-12-23",
     addedBy: AGENT,
     signedOn: "2026-12-23",
-    startsOn: "2027-01-01",
-    endsOn: "2027-12-31",
     signing: {
       status: "signed",
       signers: SIGNED_FILES.find(({ id }) => id === "housekeeping")?.signing?.signers ?? [],

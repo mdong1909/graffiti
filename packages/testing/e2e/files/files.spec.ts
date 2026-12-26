@@ -50,7 +50,7 @@ test("[FILES]: search finds a contract", async ({ page }) => {
   await page.getByRole("option", { name: "Show every file for “contract”" }).click();
   await expect(page.getByRole("heading", { name: "2 files for “contract”" })).toBeVisible();
 
-  await page.goto("/files?q=leafy+ongoing");
+  await page.goto("/files?q=leafy+signed");
   await expect(tileOf(page, "Garden contract")).toBeVisible();
   await expect(tileOf(page, "Lift contract")).toHaveCount(0);
 });

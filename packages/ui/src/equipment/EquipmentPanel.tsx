@@ -252,7 +252,6 @@ export const EquipmentPanel = ({
                       mark={<Mark color="orange" icon={FilePdfIcon} />}
                       title={file.name}
                       summary={describeFile(file, found)}
-                      time={file.endsOn === null ? undefined : `Ends ${formatDay(file.endsOn)}`}
                       actions={
                         changes &&
                         (() => [

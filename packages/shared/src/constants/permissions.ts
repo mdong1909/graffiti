@@ -14,7 +14,7 @@ export type Permission =
   | "files.upload"
   /** Fix a file's name, description, vendor or area of work. */
   | "files.tag"
-  /** Confirm a contract's dates, mark it ended, and change the categories, on a file or in the list. */
+  /** Change the categories, on a file or in the list. */
   | "files.manage"
   /** See every tender, and open its bids once it has closed. */
   | "tenders.view"

@@ -24,7 +24,7 @@ test("[SEARCH]: Enter opens the file it found, and finds it again once it's clos
 
   const panel = page.getByRole("dialog", { name });
 
-  await (await openSearch(page)).fill("up example ongoing");
+  await (await openSearch(page)).fill("up example signed");
   await expect(page.getByRole("option", { name })).toBeVisible();
   await expect(page.getByRole("option", { name: "Garden contract" })).toHaveCount(0);
   await page.keyboard.press("Enter");
@@ -51,7 +51,7 @@ test("[SEARCH]: Enter opens the file it found, and finds it again once it's clos
           .orderBy(searchLogs.id),
     )
     .toEqual([
-      { query: "up example ongoing", resultCount: 1, pickedId: id },
+      { query: "up example signed", resultCount: 1, pickedId: id },
       { query: name, resultCount: 1, pickedId: id },
     ]);
 });
