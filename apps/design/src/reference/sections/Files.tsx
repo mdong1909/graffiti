@@ -4,6 +4,7 @@ import { CategoryDialog } from "@graffiti/ui/files/CategoryDialog";
 import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
 import { FilePile, FilePiles } from "@graffiti/ui/files/FilePiles";
 import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
+import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { SidePanel, SidePanelContent } from "@graffiti/ui/SidePanel";
 import { ActionIcon, Avatar, Button, Group, Stack, Text } from "@mantine/core";
 import { DotsThreeVerticalIcon, UsersIcon } from "@phosphor-icons/react";
@@ -21,6 +22,14 @@ export function Files() {
         title="Files"
         description="A file as its first page, on home and wherever files are picked out by eye."
       />
+      <Entry
+        name="UploadFilesButton"
+        from="@graffiti/ui/files/UploadFilesButton"
+        purpose="Picks PDFs and photos to upload, by a click or with C, which its tip shows. On a phone it’s an icon."
+      >
+        <UploadFilesButton onUpload={() => {}} />
+      </Entry>
+
       <Entry
         name="FileTile"
         from="@graffiti/ui/files/FileTile"

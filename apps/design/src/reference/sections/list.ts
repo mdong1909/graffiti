@@ -528,7 +528,13 @@ export const SECTION_GROUPS = [
       {
         id: "files",
         label: "Files",
-        entries: ["FileTile", "FilePile", "FileCategoriesDialog", "CategoriesSection"],
+        entries: [
+          "UploadFilesButton",
+          "FileTile",
+          "FilePile",
+          "FileCategoriesDialog",
+          "CategoriesSection",
+        ],
       },
       {
         id: "issues",

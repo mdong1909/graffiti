@@ -1,11 +1,11 @@
 import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
-import { DROP_ACCEPT, UPLOAD_ACCEPT } from "@graffiti/shared/files/file-types.ts";
+import { DROP_ACCEPT } from "@graffiti/shared/files/file-types.ts";
 import type { FileUploads } from "@graffiti/shared/upload/fileUploads.ts";
 import { CornerNotice } from "@graffiti/ui/CornerNotice";
+import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { PageDropZone } from "@graffiti/ui/PageDropZone";
 import { UploadNotice } from "@graffiti/ui/UploadNotice";
-import { ActionIcon, Button, FileButton } from "@mantine/core";
-import { UploadSimpleIcon } from "@phosphor-icons/react";
+import { Button } from "@mantine/core";
 import { Link, useRouter } from "@void/react";
 import { createContext, use, useEffect, useEffectEvent, useState } from "react";
 import type { ReactNode } from "react";
@@ -125,36 +125,11 @@ export const useFilesUploaded = (onUploaded: () => void) => {
   }, [listeners]);
 };
 
-/** Picks PDFs and photos to upload. On a phone it is an icon. */
+/** Uploads the files picked with it. */
 export const FileUploadButton = () => {
   const { upload } = useEstateUploads();
 
-  return (
-    <FileButton multiple accept={UPLOAD_ACCEPT} onChange={upload}>
-      {({ onClick }) => (
-        <>
-          <Button
-            visibleFrom="xs"
-            size="compact-sm"
-            leftSection={<UploadSimpleIcon size={14} />}
-            onClick={onClick}
-          >
-            Upload
-          </Button>
-          <ActionIcon
-            hiddenFrom="xs"
-            size="lg"
-            variant="filled"
-            color="var(--mantine-primary-color-filled)"
-            aria-label="Upload"
-            onClick={onClick}
-          >
-            <UploadSimpleIcon size={18} />
-          </ActionIcon>
-        </>
-      )}
-    </FileButton>
-  );
+  return <UploadFilesButton onUpload={upload} />;
 };
 
 const useEstateUploads = () => {

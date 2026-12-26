@@ -1,3 +1,4 @@
+import { EQUIPMENT_SHORTCUTS } from "@graffiti/ui/equipment/shortcuts";
 import { ToolboxIcon } from "@phosphor-icons/react";
 
 import { defineGoToShortcut } from "../../shared/anywhere-shortcuts";
@@ -13,4 +14,5 @@ export default defineTool({
   permission: "equipment.view",
   alpha: true,
   shortcut: defineGoToShortcut({ id: "equipment", name: "Equipment", icon: ToolboxIcon, key: "E" }),
+  pageShortcuts: EQUIPMENT_SHORTCUTS,
 });

@@ -1,6 +1,6 @@
 import { DocumentStatus, SigningStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { mouse } from "@graffiti/testing/mouse";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { preparePdfViewer } from "../esignature/viewer/pdf-viewer-lazy";
@@ -42,6 +42,27 @@ const confirm = async (title: string, action: string) => {
 
 const LIFT = { id: "lift", name: "Lift contract" };
 const GARDEN = { id: "garden", name: "Garden contract" };
+
+describe("the C shortcut", () => {
+  it.each([
+    { screen: "wide", width: 1200 },
+    { screen: "narrow", width: 400 },
+  ])("opens the file picker on a $screen screen", async ({ width }) => {
+    const before = { width: window.innerWidth, height: window.innerHeight };
+
+    onTestFinished(async () => await page.viewport(before.width, before.height));
+    await page.viewport(width, 800);
+    await drawFilesPage({ files: [LIFT] });
+    await expect.element(page.getByRole("button", { name: "Upload" })).toBeVisible();
+
+    const onPick = vi.fn((event: Event) => event.preventDefault());
+    const input = document.querySelector('input[type="file"]');
+
+    input?.addEventListener("click", onPick);
+    await userEvent.keyboard("c");
+    await vi.waitFor(() => expect(onPick).toHaveBeenCalledOnce());
+  });
+});
 
 describe("the panel of an open file", () => {
   it("changes to another tile's file, and closes on a click beside the tiles", async () => {

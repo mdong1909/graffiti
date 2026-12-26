@@ -1,23 +1,13 @@
-import { UPLOAD_ACCEPT } from "@graffiti/shared/files/file-types.ts";
 import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { EstateWordmark } from "@graffiti/ui/EstateWordmark";
 import type { Category } from "@graffiti/ui/files/CategoryDialog";
 import { FilePile, FilePiles } from "@graffiti/ui/files/FilePiles";
 import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
+import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { FilterButtons } from "@graffiti/ui/FilterButtons";
-import {
-  ActionIcon,
-  Box,
-  Button,
-  CloseButton,
-  FileButton,
-  Group,
-  Stack,
-  Text,
-  VisuallyHidden,
-} from "@mantine/core";
-import { FolderIcon, MagnifyingGlassIcon, TagIcon, UploadSimpleIcon } from "@phosphor-icons/react";
+import { Box, Button, CloseButton, Group, Stack, Text, VisuallyHidden } from "@mantine/core";
+import { FolderIcon, MagnifyingGlassIcon, TagIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { EstateFeed } from "../../feed/parts/estate-feed";
@@ -112,30 +102,7 @@ export const FilesView = ({
   ) : (
     <Group gap="xs" ml="auto">
       {hasTrash && <TrashButton isCompact onClick={onOpenTrash} />}
-      <FileButton multiple accept={UPLOAD_ACCEPT} onChange={onUpload}>
-        {(props) => (
-          <>
-            <Button
-              {...props}
-              visibleFrom="xs"
-              size="compact-sm"
-              leftSection={<UploadSimpleIcon size={14} />}
-            >
-              Upload
-            </Button>
-            <ActionIcon
-              {...props}
-              hiddenFrom="xs"
-              size="lg"
-              variant="filled"
-              color="var(--mantine-primary-color-filled)"
-              aria-label="Upload"
-            >
-              <UploadSimpleIcon size={18} />
-            </ActionIcon>
-          </>
-        )}
-      </FileButton>
+      <UploadFilesButton onUpload={onUpload} />
     </Group>
   );
 

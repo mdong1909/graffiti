@@ -1,8 +1,8 @@
 import type { Equipment, EquipmentItem } from "@graffiti/shared/equipment/equipment.ts";
 import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
-import { describe, expect, it, vi } from "vite-plus/test";
-import { page } from "vite-plus/test/browser";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
 
 import { createAnsweredFate } from "../../client/fate/answer-fate";
 import { TeamProvider } from "../../client/team/team-provider";
@@ -138,6 +138,30 @@ describe("EquipmentPage", () => {
     await expect
       .element(panelOf("Treadmill 2").getByRole("link", { name: "Put on the map" }))
       .toHaveAttribute("href", "/map?open=treadmill-2");
+  });
+
+  it("opens the form for a new one on C, but not while C is typed in the search", async () => {
+    await drawEquipment({});
+
+    await page.getByRole("searchbox", { name: "Find equipment" }).click();
+    await userEvent.keyboard("c");
+    await expect.element(page.getByRole("searchbox", { name: "Find equipment" })).toHaveValue("c");
+    expect(panelOf("Add equipment").query()).toBeNull();
+
+    await userEvent.tab();
+    await userEvent.keyboard("c");
+    await expect.element(panelOf("Add equipment")).toBeVisible();
+  });
+
+  it("opens the form on C where the button is an icon", async () => {
+    const before = { width: window.innerWidth, height: window.innerHeight };
+
+    onTestFinished(async () => await page.viewport(before.width, before.height));
+    await page.viewport(400, 800);
+    await drawEquipment({});
+    await expect.element(page.getByRole("button", { name: "Add equipment" })).toBeVisible();
+    await userEvent.keyboard("c");
+    await expect.element(panelOf("Add equipment")).toBeVisible();
   });
 
   it("names several at once after what they are, and sends each one", async () => {

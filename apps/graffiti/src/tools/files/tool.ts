@@ -1,3 +1,4 @@
+import { FILE_SHORTCUTS } from "@graffiti/ui/files/shortcuts";
 import { FolderIcon } from "@phosphor-icons/react";
 
 import { defineGoToShortcut } from "../../shared/anywhere-shortcuts";
@@ -12,4 +13,5 @@ export default defineTool({
   description: "The estate’s files and contracts.",
   permission: "files.view",
   shortcut: defineGoToShortcut({ id: "files", name: "Files", icon: FolderIcon, key: "F" }),
+  pageShortcuts: FILE_SHORTCUTS,
 });
