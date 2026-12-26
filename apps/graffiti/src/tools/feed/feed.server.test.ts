@@ -50,13 +50,26 @@ const seedEstate = async () => {
   return { owner, council, team };
 };
 
+// Times are kept to the millisecond, and posts active in the same one are in no particular order. Tests that expect one
+// thing after another wait for the clock to move on in between.
+const inItsOwnMillisecond = async <Result>(doIt: () => Promise<Result>) => {
+  const result = await doIt();
+
+  await db.execute(sql`select pg_sleep(0.001)`);
+
+  return result;
+};
+
 const uploadFile = async (userId: number, name: string) =>
-  await addUploadedPdf(userId, {
-    name: `${name}.pdf`,
-    bytes: new Uint8Array([1]),
-    preview: null,
-    sample: null,
-  });
+  await inItsOwnMillisecond(
+    async () =>
+      await addUploadedPdf(userId, {
+        name: `${name}.pdf`,
+        bytes: new Uint8Array([1]),
+        preview: null,
+        sample: null,
+      }),
+  );
 
 const SELECT = [
   "readAt",
@@ -159,25 +172,31 @@ const act = async (
   input: Record<string, string | number | boolean>,
 ) =>
   refusalCodeOf(
-    await callFateAs(userId, {
-      kind: "mutation",
-      name,
-      input,
-      select: ["id"],
-    }),
+    await inItsOwnMillisecond(
+      async () =>
+        await callFateAs(userId, {
+          kind: "mutation",
+          name,
+          input,
+          select: ["id"],
+        }),
+    ),
   );
 
 /** Something that has a post of its own, unlike an upload. */
 const report = async (teamId: number, userId: number, title: string) =>
-  await db.transaction(async (tx) => {
-    await recordEvent(tx, {
-      kind: "files.replaced",
-      teamId,
-      actor: { userId },
-      thingId: `file_${title}`,
-      data: { title },
-    });
-  });
+  await inItsOwnMillisecond(
+    async () =>
+      await db.transaction(async (tx) => {
+        await recordEvent(tx, {
+          kind: "files.replaced",
+          teamId,
+          actor: { userId },
+          thingId: `file_${title}`,
+          data: { title },
+        });
+      }),
+  );
 
 const change = async (userId: number, name: string, id: string) => {
   const result = await callFateAs(userId, {
