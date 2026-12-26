@@ -82,7 +82,8 @@ const pendingFaces = new Map<string, Promise<void>>();
  * and harfbuzz instantiates that instead. Call it before the first render. Node needs no call.
  *
  * VOID-WORKAROUND(harfbuzz-wasm): `patches/harfbuzzjs.patch` makes harfbuzzjs read its Emscripten
- * options from this global. Drop both when harfbuzzjs takes a wasm module argument.
+ * options from this global and, when it is set, not take the Worker for Node, whose way of finding the
+ * wasm file fails in a built Worker. Drop both when harfbuzzjs takes a wasm module argument.
  */
 export const setHarfbuzzWasm = (wasmModule: WebAssembly.Module) => {
   Reflect.set(globalThis, "__HARFBUZZ_MODULE_ARG__", {
