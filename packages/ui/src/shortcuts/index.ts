@@ -21,6 +21,7 @@ export {
   revealShortcuts,
   ShortcutListener,
   useHasKeyboard,
+  useNextKey,
   useShortcut,
   useShortcutBound,
   useShortcutKeymap,

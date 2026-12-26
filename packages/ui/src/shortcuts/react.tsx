@@ -1,6 +1,6 @@
 import { keepInMemory } from "@graffiti/shared/cache/memory.ts";
 import type { Shortcut } from "@graffiti/shared/shortcuts/define.ts";
-import { ariaKeys, displayPress } from "@graffiti/shared/shortcuts/keys.ts";
+import { ariaKeys, displayPress, sameStep } from "@graffiti/shared/shortcuts/keys.ts";
 import type { PressDisplay } from "@graffiti/shared/shortcuts/keys.ts";
 import { DEFAULT_KEYMAP, createShortcutRuntime } from "@graffiti/shared/shortcuts/runtime.ts";
 import type { PressContext, ShortcutKeymap } from "@graffiti/shared/shortcuts/runtime.ts";
@@ -195,6 +195,22 @@ export function useShortcutKeys(shortcut: Shortcut): ReadonlyArray<PressDisplay>
   const presses = hydrated ? runtime.presses(shortcut) : shortcut.defaults;
   const mac = hydrated ? isMacPlatform() : true;
   return presses.map((press) => displayPress(press, mac));
+}
+
+/**
+ * The key left to press, as caps, while the first key of the shortcut's sequence has been pressed
+ * (I after G), so its control can show it. Null otherwise, and without a keyboard.
+ */
+export function useNextKey(shortcut: Shortcut | null): ReadonlyArray<string> | null {
+  const waiting = useSyncExternalStore(runtime.subscribe, runtime.waiting, () => null);
+  const isKeyboardShown = useHasKeyboard();
+  if (!waiting || !shortcut || !isKeyboardShown || !runtime.isBound(shortcut)) {
+    return null;
+  }
+  const press = runtime
+    .presses(shortcut)
+    .find((each) => each.kind === "sequence" && sameStep(each.steps[0], waiting));
+  return (press && displayPress(press, isMacPlatform()).steps[1]) ?? null;
 }
 
 /** Whether something on the page has the shortcut bound right now. False on the server. */

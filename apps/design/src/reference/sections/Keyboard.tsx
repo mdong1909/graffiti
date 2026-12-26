@@ -1,4 +1,5 @@
 import { OPEN_HELP } from "@graffiti/shell/help/index.ts";
+import { Sidebar, SidebarLink } from "@graffiti/shell/Sidebar.tsx";
 import { shortcutAction } from "@graffiti/ui/actions";
 import type { Action } from "@graffiti/ui/actions";
 import { KeyCaps } from "@graffiti/ui/KeyCaps";
@@ -13,17 +14,25 @@ import { defineShortcut, defineShortcutGroup, useShortcut } from "@graffiti/ui/s
 import type { Shortcut } from "@graffiti/ui/shortcuts";
 import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
 import { SingleKeyShortcutsSwitch } from "@graffiti/ui/SingleKeyShortcutsSwitch";
-import { ActionIcon, Button, Group, Stack, Text } from "@mantine/core";
+import { ActionIcon, Box, Button, Group, Stack, Text } from "@mantine/core";
 import {
   ArchiveIcon,
   ArrowRightIcon,
   EnvelopeSimpleIcon,
+  HouseIcon,
   KanbanIcon,
   KeyboardIcon,
+  TrayIcon,
 } from "@phosphor-icons/react";
 import { useState } from "react";
 
-import { GO_INBOX, SEARCH, SEARCH_TAP, TOGGLE_CONTENTS } from "../../app/client/shortcuts.ts";
+import {
+  GO_HOME,
+  GO_INBOX,
+  SEARCH,
+  SEARCH_TAP,
+  TOGGLE_CONTENTS,
+} from "../../app/client/shortcuts.ts";
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
 
 /** This page’s own shortcuts, bound while it’s open, so every demo’s keys work. */
@@ -99,6 +108,8 @@ export function Keyboard() {
   });
   useShortcut(DEMO_ARCHIVE, archive);
   useShortcut(DEMO_UNREAD, markUnread);
+  useShortcut(GO_HOME, noop);
+  useShortcut(GO_INBOX, noop);
 
   const actionsFor = (index: number) => (): ReadonlyArray<Action> => {
     const open = index === selected;
@@ -119,7 +130,7 @@ export function Keyboard() {
     <Stack gap={48}>
       <SectionHeader
         title="Keyboard"
-        description="Every key an app answers is declared once with defineShortcut and bound with useShortcut where it works. Hints, tooltips, menu items, aria-keyshortcuts, and Help’s list all read that declaration, so none of them names a key that does nothing. This page binds J, E, U, and X, so try them."
+        description="Every key an app answers is declared once with defineShortcut and bound with useShortcut where it works. Hints, tooltips, menu items, aria-keyshortcuts, and Help’s list all read that declaration, so none of them names a key that does nothing. This page binds J, E, U, X, and G then H or I, so try them."
       />
 
       <Entry
@@ -196,7 +207,7 @@ export function Keyboard() {
       <Entry
         name="ShortcutTooltip"
         from="@graffiti/ui/ShortcutTooltip"
-        purpose="A control’s tip with its keys after the label. It wraps the control, so the tip and the key can’t disagree; the label defaults to the shortcut’s own. While ? is held, every one on the page shows its keys alone."
+        purpose="A control’s tip with its keys after the label. It wraps the control, so the tip and the key can’t disagree; the label defaults to the shortcut’s own. While ? is held, every one on the page shows its keys alone, and after the first key of a sequence, the key left to press."
         insteadOf="a Tooltip with KeyCaps in its label"
       >
         <Variant label="hover or focus">
@@ -205,6 +216,19 @@ export function Keyboard() {
               <EnvelopeSimpleIcon size={18} />
             </ActionIcon>
           </ShortcutTooltip>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="useNextKey"
+        from="@graffiti/ui/shortcuts"
+        purpose="The key left to press once a sequence has started, so its control can show it. SidebarLink puts it at the end of its row, and beside the icon on the rail. It goes after the next key, or after three seconds."
+      >
+        <Variant label="press G: the open sidebar">
+          <DemoGoToSidebar expanded />
+        </Variant>
+        <Variant label="press G: the rail">
+          <DemoGoToSidebar expanded={false} />
         </Variant>
       </Entry>
 
@@ -268,5 +292,30 @@ export function Keyboard() {
         </Variant>
       </Entry>
     </Stack>
+  );
+}
+
+/** Two places in a sidebar. The keys do nothing here but show. */
+function DemoGoToSidebar({ expanded }: { expanded: boolean }) {
+  return (
+    <Box display="flex" h={100}>
+      <Sidebar expanded={expanded} aria-label="Demo places" style={{ display: "flex" }}>
+        <SidebarLink
+          href="/"
+          name="Home"
+          icon={HouseIcon}
+          activeMatch="exact"
+          shortcut={GO_HOME}
+          expanded={expanded}
+        />
+        <SidebarLink
+          href="/tools/inbox"
+          name="Inbox"
+          icon={TrayIcon}
+          shortcut={GO_INBOX}
+          expanded={expanded}
+        />
+      </Sidebar>
+    </Box>
   );
 }

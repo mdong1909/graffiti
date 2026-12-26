@@ -2,8 +2,9 @@ import { linkAttributes } from "@graffiti/shared/links.ts";
 import { ACCENT_CLASS, accentStyle, BRAND_COLOR } from "@graffiti/shared/theme/color.ts";
 import type { AccentColor } from "@graffiti/shared/theme/color.ts";
 import { InsideLink } from "@graffiti/ui/InsideLink";
+import { KeyCaps } from "@graffiti/ui/KeyCaps";
 import { RedactedText } from "@graffiti/ui/RedactedSecret";
-import { useShortcutProps } from "@graffiti/ui/shortcuts";
+import { useNextKey, useShortcutProps } from "@graffiti/ui/shortcuts";
 import type { Shortcut } from "@graffiti/ui/shortcuts";
 import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
 import { NavLink, Tooltip, UnstyledButton } from "@mantine/core";
@@ -247,7 +248,11 @@ export interface SidebarLinkProps extends Omit<
   depth?: SidebarDepth | undefined;
   /** Dimmed further, for something idle or finished, like a worker with nothing to do. */
   muted?: boolean | undefined;
-  /** What opens it, shown in its tip, which then shows when the sidebar is open too. The app binds it. */
+  /**
+   * What opens it, shown in its tip, which then shows when the sidebar is open too. Once the first
+   * key of a sequence (G) is pressed, the key left to press is in place of `end`, or in the tip on
+   * the rail. The app binds it.
+   */
   shortcut?: Shortcut | undefined;
   /** A lock at its right, for something that can't be used until it's set up. Its page says how. */
   isLocked?: boolean | undefined;
@@ -279,6 +284,7 @@ export function SidebarLink({
   ...rest
 }: SidebarLinkProps) {
   const shortcutProps = useShortcutProps(shortcut ?? null);
+  const nextKey = useNextKey(shortcut ?? null);
   const active = useShownLinkActive(href, { activeMatch });
   const inEntry = use(SidebarEntryContext);
   if (!expanded && depth > 0) {
@@ -307,13 +313,23 @@ export function SidebarLink({
       aria-label={expanded ? undefined : shownName}
       leftSection={<SidebarEntryIcon icon={icon} active={active} />}
       label={<RedactedText text={name} />}
-      rightSection={entryEnd(isLocked ? <LockSimpleIcon size={14} aria-label="Locked" /> : end)}
+      rightSection={
+        nextKey ? (
+          // `aria-keyshortcuts` has the keys already, and they would change the link's name.
+          <span className={classes.end} aria-hidden="true">
+            <KeyCaps keys={nextKey} />
+          </span>
+        ) : (
+          entryEnd(isLocked ? <LockSimpleIcon size={14} aria-label="Locked" /> : end)
+        )
+      }
     />
   );
   return shortcut && !inEntry ? (
     <ShortcutTooltip
       shortcut={shortcut}
       label={tip ?? shownName}
+      showsKeys={expanded && nextKey !== null}
       position="right"
       openDelay={expanded ? 600 : 120}
     >
