@@ -1,5 +1,5 @@
 import { DocumentStatus, IssueStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
-import { and, eq, exists, gt, isNotNull, isNull, ne, not, notExists, sql } from "drizzle-orm";
+import { and, asc, eq, exists, gt, isNotNull, isNull, ne, not, notExists, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
@@ -15,7 +15,6 @@ import {
 } from "../../../db/schema/index";
 import { openIssueFor, recordEvent } from "../../server/events/record-event";
 import { isClosed } from "../tenders/is-closed.server";
-import { findIssueOf } from "./find-or-open-issue.server";
 import { lockTeam } from "./insert-issue.server";
 import { findUnsettledIssues } from "./report-progress.server";
 
@@ -25,7 +24,7 @@ import { findUnsettledIssues } from "./report-progress.server";
  */
 export const followContractsAndTenders = async () => {
   for (const tender of await findJustClosed()) {
-    await db.transaction(async (tx) => await closeIssue(tx, tender));
+    await db.transaction(async (tx) => await closeIssues(tx, tender));
   }
 
   for (const thing of [...(await findUnfollowedTenders()), ...(await findUnfollowedContracts())]) {
@@ -60,66 +59,84 @@ const findJustClosed = async (): Promise<Array<ClosedTender>> =>
               and(
                 eq(issueTenders.tenderId, tenders.id),
                 ne(issues.status, IssueStatus.DONE),
-                sql`${issueTenders.createdAt} at time zone 'UTC' < ${tenders.closesAt}`,
+                wasLinkedInTime,
               ),
             ),
         ),
       ),
     );
 
-const closeIssue = async (tx: Tx, { id: tenderId, teamId, title, createdById }: ClosedTender) => {
+/** Each issue on its own, since one can have something else under way while another has nothing. */
+const closeIssues = async (tx: Tx, { id: tenderId, teamId, title, createdById }: ClosedTender) => {
   await lockTeam(tx, teamId);
 
-  const id = await findIssueOf(tx, { teamId, thingType: "tender", thingId: tenderId });
-
-  if (id === null) {
-    return;
-  }
-
-  const [issue] = await tx.select().from(issues).where(eq(issues.id, id)).for("no key update");
-  // Someone can reopen it, and then it stays open.
-  const closedBefore = await tx.$count(
-    events,
-    and(
-      eq(events.thingId, id),
-      eq(events.kind, "issues.biddingEnded"),
-      sql`${events.data} ->> 'tenderId' = ${tenderId}`,
-    ),
+  const linked = await tx
+    .select({
+      id: issues.id,
+      title: issues.title,
+    })
+    .from(issueTenders)
+    .innerJoin(issues, eq(issues.id, issueTenders.issueId))
+    .innerJoin(tenders, eq(tenders.id, issueTenders.tenderId))
+    .where(
+      and(
+        eq(issueTenders.tenderId, tenderId),
+        ne(issues.status, IssueStatus.DONE),
+        wasLinkedInTime,
+        // Someone can reopen it, and then it stays open.
+        notExists(
+          tx
+            .select({
+              id: events.id,
+            })
+            .from(events)
+            .where(
+              and(
+                eq(events.thingId, issues.id),
+                eq(events.kind, "issues.biddingEnded"),
+                sql`${events.data} ->> 'tenderId' = ${tenderId}`,
+              ),
+            ),
+        ),
+      ),
+    )
+    .orderBy(asc(issues.number))
+    .for("no key update", { of: issues });
+  const unsettled = await findUnsettledIssues(
+    tx,
+    linked.map(({ id }) => id),
   );
 
-  if (
-    issue.status === IssueStatus.DONE ||
-    closedBefore > 0 ||
-    (await findUnsettledIssues(tx, [id])).has(id)
-  ) {
-    return;
+  for (const issue of linked.filter(({ id }) => !unsettled.has(id))) {
+    const now = new Date();
+
+    await tx
+      .update(issues)
+      .set({
+        status: IssueStatus.DONE,
+        lastUpdateAt: now,
+        closedAt: now,
+        closedById: null,
+      })
+      .where(eq(issues.id, issue.id));
+    await recordEvent(tx, {
+      kind: "issues.biddingEnded",
+      teamId,
+      actor: null,
+      thingId: issue.id,
+      data: {
+        title: issue.title,
+        tenderId,
+        tender: title,
+      },
+      // The bell says that the tender closed.
+      knowing: [createdById],
+    });
   }
-
-  const now = new Date();
-
-  await tx
-    .update(issues)
-    .set({
-      status: IssueStatus.DONE,
-      lastUpdateAt: now,
-      closedAt: now,
-      closedById: null,
-    })
-    .where(eq(issues.id, id));
-  await recordEvent(tx, {
-    kind: "issues.biddingEnded",
-    teamId,
-    actor: null,
-    thingId: id,
-    data: {
-      title: issue.title,
-      tenderId,
-      tender: title,
-    },
-    // The bell says that the tender closed.
-    knowing: [createdById],
-  });
 };
+
+/** Before the deadline, which has a time zone, unlike when it was linked. */
+const wasLinkedInTime = sql`${issueTenders.createdAt} at time zone 'UTC' < ${tenders.closesAt}`;
 
 const findUnfollowedTenders = async () => {
   const found = await db

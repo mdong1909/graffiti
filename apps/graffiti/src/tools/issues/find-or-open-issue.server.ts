@@ -111,7 +111,7 @@ export const findOrOpenIssue = async (tx: Tx, thing: FollowedThing) => {
 };
 
 /** Null when no issue links it. */
-export const findIssueOf = async (
+const findIssueOf = async (
   tx: Tx,
   { teamId, thingType, thingId }: FollowedThing,
   { isUnfinished = false }: { isUnfinished?: boolean } = {},

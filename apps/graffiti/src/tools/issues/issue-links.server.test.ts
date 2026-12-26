@@ -748,6 +748,29 @@ describe("a tender", () => {
     ).toMatchObject([{ thingType: "issue", thingId: id }]);
   });
 
+  it("closes each issue it's on, except one with something else under way", async () => {
+    const estate = await seedEstate();
+    const tender = await seedEndedTender(estate);
+    const [first] = await findTeamIssues(estate.teamId);
+    const { id: second } = await open(estate.council.id);
+
+    await change(estate.council.id, "addTender", { id: second, tenderId: tender.id });
+    await change(estate.council.id, "addTender", {
+      id: first.id,
+      tenderId: (await seedTender(estate)).id,
+    });
+    await db
+      .update(issueTenders)
+      .set({
+        createdAt: new Date(Date.now() - 2 * HOUR),
+      })
+      .where(eq(issueTenders.tenderId, tender.id));
+    await followContractsAndTenders();
+
+    expect((await read(estate.council.id, first.id)).status).toBe("DOING");
+    expect((await read(estate.council.id, second)).status).toBe("DONE");
+  });
+
   it("stays open once someone reopens its issue", async () => {
     const estate = await seedEstate();
 
