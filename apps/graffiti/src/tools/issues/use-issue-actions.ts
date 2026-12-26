@@ -12,7 +12,7 @@ import type {
   IssueDraft,
   UpdateIssueInput,
 } from "./schema";
-import { IssuesPageView, IssueView } from "./views";
+import { IssueRowView, IssuesPageView, IssueView } from "./views";
 import type { IssueMemberRow } from "./views";
 
 /**
@@ -96,7 +96,8 @@ export const useIssueActions = (onCreated: () => Promise<void>) => {
         );
       }),
     // Not worth an error: it stays unread, and opening it again tries again.
-    read: async (id: string) => {
+    // Opening an issue asks for its activity by itself. One already open needs what made it unread.
+    read: async (id: string, { withActivity }: { withActivity: boolean }) => {
       await fate.mutations.issue
         .read({
           input: {
@@ -105,7 +106,7 @@ export const useIssueActions = (onCreated: () => Promise<void>) => {
           optimistic: {
             isUnread: false,
           },
-          view: IssueView,
+          view: withActivity ? IssueView : IssueRowView,
         })
         .catch(() => {});
     },
