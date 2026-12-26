@@ -720,3 +720,50 @@ it("tags someone picked after an @, and leaves the viewer out", async () => {
     .poll(() => document.querySelector("[data-mention]")?.textContent)
     .toBe(`@${OTHER.name}`);
 });
+
+it("copies the direct issue URL without opening the picker", async () => {
+  const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+  onTestFinished(() => {
+    write.mockRestore();
+  });
+  await drawIssuesPage({ issues: [LIFT], address: "/issues?issue=42&extra=1" });
+  await page.getByRole("button", { name: "Copy issue link" }).click();
+  expect(write).toHaveBeenCalledWith(`${window.location.origin}/issues?issue=42`);
+  await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+});
+
+it("edits the title above the facts on a phone and keeps the description", async () => {
+  const before = { width: window.innerWidth, height: window.innerHeight };
+  onTestFinished(async () => await page.viewport(before.width, before.height));
+  await page.viewport(390, 844);
+  const { writes } = await drawIssuesPage({
+    issues: [{ ...LIFT, description: "Level 3" }],
+    address: "/issues?issue=42",
+  });
+  const title = page.getByRole("button", { name: "Edit title: Replace the lift sensor" });
+  await title.click();
+  const field = page.getByRole("textbox", { name: "Title" });
+  await expect.element(field).toHaveFocus();
+  expect(field.element().getBoundingClientRect().top).toBeLessThan(
+    page.getByText("Status", { exact: true }).element().getBoundingClientRect().top,
+  );
+  await field.fill("Repair the lift");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect.element(page.getByRole("article", { name: "Repair the lift" })).toBeVisible();
+  expect(writes).toEqual([JSON.stringify({ title: "Repair the lift", description: "Level 3" })]);
+});
+
+it("keeps the file and tender picker available beside copy", async () => {
+  await drawIssuesPage({
+    issues: [LIFT],
+    address: "/issues?issue=42",
+    answers: {
+      files: () => ({ id: "files", files: listOf([]), categories: listOf([]) }),
+      tenders: () => ({ id: "tenders", tenders: listOf([]) }),
+    },
+  });
+  await page.getByRole("button", { name: "Link a tender or file" }).click();
+  await expect
+    .element(page.getByRole("textbox", { name: "Search tenders and files" }))
+    .toBeVisible();
+});
