@@ -2,12 +2,13 @@ import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
+import { findActivity } from "../../server/events/find-activity";
 import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
 import { findCategories } from "./categories.server";
 import type { CategoryDetails } from "./categories.server";
+import { filesEvents } from "./events";
 import { findFiles } from "./find-files.server";
-import type { FileDetailsRecord } from "./find-files.server";
 
 /** Days are `YYYY-MM-DD`, in the estate's time zone. */
 export const fileDataView = dataView<FileDetailsRecord>("File")({
@@ -42,7 +43,6 @@ export const fileDataView = dataView<FileDetailsRecord>("File")({
   signedCount: true,
   signerCount: true,
   isYourTurn: true,
-  hasSignerLeft: true,
   signers: true,
   issues: true,
   activity: true,
@@ -89,8 +89,9 @@ export const findFileRecords = async (ctx: FateContext, ids?: ReadonlyArray<stri
     return [];
   }
 
-  return await findFiles({
-    teamId: membership.teamId,
+  const { teamId } = membership;
+  const files = await findFiles({
+    teamId,
     viewer: {
       id: ctx.viewer.id,
       canManage: hasPermission(membership, "files.manage"),
@@ -100,7 +101,20 @@ export const findFileRecords = async (ctx: FateContext, ids?: ReadonlyArray<stri
     ids,
     now: new Date(),
   });
+  const activity = await findActivity({
+    teamId,
+    thingType: filesEvents.thingType,
+    thingIds: files.map(({ id }) => id),
+  });
+
+  return files.map((file) => ({
+    ...file,
+    /** What has happened to it, the latest last. */
+    activity: activity.get(file.id) ?? [],
+  }));
 };
+
+type FileDetailsRecord = Awaited<ReturnType<typeof findFileRecords>>[number];
 
 export const fileType = fateType<FileDetailsRecord>({
   view: fileDataView,
@@ -121,7 +135,7 @@ export const categoryType = fateType<CategoryDetails>({
 /** Every file of the viewer's team at once: an estate has few enough so far to search and sort in the browser. */
 export const filesPageType = fateType<FilesPageRecord>({
   view: filesPageDataView,
-  byIds: async ({ ctx, ids }) => {
+  byIds: async ({ ctx, ids, plan }) => {
     const membership = await ctx.getMembership();
 
     if (!membership || !ids.includes(String(membership.teamId))) {
@@ -133,7 +147,7 @@ export const filesPageType = fateType<FilesPageRecord>({
     return [
       {
         id: String(teamId),
-        files: await findFileRecords(ctx),
+        files: plan.root.relations.has("files") ? await findFileRecords(ctx) : [],
         categories: await findCategories(teamId),
       },
     ];
