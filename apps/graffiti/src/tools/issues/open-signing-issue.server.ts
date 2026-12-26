@@ -17,7 +17,7 @@ type SentContract = {
 
 /**
  * Gives the sender an issue for a contract that goes out for signing, unless an unfinished one links it already. Answers with the
- * new issue, for `recordEvent` to report. The signatures close it, as they do any issue that links the contract.
+ * new issue, for `recordEvent` to report. It closes when signing ends, as does any issue that links the contract.
  */
 export const openSigningIssue = async (
   tx: Tx,

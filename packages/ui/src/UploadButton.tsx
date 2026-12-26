@@ -1,3 +1,4 @@
+import { useLooksBusy } from "@graffiti/client/loading/useLooksBusy.ts";
 import type { FileUploads, FileUploadsSummary } from "@graffiti/shared/upload/fileUploads.ts";
 import { Button, VisuallyHidden } from "@mantine/core";
 import type { ButtonProps } from "@mantine/core";
@@ -17,7 +18,8 @@ import classes from "./UploadButton.module.css";
  * after them: while they go it reads “Post when 1 image finishes”, and a click then runs
  * `onClick` once they've all been stored, never before.
  *
- * `loading` spins it for a step before the files send, like the message they're attached to.
+ * `loading` spins it, saying “Sending…”, for a step before the files send, like the message they're
+ * attached to.
  */
 export function UploadButton({
   uploads,
@@ -43,6 +45,7 @@ export function UploadButton({
   size?: ButtonProps["size"];
 }) {
   const { summary } = uploads;
+  const looksBusy = useLooksBusy(loading);
   const going = summary.stage === "sending" || summary.stage === "saving";
   // Clicked while waiting: acts once the files stop going, after the page has rendered what
   // they left, so `onClick` reads the Markdown with the stored images.
@@ -71,7 +74,9 @@ export function UploadButton({
             ? `Retry ${summary.failedFiles} failed`
             : shown === "sent"
               ? sentLabel
-              : children;
+              : looksBusy
+                ? "Sending…"
+                : children;
   const icon =
     shown === "failed" ? (
       <ArrowClockwiseIcon size={14} />

@@ -1,6 +1,7 @@
 import { downloadFile } from "@graffiti/client/download-file.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Fieldset, Input, PasswordInput, Stack, Text } from "@mantine/core";
 import { ShieldCheckIcon } from "@phosphor-icons/react";
@@ -164,9 +165,9 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
               <Button variant="default" disabled={isSettingUp2FA} onClick={onClose}>
                 Cancel
               </Button>
-              <Button type="submit" loading={isSettingUp2FA}>
+              <LoadingButton type="submit" loading={isSettingUp2FA} loadingLabel="Checking…">
                 Continue
-              </Button>
+              </LoadingButton>
             </>
           ))
           .with({ type: "token" }, () => (
@@ -174,9 +175,9 @@ export const EnableAuthenticatorAppDialog = ({ onSuccess }: EnableAuthenticatorA
               <Button variant="default" disabled={isEnabling2FA} onClick={onClose}>
                 Cancel
               </Button>
-              <Button type="submit" loading={isEnabling2FA}>
+              <LoadingButton type="submit" loading={isEnabling2FA} loadingLabel="Enabling…">
                 Enable 2FA
-              </Button>
+              </LoadingButton>
             </>
           ))
           .with({ type: "codes" }, () => (

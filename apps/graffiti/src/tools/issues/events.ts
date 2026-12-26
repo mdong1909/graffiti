@@ -13,6 +13,10 @@ const ZCommentEventSchema = ZIssueEventSchema.extend({
   commentId: z.string(),
 });
 
+const ZSigningClosureSchema = ZIssueEventSchema.extend({
+  contract: z.string(),
+});
+
 export const issuesEvents = defineToolEvents({
   permission: "issues.view",
   thingType: "issue",
@@ -51,17 +55,26 @@ export const issuesEvents = defineToolEvents({
         sentence: `${LINE_ACTOR} linked ${linked} to ${LINE_TARGET}`,
       }),
     ),
-    "issues.signed": defineEvent(
-      ZIssueEventSchema.extend({ contract: z.string() }),
-      ({ contract }) => ({
-        sentence: `Closed ${LINE_TARGET} because everyone signed ${contract}`,
-      }),
-    ),
+    "issues.signed": defineEvent(ZSigningClosureSchema, ({ contract }) => ({
+      sentence: `Closed ${LINE_TARGET} because everyone signed ${contract}`,
+    })),
+    "issues.signingRefused": defineEvent(ZSigningClosureSchema, ({ contract }) => ({
+      sentence: `Closed ${LINE_TARGET} because a signer refused to sign ${contract}`,
+    })),
+    "issues.signingCancelled": defineEvent(ZSigningClosureSchema, ({ contract }) => ({
+      sentence: `Closed ${LINE_TARGET} because the signing request for ${contract} was cancelled`,
+    })),
     "issues.quiet": defineEvent(ZIssueEventSchema.extend({ days: z.number() }), ({ days }) => ({
       sentence: `Nobody has updated ${LINE_TARGET} for ${days} days`,
     })),
   },
 });
+
+export const SIGNING_CLOSURES = {
+  "esignature.completed": "issues.signed",
+  "esignature.refused": "issues.signingRefused",
+  "esignature.cancelled": "issues.signingCancelled",
+} as const;
 
 /** What says that an issue moved, which counts as an update. */
 export const PROGRESS_KINDS = [
@@ -70,7 +83,7 @@ export const PROGRESS_KINDS = [
   "issues.finished",
   "issues.reopened",
   "issues.linked",
-  "issues.signed",
+  ...Object.values(SIGNING_CLOSURES),
 ] as const;
 
 /** What tenders and signing report that moves an issue along, once it links what it's about. */
@@ -80,9 +93,7 @@ export const LINKED_PROGRESS_KINDS: ReadonlyArray<string> = [
   "tenders.declined",
   "esignature.sent",
   "esignature.signed",
-  "esignature.refused",
-  "esignature.completed",
-  "esignature.cancelled",
+  ...Object.keys(SIGNING_CLOSURES),
   "esignature.signerReplaced",
 ];
 

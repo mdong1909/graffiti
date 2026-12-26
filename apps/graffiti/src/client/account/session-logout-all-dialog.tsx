@@ -47,6 +47,7 @@ export const SessionLogoutAllDialog = ({ onSuccess, disabled }: SessionLogoutAll
         icon={SignOutIcon}
         title="Revoke all other sessions?"
         action="Revoke"
+        loadingLabel="Revoking…"
         onConfirm={revokeOtherSessions}
       >
         This will sign you out of all other devices. You will need to sign in again on those devices

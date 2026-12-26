@@ -15,6 +15,7 @@ import { useRef, useState } from "react";
 import { Dialog } from "../Dialog.tsx";
 import { EmptyNote } from "../EmptyNote.tsx";
 import { FormSection } from "../FormSection.tsx";
+import { LoadingButton } from "../LoadingButton.tsx";
 
 export type IssueUpdateDraft = {
   /** Null for a new issue. */
@@ -204,14 +205,15 @@ const DraftCard = ({
             onChange={(event) => onChange({ text: event.currentTarget.value })}
           />
           <Group gap={6}>
-            <Button
+            <LoadingButton
               size="xs"
               loading={isPosting}
+              loadingLabel={isNew ? "Opening…" : "Posting…"}
               disabled={(isNew ? title : text).trim() === ""}
               onClick={() => void post()}
             >
               {isNew ? "Open issue" : "Post"}
-            </Button>
+            </LoadingButton>
             <Button size="xs" variant="default" onClick={onLeaveOut}>
               Leave out
             </Button>

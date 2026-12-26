@@ -1,6 +1,5 @@
 import type { FeedbackHost } from "@graffiti/shared/feedback/client/host.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
-import { ShortcutHint } from "@graffiti/ui/ShortcutHint";
 import { useShortcut, useShortcutProps } from "@graffiti/ui/shortcuts";
 import type { Shortcut } from "@graffiti/ui/shortcuts";
 import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
@@ -24,20 +23,14 @@ export function SendFeedbackButton({ host, shortcut }: { host: FeedbackHost; sho
   const anchor = useRef<HTMLButtonElement>(null);
   const { opened } = useFeedbackComposer();
   const composer = useComposer(opened);
-  useShortcut(shortcut, toggleFeedback);
+  useShortcut(shortcut, toggleFeedback, { inText: true, inLayers: true });
   const shortcutProps = useShortcutProps(shortcut);
   usePageTrail(host.pageTitle);
   // From the page's start, so feedback carries the errors from before the composer opened.
   useEffect(listenForErrors, []);
   return (
     <>
-      <ShortcutTooltip
-        shortcut={shortcut}
-        showsKeys
-        label="Send feedback"
-        position="bottom"
-        openDelay={250}
-      >
+      <ShortcutTooltip shortcut={shortcut} label={null} position="bottom" openDelay={250}>
         <Button
           ref={anchor}
           variant={opened ? "light" : "subtle"}
@@ -45,7 +38,6 @@ export function SendFeedbackButton({ host, shortcut }: { host: FeedbackHost; sho
           radius="md"
           classNames={{ root: classes.button, section: classes.icon, label: classes.label }}
           leftSection={<ChatCenteredTextIcon size={18} weight={opened ? "fill" : "regular"} />}
-          rightSection={<ShortcutHint shortcut={shortcut} />}
           aria-label="Send feedback"
           aria-expanded={opened}
           aria-haspopup="dialog"

@@ -23,6 +23,7 @@ export const EndContractDialog = ({ file, onChanged, onClose }: EndContractDialo
       icon={FlagCheckeredIcon}
       title="Mark this contract ended?"
       action="Mark ended"
+      loadingLabel="Ending…"
       onConfirm={async () => {
         await unwrapMutation(
           fate.mutations.file.end({

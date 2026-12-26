@@ -27,6 +27,7 @@ import { EmptyNote } from "../EmptyNote.tsx";
 import { FactGrid } from "../FactGrid.tsx";
 import type { LabeledFact } from "../FactGrid.tsx";
 import { ListRow } from "../ListRow.tsx";
+import { LoadingButton } from "../LoadingButton.tsx";
 import { Mark } from "../Mark.tsx";
 import { Notice } from "../Notice.tsx";
 import { RowList } from "../RowList.tsx";
@@ -163,14 +164,15 @@ export const EquipmentPanel = ({
               action={
                 changes &&
                 (item === null || equipment.retiredOn === null) && (
-                  <Button
+                  <LoadingButton
                     size="compact-sm"
                     variant="default"
                     loading={isReturning}
+                    loadingLabel="Putting back…"
                     onClick={changes.onReturn}
                   >
                     Put back in use
-                  </Button>
+                  </LoadingButton>
                 )
               }
             >

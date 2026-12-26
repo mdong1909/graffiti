@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Dialog } from "../Dialog.tsx";
 import { CountedTextarea } from "../forms/CountedTextarea.tsx";
 import { FormSection } from "../FormSection.tsx";
+import { LoadingButton } from "../LoadingButton.tsx";
 
 /** What files can be about: its name, and which files belong in it. */
 export type Category = {
@@ -56,9 +57,10 @@ export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProp
           <Button variant="default" onClick={onClose}>
             Cancel
           </Button>
-          <Button
+          <LoadingButton
             type="submit"
             loading={save.pending}
+            loadingLabel={category ? "Saving…" : "Creating…"}
             disabled={
               draft.name === "" ||
               draft.description === "" ||
@@ -66,7 +68,7 @@ export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProp
             }
           >
             {category ? "Save" : "Create"}
-          </Button>
+          </LoadingButton>
         </>
       }
       onSubmit={(event) => {

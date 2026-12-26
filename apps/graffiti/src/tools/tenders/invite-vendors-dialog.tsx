@@ -2,6 +2,7 @@ import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Button } from "@mantine/core";
 import { UserPlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -59,9 +60,9 @@ export const InviteVendorsDialog = ({ tenderId, onClose }: InviteVendorsDialogPr
           <Button variant="default" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" loading={invite.pending}>
+          <LoadingButton type="submit" loading={invite.pending} loadingLabel="Sending…">
             Send invites
-          </Button>
+          </LoadingButton>
         </>
       }
       onSubmit={(event) => {

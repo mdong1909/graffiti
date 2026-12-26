@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { Dialog } from "../Dialog.tsx";
 import { FormSection } from "../FormSection.tsx";
+import { LoadingButton } from "../LoadingButton.tsx";
 
 /** Asks why before reporting a comment to moderators. */
 export function ReportCommentModal({
@@ -42,9 +43,14 @@ export function ReportCommentModal({
           <Button variant="default" onClick={onClose}>
             Cancel
           </Button>
-          <Button color="red" loading={report.pending} onClick={() => void report.run()}>
+          <LoadingButton
+            color="red"
+            loading={report.pending}
+            loadingLabel="Reporting…"
+            onClick={() => void report.run()}
+          >
             Report
-          </Button>
+          </LoadingButton>
         </>
       }
     >

@@ -1,4 +1,5 @@
 import { ControlNote } from "@graffiti/ui/ControlNote";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Button, Group, Text } from "@mantine/core";
 import { Link } from "@void/react";
 import { useState } from "react";
@@ -170,26 +171,28 @@ const PendingInvitation = ({
       title="Estate invitation"
       action={
         <Group gap="md">
-          <Button
+          <LoadingButton
             color="red"
             onClick={async () => {
               setHasDeclineFailed(false);
               await declineInvitation.mutateAsync({ token });
             }}
             loading={declineInvitation.isPending}
+            loadingLabel="Declining…"
             disabled={isPending}
           >
             Decline
-          </Button>
+          </LoadingButton>
 
           {!actionIsDecline && (
-            <Button
+            <LoadingButton
               onClick={async () => acceptInvitation.mutateAsync({ token })}
               loading={acceptInvitation.isPending}
+              loadingLabel="Accepting…"
               disabled={isPending}
             >
               Accept
-            </Button>
+            </LoadingButton>
           )}
         </Group>
       }

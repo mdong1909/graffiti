@@ -23,7 +23,7 @@ import type {
   PromptableServiceIdOf,
 } from "@graffiti/shared/cloudflare-access/index.ts";
 import type { ToolColor } from "@graffiti/shared/theme/color.ts";
-import { Button, Stack } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import { PlugIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import {
@@ -40,6 +40,7 @@ import {
 import type { ComponentType, ReactNode, RefObject } from "react";
 
 import { ControlNote } from "../../ControlNote.tsx";
+import { LoadingButton } from "../../LoadingButton.tsx";
 import { scrollBehavior } from "../../theme/reducedMotion.ts";
 import { ConnectAboveLine } from "./ConnectAboveLine.tsx";
 import { ConnectLine } from "./ConnectLine.tsx";
@@ -475,15 +476,16 @@ export function createConnectUI<
     const { connect, busy, error } = useAccessConnect(service, onConnected);
     return (
       <Stack gap={6} align="flex-start">
-        <Button
+        <LoadingButton
           variant="default"
           size={size}
           loading={busy}
+          loadingLabel="Connecting…"
           leftSection={<PlugIcon size={16} />}
           onClick={connect}
         >
           Connect {servicesById[service].label}
-        </Button>
+        </LoadingButton>
         <ControlNote>{error}</ControlNote>
       </Stack>
     );

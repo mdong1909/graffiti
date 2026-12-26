@@ -47,7 +47,7 @@ Don't reopen these without the owner.
 16. An issue ties a job together. Tenders and Files keep their own pages, and the issue shows how the ones linked to it stand.
 17. An issue can link several files and tenders, and a file can be in several issues. The file shows which. Taking one off an issue only unlinks it.
 18. Attachments live in Files, so Files learns to take photos first.
-19. A linked contract closes its issue once everyone has signed. Anyone can reopen it. The owner wants to look at this rule again after trying it on real work.
+19. A linked contract closes its issue when everyone signs, a signer refuses or the sender cancels, unless another linked contract is still out for signing. Anyone can reopen it. The owner wants to look at this rule again after trying it on real work.
 20. A document sent for signing opens an issue, owned by whoever sent it. Home shows one post for both, the document's (decided 2026-12-26).
 
 **AI**
@@ -130,7 +130,7 @@ Each is one pull request with its tests, and the app works after every one.
 2. **Photos in Files. Done.** The server draws each photo again, at most 4096 pixels a side, and keeps only that. The AI doesn't read photos, so a person picks their categories. As planned: JPEG, PNG, WebP and the iPhone's HEIC, which browsers other than Safari can't show, so it is converted while uploading. Remove the location a phone stores in a photo. Signing keeps taking only PDFs. Update `SECURITY.md`. Tests: a file that isn't what its name says is refused, the location is gone, and a photo can't be sent for signing.
 3. **The issues tool. Done.** Regular servicing is left to [`0025`](0025_maintenance-feature.md), and files are put on an issue by uploading them with an update. As planned: tables, permissions, events, the list, an issue with its comments and attachments, followers, quiet issues at the top of the list, issues in Home's feed, and the setting for who gets new ones. Useful from here. Tests: gone quiet on the seventh day and not before, which changes count as updates, two issues created at once, another estate's issue, someone whose membership ended, and a council member reading a deleted comment.
 4. **Reminder emails. Set aside** by the owner on 2026-12-25, until there is an email domain. Assigned and gone quiet. Tests: one email for several issues, none for a closed one, and none to someone whose account is off.
-5. **Link tenders and contracts. Done.** Any file in Files can be linked too. As planned: live status on the issue, updates from their progress, and closing on a signature. Tests: an old contract closes nothing, a refused one closes nothing, one still out for signing keeps it open, and reopening sticks.
+5. **Link tenders and contracts. Done.** Any file in Files can be linked too. As planned: live status on the issue, updates from their progress, and closing on a signature. Tests: an old contract closes nothing, a refusal or cancellation closes the issue, one still out for signing keeps it open, and reopening sticks.
 6. **Paste and draft. Done.** Try the model on about 20 real emails and chats first, with names removed. Tests: nothing is saved before it's confirmed, text with instructions to the AI, an issue number that doesn't exist, and a failed run.
 7. **Forward an email. Set aside** with step 4. Only from the address of a current member, checked against the sender's email authentication, since anyone can write a From line. Its drafts wait for that member.
 
@@ -144,7 +144,7 @@ These came up while writing and weren't asked:
 - An issue with news someone hasn't seen shows as unread to them until they open it, so the app keeps when each person last opened each issue.
 - An issue that has gone quiet is a row in the feed, and comes back each week it stays quiet.
 - When the agent who gets new issues leaves, an admin picks another as part of removing them, and their open issues go to the new one.
-- The issue a sent document opens is called "Get _name_ signed", starts in progress and links the document. None opens when an unfinished issue has the document already. Rule 19 closes it. A refused or cancelled document leaves it open, because someone has to decide what's next.
+- The issue a sent document opens is called "Get _name_ signed", starts in progress and links the document. None opens when an unfinished issue has the document already. Rule 19 closes it.
 - A due date that has passed shows as overdue and does nothing else.
 - Agents and admins keep the list of categories, as in Files. Council can put them on an issue.
 

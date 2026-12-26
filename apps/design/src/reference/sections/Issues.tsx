@@ -142,26 +142,42 @@ export function Issues() {
   );
 }
 
-const TicketDemo = () => (
-  <Box h={360} display="flex" bd="1px solid var(--mantine-color-default-border)">
-    <IssueTicket
-      title="Replace lift 2’s door sensor"
-      facts={[
-        { label: "Status", value: <StatusWords /> },
-        { label: "Owner", value: <OwnerDemo /> },
-        { label: "Categories", isPlain: true, value: <CategoriesDemo /> },
-      ]}
-      foot={
-        <Text size="sm" c="dimmed" p="md">
-          The box for an update
-        </Text>
-      }
-    >
-      <Text size="sm">The door on level 3 reopens twice before it closes.</Text>
-    </IssueTicket>
-  </Box>
-);
-
+const TicketDemo = () => {
+  const [isEditing, setIsEditing] = useState(false);
+  const [issue, setIssue] = useState({
+    title: "Replace lift 2’s door sensor",
+    description: "The door on level 3 reopens twice before it closes.",
+  });
+  return (
+    <Box h={360} display="flex" bd="1px solid var(--mantine-color-default-border)">
+      <IssueTicket
+        title={issue.title}
+        edit={{
+          isEditing,
+          setIsEditing,
+          description: issue.description,
+          maxTitle: 255,
+          onSave: (changes) => {
+            setIssue(changes);
+            return true;
+          },
+        }}
+        facts={[
+          { label: "Status", value: <StatusWords /> },
+          { label: "Owner", value: <OwnerDemo /> },
+          { label: "Categories", isPlain: true, value: <CategoriesDemo /> },
+        ]}
+        foot={
+          <Text size="sm" c="dimmed" p="md">
+            The box for an update
+          </Text>
+        }
+      >
+        {!isEditing && <Text size="sm">{issue.description}</Text>}
+      </IssueTicket>
+    </Box>
+  );
+};
 const StatusWords = () => {
   const [status, setStatus] = useState<IssueStatus>(IssueStatus.DOING);
 

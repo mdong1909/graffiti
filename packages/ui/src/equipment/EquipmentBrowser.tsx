@@ -221,6 +221,7 @@ export const EquipmentBrowser = ({
           icon={ArchiveIcon}
           title={`Retire ${name}?`}
           action="Retire"
+          loadingLabel="Retiring…"
           onConfirm={async () => await actions.setRetired({ ...target, isRetired: true })}
           onClose={close}
         >

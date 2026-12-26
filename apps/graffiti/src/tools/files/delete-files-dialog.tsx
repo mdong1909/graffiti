@@ -30,6 +30,7 @@ export const DeleteFilesDialog = ({
       onClose={onClose}
       title={isOne ? "Delete this file?" : `Delete ${files.length} files?`}
       action="Delete"
+      loadingLabel="Deleting…"
       onConfirm={async () => {
         // One at a time, so if one is refused the ones before it are gone and the rest stay picked.
         try {
