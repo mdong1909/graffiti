@@ -30,7 +30,7 @@ type FindFilesOptions = {
 
 /** A team's files, the last added first, with their days and status in the estate's time zone. */
 export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) => {
-  const shownVersions = selectShownVersions();
+  const shownVersions = selectShownVersions(ids);
 
   const rows = await db
     .select({
@@ -137,7 +137,7 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
 };
 
 /** The version of each file that people see: its newest signed one, else its newest upload. */
-const selectShownVersions = () =>
+const selectShownVersions = (fileIds: ReadonlyArray<string> | undefined) =>
   db
     .selectDistinctOn([fileVersions.fileId], {
       id: fileVersions.id,
@@ -145,6 +145,7 @@ const selectShownVersions = () =>
       previewKey: fileVersions.previewKey,
     })
     .from(fileVersions)
+    .where(fileIds && inArray(fileVersions.fileId, [...fileIds]))
     .orderBy(
       fileVersions.fileId,
       desc(eq(fileVersions.kind, FileVersionKind.SIGNED)),

@@ -1,9 +1,13 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { dataView, list } from "@nkzw/fate/server";
+import { dataView, hasNestedSelection, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
 import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
+import { fileDataView } from "../files/fate.server";
+import type { FileRecord } from "../files/fate.server";
+import { addPostFiles } from "./add-post-files.server";
+import type { FeedPostWithFiles } from "./add-post-files.server";
 import {
   findPosts,
   findPostsByIds,
@@ -11,11 +15,11 @@ import {
   getPostCursor,
   parsePostCursor,
 } from "./find-posts.server";
-import type { FeedPostRecord, FeedReader } from "./find-posts.server";
+import type { FeedReader } from "./find-posts.server";
 
 const MAX_PAGE_SIZE = 50;
 
-export const feedPostDataView = dataView<FeedPostRecord>("FeedPost")({
+export const feedPostDataView = dataView<FeedPostWithFiles>("FeedPost")({
   id: true,
   activeAt: true,
   isOwn: true,
@@ -25,9 +29,10 @@ export const feedPostDataView = dataView<FeedPostRecord>("FeedPost")({
   reactions: true,
   comments: true,
   canComment: true,
+  files: list(fileDataView),
 });
 
-export type FeedPost = Entity<typeof feedPostDataView, "FeedPost">;
+export type FeedPost = Entity<typeof feedPostDataView, "FeedPost", { files: Array<FileRecord> }>;
 
 type FeedRecord = {
   /** The team's. */
@@ -45,7 +50,7 @@ type FeedRecord = {
 type FeedPage = {
   items: Array<{
     cursor: string;
-    node: FeedPostRecord;
+    node: FeedPostWithFiles;
   }>;
   pagination: {
     hasNext: boolean;
@@ -78,12 +83,16 @@ export const getFeedReader = async (ctx: FateContext): Promise<FeedReader | null
     : null;
 };
 
-export const feedPostType = fateType<FeedPostRecord>({
+export const feedPostType = fateType<FeedPostWithFiles>({
   view: feedPostDataView,
-  byIds: async ({ ctx, ids }) => {
+  byIds: async ({ ctx, ids, plan }) => {
     const reader = await getFeedReader(ctx);
 
-    return reader ? await findPostsByIds(reader, ids) : [];
+    return reader
+      ? await addPostFiles(ctx, await findPostsByIds(reader, ids), {
+          isAskedFor: hasNestedSelection(plan.selectedPaths, "files"),
+        })
+      : [];
   },
 });
 
@@ -113,7 +122,12 @@ export const feedType = fateType<FeedRecord>({
       {
         id,
         ...reading,
-        posts: window ? await findPage(reader, window) : EMPTY_PAGE,
+        posts: window
+          ? await findPage(ctx, reader, {
+              ...window,
+              withFiles: hasNestedSelection(plan.selectedPaths, "posts.files"),
+            })
+          : EMPTY_PAGE,
       },
     ];
   },
@@ -129,8 +143,9 @@ export const feedType = fateType<FeedRecord>({
 
 /** `take` is one more than the page has, to tell whether there's another. */
 const findPage = async (
+  ctx: FateContext,
   reader: FeedReader,
-  { cursor, take }: { cursor?: string; take: number },
+  { cursor, take, withFiles }: { cursor?: string; take: number; withFiles: boolean },
 ): Promise<FeedPage> => {
   const after = cursor === undefined ? undefined : parsePostCursor(cursor);
 
@@ -139,7 +154,8 @@ const findPage = async (
   }
 
   const found = await findPosts(reader, { after, take });
-  const items = found.slice(0, take - 1).map((node) => ({
+  const posts = await addPostFiles(ctx, found.slice(0, take - 1), { isAskedFor: withFiles });
+  const items = posts.map((node) => ({
     cursor: getPostCursor(node),
     node,
   }));

@@ -2,6 +2,7 @@ import { Badge } from "@graffiti/ui/Badge";
 import { CategoriesSection } from "@graffiti/ui/files/CategoriesSection";
 import { CategoryDialog } from "@graffiti/ui/files/CategoryDialog";
 import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
+import { FileDetailsWaiting } from "@graffiti/ui/files/FileDetailsWaiting";
 import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { SidePanel, SidePanelContent } from "@graffiti/ui/SidePanel";
@@ -77,6 +78,20 @@ export function Files() {
         purpose="What’s open from a page of tiles, beside them or over the whole window. A click outside or Esc closes it unless a dialog or feedback panel is open above it. For a form it dims the page, and once something is typed a click outside no longer closes it, nor does Esc unless closesOnEscape is set, for a form that keeps what was typed: `SidePanelForm` scrolls the fields over an `OverlayFooter`."
       >
         <PanelDemo />
+      </Entry>
+      <Entry
+        name="FileDetailsWaiting"
+        from="@graffiti/ui/files/FileDetailsWaiting"
+        purpose="In place of a file’s details, on the Details tab of its panel, when they load after it opens."
+      >
+        <Stack gap="lg" maw={420}>
+          <Variant label="While they load">
+            <FileDetailsWaiting hasFailed={false} onRetry={() => {}} />
+          </Variant>
+          <Variant label="When they didn’t">
+            <FileDetailsWaiting hasFailed onRetry={() => {}} />
+          </Variant>
+        </Stack>
       </Entry>
       <Entry
         name="FileCategoriesDialog"
