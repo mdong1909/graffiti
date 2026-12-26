@@ -8,7 +8,8 @@
     "./*": "./src/*"
   },
   "scripts": {
-    "typecheck": "tsrs --noEmit"
+    "typecheck": "tsrs --noEmit",
+    "test": "vp test run"
   },
   "dependencies": {
     "@graffiti/shared": "workspace:*",
@@ -22,7 +23,9 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@graffiti/testing": "workspace:*",
     "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0"
+    "@types/react-dom": "^19.3.0",
+    "vite-plus": "catalog:"
   }
 }

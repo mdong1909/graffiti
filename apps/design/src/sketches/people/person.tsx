@@ -10,6 +10,7 @@ import { PencilSimpleIcon, UsersThreeIcon } from "@phosphor-icons/react";
 import { PEOPLE, VIEWER } from "../../estate/settings/people";
 import { FEED_EVENTS } from "../feed/parts/feed-events";
 import type { SketchInfo } from "../sketch";
+import { ACTIVITY_SOURCES, drawYear } from "./parts/made-up-year";
 
 export const sketch: SketchInfo = {
   title: "A person",
@@ -51,7 +52,7 @@ export const Sketch = () => {
       >
         <Section title="Activity">
           <Stack gap="md">
-            <ActivityGraph activity={drawYear(now)} sources={SOURCES} />
+            <ActivityGraph activity={drawYear(now)} sources={ACTIVITY_SOURCES} />
             <Log />
           </Stack>
         </Section>
@@ -61,29 +62,6 @@ export const Sketch = () => {
 };
 
 const PERSON = PEOPLE.find(({ name }) => name === VIEWER);
-
-const SOURCES = [
-  { id: "files", label: "Files", color: "orange" },
-  { id: "esignature", label: "Signing", color: "violet" },
-  { id: "issues", label: "Issues", color: "indigo" },
-] as const;
-
-const DAY = 86_400_000;
-
-const toDate = (at: number) => new Date(at).toISOString().slice(0, 10);
-
-/** A made-up year, the same each time: most weekdays, a little in each tool. */
-const drawYear = (now: number) => ({
-  start: toDate(now - 364 * DAY),
-  end: toDate(now),
-  days: Array.from({ length: 365 }, (_, index) => index)
-    .filter((index) => (index * 7919) % 11 < 5)
-    .map((index) => ({
-      date: toDate(now - index * DAY),
-      source: SOURCES[(index * 31) % SOURCES.length]?.id ?? "files",
-      count: 1 + ((index * 104_729) % 7),
-    })),
-});
 
 const Log = () => {
   const now = useNow() ?? 0;

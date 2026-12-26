@@ -637,12 +637,12 @@ describe("a vendor's link", () => {
 });
 
 describe("tender.create", () => {
-  it("is for agents and admins, not the council", async () => {
+  it("allows council members and admins", async () => {
     const { user: council } = await seedNonAdmin(TeamMemberRole.COUNCIL);
     const { user: admin } = await seedUser();
     const vendors = [{ name: "Up Example", email: "someone@example.com" }];
 
-    expect(refusalCodeOf(await create(council.id, vendors))).toBe("UNAUTHORIZED");
+    expect(await create(council.id, vendors)).toMatchObject({ ok: true });
     expect(await create(admin.id, vendors)).toMatchObject({ ok: true });
   });
 

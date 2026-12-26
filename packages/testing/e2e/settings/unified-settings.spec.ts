@@ -184,7 +184,7 @@ test.describe("Settings", () => {
     await expect(page).toHaveURL(/\/signin/);
   });
 
-  test("a council member who isn't an admin has only their own settings", async ({ page }) => {
+  test("a council member can manage categories but cannot manage members", async ({ page }) => {
     const { team } = await seedTeam();
 
     const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
@@ -192,10 +192,11 @@ test.describe("Settings", () => {
     await apiSignin({ page, email: member.email, redirectPath: "/settings" });
 
     await expect(page.getByRole("region", { name: "Profile" })).toBeVisible();
-    await expect(page.getByRole("radio", { name: "Estate", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: "Estate", exact: true })).toBeEnabled();
 
     await page.goto("/settings/estate");
-    await expect(page).not.toHaveURL(/\/settings/);
+    await expect(page.getByRole("button", { name: "New category" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Members" })).toHaveCount(0);
   });
 
   test("someone with no team still has their own settings", async ({ page }) => {

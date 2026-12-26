@@ -16,7 +16,10 @@ describe("getSearchedPlaces", () => {
       "Settings",
       "Estate settings",
     ]);
-    expect(namesFor({ role: TeamMemberRole.COUNCIL, isAdmin: false })).toEqual(["Settings"]);
+    expect(namesFor({ role: TeamMemberRole.COUNCIL, isAdmin: false })).toEqual([
+      "Settings",
+      "Estate settings",
+    ]);
   });
 
   it("leaves someone with no membership their own settings", () => {

@@ -199,7 +199,13 @@ it("doesn't save the page on Enter in the members' search", async () => {
 
 it("asks who gets new issues when the agent who does is removed, and saves that first", async () => {
   const agent = { ...MEMBER, role: TeamMemberRole.AGENT };
-  const next = { ...agent, id: "member_3", userId: 3, name: "Next Agent", email: "n@example.com" };
+  const next = {
+    ...MEMBER,
+    id: "member_3",
+    userId: 3,
+    name: "Next Council Member",
+    email: "n@example.com",
+  };
   const { writes } = await drawTeamSettings({
     members: [agent, next],
     issueOwnerId: agent.userId,
@@ -212,7 +218,7 @@ it("asks who gets new issues when the agent who does is removed, and saves that 
 
   await expect.element(confirm).toBeDisabled();
   await page.getByRole("combobox", { name: "Who gets new issues now?" }).click();
-  await page.getByRole("option", { name: "Next Agent" }).click();
+  await page.getByRole("option", { name: "Next Council Member" }).click();
   await confirm.click();
 
   await expect.poll(() => writes).toEqual(['{"issueOwnerId":3}', "removed"]);

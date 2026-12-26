@@ -4,13 +4,13 @@ import { Button, List, Select, Text } from "@mantine/core";
 import { TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
-import type { IssueAgent } from "./team-settings-rows";
+import type { IssueOwnerOption } from "./team-settings-rows";
 
 type TeamRemovalDialogProps = {
   /** Who is being removed. Open while there's someone. */
   names: ReadonlyArray<string>;
   /** Who could get new issues instead, when whoever gets them now is being removed. */
-  newIssueAgents: ReadonlyArray<IssueAgent>;
+  newIssueOwners: ReadonlyArray<IssueOwnerOption>;
   onCancel: () => void;
   /** With who was picked for new issues, or null when nobody had to be. */
   onConfirm: (issueOwnerId: number | null) => void;
@@ -19,13 +19,13 @@ type TeamRemovalDialogProps = {
 /** Asks before the page's save also switches people's accounts off. */
 export const TeamRemovalDialog = ({
   names,
-  newIssueAgents,
+  newIssueOwners,
   onCancel,
   onConfirm,
 }: TeamRemovalDialogProps) => {
   const [picked, setPicked] = useState<number | null>(null);
-  const issueOwner = newIssueAgents.find(({ userId }) => userId === picked);
-  const mustPick = newIssueAgents.length > 0;
+  const issueOwner = newIssueOwners.find(({ userId }) => userId === picked);
+  const mustPick = newIssueOwners.length > 0;
 
   return (
     <Dialog
@@ -70,8 +70,8 @@ export const TeamRemovalDialog = ({
           <Select
             label="Who gets new issues now?"
             description="The open issues of whoever is leaving go to them too."
-            placeholder="Pick an agent"
-            data={newIssueAgents.map(({ userId, name }) => ({
+            placeholder="Pick a member"
+            data={newIssueOwners.map(({ userId, name }) => ({
               value: String(userId),
               label: name,
             }))}

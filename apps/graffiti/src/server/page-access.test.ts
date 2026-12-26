@@ -159,29 +159,16 @@ describe("opening a page", () => {
       ...allLandOn(movedPages, path),
     };
 
-    expect(await openAs(TeamMemberRole.AGENT, true)).toEqual({
-      ...everyone,
-      ...allStay([editor]),
-      [`${oldPath}/edit`]: editor,
-      ...allLandOn(TEAM_SETTINGS, "/settings/estate"),
-    });
-    expect(await openAs(TeamMemberRole.AGENT)).toEqual({
-      ...everyone,
-      ...allStay([editor]),
-      [`${oldPath}/edit`]: editor,
-      ...allLandOn(TEAM_SETTINGS, "/settings/estate"),
-    });
-    expect(await openAs(TeamMemberRole.COUNCIL, true)).toEqual({
-      ...everyone,
-      ...allStay([editor]),
-      [`${oldPath}/edit`]: editor,
-      ...allLandOn(TEAM_SETTINGS, "/settings/estate"),
-    });
-    expect(await openAs(TeamMemberRole.COUNCIL)).toEqual({
-      ...everyone,
-      ...allLandOn([editor, `${oldPath}/edit`], path),
-      ...allLandOn(TEAM_SETTINGS, "/"),
-    });
+    for (const role of [TeamMemberRole.AGENT, TeamMemberRole.COUNCIL]) {
+      for (const isAdmin of [true, false]) {
+        expect(await openAs(role, isAdmin)).toEqual({
+          ...everyone,
+          ...allStay([editor]),
+          [`${oldPath}/edit`]: editor,
+          ...allLandOn(TEAM_SETTINGS, "/settings/estate"),
+        });
+      }
+    }
   });
 
   it.each(["ended", "removed"])(

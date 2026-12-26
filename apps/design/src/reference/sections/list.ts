@@ -68,6 +68,7 @@ export const SECTION_GROUPS = [
           "ToolHomeToolbar",
           "ToolHomeEmpty",
           "EntityPage",
+          "PersonProfile",
           "FactGrid",
           "DetailPage",
           "SketchIndex",
@@ -218,7 +219,11 @@ export const SECTION_GROUPS = [
         label: "Stats and progress",
         entries: ["StatTiles", "ProgressLabel", "ProgressGrid", "Progress"],
       },
-      { id: "charts", label: "Charts", entries: ["TimeChart", "Sparkline", "TrendNumber"] },
+      {
+        id: "charts",
+        label: "Charts",
+        entries: ["TimeChart", "Sparkline", "TrendNumber", "ActivityGraph"],
+      },
       {
         id: "engineering-charts",
         label: "Engineering charts",

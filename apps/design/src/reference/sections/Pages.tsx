@@ -1,3 +1,4 @@
+import { defaultProfileColor } from "@graffiti/shared/people/profile-color.ts";
 import { permalinkHref } from "@graffiti/shared/permalinks.ts";
 import type { SketchEntry } from "@graffiti/shared/sketches/sketch.ts";
 import { AccountMenu } from "@graffiti/shell/AccountMenu.tsx";
@@ -31,6 +32,7 @@ import type { EntityPageAction } from "@graffiti/shell/layouts/index.ts";
 import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { NotificationsBell } from "@graffiti/shell/notifications/NotificationsBell.tsx";
 import { PagePart } from "@graffiti/shell/PagePart.tsx";
+import { PersonProfile } from "@graffiti/shell/people/PersonProfile.tsx";
 import { PhoneMenu } from "@graffiti/shell/PhoneMenu.tsx";
 import { GO_TO_ANYTHING } from "@graffiti/shell/search/SearchDialog.tsx";
 import {
@@ -1807,6 +1809,64 @@ export function Pages() {
                 actions={[]}
               />
             </Placeholder>
+          </DemoEntityFrame>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="PersonProfile"
+        from="@graffiti/shell/people/PersonProfile.tsx"
+        wide
+        purpose="Someone’s page: an EntityPage with who they are and how to reach them at the side, washed in their own color, and what they did beside it. The page passes the sections."
+        props={[
+          ["src", "their picture; without one they get their initials"],
+          ["whatsappNumber", "null when there is none, or the viewer may not read it"],
+          ["lastActiveAt", "null for someone who hasn’t done anything yet"],
+        ]}
+      >
+        <Variant label="an admin, with a number the viewer may read">
+          <DemoEntityFrame>
+            <PersonProfile
+              name="Namey McFakerson"
+              color={defaultProfileColor("namey")}
+              role="Agent"
+              isAdmin
+              email="namey@example.com"
+              whatsappNumber="+6580000000"
+              joinedAt={Date.parse("2026-01-05T09:00:00+08:00")}
+              lastActiveAt={Date.parse("2026-12-01T09:00:00+08:00")}
+              actions={[
+                {
+                  group: "primary",
+                  label: "Edit profile",
+                  icon: PencilSimpleIcon,
+                  href: "/ui/pages",
+                },
+              ]}
+            >
+              <ShellSection title="Activity">
+                <Text size="sm">Signed Example contract</Text>
+              </ShellSection>
+            </PersonProfile>
+          </DemoEntityFrame>
+        </Variant>
+        <Variant label="someone new, whose number is hidden">
+          <DemoEntityFrame>
+            <PersonProfile
+              name="Testy Placeholder"
+              color={defaultProfileColor("testy")}
+              role="Council member"
+              isAdmin={false}
+              email="testy@example.com"
+              whatsappNumber={null}
+              joinedAt={Date.parse("2026-11-30T09:00:00+08:00")}
+              lastActiveAt={null}
+              actions={[]}
+            >
+              <ShellSection id="new-person-activity" title="Activity">
+                <Text size="sm">Nothing yet</Text>
+              </ShellSection>
+            </PersonProfile>
           </DemoEntityFrame>
         </Variant>
       </Entry>

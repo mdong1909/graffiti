@@ -72,18 +72,18 @@ const findDecisions = async (fileId: string) =>
 const RR = { name: "R&R", description: "The repairs and repainting project" };
 
 describe("a file's categories", () => {
-  it("can be several, set by an agent, and a council member sees them", async () => {
+  it("can be several, set by council and visible to an agent", async () => {
     const { agent, council, fileId, idOf } = await seedEstate();
 
     expect(
-      await setOnFile(agent.id, fileId, { add: [await idOf("Lifts"), await idOf("Finance")] }),
+      await setOnFile(council.id, fileId, { add: [await idOf("Lifts"), await idOf("Finance")] }),
     ).toMatchObject({
       ok: true,
       data: { categories: ["Finance", "Lifts"] },
     });
 
     expect(
-      await callFateAs(council.id, {
+      await callFateAs(agent.id, {
         kind: "query",
         name: "files",
         select: ["files.categories", "categories.name"],
@@ -121,14 +121,11 @@ describe("a file's categories", () => {
     );
   });
 
-  it("refuses a council member, another estate's file or category, and a file in the trash", async () => {
-    const { owner, council, fileId, idOf } = await seedEstate();
+  it("refuses another estate's file or category, and a file in the trash", async () => {
+    const { owner, fileId, idOf } = await seedEstate();
     const other = await seedEstate();
     const lifts = await idOf("Lifts");
 
-    expect(refusalCodeOf(await setOnFile(council.id, fileId, { add: [lifts] }))).toBe(
-      AppErrorCode.UNAUTHORIZED,
-    );
     expect(refusalCodeOf(await setOnFile(owner.id, other.fileId, { add: [lifts] }))).toBe(
       AppErrorCode.NOT_FOUND,
     );
@@ -188,15 +185,12 @@ describe("the list of categories", () => {
     });
   });
 
-  it("refuses a council member, and another estate", async () => {
+  it("lets council create categories and refuses changes from another estate", async () => {
     const { council, idOf } = await seedEstate();
     const other = await seedEstate();
     const id = await idOf("Lifts");
 
-    expect(refusalCodeOf(await save(council.id, "create", RR))).toBe(AppErrorCode.UNAUTHORIZED);
-    expect(refusalCodeOf(await save(council.id, "update", { id, ...RR }))).toBe(
-      AppErrorCode.UNAUTHORIZED,
-    );
+    expect(await save(council.id, "create", RR)).toMatchObject({ ok: true });
     expect(refusalCodeOf(await save(other.owner.id, "update", { id, ...RR }))).toBe(
       AppErrorCode.NOT_FOUND,
     );

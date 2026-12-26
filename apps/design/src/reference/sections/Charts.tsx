@@ -1,5 +1,6 @@
 import { ChartLegend } from "@graffiti/charts/ChartLegend.tsx";
 import { paintCss } from "@graffiti/charts/core/paint.ts";
+import { ActivityGraph } from "@graffiti/charts/people/ActivityGraph.tsx";
 import { BarList } from "@graffiti/charts/svg/BarList.tsx";
 import { CalendarHeatmap } from "@graffiti/charts/svg/CalendarHeatmap.tsx";
 import { MomentLine } from "@graffiti/charts/svg/MomentLine.tsx";
@@ -33,6 +34,7 @@ import {
 } from "@phosphor-icons/react";
 import { useState } from "react";
 
+import { ACTIVITY_SOURCES, drawYear } from "../../sketches/people/parts/made-up-year";
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
 
 const MINUTE = 60_000;
@@ -536,6 +538,27 @@ export function Charts() {
         purpose="Days in a calendar grid, a column per week from the reader’s first day, shaded by amount. fill returns each day’s color: a step on the heat scale, paintCss({ heat }), for a day’s shade from 1 to 4 (quartiles of the busy days, so one huge day doesn’t wash out the rest), or undefined for a day with nothing. Say what happened in the tooltip. To color each day by where the work was, as a profile’s Activity does, return that color instead and name the colors in a ChartLegend. It renders on the server."
       >
         {now === null ? null : <HeatmapDemo now={now} />}
+      </Entry>
+      <Entry
+        name="ActivityGraph"
+        from="@graffiti/charts/people/ActivityGraph.tsx"
+        wide
+        purpose="Someone’s year in a card, as their profile shows it: a CalendarHeatmap with each day colored by the tools they worked in, blended on a day several share, and shaded by how much they did. Under it are how many days had anything and the tools’ names. Point at a day for what each tool counted. Where a year doesn’t fit, it opens on the latest weeks and scrolls back."
+        props={[
+          ["activity", "the first and last day, and a count for each tool on each day with any"],
+          ["sources", "the tools it can come from, in the legend’s order"],
+        ]}
+      >
+        {now === null ? null : (
+          <>
+            <Variant label="a year across three tools: hover a day">
+              <ActivityGraph activity={drawYear(now)} sources={ACTIVITY_SOURCES} />
+            </Variant>
+            <Variant label="nothing yet">
+              <ActivityGraph activity={{ ...drawYear(now), days: [] }} sources={ACTIVITY_SOURCES} />
+            </Variant>
+          </>
+        )}
       </Entry>
       <Entry
         name="BarList"

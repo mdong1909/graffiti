@@ -1,5 +1,4 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import type { TUpdateTeamSettingsRequest } from "@graffiti/shared/types/team/update-team-settings.types.ts";
 import { and, eq } from "drizzle-orm";
 
@@ -49,11 +48,10 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
   }
 
   if (issueOwnerId !== undefined) {
-    const agent = await db.query.teamMembers.findFirst({
+    const member = await db.query.teamMembers.findFirst({
       where: and(
         eq(teamMembers.teamId, teamId),
         eq(teamMembers.userId, issueOwnerId),
-        eq(teamMembers.role, TeamMemberRole.AGENT),
         isActiveMember(teamMembers),
       ),
       columns: {
@@ -61,9 +59,9 @@ export const updateTeamSettings = async ({ userId, teamId, data }: UpdateTeamSet
       },
     });
 
-    if (!agent) {
+    if (!member) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
-        message: "New issues can only go to an agent of the estate",
+        message: "New issues can only go to an active member of the estate",
       });
     }
   }
