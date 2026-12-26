@@ -121,6 +121,32 @@ describe("envelope.setRecipients", () => {
     ]);
   });
 
+  // The editor sends a save again when its answer was lost, still without the id a new signer got.
+  it("stores a new signer once when their save is sent twice", async () => {
+    const document = await seedEditorDocument();
+    const [stored] = await findRecipients(document.envelopeId);
+    const inputs = [
+      toInput(stored),
+      { email: "bob@example.com", name: "Bob", role: RecipientRole.SIGNER },
+    ];
+
+    expect(await saveRecipients(document, inputs)).toMatchObject({ ok: true });
+    expect(await saveRecipients(document, inputs)).toMatchObject({ ok: true });
+    expect(await findRecipients(document.envelopeId)).toMatchObject([
+      { id: stored.id, token: stored.token },
+      { email: "bob@example.com" },
+    ]);
+  });
+
+  // The editor stops trying when it's told so. A plain error reads as a crash, which may pass.
+  it("says when the document isn't there", async () => {
+    const document = await seedEditorDocument();
+
+    expect(
+      refusalCodeOf(await saveRecipients({ ...document, envelopeId: "envelope_gone" }, [])),
+    ).toBe("NOT_FOUND");
+  });
+
   it("refuses a recipient listed twice", async () => {
     const document = await seedEditorDocument();
     const before = await findRecipients(document.envelopeId);

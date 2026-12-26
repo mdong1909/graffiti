@@ -35,9 +35,13 @@ export const EnvelopeFieldsPanel = () => {
     setIsManaging(false);
     setIsSavingSigners(true);
 
-    await finishEditingRecipients();
-
-    setIsSavingSigners(false);
+    try {
+      await finishEditingRecipients();
+    } catch {
+      // What was typed stays in the form and is tried again. The header says it isn't saved.
+    } finally {
+      setIsSavingSigners(false);
+    }
   };
 
   const fieldButtons = {
