@@ -625,6 +625,14 @@ it("shows the update that made an issue unread, whether it's open already or ope
   entries = [makeEntry({ id: "second", text: "They came early" }), ...entries];
   await vi.advanceTimersByTimeAsync(10_000);
   await expect.element(issue.getByText("They came early")).toBeInTheDocument();
+  await expect.poll(() => isUnread).toBe(false);
+
+  // The issue's own refresh, 30 seconds after it was opened, comes before the list's.
+  isUnread = true;
+  entries = [makeEntry({ id: "between", text: "They need a part" }), ...entries];
+  await vi.advanceTimersByTimeAsync(20_000);
+  await expect.element(issue.getByText("They need a part")).toBeInTheDocument();
+  await expect.poll(() => isUnread).toBe(false);
 
   await page.getByRole("button", { name: /Fix the gate.*#43/ }).click();
   await expect.element(issue).not.toBeInTheDocument();
@@ -633,6 +641,7 @@ it("shows the update that made an issue unread, whether it's open already or ope
   entries = [makeEntry({ id: "third", text: "It works again" }), ...entries];
   await row.click();
   await expect.element(issue.getByText("It works again")).toBeInTheDocument();
+  await expect.poll(() => isUnread).toBe(false);
 });
 
 it("brings the viewer's own update into view", async () => {

@@ -12,7 +12,9 @@ import {
   feedPosts,
   issues,
   issueTenders,
+  teamGlobalSettings,
   teamMembers,
+  teams,
   tenderBids,
   tenderInvites,
   tenders,
@@ -135,7 +137,10 @@ const findTeamIssues = async (teamId: number) =>
     orderBy: (issue, { asc }) => asc(issue.number),
   });
 
-const seedTender = async ({ admin, teamId }: Estate) => {
+const seedTender = async (
+  { admin, teamId }: Estate,
+  closesAt = new Date(Date.now() + 24 * 60 * 60 * 1000),
+) => {
   const [tender] = await db
     .insert(tenders)
     .values({
@@ -143,7 +148,7 @@ const seedTender = async ({ admin, teamId }: Estate) => {
       createdById: admin.id,
       title: "Lobby painting",
       description: "",
-      closesAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      closesAt,
     })
     .returning();
 
@@ -206,13 +211,14 @@ const change = async (userId: number, name: string, input: unknown) => {
 
 const open = async (userId: number) => await change(userId, "create", { title: "Pick a painter" });
 
+/** What the open issue asks for every 30 seconds. */
+const REFRESHED = ["id", "isUnread", "activity"];
+
+const readFields = async (userId: number, id: string, select: Array<string>) =>
+  await callFateAs(userId, { kind: "query", name: "issue", args: { id }, select });
+
 const read = async (userId: number, id: string) => {
-  const result = await callFateAs(userId, {
-    kind: "query",
-    name: "issue",
-    args: { id },
-    select: SELECT,
-  });
+  const result = await readFields(userId, id, SELECT);
 
   return ZIssue.parse(result.ok ? result.data : null);
 };
@@ -589,6 +595,68 @@ describe("a tender on an issue", () => {
     const linked = await db.select().from(events).where(eq(events.thingId, id));
 
     expect(linked.map(({ kind }) => kind)).toEqual(["issues.opened", "issues.linked"]);
+  });
+});
+
+describe("an open issue as it refreshes", () => {
+  it("has the activity the whole issue has, with days in the estate's time zone", async () => {
+    const estate = await seedEstate();
+    // The 1st in the default time zone, and the 2nd in Auckland.
+    const tender = await seedTender(estate, new Date("2099-03-01T13:00:00Z"));
+    const contract = await seedContract(estate, "Painting contract");
+    const { teamGlobalSettingsId } = assertFound(
+      await db.query.teams.findFirst({
+        where: eq(teams.id, estate.teamId),
+      }),
+      "team",
+    );
+
+    await db
+      .update(teamGlobalSettings)
+      .set({
+        documentTimezone: "Pacific/Auckland",
+      })
+      .where(eq(teamGlobalSettings.id, teamGlobalSettingsId));
+
+    const { id } = await open(estate.council.id);
+
+    await change(estate.council.id, "addTender", { id, tenderId: tender.id });
+    await change(estate.council.id, "addFile", { id, fileId: contract.fileId });
+    await change(estate.council.id, "comment", { id, text: "They can start", fileIds: [] });
+
+    const whole = await readFields(estate.admin.id, id, ["id", "isUnread", "news", "activity"]);
+    const refreshed = await readFields(estate.admin.id, id, REFRESHED);
+
+    expect(refreshed).toMatchObject({
+      ok: true,
+      data: {
+        isUnread: true,
+        activity: {
+          entries: [{ text: "They can start" }, {}, {}, {}],
+          tenders: [{ id: tender.id, closesOn: "2099-03-02" }],
+          contracts: [{ id: contract.fileId, status: "PENDING" }],
+        },
+      },
+    });
+    expect(whole).toEqual({
+      ok: true,
+      data: {
+        ...(refreshed.ok && z.object({}).loose().parse(refreshed.data)),
+        news: "Council: They can start",
+      },
+    });
+  });
+
+  it("isn't found by another estate, whose people could otherwise read what it links", async () => {
+    const estate = await seedEstate();
+    const other = await seedEstate();
+    const tender = await seedTender(estate);
+    const { id } = await open(estate.council.id);
+
+    await change(estate.council.id, "addTender", { id, tenderId: tender.id });
+
+    expect(await readFields(other.admin.id, id, REFRESHED)).toEqual({ ok: true, data: null });
+    expect(await readFields(other.admin.id, id, ["activity"])).toEqual({ ok: true, data: null });
   });
 });
 
