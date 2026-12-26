@@ -14,6 +14,7 @@ import {
   vendors,
 } from "../../../db/schema/index";
 import { findFileEnvelopes } from "../esignature/documents/find-file-envelopes.server";
+import type { FileEnvelopes } from "../esignature/documents/find-file-envelopes.server";
 import { findFileSigners } from "../esignature/documents/find-file-signers.server";
 import { findSigningProgress } from "../esignature/documents/find-signing-progress.server";
 import { findFileIssues } from "../issues/find-file-issues.server";
@@ -21,25 +22,30 @@ import { findFileCategoryNames } from "./categories.server";
 import { getDay, getDaysBetween, getFileStatus } from "./file-status";
 import { getTrashCutoff, getTrashEnd } from "./trash";
 
-type FindFilesOptions = {
+type FindRowsOptions = {
   teamId: number;
   /** Who is asking. A file in the trash is there for a manager and for whoever uploaded it, until its time is over. */
   viewer: {
     id: number;
     canManage: boolean;
-    canSend: boolean;
-    canSeeIssues: boolean;
   };
   /** Every one the team has, when left out. */
   ids?: ReadonlyArray<string>;
   now: Date;
 };
 
-/** A team's files, the last added first, with their days and status in the estate's time zone. */
-export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) => {
+type FindFilesOptions = FindRowsOptions & {
+  viewer: {
+    canSend: boolean;
+    canSeeIssues: boolean;
+  };
+};
+
+/** The files `viewer` may see, the last added first. */
+const findRows = async ({ teamId, viewer, ids, now }: FindRowsOptions) => {
   const shownVersions = selectShownVersions(ids);
 
-  const rows = await db
+  return await db
     .select({
       file: files,
       pdfId: shownVersions.id,
@@ -74,7 +80,46 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
       ),
     )
     .orderBy(desc(files.createdAt), asc(files.id));
+};
 
+type FileRow = Awaited<ReturnType<typeof findRows>>[number];
+
+/** What a post shows of a file, without the queries that only the rest of a file needs. */
+export const findBriefFiles = async (options: FindRowsOptions) => {
+  const rows = await findRows(options);
+  const requests = await findFileEnvelopes(rows.map(({ file }) => file.id));
+
+  return rows.map((row) => describeBriefly(row, requests.get(row.file.id)));
+};
+
+const describeBriefly = (row: FileRow, request: FileEnvelopes | undefined) => {
+  const { file } = row;
+  const timeZone = row.estateTimeZone ?? DEFAULT_DOCUMENT_TIME_ZONE;
+
+  return {
+    id: file.id,
+    name: file.name,
+    vendor: row.vendor,
+    addedBy: row.addedBy,
+    signedOn: file.signedAt && getDay(file.signedAt, timeZone),
+    deletedOn: file.deletedAt && getDay(file.deletedAt, timeZone),
+    /** The version to show, a photo's too. */
+    pdfId: row.pdfId,
+    isPhoto: isPhotoType(file.contentType),
+    /** There is a picture of its first page, at `formatPreviewPath(pdfId)`. */
+    hasPreview: row.previewKey !== null,
+    envelopeId: request?.envelopeId ?? null,
+    envelopeStatus: request?.status ?? null,
+    /** The requests before the last, the newest first. */
+    earlierEnvelopeIds: request?.earlierIds ?? [],
+  };
+};
+
+export type BriefFile = ReturnType<typeof describeBriefly>;
+
+/** A team's files, the last added first, with their days and status in the estate's time zone. */
+export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) => {
+  const rows = await findRows({ teamId, viewer, ids, now });
   const fileIds = rows.map(({ file }) => file.id);
   const [requests, signers, categoryNames, issuesOf] = await Promise.all([
     findFileEnvelopes(fileIds),
@@ -91,15 +136,13 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
   const today = getDay(now, timeZone);
 
   return rows.map((row) => {
-    const { file, deletedBy, pdfId, vendor, addedBy, datesConfirmedBy, endedBy } = row;
+    const { file, deletedBy, datesConfirmedBy, endedBy } = row;
     const request = requests.get(file.id);
     const signing = request && progress.get(request.envelopeId);
 
     return {
-      id: file.id,
-      name: file.name,
+      ...describeBriefly(row, request),
       description: file.description,
-      vendor,
       /** The names of the ones it is in. */
       categories: categoryNames.get(file.id)?.applied ?? [],
       /** The ones the AI isn't sure of, for whoever can say. */
@@ -107,8 +150,6 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
       /** The AI has read it, so having no category means that none fit. */
       areCategoriesChecked: file.categoriesCheckedAt !== null,
       addedOn: getDay(file.createdAt, timeZone),
-      addedBy,
-      signedOn: file.signedAt && getDay(file.signedAt, timeZone),
       startsOn: file.startsOn,
       endsOn: file.endsOn,
       status: getFileStatus(file, today),
@@ -116,7 +157,6 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
       datesConfirmedBy,
       endedOn: file.endedAt && getDay(file.endedAt, timeZone),
       endedBy,
-      deletedOn: file.deletedAt && getDay(file.deletedAt, timeZone),
       deletedBy,
       /** The day the trash lets go of it. */
       goneOn: file.deletedAt && getDay(getTrashEnd(file.deletedAt), timeZone),
@@ -124,17 +164,8 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
         file.signedAt === null &&
         !request?.wasSent &&
         (viewer.canManage || file.uploadedById === viewer.id),
-      /** The version to show, a photo's too. */
-      pdfId,
-      isPhoto: isPhotoType(file.contentType),
-      /** There is a picture of its first page, at `formatPreviewPath(pdfId)`. */
-      hasPreview: row.previewKey !== null,
       /** Below 0 once it's over. */
       daysLeft: file.endsOn === null ? null : getDaysBetween(today, file.endsOn),
-      envelopeId: request?.envelopeId ?? null,
-      envelopeStatus: request?.status ?? null,
-      /** The requests before the last, the newest first. */
-      earlierEnvelopeIds: request?.earlierIds ?? [],
       signedCount: signing?.signedCount ?? 0,
       signerCount: signing?.signerCount ?? 0,
       isYourTurn: signing?.isYourTurn ?? false,

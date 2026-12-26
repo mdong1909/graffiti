@@ -1,12 +1,12 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { dataView, hasNestedSelection, list } from "@nkzw/fate/server";
+import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 
 import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
 import { fileDataView } from "../files/fate.server";
 import type { FileRecord } from "../files/fate.server";
-import { addPostFiles } from "./add-post-files.server";
+import { addPostFiles, getFileFields } from "./add-post-files.server";
 import type { FeedPostWithFiles } from "./add-post-files.server";
 import {
   findPosts,
@@ -90,7 +90,7 @@ export const feedPostType = fateType<FeedPostWithFiles>({
 
     return reader
       ? await addPostFiles(ctx, await findPostsByIds(reader, ids), {
-          isAskedFor: hasNestedSelection(plan.selectedPaths, "files"),
+          fields: getFileFields(plan.selectedPaths, "files"),
         })
       : [];
   },
@@ -125,7 +125,7 @@ export const feedType = fateType<FeedRecord>({
         posts: window
           ? await findPage(ctx, reader, {
               ...window,
-              withFiles: hasNestedSelection(plan.selectedPaths, "posts.files"),
+              fileFields: getFileFields(plan.selectedPaths, "posts.files"),
             })
           : EMPTY_PAGE,
       },
@@ -145,7 +145,7 @@ export const feedType = fateType<FeedRecord>({
 const findPage = async (
   ctx: FateContext,
   reader: FeedReader,
-  { cursor, take, withFiles }: { cursor?: string; take: number; withFiles: boolean },
+  { cursor, take, fileFields }: { cursor?: string; take: number; fileFields: Array<string> },
 ): Promise<FeedPage> => {
   const after = cursor === undefined ? undefined : parsePostCursor(cursor);
 
@@ -154,7 +154,7 @@ const findPage = async (
   }
 
   const found = await findPosts(reader, { after, take });
-  const posts = await addPostFiles(ctx, found.slice(0, take - 1), { isAskedFor: withFiles });
+  const posts = await addPostFiles(ctx, found.slice(0, take - 1), { fields: fileFields });
   const items = posts.map((node) => ({
     cursor: getPostCursor(node),
     node,
