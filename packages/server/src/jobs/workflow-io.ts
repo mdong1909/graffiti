@@ -32,33 +32,50 @@ export const createWorkflowJobIo = ({
   instanceId,
   step,
   startJob,
-}: CreateWorkflowJobIoOptions): JobRunIO => ({
-  // Results are wrapped so a task that returns nothing still persists as an object.
-  runTask: async (cacheKey, callback) => {
-    const result = await step.do<StepResult>(cacheKey, async () => {
-      const value = await withEmailIdempotencyScope(
-        buildJobInstanceId(instanceId, cacheKey),
-        callback,
-      );
+}: CreateWorkflowJobIoOptions): JobRunIO => {
+  const logger = createJobLogger(instanceId);
 
-      return { value: value ?? null };
-    });
+  // Logged inside the step, because Cloudflare retries a failed one for minutes before the job hears of it, and a job
+  // whose Worker runs out of time or memory never does.
+  const logFailure = async <T>(task: string, callback: () => Promise<T>) => {
+    try {
+      return await callback();
+    } catch (error) {
+      logger.error({ err: error, task }, "Job task failed");
 
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The wrapped value is what this task's own callback returned.
-    return (result.value ?? undefined) as Awaited<ReturnType<typeof callback>>;
-  },
-  triggerJob: async (cacheKey, options) => {
-    await step.do(cacheKey, async () => {
-      await startJob({
-        ...options,
-        id: options.id ?? buildJobInstanceId(instanceId, cacheKey),
+      throw error;
+    }
+  };
+
+  return {
+    // Results are wrapped so a task that returns nothing still persists as an object.
+    runTask: async (cacheKey, callback) => {
+      const result = await step.do<StepResult>(cacheKey, async () => {
+        const value = await logFailure(cacheKey, async () =>
+          withEmailIdempotencyScope(buildJobInstanceId(instanceId, cacheKey), callback),
+        );
+
+        return { value: value ?? null };
       });
 
-      return { value: null };
-    });
-  },
-  wait: async (cacheKey, ms) => {
-    await step.sleep(cacheKey, ms);
-  },
-  logger: createJobLogger(instanceId),
-});
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The wrapped value is what this task's own callback returned.
+      return (result.value ?? undefined) as Awaited<ReturnType<typeof callback>>;
+    },
+    triggerJob: async (cacheKey, options) => {
+      await step.do(cacheKey, async () => {
+        await logFailure(cacheKey, async () =>
+          startJob({
+            ...options,
+            id: options.id ?? buildJobInstanceId(instanceId, cacheKey),
+          }),
+        );
+
+        return { value: null };
+      });
+    },
+    wait: async (cacheKey, ms) => {
+      await step.sleep(cacheKey, ms);
+    },
+    logger,
+  };
+};

@@ -1,8 +1,15 @@
-import { DocumentStatus, SigningStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import {
+  DocumentStatus,
+  FieldType,
+  SigningStatus,
+  TeamMemberRole,
+} from "@graffiti/shared/records/enums.ts";
 import { mouse } from "@graffiti/testing/mouse";
 import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { makeField } from "../esignature/testing/draw-editor";
+import { readFieldBox, readFieldText } from "../esignature/testing/page-canvas";
 import { preparePdfViewer } from "../esignature/viewer/pdf-viewer-lazy";
 import { drawFilesPage } from "./testing/draw-files-page";
 
@@ -208,6 +215,44 @@ describe("the PDF of an open file", () => {
     await expect.poll(() => panel.element().querySelector("[data-pdf-content] img")).not.toBeNull();
     expect(fetched()).toHaveLength(1);
     expect(fetched()[0]).toContain("envelope_1");
+  });
+
+  it.each([
+    {
+      who: "someone who has signed",
+      signingStatus: SigningStatus.SIGNED,
+      text: "Ann Lee",
+      box: false,
+    },
+    {
+      who: "someone who hasn't",
+      signingStatus: SigningStatus.NOT_SIGNED,
+      text: "Signature",
+      box: true,
+    },
+  ])("draws the signature field of $who, boxed only until then", async (signer) => {
+    await drawFilesPage({
+      files: [LIFT],
+      requests: [
+        {
+          id: "envelope_1",
+          fileId: LIFT.id,
+          status: DocumentStatus.PENDING,
+          recipient: { signingStatus: signer.signingStatus },
+          fields: [makeField({ type: FieldType.SIGNATURE, inserted: true })],
+          typedSignatures: { field_1: "Ann Lee" },
+        },
+      ],
+    });
+
+    const panel = await openPanel(LIFT.name);
+
+    await expect.poll(() => readFieldText("field_1"), { timeout: 10_000 }).toBe(signer.text);
+    expect(readFieldBox("field_1").isVisible).toBe(signer.box);
+
+    const about = panel.getByRole("button", { name: "About Ann’s field" });
+
+    await expect.poll(() => about.query() !== null).toBe(signer.box);
   });
 
   it("shows the picture of its first page until it's there", async () => {

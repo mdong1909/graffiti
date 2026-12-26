@@ -18,7 +18,18 @@ export type RunJobOptions = {
  * Throws, which fails the instance, when the job is unknown, disabled or the payload is invalid:
  * retrying cannot fix any of those.
  */
-export const runJob = async ({ registry, name, payload, io }: RunJobOptions) => {
+export const runJob = async (options: RunJobOptions) => {
+  try {
+    await runDefinition(options);
+  } catch (error) {
+    // Cloudflare keeps the error on the instance, which the project's logs don't show.
+    options.io.logger.error({ err: error, job: options.name }, "Job failed");
+
+    throw error;
+  }
+};
+
+const runDefinition = async ({ registry, name, payload, io }: RunJobOptions) => {
   const definition = registry.getDefinition(name);
 
   if (!definition) {

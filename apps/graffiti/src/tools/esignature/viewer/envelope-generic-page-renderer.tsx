@@ -1,5 +1,5 @@
 import { renderField } from "@graffiti/shared/field-renderer/render-field.ts";
-import { DocumentStatus, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, FieldType, SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { Recipient } from "@graffiti/shared/records/rows.ts";
 import type { TEnvelope } from "@graffiti/shared/types/envelope.ts";
 import { FIELD_TYPE_LABELS } from "@graffiti/shared/utils/fields.ts";
@@ -96,6 +96,11 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
       typedSignature: fieldTranslations.SIGNATURE,
     };
 
+    // Someone who has signed is done with their fields, so they look as they will in the sealed PDF. A signature that
+    // wasn't loaded keeps its box, or its label would pass for one.
+    const isFinal =
+      field.inserted && (field.type !== FieldType.SIGNATURE || insertedSignature !== undefined);
+
     renderField({
       scale,
       pageLayer: pageLayer.current,
@@ -114,7 +119,7 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
       pageHeight: unscaledViewport.height,
       color: getRecipientColorKey(field.recipientId),
       editable: false,
-      mode: overrideSettings?.mode ?? "edit",
+      mode: isFinal ? "export" : (overrideSettings?.mode ?? "edit"),
     });
   };
 
@@ -181,14 +186,16 @@ export const EnvelopeGenericPageRenderer = ({ pageData }: { pageData: PageRender
       {overrideSettings?.showRecipientTooltip &&
         pageData.imageLoadingState === "loaded" &&
         areFieldsVisible &&
-        localPageFields.map((field) => (
-          <EnvelopeRecipientFieldTooltip
-            key={field.id}
-            field={field}
-            showFieldStatus={overrideSettings?.showRecipientSigningStatus}
-            showRecipientTooltip={overrideSettings?.showRecipientTooltip}
-          />
-        ))}
+        localPageFields
+          .filter((field) => !field.inserted)
+          .map((field) => (
+            <EnvelopeRecipientFieldTooltip
+              key={field.id}
+              field={field}
+              showFieldStatus={overrideSettings?.showRecipientSigningStatus}
+              showRecipientTooltip={overrideSettings?.showRecipientTooltip}
+            />
+          ))}
 
       {/* The element Konva will inject it's canvas into. */}
       <div className={clsx("konva-container", classes.konvaContainer)} ref={konvaContainer} />

@@ -158,7 +158,7 @@ export const makeEnvelope = (overrides: Partial<TEditorEnvelope> = {}): TEditorE
   ...overrides,
 });
 
-type EditorField = TEditorEnvelope["fields"][number];
+export type EditorField = TEditorEnvelope["fields"][number];
 
 export const makeField = ({
   id = "field_1",

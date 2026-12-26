@@ -20,6 +20,7 @@ import { TeamProvider } from "../../../client/team/team-provider";
 import { useSearchParams } from "../../../client/url/use-search-params";
 import type { RecipientData } from "../../esignature/documents/records";
 import { loadExamplePdf, PageWithoutServer } from "../../esignature/testing/browser-page";
+import type { EditorField } from "../../esignature/testing/draw-editor";
 import { makeEnvelope, SESSION, TEAM } from "../../esignature/testing/draw-editor";
 import { EstateUploads, EstateUploadsNotice } from "../file-upload";
 import { FilesList } from "../files-list";
@@ -36,6 +37,10 @@ type SignatureRequest = {
   /** The agent shares the links, so nobody is emailed. */
   isByLinks?: boolean;
   recipient?: Partial<RecipientData>;
+  /** On the first page. */
+  fields?: ReadonlyArray<EditorField>;
+  /** What was typed to sign, by the field it's in. */
+  typedSignatures?: Readonly<Record<string, string>>;
 };
 
 type FilesPageOptions = {
@@ -233,7 +238,15 @@ const makeFile = (file: NamedFile): FileRow => ({
   ...file,
 });
 
-const makeEnvelopeRecord = ({ id, fileId, status, isByLinks, recipient }: SignatureRequest) => ({
+const makeEnvelopeRecord = ({
+  id,
+  fileId,
+  status,
+  isByLinks,
+  recipient,
+  fields = [],
+  typedSignatures = {},
+}: SignatureRequest) => ({
   id: `${TEAM.id}:${id}`,
   envelopeId: id,
   fileId,
@@ -255,8 +268,21 @@ const makeEnvelopeRecord = ({ id, fileId, status, isByLinks, recipient }: Signat
       ? DocumentDistributionMethod.NONE
       : DocumentDistributionMethod.EMAIL,
   }),
-  fields: listOf([]),
-  fieldSignatures: listOf([]),
+  fields: listOf(
+    fields.map((field) => ({
+      ...field,
+      envelopeId: id,
+      envelopeItemId: `item_${id}`,
+      fieldMeta: JSON.stringify(field.fieldMeta),
+    })),
+  ),
+  fieldSignatures: listOf(
+    Object.entries(typedSignatures).map(([fieldId, typedSignature]) => ({
+      id: fieldId,
+      signatureImageAsBase64: null,
+      typedSignature,
+    })),
+  ),
   recipients: listOf([makeRecipient(id, recipient)]),
   envelopeItems: listOf([
     {

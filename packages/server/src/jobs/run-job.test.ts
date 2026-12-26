@@ -102,4 +102,39 @@ describe("runJob", () => {
 
     expect(handler).not.toHaveBeenCalled();
   });
+
+  it("logs the job that failed and why, and still fails", async () => {
+    const logged: Array<unknown> = [];
+    const io = createIo();
+    const error = new Error("Document is not complete");
+
+    const registry = createRegistry({
+      id: "test.job",
+      name: "Test job",
+      version: "1.0.0",
+      trigger: {
+        name: "test.job",
+      },
+      handler: async () => {
+        throw error;
+      },
+    });
+
+    await expect(
+      runJob({
+        registry,
+        name: "test.job",
+        payload: {},
+        io: {
+          ...io,
+          logger: {
+            ...io.logger,
+            error: (fields) => logged.push(fields),
+          },
+        },
+      }),
+    ).rejects.toThrow("Document is not complete");
+
+    expect(logged).toEqual([{ err: error, job: "test.job" }]);
+  });
 });
