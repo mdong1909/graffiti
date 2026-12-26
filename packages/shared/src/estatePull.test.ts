@@ -10,7 +10,8 @@ describe("pullDepth", () => {
     expect(start).toBeGreaterThan(middle);
     expect(middle).toBeGreaterThan(end);
     expect(end).toBeGreaterThan(0);
-    expect(pullDepth(360)).toBeGreaterThan(1);
+    expect(pullDepth(360)).toBeLessThan(1);
+    expect(pullDepth(380)).toBeGreaterThan(1);
     expect(pullDepth(1000)).toBeLessThanOrEqual(1.1);
   });
 });

@@ -6,7 +6,7 @@ import { useTouchPull } from "./useTouchPull.ts";
 
 export const trees = ["Cherry", "Sunflower", "Wisteria", "Citrus"] as const;
 export type Tree = (typeof trees)[number];
-export type Growth = { tree: Tree; depth: number };
+export type Growth = { tree: Tree; depth: number; hasBloomed?: boolean };
 
 export const useEstatePull = (
   heading: RefObject<HTMLElement | null>,
@@ -19,7 +19,7 @@ export const useEstatePull = (
   const drag = useRef<Growth | undefined>(undefined);
   const [growth, setGrowth] = useState<Growth>();
 
-  const settle = useEffectEvent(({ tree, depth }: Growth, demo = false) => {
+  const settle = useEffectEvent(({ tree, depth, hasBloomed = false }: Growth, demo = false) => {
     cancelAnimationFrame(frame.current);
     window.clearTimeout(hold.current);
     const start = performance.now();
@@ -27,14 +27,15 @@ export const useEstatePull = (
     const animate = (now: number) => {
       const elapsed = Math.max(0, now - start);
       if (elapsed < growFor) {
-        setGrowth({ tree, depth: depth * smooth(elapsed / growFor) });
+        const progress = depth * smooth(elapsed / growFor);
+        setGrowth({ tree, depth: progress, hasBloomed: progress >= 1 });
       } else {
         const motion = releasePull(depth, elapsed - growFor, demo);
         if (!motion) {
           setGrowth(undefined);
           return;
         }
-        setGrowth({ tree, depth: motion.depth });
+        setGrowth({ tree, depth: motion.depth, hasBloomed: demo || hasBloomed });
         if (motion.pause > 0) {
           hold.current = window.setTimeout(() => {
             frame.current = requestAnimationFrame(animate);
@@ -63,7 +64,11 @@ export const useEstatePull = (
       if (depth === drag.current.depth) {
         return;
       }
-      drag.current = { ...drag.current, depth };
+      const hasBloomed = drag.current.hasBloomed || depth >= 1;
+      if (hasBloomed && !drag.current.hasBloomed) {
+        navigator.vibrate?.(10);
+      }
+      drag.current = { ...drag.current, depth, hasBloomed };
       setGrowth(drag.current);
     },
     (cancelled) => {

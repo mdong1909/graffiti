@@ -1,6 +1,6 @@
 /** One is a fully grown tree. The last bit of stretch moves the feed without enlarging the artwork. */
 export const pullDepth = (distance: number) => {
-  const travel = Math.max(0, distance) / 250;
+  const travel = Math.max(0, distance) / 310;
   if (travel <= 0.5) {
     return travel;
   }
