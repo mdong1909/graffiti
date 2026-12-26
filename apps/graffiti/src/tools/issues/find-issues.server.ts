@@ -1,5 +1,5 @@
 import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import { db } from "../../../db/client";
@@ -8,6 +8,7 @@ import {
   events,
   issueCategories,
   issueComments,
+  issueCommentTexts,
   issueFollowers,
   issueReads,
   issues,
@@ -16,9 +17,7 @@ import {
   teams,
   users,
 } from "../../../db/schema/index";
-import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
 import { getDay } from "../files/file-status";
-import { findCommentTexts } from "./comment-texts.server";
 import { PROGRESS_KINDS } from "./events";
 import { readActivityText, readLinkedText } from "./find-issue-activity.server";
 import { findLinkedEvents } from "./linked-events.server";
@@ -30,19 +29,11 @@ type FindIssuesOptions = {
   viewerId: number;
   /** Every one the team has, when left out. */
   ids?: ReadonlyArray<string>;
-  /** The estate's, when the caller has asked for it already. */
-  timeZone?: Promise<string>;
   now: Date;
 };
 
 /** A team's issues, the last updated first, with their days in the estate's time zone. */
-export const findIssues = async ({
-  teamId,
-  viewerId,
-  ids,
-  timeZone: askedTimeZone,
-  now,
-}: FindIssuesOptions) => {
+export const findIssues = async ({ teamId, viewerId, ids, now }: FindIssuesOptions) => {
   const rows = await db
     .select({
       issue: issues,
@@ -52,8 +43,11 @@ export const findIssues = async ({
       createdByEmail: creators.email,
       readAt: issueReads.readAt,
       memberSince: teamMembers.createdAt,
+      estateTimeZone: teamGlobalSettings.documentTimezone,
     })
     .from(issues)
+    .innerJoin(teams, eq(teams.id, issues.teamId))
+    .innerJoin(teamGlobalSettings, eq(teamGlobalSettings.id, teams.teamGlobalSettingsId))
     .innerJoin(owners, eq(owners.id, issues.ownerId))
     .leftJoin(creators, eq(creators.id, issues.createdById))
     .leftJoin(issueReads, and(eq(issueReads.issueId, issues.id), eq(issueReads.userId, viewerId)))
@@ -65,16 +59,17 @@ export const findIssues = async ({
     .orderBy(desc(issues.lastUpdateAt), desc(issues.number));
 
   const issueIds = rows.map(({ issue }) => issue.id);
-  const [categoriesOf, followersOf, newsOf, timeZone] = await Promise.all([
+  const [categoriesOf, followersOf, newsOf] = await Promise.all([
     findCategoriesOf(issueIds),
     findFollowersOf(issueIds),
     findNewsOf(teamId, issueIds),
-    askedTimeZone ?? getEstateTimeZone(teamId),
   ]);
-  const today = getDay(now, timeZone);
 
-  return rows.map(({ issue, readAt, memberSince, ...people }) => {
+  return rows.map(({ issue, readAt, memberSince, estateTimeZone, ...people }) => {
     const { id, number, title, description, status, ownerId, dueOn, lastUpdateAt } = issue;
+    const timeZone = estateTimeZone ?? DEFAULT_DOCUMENT_TIME_ZONE;
+    const today = getDay(now, timeZone);
+
     return {
       id,
       number,
@@ -97,6 +92,8 @@ export const findIssues = async ({
       news:
         newsOf.get(id) ??
         `${people.createdByName || people.createdByEmail || "The schedule"} opened it`,
+      /** The estate's. */
+      timeZone,
     };
   });
 };
@@ -203,19 +200,40 @@ const findFollowersOf = async (issueIds: ReadonlyArray<string>) => {
 
 /** The last thing said or done about each issue that counts as an update. */
 const findNewsOf = async (teamId: number, issueIds: ReadonlyArray<string>) => {
+  const lastComments = db
+    .selectDistinctOn([issueComments.issueId], {
+      id: issueComments.id,
+      issueId: issueComments.issueId,
+      authorId: issueComments.authorId,
+      createdAt: issueComments.createdAt,
+    })
+    .from(issueComments)
+    .where(and(inArray(issueComments.issueId, [...issueIds]), isNull(issueComments.deletedAt)))
+    .orderBy(issueComments.issueId, desc(issueComments.createdAt))
+    .as("lastComments");
+  // As it reads now, after any edit.
+  const lastTexts = db
+    .select({
+      text: issueCommentTexts.text,
+    })
+    .from(issueCommentTexts)
+    .where(eq(issueCommentTexts.commentId, lastComments.id))
+    .orderBy(desc(issueCommentTexts.createdAt), desc(issueCommentTexts.id))
+    .limit(1)
+    .as("lastTexts");
+
   const [comments, progress, linked] = await Promise.all([
     db
-      .selectDistinctOn([issueComments.issueId], {
-        id: issueComments.id,
-        issueId: issueComments.issueId,
-        at: issueComments.createdAt,
+      .select({
+        issueId: lastComments.issueId,
+        at: lastComments.createdAt,
         name: users.name,
         email: users.email,
+        text: lastTexts.text,
       })
-      .from(issueComments)
-      .innerJoin(users, eq(users.id, issueComments.authorId))
-      .where(and(inArray(issueComments.issueId, [...issueIds]), isNull(issueComments.deletedAt)))
-      .orderBy(issueComments.issueId, desc(issueComments.createdAt)),
+      .from(lastComments)
+      .innerJoin(users, eq(users.id, lastComments.authorId))
+      .leftJoinLateral(lastTexts, sql`true`),
     db
       .selectDistinctOn([events.thingId])
       .from(events)
@@ -229,14 +247,10 @@ const findNewsOf = async (teamId: number, issueIds: ReadonlyArray<string>) => {
       .orderBy(events.thingId, desc(events.createdAt), desc(events.id)),
     findLinkedEvents(db, teamId, issueIds),
   ]);
-  const texts = await findCommentTexts(comments.map(({ id }) => id));
-
   const news = new Map<string, { at: Date; text: string }>();
 
-  for (const { id, issueId, at, name, email } of comments) {
-    const words = texts.get(id)?.at(-1) || "Added files";
-
-    news.set(issueId, { at, text: `${(name || email).split(" ")[0]}: ${words}` });
+  for (const { issueId, at, name, email, text } of comments) {
+    news.set(issueId, { at, text: `${(name || email).split(" ")[0]}: ${text || "Added files"}` });
   }
 
   // An issue closes at the same moment as its contract is signed, and that it closed is the news.
