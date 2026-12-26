@@ -2,6 +2,7 @@ import { useHydrated } from "@graffiti/client/useHydrated.ts";
 import { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import { PaneHeader } from "@graffiti/shell/PaneHeader.tsx";
+import { CopyButton } from "@graffiti/ui/CopyButton";
 import { IssueCategoryPicker } from "@graffiti/ui/issues/IssueCategoryPicker";
 import { IssueDueMenu } from "@graffiti/ui/issues/IssueDueMenu";
 import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
@@ -15,19 +16,11 @@ import { OverlapStack } from "@graffiti/ui/OverlapStack";
 import { Section } from "@graffiti/ui/Section";
 import { ShortcutPress } from "@graffiti/ui/ShortcutPress";
 import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
-import {
-  ActionIcon,
-  Button,
-  Group,
-  Stack,
-  Text,
-  Textarea,
-  TextInput,
-  Tooltip,
-} from "@mantine/core";
+import { ActionIcon, Button, Group, Text, Tooltip } from "@mantine/core";
 import {
   ArrowLeftIcon,
   LinkSimpleIcon,
+  PlusIcon,
   ListChecksIcon,
   PencilSimpleIcon,
 } from "@phosphor-icons/react";
@@ -40,6 +33,7 @@ import { IssueFiles } from "./issue-files";
 import { IssueLinkPicker } from "./issue-link-picker";
 import { getIssueLinks } from "./issue-links";
 import { IssueTimeline } from "./issue-timeline";
+import { formatIssuePath } from "./paths";
 import { IssueMembersContext, PersonFace } from "./person-face";
 import { MAX_ISSUE_TITLE } from "./schema";
 import type { IssueActions } from "./use-issue-actions";
@@ -83,6 +77,13 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
   return (
     <IssueTicket
       title={title}
+      edit={{
+        isEditing,
+        setIsEditing,
+        description,
+        maxTitle: MAX_ISSUE_TITLE,
+        onSave: (changes) => actions.update({ id, ...changes }),
+      }}
       header={
         <PaneHeader
           icon={ListChecksIcon}
@@ -91,6 +92,11 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
           actions={
             <Group gap="xs">
               <FollowButton issue={issue} actions={actions} />
+              <CopyButton
+                icon={LinkSimpleIcon}
+                label="Copy issue link"
+                value={() => new URL(formatIssuePath(number), window.location.origin).href}
+              />
               <Tooltip label="Link a tender or file">
                 <ActionIcon
                   variant="subtle"
@@ -98,7 +104,7 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
                   aria-label="Link a tender or file"
                   onClick={() => setIsLinking(true)}
                 >
-                  <LinkSimpleIcon size={18} />
+                  <PlusIcon size={18} />
                 </ActionIcon>
               </Tooltip>
               <ShortcutPress shortcut={EDIT_ISSUE} position="bottom">
@@ -196,14 +202,10 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
           {`No update for ${issue.quietDays} days. Say where it stands, even if nothing has changed.`}
         </Notice>
       )}
-      {isEditing ? (
-        <EditIssue issue={issue} actions={actions} onClose={() => setIsEditing(false)} />
-      ) : (
-        description !== "" && (
-          <Text size="sm" className={classes.description}>
-            {description}
-          </Text>
-        )
+      {!isEditing && description !== "" && (
+        <Text size="sm" className={classes.description}>
+          {description}
+        </Text>
       )}
       {isHydrated ? (
         <Suspense fallback={<ActivitySkeleton />}>
@@ -343,61 +345,5 @@ const IssueActivity = ({ id, isDone, actions }: IssueActivityProps) => {
         </div>
       </Section>
     </>
-  );
-};
-
-type EditIssueProps = Pick<IssuePaneProps, "issue" | "actions"> & {
-  onClose: () => void;
-};
-
-const EditIssue = ({ issue, actions, onClose }: EditIssueProps) => {
-  const [title, setTitle] = useState(issue.title);
-  const [description, setDescription] = useState(issue.description);
-  const [isSaving, setIsSaving] = useState(false);
-
-  const save = async () => {
-    setIsSaving(true);
-
-    if (await actions.update({ id: issue.id, title, description })) {
-      onClose();
-    }
-
-    setIsSaving(false);
-  };
-
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        void save();
-      }}
-    >
-      <Stack gap="xs">
-        <TextInput
-          label="Title"
-          required
-          autoFocus
-          maxLength={MAX_ISSUE_TITLE}
-          value={title}
-          onChange={(event) => setTitle(event.currentTarget.value)}
-        />
-        <Textarea
-          label="Description"
-          autosize
-          minRows={3}
-          maxLength={5000}
-          value={description}
-          onChange={(event) => setDescription(event.currentTarget.value)}
-        />
-        <Group gap={6}>
-          <Button type="submit" size="xs" loading={isSaving} disabled={title.trim() === ""}>
-            Save
-          </Button>
-          <Button size="xs" variant="default" onClick={onClose}>
-            Cancel
-          </Button>
-        </Group>
-      </Stack>
-    </form>
   );
 };

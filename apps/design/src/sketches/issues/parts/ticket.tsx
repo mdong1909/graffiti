@@ -4,6 +4,7 @@ import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
 import { Section } from "@graffiti/ui/Section";
 import { Group, Text } from "@mantine/core";
+import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { joinNames } from "../../../estate/days";
@@ -38,12 +39,27 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
 
     return found ? [found.item?.name ?? found.equipment.name] : [];
   });
+  const [isEditing, setIsEditing] = useState(false);
   const canFollow = header === undefined && owner !== VIEWER;
 
   return (
     <IssueTicket
       title={header === undefined ? undefined : title}
       header={header}
+      edit={
+        header === undefined
+          ? undefined
+          : {
+              isEditing,
+              setIsEditing,
+              description,
+              maxTitle: 255,
+              onSave: (changes) => {
+                desk.edit(number, changes);
+                return true;
+              },
+            }
+      }
       facts={[
         {
           label: "Status",
@@ -96,7 +112,7 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
     >
       <QuietNotice issue={issue} />
       <IssueVisit issue={issue} desk={desk} onFoundProblem={onFoundProblem} />
-      {description !== "" && (
+      {!isEditing && description !== "" && (
         <Text size="sm" className={classes.description}>
           {description}
         </Text>
