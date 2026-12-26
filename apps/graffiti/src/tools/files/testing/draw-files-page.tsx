@@ -235,6 +235,7 @@ const makeFile = (file: NamedFile): FileRow => ({
   hasSignerLeft: false,
   signers: [],
   issues: [],
+  activity: [],
   ...file,
 });
 

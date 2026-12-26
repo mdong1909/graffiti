@@ -2,6 +2,7 @@ import type { MarkColor } from "@graffiti/ui/Mark";
 import type { PostThing } from "@graffiti/ui/posts/PostCard";
 import type { Icon } from "@phosphor-icons/react";
 import {
+  ArrowsInSimpleIcon,
   ChatCenteredTextIcon,
   CheckCircleIcon,
   CircleHalfIcon,
@@ -16,6 +17,7 @@ import {
   PlusCircleIcon,
   ProhibitIcon,
   SignatureIcon,
+  TagIcon,
   ToolboxIcon,
   TrashIcon,
   UserIcon,
@@ -92,6 +94,18 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "files.replaced": {
     icon: FolderIcon,
     color: "orange",
+  },
+  "files.compressed": {
+    icon: ArrowsInSimpleIcon,
+    color: "gray",
+  },
+  "files.categorized": {
+    icon: TagIcon,
+    color: "blue",
+  },
+  "files.categorizingFailed": {
+    icon: TagIcon,
+    color: "red",
   },
   "files.ended": {
     icon: FolderIcon,

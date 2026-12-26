@@ -45,6 +45,7 @@ export const fileDataView = dataView<FileDetailsRecord>("File")({
   hasSignerLeft: true,
   signers: true,
   issues: true,
+  activity: true,
 });
 
 export type FileRecord = Entity<typeof fileDataView, "File">;

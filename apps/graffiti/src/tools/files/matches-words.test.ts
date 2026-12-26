@@ -37,6 +37,7 @@ const LIFTS: FileRow = {
   isYourTurn: false,
   hasSignerLeft: false,
   issues: [],
+  activity: [],
   signers: [],
 };
 

@@ -48,11 +48,19 @@ export type EstateFile = FiledContract & {
   photo?: string;
   addedOn: string;
   addedBy: string;
+  /** What has happened to it, the latest last. */
+  activity: ReadonlyArray<FileEvent>;
   signing: Signing | null;
   /** It needs a password, so nothing can draw its first page. */
   isLocked?: boolean;
   /** The day it went to the trash, or empty. */
   deletedOn: string;
+};
+
+export type FileEvent = {
+  kind: "uploaded" | "compressed" | "categorized";
+  text: string;
+  on: string;
 };
 
 export type MainAction = "request" | "continue" | "sign" | "resend";
@@ -196,6 +204,7 @@ export const makeUpload = (id: string, name: string, sample = "scan"): EstateFil
   files: ["PDF"],
   addedOn: TODAY,
   addedBy: "You",
+  activity: [{ kind: "uploaded", text: "You uploaded it", on: TODAY }],
   signing: null,
   deletedOn: "",
 });
@@ -208,6 +217,7 @@ const SIGNED_FILES = FILED_CONTRACTS.map((contract): EstateFile => ({
   files: ["PDF"],
   addedOn: contract.signedOn,
   addedBy: AGENT,
+  activity: [],
   deletedOn: "",
   signing: {
     status: "signed",
@@ -226,7 +236,7 @@ const SIGNED_FILES = FILED_CONTRACTS.map((contract): EstateFile => ({
   },
 }));
 
-export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
+const FILES: ReadonlyArray<EstateFile> = [
   {
     ...makeUpload("pool", "Pool maintenance contract", "scan"),
     description: "Weekly cleaning of the pool and a monthly check of the pumps.",
@@ -377,3 +387,32 @@ export const ESTATE_FILES: ReadonlyArray<EstateFile> = [
     },
   },
 ];
+
+const describeCategories = ({ categories, unsureCategories }: EstateFile) => {
+  if (categories.length > 0) {
+    return `The AI chose its categories: ${categories.join(", ")}`;
+  }
+
+  return unsureCategories.length > 0
+    ? "The AI wasn’t sure of its category"
+    : "The AI found no category that fits";
+};
+
+const makeActivity = (file: EstateFile): Array<FileEvent> => [
+  { kind: "uploaded", text: `${file.addedBy} uploaded it`, on: file.addedOn },
+  ...(file.id === "pool"
+    ? [
+        {
+          kind: "compressed" as const,
+          text: "Made smaller to upload, from 61.4 MB to 22 MB",
+          on: file.addedOn,
+        },
+      ]
+    : []),
+  { kind: "categorized", text: describeCategories(file), on: file.addedOn },
+];
+
+export const ESTATE_FILES: ReadonlyArray<EstateFile> = FILES.map((file) => ({
+  ...file,
+  activity: makeActivity(file),
+}));

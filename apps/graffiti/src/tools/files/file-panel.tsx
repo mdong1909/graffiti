@@ -3,6 +3,7 @@ import { Group, SegmentedControl, Stack } from "@mantine/core";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { FileActivity } from "./file-activity";
 import { FileDetails } from "./file-details";
 import { getFilePicturePath } from "./file-picture";
 import { FilePdfReader, FilePhotoReader } from "./pdf-reader";
@@ -80,6 +81,7 @@ export const FilePanel = ({
           <Stack gap="xl">
             <FileDetails file={file} onEditCategories={onEditCategories} onEnd={onEnd} />
             {signing}
+            <FileActivity activity={file.activity} />
           </Stack>
         </SidePanelContent>
       )}

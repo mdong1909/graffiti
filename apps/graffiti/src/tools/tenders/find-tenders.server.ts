@@ -2,7 +2,8 @@ import { asc, desc, eq, and, inArray, isNotNull, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { tenderBids, tenderInvites, tenders, users } from "../../../db/schema/index";
-import { findTenderActivity } from "./find-tender-activity.server";
+import { findActivity } from "../../server/events/find-activity";
+import { FOR_TENDER, tendersEvents } from "./events";
 import { isClosed } from "./is-closed.server";
 import { formatTenderPath } from "./paths";
 
@@ -26,7 +27,12 @@ export const findTenders = async (teamId: number, ids?: ReadonlyArray<string>) =
   const [invites, bids, activity] = await Promise.all([
     findInvites(tenderIds),
     findOpenedBids(tenderIds),
-    findTenderActivity(teamId, tenderIds),
+    findActivity({
+      teamId,
+      thingType: tendersEvents.thingType,
+      thingIds: tenderIds,
+      without: FOR_TENDER,
+    }),
   ]);
 
   return rows.map((tender) => ({

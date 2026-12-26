@@ -18,9 +18,19 @@ export const CATEGORIZE_FILE_JOB_DEFINITION = {
   },
   handler: async ({ payload: { fileId }, io }) => {
     const { askClefFlash } = await import("@graffiti/server/ai/clef-flash.ts");
-    const { categorizeFile } = await import("./categorize-files.server");
+    const { categorizeFile, recordCategorizingFailed } = await import("./categorize-files.server");
 
-    await io.runTask("categorize", async () => await categorizeFile({ fileId, ask: askClefFlash }));
+    try {
+      await io.runTask(
+        "categorize",
+        async () => await categorizeFile({ fileId, ask: askClefFlash }),
+      );
+    } catch (error) {
+      // After its last retry, so the log says it once.
+      await io.runTask("record-failure", async () => await recordCategorizingFailed(fileId));
+
+      throw error;
+    }
   },
 } as const satisfies JobDefinition<
   typeof CATEGORIZE_FILE_JOB_ID,
@@ -63,16 +73,17 @@ export const CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION = {
         async () => await findUncategorizedFileIds({ teamId, afterId: from, limit: BATCH_SIZE }),
       );
 
-      const found = fileIds;
-
-      await io.runTask(`check-batch-${batch}`, async () => {
-        await Promise.all(
-          found.map(
-            async (fileId) =>
-              await categorizeFile({ fileId, categoryIds: [categoryId], ask: askClefFlash }),
-          ),
-        );
-      });
+      // A task each, so one that fails is tried again without the others, whose logs would say it twice.
+      await Promise.all(
+        fileIds.map(
+          async (fileId) =>
+            await io.runTask(
+              `check-${fileId}`,
+              async () =>
+                await categorizeFile({ fileId, categoryIds: [categoryId], ask: askClefFlash }),
+            ),
+        ),
+      );
 
       afterId = fileIds.at(-1) ?? afterId;
     } while (fileIds.length >= BATCH_SIZE);

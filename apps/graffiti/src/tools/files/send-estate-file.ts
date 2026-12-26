@@ -12,6 +12,8 @@ export const sendEstateFile = async (picked: File, { signal, progress }: FileUpl
 
   const { id } = await sendFile("/api/files/upload", {
     file,
+    // For the file's log.
+    ...(file.size < picked.size && { fields: { originalSize: String(picked.size) } }),
     attachments: await readUpload(file),
     signal,
     progress,

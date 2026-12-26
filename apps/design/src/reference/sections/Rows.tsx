@@ -4,7 +4,7 @@ import { toggleGroups } from "@graffiti/shared/reactions.ts";
 import { ROW_STATUS_KINDS, ROW_STATUS_LOOKS } from "@graffiti/shared/rowStatuses.ts";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import type { Action } from "@graffiti/ui/actions";
-import { ActivityLog, ActivityLogLine } from "@graffiti/ui/ActivityLog";
+import { ActivityLog, ActivityLogLine, RecentActivity } from "@graffiti/ui/ActivityLog";
 import { Badge } from "@graffiti/ui/Badge";
 import { DayDivider } from "@graffiti/ui/DayDivider";
 import { DayGroup } from "@graffiti/ui/DayGroup";
@@ -1036,6 +1036,26 @@ export function Rows() {
                 Up Example declined to bid
               </ActivityLogLine>
             </ActivityLog>
+            <Variant label="RecentActivity, the section in a file’s or a tender’s details">
+              <RecentActivity
+                activity={[
+                  {
+                    id: "opened",
+                    icon: GavelIcon,
+                    color: "teal",
+                    text: "Namey McFakerson opened a tender",
+                    at: now - 2 * DAY,
+                  },
+                  {
+                    id: "declined",
+                    icon: ProhibitIcon,
+                    color: "red",
+                    text: "Up Example declined to bid",
+                    at: now - DAY,
+                  },
+                ]}
+              />
+            </Variant>
           </Entry>
 
           <Entry

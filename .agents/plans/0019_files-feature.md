@@ -114,7 +114,7 @@ upload ──▶ listed at once ──▶ Clef-flash, in a job ──▶ categor
 
 - Only admins and agents change categories, both the list and the ones on a file (owner, 2026-12-25). Council members see them. Today they can set a file's area, so step 5 takes that away.
 - Each category on a file records whether the AI or a person set it. A category a person added or removed is never changed by a later run.
-- If the job fails, the file is still listed, as uncategorized.
+- If the job fails, the file is still listed, as uncategorized. Its details say what the AI chose, that nothing fits, or that it couldn't check.
 - A file's text comes from outside the estate, so it is only ever data. Clef-flash can't write text or call tools: its answers are only scores.
 
 Tried on 2026-12-25 with four of the estate's PDFs and three categories, without their file names:

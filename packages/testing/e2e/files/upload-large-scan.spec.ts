@@ -55,4 +55,7 @@ test("[FILES]: a scan over the upload limit is made smaller and uploaded", async
 
   expect(stored.length).toBeLessThan(1_000_000);
   expect(pdf.getPage(0)?.extractText().text).toContain("Lift maintenance");
+
+  await panel.getByText("Details", { exact: true }).click();
+  await expect(panel.getByText(/Made smaller to upload, from \d+ MB to /)).toBeVisible();
 });

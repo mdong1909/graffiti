@@ -16,6 +16,7 @@ import { ESTATE_FILES, makeUpload, matchesFile, signAsYou } from "./estate-files
 import type { EstateFile } from "./estate-files";
 import { EstateShell } from "./estate-shell";
 import type { FileAction } from "./file-actions";
+import { FileActivity } from "./file-activity";
 import { FileDetails } from "./file-details";
 import { FILED_CONTRACTS, TODAY } from "./filed-contracts";
 import { FilesView, getShownFiles } from "./files-view";
@@ -233,6 +234,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
                 onEnd={() => onAction("end", [open])}
               />
               {open.signing && <AppSigning file={open} />}
+              <FileActivity activity={open.activity} />
             </Stack>
           }
           onPrevious={previous && (() => setOpenId(previous.id))}
