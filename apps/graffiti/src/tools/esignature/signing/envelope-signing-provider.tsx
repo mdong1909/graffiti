@@ -1,6 +1,4 @@
-import { DEFAULT_DOCUMENT_DATE_FORMAT } from "@graffiti/shared/constants/date-formats.ts";
-import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
-import { FieldType, SigningStatus } from "@graffiti/shared/records/enums.ts";
+import { SigningStatus } from "@graffiti/shared/records/enums.ts";
 import type { Field, Recipient } from "@graffiti/shared/records/rows.ts";
 import type { TConfirmationMethods } from "@graffiti/shared/types/identity-confirmation.ts";
 import type {
@@ -8,9 +6,12 @@ import type {
   TSignEnvelopeFieldValue,
 } from "@graffiti/shared/types/signing/sign-envelope-field.ts";
 import { isRequiredField } from "@graffiti/shared/utils/advanced-fields-helpers.ts";
-import { getPendingFields, isFinishedBySave } from "@graffiti/shared/utils/signing-items.ts";
+import {
+  getFieldsToFillIn,
+  getPendingFields,
+  isFinishedBySave,
+} from "@graffiti/shared/utils/signing-items.ts";
 import type { PendingField } from "@graffiti/shared/utils/signing-items.ts";
-import { DateTime } from "luxon";
 import { createContext, useContext, useMemo, useRef, useState } from "react";
 
 import type { EnvelopeForSigningResponse } from "~/tools/esignature/signing/get-envelope-for-recipient-signing.server";
@@ -111,48 +112,6 @@ export interface EnvelopeSigningProviderProps {
   children: React.ReactNode;
 }
 
-/**
- * Inject prefilled date fields for the current recipient.
- *
- * The dates are filled in correctly when the recipient "completes" the document.
- */
-const prefillDateFields = (data: EnvelopeForSigningResponse): EnvelopeForSigningResponse => {
-  const { timezone, dateFormat } = data.envelope.documentMeta;
-
-  const formattedDate = DateTime.now()
-    .setZone(timezone ?? DEFAULT_DOCUMENT_TIME_ZONE)
-    .toFormat(dateFormat ?? DEFAULT_DOCUMENT_DATE_FORMAT);
-
-  const prefillField = <T extends { type: FieldType; inserted: boolean; customText: string }>(
-    field: T,
-  ): T => {
-    if (field.type !== FieldType.DATE || field.inserted) {
-      return field;
-    }
-
-    return {
-      ...field,
-      customText: formattedDate,
-      inserted: true,
-    };
-  };
-
-  return {
-    ...data,
-    envelope: {
-      ...data.envelope,
-      recipients: data.envelope.recipients.map((recipient) => ({
-        ...recipient,
-        fields: recipient.fields.map(prefillField),
-      })),
-    },
-    recipient: {
-      ...data.recipient,
-      fields: data.recipient.fields.map(prefillField),
-    },
-  };
-};
-
 export const EnvelopeSigningProvider = ({
   fullName: initialFullName,
   email: initialEmail,
@@ -162,7 +121,7 @@ export const EnvelopeSigningProvider = ({
   confirmedUntil = null,
   children,
 }: EnvelopeSigningProviderProps) => {
-  const [envelopeData, setEnvelopeData] = useState(() => prefillDateFields(initialEnvelopeData));
+  const [envelopeData, setEnvelopeData] = useState(initialEnvelopeData);
 
   const { envelope, recipient } = envelopeData;
 
@@ -210,7 +169,7 @@ export const EnvelopeSigningProvider = ({
   );
 
   const pendingRecipientFields = useMemo(
-    () => getPendingFields(envelopeData.recipient.fields),
+    () => getPendingFields(getFieldsToFillIn(envelopeData.recipient.fields)),
     [envelopeData.recipient.fields],
   );
 
@@ -218,7 +177,7 @@ export const EnvelopeSigningProvider = ({
   const requiredRecipientFields = useMemo(() => {
     const pendingFieldIds = new Set(pendingRecipientFields.map(({ field }) => field.id));
 
-    return envelopeData.recipient.fields.filter(
+    return getFieldsToFillIn(envelopeData.recipient.fields).filter(
       (field) => isRequiredField(field) || pendingFieldIds.has(field.id),
     );
   }, [envelopeData.recipient.fields, pendingRecipientFields]);
@@ -282,7 +241,9 @@ export const EnvelopeSigningProvider = ({
     latestEnvelopeData.current.recipient.fields.find(({ id }) => id === fieldId);
 
   const goToNextField = () => {
-    const [nextField] = getPendingFields(latestEnvelopeData.current.recipient.fields);
+    const [nextField] = getPendingFields(
+      getFieldsToFillIn(latestEnvelopeData.current.recipient.fields),
+    );
 
     if (!nextField) {
       setShowPendingFieldTooltip(false);

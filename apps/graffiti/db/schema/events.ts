@@ -26,5 +26,9 @@ export const events = pgTable(
     data: jsonb().notNull(),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("Event_teamId_createdAt_id_idx").on(t.teamId, t.createdAt, t.id)],
+  (t) => [
+    index("Event_teamId_createdAt_id_idx").on(t.teamId, t.createdAt, t.id),
+    // Not `teamId` or `thingType` first: a thing's id is unique by itself, and not every query gives the others.
+    index("Event_thingId_idx").on(t.thingId),
+  ],
 );

@@ -6,8 +6,8 @@ import { TeamMemberRole, UserSecurityAuditLogType } from "@graffiti/shared/recor
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
+import { watchHydration } from "../fixtures/hydration";
 import { expect, test } from "../fixtures/test";
-import type { Page } from "../fixtures/test";
 
 // Still the 1st in UTC, which the Worker runs in, and already the 2nd in Singapore.
 const LATE_ON_THE_FIRST = new Date("2026-01-01T17:00:00Z");
@@ -81,21 +81,6 @@ test.describe("in Los Angeles", () => {
     expect(problems).toEqual([]);
   });
 });
-
-const watchHydration = (page: Page) => {
-  const problems: Array<string> = [];
-
-  const keepHydrationProblem = (message: string) => {
-    if (/hydrat|didn't match/i.test(message)) {
-      problems.push(message);
-    }
-  };
-
-  page.on("pageerror", (error) => keepHydrationProblem(error.message));
-  page.on("console", (message) => keepHydrationProblem(message.text()));
-
-  return problems;
-};
 
 // React puts `<!-- -->` between neighbouring pieces of text.
 const readText = (html = "") => html.replaceAll("<!-- -->", "").replaceAll("\u202f", " ");

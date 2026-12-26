@@ -2,7 +2,7 @@ import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 
 import { getShownStatus } from "./file-status";
 import { findFilesWithWord } from "./find-files-with-word.server";
-import { findFiles } from "./find-files.server";
+import { findSearchedFiles } from "./find-searched-files.server";
 import { matchesWords, splitWords } from "./matches-words";
 import { formatFilePath } from "./paths";
 import { rankFiles } from "./rank-files";
@@ -25,17 +25,7 @@ export const searchFiles = async ({
 }: SearchFilesOptions): Promise<{ total: number; files: Array<FoundFile>; ids: Array<string> }> => {
   const teamId = await requireFilesTeam(userId, "files.view");
 
-  const all = await findFiles({
-    teamId,
-    viewer: {
-      id: userId,
-      canManage: false,
-      canSend: false,
-      canSeeIssues: false,
-    },
-    now,
-  });
-  const files = all.filter(({ deletedOn }) => deletedOn === null);
+  const files = await findSearchedFiles(teamId, userId, now);
   const inside = new Map(
     await Promise.all(
       splitWords(words)

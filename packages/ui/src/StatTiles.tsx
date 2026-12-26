@@ -1,3 +1,5 @@
+import "@mantine/core/styles/RollingNumber.layer.css";
+import "@mantine/core/styles/Stat.layer.css";
 import { tintText } from "@graffiti/shared/theme/color.ts";
 import type { ToolColor } from "@graffiti/shared/theme/color.ts";
 import { Card, Stat } from "@mantine/core";

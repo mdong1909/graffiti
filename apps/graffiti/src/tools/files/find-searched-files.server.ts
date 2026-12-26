@@ -1,0 +1,113 @@
+import { isPhotoType } from "@graffiti/shared/files/file-types.ts";
+import { and, asc, desc, eq, exists, isNull } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+
+import { db } from "../../../db/client";
+import { fileVersions, files, users, vendors } from "../../../db/schema/index";
+import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
+import { findFileEnvelopes } from "../esignature/documents/find-file-envelopes.server";
+import { findFileSigners } from "../esignature/documents/find-file-signers.server";
+import { findSigningProgress } from "../esignature/documents/find-signing-progress.server";
+import { findFileCategoryNames } from "./categories.server";
+import { getDay, getFileStatus } from "./file-status";
+import type { SearchedFile } from "./views";
+
+/**
+ * The team's files outside the trash, the last added first, with only what a search reads and shows of them. The rest
+ * of what `findFiles` answers with is most of its work, and a search runs on every pause in typing.
+ */
+export const findSearchedFiles = async (
+  teamId: number,
+  viewerId: number,
+  now: Date,
+): Promise<Array<SearchedFile & { id: string; isPhoto: boolean }>> => {
+  const rows = await db
+    .select({
+      id: files.id,
+      name: files.name,
+      description: files.description,
+      contentType: files.contentType,
+      createdAt: files.createdAt,
+      signedAt: files.signedAt,
+      startsOn: files.startsOn,
+      endsOn: files.endsOn,
+      endedAt: files.endedAt,
+      vendor: vendors.name,
+      addedBy: uploaders.name,
+      datesConfirmedBy: confirmers.name,
+      endedBy: enders.name,
+    })
+    .from(files)
+    .innerJoin(uploaders, eq(uploaders.id, files.uploadedById))
+    .leftJoin(vendors, eq(vendors.id, files.vendorId))
+    .leftJoin(confirmers, eq(confirmers.id, files.datesConfirmedById))
+    .leftJoin(enders, eq(enders.id, files.endedById))
+    .where(
+      and(
+        eq(files.teamId, teamId),
+        isNull(files.deletedAt),
+        exists(
+          db
+            .select({
+              id: fileVersions.id,
+            })
+            .from(fileVersions)
+            .where(eq(fileVersions.fileId, files.id)),
+        ),
+      ),
+    )
+    .orderBy(desc(files.createdAt), asc(files.id));
+
+  // Asked for as a query, because an estate can have more files than a query takes values.
+  const fileIds = db
+    .select({
+      id: files.id,
+    })
+    .from(files)
+    .where(and(eq(files.teamId, teamId), isNull(files.deletedAt)));
+  const [requests, signers, categoryNames, timeZone] = await Promise.all([
+    findFileEnvelopes(fileIds),
+    findFileSigners(fileIds),
+    findFileCategoryNames(fileIds),
+    getEstateTimeZone(teamId),
+  ]);
+  // How many have signed says something only while a request is out.
+  const progress = await findSigningProgress({
+    envelopeIds: [...requests.values()].flatMap(({ status, envelopeId }) =>
+      status === "PENDING" ? [envelopeId] : [],
+    ),
+    teamId,
+    viewer: {
+      id: viewerId,
+      canSend: false,
+    },
+  });
+  const today = getDay(now, timeZone);
+
+  return rows.map(({ contentType, createdAt, signedAt, endedAt, ...file }) => {
+    const request = requests.get(file.id);
+    const signing = request && progress.get(request.envelopeId);
+
+    return {
+      ...file,
+      isPhoto: isPhotoType(contentType),
+      categories: categoryNames.get(file.id)?.applied ?? [],
+      status: getFileStatus({ ...file, signedAt, endedAt }, today),
+      // Worked out when read, because most searches need the days of none of the files.
+      get addedOn() {
+        return getDay(createdAt, timeZone);
+      },
+      get signedOn() {
+        return signedAt && getDay(signedAt, timeZone);
+      },
+      envelopeStatus: request?.status ?? null,
+      signedCount: signing?.signedCount ?? 0,
+      signerCount: signing?.signerCount ?? 0,
+      signers: signers.get(file.id) ?? [],
+    };
+  });
+};
+
+const uploaders = alias(users, "uploaders");
+const confirmers = alias(users, "confirmers");
+const enders = alias(users, "enders");

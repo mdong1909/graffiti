@@ -1,3 +1,4 @@
+import "./theme/chart-colors.css";
 import { spanExtent } from "@graffiti/client/timeWindow.ts";
 import type { TimeSpan } from "@graffiti/client/timeWindow.ts";
 import type { ToolColor } from "@graffiti/shared/theme/color.ts";
