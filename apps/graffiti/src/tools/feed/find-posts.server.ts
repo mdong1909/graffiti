@@ -108,30 +108,28 @@ export const findPostTalk = async (reader: FeedReader, id: string): Promise<Post
 /** How far the person has read, and how many posts someone else has made active since. */
 export const findReading = async (reader: FeedReader) => {
   const { teamId, userId } = reader;
-  // First, so that what comes in meanwhile is still new the next time.
-  const { rows } = await db.execute<{ now: string }>(
-    sql`select floor(extract(epoch from clock_timestamp()) * 1000)::text as "now"`,
-  );
-  const [read] = await db
+  const [reading] = await db
     .select({
+      // When the query arrived, before it looks at any post, so that what comes in meanwhile is still new the next time.
+      loadedAt: sql<string>`floor(extract(epoch from statement_timestamp()) * 1000)::text`,
       readAt: feedReads.readAt,
+      newCount: db.$count(
+        feedPosts,
+        and(
+          isReadable(reader),
+          gt(feedPosts.activeAt, feedReads.readAt),
+          or(sql`${feedPosts.activeById} is null`, sql`${feedPosts.activeById} <> ${userId}`),
+        ),
+      ),
     })
-    .from(feedReads)
-    .where(and(eq(feedReads.teamId, teamId), eq(feedReads.userId, userId)));
+    .from(users)
+    .leftJoin(feedReads, and(eq(feedReads.userId, users.id), eq(feedReads.teamId, teamId)))
+    .where(eq(users.id, userId));
 
   return {
-    loadedAt: Number(rows[0].now),
-    readAt: read?.readAt.getTime() ?? null,
-    newCount: read
-      ? await db.$count(
-          feedPosts,
-          and(
-            isReadable(reader),
-            gt(feedPosts.activeAt, read.readAt),
-            or(sql`${feedPosts.activeById} is null`, sql`${feedPosts.activeById} <> ${userId}`),
-          ),
-        )
-      : 0,
+    loadedAt: Number(reading.loadedAt),
+    readAt: reading.readAt?.getTime() ?? null,
+    newCount: Number(reading.newCount),
   };
 };
 
