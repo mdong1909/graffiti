@@ -4,7 +4,7 @@ import type { SketchInfo } from "../sketch";
 export const sketch: SketchInfo = {
   title: "In the app",
   summary:
-    "The wordmark over a faint plan of the estate, where pressing its icon plants a tree, then what happened as posts. Each is a card with a picture from edge to edge, what it’s about and where that stands, a row of reactions, and comments in bubbles. A comment moves its post to the top. A pill says how many posts are new, and goes to the line where you left off.",
+    "The wordmark over a faint plan of the estate, where pressing its icon plants a tree, then what happened as posts. Each is a card with a picture from edge to edge, what it’s about and where that stands, a row of reactions, and comments in bubbles, each with reactions of its own. A comment moves its post to the top. A pill says how many posts are new, and goes to the line where you left off.",
   tradeOff: "About two posts fit on a screen.",
   hasOwnShell: true,
   status: "mirror",

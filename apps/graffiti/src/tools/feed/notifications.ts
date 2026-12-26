@@ -18,5 +18,8 @@ export const feedNotifications = defineToolEvents({
     "feed.reacted": defineEvent(ZPostSchema.extend({ emoji: z.string() }), ({ emoji }) => ({
       sentence: `${LINE_ACTOR} reacted ${emoji} to ${LINE_TARGET}`,
     })),
+    "feed.commentReacted": defineEvent(ZPostSchema.extend({ emoji: z.string() }), ({ emoji }) => ({
+      sentence: `${LINE_ACTOR} reacted ${emoji} to your comment on ${LINE_TARGET}`,
+    })),
   },
 });

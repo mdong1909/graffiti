@@ -13,6 +13,10 @@ export const ZReactFeedPostSchema = z.object({
   isOn: z.boolean(),
 });
 
+export const ZReactFeedPostCommentSchema = ZReactFeedPostSchema.extend({
+  commentId: z.string(),
+});
+
 export const ZCommentFeedPostSchema = z.object({
   /** The post's. */
   id: z.string(),
@@ -31,5 +35,6 @@ export const ZReadFeedSchema = z.object({
 });
 
 export type ReactFeedPostInput = z.infer<typeof ZReactFeedPostSchema>;
+export type ReactFeedPostCommentInput = z.infer<typeof ZReactFeedPostCommentSchema>;
 export type CommentFeedPostInput = z.infer<typeof ZCommentFeedPostSchema>;
 export type DeleteFeedPostCommentInput = z.infer<typeof ZDeleteFeedPostCommentSchema>;

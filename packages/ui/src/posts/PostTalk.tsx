@@ -22,6 +22,7 @@ export type PostComment = {
   text: string;
   at: number;
   canDelete: boolean;
+  reactions: ReadonlyArray<ReactionGroup>;
 };
 
 type PostTalkProps = {
@@ -38,6 +39,8 @@ type PostTalkProps = {
   onReact: (emoji: string) => Promise<PendingActionOutcome>;
   /** The earliest first. */
   comments: ReadonlyArray<PostComment>;
+  /** As `onReact`, for one of the comments. */
+  onReactToComment: (id: string, emoji: string) => Promise<PendingActionOutcome>;
   /** What's typed so far. It belongs to the page, since a long list forgets a row that's far away. */
   draft: string;
   onDraftChange: (draft: string) => void;
@@ -56,6 +59,7 @@ export function PostTalk({
   emoji,
   onReact,
   comments,
+  onReactToComment,
   draft,
   onDraftChange,
   onComment,
@@ -66,41 +70,18 @@ export function PostTalk({
   const [showsAll, setShowsAll] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const reacting = usePendingAction(onReact, { repeat: "overlap" });
   const hidden = showsAll ? 0 : Math.max(0, comments.length - SHOWN_COMMENTS);
   const showsBox = onComment !== undefined && (comments.length > 0 || isWriting || draft !== "");
 
   return (
     <div className={classes.talk}>
       <div className={classes.actions}>
-        <ReactionChips
+        <Reactions
           groups={reactions}
           viewer={viewer.username}
-          variant="pill"
-          always
-          error={reacting.error}
-          onToggle={reacting.run}
-          add={() => (
-            <ReactionAddButton size="sm" always onPick={reacting.run}>
-              {({ pick }) => (
-                <Group gap={2}>
-                  {emoji.map((each) => (
-                    <ActionIcon
-                      key={each}
-                      variant="subtle"
-                      color="gray"
-                      size="lg"
-                      fz="lg"
-                      aria-label={`React with ${each}`}
-                      onClick={() => pick(each)}
-                    >
-                      {each}
-                    </ActionIcon>
-                  ))}
-                </Group>
-              )}
-            </ReactionAddButton>
-          )}
+          emoji={emoji}
+          onReact={onReact}
+          size="sm"
         />
         {onComment && (
           <Button
@@ -130,6 +111,9 @@ export function PostTalk({
             <CommentBubble
               key={comment.id}
               comment={comment}
+              viewer={viewer.username}
+              emoji={emoji}
+              onReact={async (picked) => await onReactToComment(comment.id, picked)}
               onDelete={() => setDeletingId(comment.id)}
             />
           ))}
@@ -160,13 +144,59 @@ export function PostTalk({
   );
 }
 
-type CommentBubbleProps = {
+type ReactionsProps = {
+  groups: ReadonlyArray<ReactionGroup>;
+  /** The viewer's username. */
+  viewer: string;
+  emoji: ReadonlyArray<string>;
+  onReact: (emoji: string) => Promise<PendingActionOutcome>;
+  size: "xs" | "sm";
+};
+
+function Reactions({ groups, viewer, emoji, onReact, size }: ReactionsProps) {
+  const reacting = usePendingAction(onReact, { repeat: "overlap" });
+
+  return (
+    <ReactionChips
+      groups={groups}
+      viewer={viewer}
+      size={size}
+      variant="pill"
+      always
+      error={reacting.error}
+      onToggle={reacting.run}
+      add={() => (
+        <ReactionAddButton size={size} always onPick={reacting.run}>
+          {({ pick }) => (
+            <Group gap={2}>
+              {emoji.map((each) => (
+                <ActionIcon
+                  key={each}
+                  variant="subtle"
+                  color="gray"
+                  size="lg"
+                  fz="lg"
+                  aria-label={`React with ${each}`}
+                  onClick={() => pick(each)}
+                >
+                  {each}
+                </ActionIcon>
+              ))}
+            </Group>
+          )}
+        </ReactionAddButton>
+      )}
+    />
+  );
+}
+
+type CommentBubbleProps = Pick<ReactionsProps, "viewer" | "emoji" | "onReact"> & {
   comment: PostComment;
   onDelete: () => void;
 };
 
-function CommentBubble({ comment, onDelete }: CommentBubbleProps) {
-  const { authorName, authorPicture, text, at, canDelete } = comment;
+function CommentBubble({ comment, viewer, emoji, onReact, onDelete }: CommentBubbleProps) {
+  const { authorName, authorPicture, text, at, canDelete, reactions } = comment;
 
   return (
     <div className={classes.comment}>
@@ -187,6 +217,7 @@ function CommentBubble({ comment, onDelete }: CommentBubbleProps) {
               Delete
             </UnstyledButton>
           )}
+          <Reactions groups={reactions} viewer={viewer} emoji={emoji} onReact={onReact} size="xs" />
         </Text>
       </div>
     </div>

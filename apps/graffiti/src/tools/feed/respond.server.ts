@@ -1,12 +1,13 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { Permission } from "@graffiti/shared/constants/permissions.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
 import {
   events,
+  feedCommentReactions,
   feedComments,
   feedPostEvents,
   feedPosts,
@@ -18,13 +19,15 @@ import { takeBack } from "../../server/notifications/notify";
 import { getActiveMembership } from "../../server/team/get-active-team";
 import { commentOnIssue, deleteComment } from "../issues/comments.server";
 import { issuesEvents } from "../issues/events";
+import { dropCommentReactions, getCommentReactionSourceId } from "./comment-reactions.server";
 import { findReadablePosts, getCommentPermission } from "./find-posts.server";
 import type {
   CommentFeedPostInput,
   DeleteFeedPostCommentInput,
+  ReactFeedPostCommentInput,
   ReactFeedPostInput,
 } from "./schema";
-import { tellOfComment, tellOfReaction } from "./tell.server";
+import { tellOfComment, tellOfCommentReaction, tellOfReaction } from "./tell.server";
 
 /** Adds the person's reaction to a post, or takes it back. The post stays where it is in the feed. */
 export const reactToPost = async (
@@ -63,6 +66,50 @@ export const reactToPost = async (
 
     if (added.length > 0) {
       await tellOfReaction(tx, { post, userId, emoji, sourceId });
+    }
+  });
+};
+
+/** Adds the person's reaction to a comment under a post, or takes it back. */
+export const reactToComment = async (
+  userId: number,
+  { id: postId, commentId, emoji, isOn }: ReactFeedPostCommentInput,
+) => {
+  const { post } = await requirePost(userId, postId, () => "feed.respond");
+  const sourceId = getCommentReactionSourceId({ commentId, userId, emoji });
+
+  await db.transaction(async (tx) => {
+    const authorId = await lockCommentAuthor(tx, post, commentId);
+
+    if (!isOn) {
+      await tx
+        .delete(feedCommentReactions)
+        .where(
+          and(
+            eq(feedCommentReactions.commentId, commentId),
+            eq(feedCommentReactions.userId, userId),
+            eq(feedCommentReactions.emoji, emoji),
+          ),
+        );
+      await takeBack(tx, sourceId);
+
+      return;
+    }
+
+    const added = await tx
+      .insert(feedCommentReactions)
+      .values({
+        commentId,
+        postId,
+        userId,
+        emoji,
+        createdAt: new Date(),
+      })
+      .onConflictDoNothing()
+      .returning();
+
+    if (added.length > 0) {
+      await tellOfCommentReaction(tx, { post, userId, authorId, emoji, sourceId });
     }
   });
 };
@@ -147,6 +194,7 @@ export const deletePostComment = async (
 
     await tx.delete(feedComments).where(eq(feedComments.id, commentId));
     await takeBack(tx, commentId);
+    await dropCommentReactions(tx, commentId);
     await resetActive(tx, id);
   });
 };
@@ -198,6 +246,42 @@ const requirePost = async (
   }
 
   return { post, membership };
+};
+
+/** Who wrote a comment of the post. The lock keeps it from being deleted before a reaction to it is saved. */
+const lockCommentAuthor = async (
+  tx: Tx,
+  { id, thingType, thingId }: typeof feedPosts.$inferSelect,
+  commentId: string,
+) => {
+  const [comment] =
+    thingType === issuesEvents.thingType && thingId !== null
+      ? await tx
+          .select({
+            authorId: issueComments.authorId,
+          })
+          .from(issueComments)
+          .where(
+            and(
+              eq(issueComments.id, commentId),
+              eq(issueComments.issueId, thingId),
+              isNull(issueComments.deletedAt),
+            ),
+          )
+          .for("share")
+      : await tx
+          .select({
+            authorId: feedComments.authorId,
+          })
+          .from(feedComments)
+          .where(and(eq(feedComments.id, commentId), eq(feedComments.postId, id)))
+          .for("share");
+
+  if (!comment) {
+    throw notFound("Comment");
+  }
+
+  return comment.authorId;
 };
 
 const lockPost = async (tx: Tx, postId: string) =>
