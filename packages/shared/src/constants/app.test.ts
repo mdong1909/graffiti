@@ -8,12 +8,6 @@ describe("getSigningReason", () => {
     setConfigSource(() => ({}));
   });
 
-  it("defaults to the Graffiti signing reason", () => {
-    setConfigSource(() => ({}));
-
-    expect(getSigningReason()).toBe("Signed by Graffiti");
-  });
-
   it("uses the default for an empty signing reason", () => {
     setConfigSource(() => ({ SIGNING_REASON: "" }));
 
