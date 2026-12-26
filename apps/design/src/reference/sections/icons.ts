@@ -145,6 +145,7 @@ export const SECTION_ICONS: Record<SectionId, Icon> = {
   equipment: ToolboxIcon,
   "estate-map": MapTrifoldIcon,
   files: FilesIcon,
+  issues: ListChecksIcon,
   signing: SignatureIcon,
   markdown: MarkdownLogoIcon,
   editor: PencilLineIcon,
