@@ -239,7 +239,7 @@ describe("a contract on an issue", () => {
 
     expect(linked).toMatchObject({
       status: "TODO",
-      news: "Council Example linked Painting contract to it",
+      news: "Council Example added Painting contract to it",
       activity: { contracts: [{ id: contract.fileId, status: "PENDING", signerCount: 1 }] },
     });
 
@@ -418,8 +418,8 @@ describe("a contract that goes out for signing", () => {
       where: eq(feedPosts.teamId, estate.teamId),
     });
 
-    // The other is the upload of its file.
-    expect(posts.map(({ thingType }) => thingType).toSorted()).toEqual(["file", "issue"]);
+    // The upload of its file is no longer news of its own.
+    expect(posts.map(({ thingType }) => thingType)).toEqual(["issue"]);
   });
 
   it("goes to whoever gets new ones when the sender has just left", async () => {
