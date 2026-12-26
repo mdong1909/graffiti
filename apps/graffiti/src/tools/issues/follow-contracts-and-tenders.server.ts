@@ -27,8 +27,17 @@ export const followContractsAndTenders = async () => {
     await db.transaction(async (tx) => await closeIssues(tx, tender));
   }
 
-  for (const thing of [...(await findUnfollowedTenders()), ...(await findUnfollowedContracts())]) {
-    await db.transaction(async (tx) => await openIssueFor(tx, thing));
+  for (const { teamId, thingId } of await findUnfollowed(db)) {
+    await db.transaction(async (tx) => {
+      await lockTeam(tx, teamId);
+
+      // It could have ended, or got an issue, while this waited.
+      const [thing] = await findUnfollowed(tx, thingId);
+
+      if (thing) {
+        await openIssueFor(tx, thing);
+      }
+    });
   }
 };
 
@@ -138,8 +147,14 @@ const closeIssues = async (tx: Tx, { id: tenderId, teamId, title, createdById }:
 /** Before the deadline, which has a time zone, unlike when it was linked. */
 const wasLinkedInTime = sql`${issueTenders.createdAt} at time zone 'UTC' < ${tenders.closesAt}`;
 
-const findUnfollowedTenders = async () => {
-  const found = await db
+/** Every one there is, or only `id` when that still needs an issue. */
+const findUnfollowed = async (from: Tx | typeof db, id?: string) => [
+  ...(await findUnfollowedTenders(from, id)),
+  ...(await findUnfollowedContracts(from, id)),
+];
+
+const findUnfollowedTenders = async (from: Tx | typeof db, id: string | undefined) => {
+  const found = await from
     .select({
       teamId: tenders.teamId,
       thingId: tenders.id,
@@ -147,9 +162,10 @@ const findUnfollowedTenders = async () => {
     .from(tenders)
     .where(
       and(
+        id === undefined ? undefined : eq(tenders.id, id),
         not(isClosed),
         notExists(
-          db
+          from
             .select({
               id: issueTenders.issueId,
             })
@@ -162,8 +178,8 @@ const findUnfollowedTenders = async () => {
   return found.map((tender) => ({ ...tender, thingType: "tender" as const }));
 };
 
-const findUnfollowedContracts = async () => {
-  const found = await db
+const findUnfollowedContracts = async (from: Tx | typeof db, id: string | undefined) => {
+  const found = await from
     .select({
       teamId: envelopes.teamId,
       thingId: envelopes.id,
@@ -172,12 +188,13 @@ const findUnfollowedContracts = async () => {
     .innerJoin(envelopeItems, eq(envelopeItems.envelopeId, envelopes.id))
     .where(
       and(
+        id === undefined ? undefined : eq(envelopes.id, id),
         eq(envelopes.status, DocumentStatus.PENDING),
         isNull(envelopes.deletedAt),
         isNotNull(envelopeItems.fileId),
         // A refusal ended signing, though its status changes later.
         notExists(
-          db
+          from
             .select({
               id: recipients.id,
             })
@@ -190,7 +207,7 @@ const findUnfollowedContracts = async () => {
             ),
         ),
         notExists(
-          db
+          from
             .select({
               id: issueFiles.issueId,
             })

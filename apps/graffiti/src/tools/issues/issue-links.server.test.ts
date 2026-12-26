@@ -699,7 +699,7 @@ describe("another estate's tender or file", () => {
 
 const HOUR = 60 * 60 * 1000;
 
-/** One opened two hours ago, whose bidding ended since: a deadline can't be moved once it's set. */
+/** One whose bidding ended an hour ago, as its issue was opened: a deadline can't be moved once it's set. */
 const seedEndedTender = async (estate: Estate) => {
   const tender = await seedTender(estate, new Date(Date.now() - HOUR));
 
@@ -712,12 +712,6 @@ const seedEndedTender = async (estate: Estate) => {
       data: { title: tender.title },
     });
   });
-  await db
-    .update(issueTenders)
-    .set({
-      createdAt: new Date(Date.now() - 2 * HOUR),
-    })
-    .where(eq(issueTenders.tenderId, tender.id));
 
   return tender;
 };

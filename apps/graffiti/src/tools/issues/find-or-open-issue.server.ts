@@ -91,7 +91,8 @@ export const findOrOpenIssue = async (tx: Tx, thing: FollowedThing) => {
     await tx.insert(issueTenders).values({
       issueId: id,
       tenderId: thing.thingId,
-      createdAt: RECORDING_TIME,
+      // Never after the deadline, even when it passes just now, so that the issue still closes.
+      createdAt: sql`least(${RECORDING_TIME}, (select ${tenders.closesAt} - interval '1 millisecond' from ${tenders} where ${tenders.id} = ${thing.thingId}))`,
     });
   } else {
     await tx.insert(issueFiles).values({
