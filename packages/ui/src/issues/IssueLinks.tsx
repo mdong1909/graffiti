@@ -1,4 +1,5 @@
 import { FileIcon, GavelIcon, LinkBreakIcon, SignatureIcon } from "@phosphor-icons/react";
+import type { Icon } from "@phosphor-icons/react";
 
 import { Badge } from "../Badge.tsx";
 import type { BadgeTone } from "../Badge.tsx";
@@ -17,6 +18,8 @@ export type IssueLink = {
   /** How it stands now, in two or three words. */
   state: string;
   tone: BadgeTone;
+  /** Before the state's words: a check for one that's signed. */
+  stateIcon?: Icon | undefined;
   /** Where it opens. */
   href?: string | undefined;
 };
@@ -38,7 +41,11 @@ export const IssueLinks = ({ links, onUnlink }: IssueLinksProps) => (
         title={link.name}
         summary={link.about}
         status={
-          <Badge tone={link.tone} size="xs">
+          <Badge
+            tone={link.tone}
+            size="xs"
+            icon={link.stateIcon && <link.stateIcon size={12} weight="bold" />}
+          >
             {link.state}
           </Badge>
         }

@@ -1,13 +1,27 @@
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import { Badge } from "@graffiti/ui/Badge";
-import { Text } from "@mantine/core";
+import { Group, Text } from "@mantine/core";
+import { CheckIcon } from "@phosphor-icons/react";
 
-import { getShownStatus } from "./file-status";
+import { getShownStatus, isSignedByAll } from "./file-status";
 import type { FileRow } from "./views";
 
 /** What stands out about a file. Most contracts are ongoing, so that goes unsaid and it says until when. */
 export const FileTileAbout = ({ file }: { file: FileRow }) => {
   const badge = getBadge(file);
+
+  if (badge?.label === "Signed") {
+    return (
+      <>
+        <Group flex="none">
+          <Badge tone={badge.tone} size="xs" icon={<CheckIcon size={12} weight="bold" />}>
+            {badge.label}
+          </Badge>
+        </Group>
+        {file.endsOn !== null && <Line>{getDate(file)}</Line>}
+      </>
+    );
+  }
 
   if (badge) {
     return (
@@ -31,11 +45,15 @@ const getBadge = (file: FileRow) => {
     return { label: "To sign", tone: "warning" } as const;
   }
 
+  const status = getShownStatus(file);
+
+  if (isSignedByAll(file) && status?.label !== "Ended") {
+    return { label: "Signed", tone: "positive" } as const;
+  }
+
   if (file.envelopeStatus === "PENDING") {
     return { label: `${file.signedCount} of ${file.signerCount} signed`, tone: "info" } as const;
   }
-
-  const status = getShownStatus(file);
 
   return status?.label === "Ongoing" ? null : status;
 };

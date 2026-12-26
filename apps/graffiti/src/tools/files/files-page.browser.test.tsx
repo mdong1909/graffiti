@@ -64,6 +64,52 @@ describe("the C shortcut", () => {
   });
 });
 
+const signing = (status: DocumentStatus) => [{ id: "request", fileId: LIFT.id, status }];
+
+describe("a tile's label", () => {
+  it("counts who has signed until everyone has", async () => {
+    await drawFilesPage({
+      files: [{ ...LIFT, signedCount: 1, signerCount: 2 }],
+      requests: signing(DocumentStatus.PENDING),
+    });
+    await expect.element(tileOf(LIFT.name)).toMatchTextContent(/1 of 2 signed/);
+  });
+
+  it("says Signed as soon as everyone has, before the signed PDF is made", async () => {
+    await drawFilesPage({
+      files: [{ ...LIFT, signedCount: 1, signerCount: 1 }],
+      requests: signing(DocumentStatus.PENDING),
+    });
+    await expect.element(tileOf(LIFT.name).getByText("Signed", { exact: true })).toBeVisible();
+  });
+
+  it("still says Signed once the PDF is made, with the day the contract ends", async () => {
+    await drawFilesPage({
+      files: [
+        {
+          ...LIFT,
+          signedCount: 1,
+          status: "ongoing",
+          signedOn: "2026-01-01",
+          endsOn: "2027-01-09",
+        },
+      ],
+      requests: signing(DocumentStatus.COMPLETED),
+    });
+    await expect.element(tileOf(LIFT.name).getByText("Signed", { exact: true })).toBeVisible();
+    await expect.element(tileOf(LIFT.name).getByText("Ends Jan 9, 2027")).toBeVisible();
+  });
+
+  it("says a signed contract has ended", async () => {
+    await drawFilesPage({
+      files: [{ ...LIFT, signedCount: 1, status: "ended", signedOn: "2025-01-01" }],
+      requests: signing(DocumentStatus.COMPLETED),
+    });
+    await expect.element(tileOf(LIFT.name).getByText("Ended")).toBeVisible();
+    expect(tileOf(LIFT.name).getByText("Signed", { exact: true }).query()).toBeNull();
+  });
+});
+
 describe("the panel of an open file", () => {
   it("changes to another tile's file, and closes on a click beside the tiles", async () => {
     await drawFilesPage({ files: [LIFT, GARDEN] });

@@ -61,6 +61,15 @@ export const getShownStatus = ({ status, envelopeStatus }: StatusOfFile) => {
   return status && FILE_STATUSES[status];
 };
 
+/** Everyone has signed. Its request stays pending a little longer, while the signed PDF is made. */
+export const isSignedByAll = ({
+  envelopeStatus,
+  signedCount,
+  signerCount,
+}: Pick<StatusOfFile, "envelopeStatus"> & { signedCount: number; signerCount: number }) =>
+  envelopeStatus === "COMPLETED" ||
+  (envelopeStatus === "PENDING" && signerCount > 0 && signedCount === signerCount);
+
 /** Every word search finds a file's status by. */
 export const getStatusWords = (file: StatusOfFile) => [
   file.status && FILE_STATUSES[file.status].label,

@@ -11,6 +11,7 @@ import { IssueStatusMark, IssueStatusPicker } from "@graffiti/ui/issues/IssueSta
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
 import { NewIssueLine } from "@graffiti/ui/issues/NewIssueLine";
 import { Box, Button, Group, Stack, Text } from "@mantine/core";
+import { CheckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
@@ -281,6 +282,7 @@ const LINKS: ReadonlyArray<IssueLink> = [
     about: "Signed Dec 21, 2026",
     state: "Signed",
     tone: "positive",
+    stateIcon: CheckIcon,
   },
 ];
 

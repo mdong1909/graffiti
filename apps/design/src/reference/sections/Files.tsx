@@ -6,7 +6,7 @@ import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { SidePanel, SidePanelContent } from "@graffiti/ui/SidePanel";
 import { ActionIcon, Avatar, Button, Group, Stack, Text } from "@mantine/core";
-import { DotsThreeVerticalIcon, UsersIcon } from "@phosphor-icons/react";
+import { CheckIcon, DotsThreeVerticalIcon, UsersIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { ESTATE_CATEGORIES } from "../../sketches/files/parts/estate-categories";
@@ -201,9 +201,16 @@ const FILES = [
     sample: "lifts",
     category: "Lifts",
     about: (
-      <Text size="xs" c="dimmed">
-        Ends Jan 9, 2027
-      </Text>
+      <>
+        <Group flex="none">
+          <Badge tone="positive" size="xs" icon={<CheckIcon size={12} weight="bold" />}>
+            Signed
+          </Badge>
+        </Group>
+        <Text size="xs" c="dimmed" truncate>
+          Ends Jan 9, 2027
+        </Text>
+      </>
     ),
   },
   {

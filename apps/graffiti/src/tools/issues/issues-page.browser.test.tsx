@@ -313,6 +313,15 @@ it("says how a tender and a contract stand, and leaves the contract out of the f
           isYourTurn: false,
           signedOn: null,
         },
+        {
+          id: "garden",
+          name: "Garden contract",
+          status: "PENDING",
+          signedCount: 1,
+          signerCount: 1,
+          isYourTurn: false,
+          signedOn: null,
+        },
       ],
       files: [
         { id: "lift", name: "Lift contract", commentId: null, isPhoto: false, previewId: null },
@@ -326,6 +335,8 @@ it("says how a tender and a contract stand, and leaves the contract out of the f
   await expect.element(links.getByText("Closes Jan 5, 2027")).toBeVisible();
   await expect.element(links.getByText("1 bid", { exact: true })).toBeVisible();
   await expect.element(links.getByText("1 of 2 signed")).toBeVisible();
+  await expect.element(links.getByText("Signed", { exact: true })).toBeVisible();
+  await expect.element(links.getByText("Everyone has signed", { exact: true })).toBeVisible();
   await expect.element(links.getByText("Closes this issue once everyone has signed")).toBeVisible();
   await expect.element(page.getByText("Quote")).toBeVisible();
   expect(page.getByText("Lift contract").elements()).toHaveLength(1);

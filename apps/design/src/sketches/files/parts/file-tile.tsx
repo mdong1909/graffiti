@@ -1,5 +1,6 @@
 import { Badge } from "@graffiti/ui/Badge";
-import { Text } from "@mantine/core";
+import { Group, Text } from "@mantine/core";
+import { CheckIcon } from "@phosphor-icons/react";
 
 import { getFileStatus } from "./estate-files";
 import type { EstateFile } from "./estate-files";
@@ -31,6 +32,19 @@ export const FileState = ({ file }: { file: EstateFile }) => {
       <Badge tone={status.tone} size="xs">
         {status.label}
       </Badge>
+    );
+  }
+
+  if (isOngoing && file.signedOn !== "") {
+    return (
+      <>
+        <Group flex="none">
+          <Badge tone="positive" size="xs" icon={<CheckIcon size={12} weight="bold" />}>
+            Signed
+          </Badge>
+        </Group>
+        {file.endsOn !== "" && <Line>{getEnd(file)}</Line>}
+      </>
     );
   }
 

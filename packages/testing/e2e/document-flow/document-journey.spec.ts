@@ -139,7 +139,7 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
   await page.goto("/files");
   await waitForHydration(page, "article");
   await expect(page.getByRole("article")).toHaveCount(1);
-  await expect(page.getByRole("article")).toContainText("No end date");
+  await expect(page.getByRole("article")).toContainText("Signed");
   await page.getByRole("article").click();
   await expect(page.locator("[data-pdf-content] img").first()).toBeVisible({ timeout: 30_000 });
 });
