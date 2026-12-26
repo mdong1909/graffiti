@@ -1,15 +1,17 @@
 import { useDictation } from "@graffiti/client/audio/useDictation.ts";
 import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
 import { WRITE_ISSUE_UPDATE } from "@graffiti/ui/issues/shortcuts";
+import { MentionTextarea } from "@graffiti/ui/people/MentionTextarea";
 import { RecordingStrip } from "@graffiti/ui/RecordingStrip";
 import { ShortcutHint } from "@graffiti/ui/ShortcutHint";
 import { useShortcut, useShortcutProps } from "@graffiti/ui/shortcuts";
-import { ActionIcon, FileButton, Group, Stack, Text, Textarea } from "@mantine/core";
+import { ActionIcon, FileButton, Group, Stack, Text } from "@mantine/core";
 import { CameraIcon, CheckIcon, MicrophoneIcon, PaperPlaneRightIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 
 import { recordMadeUp, writeMadeUp } from "../../../estate/made-up-microphone";
 import { getFileIcon } from "./file-rows";
+import { TAGGABLE } from "./owner-face";
 
 import classes from "./issues.module.css";
 
@@ -83,17 +85,18 @@ export const Composer = ({ onSend }: ComposerProps) => {
           </Group>
         )}
         {isIdle ? (
-          <Textarea
+          <MentionTextarea
             ref={input}
             {...shortcutProps}
             rightSection={text === "" && <ShortcutHint shortcut={WRITE_ISSUE_UPDATE} />}
             aria-label="Update"
-            placeholder="What’s the latest?"
+            placeholder="What’s the latest? @ to tag"
             autosize
             minRows={1}
             maxRows={6}
+            people={TAGGABLE}
             value={text}
-            onChange={(event) => setText(event.currentTarget.value)}
+            onChange={setText}
           />
         ) : (
           <>

@@ -3,7 +3,9 @@ import { ActionsButton } from "@graffiti/ui/ActionsButton";
 import { MessageEventLine } from "@graffiti/ui/MessageEventLine";
 import { MessageRow } from "@graffiti/ui/MessageRow";
 import { MessageStack } from "@graffiti/ui/MessageStack";
-import { Button, Group, Stack, Text, Textarea } from "@mantine/core";
+import { MentionedText } from "@graffiti/ui/people/MentionedText";
+import { MentionTextarea } from "@graffiti/ui/people/MentionTextarea";
+import { Button, Group, Stack, Text } from "@mantine/core";
 import {
   ArrowsClockwiseIcon,
   CheckCircleIcon,
@@ -18,10 +20,11 @@ import {
 import { useState } from "react";
 
 import { formatAge } from "../../../estate/days";
-import { VIEWER } from "../../../estate/settings/people";
+import { PEOPLE, VIEWER } from "../../../estate/settings/people";
 import { TODAY } from "../../files/parts/filed-contracts";
 import type { IssueEntry } from "./estate-issues";
 import { FileChips } from "./file-rows";
+import { TAGGABLE } from "./owner-face";
 
 import classes from "./issues.module.css";
 
@@ -100,7 +103,7 @@ export const IssueTimeline = ({ entries, onEdit, onDelete }: IssueTimelineProps)
               <Stack gap={6}>
                 {text !== "" && (
                   <Text size="sm" className={classes.description}>
-                    {text}
+                    <MentionedText text={text} people={PEOPLE} />
                   </Text>
                 )}
                 {files.length > 0 && <FileChips names={files} />}
@@ -124,12 +127,13 @@ const EditComment = ({ text, onSave, onCancel }: EditCommentProps) => {
 
   return (
     <Stack gap={6}>
-      <Textarea
+      <MentionTextarea
         aria-label="Your comment"
         autosize
         data-autofocus
+        people={TAGGABLE}
         value={edited}
-        onChange={(event) => setEdited(event.currentTarget.value)}
+        onChange={setEdited}
       />
       <Group gap={6}>
         <Button

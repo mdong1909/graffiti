@@ -11,6 +11,7 @@ it("leaves out an uploaded photo that was taken off, and holds the rest while it
 
   renderInBrowser(
     <IssueComposer
+      people={[]}
       sendFile={async ({ name }) => await Promise.resolve(`id of ${name}`)}
       onSend={async (_text, fileIds) => {
         posted.push(fileIds);
@@ -46,6 +47,7 @@ it("puts what's said after what's typed, to correct before it's posted", async (
 
   renderInBrowser(
     <IssueComposer
+      people={[]}
       writeDown={async (file) => {
         recordings.push(file);
 
@@ -81,7 +83,7 @@ it("turns the microphone off and keeps what's typed when a recording is thrown a
   const { isMicrophoneOff } = plugInMicrophone();
   const writeDown = vi.fn(async () => await Promise.resolve("Never"));
 
-  renderInBrowser(<IssueComposer writeDown={writeDown} onSend={async () => true} />);
+  renderInBrowser(<IssueComposer people={[]} writeDown={writeDown} onSend={async () => true} />);
 
   const update = page.getByRole("textbox", { name: "Update" });
 
@@ -100,7 +102,7 @@ it("says how to allow a blocked microphone, and gives the field back", async () 
     new DOMException("Denied", "NotAllowedError"),
   );
 
-  renderInBrowser(<IssueComposer onSend={async () => true} />);
+  renderInBrowser(<IssueComposer people={[]} onSend={async () => true} />);
 
   await page.getByRole("button", { name: "Say it" }).click();
   await expect

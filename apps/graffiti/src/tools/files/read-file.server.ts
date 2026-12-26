@@ -4,43 +4,67 @@ import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
 import { and, desc, eq, isNull } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { fileVersions, files } from "../../../db/schema/index";
-import { requireFilesTeam } from "./require-files-team.server";
+import { fileVersions, files, teamMembers } from "../../../db/schema/index";
+import { OLDEST_FIRST, ownActiveMembership } from "../../server/team/get-active-team";
+import { checkFilesPermission } from "./require-files-team.server";
 
 /** One version of a file, or null when the person's team has none with that id. One in the trash doesn't open. */
 export const readFileVersion = async (userId: number, versionId: string) => {
-  const teamId = await requireFilesTeam(userId, "files.view");
+  const file = await findVersion(userId, versionId);
 
-  const [file] = await db
-    .select({
-      storageKey: fileVersions.storageKey,
-      name: files.name,
-      contentType: files.contentType,
-    })
-    .from(fileVersions)
-    .innerJoin(files, eq(files.id, fileVersions.fileId))
-    .where(and(eq(fileVersions.id, versionId), eq(files.teamId, teamId), isNull(files.deletedAt)));
-
-  if (!file) {
-    return null;
-  }
-
-  return await readStored(file);
+  return file && (await readStored(file));
 };
 
 /** The picture of one version, or null when it has none or the person's team has no such version. */
 export const readFilePreview = async (userId: number, versionId: string) => {
-  const teamId = await requireFilesTeam(userId, "files.view");
-
-  const [version] = await db
-    .select({
-      previewKey: fileVersions.previewKey,
-    })
-    .from(fileVersions)
-    .innerJoin(files, eq(files.id, fileVersions.fileId))
-    .where(and(eq(fileVersions.id, versionId), eq(files.teamId, teamId), isNull(files.deletedAt)));
+  const version = await findVersion(userId, versionId);
 
   return version?.previewKey ? await getStorageProvider().getFile(version.previewKey) : null;
+};
+
+/**
+ * A version of one of the files of the person's team, or null. The membership and the version are one query: a page asks
+ * for many pictures, a request has one connection, and each query is another trip to the database.
+ */
+const findVersion = async (userId: number, versionId: string) => {
+  const [found] = await db
+    .select({
+      member: {
+        role: teamMembers.role,
+        isAdmin: teamMembers.isAdmin,
+      },
+      version: {
+        storageKey: fileVersions.storageKey,
+        previewKey: fileVersions.previewKey,
+      },
+      file: {
+        name: files.name,
+        contentType: files.contentType,
+      },
+    })
+    .from(teamMembers)
+    .leftJoin(fileVersions, eq(fileVersions.id, versionId))
+    .leftJoin(
+      files,
+      and(
+        eq(files.id, fileVersions.fileId),
+        eq(files.teamId, teamMembers.teamId),
+        isNull(files.deletedAt),
+      ),
+    )
+    .where(ownActiveMembership(userId))
+    .orderBy(...OLDEST_FIRST)
+    .limit(1);
+
+  checkFilesPermission(found?.member, "files.view");
+
+  // The version alone may be another team's, or in the trash.
+  return found?.file && found.version
+    ? {
+        ...found.version,
+        ...found.file,
+      }
+    : null;
 };
 
 /** The newest upload of a team's PDF, signed or not, or null when the team has no such file or it is a photo. */

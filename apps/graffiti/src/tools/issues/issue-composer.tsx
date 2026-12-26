@@ -3,10 +3,12 @@ import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
 import { UPLOAD_ACCEPT } from "@graffiti/shared/files/file-types.ts";
 import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
 import { WRITE_ISSUE_UPDATE } from "@graffiti/ui/issues/shortcuts";
+import { MentionTextarea } from "@graffiti/ui/people/MentionTextarea";
+import type { TaggablePerson } from "@graffiti/ui/people/MentionTextarea";
 import { RecordingStrip } from "@graffiti/ui/RecordingStrip";
 import { ShortcutHint } from "@graffiti/ui/ShortcutHint";
 import { useShortcut, useShortcutProps } from "@graffiti/ui/shortcuts";
-import { ActionIcon, FileButton, Group, Stack, Text, Textarea } from "@mantine/core";
+import { ActionIcon, FileButton, Group, Stack, Text } from "@mantine/core";
 import {
   CameraIcon,
   CheckIcon,
@@ -26,6 +28,8 @@ import classes from "./issues.module.css";
 type IssueComposerProps = {
   /** Resolves to whether it worked. */
   onSend: (text: string, fileIds: Array<string>) => Promise<boolean>;
+  /** Whoever `@` offers to tag. */
+  people: ReadonlyArray<TaggablePerson>;
   /** Uploads one and gives its id. */
   sendFile?: typeof sendEstateFile;
   /** Turns a recording into words. */
@@ -35,6 +39,7 @@ type IssueComposerProps = {
 /** An update in one line, with photos and PDFs, always in reach at the foot of an issue. */
 export const IssueComposer = ({
   onSend,
+  people,
   sendFile = sendEstateFile,
   writeDown = sendRecording,
 }: IssueComposerProps) => {
@@ -129,19 +134,20 @@ export const IssueComposer = ({
           </Group>
         )}
         {isIdle ? (
-          <Textarea
+          <MentionTextarea
             ref={input}
             {...shortcutProps}
             rightSection={text === "" && <ShortcutHint shortcut={WRITE_ISSUE_UPDATE} />}
             aria-label="Update"
-            placeholder="What’s the latest?"
+            placeholder="What’s the latest? @ to tag"
             autosize
             minRows={1}
             maxRows={6}
             maxLength={MAX_COMMENT}
             readOnly={isSending}
+            people={people}
             value={text}
-            onChange={(event) => setText(event.currentTarget.value)}
+            onChange={setText}
           />
         ) : (
           <>

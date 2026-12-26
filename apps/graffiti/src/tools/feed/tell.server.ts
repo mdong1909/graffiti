@@ -1,8 +1,9 @@
 import { and, countDistinct, desc, eq, ne } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
-import { events, feedComments, feedPostEvents, users } from "../../../db/schema/index";
+import { events, feedComments, feedPostEvents } from "../../../db/schema/index";
 import type { feedPosts } from "../../../db/schema/index";
+import { findActor } from "../../server/notifications/find-actor";
 import { notify } from "../../server/notifications/notify";
 import { findEventKind } from "../events";
 
@@ -117,21 +118,5 @@ const findHeadline = async (tx: Tx, post: Response["post"]) => {
     title: isAlbum
       ? `${count} ${definition?.album ?? "things"}`
       : (definition?.read(first.data)?.title ?? "a post"),
-  };
-};
-
-const findActor = async (tx: Tx, userId: number) => {
-  const [user] = await tx
-    .select({
-      id: users.id,
-      name: users.name,
-      email: users.email,
-    })
-    .from(users)
-    .where(eq(users.id, userId));
-
-  return {
-    id: userId,
-    name: user.name || user.email,
   };
 };
