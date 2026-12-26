@@ -2,6 +2,7 @@ import { useEditorFields } from "@graffiti/client/hooks/use-editor-fields.ts";
 import type { TLocalField } from "@graffiti/client/hooks/use-editor-fields.ts";
 import { useEditorRecipients } from "@graffiti/client/hooks/use-editor-recipients.ts";
 import { useEnvelopeAutosave } from "@graffiti/client/hooks/use-envelope-autosave.ts";
+import type { AutosaveFailure } from "@graffiti/client/hooks/use-envelope-autosave.ts";
 import { IS_INSTANCE_CSC_MODE } from "@graffiti/shared/constants/app.ts";
 import { getRecipientColor } from "@graffiti/shared/recipient-colors.ts";
 import type { TRecipientColor } from "@graffiti/shared/recipient-colors.ts";
@@ -11,7 +12,6 @@ import type { TSetEnvelopeFieldsRequest } from "@graffiti/shared/types/envelope/
 import type { TSetEnvelopeRecipientsRequest } from "@graffiti/shared/types/envelope/set-envelope-recipients.ts";
 import type { TUpdateEnvelopeRequest } from "@graffiti/shared/types/envelope/update-envelope.ts";
 import { isEnvelopeEditable } from "@graffiti/shared/utils/envelope.ts";
-import { logger } from "@graffiti/shared/utils/logger.ts";
 import { canRecipientHaveFields } from "@graffiti/shared/utils/recipients.ts";
 import { createContext, useContext, useRef, useState, useSyncExternalStore } from "react";
 import type React from "react";
@@ -76,9 +76,7 @@ type EnvelopeEditorProviderValue = {
 
   setLocalEnvelope: (localEnvelope: Partial<TEditorEnvelope>) => void;
   updateEnvelope: (envelopeUpdates: UpdateEnvelopePayload) => void;
-  updateEnvelopeAsync: (envelopeUpdates: UpdateEnvelopePayload) => Promise<void>;
   setRecipientsDebounced: (recipients: SetRecipientsPayload) => void;
-  setRecipientsAsync: (recipients: SetRecipientsPayload) => Promise<void>;
 
   renamePdf: (title: string) => void;
 
@@ -96,15 +94,32 @@ type EnvelopeEditorProviderValue = {
   setIsPlacingItem: (isPlacingItem: boolean) => void;
 
   isAutosaving: boolean;
+  /**
+   * Something was edited that the server hasn't confirmed: it's waiting, on its way or couldn't be saved.
+   */
+  hasUnsavedEdits: boolean;
+  hasUnsavedRecipients: boolean;
+  hasUnsavedSettings: boolean;
+  /**
+   * Why an edit isn't saved, until it is. The edit is kept and tried again.
+   */
+  autosaveFailure: AutosaveFailure | null;
+  /**
+   * Saves every edit now. Rejects when one of them couldn't be saved.
+   */
   flushAutosave: () => Promise<TEditorEnvelope>;
-  autosaveError: boolean;
 
   /**
    * Saves what the signers form holds, then reads it back, so signers added since have their real ids.
-   * Whatever the form could not save, such as half an email address, is dropped.
+   * Whatever the form could not save, such as half an email address, is dropped. Rejects, leaving the
+   * form as it is, when the save fails.
    */
   finishEditingRecipients: () => Promise<void>;
 
+  /**
+   * Saves every edit, then puts the stored envelope in the editor. Rejects, leaving the editor as it is,
+   * when an edit couldn't be saved.
+   */
   syncEnvelope: () => Promise<void>;
 };
 
@@ -165,8 +180,6 @@ export const EnvelopeEditorProvider = ({
 
   const envelope = useSyncExternalStore(subscribeToEnvelopeStore, getEnvelope, getEnvelope);
 
-  const [autosaveError, setAutosaveError] = useState<boolean>(false);
-
   const [isPlacingItem, setIsPlacingItem] = useState(false);
 
   /**
@@ -206,73 +219,13 @@ export const EnvelopeEditorProvider = ({
     }
   };
 
-  const editorFields = useEditorFields({
-    envelope,
-    handleFieldsUpdate: (getFields) => setFieldsDebounced(getFields),
-  });
-
-  const editorRecipients = useEditorRecipients({
-    envelope,
-  });
-
-  /**
-   * Handles debouncing the recipients updates to the server.
-   *
-   * Will set the local envelope recipients and fields after the update is complete.
-   */
-  const {
-    triggerSave: setRecipientsDebounced,
-    flush: flushSetRecipients,
-    isPending: isRecipientsMutationPending,
-  } = useEnvelopeAutosave(async (localRecipients: SetRecipientsPayload) => {
-    try {
-      const currentEnvelope = getEnvelope();
-
-      const recipients = await transport.setRecipients({
-        envelopeId: currentEnvelope.id,
-        recipients: withKnownRecipientIds(localRecipients),
-      });
-
-      rememberCreatedRecipientIds(recipients);
-
-      setEnvelope((prev) => ({
-        ...prev,
-        recipients,
-        fields: prev.fields.filter((field) =>
-          recipients.some((recipient) => recipient.id === field.recipientId),
-        ),
-      }));
-
-      // Not a reset to the saved fields: one just placed may still be waiting for its own save.
-      // Someone who now only gets a copy has lost theirs too.
-      editorFields.keepFieldsOfRecipients(
-        recipients.filter(canRecipientHaveFields).map(({ id }) => id),
-      );
-
-      setAutosaveError(false);
-    } catch (error) {
-      logger.error(error);
-
-      setAutosaveError(true);
-    }
-  }, 1000);
-
-  const setRecipientsAsync = async (localRecipients: SetRecipientsPayload) => {
-    setRecipientsDebounced(localRecipients);
-    await flushSetRecipients();
-  };
-
   /**
    * Handles debouncing the fields updates to the server.
    *
    * Will set the local envelope fields after the update is complete.
    */
-  const {
-    triggerSave: setFieldsDebounced,
-    flush: flushSetFields,
-    isPending: isFieldsMutationPending,
-  } = useEnvelopeAutosave(async (localFields: Array<TLocalField>) => {
-    try {
+  const fieldsAutosave = useEnvelopeAutosave(
+    async (localFields: Array<TLocalField>) => {
       const currentEnvelope = getEnvelope();
 
       // Each local field carries the id the editor made when it was placed, so a new field keeps it once saved.
@@ -285,26 +238,61 @@ export const EnvelopeEditorProvider = ({
         ...prev,
         fields,
       }));
+    },
+    { delay: 2000 },
+  );
 
-      setAutosaveError(false);
-    } catch (error) {
-      logger.error(error);
+  const editorFields = useEditorFields({
+    envelope,
+    handleFieldsUpdate: (getFields) => fieldsAutosave.triggerSave(getFields),
+  });
 
-      setAutosaveError(true);
-    }
-  }, 2000);
+  const editorRecipients = useEditorRecipients({
+    envelope,
+  });
+
+  /**
+   * Handles debouncing the recipients updates to the server.
+   *
+   * Will set the local envelope recipients and fields after the update is complete.
+   */
+  const recipientsAutosave = useEnvelopeAutosave(async (localRecipients: SetRecipientsPayload) => {
+    const currentEnvelope = getEnvelope();
+
+    const recipients = await transport.setRecipients({
+      envelopeId: currentEnvelope.id,
+      recipients: withKnownRecipientIds(localRecipients),
+    });
+
+    rememberCreatedRecipientIds(recipients);
+
+    setEnvelope((prev) => ({
+      ...prev,
+      recipients,
+      fields: prev.fields.filter((field) =>
+        recipients.some((recipient) => recipient.id === field.recipientId),
+      ),
+    }));
+
+    // Not a reset to the saved fields: one just placed may still be waiting for its own save.
+    // Someone who now only gets a copy has lost theirs too.
+    editorFields.keepFieldsOfRecipients(
+      recipients.filter(canRecipientHaveFields).map(({ id }) => id),
+    );
+
+    // Refused while the server still had other signers than the editor.
+    fieldsAutosave.resend();
+  });
+
+  const setRecipientsDebounced = recipientsAutosave.triggerSave;
 
   /**
    * Handles debouncing the envelope updates to the server.
    *
    * Will set the local envelope after the update is complete.
    */
-  const {
-    triggerSave: updateEnvelopeDebounced,
-    flush: flushUpdateEnvelope,
-    isPending: isEnvelopeMutationPending,
-  } = useEnvelopeAutosave(async ({ data, meta }: UpdateEnvelopePayload) => {
-    try {
+  const settingsAutosave = useEnvelopeAutosave(
+    async ({ data, meta }: UpdateEnvelopePayload) => {
       const response = await transport.saveEnvelope({
         envelopeId: getEnvelope().id,
         data,
@@ -321,36 +309,21 @@ export const EnvelopeEditorProvider = ({
           ...meta,
         },
       }));
-
-      setAutosaveError(false);
-    } catch (error) {
-      logger.error(error);
-
-      setAutosaveError(true);
-    }
-  }, 1000);
+    },
+    { merge: mergeEnvelopeUpdates },
+  );
 
   // The payload is read when the save is sent, so it carries the latest edits. The response isn't
   // written back: it would undo edits made while it was in flight.
-  const {
-    triggerSave: renamePdfDebounced,
-    flush: flushRenamePdf,
-    isPending: isRenamePdfPending,
-  } = useEnvelopeAutosave(async ({ id, title }: TEditorEnvelope["envelopeItems"][number]) => {
-    try {
+  const renameAutosave = useEnvelopeAutosave(
+    async ({ id, title }: TEditorEnvelope["envelopeItems"][number]) => {
       await transport.renameEnvelopeItem({
         envelopeId: getEnvelope().id,
         envelopeItemId: id,
         title,
       });
-
-      setAutosaveError(false);
-    } catch (error) {
-      logger.error(error);
-
-      setAutosaveError(true);
-    }
-  }, 1000);
+    },
+  );
 
   const renamePdf = (title: string) => {
     setEnvelope((prev) => ({
@@ -358,12 +331,7 @@ export const EnvelopeEditorProvider = ({
       envelopeItems: prev.envelopeItems.map((item) => ({ ...item, title })),
     }));
 
-    renamePdfDebounced(() => getEnvelope().envelopeItems[0]);
-  };
-
-  const updateEnvelopeAsync = async (envelopeUpdates: UpdateEnvelopePayload) => {
-    updateEnvelopeDebounced(envelopeUpdates);
-    await flushUpdateEnvelope();
+    renameAutosave.triggerSave(() => getEnvelope().envelopeItems[0]);
   };
 
   /**
@@ -382,7 +350,7 @@ export const EnvelopeEditorProvider = ({
       },
     }));
 
-    updateEnvelopeDebounced(envelopeUpdates);
+    settingsAutosave.triggerSave(envelopeUpdates);
   };
 
   const getRecipientColorKey = (recipientId: number) =>
@@ -391,14 +359,15 @@ export const EnvelopeEditorProvider = ({
   /**
    * Fetch and sync the envelope back into the editor.
    *
-   * Overrides everything.
+   * Overrides everything, so only once every edit is saved.
    */
   const syncEnvelope = async () => {
     await flushAutosave();
 
     const fetchedEnvelope = await transport.loadEnvelope(getEnvelope().id);
 
-    if (fetchedEnvelope) {
+    // An edit made while it was read is newer than what came back.
+    if (fetchedEnvelope && !autosaves.some(({ readHasUnsaved }) => readHasUnsaved())) {
       setEnvelope(fetchedEnvelope);
 
       editorRecipients.resetForm({
@@ -414,11 +383,8 @@ export const EnvelopeEditorProvider = ({
     setEnvelope((prev) => ({ ...prev, ...localEnvelope }));
   };
 
-  const isAutosaving =
-    isFieldsMutationPending ||
-    isRecipientsMutationPending ||
-    isEnvelopeMutationPending ||
-    isRenamePdfPending;
+  const autosaves = [recipientsAutosave, fieldsAutosave, settingsAutosave, renameAutosave];
+  const failures = autosaves.flatMap(({ failure }) => (failure ? [failure] : []));
 
   const finishEditingRecipients = async () => {
     const { recipients, documentMeta } = await flushAutosave();
@@ -427,12 +393,20 @@ export const EnvelopeEditorProvider = ({
   };
 
   const flushAutosave = async (): Promise<TEditorEnvelope> => {
-    await Promise.all([
-      flushSetFields(),
-      flushSetRecipients(),
-      flushUpdateEnvelope(),
-      flushRenamePdf(),
+    // Signers first: a field is refused while its signer isn't stored, or no longer is.
+    const [recipientsResult] = await Promise.allSettled([recipientsAutosave.flush()]);
+
+    const results = await Promise.allSettled([
+      fieldsAutosave.flush(),
+      settingsAutosave.flush(),
+      renameAutosave.flush(),
     ]);
+
+    for (const result of [recipientsResult, ...results]) {
+      if (result.status === "rejected") {
+        throw result.reason;
+      }
+    }
 
     return getEnvelope();
   };
@@ -446,17 +420,19 @@ export const EnvelopeEditorProvider = ({
         setLocalEnvelope,
         getRecipientColorKey,
         updateEnvelope,
-        updateEnvelopeAsync,
         setRecipientsDebounced,
-        setRecipientsAsync,
         renamePdf,
         editorFields,
         editorRecipients,
         isPlacingItem,
         setIsPlacingItem,
-        autosaveError,
+        // A refusal needs the person, so it's said before one that may still pass.
+        autosaveFailure: failures.find(({ isRefused }) => isRefused) ?? failures[0] ?? null,
         flushAutosave,
-        isAutosaving,
+        isAutosaving: autosaves.some(({ isSaving }) => isSaving),
+        hasUnsavedEdits: autosaves.some(({ hasUnsaved }) => hasUnsaved),
+        hasUnsavedRecipients: recipientsAutosave.hasUnsaved,
+        hasUnsavedSettings: settingsAutosave.hasUnsaved,
         syncEnvelope,
         finishEditingRecipients,
       }}
@@ -465,3 +441,12 @@ export const EnvelopeEditorProvider = ({
     </EnvelopeEditorContext.Provider>
   );
 };
+
+/** Each update holds only what it changes, so one that's still waiting is added to, not replaced. */
+const mergeEnvelopeUpdates = (
+  waiting: UpdateEnvelopePayload,
+  next: UpdateEnvelopePayload,
+): UpdateEnvelopePayload => ({
+  data: waiting.data || next.data ? { ...waiting.data, ...next.data } : undefined,
+  meta: waiting.meta || next.meta ? { ...waiting.meta, ...next.meta } : undefined,
+});

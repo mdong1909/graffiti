@@ -4,7 +4,7 @@ import { Badge } from "@graffiti/ui/Badge";
 import { Notice } from "@graffiti/ui/Notice";
 import { DocumentFrame } from "@graffiti/ui/signing/DocumentFrame";
 import { UndoButtons } from "@graffiti/ui/signing/UndoButtons";
-import { Button } from "@mantine/core";
+import { UnsavedStatus } from "@graffiti/ui/UnsavedStatus";
 import { LockSimpleIcon } from "@phosphor-icons/react";
 import { useRef } from "react";
 import type { ComponentProps } from "react";
@@ -13,20 +13,28 @@ import { formatFilePath } from "~/tools/files/paths";
 
 import { EnvelopeGenericPageRenderer } from "../viewer/envelope-generic-page-renderer";
 import { EnvelopePdfViewer } from "../viewer/envelope-pdf-viewer";
+import { describeSaveFailure } from "./describe-save-failure";
 import { EnvelopeEditorFieldsPageRenderer } from "./envelope-editor-fields-page-renderer";
 import { useCurrentEnvelopeEditor } from "./envelope-editor-provider";
 import { EnvelopeEditorTitle } from "./envelope-editor-title";
 import { EnvelopeFieldsPanel } from "./envelope-fields-panel";
+import { LeaveEditorDialog } from "./leave-editor-dialog";
 
 import classes from "./envelope-editor.module.css";
 
 export const EnvelopeEditor = ({ fileId }: { fileId: string }) => {
-  const { envelope, editorFields, isEditable, isAutosaving, autosaveError } =
+  const { envelope, editorFields, isEditable, isAutosaving, autosaveFailure, flushAutosave } =
     useCurrentEnvelopeEditor();
 
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   const status = STATUSES[envelope.status];
+  const problem = autosaveFailure && describeSaveFailure(autosaveFailure);
+
+  const onTryAgain = () => {
+    // The status says whether it worked.
+    flushAutosave().catch(() => undefined);
+  };
 
   return (
     <div className={classes.root} data-testid="envelope-editor" aria-busy={isAutosaving}>
@@ -35,19 +43,25 @@ export const EnvelopeEditor = ({ fileId }: { fileId: string }) => {
         backLabel="Back to file"
         title={<EnvelopeEditorTitle />}
         status={
-          autosaveError ? (
-            <>
-              <Badge tone="danger">Changes not saved</Badge>
-              <Button variant="default" size="compact-xs" onClick={() => window.location.reload()}>
-                Reload
-              </Button>
-            </>
+          problem ? (
+            <UnsavedStatus
+              why={problem.description}
+              isSaving={isAutosaving}
+              onTryAgain={problem.canTryAgain ? onTryAgain : undefined}
+            />
           ) : (
             <Badge tone={status.tone}>{status.label}</Badge>
           )
         }
       >
         <div className={classes.scroller} ref={scrollerRef}>
+          {/* A lost connection passes by itself, and the header says it. What was refused needs doing something. */}
+          {problem && autosaveFailure.isRefused && (
+            <Notice tone="danger" title={problem.title} className={classes.problem}>
+              {problem.description}
+            </Notice>
+          )}
+
           {!isEditable && (
             <Notice
               tone="info"
@@ -84,6 +98,7 @@ export const EnvelopeEditor = ({ fileId }: { fileId: string }) => {
 
         {isEditable && <EnvelopeFieldsPanel />}
       </DocumentFrame>
+      <LeaveEditorDialog />
     </div>
   );
 };

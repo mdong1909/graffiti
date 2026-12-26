@@ -119,6 +119,25 @@ describe("envelope.setFields", () => {
       expect(await findFields(other.envelopeId)).toEqual([otherField]);
     });
 
+    // The editor sends a save again when its answer was lost, not knowing that it landed.
+    it("stores a new field once when its save is sent twice", async () => {
+      const document = await seedEditorDocument();
+      const before = await findFields(document.envelopeId);
+      const added = {
+        ...newField(document, signatureAt(40)),
+        id: generateDatabaseId("field"),
+      };
+      const inputs = [...before.map(toFieldInput), added];
+
+      expect(await saveFields(document, inputs)).toMatchObject({ ok: true });
+      expect(await saveFields(document, inputs)).toMatchObject({ ok: true });
+
+      const stored = (await findFields(document.envelopeId)).map(({ id }) => id);
+
+      expect(stored).toHaveLength(inputs.length);
+      expect(new Set(stored)).toEqual(new Set(inputs.map(({ id }) => id)));
+    });
+
     // The editor's undo puts a removed field back as it was.
     it("takes a removed field back under the id it had", async () => {
       const document = await seedEditorDocument();

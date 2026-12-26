@@ -4,7 +4,8 @@ import { DocumentFrame } from "@graffiti/ui/signing/DocumentFrame";
 import { DocumentName } from "@graffiti/ui/signing/DocumentName";
 import { FieldButtons, FieldsPanel } from "@graffiti/ui/signing/FieldsPanel";
 import { SignerMenu } from "@graffiti/ui/signing/SignerMenu";
-import { useState } from "react";
+import { UnsavedStatus } from "@graffiti/ui/UnsavedStatus";
+import { useState, useSyncExternalStore } from "react";
 
 import type { SketchInfo } from "../sketch";
 import { ManageSignersDialog } from "./parts/manage-signers-dialog";
@@ -23,7 +24,7 @@ import type { SigningDraft } from "./parts/use-signing-draft";
 export const sketch: SketchInfo = {
   title: "In the app",
   summary:
-    "One page: the PDF, with a panel beside it, or under it on a phone. Pick who the fields are for, then drag them onto the page, or click one and then the page. Manage signers is the last choice in that menu, and there people can be dragged into another order, or together into a group that signs in any order. Request signatures says what's still missing. Creating links shows each signer's, to copy before leaving. The name is renamed in place, by the pencil after it. Undo and redo are in the toolbar under the pages, and on ⌘Z and ⌘Y.",
+    "One page: the PDF, with a panel beside it, or under it on a phone. Pick who the fields are for, then drag them onto the page, or click one and then the page. Manage signers is the last choice in that menu, and there people can be dragged into another order, or together into a group that signs in any order. Request signatures says what's still missing. Creating links shows each signer's, to copy before leaving. The name is renamed in place, by the pencil after it. Undo and redo are in the toolbar under the pages, and on ⌘Z and ⌘Y. Changes save by themselves; one that can’t be saved is kept and tried again, and says so by the name. Go offline to see it.",
   tradeOff:
     "Only one signer shows at a time, so you open the menu to see who else there is, and adding someone takes a dialog.",
   hasOwnShell: true,
@@ -34,6 +35,7 @@ export const sketch: SketchInfo = {
 export const Sketch = () => {
   const draft = useSigningDraft();
   const [name, setName] = useState(DOCUMENT.title);
+  const isOnline = useSyncExternalStore(subscribeToConnection, readIsOnline, () => true);
 
   return (
     <DocumentFrame
@@ -41,7 +43,16 @@ export const Sketch = () => {
       backLabel="Back to file"
       title={<DocumentName name={name} isEditable={!draft.isSent} onRename={setName} />}
       status={
-        <Badge tone={draft.isSent ? "info" : "warning"}>{draft.isSent ? "Pending" : "Draft"}</Badge>
+        isOnline || draft.isSent ? (
+          <Badge tone={draft.isSent ? "info" : "warning"}>
+            {draft.isSent ? "Pending" : "Draft"}
+          </Badge>
+        ) : (
+          <UnsavedStatus
+            why="Check your connection. It’s kept here and tried again by itself, so keep this page open."
+            onTryAgain={() => {}}
+          />
+        )
       }
     >
       <SigningPages draft={draft} />
@@ -49,6 +60,18 @@ export const Sketch = () => {
     </DocumentFrame>
   );
 };
+
+const subscribeToConnection = (onChange: () => void) => {
+  window.addEventListener("online", onChange);
+  window.addEventListener("offline", onChange);
+
+  return () => {
+    window.removeEventListener("online", onChange);
+    window.removeEventListener("offline", onChange);
+  };
+};
+
+const readIsOnline = () => navigator.onLine;
 
 const Panel = ({ draft }: { draft: SigningDraft }) => {
   const [isManaging, setIsManaging] = useState(false);

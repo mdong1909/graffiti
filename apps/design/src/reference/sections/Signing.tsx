@@ -1,6 +1,7 @@
 import type { TRecipientColor } from "@graffiti/shared/recipient-colors.ts";
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
 import { Badge } from "@graffiti/ui/Badge";
+import { LeaveUnsavedDialog } from "@graffiti/ui/LeaveUnsavedDialog";
 import { RowList } from "@graffiti/ui/RowList";
 import { DocumentFrame } from "@graffiti/ui/signing/DocumentFrame";
 import { DocumentName } from "@graffiti/ui/signing/DocumentName";
@@ -19,6 +20,7 @@ import { SignerMenu } from "@graffiti/ui/signing/SignerMenu";
 import type { MenuSigner } from "@graffiti/ui/signing/SignerMenu";
 import { SignerRow } from "@graffiti/ui/signing/SignerRow";
 import { UndoButtons } from "@graffiti/ui/signing/UndoButtons";
+import { UnsavedStatus } from "@graffiti/ui/UnsavedStatus";
 import { Button, Center, Group, Stack, Text, TextInput } from "@mantine/core";
 import { CalendarIcon, SignatureIcon, TextAlignLeftIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -140,6 +142,27 @@ const ShareLinksDemo = () => {
   );
 };
 
+const LeaveDemo = ({ hasFailed }: { hasFailed: boolean }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const close = () => setIsOpen(false);
+
+  return (
+    <>
+      <Button variant="default" onClick={() => setIsOpen(true)}>
+        Back to file
+      </Button>
+      <LeaveUnsavedDialog
+        opened={isOpen}
+        hasFailed={hasFailed}
+        isSaving={!hasFailed}
+        onStay={close}
+        onLeave={close}
+        onTryAgain={close}
+      />
+    </>
+  );
+};
+
 const FrameDemo = () => {
   const [name, setName] = useState("Pool maintenance contract");
   const [activeId, setActiveId] = useState<MenuSigner["id"]>("pat");
@@ -214,6 +237,44 @@ export function Signing() {
       >
         <Variant label="Can’t be renamed">
           <DocumentName name="Pool maintenance contract" isEditable={false} onRename={ignore} />
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="UnsavedStatus"
+        from="@graffiti/ui/UnsavedStatus"
+        purpose="In place of the status of something that saves by itself, while a change of it couldn’t be saved. The badge’s tip says why, and what couldn’t be saved is kept until it is."
+      >
+        <Variant label="Tried again by itself, or from the button">
+          <Group gap="xs">
+            <UnsavedStatus
+              why="Check your connection. It’s kept here and tried again by itself, so keep this page open."
+              onTryAgain={ignore}
+            />
+          </Group>
+        </Variant>
+        <Variant label="Being tried again">
+          <Group gap="xs">
+            <UnsavedStatus why="Check your connection." isSaving onTryAgain={ignore} />
+          </Group>
+        </Variant>
+        <Variant label="Can’t be saved any more">
+          <Group gap="xs">
+            <UnsavedStatus why="This document has already been sent." />
+          </Group>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="LeaveUnsavedDialog"
+        from="@graffiti/ui/LeaveUnsavedDialog"
+        purpose="Asks before someone opens another page while a change isn’t saved. Void’s useConfirmLeave says when to ask."
+      >
+        <Variant label="It couldn’t be saved">
+          <LeaveDemo hasFailed />
+        </Variant>
+        <Variant label="It’s taking a while">
+          <LeaveDemo hasFailed={false} />
         </Variant>
       </Entry>
 
