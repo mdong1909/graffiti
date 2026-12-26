@@ -71,6 +71,7 @@
   border-radius: var(--mantine-radius-sm);
   background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-8));
   box-shadow: 0 0 0 1px var(--mantine-color-default-border);
+  /* The app cuts its pictures to this and to the margin below (`PAGE_STRIP` in its preview.server.ts). */
   aspect-ratio: 7 / 2;
 }
 
