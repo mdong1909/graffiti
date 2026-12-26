@@ -1,13 +1,14 @@
-import type { VoidFateSnapshot } from "void-fate/server";
-
 /**
  * What a page loader returns for `AppFatePage`: the snapshot it prefetched on a full page load, or `navigated` on
  * a client navigation, where the page fetches in the browser.
+ *
+ * The snapshot is sent as JSON text. As an object, Void would write each of its values once and point at them by
+ * number, which compresses to several times the size and holds up the first paint on a phone.
  */
 export type FatePageLoaderData =
   | {
       status: "found";
-      snapshot: VoidFateSnapshot;
+      snapshot: string;
     }
   | {
       status: "navigated";

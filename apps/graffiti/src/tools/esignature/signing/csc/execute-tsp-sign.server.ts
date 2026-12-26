@@ -23,6 +23,7 @@ import {
 } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
+import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
 import { assertRecipientFieldsComplete } from "@graffiti/shared/utils/signing-items.ts";
 import { PDF } from "@libpdf/core";
@@ -223,6 +224,10 @@ export const executeTspSign = async (
     await db.transaction(
       async (tx) => await lockSigner(tx, { recipient, teamId: envelope.teamId, viewerId }),
     ),
+    extractDocumentAuthMethods({
+      documentAuth: envelope.authOptions,
+      recipientAuth: recipient.authOptions,
+    }).isCodeRequired,
   );
 
   // Fields can still be changed between prep and now. Checked again before the signature
@@ -445,6 +450,10 @@ export const executeTspSign = async (
     const { confirmedWith } = assertSessionConfirmed(
       await consumeCscSession(sessionId, tx),
       signer,
+      extractDocumentAuthMethods({
+        documentAuth: lockedEnvelope.authOptions,
+        recipientAuth: lockedRecipient.authOptions,
+      }).isCodeRequired,
     );
     const userId = signer.type === "ACCOUNT" ? signer.userId : null;
 
@@ -605,14 +614,15 @@ export const executeTspSign = async (
 };
 
 /**
- * Someone with an account confirmed when the session was prepared. A session prepared while they still counted as a
+ * For requests with 2FA, account signers confirmed during preparation. A session prepared while they still counted as a
  * vendor has no confirmation, and they have to start again.
  */
 export const assertSessionConfirmed = (
   { confirmedWith }: Pick<CscSessionRow, "confirmedWith">,
   signer: Signer,
+  isCodeRequired: boolean,
 ) => {
-  if (signer.type !== "ACCOUNT") {
+  if (signer.type !== "ACCOUNT" || (!isCodeRequired && !confirmedWith)) {
     return { confirmedWith: undefined };
   }
 

@@ -1,0 +1,1 @@
+CREATE INDEX "Event_thingId_idx" ON "Event" USING btree ("thingId");
