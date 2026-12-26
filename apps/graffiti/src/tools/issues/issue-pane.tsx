@@ -10,6 +10,7 @@ import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
 import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
 import { FOLLOW_ISSUE, CLOSE_ISSUE } from "@graffiti/ui/issues/shortcuts";
+import { PromptSuspense } from "@graffiti/ui/loading/PromptSuspense";
 import { SkeletonLines } from "@graffiti/ui/loading/Skeletons";
 import { Notice } from "@graffiti/ui/Notice";
 import { OverlapStack } from "@graffiti/ui/OverlapStack";
@@ -18,7 +19,7 @@ import { ShortcutPress } from "@graffiti/ui/ShortcutPress";
 import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
 import { ActionIcon, Button, Group } from "@mantine/core";
 import { ArrowLeftIcon, LinkSimpleIcon, ListChecksIcon } from "@phosphor-icons/react";
-import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from "react";
+import { use, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useSession } from "../../client/auth/session";
 import { useReadWhileOpen } from "../../client/notifications/notifications-provider";
@@ -176,9 +177,9 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
         </Notice>
       )}
       {isHydrated ? (
-        <Suspense fallback={<ActivitySkeleton />}>
+        <PromptSuspense fallback={<ActivitySkeleton />}>
           <IssueActivity id={id} isDone={issue.status === IssueStatus.DONE} actions={actions} />
-        </Suspense>
+        </PromptSuspense>
       ) : (
         <ActivitySkeleton />
       )}
