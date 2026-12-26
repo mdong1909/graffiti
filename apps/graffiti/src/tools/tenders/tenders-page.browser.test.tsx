@@ -197,6 +197,20 @@ describe("the tenders page", () => {
     expect(emails.all()).toHaveLength(2);
   });
 
+  it("says which vendor's email is wrong when the browser would take it", async () => {
+    await drawTenders();
+    await page.getByRole("button", { name: "New tender" }).click();
+
+    const form = panelOf("New tender");
+
+    await form.getByRole("textbox", { name: "Title" }).fill("Roof repair");
+    await form.getByLabelText(/^Deadline/).fill("2099-01-31T09:00");
+    await form.getByRole("textbox", { name: "Vendor name" }).fill("Up Example");
+    await form.getByRole("textbox", { name: "Vendor email" }).fill("up@example.c");
+    await form.getByRole("button", { name: "Open tender" }).click();
+    await expect.element(form.getByText(/Check Up Example’s email/)).toBeVisible();
+  });
+
   it("closes an untouched new tender on Esc, and keeps one with something typed", async () => {
     await drawTenders();
 
