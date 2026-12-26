@@ -1,0 +1,22 @@
+/* The last thing they did: cut short before its time is. */
+.last {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.last > svg {
+  flex: none;
+}
+
+.did {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.when {
+  flex: none;
+}

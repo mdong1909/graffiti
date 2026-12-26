@@ -1,0 +1,7 @@
+.day {
+  padding-block: 10px 2px;
+}
+
+.day:first-child {
+  padding-top: 4px;
+}

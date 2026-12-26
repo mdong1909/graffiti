@@ -16,6 +16,7 @@ import issuesTypes from "../../tools/issues/fate.server";
 import { issuesMutations } from "../../tools/issues/mutations.server";
 import mapTypes from "../../tools/map/fate.server";
 import { mapMutations } from "../../tools/map/mutations.server";
+import peopleTypes from "../../tools/people/fate.server";
 import tendersTypes from "../../tools/tenders/fate.server";
 import { tendersMutations } from "../../tools/tenders/mutations.server";
 import { adminMutations } from "./admin/mutations";
@@ -55,6 +56,7 @@ export * from "../../tools/issues/drafts.fate.server";
 export * from "../../tools/issues/fate.server";
 export * from "../../tools/map/mutations.server";
 export * from "../../tools/map/fate.server";
+export * from "../../tools/people/fate.server";
 export * from "../../tools/tenders/mutations.server";
 export * from "../../tools/tenders/fate.server";
 export * from "./notifications/mutations";
@@ -81,6 +83,7 @@ export const AREA_TYPES = [
   ...issuesTypes,
   ...mapTypes,
   ...notificationsTypes,
+  ...peopleTypes,
   ...recipientSuggestionsTypes,
   ...teamAnalyticsTypes,
   ...teamEmailTypes,

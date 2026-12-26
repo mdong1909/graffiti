@@ -41,6 +41,11 @@ export function lineNamesActor(sentence: string): boolean {
   return sentence.includes(LINE_ACTOR);
 }
 
+/** The sentence for where everything was done by one person: "{actor} signed {target}" as "Signed {target}". */
+export function withoutActor(sentence: string): string {
+  return sentence.replace(/^\{actor\} (.)/u, (_, first: string) => first.toUpperCase());
+}
+
 /** The sentence as plain text, with who did it and what it was done to written in. */
 export function lineText(
   sentence: string,

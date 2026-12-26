@@ -337,6 +337,9 @@ importers:
       '@graffiti/assets':
         specifier: workspace:*
         version: link:../../packages/assets
+      '@graffiti/charts':
+        specifier: workspace:*
+        version: link:../../packages/charts
       '@graffiti/client':
         specifier: workspace:*
         version: link:../../packages/client

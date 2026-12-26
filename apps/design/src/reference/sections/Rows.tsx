@@ -16,6 +16,7 @@ import { ListRow } from "@graffiti/ui/ListRow";
 import { Mark } from "@graffiti/ui/Mark";
 import { MissingSources } from "@graffiti/ui/MissingSources";
 import { PartlyLoadedRow } from "@graffiti/ui/PartlyLoadedRow";
+import { PersonLog } from "@graffiti/ui/PersonLog";
 import { POST_FACE_SIZE, PostCard } from "@graffiti/ui/posts/PostCard";
 import { PostList } from "@graffiti/ui/posts/PostList";
 import { PostTalk } from "@graffiti/ui/posts/PostTalk";
@@ -184,6 +185,7 @@ export function Rows() {
           "ActivityLog",
           "EventLine",
           "PostList",
+          "PersonLog",
           "SentenceRow",
           "RowList in a menu",
           "Highlight",
@@ -1140,6 +1142,34 @@ export function Rows() {
             insteadOf="a line for every event, with nowhere to answer"
           >
             <PostsDemo now={now} />
+          </Entry>
+
+          <Entry
+            name="PersonLog"
+            from="@graffiti/ui/PersonLog"
+            purpose="Everything one person did, in one card: a line for each thing, what they did it to in bold behind its colored icon, and how long ago. Nothing is folded, and no line names them. A long log labels its days. Earlier events load as it's scrolled."
+            props={[
+              ["events", "the latest first"],
+              ["loadMore", "loads earlier events, null once there are none"],
+            ]}
+            insteadOf="a PostList, which is what everyone did, to react to and comment on"
+          >
+            <Variant label="One day">
+              <PersonLog
+                label="Example log"
+                loadMore={null}
+                events={["Example report", "Example plan"].map((title, index) => ({
+                  id: title,
+                  at: now - (5 + index) * 60_000,
+                  icon: GitMergeIcon,
+                  color: "orange",
+                  title,
+                  sentence: "{actor} uploaded {target}",
+                  detail: null,
+                  href: null,
+                }))}
+              />
+            </Variant>
           </Entry>
 
           <Entry

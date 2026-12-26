@@ -12,6 +12,7 @@ import { Badge } from "@graffiti/ui/Badge";
 import { SkeletonRows } from "@graffiti/ui/loading/Skeletons";
 import { Mark } from "@graffiti/ui/Mark";
 import type { MarkColor } from "@graffiti/ui/Mark";
+import { PersonAvatar } from "@graffiti/ui/people/PersonAvatar";
 import { ResultRow } from "@graffiti/ui/ResultRow";
 import { SearchHighlight } from "@graffiti/ui/SearchHighlight";
 import { ShortcutHint } from "@graffiti/ui/ShortcutHint";
@@ -40,7 +41,7 @@ import { formatSearchPath } from "~/tools/files/paths";
 import { getVisibleTools, isToolLocked } from "~/tools/registry";
 
 import { getSearchedPlaces } from "./app-places";
-import { FILES_SOURCE, searchFiles } from "./search-sources";
+import { FILES_SOURCE, PEOPLE_SOURCE, searchFiles, searchPeople } from "./search-sources";
 import type { SearchResult } from "./search-sources";
 import { useSearchLog } from "./use-search-log";
 
@@ -55,7 +56,7 @@ export const SEARCH = defineShortcut({
   group: ANYWHERE,
 });
 
-/** The one search, in the bar of every signed-in page: the estate's files and the app's pages. */
+/** The one search, in the bar of every signed-in page: the estate's files and people, and the app's pages. */
 export const AppSearch = () => {
   const { team } = useSession();
   const access = team?.access ?? null;
@@ -73,22 +74,27 @@ export const AppSearch = () => {
   const remote = useRemoteSearch({
     query: words,
     scope: null,
-    sources: access === null ? [] : [FILES_SOURCE],
-    search: async (_source, asked) => ({
+    sources: access === null ? [] : [FILES_SOURCE, PEOPLE_SOURCE],
+    search: async ({ id }, asked) => ({
       status: "ok" as const,
-      ...(await searchFiles(fate, asked)),
+      ...(id === "people"
+        ? { results: await searchPeople(fate, asked) }
+        : await searchFiles(fate, asked)),
     }),
   });
 
   // An answer to what was typed before is no answer: Enter would open a file that doesn't match.
   const answers = remote.loading ? [] : remote.groups;
-  const files = answers.flatMap(({ response }) =>
+  const found = answers.flatMap(({ response }) =>
     response.status === "ok" ? response.results : [],
+  );
+  const files = answers.flatMap(({ source, response }) =>
+    source.id === "files" && response.status === "ok" ? response.results : [],
   );
   const places = words === "" ? [] : rankBySearch(getPlaces(team), words, ({ title }) => title);
   const themes = words === "" ? [] : rankBySearch(THEMES, words, ({ title }) => `${title} mode`);
 
-  const fileCount = answers.reduce(
+  const foundCount = answers.reduce(
     (sum, { response }) =>
       response.status === "ok" ? sum + (response.total ?? response.results.length) : sum,
     0,
@@ -96,7 +102,7 @@ export const AppSearch = () => {
 
   const { onFocus, onBlur, onPick } = useSearchLog({
     words,
-    resultCount: fileCount + places.length + themes.length,
+    resultCount: foundCount + places.length + themes.length,
     isAnswered: access !== null && !remote.loading && !remote.failed,
   });
 
@@ -109,11 +115,15 @@ export const AppSearch = () => {
       return { kind: "file", id } as const;
     }
 
+    if (found.some((result) => result.id === id)) {
+      return { kind: "person", id } as const;
+    }
+
     return { kind: themes.some((theme) => theme.id === id) ? "theme" : "page", id } as const;
   };
 
   const sections = [
-    ...groupResults(files),
+    ...groupResults(found),
     { label: "Go to", items: places },
     { label: "Theme", items: themes },
   ].filter(({ items }) => items.length > 0);
@@ -123,7 +133,7 @@ export const AppSearch = () => {
 
     onPick(getPick(id));
 
-    const item = [...files, ...places].find((option) => option.id === id);
+    const item = [...found, ...places].find((option) => option.id === id);
 
     if (theme) {
       updateAppearance({ mode: theme.mode });
@@ -150,7 +160,7 @@ export const AppSearch = () => {
     <SearchBox
       store={store}
       label="Search"
-      placeholder="Search files and settings"
+      placeholder="Search files, people and settings"
       query={query}
       onQueryChange={(next) => {
         setQuery(next);
@@ -207,7 +217,7 @@ export const AppSearch = () => {
 const ALL_FILES = "all-files";
 
 type ResultOptionProps = Pick<SearchResult, "id" | "title" | "subtitle" | "icon" | "color"> &
-  Partial<Pick<SearchResult, "href" | "status">> &
+  Partial<Pick<SearchResult, "href" | "status" | "person">> &
   Pick<Place, "alpha" | "shortcut"> & {
     /** Opened with a modifier key, so in a new tab, which leaves the search as it is. */
     onOpenAside: () => void;
@@ -222,12 +232,15 @@ const ResultOption = ({
   color,
   href,
   status,
+  person,
   shortcut,
   onOpenAside,
 }: ResultOptionProps) => {
   const row = (
     <ResultRow
-      icon={<Mark color={color} icon={icon} />}
+      icon={
+        person ? <PersonAvatar person={person} size={28} /> : <Mark color={color} icon={icon} />
+      }
       title={title}
       subtitle={subtitle}
       badge={alpha && <ToolStageBadge tool={{ name: () => title, alpha }} explains={false} />}

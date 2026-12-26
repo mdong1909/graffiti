@@ -12,6 +12,7 @@ const TOOLS = [
   { title: "Tenders", path: "/tenders" },
   { title: "Issues", path: "/issues" },
   { title: "Equipment", path: "/equipment" },
+  { title: "People", path: "/people" },
   { title: "Home", path: "/" },
 ];
 

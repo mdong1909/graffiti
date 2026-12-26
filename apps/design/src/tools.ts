@@ -11,6 +11,7 @@ import {
   MapTrifoldIcon,
   SignatureIcon,
   ToolboxIcon,
+  UserIcon,
 } from "@phosphor-icons/react";
 
 export type Tool = {
@@ -113,6 +114,15 @@ export const TOOLS: ReadonlyArray<Tool> = [
     icon: MapTrifoldIcon,
     color: "green",
     description: "The estate’s plan, with what is going on at each place.",
+    isTab: false,
+  },
+  {
+    slug: "people",
+    name: "People",
+    href: "/tools/people",
+    icon: UserIcon,
+    color: "blue",
+    description: "Who’s who on the estate, and what each person is working on.",
     isTab: false,
   },
   {

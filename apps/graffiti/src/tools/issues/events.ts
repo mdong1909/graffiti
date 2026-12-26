@@ -9,7 +9,7 @@ const ZIssueEventSchema = z.object({
 });
 
 /** Its words aren't here, because an event can never be deleted and a comment can. */
-const ZCommentEventSchema = ZIssueEventSchema.extend({
+export const ZCommentEventSchema = ZIssueEventSchema.extend({
   commentId: z.string(),
 });
 

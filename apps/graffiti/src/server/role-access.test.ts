@@ -326,6 +326,8 @@ describe("a session still open after the membership ended", () => {
     for (const { name, args, select } of [
       { name: "files", args: {}, select: ["categories.name"] },
       { name: "envelope", args: { id: draft.id }, select: ["title"] },
+      { name: "people", args: {}, select: ["people.name"] },
+      { name: "person", args: { id: String(member.id) }, select: ["name"] },
       { name: "teamMembers", args: { teamId: team.id }, select: ["count"] },
       { name: "adminUsers", args: {}, select: ["count"] },
     ]) {

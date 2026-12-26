@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const SEARCH_PICK_KINDS = ["file", "allFiles", "page", "theme"] as const;
+const SEARCH_PICK_KINDS = ["file", "allFiles", "person", "page", "theme"] as const;
 
 export type SearchPickKind = (typeof SEARCH_PICK_KINDS)[number];
 

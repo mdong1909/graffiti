@@ -1,3 +1,4 @@
+import type { ToolColor } from "@graffiti/shared/theme/color.ts";
 import type { MarkColor } from "@graffiti/ui/Mark";
 import type { PostThing } from "@graffiti/ui/posts/PostCard";
 import type { Icon } from "@phosphor-icons/react";
@@ -13,6 +14,7 @@ import {
   LinkSimpleIcon,
   MoonIcon,
   MapTrifoldIcon,
+  PulseIcon,
   PaperPlaneTiltIcon,
   PlusCircleIcon,
   ProhibitIcon,
@@ -25,7 +27,7 @@ import {
   XCircleIcon,
 } from "@phosphor-icons/react";
 
-import type { EventKind } from "../events";
+import type { EventKind, ReportingTool } from "../events";
 
 type EventLook = {
   icon: Icon;
@@ -207,3 +209,23 @@ const isEventKind = (kind: string): kind is EventKind => Object.hasOwn(EVENT_LOO
 /** Null for a kind this page is too old to know, reported by a newer server. */
 export const findEventLook = (kind: string): EventLook | null =>
   isEventKind(kind) ? EVENT_LOOKS[kind] : null;
+
+/** A kind's icon and color, also for one this page is too old to know. */
+export const toEventLook = (kind: string): Pick<EventLook, "icon" | "color"> => {
+  const { icon = PulseIcon, color = "gray" } = findEventLook(kind) ?? {};
+
+  return { icon, color };
+};
+
+const TOOL_LOOKS: Record<ReportingTool, { label: string; color: ToolColor }> = {
+  files: { label: "Files", color: "orange" },
+  esignature: { label: "Signing", color: "violet" },
+  issues: { label: "Issues", color: "indigo" },
+  tenders: { label: "Tenders", color: "teal" },
+  equipment: { label: "Equipment", color: "green" },
+  // Not the map's own green, which is equipment's too.
+  map: { label: "Map", color: "yellow" },
+};
+
+/** The tools events come from, as a chart draws them. */
+export const EVENT_SOURCES = Object.entries(TOOL_LOOKS).map(([id, look]) => ({ id, ...look }));

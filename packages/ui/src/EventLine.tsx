@@ -23,8 +23,8 @@ export function EventLine({
   quiet = false,
   children,
 }: {
-  /** What kind of thing happened: a `Mark` at `xs`. */
-  mark: ReactNode;
+  /** What kind of thing happened: a `Mark` at `xs`. Leave it out where the sentence's reference has its icon. */
+  mark?: ReactNode | undefined;
   /** Who did it: an avatar at 20px. */
   face?: ReactNode | undefined;
   /** How long ago, short: "18m", "3h". */
@@ -38,9 +38,9 @@ export function EventLine({
 }) {
   return (
     <div className={classes.line} data-quiet={quiet ? "" : undefined}>
-      {!quiet && <span className={classes.mark}>{mark}</span>}
+      {!quiet && mark !== undefined && <span className={classes.mark}>{mark}</span>}
       <span className={classes.sentence} title={title}>
-        {quiet && <span className={classes.mark}>{mark}</span>}
+        {quiet && mark !== undefined && <span className={classes.mark}>{mark}</span>}
         {children}
       </span>
       {face !== undefined && face !== null && <span className={classes.face}>{face}</span>}
