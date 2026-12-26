@@ -82,7 +82,7 @@ export const issuesEvents = defineToolEvents({
         more: z.number().optional(),
       }),
       ({ linked, more = 0 }) => ({
-        sentence: `${LINE_ACTOR} linked ${linked}${more > 0 ? ` and ${more} more` : ""} to ${LINE_TARGET}`,
+        sentence: `${LINE_ACTOR} added ${linked}${more > 0 ? ` and ${more} more` : ""} to ${LINE_TARGET}`,
       }),
       {
         joining: {

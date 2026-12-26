@@ -952,7 +952,7 @@ describe("posts", () => {
       {
         issue: { title: "Fix the gate" },
         events: [
-          { sentence: "{actor} linked Plan and 2 more to {target}" },
+          { sentence: "{actor} added Plan and 2 more to {target}" },
           { kind: "issues.opened" },
         ],
       },
