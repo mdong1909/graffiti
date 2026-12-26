@@ -53,7 +53,6 @@ export const findEquipment = async (
       .select({
         link: equipmentFiles,
         name: files.name,
-        endsOn: files.endsOn,
       })
       .from(equipmentFiles)
       .innerJoin(files, eq(files.id, equipmentFiles.fileId))
@@ -95,11 +94,10 @@ export const findEquipment = async (
           ),
         }))
         .sort(compareNames),
-      files: (linksOf[tile.id] ?? []).map(({ link, name, endsOn }) => ({
+      files: (linksOf[tile.id] ?? []).map(({ link, name }) => ({
         id: link.id,
         fileId: link.fileId,
         name,
-        endsOn,
         itemId: link.itemId,
         unitId: link.unitId,
       })),

@@ -114,8 +114,6 @@ export const drawFilesPage = async ({
 
       return readRequest(envelopeId);
     },
-    "file.end": ({ id }) =>
-      changeFile(id, { status: "ended", endedOn: TODAY, endedBy: SESSION.user.name }),
     "file.trash": ({ id }) =>
       changeFile(id, { deletedOn: TODAY, deletedBy: SESSION.user.name, goneOn: "2026-02-01" }),
     "envelope.cancel": ({ envelopeId }) => {
@@ -213,13 +211,6 @@ export const makeFile = (file: NamedFile): FileRow => ({
   addedOn: "2026-01-01",
   addedBy: SESSION.user.name,
   signedOn: null,
-  startsOn: null,
-  endsOn: null,
-  status: null,
-  areDatesConfirmed: false,
-  datesConfirmedBy: null,
-  endedOn: null,
-  endedBy: null,
   deletedOn: null,
   deletedBy: null,
   goneOn: null,
@@ -227,7 +218,6 @@ export const makeFile = (file: NamedFile): FileRow => ({
   pdfId: `pdf_${file.id}`,
   isPhoto: false,
   hasPreview: false,
-  daysLeft: null,
   envelopeId: null,
   envelopeStatus: null,
   earlierEnvelopeIds: [],

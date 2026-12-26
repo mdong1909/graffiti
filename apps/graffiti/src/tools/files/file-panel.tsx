@@ -27,7 +27,6 @@ type FilePanelProps = {
   /** Under its details: who signs it. */
   signing?: ReactNode;
   onEditCategories: () => void;
-  onEnd: () => void;
   /** Leave one out at the end of the list. */
   onPrevious?: () => void;
   onNext?: () => void;
@@ -44,7 +43,6 @@ export const FilePanel = ({
   actions,
   signing,
   onEditCategories,
-  onEnd,
   onPrevious,
   onNext,
   onClose,
@@ -89,7 +87,7 @@ export const FilePanel = ({
         <SidePanelContent>
           {details ? (
             <Stack gap="xl">
-              <FileDetails file={details} onEditCategories={onEditCategories} onEnd={onEnd} />
+              <FileDetails file={details} onEditCategories={onEditCategories} />
               {signing}
               <FileActivity activity={details.activity} />
             </Stack>

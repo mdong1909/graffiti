@@ -23,7 +23,7 @@ import { findSigningProgress } from "../esignature/documents/find-signing-progre
 import { findFileIssues } from "../issues/find-file-issues.server";
 import { isClosed } from "../tenders/is-closed.server";
 import { findFileCategoryNames } from "./categories.server";
-import { getDay, getDaysBetween, getFileStatus } from "./file-status";
+import { getDay } from "./file-status";
 import { getTrashCutoff, getTrashEnd } from "./trash";
 
 type FindRowsOptions = {
@@ -56,8 +56,6 @@ const findRows = async ({ teamId, viewer, ids, now }: FindRowsOptions) => {
       previewKey: shownVersions.previewKey,
       vendor: vendors.name,
       addedBy: ADDED_BY,
-      datesConfirmedBy: confirmers.name,
-      endedBy: enders.name,
       deletedBy: deleters.name,
       tenderId: tenders.id,
       closesAt: tenders.closesAt,
@@ -74,8 +72,6 @@ const findRows = async ({ teamId, viewer, ids, now }: FindRowsOptions) => {
     .leftJoin(tenderBids, eq(tenderBids.id, files.bidId))
     .leftJoin(tenderInvites, eq(tenderInvites.id, tenderBids.inviteId))
     .leftJoin(tenders, eq(tenders.id, tenderInvites.tenderId))
-    .leftJoin(confirmers, eq(confirmers.id, files.datesConfirmedById))
-    .leftJoin(enders, eq(enders.id, files.endedById))
     .leftJoin(deleters, eq(deleters.id, files.deletedById))
     .where(
       and(
@@ -132,7 +128,7 @@ const describeBriefly = (row: FileRow, request: FileEnvelopes | undefined) => {
 
 export type BriefFile = ReturnType<typeof describeBriefly>;
 
-/** A team's files, the last added first, with their days and status in the estate's time zone. */
+/** A team's files, the last added first, with their days in the estate's time zone. */
 export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) => {
   const rows = await findRows({ teamId, viewer, ids, now });
   const fileIds = rows.map(({ file }) => file.id);
@@ -148,10 +144,9 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
     viewer,
   });
   const timeZone = rows.at(0)?.estateTimeZone ?? DEFAULT_DOCUMENT_TIME_ZONE;
-  const today = getDay(now, timeZone);
 
   return rows.map((row) => {
-    const { file, deletedBy, datesConfirmedBy, endedBy } = row;
+    const { file, deletedBy } = row;
     const request = requests.get(file.id);
     const signing = request && progress.get(request.envelopeId);
 
@@ -165,13 +160,6 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
       /** The AI has read it, so having no category means that none fit. */
       areCategoriesChecked: file.categoriesCheckedAt !== null,
       addedOn: getDay(file.createdAt, timeZone),
-      startsOn: file.startsOn,
-      endsOn: file.endsOn,
-      status: getFileStatus(file, today),
-      areDatesConfirmed: file.datesConfirmedAt !== null,
-      datesConfirmedBy,
-      endedOn: file.endedAt && getDay(file.endedAt, timeZone),
-      endedBy,
       deletedBy,
       /** The day the trash lets go of it. */
       goneOn: file.deletedAt && getDay(getTrashEnd(file.deletedAt), timeZone),
@@ -180,8 +168,6 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
         file.signedAt === null &&
         !request?.wasSent &&
         (viewer.canManage || file.uploadedById === viewer.id),
-      /** Below 0 once it's over. */
-      daysLeft: file.endsOn === null ? null : getDaysBetween(today, file.endsOn),
       signedCount: signing?.signedCount ?? 0,
       signerCount: signing?.signerCount ?? 0,
       isYourTurn: signing?.isYourTurn ?? false,
@@ -215,6 +201,4 @@ const uploaders = alias(users, "uploaders");
 /** Who a file is from: a bid is the vendor's, who has no account. */
 const ADDED_BY = sql<string | null>`coalesce(${tenderInvites.vendorName}, ${uploaders.name})`;
 
-const confirmers = alias(users, "confirmers");
-const enders = alias(users, "enders");
 const deleters = alias(users, "deleters");
