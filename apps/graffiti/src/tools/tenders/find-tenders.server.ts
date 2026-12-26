@@ -1,4 +1,4 @@
-import { asc, desc, eq, and, inArray, isNotNull, sql } from "drizzle-orm";
+import { asc, count, desc, eq, and, inArray, isNotNull, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { tenderBids, tenderInvites, tenders, users } from "../../../db/schema/index";
@@ -56,8 +56,28 @@ export const findTenders = async (teamId: number, ids?: ReadonlyArray<string>) =
 
 export type TenderRecord = Awaited<ReturnType<typeof findTenders>>[number];
 
+/** How the team's tenders among `ids` stand. Of a sealed one's bids, it says only how many there are. */
+export const findTenderSummaries = async (teamId: number, ids: ReadonlyArray<string>) =>
+  await db
+    .select({
+      id: tenders.id,
+      title: tenders.title,
+      closesAt: tenders.closesAt,
+      isClosed,
+      bidCount: count(tenderBids.id),
+    })
+    .from(tenders)
+    .leftJoin(tenderInvites, eq(tenderInvites.tenderId, tenders.id))
+    .leftJoin(tenderBids, eq(tenderBids.inviteId, tenderInvites.id))
+    .where(and(eq(tenders.teamId, teamId), inArray(tenders.id, [...ids])))
+    .groupBy(tenders.id);
+
 /** Where each tender opens, by id. */
 export const findTenderLinks = async (teamId: number, ids: ReadonlyArray<string>) => {
+  if (ids.length === 0) {
+    return new Map<string, string>();
+  }
+
   const rows = await db
     .select({
       id: tenders.id,
