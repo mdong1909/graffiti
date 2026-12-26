@@ -103,29 +103,6 @@ export const EMAIL_SAMPLES: ReadonlyArray<EmailSample> = [
     ),
   },
   {
-    slug: "signing-request-self",
-    group: "Signing",
-    title: "Signing request, to yourself",
-    subject: `${TEAM} invited you to sign a document`,
-    to: "Sender, as a signer",
-    when: "The sender is also one of the signers.",
-    template: "document-invite",
-    sentFrom: "apps/graffiti/src/tools/esignature/emails/send-signing-email.handler.server.ts",
-    react: (
-      <DocumentInviteEmailTemplate
-        documentName={DOCUMENT}
-        inviterName={OWNER}
-        inviterEmail={OWNER_EMAIL}
-        signDocumentLink={SIGN_LINK}
-        assetBaseUrl={ASSETS}
-        role={RecipientRole.SIGNER}
-        teamName={TEAM}
-        selfSigner
-        customBody={`${TEAM} has invited you to sign the document "${DOCUMENT}".`}
-      />
-    ),
-  },
-  {
     slug: "manual-resend",
     group: "Signing",
     title: "Manual resend",
@@ -222,16 +199,18 @@ export const EMAIL_SAMPLES: ReadonlyArray<EmailSample> = [
     slug: "signing-complete",
     group: "Signing",
     title: "Signing complete",
-    subject: "Signing Complete!",
-    to: "Owner and all recipients, CC included",
+    subject: `Signed · ${DOCUMENT}`,
+    to: "Owner and recipients invited by email, including CC",
     when: "The finished document is sealed. Its PDFs are attached if they fit in 5 MiB.",
     template: "document-completed",
     sentFrom:
       "apps/graffiti/src/tools/esignature/emails/send-document-completed-emails.handler.server.ts",
     react: (
       <DocumentCompletedEmailTemplate
+        owner
         documentName={DOCUMENT}
         assetBaseUrl={ASSETS}
+        signedPdfLink={DOCUMENT_LINK}
         downloadLink={DOCUMENT_LINK}
       />
     ),

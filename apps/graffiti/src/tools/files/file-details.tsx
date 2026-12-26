@@ -29,7 +29,7 @@ export const FileDetails = ({ file, onEditCategories }: FileDetailsProps) => {
       {file.description !== "" && <Text size="sm">{file.description}</Text>}
       <FactGrid groups={getFacts(file)} />
       <Group grow gap="sm">
-        {file.lockedUntil === null && (
+        {file.lockedUntil === null && file.envelopeStatus !== "COMPLETED" && (
           <Button
             component="a"
             href={formatDownloadPath(file.pdfId)}

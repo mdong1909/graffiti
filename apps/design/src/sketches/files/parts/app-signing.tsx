@@ -163,7 +163,7 @@ const AuditLogs = ({ file }: { file: EstateFile }) => (
     action={
       file.signing?.status === "signed" && (
         <Button size="xs" variant="default" leftSection={<DownloadSimpleIcon size={14} />}>
-          Download Certificate
+          Audit certificate
         </Button>
       )
     }

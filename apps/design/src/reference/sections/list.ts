@@ -562,6 +562,7 @@ export const SECTION_GROUPS = [
           "FieldsPanel",
           "SignerMenu",
           "SignerList",
+          "SignerSummary",
           "SignerDot",
           "UndoButtons",
         ],

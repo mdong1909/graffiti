@@ -4,6 +4,9 @@ import {
   RecipientRole,
   SigningStatus,
 } from "@graffiti/shared/records/enums.ts";
+import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
+import { SignatureLevel } from "@graffiti/shared/types/signature-level.ts";
+import { createDocumentAuditLogData } from "@graffiti/shared/utils/document-audit-logs.ts";
 import { PDF } from "@libpdf/core";
 import { asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
@@ -12,16 +15,20 @@ import { db } from "../../../../db/client";
 import {
   envelopeItems,
   envelopes,
+  files,
   fileVersions,
   recipients,
   teamGlobalSettings,
   teams,
 } from "../../../../db/schema/index";
+import { seedPendingDocument } from "../../../../db/seed/documents";
 import { seedTestEmail, seedUser } from "../../../../db/seed/users";
 import { assertFound } from "../../../../db/seed/utils";
 import { createTestDb } from "../../../../db/testing/test-db";
 import { jobs } from "../../../server/jobs/client";
 import { runJobsInProcess } from "../../../server/jobs/run-jobs-in-process";
+import { getDocumentHistory } from "../documents/get-document-certificate-audit-logs.server";
+import { recordArchivedCompletion } from "../signing/csc/finalize-tsp-completion.server";
 import {
   assertAccepted,
   completeSigning,
@@ -153,6 +160,58 @@ describe("sealing a document", () => {
 
     expect(uploaded).toEqual([size]);
     expect(sealed).toEqual([size, size]);
+  });
+
+  it("records one completion time for the envelope and audit history", async () => {
+    const { envelopeId } = await signAndSeal("letter-size.pdf");
+    const event = (await getDocumentHistory(envelopeId)).find(
+      (row) => row.type === "DOCUMENT_COMPLETED",
+    );
+    const envelope = await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelopeId),
+    });
+    expect(event?.createdAt).toBeInstanceOf(Date);
+    expect(event?.createdAt).toEqual(envelope?.completedAt);
+  });
+
+  it("keeps the prepared completion time when remote signature archival finishes later", async () => {
+    const { user, team } = await seedUser();
+    const envelope = await seedPendingDocument(user, team.id, [seedTestEmail()], {
+      createDocumentOptions: {
+        signatureLevel: SignatureLevel.AES,
+      },
+    });
+    const completedAt = new Date("2026-01-01T12:34:56.789Z");
+
+    await recordArchivedCompletion({
+      envelope,
+      storageKey: "archived.pdf",
+      contentPageCount: 1,
+      completedAuditLog: {
+        ...createDocumentAuditLogData({
+          envelopeId: envelope.id,
+          type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_COMPLETED,
+          data: {
+            transactionId: "archived-signature",
+            sha256: "a".repeat(64),
+          },
+        }),
+        createdAt: completedAt,
+      },
+    });
+
+    const event = (await getDocumentHistory(envelope.id)).find(
+      (row) => row.type === "DOCUMENT_COMPLETED",
+    );
+    const completed = await db.query.envelopes.findFirst({
+      where: eq(envelopes.id, envelope.id),
+    });
+    const file = await db.query.files.findFirst({
+      where: eq(files.id, envelope.envelopeItems[0].fileId),
+    });
+    expect(event?.createdAt).toEqual(completedAt);
+    expect(completed?.completedAt).toEqual(completedAt);
+    expect(file?.signedAt).toEqual(completedAt);
   });
 
   it("adds no certificate when the estate turned it off", async () => {

@@ -181,7 +181,6 @@ export const resendDocument = async ({
       const recipientEmailType = RECIPIENT_ROLE_TO_EMAIL_TYPE[recipient.role];
 
       const { email, name } = recipient;
-      const selfSigner = email === user.email;
 
       const recipientActionVerb =
         RECIPIENT_ROLES_DESCRIPTION[recipient.role].actionVerb.toLowerCase();
@@ -189,10 +188,6 @@ export const resendDocument = async ({
       const emailSubject = `Reminder: ${envelope.team.name} invited you to ${recipientActionVerb} a document`;
 
       let emailMessage = envelope.documentMeta.message || "";
-
-      if (selfSigner) {
-        emailMessage = `You have initiated the document ${`"${envelope.title}"`} that requires you to ${recipientActionVerb} it.`;
-      }
 
       if (!emailMessage) {
         const inviterName = user.name || user.email;
@@ -213,7 +208,6 @@ export const resendDocument = async ({
         signDocumentLink,
         customBody: emailMessage,
         role: recipient.role,
-        selfSigner,
         teamName: envelope.team?.name,
         includeSenderDetails: settings.includeSenderDetails,
       });

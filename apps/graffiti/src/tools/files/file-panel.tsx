@@ -80,7 +80,12 @@ export const FilePanel = ({
           <FilePhotoReader key={file.pdfId} pdfId={file.pdfId} name={file.name} />
         ) : (
           (pdf ?? (
-            <FilePdfReader key={file.pdfId} pdfId={file.pdfId} picture={getFilePicturePath(file)} />
+            <FilePdfReader
+              hideDownload={file.envelopeStatus === "COMPLETED"}
+              key={file.pdfId}
+              pdfId={file.pdfId}
+              picture={getFilePicturePath(file)}
+            />
           ))
         )
       ) : (

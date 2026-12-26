@@ -11,7 +11,6 @@ import { TemplateFooter } from "../template-components/template-footer";
 export type DocumentInviteEmailTemplateProps = Partial<TemplateDocumentInviteProps> & {
   customBody?: string;
   role: RecipientRole;
-  selfSigner?: boolean;
   teamName?: string;
   teamEmail?: string;
   includeSenderDetails?: boolean;
@@ -30,7 +29,6 @@ export const DocumentInviteEmailTemplate = ({
   assetBaseUrl = "http://localhost:3002",
   customBody,
   role,
-  selfSigner = false,
   teamName = "",
   includeSenderDetails,
 }: DocumentInviteEmailTemplateProps) => {
@@ -42,10 +40,6 @@ export const DocumentInviteEmailTemplate = ({
     previewText = includeSenderDetails
       ? `${inviterName} on behalf of "${teamName}" has invited you to ${action} ${documentName}`
       : `${teamName} has invited you to ${action} ${documentName}`;
-  }
-
-  if (selfSigner) {
-    previewText = `Please ${action} your document ${documentName}`;
   }
 
   return (
@@ -67,7 +61,6 @@ export const DocumentInviteEmailTemplate = ({
                 signDocumentLink={signDocumentLink}
                 assetBaseUrl={assetBaseUrl}
                 role={role}
-                selfSigner={selfSigner}
                 teamName={teamName}
                 includeSenderDetails={includeSenderDetails}
               />

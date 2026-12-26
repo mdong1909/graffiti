@@ -84,7 +84,9 @@ describe("ticking a checkbox field", () => {
     isHeld = true;
     await tick("boxes", 1);
     await complete();
-    await expect.element(completeDialog().getByRole("button", { name: "Sign" })).toBeDisabled();
+    await expect
+      .element(completeDialog().getByRole("button", { name: "Sign document" }))
+      .toBeDisabled();
     expect(countCompletions()).toBe(0);
 
     save.open();
@@ -412,7 +414,8 @@ const checkbox = (
   ...field,
 });
 
-const completeButton = () => page.getByRole("button", { name: "Complete", exact: true }).first();
+const completeButton = () =>
+  page.getByRole("button", { name: "Review and sign", exact: true }).first();
 const nextFieldButton = () => page.getByRole("button", { name: "Next Field", exact: true }).first();
 
 /** Next Field scrolls to the field 50 ms after it's pressed, and a click aimed before then would miss. */
@@ -433,13 +436,13 @@ const wait = async (ms: number) =>
     setTimeout(resolve, ms);
   });
 
-const completeDialog = () => page.getByRole("dialog", { name: "Are you sure?" });
+const completeDialog = () => page.getByRole("dialog", { name: "Review and sign" });
 const textInput = () => page.getByRole("dialog").getByRole("textbox");
 const dialogButton = (name: string) => page.getByRole("dialog").getByRole("button", { name });
 
 const complete = async () => {
   await completeButton().click();
-  await completeDialog().getByRole("button", { name: "Sign" }).click();
+  await completeDialog().getByRole("button", { name: "Sign document" }).click();
 };
 
 const typeSignature = async (signature: string) => {

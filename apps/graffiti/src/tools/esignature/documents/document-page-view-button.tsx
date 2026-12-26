@@ -59,6 +59,7 @@ export const DocumentPageViewButton = ({ envelope }: DocumentPageViewButtonProps
 
   return (
     <EnvelopeDownloadDialog
+      certificateTeamId={team.id}
       envelopeId={envelope.id}
       envelopeStatus={envelope.status}
       envelopeItems={envelope.envelopeItems}

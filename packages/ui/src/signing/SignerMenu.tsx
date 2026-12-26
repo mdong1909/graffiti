@@ -1,6 +1,6 @@
 import type { TRecipientColor } from "@graffiti/shared/recipient-colors.ts";
-import { Menu, Text } from "@mantine/core";
-import { CaretDownIcon, UserPlusIcon, UsersIcon } from "@phosphor-icons/react";
+import { ActionIcon, Group, Menu, Text } from "@mantine/core";
+import { ArrowRightIcon, CaretDownIcon, UserPlusIcon, UsersIcon } from "@phosphor-icons/react";
 
 import { SignerDot, signerColorStyle } from "./SignerDot.tsx";
 
@@ -29,7 +29,9 @@ export const SignerMenu = ({
   onManage,
   isDisabled = false,
 }: SignerMenuProps) => {
-  const active = signers.find(({ id }) => id === activeId);
+  const index = signers.findIndex(({ id }) => id === activeId);
+  const active = signers[index];
+  const next = signers.length > 1 ? signers[(index + 1) % signers.length] : undefined;
 
   return (
     <div>
@@ -37,36 +39,55 @@ export const SignerMenu = ({
         Fields for
       </Text>
       {active ? (
-        <Menu width="target" position="bottom-start">
-          <Menu.Target>
-            <button
-              type="button"
-              aria-label={`Fields for ${active.label}`}
-              className={classes.signer}
-              style={signerColorStyle(active.color)}
-              disabled={isDisabled}
-            >
-              <SignerDot color={active.color} />
-              <span className={classes.name}>{active.label}</span>
-              <CaretDownIcon size={12} weight="bold" />
-            </button>
-          </Menu.Target>
-          <Menu.Dropdown>
-            {signers.map((signer) => (
-              <Menu.Item
-                key={signer.id}
-                leftSection={<SignerDot color={signer.color} />}
-                onClick={() => onChoose(signer.id)}
+        <Group gap="xs" wrap="nowrap">
+          <Menu width="target" position="bottom-start">
+            <Menu.Target>
+              <button
+                type="button"
+                aria-label={`Fields for ${active.label}`}
+                className={classes.signer}
+                style={signerColorStyle(active.color)}
+                disabled={isDisabled}
               >
-                {signer.label}
+                <SignerDot color={active.color} />
+                <span className={classes.name}>{active.label}</span>
+                {next && (
+                  <Text span size="xs" c="dimmed">
+                    {index + 1} / {signers.length}
+                  </Text>
+                )}
+                <CaretDownIcon size={12} weight="bold" />
+              </button>
+            </Menu.Target>
+            <Menu.Dropdown>
+              {signers.map((signer) => (
+                <Menu.Item
+                  key={signer.id}
+                  leftSection={<SignerDot color={signer.color} />}
+                  onClick={() => onChoose(signer.id)}
+                >
+                  {signer.label}
+                </Menu.Item>
+              ))}
+              <Menu.Divider />
+              <Menu.Item leftSection={<UsersIcon size={14} />} onClick={onManage}>
+                Manage signers
               </Menu.Item>
-            ))}
-            <Menu.Divider />
-            <Menu.Item leftSection={<UsersIcon size={14} />} onClick={onManage}>
-              Manage signers
-            </Menu.Item>
-          </Menu.Dropdown>
-        </Menu>
+            </Menu.Dropdown>
+          </Menu>
+          {next && (
+            <ActionIcon
+              variant="default"
+              size={40}
+              disabled={isDisabled}
+              aria-label={"Next signer, " + next.label}
+              title={"Next signer, " + next.label}
+              onClick={() => onChoose(next.id)}
+            >
+              <ArrowRightIcon size={18} />
+            </ActionIcon>
+          )}
+        </Group>
       ) : (
         <button
           type="button"

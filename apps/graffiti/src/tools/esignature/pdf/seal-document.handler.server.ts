@@ -125,13 +125,15 @@ export const run = async ({
       rejectionReason: rejectedRecipient?.rejectionReason ?? "",
       isTsp,
       transactionId: nanoid(),
+      completionTime: Date.now(),
     };
   });
 
   const { envelopeStatus, isRejected, rejectionReason, isTsp, transactionId } = prepared;
 
-  const createCompletedAuditLog = (sha256?: string) =>
-    createDocumentAuditLogData({
+  const completedAt = new Date(prepared.completionTime);
+  const createCompletedAuditLog = (sha256?: string) => ({
+    ...createDocumentAuditLogData({
       type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_COMPLETED,
       envelopeId,
       requestMetadata,
@@ -141,7 +143,9 @@ export const run = async ({
         sha256,
         ...(isRejected ? { isRejected: true, rejectionReason } : null),
       },
-    });
+    }),
+    createdAt: completedAt,
+  });
 
   if (isTsp) {
     await io.runTask("finalize-tsp", async () => {
@@ -183,7 +187,6 @@ export const run = async ({
 
     await io.runTask("finalize-seal", async () => {
       const finalEnvelopeStatus = isRejected ? DocumentStatus.REJECTED : DocumentStatus.COMPLETED;
-      const completedAt = new Date();
 
       await db.transaction(async (tx) => {
         const { status: previousStatus } = await lockEnvelope(tx, envelopeId);
@@ -352,7 +355,6 @@ const renderSealedPdf = async ({
       pendingEvent: {
         ...completedAuditLog,
         id: "",
-        createdAt: new Date(),
       } as TDocumentAuditLog,
     });
   }

@@ -12,7 +12,6 @@ export interface TemplateDocumentInviteProps {
   signDocumentLink: string;
   assetBaseUrl: string;
   role: RecipientRole;
-  selfSigner: boolean;
   teamName?: string;
   includeSenderDetails?: boolean;
 }
@@ -23,7 +22,6 @@ export const TemplateDocumentInvite = ({
   signDocumentLink,
   assetBaseUrl,
   role,
-  selfSigner,
   teamName,
   includeSenderDetails,
 }: TemplateDocumentInviteProps) => {
@@ -35,13 +33,7 @@ export const TemplateDocumentInvite = ({
 
       <Section>
         <Text className="mx-auto mb-0 max-w-[80%] text-center font-semibold text-foreground text-lg">
-          {match({ selfSigner, includeSenderDetails, teamName })
-            .with({ selfSigner: true }, () => (
-              <>
-                Please {actionVerb.toLowerCase()} your document
-                <br />"{documentName}"
-              </>
-            ))
+          {match({ includeSenderDetails, teamName })
             .with(
               {
                 includeSenderDetails: true,

@@ -11,6 +11,7 @@ import { Link, useRouter } from "@void/react";
 import { createContext, use, useEffect, useEffectEvent, useState } from "react";
 import type { ReactNode } from "react";
 
+import { shouldHideAppFrame } from "../../client/layouts/layout-mode";
 import { toHref } from "../../client/url/href";
 import { FILES_PATH } from "./paths";
 import { sendEstateFile } from "./send-estate-file";
@@ -90,7 +91,10 @@ export const EstateUploadsNotice = () => {
   const { path } = useRouter();
   const { uploads } = useEstateUploads();
 
-  if (uploads.summary.stage === "idle") {
+  if (
+    uploads.summary.stage === "idle" ||
+    (uploads.summary.stage === "sent" && shouldHideAppFrame(path))
+  ) {
     return null;
   }
 

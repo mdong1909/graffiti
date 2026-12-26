@@ -203,8 +203,6 @@ export const nextColorIndex = (signers: ReadonlyArray<Signer>) => {
   return index;
 };
 
-export const countFields = (count: number) => `${count} ${count === 1 ? "field" : "fields"}`;
-
 const joinNames = (some: ReadonlyArray<Signer>, all: ReadonlyArray<Signer>) =>
   new Intl.ListFormat("en-US").format(some.map((signer) => signerLabel(signer, all)));
 

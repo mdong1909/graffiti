@@ -1,0 +1,43 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+}
+
+.identity {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summary {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    row-gap: 2px;
+  }
+
+  .identity {
+    display: contents;
+    font-weight: 500;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .email,
+  .summary {
+    display: block;
+    grid-column: 1 / -1;
+    font-weight: 400;
+  }
+
+  .count {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}

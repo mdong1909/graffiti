@@ -2,6 +2,7 @@ import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { Notice } from "@graffiti/ui/Notice";
 import { Button, Group, SegmentedControl, Text } from "@mantine/core";
 import {
+  XCircleIcon,
   CheckCircleIcon,
   ClockIcon,
   DownloadSimpleIcon,
@@ -27,6 +28,8 @@ export const sketch: SketchInfo = {
 export const Sketch = () => {
   const [progress, setProgress] = useState<Progress>("waiting");
 
+  const declined = progress === "declined";
+
   return (
     <div className={classes.window}>
       <SegmentedControl<Progress>
@@ -39,12 +42,13 @@ export const Sketch = () => {
           { value: "waiting", label: "Others still to sign" },
           { value: "preparing", label: "Preparing the PDF" },
           { value: "done", label: "Everyone has signed" },
+          { value: "declined", label: "Declined" },
         ]}
       />
       <StatusPage
         isOnEstate
-        icon={CheckCircleIcon}
-        color="positive"
+        icon={declined ? XCircleIcon : CheckCircleIcon}
+        color={declined ? "gray" : "positive"}
         eyebrow={
           <Group gap={6} wrap="nowrap" maw="100%" c="dimmed">
             <FileTextIcon size={14} aria-hidden />
@@ -53,8 +57,9 @@ export const Sketch = () => {
             </Text>
           </Group>
         }
-        title="Document Signed"
+        title={declined ? "Signing stopped" : "Document Signed"}
         actions={
+          !declined &&
           progress !== "waiting" && (
             <Button
               size="xs"
@@ -66,6 +71,11 @@ export const Sketch = () => {
           )
         }
       >
+        {declined && (
+          <Notice tone="warning" title="A signer declined" className={classes.notice}>
+            This request is closed. Contact the sender if you need a new request.
+          </Notice>
+        )}
         {progress === "waiting" && (
           <Notice
             tone="info"
@@ -94,4 +104,4 @@ export const Sketch = () => {
   );
 };
 
-type Progress = "waiting" | "preparing" | "done";
+type Progress = "waiting" | "preparing" | "done" | "declined";

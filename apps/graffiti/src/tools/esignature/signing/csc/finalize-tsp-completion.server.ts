@@ -50,7 +50,9 @@ export type FinalizeTspEnvelopeCompletionOptions = {
     user: Pick<User, "name" | "email">;
   };
   /** The completion event, given the hash of the final PDF. */
-  createCompletedAuditLog: (sha256: string) => CreateDocumentAuditLogDataResponse;
+  createCompletedAuditLog: (
+    sha256: string,
+  ) => CreateDocumentAuditLogDataResponse & { createdAt: Date };
   requestMetadata?: RequestMetadata;
 };
 
@@ -87,17 +89,39 @@ export const finalizeTspEnvelopeCompletion = async (
     envelopeItem.documentData.initialData,
   );
 
-  // Single tx: in-place data update + envelope status flip +
-  // completion audit log. `envelopeItem.documentDataId` is preserved; the
-  // freshly-uploaded `DocumentData` rows orbit as orphans.
-  const completedAt = new Date();
+  await recordArchivedCompletion({
+    envelope,
+    storageKey: uploaded.data,
+    contentPageCount: pdfDoc.getPageCount(),
+    completedAuditLog: createCompletedAuditLog(hashBytes(archived.bytes)),
+  });
+};
+
+export const recordArchivedCompletion = async ({
+  envelope,
+  storageKey,
+  contentPageCount,
+  completedAuditLog,
+}: {
+  envelope: Pick<
+    FinalizeTspEnvelopeCompletionOptions["envelope"],
+    "id" | "recipients" | "envelopeItems"
+  >;
+  storageKey: string;
+  contentPageCount: number;
+  completedAuditLog: ReturnType<FinalizeTspEnvelopeCompletionOptions["createCompletedAuditLog"]>;
+}) => {
+  const [envelopeItem] = envelope.envelopeItems;
+  const completedAt = completedAuditLog.createdAt;
 
   await db.transaction(async (tx) => {
     const { status: previousStatus } = await lockEnvelope(tx, envelope.id);
 
     await tx
       .update(documentDatas)
-      .set({ data: uploaded.data })
+      .set({
+        data: storageKey,
+      })
       .where(eq(documentDatas.id, envelopeItem.documentData.id));
 
     await tx
@@ -108,14 +132,14 @@ export const finalizeTspEnvelopeCompletion = async (
       })
       .where(eq(envelopes.id, envelope.id));
 
-    await tx.insert(documentAuditLogs).values(createCompletedAuditLog(hashBytes(archived.bytes)));
+    await tx.insert(documentAuditLogs).values(completedAuditLog);
 
     await addSignedFile(tx, {
       recipients: envelope.recipients,
       sealedFile: {
         fileId: envelopeItem.fileId,
-        storageKey: uploaded.data,
-        contentPageCount: pdfDoc.getPageCount(),
+        storageKey,
+        contentPageCount,
       },
       signedAt: completedAt,
     });

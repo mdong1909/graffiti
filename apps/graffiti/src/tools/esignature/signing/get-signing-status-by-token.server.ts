@@ -53,10 +53,13 @@ type SigningEnvelope = Pick<Envelope, "status" | "deletedAt"> & {
 };
 
 /**
- * `PROCESSING` means every signer is done, or one rejected, and the document is being sealed.
+ * `PROCESSING` means every signer is done and the document is being sealed.
  */
 export const toSigningStatus = (envelope: SigningEnvelope): TSigningStatus => {
-  if (envelope.status === DocumentStatus.REJECTED) {
+  if (
+    envelope.status === DocumentStatus.REJECTED ||
+    envelope.recipients.some((recipient) => recipient.signingStatus === SigningStatus.REJECTED)
+  ) {
     return "REJECTED";
   }
 
@@ -64,12 +67,10 @@ export const toSigningStatus = (envelope: SigningEnvelope): TSigningStatus => {
     return "COMPLETED";
   }
 
-  const isComplete =
-    envelope.recipients.some((recipient) => recipient.signingStatus === SigningStatus.REJECTED) ||
-    envelope.recipients.every(
-      (recipient) =>
-        recipient.role === RecipientRole.CC || recipient.signingStatus === SigningStatus.SIGNED,
-    );
+  const isComplete = envelope.recipients.every(
+    (recipient) =>
+      recipient.role === RecipientRole.CC || recipient.signingStatus === SigningStatus.SIGNED,
+  );
 
   // Before the cancelled check: a document cancelled while it is being sealed still ends up sealed.
   if (isComplete) {
