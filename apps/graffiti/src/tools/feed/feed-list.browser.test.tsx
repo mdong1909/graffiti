@@ -51,6 +51,20 @@ const makeComment = (id: string, text: string): FeedPostRow["comments"][number] 
   reactions: [],
 });
 
+/** A post about the upload of the file with this id. */
+const makeFilePost = (id: string) => {
+  const post = makePost({ id });
+
+  return {
+    ...post,
+    events: post.events.map((event) => ({
+      ...event,
+      kind: "files.uploaded",
+      href: `/files?file=${id}`,
+    })),
+  };
+};
+
 type DrawOptions = {
   posts: ReadonlyArray<FeedPostRow>;
   readAt: number | null;
@@ -165,7 +179,30 @@ describe("FeedList", () => {
     await expect.element(page.getByRole("textbox")).toHaveValue("They come on Tuesday");
   });
 
-  it("loads a file's picture at once, and its PDF when the pointer rests on the picture", async () => {
+  it("loads the pictures of the first posts at once, and the rest as they come near", async () => {
+    const names = ["one", "two", "three", "four"];
+
+    drawFeed({
+      posts: names.map((id) => makeFilePost(id)),
+      readAt: null,
+      newCount: 0,
+      files: names.map((id) => makeFile({ id, name: id, hasPreview: true })),
+    });
+
+    await expect.element(page.getByRole("button", { name: "Open four" })).toBeInTheDocument();
+
+    const loading = names.map(
+      (name) =>
+        page
+          .getByRole("button", { name: `Open ${name}` })
+          .element()
+          .querySelector("img")?.loading,
+    );
+
+    expect(loading).toEqual(["eager", "eager", "eager", "lazy"]);
+  });
+
+  it("loads a file's PDF when the pointer rests on its picture", async () => {
     const fetched: Array<unknown> = [];
 
     vi.stubGlobal("fetch", async (url: unknown) => {
@@ -174,19 +211,8 @@ describe("FeedList", () => {
       return new Response("");
     });
 
-    const post = makePost({ id: "one" });
-
     drawFeed({
-      posts: [
-        {
-          ...post,
-          events: post.events.map((event) => ({
-            ...event,
-            kind: "files.uploaded",
-            href: "/files?file=lift",
-          })),
-        },
-      ],
+      posts: [makeFilePost("lift")],
       readAt: null,
       newCount: 0,
       files: [makeFile({ id: "lift", name: "Lift contract", hasPreview: true })],
@@ -195,7 +221,6 @@ describe("FeedList", () => {
     const picture = page.getByRole("button", { name: "Open Lift contract" });
 
     await expect.element(picture).toBeVisible();
-    expect(picture.element().querySelector("img")?.loading).toBe("eager");
     expect(fetched).toEqual([]);
 
     await picture.hover();
