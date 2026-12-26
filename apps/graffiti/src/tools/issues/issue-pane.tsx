@@ -69,12 +69,15 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
 
   useReadWhileOpen(`issue:${id}`);
 
-  const onSeen = useEffectEvent(() => void actions.read(id));
+  const isOpening = useRef(true);
+  const onSeen = useEffectEvent(() => void actions.read(id, { withActivity: !isOpening.current }));
 
   useEffect(() => {
     if (isUnread) {
       onSeen();
     }
+
+    isOpening.current = false;
   }, [isUnread]);
 
   return (
