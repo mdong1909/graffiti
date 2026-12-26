@@ -1,16 +1,11 @@
+import { Container } from "@mantine/core";
 import type { ReactNode } from "react";
 
-import classes from "./TilesPage.module.css";
+import { PAGE_WIDTH_SIZE } from "./pageWidth.ts";
 
-type TilesPageProps = {
-  /** For one large thing with a column beside it, such as a map, in place of tiles. */
-  isWide?: boolean;
-  children: ReactNode;
-};
-
-/** A page of tiles under a bar of filters: one 880px column, as gravity's homepage is. */
-export const TilesPage = ({ isWide = false, children }: TilesPageProps) => (
-  <div className={classes.page} data-wide={isWide || undefined}>
+/** A page of tiles under a bar of filters, or of one large thing with a column beside it, such as a map. */
+export const TilesPage = ({ children }: { children: ReactNode }) => (
+  <Container size={PAGE_WIDTH_SIZE.wide} w="100%" pt={16} pb={24}>
     {children}
-  </div>
+  </Container>
 );

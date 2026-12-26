@@ -6,7 +6,7 @@ import { fateType } from "../../server/fate/define";
 import { findEvents } from "./find-events.server";
 import type { FeedEventRecord } from "./find-events.server";
 
-const MAX_PAGE_SIZE = 50;
+const MAX_PAGE_SIZE = 100;
 
 export const feedEventDataView = dataView<FeedEventRecord>("FeedEvent")({
   id: true,

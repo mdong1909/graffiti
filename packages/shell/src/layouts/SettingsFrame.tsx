@@ -1,5 +1,7 @@
-import { Box, VisuallyHidden } from "@mantine/core";
+import { Container, VisuallyHidden } from "@mantine/core";
 import type { ReactNode } from "react";
+
+import { PAGE_WIDTH_SIZE } from "./pageWidth.ts";
 
 type SettingsFrameProps = {
   /** Read out only: the header already names the page. */
@@ -12,16 +14,8 @@ type SettingsFrameProps = {
  * `SettingsLayout` in it.
  */
 export const SettingsFrame = ({ title, children }: SettingsFrameProps) => (
-  <Box
-    px={{
-      base: "md",
-      sm: "xl",
-    }}
-    maw={1080}
-    mx="auto"
-    w="100%"
-  >
+  <Container size={PAGE_WIDTH_SIZE.wide} w="100%">
     <VisuallyHidden component="h1">{title}</VisuallyHidden>
     {children}
-  </Box>
+  </Container>
 );

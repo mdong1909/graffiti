@@ -2,6 +2,8 @@ import { Box, Container, Group, Stack, Title, VisuallyHidden } from "@mantine/co
 import type { ReactNode } from "react";
 
 import type { ToolCopy } from "../tools.ts";
+import { PAGE_WIDTH_SIZE } from "./pageWidth.ts";
+import type { PageWidth } from "./pageWidth.ts";
 
 export interface ToolHomePageProps {
   /** The tool this page is the home of; its name is the page's hidden heading. */
@@ -15,11 +17,11 @@ export interface ToolHomePageProps {
   /** What's new from the tool, at the top above its sections, such as the app's notifications. */
   notice?: ReactNode | undefined;
   /**
-   * `wide` for grids and tables that show a whole collection; lists and sections stay narrow.
+   * `narrow` for lists and sections; `wide` for grids and tables that show a whole collection.
    * `full` fills the space under the header edge to edge, with no padding, for a page that
    * lays itself out at full height, like a `SplitView`; it takes no `actions` or `notice`.
    */
-  width?: "default" | "wide" | "full" | undefined;
+  width?: PageWidth | "full" | undefined;
   children?: ReactNode | undefined;
 }
 
@@ -33,7 +35,7 @@ export function ToolHomePage({
   tool,
   actions,
   notice,
-  width = "default",
+  width = "narrow",
   children,
 }: ToolHomePageProps) {
   const heading = (
@@ -55,7 +57,7 @@ export function ToolHomePage({
     );
   }
   return (
-    <Container size={width === "wide" ? "lg" : "sm"} py="xl" w="100%">
+    <Container size={PAGE_WIDTH_SIZE[width]} py="xl" w="100%">
       {/* The theme's one section gap; Graffiti's theme sets it, 20px if an app's doesn't. */}
       <Stack gap="var(--graffiti-section-gap, 20px)">
         {heading}

@@ -4,7 +4,9 @@ import { view } from "react-fate";
 import type { Feed, FeedEvent } from "../../server/fate/server";
 import { filesRequest } from "../files/views";
 
-const PAGE_SIZE = 20;
+// Large, because a day's routine events fold into one line: a day of a thousand uploads fills no more of the screen than
+// a day of one, so the list keeps asking for pages until it has the whole day. `/fate` limits how often it may ask.
+const PAGE_SIZE = 100;
 
 export const FeedEventView = view<FeedEvent>()({
   id: true,

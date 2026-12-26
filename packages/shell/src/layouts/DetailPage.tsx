@@ -2,6 +2,9 @@ import { PlaceholderText } from "@graffiti/ui/loading/Placeholder";
 import { Box, Container, Group, Stack, Text, Title } from "@mantine/core";
 import type { ReactNode } from "react";
 
+import { PAGE_WIDTH_SIZE } from "./pageWidth.ts";
+import type { PageWidth } from "./pageWidth.ts";
+
 export interface DetailPageProps {
   /**
    * The page's heading: what it's about. `undefined` while it isn't known draws a bar, inside a
@@ -34,16 +37,10 @@ export interface DetailPageProps {
   actions?: ReactNode | undefined;
   /** Draw no heading: the content has its own `h1`. */
   heading?: false | undefined;
-  /**
-   * `default` for a page that reads as one column; `reading` for text with a column beside it, whose
-   * lines stay short enough to read; `wide` for grids and tables with a column beside them.
-   */
-  width?: "default" | "reading" | "wide" | undefined;
+  /** `narrow` for a page that reads as one column; `wide` for grids and tables. */
+  width?: PageWidth | undefined;
   children?: ReactNode | undefined;
 }
-
-// The widest each page gets. `reading` leaves about 720px beside a 280px side column.
-const WIDTHS = { default: "sm", reading: 1056, wide: "lg" } as const;
 
 /**
  * The page of one thing that has no column of facts beside it (`EntityPage` in an app, for a
@@ -61,11 +58,11 @@ export function DetailPage({
   description,
   actions,
   heading,
-  width = "default",
+  width = "narrow",
   children,
 }: DetailPageProps) {
   return (
-    <Container size={WIDTHS[width]} py="xl" w="100%">
+    <Container size={PAGE_WIDTH_SIZE[width]} py="xl" w="100%">
       <Stack gap="var(--graffiti-section-gap, 20px)">
         {heading !== false && (
           <Stack gap="var(--graffiti-section-heading-gap, 10px)">
