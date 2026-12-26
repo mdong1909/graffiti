@@ -57,3 +57,8 @@
 .wordmark[data-tree] .logo {
   overflow: visible;
 }
+
+/* The first move swaps out the logo SVG. Keep the touch target mounted through release. */
+.wordmark[data-pull-ready] .title {
+  pointer-events: none;
+}
