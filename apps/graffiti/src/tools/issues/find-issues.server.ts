@@ -1,3 +1,4 @@
+import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
@@ -10,7 +11,9 @@ import {
   issueFollowers,
   issueReads,
   issues,
+  teamGlobalSettings,
   teamMembers,
+  teams,
   users,
 } from "../../../db/schema/index";
 import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
@@ -72,9 +75,6 @@ export const findIssues = async ({
 
   return rows.map(({ issue, readAt, memberSince, ...people }) => {
     const { id, number, title, description, status, ownerId, dueOn, lastUpdateAt } = issue;
-    // What happened before someone joined isn't news to them.
-    const seenAt = readAt ?? memberSince;
-
     return {
       id,
       number,
@@ -90,7 +90,7 @@ export const findIssues = async ({
       quietDays: getQuietDays({ status, updatedOn: getDay(lastUpdateAt, timeZone) }, today),
       /** In ms since the epoch. */
       updatedAt: lastUpdateAt.getTime(),
-      isUnread: seenAt === null || lastUpdateAt > seenAt,
+      isUnread: isUnread({ lastUpdateAt, readAt, memberSince }),
       categories: categoriesOf.get(id) ?? [],
       followers: followersOf.get(id) ?? [],
       /** The latest update in a line. */
@@ -102,6 +102,57 @@ export const findIssues = async ({
 };
 
 export type IssueDetails = Awaited<ReturnType<typeof findIssues>>[number];
+
+type FindTeamIssuesOptions = {
+  teamId: number;
+  /** Who is asking, for what they have read. */
+  viewerId: number;
+  ids: ReadonlyArray<string>;
+};
+
+/**
+ * Which of `ids` are the team's, in one query, with what reading their activity needs. Their links are found by the
+ * issue's id alone, so nothing of an issue may be read before it's found here or by `findIssues`.
+ */
+export const findTeamIssues = async ({ teamId, viewerId, ids }: FindTeamIssuesOptions) => {
+  const rows = await db
+    .select({
+      id: issues.id,
+      lastUpdateAt: issues.lastUpdateAt,
+      readAt: issueReads.readAt,
+      memberSince: teamMembers.createdAt,
+      timeZone: teamGlobalSettings.documentTimezone,
+    })
+    .from(issues)
+    .innerJoin(teams, eq(teams.id, issues.teamId))
+    .innerJoin(teamGlobalSettings, eq(teamGlobalSettings.id, teams.teamGlobalSettingsId))
+    .leftJoin(issueReads, and(eq(issueReads.issueId, issues.id), eq(issueReads.userId, viewerId)))
+    .leftJoin(
+      teamMembers,
+      and(eq(teamMembers.teamId, issues.teamId), eq(teamMembers.userId, viewerId)),
+    )
+    .where(and(eq(issues.teamId, teamId), inArray(issues.id, [...ids])));
+
+  return rows.map(({ id, timeZone, ...seen }) => ({
+    id,
+    isUnread: isUnread(seen),
+    /** The estate's. */
+    timeZone: timeZone ?? DEFAULT_DOCUMENT_TIME_ZONE,
+  }));
+};
+
+type Seen = {
+  lastUpdateAt: Date;
+  readAt: Date | null;
+  memberSince: Date | null;
+};
+
+const isUnread = ({ lastUpdateAt, readAt, memberSince }: Seen) => {
+  // What happened before someone joined isn't news to them.
+  const seenAt = readAt ?? memberSince;
+
+  return seenAt === null || lastUpdateAt > seenAt;
+};
 
 const findCategoriesOf = async (issueIds: ReadonlyArray<string>) => {
   const rows = await db

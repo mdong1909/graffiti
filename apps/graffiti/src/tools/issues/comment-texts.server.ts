@@ -5,6 +5,10 @@ import { issueCommentTexts } from "../../../db/schema/index";
 
 /** Every text each comment has had, the last one last, by the comment's id. */
 export const findCommentTexts = async (commentIds: ReadonlyArray<string>) => {
+  if (commentIds.length === 0) {
+    return new Map<string, Array<string>>();
+  }
+
   const rows = await db
     .select({
       commentId: issueCommentTexts.commentId,
