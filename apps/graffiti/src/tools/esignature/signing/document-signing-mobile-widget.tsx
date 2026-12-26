@@ -38,7 +38,7 @@ export const DocumentSigningMobileWidget = () => {
 
                 <Text c="dimmed" size="xs">
                   {pendingRecipientFields.length === 0
-                    ? "Please complete the document once reviewed"
+                    ? "Ready for review"
                     : formatFieldsRemaining(pendingRecipientFields.length)}
                 </Text>
               </Stack>

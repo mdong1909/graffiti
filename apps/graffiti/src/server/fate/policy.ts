@@ -42,6 +42,9 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   Equipment: "equipment.view",
   EquipmentPage: "equipment.view",
 
+  Vendor: "vendors.view",
+  VendorsPage: "vendors.view",
+
   FeedPost: "feed.view",
   Feed: "feed.view",
 
@@ -129,6 +132,8 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "issue.removeFile": "issues.update",
   "issue.addTender": "issues.update",
   "issue.removeTender": "issues.update",
+  "issue.addVendor": "issues.update",
+  "issue.removeVendor": "issues.update",
 
   "feedPost.react": "feed.respond",
   // `issues.update` as well on an issue's post.
@@ -151,6 +156,12 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "equipment.setRetired": "equipment.update",
   "equipment.linkFile": "equipment.update",
   "equipment.unlinkFile": "equipment.update",
+
+  "vendor.create": "vendors.update",
+  "vendor.update": "vendors.update",
+  "vendor.setArchived": "vendors.update",
+  "vendor.delete": "vendors.update",
+  "vendor.merge": "vendors.merge",
 
   "team.update": "estate.manage",
   "team.updateSettings": "estate.manage",

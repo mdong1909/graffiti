@@ -185,6 +185,30 @@ export const useIssueActions = (onCreated: () => Promise<void>) => {
           }),
         );
       }),
+    addVendor: async (id: string, vendor: string) =>
+      await settle(async () => {
+        await unwrapMutation(
+          fate.mutations.issue.addVendor({
+            input: {
+              id,
+              vendor,
+            },
+            view: IssueView,
+          }),
+        );
+      }),
+    removeVendor: async (id: string, vendorId: string) =>
+      await settle(async () => {
+        await unwrapMutation(
+          fate.mutations.issue.removeVendor({
+            input: {
+              id,
+              vendorId,
+            },
+            view: IssueView,
+          }),
+        );
+      }),
     removeTender: async (id: string, tenderId: string) =>
       await settle(async () => {
         await unwrapMutation(

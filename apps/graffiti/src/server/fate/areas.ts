@@ -19,6 +19,8 @@ import { mapMutations } from "../../tools/map/mutations.server";
 import peopleTypes from "../../tools/people/fate.server";
 import tendersTypes from "../../tools/tenders/fate.server";
 import { tendersMutations } from "../../tools/tenders/mutations.server";
+import vendorsTypes from "../../tools/vendors/fate.server";
+import { vendorsMutations } from "../../tools/vendors/mutations.server";
 import { adminMutations } from "./admin/mutations";
 // Every area's fate types and mutations, the tools' included. fate's client generator runs `server.ts` in Node, where
 // `import.meta.glob` does not exist, so an area is listed here by hand; `areas.test.ts` fails until it is.
@@ -59,6 +61,8 @@ export * from "../../tools/map/fate.server";
 export * from "../../tools/people/fate.server";
 export * from "../../tools/tenders/mutations.server";
 export * from "../../tools/tenders/fate.server";
+export * from "../../tools/vendors/mutations.server";
+export * from "../../tools/vendors/fate.server";
 export * from "./notifications/mutations";
 export * from "./notifications/types";
 export * from "./search/mutations";
@@ -89,6 +93,7 @@ export const AREA_TYPES = [
   ...teamEmailTypes,
   ...teamTypes,
   ...tendersTypes,
+  ...vendorsTypes,
   ...viewerTypes,
 ];
 
@@ -107,5 +112,6 @@ export const AREA_MUTATIONS = {
   ...teamEmailMutations,
   ...teamMutations,
   ...tendersMutations,
+  ...vendorsMutations,
   ...viewerMutations,
 };

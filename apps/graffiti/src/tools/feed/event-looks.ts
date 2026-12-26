@@ -18,6 +18,7 @@ import {
   ProhibitIcon,
   PulseIcon,
   SignatureIcon,
+  StorefrontIcon,
   TagIcon,
   ToolboxIcon,
   TrashIcon,
@@ -180,6 +181,22 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
     icon: GavelIcon,
     color: "gray",
   },
+  "vendors.added": {
+    icon: StorefrontIcon,
+    color: "grape",
+  },
+  "vendors.merged": {
+    icon: StorefrontIcon,
+    color: "grape",
+  },
+  "vendors.archived": {
+    icon: StorefrontIcon,
+    color: "gray",
+  },
+  "vendors.returned": {
+    icon: StorefrontIcon,
+    color: "grape",
+  },
 };
 
 const isEventKind = (kind: string): kind is EventKind => Object.hasOwn(EVENT_LOOKS, kind);
@@ -203,6 +220,7 @@ const TOOL_LOOKS: Record<ReportingTool, { label: string; color: ToolColor }> = {
   equipment: { label: "Equipment", color: "green" },
   // Not the map's own green, which is equipment's too.
   map: { label: "Map", color: "yellow" },
+  vendors: { label: "Vendors", color: "grape" },
 };
 
 /** The tools events come from, as a chart draws them. */

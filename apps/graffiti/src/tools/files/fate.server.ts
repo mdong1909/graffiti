@@ -5,6 +5,7 @@ import type { Entity } from "@nkzw/fate/server";
 import { findActivity } from "../../server/events/find-activity";
 import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
+import { findVendorChoices } from "../vendors/find-or-create-vendor.server";
 import { findCategories } from "./categories.server";
 import type { CategoryDetails } from "./categories.server";
 import { filesEvents } from "./events";
@@ -17,6 +18,7 @@ export const fileDataView = dataView<FileDetailsRecord>("File")({
   name: true,
   description: true,
   vendor: true,
+  vendorId: true,
   categories: true,
   unsureCategories: true,
   areCategoriesChecked: true,
@@ -62,12 +64,15 @@ type FilesPageRecord = {
   id: string;
   files: Array<FileDetailsRecord>;
   categories: Array<CategoryDetails>;
+  /** The vendors there are to pick from. */
+  vendorNames: Array<string>;
 };
 
 export const filesPageDataView = dataView<FilesPageRecord>("FilesPage")({
   id: true,
   files: list(fileDataView),
   categories: list(categoryDataView),
+  vendorNames: true,
 });
 
 export type FilesPage = Entity<
@@ -115,7 +120,9 @@ const BRIEF_FIELDS: Record<keyof BriefFile, true> = {
   id: true,
   name: true,
   vendor: true,
+  vendorId: true,
   addedBy: true,
+  addedOn: true,
   signedOn: true,
   deletedOn: true,
   pdfId: true,
@@ -188,12 +195,18 @@ export const filesPageType = fateType<FilesPageRecord>({
     }
 
     const { teamId } = membership;
+    const [files, categories, vendorChoices] = await Promise.all([
+      plan.root.relations.has("files") ? findFileRecords(ctx) : [],
+      findCategories(teamId),
+      findVendorChoices(teamId),
+    ]);
 
     return [
       {
         id: String(teamId),
-        files: plan.root.relations.has("files") ? await findFileRecords(ctx) : [],
-        categories: await findCategories(teamId),
+        files,
+        categories,
+        vendorNames: vendorChoices.map(({ name }) => name),
       },
     ];
   },

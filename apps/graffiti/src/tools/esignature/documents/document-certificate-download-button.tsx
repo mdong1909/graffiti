@@ -8,22 +8,20 @@ import { Stack } from "@mantine/core";
 import { DownloadSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
-import { useCurrentTeam } from "~/client/team/team-provider";
-
 import { fetchCertificatePdf } from "./envelope-files";
 import { usePendingAction } from "./use-pending-action";
 
 export type DocumentCertificateDownloadButtonProps = {
   envelopeId: string;
+  teamId: number;
   documentStatus: DocumentStatus;
 };
 
 export const DocumentCertificateDownloadButton = ({
   envelopeId,
+  teamId,
   documentStatus,
 }: DocumentCertificateDownloadButtonProps) => {
-  const team = useCurrentTeam();
-
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const [onDownloadCertificatesClick, isPending] = usePendingAction(async () => {
@@ -31,7 +29,7 @@ export const DocumentCertificateDownloadButton = ({
 
     try {
       const { blob, filename } = await fetchCertificatePdf({
-        teamId: team.id,
+        teamId,
         envelopeId,
       });
 
@@ -62,7 +60,7 @@ export const DocumentCertificateDownloadButton = ({
         leftSection={<DownloadSimpleIcon size={14} />}
         onClick={() => void onDownloadCertificatesClick()}
       >
-        Download Certificate
+        Audit certificate
       </LoadingButton>
 
       <ControlNote>{downloadError}</ControlNote>

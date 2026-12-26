@@ -23,8 +23,3 @@ export const RECIPIENT_ROLES_DESCRIPTION = {
 export const RECIPIENT_ROLE_TO_EMAIL_TYPE = {
   [RecipientRole.SIGNER]: `SIGNING_REQUEST`,
 } as const;
-
-export const RECIPIENT_ROLE_SIGNING_REASONS = {
-  [RecipientRole.SIGNER]: "I am a signer of this document",
-  [RecipientRole.CC]: "I am required to receive a copy of this document",
-} satisfies Record<keyof typeof RecipientRole, string>;

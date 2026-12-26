@@ -71,6 +71,9 @@ Everyone in the estate is an agent or a council member, kept on their membership
 | `files.manage`     | Manage categories and contracts and trash or restore eligible files                                      | Yes   | Yes     | Yes   |
 | `tenders.view`     | See tenders and open bids after closing                                                                  | Yes   | Yes     | Yes   |
 | `tenders.manage`   | Open tenders and invite vendors                                                                          | Yes   | Yes     | Yes   |
+| `vendors.view`     | See vendors, their contacts and history                                                                  | Yes   | Yes     | Yes   |
+| `vendors.update`   | Add, change, archive and delete vendors                                                                  | Yes   | Yes     | Yes   |
+| `vendors.merge`    | Merge two vendors into one                                                                               | No    | No      | Yes   |
 | `issues.view`      | See every issue                                                                                          | Yes   | Yes     | Yes   |
 | `issues.update`    | Open, change, close and comment on issues, delete one's own comment, and pick the categories of an issue | Yes   | Yes     | Yes   |
 | `issues.erase`     | Delete anyone's comment on an issue, read what deleted and edited ones said, and erase their words       | No    | No      | Yes   |
@@ -225,6 +228,14 @@ What people sign is fixed when the contract is sent, for every role. To change i
 | Protection                                                                                                                                                                   | Code                                                                        | Status                                                                                                                                                                                                         |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A person is shown only to members of the same estate, and only while they belong to it. What they did also asks for `feed.view`, and leaves out tools the viewer may not see | `src/tools/people/find-people.server.ts`, `src/tools/people/fate.server.ts` | Tested: "are only the viewer's own estate's, without those who left", "has everything they did and nothing anyone else did, a page at a time", "counts only what they did, by day and tool, and nothing older" |
+
+### Vendors
+
+| Protection                                                                                       | Code                                                                                    | Status                                                                                                        |
+| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| A vendor is read and changed only in the caller's own estate, even by its id                     | `src/tools/vendors/change-vendor.server.ts`, `src/tools/vendors/find-vendors.server.ts` | Tested: "refuses someone from another estate", "shows another estate nothing"                                 |
+| Only an admin merges vendors, both of the same estate, and never two with different UENs         | `src/tools/vendors/merge-vendors.server.ts`                                             | Tested: "is for admins, and only for their own estate's vendors", "refuses two companies with different UENs" |
+| A vendor's page says nothing of a sealed bid: its UEN is offered only once the tender has closed | `src/tools/tenders/find-vendor-tenders.server.ts`                                       | Tested: "says nothing of a bid's UEN until its tender closes"                                                 |
 
 ### Tenders
 

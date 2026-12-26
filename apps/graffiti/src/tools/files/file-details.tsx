@@ -11,25 +11,28 @@ import { useCurrentTeam } from "../../client/team/team-provider";
 import { toHref } from "../../client/url/href";
 import { formatIssuePath } from "../issues/paths";
 import { formatTenderPath } from "../tenders/paths";
+import { formatVendorPath } from "../vendors/paths";
 import { formatDownloadPath } from "./paths";
 import type { FileRow } from "./views";
 
 type FileDetailsProps = {
   file: FileRow;
   onEditCategories: () => void;
+  onEditVendor: () => void;
 };
 
 /** What's known about one file, with the file to keep. */
-export const FileDetails = ({ file, onEditCategories }: FileDetailsProps) => {
+export const FileDetails = ({ file, onEditCategories, onEditVendor }: FileDetailsProps) => {
   const team = useCurrentTeam();
   const canManage = hasPermission(team.access, "files.manage");
+  const canTag = hasPermission(team.access, "files.tag");
 
   return (
     <Stack gap="lg">
       {file.description !== "" && <Text size="sm">{file.description}</Text>}
-      <FactGrid groups={getFacts(file)} />
+      <FactGrid groups={getFacts(file, canTag ? onEditVendor : undefined)} />
       <Group grow gap="sm">
-        {file.lockedUntil === null && (
+        {file.lockedUntil === null && file.envelopeStatus !== "COMPLETED" && (
           <Button
             component="a"
             href={formatDownloadPath(file.pdfId)}
@@ -50,9 +53,34 @@ export const FileDetails = ({ file, onEditCategories }: FileDetailsProps) => {
   );
 };
 
-const getFacts = (file: FileRow) => [
+const getFacts = (file: FileRow, onEditVendor: (() => void) | undefined) => [
   [
-    { label: "Vendor", value: file.vendor ?? <NoValue>Not known</NoValue> },
+    {
+      label: "Vendor",
+      value: (
+        <Group gap={6}>
+          {file.vendorId === null ? (
+            <NoValue>Not known</NoValue>
+          ) : (
+            <Anchor component={Link} href={toHref(formatVendorPath(file.vendorId))} inherit>
+              {file.vendor}
+            </Anchor>
+          )}
+          {/* A bid stays its vendor’s. */}
+          {onEditVendor && file.tenderId === null && (
+            <Button
+              size="compact-xs"
+              variant="subtle"
+              color="gray"
+              aria-label="Edit vendor"
+              onClick={onEditVendor}
+            >
+              Edit
+            </Button>
+          )}
+        </Group>
+      ),
+    },
     {
       label: "Categories",
       value:

@@ -13,15 +13,7 @@ import type { EquipmentFormValues } from "@graffiti/shared/equipment/forms.ts";
 import { MAX_COUNT, MAX_ITEMS_AT_ONCE } from "@graffiti/shared/equipment/inputs.ts";
 import { createFormDraft } from "@graffiti/shared/formDraft.ts";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  Autocomplete,
-  Button,
-  NumberInput,
-  Stack,
-  Switch,
-  Textarea,
-  TextInput,
-} from "@mantine/core";
+import { Button, NumberInput, Stack, Switch, Textarea, TextInput } from "@mantine/core";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
@@ -29,6 +21,7 @@ import { FormSection } from "../FormSection.tsx";
 import { LoadingButton } from "../LoadingButton.tsx";
 import { OverlayFooter } from "../OverlayFooter.tsx";
 import { SidePanel, SidePanelForm } from "../SidePanel.tsx";
+import { VendorField } from "../vendors/VendorField.tsx";
 import { SAVE_FAILURE } from "./equipmentActions.ts";
 import type { EquipmentActions } from "./equipmentActions.ts";
 import { IconChoice } from "./IconChoice.tsx";
@@ -231,13 +224,11 @@ export const EquipmentForm = ({ equipment, vendors, actions, onClose }: Equipmen
               control={control}
               name="vendor"
               render={({ field, fieldState }) => (
-                <Autocomplete
+                <VendorField
                   {...field}
                   label="Vendor"
                   placeholder="Who looks after it"
-                  maxLength={255}
-                  comboboxProps={{ withinPortal: false }}
-                  data={[...vendors]}
+                  vendors={vendors}
                   error={fieldState.error?.message}
                 />
               )}

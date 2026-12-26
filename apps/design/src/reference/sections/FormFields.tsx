@@ -8,6 +8,8 @@ import type { GivenFile } from "@graffiti/ui/forms/FileRequirements";
 import { MoneyInput } from "@graffiti/ui/forms/MoneyInput";
 import type { MoneyPeriod } from "@graffiti/ui/forms/MoneyInput";
 import { PhoneInput } from "@graffiti/ui/forms/PhoneInput";
+import { VendorField } from "@graffiti/ui/vendors/VendorField";
+import { VendorsPicker } from "@graffiti/ui/vendors/VendorsPicker";
 import { Box, Stack } from "@mantine/core";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -27,6 +29,8 @@ export const FormFields = () => (
         "DurationInput",
         "CountedTextarea",
         "FileRequirements",
+        "VendorField",
+        "VendorsPicker",
       ]}
     />
 
@@ -134,6 +138,37 @@ export const FormFields = () => (
     >
       <Variant label="Added, expired, missing, and one not sorted yet">
         <FilesDemo />
+      </Variant>
+    </Entry>
+
+    <Entry
+      name="VendorField"
+      from="@graffiti/ui/vendors/VendorField"
+      purpose="A company the estate deals with: pick one there is, or type a new one."
+      props={[
+        ["vendors", "the names there are to pick from"],
+        ["value, onChange", "the name"],
+      ]}
+      insteadOf="a TextInput for a company’s name"
+    >
+      <Variant label="One vendor">
+        <VendorDemo />
+      </Variant>
+    </Entry>
+
+    <Entry
+      name="VendorsPicker"
+      from="@graffiti/ui/vendors/VendorsPicker"
+      purpose="The vendors something involves, each a link, with a list to add and remove them."
+      props={[
+        ["picked", "each with an id and a name"],
+        ["vendors", "the names there are to pick from"],
+        ["getHref", "where a vendor opens"],
+        ["onAdd, onRemove", "adding takes a name there is or a new one"],
+      ]}
+    >
+      <Variant label="With one picked">
+        <VendorsDemo />
       </Variant>
     </Entry>
   </Stack>
@@ -286,6 +321,36 @@ const FilesDemo = () => {
     </Frame>
   );
 };
+
+const VendorDemo = () => {
+  const [vendor, setVendor] = useState("");
+
+  return (
+    <Frame>
+      <VendorField label="Vendor" vendors={VENDORS} value={vendor} onChange={setVendor} />
+    </Frame>
+  );
+};
+
+const VendorsDemo = () => {
+  const [picked, setPicked] = useState([VENDORS[0]]);
+
+  return (
+    <VendorsPicker
+      picked={picked.map((name) => ({ id: name, name }))}
+      vendors={VENDORS}
+      getHref={() => "/ui/form-fields"}
+      onAdd={async (name) => {
+        setPicked([...picked, name]);
+
+        return null;
+      }}
+      onRemove={(id) => setPicked(picked.filter((name) => name !== id))}
+    />
+  );
+};
+
+const VENDORS = ["Up and Down Lifts Example", "Splash Sample Services", "Drip Example Pumps"];
 
 /** A form column's width, so a field shows as wide as it would be in one. */
 const Frame = ({ children }: { children: ReactNode }) => (

@@ -451,6 +451,8 @@ export const SECTION_GROUPS = [
           "DurationInput",
           "CountedTextarea",
           "FileRequirements",
+          "VendorField",
+          "VendorsPicker",
         ],
       },
       {
@@ -569,6 +571,7 @@ export const SECTION_GROUPS = [
           "FieldsPanel",
           "SignerMenu",
           "SignerList",
+          "SignerSummary",
           "SignerDot",
           "UndoButtons",
         ],

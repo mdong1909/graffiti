@@ -100,6 +100,17 @@ describe("the page after signing", () => {
     expect(server.checks).toBe(checks);
   });
 
+  it("stops waiting when a different signer declines", async () => {
+    const { server, wait } = drawSignedPage("PENDING");
+    server.status = "REJECTED";
+    await wait(30);
+    await expect.element(page.getByText("A signer declined")).toBeVisible();
+    await expect.element(page.getByText("Waiting for others to sign")).not.toBeInTheDocument();
+    await expect.element(download).not.toBeInTheDocument();
+    await wait(60);
+    expect(server.checks).toBe(1);
+  });
+
   it("says a document was cancelled while it was open, then stops asking", async () => {
     const { server, wait, show } = drawSignedPage("PENDING");
 

@@ -15,6 +15,7 @@ import { issueStatusEnum } from "./enums";
 import { categories, files } from "./files";
 import { teams } from "./teams";
 import { tenders } from "./tenders";
+import { vendors } from "./vendors";
 
 /** Something the estate has to follow up. Nobody can delete one, so numbers have no gaps and are never used twice. */
 export const issues = pgTable(
@@ -188,5 +189,26 @@ export const issueTenders = pgTable(
   (t) => [
     primaryKey({ columns: [t.issueId, t.tenderId] }),
     index("IssueTender_tenderId_idx").on(t.tenderId),
+  ],
+);
+
+/** A company involved in an issue, because someone said so. */
+export const issueVendors = pgTable(
+  "IssueVendor",
+  {
+    issueId: text()
+      .notNull()
+      .references(() => issues.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    vendorId: text()
+      .notNull()
+      .references(() => vendors.id, {
+        onDelete: "cascade",
+        onUpdate: "cascade",
+      }),
+    createdAt: timestamp({ precision: 3, mode: "date" }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.issueId, t.vendorId] }),
+    index("IssueVendor_vendorId_idx").on(t.vendorId),
   ],
 );

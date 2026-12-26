@@ -7,8 +7,6 @@ import { createCallable } from "react-call";
 
 import { SignaturePad } from "~/client/ui/signature-pad";
 
-import { DocumentSigningDisclosure } from "../document-signing-disclosure";
-
 export type SignFieldSignatureDialogProps = {
   initialSignature?: string;
   fullName?: string;
@@ -26,7 +24,7 @@ export const SignFieldSignatureDialog = createCallable<
       onClose={() => call.end(null)}
       size="md"
       icon={SignatureIcon}
-      title="Sign Signature Field"
+      title="Your signature"
       footer={
         <>
           <Button type="button" variant="default" onClick={() => call.end(null)}>
@@ -37,7 +35,7 @@ export const SignFieldSignatureDialog = createCallable<
             disabled={!localSignature}
             onClick={() => call.end(localSignature || null)}
           >
-            Sign
+            Place signature
           </Button>
         </>
       }
@@ -48,8 +46,6 @@ export const SignFieldSignatureDialog = createCallable<
           value={localSignature ?? ""}
           onChange={setLocalSignature}
         />
-
-        <DocumentSigningDisclosure />
       </FormSection>
     </Dialog>
   );

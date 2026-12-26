@@ -13,13 +13,20 @@ import { findVendorProblem } from "./find-vendor-problem";
 import { newVendorEntry, toVendors, VendorEntries } from "./vendor-entries";
 import type { VendorEntry } from "./vendor-entries";
 import { TenderView } from "./views";
+import type { VendorChoice } from "./views";
 
 type InviteVendorsDialogProps = {
   tenderId: string;
+  /** The vendors there are to pick from. */
+  vendorChoices: ReadonlyArray<VendorChoice>;
   onClose: () => void;
 };
 
-export const InviteVendorsDialog = ({ tenderId, onClose }: InviteVendorsDialogProps) => {
+export const InviteVendorsDialog = ({
+  tenderId,
+  vendorChoices,
+  onClose,
+}: InviteVendorsDialogProps) => {
   const fate = useFateClient();
   const [vendors, setVendors] = useState<ReadonlyArray<VendorEntry>>(() => [newVendorEntry()]);
 
@@ -71,7 +78,7 @@ export const InviteVendorsDialog = ({ tenderId, onClose }: InviteVendorsDialogPr
       }}
     >
       <FormSection>
-        <VendorEntries entries={vendors} onChange={setVendors} />
+        <VendorEntries entries={vendors} onChange={setVendors} choices={vendorChoices} />
       </FormSection>
     </Dialog>
   );

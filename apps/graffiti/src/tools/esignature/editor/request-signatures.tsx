@@ -1,6 +1,7 @@
 import { AppError } from "@graffiti/shared/errors/app-error.ts";
 import { DocumentDistributionMethod } from "@graffiti/shared/records/enums.ts";
 import { hasOverlappingFields } from "@graffiti/shared/utils/fields-overlap.ts";
+import { FIELD_TYPE_LABELS } from "@graffiti/shared/utils/fields.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
 import { formatSigningLink, isCcRecipient } from "@graffiti/shared/utils/recipients.ts";
@@ -15,8 +16,8 @@ import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { RequestSignaturesButton } from "@graffiti/ui/signing/FieldsPanel";
 import { ShareLinksDialog } from "@graffiti/ui/signing/ShareLinksDialog";
-import { SignerDot } from "@graffiti/ui/signing/SignerDot";
-import { Button, Fieldset, Group, SegmentedControl, Stack, Text, Textarea } from "@mantine/core";
+import { SignerSummary } from "@graffiti/ui/signing/SignerSummary";
+import { Button, Fieldset, SegmentedControl, Stack, Textarea } from "@mantine/core";
 import { PaperPlaneTiltIcon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { useState } from "react";
@@ -256,25 +257,15 @@ export const RequestSignatures = ({ isDisabled }: RequestSignaturesProps) => {
 
                 <Stack gap="xs">
                   {recipients.map((recipient) => (
-                    <Group key={recipient.id} gap="xs" wrap="nowrap">
-                      {!isCcRecipient(recipient) && (
-                        <SignerDot color={getRecipientColorKey(recipient.id)} />
-                      )}
-                      <Text size="sm" flex={1} truncate>
-                        {getRecipientLabel(recipient, recipients)}{" "}
-                        <Text span c="dimmed" inherit>
-                          {recipient.name && recipient.email}
-                        </Text>
-                      </Text>
-                      <Text size="xs" c="dimmed">
-                        {isCcRecipient(recipient)
-                          ? "Receives copy"
-                          : countFields(
-                              fields.filter(({ recipientId }) => recipientId === recipient.id)
-                                .length,
-                            )}
-                      </Text>
-                    </Group>
+                    <SignerSummary
+                      key={recipient.id}
+                      name={recipient.name}
+                      email={recipient.email}
+                      color={isCcRecipient(recipient) ? null : getRecipientColorKey(recipient.id)}
+                      fields={fields
+                        .filter(({ recipientId }) => recipientId === recipient.id)
+                        .map(({ type }) => FIELD_TYPE_LABELS[type])}
+                    />
                   ))}
                 </Stack>
 
@@ -332,8 +323,6 @@ export const RequestSignatures = ({ isDisabled }: RequestSignaturesProps) => {
     </>
   );
 };
-
-const countFields = (count: number) => `${count} ${count === 1 ? "field" : "fields"}`;
 
 const RequestSkeleton = () => (
   <Stack gap="md" aria-busy>

@@ -1,10 +1,11 @@
-import { FileVersionKind, SuggestionStatus } from "@graffiti/shared/records/enums.ts";
+import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 import { insertUploadedFile } from "../../src/tools/files/add-file.server";
+import { findOrCreateVendor } from "../../src/tools/vendors/find-or-create-vendor.server";
 import { db } from "../client";
-import { files, fileVersions, teams, vendors } from "../schema/index";
+import { files, fileVersions, teams } from "../schema/index";
 import { assertFound } from "./utils";
 
 /** The file an envelope item is about, for one whose signing copy was seeded with `storageKey`. */
@@ -42,16 +43,9 @@ export const seedFile = async ({
     "team",
   );
 
-  const [vendorRow] = vendor
-    ? await db
-        .insert(vendors)
-        .values({
-          teamId,
-          name: vendor,
-          status: SuggestionStatus.APPROVED,
-        })
-        .returning()
-    : [];
+  const vendorId = vendor
+    ? await db.transaction(async (tx) => await findOrCreateVendor(tx, teamId, vendor))
+    : null;
 
   const [file] = await db
     .insert(files)
@@ -62,7 +56,7 @@ export const seedFile = async ({
       name,
       signedAt,
       createdAt,
-      vendorId: vendorRow?.id,
+      vendorId,
     })
     .returning();
 

@@ -3,6 +3,8 @@ import type { Entity } from "@nkzw/fate/server";
 
 import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
+import { findVendorChoices } from "../vendors/find-or-create-vendor.server";
+import type { VendorChoice } from "../vendors/find-or-create-vendor.server";
 import { findTenders } from "./find-tenders.server";
 import type { TenderRecord } from "./find-tenders.server";
 
@@ -25,11 +27,14 @@ type TendersPageRecord = {
   /** The team's id. */
   id: string;
   tenders: Array<TenderRecord>;
+  /** The vendors there are to invite. */
+  vendorChoices: Array<VendorChoice>;
 };
 
 export const tendersPageDataView = dataView<TendersPageRecord>("TendersPage")({
   id: true,
   tenders: list(tenderDataView),
+  vendorChoices: true,
 });
 
 export type TendersPage = Entity<
@@ -62,10 +67,17 @@ export const tendersPageType = fateType<TendersPageRecord>({
       return [];
     }
 
+    const { teamId } = membership;
+    const [tenders, vendorChoices] = await Promise.all([
+      findTenders(teamId),
+      findVendorChoices(teamId),
+    ]);
+
     return [
       {
-        id: String(membership.teamId),
-        tenders: await findTenders(membership.teamId),
+        id: String(teamId),
+        tenders,
+        vendorChoices,
       },
     ];
   },

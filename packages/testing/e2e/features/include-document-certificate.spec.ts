@@ -62,7 +62,10 @@ test.describe("Signing Certificate Tests", () => {
     await insertSigningFields(page, await waitForSigningCanvas(page), recipient.fields);
 
     await getCompleteButton(page).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Sign", exact: true }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Sign document", exact: true })
+      .click();
     await page.waitForURL(`/sign/${recipient.token}/complete`);
 
     await expect(async () => {

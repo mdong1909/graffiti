@@ -40,6 +40,8 @@ type IssueInboxProps = {
   members: ReadonlyArray<IssueMemberRow>;
   /** The estate's own list. */
   categories: ReadonlyArray<{ id: string; name: string }>;
+  /** The names of the vendors there are to pick from. */
+  vendorNames: ReadonlyArray<string>;
   /** Reads the list again: after one is opened here, and for what other people did. */
   onRefresh: () => Promise<void>;
 };
@@ -47,7 +49,13 @@ type IssueInboxProps = {
 type View = "open" | "done";
 
 /** Every issue down the left and the open one beside it. A phone shows one at a time. */
-export const IssueInbox = ({ issues, members, categories, onRefresh }: IssueInboxProps) => {
+export const IssueInbox = ({
+  issues,
+  members,
+  categories,
+  vendorNames,
+  onRefresh,
+}: IssueInboxProps) => {
   const actions = useIssueActions(onRefresh);
 
   useRefreshWhileVisible(onRefresh);
@@ -252,6 +260,7 @@ export const IssueInbox = ({ issues, members, categories, onRefresh }: IssueInbo
                 key={open.id}
                 issue={open}
                 categories={categories}
+                vendorNames={vendorNames}
                 actions={actions}
                 onBack={() => onOpen(null)}
               />

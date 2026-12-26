@@ -348,6 +348,7 @@
     "./signing/SignerDot": "./src/signing/SignerDot.tsx",
     "./signing/SignerList": "./src/signing/SignerList.tsx",
     "./signing/SignerMenu": "./src/signing/SignerMenu.tsx",
+    "./signing/SignerSummary": "./src/signing/SignerSummary.tsx",
     "./signing/SignerRow": "./src/signing/SignerRow.tsx",
     "./signing/UndoButtons": "./src/signing/UndoButtons.tsx",
     "./signing/shortcuts": "./src/signing/shortcuts.ts",
@@ -423,6 +424,8 @@
     "./UploadNotice": "./src/UploadNotice.tsx",
     "./UploadRing": "./src/UploadRing.tsx",
     "./UsageMeter": "./src/UsageMeter.tsx",
+    "./vendors/VendorField": "./src/vendors/VendorField.tsx",
+    "./vendors/VendorsPicker": "./src/vendors/VendorsPicker.tsx",
     "./WhyOff": "./src/WhyOff.tsx",
     "./WindowFrame": "./src/WindowFrame.tsx",
     "./ZoomView": "./src/ZoomView.tsx"

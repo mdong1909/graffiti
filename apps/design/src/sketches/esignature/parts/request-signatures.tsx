@@ -1,14 +1,16 @@
-import { RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { FieldType, RecipientRole } from "@graffiti/shared/records/enums.ts";
+import { FIELD_TYPE_LABELS } from "@graffiti/shared/utils/fields.ts";
+import { parseOneOf } from "@graffiti/shared/utils/one-of.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { RequestSignaturesButton } from "@graffiti/ui/signing/FieldsPanel";
 import { ShareLinksDialog } from "@graffiti/ui/signing/ShareLinksDialog";
-import { SignerDot } from "@graffiti/ui/signing/SignerDot";
-import { Button, Group, SegmentedControl, Stack, Text, Textarea } from "@mantine/core";
+import { SignerSummary } from "@graffiti/ui/signing/SignerSummary";
+import { Button, SegmentedControl, Stack, Textarea } from "@mantine/core";
 import { PaperPlaneTiltIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
-import { countFields, getSignerColor, signerLabel } from "./signing-draft";
+import { getSignerColor, signerLabel } from "./signing-draft";
 import type { SigningDraft } from "./use-signing-draft";
 
 type RequestSignaturesProps = {
@@ -57,24 +59,18 @@ export const RequestSignatures = ({ draft }: RequestSignaturesProps) => {
           <Stack gap="md">
             <Stack gap="xs">
               {draft.signers.map((signer) => (
-                <Group key={signer.id} gap="xs" wrap="nowrap">
-                  {signer.role === RecipientRole.SIGNER && (
-                    <SignerDot color={getSignerColor(signer)} />
-                  )}
-                  <Text size="sm" flex={1} truncate>
-                    {signerLabel(signer, draft.signers)}{" "}
-                    <Text span c="dimmed" inherit>
-                      {signer.name && signer.email}
-                    </Text>
-                  </Text>
-                  <Text size="xs" c="dimmed">
-                    {signer.role === RecipientRole.SIGNER
-                      ? countFields(
-                          draft.fields.filter(({ signerId }) => signerId === signer.id).length,
-                        )
-                      : "Receives copy"}
-                  </Text>
-                </Group>
+                <SignerSummary
+                  key={signer.id}
+                  name={signer.name}
+                  email={signer.email}
+                  color={signer.role === RecipientRole.SIGNER ? getSignerColor(signer) : null}
+                  fields={draft.fields
+                    .filter(({ signerId }) => signerId === signer.id)
+                    .map(
+                      ({ type }) =>
+                        FIELD_TYPE_LABELS[parseOneOf(Object.values(FieldType), type.toUpperCase())],
+                    )}
+                />
               ))}
             </Stack>
             <SegmentedControl

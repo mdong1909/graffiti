@@ -4,13 +4,15 @@ import { eq } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
 import { files, fileVersions } from "../../../db/schema/index";
-import { findOrCreateVendor } from "./add-file.server";
+import { findOrCreateVendor } from "../vendors/find-or-create-vendor.server";
 
 type Bid = {
   id: string;
   /** The encrypted object. */
   storageKey: string;
   vendorName: string;
+  /** Null for an invite sent before invites had one. */
+  vendorId: string | null;
   tender: {
     teamId: number;
     createdById: number;
@@ -24,7 +26,10 @@ type Bid = {
  * the tender closes, so it says only what Tenders does by then: that this vendor has bid, not when, and not the name of
  * what they sent.
  */
-export const putBidInFiles = async (tx: Tx, { id, storageKey, vendorName, tender }: Bid) => {
+export const putBidInFiles = async (
+  tx: Tx,
+  { id, storageKey, vendorName, vendorId, tender }: Bid,
+) => {
   const { teamId, createdById, title, closesAt } = tender;
 
   const [added] = await tx
@@ -36,7 +41,7 @@ export const putBidInFiles = async (tx: Tx, { id, storageKey, vendorName, tender
       bidId: id,
       contentType: PDF_TYPE,
       name: `${vendorName} - ${title}`.slice(0, 255),
-      vendorId: await findOrCreateVendor(tx, teamId, vendorName),
+      vendorId: vendorId ?? (await findOrCreateVendor(tx, teamId, vendorName)),
       // When the estate gets to open it.
       createdAt: closesAt,
     })

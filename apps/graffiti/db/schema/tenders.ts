@@ -5,6 +5,7 @@ import { index, integer, pgTable, text, timestamp, uniqueIndex } from "drizzle-o
 import type { AcraStatus } from "../../src/tools/tenders/company";
 import { users } from "./auth-tables";
 import { teams } from "./teams";
+import { vendors } from "./vendors";
 
 /**
  * Work the estate asks vendors to bid for. Triggers in the migration refuse any change to a tender, so its deadline
@@ -41,6 +42,13 @@ export const tenderInvites = pgTable(
     tenderId: text()
       .notNull()
       .references(() => tenders.id, { onDelete: "cascade", onUpdate: "cascade" }),
+    // Null only for one invited while vendors were being added.
+    // The app refuses to delete a vendor that was invited, so this is only for a whole team going.
+    vendorId: text().references(() => vendors.id, {
+      onDelete: "set null",
+      onUpdate: "cascade",
+    }),
+    // As it was sent, whatever the vendor is called later.
     vendorName: text().notNull(),
     email: text().notNull(),
     // The link itself is only ever in the email: whoever has it can open the bid.
@@ -52,6 +60,7 @@ export const tenderInvites = pgTable(
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
   },
   (t) => [
+    index("TenderInvite_vendorId_idx").on(t.vendorId),
     uniqueIndex("TenderInvite_tokenHash_key").on(t.tokenHash),
     uniqueIndex("TenderInvite_tenderId_email_key").on(t.tenderId, sql`lower(${t.email})`),
   ],

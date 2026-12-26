@@ -8,6 +8,7 @@ const LIFTS: FileRow = {
   name: "Maintenance contract",
   description: "Monthly servicing, with a two-hour call-out.",
   vendor: "Up and Down Example",
+  vendorId: "lifts",
   categories: ["Finance", "Lifts"],
   unsureCategories: [],
   areCategoriesChecked: true,

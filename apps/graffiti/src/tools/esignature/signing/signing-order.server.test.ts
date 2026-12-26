@@ -320,6 +320,9 @@ describe("the link to a closed document", () => {
       { signingOrder: DocumentSigningOrder.PARALLEL },
     );
 
+    expect(JSON.parse((await openLink(1, "/complete")).body)).toMatchObject({
+      signingStatus: "REJECTED",
+    });
     await closeDocument(document.id, DocumentStatus.REJECTED);
 
     for (const index of [0, 1]) {

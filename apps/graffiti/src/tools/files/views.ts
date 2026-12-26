@@ -8,6 +8,7 @@ export const FileView = view<FileRecord>()({
   name: true,
   description: true,
   vendor: true,
+  vendorId: true,
   categories: true,
   unsureCategories: true,
   areCategoriesChecked: true,
@@ -39,7 +40,9 @@ export const BriefFileView = view<FileRecord>()({
   id: true,
   name: true,
   vendor: true,
+  vendorId: true,
   addedBy: true,
+  addedOn: true,
   signedOn: true,
   deletedOn: true,
   pdfId: true,
@@ -101,6 +104,19 @@ export const categoriesRequest = () =>
     },
   }) as const;
 
+export const VendorNamesPageView = view<FilesPage>()({
+  id: true,
+  vendorNames: true,
+});
+
+/** Only the vendors there are to pick from. */
+export const vendorNamesRequest = () =>
+  ({
+    files: {
+      view: VendorNamesPageView,
+    },
+  }) as const;
+
 /** One file, and the categories it can be put in, for its panel on a page without the rest. */
 export const openFileRequest = (id: string) =>
   ({
@@ -157,7 +173,9 @@ export type BriefFileRow = Pick<
   | "id"
   | "name"
   | "vendor"
+  | "vendorId"
   | "addedBy"
+  | "addedOn"
   | "signedOn"
   | "deletedOn"
   | "pdfId"

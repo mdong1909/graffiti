@@ -22,6 +22,7 @@ import type { ReactNode } from "react";
 
 import type { Action } from "../actions.ts";
 import { ActionsButton } from "../ActionsButton.tsx";
+import { AppLink } from "../AppLink.tsx";
 import { Badge } from "../Badge.tsx";
 import { EmptyNote } from "../EmptyNote.tsx";
 import { FactGrid } from "../FactGrid.tsx";
@@ -57,6 +58,8 @@ type EquipmentPanelProps = {
   extras?: EquipmentExtras | undefined;
   /** Where a file opens. */
   getFileHref: (fileId: string) => string;
+  /** Where a vendor opens. */
+  getVendorHref?: ((vendorId: string) => string) | undefined;
   /** Without them there's nothing to change. */
   changes?:
     | {
@@ -81,6 +84,7 @@ export const EquipmentPanel = ({
   found,
   extras,
   getFileHref,
+  getVendorHref,
   changes,
   error,
   isReturning,
@@ -184,7 +188,17 @@ export const EquipmentPanel = ({
             groups={[
               [
                 ...(extras?.facts?.(found) ?? []),
-                { label: "Vendor", value: equipment.vendor },
+                {
+                  label: "Vendor",
+                  value:
+                    equipment.vendorId !== null && getVendorHref ? (
+                      <Anchor component={AppLink} href={getVendorHref(equipment.vendorId)} inherit>
+                        {equipment.vendor}
+                      </Anchor>
+                    ) : (
+                      equipment.vendor
+                    ),
+                },
                 { label: "Model", value: equipment.model || null },
                 {
                   label: "Serial number",

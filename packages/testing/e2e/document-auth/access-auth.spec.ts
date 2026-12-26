@@ -66,5 +66,8 @@ const openTwoFactorStep = async (page: Page, signatureField: Field) => {
   await insertSigningFields(page, await waitForSigningCanvas(page), [signatureField]);
 
   await getCompleteButton(page).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Sign", exact: true }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Sign document", exact: true })
+    .click();
 };

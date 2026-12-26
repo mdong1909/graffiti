@@ -29,6 +29,12 @@ describe("getRolesWithPermission", () => {
     expect(getRolesWithPermission("tenders.manage")).toEqual(["AGENT", "COUNCIL"]);
   });
 
+  it("lets both roles see and change vendors and keeps merging them to admins", () => {
+    expect(getRolesWithPermission("vendors.view")).toEqual(["AGENT", "COUNCIL"]);
+    expect(getRolesWithPermission("vendors.update")).toEqual(["AGENT", "COUNCIL"]);
+    expect(getRolesWithPermission("vendors.merge")).toEqual([]);
+  });
+
   it("lets both roles read the feed", () => {
     expect(getRolesWithPermission("feed.view")).toEqual(["AGENT", "COUNCIL"]);
   });
@@ -43,6 +49,7 @@ describe("hasPermission", () => {
       "site.manage",
       "issues.erase",
       "map.manage",
+      "vendors.merge",
       "feed.moderate",
     ] as const) {
       for (const role of [TeamMemberRole.AGENT, TeamMemberRole.COUNCIL]) {

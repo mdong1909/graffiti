@@ -38,6 +38,8 @@ type EquipmentBrowserProps = {
   equipment: ReadonlyArray<Equipment>;
   /** The files there are to link. */
   files: ReadonlyArray<LinkableFile>;
+  /** The names of the vendors there are to pick from. */
+  vendors: ReadonlyArray<string>;
   /** Today in the estate, as `YYYY-MM-DD`. */
   today: string;
   /** The tile or item that's open. */
@@ -45,6 +47,8 @@ type EquipmentBrowserProps = {
   onOpenChange: (id: string | null) => void;
   /** Where a file opens. */
   getFileHref: (fileId: string) => string;
+  /** Where a vendor opens. Left out, its name isn’t a link. */
+  getVendorHref?: ((vendorId: string) => string) | undefined;
   /** Without them nothing can be changed. */
   actions?: EquipmentActions | undefined;
   extras?: EquipmentExtras | undefined;
@@ -54,10 +58,12 @@ type EquipmentBrowserProps = {
 export const EquipmentBrowser = ({
   equipment: everything,
   files,
+  vendors,
   today,
   openId,
   onOpenChange,
   getFileHref,
+  getVendorHref,
   actions,
   extras,
 }: EquipmentBrowserProps) => {
@@ -158,6 +164,7 @@ export const EquipmentBrowser = ({
           found={open}
           extras={extras}
           getFileHref={getFileHref}
+          getVendorHref={getVendorHref}
           changes={
             actions && {
               onStart: (started) => {
@@ -186,7 +193,7 @@ export const EquipmentBrowser = ({
       {actions && (task === "add" || (task === "edit" && open && !open.item)) && (
         <EquipmentForm
           equipment={task === "edit" ? open?.equipment : undefined}
-          vendors={listVendors(everything)}
+          vendors={vendors}
           actions={actions}
           onClose={close}
         />
@@ -231,8 +238,3 @@ export const EquipmentBrowser = ({
     </>
   );
 };
-
-const listVendors = (everything: ReadonlyArray<Equipment>) =>
-  [...new Set(everything.flatMap(({ vendor }) => vendor ?? []))].sort((one, other) =>
-    one.localeCompare(other),
-  );

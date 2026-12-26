@@ -5,13 +5,14 @@ import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
 import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
 import { Section } from "@graffiti/ui/Section";
+import { VendorsPicker } from "@graffiti/ui/vendors/VendorsPicker";
 import { Group, Text } from "@mantine/core";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { joinNames } from "../../../estate/days";
 import { VIEWER } from "../../../estate/settings/people";
-import { findEquipment } from "../../equipment/parts/estate-equipment";
+import { EQUIPMENT, findEquipment } from "../../equipment/parts/estate-equipment";
 import { Composer } from "./composer";
 import { ISSUES } from "./estate-issues";
 import { FileChips } from "./file-rows";
@@ -42,6 +43,7 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
     return found ? [found.item?.name ?? found.equipment.name] : [];
   });
   const [isLinking, setIsLinking] = useState(false);
+  const [vendors, setVendors] = useState<ReadonlyArray<string>>([]);
   const canFollow = header === undefined && owner !== VIEWER;
 
   return (
@@ -94,6 +96,23 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
               picked={issue.categories.map(toCategory)}
               categories={CATEGORIES}
               onChange={(names) => desk.setCategories(number, names)}
+            />
+          ),
+        },
+        {
+          label: "Vendors",
+          isPlain: true,
+          value: !visit && (
+            <VendorsPicker
+              picked={vendors.map((name) => ({ id: name, name }))}
+              vendors={VENDORS}
+              getHref={() => "/tools/issues"}
+              onAdd={async (name) => {
+                setVendors([...vendors, name]);
+
+                return null;
+              }}
+              onRemove={(id) => setVendors(vendors.filter((name) => name !== id))}
             />
           ),
         },
@@ -173,3 +192,5 @@ const CHOICES: ReadonlyArray<IssueLink> = [
     tone: "info",
   },
 ];
+
+const VENDORS = [...new Set(EQUIPMENT.flatMap(({ vendor }) => vendor ?? []))].sort();

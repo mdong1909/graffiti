@@ -74,6 +74,7 @@ export const findEquipment = async (
       icon: tile.icon,
       location: tile.location,
       vendor,
+      vendorId: tile.vendorId,
       model: tile.model,
       notes: tile.notes,
       count: tile.count,

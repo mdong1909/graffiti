@@ -9,6 +9,7 @@ export const EquipmentView = view<Equipment>()({
   icon: true,
   location: true,
   vendor: true,
+  vendorId: true,
   model: true,
   notes: true,
   count: true,
@@ -29,6 +30,7 @@ export const EquipmentPageView = view<EquipmentPage>()({
   equipment: EquipmentListView,
   linkableFiles: true,
   mapped: true,
+  vendorNames: true,
 });
 
 export const equipmentRequest = () =>

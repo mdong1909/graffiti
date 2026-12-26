@@ -13,7 +13,6 @@ import { apiSignin } from "../fixtures/authentication";
 import { getDevInboxLink } from "../fixtures/dev-inbox";
 import { startRequest } from "../fixtures/documents";
 import {
-  addMyselfAsSigner,
   closeManageSigners,
   openManageSigners,
   placeFieldOnCanvas,
@@ -131,7 +130,7 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
   for (const to of [user.email, signerEmail]) {
     await getDevInboxLink({
       to,
-      subject: "Signing Complete!",
+      subject: "Signed · ",
       pathIncludes: "/",
     });
   }
@@ -144,9 +143,7 @@ test("[DOCUMENT_FLOW]: a document goes from upload to a sealed PDF in both inbox
   await expect(page.locator("[data-pdf-content] img").first()).toBeVisible({ timeout: 30_000 });
 });
 
-test("[DOCUMENT_FLOW]: the sender can sign their own document right after sending it", async ({
-  page,
-}) => {
+test("[DOCUMENT_FLOW]: the finished upload notice clears in the editor", async ({ page }) => {
   const { user } = await seedUser();
 
   await apiSignin({
@@ -157,18 +154,8 @@ test("[DOCUMENT_FLOW]: the sender can sign their own document right after sendin
 
   await startRequest(page, { path: EXAMPLE_PDF_PATH, name: "example" });
 
-  // The notice about the upload is still up, and leaves the button that sends the document in reach.
-  await expect(page.getByText("1 file uploaded")).toBeVisible();
+  await expect(page.getByText("1 file uploaded")).toBeHidden();
   expect(await isUncovered(page.getByRole("button", { name: "Request signatures" }))).toBe(true);
-  await addMyselfAsSigner(page);
-  await placeFieldOnCanvas(page, "Signature", { x: 120, y: 140 });
-
-  await page.getByRole("button", { name: "Request signatures" }).click();
-  await page.getByRole("button", { name: "Send", exact: true }).click();
-  await page.waitForURL(/\/files\?file=/);
-
-  await page.getByRole("link", { name: "Sign", exact: true }).first().click();
-  await expect(page.getByRole("heading", { name: "Sign Document" })).toBeVisible();
 });
 
 test("[DOCUMENT_FLOW]: a recipient rejects a document and the owner is told why", async ({

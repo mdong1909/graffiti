@@ -107,7 +107,9 @@ const describeBriefly = (row: FileRow, request: FileEnvelopes | undefined) => {
     id: file.id,
     name: file.name,
     vendor: row.vendor,
+    vendorId: file.vendorId,
     addedBy: row.addedBy,
+    addedOn: getDay(file.createdAt, timeZone),
     signedOn: file.signedAt && getDay(file.signedAt, timeZone),
     deletedOn: file.deletedAt && getDay(file.deletedAt, timeZone),
     /** The version to show, a photo's too. */
@@ -159,7 +161,6 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
       unsureCategories: (viewer.canManage && categoryNames.get(file.id)?.unsure) || [],
       /** The AI has read it, so having no category means that none fit. */
       areCategoriesChecked: file.categoriesCheckedAt !== null,
-      addedOn: getDay(file.createdAt, timeZone),
       deletedBy,
       /** The day the trash lets go of it. */
       goneOn: file.deletedAt && getDay(getTrashEnd(file.deletedAt), timeZone),

@@ -45,7 +45,7 @@ test("[TENDERS]: a vendor's bid stays sealed and replaceable until the deadline,
   await dialog.getByLabel("Title").fill("Lift maintenance");
   await dialog.getByLabel("What the vendor will do").fill("Service both lifts every month.");
   await dialog.getByLabel("Deadline").fill("2099-01-31T17:00");
-  await dialog.getByLabel("Vendor name").fill("Up Example");
+  await dialog.getByRole("combobox", { name: "Vendor name" }).fill("Up Example");
   await dialog.getByLabel("Vendor email").fill(vendorEmail);
   await dialog.getByRole("button", { name: "Open tender" }).click();
 

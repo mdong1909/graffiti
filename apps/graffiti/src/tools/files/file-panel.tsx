@@ -27,6 +27,7 @@ type FilePanelProps = {
   /** Under its details: who signs it. */
   signing?: ReactNode;
   onEditCategories: () => void;
+  onEditVendor: () => void;
   /** Leave one out at the end of the list. */
   onPrevious?: () => void;
   onNext?: () => void;
@@ -43,6 +44,7 @@ export const FilePanel = ({
   actions,
   signing,
   onEditCategories,
+  onEditVendor,
   onPrevious,
   onNext,
   onClose,
@@ -80,14 +82,23 @@ export const FilePanel = ({
           <FilePhotoReader key={file.pdfId} pdfId={file.pdfId} name={file.name} />
         ) : (
           (pdf ?? (
-            <FilePdfReader key={file.pdfId} pdfId={file.pdfId} picture={getFilePicturePath(file)} />
+            <FilePdfReader
+              hideDownload={file.envelopeStatus === "COMPLETED"}
+              key={file.pdfId}
+              pdfId={file.pdfId}
+              picture={getFilePicturePath(file)}
+            />
           ))
         )
       ) : (
         <SidePanelContent>
           {details ? (
             <Stack gap="xl">
-              <FileDetails file={details} onEditCategories={onEditCategories} />
+              <FileDetails
+                file={details}
+                onEditCategories={onEditCategories}
+                onEditVendor={onEditVendor}
+              />
               {signing}
               <FileActivity activity={details.activity} />
             </Stack>

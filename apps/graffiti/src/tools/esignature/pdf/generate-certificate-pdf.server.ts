@@ -1,8 +1,5 @@
 import { renderCertificate } from "@graffiti/server/pdf/render-certificate.ts";
-import {
-  RECIPIENT_ROLE_SIGNING_REASONS,
-  RECIPIENT_ROLES_DESCRIPTION,
-} from "@graffiti/shared/constants/recipient-roles.ts";
+import { RECIPIENT_ROLES_DESCRIPTION } from "@graffiti/shared/constants/recipient-roles.ts";
 import { FieldType } from "@graffiti/shared/records/enums.ts";
 import type {
   DocumentMeta,
@@ -23,13 +20,6 @@ import {
 } from "../documents/get-document-certificate-audit-logs.server";
 
 export type GenerateCertificatePdfOptions = {
-  /**
-   * Note: completedAt is not included since it's not real at this point in time.
-   *
-   * If we actually need it here in the future, we will need to preserve the
-   * completedAt value and pass it to the final `envelope.update` function when
-   * the document is initially sealed.
-   */
   envelope: Omit<Envelope, "completedAt"> & {
     documentMeta: DocumentMeta;
   };
@@ -96,7 +86,7 @@ export const generateCertificatePdf = async (options: GenerateCertificatePdfOpti
         name: recipient.name,
         email: recipient.email,
         roleName: RECIPIENT_ROLES_DESCRIPTION[recipient.role].roleName,
-        signingReason: RECIPIENT_ROLE_SIGNING_REASONS[recipient.role],
+
         signingStatus: recipient.signingStatus,
         signatureField,
         rejectionReason: recipient.rejectionReason,

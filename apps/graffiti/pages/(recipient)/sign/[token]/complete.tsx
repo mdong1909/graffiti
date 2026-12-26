@@ -4,7 +4,7 @@ import type { TSigningStatus } from "@graffiti/shared/types/signing/recipient-si
 import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { Notice } from "@graffiti/ui/Notice";
 import { Button } from "@mantine/core";
-import { CheckCircleIcon, ClockIcon } from "@phosphor-icons/react";
+import { XCircleIcon, CheckCircleIcon, ClockIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 import { useState } from "react";
 import { match } from "ts-pattern";
@@ -37,13 +37,15 @@ const CompletedSigning = (props: AllowedProps) => {
 
   const signingStatus = useSigningStatus(token, props.signingStatus);
 
+  const declined = signingStatus === "REJECTED";
+
   return (
     <StatusPage
       isOnEstate
-      icon={CheckCircleIcon}
-      color="positive"
+      icon={declined ? XCircleIcon : CheckCircleIcon}
+      color={declined ? "gray" : "positive"}
       eyebrow={<SigningDocumentName title={title} />}
-      title="Document Signed"
+      title={declined ? "Signing stopped" : "Document Signed"}
       actions={
         <>
           {(signingStatus === "COMPLETED" || signingStatus === "PROCESSING") && (
@@ -74,7 +76,12 @@ const CompletedSigning = (props: AllowedProps) => {
             you a copy.
           </Notice>
         ))
-        .with("PENDING", "REJECTED", () => (
+        .with("REJECTED", () => (
+          <Notice tone="warning" title="A signer declined" className={classes.notice}>
+            This request is closed. Contact the sender if you need a new request.
+          </Notice>
+        ))
+        .with("PENDING", () => (
           <Notice
             tone="info"
             title="Waiting for others to sign"

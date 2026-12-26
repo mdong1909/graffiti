@@ -14,6 +14,7 @@ import { useCurrentTeam } from "../../client/team/team-provider";
 import { useLinkedId } from "../../client/url/use-linked-id";
 import { formatFilePath } from "../files/paths";
 import { formatMapPath } from "../map/paths";
+import { formatVendorPath } from "../vendors/paths";
 import { OPEN_EQUIPMENT_PARAM } from "./paths";
 import { EquipmentView } from "./views";
 
@@ -23,6 +24,8 @@ type EquipmentPageProps = {
   equipment: ReadonlyArray<Equipment>;
   /** Every file there is to link. */
   files: BrowserProps["files"];
+  /** The names of the vendors there are to pick from. */
+  vendors: ReadonlyArray<string>;
   /** The ids of the items and tiles that are on the map. */
   mapped: ReadonlyArray<string>;
   /** Today in the estate, as `YYYY-MM-DD`. */
@@ -31,7 +34,14 @@ type EquipmentPageProps = {
   onAdded: () => Promise<void>;
 };
 
-export const EquipmentPage = ({ equipment, files, mapped, today, onAdded }: EquipmentPageProps) => {
+export const EquipmentPage = ({
+  equipment,
+  files,
+  vendors,
+  mapped,
+  today,
+  onAdded,
+}: EquipmentPageProps) => {
   const { access, hasMap } = useCurrentTeam();
   const canUpdate = hasPermission(access, "equipment.update");
   const canMap = hasPermission(access, "map.annotate");
@@ -47,10 +57,12 @@ export const EquipmentPage = ({ equipment, files, mapped, today, onAdded }: Equi
       <EquipmentBrowser
         equipment={equipment}
         files={files}
+        vendors={vendors}
         today={today}
         openId={openId}
         onOpenChange={setOpenId}
         getFileHref={formatFilePath}
+        getVendorHref={hasPermission(access, "vendors.view") ? formatVendorPath : undefined}
         actions={canUpdate ? actions : undefined}
         extras={
           hasMap && hasPermission(access, "map.view")

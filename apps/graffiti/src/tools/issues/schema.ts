@@ -1,4 +1,5 @@
 import { IssueStatus } from "@graffiti/shared/records/enums.ts";
+import { ZVendorNameSchema } from "@graffiti/shared/vendors/inputs.ts";
 import { z } from "zod";
 
 export const MAX_ISSUE_TITLE = 255;
@@ -68,6 +69,17 @@ export const ZIssueTenderSchema = z.object({
   tenderId: z.string(),
 });
 
+/** By name: one there is, or a new one. */
+export const ZAddIssueVendorSchema = z.object({
+  id: z.string(),
+  vendor: ZVendorNameSchema,
+});
+
+export const ZRemoveIssueVendorSchema = z.object({
+  id: z.string(),
+  vendorId: z.string(),
+});
+
 /** A long email with its replies, and what the AI can read at once with the open issues. */
 export const MAX_PASTE = 20_000;
 
@@ -98,3 +110,5 @@ export type CommentIssueInput = z.infer<typeof ZCommentIssueSchema>;
 export type EditCommentInput = z.infer<typeof ZEditCommentSchema>;
 export type IssueFileInput = z.infer<typeof ZIssueFileSchema>;
 export type IssueTenderInput = z.infer<typeof ZIssueTenderSchema>;
+export type AddIssueVendorInput = z.infer<typeof ZAddIssueVendorSchema>;
+export type RemoveIssueVendorInput = z.infer<typeof ZRemoveIssueVendorSchema>;

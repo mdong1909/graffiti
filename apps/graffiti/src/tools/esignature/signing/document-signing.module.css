@@ -1,4 +1,13 @@
 @layer app {
+  .reviewText {
+    overflow-wrap: anywhere;
+  }
+
+  .signaturePreview {
+    position: relative;
+    width: 180px;
+    height: 72px;
+  }
   .fullWidth {
     width: 100%;
   }
@@ -48,6 +57,15 @@
 }
 
 @layer app {
+  .reviewText {
+    overflow-wrap: anywhere;
+  }
+
+  .signaturePreview {
+    position: relative;
+    width: 180px;
+    height: 72px;
+  }
   .switchProof {
     align-self: flex-start;
   }

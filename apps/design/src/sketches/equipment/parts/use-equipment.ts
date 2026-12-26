@@ -29,10 +29,12 @@ export const useEquipment = (
   return {
     equipment,
     files: LINKABLE_FILES,
+    vendors: [...new Set(equipment.flatMap(({ vendor }) => vendor ?? []))].sort(),
     today: TODAY,
     openId,
     onOpenChange: setOpenId,
     getFileHref: () => "/tools/files",
+    getVendorHref: () => "/tools/equipment",
     actions: {
       create: async ({ items, ...details }) => {
         const id = crypto.randomUUID();
@@ -40,7 +42,14 @@ export const useEquipment = (
         setEquipment(
           [
             ...equipment,
-            { ...details, id, retiredOn: null, files: [], items: items.map(toItem) },
+            {
+              ...details,
+              id,
+              vendorId: details.vendor,
+              retiredOn: null,
+              files: [],
+              items: items.map(toItem),
+            },
           ].toSorted((one, other) => one.name.localeCompare(other.name)),
         );
         setOpenId(id);
@@ -49,6 +58,7 @@ export const useEquipment = (
         change(id, (tile) => ({
           ...tile,
           ...details,
+          vendorId: details.vendor,
           count: count ?? tile.count,
           items:
             serialNumber === undefined

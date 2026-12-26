@@ -5,6 +5,7 @@ import type { Entity } from "@nkzw/fate/server";
 import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
 import { findCategories } from "../files/categories.server";
+import { findVendorChoices } from "../vendors/find-or-create-vendor.server";
 import { findIssueActivity } from "./find-issue-activity.server";
 import type { IssueActivity } from "./find-issue-activity.server";
 import { findIssueMembers } from "./find-issue-members.server";
@@ -32,6 +33,7 @@ export const issueDataView = dataView<IssueRecord>("Issue")({
   updatedAt: true,
   isUnread: true,
   categories: true,
+  vendors: true,
   followers: true,
   news: true,
   activity: true,
@@ -47,6 +49,8 @@ type IssuesPageRecord = {
   members: Array<IssueMember>;
   /** What an issue can be about, from the estate's own list. */
   categories: Array<{ id: string; name: string }>;
+  /** The vendors there are to pick from. */
+  vendorNames: Array<string>;
 };
 
 export const issuesPageDataView = dataView<IssuesPageRecord>("IssuesPage")({
@@ -54,6 +58,7 @@ export const issuesPageDataView = dataView<IssuesPageRecord>("IssuesPage")({
   issues: list(issueDataView),
   members: true,
   categories: true,
+  vendorNames: true,
 });
 
 export type IssuesPage = Entity<typeof issuesPageDataView, "IssuesPage", { issues: Array<Issue> }>;
@@ -167,10 +172,11 @@ export const findIssuesPageRecord = async (ctx: FateContext): Promise<IssuesPage
   }
 
   const { teamId } = membership;
-  const [issues, members, categories] = await Promise.all([
+  const [issues, members, categories, vendorChoices] = await Promise.all([
     findIssueRecords(ctx, { withActivity: false }),
     findIssueMembers(teamId),
     findCategories(teamId),
+    findVendorChoices(teamId),
   ]);
 
   return {
@@ -178,6 +184,7 @@ export const findIssuesPageRecord = async (ctx: FateContext): Promise<IssuesPage
     issues,
     members,
     categories: categories.map(({ id, name }) => ({ id, name })),
+    vendorNames: vendorChoices.map(({ name }) => name),
   };
 };
 
