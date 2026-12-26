@@ -1,7 +1,7 @@
 import { UPLOAD_ACCEPT } from "@graffiti/shared/files/file-types.ts";
 import { ActionIcon, FileButton, Menu, TextInput } from "@mantine/core";
 import {
-  LinkSimpleIcon,
+  PlusIcon,
   MagnifyingGlassIcon,
   PaperclipIcon,
   UploadSimpleIcon,
@@ -50,8 +50,8 @@ export const IssueAttachmentMenu = ({
           >
             Upload new
           </Menu.Item>
-          <Menu.Item leftSection={<LinkSimpleIcon size={14} />} onClick={onLink}>
-            Link existing
+          <Menu.Item leftSection={<PlusIcon size={14} />} onClick={onLink}>
+            Add existing
           </Menu.Item>
         </Menu.Dropdown>
       </Menu>
@@ -70,8 +70,8 @@ export const IssueLinkDialog = ({ onClose, children }: IssueLinkDialogProps) => 
   <Dialog
     opened
     onClose={onClose}
-    icon={LinkSimpleIcon}
-    title="Link to this issue"
+    icon={PlusIcon}
+    title="Add to this issue"
     description="A contract closes the issue once everyone has signed."
   >
     {children}
@@ -86,12 +86,12 @@ export type LinkChoice = {
 };
 
 type IssueLinkChoicesProps = {
-  /** What can be linked, in the order to list it. */
+  /** What can be added, in the order to list it. */
   choices: ReadonlyArray<LinkChoice>;
   onPick: (choice: LinkChoice) => void;
 };
 
-/** Finds something by its name, and links it with one press. */
+/** Finds something by its name, and adds it with one press. */
 export const IssueLinkChoices = ({ choices, onPick }: IssueLinkChoicesProps) => {
   const [words, setWords] = useState("");
   const found = choices.filter(({ name }) => hasWords(name, words));
@@ -122,7 +122,7 @@ export const IssueLinkChoices = ({ choices, onPick }: IssueLinkChoicesProps) => 
         </RowList>
       ) : (
         <EmptyNote>
-          {words.trim() === "" ? "There’s nothing left to link" : "Nothing has that name"}
+          {words.trim() === "" ? "There’s nothing left to add" : "Nothing has that name"}
         </EmptyNote>
       )}
     </>
