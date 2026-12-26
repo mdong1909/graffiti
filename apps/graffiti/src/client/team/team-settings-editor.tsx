@@ -108,6 +108,7 @@ export const TeamSettingsEditor = ({
           setSaved((current) => ({ ...current, ...fields, name: current.name }));
           // The one picked on removing the last, which the form hasn't got.
           form.setValue("issueOwnerId", next.issueOwnerId);
+          form.setValue("mcstNumber", next.mcstNumber);
         },
         onNameSaved: () => {
           setSaved((current) => ({ ...current, name: next.name }));
@@ -130,6 +131,8 @@ export const TeamSettingsEditor = ({
     const changes = getTeamSettingsChanges(saved, next);
 
     if (changes.count === 0) {
+      // Only spaces around a text field differed, and validation trims them.
+      form.reset(saved);
       return;
     }
 
@@ -177,6 +180,23 @@ export const TeamSettingsEditor = ({
                   value={
                     <TextInput
                       aria-label="Estate name"
+                      error={fieldState.error?.message}
+                      {...field}
+                    />
+                  }
+                />
+              )}
+            />
+            <Controller
+              control={form.control}
+              name="mcstNumber"
+              render={({ field, fieldState }) => (
+                <SettingsRow
+                  label="MCST number"
+                  description="The estate’s Management Corporation Strata Title number."
+                  value={
+                    <TextInput
+                      aria-label="MCST number"
                       error={fieldState.error?.message}
                       {...field}
                     />

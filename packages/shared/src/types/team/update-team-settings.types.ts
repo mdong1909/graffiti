@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { ZDefaultRecipientsSchema } from "../default-recipients.ts";
 import { ZDocumentMetaDateFormatSchema, ZDocumentMetaTimezoneSchema } from "../document-meta.ts";
+import { ZMcstNumberSchema } from "./mcst-number.ts";
 
 /**
  * Undefined leaves a setting as it is.
@@ -9,6 +10,8 @@ import { ZDocumentMetaDateFormatSchema, ZDocumentMetaTimezoneSchema } from "../d
 export const ZUpdateTeamSettingsRequestSchema = z.object({
   teamId: z.number(),
   data: z.object({
+    // Null or empty clears it.
+    mcstNumber: ZMcstNumberSchema.nullish(),
     // Null means the signer's local timezone.
     documentTimezone: ZDocumentMetaTimezoneSchema.nullish(),
     documentDateFormat: ZDocumentMetaDateFormatSchema.optional(),
