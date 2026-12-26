@@ -368,6 +368,10 @@ it("says how a tender and a contract stand, and leaves the contract out of the f
     },
   });
 
+  await expect.element(page.getByRole("heading", { name: "Attachments" })).toBeVisible();
+  for (const name of ["Lobby painting", "Lift contract", "Quote"]) {
+    await expect.element(page.getByRole("button", { name: `Remove ${name}` })).toBeVisible();
+  }
   const links = page.getByRole("list", { name: "Tenders and contracts" });
 
   await expect.element(links.getByText("Closes Jan 5, 2027")).toBeVisible();
@@ -748,12 +752,12 @@ it("edits the title above the facts on a phone and keeps the description", async
     page.getByText("Status", { exact: true }).element().getBoundingClientRect().top,
   );
   await field.fill("Repair the lift");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await userEvent.keyboard("{Enter}");
   await expect.element(page.getByRole("article", { name: "Repair the lift" })).toBeVisible();
-  expect(writes).toEqual([JSON.stringify({ title: "Repair the lift", description: "Level 3" })]);
+  expect(writes).toEqual([JSON.stringify({ title: "Repair the lift" })]);
 });
 
-it("keeps the file and tender picker available beside copy", async () => {
+it("opens the file and tender picker from the paperclip", async () => {
   await drawIssuesPage({
     issues: [LIFT],
     address: "/issues?issue=42",
@@ -762,8 +766,24 @@ it("keeps the file and tender picker available beside copy", async () => {
       tenders: () => ({ id: "tenders", tenders: listOf([]) }),
     },
   });
-  await page.getByRole("button", { name: "Link a tender or file" }).click();
+  await page.getByRole("button", { name: "Attach", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Link existing" }).click();
   await expect
     .element(page.getByRole("textbox", { name: "Search tenders and files" }))
     .toBeVisible();
+});
+
+it("adds a description in place, saves on blur and discards a later edit on Escape", async () => {
+  const { writes } = await drawIssuesPage({ issues: [LIFT], address: "/issues?issue=42" });
+  await page.getByRole("button", { name: "Add description" }).click();
+  const field = page.getByRole("textbox", { name: "Description" });
+  await field.fill("Door sticks");
+  await page.getByRole("textbox", { name: "Update" }).click();
+  const description = page.getByRole("button", { name: "Edit description" });
+  await expect.element(description).toHaveTextContent("Door sticks");
+  await description.click();
+  await field.fill("Discard this");
+  await userEvent.keyboard("{Escape}");
+  await expect.element(description).toHaveTextContent("Door sticks");
+  expect(writes).toEqual([JSON.stringify({ description: "Door sticks" })]);
 });

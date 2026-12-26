@@ -33,7 +33,7 @@ export const useIssues = (startsWith: ReadonlyArray<Issue> = ISSUES) => {
   return {
     issues,
 
-    edit: (number: number, changes: Pick<Issue, "title" | "description">) =>
+    edit: (number: number, changes: Partial<Pick<Issue, "title" | "description">>) =>
       change(number, () => changes),
     setStatus: (number: number, status: IssueStatus) =>
       change(number, (issue) =>
@@ -69,6 +69,14 @@ export const useIssues = (startsWith: ReadonlyArray<Issue> = ISSUES) => {
         entries: [...entries, did(`linked ${link.name} to it`, true)],
       })),
 
+    removeFile: (number: number, name: string) =>
+      change(number, ({ files, entries }) => ({
+        files: files.filter((each) => each !== name),
+        entries: entries.map((entry) => ({
+          ...entry,
+          files: (entry.files ?? []).filter((each) => each !== name),
+        })),
+      })),
     unlink: (number: number, id: string) =>
       change(number, ({ links }) => ({ links: links.filter((link) => link.id !== id) })),
 
