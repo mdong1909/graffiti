@@ -1,9 +1,9 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { AppLink } from "@graffiti/ui/AppLink";
+import { PromptSuspense } from "@graffiti/ui/loading/PromptSuspense";
 import { SkeletonRows } from "@graffiti/ui/loading/Skeletons";
 import { Button, Skeleton, Stack } from "@mantine/core";
-import { Suspense } from "react";
 import type { ReactNode } from "react";
 import { useRefetch } from "react-fate";
 
@@ -53,12 +53,12 @@ export const FileSigningProvider = ({
 
 /** Who has to sign a file and what has happened to its request, for the file's panel. */
 export const FileSigning = (props: FileSigningProps) => (
-  <Suspense
+  <PromptSuspense
     key={props.envelopeId}
     fallback={<SkeletonRows columns={1} count={3} avatar={28} lines={[180, 120]} />}
   >
     <FileSigningContent {...props} />
-  </Suspense>
+  </PromptSuspense>
 );
 
 const FileSigningContent = ({ envelopeId }: FileSigningProps) => {
@@ -79,9 +79,9 @@ const FileSigningContent = ({ envelopeId }: FileSigningProps) => {
 
 /** The next thing to do with a file's request, and a menu with the rest. */
 export const FileSigningActions = (props: FileSigningProps) => (
-  <Suspense key={props.envelopeId} fallback={<Skeleton w={36} h={36} />}>
+  <PromptSuspense key={props.envelopeId} fallback={<Skeleton w={36} h={36} />}>
     <FileSigningActionsContent {...props} />
-  </Suspense>
+  </PromptSuspense>
 );
 
 const FileSigningActionsContent = ({ envelopeId }: FileSigningProps) => {

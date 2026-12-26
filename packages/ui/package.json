@@ -160,6 +160,7 @@
     "./loading/FateLoading": "./src/loading/FateLoading.tsx",
     "./loading/Pending": "./src/loading/Pending.tsx",
     "./loading/Placeholder": "./src/loading/Placeholder.tsx",
+    "./loading/PromptSuspense": "./src/loading/PromptSuspense.tsx",
     "./loading/Skeletons": "./src/loading/Skeletons.tsx",
     "./LoadingButton": "./src/LoadingButton.tsx",
     "./LongGrid": "./src/long-list/LongGrid.tsx",
