@@ -11,6 +11,7 @@ const PAGES = [
   { name: "Map", path: "/map", reads: "estateMap" },
   { name: "Equipment", path: "/equipment", reads: "equipment" },
   { name: "Tenders", path: "/tenders", reads: "tenders" },
+  { name: "Vendors", path: "/vendors", reads: "vendors" },
   { name: "Settings", path: "/settings", reads: "viewerTeamEmail" },
 ];
 

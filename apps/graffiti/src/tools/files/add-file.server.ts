@@ -1,13 +1,9 @@
 import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { getExtension, PDF_TYPE, removeFileExtension } from "@graffiti/shared/files/file-types.ts";
 import type { PhotoType, UploadType } from "@graffiti/shared/files/file-types.ts";
-import {
-  FiledValueSetBy,
-  FileVersionKind,
-  SuggestionStatus,
-} from "@graffiti/shared/records/enums.ts";
+import { FiledValueSetBy, FileVersionKind } from "@graffiti/shared/records/enums.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
@@ -17,10 +13,10 @@ import {
   fileCategories,
   files,
   fileVersions,
-  vendors,
 } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { putFileServerSide } from "../../server/upload/put-file";
+import { findOrCreateVendor } from "../vendors/find-or-create-vendor.server";
 import { redrawPhoto } from "./photo.server";
 import { drawPreview, getTilePictureKey, storePreview } from "./preview.server";
 import { requireFilesTeam } from "./require-files-team.server";
@@ -405,26 +401,6 @@ export const deleteUnusedObjects = async (storageKeys: ReadonlyArray<string>) =>
         logger.warn({ err: error, storageKey }, "Failed to delete a stored file nothing uses");
       });
   }
-};
-
-export const findOrCreateVendor = async (tx: Tx, teamId: number, name: string) => {
-  await tx
-    .insert(vendors)
-    .values({
-      teamId,
-      name,
-      status: SuggestionStatus.APPROVED,
-    })
-    .onConflictDoNothing();
-
-  const [vendor] = await tx
-    .select({
-      id: vendors.id,
-    })
-    .from(vendors)
-    .where(and(eq(vendors.teamId, teamId), eq(sql`lower(${vendors.name})`, sql`lower(${name})`)));
-
-  return vendor.id;
 };
 
 /** What the file is called in the list. Postgres refuses a null character, and nobody can read the others. */

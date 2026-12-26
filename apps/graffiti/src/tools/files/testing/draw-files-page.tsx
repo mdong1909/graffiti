@@ -100,6 +100,7 @@ export const drawFilesPage = async ({
       id: "files",
       files: listOf(readFiles()),
       categories: listOf([...categories]),
+      vendorNames: [],
     }),
     fileSearch: ({ query }) => ({
       id: String(query),
@@ -205,6 +206,7 @@ const LONG_AGO = "2026-01-01T00:00:00.000Z";
 export const makeFile = (file: NamedFile): FileRow => ({
   description: "",
   vendor: null,
+  vendorId: null,
   categories: [],
   unsureCategories: [],
   areCategoriesChecked: true,

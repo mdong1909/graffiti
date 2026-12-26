@@ -7,6 +7,7 @@ import { fateType } from "../../server/fate/define";
 import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
 import { getDay } from "../files/file-status";
 import { findMappedEquipment } from "../map/find-map.server";
+import { findVendorChoices } from "../vendors/find-or-create-vendor.server";
 import { findEquipment, findLinkableFiles } from "./find-equipment.server";
 
 /** Days are `YYYY-MM-DD`, in the estate's time zone. */
@@ -16,6 +17,7 @@ export const equipmentDataView = dataView<EquipmentDetails>("Equipment")({
   icon: true,
   location: true,
   vendor: true,
+  vendorId: true,
   model: true,
   notes: true,
   count: true,
@@ -35,6 +37,8 @@ type EquipmentPageRecord = {
   linkableFiles: Awaited<ReturnType<typeof findLinkableFiles>>;
   /** The ids of the items and tiles that are on the map. */
   mapped: Array<string>;
+  /** The vendors there are to pick from. */
+  vendorNames: Array<string>;
 };
 
 export const equipmentPageDataView = dataView<EquipmentPageRecord>("EquipmentPage")({
@@ -43,6 +47,7 @@ export const equipmentPageDataView = dataView<EquipmentPageRecord>("EquipmentPag
   equipment: list(equipmentDataView),
   linkableFiles: true,
   mapped: true,
+  vendorNames: true,
 });
 
 export type EquipmentPage = Entity<
@@ -72,10 +77,11 @@ export const equipmentPageType = fateType<EquipmentPageRecord>({
     }
 
     const { teamId } = membership;
-    const [equipment, linkableFiles, mapped, timeZone] = await Promise.all([
+    const [equipment, linkableFiles, mapped, vendorChoices, timeZone] = await Promise.all([
       findEquipment(teamId),
       findLinkableFiles(teamId),
       findMappedEquipment(teamId),
+      findVendorChoices(teamId),
       getEstateTimeZone(teamId),
     ]);
 
@@ -86,6 +92,7 @@ export const equipmentPageType = fateType<EquipmentPageRecord>({
         equipment,
         linkableFiles,
         mapped,
+        vendorNames: vendorChoices.map(({ name }) => name),
       },
     ];
   },

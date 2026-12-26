@@ -12,10 +12,12 @@ import {
   issueFollowers,
   issueReads,
   issues,
+  issueVendors,
   teamGlobalSettings,
   teamMembers,
   teams,
   users,
+  vendors,
 } from "../../../db/schema/index";
 import { getDay } from "../files/file-status";
 import { PROGRESS_KINDS } from "./events";
@@ -59,8 +61,9 @@ export const findIssues = async ({ teamId, viewerId, ids, now }: FindIssuesOptio
     .orderBy(desc(issues.lastUpdateAt), desc(issues.number));
 
   const issueIds = rows.map(({ issue }) => issue.id);
-  const [categoriesOf, followersOf, newsOf] = await Promise.all([
+  const [categoriesOf, vendorsOf, followersOf, newsOf] = await Promise.all([
     findCategoriesOf(issueIds),
+    findVendorsOf(issueIds),
     findFollowersOf(issueIds),
     findNewsOf(teamId, issueIds),
   ]);
@@ -87,6 +90,8 @@ export const findIssues = async ({ teamId, viewerId, ids, now }: FindIssuesOptio
       updatedAt: lastUpdateAt.getTime(),
       isUnread: isUnread({ lastUpdateAt, readAt, memberSince }),
       categories: categoriesOf.get(id) ?? [],
+      /** The ones involved. */
+      vendors: vendorsOf.get(id) ?? [],
       followers: followersOf.get(id) ?? [],
       /** The latest update in a line. */
       news:
@@ -162,6 +167,21 @@ const findCategoriesOf = async (issueIds: ReadonlyArray<string>) => {
     .innerJoin(categories, eq(categories.id, issueCategories.categoryId))
     .where(inArray(issueCategories.issueId, [...issueIds]))
     .orderBy(asc(categories.name));
+
+  return groupByIssue(rows);
+};
+
+const findVendorsOf = async (issueIds: ReadonlyArray<string>) => {
+  const rows = await db
+    .select({
+      issueId: issueVendors.issueId,
+      id: vendors.id,
+      name: vendors.name,
+    })
+    .from(issueVendors)
+    .innerJoin(vendors, eq(vendors.id, issueVendors.vendorId))
+    .where(inArray(issueVendors.issueId, [...issueIds]))
+    .orderBy(asc(vendors.name));
 
   return groupByIssue(rows);
 };

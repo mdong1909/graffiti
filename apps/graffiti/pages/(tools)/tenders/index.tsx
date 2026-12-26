@@ -43,6 +43,7 @@ const TendersContent = ({ mode }: { mode: FatePageMode }) => {
   return (
     <TenderList
       tenders={rows}
+      vendorChoices={page?.vendorChoices ?? []}
       onChanged={async () => {
         await refetch();
       }}

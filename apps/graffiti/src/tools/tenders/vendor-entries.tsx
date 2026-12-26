@@ -1,5 +1,6 @@
 import { EntryList } from "@graffiti/ui/forms/EntryList";
 import { Notice } from "@graffiti/ui/Notice";
+import { VendorField } from "@graffiti/ui/vendors/VendorField";
 import { Button, FileButton, Stack, TextInput } from "@mantine/core";
 import { UploadSimpleIcon } from "@phosphor-icons/react";
 import Papa from "papaparse";
@@ -7,6 +8,7 @@ import { useRef, useState } from "react";
 
 import { addVendors, readVendorRows } from "./read-vendor-rows";
 import type { VendorInput } from "./schema";
+import type { VendorChoice } from "./views";
 
 export type VendorEntry = VendorInput & { id: string };
 
@@ -19,10 +21,12 @@ export const newVendorEntry = (): VendorEntry => ({
 type VendorEntriesProps = {
   entries: ReadonlyArray<VendorEntry>;
   onChange: (entries: ReadonlyArray<VendorEntry>) => void;
+  /** The vendors there are to pick from. */
+  choices: ReadonlyArray<VendorChoice>;
 };
 
 /** The vendors to invite, typed one by one or added from a CSV file. */
-export const VendorEntries = ({ entries, onChange }: VendorEntriesProps) => {
+export const VendorEntries = ({ entries, onChange, choices }: VendorEntriesProps) => {
   const update = (id: string, change: Partial<VendorInput>) =>
     onChange(entries.map((entry) => (entry.id === id ? { ...entry, ...change } : entry)));
 
@@ -93,13 +97,18 @@ export const VendorEntries = ({ entries, onChange }: VendorEntriesProps) => {
       >
         {({ id, name, email }) => (
           <>
-            <TextInput
+            <VendorField
               aria-label="Vendor name"
               placeholder="Company"
               required
-              maxLength={255}
+              vendors={choices.map((choice) => choice.name)}
               value={name}
-              onChange={(event) => update(id, { name: event.currentTarget.value })}
+              onChange={(typed) =>
+                update(id, {
+                  name: typed,
+                  email: email || (choices.find((choice) => choice.name === typed)?.email ?? ""),
+                })
+              }
             />
             <TextInput
               type="email"

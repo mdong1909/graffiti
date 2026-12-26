@@ -17,12 +17,14 @@ import { OverlapStack } from "@graffiti/ui/OverlapStack";
 import { Section } from "@graffiti/ui/Section";
 import { ShortcutPress } from "@graffiti/ui/ShortcutPress";
 import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
+import { VendorsPicker } from "@graffiti/ui/vendors/VendorsPicker";
 import { ActionIcon, Button, Group } from "@mantine/core";
 import { ArrowLeftIcon, LinkSimpleIcon, ListChecksIcon } from "@phosphor-icons/react";
 import { use, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useSession } from "../../client/auth/session";
 import { useReadWhileOpen } from "../../client/notifications/notifications-provider";
+import { formatVendorPath } from "../vendors/paths";
 import { IssueComposer } from "./issue-composer";
 import { IssueFiles } from "./issue-files";
 import { IssueLinkPicker } from "./issue-link-picker";
@@ -42,13 +44,15 @@ type IssuePaneProps = {
   issue: IssueRow;
   /** The estate's own list. */
   categories: ReadonlyArray<{ id: string; name: string }>;
+  /** The names of the vendors there are to pick from. */
+  vendorNames: ReadonlyArray<string>;
   actions: IssueActions;
   /** Back to the list, where there's no room for both. */
   onBack: () => void;
 };
 
 /** One issue with its facts down the side, over the text where there's no room. */
-export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps) => {
+export const IssuePane = ({ issue, categories, vendorNames, actions, onBack }: IssuePaneProps) => {
   const { id, number, title, description, dueOn, isUnread } = issue;
 
   const [isLinking, setIsLinking] = useState(false);
@@ -144,6 +148,21 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
                   { categories: categories.filter((each) => categoryIds.includes(each.id)) },
                 )
               }
+            />
+          ),
+        },
+        {
+          label: "Vendors",
+          isPlain: true,
+          value: (
+            <VendorsPicker
+              picked={issue.vendors}
+              vendors={vendorNames}
+              getHref={formatVendorPath}
+              onAdd={async (vendor) =>
+                (await actions.addVendor(id, vendor)) ? null : "Couldn’t add it"
+              }
+              onRemove={(vendorId) => void actions.removeVendor(id, vendorId)}
             />
           ),
         },

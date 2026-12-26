@@ -13,8 +13,9 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { users } from "./auth-tables";
-import { files, vendors } from "./files";
+import { files } from "./files";
 import { teams } from "./teams";
+import { vendors } from "./vendors";
 
 /** One tile: a single thing the estate looks after, or several of the same. It's retired, never deleted. */
 export const equipment = pgTable(

@@ -15,16 +15,19 @@ import { findVendorProblem } from "./find-vendor-problem";
 import { newVendorEntry, toVendors, VendorEntries } from "./vendor-entries";
 import type { VendorEntry } from "./vendor-entries";
 import { TenderView } from "./views";
+import type { VendorChoice } from "./views";
 import { readZonedTime } from "./zoned-time";
 
 type NewTenderPanelProps = {
+  /** The vendors there are to pick from. */
+  vendorChoices: ReadonlyArray<VendorChoice>;
   onClose: () => void;
   /** Settles once the new tender is in the list. */
   onCreated: (id: string) => Promise<void>;
 };
 
 /** The form for a new tender, in the panel the tender then opens in. */
-export const NewTenderPanel = ({ onClose, onCreated }: NewTenderPanelProps) => {
+export const NewTenderPanel = ({ vendorChoices, onClose, onCreated }: NewTenderPanelProps) => {
   const fate = useFateClient();
   const { timeZone } = useTimeClock();
   const [draft] = useState(() => NEW_TENDER_DRAFT.read());
@@ -147,7 +150,7 @@ export const NewTenderPanel = ({ onClose, onCreated }: NewTenderPanelProps) => {
           </Stack>
         </FormSection>
         <FormSection title="Vendors">
-          <VendorEntries entries={vendors} onChange={setVendors} />
+          <VendorEntries entries={vendors} onChange={setVendors} choices={vendorChoices} />
         </FormSection>
       </SidePanelForm>
     </SidePanel>

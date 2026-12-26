@@ -1,0 +1,143 @@
+import { z } from "zod";
+
+import { isUen, normalizeUen } from "./uen.ts";
+
+export const MAX_CONTACTS = 20;
+
+export const ZVendorNameSchema = z
+  .string()
+  .trim()
+  .min(1, { message: "Give the vendor a name" })
+  .max(255);
+
+const ZUenSchema = z
+  .string()
+  .transform(normalizeUen)
+  .refine(isUen, { message: "That isn’t a UEN. One looks like 201912345K." });
+
+const ZContactInputSchema = z
+  .object({
+    name: z.string().trim().max(255),
+    role: z.string().trim().max(255),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .max(254)
+      .refine((email) => email === "" || z.email().safeParse(email).success, {
+        message: "That isn’t an email address",
+      }),
+    phone: z.string().trim().max(50),
+  })
+  .refine(({ name, email, phone }) => name !== "" || email !== "" || phone !== "", {
+    message: "Add a name, an email or a phone number",
+    path: ["name"],
+  });
+
+const ZContactsSchema = z
+  .array(ZContactInputSchema)
+  .max(MAX_CONTACTS)
+  .refine(
+    (contacts) => {
+      const emails = contacts.flatMap(({ email }) => (email === "" ? [] : [email]));
+
+      return new Set(emails).size === emails.length;
+    },
+    { message: "Two contacts have the same email" },
+  );
+
+export const ZCreateVendorInputSchema = z.object({
+  name: ZVendorNameSchema,
+  uen: ZUenSchema.nullable(),
+  categoryIds: z.array(z.string()).max(50),
+  contacts: ZContactsSchema,
+});
+
+const ZContactEntrySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  role: z.string(),
+  email: z.string(),
+  phone: z.string(),
+});
+
+/** As it's typed. A contact with nothing in it is left out. */
+export const ZVendorFormSchema = z
+  .object({
+    name: ZVendorNameSchema,
+    /** Empty when it isn't known. */
+    uen: z.string(),
+    categoryIds: z.array(z.string()),
+    contacts: z.array(ZContactEntrySchema),
+  })
+  .superRefine(({ uen, contacts }, context) => {
+    if (uen.trim() !== "" && !isUen(uen)) {
+      context.addIssue({
+        code: "custom",
+        message: "That isn’t a UEN. One looks like 201912345K.",
+        path: ["uen"],
+      });
+    }
+
+    for (const [index, contact] of contacts.entries()) {
+      const problem = isBlank(contact)
+        ? undefined
+        : ZContactInputSchema.safeParse(contact).error?.issues[0];
+
+      if (problem) {
+        context.addIssue({
+          code: "custom",
+          message: problem.message,
+          path: ["contacts", index, ...problem.path],
+        });
+      }
+    }
+  });
+
+export type VendorFormValues = z.infer<typeof ZVendorFormSchema>;
+
+export type ContactEntry = VendorFormValues["contacts"][number];
+
+export const toVendorInput = ({ name, uen, categoryIds, contacts }: VendorFormValues) => ({
+  name,
+  uen: uen.trim() === "" ? null : uen,
+  categoryIds,
+  contacts: contacts
+    .filter((contact) => !isBlank(contact))
+    .map(({ name: contactName, role, email, phone }) => ({
+      name: contactName,
+      role,
+      email,
+      phone,
+    })),
+});
+
+const isBlank = ({ name, role, email, phone }: Omit<ContactEntry, "id">) =>
+  [name, role, email, phone].every((part) => part.trim() === "");
+
+/** Only what is given changes. Contacts and categories take the place of the ones there. */
+export const ZUpdateVendorInputSchema = ZCreateVendorInputSchema.partial().extend({
+  id: z.string(),
+});
+
+export const ZSetVendorArchivedInputSchema = z.object({
+  id: z.string(),
+  isArchived: z.boolean(),
+});
+
+export const ZDeleteVendorInputSchema = z.object({
+  id: z.string(),
+});
+
+export const ZMergeVendorsInputSchema = z.object({
+  /** The one that stays. */
+  id: z.string(),
+  /** The one that goes, once everything it has is the other's. */
+  mergedId: z.string(),
+});
+
+export type ContactInput = z.infer<typeof ZContactInputSchema>;
+export type CreateVendorInput = z.infer<typeof ZCreateVendorInputSchema>;
+export type UpdateVendorInput = z.infer<typeof ZUpdateVendorInputSchema>;
+export type SetVendorArchivedInput = z.infer<typeof ZSetVendorArchivedInputSchema>;
+export type MergeVendorsInput = z.infer<typeof ZMergeVendorsInputSchema>;

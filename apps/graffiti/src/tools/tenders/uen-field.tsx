@@ -1,10 +1,10 @@
+import { isUen, normalizeUen } from "@graffiti/shared/vendors/uen.ts";
 import { Text, TextInput } from "@mantine/core";
 import { useEffect, useState } from "react";
 import type { Ref } from "react";
 import { z } from "zod";
 
 import type { AcraEntry } from "./company";
-import { isUen, normalizeUen } from "./uen";
 
 type UenFieldProps = {
   ref: Ref<HTMLInputElement>;

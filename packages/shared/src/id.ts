@@ -25,6 +25,7 @@ type DatabaseIdPrefix =
   | "admin_tag"
   | "category"
   | "vendor"
+  | "vendor_contact"
   | "file"
   | "file_version"
   | "tender"

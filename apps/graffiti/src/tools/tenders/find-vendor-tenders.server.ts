@@ -1,0 +1,51 @@
+import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
+
+import { db } from "../../../db/client";
+import { tenderBids, tenderInvites, tenders } from "../../../db/schema/index";
+import { isClosed } from "./is-closed.server";
+
+/** Each invite the team has sent a vendor. Of a sealed bid, it says only that it's there. */
+export const findVendorTenders = async (teamId: number) =>
+  await db
+    .select({
+      vendorId: tenderInvites.vendorId,
+      id: tenders.id,
+      title: tenders.title,
+      isClosed,
+      sentAt: tenderInvites.sentAt,
+      declinedAt: tenderInvites.declinedAt,
+      createdAt: tenderInvites.createdAt,
+      hasBid: sql<boolean>`${isNotNull(tenderBids.id)}`,
+    })
+    .from(tenderInvites)
+    .innerJoin(tenders, eq(tenders.id, tenderInvites.tenderId))
+    .leftJoin(tenderBids, eq(tenderBids.inviteId, tenderInvites.id))
+    .where(and(eq(tenders.teamId, teamId), isNotNull(tenderInvites.vendorId)));
+
+/** The UEN each vendor gave with its bid for the last tender to close. One whose tender is still open stays sealed. */
+export const findBidUens = async (teamId: number) => {
+  const rows = await db
+    .selectDistinctOn([tenderInvites.vendorId], {
+      vendorId: tenderInvites.vendorId,
+      uen: tenderBids.uen,
+      acraName: tenderBids.acraName,
+    })
+    .from(tenderBids)
+    .innerJoin(tenderInvites, eq(tenderInvites.id, tenderBids.inviteId))
+    .innerJoin(tenders, eq(tenders.id, tenderInvites.tenderId))
+    .where(
+      and(
+        eq(tenders.teamId, teamId),
+        isClosed,
+        isNotNull(tenderInvites.vendorId),
+        isNotNull(tenderBids.uen),
+      ),
+    )
+    .orderBy(tenderInvites.vendorId, desc(tenders.closesAt), desc(tenders.id));
+
+  return new Map(
+    rows.flatMap(({ vendorId, uen, acraName }) =>
+      vendorId !== null && uen !== null ? [[vendorId, { uen, acraName }] as const] : [],
+    ),
+  );
+};

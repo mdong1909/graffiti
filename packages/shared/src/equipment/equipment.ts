@@ -34,6 +34,7 @@ export type Equipment = {
   icon: string;
   location: string;
   vendor: string | null;
+  vendorId: string | null;
   model: string;
   notes: string;
   /** Null when its items say how many there are. */

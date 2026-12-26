@@ -71,6 +71,7 @@ const drawIssuesPage = async ({
         OTHER,
       ],
       categories: [{ id: "lifts", name: "Lifts" }],
+      vendorNames: ["Up Example"],
     }),
     issue: ({ id }) => readIssue(id),
     "issue.create": ({ title }) => {
@@ -148,6 +149,7 @@ const Inbox = () => {
       issues={rows}
       members={issuesPage?.members ?? []}
       categories={issuesPage?.categories ?? []}
+      vendorNames={issuesPage?.vendorNames ?? []}
       onRefresh={async () => {
         await refetch();
       }}
@@ -168,6 +170,7 @@ const makeIssue = (
   updatedAt: NOW,
   isUnread: false,
   categories: [],
+  vendors: [],
   followers: [],
   news: "Casey Example opened it",
   ...issue,
@@ -554,6 +557,7 @@ it("shows what someone else did after 30 seconds, without moving the page or wha
         issues: listOf([readLift()]),
         members: [],
         categories: [],
+        vendorNames: [],
       }),
       issue: () => ({
         ...readLift(),
@@ -606,6 +610,7 @@ it("shows the update that made an issue unread, whether it's open already or ope
         issues: listOf([readLift(), gate]),
         members: [],
         categories: [],
+        vendorNames: [],
       }),
       issue: ({ id }) => (id === gate.id ? gate : readLift()),
       "issue.read": () => {
@@ -786,4 +791,35 @@ it("adds a description in place, saves on blur and discards a later edit on Esca
   await userEvent.keyboard("{Escape}");
   await expect.element(description).toHaveTextContent("Door sticks");
   expect(writes).toEqual([JSON.stringify({ description: "Door sticks" })]);
+});
+
+it("puts a vendor picked by name on the issue, and takes it off again", async () => {
+  await drawIssuesPage({
+    issues: [LIFT],
+    address: "/issues?issue=42",
+    answers: {
+      issue: () => withVendors([]),
+      "issue.addVendor": ({ vendor }) => withVendors([{ id: "up", name: String(vendor) }]),
+      "issue.removeVendor": () => withVendors([]),
+    },
+  });
+
+  const issue = page.getByRole("article", { name: LIFT.title });
+
+  await issue.getByRole("button", { name: "Add vendor" }).click();
+  await page.getByRole("combobox", { name: "Vendor" }).fill("up");
+  await page.getByRole("option", { name: "Up Example" }).click();
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect
+    .element(issue.getByRole("link", { name: "Up Example" }))
+    .toHaveAttribute("href", "/vendors?vendor=up");
+
+  await page.getByRole("button", { name: "Remove Up Example" }).click();
+  await expect.element(issue.getByRole("link", { name: "Up Example" })).not.toBeInTheDocument();
+});
+
+const withVendors = (vendors: IssueRow["vendors"]) => ({
+  ...LIFT,
+  vendors,
+  activity: { entries: [], files: [], tenders: [], contracts: [] },
 });

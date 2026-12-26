@@ -1,5 +1,6 @@
 import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
 import { sendFile } from "@graffiti/shared/upload/sendFile.ts";
+import { findUenProblem } from "@graffiti/shared/vendors/uen.ts";
 import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
@@ -17,7 +18,6 @@ import { z } from "zod";
 
 import { Fingerprint } from "./fingerprint";
 import { createRunInOrder } from "./run-in-order";
-import { findUenProblem } from "./uen";
 import { UenField } from "./uen-field";
 
 import classes from "./tenders.module.css";

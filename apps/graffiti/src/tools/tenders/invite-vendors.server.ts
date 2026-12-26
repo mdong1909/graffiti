@@ -15,6 +15,7 @@ import { tenderInvites, tenders } from "../../../db/schema/index";
 import { getEmailContext } from "../../server/email/get-email-context";
 import { recordEvent } from "../../server/events/record-event";
 import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
+import { addVendorEmail, findOrCreateVendor } from "../vendors/find-or-create-vendor.server";
 import { isClosed } from "./is-closed.server";
 import { formatBidPath, formatDeclinePath } from "./paths";
 import { requireTendersTeam } from "./require-tenders-team.server";
@@ -62,7 +63,7 @@ export const createTender = async (
       },
     });
 
-    return { tender, invites: await insertInvites(tx, tender.id, vendors) };
+    return { tender, invites: await insertInvites(tx, tender, vendors) };
   });
 
   await sendInvites(tender, invites);
@@ -90,7 +91,7 @@ export const inviteVendors = async (userId: number, { id, vendors }: InviteVendo
           },
         });
 
-        return await insertInvites(tx, tender.id, vendors);
+        return await insertInvites(tx, tender, vendors);
       }),
     );
   } catch (error) {
@@ -155,18 +156,22 @@ type NewInvite = {
 
 const insertInvites = async (
   tx: Tx,
-  tenderId: string,
+  { id: tenderId, teamId }: Pick<typeof tenders.$inferSelect, "id" | "teamId">,
   vendors: ReadonlyArray<VendorInput>,
 ): Promise<Array<NewInvite>> => {
   const invites: Array<NewInvite> = [];
 
   for (const { name, email } of vendors) {
     const token = nanoid(TOKEN_LENGTH);
+    const vendorId = await findOrCreateVendor(tx, teamId, name);
+
+    await addVendorEmail(tx, vendorId, email);
 
     const [{ id }] = await tx
       .insert(tenderInvites)
       .values({
         tenderId,
+        vendorId,
         vendorName: name,
         email,
         tokenHash: hashString(token),

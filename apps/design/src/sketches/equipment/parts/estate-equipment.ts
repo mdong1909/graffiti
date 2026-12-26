@@ -249,6 +249,7 @@ const toEquipment = (listed: ListedEquipment): Equipment => {
     icon,
     location,
     vendor,
+    vendorId: vendor,
     model,
     notes,
     count: isCounted ? count : null,

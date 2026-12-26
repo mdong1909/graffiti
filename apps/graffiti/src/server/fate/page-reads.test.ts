@@ -22,6 +22,7 @@ const PAGES = [
   "/issues",
   "/equipment",
   "/tenders",
+  "/vendors",
   "/settings",
   "/settings/estate",
   "/settings/security/activity",

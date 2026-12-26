@@ -16,6 +16,7 @@ import type { TenderRow } from "./views";
 type Vendor = TenderRow["vendors"][number];
 
 const makeVendor = (vendor: Pick<Vendor, "id" | "name"> & Partial<Vendor>): Vendor => ({
+  vendorId: null,
   email: `${vendor.id}@example.com`,
   isInviteSent: true,
   hasDeclined: false,
@@ -102,7 +103,11 @@ const drawTenders = async () => {
       >
         <TimeProvider clock={{ timeZone: "UTC" }} renderedAt={0}>
           <Box component="main" p="md">
-            <TenderList tenders={[LIFTS, GARDEN]} onChanged={async () => {}} />
+            <TenderList
+              tenders={[LIFTS, GARDEN]}
+              vendorChoices={[{ id: "up", name: "Up Example", email: "up@example.com" }]}
+              onChanged={async () => {}}
+            />
           </Box>
         </TimeProvider>
       </TeamProvider>
@@ -205,7 +210,7 @@ describe("the tenders page", () => {
 
     await form.getByRole("textbox", { name: "Title" }).fill("Roof repair");
     await form.getByLabelText(/^Deadline/).fill("2099-01-31T09:00");
-    await form.getByRole("textbox", { name: "Vendor name" }).fill("Up Example");
+    await form.getByRole("combobox", { name: "Vendor name" }).fill("Up Example");
     await form.getByRole("textbox", { name: "Vendor email" }).fill("up@example.c");
     await form.getByRole("button", { name: "Open tender" }).click();
     await expect.element(form.getByText(/Check Up Example’s email/)).toBeVisible();
@@ -223,7 +228,7 @@ describe("the tenders page", () => {
 
     await page.getByRole("button", { name: "New tender" }).click();
     await form.getByRole("textbox", { name: "Title" }).fill("Roof repair");
-    await form.getByRole("textbox", { name: "Vendor name" }).fill("Up Example");
+    await form.getByRole("combobox", { name: "Vendor name" }).fill("Up Example");
     await userEvent.click(document.body, { position: { x: 8, y: 300 }, force: true });
     await expect.element(form).toBeVisible();
     await userEvent.keyboard("{Escape}");
@@ -232,7 +237,7 @@ describe("the tenders page", () => {
     await userEvent.keyboard("c");
     await expect.element(form.getByRole("textbox", { name: "Title" })).toHaveValue("Roof repair");
     await expect
-      .element(form.getByRole("textbox", { name: "Vendor name" }))
+      .element(form.getByRole("combobox", { name: "Vendor name" }))
       .toHaveValue("Up Example");
     await form.getByRole("button", { name: "Cancel" }).click();
     await expect.element(form).not.toBeInTheDocument();
