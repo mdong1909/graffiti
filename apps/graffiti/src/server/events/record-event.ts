@@ -5,6 +5,7 @@ import { events, users } from "../../../db/schema/index";
 import { findEventKind } from "../../tools/events";
 import type { EventDataOf, EventKind } from "../../tools/events";
 import { addToPost, hasIssuePost } from "../../tools/feed/add-to-post.server";
+import { SIGNING_CLOSURES } from "../../tools/issues/events";
 import { openSigningIssue } from "../../tools/issues/open-signing-issue.server";
 import { reportProgress } from "../../tools/issues/report-progress.server";
 import { tellOfEvent } from "../notifications/tell-of-event";
@@ -90,14 +91,14 @@ export const recordEvent = async <Kind extends EventKind>(
     await addToPost(tx, event);
   }
 
-  // The sender of a contract hears that everyone signed it, not also that the issue it opened is done.
-  if (isPosted || kind !== "issues.signed") {
+  // The contract already tells the sender how signing ended.
+  if (isPosted || !Object.values(SIGNING_CLOSURES).some((closure) => closure === kind)) {
     await tellOfEvent(tx, event);
   }
 
   for (const issue of closed) {
     await recordEvent(tx, {
-      kind: "issues.signed",
+      kind: issue.kind,
       teamId,
       actor: null,
       thingId: issue.id,

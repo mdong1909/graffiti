@@ -35,6 +35,8 @@ export const issuesNotifications = defineToolEvents({
     "issues.paused": kinds["issues.paused"],
     "issues.finished": kinds["issues.finished"],
     "issues.reopened": kinds["issues.reopened"],
+    "issues.signingRefused": kinds["issues.signingRefused"],
+    "issues.signingCancelled": kinds["issues.signingCancelled"],
     "issues.signed": kinds["issues.signed"],
     "issues.quiet": kinds["issues.quiet"],
   },

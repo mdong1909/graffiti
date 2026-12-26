@@ -21,6 +21,8 @@ export const tellOfIssue = async (tx: Tx, event: EventRow) => {
     case "issues.paused":
     case "issues.finished":
     case "issues.reopened":
+    case "issues.signingRefused":
+    case "issues.signingCancelled":
     case "issues.signed": {
       const definition = issuesEvents.kinds[kind];
       const isForOwner = kind === "issues.opened" || kind === "issues.assigned";

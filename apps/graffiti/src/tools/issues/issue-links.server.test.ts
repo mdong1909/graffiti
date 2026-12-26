@@ -27,12 +27,15 @@ import { createTestDb } from "../../../db/testing/test-db";
 import { recordEvent } from "../../server/events/record-event";
 import { RECORDING_TIME } from "../../server/events/recording-time";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
+import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
 import { recordCompleted } from "../esignature/pdf/record-completed.server";
+import { rejectDocumentWithToken } from "../esignature/signing/reject-document-with-token.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
 beforeAll(async () => {
   testDb = await createTestDb();
+  runJobsInProcess({ hold: ["internal.seal-document", "send.document.cancelled.emails"] });
 });
 
 afterAll(async () => {
@@ -69,7 +72,7 @@ const seedEstate = async () => {
 type Estate = Awaited<ReturnType<typeof seedEstate>>;
 
 const seedContract = async ({ admin, teamId }: Estate, title: string) => {
-  const { id } = await seedPendingDocument(admin, teamId, ["signer@example.com"], {
+  const { id, recipients } = await seedPendingDocument(admin, teamId, ["signer@example.com"], {
     createDocumentOptions: { title },
   });
   const { fileId } = assertFound(
@@ -79,7 +82,7 @@ const seedContract = async ({ admin, teamId }: Estate, title: string) => {
     "envelope item",
   );
 
-  return { id, fileId, title, teamId };
+  return { id, fileId, title, teamId, token: recipients[0].token };
 };
 
 type Contract = Awaited<ReturnType<typeof seedContract>>;
@@ -92,18 +95,12 @@ const complete = async ({ id }: Contract) => {
   });
 };
 
-const refuse = async ({ id, title, teamId }: Contract) => {
-  await db.transaction(async (tx) => {
-    await setEnvelopeStatus(tx, id, DocumentStatus.REJECTED);
-    await recordEvent(tx, {
-      kind: "esignature.refused",
-      teamId,
-      actor: { userId: null, name: "Signer Example", email: "signer@example.com" },
-      thingId: id,
-      data: { title, reason: "Too dear" },
-    });
+const refuse = async ({ id, token }: Contract) =>
+  await rejectDocumentWithToken({
+    id: { type: "envelopeId", id },
+    token,
+    reason: "Too dear",
   });
-};
 
 const setEnvelopeStatus = async (
   tx: Pick<typeof db, "update">,
@@ -278,7 +275,7 @@ describe("a contract on an issue", () => {
     ]);
   });
 
-  it("closes nothing when it's refused, which is still an update", async () => {
+  it("closes it on refusal before the rejected PDF is sealed", async () => {
     const estate = await seedEstate();
     const contract = await seedContract(estate, "Painting contract");
     const { id } = await open(estate.council.id);
@@ -290,10 +287,29 @@ describe("a contract on an issue", () => {
     const issue = await read(estate.council.id, id);
 
     expect(issue).toMatchObject({
-      status: "TODO",
-      news: "Signer Example refused to sign Painting contract. Too dear",
+      status: "DONE",
+      news: "Closed it because a signer refused to sign Painting contract",
     });
     expect(issue.updatedAt).toBeGreaterThan(LONG_AGO.getTime());
+  });
+
+  it("closes the issue opened by sending when the sender cancels", async () => {
+    const estate = await seedEstate();
+    const contract = await seedContract(estate, "Painting contract");
+    await send(estate.admin.id, contract);
+    const [{ id }] = await findTeamIssues(estate.teamId);
+
+    await callFateAs(estate.admin.id, {
+      kind: "mutation",
+      name: "envelope.cancel",
+      input: { teamId: estate.teamId, envelopeId: contract.id },
+      select: ["id"],
+    });
+
+    expect(await read(estate.council.id, id)).toMatchObject({
+      status: "DONE",
+      news: "Closed it because the signing request for Painting contract was cancelled",
+    });
   });
 
   it("keeps it open while another one is out for signing", async () => {
@@ -305,7 +321,7 @@ describe("a contract on an issue", () => {
     await change(estate.council.id, "addFile", { id, fileId: first.fileId });
     await change(estate.council.id, "addFile", { id, fileId: second.fileId });
 
-    await complete(first);
+    await refuse(first);
     expect((await read(estate.council.id, id)).status).toBe("TODO");
 
     await complete(second);
