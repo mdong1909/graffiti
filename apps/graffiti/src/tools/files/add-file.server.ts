@@ -22,7 +22,7 @@ import {
 import { recordEvent } from "../../server/events/record-event";
 import { putFileServerSide } from "../../server/upload/put-file";
 import { redrawPhoto } from "./photo.server";
-import { drawPreview, storePreview } from "./preview.server";
+import { drawPreview, getTilePictureKey, storePreview } from "./preview.server";
 import { requireFilesTeam } from "./require-files-team.server";
 import { storeSample } from "./sample.server";
 import { readSearchText } from "./search-text";
@@ -349,9 +349,11 @@ export const lockFiles = async (tx: Tx, teamId: number, ids: ReadonlyArray<strin
     .orderBy(asc(files.id))
     .for("no key update");
 
-/** Where a version's PDF, its picture and its sample are stored. */
+/** Where a version's PDF, its picture, the part of that on its tile and its sample are stored. */
 export const getStoredKeys = ({ storageKey, previewKey, sampleKey }: StoredObjects) =>
-  [storageKey, previewKey, sampleKey].filter((key) => key !== null);
+  [storageKey, previewKey, previewKey && getTilePictureKey(previewKey), sampleKey].filter(
+    (key) => key !== null,
+  );
 
 /** The stored objects, out of `storageKeys`, that a version of some file uses. */
 export const findUsedKeys = async (tx: Pick<Tx, "select">, storageKeys: ReadonlyArray<string>) => {

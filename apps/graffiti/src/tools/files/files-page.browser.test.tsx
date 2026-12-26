@@ -283,6 +283,12 @@ describe("the PDF of an open file", () => {
 
   it("shows the picture of its first page until it's there", async () => {
     await drawFilesPage({ files: [{ ...LIFT, hasPreview: true }] });
+
+    // Its tile loads only the part it shows.
+    expect(document.querySelector("article img")?.getAttribute("src")).toBe(
+      "/api/files/preview/pdf_lift?for=tile",
+    );
+
     vi.stubGlobal("fetch", async () => await new Promise<Response>(() => {}));
 
     const panel = await openPanel(LIFT.name);

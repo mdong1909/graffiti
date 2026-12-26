@@ -6,6 +6,7 @@ import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "../../../db/client";
 import { fileVersions, files, teamMembers } from "../../../db/schema/index";
 import { OLDEST_FIRST, ownActiveMembership } from "../../server/team/get-active-team";
+import { readTilePicture } from "./preview.server";
 import { checkFilesPermission } from "./require-files-team.server";
 
 /** One version of a file, or null when the person's team has none with that id. One in the trash doesn't open. */
@@ -15,11 +16,41 @@ export const readFileVersion = async (userId: number, versionId: string) => {
   return file && (await readStored(file));
 };
 
-/** The picture of one version, or null when it has none or the person's team has no such version. */
-export const readFilePreview = async (userId: number, versionId: string) => {
+/**
+ * The picture of one version, or only the part its tile shows. Null when it has none or the person's team has no such
+ * version.
+ */
+export const readFilePreview = async (
+  userId: number,
+  versionId: string,
+  { isForTile = false }: { isForTile?: boolean } = {},
+) => {
   const version = await findVersion(userId, versionId);
 
-  return version?.previewKey ? await getStorageProvider().getFile(version.previewKey) : null;
+  if (!version?.previewKey) {
+    return null;
+  }
+
+  return isForTile
+    ? await readTilePicture({
+        previewKey: version.previewKey,
+        isPhoto: version.contentType !== PDF_TYPE,
+        isStillThere: async () => await isVersionThere(versionId),
+      })
+    : await getStorageProvider().getFile(version.previewKey);
+};
+
+/** False once its file is deleted for good. Waits for a deletion that has begun, which holds a lock on it. */
+const isVersionThere = async (versionId: string) => {
+  const found = await db
+    .select({
+      id: fileVersions.id,
+    })
+    .from(fileVersions)
+    .where(eq(fileVersions.id, versionId))
+    .for("key share");
+
+  return found.length > 0;
 };
 
 /**
