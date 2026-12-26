@@ -13,6 +13,12 @@ type Reaction = {
   shown: FeedPostRow["reactions"];
 };
 
+type CommentReaction = Omit<Reaction, "shown"> & {
+  commentId: string;
+  /** All the post's comments once it's saved, to show at once. */
+  shown: FeedPostRow["comments"];
+};
+
 /** What people do in the feed. Each resolves to what to say when it didn't work. */
 export const useFeedActions = () => {
   const fate = useFateClient();
@@ -28,6 +34,21 @@ export const useFeedActions = () => {
           },
           optimistic: {
             reactions: shown,
+          },
+          view: FeedPostTalkView,
+        }),
+      ),
+    reactToComment: async (id: string, { commentId, emoji, isOn, shown }: CommentReaction) =>
+      await settle(
+        fate.mutations.feedPost.reactToComment({
+          input: {
+            id,
+            commentId,
+            emoji,
+            isOn,
+          },
+          optimistic: {
+            comments: shown,
           },
           view: FeedPostTalkView,
         }),

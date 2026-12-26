@@ -60,6 +60,33 @@ export const tellOfReaction = async (
   });
 };
 
+/** Tells whoever wrote the comment. */
+export const tellOfCommentReaction = async (
+  tx: Tx,
+  {
+    post,
+    userId,
+    authorId,
+    emoji,
+    sourceId,
+  }: Response & { authorId: number; emoji: string; sourceId: string },
+) => {
+  const { title } = await findHeadline(tx, post);
+
+  await notify(tx, {
+    kind: "feed.commentReacted",
+    teamId: post.teamId,
+    userIds: [authorId],
+    actor: await findActor(tx, userId),
+    thingId: post.id,
+    sourceId,
+    data: {
+      title,
+      emoji,
+    },
+  });
+};
+
 const toList = (id: number | null) => (id === null ? [] : [id]);
 
 /** Who did what the post shows first, and what the post is about: "Lift contract", or "5 files" for an album. */

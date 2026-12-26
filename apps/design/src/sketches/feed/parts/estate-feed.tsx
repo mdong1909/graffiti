@@ -77,13 +77,30 @@ export const EstateFeed = ({ files, onOpenFile }: EstateFeedProps) => {
                   }),
                 }))
               }
-              comments={comments.map(({ id, author, text, minutesAgo }) => ({
+              comments={comments.map(({ id, author, text, minutesAgo, reactions: given = [] }) => ({
                 id,
                 authorName: author,
                 text,
                 at: now - minutesAgo * 60_000,
                 canDelete: true,
+                reactions: given,
               }))}
+              onReactToComment={async (id, emoji) =>
+                changeTalk(post.id, (talk) => ({
+                  ...talk,
+                  comments: talk.comments.map((comment) =>
+                    comment.id === id
+                      ? {
+                          ...comment,
+                          reactions: toggleGroups(comment.reactions ?? [], emoji, {
+                            username: VIEWER,
+                            name: VIEWER,
+                          }),
+                        }
+                      : comment,
+                  ),
+                }))
+              }
               draft={drafts[post.id] ?? ""}
               onDraftChange={(draft) => setDrafts((all) => ({ ...all, [post.id]: draft }))}
               onComment={async (text) =>
