@@ -1,4 +1,12 @@
 import { RecipientRole } from "@graffiti/shared/records/enums.ts";
+import {
+  EMPTY_UNDO_HISTORY,
+  recordChange,
+  redoChange,
+  rewriteHistory,
+  undoChange,
+} from "@graffiti/shared/utils/undo-history.ts";
+import type { UndoHistory } from "@graffiti/shared/utils/undo-history.ts";
 import { useState } from "react";
 
 import {
@@ -18,6 +26,8 @@ import type { FieldBox, FieldType, Signer, SigningField } from "./signing-draft"
 export const useSigningDraft = () => {
   const [signers, setSigners] = useState<ReadonlyArray<Signer>>(STARTING_SIGNERS);
   const [fields, setFields] = useState<ReadonlyArray<SigningField>>(STARTING_FIELDS);
+  const [history, setHistory] =
+    useState<UndoHistory<ReadonlyArray<SigningField>>>(EMPTY_UNDO_HISTORY);
   const [chosenSignerId, setChosenSignerId] = useState(STARTING_SIGNER_ID);
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
   const [placing, setPlacing] = useState<FieldType | null>(null);
@@ -34,12 +44,26 @@ export const useSigningDraft = () => {
     );
 
     setSigners(next);
-    setFields((current) => current.filter(({ signerId }) => signingIds.has(signerId)));
+    const keep = (current: ReadonlyArray<SigningField>) =>
+      current.filter(({ signerId }) => signingIds.has(signerId));
+
+    setFields(keep(fields));
+    setHistory(rewriteHistory(history, keep(fields), keep));
+  };
+
+  const recordStep = () => setHistory((current) => recordChange(current, fields));
+
+  const goTo = (step: ReturnType<typeof undoChange<ReadonlyArray<SigningField>>>) => {
+    if (step) {
+      setHistory(step.history);
+      setFields(step.value);
+    }
   };
 
   const addField = (field: Omit<SigningField, "id">) => {
     const id = crypto.randomUUID();
 
+    recordStep();
     setFields([...fields, { ...field, id }]);
     setSelectedFieldId(id);
   };
@@ -87,14 +111,26 @@ export const useSigningDraft = () => {
         addField({ ...field, ...moveBox(field, 3, 3) });
       }
     },
+    canUndo: history.past.length > 0,
+    canRedo: history.future.length > 0,
+    undo: () => goTo(undoChange(history, fields)),
+    redo: () => goTo(redoChange(history, fields)),
+    /** Each move of one drag after the first is the `isSameStep` to undo. */
     updateField: (
       id: string,
       changes: Partial<FieldBox & Pick<SigningField, "signerId" | "type">>,
-    ) =>
+      { isSameStep = false } = {},
+    ) => {
+      if (!isSameStep) {
+        recordStep();
+      }
+
       setFields((current) =>
         current.map((field) => (field.id === id ? { ...field, ...changes } : field)),
-      ),
+      );
+    },
     removeField: (id: string) => {
+      recordStep();
       setFields((current) => current.filter((field) => field.id !== id));
       setSelectedFieldId(null);
     },

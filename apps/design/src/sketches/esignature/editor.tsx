@@ -23,7 +23,7 @@ import type { SigningDraft } from "./parts/use-signing-draft";
 export const sketch: SketchInfo = {
   title: "In the app",
   summary:
-    "One page: the PDF, with a panel beside it, or under it on a phone. Pick who the fields are for, then drag them onto the page, or click one and then the page. Manage signers is the last choice in that menu, and there people can be dragged into another order, or together into a group that signs in any order. Request signatures says what's still missing. Creating links shows each signer's, to copy before leaving. The name is renamed in place, by the pencil after it.",
+    "One page: the PDF, with a panel beside it, or under it on a phone. Pick who the fields are for, then drag them onto the page, or click one and then the page. Manage signers is the last choice in that menu, and there people can be dragged into another order, or together into a group that signs in any order. Request signatures says what's still missing. Creating links shows each signer's, to copy before leaving. The name is renamed in place, by the pencil after it. Undo and redo are in the toolbar under the pages, and on ⌘Z and ⌘Y.",
   tradeOff:
     "Only one signer shows at a time, so you open the menu to see who else there is, and adding someone takes a dialog.",
   hasOwnShell: true,

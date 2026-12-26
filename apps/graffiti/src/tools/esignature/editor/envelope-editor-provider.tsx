@@ -12,6 +12,7 @@ import type { TSetEnvelopeRecipientsRequest } from "@graffiti/shared/types/envel
 import type { TUpdateEnvelopeRequest } from "@graffiti/shared/types/envelope/update-envelope.ts";
 import { isEnvelopeEditable } from "@graffiti/shared/utils/envelope.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
+import { canRecipientHaveFields } from "@graffiti/shared/utils/recipients.ts";
 import { createContext, useContext, useRef, useState, useSyncExternalStore } from "react";
 import type React from "react";
 
@@ -243,7 +244,10 @@ export const EnvelopeEditorProvider = ({
       }));
 
       // Not a reset to the saved fields: one just placed may still be waiting for its own save.
-      editorFields.keepFieldsOfRecipients(recipients.map(({ id }) => id));
+      // Someone who now only gets a copy has lost theirs too.
+      editorFields.keepFieldsOfRecipients(
+        recipients.filter(canRecipientHaveFields).map(({ id }) => id),
+      );
 
       setAutosaveError(false);
     } catch (error) {

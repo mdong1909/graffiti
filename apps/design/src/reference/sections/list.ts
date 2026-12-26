@@ -554,6 +554,7 @@ export const SECTION_GROUPS = [
           "SignerMenu",
           "SignerList",
           "SignerDot",
+          "UndoButtons",
         ],
       },
     ],

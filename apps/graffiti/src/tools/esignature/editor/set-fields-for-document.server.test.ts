@@ -119,6 +119,18 @@ describe("envelope.setFields", () => {
       expect(await findFields(other.envelopeId)).toEqual([otherField]);
     });
 
+    // The editor's undo puts a removed field back as it was.
+    it("takes a removed field back under the id it had", async () => {
+      const document = await seedEditorDocument();
+      const [removed] = await findFields(document.envelopeId);
+
+      await editFields(document, (fields) => fields.filter(({ id }) => id !== removed.id));
+      expect((await findFields(document.envelopeId)).map(({ id }) => id)).not.toContain(removed.id);
+
+      expect(await addFields(document, [toFieldInput(removed)])).toMatchObject({ ok: true });
+      expect(await findFields(document.envelopeId)).toContainEqual(removed);
+    });
+
     it("refuses a field listed twice", async () => {
       const document = await seedEditorDocument();
 

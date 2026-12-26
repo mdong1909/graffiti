@@ -5,6 +5,7 @@ import { FILE_SHORTCUTS } from "@graffiti/ui/files/shortcuts";
 import { ISSUE_SHORTCUTS } from "@graffiti/ui/issues/shortcuts";
 import { defineShortcut, defineShortcutGroup } from "@graffiti/ui/shortcuts";
 import type { Shortcut } from "@graffiti/ui/shortcuts";
+import { FIELD_EDITOR_SHORTCUTS } from "@graffiti/ui/signing/shortcuts";
 import { SKETCH_SHORTCUTS } from "@graffiti/ui/sketches/shortcuts";
 import {
   BookmarkSimpleIcon,
@@ -269,6 +270,7 @@ export const GRAFFITI_SHORTCUTS: ReadonlyArray<Shortcut> = [
   ...INBOX_SHORTCUT_LIST,
   ...ISSUE_SHORTCUTS,
   ...FILE_SHORTCUTS,
+  ...FIELD_EDITOR_SHORTCUTS,
   ...EQUIPMENT_SHORTCUTS,
   ...FEEDBACK_SHORTCUT_LIST,
   TOGGLE_CONTENTS,

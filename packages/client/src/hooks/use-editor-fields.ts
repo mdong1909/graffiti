@@ -6,7 +6,15 @@ import type { TEditorEnvelope } from "@graffiti/shared/types/envelope-editor.ts"
 import { ZFieldMetaSchema } from "@graffiti/shared/types/field-meta.ts";
 import { clampPercentageBox } from "@graffiti/shared/utils/geometry.ts";
 import { canRecipientHaveFields } from "@graffiti/shared/utils/recipients.ts";
-import { useState } from "react";
+import {
+  EMPTY_UNDO_HISTORY,
+  recordChange,
+  redoChange,
+  rewriteHistory,
+  undoChange,
+} from "@graffiti/shared/utils/undo-history.ts";
+import type { UndoHistory } from "@graffiti/shared/utils/undo-history.ts";
+import { useRef, useState } from "react";
 import { isDeepEqual } from "remeda";
 import { z } from "zod";
 
@@ -69,11 +77,18 @@ type UseEditorFieldsResponse = {
   duplicateField: (field: TLocalField) => TLocalField;
   duplicateFieldToAllPages: (field: TLocalField) => Array<TLocalField>;
 
+  // Undo and redo
+  canUndo: boolean;
+  canRedo: boolean;
+  undo: () => void;
+  redo: () => void;
+
   // Field utilities
   getFieldByFormId: (formId: string) => TLocalField | undefined;
 
   /**
    * Drops the fields of everyone else, without saving: the server already did when it removed them.
+   * Undo can't bring them back, since the server refuses a field without its recipient.
    */
   keepFieldsOfRecipients: (recipientIds: Array<number>) => void;
 
@@ -89,6 +104,10 @@ export const useEditorFields = ({
   handleFieldsUpdate,
 }: EditorFieldsProps): UseEditorFieldsResponse => {
   const [selectedRecipientId, setSelectedRecipientId] = useState<number | null>(null);
+
+  const [history, setHistory] = useState<UndoHistory<Array<TLocalField>>>(EMPTY_UNDO_HISTORY);
+
+  const isStepOpenRef = useRef(false);
 
   const fieldsArray = useEditorFormArray<TLocalField, Field>({
     schema: ZLocalFieldSchema,
@@ -112,12 +131,39 @@ export const useEditorFields = ({
     getItems,
     findItem,
     appendItems,
+    replaceItems,
     removeByFormId,
     updateByFormId,
     triggerChange,
     setSelected,
-    resetForm,
   } = fieldsArray;
+
+  /**
+   * Changes made in one go are one step to undo: moving several fields, or copying them, changes each on its own.
+   */
+  const recordStep = (previousFields: Array<TLocalField>) => {
+    if (isStepOpenRef.current) {
+      return;
+    }
+
+    isStepOpenRef.current = true;
+
+    queueMicrotask(() => {
+      isStepOpenRef.current = false;
+    });
+
+    setHistory((current) => recordChange(current, previousFields));
+  };
+
+  const goTo = (step: ReturnType<typeof undoChange<Array<TLocalField>>>) => {
+    if (step) {
+      setHistory(step.history);
+      replaceItems(step.value);
+    }
+  };
+
+  const undo = () => goTo(undoChange(history, [...getItems()]));
+  const redo = () => goTo(redoChange(history, [...getItems()]));
 
   const setSelectedRecipient = (recipientId: number | null) => {
     const foundRecipient = envelope.recipients.find((recipient) => recipient.id === recipientId);
@@ -147,7 +193,7 @@ export const useEditorFields = ({
     newFields = [],
     removedFormIds = [],
   }: EditorFieldChanges): Array<TLocalField> => {
-    const previousFields = getItems();
+    const previousFields = [...getItems()];
 
     const previousFieldsByFormId = new Map(previousFields.map((field) => [field.formId, field]));
 
@@ -171,11 +217,14 @@ export const useEditorFields = ({
     }
 
     const nextFields = previousFields
-      .filter((field) => !removedFormIdSet.has(field.formId))
-      .map((field) => {
+      .flatMap((field) => {
+        if (removedFormIdSet.has(field.formId)) {
+          return [];
+        }
+
         const updates = fieldUpdatesByFormId.get(field.formId);
 
-        return updates ? clampPercentageBox({ ...field, ...updates }) : field;
+        return [updates ? clampPercentageBox({ ...field, ...updates }) : field];
       })
       .concat(newFields)
       .map((field) => (field.id ? field : { ...field, id: generateDatabaseId("field") }));
@@ -192,6 +241,10 @@ export const useEditorFields = ({
       } else if (!isDeepEqual(previousField, nextField)) {
         updatedFields.push(nextField);
       }
+    }
+
+    if (updatedFields.length > 0 || removedFormIdSet.size > 0 || appendedFields.length > 0) {
+      recordStep(previousFields);
     }
 
     for (const updatedField of updatedFields) {
@@ -267,11 +320,21 @@ export const useEditorFields = ({
   };
 
   const keepFieldsOfRecipients = (recipientIds: Array<number>) => {
+    const keep = (fields: Array<TLocalField>) =>
+      fields.filter((field) => recipientIds.includes(field.recipientId));
+
+    const keptFields = keep(getItems());
     const removedFormIds = getItems().flatMap((field) =>
-      recipientIds.includes(field.recipientId) ? [] : [field.formId],
+      keptFields.includes(field) ? [] : [field.formId],
     );
 
     removeByFormId(removedFormIds, { shouldTriggerChange: false });
+    setHistory((current) => rewriteHistory(current, keptFields, keep));
+  };
+
+  const resetForm = (fields: Array<Field>) => {
+    fieldsArray.resetForm(fields);
+    setHistory(EMPTY_UNDO_HISTORY);
   };
 
   const fillingRecipients = envelope.recipients.filter(canRecipientHaveFields);
@@ -293,6 +356,12 @@ export const useEditorFields = ({
     duplicateField,
     duplicateFieldToAllPages,
     keepFieldsOfRecipients,
+
+    // Undo and redo
+    canUndo: history.past.length > 0,
+    canRedo: history.future.length > 0,
+    undo,
+    redo,
 
     // Field utilities
     getFieldByFormId: findItem,
