@@ -1,9 +1,13 @@
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
 import { FieldType, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
+import { db } from "../../../../db/client";
+import { fields } from "../../../../db/schema/index";
 import { seedTeamMember } from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
+import { assertFound } from "../../../../db/seed/utils";
 import { createTestDb } from "../../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../../server/fate/call-fate-as";
 import { runJobsInProcess } from "../../../server/jobs/run-jobs-in-process";
@@ -56,6 +60,19 @@ const editFields = async (
 
 const addFields = async (document: EditorDocument, added: Array<FieldInput>) =>
   await editFields(document, (fields) => [...fields, ...added]);
+
+/** Postgres gives a row a new version each time it is written, the same values included. */
+const findRowVersions = async (envelopeId: string) => {
+  const rows = await db
+    .select({
+      id: fields.id,
+      version: sql<string>`${fields}.xmin::text`,
+    })
+    .from(fields)
+    .where(eq(fields.envelopeId, envelopeId));
+
+  return new Map(rows.map(({ id, version }) => [id, version]));
+};
 
 describe("envelope.setFields", () => {
   describe("access", () => {
@@ -157,6 +174,41 @@ describe("envelope.setFields", () => {
 
       expect(result).toMatchObject(refusedWith("listed more than once"));
     });
+  });
+
+  it("writes only the fields that were moved, resized or given other settings", async () => {
+    const document = await seedEditorDocument([
+      [signatureAt(5), signatureAt(12.345678), checkbox(20), checkbox(30), signatureAt(40)],
+    ]);
+    const before = await findFields(document.envelopeId);
+    const at = (positionY: number) =>
+      assertFound(
+        before.find((field) => Number(field.positionY) === positionY),
+        `field at ${positionY}`,
+      ).id;
+    const changes = new Map<string, Partial<FieldInput>>([
+      [at(5), { positionX: 50 }],
+      [at(20), { fieldMeta: { type: "checkbox", values: [{ id: 1, value: "Accept" }] } }],
+      [at(40), { width: 30 }],
+    ]);
+    const versions = await findRowVersions(document.envelopeId);
+
+    expect(
+      await editFields(document, (fields) =>
+        fields.map((field) => ({ ...field, ...changes.get(field.id ?? "") })),
+      ),
+    ).toMatchObject({ ok: true });
+
+    const after = await findRowVersions(document.envelopeId);
+    const written = before.flatMap(({ id }) => (after.get(id) === versions.get(id) ? [] : [id]));
+    const stored = new Map(
+      (await findFields(document.envelopeId)).map((field) => [field.id, toFieldInput(field)]),
+    );
+
+    expect(new Set(written)).toEqual(new Set(changes.keys()));
+    expect(stored.get(at(5))).toMatchObject({ positionX: 50 });
+    expect(stored.get(at(20))).toMatchObject({ fieldMeta: { values: [{ value: "Accept" }] } });
+    expect(stored.get(at(40))).toMatchObject({ width: 30 });
   });
 
   it("refuses a checkbox rule for more options than the field has", async () => {
