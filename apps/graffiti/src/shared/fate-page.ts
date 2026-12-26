@@ -11,6 +11,7 @@ export type FatePageLoaderData =
       snapshot: string;
     }
   | {
+      /** Also on a full page load with more data than fate can send with a page. */
       status: "navigated";
       snapshot: null;
     };

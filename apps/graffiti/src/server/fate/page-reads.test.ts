@@ -1,10 +1,15 @@
+import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
+import { Hono } from "hono";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
+import { db } from "../../../db/client";
+import { files, fileVersions } from "../../../db/schema/index";
 import { seedFile } from "../../../db/seed/files";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { openPageAs } from "../open-page-as";
+import { loadFatePage } from "./page-reads";
 
 const ZFatePage = z.object({
   status: z.literal("found"),
@@ -67,5 +72,58 @@ describe("loadFatePage", () => {
     });
 
     expect(read).toContain(name);
+  });
+
+  it("leaves the reading to the browser when there are too many files to send with the page", async () => {
+    const { user, team } = await seedUser();
+
+    const added = await db
+      .insert(files)
+      .values(
+        Array.from({ length: 4000 }, (_, index) => ({
+          teamId: team.id,
+          uploadedById: user.id,
+          contentType: "application/pdf",
+          name: `Minutes ${index}`,
+        })),
+      )
+      .returning();
+
+    await db.insert(fileVersions).values(
+      added.map(({ id }) => ({
+        fileId: id,
+        kind: FileVersionKind.UPLOADED,
+        storageKey: `seed/${id}.pdf`,
+      })),
+    );
+
+    const response = await openPageAs(user.id, "/files");
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      status: "navigated",
+      snapshot: null,
+    });
+  });
+
+  it("doesn't hide that the reading failed", async () => {
+    const problems: Array<string> = [];
+
+    const app = new Hono()
+      .onError((error, c) => {
+        problems.push(error.message);
+
+        return c.body(null, 500);
+      })
+      .get("/", async (c) =>
+        c.json(
+          await loadFatePage(c, async () => {
+            throw new Error("The database is away");
+          }),
+        ),
+      );
+
+    expect((await app.request("/")).status).toBe(500);
+    expect(problems).toEqual(["The database is away"]);
   });
 });
