@@ -1,9 +1,10 @@
-import { Button, TextInput } from "@mantine/core";
+import { TextInput } from "@mantine/core";
 import { PlusIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 
+import { LoadingButton } from "../LoadingButton.tsx";
 import { ShortcutHint } from "../ShortcutHint.tsx";
 import { useShortcut, useShortcutProps } from "../shortcuts/react.tsx";
 import { NEW_ISSUE } from "./shortcuts.ts";
@@ -98,9 +99,14 @@ export const NewIssueLine = ({
         rightSectionWidth={64}
         rightSection={
           canAdd ? (
-            <Button type="submit" size="compact-sm" loading={isAdding}>
+            <LoadingButton
+              type="submit"
+              size="compact-sm"
+              loading={isAdding}
+              loadingLabel="Adding…"
+            >
               Add
-            </Button>
+            </LoadingButton>
           ) : (
             hasShortcut && <ShortcutHint shortcut={NEW_ISSUE} />
           )

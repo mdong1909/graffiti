@@ -1,4 +1,5 @@
 import type { PartRetry } from "@graffiti/client/errors/usePartRetry.ts";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Mark } from "@graffiti/ui/Mark";
 import { Button, Group, Paper, Stack, Text } from "@mantine/core";
 import { ArrowClockwise, MegaphoneSimple, WarningCircle } from "@phosphor-icons/react";
@@ -58,14 +59,15 @@ export function SectionError({
           {(retry || debugText || onReport) && (
             <Group gap={6}>
               {retry && (
-                <Button
+                <LoadingButton
                   size="compact-xs"
                   onClick={() => void retry.retry()}
                   loading={retry.retrying}
+                  loadingLabel="Retrying…"
                   leftSection={<ArrowClockwise size={12} weight="bold" />}
                 >
                   Try again
-                </Button>
+                </LoadingButton>
               )}
               {debugText && <CopyDebugDetails text={debugText} size="compact-xs" />}
               {onReport && (

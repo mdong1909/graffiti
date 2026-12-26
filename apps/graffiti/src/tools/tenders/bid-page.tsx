@@ -232,6 +232,7 @@ export const BidPage = ({
         icon={ProhibitIcon}
         title="Decline to bid?"
         action="Decline"
+        loadingLabel="Declining…"
         onConfirm={decline}
       >
         {teamName} will see that you declined. You can still send a bid until the tender closes.

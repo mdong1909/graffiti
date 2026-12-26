@@ -278,6 +278,7 @@ export function Access() {
             icon={LockSimpleIcon}
             title="Make private?"
             action="Make private"
+            loadingLabel="Saving…"
             onConfirm={async () => setOpened(false)}
           >
             Fakey McFakeface and Example Team lose access.

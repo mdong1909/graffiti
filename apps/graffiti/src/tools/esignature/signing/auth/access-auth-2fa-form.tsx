@@ -1,5 +1,6 @@
 import type { TDocumentAccessAuth } from "@graffiti/shared/types/document-auth.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Group, Stack, Text } from "@mantine/core";
@@ -285,18 +286,19 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
               />
 
               <Stack gap="xs" mt="md">
-                <Button
+                <LoadingButton
                   type="submit"
                   form="access-auth-2fa-form"
                   className={classes.fullWidth}
                   disabled={!form.formState.isValid}
                   loading={isRequestingCode || form.formState.isSubmitting}
+                  loadingLabel={isRequestingCode ? "Sending code…" : "Verifying…"}
                 >
                   Verify & Complete
-                </Button>
+                </LoadingButton>
 
                 {selectedMethod === "email" && (
-                  <Button
+                  <LoadingButton
                     type="button"
                     variant="subtle"
                     color="gray"
@@ -304,9 +306,10 @@ export const AccessAuth2FAForm = ({ onSubmit, token, error }: AccessAuth2FAFormP
                     className={classes.fullWidth}
                     onClick={requestEmailCode}
                     loading={isRequestingCode}
+                    loadingLabel="Sending…"
                   >
                     Resend code
-                  </Button>
+                  </LoadingButton>
                 )}
 
                 <ControlNote>{emailCodeError}</ControlNote>

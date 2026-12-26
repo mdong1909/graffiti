@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { ControlNote } from "./ControlNote.tsx";
+import { LoadingButton } from "./LoadingButton.tsx";
 import { SettingsRow } from "./SettingsRow.tsx";
 
 type SavedSettingsRowProps<Value extends string | boolean | ReadonlyArray<string>> = {
@@ -88,16 +89,17 @@ export const SavedSettingsRow = <Value extends string | boolean | ReadonlyArray<
         !isEditing && (
           <>
             {isChanged && (
-              <Button
+              <LoadingButton
                 variant="subtle"
                 color="gray"
                 size="xs"
                 loading={save.pending}
+                loadingLabel="Resetting…"
                 aria-label={`Reset ${label}`}
                 onClick={() => save.run(standard)}
               >
                 Reset
-              </Button>
+              </LoadingButton>
             )}
             <Button
               variant="default"
@@ -138,14 +140,15 @@ export const SavedSettingsRow = <Value extends string | boolean | ReadonlyArray<
                   >
                     Cancel
                   </Button>
-                  <Button
+                  <LoadingButton
                     type="submit"
                     size="xs"
                     loading={save.pending}
+                    loadingLabel="Saving…"
                     disabled={isSameValue(draft, value)}
                   >
                     Save
-                  </Button>
+                  </LoadingButton>
                 </Group>
               </Stack>
             </Fieldset>

@@ -11,6 +11,7 @@ import {
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { SkeletonBlock, SkeletonLine } from "@graffiti/ui/loading/Skeletons";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { RequestSignaturesButton } from "@graffiti/ui/signing/FieldsPanel";
 import { ShareLinksDialog } from "@graffiti/ui/signing/ShareLinksDialog";
@@ -195,9 +196,18 @@ export const RequestSignatures = ({ isDisabled }: RequestSignaturesProps) => {
             <Button variant="default" disabled={isSubmitting} onClick={close}>
               Cancel
             </Button>
-            <Button type="submit" loading={isSubmitting} disabled={isSyncing || missing !== null}>
+            <LoadingButton
+              type="submit"
+              loading={isSubmitting}
+              loadingLabel={
+                distributionMethod === DocumentDistributionMethod.EMAIL
+                  ? "Sending…"
+                  : "Creating links…"
+              }
+              disabled={isSyncing || missing !== null}
+            >
               {distributionMethod === DocumentDistributionMethod.EMAIL ? "Send" : "Create links"}
-            </Button>
+            </LoadingButton>
           </>
         }
       >

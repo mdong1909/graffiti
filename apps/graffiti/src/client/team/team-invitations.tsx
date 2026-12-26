@@ -3,8 +3,9 @@ import { formatAvatarUrl } from "@graffiti/shared/utils/avatars.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
-import { Group, Button } from "@mantine/core";
+import { Group } from "@mantine/core";
 import { BellIcon, UserPlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useRefetch, useView } from "react-fate";
@@ -145,16 +146,17 @@ const AcceptTeamInvitationButton = ({ token, onError }: InvitationActionButtonPr
   );
 
   return (
-    <Button
+    <LoadingButton
       onClick={async () => {
         onError(null);
         await acceptTeamInvitation({ token });
       }}
       loading={isPending}
+      loadingLabel="Accepting…"
       disabled={isPending || isSuccess}
     >
       Accept
-    </Button>
+    </LoadingButton>
   );
 };
 
@@ -178,17 +180,18 @@ const DeclineTeamInvitationButton = ({ token, onError }: InvitationActionButtonP
   );
 
   return (
-    <Button
+    <LoadingButton
       onClick={async () => {
         onError(null);
         await declineTeamInvitation({ token });
       }}
       loading={isPending}
+      loadingLabel="Declining…"
       disabled={isPending || isSuccess}
       variant="subtle"
       color="gray"
     >
       Decline
-    </Button>
+    </LoadingButton>
   );
 };

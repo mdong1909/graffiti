@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Badge } from "../Badge.tsx";
 import { Dialog } from "../Dialog.tsx";
 import { FormSection } from "../FormSection.tsx";
+import { LoadingButton } from "../LoadingButton.tsx";
 import { CategoryDialog } from "./CategoryDialog.tsx";
 import type { Category, CategoryDraft } from "./CategoryDialog.tsx";
 
@@ -79,9 +80,9 @@ export const FileCategoriesDialog = ({
             <Button variant="default" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" loading={save.pending}>
+            <LoadingButton type="submit" loading={save.pending} loadingLabel="Saving…">
               Save
-            </Button>
+            </LoadingButton>
           </>
         }
         onSubmit={(event) => {

@@ -4,18 +4,10 @@ import { ZRegisterFromInviteSchema } from "@graffiti/shared/types/auth/register-
 import type { TRegisterFromInvite } from "@graffiti/shared/types/auth/register-from-invite.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { PhoneInput } from "@graffiti/ui/forms/PhoneInput";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  Box,
-  Button,
-  Divider,
-  Fieldset,
-  PasswordInput,
-  Text,
-  TextInput,
-  Title,
-} from "@mantine/core";
+import { Box, Divider, Fieldset, PasswordInput, Text, TextInput, Title } from "@mantine/core";
 import { GoogleLogoIcon, IdentificationCardIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -170,9 +162,9 @@ export const RegisterFromInvite = ({
               )}
             />
 
-            <Button type="submit" size="md" loading={isSubmitting}>
+            <LoadingButton type="submit" size="md" loading={isSubmitting} loadingLabel="Creating…">
               Create account
-            </Button>
+            </LoadingButton>
 
             {hasProvider && <AuthDivider label="Or continue with" />}
 
@@ -221,16 +213,17 @@ export const RegisterFromInvite = ({
         </form>
 
         <Box mt="lg" ta="center">
-          <Button
+          <LoadingButton
             variant="subtle"
             color="gray"
             size="xs"
             loading={isDeclining}
+            loadingLabel="Declining…"
             disabled={isDisabled}
             onClick={onDecline}
           >
             Decline invitation
-          </Button>
+          </LoadingButton>
 
           <ControlNote>
             {hasDeclineFailed && "Unable to decline this invitation at this time."}

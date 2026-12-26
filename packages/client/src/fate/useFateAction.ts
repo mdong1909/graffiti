@@ -107,7 +107,9 @@ export async function fateActionWorked<Payload>(
  *   failure: "Couldn’t remove it. Try again.",
  *   onSuccess: onClose,
  * });
- * <Button loading={remove.pending} onClick={() => remove.run({ input: { id } })}>Remove</Button>
+ * <LoadingButton loading={remove.pending} loadingLabel="Removing…" onClick={() => remove.run({ input: { id } })}>
+ *   Remove
+ * </LoadingButton>
  * ```
  *
  * Bind what the page shows with `.with(View)`. `onSuccess` gets the record and what `run` was

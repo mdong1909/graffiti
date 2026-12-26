@@ -1,5 +1,6 @@
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { Button, Stack, Textarea } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
@@ -117,14 +118,15 @@ export const EnvelopeCancelDialog = ({
               Cancel
             </Button>
 
-            <Button
+            <LoadingButton
               type="button"
               loading={isPending}
+              loadingLabel="Canceling…"
               onClick={() => void cancelEnvelope()}
               color="red"
             >
               Cancel document
-            </Button>
+            </LoadingButton>
           </>
         }
       >

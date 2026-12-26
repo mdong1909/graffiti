@@ -82,6 +82,7 @@ export const IssueTimeline = ({ entries, onEdit, onDelete }: IssueTimelineProps)
                         title: "Delete this comment?",
                         body: "A line stays here saying that you deleted one. An admin can still read it.",
                         action: "Delete",
+                        loadingLabel: "Deleting…",
                         onConfirm: async () => onDelete(id),
                       },
                     },

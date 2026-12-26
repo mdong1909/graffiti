@@ -10,6 +10,7 @@ import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
 import { EDIT_ISSUE, FOLLOW_ISSUE, CLOSE_ISSUE } from "@graffiti/ui/issues/shortcuts";
 import { SkeletonLines } from "@graffiti/ui/loading/Skeletons";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { OverlapStack } from "@graffiti/ui/OverlapStack";
 import { Section } from "@graffiti/ui/Section";
@@ -390,9 +391,15 @@ const EditIssue = ({ issue, actions, onClose }: EditIssueProps) => {
           onChange={(event) => setDescription(event.currentTarget.value)}
         />
         <Group gap={6}>
-          <Button type="submit" size="xs" loading={isSaving} disabled={title.trim() === ""}>
+          <LoadingButton
+            type="submit"
+            size="xs"
+            loading={isSaving}
+            loadingLabel="Saving…"
+            disabled={title.trim() === ""}
+          >
             Save
-          </Button>
+          </LoadingButton>
           <Button size="xs" variant="default" onClick={onClose}>
             Cancel
           </Button>

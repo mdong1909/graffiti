@@ -1,6 +1,7 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { Action } from "@graffiti/ui/actions";
 import { ActionsButton } from "@graffiti/ui/ActionsButton";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { MessageEventLine } from "@graffiti/ui/MessageEventLine";
 import { MessageRow } from "@graffiti/ui/MessageRow";
 import { MessageStack } from "@graffiti/ui/MessageStack";
@@ -106,6 +107,7 @@ const CommentEntry = ({ entry, canErase, actions }: CommentEntryProps) => {
         title: "Delete this comment?",
         body: "A line stays here saying that you deleted one. An admin can still read it.",
         action: "Delete",
+        loadingLabel: "Deleting…",
         onConfirm: async () => {
           await actions.deleteComment(id);
         },
@@ -188,6 +190,7 @@ const DeletedEntry = ({ entry, canErase, actions }: CommentEntryProps) => {
                     title: "Erase this comment’s words?",
                     body: "For when it says something personal that shouldn’t be kept. Nobody can read them again, admins included.",
                     action: "Erase",
+                    loadingLabel: "Erasing…",
                     onConfirm: async () => {
                       await actions.eraseComment(id);
                     },
@@ -244,14 +247,15 @@ const EditComment = ({ text, onSave, onCancel }: EditCommentProps) => {
         onChange={setEdited}
       />
       <Group gap={6}>
-        <Button
+        <LoadingButton
           size="compact-sm"
           loading={isSaving}
+          loadingLabel="Saving…"
           disabled={edited.trim() === ""}
           onClick={() => void save()}
         >
           Save
-        </Button>
+        </LoadingButton>
         <Button size="compact-sm" variant="default" onClick={onCancel}>
           Cancel
         </Button>

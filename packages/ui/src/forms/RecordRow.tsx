@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import { ControlNote } from "../ControlNote.tsx";
+import { LoadingButton } from "../LoadingButton.tsx";
 
 import classes from "./RecordRow.module.css";
 
@@ -133,9 +134,9 @@ const RecordForm = ({ label, value, type, isRequired, onSave, onClose }: RecordF
           }}
         />
         <Group gap={6} wrap="nowrap">
-          <Button type="submit" loading={isSaving}>
+          <LoadingButton type="submit" loading={isSaving} loadingLabel="Saving…">
             Save
-          </Button>
+          </LoadingButton>
           <Button variant="default" onClick={() => onClose(false)}>
             Cancel
           </Button>

@@ -1,10 +1,11 @@
 import type { TRecipientColor } from "@graffiti/shared/recipient-colors.ts";
-import { Button, Group, Stack, Text } from "@mantine/core";
+import { Group, Stack, Text } from "@mantine/core";
 import { LinkSimpleIcon } from "@phosphor-icons/react";
 
 import { CopyButton } from "../CopyButton.tsx";
 import { Dialog } from "../Dialog.tsx";
 import { FormSection } from "../FormSection.tsx";
+import { LoadingButton } from "../LoadingButton.tsx";
 import { SignerDot } from "./SignerDot.tsx";
 
 export type LinkedSigner = {
@@ -44,9 +45,9 @@ export const ShareLinksDialog = ({
           label="Copy all"
           value={signers.map(({ label, link }) => `${label}: ${link}`).join("\n")}
         />
-        <Button loading={isLeaving} onClick={onClose}>
+        <LoadingButton loading={isLeaving} loadingLabel="Closing…" onClick={onClose}>
           Done
-        </Button>
+        </LoadingButton>
       </>
     }
   >

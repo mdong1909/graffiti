@@ -20,6 +20,7 @@ import {
 } from "@mantine/core";
 import type { ComboboxParsedItem } from "@mantine/core";
 
+import { LoadingButton } from "../LoadingButton.tsx";
 import { Notice } from "../Notice.tsx";
 
 /** A marker being added or changed, which has no spot until the map is pressed. */
@@ -167,9 +168,15 @@ export const MarkerForm = ({
         {error !== null && <Notice tone="danger">{error}</Notice>}
 
         <Group gap="xs">
-          <Button type="submit" size="xs" disabled={!isComplete(draft)} loading={isSaving}>
+          <LoadingButton
+            type="submit"
+            size="xs"
+            disabled={!isComplete(draft)}
+            loading={isSaving}
+            loadingLabel={isNew ? "Adding…" : "Saving…"}
+          >
             {isNew ? `Add ${MARKER_KINDS[draft.kind].name.toLowerCase()}` : "Save"}
-          </Button>
+          </LoadingButton>
           <Button variant="default" size="xs" onClick={onCancel} disabled={isSaving}>
             Cancel
           </Button>

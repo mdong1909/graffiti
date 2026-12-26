@@ -136,6 +136,7 @@ export function PostTalk({
         onClose={() => setDeletingId(null)}
         title="Delete this comment?"
         action="Delete"
+        loadingLabel="Deleting…"
         onConfirm={async () => (deletingId === null ? null : await onDeleteComment(deletingId))}
       >
         Nobody will see it here any more.

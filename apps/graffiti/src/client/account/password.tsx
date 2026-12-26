@@ -1,6 +1,7 @@
 import { ZCurrentPasswordSchema, ZPasswordSchema } from "@graffiti/shared/types/auth/password.ts";
 import type { SessionState } from "@graffiti/shared/types/session-user.ts";
 import { ControlNote } from "@graffiti/ui/ControlNote";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Fieldset, Group, Button, PasswordInput } from "@mantine/core";
 import { useState } from "react";
@@ -150,9 +151,9 @@ export const PasswordForm = ({ user, onSaved, onCancel }: PasswordFormProps) => 
           <Button variant="default" size="xs" disabled={isSubmitting} onClick={onCancel}>
             Cancel
           </Button>
-          <Button type="submit" size="xs" loading={isSubmitting}>
+          <LoadingButton type="submit" size="xs" loading={isSubmitting} loadingLabel="Updating…">
             Update password
-          </Button>
+          </LoadingButton>
         </Group>
       </form>
 
@@ -162,6 +163,7 @@ export const PasswordForm = ({ user, onSaved, onCancel }: PasswordFormProps) => 
         onOpenChange={setIsTwoFactorDialogOpen}
         isSubmitting={isSubmitting}
         submitLabel="Update password"
+        loadingLabel="Updating…"
         onSubmit={form.handleSubmit(onFormSubmit)}
       />
     </>

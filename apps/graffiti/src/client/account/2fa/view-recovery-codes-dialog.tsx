@@ -1,6 +1,7 @@
 import { downloadFile } from "@graffiti/client/download-file.ts";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Fieldset, PasswordInput } from "@mantine/core";
 import { KeyIcon } from "@phosphor-icons/react";
@@ -107,9 +108,13 @@ export const ViewRecoveryCodesDialog = () => {
               <Button variant="default" disabled={form.formState.isSubmitting} onClick={onClose}>
                 Cancel
               </Button>
-              <Button type="submit" loading={form.formState.isSubmitting}>
+              <LoadingButton
+                type="submit"
+                loading={form.formState.isSubmitting}
+                loadingLabel="Generating…"
+              >
                 Generate
-              </Button>
+              </LoadingButton>
             </>
           }
         >

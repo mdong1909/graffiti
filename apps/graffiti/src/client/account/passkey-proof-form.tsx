@@ -6,6 +6,7 @@ import type {
   TPasskeyProofRequest,
 } from "@graffiti/shared/types/identity-confirmation.ts";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { OverlayFooter } from "@graffiti/ui/OverlayFooter";
 import { Button, Fieldset, PasswordInput, Skeleton, Stack, Text, TextInput } from "@mantine/core";
@@ -42,6 +43,7 @@ export const PasskeyProofForm = ({ onProved, onCancel }: PasskeyProofFormProps) 
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [isCodeSent, setIsCodeSent] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
+  const [isSendingCode, setIsSendingCode] = useState(false);
 
   const form = useForm<ProofFormValues>({
     defaultValues: {
@@ -113,7 +115,9 @@ export const PasskeyProofForm = ({ onProved, onCancel }: PasskeyProofFormProps) 
       );
     });
 
-  const sendCode = async () =>
+  const sendCode = async () => {
+    setIsSendingCode(true);
+
     await attempt(async () => {
       await unwrapMutation(
         fate.mutations.passkeyProof.sendCode({
@@ -124,6 +128,9 @@ export const PasskeyProofForm = ({ onProved, onCancel }: PasskeyProofFormProps) 
 
       setIsCodeSent(true);
     });
+
+    setIsSendingCode(false);
+  };
 
   const onFormSubmit = async ({ password, code }: ProofFormValues) =>
     await attempt(
@@ -148,9 +155,14 @@ export const PasskeyProofForm = ({ onProved, onCancel }: PasskeyProofFormProps) 
             Cancel
           </Button>
 
-          <Button type="button" loading={isBusy} onClick={async () => await attempt(signInAgain)}>
+          <LoadingButton
+            type="button"
+            loading={isBusy}
+            loadingLabel="Signing in…"
+            onClick={async () => await attempt(signInAgain)}
+          >
             Sign in again
-          </Button>
+          </LoadingButton>
         </OverlayFooter>
       </>
     );
@@ -231,33 +243,39 @@ export const PasskeyProofForm = ({ onProved, onCancel }: PasskeyProofFormProps) 
         </Button>
 
         {methods.hasPasskey && (
-          <Button
+          <LoadingButton
             type="button"
             variant={isPasskeyOnly ? "filled" : "default"}
             disabled={isBusy}
             loading={isBusy && isPasskeyOnly}
+            loadingLabel="Checking…"
             onClick={proveWithPasskey}
           >
             Use a passkey
-          </Button>
+          </LoadingButton>
         )}
 
         {isCodeNeeded && (
-          <Button
+          <LoadingButton
             type="button"
             variant={isCodeSent ? "default" : "filled"}
             disabled={isBusy}
             loading={isBusy && !isCodeSent}
+            loadingLabel="Sending…"
             onClick={sendCode}
           >
             {isCodeSent ? "Send a new code" : "Send code"}
-          </Button>
+          </LoadingButton>
         )}
 
         {(methods.hasPassword || isCodeSent) && (
-          <Button type="submit" loading={isBusy}>
+          <LoadingButton
+            type="submit"
+            loading={isBusy}
+            loadingLabel={isSendingCode ? "Sending code…" : "Checking…"}
+          >
             Continue
-          </Button>
+          </LoadingButton>
         )}
       </OverlayFooter>
     </form>

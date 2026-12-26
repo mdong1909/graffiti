@@ -3,6 +3,7 @@ import { ControlNote } from "@graffiti/ui/ControlNote";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { SkeletonLine } from "@graffiti/ui/loading/Skeletons";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Section } from "@graffiti/ui/Section";
 import { Sections } from "@graffiti/ui/Sections";
 import { Button, Table, Text } from "@mantine/core";
@@ -160,9 +161,14 @@ const AccountUnlinkDialog = ({ accountId, onSuccess, provider }: AccountUnlinkDi
             <Button type="button" variant="default" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button color="red" loading={isLoading} onClick={handleRevoke}>
+            <LoadingButton
+              color="red"
+              loading={isLoading}
+              loadingLabel="Unlinking…"
+              onClick={handleRevoke}
+            >
               Unlink
-            </Button>
+            </LoadingButton>
           </>
         }
       >

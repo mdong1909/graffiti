@@ -1,7 +1,8 @@
 import { ZPasswordSchema } from "@graffiti/shared/types/auth/password.ts";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Fieldset, PasswordInput } from "@mantine/core";
+import { Fieldset, PasswordInput } from "@mantine/core";
 import { useRouter } from "@void/react";
 import { clsx } from "clsx";
 import { Controller, useForm } from "react-hook-form";
@@ -104,9 +105,9 @@ export const ResetPasswordForm = ({ className, token }: ResetPasswordFormProps) 
         />
       </Fieldset>
 
-      <Button type="submit" size="md" loading={isSubmitting}>
+      <LoadingButton type="submit" size="md" loading={isSubmitting} loadingLabel="Resetting…">
         Reset Password
-      </Button>
+      </LoadingButton>
     </form>
   );
 };

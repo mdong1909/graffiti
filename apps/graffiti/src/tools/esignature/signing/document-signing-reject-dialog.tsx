@@ -1,6 +1,7 @@
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { Dialog } from "@graffiti/ui/Dialog";
 import { FormSection } from "@graffiti/ui/FormSection";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Box, Button, Textarea } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
@@ -113,14 +114,15 @@ export function DocumentSigningRejectDialog({
             >
               Cancel
             </Button>
-            <Button
+            <LoadingButton
               type="submit"
               color="red"
               loading={form.formState.isSubmitting}
+              loadingLabel="Rejecting…"
               disabled={!form.formState.isValid}
             >
               Reject
-            </Button>
+            </LoadingButton>
           </>
         }
       >

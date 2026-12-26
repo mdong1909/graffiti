@@ -1,4 +1,5 @@
 import { ControlNote } from "@graffiti/ui/ControlNote";
+import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { useShortcut } from "@graffiti/ui/shortcuts";
 import type { Shortcut } from "@graffiti/ui/shortcuts";
 import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
@@ -285,9 +286,14 @@ function Editor({
           <Button size="compact-sm" variant="default" onClick={() => leave()}>
             Cancel
           </Button>
-          <Button size="compact-sm" loading={saving} onClick={() => void done()}>
+          <LoadingButton
+            size="compact-sm"
+            loading={saving}
+            loadingLabel="Saving…"
+            onClick={() => void done()}
+          >
             Done
-          </Button>
+          </LoadingButton>
         </Group>
       </div>
       <div className={classes.editorStage}>
