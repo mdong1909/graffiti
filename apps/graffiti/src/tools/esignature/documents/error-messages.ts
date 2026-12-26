@@ -54,8 +54,7 @@ export const getSigningCompletionErrorMessage = (code: string): ErrorMessageDesc
     }))
     .with("CONFIRMATION_REQUIRED", () => ({
       title: "Confirm it's you",
-      description:
-        "Your confirmation has run out, so nothing has been signed. Please confirm again.",
+      description: "Nothing has been signed yet. Please confirm it’s you, then sign.",
     }))
     .with(AppErrorCode.TOO_MANY_REQUESTS, () => ({
       title: "Too many attempts",

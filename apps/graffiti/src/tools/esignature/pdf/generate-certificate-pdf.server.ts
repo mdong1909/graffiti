@@ -71,13 +71,15 @@ export const generateCertificatePdf = async (options: GenerateCertificatePdfOpti
         recipientAuth: recipient.authOptions,
       });
 
-      const confirmedWith = auditLogs.DOCUMENT_RECIPIENT_COMPLETED.find(
+      const completion = auditLogs.DOCUMENT_RECIPIENT_COMPLETED.find(
         (log) => log.data.recipientId === recipient.id,
-      )?.data.confirmedWith;
+      )?.data;
 
-      let authLevel = match(confirmedWith)
-        .with("PASSWORD", () => "Password Re-Authentication")
-        .with("PASSKEY", () => "Passkey Re-Authentication")
+      const isAtSignIn = completion?.confirmedAtSignIn === true;
+
+      let authLevel = match(completion?.confirmedWith)
+        .with("PASSWORD", () => (isAtSignIn ? "Password Sign-In" : "Password Re-Authentication"))
+        .with("PASSKEY", () => (isAtSignIn ? "Passkey Sign-In" : "Passkey Re-Authentication"))
         .with(undefined, () => null)
         .exhaustive();
 

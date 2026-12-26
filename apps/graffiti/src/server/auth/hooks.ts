@@ -156,8 +156,8 @@ const createInviteRequiredError = () =>
  * The address comes from the request, not from Better Auth's session: that one is shortened to its network for IPv6.
  */
 export const onSessionCreated = async (
-  session: { userId: string },
-  headers: Headers | undefined,
+  session: { id: string; userId: string },
+  ctx: SessionCreationContext | null | undefined,
 ) => {
   const [{ db }, { users }] = await Promise.all([
     import("../../../db/client"),
@@ -176,9 +176,43 @@ export const onSessionCreated = async (
   await recordSecurityEvent({
     userId,
     type: "SIGN_IN",
-    headers,
+    headers: ctx?.headers,
   });
+
+  const method = getSignInMethod(ctx);
+
+  if (method) {
+    const { recordSignIn } = await import("./identity-confirmation");
+
+    await recordSignIn({
+      userId,
+      sessionId: Number(session.id),
+      method,
+    });
+  }
 };
+
+type SessionCreationContext = {
+  path?: string;
+  headers?: Headers;
+  context: { session: unknown };
+};
+
+const SIGN_IN_METHOD_BY_PATH = new Map<string, "PASSWORD" | "PASSKEY">([
+  ["/sign-in/email", "PASSWORD"],
+  // Only someone who has just given their password is asked for a second step.
+  ["/two-factor/verify-totp", "PASSWORD"],
+  ["/two-factor/verify-otp", "PASSWORD"],
+  ["/two-factor/verify-backup-code", "PASSWORD"],
+  ["/passkey/verify-authentication", "PASSKEY"],
+]);
+
+/**
+ * How the person proved who they are to open this session: null for a provider, a link in an email, or a session that
+ * replaces one already open, as turning on two-factor does.
+ */
+const getSignInMethod = (ctx: SessionCreationContext | null | undefined) =>
+  ctx?.path && !ctx.context.session ? (SIGN_IN_METHOD_BY_PATH.get(ctx.path) ?? null) : null;
 
 /**
  * Adding a passkey takes more than an open session: the owner has to have proved who they are at this session first

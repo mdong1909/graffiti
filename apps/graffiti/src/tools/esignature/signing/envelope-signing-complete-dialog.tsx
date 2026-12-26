@@ -22,6 +22,7 @@ export const EnvelopeSignerCompleteDialog = () => {
     recipient,
     fullName,
     confirmation,
+    confirmedUntil,
     waitForFieldSaves,
   } = useRequiredEnvelopeSigningContext();
 
@@ -103,6 +104,7 @@ export const EnvelopeSignerCompleteDialog = () => {
     <DocumentSigningCompleteDialog
       isSubmitting={isSubmitting}
       confirmation={confirmation}
+      confirmedUntil={confirmedUntil}
       isCodeRequired={derivedRecipientAccessAuth.includes("TWO_FACTOR_AUTH")}
       onSignatureComplete={handleOnCompleteClick}
       documentTitle={envelope.title}

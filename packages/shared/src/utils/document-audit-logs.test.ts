@@ -33,7 +33,7 @@ const signed = (extra: object) =>
   });
 
 describe("formatDocumentAuditLogAction", () => {
-  it("says which signature disclosure a signer agreed to, and nothing for one who signed before it was kept", () => {
+  it("says which signature disclosure a signer agreed to, how they confirmed, and nothing for one who signed before it was kept", () => {
     expect(
       formatDocumentAuditLogAction(
         signed({ agreedDisclosure: "2026-12-25", confirmedWith: "PASSWORD" }),
@@ -41,6 +41,10 @@ describe("formatDocumentAuditLogAction", () => {
     ).toBe(
       "Ana Example signed the document and agreed to the signature disclosure of 2026-12-25, confirmed with their password",
     );
+    expect(
+      formatDocumentAuditLogAction(signed({ confirmedWith: "PASSKEY", confirmedAtSignIn: true }))
+        .description,
+    ).toBe("Ana Example signed the document, confirmed with their passkey when signing in");
     expect(formatDocumentAuditLogAction(signed({})).description).toBe(
       "Ana Example signed the document",
     );

@@ -1,5 +1,5 @@
 import { db } from "@db/client";
-import { documentAuditLogs, recipients } from "@db/schema/index";
+import { documentAuditLogs, identityConfirmations, recipients } from "@db/schema/index";
 import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
 import { seedTeamMember } from "@db/seed/teams";
 import { seedTestEmail, seedUser } from "@db/seed/users";
@@ -34,6 +34,24 @@ test.describe.configure({ mode: "parallel", timeout: 60_000 });
 const PASSWORD = "password";
 
 test.describe("signing on screen", () => {
+  test("a council member who has just signed in isn't asked again", async ({ page }) => {
+    const { council, signers } = await seedContract();
+    const [recipient] = signers;
+
+    await apiSignin({ page, email: council.email, redirectPath: `/sign/${recipient.token}` });
+    await waitForSigningCanvas(page);
+    await getCompleteButton(page).click();
+
+    const dialog = page.getByRole("dialog");
+
+    await expect(dialog.getByRole("button", { name: "Sign", exact: true })).toBeVisible();
+    await expect(dialog.getByLabel("Password", { exact: true })).toBeHidden();
+    await dialog.getByRole("button", { name: "Sign", exact: true }).click();
+    await page.waitForURL(`/sign/${recipient.token}/complete`);
+
+    expect(await findConfirmations(recipient.envelopeId)).toEqual(["PASSWORD"]);
+  });
+
   test("a council member confirms with their password, and a wrong one signs nothing", async ({
     page,
   }) => {
@@ -45,6 +63,11 @@ test.describe("signing on screen", () => {
     await getCompleteButton(page).click();
 
     const dialog = page.getByRole("dialog");
+
+    // The page still counts on the sign-in, and the server no longer does.
+    await expireSignIn(council.id);
+    await dialog.getByRole("button", { name: "Sign", exact: true }).click();
+    await expect(dialog.getByText("Please confirm it’s you")).toBeVisible();
 
     await dialog.getByLabel("Password", { exact: true }).fill("wrong-password");
     await dialog.getByRole("button", { name: "Sign", exact: true }).click();
@@ -86,6 +109,7 @@ test.describe("signing on screen", () => {
     await addVirtualAuthenticator(page);
     await apiSignin({ page, email: council.email, redirectPath: null });
     await removeUserPassword(council.id);
+    await expireSignIn(council.id);
 
     await page.goto(`/sign/${recipient.token}`);
     await expect(page.getByRole("heading", { name: "Set up a passkey to sign" })).toBeVisible();
@@ -265,7 +289,6 @@ test.describe("adding a passkey", () => {
     await page.waitForURL(`/sign/${recipient.token}`);
     await waitForSigningCanvas(page);
     await getCompleteButton(page).click();
-    await dialog.getByRole("button", { name: "Use a passkey instead" }).click();
     await dialog.getByRole("button", { name: "Sign", exact: true }).click();
     await page.waitForURL(`/sign/${recipient.token}/complete`);
 
@@ -335,6 +358,16 @@ const complete = async (
   }
 
   return (await readJson<{ status: string }>(response)).status;
+};
+
+/** As if they had signed in longer ago than counts as confirming. */
+const expireSignIn = async (userId: number) => {
+  await db
+    .update(identityConfirmations)
+    .set({
+      expiresAt: new Date(Date.now() - 1000),
+    })
+    .where(eq(identityConfirmations.userId, userId));
 };
 
 const getSigningStatus = async (recipientId: number) => {

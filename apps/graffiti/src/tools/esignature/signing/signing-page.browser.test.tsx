@@ -279,6 +279,45 @@ describe("filling in a text field", () => {
   });
 });
 
+describe("moving on once a field is filled in", () => {
+  it("brings the next field into view and points at it", async () => {
+    await useViewport(1000, 500);
+    await drawSigningPage([
+      TEXT,
+      { ...SIGNATURE, positionY: "75" },
+      { ...SIGNATURE, id: "last", positionY: "90" },
+    ]);
+    expect(readLowField().top).toBeGreaterThan(window.innerHeight);
+
+    await clickField("text");
+    await textInput().fill("First");
+    await dialogButton("Enter").click();
+
+    await expect.element(page.getByText("Click to insert field")).toBeVisible();
+    await expect.poll(() => readLowField().bottom).toBeLessThan(window.innerHeight);
+    expect(readLowField().top).toBeGreaterThan(documentTop());
+  });
+
+  it("stays put while a checkbox field has room for another tick", async () => {
+    await useViewport(1000, 500);
+    await drawSigningPage([
+      checkbox("boxes", {}, { positionY: "5" }),
+      { ...SIGNATURE, positionY: "75" },
+    ]);
+
+    const { top } = getPageBox();
+
+    await tick("boxes", 0);
+    await expect.poll(() => isTicked("boxes", 0)).toBe(true);
+    await wait(200);
+    expect(getPageBox().top).toBe(top);
+
+    await tick("boxes", 1);
+    await tick("boxes", 2);
+    await expect.poll(() => readLowField().bottom).toBeLessThan(window.innerHeight);
+  });
+});
+
 describe("the signing page's layout", () => {
   it("brings a field from behind a phone's bottom bar into view", async () => {
     await useViewport(390, 500);

@@ -1,7 +1,10 @@
 import { sortBy, unique } from "remeda";
 
 import { validateCheckboxLength } from "../advanced-fields-validation/validate-checkbox.ts";
-import { checkboxValidationSigns } from "../constants/advanced-field-settings.ts";
+import {
+  CheckboxValidationRules,
+  checkboxValidationSigns,
+} from "../constants/advanced-field-settings.ts";
 import { AppError, AppErrorCode } from "../errors/app-error.ts";
 import { FieldType } from "../records/enums.ts";
 import type { Field } from "../records/rows.ts";
@@ -52,6 +55,41 @@ export const getPendingFields = (fields: Array<Field>): Array<PendingField> =>
  */
 export const getRemainingFields = (fields: Array<Field>): Array<Field> =>
   fields.filter((field) => !field.inserted || resolveFieldValidationError(field) !== null);
+
+type SignedFieldChange = {
+  before: Field;
+  after: Field;
+};
+
+/**
+ * Whether a save finished a field, so the signer can be taken to the next one. A checkbox field that still has room for
+ * another tick isn't finished, because nothing says the signer is done with it.
+ */
+export const isFinishedBySave = ({ before, after }: SignedFieldChange): boolean =>
+  !isFinished(before) && isFinished(after);
+
+const isFinished = (field: Field): boolean =>
+  field.inserted && resolveFieldValidationError(field) === null && !hasRoomForAnotherTick(field);
+
+const hasRoomForAnotherTick = (field: Field): boolean => {
+  if (field.type !== FieldType.CHECKBOX) {
+    return false;
+  }
+
+  const { data: fieldMeta } = ZCheckboxFieldMeta.safeParse(field.fieldMeta);
+
+  if (!fieldMeta) {
+    return false;
+  }
+
+  const { validationRule, validationLength, values = [] } = fieldMeta;
+  const isLimited =
+    validationRule === CheckboxValidationRules.SELECT_EXACTLY ||
+    validationRule === CheckboxValidationRules.SELECT_AT_MOST;
+  const mostTicks = isLimited && validationLength ? validationLength : values.length;
+
+  return unique(parseCheckboxCustomText(field.customText)).length < mostTicks;
+};
 
 /**
  * Only checkboxes carry a rule which can be broken after they are filled in.

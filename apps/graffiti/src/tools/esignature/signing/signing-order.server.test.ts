@@ -234,6 +234,22 @@ describe("the link to a closed document", () => {
     });
   });
 
+  it("says others are waited for only while someone is left to sign", async () => {
+    const { complete, openLink } = await seedSentDocument([{}, {}], {
+      signingOrder: DocumentSigningOrder.PARALLEL,
+    });
+
+    await complete(0);
+    expect(JSON.parse((await openLink(0, "/complete")).body)).toMatchObject({
+      signingStatus: "PENDING",
+    });
+
+    await complete(1);
+    expect(JSON.parse((await openLink(1, "/complete")).body)).toMatchObject({
+      signingStatus: "PROCESSING",
+    });
+  });
+
   it("tells only the person who rejected it that they did", async () => {
     const { document, openLink } = await seedSentDocument(
       [{ signingStatus: SigningStatus.REJECTED }, {}],

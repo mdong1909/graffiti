@@ -77,6 +77,7 @@ const SigningPageContent = ({ data }: { data: SigningPayload }) => {
       fullName={isRecipientSignedIn ? user?.name : recipient.name}
       signature={isRecipientSignedIn ? user?.signature : undefined}
       confirmation={data.confirmation}
+      confirmedUntil={"confirmedUntil" in data ? data.confirmedUntil : null}
     >
       <EnvelopeRenderProvider
         version="current"

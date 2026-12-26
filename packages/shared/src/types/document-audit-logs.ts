@@ -333,6 +333,8 @@ const ZDocumentAuditLogEventDocumentRecipientCompleteSchema = z.object({
     confirmedWith: z
       .enum([IdentityConfirmationMethod.PASSWORD, IdentityConfirmationMethod.PASSKEY])
       .optional(),
+    /** Set when that was signing in a few minutes before, not a confirmation of this document. */
+    confirmedAtSignIn: z.literal(true).optional(),
     agreedDisclosure: ZAgreedDisclosureSchema,
   }),
 });

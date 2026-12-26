@@ -3,7 +3,12 @@ import { describe, expect, it } from "vite-plus/test";
 import { FieldType } from "../records/enums.ts";
 import type { Field } from "../records/rows.ts";
 import type { TCheckboxFieldMeta, TTextFieldMeta } from "../types/field-meta.ts";
-import { getPendingFields, getRemainingFields, hasIncompleteFields } from "./signing-items.ts";
+import {
+  getPendingFields,
+  getRemainingFields,
+  hasIncompleteFields,
+  isFinishedBySave,
+} from "./signing-items.ts";
 
 const createField = (overrides: Partial<Field> & Pick<Field, "id" | "type">): Field => ({
   envelopeId: "envelope_1",
@@ -122,5 +127,67 @@ describe("getRemainingFields", () => {
     ];
 
     expect(getRemainingFields(fields).map(({ id }) => id)).toEqual(["field_1", "field_2"]);
+  });
+});
+
+const text = (inserted: boolean) =>
+  createField({ id: "field_1", type: FieldType.TEXT, inserted, fieldMeta: textMeta(false) });
+
+describe("isFinishedBySave", () => {
+  it("is true when a field is filled in, and false when it is changed or emptied", () => {
+    expect(isFinishedBySave({ before: text(false), after: text(true) })).toBe(true);
+    expect(isFinishedBySave({ before: text(true), after: text(true) })).toBe(false);
+    expect(isFinishedBySave({ before: text(true), after: text(false) })).toBe(false);
+  });
+
+  it.each([
+    { name: "the only box", values: ["A"], rule: {}, from: null, to: "[0]", expected: true },
+    {
+      name: "one of several",
+      values: ["A", "B"],
+      rule: {},
+      from: null,
+      to: "[0]",
+      expected: false,
+    },
+    {
+      name: "the last box",
+      values: ["A", "B"],
+      rule: {},
+      from: "[0]",
+      to: "[0,1]",
+      expected: true,
+    },
+    {
+      name: "enough for “at least”, with a box left",
+      values: ["A", "B", "C"],
+      rule: atLeastTwo,
+      from: "[0]",
+      to: "[0,1]",
+      expected: false,
+    },
+    {
+      name: "as many as “exactly” asks for",
+      values: ["A", "B", "C"],
+      rule: { validationRule: "Select exactly", validationLength: 1 },
+      from: null,
+      to: "[1]",
+      expected: true,
+    },
+    {
+      name: "as many as “at most” allows",
+      values: ["A", "B", "C"],
+      rule: { validationRule: "Select at most", validationLength: 2 },
+      from: "[0]",
+      to: "[0,1]",
+      expected: true,
+    },
+  ])("is $expected for ticking $name", ({ values, rule, from, to, expected }) => {
+    expect(
+      isFinishedBySave({
+        before: checkbox("field_1", from, values, rule),
+        after: checkbox("field_1", to, values, rule),
+      }),
+    ).toBe(expected);
   });
 });

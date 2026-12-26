@@ -17,7 +17,7 @@ import classes from "./signed.module.css";
 export const sketch: SketchInfo = {
   title: "After signing",
   summary:
-    "What a signer sees once they have signed: the logo and a card over the faint plan of the estate from the home page. The switch at the top shows both states and isn’t part of the page.",
+    "What a signer sees once they have signed: the logo and a card over the faint plan of the estate from the home page. The switch at the top shows each state and isn’t part of the page.",
   tradeOff:
     "More to look at on a page that only has to say it worked, and a phone shows little of the plan.",
   status: "mirror",
@@ -37,6 +37,7 @@ export const Sketch = () => {
         onChange={setProgress}
         data={[
           { value: "waiting", label: "Others still to sign" },
+          { value: "preparing", label: "Preparing the PDF" },
           { value: "done", label: "Everyone has signed" },
         ]}
       />
@@ -54,14 +55,18 @@ export const Sketch = () => {
         }
         title="Document Signed"
         actions={
-          progress === "done" && (
-            <Button size="xs" variant="default" leftSection={<DownloadSimpleIcon size={14} />}>
-              Download
+          progress !== "waiting" && (
+            <Button
+              size="xs"
+              disabled={progress === "preparing"}
+              leftSection={<DownloadSimpleIcon size={14} />}
+            >
+              Download PDF
             </Button>
           )
         }
       >
-        {progress === "waiting" ? (
+        {progress === "waiting" && (
           <Notice
             tone="info"
             title="Waiting for others to sign"
@@ -70,9 +75,18 @@ export const Sketch = () => {
           >
             You will receive an email copy of the signed document once everyone has signed.
           </Notice>
-        ) : (
+        )}
+
+        {progress === "preparing" && (
+          <Notice tone="info" title="Preparing your PDF" running className={classes.notice}>
+            Everyone has signed. You can download the signed PDF here in a moment, and we’ll email
+            you a copy.
+          </Notice>
+        )}
+
+        {progress === "done" && (
           <Notice tone="positive" title="Everyone has signed" className={classes.notice}>
-            You will receive an email copy of the signed document.
+            Download the signed PDF here. We’ll email you a copy too.
           </Notice>
         )}
       </StatusPage>
@@ -80,4 +94,4 @@ export const Sketch = () => {
   );
 };
 
-type Progress = "waiting" | "done";
+type Progress = "waiting" | "preparing" | "done";

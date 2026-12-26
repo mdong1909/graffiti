@@ -77,6 +77,7 @@ export type RecipientRole = (typeof RecipientRole)[keyof typeof RecipientRole];
 export const IdentityConfirmationPurpose = {
   SIGN: "SIGN",
   ADD_PASSKEY: "ADD_PASSKEY",
+  SIGN_IN: "SIGN_IN",
 } as const;
 
 export type IdentityConfirmationPurpose =

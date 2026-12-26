@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { verificationTable } from "../../../.void/better-auth-schema";
 import { db } from "../../../db/client";
-import { accounts } from "../../../db/schema/index";
+import { accounts, identityConfirmations } from "../../../db/schema/index";
 import { seedNonAdmin } from "../../../db/seed/teams";
 import { seedTestEmail, seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
@@ -33,6 +33,11 @@ describe("signing in with a password", () => {
     expect(refused.status).toBe(401);
     expect(await sessionEmailOf(cookieOf(refused))).toBeNull();
     expect(await sessionEmailOf(cookieOf(accepted))).toBe(user.email);
+    expect(
+      await db.query.identityConfirmations.findMany({
+        where: eq(identityConfirmations.userId, user.id),
+      }),
+    ).toMatchObject([{ purpose: "SIGN_IN", method: "PASSWORD" }]);
   });
 });
 

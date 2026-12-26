@@ -27,6 +27,7 @@ import { confirmIdentityRateLimit } from "../rate-limit/rate-limits";
 
 const CHALLENGE_LIFETIME_MS = 2 * 60 * 1000;
 const CONFIRMATION_LIFETIME_MS = 5 * 60 * 1000;
+const SIGN_IN_LIFETIME_MS = 10 * 60 * 1000;
 
 export const EMAIL_CODE_LIFETIME_MINUTES = 10;
 
@@ -290,6 +291,61 @@ export const confirmWithEmailCode = async ({ subject, code, ip }: ConfirmWithEma
   }
 
   await confirmIdentityRateLimit.reset(String(subject.userId));
+};
+
+type SignInSubject = {
+  userId: number;
+  sessionId: number;
+};
+
+type RecordSignInOptions = SignInSubject & {
+  method: typeof IdentityConfirmationMethod.PASSWORD | typeof IdentityConfirmationMethod.PASSKEY;
+};
+
+/**
+ * Keeps that a session was opened with a password or passkey, so its owner isn't asked again to sign a document in the
+ * next minutes. Never call it for another way in: whoever finds an open session can link a provider of their own and
+ * sign in with that.
+ */
+export const recordSignIn = async ({ userId, sessionId, method }: RecordSignInOptions) => {
+  await deleteExpiredConfirmations(userId);
+
+  await db.insert(identityConfirmations).values({
+    userId,
+    sessionId,
+    purpose: IdentityConfirmationPurpose.SIGN_IN,
+    method,
+    passedAt: new Date(),
+    expiresAt: new Date(Date.now() + SIGN_IN_LIFETIME_MS),
+  });
+};
+
+/**
+ * How this session was opened and until when that counts, or null when it was too long ago or by other means.
+ */
+export const findRecentSignIn = async (client: Db | Tx, { userId, sessionId }: SignInSubject) => {
+  const [signIn] = await client
+    .select({
+      method: identityConfirmations.method,
+      expiresAt: identityConfirmations.expiresAt,
+    })
+    .from(identityConfirmations)
+    .where(
+      and(
+        eq(identityConfirmations.userId, userId),
+        eq(identityConfirmations.sessionId, sessionId),
+        eq(identityConfirmations.purpose, IdentityConfirmationPurpose.SIGN_IN),
+        isUsable(),
+      ),
+    )
+    .limit(1);
+
+  return signIn?.method
+    ? {
+        method: signIn.method,
+        expiresAt: signIn.expiresAt,
+      }
+    : null;
 };
 
 type SpendConfirmationOptions = {
