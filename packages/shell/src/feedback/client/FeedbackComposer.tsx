@@ -65,7 +65,7 @@ import type { RefObject } from "react";
 import { describeDevice, readDeviceInput } from "../device.ts";
 import { canCaptureTab, captureTab } from "./capture.ts";
 import type { FeedbackShot } from "./capture.ts";
-import { listenForErrors, pageTitle } from "./context.ts";
+import { pageTitle } from "./context.ts";
 import {
   attachShot,
   clearDraft,
@@ -142,8 +142,6 @@ export function FeedbackComposer({
     send: (file, context) =>
       host.attach(sentTo.current, file, screenshots.current.has(file), context),
   });
-
-  useEffect(listenForErrors, []);
 
   // Each opening: applies what it asked for, and reads what's sent with it.
   const applied = useRef(0);
