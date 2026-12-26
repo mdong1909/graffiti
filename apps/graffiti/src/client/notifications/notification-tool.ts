@@ -24,9 +24,5 @@ export const getNotificationTool = (source: NotificationSource): ShownNotificati
   getTools().find(({ href }) => href === TOOL_HREFS[source]) ?? PEOPLE;
 
 /** Whether something from the tool at `href` is unread. */
-export const hasUnread = (
-  href: string,
-  rows: ReadonlyArray<{ source: NotificationSource; unreadIds: ReadonlyArray<number> }> | null,
-) =>
-  rows?.some(({ source, unreadIds }) => unreadIds.length > 0 && TOOL_HREFS[source] === href) ??
-  false;
+export const hasUnread = (href: string, unread: ReadonlyArray<{ source: NotificationSource }>) =>
+  unread.some(({ source }) => TOOL_HREFS[source] === href);

@@ -26,7 +26,7 @@ export const notificationsMutations = {
         notificationsDataView,
         {
           id: String(reader.userId),
-          rows: await findNotifications(reader),
+          ...(await findNotifications(reader)),
         },
         selection,
       );

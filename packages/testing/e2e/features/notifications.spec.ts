@@ -49,7 +49,7 @@ test("[NOTIFICATIONS]: a new issue rings its owner's bell, which opens it and st
 
   await expect(list.getByText("opened Fix the pool gate for you")).toBeVisible();
   await read;
-  await list.getByRole("link", { name: /Council Example/ }).click();
+  await list.getByRole("link", { name: /Fix the pool gate/ }).click();
   await expect(page.getByRole("article", { name: "Fix the pool gate" })).toBeVisible();
 
   await page.reload();
@@ -73,6 +73,26 @@ test("[NOTIFICATIONS]: the bell loads in the header a signer sees once they've s
   ).toBeVisible();
 });
 
+test("[NOTIFICATIONS]: a contract that waits for someone leads to where they sign it", async ({
+  page,
+}) => {
+  const { user, team } = await seedUser();
+  const { id } = await seedPendingDocument(user, team.id, [user.email]);
+  const [{ token }] = await db.select().from(recipients).where(eq(recipients.envelopeId, id));
+
+  await db.update(recipients).set({ userId: user.id }).where(eq(recipients.envelopeId, id));
+
+  await apiSignin({ page, email: user.email, redirectPath: "/settings" });
+  await waitForHydration(page, "main h1");
+  await page.getByRole("button", { name: "Notifications", exact: true }).click();
+  await page
+    .getByRole("region", { name: "Needs you" })
+    .getByRole("link", { name: /Your turn to sign/ })
+    .click();
+
+  await expect(page).toHaveURL(`/sign/${token}`);
+});
+
 test("[NOTIFICATIONS]: opening a contract from its signing link reads that it's someone's turn", async ({
   page,
 }) => {
@@ -80,6 +100,7 @@ test("[NOTIFICATIONS]: opening a contract from its signing link reads that it's 
   const { id } = await seedPendingDocument(user, team.id, [user.email]);
   const [{ token }] = await db.select().from(recipients).where(eq(recipients.envelopeId, id));
 
+  await db.update(recipients).set({ userId: user.id }).where(eq(recipients.envelopeId, id));
   await db.insert(notifications).values({
     teamId: team.id,
     userId: user.id,

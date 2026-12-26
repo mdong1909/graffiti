@@ -3,17 +3,20 @@ import type { Entity } from "@nkzw/fate/server";
 
 import { getFeedReader } from "../../../tools/feed/fate.server";
 import { findNotifications } from "../../notifications/find-notifications";
-import type { NotificationRow } from "../../notifications/group-notifications";
+import type { AskRow, NotificationRow } from "../../notifications/group-notifications";
 import { fateType } from "../define";
 
 export type NotificationsRecord = {
   /** The viewer's. */
   id: string;
+  /** What waits for them. */
+  asks: Array<AskRow>;
   rows: Array<NotificationRow>;
 };
 
 export const notificationsDataView = dataView<NotificationsRecord>("Notifications")({
   id: true,
+  asks: true,
   rows: true,
 });
 
@@ -30,7 +33,7 @@ export const notificationsType = fateType<NotificationsRecord>({
       ? [
           {
             id,
-            rows: await findNotifications(reader),
+            ...(await findNotifications(reader)),
           },
         ]
       : [];

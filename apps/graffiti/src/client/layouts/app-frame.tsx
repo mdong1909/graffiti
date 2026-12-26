@@ -34,7 +34,7 @@ type AppFrameProps = {
 export const AppFrame = ({ team, banners, children }: AppFrameProps) => {
   const shared = useShared();
   const { path } = useRouter();
-  const { rows } = useNotifications();
+  const { unread } = useNotifications();
 
   const [isExpanded, setIsExpanded] = useSidebarExpanded(shared.isSidebarExpanded, SIDEBAR_COOKIE);
 
@@ -101,7 +101,7 @@ export const AppFrame = ({ team, banners, children }: AppFrameProps) => {
             activeMatch={getActiveMatch(each.href)}
             isLocked={isToolLocked(each, team)}
             mark={(icon) => (
-              <UnreadMark isUnread={hasUnread(toHref(each.href), rows)}>{icon}</UnreadMark>
+              <UnreadMark isUnread={hasUnread(toHref(each.href), unread)}>{icon}</UnreadMark>
             )}
             prefetch
           />

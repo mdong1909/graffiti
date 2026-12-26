@@ -4,10 +4,6 @@ import {
   SigningStatus,
 } from "@graffiti/shared/records/enums.ts";
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
-import {
-  getRecipientsInActiveSigningStep,
-  isRecipientTurnBySigningOrder,
-} from "@graffiti/shared/utils/recipient-groups.ts";
 import { and, eq } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
@@ -15,6 +11,7 @@ import { envelopes, notifications } from "../../../db/schema/index";
 import type { events, recipients } from "../../../db/schema/index";
 import { getEventActor, notify } from "../../server/notifications/notify";
 import { esignatureEvents } from "./events";
+import { findWhoseTurn } from "./whose-turn";
 
 /** Tells a contract's sender how signing goes, its signers how it ended, and whoever signs next that it's their turn. */
 export const tellOfContract = async (tx: Tx, event: typeof events.$inferSelect) => {
@@ -104,11 +101,11 @@ const tellWhoseTurn = async (
 ) => {
   const isSequential = documentMeta.signingOrder === DocumentSigningOrder.SEQUENTIAL;
   const strictlySequential = isTspEnvelope({ signatureLevel });
-  const next = isSequential
-    ? getRecipientsInActiveSigningStep(everyone, { strictlySequential }).filter((recipient) =>
-        isRecipientTurnBySigningOrder(everyone, recipient, { strictlySequential }),
-      )
-    : everyone.filter(({ signingStatus }) => signingStatus === SigningStatus.NOT_SIGNED);
+  const next = findWhoseTurn({
+    signatureLevel,
+    documentMeta,
+    recipients: everyone,
+  });
 
   if (event.kind === "esignature.signed") {
     const hasStarted = everyone.some(
