@@ -1,3 +1,6 @@
+import "@graffiti/ui/theme/chart-colors.css";
+import "@mantine/core/styles/Chip.layer.css";
+import "@mantine/core/styles/ColorSwatch.layer.css";
 import {
   ACCENT_CLASS,
   IDENTITY_ACCENTS,

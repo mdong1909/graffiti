@@ -1,3 +1,4 @@
+import "@graffiti/ui/theme/chart-colors.css";
 import { MONTH_NAMES } from "@graffiti/shared/time/time.ts";
 import { Tooltip, VisuallyHidden } from "@mantine/core";
 import { useMemo, useState } from "react";
