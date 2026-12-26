@@ -203,3 +203,27 @@ test("[ISSUES]: a contract refused as it's taken off an issue is no news to the 
     }),
   ).toMatchObject({ lastUpdateAt });
 });
+
+test("[ISSUES]: a phone shows no keys, even after someone types on it", async ({ page }) => {
+  const { user } = await seedUser();
+  const keys = page.locator("kbd");
+
+  await apiSignin({ page, email: user.email, redirectPath: "/issues" });
+
+  const line = page.getByRole("textbox", { name: "New issue" });
+
+  await expect(keys.first()).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(keys).toHaveCount(0);
+
+  await line.pressSequentially("Fix the pool gate");
+  await line.press("Enter");
+  await page.getByText("Fix the pool gate").first().click();
+  await expect(page.getByRole("article")).toBeVisible();
+  await expect(keys).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(page.getByText("Sign Out")).toBeVisible();
+  await expect(page.getByText("Keyboard shortcuts")).toHaveCount(0);
+  await expect(keys).toHaveCount(0);
+});

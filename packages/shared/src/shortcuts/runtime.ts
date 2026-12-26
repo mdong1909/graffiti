@@ -14,6 +14,9 @@ export const SETTLE_MS = 500;
 /** How long the first key of a sequence waits for the second. */
 export const SEQUENCE_MS = 1000;
 
+/** How long a key with a `hold` is down before it counts as held rather than tapped. */
+export const HOLD_MS = 300;
+
 /** Longest a modifier press may last to count as a tap, and the most time between two taps. */
 const TAP_MS = 300;
 const BETWEEN_TAPS_MS = 400;
@@ -45,6 +48,11 @@ export interface ShortcutBinding {
   inText?: boolean | undefined;
   /** A held key repeats it, for J, K, and arrows. */
   repeat?: boolean | undefined;
+  /**
+   * Makes a tap and a hold two things: `run` waits until the key is let go, and one kept down
+   * calls this with `true`, then `false` once it's let go, without running.
+   */
+  hold?: ((held: boolean) => void) | undefined;
   /** When it was bound, for a consequential shortcut’s settle. */
   since: number;
 }
@@ -69,6 +77,8 @@ export interface ShortcutKeyEvent extends KeyEventLike {
 /** The key a binding is asked about, and whether it types a character where text goes. */
 interface PressedKey {
   key: string;
+  /** The physical key, which is the same when Shift is let go before it. */
+  code: string | undefined;
   character: boolean;
 }
 
@@ -101,8 +111,8 @@ export interface ShortcutRuntime {
   /** Changes whenever a binding, the keymap, or the platform does. */
   version: () => number;
   keyDown: (event: ShortcutKeyEvent, context: PressContext) => void;
-  keyUp: (event: { key: string }, context: PressContext) => void;
-  /** The window lost focus: drop half a sequence or a tap. */
+  keyUp: (event: { key: string; code?: string | undefined }, context: PressContext) => void;
+  /** The window lost focus: drop half a sequence, a tap, or a held key. */
   reset: () => void;
 }
 
@@ -119,6 +129,43 @@ export function createShortcutRuntime({
   let pending: { step: KeyStep; at: number } | null = null;
   let tapDownAt: number | null = null;
   let lastTap: number | null = null;
+  let down: {
+    binding: ShortcutBinding;
+    press: PressedKey;
+    timer: ReturnType<typeof setTimeout>;
+    held: boolean;
+  } | null = null;
+
+  const pressDown = (binding: ShortcutBinding, press: PressedKey) => {
+    letGo();
+    const pressed = {
+      binding,
+      press,
+      held: false,
+      timer: setTimeout(() => {
+        pressed.held = true;
+        binding.hold?.(true);
+      }, HOLD_MS),
+    };
+    down = pressed;
+  };
+
+  /** Ends the key that's down, and says whether it had been held. */
+  const letGo = (): boolean => {
+    if (!down) {
+      return false;
+    }
+    const { binding, timer, held } = down;
+    down = null;
+    clearTimeout(timer);
+    if (held) {
+      binding.hold?.(false);
+    }
+    return held;
+  };
+
+  const isDown = ({ key, code }: { key: string; code?: string | undefined }) =>
+    down !== null && (down.press.code ? down.press.code === code : down.press.key === key);
 
   const changed = () => {
     version += 1;
@@ -213,7 +260,14 @@ export function createShortcutRuntime({
   ): boolean => {
     const ordered = [...candidates].reverse().sort((a, b) => depth(b, context) - depth(a, context));
     for (const binding of ordered) {
-      if (eligible(binding, context, repeat, press) && binding.run() !== false) {
+      if (!eligible(binding, context, repeat, press)) {
+        continue;
+      }
+      if (binding.hold && press.code !== undefined) {
+        pressDown(binding, press);
+        return true;
+      }
+      if (binding.run() !== false) {
         return true;
       }
     }
@@ -245,6 +299,9 @@ export function createShortcutRuntime({
         const index = bindings.indexOf(binding);
         if (index !== -1) {
           bindings.splice(index, 1);
+          if (down?.binding === binding) {
+            letGo();
+          }
           changed();
         }
       };
@@ -278,8 +335,13 @@ export function createShortcutRuntime({
         return;
       }
       const repeat = event.repeat;
+      if (repeat && isDown(event)) {
+        event.preventDefault();
+        return;
+      }
       const pressed: PressedKey = {
         key: event.key,
+        code: event.code,
         character: event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey,
       };
       if (pending && context.now - pending.at <= SEQUENCE_MS) {
@@ -320,6 +382,13 @@ export function createShortcutRuntime({
       }
     },
     keyUp(event, context) {
+      if (down && isDown(event)) {
+        const { binding } = down;
+        if (!letGo()) {
+          binding.run();
+        }
+        return;
+      }
       const modifier = isMac ? "Meta" : "Control";
       if (event.key !== modifier || tapDownAt === null) {
         return;
@@ -338,12 +407,13 @@ export function createShortcutRuntime({
       const taps = bindings.filter((binding) =>
         presses(binding.shortcut).some((press) => press.kind === "double-tap"),
       );
-      runFirst(taps, context, false, { key: event.key, character: false });
+      runFirst(taps, context, false, { key: event.key, code: event.code, character: false });
     },
     reset() {
       pending = null;
       tapDownAt = null;
       lastTap = null;
+      letGo();
     },
   };
   return runtime;

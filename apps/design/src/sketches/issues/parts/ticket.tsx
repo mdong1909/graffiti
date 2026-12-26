@@ -48,7 +48,11 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
         {
           label: "Status",
           value: !visit && (
-            <IssueStatusPicker status={status} onChange={(next) => desk.setStatus(number, next)} />
+            <IssueStatusPicker
+              hasShortcut
+              status={status}
+              onChange={(next) => desk.setStatus(number, next)}
+            />
           ),
         },
         {
@@ -70,6 +74,7 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
           isPlain: true,
           value: !visit && (
             <IssueCategoryPicker
+              hasShortcut
               picked={issue.categories.map(toCategory)}
               categories={CATEGORIES}
               onChange={(names) => desk.setCategories(number, names)}

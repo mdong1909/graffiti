@@ -14,6 +14,9 @@ import { Mark } from "@graffiti/ui/Mark";
 import type { MarkColor } from "@graffiti/ui/Mark";
 import { ResultRow } from "@graffiti/ui/ResultRow";
 import { SearchHighlight } from "@graffiti/ui/SearchHighlight";
+import { ShortcutHint } from "@graffiti/ui/ShortcutHint";
+import { defineShortcut, useShortcut, useShortcutProps } from "@graffiti/ui/shortcuts";
+import type { Shortcut } from "@graffiti/ui/shortcuts";
 import { useAppearance } from "@graffiti/ui/theme/useAppearance";
 import { Box, Text, useCombobox } from "@mantine/core";
 import {
@@ -29,10 +32,10 @@ import { useRouter } from "@void/react";
 import { useState } from "react";
 import type { MouseEvent } from "react";
 import { useFateClient } from "react-fate";
-import { useHotkeys } from "react-hotkeys-hook";
 
 import { useSession } from "~/client/auth/session";
 import { toHref } from "~/client/url/href";
+import { ANYWHERE } from "~/shared/anywhere-shortcuts";
 import { formatSearchPath } from "~/tools/files/paths";
 import { getVisibleTools, isToolLocked } from "~/tools/registry";
 
@@ -42,6 +45,15 @@ import type { SearchResult } from "./search-sources";
 import { useSearchLog } from "./use-search-log";
 
 import classes from "./app-search.module.css";
+
+/** Puts the cursor in the search. */
+export const SEARCH = defineShortcut({
+  id: "search",
+  keys: ["mod+K", "/"],
+  does: "Search",
+  icon: MagnifyingGlassIcon,
+  group: ANYWHERE,
+});
 
 /** The one search, in the bar of every signed-in page: the estate's files and the app's pages. */
 export const AppSearch = () => {
@@ -130,11 +142,9 @@ export const AppSearch = () => {
     targetRef.current?.blur();
   };
 
-  useHotkeys("mod+k", () => targetRef.current?.focus(), {
-    preventDefault: true,
-    enableOnFormTags: true,
-    enableOnContentEditable: true,
-  });
+  useShortcut(SEARCH, () => targetRef.current?.focus(), { inText: true });
+
+  const shortcutProps = useShortcutProps(SEARCH);
 
   return (
     <SearchBox
@@ -148,10 +158,11 @@ export const AppSearch = () => {
       }}
       onScopeChange={() => {}}
       chips={[]}
+      rightSection={<ShortcutHint shortcut={SEARCH} />}
       onOptionSubmit={onOptionSubmit}
       resultsKey={sections.flatMap(({ items }) => items.map(({ id }) => id)).join("|")}
       dropdownHidden={words === ""}
-      inputProps={{ onFocus, onBlur }}
+      inputProps={{ ...shortcutProps, onFocus, onBlur }}
     >
       <SearchHighlight query={words}>
         {remote.loading && (
@@ -197,7 +208,7 @@ const ALL_FILES = "all-files";
 
 type ResultOptionProps = Pick<SearchResult, "id" | "title" | "subtitle" | "icon" | "color"> &
   Partial<Pick<SearchResult, "href" | "status">> &
-  Pick<Place, "alpha"> & {
+  Pick<Place, "alpha" | "shortcut"> & {
     /** Opened with a modifier key, so in a new tab, which leaves the search as it is. */
     onOpenAside: () => void;
   };
@@ -211,6 +222,7 @@ const ResultOption = ({
   color,
   href,
   status,
+  shortcut,
   onOpenAside,
 }: ResultOptionProps) => {
   const row = (
@@ -226,6 +238,7 @@ const ResultOption = ({
           </Badge>
         )
       }
+      action={shortcut && <ShortcutHint shortcut={shortcut} />}
     />
   );
 
@@ -272,6 +285,7 @@ type Place = {
   href: string;
   icon: Icon;
   color: MarkColor;
+  shortcut?: Shortcut;
 };
 
 const getPlaces = (team: TeamSession | null): Array<Place> => [
@@ -283,13 +297,15 @@ const getPlaces = (team: TeamSession | null): Array<Place> => [
     href: tool.href,
     icon: tool.icon,
     color: tool.color,
+    shortcut: tool.shortcut,
   })),
-  ...getSearchedPlaces(team?.access ?? null).map(({ name, href, icon, color }) => ({
+  ...getSearchedPlaces(team?.access ?? null).map(({ name, href, icon, color, shortcut }) => ({
     id: href,
     title: name,
     href,
     icon,
     color,
+    shortcut,
   })),
   {
     id: "profile",

@@ -247,6 +247,8 @@ export interface SidebarLinkProps extends Omit<
   depth?: SidebarDepth | undefined;
   /** Dimmed further, for something idle or finished, like a worker with nothing to do. */
   muted?: boolean | undefined;
+  /** What opens it, shown in its tip, which then shows when the sidebar is open too. The app binds it. */
+  shortcut?: Shortcut | undefined;
   /** A lock at its right, for something that can't be used until it's set up. Its page says how. */
   isLocked?: boolean | undefined;
 }
@@ -270,41 +272,56 @@ export function SidebarLink({
   depth = 0,
   muted = false,
   isLocked = false,
+  shortcut,
   disabled,
   onClick,
   onKeyDown,
   ...rest
 }: SidebarLinkProps) {
+  const shortcutProps = useShortcutProps(shortcut ?? null);
   const active = useShownLinkActive(href, { activeMatch });
   const inEntry = use(SidebarEntryContext);
   if (!expanded && depth > 0) {
     return null;
   }
   const shownName = isLocked ? `${name} (locked)` : name;
-  return (
+  const link = (
+    <NavLink
+      {...shortcutProps}
+      {...rest}
+      // A drag that starts on a link is the browser's own, of its address, not the entry's.
+      {...(inEntry && { draggable: false })}
+      {...(disabled !== undefined && { disabled })}
+      {...(onClick !== undefined && { onClick })}
+      {...(onKeyDown !== undefined && { onKeyDown })}
+      component={Link}
+      href={href}
+      // Another site, like another Void app's tool, opens in a new tab; Void leaves its click alone.
+      {...linkAttributes(href)}
+      activeMatch={activeMatch}
+      active={active}
+      className={active ? `${classes.item} ${ACCENT_CLASS}` : classes.item}
+      style={active ? accentStyle(color ?? BRAND_COLOR) : undefined}
+      data-depth={depth > 0 ? depth : undefined}
+      data-muted={muted || isLocked ? "true" : undefined}
+      aria-label={expanded ? undefined : shownName}
+      leftSection={<SidebarEntryIcon icon={icon} active={active} />}
+      label={<RedactedText text={name} />}
+      rightSection={entryEnd(isLocked ? <LockSimpleIcon size={14} aria-label="Locked" /> : end)}
+    />
+  );
+  return shortcut && !inEntry ? (
+    <ShortcutTooltip
+      shortcut={shortcut}
+      label={tip ?? shownName}
+      position="right"
+      openDelay={expanded ? 600 : 120}
+    >
+      {link}
+    </ShortcutTooltip>
+  ) : (
     <RailTip label={tip ?? shownName} expanded={expanded || inEntry}>
-      <NavLink
-        {...rest}
-        // A drag that starts on a link is the browser's own, of its address, not the entry's.
-        {...(inEntry && { draggable: false })}
-        {...(disabled !== undefined && { disabled })}
-        {...(onClick !== undefined && { onClick })}
-        {...(onKeyDown !== undefined && { onKeyDown })}
-        component={Link}
-        href={href}
-        // Another site, like another Void app's tool, opens in a new tab; Void leaves its click alone.
-        {...linkAttributes(href)}
-        activeMatch={activeMatch}
-        active={active}
-        className={active ? `${classes.item} ${ACCENT_CLASS}` : classes.item}
-        style={active ? accentStyle(color ?? BRAND_COLOR) : undefined}
-        data-depth={depth > 0 ? depth : undefined}
-        data-muted={muted || isLocked ? "true" : undefined}
-        aria-label={expanded ? undefined : shownName}
-        leftSection={<SidebarEntryIcon icon={icon} active={active} />}
-        label={<RedactedText text={name} />}
-        rightSection={entryEnd(isLocked ? <LockSimpleIcon size={14} aria-label="Locked" /> : end)}
-      />
+      {link}
     </RailTip>
   );
 }

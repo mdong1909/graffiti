@@ -1,10 +1,11 @@
 import { IssueStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
+import { revealShortcuts } from "@graffiti/ui/shortcuts";
 import { TimeProvider } from "@graffiti/ui/TimeProvider";
-import { Suspense } from "react";
+import { act, Suspense } from "react";
 import { useListView, useRefetch, useRequest, useView, useViews } from "react-fate";
 import { expect, it, onTestFinished } from "vite-plus/test";
-import { page } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 
 import { SessionProvider } from "../../client/auth/session";
 import { createAnsweredFate, listOf } from "../../client/fate/answer-fate";
@@ -281,6 +282,11 @@ it("shows only the open issue where there's no room for the list, with a way bac
   await expect.element(list).not.toBeInTheDocument();
   await page.getByRole("button", { name: "Back to Issues" }).click();
   await expect.element(list).toBeVisible();
+
+  await page.getByRole("button", { name: /Replace the lift sensor.*#42/ }).click();
+  await expect.element(list).not.toBeInTheDocument();
+  await userEvent.keyboard("c");
+  await expect.element(list).toHaveFocus();
 });
 
 it("says how a tender and a contract stand, and leaves the contract out of the files", async () => {
@@ -378,4 +384,78 @@ it("keeps what was pasted when the AI couldn't read it", async () => {
   await page.getByRole("button", { name: "Draft updates" }).click();
   await expect.element(page.getByRole("dialog").getByRole("alert")).toBeVisible();
   await expect.element(pasted).toHaveValue("Hi all, the sensor…");
+});
+
+const GATE = { id: "gate", number: 43, title: "Fix the pool gate", updatedAt: NOW - 1000 };
+
+it("goes through the list and changes the open issue from the keyboard", async () => {
+  const { writes } = await drawIssuesPage({ issues: [LIFT, GATE] });
+  const lift = page.getByRole("article", { name: LIFT.title });
+  const gate = page.getByRole("article", { name: GATE.title });
+
+  await userEvent.keyboard("j");
+  await expect.element(lift).toBeVisible();
+  await userEvent.keyboard("j");
+  await expect.element(gate).toBeVisible();
+  await userEvent.keyboard("k");
+  await expect.element(lift).toBeVisible();
+
+  await userEvent.keyboard("i");
+  await expect.poll(() => writes).toEqual([JSON.stringify({ ownerId: SESSION.user.id })]);
+
+  await userEvent.keyboard("s");
+  await page.getByRole("menuitem", { name: "In progress" }).click();
+  await expect.element(lift.getByRole("button", { name: "Status: In progress" })).toBeVisible();
+
+  await userEvent.keyboard("d");
+  await expect.element(page.getByRole("button", { name: "Save" })).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await expect.element(page.getByRole("button", { name: "Save" })).not.toBeInTheDocument();
+  await expect.element(lift).toBeVisible();
+
+  await userEvent.keyboard("{Escape}");
+  await expect.element(lift).not.toBeInTheDocument();
+});
+
+it("takes an issue with the key its owner menu shows, and closes the menu", async () => {
+  const { writes } = await drawIssuesPage({ issues: [LIFT], address: "/issues?issue=42" });
+
+  await expect.element(page.getByRole("article", { name: LIFT.title })).toBeVisible();
+  await userEvent.keyboard("a");
+  await expect.element(page.getByRole("menuitem", { name: /^Take it/ })).toBeVisible();
+  await userEvent.keyboard("i");
+
+  await expect.poll(() => writes).toEqual([JSON.stringify({ ownerId: SESSION.user.id })]);
+  await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+});
+
+it("types letters in a field instead of answering them", async () => {
+  await drawIssuesPage({ issues: [LIFT, GATE], address: "/issues?issue=42" });
+
+  await userEvent.keyboard("r");
+
+  const update = page.getByRole("textbox", { name: "Update" });
+
+  await expect.element(update).toHaveFocus();
+  await expect.element(update).toHaveValue("");
+  await userEvent.keyboard("jack is");
+  await expect.element(update).toHaveValue("jack is");
+  await expect.element(page.getByRole("article", { name: LIFT.title })).toBeVisible();
+});
+
+it("shows every control's keys while asked to, and hides them again", async () => {
+  await drawIssuesPage({ issues: [LIFT], address: "/issues?issue=42" });
+
+  await act(async () => revealShortcuts(true));
+  await expect
+    .poll(() =>
+      page
+        .getByRole("tooltip")
+        .elements()
+        .map((tip) => tip.textContent),
+    )
+    .toEqual(expect.arrayContaining(["A", "S", "D", "L", "E"]));
+
+  await act(async () => revealShortcuts(false));
+  await expect.poll(() => page.getByRole("tooltip").elements()).toHaveLength(0);
 });

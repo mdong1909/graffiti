@@ -1,6 +1,9 @@
 import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
 import { UPLOAD_ACCEPT } from "@graffiti/shared/files/file-types.ts";
 import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
+import { WRITE_ISSUE_UPDATE } from "@graffiti/ui/issues/shortcuts";
+import { ShortcutHint } from "@graffiti/ui/ShortcutHint";
+import { useShortcut, useShortcutProps } from "@graffiti/ui/shortcuts";
 import { ActionIcon, FileButton, Group, Stack, Textarea } from "@mantine/core";
 import { CameraIcon, FilePdfIcon, ImageIcon, PaperPlaneRightIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
@@ -20,6 +23,7 @@ type IssueComposerProps = {
 /** An update in one line, with photos and PDFs, always in reach at the foot of an issue. */
 export const IssueComposer = ({ onSend, sendFile = sendEstateFile }: IssueComposerProps) => {
   const [text, setText] = useState("");
+  const input = useRef<HTMLTextAreaElement>(null);
   const [isSending, setIsSending] = useState(false);
   const fileIds = useRef(new Map<File, string>());
 
@@ -46,6 +50,10 @@ export const IssueComposer = ({ onSend, sendFile = sendEstateFile }: IssueCompos
 
     setIsSending(false);
   };
+
+  useShortcut(WRITE_ISSUE_UPDATE, () => input.current?.focus());
+
+  const shortcutProps = useShortcutProps(WRITE_ISSUE_UPDATE);
 
   return (
     <form
@@ -95,6 +103,9 @@ export const IssueComposer = ({ onSend, sendFile = sendEstateFile }: IssueCompos
           </Group>
         )}
         <Textarea
+          ref={input}
+          {...shortcutProps}
+          rightSection={text === "" && <ShortcutHint shortcut={WRITE_ISSUE_UPDATE} />}
           aria-label="Update"
           placeholder="What’s the latest?"
           autosize

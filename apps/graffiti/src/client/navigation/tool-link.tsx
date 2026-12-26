@@ -18,6 +18,7 @@ export const ToolLink = ({ tool, ...rest }: ToolLinkProps) => (
     name={tool.name}
     icon={tool.icon}
     color={tool.color}
+    shortcut={tool.shortcut}
     end={tool.alpha && <ToolStageBadge tool={{ name: () => tool.name, alpha: tool.alpha }} />}
     activeMatch={getActiveMatch(tool.href)}
   />

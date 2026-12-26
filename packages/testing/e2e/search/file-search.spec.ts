@@ -76,7 +76,8 @@ test("[SEARCH]: the shortcut puts the cursor in the box, and a phone gives the b
   await page.keyboard.press("Escape");
   await expect(menuButton).toBeVisible();
 
-  await page.keyboard.press("n+d");
+  await page.keyboard.press("g");
+  await page.keyboard.press("f");
   await expect(page).toHaveURL("/files");
   await expect(page.getByRole("banner").getByText("Files", { exact: true })).toHaveCSS(
     "width",

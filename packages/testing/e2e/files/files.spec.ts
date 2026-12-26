@@ -65,6 +65,11 @@ test("[FILES]: an agent marks a contract ended", async ({ page }) => {
 
   const panel = page.getByRole("dialog", { name: "Lift contract" });
 
+  // The page beside an open file stays in use, and so do its shortcuts.
+  await expect(panel).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+K");
+  await expect(page.getByRole("combobox", { name: "Search", exact: true })).toBeFocused();
+
   await panel.locator("label").filter({ hasText: "Details" }).click();
   await panel.getByRole("button", { name: "Mark ended" }).click();
   await page

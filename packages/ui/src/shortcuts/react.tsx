@@ -60,7 +60,8 @@ export function ShortcutListener({ keymap }: { keymap?: ShortcutKeymap | undefin
     let landed: PressContext | null = null;
     const capture = (event: KeyboardEvent) => {
       landed = contextFor(event);
-      if (!keyboardSeen) {
+      // A phone's on-screen keyboard sends keys too, but only into a field.
+      if (!keyboardSeen && !isTextField(event.target)) {
         keyboardSeen = true;
         for (const listener of keyboardListeners) {
           listener();
@@ -115,6 +116,11 @@ export interface UseShortcutOptions {
   inText?: boolean | undefined;
   /** A held key repeats it, for J, K, and arrows. Off by default. */
   repeat?: boolean | undefined;
+  /**
+   * What keeping the key down does, called with `true` and then `false` once it's let go. `run`
+   * then answers a tap, as the key is let go. A function that stays the same between renders.
+   */
+  hold?: ((held: boolean) => void) | undefined;
 }
 
 /**
@@ -124,7 +130,7 @@ export interface UseShortcutOptions {
 export function useShortcut(
   shortcut: Shortcut,
   run: () => boolean | void,
-  { when = true, scope, layer, inText = false, repeat = false }: UseShortcutOptions = {},
+  { when = true, scope, layer, inText = false, repeat = false, hold }: UseShortcutOptions = {},
 ): void {
   const latest = useRef(run);
   useLayoutEffect(() => {
@@ -141,9 +147,37 @@ export function useShortcut(
       layer: layer ? () => layer.current : undefined,
       inText,
       repeat,
+      hold,
       since: performance.now(),
     });
-  }, [shortcut, when, scope, layer, inText, repeat]);
+  }, [shortcut, when, scope, layer, inText, repeat, hold]);
+}
+
+/** Whether every control's keys show at once, while the key that asks for it is held. */
+let revealed = false;
+const revealListeners = new Set<() => void>();
+
+/** Shows the keys of every control on the page (`ShortcutTooltip`), or hides them again. */
+export function revealShortcuts(shown: boolean): void {
+  revealed = shown;
+  for (const listener of revealListeners) {
+    listener();
+  }
+}
+keepInMemory(() => revealShortcuts(false));
+
+function subscribeRevealed(listener: () => void): () => void {
+  revealListeners.add(listener);
+  return () => revealListeners.delete(listener);
+}
+
+/** Whether every control's keys show now. False on the server. */
+export function useShortcutsRevealed(): boolean {
+  return useSyncExternalStore(
+    subscribeRevealed,
+    () => revealed,
+    () => false,
+  );
 }
 
 function useRuntimeVersion(): number {
@@ -198,21 +232,37 @@ export function useShortcutProps(shortcut: Shortcut | null): ShortcutProps {
 
 function subscribeKeyboard(listener: () => void): () => void {
   keyboardListeners.add(listener);
-  const query = window.matchMedia("(any-pointer: fine)");
-  query.addEventListener("change", listener);
+  const queries = [FINE_POINTER, PHONE_WIDTH].map((query) => window.matchMedia(query));
+  for (const query of queries) {
+    query.addEventListener("change", listener);
+  }
   return () => {
     keyboardListeners.delete(listener);
-    query.removeEventListener("change", listener);
+    for (const query of queries) {
+      query.removeEventListener("change", listener);
+    }
   };
 }
 
 function hasKeyboard(): boolean {
-  return keyboardSeen || window.matchMedia("(any-pointer: fine)").matches;
+  return (
+    !window.matchMedia(PHONE_WIDTH).matches &&
+    (keyboardSeen || window.matchMedia(FINE_POINTER).matches)
+  );
+}
+
+const FINE_POINTER = "(any-pointer: fine)";
+
+/** The width the app's phone layout starts at. */
+const PHONE_WIDTH = "(max-width: 640px)";
+
+function isTextField(target: EventTarget | null): boolean {
+  return isElement(target) && target.closest("input, textarea, select, [contenteditable]") !== null;
 }
 
 /**
- * Whether this device likely has a keyboard: it has a fine pointer, or a key has been pressed. A
- * phone shows no hints until a keyboard is connected and used. False on the server.
+ * Whether to show keys: the screen is wider than a phone's, and the device likely has a keyboard,
+ * as it has a fine pointer or a key was pressed outside a text field. False on the server.
  */
 export function useHasKeyboard(): boolean {
   return useSyncExternalStore(subscribeKeyboard, hasKeyboard, () => false);

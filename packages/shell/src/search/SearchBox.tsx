@@ -105,8 +105,8 @@ export interface SearchBoxProps<Kind extends string = string> {
   /** The options are re-selected from the top whenever this or the query changes. */
   resultsKey?: string | undefined;
   /**
-   * Shown at the right while the box is empty. Not a shortcut's keys when the box is always on
-   * screen, as in a header: those go in its tip (`ShortcutTooltip`).
+   * Shown at the right while the box is empty, such as the keys that put the cursor in it
+   * (`ShortcutHint`).
    */
   rightSection?: ReactNode | undefined;
   /** Passed to the input; its handlers run after the box's own. */

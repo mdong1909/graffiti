@@ -8,10 +8,13 @@ import { IssueLinks } from "@graffiti/ui/issues/IssueLinks";
 import { IssueOwnerMenu } from "@graffiti/ui/issues/IssueOwnerMenu";
 import { IssueStatusPicker } from "@graffiti/ui/issues/IssueStatusPicker";
 import { IssueTicket } from "@graffiti/ui/issues/IssueTicket";
+import { EDIT_ISSUE, FOLLOW_ISSUE, CLOSE_ISSUE } from "@graffiti/ui/issues/shortcuts";
 import { SkeletonLines } from "@graffiti/ui/loading/Skeletons";
 import { Notice } from "@graffiti/ui/Notice";
 import { OverlapStack } from "@graffiti/ui/OverlapStack";
 import { Section } from "@graffiti/ui/Section";
+import { ShortcutPress } from "@graffiti/ui/ShortcutPress";
+import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
 import {
   ActionIcon,
   Button,
@@ -90,7 +93,7 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
                   <LinkSimpleIcon size={18} />
                 </ActionIcon>
               </Tooltip>
-              <Tooltip label="Edit">
+              <ShortcutPress shortcut={EDIT_ISSUE} position="bottom">
                 <ActionIcon
                   variant="subtle"
                   color="gray"
@@ -99,13 +102,20 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
                 >
                   <PencilSimpleIcon size={18} />
                 </ActionIcon>
-              </Tooltip>
+              </ShortcutPress>
             </Group>
           }
           back={
-            <ActionIcon variant="subtle" color="gray" aria-label="Back to Issues" onClick={onBack}>
-              <ArrowLeftIcon size={18} />
-            </ActionIcon>
+            <ShortcutTooltip shortcut={CLOSE_ISSUE} position="bottom">
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                aria-label="Back to Issues"
+                onClick={onBack}
+              >
+                <ArrowLeftIcon size={18} />
+              </ActionIcon>
+            </ShortcutTooltip>
           }
         />
       }
@@ -114,6 +124,7 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
           label: "Status",
           value: (
             <IssueStatusPicker
+              hasShortcut
               status={issue.status}
               onChange={(status) => void actions.setStatus(id, status)}
             />
@@ -124,6 +135,7 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
           label: "Due",
           value: (issue.status !== IssueStatus.DONE || dueOn) && (
             <IssueDueMenu
+              hasShortcut
               dueOn={dueOn}
               label={dueOn && formatDay(dueOn)}
               isOverdue={issue.isOverdue}
@@ -136,6 +148,7 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
           isPlain: true,
           value: (
             <IssueCategoryPicker
+              hasShortcut
               picked={issue.categories}
               categories={categories}
               onChange={(categoryIds) =>
@@ -213,13 +226,15 @@ const FollowButton = ({ issue, actions }: Pick<IssuePaneProps, "issue" | "action
 
   return (
     issue.ownerId !== user.id && (
-      <Button
-        size="compact-sm"
-        variant="default"
-        onClick={() => void actions.follow(issue.id, !isFollowing)}
-      >
-        {isFollowing ? "Unfollow" : "Follow"}
-      </Button>
+      <ShortcutPress shortcut={FOLLOW_ISSUE} position="bottom">
+        <Button
+          size="compact-sm"
+          variant="default"
+          onClick={() => void actions.follow(issue.id, !isFollowing)}
+        >
+          {isFollowing ? "Unfollow" : "Follow"}
+        </Button>
+      </ShortcutPress>
     )
   );
 };
@@ -230,6 +245,7 @@ const OwnerFact = ({ issue, actions }: Pick<IssuePaneProps, "issue" | "actions">
 
   return (
     <IssueOwnerMenu
+      hasShortcut
       owner={toPerson(issue.ownerId, issue.ownerName)}
       people={members.map(({ userId, name }) => toPerson(userId, name))}
       viewerId={String(user.id)}

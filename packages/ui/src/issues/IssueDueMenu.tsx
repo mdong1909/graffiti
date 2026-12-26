@@ -4,6 +4,9 @@ import { useMediaQuery } from "@mantine/hooks";
 import { CalendarBlankIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
+import { ShortcutPress } from "../ShortcutPress.tsx";
+import { CHANGE_ISSUE_DUE } from "./shortcuts.ts";
+
 import classes from "./IssueDueMenu.module.css";
 
 type IssueDueMenuProps = {
@@ -13,6 +16,8 @@ type IssueDueMenuProps = {
   label: string | null;
   isOverdue: boolean;
   onChange: (dueOn: string | null) => void;
+  /** Whether its key works, for the one issue that's open. */
+  hasShortcut?: boolean;
 };
 
 /** When an issue is due, to press and change. On a touch screen that opens the device's own date picker. */
@@ -49,7 +54,13 @@ const TouchDue = ({ dueOn, label, isOverdue, onChange }: IssueDueMenuProps) => (
   </div>
 );
 
-const DuePopover = ({ dueOn, label, isOverdue, onChange }: IssueDueMenuProps) => {
+const DuePopover = ({
+  dueOn,
+  label,
+  isOverdue,
+  onChange,
+  hasShortcut = false,
+}: IssueDueMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState(dueOn ?? "");
 
@@ -68,11 +79,13 @@ const DuePopover = ({ dueOn, label, isOverdue, onChange }: IssueDueMenuProps) =>
 
   return (
     <Popover position="bottom-start" shadow="md" trapFocus opened={isOpen} onChange={onOpenChange}>
-      <Popover.Target>
-        <Button {...getButtonLook(isOverdue)} onClick={() => onOpenChange(!isOpen)}>
-          {label ?? NO_DATE}
-        </Button>
-      </Popover.Target>
+      <ShortcutPress shortcut={hasShortcut ? CHANGE_ISSUE_DUE : undefined}>
+        <Popover.Target>
+          <Button {...getButtonLook(isOverdue)} onClick={() => onOpenChange(!isOpen)}>
+            {label ?? NO_DATE}
+          </Button>
+        </Popover.Target>
+      </ShortcutPress>
       <Popover.Dropdown>
         {/* A date is typed a part at a time, so it's saved when they say so and not as it changes. */}
         <form

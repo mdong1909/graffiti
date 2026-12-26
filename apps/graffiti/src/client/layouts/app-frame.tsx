@@ -54,13 +54,14 @@ export const AppFrame = ({ team, banners, children }: AppFrameProps) => {
             data-testid="app-sidebar"
             expanded={isExpanded}
             onToggle={() => setIsExpanded(!isExpanded)}
-            bottom={APP_PLACES.map(({ href, name, icon, color }) => (
+            bottom={APP_PLACES.map(({ href, name, icon, color, shortcut }) => (
               <SidebarLink
                 key={href}
                 href={toHref(href)}
                 name={name}
                 icon={icon}
                 color={color}
+                shortcut={shortcut}
                 expanded={isExpanded}
                 prefetch
               />

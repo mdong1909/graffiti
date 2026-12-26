@@ -1,4 +1,5 @@
 import type { Permission } from "@graffiti/shared/constants/permissions.ts";
+import type { Shortcut } from "@graffiti/shared/shortcuts/define.ts";
 import type { ToolColor } from "@graffiti/shared/theme/color.ts";
 import type { Icon } from "@phosphor-icons/react";
 
@@ -34,9 +35,14 @@ export type Tool = {
   alpha?: true;
 
   /**
-   * The keys that open its home, as `react-hotkeys-hook` reads them.
+   * What opens its home from any page: `defineGoToShortcut`.
    */
-  shortcut?: string;
+  shortcut?: Shortcut;
+
+  /**
+   * What works on its own pages, for Help's list. The pages bind them.
+   */
+  pageShortcuts?: ReadonlyArray<Shortcut>;
 };
 
 /**

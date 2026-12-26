@@ -355,6 +355,7 @@ export const SECTION_GROUPS = [
           "ShortcutKeys",
           "ShortcutHint",
           "ShortcutTooltip",
+          "ShortcutPress",
           "shortcutAction",
           "ShortcutList",
           "SingleKeyShortcutsSwitch",

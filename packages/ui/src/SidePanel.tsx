@@ -102,6 +102,8 @@ export const SidePanel = ({
         aria-label={title}
         className={classes.panel}
         data-takes-page-drops={!isModal || undefined}
+        // The page behind stays in use, so its shortcuts keep working.
+        data-shortcut-layer={isModal ? undefined : "none"}
         data-fills-window={fillsWindow || undefined}
       >
         <Drawer.Header>

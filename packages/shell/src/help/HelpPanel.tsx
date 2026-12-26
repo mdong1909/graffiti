@@ -1,6 +1,6 @@
 import { PHONE_QUERY } from "@graffiti/client/phone.ts";
 import { FloatingPanel } from "@graffiti/ui/FloatingPanel";
-import { useShortcut } from "@graffiti/ui/shortcuts";
+import { revealShortcuts, useShortcut } from "@graffiti/ui/shortcuts";
 import { ActionIcon, Stack, Text, Tooltip } from "@mantine/core";
 import { ArrowLeftIcon, ArrowsOutSimpleIcon, QuestionIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
@@ -29,6 +29,8 @@ export interface HelpTopics<Topic extends string> {
   isTopic: (value: string) => value is Topic;
   /** The topic `?` opens: the app's keyboard shortcuts. */
   shortcuts: Topic;
+  /** `false` for an app whose Help is that one topic, which then has no home to go back to. */
+  hasHome?: boolean | undefined;
   /** A topic's own page, or Help's for `null`, for Open as a page. Leave out without pages. */
   href?: ((topic: Topic | null) => string) | undefined;
 }
@@ -48,7 +50,8 @@ export function helpFromParam<Topic extends string>(
  * The Help panel: a `FloatingPanel` at the bottom right, wider than most for reading, over the
  * page without dimming it, and filling the screen on a phone. It stays open while you use the
  * page behind it, so a click away doesn't close it, but on a phone going to a page does, since there
- * it would cover it. `?` toggles it at the app's shortcuts topic;
+ * it would cover it. A tap on `?` toggles it at the app's shortcuts topic, and holding `?` shows every
+ * control's keys on the page until it's let go;
  * anything else opens it through the store. `?help=<topic>` on any address opens it there, and
  * the address follows the panel while it's open, so it can be shared. `children` draws a topic's
  * body under its description, or Help's home for `null`, in a `PagePart`, so it can load lazily.
@@ -71,7 +74,9 @@ export function HelpPanel<Topic extends string>({
   const router = useRouter();
   const panel = useRef<HTMLDivElement>(null);
 
-  useShortcut(OPEN_HELP, () => toggleHelp(topics.shortcuts));
+  useShortcut(OPEN_HELP, () => toggleHelp(topics.shortcuts), {
+    hold: revealShortcuts,
+  });
 
   // `?help=` opens it when the page loads, and when a link leads to an address with one. It's the
   // router's address, since the browser's own is still the last page's as a followed link starts.
@@ -141,15 +146,17 @@ export function HelpPanel<Topic extends string>({
       leading={
         CurrentIcon && (
           <>
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              size="sm"
-              aria-label="Back to Help"
-              onClick={() => openHelp(null)}
-            >
-              <ArrowLeftIcon size={16} />
-            </ActionIcon>
+            {topics.hasHome !== false && (
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                size="sm"
+                aria-label="Back to Help"
+                onClick={() => openHelp(null)}
+              >
+                <ArrowLeftIcon size={16} />
+              </ActionIcon>
+            )}
             <CurrentIcon size={16} aria-hidden />
           </>
         )

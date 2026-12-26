@@ -3,14 +3,19 @@ import { ActionIcon, Button, Menu } from "@mantine/core";
 import { CaretDownIcon, CheckCircleIcon, CircleHalfIcon, CircleIcon } from "@phosphor-icons/react";
 import type { ReactElement } from "react";
 
+import { ShortcutPress } from "../ShortcutPress.tsx";
+import { CHANGE_ISSUE_STATUS } from "./shortcuts.ts";
+
 type IssueStatusPickerProps = {
   status: IssueStatus;
   onChange: (status: IssueStatus) => void;
+  /** Whether its key works, for the one issue that's open. */
+  hasShortcut?: boolean;
 };
 
 /** An issue's status in words, to press and change. */
-export const IssueStatusPicker = ({ status, onChange }: IssueStatusPickerProps) => (
-  <StatusMenu status={status} onChange={onChange}>
+export const IssueStatusPicker = ({ status, onChange, hasShortcut }: IssueStatusPickerProps) => (
+  <StatusMenu status={status} onChange={onChange} hasShortcut={hasShortcut}>
     <Button
       variant="subtle"
       color="gray"
@@ -29,7 +34,7 @@ export const IssueStatusMark = ({
   title,
   status,
   onChange,
-}: IssueStatusPickerProps & { title: string }) => (
+}: Omit<IssueStatusPickerProps, "hasShortcut"> & { title: string }) => (
   <StatusMenu status={status} onChange={onChange}>
     <ActionIcon
       variant="subtle"
@@ -44,10 +49,13 @@ export const IssueStatusMark = ({
 const StatusMenu = ({
   status,
   onChange,
+  hasShortcut = false,
   children,
 }: IssueStatusPickerProps & { children: ReactElement }) => (
   <Menu position="bottom-start">
-    <Menu.Target>{children}</Menu.Target>
+    <ShortcutPress shortcut={hasShortcut ? CHANGE_ISSUE_STATUS : undefined}>
+      <Menu.Target>{children}</Menu.Target>
+    </ShortcutPress>
     <Menu.Dropdown>
       {Object.values(IssueStatus).map((each) => (
         <Menu.Item

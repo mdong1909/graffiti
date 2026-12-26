@@ -6,6 +6,7 @@ import { useNavigation } from "@void/react";
 import { SendFeedback } from "~/tools/feedback/send-feedback";
 
 import { AccountMenu } from "../navigation/account-menu";
+import { AppHelp } from "../navigation/app-help";
 import { AppSearch } from "../navigation/app-search";
 import { AppShortcuts } from "../navigation/app-shortcuts";
 import { AppPhoneMenu } from "../navigation/phone-menu";
@@ -25,6 +26,8 @@ export const AppBar = ({ tool }: AppBarProps) => {
   return (
     <div className={classes.bar} data-testid="app-bar">
       <AppShortcuts />
+
+      <AppHelp />
 
       <AppHeader
         app={APP}

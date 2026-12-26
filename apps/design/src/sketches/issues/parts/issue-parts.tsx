@@ -1,6 +1,9 @@
 import { IssueDueMenu } from "@graffiti/ui/issues/IssueDueMenu";
+import { CLOSE_ISSUE, FOLLOW_ISSUE } from "@graffiti/ui/issues/shortcuts";
 import { Notice } from "@graffiti/ui/Notice";
 import { OverlapStack } from "@graffiti/ui/OverlapStack";
+import { ShortcutPress } from "@graffiti/ui/ShortcutPress";
+import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
 import { ActionIcon, Button } from "@mantine/core";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { useEffect, useRef } from "react";
@@ -31,9 +34,11 @@ export type IssuePaneProps = {
 type PartProps = Pick<IssuePaneProps, "issue" | "desk">;
 
 export const BackButton = ({ onClick }: { onClick: () => void }) => (
-  <ActionIcon variant="subtle" color="gray" aria-label="Back to Issues" onClick={onClick}>
-    <ArrowLeftIcon size={18} />
-  </ActionIcon>
+  <ShortcutTooltip shortcut={CLOSE_ISSUE} position="bottom">
+    <ActionIcon variant="subtle" color="gray" aria-label="Back to Issues" onClick={onClick}>
+      <ArrowLeftIcon size={18} />
+    </ActionIcon>
+  </ShortcutTooltip>
 );
 
 export const QuietNotice = ({ issue }: { issue: Issue }) =>
@@ -66,6 +71,7 @@ export const DueFact = ({ issue, desk }: PartProps) => {
 
   return (
     <IssueDueMenu
+      hasShortcut
       dueOn={dueOn || null}
       label={dueOn === "" ? null : formatShortDay(dueOn, TODAY)}
       isOverdue={isOverdue(issue, TODAY)}
@@ -89,9 +95,15 @@ export const Followers = ({ issue }: { issue: Issue }) =>
 /** The owner hears about it anyway. */
 export const FollowButton = ({ issue, desk }: PartProps) =>
   issue.owner !== VIEWER && (
-    <Button size="compact-sm" variant="default" onClick={() => desk.toggleFollowing(issue.number)}>
-      {issue.followers.includes(VIEWER) ? "Unfollow" : "Follow"}
-    </Button>
+    <ShortcutPress shortcut={FOLLOW_ISSUE} position="bottom">
+      <Button
+        size="compact-sm"
+        variant="default"
+        onClick={() => desk.toggleFollowing(issue.number)}
+      >
+        {issue.followers.includes(VIEWER) ? "Unfollow" : "Follow"}
+      </Button>
+    </ShortcutPress>
   );
 
 /** What people said and what happened. A new one comes into view. */

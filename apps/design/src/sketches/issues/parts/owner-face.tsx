@@ -19,6 +19,7 @@ type OwnerMenuProps = {
 
 export const OwnerMenu = ({ owner, onChange }: OwnerMenuProps) => (
   <IssueOwnerMenu
+    hasShortcut
     owner={toPerson(owner)}
     people={PEOPLE.map(({ name }) => toPerson(name))}
     viewerId={VIEWER}

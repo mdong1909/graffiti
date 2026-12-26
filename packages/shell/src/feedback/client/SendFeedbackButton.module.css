@@ -7,8 +7,17 @@
   font-weight: 500;
 }
 
-.icon {
+.icon[data-position="left"] {
   margin-inline-end: 6px;
+}
+
+.icon[data-position="right"] {
+  margin-inline-start: 6px;
+}
+
+/* No keys to show, as on a phone. */
+.icon[data-position="right"]:empty {
+  display: none;
 }
 
 /* Phones: the icon alone, square like the buttons beside it. */
@@ -18,7 +27,7 @@
     padding-inline: 0;
   }
 
-  .icon {
+  .icon[data-position="left"] {
     margin-inline-end: 0;
   }
 

@@ -8,6 +8,7 @@ import { RowList } from "@graffiti/ui/RowList";
 import { ShortcutHint } from "@graffiti/ui/ShortcutHint";
 import { ShortcutKeys } from "@graffiti/ui/ShortcutKeys";
 import { ShortcutList } from "@graffiti/ui/ShortcutList";
+import { ShortcutPress } from "@graffiti/ui/ShortcutPress";
 import { defineShortcut, defineShortcutGroup, useShortcut } from "@graffiti/ui/shortcuts";
 import type { Shortcut } from "@graffiti/ui/shortcuts";
 import { ShortcutTooltip } from "@graffiti/ui/ShortcutTooltip";
@@ -57,6 +58,13 @@ const DEMO_UNREAD = defineShortcut({
   group: ON_THIS_PAGE,
 });
 
+const DEMO_SNOOZE = defineShortcut({
+  id: "demo.snooze",
+  keys: "X",
+  does: "Snooze",
+  group: ON_THIS_PAGE,
+});
+
 const DEMO_LIST: ReadonlyArray<Shortcut> = [
   DEMO_NEXT,
   DEMO_ARCHIVE,
@@ -83,6 +91,7 @@ export function Keyboard() {
   const [archived, setArchived] = useState<ReadonlySet<number>>(() => new Set());
   const [unread, setUnread] = useState<ReadonlySet<number>>(() => new Set([1]));
   const [singleKey, setSingleKey] = useState(true);
+  const [snoozes, setSnoozes] = useState(0);
   const archive = () => setArchived((current) => toggle(current, selected));
   const markUnread = () => setUnread((current) => toggle(current, selected));
   useShortcut(DEMO_NEXT, () => setSelected((index) => (index + 1) % TICKETS.length), {
@@ -110,7 +119,7 @@ export function Keyboard() {
     <Stack gap={48}>
       <SectionHeader
         title="Keyboard"
-        description="Every key an app answers is declared once with defineShortcut and bound with useShortcut where it works. Hints, tooltips, menu items, aria-keyshortcuts, and Help’s list all read that declaration, so none of them names a key that does nothing. This page binds J, E, and U, so try them."
+        description="Every key an app answers is declared once with defineShortcut and bound with useShortcut where it works. Hints, tooltips, menu items, aria-keyshortcuts, and Help’s list all read that declaration, so none of them names a key that does nothing. This page binds J, E, U, and X, so try them."
       />
 
       <Entry
@@ -187,7 +196,7 @@ export function Keyboard() {
       <Entry
         name="ShortcutTooltip"
         from="@graffiti/ui/ShortcutTooltip"
-        purpose="A control’s tip with its keys after the label. It wraps the control, so the tip and the key can’t disagree; the label defaults to the shortcut’s own."
+        purpose="A control’s tip with its keys after the label. It wraps the control, so the tip and the key can’t disagree; the label defaults to the shortcut’s own. While ? is held, every one on the page shows its keys alone."
         insteadOf="a Tooltip with KeyCaps in its label"
       >
         <Variant label="hover or focus">
@@ -196,6 +205,21 @@ export function Keyboard() {
               <EnvelopeSimpleIcon size={18} />
             </ActionIcon>
           </ShortcutTooltip>
+        </Variant>
+      </Entry>
+
+      <Entry
+        name="ShortcutPress"
+        from="@graffiti/ui/ShortcutPress"
+        purpose="A control its shortcut clicks: it binds the key, puts it in the tip, and sets aria-keyshortcuts. Goes around a button, or the Menu.Target or Popover.Target around one, so the key opens the menu."
+        insteadOf="useShortcut, useShortcutProps, and ShortcutTooltip on one button"
+      >
+        <Variant label="press X, or hover">
+          <ShortcutPress shortcut={DEMO_SNOOZE}>
+            <Button variant="default" onClick={() => setSnoozes(snoozes + 1)}>
+              {`Snoozed ${snoozes} times`}
+            </Button>
+          </ShortcutPress>
         </Variant>
       </Entry>
 
