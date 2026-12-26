@@ -1,6 +1,7 @@
 import { Button, TextInput } from "@mantine/core";
 import { PlusIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 
 import { ShortcutHint } from "../ShortcutHint.tsx";
@@ -20,7 +21,7 @@ type NewIssueLineProps = {
   onShow?: () => void;
 };
 
-/** A new issue from its title alone, ready for the next one after. */
+/** A new issue from its title alone, ready for the next one after. Esc leaves it, keeping what was typed. */
 export const NewIssueLine = ({
   ownerName,
   maxLength,
@@ -31,6 +32,7 @@ export const NewIssueLine = ({
   const [title, setTitle] = useState("");
   const [isAdding, setIsAdding] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const hasLeft = useRef(false);
   const canAdd = title.trim() !== "";
 
   useShortcut(
@@ -49,13 +51,28 @@ export const NewIssueLine = ({
 
   const add = async () => {
     setIsAdding(true);
+    hasLeft.current = false;
 
     if (await onCreate(title.trim())) {
       setTitle("");
     }
 
     setIsAdding(false);
-    input.current?.focus();
+
+    if (!hasLeft.current) {
+      input.current?.focus();
+    }
+  };
+
+  const leaveOnEscape = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== "Escape" || event.nativeEvent.isComposing) {
+      return;
+    }
+
+    // Leaves the page's own Esc, which closes the open issue, for the next press.
+    event.preventDefault();
+    hasLeft.current = true;
+    event.currentTarget.blur();
   };
 
   return (
@@ -89,6 +106,7 @@ export const NewIssueLine = ({
           )
         }
         value={title}
+        onKeyDown={leaveOnEscape}
         onChange={(event) => setTitle(event.currentTarget.value)}
       />
     </form>

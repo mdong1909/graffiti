@@ -492,6 +492,27 @@ it("types letters in a field instead of answering them", async () => {
   await expect.element(page.getByRole("article", { name: LIFT.title })).toBeVisible();
 });
 
+it("leaves the new issue line on Escape, so the other keys answer again", async () => {
+  await drawIssuesPage({ issues: [LIFT, GATE], address: "/issues?issue=42" });
+
+  const lift = page.getByRole("article", { name: LIFT.title });
+  const line = page.getByRole("textbox", { name: "New issue" });
+
+  await expect.element(lift).toBeVisible();
+  await userEvent.keyboard("c");
+  await expect.element(line).toHaveFocus();
+  await userEvent.keyboard("Broken tap");
+  await userEvent.keyboard("{Escape}");
+
+  await expect.element(line).not.toHaveFocus();
+  await expect.element(line).toHaveValue("Broken tap");
+  await expect.element(lift).toBeVisible();
+
+  await userEvent.keyboard("j");
+  await expect.element(page.getByRole("article", { name: GATE.title })).toBeVisible();
+  await expect.element(line).toHaveValue("Broken tap");
+});
+
 it("shows every control's keys while asked to, and hides them again", async () => {
   await drawIssuesPage({ issues: [LIFT], address: "/issues?issue=42" });
 
