@@ -613,3 +613,45 @@ it("brings the viewer's own update into view", async () => {
 
   await expect.element(issue.getByText("They came today")).toBeInViewport();
 });
+
+it("tags someone picked after an @, and leaves the viewer out", async () => {
+  const sent: Array<string> = [];
+  let entries: IssueActivityRow["entries"] = [];
+
+  const readLift = () => ({
+    ...makeIssue(LIFT),
+    activity: { entries, files: [], tenders: [], contracts: [] },
+  });
+
+  await drawIssuesPage({
+    issues: [LIFT],
+    address: "/issues?issue=42",
+    answers: {
+      issue: readLift,
+      "issue.comment": ({ text }) => {
+        sent.push(String(text));
+        entries = [makeEntry({ id: "mine", byId: SESSION.user.id, text: String(text) })];
+
+        return readLift();
+      },
+    },
+  });
+
+  const issue = page.getByRole("article", { name: LIFT.title });
+
+  await issue.getByRole("textbox", { name: "Update" }).click();
+  await userEvent.keyboard("Ask @");
+
+  const options = page.getByRole("option");
+
+  await expect
+    .poll(() => options.elements().map((each) => each.textContent))
+    .toEqual([expect.stringContaining(OTHER.name)]);
+  await userEvent.keyboard("{Enter}today");
+  await issue.getByRole("button", { name: "Post update" }).click();
+
+  await expect.poll(() => sent).toEqual([`Ask @${OTHER.name} today`]);
+  await expect
+    .poll(() => document.querySelector("[data-mention]")?.textContent)
+    .toBe(`@${OTHER.name}`);
+});

@@ -221,6 +221,87 @@ describe("an issue", () => {
   });
 });
 
+describe("tagging someone in an update", () => {
+  it("rings them once, whether or not they follow the issue, and nobody for tagging themselves", async () => {
+    const estate = await seedEstate();
+    const id = await openIssue(estate);
+
+    await comment(
+      estate.council.id,
+      id,
+      "@Agent Example and @admin example, please look. @Council Example",
+    );
+
+    for (const { id: userId } of [estate.agent, estate.admin]) {
+      expect((await bellOf(userId))[0]).toMatchObject({
+        kind: "issues.mentioned",
+        sentence: "{actor} mentioned you on {target}",
+        actorName: "Council Example",
+        detail: "@Agent Example and @admin example, please look. @Council Example",
+      });
+    }
+
+    // The agent was also given the issue.
+    expect((await bellOf(estate.agent.id))[0].unreadIds).toHaveLength(2);
+    expect((await bellOf(estate.admin.id))[0].unreadIds).toHaveLength(1);
+    expect(await bellOf(estate.council.id)).toEqual([]);
+  });
+
+  it("rings only whoever an edit adds", async () => {
+    const estate = await seedEstate();
+    const id = await openIssue(estate);
+
+    await comment(estate.agent.id, id, "@Council Example look");
+
+    const [{ sourceId }] = await db.select().from(notifications).where(isMention(id));
+
+    await act(estate.agent.id, "issue.editComment", {
+      commentId: sourceId,
+      text: "@Council Example and @Admin Example look",
+    });
+
+    expect((await bellOf(estate.council.id))[0].unreadIds).toHaveLength(1);
+    expect(await bellOf(estate.admin.id)).toMatchObject([
+      { kind: "issues.mentioned", actorName: "Agent Example", title: "Fix the gate" },
+    ]);
+  });
+
+  it("rings nobody outside the estate, nor anyone who left it", async () => {
+    const estate = await seedEstate();
+    const { user: outsider } = await seedUser({ name: "Outside Example" });
+    const id = await openIssue(estate);
+
+    await db
+      .update(teamMembers)
+      .set({
+        endedAt: new Date(),
+      })
+      .where(eq(teamMembers.userId, estate.admin.id));
+    await comment(estate.council.id, id, "@Outside Example @Admin Example hello");
+
+    const told = await db.select().from(notifications).where(isMention(id));
+
+    expect(outsider.name).toBe("Outside Example");
+    expect(told).toEqual([]);
+  });
+
+  it("takes it back when the comment is deleted", async () => {
+    const estate = await seedEstate();
+    const id = await openIssue(estate);
+
+    await comment(estate.agent.id, id, "@Admin Example look");
+
+    const [{ sourceId }] = await db.select().from(notifications).where(isMention(id));
+
+    await act(estate.agent.id, "issue.deleteComment", { commentId: sourceId });
+
+    expect(await bellOf(estate.admin.id)).toEqual([]);
+  });
+});
+
+const isMention = (issueId: string) =>
+  and(eq(notifications.thingId, issueId), eq(notifications.kind, "issues.mentioned"));
+
 /** A contract sent to a council member and then someone outside, in order unless told otherwise. */
 const sendContract = async (signingOrder: DocumentSigningOrder, isCouncilFirst = true) => {
   const document = await seedEditorDocument([[signatureAt(5)], [signatureAt(50)]]);

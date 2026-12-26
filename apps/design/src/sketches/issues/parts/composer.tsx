@@ -1,12 +1,14 @@
 import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
 import { WRITE_ISSUE_UPDATE } from "@graffiti/ui/issues/shortcuts";
+import { MentionTextarea } from "@graffiti/ui/people/MentionTextarea";
 import { ShortcutHint } from "@graffiti/ui/ShortcutHint";
 import { useShortcut, useShortcutProps } from "@graffiti/ui/shortcuts";
-import { ActionIcon, FileButton, Group, Stack, Textarea } from "@mantine/core";
+import { ActionIcon, FileButton, Group, Stack } from "@mantine/core";
 import { CameraIcon, PaperPlaneRightIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 
 import { getFileIcon } from "./file-rows";
+import { TAGGABLE } from "./owner-face";
 
 import classes from "./issues.module.css";
 
@@ -70,17 +72,18 @@ export const Composer = ({ onSend }: ComposerProps) => {
             ))}
           </Group>
         )}
-        <Textarea
+        <MentionTextarea
           ref={input}
           {...shortcutProps}
           rightSection={text === "" && <ShortcutHint shortcut={WRITE_ISSUE_UPDATE} />}
           aria-label="Update"
-          placeholder="What’s the latest?"
+          placeholder="What’s the latest? @ to tag"
           autosize
           minRows={1}
           maxRows={6}
+          people={TAGGABLE}
           value={text}
-          onChange={(event) => setText(event.currentTarget.value)}
+          onChange={setText}
         />
       </Stack>
       <ActionIcon type="submit" size={36} aria-label="Post update" disabled={!canSend}>
