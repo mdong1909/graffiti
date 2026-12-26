@@ -115,6 +115,13 @@ jobs:
             - args: ['--frozen-lockfile']
       - run: pnpm run typegen
       - run: pnpm exec playwright install --only-shell chromium
+      # The dev server spends 15 to 20 seconds bundling dependencies when it finds none. Vite checks what is restored
+      # against the lockfile and its config, and bundles again if they differ.
+      - id: vite-deps
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/graffiti/node_modules/.vite
+          key: vite-deps-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'patches/**', 'apps/graffiti/vite.config.ts', 'apps/graffiti/vite-plugins/**') }}
       # Void reads `.env` from the app's folder (and rejects a `.env.example` beside it), and `void db seed`
       # reads DATABASE_URL only from that file, not the shell. Playwright loads the same file for its
       # own helpers. These are test values; `env.ts` lists every key.
@@ -134,6 +141,12 @@ jobs:
       # migration without its pragma, and only a migrate run shows that.
       - run: pnpm --filter graffiti exec void db migrate
       - run: pnpm run test:e2e
+      # One shard is enough: they all open the same first pages.
+      - if: matrix.shard == 1 && steps.vite-deps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/graffiti/node_modules/.vite
+          key: ${{ steps.vite-deps.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
