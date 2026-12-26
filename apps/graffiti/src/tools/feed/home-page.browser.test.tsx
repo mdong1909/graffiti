@@ -20,10 +20,12 @@ type DrawOptions = {
   /** What one file's own request answers, by its id. */
   readFile: (id: string) => object | null;
   address?: string;
+  /** False for a server from before posts had files. */
+  hasFiles?: boolean;
 };
 
 /** Home as a client navigation opens it, and how often it read the feed. */
-const drawHome = async ({ posted, readFile, address = "/" }: DrawOptions) => {
+const drawHome = async ({ posted, readFile, address = "/", hasFiles = true }: DrawOptions) => {
   const reads: Array<string> = [];
   const fate = createAnsweredFate({
     feed: () => {
@@ -34,7 +36,13 @@ const drawHome = async ({ posted, readFile, address = "/" }: DrawOptions) => {
         loadedAt: NOW,
         readAt: NOW,
         newCount: 0,
-        posts: listOf(posted.map(makePost)),
+        posts: listOf(
+          posted.map((file) => {
+            const { files, ...post } = makePost(file);
+
+            return hasFiles ? { ...post, files } : post;
+          }),
+        ),
       };
     },
     file: ({ id }) => {
@@ -169,6 +177,62 @@ describe("home", () => {
     isOnline = true;
     await page.getByRole("button", { name: "Try again" }).click();
     await expect.element(page.getByText("Every lift, twice a year")).toBeVisible();
+  });
+
+  it("gets the details once it's back online", async () => {
+    let isOnline = false;
+
+    await drawHome({
+      posted: [LIFT],
+      readFile: () => {
+        if (!isOnline) {
+          throw new Error("offline");
+        }
+
+        return LIFT;
+      },
+    });
+    await page.getByRole("button", { name: "Open Lift contract" }).first().click();
+    await page.getByText("Details", { exact: true }).click();
+    await expect.element(page.getByText("Couldn’t load the details")).toBeVisible();
+
+    isOnline = true;
+    window.dispatchEvent(new Event("online"));
+    await expect.element(page.getByText("Every lift, twice a year")).toBeVisible();
+  });
+
+  it("closes a file someone else deleted, once the page is looked at again", async () => {
+    let isThere = true;
+
+    await drawHome({ posted: [LIFT], readFile: () => (isThere ? LIFT : null) });
+    await page.getByRole("button", { name: "Open Lift contract" }).first().click();
+    await page.getByText("Details", { exact: true }).click();
+    await expect.element(page.getByText("Every lift, twice a year")).toBeVisible();
+
+    isThere = false;
+    document.dispatchEvent(new Event("visibilitychange"));
+    await expect.poll(() => page.getByRole("dialog").query()).toBeNull();
+  });
+
+  it("shows the version there is now of a file replaced since its post was read", async () => {
+    await drawHome({ posted: [LIFT], readFile: () => ({ ...LIFT, pdfId: "pdf_newer" }) });
+
+    const picture = page.getByRole("button", { name: "Open Lift contract" }).first();
+
+    await picture.click();
+    await expect
+      .poll(() => picture.element().querySelector("img")?.getAttribute("src"))
+      .toBe("/api/files/preview/pdf_newer");
+    await page.getByText("Details", { exact: true }).click();
+    await expect
+      .element(page.getByRole("link", { name: "Download" }))
+      .toHaveAttribute("href", "/api/files/pdf/pdf_newer?download=1");
+  });
+
+  it("shows its posts when the server is still the one from before they had files", async () => {
+    await drawHome({ posted: [LIFT], readFile: () => null, hasFiles: false });
+
+    await expect.element(page.getByRole("article")).toMatchTextContent(/uploaded Lift contract/);
   });
 
   it("reads the posts and the open file again after a change, and no other file", async () => {

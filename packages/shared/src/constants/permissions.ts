@@ -106,7 +106,8 @@ export const getRolesWithPermission = (permission: Permission) =>
   Object.values(TeamMemberRole).filter((role) => roleHasPermission(role, permission));
 
 const roleHasPermission = (role: TeamMemberRole, permission: Permission) => {
-  const permissions: Array<Permission> = ROLE_PERMISSIONS[role];
+  // One added by a newer version than this one holds nothing here.
+  const permissions: Partial<Record<TeamMemberRole, Array<Permission>>> = ROLE_PERMISSIONS;
 
-  return permissions.includes(permission);
+  return permissions[role]?.includes(permission) ?? false;
 };

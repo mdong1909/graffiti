@@ -48,7 +48,7 @@ const HomeContent = ({ mode }: { mode: FatePageMode }) => {
   );
   const files = useViews(
     BriefFileView,
-    posts.flatMap((post) => post.files.items.map(({ node }) => node)),
+    posts.flatMap((post) => getNodes(post.files)),
   );
 
   return (
@@ -72,3 +72,7 @@ const HomeContent = ({ mode }: { mode: FatePageMode }) => {
     </Home>
   );
 };
+
+/** None for null, which a server from before posts had files answers while a deploy goes out. */
+const getNodes = <Node,>(list: { items: ReadonlyArray<{ node: Node }> } | null) =>
+  list?.items.map(({ node }) => node) ?? [];

@@ -21,13 +21,16 @@ import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { recordEvent } from "../../server/events/record-event";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
+import type { FateContext } from "../../server/fate/context";
 import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
 import { openPageAs } from "../../server/open-page-as";
 import { completeDocumentWithToken } from "../esignature/signing/complete-document-with-token.server";
 import { rejectDocumentWithToken } from "../esignature/signing/reject-document-with-token.server";
 import { addUploadedPdf } from "../files/add-file.server";
 import { createIssue } from "../issues/change-issue.server";
+import { addPostFiles } from "./add-post-files.server";
 import { addToPost } from "./add-to-post.server";
+import { findPosts } from "./find-posts.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
@@ -522,6 +525,33 @@ describe("the files of posts", () => {
 
     await change(owner.id, "file.trash", id);
     expect((await readPostFiles(owner.id, { first: 5 })).names).toEqual([[], [], []]);
+  });
+
+  it("are kept from someone who may read the feed but not see files", async () => {
+    const { owner, council, team } = await seedEstate();
+
+    await postFile(team.id, owner.id, await seedFile({ teamId: team.id, name: "Lift contract" }));
+
+    const namesFor = async (role: TeamMemberRole) => {
+      const member = { teamId: team.id, role, isAdmin: false };
+      const ctx: FateContext = {
+        viewer: { ...council, twoFactorEnabled: false, banned: false },
+        session: null,
+        getMembership: async () => member,
+        metadata: { requestMetadata: {}, source: "app", auth: "session" },
+      };
+      const posts = await findPosts(
+        { teamId: team.id, role: TeamMemberRole.COUNCIL, isAdmin: false, userId: council.id },
+        { take: 5 },
+      );
+      const withFiles = await addPostFiles(ctx, posts, { isAskedFor: true });
+
+      return withFiles.map(({ files }) => files.map(({ name }) => name));
+    };
+
+    expect(await namesFor(TeamMemberRole.COUNCIL)).toEqual([["Lift contract"]]);
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- both roles there are may see files
+    expect(await namesFor("TENANT" as TeamMemberRole)).toEqual([[]]);
   });
 
   it("are all that home loads, with the one its address opens", async () => {

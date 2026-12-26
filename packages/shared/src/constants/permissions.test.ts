@@ -53,4 +53,11 @@ describe("hasPermission", () => {
       );
     }
   });
+
+  it("gives a role this version doesn't know nothing", () => {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the database can have one from a newer version
+    const role = "TENANT" as TeamMemberRole;
+
+    expect(hasPermission({ role, isAdmin: false }, "files.view")).toBe(false);
+  });
 });
