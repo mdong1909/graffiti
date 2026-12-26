@@ -102,3 +102,18 @@ it("gives a phone tabs instead of the sidebar", async () => {
   await tabs.getByRole("link", { name: "Settings" }).click();
   await expect.element(address).toHaveTextContent("/settings");
 });
+
+it("opens the feedback form on its shortcut, with the errors from before it loaded", async () => {
+  await drawFrame(WIDE);
+  await expect.element(page.getByRole("button", { name: "Send feedback" })).toBeVisible();
+
+  // oxlint-disable-next-line no-console -- an error the page logged is what the form should carry
+  console.error("The list failed");
+  await userEvent.keyboard("f");
+
+  const form = page.getByRole("dialog", { name: "Send feedback" });
+
+  await expect.element(form.getByRole("textbox")).toHaveFocus();
+  await form.getByRole("button", { name: "What’s sent with it" }).click();
+  await expect.element(page.getByText(/console error/)).toBeVisible();
+});
