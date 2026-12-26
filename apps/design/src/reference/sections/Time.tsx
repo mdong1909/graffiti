@@ -1,3 +1,4 @@
+import "@mantine/core/styles/Timeline.layer.css";
 import { Sparkline } from "@graffiti/charts/svg/Sparkline.tsx";
 import { windowDomain } from "@graffiti/client/timeWindow.ts";
 import { deadlinePresets } from "@graffiti/shared/schedules/deadline.ts";
