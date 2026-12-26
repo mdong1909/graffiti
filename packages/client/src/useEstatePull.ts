@@ -1,3 +1,4 @@
+import { pullDepth, releasePull } from "@graffiti/shared/estatePull.ts";
 import type { RefObject } from "react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
@@ -23,29 +24,24 @@ export const useEstatePull = (
     window.clearTimeout(hold.current);
     const start = performance.now();
     const growFor = demo ? 1400 : 0;
-    const holdFor = demo ? 4800 : 750 * depth ** 3;
-    const shrinkFor = 190 + depth * 640;
     const animate = (now: number) => {
       const elapsed = Math.max(0, now - start);
-      const closing = (elapsed - growFor - holdFor) / shrinkFor;
-      if (closing >= 1) {
-        setGrowth(undefined);
-        return;
-      }
-      if (elapsed >= growFor && closing < 0) {
-        if (demo) {
-          setGrowth({ tree, depth });
+      if (elapsed < growFor) {
+        setGrowth({ tree, depth: depth * smooth(elapsed / growFor) });
+      } else {
+        const motion = releasePull(depth, elapsed - growFor, demo);
+        if (!motion) {
+          setGrowth(undefined);
+          return;
         }
-        hold.current = window.setTimeout(
-          () => {
+        setGrowth({ tree, depth: motion.depth });
+        if (motion.pause > 0) {
+          hold.current = window.setTimeout(() => {
             frame.current = requestAnimationFrame(animate);
-          },
-          growFor + holdFor - elapsed,
-        );
-        return;
+          }, motion.pause);
+          return;
+        }
       }
-      const size = elapsed < growFor ? smooth(elapsed / growFor) : 1 - smooth(closing);
-      setGrowth({ tree, depth: depth * size });
       frame.current = requestAnimationFrame(animate);
     };
     frame.current = requestAnimationFrame(animate);
@@ -63,8 +59,8 @@ export const useEstatePull = (
         drag.current = { tree, depth: 0 };
         previous.current = tree;
       }
-      const depth = Math.min(1, distance / 260);
-      if (depth === drag.current.depth && depth === 1) {
+      const depth = pullDepth(distance);
+      if (depth === drag.current.depth) {
         return;
       }
       drag.current = { ...drag.current, depth };
@@ -83,7 +79,7 @@ export const useEstatePull = (
 
   useEffect(() => {
     if (preview) {
-      settle({ tree: preview.tree, depth: 1 }, true);
+      settle({ tree: preview.tree, depth: 1.1 }, true);
     }
     return () => {
       cancelAnimationFrame(frame.current);
