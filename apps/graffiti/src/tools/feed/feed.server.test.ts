@@ -15,12 +15,14 @@ import {
   teams,
 } from "../../../db/schema/index";
 import { seedPendingDocumentWithFullFields } from "../../../db/seed/documents";
+import { seedFile } from "../../../db/seed/files";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { recordEvent } from "../../server/events/record-event";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
 import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
+import { openPageAs } from "../../server/open-page-as";
 import { completeDocumentWithToken } from "../esignature/signing/complete-document-with-token.server";
 import { rejectDocumentWithToken } from "../esignature/signing/reject-document-with-token.server";
 import { addUploadedPdf } from "../files/add-file.server";
@@ -445,6 +447,97 @@ describe("the feed", () => {
 
     expect(await readById(theirs.owner.id)).toContain("Private");
     expect(await readById(outsider.id)).not.toContain("Private");
+  });
+});
+
+const readPostFiles = async (userId: number, page: { first: number; after?: string }) => {
+  const result = await callFateAs(userId, {
+    kind: "query",
+    name: "feed",
+    select: ["posts.files.id", "posts.files.name"],
+    selectionArgs: { posts: page },
+  });
+  const { posts } = z
+    .object({
+      posts: z.object({
+        items: z.array(
+          z.object({
+            cursor: z.string(),
+            node: z.object({
+              files: z.object({
+                items: z.array(z.object({ node: z.object({ name: z.string() }) })),
+              }),
+            }),
+          }),
+        ),
+      }),
+    })
+    .parse(result.ok ? result.data : null);
+
+  return {
+    names: posts.items.map(({ node }) => node.files.items.map((file) => file.node.name)),
+    lastCursor: posts.items.at(-1)?.cursor,
+  };
+};
+
+/** A file with a post of its own in `teamId`. */
+const postFile = async (teamId: number, userId: number, file: { id: string; name: string }) =>
+  await inItsOwnMillisecond(
+    async () =>
+      await db.transaction(async (tx) => {
+        await recordEvent(tx, {
+          kind: "files.replaced",
+          teamId,
+          actor: { userId },
+          thingId: file.id,
+          data: { title: file.name },
+        });
+      }),
+  );
+
+describe("the files of posts", () => {
+  it("come with each page of the feed", async () => {
+    const { owner, council, team } = await seedEstate();
+
+    for (const name of ["Older", "Newer"]) {
+      await postFile(team.id, owner.id, await seedFile({ teamId: team.id, name }));
+    }
+
+    const first = await readPostFiles(council.id, { first: 1 });
+
+    expect(first.names).toEqual([["Newer"]]);
+    expect((await readPostFiles(council.id, { first: 1, after: first.lastCursor })).names).toEqual([
+      ["Older"],
+    ]);
+  });
+
+  it("leave out one in the trash, even for who put it there, and one of another team", async () => {
+    const { owner, team } = await seedEstate();
+    const other = await seedEstate();
+    const theirs = await seedFile({ teamId: other.team.id, name: "Not ours" });
+    const { id } = await uploadFile(owner.id, "Old minutes");
+
+    await postFile(team.id, owner.id, theirs);
+    expect((await readPostFiles(owner.id, { first: 5 })).names).toEqual([[], ["Old minutes"]]);
+
+    await change(owner.id, "file.trash", id);
+    expect((await readPostFiles(owner.id, { first: 5 })).names).toEqual([[], [], []]);
+  });
+
+  it("are all that home loads, with the one its address opens", async () => {
+    const { owner, council, team } = await seedEstate();
+
+    await postFile(team.id, owner.id, await seedFile({ teamId: team.id, name: "On a post" }));
+
+    const quiet = await seedFile({ teamId: team.id, name: "On no post" });
+    const home = await (await openPageAs(council.id, "/")).text();
+
+    expect(home).toContain("On a post");
+    expect(home).not.toContain(quiet.id);
+    expect(await (await openPageAs(council.id, `/?file=${quiet.id}`)).text()).toContain(
+      "On no post",
+    );
+    expect((await openPageAs(council.id, "/?file=gone")).status).toBe(200);
   });
 });
 

@@ -127,6 +127,25 @@ describe("reading files", () => {
     });
   });
 
+  it("opens one by its id, but not another estate's, or one someone else put in the trash", async () => {
+    const { owner, council, teamId } = await seedEstate();
+    const outsider = await seedEstate();
+    const { id } = await seedFile({ teamId, name: "Minutes", signedAt: null });
+    const open = async (userId: number) =>
+      await callFateAs(userId, {
+        kind: "query",
+        name: "file",
+        args: { id },
+        select: ["name"],
+      });
+
+    expect(await open(council.id)).toMatchObject({ data: { name: "Minutes" } });
+    expect(await open(outsider.owner.id)).toMatchObject({ ok: true, data: null });
+
+    await change(owner.id, "trash", { id });
+    expect(await open(council.id)).toMatchObject({ ok: true, data: null });
+  });
+
   it("tells a council member how far each request is, and which waits for them", async () => {
     const { owner, council, teamId } = await seedEstate();
 

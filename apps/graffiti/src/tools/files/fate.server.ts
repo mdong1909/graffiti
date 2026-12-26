@@ -119,6 +119,10 @@ type FileDetailsRecord = Awaited<ReturnType<typeof findFileRecords>>[number];
 export const fileType = fateType<FileDetailsRecord>({
   view: fileDataView,
   byIds: async ({ ctx, ids }) => await findFileRecords(ctx, ids),
+  root: {
+    name: "file",
+    id: (_ctx, args) => (typeof args?.id === "string" ? args.id : null),
+  },
 });
 
 export const findCategoryRecords = async (ctx: FateContext, ids: ReadonlyArray<string>) => {

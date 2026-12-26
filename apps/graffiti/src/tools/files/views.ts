@@ -40,6 +40,22 @@ export const FileView = view<FileRecord>()({
   activity: true,
 });
 
+/** What a post shows of a file, and what its panel opens on before the rest is in. */
+export const BriefFileView = view<FileRecord>()({
+  id: true,
+  name: true,
+  vendor: true,
+  addedBy: true,
+  signedOn: true,
+  deletedOn: true,
+  pdfId: true,
+  isPhoto: true,
+  hasPreview: true,
+  envelopeId: true,
+  envelopeStatus: true,
+  earlierEnvelopeIds: true,
+});
+
 export const FileListView = {
   items: {
     node: FileView,
@@ -89,6 +105,18 @@ export const categoriesRequest = () =>
     },
   }) as const;
 
+/** One file, and the categories it can be put in, for its panel on a page without the rest. */
+export const openFileRequest = (id: string) =>
+  ({
+    file: {
+      args: {
+        id,
+      },
+      view: FileView,
+    },
+    ...categoriesRequest(),
+  }) as const;
+
 export const FileSearchView = view<FileSearch>()({
   id: true,
   total: true,
@@ -114,3 +142,19 @@ export type FileRow = Pick<FileRecord, Exclude<keyof FileRecord, "__typename">>;
 export type SearchedFile = Omit<FileRow, "activity">;
 
 export type CategoryRow = Pick<CategoryRecord, Exclude<keyof CategoryRecord, "__typename">>;
+
+export type BriefFileRow = Pick<
+  FileRow,
+  | "id"
+  | "name"
+  | "vendor"
+  | "addedBy"
+  | "signedOn"
+  | "deletedOn"
+  | "pdfId"
+  | "isPhoto"
+  | "hasPreview"
+  | "envelopeId"
+  | "envelopeStatus"
+  | "earlierEnvelopeIds"
+>;

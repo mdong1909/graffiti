@@ -1,8 +1,11 @@
 import { formatPreviewPath } from "./paths";
-import type { FileRow } from "./views";
+import type { BriefFileRow } from "./views";
 
 /** The address of the picture of a file's first page, when something drew one. */
-export const getFilePicturePath = ({ pdfId, hasPreview }: Pick<FileRow, "pdfId" | "hasPreview">) =>
+export const getFilePicturePath = ({
+  pdfId,
+  hasPreview,
+}: Pick<BriefFileRow, "pdfId" | "hasPreview">) =>
   hasPreview ? formatPreviewPath(pdfId) : undefined;
 
 type FilePictureOptions = {
@@ -11,7 +14,10 @@ type FilePictureOptions = {
 };
 
 /** A file's first page or the photo it is, or null when nothing drew one. */
-export const getFilePicture = (file: FileRow, { isUrgent = false }: FilePictureOptions = {}) => {
+export const getFilePicture = (
+  file: BriefFileRow,
+  { isUrgent = false }: FilePictureOptions = {},
+) => {
   const path = getFilePicturePath(file);
 
   return path ? (

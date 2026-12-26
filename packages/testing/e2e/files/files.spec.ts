@@ -242,6 +242,22 @@ test("[FILES]: a deleted file goes to the trash, and comes back when it's restor
   await expect(tileOf(page, "Old minutes")).toBeVisible();
 });
 
+test("[FILES]: home opens a linked file that none of its posts is about", async ({ page }) => {
+  const { user, team } = await seedUser();
+  const { id } = await seedFile({ teamId: team.id, name: "Old minutes", vendor: "Up Example" });
+
+  await apiSignin({ page, email: user.email, redirectPath: `/?file=${id}` });
+
+  const panel = page.getByRole("dialog", { name: "Old minutes" });
+
+  await expect(panel).toBeVisible();
+  await panel.locator("label").filter({ hasText: "Details" }).click();
+  await expect(panel.getByRole("button", { name: "Edit categories" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await expect(page).toHaveURL("/");
+});
+
 test("[FILES]: home says a file was deleted, and keeps what's said about it", async ({ page }) => {
   const { user, team } = await seedUser();
 
