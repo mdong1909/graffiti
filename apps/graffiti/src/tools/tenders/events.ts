@@ -25,12 +25,28 @@ export const tendersEvents = defineToolEvents({
     "tenders.opened": defineEvent(ZTenderEventSchema, () => ({
       sentence: `${LINE_ACTOR} opened a tender${FOR_TENDER}`,
     })),
-    "tenders.invited": defineEvent(ZVendorsEventSchema, ({ vendors }) => ({
-      sentence: `${LINE_ACTOR} invited ${vendors.length === 1 ? vendors[0] : `${vendors.length} vendors`} to bid${FOR_TENDER}`,
-    })),
-    "tenders.resent": defineEvent(ZVendorEventSchema, ({ vendor }) => ({
-      sentence: `${LINE_ACTOR} resent ${vendor} their invite${FOR_TENDER}`,
-    })),
+    "tenders.invited": defineEvent(
+      ZVendorsEventSchema,
+      ({ vendors }) => ({
+        sentence: `${LINE_ACTOR} invited ${vendors.length === 1 ? vendors[0] : `${vendors.length} vendors`} to bid${FOR_TENDER}`,
+      }),
+      {
+        joining: {
+          minutes: 10,
+          join: (earlier, later) => ({
+            ...later,
+            vendors: [...earlier.vendors, ...later.vendors],
+          }),
+        },
+      },
+    ),
+    "tenders.resent": defineEvent(
+      ZVendorEventSchema,
+      ({ vendor }) => ({
+        sentence: `${LINE_ACTOR} resent ${vendor} their invite${FOR_TENDER}`,
+      }),
+      { isPosted: false },
+    ),
     // Reported without saying who, since an event can never be changed or deleted. The tender says who has bid.
     "tenders.bid": defineEvent(ZTenderEventSchema, () => ({
       sentence: `A sealed bid came in${FOR_TENDER}`,

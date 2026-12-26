@@ -25,6 +25,8 @@ export const feedPostDataView = dataView<FeedPostWithFiles>("FeedPost")({
   isOwn: true,
   album: true,
   count: true,
+  issue: true,
+  state: true,
   events: true,
   reactions: true,
   comments: true,
@@ -93,6 +95,10 @@ export const feedPostType = fateType<FeedPostWithFiles>({
           fields: getFileFields(plan.selectedPaths, "files"),
         })
       : [];
+  },
+  root: {
+    name: "feedPost",
+    id: (_ctx, args) => (typeof args?.id === "string" ? args.id : null),
   },
 });
 

@@ -48,7 +48,7 @@ Don't reopen these without the owner.
 17. An issue can link several files and tenders, and a file can be in several issues. The file shows which. Taking one off an issue only unlinks it.
 18. Attachments live in Files, so Files learns to take photos first.
 19. A linked contract closes its issue when everyone signs, a signer refuses or the sender cancels, unless another linked contract is still out for signing. Anyone can reopen it. The owner wants to look at this rule again after trying it on real work.
-20. A document sent for signing opens an issue, owned by whoever sent it. Home shows one post for both, the document's (decided 2026-12-26).
+20. A document sent for signing opens an issue, owned by whoever sent it. So does opening a tender, owned by whoever opened it, and that issue closes at the deadline. Home shows one post for both, the issue's (decided 2026-12-26).
 
 **AI**
 
@@ -142,7 +142,7 @@ These came up while writing and weren't asked:
 - The reminder repeats every week, not only the first time.
 - Whoever creates an issue follows it.
 - An issue with news someone hasn't seen shows as unread to them until they open it, so the app keeps when each person last opened each issue.
-- An issue that has gone quiet is a row in the feed, and comes back each week it stays quiet.
+- An issue that has gone quiet is told to its owner in the bell, again each week it stays quiet. It isn't posted on home (decided 2026-12-26).
 - When the agent who gets new issues leaves, an admin picks another as part of removing them, and their open issues go to the new one.
 - The issue a sent document opens is called "Get _name_ signed", starts in progress and links the document. None opens when an unfinished issue has the document already. Rule 19 closes it.
 - A due date that has passed shows as overdue and does nothing else.

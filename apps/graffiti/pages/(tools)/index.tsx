@@ -1,27 +1,32 @@
+import { useFreshRead } from "@graffiti/client/fate/useFreshRead.ts";
 import { useHead } from "@void/react";
+import { useMemo } from "react";
 import { useListView, useRefetch, useView, useViews } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
 import type { PageClientProps } from "void/routes";
 
 import { AppFatePage } from "../../src/client/fate/app-fate-page";
+import { useReadWhileOpen } from "../../src/client/notifications/notifications-provider";
+import { useSearchParams } from "../../src/client/url/use-search-params";
 import { NAVIGATED_PAGE } from "../../src/shared/fate-page";
 import { FeedList } from "../../src/tools/feed/feed-list";
 import { Home } from "../../src/tools/feed/home";
+import { feedNotifications } from "../../src/tools/feed/notifications";
 import {
   FeedPostListView,
+  feedPostRequest,
   FeedPostView,
   feedRequest,
   FeedView,
   homePageRequests,
+  readHomeAddress,
 } from "../../src/tools/feed/views";
-import { OPEN_FILE_PARAM, SEARCH_PARAM } from "../../src/tools/files/paths";
+import { SEARCH_PARAM } from "../../src/tools/files/paths";
 import { BriefFileView } from "../../src/tools/files/views";
 import type { Props } from "./index.server";
 
-export const prefetch = homePageRequests.prefetch(
-  ({ url }) => url.searchParams.get(OPEN_FILE_PARAM) ?? undefined,
-);
+export const prefetch = homePageRequests.prefetch(({ url }) => readHomeAddress(url.searchParams));
 
 // The files were at this address, and only the loader sends a search saved then on to them.
 export const clientProps: PageClientProps<"/"> = ({ query }) =>
@@ -46,9 +51,10 @@ const HomeContent = ({ mode }: { mode: FatePageMode }) => {
     FeedPostView,
     items.map(({ node }) => node),
   );
+  const linked = useLinkedPost();
   const files = useViews(
     BriefFileView,
-    posts.flatMap((post) => getNodes(post.files)),
+    (linked ? [linked, ...posts] : posts).flatMap((post) => getNodes(post.files)),
   );
 
   return (
@@ -61,6 +67,7 @@ const HomeContent = ({ mode }: { mode: FatePageMode }) => {
       {(openFile) =>
         feedView && (
           <FeedList
+            linked={linked}
             posts={posts}
             loadMore={loadNext}
             reading={feedView}
@@ -71,6 +78,18 @@ const HomeContent = ({ mode }: { mode: FatePageMode }) => {
       }
     </Home>
   );
+};
+
+/** The post the address names, as the bell links to one. Null without one, and for one that's gone. */
+const useLinkedPost = () => {
+  const [searchParams] = useSearchParams();
+  const { postId } = readHomeAddress(searchParams);
+  const request = useMemo(() => feedPostRequest(postId ?? ""), [postId]);
+  const { cached } = useFreshRead(request, { enabled: postId !== null });
+
+  useReadWhileOpen(postId && `${feedNotifications.thingType}:${postId}`);
+
+  return useView(FeedPostView, cached?.feedPost ?? null);
 };
 
 /** None for null, which a server from before posts had files answers while a deploy goes out. */

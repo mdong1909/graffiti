@@ -1,6 +1,6 @@
+import { ISSUE_STATUS_NAMES } from "@graffiti/shared/issues/issueStatus.ts";
 import type { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import type { IssueLink } from "@graffiti/ui/issues/IssueLinks";
-import { ISSUE_STATUS_NAMES } from "@graffiti/ui/issues/IssueStatusPicker";
 import { useState } from "react";
 
 import { formatShortDay, joinNames } from "../../../estate/days";

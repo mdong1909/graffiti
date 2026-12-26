@@ -1,29 +1,42 @@
+import { ISSUE_STATUS_NAMES, ISSUE_STATUS_TONES } from "@graffiti/shared/issues/issueStatus.ts";
 import { DocumentStatus } from "@graffiti/shared/records/enums.ts";
 import { and, asc, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { issues, issueTenders } from "../../../db/schema/index";
+import type { Thing } from "../define-thing";
 import { findFileEnvelopes } from "../esignature/documents/find-file-envelopes.server";
 import { findSigningProgress } from "../esignature/documents/find-signing-progress.server";
 import { getDay } from "../files/file-status";
 import { findTenderSummaries } from "../tenders/find-tenders.server";
 import { formatIssuePath } from "./paths";
 
-/** Where each issue opens, by id. */
-export const findIssueLinks = async (teamId: number, ids: ReadonlyArray<string>) => {
+/** Where each issue opens and how it stands, by id. */
+export const findIssueThings = async (teamId: number, ids: ReadonlyArray<string>) => {
   if (ids.length === 0) {
-    return new Map<string, string>();
+    return new Map<string, Thing>();
   }
 
   const rows = await db
     .select({
       id: issues.id,
       number: issues.number,
+      title: issues.title,
+      status: issues.status,
     })
     .from(issues)
     .where(and(eq(issues.teamId, teamId), inArray(issues.id, [...ids])));
 
-  return new Map(rows.map(({ id, number }) => [id, formatIssuePath(number)]));
+  return new Map(
+    rows.map(({ id, number, title, status }): [string, Thing] => [
+      id,
+      {
+        title,
+        href: formatIssuePath(number),
+        state: { label: ISSUE_STATUS_NAMES[status], tone: ISSUE_STATUS_TONES[status] },
+      },
+    ]),
+  );
 };
 
 type FindIssueTendersOptions = {

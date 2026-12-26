@@ -1,16 +1,24 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, desc, eq, gte, sql } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
-import { feedPostEvents, feedPosts } from "../../../db/schema/index";
-import type { events } from "../../../db/schema/index";
+import { events, feedPostEvents, feedPosts } from "../../../db/schema/index";
 import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
+import { findEventKind } from "../events";
 import { issuesEvents } from "../issues/events";
 import { getPostKey } from "./post-key";
 
-/** Puts an event that was just recorded in its post on home, and moves the post to the top. */
-export const addToPost = async (tx: Tx, event: typeof events.$inferSelect) => {
-  const { id: eventId, teamId, thingType, actorId, createdAt } = event;
-  const { key, thingId } = getPostKey(event, await getEstateTimeZone(teamId, tx));
+type EventRow = typeof events.$inferSelect;
+
+/**
+ * Puts an event that was just recorded in its post on home, and moves the post to the top. One about a contract or a
+ * tender goes in the post of the issue it's followed as.
+ */
+export const addToPost = async (tx: Tx, event: EventRow, issueId: string | null = null) => {
+  const { id: eventId, teamId, actorId, createdAt } = event;
+  const about =
+    issueId === null ? event : { ...event, thingType: issuesEvents.thingType, thingId: issueId };
+  const { thingType } = about;
+  const { key, thingId } = getPostKey(about, await getEstateTimeZone(teamId, tx));
 
   const [post] = await tx
     .insert(feedPosts)
@@ -40,16 +48,50 @@ export const addToPost = async (tx: Tx, event: typeof events.$inferSelect) => {
   await tx.insert(feedPostEvents).values({
     eventId,
     postId: post.id,
+    data: await takeInEarlier(tx, event, post.id),
   });
 };
 
-/** False for an issue that a sent contract opened, until something happens to it besides its contract. */
-export const hasIssuePost = async (tx: Tx, teamId: number, issueId: string) =>
-  (await tx.$count(
-    feedPosts,
-    and(
-      eq(feedPosts.teamId, teamId),
-      eq(feedPosts.thingType, issuesEvents.thingType),
-      eq(feedPosts.thingId, issueId),
-    ),
-  )) > 0;
+/**
+ * Takes what the same person did just before out of the post, for a kind that joins those. Gives what the event then
+ * says, or null when it speaks for itself. The post is locked, having just been updated.
+ */
+const takeInEarlier = async (
+  tx: Tx,
+  { kind, thingId, actorId, data, createdAt }: EventRow,
+  postId: string,
+) => {
+  const joining = findEventKind(kind)?.definition.joining;
+
+  if (!joining || actorId === null) {
+    return null;
+  }
+
+  const [earlier] = await tx
+    .select({
+      eventId: feedPostEvents.eventId,
+      data: sql`coalesce(${feedPostEvents.data}, ${events.data})`,
+    })
+    .from(feedPostEvents)
+    .innerJoin(events, eq(events.id, feedPostEvents.eventId))
+    .where(
+      and(
+        eq(feedPostEvents.postId, postId),
+        eq(events.kind, kind),
+        eq(events.thingId, thingId),
+        eq(events.actorId, actorId),
+        gte(events.createdAt, new Date(createdAt.getTime() - joining.minutes * 60 * 1000)),
+      ),
+    )
+    .orderBy(desc(events.createdAt), desc(events.id))
+    .limit(1);
+  const joined = earlier && joining.join(earlier.data, data);
+
+  if (!joined) {
+    return null;
+  }
+
+  await tx.delete(feedPostEvents).where(eq(feedPostEvents.eventId, earlier.eventId));
+
+  return joined;
+};

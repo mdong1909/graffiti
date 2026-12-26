@@ -5,6 +5,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
 import { estateMaps, mapPins } from "../../../db/schema/index";
+import type { Thing } from "../define-thing";
 import { MAP_PATH } from "./paths";
 
 /** The estate's map with what's on it, or null before one is imported. */
@@ -75,12 +76,12 @@ export const findMappedEquipment = async (teamId: number) => {
 };
 
 /** Every event about the map opens it. */
-export const findMapLinks = async (teamId: number, ids: ReadonlyArray<string>) => {
+export const findMapThings = async (teamId: number, ids: ReadonlyArray<string>) => {
   if (ids.length === 0) {
-    return new Map<string, string>();
+    return new Map<string, Thing>();
   }
 
   const mapId = await findMapId(teamId);
 
-  return new Map(mapId === null ? [] : [[mapId, MAP_PATH]]);
+  return new Map<string, Thing>(mapId === null ? [] : [[mapId, { href: MAP_PATH, state: null }]]);
 };

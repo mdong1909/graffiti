@@ -17,6 +17,7 @@ import { recordEvent } from "../../server/events/record-event";
 import { RECORDING_TIME } from "../../server/events/recording-time";
 import { takeBack } from "../../server/notifications/notify";
 import { dropCommentReactions } from "../feed/comment-reactions.server";
+import { dropIssueComment } from "../feed/post-activity.server";
 import { lockIssue } from "./change-issue.server";
 import { PROGRESS_KINDS } from "./events";
 import { markRead } from "./insert-issue.server";
@@ -149,6 +150,7 @@ export const deleteComment = async (userId: number, commentId: string) =>
       .where(eq(issueComments.id, commentId));
     await takeBack(tx, commentId);
     await dropCommentReactions(tx, commentId);
+    await dropIssueComment(tx, { issueId: comment.issueId, commentId });
     await resetLastUpdate(tx, comment.issueId);
   });
 
@@ -178,6 +180,7 @@ export const eraseComment = async (userId: number, commentId: string) =>
       .where(eq(issueComments.id, commentId));
     await takeBack(tx, commentId);
     await dropCommentReactions(tx, commentId);
+    await dropIssueComment(tx, { issueId: comment.issueId, commentId });
     await resetLastUpdate(tx, comment.issueId);
   });
 

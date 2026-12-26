@@ -616,7 +616,7 @@ describe("a post on home", () => {
       source: "feed",
       sentence: "{actor} reacted 🎉 to {target}",
       title: "Fix the lift",
-      href: "/",
+      href: `/?post=${id}`,
     });
     expect(row.unreadIds).toHaveLength(1);
 
@@ -651,7 +651,7 @@ describe("a post on home", () => {
         actorName: "Council Example",
         sentence: "{actor} reacted 🎉 to your comment on {target}",
         title: "Fix the lift",
-        href: "/",
+        href: `/?post=${id}`,
       },
     ]);
 
