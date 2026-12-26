@@ -70,6 +70,10 @@
   color: var(--mantine-color-dimmed);
 }
 
+.button .automatic {
+  margin-left: auto;
+}
+
 .request {
   display: grid;
   gap: 6px;
