@@ -176,6 +176,13 @@
       "when": 1798274096108,
       "tag": "20261226083456_event_thing_index",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798298182705,
+      "tag": "20261226151622_drop_work_areas",
+      "breakpoints": true
     }
   ]
 }

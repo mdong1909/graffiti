@@ -99,7 +99,7 @@ last signature ──▶ PDF sealed ──▶ copied into Files ─────�
 
 Categories replace areas of work. A file can have several: a cleaner's invoice can be both Finance and Cleaning.
 
-`WorkArea` becomes the category table and gains a description, and its "other" row goes. A table between files and categories replaces `areaId` and `areaSetBy` on `File`, keeping what people have already set. The old table and columns stay in the database, unused, until a later PR drops them: the version that is running during a deploy still reads them, and dropping them is the owner's call. "Area" becomes "Categories" wherever the app shows or searches it.
+`WorkArea` becomes the category table and gains a description, and its "other" row goes. A table between files and categories replaces `areaId` and `areaSetBy` on `File`, keeping what people have already set. The old table and columns stayed in the database, unused, until a later PR dropped them. "Area" becomes "Categories" wherever the app shows or searches it.
 
 ```
 upload ──▶ listed at once ──▶ Clef-flash, in a job ──▶ categories
