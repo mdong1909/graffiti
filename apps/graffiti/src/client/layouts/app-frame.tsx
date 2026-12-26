@@ -48,7 +48,7 @@ export const AppFrame = ({ team, banners, children }: AppFrameProps) => {
   const headerTool = getHeaderTool(pathname) ?? getHeaderTool(path);
 
   return (
-    <div className={classes.frame}>
+    <div className={classes.frame} data-pull-surface>
       <AppBar tool={headerTool} />
 
       <div className={classes.body}>
