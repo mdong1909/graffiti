@@ -1,7 +1,9 @@
 import { Center, Loader } from "@mantine/core";
+import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { FatePage } from "void-fate/react";
 import type { FatePageMode } from "void-fate/react";
+import type { VoidFateSnapshot } from "void-fate/server";
 
 import type { FatePageLoaderData } from "../../shared/fate-page";
 import { GenericErrorLayout } from "../layouts/generic-error-layout";
@@ -25,14 +27,13 @@ type AppFatePageProps = FatePageLoaderData & {
  * `FatePage` from `void-fate/react` with the app's defaults: a spinner while a client navigation loads, the
  * 404 layout for a missing record, and nothing for `unavailable` (loaders redirect signed-out users first).
  */
-export const AppFatePage = ({
-  status,
-  snapshot,
-  record,
-  preview,
-  missing,
-  children,
-}: AppFatePageProps) => {
+export const AppFatePage = ({ snapshot, record, preview, missing, children }: AppFatePageProps) => {
+  // fate tells one snapshot from another by identity, so the same text has to give the same object.
+  const parsedSnapshot = useMemo(
+    () => (snapshot === null ? null : parseSnapshot(snapshot)),
+    [snapshot],
+  );
+
   const loading = preview ?? (
     <Center className={classes.loading}>
       <Loader />
@@ -40,11 +41,11 @@ export const AppFatePage = ({
   );
   const notFound = missing ?? <GenericErrorLayout errorCode={404} />;
 
-  if (status === "found") {
+  if (parsedSnapshot) {
     return (
       <FatePage
         status="found"
-        snapshot={snapshot}
+        snapshot={parsedSnapshot}
         record={record}
         preview={loading}
         missing={notFound}
@@ -66,4 +67,11 @@ export const AppFatePage = ({
       {children}
     </FatePage>
   );
+};
+
+const parseSnapshot = (text: string) => {
+  // oxlint-disable-next-line typescript/no-unsafe-assignment -- `loadFatePage` writes this text, and fate checks it as it reads it.
+  const snapshot: VoidFateSnapshot = JSON.parse(text);
+
+  return snapshot;
 };

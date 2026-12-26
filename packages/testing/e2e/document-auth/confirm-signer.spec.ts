@@ -6,6 +6,7 @@ import { seedTestEmail, seedUser } from "@db/seed/users";
 import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
 import { FieldType, SigningStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
+import { createDocumentAuthOptions } from "@graffiti/shared/utils/document-auth.ts";
 import type { APIRequestContext } from "@playwright/test";
 import { and, asc, eq } from "drizzle-orm";
 
@@ -28,17 +29,20 @@ import {
 } from "../fixtures/signing";
 import { expect, test } from "../fixtures/test";
 import type { Page } from "../fixtures/test";
+import { generateEmailTwoFactorCode } from "../fixtures/two-factor";
 
 test.describe.configure({ mode: "parallel", timeout: 60_000 });
 
 const PASSWORD = "password";
 
 test.describe("signing on screen", () => {
-  test("a council member who has just signed in isn't asked again", async ({ page }) => {
+  test("a signed-in member with an older session signs without extra proof", async ({ page }) => {
     const { council, signers } = await seedContract();
     const [recipient] = signers;
 
-    await apiSignin({ page, email: council.email, redirectPath: `/sign/${recipient.token}` });
+    await apiSignin({ page, email: council.email, redirectPath: null });
+    await expireSignIn(council.id);
+    await page.goto(`/sign/${recipient.token}`);
     await waitForSigningCanvas(page);
     await getCompleteButton(page).click();
 
@@ -49,13 +53,16 @@ test.describe("signing on screen", () => {
     await dialog.getByRole("button", { name: "Sign", exact: true }).click();
     await page.waitForURL(`/sign/${recipient.token}/complete`);
 
-    expect(await findConfirmations(recipient.envelopeId)).toEqual(["PASSWORD"]);
+    expect(await findConfirmations(recipient.envelopeId)).toEqual([null]);
   });
 
   test("a council member confirms with their password, and a wrong one signs nothing", async ({
     page,
   }) => {
-    const { council, signers } = await seedContract({ fields: [FieldType.INITIALS] });
+    const { council, signers } = await seedContract({
+      fields: [FieldType.INITIALS],
+      requireCode: true,
+    });
     const [recipient] = signers;
 
     await apiSignin({ page, email: council.email, redirectPath: `/sign/${recipient.token}` });
@@ -67,6 +74,7 @@ test.describe("signing on screen", () => {
     // The page still counts on the sign-in, and the server no longer does.
     await expireSignIn(council.id);
     await dialog.getByRole("button", { name: "Sign", exact: true }).click();
+    await enterSigningCode(page, recipient);
     await expect(dialog.getByText("Please confirm it’s you")).toBeVisible();
 
     await dialog.getByLabel("Password", { exact: true }).fill("wrong-password");
@@ -103,7 +111,7 @@ test.describe("signing on screen", () => {
   test("someone without a password sets up a passkey before the contract and signs with it", async ({
     page,
   }) => {
-    const { council, signers } = await seedContract();
+    const { council, signers } = await seedContract({ requireCode: true });
     const [recipient] = signers;
 
     await addVirtualAuthenticator(page);
@@ -134,6 +142,7 @@ test.describe("signing on screen", () => {
     await waitForSigningCanvas(page);
     await getCompleteButton(page).click();
     await page.getByRole("dialog").getByRole("button", { name: "Sign", exact: true }).click();
+    await enterSigningCode(page, recipient);
     await page.waitForURL(`/sign/${recipient.token}/complete`);
 
     expect(await findConfirmations(recipient.envelopeId)).toEqual(["PASSKEY"]);
@@ -292,11 +301,19 @@ test.describe("adding a passkey", () => {
     await dialog.getByRole("button", { name: "Sign", exact: true }).click();
     await page.waitForURL(`/sign/${recipient.token}/complete`);
 
-    expect(await findConfirmations(recipient.envelopeId)).toEqual(["PASSKEY"]);
+    expect(await findConfirmations(recipient.envelopeId)).toEqual([null]);
   });
 });
 
+const enterSigningCode = async (page: Page, recipient: { envelopeId: string; email: string }) => {
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText(/Expires in/)).toBeVisible();
+  await dialog.getByLabel("2FA code").fill(generateEmailTwoFactorCode(recipient));
+  await dialog.getByRole("button", { name: "Verify & Complete" }).click();
+};
+
 type SeedContractOptions = {
+  requireCode?: boolean;
   fields?: Array<FieldType>;
   /** Sends another contract to the same people. */
   estate?: Awaited<ReturnType<typeof seedEstate>>;
@@ -320,6 +337,7 @@ const seedEstate = async () => {
 const seedContract = async ({
   fields = [],
   estate,
+  requireCode = false,
   withOther = false,
 }: SeedContractOptions = {}) => {
   const { owner, team, council, other } = estate ?? (await seedEstate());
@@ -329,6 +347,11 @@ const seedContract = async ({
     teamId: team.id,
     recipients: [council, withOther ? other : seedTestEmail()],
     fields,
+    updateDocumentOptions: {
+      authOptions: createDocumentAuthOptions({
+        globalAccessAuth: requireCode ? ["TWO_FACTOR_AUTH"] : [],
+      }),
+    },
   });
 
   return {
