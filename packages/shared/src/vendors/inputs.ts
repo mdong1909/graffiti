@@ -2,7 +2,11 @@ import { z } from "zod";
 
 import { isUen, normalizeUen } from "./uen.ts";
 
-export const MAX_CONTACTS = 20;
+/**
+ * Far more than anyone types: merges and tender invites add contacts too, and a vendor over the limit couldn't be saved
+ * at all.
+ */
+export const MAX_CONTACTS = 500;
 
 export const ZVendorNameSchema = z
   .string()

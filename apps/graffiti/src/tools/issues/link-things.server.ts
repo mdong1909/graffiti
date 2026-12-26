@@ -13,7 +13,7 @@ import {
 } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { RECORDING_TIME } from "../../server/events/recording-time";
-import { findOrCreateVendor } from "../vendors/find-or-create-vendor.server";
+import { findOrCreateVendor, lockVendorNames } from "../vendors/find-or-create-vendor.server";
 import { lockIssue } from "./change-issue.server";
 import { markRead } from "./insert-issue.server";
 import { requireIssuesTeam } from "./require-issues-team.server";
@@ -94,19 +94,25 @@ export const unlinkTender = async (userId: number, { id, tenderId }: IssueTender
 
 /** Says a vendor is involved. The vendor is made when there is none with that name. */
 export const linkVendor = async (userId: number, { id, vendor }: AddIssueVendorInput) =>
-  await link(userId, id, async (tx, teamId) => {
-    const added = await tx
-      .insert(issueVendors)
-      .values({
-        issueId: id,
-        vendorId: await findOrCreateVendor(tx, teamId, vendor),
-        createdAt: RECORDING_TIME,
-      })
-      .onConflictDoNothing()
-      .returning();
+  await link(
+    userId,
+    id,
+    async (tx, teamId) => {
+      const added = await tx
+        .insert(issueVendors)
+        .values({
+          issueId: id,
+          vendorId: await findOrCreateVendor(tx, teamId, vendor),
+          createdAt: RECORDING_TIME,
+        })
+        .onConflictDoNothing()
+        .returning();
 
-    return added.length > 0 ? vendor : null;
-  });
+      return added.length > 0 ? vendor : null;
+    },
+    // Before the issue, as when a contract on it is sealed. The other way round, the two could stop each other.
+    lockVendorNames,
+  );
 
 export const unlinkVendor = async (userId: number, { id, vendorId }: RemoveIssueVendorInput) =>
   await unlink(userId, id, async (tx) => {
@@ -120,10 +126,13 @@ const link = async (
   userId: number,
   id: string,
   add: (tx: Tx, teamId: number) => Promise<string | null>,
+  lockFirst?: (tx: Tx, teamId: number) => Promise<void>,
 ) => {
   const teamId = await requireIssuesTeam(userId, "issues.update");
 
   await db.transaction(async (tx) => {
+    await lockFirst?.(tx, teamId);
+
     const { title } = await lockIssue(tx, teamId, id);
     const now = new Date();
     const linked = await add(tx, teamId);

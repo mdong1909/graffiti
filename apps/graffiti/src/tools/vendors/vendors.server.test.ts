@@ -80,6 +80,9 @@ const merge = async (userId: number, id: string, mergedId: string) =>
 
 const contact = (email: string, name = "") => ({ name, role: "", email, phone: "" });
 
+const contactsFrom = (company: string) =>
+  Array.from({ length: 15 }, (_, index) => contact(`${company}-${index}@example.com`));
+
 const seedBid = async (
   { teamId, userId }: { teamId: number; userId: number },
   vendorId: string,
@@ -261,6 +264,31 @@ describe("changing a vendor", () => {
 
     expect((await read(admin.id, teamId)).map(({ id }) => id)).toEqual([used]);
     expect(await findVendorChoices(teamId)).toEqual([]);
+  });
+
+  it("still saves one with the contacts of two long lists after a merge", async () => {
+    const { admin, teamId } = await seedEstate();
+    const kept = await add(admin.id, "One Example", { contacts: contactsFrom("one") });
+    const merged = await add(admin.id, "Other Example", { contacts: contactsFrom("other") });
+
+    await merge(admin.id, kept, merged);
+
+    const contacts = (await readOne(admin.id, teamId, kept))?.contacts.map(
+      ({ name, role, email, phone }) => ({ name, role, email, phone }),
+    );
+    const saved = await callFateAs(admin.id, {
+      kind: "mutation",
+      name: "vendor.update",
+      input: {
+        id: kept,
+        name: "Renamed Example",
+        contacts,
+      },
+      select: ["id"],
+    });
+
+    expect(contacts).toHaveLength(30);
+    expect(saved).toMatchObject({ ok: true });
   });
 
   it("refuses someone from another estate", async () => {

@@ -15,7 +15,11 @@ import { tenderInvites, tenders } from "../../../db/schema/index";
 import { getEmailContext } from "../../server/email/get-email-context";
 import { recordEvent } from "../../server/events/record-event";
 import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
-import { addVendorEmail, findOrCreateVendor } from "../vendors/find-or-create-vendor.server";
+import {
+  addVendorEmail,
+  findOrCreateVendor,
+  lockVendorNames,
+} from "../vendors/find-or-create-vendor.server";
 import { isClosed } from "./is-closed.server";
 import { formatBidPath, formatDeclinePath } from "./paths";
 import { requireTendersTeam } from "./require-tenders-team.server";
@@ -40,6 +44,8 @@ export const createTender = async (
   }
 
   const { tender, invites } = await db.transaction(async (tx) => {
+    await lockVendorNames(tx, teamId);
+
     const [tender] = await tx
       .insert(tenders)
       .values({
@@ -78,6 +84,8 @@ export const inviteVendors = async (userId: number, { id, vendors }: InviteVendo
     await sendInvites(
       tender,
       await db.transaction(async (tx) => {
+        // Before the event, which may lock the tender's issue.
+        await lockVendorNames(tx, tender.teamId);
         await recordEvent(tx, {
           kind: "tenders.invited",
           teamId: tender.teamId,
