@@ -1,4 +1,5 @@
-import { useView } from "react-fate";
+import { useRefreshWhileVisible } from "@graffiti/client/useRefreshWhileVisible.ts";
+import { useRefetch, useView } from "react-fate";
 import { usePageRequest } from "void-fate/react";
 
 import { issueRequest, IssueView } from "./views";
@@ -6,6 +7,8 @@ import { issueRequest, IssueView } from "./views";
 /** What was said and done about an issue, with its files and links. Suspends until it's in. */
 export const useIssueActivity = (id: string) => {
   const { issue } = usePageRequest(issueRequest(id), { mode: "stale-while-revalidate" });
+
+  useRefreshWhileVisible(useRefetch(issueRequest(id)));
 
   return useView(IssueView, issue)?.activity ?? null;
 };

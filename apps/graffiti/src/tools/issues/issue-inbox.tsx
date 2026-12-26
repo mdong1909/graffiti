@@ -1,3 +1,4 @@
+import { useRefreshWhileVisible } from "@graffiti/client/useRefreshWhileVisible.ts";
 import { IssueStatus } from "@graffiti/shared/records/enums.ts";
 import { ToolHomePage } from "@graffiti/shell/layouts/ToolHomePage.tsx";
 import { DayDivider } from "@graffiti/ui/DayDivider";
@@ -35,15 +36,18 @@ type IssueInboxProps = {
   members: ReadonlyArray<IssueMemberRow>;
   /** The estate's own list. */
   categories: ReadonlyArray<{ id: string; name: string }>;
-  /** An issue was opened, so the list is out of date. */
-  onCreated: () => Promise<void>;
+  /** Reads the list again: after one is opened here, and for what other people did. */
+  onRefresh: () => Promise<void>;
 };
 
 type View = "open" | "done";
 
 /** Every issue down the left and the open one beside it. A phone shows one at a time. */
-export const IssueInbox = ({ issues, members, categories, onCreated }: IssueInboxProps) => {
-  const actions = useIssueActions(onCreated);
+export const IssueInbox = ({ issues, members, categories, onRefresh }: IssueInboxProps) => {
+  const actions = useIssueActions(onRefresh);
+
+  useRefreshWhileVisible(onRefresh);
+
   const [openNumber, setOpenNumber] = useLinkedId(OPEN_ISSUE_PARAM);
   const [view, setView] = useState<View>("open");
   const [owners, setOwners] = useState<ReadonlyArray<string>>([]);

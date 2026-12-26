@@ -4,7 +4,7 @@ import { revealShortcuts } from "@graffiti/ui/shortcuts";
 import { TimeProvider } from "@graffiti/ui/TimeProvider";
 import { act, Suspense } from "react";
 import { useListView, useRefetch, useRequest, useView, useViews } from "react-fate";
-import { expect, it, onTestFinished } from "vite-plus/test";
+import { expect, it, onTestFinished, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { SessionProvider } from "../../client/auth/session";
@@ -138,7 +138,7 @@ const Inbox = () => {
       issues={rows}
       members={issuesPage?.members ?? []}
       categories={issuesPage?.categories ?? []}
-      onCreated={async () => {
+      onRefresh={async () => {
         await refetch();
       }}
     />
@@ -458,4 +458,88 @@ it("shows every control's keys while asked to, and hides them again", async () =
 
   await act(async () => revealShortcuts(false));
   await expect.poll(() => page.getByRole("tooltip").elements()).toHaveLength(0);
+});
+
+it("shows what someone else did after 30 seconds, without moving the page or what is being typed", async () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "Date"] });
+  onTestFinished(() => void vi.useRealTimers());
+
+  const older = Array.from({ length: 40 }, (_, index) =>
+    makeEntry({ id: `old-${index}`, text: `Older update ${index}` }),
+  );
+  let status: IssueStatus = IssueStatus.TODO;
+  let entries = older;
+  const readLift = () => makeIssue({ ...LIFT, status });
+
+  await drawIssuesPage({
+    issues: [LIFT],
+    address: "/issues?issue=42",
+    answers: {
+      issues: () => ({
+        id: "issues",
+        issues: listOf([readLift()]),
+        members: [],
+        categories: [],
+      }),
+      issue: () => ({
+        ...readLift(),
+        activity: { entries, files: [], tenders: [], contracts: [] },
+      }),
+    },
+  });
+
+  const issue = page.getByRole("article", { name: LIFT.title });
+  const last = issue.getByText("Older update 39");
+
+  await issue.getByRole("textbox", { name: "Update" }).fill("Half a thought");
+  last.element().scrollIntoView();
+  await expect.element(last).toBeInViewport();
+
+  status = IssueStatus.DOING;
+  entries = [makeEntry({ id: "theirs", text: "The part has come" }), ...older];
+  await vi.advanceTimersByTimeAsync(30_000);
+
+  await expect.element(issue.getByText("The part has come")).toBeInTheDocument();
+  await expect
+    .element(issue.getByRole("button", { name: "Status: In progress" }))
+    .toBeInTheDocument();
+  await expect.element(last).toBeInViewport();
+  await expect
+    .element(issue.getByRole("textbox", { name: "Update" }))
+    .toHaveValue("Half a thought");
+});
+
+it("brings the viewer's own update into view", async () => {
+  let entries = Array.from({ length: 40 }, (_, index) =>
+    makeEntry({ id: `old-${index}`, text: `Older update ${index}` }),
+  );
+  const readLift = () => ({
+    ...makeIssue(LIFT),
+    activity: { entries, files: [], tenders: [], contracts: [] },
+  });
+
+  await drawIssuesPage({
+    issues: [LIFT],
+    address: "/issues?issue=42",
+    answers: {
+      issue: readLift,
+      "issue.comment": ({ text }) => {
+        entries = [
+          makeEntry({ id: "mine", byId: SESSION.user.id, text: String(text) }),
+          ...entries,
+        ];
+
+        return readLift();
+      },
+    },
+  });
+
+  const issue = page.getByRole("article", { name: LIFT.title });
+
+  await expect.element(issue.getByText("Older update 39")).toBeInTheDocument();
+  issue.getByText("Older update 39").element().scrollIntoView();
+  await issue.getByRole("textbox", { name: "Update" }).fill("They came today");
+  await issue.getByRole("button", { name: "Post update" }).click();
+
+  await expect.element(issue.getByText("They came today")).toBeInViewport();
 });

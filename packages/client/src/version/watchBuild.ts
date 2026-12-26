@@ -1,14 +1,11 @@
 import { ONE_MINUTE, ONE_SECOND } from "@graffiti/shared/constants/time.ts";
 
+import { checkWhileVisible } from "../checkWhileVisible.ts";
+
 const CHECK_EVERY = 2 * ONE_MINUTE;
 
 /** Switching back and forth between tabs asks no more often than this. */
 const MIN_GAP = 30 * ONE_SECOND;
-
-type PageVisibility = Pick<
-  Document,
-  "visibilityState" | "addEventListener" | "removeEventListener"
->;
 
 /**
  * Asks which build the server is running every two minutes, and when someone comes back to the tab, and hands each
@@ -19,13 +16,12 @@ export const watchBuild = ({
   fetchBuild,
   onBuild,
 }: {
-  page: PageVisibility;
+  page: Parameters<typeof checkWhileVisible>[0]["page"];
   /** The build the server is running, or null when it can't say (offline, mid-deploy). */
   fetchBuild: () => Promise<string | null>;
   onBuild: (build: string) => void;
 }) => {
   let isStopped = false;
-  let lastCheckedAt = Date.now();
 
   const ask = async () => {
     const build = await fetchBuild().catch(() => null);
@@ -35,21 +31,15 @@ export const watchBuild = ({
     }
   };
 
-  const check = () => {
-    if (page.visibilityState !== "visible" || Date.now() - lastCheckedAt < MIN_GAP) {
-      return;
-    }
-
-    lastCheckedAt = Date.now();
-    void ask();
-  };
-
-  const timer = setInterval(check, CHECK_EVERY);
-  page.addEventListener("visibilitychange", check);
+  const stopChecking = checkWhileVisible({
+    page,
+    every: CHECK_EVERY,
+    minGap: MIN_GAP,
+    check: () => void ask(),
+  });
 
   return () => {
     isStopped = true;
-    clearInterval(timer);
-    page.removeEventListener("visibilitychange", check);
+    stopChecking();
   };
 };

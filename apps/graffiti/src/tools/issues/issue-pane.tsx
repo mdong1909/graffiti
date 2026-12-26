@@ -278,20 +278,24 @@ type IssueActivityProps = {
   actions: IssueActions;
 };
 
-/** What it links, its files, and what was said and done. A new entry comes into view. */
+/**
+ * What it links, its files, and what was said and done. The viewer's own new entry comes into view; someone else's
+ * doesn't, since it would move the page as they read.
+ */
 const IssueActivity = ({ id, isDone, actions }: IssueActivityProps) => {
   const activity = useIssueActivity(id);
-  const count = activity?.entries.length ?? 0;
+  const { user } = useSession();
+  const ownCount = activity?.entries.filter(({ byId }) => byId === user.id).length ?? 0;
   const latest = useRef<HTMLDivElement>(null);
-  const shownCount = useRef(count);
+  const shownCount = useRef(ownCount);
 
   useEffect(() => {
-    if (count > shownCount.current) {
+    if (ownCount > shownCount.current) {
       latest.current?.scrollIntoView({ block: "nearest" });
     }
 
-    shownCount.current = count;
-  }, [count]);
+    shownCount.current = ownCount;
+  }, [ownCount]);
 
   if (!activity) {
     return null;
