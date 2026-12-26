@@ -1,7 +1,6 @@
 import { TWO_FACTOR_EMAIL_EXPIRATION_MINUTES } from "@graffiti/server/2fa/email/constants.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import type { RequestMetadata } from "@graffiti/shared/extract-request-metadata.ts";
-import { DocumentAccessAuth } from "@graffiti/shared/types/document-auth.ts";
 import { extractDocumentAuthMethods } from "@graffiti/shared/utils/document-auth.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, eq, inArray } from "drizzle-orm";
@@ -61,12 +60,12 @@ export const requestAccessAuth2FAEmail = async ({
 
     const [recipient] = envelope.recipients;
 
-    const { derivedRecipientAccessAuth } = extractDocumentAuthMethods({
+    const { isCodeRequired } = extractDocumentAuthMethods({
       documentAuth: envelope.authOptions,
       recipientAuth: recipient.authOptions,
     });
 
-    if (!derivedRecipientAccessAuth.includes(DocumentAccessAuth.TWO_FACTOR_AUTH)) {
+    if (!isCodeRequired) {
       throw new AppError(AppErrorCode.INVALID_REQUEST, {
         message: "2FA is not required for this document",
       });
