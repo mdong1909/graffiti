@@ -2,7 +2,6 @@ import { Box, Container, Group, Stack, Title, VisuallyHidden } from "@mantine/co
 import type { ReactNode } from "react";
 
 import type { ToolCopy } from "../tools.ts";
-import { PAGE_MAX_WIDTH } from "./pageWidth.ts";
 
 export interface ToolHomePageProps {
   /** The tool this page is the home of; its name is the page's hidden heading. */
@@ -56,7 +55,7 @@ export function ToolHomePage({
     );
   }
   return (
-    <Container size={PAGE_MAX_WIDTH[width === "wide" ? "wide" : "narrow"]} py="xl" w="100%">
+    <Container size={width === "wide" ? "lg" : "sm"} py="xl" w="100%">
       {/* The theme's one section gap; Graffiti's theme sets it, 20px if an app's doesn't. */}
       <Stack gap="var(--graffiti-section-gap, 20px)">
         {heading}

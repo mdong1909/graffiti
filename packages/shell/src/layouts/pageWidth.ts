@@ -1,14 +1,13 @@
 /**
- * The most a page's column takes, in px with its side padding, by what the page holds. A page picks a layout and
- * never sets a width of its own; on a narrower window every one of them fills it.
+ * How wide a page is, by what it holds. `narrow` for what's read down: rows, short sections, small
+ * groups of people, text, a form. `wide` for what uses the space: charts, big grids, tables with
+ * several columns, and a column beside the page's own. There's no third width, so a page says which
+ * it is and never sets a size.
  */
-export const PAGE_MAX_WIDTH = {
-  /** What's read down: rows, short sections, a form. `ToolHomePage` and `DetailPage`, unless they say otherwise. */
-  narrow: 720,
-  /** A long article with a list of its headings: `DetailPage` with `width="reading"`. */
-  reading: 1056,
-  /** Settings beside the list of their sections: `SettingsFrame`. */
-  settings: 1080,
-  /** What uses the space: big grids, tables, and a side column (`EntityPage`). */
-  wide: 1140,
-} as const;
+export type PageWidth = "narrow" | "wide";
+
+/** The `Container` size of each width, which only the layouts read. */
+export const PAGE_WIDTH_SIZE = { narrow: "sm", wide: "lg" } as const satisfies Record<
+  PageWidth,
+  string
+>;

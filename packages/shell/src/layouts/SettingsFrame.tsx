@@ -1,8 +1,6 @@
 import { Box, VisuallyHidden } from "@mantine/core";
 import type { ReactNode } from "react";
 
-import { PAGE_MAX_WIDTH } from "./pageWidth.ts";
-
 type SettingsFrameProps = {
   /** Read out only: the header already names the page. */
   title: string;
@@ -19,7 +17,7 @@ export const SettingsFrame = ({ title, children }: SettingsFrameProps) => (
       base: "md",
       sm: "xl",
     }}
-    maw={PAGE_MAX_WIDTH.settings}
+    maw={1080}
     mx="auto"
     w="100%"
   >

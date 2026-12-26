@@ -15,7 +15,7 @@ import { PartBoundary } from "../errors/PartBoundary.tsx";
 import { EntityPageActions, EntityPageMenuContext } from "./EntityPageActions.tsx";
 import type { EntityPageAction } from "./EntityPageActions.tsx";
 import { PageAccentWash } from "./PageAccentWash.tsx";
-import { PAGE_MAX_WIDTH } from "./pageWidth.ts";
+import { PAGE_WIDTH_SIZE } from "./pageWidth.ts";
 import type { SparseList } from "./sparseList.ts";
 
 import classes from "./EntityPage.module.css";
@@ -99,7 +99,7 @@ export function EntityPage(props: EntityPageProps) {
   // What the row lists, once it's drawn: its data here, or whatever it loads.
   const [menu, setMenu] = useState<ReadonlyArray<EntityPageAction>>([]);
   const page = (
-    <Container size={PAGE_MAX_WIDTH.wide} w="100%" py="xl">
+    <Container size={PAGE_WIDTH_SIZE.wide} w="100%" py="xl">
       <SideColumnLayout
         side={
           // Around the column whether or not it's edited, so nothing in it is drawn again.
