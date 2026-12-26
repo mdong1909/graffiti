@@ -53,6 +53,8 @@ export type EstateFile = FiledContract & {
   signing: Signing | null;
   /** It needs a password, so nothing can draw its first page. */
   isLocked?: boolean;
+  /** Its details don't load the first time it's opened on home. */
+  failsAtFirst?: boolean;
   /** The day it went to the trash, or empty. */
   deletedOn: string;
 };
@@ -314,6 +316,12 @@ const FILES: ReadonlyArray<EstateFile> = [
       status: "draft",
       signers: [],
     },
+  },
+  {
+    ...makeUpload("lift-report", "Lift inspection report", "lifts"),
+    categories: ["Lifts"],
+    addedBy: AGENT,
+    failsAtFirst: true,
   },
   {
     ...makeUpload("minutes", "Council minutes, November", "agent"),

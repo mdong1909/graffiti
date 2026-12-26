@@ -1,7 +1,5 @@
 import { useFreshRead } from "@graffiti/client/fate/useFreshRead.ts";
-import { SkeletonLines } from "@graffiti/ui/loading/Skeletons";
-import { Notice } from "@graffiti/ui/Notice";
-import { Button } from "@mantine/core";
+import { FileDetailsWaiting } from "@graffiti/ui/files/FileDetailsWaiting";
 import { useMemo } from "react";
 import { useListView, useView, useViews } from "react-fate";
 
@@ -46,22 +44,7 @@ export const HomeFile = ({ id, brief, onChanged, onClose }: HomeFileProps) => {
     <OpenFile
       file={file}
       details={details}
-      waiting={
-        state === "failed" ? (
-          <Notice
-            tone="danger"
-            action={
-              <Button variant="default" size="xs" onClick={() => void retry()}>
-                Try again
-              </Button>
-            }
-          >
-            Couldn’t load the details
-          </Notice>
-        ) : (
-          <SkeletonLines lines={5} height={12} gap={16} />
-        )
-      }
+      waiting={<FileDetailsWaiting hasFailed={state === "failed"} onRetry={() => void retry()} />}
       categories={categories}
       isBehindDialog={false}
       onChanged={onChanged}
