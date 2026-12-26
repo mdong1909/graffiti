@@ -162,9 +162,10 @@ const findLinks = async (
   const idsOf = (source: NotificationSource) => [
     ...new Set(readable.flatMap((each) => (each.source === source ? each.thingId : []))),
   ];
+  const postIds = idsOf("feed");
   const [esignature, posts, issues, tenders] = await Promise.all([
     findContractLinks(teamId, idsOf("esignature")),
-    findReadablePosts(reader, idsOf("feed")),
+    postIds.length > 0 ? findReadablePosts(reader, postIds) : [],
     findIssueLinks(teamId, idsOf("issues")),
     findTenderLinks(teamId, idsOf("tenders")),
   ]);
@@ -182,15 +183,21 @@ const findLinks = async (
 const findWords = async (readable: Readable) => {
   const idsOf = (...kinds: ReadonlyArray<string>) =>
     readable.flatMap((each) => (kinds.includes(each.kind) && each.sourceId ? each.sourceId : []));
+  const issueCommentIds = idsOf("issues.commented", "issues.mentioned");
+  const postCommentIds = idsOf("feed.commented");
   const [onIssues, onPosts] = await Promise.all([
-    findCommentTexts(idsOf("issues.commented", "issues.mentioned")),
-    db
-      .select({
-        id: feedComments.id,
-        text: feedComments.text,
-      })
-      .from(feedComments)
-      .where(inArray(feedComments.id, idsOf("feed.commented"))),
+    issueCommentIds.length > 0
+      ? findCommentTexts(issueCommentIds)
+      : new Map<string, Array<string>>(),
+    postCommentIds.length > 0
+      ? db
+          .select({
+            id: feedComments.id,
+            text: feedComments.text,
+          })
+          .from(feedComments)
+          .where(inArray(feedComments.id, postCommentIds))
+      : [],
   ]);
 
   return new Map([

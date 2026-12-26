@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { UserConfig } from "vite-plus";
 
 // Past this, starting another worker and importing the app in it takes longer than it saves (`vp test doctor`).
-const MAX_WORKERS = 8;
+const MAX_WORKERS = 6;
 
 /**
  * The unit test settings every package shares. A package's `vitest.config.ts` passes this to
