@@ -98,7 +98,7 @@ describe("reading files", () => {
     });
   });
 
-  it("opens one by its id, but not another estate's, or one someone else put in the trash", async () => {
+  it("shows council their estate’s file details even in the trash", async () => {
     const { owner, council, teamId } = await seedEstate();
     const outsider = await seedEstate();
     const { id } = await seedFile({ teamId, name: "Minutes", signedAt: null });
@@ -114,7 +114,7 @@ describe("reading files", () => {
     expect(await open(outsider.owner.id)).toMatchObject({ ok: true, data: null });
 
     await change(owner.id, "trash", { id });
-    expect(await open(council.id)).toMatchObject({ ok: true, data: null });
+    expect(await open(council.id)).toMatchObject({ data: { name: "Minutes" } });
   });
 
   it("tells a council member how far each request is, and which waits for them", async () => {

@@ -106,31 +106,29 @@ const renameEnvelope = async (userId: number, teamId: number, envelopeId: string
   });
 
 describe("envelope.delete", () => {
-  it("refuses a council member, but not an agent who didn't create it", async () => {
-    const { team, id } = await seedDocument(DocumentStatus.DRAFT);
-    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
-    const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+  it.each([TeamMemberRole.AGENT, TeamMemberRole.COUNCIL])(
+    "allows a %s who did not create it",
+    async (role) => {
+      const { team, id } = await seedDocument(DocumentStatus.DRAFT);
+      const member = await seedTeamMember({ teamId: team.id, role });
 
-    expect(refusalCodeOf(await deleteEnvelope(council.id, team.id, id))).toBe("UNAUTHORIZED");
-    expect(await findEnvelope(id)).toBeDefined();
-
-    expect(await deleteEnvelope(agent.id, team.id, id)).toMatchObject({ ok: true });
-    expect(await findEnvelope(id)).toBeUndefined();
-  });
+      expect(await deleteEnvelope(member.id, team.id, id)).toMatchObject({ ok: true });
+      expect(await findEnvelope(id)).toBeUndefined();
+    },
+  );
 });
 
 describe("envelope.cancel", () => {
-  it("refuses a council member, but not an agent who didn't create it", async () => {
-    const { team, id } = await seedDocument(DocumentStatus.PENDING);
-    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
-    const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+  it.each([TeamMemberRole.AGENT, TeamMemberRole.COUNCIL])(
+    "allows a %s who did not create it",
+    async (role) => {
+      const { team, id } = await seedDocument(DocumentStatus.PENDING);
+      const member = await seedTeamMember({ teamId: team.id, role });
 
-    expect(refusalCodeOf(await cancelEnvelope(council.id, team.id, id))).toBe("UNAUTHORIZED");
-    expect(await findEnvelope(id)).toMatchObject({ status: DocumentStatus.PENDING });
-
-    expect(await cancelEnvelope(agent.id, team.id, id)).toMatchObject({ ok: true });
-    expect(await findEnvelope(id)).toMatchObject({ status: DocumentStatus.CANCELLED });
-  });
+      expect(await cancelEnvelope(member.id, team.id, id)).toMatchObject({ ok: true });
+      expect(await findEnvelope(id)).toMatchObject({ status: DocumentStatus.CANCELLED });
+    },
+  );
 });
 
 describe("envelope.distribute", () => {

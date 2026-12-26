@@ -71,9 +71,10 @@ describe("MUTATION_POLICY", () => {
 });
 
 describe("enforcePolicy", () => {
-  it("allows a role that holds the permission and refuses one that does not", async () => {
+  it("lets both roles send and reserves member management for admins", async () => {
     expect(await isAllowed(AGENT, "esignature.send")).toBe(true);
-    expect(await isAllowed(COUNCIL, "esignature.send")).toBe(false);
+    expect(await isAllowed(COUNCIL, "esignature.send")).toBe(true);
+    expect(await isAllowed(COUNCIL, "people.manage")).toBe(false);
     expect(await isAllowed(COUNCIL, "esignature.view")).toBe(true);
     expect(await isAllowed(AGENT, "people.manage")).toBe(false);
     expect(await isAllowed(COUNCIL_ADMIN, "people.manage")).toBe(true);

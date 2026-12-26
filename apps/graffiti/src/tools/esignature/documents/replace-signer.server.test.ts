@@ -190,16 +190,11 @@ const confirm = async (viewer: SigningViewer, recipientId: number) => {
 };
 
 describe("envelope.replaceSigner", () => {
-  it("refuses a council member and someone from another team, even for a signer who left", async () => {
+  it("refuses someone from another team, even for a signer who left", async () => {
     const contract = await seedStuckContract();
-    const council = await seedTeamMember({
-      teamId: contract.team.id,
-      role: TeamMemberRole.COUNCIL,
-    });
     const { user: outsider } = await seedUser();
     const before = await findRecipients(contract);
 
-    expect(refusalCodeOf(await replace(contract, { userId: council.id }))).toBe("UNAUTHORIZED");
     expect((await replace(contract, { userId: outsider.id })).ok).toBe(false);
 
     expect(await findRecipients(contract)).toEqual(before);
