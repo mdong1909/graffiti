@@ -97,6 +97,14 @@ export const findReadablePosts = async (reader: FeedReader, ids: ReadonlyArray<s
     .from(feedPosts)
     .where(and(isReadable(reader), inArray(feedPosts.id, [...ids])));
 
+/** Only what a response changes about a post, or null when the person may not see it. */
+export const findPostTalk = async (reader: FeedReader, id: string): Promise<PostTalk | null> => {
+  const posts = await findReadablePosts(reader, [id]);
+  const [talk] = await readTalk(reader, posts);
+
+  return talk ?? null;
+};
+
 /** How far the person has read, and how many posts someone else has made active since. */
 export const findReading = async (reader: FeedReader) => {
   const { teamId, userId } = reader;
@@ -145,15 +153,14 @@ export const getCommentPermission = (thingType: string): Permission =>
 type PostRow = typeof feedPosts.$inferSelect;
 
 const readPosts = async (reader: FeedReader, posts: ReadonlyArray<PostRow>) => {
-  const [happened, counts, reactions, comments] = await Promise.all([
+  const [happened, counts, talks] = await Promise.all([
     findShownEvents(posts),
     countThings(posts),
-    findReactions(posts),
-    findPostComments(reader, posts),
+    readTalk(reader, posts),
   ]);
   const links = await findLinks(reader.teamId, happened);
 
-  return posts.flatMap((post): Array<FeedPostRecord> => {
+  return posts.flatMap((post, index): Array<FeedPostRecord> => {
     const shown = happened
       .filter(({ postId }) => postId === post.id)
       .map(({ postId: _, thingId, tool, ...event }) => ({
@@ -165,7 +172,7 @@ const readPosts = async (reader: FeedReader, posts: ReadonlyArray<PostRow>) => {
     return shown.length > 0
       ? [
           {
-            id: post.id,
+            ...talks[index],
             activeAt: post.activeAt.getTime(),
             isOwn: post.activeById === reader.userId,
             album:
@@ -174,15 +181,30 @@ const readPosts = async (reader: FeedReader, posts: ReadonlyArray<PostRow>) => {
                 : null,
             count,
             events: shown,
-            reactions: reactions
-              .filter(({ postId }) => postId === post.id)
-              .map(({ emoji, userId, name, email }) => ({ emoji, userId, name: name || email })),
-            comments: comments.get(post.id) ?? [],
             canComment: hasPermission(reader, getCommentPermission(post.thingType)),
           },
         ]
       : [];
   });
+};
+
+/** What people said to each post, in the posts' order. */
+const readTalk = async (
+  reader: FeedReader,
+  posts: ReadonlyArray<PostRow>,
+): Promise<Array<PostTalk>> => {
+  const [reactions, comments] = await Promise.all([
+    findReactions(posts),
+    findPostComments(reader, posts),
+  ]);
+
+  return posts.map(({ id }) => ({
+    id,
+    reactions: reactions
+      .filter(({ postId }) => postId === id)
+      .map(({ emoji, userId, name, email }) => ({ emoji, userId, name: name || email })),
+    comments: comments.get(id) ?? [],
+  }));
 };
 
 export type FeedPostRecord = {
@@ -203,6 +225,8 @@ export type FeedPostRecord = {
   comments: Array<PostComment>;
   canComment: boolean;
 };
+
+export type PostTalk = Pick<FeedPostRecord, "id" | "reactions" | "comments">;
 
 type PostEvent = {
   id: number;

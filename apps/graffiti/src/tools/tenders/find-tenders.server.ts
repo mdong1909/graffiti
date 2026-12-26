@@ -74,6 +74,10 @@ export const findTenderSummaries = async (teamId: number, ids: ReadonlyArray<str
 
 /** Where each tender opens, by id. */
 export const findTenderLinks = async (teamId: number, ids: ReadonlyArray<string>) => {
+  if (ids.length === 0) {
+    return new Map<string, string>();
+  }
+
   const rows = await db
     .select({
       id: tenders.id,
