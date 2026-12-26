@@ -27,6 +27,13 @@ export const OwnerMenu = ({ owner, onChange }: OwnerMenuProps) => (
   />
 );
 
+/** Whoever the viewer can tag in an update. */
+export const TAGGABLE = PEOPLE.filter(({ name }) => name !== VIEWER).map(({ name }) => ({
+  id: name,
+  name,
+  face: <AccountAvatar name={name} size={28} />,
+}));
+
 const toPerson = (name: string) => ({
   id: name,
   name,
