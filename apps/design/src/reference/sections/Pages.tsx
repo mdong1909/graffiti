@@ -1497,15 +1497,16 @@ export function Pages() {
       <Entry
         name="NotificationsBell"
         from="@graffiti/shell/notifications/NotificationsBell.tsx"
-        purpose="The header’s bell with its list: a row for each thing with news, who did it or its tool’s mark, what happened last and how much more is new. A sheet on a phone. The app says what’s new and marks it read."
+        purpose="The header’s bell with its list: a card for each thing that waits for the person, with where to do it, then a line for each thing with news, saying what happened last. A sheet on a phone. The app says what’s new and marks it read."
         insteadOf="a list of news of a page’s own"
       >
-        <Variant label="with news, loading, empty, and not loaded">
+        <Variant label="with something waiting, only news, loading, empty, and not loaded">
           <Group>
             <EstateBell />
-            <DemoBell notifications={null} />
-            <DemoBell notifications={[]} />
-            <DemoBell notifications={null} error="Couldn’t load your notifications." />
+            <EstateBell asks={[]} />
+            <DemoBell />
+            <DemoBell isLoaded />
+            <DemoBell error="Couldn’t load your notifications." />
           </Group>
         </Variant>
       </Entry>
@@ -2393,9 +2394,17 @@ function EditDemo() {
   );
 }
 
-function DemoBell(
-  props: Pick<ComponentProps<typeof NotificationsBell>, "notifications" | "error">,
-) {
+function DemoBell({ isLoaded = false, error }: { isLoaded?: boolean; error?: string }) {
   const [isOpen, setIsOpen] = useState(false);
-  return <NotificationsBell {...props} count={0} isOpen={isOpen} onOpenChange={setIsOpen} />;
+  const shown = isLoaded ? [] : null;
+  return (
+    <NotificationsBell
+      asks={shown}
+      notifications={shown}
+      error={error ?? null}
+      count={0}
+      isOpen={isOpen}
+      onOpenChange={setIsOpen}
+    />
+  );
 }

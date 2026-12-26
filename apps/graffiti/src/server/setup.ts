@@ -2,6 +2,7 @@ import { setEmailSender } from "@graffiti/email/mailer";
 import { setHarfbuzzWasm } from "@graffiti/pdf-canvas/src/fonts";
 import { setClefFlash } from "@graffiti/server/ai/clef-flash.ts";
 import { setGemma } from "@graffiti/server/ai/gemma.ts";
+import { setWhisper } from "@graffiti/server/ai/whisper.ts";
 import { setDevAuthSecret } from "@graffiti/server/auth/auth-secret.ts";
 import { setSiteSettingsCache } from "@graffiti/server/site-settings/cache.ts";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
@@ -68,6 +69,12 @@ setGemma({
   isOn: () => !import.meta.env.DEV || env.DRAFT_ISSUES_IN_DEV,
   run: async (request, signal) =>
     JSON.stringify(await ai.run("@cf/google/gemma-4-26b-a4b-it", request, { signal })),
+});
+
+setWhisper({
+  isOn: () => !import.meta.env.DEV || env.TRANSCRIBE_IN_DEV,
+  run: async (request, signal) =>
+    JSON.stringify(await ai.run("@cf/openai/whisper-large-v3-turbo", request, { signal })),
 });
 
 setHarfbuzzWasm(harfbuzzWasm);

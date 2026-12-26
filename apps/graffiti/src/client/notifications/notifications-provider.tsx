@@ -4,30 +4,41 @@ import { createContext, use, useEffect, useEffectEvent, useState } from "react";
 import type { ReactNode } from "react";
 import { useFateClient } from "react-fate";
 
-import type { NotificationRow } from "../../server/notifications/group-notifications";
+import type { AskRow, NotificationRow } from "../../server/notifications/group-notifications";
 import { NotificationsView } from "./views";
 
 type Rows = ReadonlyArray<NotificationRow>;
+
+type Asks = ReadonlyArray<AskRow>;
+
+/** A row or an ask, for what reads them. */
+type Told = Pick<NotificationRow, "id" | "source" | "unreadIds">;
 
 /** What was read since the page loaded, with the row each was in. */
 type ReadHere = ReadonlyMap<number, string>;
 
 type NotificationsState = {
+  /** What waits for the person, or null until it has loaded. */
+  asks: Asks | null;
   /** The last first, or null until they've loaded. */
   rows: Rows | null;
   /** They have never loaded, and the last try failed. */
   hasFailed: boolean;
   readHere: ReadHere;
-  /** Marks everything in these rows as read. */
-  read: (rows: Rows) => void;
+  /** What has something unread, asks and rows alike. */
+  unread: ReadonlyArray<Told>;
+  /** Marks everything in these as read. */
+  read: (told: ReadonlyArray<Told>) => void;
 };
 
 const NOTHING_READ: ReadHere = new Map();
 
 const NotificationsContext = createContext<NotificationsState>({
+  asks: null,
   rows: null,
   hasFailed: false,
   readHere: NOTHING_READ,
+  unread: [],
   read: () => {},
 });
 
@@ -47,7 +58,7 @@ export const NotificationsProvider = ({
 }: NotificationsProviderProps) => {
   const fate = useFateClient();
 
-  const [rows, setRows] = useState<Rows | null>(null);
+  const [found, setFound] = useState<{ asks: Asks; rows: Rows } | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
   const [readHere, setReadHere] = useState(NOTHING_READ);
 
@@ -56,9 +67,9 @@ export const NotificationsProvider = ({
       return;
     }
 
-    await fetchRows(fate).then(
-      (found) => {
-        setRows(found);
+    await fetchNotifications(fate).then(
+      (answer) => {
+        setFound(answer);
         setHasFailed(false);
       },
       () => setHasFailed(true),
@@ -73,7 +84,7 @@ export const NotificationsProvider = ({
 
   useRefreshWhileVisible(load, ONE_MINUTE);
 
-  const read = (toRead: Rows) => {
+  const read = (toRead: ReadonlyArray<Told>) => {
     const entries = toRead.flatMap(({ id, unreadIds }) =>
       unreadIds.map((unreadId): [number, string] => [unreadId, id]),
     );
@@ -91,17 +102,22 @@ export const NotificationsProvider = ({
       .catch(() => {});
   };
 
+  // An answer that left before some were saved as read still calls them unread.
+  const leaveOutRead = <Each extends Told>(each: Each) => ({
+    ...each,
+    unreadIds: each.unreadIds.filter((id) => !readHere.has(id)),
+  });
+  const asks = found && found.asks.map(leaveOutRead);
+  const rows = found && found.rows.map(leaveOutRead);
+
   return (
     <NotificationsContext
       value={{
-        // An answer that left before some were saved as read still calls them unread.
-        rows:
-          rows?.map((row) => ({
-            ...row,
-            unreadIds: row.unreadIds.filter((id) => !readHere.has(id)),
-          })) ?? null,
-        hasFailed: hasFailed && rows === null,
+        asks,
+        rows,
+        hasFailed: hasFailed && found === null,
         readHere,
+        unread: [...(asks ?? []), ...(rows ?? [])].filter(({ unreadIds }) => unreadIds.length > 0),
         read,
       }}
     >
@@ -114,11 +130,12 @@ export const useNotifications = () => use(NotificationsContext);
 
 /** Marks what someone was told about a thing as read while they have it open: "issue:issue_1", or null for none. */
 export const useReadWhileOpen = (thingKey: string | null) => {
-  const { rows, read } = useNotifications();
-  const unread = rows?.filter(({ id, unreadIds }) => id === thingKey && unreadIds.length > 0) ?? [];
-  const isUnread = unread.length > 0;
+  const { asks, unread, read } = useNotifications();
+  const askIds = asks?.flatMap((ask) => (ask.thingKey === thingKey ? ask.id : [])) ?? [];
+  const toRead = unread.filter(({ id }) => id === thingKey || askIds.includes(id));
+  const isUnread = toRead.length > 0;
 
-  const onUnread = useEffectEvent(() => read(unread));
+  const onUnread = useEffectEvent(() => read(toRead));
 
   useEffect(() => {
     if (isUnread) {
@@ -127,7 +144,9 @@ export const useReadWhileOpen = (thingKey: string | null) => {
   }, [isUnread, thingKey]);
 };
 
-const fetchRows = async (fate: ReturnType<typeof useFateClient>): Promise<Rows> => {
+const fetchNotifications = async (
+  fate: ReturnType<typeof useFateClient>,
+): Promise<{ asks: Asks; rows: Rows }> => {
   const { notifications } = await fate.request(
     {
       notifications: {
@@ -140,10 +159,10 @@ const fetchRows = async (fate: ReturnType<typeof useFateClient>): Promise<Rows> 
   );
 
   if (!notifications) {
-    return [];
+    return { asks: [], rows: [] };
   }
 
   const { data } = await fate.readView(NotificationsView, notifications);
 
-  return data.rows;
+  return data;
 };

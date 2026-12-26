@@ -1,0 +1,52 @@
+.strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 10px 0 6px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+}
+
+.strip[data-large] {
+  min-height: 96px;
+  padding: 0 20px;
+}
+
+.message {
+  flex: 1;
+  padding-block: 6px;
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mantine-color-red-filled);
+}
+
+.time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.levels {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  height: 20px;
+}
+
+.strip[data-large] .levels {
+  height: 48px;
+}
+
+.levels span {
+  width: 2px;
+  min-height: 2px;
+  border-radius: 1px;
+  background: var(--mantine-color-dimmed);
+}

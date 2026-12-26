@@ -4,6 +4,7 @@ import {
   DocumentSigningOrder,
   DocumentStatus,
   IssueStatus,
+  SigningStatus,
   TeamMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { setConfigSource } from "@graffiti/shared/utils/config.ts";
@@ -61,7 +62,19 @@ afterAll(async () => {
   await testDb.dispose();
 });
 
-const ZRows = z.object({
+const ZBell = z.object({
+  asks: z.array(
+    z.object({
+      id: z.string(),
+      source: z.string(),
+      thingKey: z.string(),
+      title: z.string(),
+      reason: z.string(),
+      action: z.string(),
+      href: z.string(),
+      unreadIds: z.array(z.number()),
+    }),
+  ),
   rows: z.array(
     z.object({
       id: z.string(),
@@ -77,10 +90,10 @@ const ZRows = z.object({
   ),
 });
 
-const SELECT = ["id", "rows"];
+const SELECT = ["id", "asks", "rows"];
 
-/** The rows of someone's bell. */
-const bellOf = async (userId: number) => {
+/** What someone's bell shows. */
+const openBell = async (userId: number) => {
   const result = await callFateAs(userId, {
     kind: "query",
     name: "notifications",
@@ -91,8 +104,12 @@ const bellOf = async (userId: number) => {
     throw new Error(result.error.message);
   }
 
-  return ZRows.parse(result.data).rows;
+  return ZBell.parse(result.data);
 };
+
+const bellOf = async (userId: number) => (await openBell(userId)).rows;
+
+const asksOf = async (userId: number) => (await openBell(userId)).asks;
 
 const kindsFor = async (userId: number) => (await bellOf(userId)).map(({ kind }) => kind);
 
@@ -350,13 +367,22 @@ describe("a contract", () => {
   it("rings a signer when their turn comes, and its sender as it's signed", async () => {
     const contract = await sendContract(DocumentSigningOrder.SEQUENTIAL, false);
 
-    expect(await bellOf(contract.council.id)).toEqual([]);
+    expect(await asksOf(contract.council.id)).toEqual([]);
 
     await sign(contract.first, contract.envelopeId);
 
-    expect(await bellOf(contract.council.id)).toMatchObject([
-      { kind: "esignature.yourTurn", id: `contract:${contract.envelopeId}` },
+    expect(await asksOf(contract.council.id)).toMatchObject([
+      {
+        source: "esignature",
+        thingKey: `contract:${contract.envelopeId}`,
+        reason: "Your turn to sign",
+        action: "Sign",
+        href: `/sign/${contract.second.token}`,
+        unreadIds: [expect.any(Number)],
+      },
     ]);
+    expect(await bellOf(contract.council.id)).toEqual([]);
+    expect(await asksOf(contract.owner.id)).toEqual([]);
     expect(await kindsFor(contract.owner.id)).toEqual(["esignature.signed"]);
   });
 
@@ -390,10 +416,63 @@ describe("a contract", () => {
 
     await sign(contract.second, contract.envelopeId);
 
-    const [row] = await bellOf(contract.council.id);
+    const [ask, ...others] = await asksOf(contract.council.id);
 
-    expect(row.kind).toBe("esignature.yourTurn");
-    expect(row.unreadIds).toHaveLength(1);
+    expect(ask.unreadIds).toHaveLength(1);
+    expect(others).toEqual([]);
+  });
+
+  it("asks a signer until they've signed, though they've read that it's their turn", async () => {
+    const { council, first } = await sendContract(DocumentSigningOrder.PARALLEL);
+    const [{ unreadIds }] = await asksOf(council.id);
+
+    await act(council.id, "notifications.read", { ids: unreadIds });
+
+    expect(await asksOf(council.id)).toMatchObject([{ unreadIds: [] }]);
+
+    await db
+      .update(recipients)
+      .set({
+        signingStatus: SigningStatus.SIGNED,
+      })
+      .where(eq(recipients.id, first.id));
+
+    expect(await openBell(council.id)).toEqual({ asks: [], rows: [] });
+  });
+
+  it("asks nothing once the signer's time ran out or the contract is deleted", async () => {
+    const expired = await sendContract(DocumentSigningOrder.PARALLEL);
+
+    await db
+      .update(recipients)
+      .set({
+        expiresAt: new Date(Date.now() - 60_000),
+      })
+      .where(eq(recipients.id, expired.first.id));
+
+    expect(await asksOf(expired.council.id)).toEqual([]);
+
+    const deleted = await sendContract(DocumentSigningOrder.PARALLEL);
+
+    await db
+      .update(envelopes)
+      .set({
+        deletedAt: new Date(),
+      })
+      .where(eq(envelopes.id, deleted.envelopeId));
+
+    expect(await asksOf(deleted.council.id)).toEqual([]);
+  });
+
+  it("gives a signing link to nobody but its signer", async () => {
+    const { council, owner, teamId, first } = await sendContract(DocumentSigningOrder.PARALLEL);
+    const other = await seedTeamMember({ teamId, role: TeamMemberRole.COUNCIL });
+
+    expect(await asksOf(council.id)).toHaveLength(1);
+
+    for (const userId of [owner.id, other.id]) {
+      expect(JSON.stringify(await openBell(userId))).not.toContain(first.token);
+    }
   });
 
   it("tells its sender and its signers that someone refused, with the reason", async () => {
@@ -413,6 +492,8 @@ describe("a contract", () => {
         detail: "Wrong price",
       });
     }
+
+    expect(await asksOf(council.id)).toEqual([]);
   });
 });
 
