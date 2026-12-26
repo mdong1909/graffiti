@@ -1,3 +1,6 @@
+import "@mantine/core/styles/ColorSwatch.layer.css";
+import "@mantine/core/styles/ColorPicker.layer.css";
+import "@mantine/core/styles/ColorInput.layer.css";
 import { ControlNote } from "@graffiti/ui/ControlNote";
 import { WhyOff, WhyOffRow, WithWhyOff } from "@graffiti/ui/WhyOff";
 import type { OffReason } from "@graffiti/ui/WhyOff";

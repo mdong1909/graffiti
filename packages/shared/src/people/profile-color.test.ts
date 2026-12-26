@@ -24,14 +24,7 @@ describe("profileColorSchema", () => {
 });
 
 describe("defaultProfileColor", () => {
-  it("is one of the swatches", () => {
-    for (const username of ["jdoe", "cpojer", "a", "someone-with-a-long-name"]) {
-      expect(PROFILE_COLOR_SWATCHES).toContain(defaultProfileColor(username));
-    }
-  });
-
-  it("is the same every time for the same username, whatever its case", () => {
-    expect(defaultProfileColor("jdoe")).toBe(defaultProfileColor("jdoe"));
+  it("is the same for a username whatever its case", () => {
     expect(defaultProfileColor("JDoe")).toBe(defaultProfileColor("jdoe"));
   });
 

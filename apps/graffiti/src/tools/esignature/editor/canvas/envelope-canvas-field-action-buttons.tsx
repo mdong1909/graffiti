@@ -1,5 +1,6 @@
 import type { FieldType } from "@graffiti/shared/records/enums.ts";
 import { matchesSearch } from "@graffiti/shared/utils/search-match.ts";
+import { AutomaticTag } from "@graffiti/ui/signing/FieldsPanel";
 import {
   CopySimpleIcon,
   ShapesIcon,
@@ -183,6 +184,7 @@ const FieldTypePicker = ({ preselectedFieldType, onPick, onEscape }: FieldTypePi
           >
             <FieldIcon size={16} />
             <span className={classes.truncate}>{field.name}</span>
+            {field.isAutomatic && <AutomaticTag />}
           </SearchOption>
         );
       })}

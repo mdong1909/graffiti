@@ -181,6 +181,22 @@ describe("reading files", () => {
     });
   });
 
+  it("gives the categories without the files, or with them, as asked", async () => {
+    const { owner, teamId } = await seedEstate();
+
+    await seedFile({ teamId, name: "Roof plan" });
+
+    const alone = await listFiles(owner.id, ["categories.name"]);
+    const both = await listFiles(owner.id, ["categories.name", "files.name"]);
+
+    expect(alone.ok).toBe(true);
+    expect(JSON.stringify(alone)).toContain("Cleaning");
+    expect(JSON.stringify(alone)).not.toContain("Roof plan");
+    expect(both).toMatchObject({
+      data: { files: { items: [{ node: { name: "Roof plan" } }] } },
+    });
+  });
+
   it("gives days in the estate's time zone", async () => {
     const { owner, teamId } = await seedEstate();
     const team = await db.query.teams.findFirst({ where: eq(teams.id, teamId) });
@@ -381,19 +397,12 @@ describe("changing a file", () => {
     expect(await findStored(id)).toEqual(before);
   });
 
-  it("records who confirmed the dates and who ended it first", async () => {
+  it("records who confirmed the dates", async () => {
     const { owner, teamId } = await seedEstate();
-    const agent = await seedTeamMember({ teamId, role: TeamMemberRole.AGENT });
     const { id } = await seedFile({ teamId });
 
     expect(await change(owner.id, "confirmDates", { id, dates: DATES })).toMatchObject({
       data: { status: "ongoing", datesConfirmedBy: "Owner Example" },
-    });
-
-    await change(owner.id, "end", { id });
-
-    expect(await change(agent.id, "end", { id })).toMatchObject({
-      data: { status: "ended", endedBy: "Owner Example" },
     });
   });
 

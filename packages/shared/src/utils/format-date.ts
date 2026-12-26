@@ -1,3 +1,5 @@
+import { keepLatest } from "./keep-latest.ts";
+
 const DEFAULT_DATE_FORMAT: Intl.DateTimeFormatOptions = {
   day: "numeric",
   month: "short",
@@ -15,5 +17,13 @@ export const formatDate = (
   const date = value instanceof Date ? value : new Date(value);
   const parts = Object.keys(format).length > 0 ? format : DEFAULT_DATE_FORMAT;
 
-  return new Intl.DateTimeFormat("en-US", { ...parts, timeZone }).format(date);
+  const options = { ...parts, timeZone };
+
+  return getFormatter(
+    JSON.stringify(options),
+    () => new Intl.DateTimeFormat("en-US", options),
+  ).format(date);
 };
+
+// Making one takes some 30 times as long as using it.
+const getFormatter = keepLatest<Intl.DateTimeFormat>(100);

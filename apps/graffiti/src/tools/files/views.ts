@@ -35,7 +35,6 @@ export const FileView = view<FileRecord>()({
   signedCount: true,
   signerCount: true,
   isYourTurn: true,
-  hasSignerLeft: true,
   signers: true,
   issues: true,
   activity: true,
@@ -110,5 +109,26 @@ export const fileSearchRequest = (query: string) =>
 
 /** A file as the page uses it. Days are `YYYY-MM-DD`. */
 export type FileRow = Pick<FileRecord, Exclude<keyof FileRecord, "__typename">>;
+
+/** What search looks through. */
+export type SearchedFile = Pick<
+  FileRow,
+  | "name"
+  | "description"
+  | "vendor"
+  | "categories"
+  | "status"
+  | "envelopeStatus"
+  | "signedCount"
+  | "signerCount"
+  | "addedBy"
+  | "datesConfirmedBy"
+  | "endedBy"
+  | "addedOn"
+  | "signedOn"
+  | "startsOn"
+  | "endsOn"
+  | "signers"
+>;
 
 export type CategoryRow = Pick<CategoryRecord, Exclude<keyof CategoryRecord, "__typename">>;

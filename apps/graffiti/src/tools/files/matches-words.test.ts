@@ -35,7 +35,6 @@ const LIFTS: FileRow = {
   signedCount: 1,
   signerCount: 1,
   isYourTurn: false,
-  hasSignerLeft: false,
   issues: [],
   activity: [],
   signers: [],
@@ -77,6 +76,40 @@ describe("matchesWords", () => {
     expect(matchesWords(LIFTS, "signed")).toBe(true);
     expect(matchesWords(pending, "signed")).toBe(true);
     expect(matchesWords({ ...pending, signerCount: 2 }, "signed")).toBe(false);
+  });
+
+  it("finds a contract by any part of a day, in every month", () => {
+    const months = [
+      "jan",
+      "feb",
+      "mar",
+      "apr",
+      "may",
+      "jun",
+      "jul",
+      "aug",
+      "sep",
+      "oct",
+      "nov",
+      "dec",
+    ];
+
+    for (const [at, month] of months.entries()) {
+      const number = String(at + 1).padStart(2, "0");
+      const file = { ...LIFTS, endsOn: `2031-${number}-28` };
+
+      for (const words of [
+        `${month} 28, 2031`,
+        `2031-${number}-28`,
+        `-${number}-2`,
+        "28,",
+        "031",
+      ]) {
+        expect(matchesWords(file, words), words).toBe(true);
+      }
+
+      expect(matchesWords(LIFTS, `${month} 28,`), month).toBe(false);
+    }
   });
 
   it("needs every word", () => {
