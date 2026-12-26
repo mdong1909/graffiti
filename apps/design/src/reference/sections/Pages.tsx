@@ -29,6 +29,7 @@ import {
 } from "@graffiti/shell/layouts/index.ts";
 import type { EntityPageAction } from "@graffiti/shell/layouts/index.ts";
 import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
+import { NotificationsBell } from "@graffiti/shell/notifications/NotificationsBell.tsx";
 import { PagePart } from "@graffiti/shell/PagePart.tsx";
 import { PhoneMenu } from "@graffiti/shell/PhoneMenu.tsx";
 import { GO_TO_ANYTHING } from "@graffiti/shell/search/SearchDialog.tsx";
@@ -121,7 +122,7 @@ import {
   UsersThreeIcon,
 } from "@phosphor-icons/react";
 import { useState } from "react";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { siClaude } from "simple-icons";
 
 import { DEMO_COMPANY } from "../../app/client/company.ts";
@@ -130,6 +131,7 @@ import { Section } from "../../app/client/Section.tsx";
 import { openInAction, openLinkAction } from "../../app/client/services/openInAction.tsx";
 import { FINISH_PLANNING } from "../../app/client/shortcuts.ts";
 import { ORIGINS } from "../../app/shared/origins.ts";
+import { EstateBell } from "../../sketches/feed/parts/estate-bell";
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
 
 import classes from "../playground.module.css";
@@ -1493,6 +1495,22 @@ export function Pages() {
       </Entry>
 
       <Entry
+        name="NotificationsBell"
+        from="@graffiti/shell/notifications/NotificationsBell.tsx"
+        purpose="The header’s bell with its list: a row for each thing with news, who did it or its tool’s mark, what happened last and how much more is new. A sheet on a phone. The app says what’s new and marks it read."
+        insteadOf="a list of news of a page’s own"
+      >
+        <Variant label="with news, loading, empty, and not loaded">
+          <Group>
+            <EstateBell />
+            <DemoBell notifications={null} />
+            <DemoBell notifications={[]} />
+            <DemoBell notifications={null} error="Couldn’t load your notifications." />
+          </Group>
+        </Variant>
+      </Entry>
+
+      <Entry
         name="AppearancePanel"
         from="@graffiti/shell/appearance/index.ts"
         purpose="Everything a person can change about how the app looks: mode, base, their own color, code, region, and accessibility. Each change applies to the whole page as it’s made and is saved to their account. The account menu’s Appearance item opens it with openAppearance(); AppFrame draws it once. It fills the screen on a phone."
@@ -2373,4 +2391,11 @@ function EditDemo() {
       </Box>
     </Stack>
   );
+}
+
+function DemoBell(
+  props: Pick<ComponentProps<typeof NotificationsBell>, "notifications" | "error">,
+) {
+  const [isOpen, setIsOpen] = useState(false);
+  return <NotificationsBell {...props} count={0} isOpen={isOpen} onOpenChange={setIsOpen} />;
 }

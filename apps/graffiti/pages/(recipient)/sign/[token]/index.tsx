@@ -4,6 +4,7 @@ import { FileXIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
 
 import { useOptionalSession } from "~/client/auth/session";
+import { useReadWhileOpen } from "~/client/notifications/notifications-provider";
 import { DocumentSigningAuthPageView } from "~/tools/esignature/signing/auth/document-signing-auth-page";
 import { PasskeyNeededPage } from "~/tools/esignature/signing/auth/passkey-needed-page";
 import { CscRecipientBlockedPage } from "~/tools/esignature/signing/csc/csc-recipient-blocked-page";
@@ -29,6 +30,12 @@ export default function SigningPage(data: Props) {
 const SigningPageContent = ({ data }: { data: SigningPayload }) => {
   const { sessionData } = useOptionalSession();
   const user = sessionData?.user;
+
+  useReadWhileOpen(
+    data.isDocumentAccessValid && "envelopeForSigning" in data && data.envelopeForSigning
+      ? `contract:${data.envelopeForSigning.envelope.id}`
+      : null,
+  );
 
   if (!data.isDocumentAccessValid) {
     return <DocumentSigningAuthPageView reason={data.reason} />;

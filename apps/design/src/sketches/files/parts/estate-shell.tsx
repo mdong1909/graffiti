@@ -20,6 +20,7 @@ import { Link } from "@void/react";
 import { useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
+import { EstateBell } from "../../feed/parts/estate-bell";
 import type { EstateFile } from "./estate-files";
 import { EstateSearch } from "./estate-search";
 import type { Place } from "./files-view";
@@ -98,6 +99,8 @@ export const EstateShell = ({
         centerOnPhone
         end={
           <>
+            <EstateBell />
+
             {isPhone ? (
               <PhoneMenu
                 user={{

@@ -10,10 +10,12 @@ import {
   issueComments,
   issueCommentTexts,
   issueFiles,
+  issueFollowers,
   issues,
 } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { RECORDING_TIME } from "../../server/events/recording-time";
+import { takeBack } from "../../server/notifications/notify";
 import { getActiveMembership } from "../../server/team/get-active-team";
 import { lockIssue } from "./change-issue.server";
 import { PROGRESS_KINDS } from "./events";
@@ -70,6 +72,18 @@ export const commentOnIssue = async (userId: number, { id, text, fileIds }: Comm
       })
       .where(eq(issues.id, id));
     await markRead(tx, userId, [id], now);
+
+    // So they hear the replies. The owner does anyway.
+    if (issue.ownerId !== userId) {
+      await tx
+        .insert(issueFollowers)
+        .values({
+          issueId: id,
+          userId,
+        })
+        .onConflictDoNothing();
+    }
+
     await recordEvent(tx, {
       kind: "issues.commented",
       teamId,
@@ -131,6 +145,7 @@ export const deleteComment = async (userId: number, commentId: string) =>
         deletedById: userId,
       })
       .where(eq(issueComments.id, commentId));
+    await takeBack(tx, commentId);
     await resetLastUpdate(tx, comment.issueId);
   });
 
@@ -158,6 +173,7 @@ export const eraseComment = async (userId: number, commentId: string) =>
         erasedById: comment.erasedById ?? userId,
       })
       .where(eq(issueComments.id, commentId));
+    await takeBack(tx, commentId);
     await resetLastUpdate(tx, comment.issueId);
   });
 

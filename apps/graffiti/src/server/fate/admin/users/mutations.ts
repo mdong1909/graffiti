@@ -64,6 +64,7 @@ export const adminUserMutations = {
 
       await endMemberships({
         userIds: [id],
+        endedById: viewer.id,
         requestMetadata: ctx.metadata,
       });
 

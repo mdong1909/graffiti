@@ -6,6 +6,7 @@ import { and, eq, gt, sql } from "drizzle-orm";
 import type { Tx } from "../../../db/client";
 import { envelopes, teamMemberInvites, teamMembers } from "../../../db/schema/index";
 import { linkRecipientsToAccounts } from "../../tools/esignature/signing/link-recipients.server";
+import { tellOfJoining } from "./tell-admins";
 
 const INVITE_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -54,6 +55,10 @@ export const takeUpInvite = async (tx: Tx, { invite, userId }: TakeUpInviteOptio
       teamId: invite.teamId,
       role: invite.role,
       isAdmin: invite.isAdmin,
+    });
+    await tellOfJoining(tx, {
+      teamId: invite.teamId,
+      userId,
     });
   }
 

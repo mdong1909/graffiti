@@ -10,6 +10,7 @@ import { AppHelp } from "../navigation/app-help";
 import { AppSearch } from "../navigation/app-search";
 import { AppShortcuts } from "../navigation/app-shortcuts";
 import { AppPhoneMenu } from "../navigation/phone-menu";
+import { AppBell } from "../notifications/app-bell";
 import type { HeaderTool } from "./header-tool";
 
 import classes from "./app-bar.module.css";
@@ -42,9 +43,14 @@ export const AppBar = ({ tool }: AppBarProps) => {
         centerOnPhone
         end={
           <>
-            {/* A phone has both in its menu instead. The feedback form shows from here either way. */}
+            {/* A phone has feedback and the account in its menu instead. The feedback form shows from here either way. */}
             <span className={classes.wideOnly}>
               <SendFeedback />
+            </span>
+
+            <AppBell />
+
+            <span className={classes.wideOnly}>
               <AccountMenu />
             </span>
 

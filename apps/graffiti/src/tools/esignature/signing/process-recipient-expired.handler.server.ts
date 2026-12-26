@@ -7,6 +7,7 @@ import { and, eq, isNull, lte, notInArray } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { documentAuditLogs, recipients } from "../../../../db/schema/index";
+import { tellOfExpiry } from "../tell.server";
 import type { TProcessRecipientExpiredJobDefinition } from "./process-recipient-expired.server";
 
 export const run = async ({
@@ -59,17 +60,20 @@ export const run = async ({
 
   // Create audit log entry — wrapped so a retry skips this if it already succeeded.
   await io.runTask("create-audit-log", async () => {
-    await db.insert(documentAuditLogs).values(
-      createDocumentAuditLogData({
-        type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_EXPIRED,
-        envelopeId: recipient.envelopeId,
-        data: {
-          recipientEmail: recipient.email,
-          recipientName: recipient.name,
-          recipientId: recipient.id,
-        },
-      }),
-    );
+    await db.transaction(async (tx) => {
+      await tx.insert(documentAuditLogs).values(
+        createDocumentAuditLogData({
+          type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_EXPIRED,
+          envelopeId: recipient.envelopeId,
+          data: {
+            recipientEmail: recipient.email,
+            recipientName: recipient.name,
+            recipientId: recipient.id,
+          },
+        }),
+      );
+      await tellOfExpiry(tx, recipient);
+    });
   });
 
   // Trigger email notification to the document owner.

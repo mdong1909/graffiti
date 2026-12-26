@@ -12,6 +12,7 @@ export * from "./identity-confirmations";
 export * from "./issues";
 export * from "./maps";
 export * from "./misc";
+export * from "./notifications";
 export * from "./recipients";
 export * from "./searches";
 export * from "./teams";

@@ -40,7 +40,7 @@ export const PageWithoutServer = ({
   const [url, setUrl] = useState(() => new URL(address, "http://localhost"));
 
   const visit = async (to: object | string) => {
-    if (typeof to !== "string") {
+    if (typeof to !== "string" && !(to instanceof URL)) {
       throw new Error("Only an address can be opened here");
     }
 

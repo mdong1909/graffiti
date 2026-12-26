@@ -34,6 +34,7 @@ import {
 import { Suspense, use, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useSession } from "../../client/auth/session";
+import { useReadWhileOpen } from "../../client/notifications/notifications-provider";
 import { IssueComposer } from "./issue-composer";
 import { IssueFiles } from "./issue-files";
 import { IssueLinkPicker } from "./issue-link-picker";
@@ -63,6 +64,8 @@ export const IssuePane = ({ issue, categories, actions, onBack }: IssuePaneProps
   const [isLinking, setIsLinking] = useState(false);
   // The server sends the list alone, and a request it didn't answer fails while the page hydrates.
   const isHydrated = useHydrated();
+
+  useReadWhileOpen(`issue:${id}`);
 
   const onSeen = useEffectEvent(() => void actions.read(id));
 

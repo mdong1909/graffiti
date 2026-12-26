@@ -14,6 +14,7 @@ import {
   feedReads,
   issueComments,
 } from "../../../db/schema/index";
+import { takeBack } from "../../server/notifications/notify";
 import { getActiveMembership } from "../../server/team/get-active-team";
 import { commentOnIssue, deleteComment } from "../issues/comments.server";
 import { issuesEvents } from "../issues/events";
@@ -23,37 +24,47 @@ import type {
   DeleteFeedPostCommentInput,
   ReactFeedPostInput,
 } from "./schema";
+import { tellOfComment, tellOfReaction } from "./tell.server";
 
 /** Adds the person's reaction to a post, or takes it back. The post stays where it is in the feed. */
 export const reactToPost = async (
   userId: number,
   { id: postId, emoji, isOn }: ReactFeedPostInput,
 ) => {
-  await requirePost(userId, postId, () => "feed.respond");
+  const { post } = await requirePost(userId, postId, () => "feed.respond");
+  const sourceId = `${postId}:${userId}:${emoji}`;
 
-  if (!isOn) {
-    await db
-      .delete(feedReactions)
-      .where(
-        and(
-          eq(feedReactions.postId, postId),
-          eq(feedReactions.userId, userId),
-          eq(feedReactions.emoji, emoji),
-        ),
-      );
+  await db.transaction(async (tx) => {
+    if (!isOn) {
+      await tx
+        .delete(feedReactions)
+        .where(
+          and(
+            eq(feedReactions.postId, postId),
+            eq(feedReactions.userId, userId),
+            eq(feedReactions.emoji, emoji),
+          ),
+        );
+      await takeBack(tx, sourceId);
 
-    return;
-  }
+      return;
+    }
 
-  await db
-    .insert(feedReactions)
-    .values({
-      postId,
-      userId,
-      emoji,
-      createdAt: new Date(),
-    })
-    .onConflictDoNothing();
+    const added = await tx
+      .insert(feedReactions)
+      .values({
+        postId,
+        userId,
+        emoji,
+        createdAt: new Date(),
+      })
+      .onConflictDoNothing()
+      .returning();
+
+    if (added.length > 0) {
+      await tellOfReaction(tx, { post, userId, emoji, sourceId });
+    }
+  });
 };
 
 /** Comments on a post, which moves it to the top. On an issue's, it's a comment on the issue. */
@@ -79,6 +90,7 @@ export const commentOnPost = async (userId: number, { id, text }: CommentFeedPos
         createdAt: NOW,
       })
       .returning({
+        id: feedComments.id,
         createdAt: feedComments.createdAt,
       });
 
@@ -89,6 +101,7 @@ export const commentOnPost = async (userId: number, { id, text }: CommentFeedPos
         activeById: userId,
       })
       .where(eq(feedPosts.id, id));
+    await tellOfComment(tx, { post, userId, commentId: comment.id });
   });
 };
 
@@ -133,6 +146,7 @@ export const deletePostComment = async (
     }
 
     await tx.delete(feedComments).where(eq(feedComments.id, commentId));
+    await takeBack(tx, commentId);
     await resetActive(tx, id);
   });
 };

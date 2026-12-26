@@ -256,6 +256,8 @@ export interface SidebarLinkProps extends Omit<
   shortcut?: Shortcut | undefined;
   /** A lock at its right, for something that can't be used until it's set up. Its page says how. */
   isLocked?: boolean | undefined;
+  /** Wraps the icon, to mark it: an unread dot. */
+  mark?: ((icon: ReactNode) => ReactNode) | undefined;
 }
 
 /** How deep a `SidebarLink` sits in a tree of entries: the top level, or one or two under it. */
@@ -278,6 +280,7 @@ export function SidebarLink({
   muted = false,
   isLocked = false,
   shortcut,
+  mark,
   disabled,
   onClick,
   onKeyDown,
@@ -291,6 +294,7 @@ export function SidebarLink({
     return null;
   }
   const shownName = isLocked ? `${name} (locked)` : name;
+  const entryIcon = <SidebarEntryIcon icon={icon} active={active} />;
   const link = (
     <NavLink
       {...shortcutProps}
@@ -311,7 +315,7 @@ export function SidebarLink({
       data-depth={depth > 0 ? depth : undefined}
       data-muted={muted || isLocked ? "true" : undefined}
       aria-label={expanded ? undefined : shownName}
-      leftSection={<SidebarEntryIcon icon={icon} active={active} />}
+      leftSection={mark ? mark(entryIcon) : entryIcon}
       label={<RedactedText text={name} />}
       rightSection={
         nextKey ? (

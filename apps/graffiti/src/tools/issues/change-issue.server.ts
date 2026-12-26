@@ -20,6 +20,7 @@ import { getStatusKind } from "./events";
 import { insertIssue, lockTeam, markRead } from "./insert-issue.server";
 import { requireIssuesTeam } from "./require-issues-team.server";
 import type { CreateIssueInput, UpdateIssueInput } from "./schema";
+import { tellOfInherited } from "./tell.server";
 
 /** Opens an issue, which goes to whoever gets new ones. Whoever opened it follows it. */
 export const createIssue = async (userId: number, { title, description }: CreateIssueInput) => {
@@ -273,12 +274,15 @@ const replaceOwnerWhoLeft = async (
     );
 
   if (!member) {
-    await tx
+    const given = await tx
       .update(issues)
       .set({
         ownerId: await findDefaultOwner(tx, teamId),
       })
-      .where(eq(issues.id, id));
+      .where(eq(issues.id, id))
+      .returning();
+
+    await tellOfInherited(tx, given);
   }
 };
 

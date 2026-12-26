@@ -154,6 +154,6 @@ These came up while writing and weren't asked:
 - Anything from the app residents use, or accounts for residents and vendors.
 - A weekly summary email for the council. The owner wants it later.
 - Starting a tender or a signature request from an issue.
-- Notifications. They come with the notification system in `0018`, which would then replace the emails here.
+- Notifications. They came later, in the bell (`0028_notifications.md`), and the emails here stayed.
 - Filling Issues with what is already open when it launches.
 - Equipment and regular servicing, planned in [`0025`](0025_equipment-feature.md).

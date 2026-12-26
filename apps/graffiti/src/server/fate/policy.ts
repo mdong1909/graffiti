@@ -59,6 +59,9 @@ export const TYPE_POLICY: Readonly<Record<string, PolicyRule>> = {
   // The same for everyone signed in: which build is live.
   AppVersion: "own",
 
+  // What each row needs is asked when they are read.
+  Notifications: "own",
+
   Viewer: "own",
   PasskeyProof: "own",
   SecurityAuditLog: "own",
@@ -159,6 +162,8 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "teamEmail.deleteVerification": "estate.manage",
   // The person whose address it is may take it back; `deleteTeamEmail` asks anyone else for `estate.manage`.
   "teamEmail.delete": "own",
+
+  "notifications.read": "own",
 
   "viewer.updateProfile": "own",
   "passkeyProof.createChallenge": "own",

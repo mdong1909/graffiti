@@ -7,6 +7,7 @@ import type { EventDataOf, EventKind } from "../../tools/events";
 import { addToPost, hasIssuePost } from "../../tools/feed/add-to-post.server";
 import { openSigningIssue } from "../../tools/issues/open-signing-issue.server";
 import { reportProgress } from "../../tools/issues/report-progress.server";
+import { tellOfEvent } from "../notifications/tell-of-event";
 import { RECORDING_TIME } from "./recording-time";
 
 /** Someone with an account, someone signing without one, or null for the app itself. */
@@ -87,6 +88,11 @@ export const recordEvent = async <Kind extends EventKind>(
 
   if (isPosted) {
     await addToPost(tx, event);
+  }
+
+  // The sender of a contract hears that everyone signed it, not also that the issue it opened is done.
+  if (isPosted || kind !== "issues.signed") {
+    await tellOfEvent(tx, event);
   }
 
   for (const issue of closed) {

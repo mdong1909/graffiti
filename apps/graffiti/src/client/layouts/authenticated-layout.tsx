@@ -10,6 +10,7 @@ import { getToolForPath, getVisibleTools } from "~/tools/registry";
 
 import { useOptionalSession, useSession } from "../auth/session";
 import { VerifyEmailBanner } from "../auth/verify-email-banner";
+import { NotificationsProvider } from "../notifications/notifications-provider";
 import { TeamProvider } from "../team/team-provider";
 import { AppBanner } from "./app-banner";
 import { AppFrame } from "./app-frame";
@@ -78,22 +79,24 @@ const SignedInLayout = ({ children }: { children: ReactNode }) => {
   return (
     <TeamProvider team={team}>
       <EstateUploads takesDrops={access !== null && hasPermission(access, "files.upload")}>
-        <AppFrame
-          team={team}
-          banners={
-            <>
-              {verifyEmailBanner}
+        <NotificationsProvider>
+          <AppFrame
+            team={team}
+            banners={
+              <>
+                {verifyEmailBanner}
 
-              {banner && <AppBanner banner={banner} />}
+                {banner && <AppBanner banner={banner} />}
 
-              <UpdatePrompt />
+                <UpdatePrompt />
 
-              <EstateUploadsNotice />
-            </>
-          }
-        >
-          {children}
-        </AppFrame>
+                <EstateUploadsNotice />
+              </>
+            }
+          >
+            {children}
+          </AppFrame>
+        </NotificationsProvider>
       </EstateUploads>
     </TeamProvider>
   );
