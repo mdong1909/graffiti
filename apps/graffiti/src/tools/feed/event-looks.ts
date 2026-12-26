@@ -34,6 +34,12 @@ type EventLook = {
   state?: NonNullable<PostThing["state"]>;
 };
 
+const closedIssue: EventLook = {
+  icon: CheckCircleIcon,
+  color: "positive",
+  state: { label: "Done", tone: "positive" },
+};
+
 const EVENT_LOOKS: Record<EventKind, EventLook> = {
   "equipment.added": {
     icon: ToolboxIcon,
@@ -139,11 +145,7 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
     color: "gray",
     state: { label: "To do", tone: "neutral" },
   },
-  "issues.finished": {
-    icon: CheckCircleIcon,
-    color: "positive",
-    state: { label: "Done", tone: "positive" },
-  },
+  "issues.finished": closedIssue,
   "issues.reopened": {
     icon: ClockCounterClockwiseIcon,
     color: "indigo",
@@ -161,11 +163,9 @@ const EVENT_LOOKS: Record<EventKind, EventLook> = {
     icon: LinkSimpleIcon,
     color: "indigo",
   },
-  "issues.signed": {
-    icon: CheckCircleIcon,
-    color: "positive",
-    state: { label: "Done", tone: "positive" },
-  },
+  "issues.signed": closedIssue,
+  "issues.signingRefused": closedIssue,
+  "issues.signingCancelled": closedIssue,
   "issues.quiet": {
     icon: MoonIcon,
     color: "yellow",
