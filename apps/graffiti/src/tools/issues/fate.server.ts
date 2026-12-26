@@ -4,6 +4,7 @@ import type { Entity } from "@nkzw/fate/server";
 
 import type { FateContext } from "../../server/fate/context";
 import { fateType } from "../../server/fate/define";
+import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
 import { findCategories } from "../files/categories.server";
 import { findIssueActivity } from "./find-issue-activity.server";
 import type { IssueActivity } from "./find-issue-activity.server";
@@ -75,12 +76,17 @@ export const findIssueRecords = async (
 
   const { teamId } = membership;
   const viewerId = ctx.viewer.id;
-  const found = await findIssues({
-    teamId,
-    viewerId,
-    ids,
-    now: new Date(),
-  });
+  const askedTimeZone = getEstateTimeZone(teamId);
+  const [found, timeZone] = await Promise.all([
+    findIssues({
+      teamId,
+      viewerId,
+      ids,
+      timeZone: askedTimeZone,
+      now: new Date(),
+    }),
+    askedTimeZone,
+  ]);
 
   return await Promise.all(
     found.map(async (issue) => ({
@@ -89,6 +95,7 @@ export const findIssueRecords = async (
         ? await findIssueActivity({
             teamId,
             issueId: issue.id,
+            timeZone,
             canErase: hasPermission(membership, "issues.erase"),
             viewer: {
               id: viewerId,

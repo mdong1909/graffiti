@@ -13,6 +13,8 @@ import {
   issues,
   issueTenders,
   teamMembers,
+  tenderBids,
+  tenderInvites,
   tenders,
 } from "../../../db/schema/index";
 import { seedPendingDocument } from "../../../db/seed/documents";
@@ -146,6 +148,35 @@ const seedTender = async ({ admin, teamId }: Estate) => {
     .returning();
 
   return tender;
+};
+
+const seedInvites = async (
+  tenderId: string,
+  { bidders, others }: { bidders: number; others: number },
+) => {
+  const invites = await db
+    .insert(tenderInvites)
+    .values(
+      Array.from({ length: bidders + others }, (_, index) => ({
+        tenderId,
+        vendorName: `Vendor ${index}`,
+        email: `vendor-${index}@example.com`,
+        tokenHash: `${tenderId}-${index}`,
+      })),
+    )
+    .returning();
+
+  if (bidders > 0) {
+    await db.insert(tenderBids).values(
+      invites.slice(0, bidders).map(({ id }, index) => ({
+        inviteId: id,
+        storageKey: `sealed-${index}`,
+        fileName: `sealed-${index}.pdf`,
+        size: 1,
+        submittedAt: new Date(),
+      })),
+    );
+  }
 };
 
 const reportBid = async (teamId: number, tenderId: string) => {
@@ -448,6 +479,43 @@ describe("a tender on an issue", () => {
 
     expect(issue.news).toBe("A sealed bid came in for Lobby painting");
     expect(issue.updatedAt).toBeGreaterThan(LONG_AGO.getTime());
+  });
+
+  it("counts the bids of a sealed one, and says nothing else of them", async () => {
+    const estate = await seedEstate();
+    const [tender, other] = [await seedTender(estate), await seedTender(estate)];
+    const { id } = await open(estate.council.id);
+
+    await seedInvites(tender.id, { bidders: 2, others: 1 });
+    await seedInvites(other.id, { bidders: 0, others: 2 });
+    await change(estate.council.id, "addTender", { id, tenderId: tender.id });
+    await change(estate.council.id, "addTender", { id, tenderId: other.id });
+
+    const result = await callFateAs(estate.council.id, {
+      kind: "query",
+      name: "issue",
+      args: { id },
+      select: ["activity"],
+    });
+
+    expect(result).toMatchObject({
+      ok: true,
+      data: {
+        activity: {
+          tenders: [
+            {
+              id: tender.id,
+              title: "Lobby painting",
+              closesOn: expect.any(String),
+              isClosed: false,
+              bidCount: 2,
+            },
+            { id: other.id, bidCount: 0 },
+          ],
+        },
+      },
+    });
+    expect(JSON.stringify(result)).not.toMatch(/Vendor \d|sealed-\d/);
   });
 
   it("shows a bid that was on its way in when the tender was linked", async () => {
