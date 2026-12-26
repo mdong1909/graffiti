@@ -1,11 +1,18 @@
+import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
 import { isPhotoType } from "@graffiti/shared/files/file-types.ts";
 import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
 import { and, asc, desc, eq, gt, inArray, isNull, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import { db } from "../../../db/client";
-import { fileVersions, files, users, vendors } from "../../../db/schema/index";
-import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
+import {
+  fileVersions,
+  files,
+  teamGlobalSettings,
+  teams,
+  users,
+  vendors,
+} from "../../../db/schema/index";
 import { findFileEnvelopes } from "../esignature/documents/find-file-envelopes.server";
 import { findFileSigners } from "../esignature/documents/find-file-signers.server";
 import { findSigningProgress } from "../esignature/documents/find-signing-progress.server";
@@ -42,8 +49,11 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
       datesConfirmedBy: confirmers.name,
       endedBy: enders.name,
       deletedBy: deleters.name,
+      estateTimeZone: teamGlobalSettings.documentTimezone,
     })
     .from(files)
+    .innerJoin(teams, eq(teams.id, files.teamId))
+    .innerJoin(teamGlobalSettings, eq(teamGlobalSettings.id, teams.teamGlobalSettingsId))
     .innerJoin(shownVersions, eq(shownVersions.fileId, files.id))
     .innerJoin(uploaders, eq(uploaders.id, files.uploadedById))
     .leftJoin(vendors, eq(vendors.id, files.vendorId))
@@ -77,7 +87,7 @@ export const findFiles = async ({ teamId, viewer, ids, now }: FindFilesOptions) 
     teamId,
     viewer,
   });
-  const timeZone = await getEstateTimeZone(teamId);
+  const timeZone = rows.at(0)?.estateTimeZone ?? DEFAULT_DOCUMENT_TIME_ZONE;
   const today = getDay(now, timeZone);
 
   return rows.map((row) => {

@@ -6,7 +6,7 @@ import {
 import { isTspEnvelope } from "@graffiti/shared/types/signature-level.ts";
 import { isRecipientTurnBySigningOrder } from "@graffiti/shared/utils/recipient-groups.ts";
 import { isCcRecipient, isRecipientExpired } from "@graffiti/shared/utils/recipients.ts";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
 import { envelopes, teamEmails, users } from "../../../../db/schema/index";
@@ -100,22 +100,14 @@ const findSigningEmails = async (
   teamId: number,
   { id, canSend }: FindSigningProgressOptions["viewer"],
 ) => {
-  const [user, teamEmail] = await Promise.all([
-    db.query.users.findFirst({
-      where: eq(users.id, id),
-      columns: {
-        email: true,
-      },
-    }),
-    canSend
-      ? db.query.teamEmails.findFirst({
-          where: eq(teamEmails.teamId, teamId),
-          columns: {
-            email: true,
-          },
-        })
-      : undefined,
-  ]);
+  const [found] = await db
+    .select({
+      own: users.email,
+      estates: teamEmails.email,
+    })
+    .from(users)
+    .leftJoin(teamEmails, canSend ? eq(teamEmails.teamId, teamId) : sql`false`)
+    .where(eq(users.id, id));
 
-  return new Set([user?.email, teamEmail?.email].filter((email) => email !== undefined));
+  return new Set([found?.own, found?.estates].filter((email) => typeof email === "string"));
 };
