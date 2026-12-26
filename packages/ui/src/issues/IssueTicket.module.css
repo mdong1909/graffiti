@@ -27,6 +27,22 @@
   padding: 16px;
 }
 
+.description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: start;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.description[data-empty] {
+  color: var(--mantine-color-dimmed);
+}
+
+.description,
+.rename {
+  cursor: text;
+}
+
 .rename {
   font: inherit;
   color: inherit;

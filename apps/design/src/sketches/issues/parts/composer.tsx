@@ -1,12 +1,13 @@
 import { useDictation } from "@graffiti/client/audio/useDictation.ts";
 import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
+import { IssueAttachmentMenu } from "@graffiti/ui/issues/IssueLinkDialog";
 import { WRITE_ISSUE_UPDATE } from "@graffiti/ui/issues/shortcuts";
 import { MentionTextarea } from "@graffiti/ui/people/MentionTextarea";
 import { RecordingStrip } from "@graffiti/ui/RecordingStrip";
 import { ShortcutHint } from "@graffiti/ui/ShortcutHint";
 import { useShortcut, useShortcutProps } from "@graffiti/ui/shortcuts";
-import { ActionIcon, FileButton, Group, Stack, Text } from "@mantine/core";
-import { CameraIcon, CheckIcon, MicrophoneIcon, PaperPlaneRightIcon } from "@phosphor-icons/react";
+import { ActionIcon, Group, Stack, Text } from "@mantine/core";
+import { CheckIcon, MicrophoneIcon, PaperPlaneRightIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 
 import { recordMadeUp, writeMadeUp } from "../../../estate/made-up-microphone";
@@ -16,11 +17,12 @@ import { TAGGABLE } from "./owner-face";
 import classes from "./issues.module.css";
 
 type ComposerProps = {
+  onLink: () => void;
   onSend: (text: string, files: ReadonlyArray<string>) => void;
 };
 
 /** An update in one line, with photos and PDFs, always in reach at the foot of an issue. */
-export const Composer = ({ onSend }: ComposerProps) => {
+export const Composer = ({ onLink, onSend }: ComposerProps) => {
   const [text, setText] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
   const [files, setFiles] = useState<ReadonlyArray<string>>([]);
@@ -53,24 +55,11 @@ export const Composer = ({ onSend }: ComposerProps) => {
         setFiles([]);
       }}
     >
-      <FileButton
-        multiple
-        accept={ATTACHED_TYPES}
-        onChange={(added) => setFiles([...files, ...added.map(({ name }) => name)])}
-      >
-        {(props) => (
-          <ActionIcon
-            {...props}
-            size={36}
-            variant="subtle"
-            color="gray"
-            aria-label="Add photos or PDFs"
-            disabled={!isIdle}
-          >
-            <CameraIcon size={18} />
-          </ActionIcon>
-        )}
-      </FileButton>
+      <IssueAttachmentMenu
+        onLink={onLink}
+        disabled={!isIdle}
+        onUpload={(added) => setFiles([...files, ...added.map(({ name }) => name)])}
+      />
       <Stack gap={6} className={classes.words}>
         {files.length > 0 && (
           <Group gap={6}>

@@ -1,8 +1,9 @@
-import { Button, Group, TextInput, Textarea, Stack, Title, UnstyledButton } from "@mantine/core";
+import { TextInput, Textarea, Title, Stack, UnstyledButton } from "@mantine/core";
 import { useState } from "react";
-import type { ReactNode } from "react";
+import type { ReactNode, ChangeEvent, KeyboardEvent } from "react";
 
-import { LoadingButton } from "../LoadingButton.tsx";
+import { ShortcutPress } from "../ShortcutPress.tsx";
+import { EDIT_ISSUE } from "./shortcuts.ts";
 
 import classes from "./IssueTicket.module.css";
 
@@ -18,11 +19,11 @@ type IssueTicketProps = {
   title?: string;
   edit?:
     | {
-        isEditing: boolean;
-        setIsEditing: (active: boolean) => void;
         description: string;
         maxTitle: number;
-        onSave: (changes: { title: string; description: string }) => boolean | Promise<boolean>;
+        onSave: (
+          changes: { title: string } | { description: string },
+        ) => boolean | Promise<boolean>;
       }
     | undefined;
   /** Over the page, with the way back. */
@@ -31,7 +32,7 @@ type IssueTicketProps = {
   facts: ReadonlyArray<IssueFact>;
   /** Stays in reach at the bottom: the box for an update. */
   foot: ReactNode;
-  children: ReactNode;
+  children?: ReactNode;
 };
 
 /** One issue with its facts down the side, over the text where there's no room. */
@@ -43,21 +44,11 @@ export const IssueTicket = ({ title, edit, header, facts, foot, children }: Issu
       <div className={classes.ticket} data-untitled={title === undefined || undefined}>
         {title !== undefined && (
           <div className={classes.title}>
-            {edit?.isEditing ? (
-              <EditIssue initialTitle={title} edit={edit} />
+            {edit ? (
+              <IssueField field="title" value={title} edit={edit} />
             ) : (
               <Title order={2} size="h2">
-                {edit ? (
-                  <UnstyledButton
-                    className={classes.rename}
-                    aria-label={`Edit title: ${title}`}
-                    onClick={() => edit.setIsEditing(true)}
-                  >
-                    {title}
-                  </UnstyledButton>
-                ) : (
-                  title
-                )}
+                {title}
               </Title>
             )}
           </div>
@@ -76,6 +67,7 @@ export const IssueTicket = ({ title, edit, header, facts, foot, children }: Issu
         </dl>
 
         <Stack gap="lg" className={classes.main}>
+          {edit && <IssueField field="description" value={edit.description} edit={edit} />}
           {children}
         </Stack>
       </div>
@@ -85,84 +77,93 @@ export const IssueTicket = ({ title, edit, header, facts, foot, children }: Issu
   </article>
 );
 
-const EditIssue = ({
-  initialTitle,
+const IssueField = ({
+  field,
+  value,
   edit,
 }: {
-  initialTitle: string;
+  field: "title" | "description";
+  value: string;
   edit: NonNullable<IssueTicketProps["edit"]>;
 }) => {
-  const [title, setTitle] = useState(initialTitle);
-  const [description, setDescription] = useState(edit.description);
+  const isTitle = field === "title";
+  const [draft, setDraft] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const start = () => setDraft(value);
+
+  if (draft === null) {
+    if (isTitle) {
+      return (
+        <Title order={2} size="h2">
+          <ShortcutPress shortcut={EDIT_ISSUE} position="bottom">
+            <UnstyledButton
+              className={classes.rename}
+              aria-label={`Edit title: ${value}`}
+              onClick={start}
+            >
+              {value}
+            </UnstyledButton>
+          </ShortcutPress>
+        </Title>
+      );
+    }
+    return (
+      <UnstyledButton
+        className={classes.description}
+        data-empty={!value || undefined}
+        aria-label={value ? "Edit description" : "Add description"}
+        onClick={start}
+      >
+        {value || "Add description…"}
+      </UnstyledButton>
+    );
+  }
 
   const save = async () => {
-    if (isSaving || !title.trim()) {
+    const next = draft.trim();
+    if (next === value || (isTitle && !next)) {
+      setDraft(null);
       return;
     }
     setIsSaving(true);
     try {
-      if (await edit.onSave({ title: title.trim(), description })) {
-        edit.setIsEditing(false);
+      if (await edit.onSave(isTitle ? { title: next } : { description: next })) {
+        setDraft(null);
       }
     } finally {
       setIsSaving(false);
     }
   };
 
-  return (
-    <form
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && !isSaving) {
-          event.stopPropagation();
-          edit.setIsEditing(false);
-        }
-      }}
-      onSubmit={(event) => {
-        event.preventDefault();
+  const props = {
+    value: draft,
+    autoFocus: true,
+    disabled: isSaving,
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setDraft(event.currentTarget.value),
+    onBlur: () => {
+      if (document.hasFocus() && !isSaving) {
         void save();
-      }}
-    >
-      <Stack gap="xs">
-        <TextInput
-          aria-label="Title"
-          size="md"
-          disabled={isSaving}
-          required
-          autoFocus
-          maxLength={edit.maxTitle}
-          value={title}
-          onChange={(event) => setTitle(event.currentTarget.value)}
-        />
-        <Textarea
-          label="Description"
-          disabled={isSaving}
-          autosize
-          minRows={3}
-          maxLength={5000}
-          value={description}
-          onChange={(event) => setDescription(event.currentTarget.value)}
-        />
-        <Group gap={6}>
-          <LoadingButton
-            type="submit"
-            size="xs"
-            loading={isSaving}
-            loadingLabel="Saving…"
-            disabled={title.trim() === ""}
-          >
-            Save
-          </LoadingButton>
-          <Button
-            size="xs"
-            variant="default"
-            disabled={isSaving}
-            onClick={() => edit.setIsEditing(false)}
-          >
-            Cancel
-          </Button>
-        </Group>
-      </Stack>
-    </form>
+      }
+    },
+    onKeyDown: (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      if (event.nativeEvent.isComposing) {
+        return;
+      }
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        event.preventDefault();
+        setDraft(null);
+      }
+      if (event.key === "Enter" && (isTitle || event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        event.currentTarget.blur();
+      }
+    },
+  };
+  return isTitle ? (
+    <TextInput {...props} aria-label="Title" size="md" maxLength={edit.maxTitle} />
+  ) : (
+    <Textarea {...props} aria-label="Description" autosize minRows={2} maxLength={5000} />
   );
 };

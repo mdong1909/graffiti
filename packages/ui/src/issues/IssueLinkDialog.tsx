@@ -1,5 +1,11 @@
-import { TextInput } from "@mantine/core";
-import { LinkSimpleIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { UPLOAD_ACCEPT } from "@graffiti/shared/files/file-types.ts";
+import { ActionIcon, FileButton, Menu, TextInput } from "@mantine/core";
+import {
+  LinkSimpleIcon,
+  MagnifyingGlassIcon,
+  PaperclipIcon,
+  UploadSimpleIcon,
+} from "@phosphor-icons/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
@@ -10,6 +16,48 @@ import { ListRow } from "../ListRow.tsx";
 import { RowList } from "../RowList.tsx";
 import { IssueLinkMark } from "./IssueLinks.tsx";
 import type { IssueLinkKind } from "./IssueLinks.tsx";
+
+export const IssueAttachmentMenu = ({
+  onLink,
+  onUpload,
+  disabled,
+  uploadDisabled,
+}: {
+  onLink: () => void;
+  onUpload: (files: File[]) => void;
+  disabled?: boolean;
+  uploadDisabled?: boolean;
+}) => (
+  <FileButton multiple accept={UPLOAD_ACCEPT} onChange={onUpload}>
+    {({ onClick }) => (
+      <Menu position="top-start">
+        <Menu.Target>
+          <ActionIcon
+            size={36}
+            variant="subtle"
+            color="gray"
+            aria-label="Attach"
+            disabled={disabled}
+          >
+            <PaperclipIcon size={18} />
+          </ActionIcon>
+        </Menu.Target>
+        <Menu.Dropdown>
+          <Menu.Item
+            leftSection={<UploadSimpleIcon size={14} />}
+            disabled={uploadDisabled}
+            onClick={onClick}
+          >
+            Upload new
+          </Menu.Item>
+          <Menu.Item leftSection={<LinkSimpleIcon size={14} />} onClick={onLink}>
+            Link existing
+          </Menu.Item>
+        </Menu.Dropdown>
+      </Menu>
+    )}
+  </FileButton>
+);
 
 type IssueLinkDialogProps = {
   onClose: () => void;

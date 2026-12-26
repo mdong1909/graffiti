@@ -109,7 +109,8 @@ test("[ISSUES]: a tender and a contract from the estate's own are linked, and sh
   const issue = page.getByRole("article", { name: "Choose a painter" });
   const links = issue.getByRole("list", { name: "Tenders and contracts" });
   const link = async (words: string, name: string) => {
-    await issue.getByRole("button", { name: "Link a tender or file" }).click();
+    await issue.getByRole("button", { name: "Attach", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Link existing" }).click();
 
     const dialog = page.getByRole("dialog");
 
@@ -126,6 +127,11 @@ test("[ISSUES]: a tender and a contract from the estate's own are linked, and sh
   await page.goto("/issues?issue=1");
 
   await expect(links.getByText("Painting contract")).toBeVisible();
+  await links.getByRole("button", { name: "Remove Painting contract" }).click();
+  await expect(links.getByText("Painting contract")).toHaveCount(0);
+  await page.reload();
+  await expect(links.getByText("Lobby painting")).toBeVisible();
+  await expect(links.getByText("Painting contract")).toHaveCount(0);
   await links.getByRole("link", { name: "Lobby painting" }).click();
   await expect(page).toHaveURL(/\/tenders\?tender=/);
 });

@@ -1,16 +1,15 @@
 import { useDictation } from "@graffiti/client/audio/useDictation.ts";
 import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
-import { UPLOAD_ACCEPT } from "@graffiti/shared/files/file-types.ts";
 import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
+import { IssueAttachmentMenu } from "@graffiti/ui/issues/IssueLinkDialog";
 import { WRITE_ISSUE_UPDATE } from "@graffiti/ui/issues/shortcuts";
 import { MentionTextarea } from "@graffiti/ui/people/MentionTextarea";
 import type { TaggablePerson } from "@graffiti/ui/people/MentionTextarea";
 import { RecordingStrip } from "@graffiti/ui/RecordingStrip";
 import { ShortcutHint } from "@graffiti/ui/ShortcutHint";
 import { useShortcut, useShortcutProps } from "@graffiti/ui/shortcuts";
-import { ActionIcon, FileButton, Group, Stack, Text } from "@mantine/core";
+import { ActionIcon, Group, Stack, Text } from "@mantine/core";
 import {
-  CameraIcon,
   CheckIcon,
   FilePdfIcon,
   ImageIcon,
@@ -27,6 +26,7 @@ import classes from "./issues.module.css";
 
 type IssueComposerProps = {
   /** Resolves to whether it worked. */
+  onLink: () => void;
   onSend: (text: string, fileIds: Array<string>) => Promise<boolean>;
   /** Whoever `@` offers to tag. */
   people: ReadonlyArray<TaggablePerson>;
@@ -38,6 +38,7 @@ type IssueComposerProps = {
 
 /** An update in one line, with photos and PDFs, always in reach at the foot of an issue. */
 export const IssueComposer = ({
+  onLink,
   onSend,
   people,
   sendFile = sendEstateFile,
@@ -97,26 +98,14 @@ export const IssueComposer = ({
         }
       }}
     >
-      <FileButton
-        multiple
-        accept={UPLOAD_ACCEPT}
-        onChange={(files) =>
+      <IssueAttachmentMenu
+        onLink={onLink}
+        disabled={isSending || !isIdle}
+        uploadDisabled={uploads.list.length >= MAX_COMMENT_FILES}
+        onUpload={(files) =>
           void uploads.add(files.slice(0, MAX_COMMENT_FILES - uploads.list.length))
         }
-      >
-        {(props) => (
-          <ActionIcon
-            {...props}
-            size={36}
-            variant="subtle"
-            color="gray"
-            aria-label="Add photos or PDFs"
-            disabled={isSending || !isIdle || uploads.list.length >= MAX_COMMENT_FILES}
-          >
-            <CameraIcon size={18} />
-          </ActionIcon>
-        )}
-      </FileButton>
+      />
       <Stack gap={6} className={classes.words}>
         {uploads.list.length > 0 && (
           <Group gap={6}>
