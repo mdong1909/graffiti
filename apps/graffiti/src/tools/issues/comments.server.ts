@@ -16,13 +16,12 @@ import {
 import { recordEvent } from "../../server/events/record-event";
 import { RECORDING_TIME } from "../../server/events/recording-time";
 import { takeBack } from "../../server/notifications/notify";
-import { getActiveMembership } from "../../server/team/get-active-team";
 import { dropCommentReactions } from "../feed/comment-reactions.server";
 import { lockIssue } from "./change-issue.server";
 import { PROGRESS_KINDS } from "./events";
 import { markRead } from "./insert-issue.server";
 import { findLinkedEvents } from "./linked-events.server";
-import { requireIssuesTeam } from "./require-issues-team.server";
+import { requireIssuesMembership, requireIssuesTeam } from "./require-issues-team.server";
 import type { CommentIssueInput, EditCommentInput } from "./schema";
 import { tellOfEdit } from "./tell.server";
 
@@ -195,9 +194,9 @@ const changeComment = async (
   commentId: string,
   change: (tx: Tx, found: FoundComment) => Promise<void>,
 ) => {
-  const teamId = await requireIssuesTeam(userId, "issues.update");
-  const membership = await getActiveMembership(userId);
-  const canErase = membership !== null && hasPermission(membership, "issues.erase");
+  const membership = await requireIssuesMembership(userId, "issues.update");
+  const { teamId } = membership;
+  const canErase = hasPermission(membership, "issues.erase");
 
   return await db.transaction(async (tx) => {
     const [found] = await tx
