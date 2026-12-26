@@ -1,7 +1,7 @@
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
-import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
-import { eq, sql } from "drizzle-orm";
+import { DocumentStatus, IssueStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { and, eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
@@ -13,6 +13,7 @@ import {
   feedCommentReactions,
   feedComments,
   feedPosts,
+  files,
   issueComments,
   issues,
   teams,
@@ -32,9 +33,10 @@ import { recordCompleted } from "../esignature/pdf/record-completed.server";
 import { completeDocumentWithToken } from "../esignature/signing/complete-document-with-token.server";
 import { rejectDocumentWithToken } from "../esignature/signing/reject-document-with-token.server";
 import { addUploadedPdf } from "../files/add-file.server";
-import { createIssue } from "../issues/change-issue.server";
+import { createIssue, updateIssue } from "../issues/change-issue.server";
 import { commentOnIssue } from "../issues/comments.server";
 import { followContractsAndTenders } from "../issues/follow-contracts-and-tenders.server";
+import { linkFile } from "../issues/link-things.server";
 import { addPostFiles } from "./add-post-files.server";
 import { addToPost } from "./add-to-post.server";
 import { findPosts } from "./find-posts.server";
@@ -179,6 +181,29 @@ const readFeed = async (userId: number, page: { first?: number; after?: string }
   };
 };
 
+type ItemEvent =
+  | { kind: "equipment.retired"; thingId: string; data: { title: string } }
+  | { kind: "equipment.itemsAdded"; thingId: string; data: { title: string; count: number } };
+
+/** As if everything so far had happened that long before. Events can't be changed, except here. */
+const makeEarlier = async (minutes: number) => {
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`set local session_replication_role = replica`);
+    await tx.update(events).set({
+      createdAt: sql`${events.createdAt} - make_interval(mins => ${minutes})`,
+    });
+  });
+};
+
+const findFileId = async (teamId: number, name: string) => {
+  const [{ id }] = await db
+    .select({ id: files.id })
+    .from(files)
+    .where(and(eq(files.teamId, teamId), eq(files.name, name)));
+
+  return id;
+};
+
 const titlesOf = (feed: Awaited<ReturnType<typeof readFeed>>) =>
   feed.posts.map(({ events: [{ title }] }) => title);
 
@@ -205,11 +230,11 @@ const report = async (teamId: number, userId: number, title: string) =>
     async () =>
       await db.transaction(async (tx) => {
         await recordEvent(tx, {
-          kind: "equipment.replaced",
+          kind: "equipment.itemsAdded",
           teamId,
           actor: { userId },
           thingId: `equipment_${title}`,
-          data: { title },
+          data: { title, count: 1 },
         });
       }),
   );
@@ -836,6 +861,127 @@ describe("posts", () => {
 
     // Each keeps its own event, for the tender's activity.
     expect(await db.$count(events, eq(events.kind, "tenders.invited"))).toBe(4);
+  });
+
+  it("say once what one person does to many pieces of equipment, or adds to one in a row", async () => {
+    const { owner, team } = await seedEstate();
+    const about = { teamId: team.id, actor: { userId: owner.id } };
+    const tell = async (event: ItemEvent) =>
+      await inItsOwnMillisecond(
+        async () =>
+          await db.transaction(async (tx) => {
+            await recordEvent(tx, { ...about, ...event });
+          }),
+      );
+
+    // Two are items of the same tile.
+    await tell({ kind: "equipment.retired", thingId: "equipment_pump", data: { title: "Pump 1" } });
+    await tell({ kind: "equipment.retired", thingId: "equipment_pump", data: { title: "Pump 2" } });
+    await tell({ kind: "equipment.retired", thingId: "equipment_lift", data: { title: "Lift" } });
+    await tell({
+      kind: "equipment.itemsAdded",
+      thingId: "equipment_lamp",
+      data: { title: "Lamp", count: 2 },
+    });
+    await tell({
+      kind: "equipment.itemsAdded",
+      thingId: "equipment_lamp",
+      data: { title: "Lamp", count: 3 },
+    });
+
+    expect((await readFeed(owner.id)).posts).toMatchObject([
+      { album: null, events: [{ sentence: "{actor} added 5 to {target}" }] },
+      { album: "3 pieces of equipment", count: 3 },
+    ]);
+  });
+
+  it("say only where an issue ended up when one person moves it several times in a row", async () => {
+    const { owner, council } = await seedEstate();
+    const id = await createIssue(owner.id, { title: "Fix the gate", description: "" });
+    const move = async (userId: number, status: IssueStatus) =>
+      await inItsOwnMillisecond(async () => await updateIssue(userId, { id, status }));
+    const readKinds = async () =>
+      (await readFeed(owner.id)).posts.map((post) => post.events.map(({ kind }) => kind));
+
+    await move(owner.id, IssueStatus.DOING);
+    await move(owner.id, IssueStatus.DONE);
+    await move(owner.id, IssueStatus.DOING);
+    expect(await readKinds()).toEqual([["issues.reopened", "issues.opened"]]);
+
+    await move(council.id, IssueStatus.DONE);
+    expect(await readKinds()).toEqual([["issues.finished", "issues.reopened", "issues.opened"]]);
+
+    // The issue's own activity still has every one.
+    expect(await db.$count(events, eq(events.thingId, id))).toBe(5);
+  });
+
+  it("say again what someone does more than 10 minutes later", async () => {
+    const { owner } = await seedEstate();
+    const id = await createIssue(owner.id, { title: "Fix the gate", description: "" });
+
+    await updateIssue(owner.id, { id, status: IssueStatus.DOING });
+    await makeEarlier(11);
+    await updateIssue(owner.id, { id, status: IssueStatus.DONE });
+
+    const [post] = (await readFeed(owner.id)).posts;
+
+    expect(post.events.map(({ kind }) => kind)).toEqual([
+      "issues.finished",
+      "issues.started",
+      "issues.opened",
+    ]);
+  });
+
+  it("say once which files were put on an issue in a row, and not that they were uploaded", async () => {
+    const { owner, council, team } = await seedEstate();
+    const id = await createIssue(owner.id, { title: "Fix the gate", description: "" });
+
+    await uploadFile(owner.id, "Quote");
+    await uploadFile(owner.id, "Photo");
+    await uploadFile(owner.id, "Minutes");
+    await uploadFile(council.id, "Plan");
+
+    for (const name of ["Quote", "Photo", "Plan"]) {
+      const fileId = await findFileId(team.id, name);
+
+      await inItsOwnMillisecond(async () => await linkFile(owner.id, { id, fileId }));
+    }
+
+    // Someone else uploaded the plan, so that stays news.
+    expect((await readFeed(owner.id)).posts).toMatchObject([
+      {
+        issue: { title: "Fix the gate" },
+        events: [
+          { sentence: "{actor} linked Plan and 2 more to {target}" },
+          { kind: "issues.opened" },
+        ],
+      },
+      { events: [{ title: "Plan" }] },
+      { album: null, count: 1, events: [{ title: "Minutes" }] },
+    ]);
+  });
+
+  it("keep an upload someone responded to, or from over an hour before, once it's on an issue", async () => {
+    const { owner, council, team } = await seedEstate();
+    const id = await createIssue(owner.id, { title: "Fix the gate", description: "" });
+
+    await uploadFile(owner.id, "Quote");
+    await uploadFile(council.id, "Plan");
+
+    const upload = (await readFeed(council.id)).posts.find(
+      ({ events: [{ title }] }) => title === "Quote",
+    );
+
+    expect(
+      await act(council.id, "feedPost.comment", { id: upload?.id ?? "", text: "Too much" }),
+    ).toBeNull();
+    await linkFile(owner.id, { id, fileId: await findFileId(team.id, "Quote") });
+    await makeEarlier(61);
+    await linkFile(council.id, { id, fileId: await findFileId(team.id, "Plan") });
+
+    const titles = titlesOf(await readFeed(owner.id));
+
+    expect(titles.toSorted()).toEqual(["Fix the gate", "Plan", "Quote"]);
   });
 
   it("take each person's reaction once, and only their own back", async () => {

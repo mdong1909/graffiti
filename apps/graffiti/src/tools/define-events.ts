@@ -19,11 +19,12 @@ type EventOptions = {
   isPosted?: boolean;
 };
 
-/** For what someone does several times in a row: on home, one line says it all. */
+/** For what someone does several times in a row to one thing: on home, one line says it all. */
 type Joining<Data> = {
-  /** Several by one person count as one when each comes within this many minutes of the one before. */
-  minutes: number;
-  join: (earlier: Data, later: Data) => Data;
+  /** What the kinds that count as the same are called, such as every change of status. Only its own kind without it. */
+  series?: string;
+  /** What the one line then says. Left out when the last says enough. */
+  join?: (earlier: Data, later: Data) => Data;
 };
 
 type EventData = {
@@ -41,12 +42,14 @@ export const defineEvent = <Schema extends z.ZodType<EventData>>(
 ) => ({
   data,
   joining: joining && {
-    minutes: joining.minutes,
-    /** Null for stored data that doesn't fit. */
+    series: joining.series ?? null,
+    /** Null when the later one speaks for itself, as it does with stored data that doesn't fit. */
     join: (earlier: unknown, later: unknown) => {
       const [before, after] = [data.safeParse(earlier), data.safeParse(later)];
 
-      return before.success && after.success ? joining.join(before.data, after.data) : null;
+      return before.success && after.success
+        ? (joining.join?.(before.data, after.data) ?? null)
+        : null;
     },
   },
   album: album ?? null,

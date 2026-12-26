@@ -32,33 +32,66 @@ export const issuesEvents = defineToolEvents({
     "issues.commented": defineEvent(ZCommentEventSchema, () => ({
       sentence: `${LINE_ACTOR} updated ${LINE_TARGET}`,
     })),
-    "issues.started": defineEvent(ZIssueEventSchema, () => ({
-      sentence: `${LINE_ACTOR} started on ${LINE_TARGET}`,
-    })),
-    "issues.paused": defineEvent(ZIssueEventSchema, () => ({
-      sentence: `${LINE_ACTOR} moved ${LINE_TARGET} back to To do`,
-    })),
-    "issues.finished": defineEvent(ZIssueEventSchema, () => ({
-      sentence: `${LINE_ACTOR} finished ${LINE_TARGET}`,
-    })),
-    "issues.reopened": defineEvent(ZIssueEventSchema, () => ({
-      sentence: `${LINE_ACTOR} reopened ${LINE_TARGET}`,
-    })),
+    "issues.started": defineEvent(
+      ZIssueEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} started on ${LINE_TARGET}`,
+      }),
+      { joining: { series: "status" } },
+    ),
+    "issues.paused": defineEvent(
+      ZIssueEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} moved ${LINE_TARGET} back to To do`,
+      }),
+      { joining: { series: "status" } },
+    ),
+    "issues.finished": defineEvent(
+      ZIssueEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} finished ${LINE_TARGET}`,
+      }),
+      { joining: { series: "status" } },
+    ),
+    "issues.reopened": defineEvent(
+      ZIssueEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} reopened ${LINE_TARGET}`,
+      }),
+      { joining: { series: "status" } },
+    ),
     "issues.assigned": defineEvent(
       ZIssueEventSchema.extend({ owner: z.string() }),
       ({ owner }) => ({
         sentence: `${LINE_ACTOR} gave ${LINE_TARGET} to someone else`,
         detail: `Now with ${owner}`,
       }),
+      { joining: { series: "owner" } },
     ),
-    "issues.taken": defineEvent(ZIssueEventSchema, () => ({
-      sentence: `${LINE_ACTOR} took ${LINE_TARGET}`,
-    })),
-    "issues.linked": defineEvent(
-      ZIssueEventSchema.extend({ linked: z.string() }),
-      ({ linked }) => ({
-        sentence: `${LINE_ACTOR} linked ${linked} to ${LINE_TARGET}`,
+    "issues.taken": defineEvent(
+      ZIssueEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} took ${LINE_TARGET}`,
       }),
+      { joining: { series: "owner" } },
+    ),
+    "issues.linked": defineEvent(
+      ZIssueEventSchema.extend({
+        linked: z.string(),
+        /** How many were linked just before it, which only home says in one line. */
+        more: z.number().optional(),
+      }),
+      ({ linked, more = 0 }) => ({
+        sentence: `${LINE_ACTOR} linked ${linked}${more > 0 ? ` and ${more} more` : ""} to ${LINE_TARGET}`,
+      }),
+      {
+        joining: {
+          join: (earlier, later) => ({
+            ...later,
+            more: (earlier.more ?? 0) + 1,
+          }),
+        },
+      },
     ),
     "issues.signed": defineEvent(ZSigningClosureSchema, ({ contract }) => ({
       sentence: `Closed ${LINE_TARGET} because everyone signed ${contract}`,

@@ -22,17 +22,40 @@ export const equipmentEvents = defineToolEvents({
       }),
       { album: "pieces of equipment" },
     ),
-    "equipment.itemsAdded": defineEvent(ZItemsEventSchema, ({ count }) => ({
-      sentence: `${LINE_ACTOR} added ${count} to ${LINE_TARGET}`,
-    })),
-    "equipment.replaced": defineEvent(ZEquipmentEventSchema, () => ({
-      sentence: `${LINE_ACTOR} replaced ${LINE_TARGET}`,
-    })),
-    "equipment.retired": defineEvent(ZEquipmentEventSchema, () => ({
-      sentence: `${LINE_ACTOR} retired ${LINE_TARGET}`,
-    })),
-    "equipment.returned": defineEvent(ZEquipmentEventSchema, () => ({
-      sentence: `${LINE_ACTOR} put ${LINE_TARGET} back in use`,
-    })),
+    "equipment.itemsAdded": defineEvent(
+      ZItemsEventSchema,
+      ({ count }) => ({
+        sentence: `${LINE_ACTOR} added ${count} to ${LINE_TARGET}`,
+      }),
+      {
+        joining: {
+          join: (earlier, later) => ({
+            ...later,
+            count: earlier.count + later.count,
+          }),
+        },
+      },
+    ),
+    "equipment.replaced": defineEvent(
+      ZEquipmentEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} replaced ${LINE_TARGET}`,
+      }),
+      { album: "pieces of equipment" },
+    ),
+    "equipment.retired": defineEvent(
+      ZEquipmentEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} retired ${LINE_TARGET}`,
+      }),
+      { album: "pieces of equipment" },
+    ),
+    "equipment.returned": defineEvent(
+      ZEquipmentEventSchema,
+      () => ({
+        sentence: `${LINE_ACTOR} put ${LINE_TARGET} back in use`,
+      }),
+      { album: "pieces of equipment" },
+    ),
   },
 });
