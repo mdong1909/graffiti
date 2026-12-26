@@ -21,6 +21,9 @@ export interface SuggestionMenuRow extends ResultRowProps {
   group?: string | undefined;
 }
 
+/** The id of the option at `index` in the menu called `menuId`, for the field's `aria-activedescendant`. */
+export const suggestionId = (menuId: string, index: number) => `${menuId}-${index}`;
+
 /** A block as a row of the `/` menu: its icon, its name, and the Markdown that makes it. */
 export function blockRow(block: EditorBlock): SuggestionMenuRow {
   return {
@@ -38,6 +41,7 @@ export function blockRow(block: EditorBlock): SuggestionMenuRow {
  * editor. Rows that name a `group` are headed by it, so one list can hold several kinds.
  */
 export function SuggestionMenu({
+  id,
   label,
   query,
   rows,
@@ -48,6 +52,8 @@ export function SuggestionMenu({
   onPick,
   onSelect,
 }: {
+  /** The list's, for the field it belongs to. Each option's is this and its place, by `suggestionId`. */
+  id?: string | undefined;
   /** What the list holds, for screen readers ("Blocks", "People"). */
   label: string;
   /** What's been typed after the trigger, marked in each row. */
@@ -70,6 +76,7 @@ export function SuggestionMenu({
   return (
     <Paper
       ref={list}
+      id={id}
       className={classes.menu}
       radius="md"
       shadow="md"
@@ -101,6 +108,7 @@ export function SuggestionMenu({
                 </Text>
               )}
               <UnstyledButton
+                id={id && suggestionId(id, index)}
                 className={classes.menuRow}
                 data-index={index}
                 data-selected={index === selected || undefined}

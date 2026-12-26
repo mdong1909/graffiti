@@ -172,7 +172,13 @@ export const SECTION_GROUPS = [
       {
         id: "people-picker",
         label: "People picker",
-        entries: ["PeoplePicker", "PersonMention", "useMentionCandidates", "usePeople"],
+        entries: [
+          "PeoplePicker",
+          "PersonMention",
+          "MentionTextarea",
+          "useMentionCandidates",
+          "usePeople",
+        ],
       },
       { id: "long-lists", label: "Long lists", entries: ["LongList", "LongGrid"] },
       {
