@@ -27,11 +27,19 @@ type FindIssuesOptions = {
   viewerId: number;
   /** Every one the team has, when left out. */
   ids?: ReadonlyArray<string>;
+  /** The estate's, when the caller has asked for it already. */
+  timeZone?: Promise<string>;
   now: Date;
 };
 
 /** A team's issues, the last updated first, with their days in the estate's time zone. */
-export const findIssues = async ({ teamId, viewerId, ids, now }: FindIssuesOptions) => {
+export const findIssues = async ({
+  teamId,
+  viewerId,
+  ids,
+  timeZone: askedTimeZone,
+  now,
+}: FindIssuesOptions) => {
   const rows = await db
     .select({
       issue: issues,
@@ -58,7 +66,7 @@ export const findIssues = async ({ teamId, viewerId, ids, now }: FindIssuesOptio
     findCategoriesOf(issueIds),
     findFollowersOf(issueIds),
     findNewsOf(teamId, issueIds),
-    getEstateTimeZone(teamId),
+    askedTimeZone ?? getEstateTimeZone(teamId),
   ]);
   const today = getDay(now, timeZone);
 

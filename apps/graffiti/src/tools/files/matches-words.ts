@@ -1,14 +1,14 @@
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 
 import { getStatusWords } from "./file-status";
-import type { FileRow } from "./views";
+import type { SearchedFile } from "./views";
 
 /**
  * Every word typed is somewhere in what the app shows about the file, its signers included, or in the file itself:
  * `isInside` says which words are.
  */
 export const matchesWords = (
-  file: FileRow,
+  file: SearchedFile,
   words: string,
   isInside: (word: string) => boolean = () => false,
 ) => {

@@ -234,7 +234,6 @@ export const makeFile = (file: NamedFile): FileRow => ({
   signedCount: 0,
   signerCount: 1,
   isYourTurn: false,
-  hasSignerLeft: false,
   signers: [],
   issues: [],
   activity: [],
