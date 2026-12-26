@@ -15,8 +15,9 @@ import {
 import { recordEvent } from "../../server/events/record-event";
 import { RECORDING_TIME } from "../../server/events/recording-time";
 import { getActiveMembership } from "../../server/team/get-active-team";
-import { lockIssue, markRead } from "./change-issue.server";
+import { lockIssue } from "./change-issue.server";
 import { PROGRESS_KINDS } from "./events";
+import { markRead } from "./insert-issue.server";
 import { findLinkedEvents } from "./linked-events.server";
 import { requireIssuesTeam } from "./require-issues-team.server";
 import type { CommentIssueInput, EditCommentInput } from "./schema";

@@ -1,5 +1,5 @@
 import { DocumentStatus, IssueStatus } from "@graffiti/shared/records/enums.ts";
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
 import {
@@ -17,6 +17,8 @@ type Progress = {
   teamId: number;
   /** The tender's id, or the envelope's. */
   thingId: string;
+  /** An issue this very event opened, which has nothing to catch up on and would only turn unread for its owner. */
+  openedId?: string;
 };
 
 /**
@@ -24,7 +26,7 @@ type Progress = {
  * contract everyone has now signed is done, unless another one on it is still out for signing. Answers with the issues
  * that closes, for `recordEvent` to report.
  */
-export const reportProgress = async (tx: Tx, { kind, teamId, thingId }: Progress) => {
+export const reportProgress = async (tx: Tx, { kind, teamId, thingId, openedId }: Progress) => {
   if (!LINKED_PROGRESS_KINDS.includes(kind)) {
     return [];
   }
@@ -49,7 +51,13 @@ export const reportProgress = async (tx: Tx, { kind, teamId, thingId }: Progress
       status: issues.status,
     })
     .from(issues)
-    .where(and(eq(issues.teamId, teamId), inArray(issues.id, linkedIds)))
+    .where(
+      and(
+        eq(issues.teamId, teamId),
+        inArray(issues.id, linkedIds),
+        openedId === undefined ? undefined : ne(issues.id, openedId),
+      ),
+    )
     .orderBy(asc(issues.id))
     .for("no key update");
 

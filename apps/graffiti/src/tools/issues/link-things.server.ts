@@ -6,7 +6,8 @@ import type { Tx } from "../../../db/client";
 import { files, issueFiles, issues, issueTenders, tenders } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { RECORDING_TIME } from "../../server/events/recording-time";
-import { lockIssue, markRead } from "./change-issue.server";
+import { lockIssue } from "./change-issue.server";
+import { markRead } from "./insert-issue.server";
 import { requireIssuesTeam } from "./require-issues-team.server";
 import type { IssueFileInput, IssueTenderInput } from "./schema";
 

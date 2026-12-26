@@ -5,7 +5,7 @@ import { issues } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { getEstateTimeZone } from "../../server/team/get-estate-time-zone";
 import { getDay } from "../files/file-status";
-import { lockTeam } from "./change-issue.server";
+import { lockTeam } from "./insert-issue.server";
 import { getQuietDays, isQuietReportDue } from "./quiet";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

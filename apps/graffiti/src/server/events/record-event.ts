@@ -4,7 +4,8 @@ import type { Tx } from "../../../db/client";
 import { events, users } from "../../../db/schema/index";
 import { findEventKind } from "../../tools/events";
 import type { EventDataOf, EventKind } from "../../tools/events";
-import { addToPost } from "../../tools/feed/add-to-post.server";
+import { addToPost, hasIssuePost } from "../../tools/feed/add-to-post.server";
+import { openSigningIssue } from "../../tools/issues/open-signing-issue.server";
 import { reportProgress } from "../../tools/issues/report-progress.server";
 import { RECORDING_TIME } from "./recording-time";
 
@@ -26,15 +27,18 @@ type RecordEventOptions<Kind extends EventKind> = {
   actor: EventActor;
   thingId: string;
   data: EventDataOf<Kind>;
+  /** False when another event says the same on home. */
+  isPosted?: boolean;
 };
 
 /**
  * Reports what happened, in the transaction that made it happen, so there is never one without the other. Issues that
- * link what it happened to hear of it here, so the tools themselves know nothing about them.
+ * link what it happened to hear of it here, and a contract that goes out for signing gets one, so the tools themselves
+ * know nothing about them.
  */
 export const recordEvent = async <Kind extends EventKind>(
   tx: Tx,
-  { kind, teamId, actor, thingId, data }: RecordEventOptions<Kind>,
+  { kind, teamId, actor, thingId, data, isPosted = true }: RecordEventOptions<Kind>,
 ) => {
   const found = findEventKind(kind);
 
@@ -42,8 +46,31 @@ export const recordEvent = async <Kind extends EventKind>(
     throw new Error(`No tool reports ${kind}.`);
   }
 
-  // First, so that an issue it reaches was linked before the event's time and shows the event.
-  const closed = await reportProgress(tx, { kind, teamId, thingId });
+  // Both first, so that an issue it reaches was linked before the event's time and shows the event.
+  const opened =
+    kind === "esignature.sent" && actor?.userId
+      ? await openSigningIssue(tx, {
+          teamId,
+          envelopeId: thingId,
+          title: data.title,
+          senderId: actor.userId,
+        })
+      : null;
+
+  if (opened) {
+    await recordEvent(tx, {
+      kind: "issues.opened",
+      teamId,
+      actor,
+      thingId: opened.id,
+      data: {
+        title: opened.title,
+      },
+      isPosted: false,
+    });
+  }
+
+  const closed = await reportProgress(tx, { kind, teamId, thingId, openedId: opened?.id });
 
   const [event] = await tx
     .insert(events)
@@ -58,7 +85,9 @@ export const recordEvent = async <Kind extends EventKind>(
     })
     .returning();
 
-  await addToPost(tx, event);
+  if (isPosted) {
+    await addToPost(tx, event);
+  }
 
   for (const issue of closed) {
     await recordEvent(tx, {
@@ -70,6 +99,7 @@ export const recordEvent = async <Kind extends EventKind>(
         title: issue.title,
         contract: data.title,
       },
+      isPosted: await hasIssuePost(tx, teamId, issue.id),
     });
   }
 };

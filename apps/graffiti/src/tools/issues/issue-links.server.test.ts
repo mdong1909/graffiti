@@ -9,8 +9,10 @@ import {
   envelopeItems,
   envelopes,
   events,
+  feedPosts,
   issues,
   issueTenders,
+  teamMembers,
   tenders,
 } from "../../../db/schema/index";
 import { seedPendingDocument } from "../../../db/seed/documents";
@@ -111,6 +113,25 @@ const setEnvelopeStatus = async (
     })
     .where(eq(envelopes.id, id));
 };
+
+/** Reports what sending a contract does. */
+const send = async (senderId: number, { id, title, teamId }: Contract) => {
+  await db.transaction(async (tx) => {
+    await recordEvent(tx, {
+      kind: "esignature.sent",
+      teamId,
+      actor: { userId: senderId },
+      thingId: id,
+      data: { title, signerCount: 1 },
+    });
+  });
+};
+
+const findTeamIssues = async (teamId: number) =>
+  await db.query.issues.findMany({
+    where: eq(issues.teamId, teamId),
+    orderBy: (issue, { asc }) => asc(issue.number),
+  });
 
 const seedTender = async ({ admin, teamId }: Estate) => {
   const [tender] = await db
@@ -288,6 +309,122 @@ describe("a contract on an issue", () => {
       status: "TODO",
       activity: { contracts: [] },
     });
+  });
+});
+
+describe("a contract that goes out for signing", () => {
+  it("opens an issue in progress for whoever sent it, which the signatures close", async () => {
+    const estate = await seedEstate();
+    const agent = await seedTeamMember({
+      teamId: estate.teamId,
+      name: "Agent Example",
+      role: TeamMemberRole.AGENT,
+    });
+    const contract = await seedContract(estate, "Painting contract");
+
+    await send(agent.id, contract);
+
+    const [{ id }] = await findTeamIssues(estate.teamId);
+    const result = await callFateAs(agent.id, {
+      kind: "query",
+      name: "issue",
+      args: { id },
+      select: ["title", "status", "ownerId", "followers", "isUnread", "news", "activity"],
+    });
+
+    expect(result).toMatchObject({
+      ok: true,
+      data: {
+        title: "Get Painting contract signed",
+        status: "DOING",
+        ownerId: agent.id,
+        followers: [],
+        isUnread: false,
+        news: "Agent Example sent Painting contract to 1 signer",
+        activity: {
+          contracts: [{ id: contract.fileId, status: "PENDING" }],
+          entries: [{ kind: "esignature.sent" }, { kind: "issues.opened" }],
+        },
+      },
+    });
+
+    await complete(contract);
+
+    expect((await read(estate.council.id, id)).status).toBe("DONE");
+  });
+
+  it("has one post on home, for the contract, sent and signed", async () => {
+    const estate = await seedEstate();
+    const contract = await seedContract(estate, "Painting contract");
+
+    await send(estate.admin.id, contract);
+    await complete(contract);
+
+    const posts = await db.query.feedPosts.findMany({
+      where: eq(feedPosts.teamId, estate.teamId),
+    });
+
+    // The other is the upload of its file.
+    expect(posts.map(({ thingType }) => thingType).toSorted()).toEqual(["contract", "file"]);
+  });
+
+  it("goes to whoever gets new ones when the sender has just left", async () => {
+    const estate = await seedEstate();
+    const agent = await seedTeamMember({ teamId: estate.teamId, role: TeamMemberRole.AGENT });
+    const contract = await seedContract(estate, "Painting contract");
+
+    await db
+      .update(teamMembers)
+      .set({
+        endedAt: new Date(),
+      })
+      .where(eq(teamMembers.userId, agent.id));
+    await send(agent.id, contract);
+
+    expect(await findTeamIssues(estate.teamId)).toMatchObject([{ ownerId: estate.admin.id }]);
+  });
+
+  it("opens none when an unfinished issue has it already", async () => {
+    const estate = await seedEstate();
+    const contract = await seedContract(estate, "Painting contract");
+    const { id } = await open(estate.council.id);
+
+    await change(estate.council.id, "addFile", { id, fileId: contract.fileId });
+    await send(estate.admin.id, contract);
+
+    expect(await findTeamIssues(estate.teamId)).toHaveLength(1);
+    expect((await read(estate.council.id, id)).news).toBe(
+      "Admin Example sent Painting contract to 1 signer",
+    );
+  });
+
+  it("opens one when the only issue that has it is done", async () => {
+    const estate = await seedEstate();
+    const contract = await seedContract(estate, "Painting contract");
+    const { id } = await open(estate.council.id);
+
+    await change(estate.council.id, "addFile", { id, fileId: contract.fileId });
+    await change(estate.council.id, "update", { id, status: "DONE" });
+    await makeLastUpdateOld(id);
+    await send(estate.admin.id, contract);
+
+    const [done, opened] = await findTeamIssues(estate.teamId);
+
+    expect(done.status).toBe("DONE");
+    expect(done.lastUpdateAt.getTime()).toBeGreaterThan(LONG_AGO.getTime());
+    expect(opened.status).toBe("DOING");
+  });
+
+  it("keeps the issue's title short enough to edit", async () => {
+    const estate = await seedEstate();
+    const contract = await seedContract(estate, "x".repeat(255));
+
+    await send(estate.admin.id, contract);
+
+    const [{ title }] = await findTeamIssues(estate.teamId);
+
+    expect(title).toHaveLength(255);
+    expect(title).toMatch(/^Get x+… signed$/);
   });
 });
 
