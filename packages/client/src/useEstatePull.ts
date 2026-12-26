@@ -4,8 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useTouchPull } from "./useTouchPull.ts";
 
-// The longest bee flight lasts 4.4 seconds and starts after a short delay.
-const BLOOM_HOLD_MS = 4800;
+const BLOOM_HOLD_MS = 2000;
 
 export const trees = ["Cherry", "Sunflower", "Wisteria", "Citrus"] as const;
 export type Tree = (typeof trees)[number];
