@@ -59,6 +59,7 @@ test("[ISSUES]: a council member opens one and updates it with a photo, and it's
   await issue.getByRole("button", { name: `Owner: ${admin.name}` }).click();
   await page.getByRole("menuitem", { name: agent.name ?? "" }).click();
   await expect(issue.getByText("Council Example started on it")).toBeVisible();
+  await expect(issue.getByText(`Now with ${agent.name}`, { exact: false })).toBeVisible();
 
   await page.goto("/issues?issue=1");
 
