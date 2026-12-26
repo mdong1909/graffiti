@@ -1,6 +1,6 @@
 # Graffiti
 
-Graffiti is a document signing app: upload a PDF, place fields, send it to recipients, and get back a signed, sealed PDF with an audit trail. It is a fork of [Documenso](https://github.com/documenso/documenso), rebuilt as a [Void](https://void.cloud) app on Cloudflare Workers.
+Graffiti is a MCST management app. Built using [Void](https://void.cloud) app on Cloudflare Workers.
 
 - [`ARCHITECTURE.md`](ARCHITECTURE.md): how the code fits together
 - [`apps/graffiti/SECURITY.md`](apps/graffiti/SECURITY.md): what the app protects and how
