@@ -15,6 +15,7 @@ import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs, refusalCodeOf } from "../../server/fate/call-fate-as";
+import { getActiveMembership } from "../../server/team/get-active-team";
 import { addSignedVersion, insertUploadedFile, replaceUploadedFile } from "./add-file.server";
 import { findFiles } from "./find-files.server";
 import { matchesWords } from "./matches-words";
@@ -52,7 +53,7 @@ const addFile = async (teamId: number, userId: number, name: string, text: strin
 };
 
 const search = async (userId: number, words: string) =>
-  await searchFiles({ userId, words, now: NOW });
+  await searchFiles({ membership: await getActiveMembership(userId), words, now: NOW });
 
 const searchNames = async (userId: number, words: string) =>
   (await search(userId, words)).files.map(({ name }) => name).sort();
@@ -254,6 +255,7 @@ describe("searchFiles", () => {
     expect(await searchNames(user.id, "repaint")).toEqual(["Minutes"]);
     expect(await searchNames(user.id, "MINUTES gate")).toEqual(["Minutes"]);
     expect(await searchNames(user.id, "gate barrier")).toEqual([]);
+    expect(await searchNames(user.id, "gate pump repaint")).toEqual(["Minutes"]);
     expect(await searchNames(stranger.id, "repainted")).toEqual([]);
 
     await db.transaction(
@@ -267,6 +269,17 @@ describe("searchFiles", () => {
 
     expect(await searchNames(user.id, "repainted")).toEqual([]);
     expect(await searchNames(user.id, "barrier")).toEqual(["Minutes"]);
+  });
+
+  it("needs every word in the same file", async () => {
+    const { user, team } = await seedUser();
+
+    await addFile(team.id, user.id, "Older minutes", "The gate was repainted.");
+    await addFile(team.id, user.id, "Newer minutes", "The barrier was repainted.");
+
+    expect(await searchNames(user.id, "gate repainted")).toEqual(["Older minutes"]);
+    expect(await searchNames(user.id, "barrier repainted")).toEqual(["Newer minutes"]);
+    expect(await searchNames(user.id, "gate barrier")).toEqual([]);
   });
 
   it("still finds a signed PDF by the words it was uploaded with", async () => {

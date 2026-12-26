@@ -527,6 +527,30 @@ describe("the files of posts", () => {
     expect((await readPostFiles(owner.id, { first: 5 })).names).toEqual([[], [], []]);
   });
 
+  it("come with whatever is asked of them, more than a post shows too", async () => {
+    const { owner } = await seedEstate();
+
+    await uploadFile(owner.id, "Lift contract");
+
+    const readFirst = async (fields: Array<string>) => {
+      const result = await callFateAs(owner.id, {
+        kind: "query",
+        name: "feed",
+        select: fields.map((field) => `posts.files.${field}`),
+        selectionArgs: { posts: { first: 1 } },
+      });
+
+      return JSON.stringify(result);
+    };
+
+    expect(await readFirst(["name", "addedBy"])).toContain('"name":"Lift contract"');
+
+    const whole = await readFirst(["name", "canDelete", "status"]);
+
+    expect(whole).toContain('"name":"Lift contract"');
+    expect(whole).toContain('"canDelete":true');
+  });
+
   it("are kept from someone who may read the feed but not see files", async () => {
     const { owner, council, team } = await seedEstate();
 
@@ -544,7 +568,7 @@ describe("the files of posts", () => {
         { teamId: team.id, role: TeamMemberRole.COUNCIL, isAdmin: false, userId: council.id },
         { take: 5 },
       );
-      const withFiles = await addPostFiles(ctx, posts, { isAskedFor: true });
+      const withFiles = await addPostFiles(ctx, posts, { fields: ["name"] });
 
       return withFiles.map(({ files }) => files.map(({ name }) => name));
     };

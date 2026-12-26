@@ -1,8 +1,11 @@
+import { trees } from "@graffiti/client/useEstatePull.ts";
+import type { Tree } from "@graffiti/client/useEstatePull.ts";
 import { EstateBackdrop } from "@graffiti/ui/EstateBackdrop";
 import { EstateWordmark } from "@graffiti/ui/EstateWordmark";
 import { GraffitiLogo } from "@graffiti/ui/GraffitiLogo";
 import { GraffitiMark } from "@graffiti/ui/GraffitiMark";
-import { Stack } from "@mantine/core";
+import { Button, Group, Stack } from "@mantine/core";
+import { useState } from "react";
 
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
 
@@ -10,12 +13,19 @@ import classes from "./Brand.module.css";
 
 /** Graffiti's own mark. */
 export function BrandSection() {
+  const [preview, setPreview] = useState<{ tree: Tree }>();
   return (
     <Stack gap={48}>
       <SectionHeader
         title="Brand"
         description="Graffiti’s own mark and logo, and the wordmark on its home page."
-        entries={["GraffitiMark", "GraffitiLogo", "EstateWordmark", "EstateBackdrop"]}
+        entries={[
+          "GraffitiMark",
+          "GraffitiLogo",
+          "EstateWordmark",
+          "FloweringWordmark",
+          "EstateBackdrop",
+        ]}
       />
 
       <Entry
@@ -47,6 +57,11 @@ export function BrandSection() {
         purpose="The name in Gravity’s wide capitals, then the mark. It’s for the app’s own header and pages that introduce it. Where there’s only room for one, use the mark."
         props={[
           ["className", "its height, from a CSS Module: the capitals are three fifths of it"],
+          ["mark", "Custom drawing in the arch’s position"],
+          [
+            "letterOffset",
+            "Horizontal offset in the logo’s drawing, used when the tree moves above it",
+          ],
         ]}
       >
         <Variant label="28px, as in the header">
@@ -61,11 +76,23 @@ export function BrandSection() {
         name="EstateWordmark"
         from="@graffiti/ui/EstateWordmark"
         purpose="The logo as the heading of the page that introduces the app, over a faint plan of the estate. Pressing its icon plants a tree on the plan. The page around it has to be positioned and isolated, and the plan covers all of it."
-        props={[]}
+        props={[
+          [
+            "preview",
+            "Preview a full pull. On phones, pull down on Home to grow the tree. Hold to watch birds land and bees visit the flowers.",
+          ],
+        ]}
       >
-        <Variant label="Press the icon">
-          <div className={classes.page}>
-            <EstateWordmark />
+        <Variant label="Press the icon to plant a tree or preview a pull">
+          <Group gap="xs" justify="center">
+            {trees.map((tree) => (
+              <Button key={tree} size="xs" variant="light" onClick={() => setPreview({ tree })}>
+                {tree}
+              </Button>
+            ))}
+          </Group>
+          <div className={classes.treePreview}>
+            <EstateWordmark preview={preview} />
           </div>
         </Variant>
       </Entry>
