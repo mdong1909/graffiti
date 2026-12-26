@@ -3,21 +3,26 @@ import { describe, expect, it } from "vite-plus/test";
 import { pullDepth, releasePull } from "./estatePull.ts";
 
 describe("pullDepth", () => {
-  it("keeps stretching with diminishing travel past a full pull", () => {
-    const start = pullDepth(100) - pullDepth(0);
-    const middle = pullDepth(260) - pullDepth(160);
-    const end = pullDepth(360) - pullDepth(260);
-    expect(start).toBeGreaterThan(middle);
-    expect(middle).toBeGreaterThan(end);
-    expect(end).toBeGreaterThan(0);
-    expect(pullDepth(360)).toBeLessThan(1);
-    expect(pullDepth(380)).toBeGreaterThan(1);
-    expect(pullDepth(1000)).toBeLessThanOrEqual(1.1);
+  it("requires a deep pull and adds resistance as the tree reaches full bloom", () => {
+    const depth = (distance: number) => pullDepth(distance, 740);
+    expect(depth(240)).toBeCloseTo(0.5);
+    expect(depth(580)).toBeLessThan(1);
+    expect(depth(590)).toBeGreaterThan(1);
+    expect(depth(590) - depth(490)).toBeLessThan(depth(490) - depth(390));
+    expect(depth(690)).toBeGreaterThan(depth(590));
+    expect(depth(1000)).toBeLessThanOrEqual(1.1);
+  });
+
+  it("keeps full bloom within reach on shorter screens without magnifying tiny swipes", () => {
+    expect(pullDepth(200, 400)).toBeCloseTo(pullDepth(200, 740));
+    expect(pullDepth(300, 400)).toBeLessThan(1);
+    expect(pullDepth(350, 400)).toBeGreaterThan(1);
+    expect(pullDepth(50, 60)).toBeLessThan(0.25);
   });
 });
 
 describe("releasePull", () => {
-  it("snaps back immediately from full bloom with one small rebound", () => {
+  it("snaps back with one small rebound once the hold ends", () => {
     expect(releasePull(1, 0)).toBe(1);
     expect(releasePull(1, 50)).toBeLessThan(0.5);
     expect(releasePull(1, 100)).toBeLessThan(0.05);

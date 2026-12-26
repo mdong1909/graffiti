@@ -4,6 +4,9 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useTouchPull } from "./useTouchPull.ts";
 
+// The longest bee flight lasts 4.4 seconds and starts after a short delay.
+const BLOOM_HOLD_MS = 4800;
+
 export const trees = ["Cherry", "Sunflower", "Wisteria", "Citrus"] as const;
 export type Tree = (typeof trees)[number];
 export type Growth = { tree: Tree; depth: number; hasBloomed?: boolean };
@@ -24,7 +27,7 @@ export const useEstatePull = (
     window.clearTimeout(hold.current);
     const start = performance.now();
     const growFor = demo ? 1400 : 0;
-    const releaseAt = demo ? growFor + 4800 : 0;
+    const releaseAt = growFor + (depth >= 1 ? BLOOM_HOLD_MS : 0);
     const animate = (now: number) => {
       const elapsed = Math.max(0, now - start);
       if (elapsed < growFor) {
@@ -52,7 +55,7 @@ export const useEstatePull = (
   useTouchPull(
     heading,
     enabled,
-    (distance) => {
+    (distance, available) => {
       if (!drag.current) {
         cancelAnimationFrame(frame.current);
         window.clearTimeout(hold.current);
@@ -61,7 +64,7 @@ export const useEstatePull = (
         drag.current = { tree, depth: 0 };
         previous.current = tree;
       }
-      const depth = pullDepth(distance);
+      const depth = pullDepth(distance, available);
       if (depth === drag.current.depth) {
         return;
       }

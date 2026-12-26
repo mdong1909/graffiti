@@ -9,7 +9,7 @@ const DRAG_DISTANCE = 5;
 export const useTouchPull = (
   heading: RefObject<HTMLElement | null>,
   enabled: boolean,
-  onPull: (distance: number) => void,
+  onPull: (distance: number, available: number) => void,
   onRelease: (cancelled: boolean) => void,
 ) => {
   const pull = useEffectEvent(onPull);
@@ -25,7 +25,7 @@ export const useTouchPull = (
       return;
     }
 
-    let origin: { x: number; y: number } | undefined;
+    let origin: { x: number; y: number; available: number } | undefined;
     let scroller: HTMLElement;
     let atTop = false;
     let dragging = false;
@@ -36,6 +36,11 @@ export const useTouchPull = (
         release(cancelled);
       }
     };
+    const startPoint = (touch: Touch) => ({
+      x: touch.clientX,
+      y: touch.clientY,
+      available: window.innerHeight - touch.clientY,
+    });
     const start = (event: TouchEvent) => {
       finish(true);
       const touch = event.touches[0];
@@ -56,7 +61,7 @@ export const useTouchPull = (
         }
       }
       atTop = scroller.scrollTop <= DRAG_DISTANCE;
-      origin = { x: touch.clientX, y: touch.clientY };
+      origin = startPoint(touch);
     };
     const move = (event: TouchEvent) => {
       const touch = event.touches[0];
@@ -90,7 +95,7 @@ export const useTouchPull = (
       }
       if (!atTop) {
         atTop = true;
-        origin = { x: touch.clientX, y: touch.clientY };
+        origin = startPoint(touch);
         return;
       }
       // After native scrolling starts, moves can still drive the tree even when they can't cancel scrolling.
@@ -98,7 +103,7 @@ export const useTouchPull = (
         event.preventDefault();
       }
       dragging = true;
-      pull(Math.max(0, dy));
+      pull(Math.max(0, dy), origin.available);
     };
     const end = () => finish(false);
     const cancel = () => finish(true);
