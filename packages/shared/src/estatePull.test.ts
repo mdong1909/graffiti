@@ -10,26 +10,26 @@ describe("pullDepth", () => {
     expect(start).toBeGreaterThan(middle);
     expect(middle).toBeGreaterThan(end);
     expect(end).toBeGreaterThan(0);
-    expect(pullDepth(360)).toBeGreaterThan(1);
+    expect(pullDepth(360)).toBeLessThan(1);
+    expect(pullDepth(380)).toBeGreaterThan(1);
     expect(pullDepth(1000)).toBeLessThanOrEqual(1.1);
   });
 });
 
 describe("releasePull", () => {
-  it("recoils from the finger position, rebounds and pauses before springing home", () => {
-    expect(releasePull(1, 0)?.depth).toBe(1);
-    expect(releasePull(1, 100)?.depth).toBeLessThan(0.9);
-    expect(releasePull(1, 190)?.depth).toBeGreaterThan(0.9);
-    const rest = releasePull(1, 500);
-    expect(rest?.pause).toBeGreaterThan(0);
-    expect(releasePull(1, 500 + (rest?.pause ?? 0))?.depth).toBeCloseTo(0.9);
-    expect(releasePull(1, 1100)?.depth).toBeLessThan(0);
-    expect(releasePull(1, 1100)?.depth).toBeGreaterThan(-0.04);
-    expect(releasePull(1, 1600)).toBeUndefined();
+  it("snaps back immediately from full bloom with one small rebound", () => {
+    expect(releasePull(1, 0)).toBe(1);
+    expect(releasePull(1, 50)).toBeLessThan(0.5);
+    expect(releasePull(1, 100)).toBeLessThan(0.05);
+    expect(releasePull(1, 145)).toBeLessThan(0);
+    expect(releasePull(1, 145)).toBeGreaterThan(-0.04);
+    expect(releasePull(1, 250)).toBeCloseTo(0, 2);
+    expect(releasePull(1, 320)).toBeUndefined();
   });
 
-  it("returns a short pull promptly instead of holding it open", () => {
-    expect(releasePull(0.2, 100)?.depth).toBeLessThan(0.1);
-    expect(releasePull(0.2, 600)).toBeUndefined();
+  it("settles a short pull sooner than a long stretch", () => {
+    expect(releasePull(0.2, 250)).toBeUndefined();
+    expect(releasePull(1.1, 250)).toBeDefined();
+    expect(releasePull(1.1, 320)).toBeUndefined();
   });
 });
