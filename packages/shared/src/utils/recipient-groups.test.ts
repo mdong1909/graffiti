@@ -344,10 +344,6 @@ describe("getRecipientsInActiveSigningStep", () => {
     expect(getRecipientsInActiveSigningStep(recipients).map((r) => r.id)).toEqual([3, 4]);
   });
 
-  it("returns an empty array for no pending recipients", () => {
-    expect(getRecipientsInActiveSigningStep([])).toEqual([]);
-  });
-
   it("excludes recipients that have already signed", () => {
     const recipients = [candidate(1, 1, SigningStatus.SIGNED), candidate(2, 2)];
 

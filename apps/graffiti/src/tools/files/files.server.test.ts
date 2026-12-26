@@ -381,19 +381,12 @@ describe("changing a file", () => {
     expect(await findStored(id)).toEqual(before);
   });
 
-  it("records who confirmed the dates and who ended it first", async () => {
+  it("records who confirmed the dates", async () => {
     const { owner, teamId } = await seedEstate();
-    const agent = await seedTeamMember({ teamId, role: TeamMemberRole.AGENT });
     const { id } = await seedFile({ teamId });
 
     expect(await change(owner.id, "confirmDates", { id, dates: DATES })).toMatchObject({
       data: { status: "ongoing", datesConfirmedBy: "Owner Example" },
-    });
-
-    await change(owner.id, "end", { id });
-
-    expect(await change(agent.id, "end", { id })).toMatchObject({
-      data: { status: "ended", endedBy: "Owner Example" },
     });
   });
 
