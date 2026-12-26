@@ -34,6 +34,10 @@ export const findSigningProgress = async ({
   teamId,
   viewer,
 }: FindSigningProgressOptions) => {
+  if (envelopeIds.length === 0) {
+    return new Map<string, SigningProgress>();
+  }
+
   const [requests, emails] = await Promise.all([
     db.query.envelopes.findMany({
       where: inArray(envelopes.id, [...envelopeIds]),

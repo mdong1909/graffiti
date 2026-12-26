@@ -40,6 +40,9 @@ type GenericLocalField = TEnvelope["fields"][number] & {
   recipient: Pick<Recipient, "id" | "name" | "email" | "signingStatus">;
 };
 
+/** An email field still empty here is one the signer has to click, so it isn't called automatic. */
+const SIGNER_FIELD_LABELS = { ...FIELD_TYPE_LABELS, [FieldType.EMAIL]: "Email" };
+
 /**
  * What a field was last drawn from. The field is only redrawn when one of these changes.
  */
@@ -111,7 +114,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
 
   /**
    * Fields on the signing page are green, orange while highlighted as pending. The date is
-   * filled in for the signer, so it is drawn as something they can't change.
+   * filled in as the signer completes, so it is drawn as something they can't change.
    */
   const getSigningFieldColor = (field: Pick<Field, "id" | "type">): TRecipientColor => {
     if (field.type === FieldType.DATE) {
@@ -179,7 +182,7 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
         isValidating,
         signature: unparsedField.signature,
       },
-      translations: FIELD_TYPE_LABELS,
+      translations: SIGNER_FIELD_LABELS,
       pageWidth: unscaledViewport.width,
       pageHeight: unscaledViewport.height,
       color,

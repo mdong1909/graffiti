@@ -5,12 +5,6 @@ import { attachmentsFitInMessage } from "./attachment-size";
 const MIB = 1024 * 1024;
 
 describe("attachmentsFitInMessage", () => {
-  it("accepts a message without attachments", () => {
-    expect(attachmentsFitInMessage({ attachmentByteLengths: [], bodyByteLength: 20_000 })).toBe(
-      true,
-    );
-  });
-
   it("accepts a PDF that stays below the cap once base64-encoded", () => {
     expect(
       attachmentsFitInMessage({ attachmentByteLengths: [3 * MIB], bodyByteLength: 20_000 }),

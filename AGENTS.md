@@ -85,6 +85,7 @@ The layout follows gravity's: a package for each place code runs, and a folder f
 - `pnpm run typecheck` - Type-check only, regenerating the app's types first. `pnpm run check:fix` already covers it
 - `pnpm run build` - Build all packages (`vp build` in the app)
 - `pnpm run test:e2e` - Run all E2E tests with Playwright. With the Docker Postgres up (`pnpm run dx:up`), it resets and seeds the database with `void db seed`, then starts `vp dev` on port 3000 (`E2E_PORT` in a worktree's `.env`). A dev server already running on that port is reused as it is
+- `CI=true pnpm run dev:e2e` - Keep the E2E server up, in the background, while you work on specs. A spec then takes about 4 seconds instead of 20 or more, because it skips the reset, the seed and the server's start. Code changes reload; stop it and start it again after a migration or a change to the seed, and stop it when you finish
 - `CI=true pnpm --filter @graffiti/testing run test:dev e2e/path/to/file.spec.ts` - Run a single E2E spec
 - `pnpm --filter @graffiti/testing run test-ui:dev` - Run E2E tests with the Playwright UI
 

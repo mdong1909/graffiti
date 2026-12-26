@@ -1,3 +1,4 @@
+import "@mantine/core/styles/Breadcrumbs.layer.css";
 import type { Action } from "@graffiti/ui/actions";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { Anchor, Breadcrumbs, Group, Text } from "@mantine/core";
