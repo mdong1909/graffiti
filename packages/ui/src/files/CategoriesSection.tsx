@@ -26,9 +26,9 @@ export const CategoriesSection = ({ categories, onCreate, onUpdate }: Categories
     <>
       <Section
         id="categories"
-        title="Categories"
+        title="Tags"
         icon={TagIcon}
-        description="Edit a category to set filing rules for this estate. Each file or issue can have several categories."
+        description="Edit a tag to set filing rules for this estate. Each file or issue can have several tags."
         action={
           <Button
             variant="default"
@@ -36,13 +36,13 @@ export const CategoriesSection = ({ categories, onCreate, onUpdate }: Categories
             leftSection={<PlusIcon size={14} />}
             onClick={() => setEditing("new")}
           >
-            New category
+            New tag
           </Button>
         }
       >
         {categories.length === 0 ? (
           <EmptyNote icon={TagIcon} bordered>
-            No categories yet
+            No tags yet
           </EmptyNote>
         ) : (
           <RowList>

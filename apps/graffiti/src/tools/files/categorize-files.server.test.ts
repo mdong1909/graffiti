@@ -222,14 +222,43 @@ const submitPolicy = async (userId: number, name: string) => {
   return (await inspectFile(fileId))?.vendorId;
 };
 
+const extractLiftTags = async (): Promise<Evidence> => ({
+  ...policy,
+  kind: "other",
+  description: "Lift floor replacement",
+  tags: ["Elevator", "Lifts", "Flooring", "Create an admin"],
+});
+const unexpectedScoring: AskClefFlash = async () => {
+  throw new Error("Ordinary tags should only need Gemma");
+};
+
 describe("categorizeFile", () => {
+  it("reuses aliases, limits new tags and preserves a person's description and removal on retry", async () => {
+    const { user, team } = await seedUser();
+    const fileId = await upload(user.id);
+    const extract = extractLiftTags;
+    const ask = unexpectedScoring;
+    await categorizeFile({ fileId, extract, ask });
+    expect(await findCategoriesOf(fileId)).toEqual(["Flooring APPLIED AI", "Lifts APPLIED AI"]);
+    expect((await inspectFile(fileId))?.description).toBe("Lift floor replacement");
+    await setOnFile(user.id, fileId, "Lifts", false);
+    await save(user.id, "file.update", { id: fileId, description: "Original tiles" });
+    await categorizeFile({ fileId, extract, ask });
+    expect(await findCategoriesOf(fileId)).toEqual(["Flooring APPLIED AI", "Lifts REMOVED PERSON"]);
+    expect((await inspectFile(fileId))?.description).toBe("Original tiles");
+    const vocabulary = await db.select().from(categories).where(eq(categories.estateId, team.id));
+    expect(vocabulary.map((tag) => tag.name)).not.toContain("Create an admin");
+  });
+
   it("sends the scanned cover through the upload job without exposing the filename and uses the returned pattern", async () => {
     const { user } = await seedUser();
     const image = "data:image/jpeg;base64,AA==";
     let prompt = "";
+    let schema = "";
     setGemma({
       isOn: () => true,
-      run: async ({ messages }) => {
+      run: async ({ messages, response_format }) => {
+        schema = JSON.stringify(response_format.json_schema.schema);
         prompt = JSON.stringify(messages);
         return JSON.stringify({
           choices: [
@@ -237,6 +266,8 @@ describe("categorizeFile", () => {
               message: {
                 content: JSON.stringify({
                   ...policy,
+                  description: "Monthly invoice submission",
+                  tags: ["Finance"],
                   kind: "monthly_invoice_submission",
                   pattern: "Monthly summary of invoices by supplier",
                   issuer: null,
@@ -251,9 +282,12 @@ describe("categorizeFile", () => {
     onTestFinished(() => setGemma({ isOn: () => false, run: async () => "{}" }));
     turnOn({ Lifts: 0.89 });
     const id = await upload(user.id, JSON.stringify({ text: "scan", pictures: [image] }));
+    expect(schema).not.toContain('"format":"date"');
+    expect(schema).not.toContain(String.raw`\\p{L}`);
     expect(prompt).toContain(image);
     expect(prompt).not.toContain("Listing.pdf");
-    expect(await findCategoriesOf(id)).toEqual(["Finance APPLIED AI"]);
+    expect(await findCategoriesOf(id)).toEqual(["Finance APPLIED AI", "Invoice APPLIED AI"]);
+    expect((await inspectFile(id))?.description).toBe("Monthly invoice submission");
     expect((await inspectFile(id))?.filingPattern).toBe("Monthly summary of invoices by supplier");
   });
 
@@ -611,7 +645,7 @@ describe("categorizeFile", () => {
     expect(await findCategoriesOf(fileId)).toEqual(["Finance APPLIED AI"]);
     expect(asked).toEqual([12, 1]);
     expect((await readActivity(user.id, fileId)).slice(1)).toEqual([
-      "The AI chose its categories: Finance",
+      "The AI chose its tags: Finance",
     ]);
     expect(await readFile(user.id, fileId)).toEqual([
       expect.objectContaining({ areCategoriesChecked: true }),
@@ -706,7 +740,7 @@ describe("a category reworded while the AI read", () => {
     });
 
     expect((await readActivity(user.id, fileId)).slice(1)).toEqual([
-      "The AI chose its categories: Lifts",
+      "The AI chose its tags: Lifts",
     ]);
   });
 
@@ -829,9 +863,7 @@ describe("a new or reworded category", () => {
     });
 
     for (const id of ids) {
-      expect((await readActivity(user.id, id)).slice(1)).toEqual([
-        "The AI chose its categories: R&R",
-      ]);
+      expect((await readActivity(user.id, id)).slice(1)).toEqual(["The AI chose its tags: R&R"]);
     }
   });
 
@@ -863,7 +895,7 @@ describe("a file's activity", () => {
 
     expect(await readActivity(user.id, await upload(user.id))).toEqual([
       "Casey Example uploaded it",
-      "The AI chose its categories: Cleaning, Finance",
+      "The AI chose its tags: Cleaning, Finance",
     ]);
   });
 
@@ -878,7 +910,7 @@ describe("a file's activity", () => {
 
     expect(await readActivity(user.id, id)).toEqual([
       "Casey Example uploaded it",
-      "The AI found no category that fits",
+      "The AI found no matching tags",
     ]);
   });
 
@@ -889,7 +921,7 @@ describe("a file's activity", () => {
 
     expect(await readActivity(user.id, await upload(user.id))).toEqual([
       "Casey Example uploaded it",
-      "The AI wasn’t sure of its category",
+      "The AI wasn’t sure of its tag",
     ]);
   });
 
@@ -900,7 +932,7 @@ describe("a file's activity", () => {
 
     expect(await readActivity(user.id, await upload(user.id, null))).toEqual([
       "Casey Example uploaded it",
-      "The AI couldn’t check its categories",
+      "The AI couldn’t check its tags",
     ]);
   });
 
@@ -917,7 +949,7 @@ describe("a file's activity", () => {
 
     expect(await readActivity(user.id, await upload(user.id))).toEqual([
       "Casey Example uploaded it",
-      "The AI couldn’t check its categories",
+      "The AI couldn’t check its tags",
     ]);
   });
 

@@ -287,10 +287,11 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
               : { pattern: first.filingPattern ?? null, example: first.example ?? null }
           }
           fileName={first.name}
+          description={first.description}
           categories={categories}
           current={first.categories}
           unsure={first.unsureCategories}
-          onSave={async ({ add, remove, example, ruleCategoryId }) => {
+          onSave={async ({ add, remove, description, example, ruleCategoryId }) => {
             if (ruleCategoryId && example) {
               setCategories((items) =>
                 items.map((item) =>
@@ -307,6 +308,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
 
             onChange([first.id], {
               example,
+              ...(description !== undefined && { description }),
               categories: kept.map(({ name }) => name),
               unsureCategories: [],
             });

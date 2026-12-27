@@ -25,6 +25,7 @@ import type { Evidence } from "./filing-evidence.server";
 import { filePolicy } from "./policy-vendors.server";
 import type { FileSample } from "./sample";
 import { readSample } from "./sample.server";
+import { describeVocabulary, ensureSuggestedTags } from "./tag-vocabulary.server";
 
 type Answers = {
   /** It asked about every category the estate has. */
@@ -40,7 +41,7 @@ type CategorizeFileOptions = {
   categoryIds?: ReadonlyArray<string>;
   /** What a run whose answers are saved found, when `categoryIds` are what is left of it. */
   soFar?: Answers;
-  extract?: (sample: FileSample) => Promise<Evidence>;
+  extract?: (sample: FileSample, vocabulary: string) => Promise<Evidence>;
   ask: AskClefFlash;
 };
 
@@ -78,13 +79,14 @@ export const categorizeFile = async ({
   const only = file.checkedAt || soFar ? categoryIds : undefined;
   const asked = await findCategories(file.estateId, only);
 
-  if (asked.length === 0) {
+  if (asked.length === 0 && (!extract || categoryIds)) {
     return;
   }
 
+  const examples = await findExamples(file.estateId, fileId, sample.text.slice(0, 600));
   const evidence =
     extract && !categoryIds
-      ? await extract(sample).catch(() => {
+      ? await extract(sample, describeVocabulary(asked, examples)).catch(() => {
           logger.warn(
             { fileId },
             "Document details unavailable. Continuing with category scoring.",
@@ -92,20 +94,22 @@ export const categorizeFile = async ({
           return null;
         })
       : null;
-  const examples = await findExamples(
-    file.estateId,
-    fileId,
-    evidence?.pattern ?? sample.text.slice(0, 600),
-  );
-  const scores = await ask({
-    ...sample,
-    questions: buildQuestions(asked, examples, evidence, sample.pictures.length > 0),
-  }).catch((error: unknown) => {
-    // Nobody is told, and the file looks like one that fits nowhere.
-    logger.error({ err: error, fileId }, "The AI failed to categorize a file");
+  const checks = evidence?.tags
+    ? asked.filter((tag) => tag.rulesEnabled && tag.filingRules.length)
+    : asked;
+  const questionsToAsk = buildQuestions(checks, examples, evidence, sample.pictures.length > 0);
+  const scores =
+    questionsToAsk.size === 0
+      ? new Map<string, number>()
+      : await ask({
+          ...sample,
+          questions: questionsToAsk,
+        }).catch((error: unknown) => {
+          // Nobody is told, and the file looks like one that fits nowhere.
+          logger.error({ err: error, fileId }, "The AI failed to categorize a file");
 
-    throw error;
-  });
+          throw error;
+        });
 
   logger.info(
     { fileId, scores: Object.fromEntries(asked.map(({ id, name }) => [name, scores.get(id)])) },
@@ -149,10 +153,16 @@ export const categorizeFile = async ({
       hasInvoiceHeading(sample.text) ||
       (scores.get("invoice-cover") ?? 0) >= 0.85;
     const left = asked.filter((category) => !isCurrent(category)).map(({ id }) => id);
-    // Any changed rule can override Finance. Save the whole monthly decision from one set of rules.
-    if (monthly && left.length > 0) {
+    // A renamed alias or rule can affect the whole selection, including the monthly default.
+    if ((monthly || evidence?.tags) && left.length > 0) {
       return { left, found: undefined };
     }
+    const selected = await ensureSuggestedTags(
+      tx,
+      file.estateId,
+      valid,
+      evidence?.tags ? (monthly ? ["Finance", "Invoice"] : evidence.tags) : [],
+    );
     const finance = valid.find((category) => category.name.toLowerCase() === "finance");
     const useDefault = monthly && matches.length === 0 && finance?.rulesEnabled;
     const decisions = await tx
@@ -171,9 +181,13 @@ export const categorizeFile = async ({
         status:
           matches.includes(category) || (useDefault && category === finance)
             ? FileCategoryStatus.APPLIED
-            : monthly && (matches.length || useDefault)
-              ? null
-              : getStatus(scores.get(category.id) ?? 0),
+            : evidence?.tags
+              ? selected.has(category.id) && (!monthly || category !== finance || useDefault)
+                ? FileCategoryStatus.APPLIED
+                : null
+              : monthly && (matches.length || useDefault)
+                ? null
+                : getStatus(scores.get(category.id) ?? 0),
       }));
     const notes = matches
       .filter((category) => !fixed.has(category.id))
@@ -191,12 +205,28 @@ export const categorizeFile = async ({
       notes.push("Used this estate’s confirmed examples");
     }
 
+    const removed = answers.flatMap(({ category, status }) =>
+      status === null ? [category.id] : [],
+    );
+    if (removed.length) {
+      await tx
+        .delete(fileCategories)
+        .where(
+          and(
+            eq(fileCategories.fileId, fileId),
+            inArray(fileCategories.categoryId, removed),
+            eq(fileCategories.setBy, FiledValueSetBy.AI),
+          ),
+        );
+    }
     for (const { category, status } of answers) {
-      await saveAnswer(tx, {
-        fileId,
-        categoryId: category.id,
-        status,
-      });
+      if (status !== null) {
+        await saveAnswer(tx, {
+          fileId,
+          categoryId: category.id,
+          status,
+        });
+      }
     }
 
     // Not checked until the reworded ones are answered too, which can fail.
@@ -204,6 +234,12 @@ export const categorizeFile = async ({
       .update(files)
       .set({
         ...(categoryIds === undefined && {
+          ...(evidence?.description &&
+            current.descriptionSetBy !== FiledValueSetBy.PERSON &&
+            (current.descriptionSetBy === FiledValueSetBy.AI || !current.description) && {
+              description: evidence.description,
+              descriptionSetBy: FiledValueSetBy.AI,
+            }),
           filingPattern: evidence?.pattern ?? current.filingPattern,
           filingNotes: [...notes, policyDetails].filter(Boolean).join(" · ") || null,
         }),
@@ -338,8 +374,13 @@ const getStatus = (score: number) => {
   return score >= UNSURE_FROM ? FileCategoryStatus.UNSURE : null;
 };
 
-const questionVersion = ({ name, description, filingRules, rulesEnabled }: CategoryDetails) =>
-  JSON.stringify([name, description, filingRules, rulesEnabled]);
+const questionVersion = ({
+  name,
+  aliases,
+  description,
+  filingRules,
+  rulesEnabled,
+}: CategoryDetails) => JSON.stringify([name, aliases, description, filingRules, rulesEnabled]);
 
 /** What each category would be asked now. Locked, so none is reworded before the answers are saved. */
 const findQuestionsNow = async (tx: Tx, categoryIds: ReadonlyArray<string>) => {
@@ -347,6 +388,7 @@ const findQuestionsNow = async (tx: Tx, categoryIds: ReadonlyArray<string>) => {
     .select({
       id: categories.id,
       name: categories.name,
+      aliases: categories.aliases,
       description: categories.description,
       filingRules: categories.filingRules,
       rulesEnabled: categories.rulesEnabled,
@@ -379,22 +421,8 @@ const saveAnswer = async (
     fileId,
     categoryId,
     status,
-  }: { fileId: string; categoryId: string; status: FileCategoryStatus | null },
+  }: { fileId: string; categoryId: string; status: FileCategoryStatus },
 ) => {
-  if (status === null) {
-    await tx
-      .delete(fileCategories)
-      .where(
-        and(
-          eq(fileCategories.fileId, fileId),
-          eq(fileCategories.categoryId, categoryId),
-          eq(fileCategories.setBy, FiledValueSetBy.AI),
-        ),
-      );
-
-    return;
-  }
-
   await tx
     .insert(fileCategories)
     .values({

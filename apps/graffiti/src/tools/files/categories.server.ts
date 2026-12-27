@@ -16,6 +16,7 @@ export const findCategories = async (estateId: number, ids?: ReadonlyArray<strin
     .select({
       id: categories.id,
       name: categories.name,
+      aliases: categories.aliases,
       description: categories.description,
       filingRules: categories.filingRules,
       rulesEnabled: categories.rulesEnabled,
@@ -29,6 +30,7 @@ export type CategoryDetails = Awaited<ReturnType<typeof findCategories>>[number]
 export type FileCategoryNames = {
   /** The ones it is in. */
   applied: Array<string>;
+  terms?: Array<{ name: string; aliases: Array<string> }>;
   example?: string;
   /** The ones the AI isn't sure of. */
   unsure: Array<string>;
@@ -40,6 +42,7 @@ export const findFileCategoryNames = async (fileIds: ReadonlyArray<string> | SQL
     .select({
       fileId: fileCategories.fileId,
       name: categories.name,
+      aliases: categories.aliases,
       status: fileCategories.status,
       example: fileCategories.example,
     })
@@ -50,9 +53,12 @@ export const findFileCategoryNames = async (fileIds: ReadonlyArray<string> | SQL
 
   const names = new Map<string, FileCategoryNames>();
 
-  for (const { fileId, name, status, example } of rows) {
+  for (const { fileId, name, status, example, aliases } of rows) {
     const found: FileCategoryNames = names.get(fileId) ?? { applied: [], unsure: [] };
 
+    if (status === FileCategoryStatus.APPLIED) {
+      (found.terms ??= []).push({ name, aliases });
+    }
     if (example) {
       found.example = example;
     }
@@ -88,7 +94,7 @@ export const createCategory = async (userId: number, input: CreateCategoryInput)
 
 export const updateCategory = async (
   userId: number,
-  { id, name, description, filingRules, rulesEnabled }: UpdateCategoryInput,
+  { id, name, aliases, description, filingRules, rulesEnabled }: UpdateCategoryInput,
 ) => {
   const estateId = await requireFilesTeam(userId, "files.manage");
 
@@ -98,6 +104,7 @@ export const updateCategory = async (
         .update(categories)
         .set({
           name,
+          aliases,
           description,
           filingRules,
           rulesEnabled,
@@ -118,9 +125,12 @@ export const updateCategory = async (
 /** Puts a file in some categories and takes it out of others. The rest stay as they are, and as whoever set them left them. */
 export const setFileCategories = async (
   userId: number,
-  { id, add, remove, example, ruleCategoryId }: SetFileCategoriesInput,
+  { id, add, remove, description, example, ruleCategoryId }: SetFileCategoriesInput,
 ) => {
   const estateId = await requireFilesTeam(userId, "files.manage");
+  if (description !== undefined && (await requireFilesTeam(userId, "files.tag")) !== estateId) {
+    throw notFound("File not found");
+  }
   const changes = [
     ...add.map((categoryId) => ({ categoryId, status: FileCategoryStatus.APPLIED })),
     ...remove.map((categoryId) => ({ categoryId, status: FileCategoryStatus.REMOVED })),
@@ -136,10 +146,19 @@ export const setFileCategories = async (
       .where(and(eq(files.id, id), eq(files.estateId, estateId), isNull(files.deletedAt)))
       .for("no key update");
 
-    if (!file || (example && file.bidId !== null)) {
+    if (!file || ((example || description !== undefined) && file.bidId !== null)) {
       throw notFound("File not found");
     }
 
+    if (description !== undefined) {
+      await tx
+        .update(files)
+        .set({
+          description,
+          descriptionSetBy: FiledValueSetBy.PERSON,
+        })
+        .where(eq(files.id, id));
+    }
     const known = await tx
       .select({
         id: categories.id,
@@ -172,8 +191,7 @@ export const setFileCategories = async (
       if (rules.length > 8) {
         throw new AppError(AppErrorCode.ALREADY_EXISTS, {
           message: "Filing rule limit",
-          userMessage:
-            "This category already has eight rules. Remove one in Estate settings first.",
+          userMessage: "This tag already has eight rules. Remove one in Estate settings first.",
         });
       }
       await tx
@@ -223,8 +241,8 @@ const refuseTakenName = async <Result>(write: () => Promise<Result>) => {
   } catch (error) {
     if (isUniqueViolation(error)) {
       throw new AppError(AppErrorCode.ALREADY_EXISTS, {
-        message: "The estate has a category with this name",
-        userMessage: "There is already a category with this name.",
+        message: "The estate has a tag with this name",
+        userMessage: "There is already a tag with this name.",
       });
     }
 

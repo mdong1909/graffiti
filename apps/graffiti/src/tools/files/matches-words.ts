@@ -1,3 +1,5 @@
+import { matchesTags, requestedTags, tagTerms } from "@graffiti/shared/tags/vocabulary.ts";
+import type { TagTerm } from "@graffiti/shared/tags/vocabulary.ts";
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 
 import { getStatusWords } from "./file-status";
@@ -8,10 +10,15 @@ import type { SearchedFile } from "./views";
  * `isInside` says which words are.
  */
 export const matchesWords = (
-  file: SearchedFile,
+  file: SearchedFile & { tags?: ReadonlyArray<TagTerm> },
   words: string,
   isInside: (word: string) => boolean = () => false,
 ) => {
+  const tags = file.tags ?? file.categories.map((name) => ({ name }));
+  const requested = requestedTags(words);
+  if (requested.length) {
+    return matchesTags(tags, requested);
+  }
   const typed = splitWords(words);
   const days = typed.some(isMaybeOfDay)
     ? [file.addedOn, file.signedOn].filter((day) => day !== null)
@@ -21,7 +28,7 @@ export const matchesWords = (
     file.name,
     file.description,
     file.vendor,
-    ...file.categories,
+    ...tags.flatMap(tagTerms),
     ...getStatusWords(file),
     file.addedBy,
     ...days,

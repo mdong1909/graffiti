@@ -4,9 +4,13 @@ import { EstateWordmark } from "@graffiti/ui/EstateWordmark";
 import type { Category } from "@graffiti/ui/files/CategoryDialog";
 import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
-import { FilterButtons } from "@graffiti/ui/FilterButtons";
 import { Box, Button, Group, Stack, Text, VisuallyHidden } from "@mantine/core";
-import { FolderIcon, LockSimpleIcon, MagnifyingGlassIcon, TagIcon } from "@phosphor-icons/react";
+import {
+  FolderIcon,
+  LockSimpleIcon,
+  MagnifyingGlassIcon,
+  TextAlignLeftIcon,
+} from "@phosphor-icons/react";
 
 import { EstateFeed } from "../../feed/parts/estate-feed";
 import type { EstateFile } from "./estate-files";
@@ -40,9 +44,7 @@ type FilesViewProps = {
 export const FilesView = ({
   place,
   files: found,
-  categories,
   picked,
-  onPickedChange,
   searched,
   hasTrash,
   onOpen,
@@ -67,7 +69,8 @@ export const FilesView = ({
         )
       }
       about={<FileState file={file} />}
-      category={formatCategories(file)}
+      category={file.description || undefined}
+      categoryIcon={TextAlignLeftIcon}
       onOpen={() => onOpen(file.id)}
       menu={
         file.opensOn === undefined && (
@@ -107,22 +110,7 @@ export const FilesView = ({
               ) : (
                 <VisuallyHidden component="h1">Files</VisuallyHidden>
               )}
-              <FilterButtons
-                filters={[
-                  {
-                    label: "Category",
-                    icon: TagIcon,
-                    options: categories.map((each) => ({
-                      value: each.id,
-                      label: each.name,
-                      count: filterByCategories(found, [each]).length,
-                    })),
-                    value: picked.map(({ id }) => id),
-                    onChange: onPickedChange,
-                    isMultiple: true,
-                  },
-                ]}
-              />
+
               {actions}
             </Group>
             {files.length > 0 ? (
@@ -151,15 +139,9 @@ const filterByCategories = (files: ReadonlyArray<EstateFile>, picked: ReadonlyAr
     ? files.filter((file) => picked.some(({ name }) => file.categories.includes(name)))
     : files;
 
-const formatCategories = ({ categories, unsureCategories }: EstateFile) => {
-  const names = [...categories, ...unsureCategories.map((name) => `${name}?`)];
-
-  return names.length > 0 ? names.join(", ") : "No category";
-};
-
 const getEmptyText = (isSearch: boolean, isFiltered: boolean) => {
   if (isFiltered) {
-    return isSearch ? "Nothing matches in these categories" : "No files in these categories";
+    return isSearch ? "Nothing matches with these tags" : "No files with these tags";
   }
 
   return isSearch

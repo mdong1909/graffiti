@@ -37,12 +37,16 @@ export const useCategoryActions = (onChanged: () => Promise<void>) => {
           }),
         ),
       ),
-    setOnFile: async (id: string, { add, remove, example, ruleCategoryId }: FileCategoryChanges) =>
+    setOnFile: async (
+      id: string,
+      { add, remove, description, example, ruleCategoryId }: FileCategoryChanges,
+    ) =>
       await settle(
         unwrapMutation(
           fate.mutations.file.setCategories({
             input: {
               id,
+              description,
               example,
               ruleCategoryId,
               add: [...add],

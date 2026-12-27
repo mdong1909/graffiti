@@ -15,6 +15,7 @@ export const ZFileIdSchema = z.object({
 });
 
 export const ZCreateCategoryInputSchema = z.object({
+  aliases: z.array(z.string().trim().min(1).max(60)).max(12).optional(),
   filingRules: z.array(z.string().trim().min(1).max(240)).max(8).optional(),
   rulesEnabled: z.boolean().optional(),
   name: z.string().trim().min(1).max(60),
@@ -29,6 +30,7 @@ export const ZUpdateCategoryInputSchema = ZCreateCategoryInputSchema.extend({
 export const ZSetFileCategoriesInputSchema = z
   .object({
     id: z.string(),
+    description: z.string().trim().max(2000).optional(),
     ruleCategoryId: z.string().min(1).optional(),
     example: z.string().trim().min(5).max(240).nullable().optional(),
     add: z.array(z.string()).max(200),

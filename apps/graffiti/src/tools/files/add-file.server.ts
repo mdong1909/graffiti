@@ -228,6 +228,7 @@ export const replaceUploadedFile = async (
     .select({
       estateId: files.estateId,
       name: files.name,
+      descriptionSetBy: files.descriptionSetBy,
       vendorSetBy: files.vendorSetBy,
       brokerSetBy: files.brokerSetBy,
     })
@@ -251,6 +252,10 @@ export const replaceUploadedFile = async (
     .update(files)
     .set({
       categoriesCheckedAt: null,
+      ...(file.descriptionSetBy === FiledValueSetBy.AI && {
+        description: "",
+        descriptionSetBy: null,
+      }),
       filingPattern: null,
       filingNotes: null,
       ...(file.vendorSetBy === FiledValueSetBy.AI && { vendorId: null, vendorSetBy: null }),

@@ -113,6 +113,11 @@ export const OpenFile = ({
       {details && isEditingCategories && (
         <FileCategoriesDialog
           fileName={file.name}
+          description={
+            hasPermission(team.access, "files.tag") && !details.tenderId
+              ? details.description
+              : undefined
+          }
           categories={categories}
           learning={
             details.isPhoto || details.tenderId

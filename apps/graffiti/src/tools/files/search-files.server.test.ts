@@ -67,6 +67,46 @@ const searchAs = async (userId: number | null) =>
   });
 
 describe("searchFiles", () => {
+  it("combines applied tags, respects local aliases and keeps other estates out of suggestions", async () => {
+    const { user, team } = await seedUser();
+    const other = await seedUser();
+    const first = await seedFile({ estateId: team.id, name: "001" });
+    const second = await seedFile({ estateId: team.id, name: "002" });
+    const [tag, subject] = await db
+      .insert(categories)
+      .values([
+        {
+          estateId: team.id,
+          name: "Flooring",
+          aliases: ["Floor tiles"],
+          description: "",
+        },
+        {
+          estateId: team.id,
+          name: "Replacement",
+          description: "",
+        },
+      ])
+      .returning();
+    for (const [file, category] of [
+      [first, tag],
+      [first, subject],
+      [second, tag],
+    ] as const) {
+      await db.insert(fileCategories).values({
+        fileId: file.id,
+        categoryId: category.id,
+        status: FileCategoryStatus.APPLIED,
+        setBy: FiledValueSetBy.PERSON,
+      });
+    }
+    expect(await searchNames(user.id, "#Floor tiles #Replacement")).toEqual(["001"]);
+    expect((await search(user.id, "tiles")).tags).toEqual([
+      JSON.stringify({ name: "Flooring", count: 2 }),
+    ]);
+    expect((await search(other.user.id, "tiles")).tags).toEqual([]);
+  });
+
   it("finds a file for every role by its vendor, status, date and signer", async () => {
     const { user: owner, team } = await seedUser();
     const { user: signer } = await seedUser();

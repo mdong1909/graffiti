@@ -1,15 +1,14 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { FileTiles } from "@graffiti/ui/files/FileTile";
-import { FilterButtons } from "@graffiti/ui/FilterButtons";
 import { Button, Group, Stack, Text, VisuallyHidden } from "@mantine/core";
-import { FolderIcon, MagnifyingGlassIcon, TagIcon, TrashIcon } from "@phosphor-icons/react";
+import { FolderIcon, MagnifyingGlassIcon, TrashIcon } from "@phosphor-icons/react";
 
 import { useCurrentTeam } from "../../client/team/team-provider";
 import { usePickedParam } from "../../client/url/use-picked-param";
 import { useSearchParams } from "../../client/url/use-search-params";
 import { FileBrowser } from "./file-browser";
-import { filterByCategories, getCategoryOptions } from "./file-categories";
+import { filterByCategories } from "./file-categories";
 import { FileUploadButton } from "./file-upload";
 import { matchesWords } from "./matches-words";
 import { CATEGORY_PARAM, SEARCH_PARAM } from "./paths";
@@ -37,14 +36,22 @@ export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
   const hasTrash = files.some(({ deletedOn }) => deletedOn !== null);
   const kept = files.filter(({ deletedOn }) => deletedOn === null);
   const insideIds = new Set(useFilesFoundInside(words, kept));
+  const vocabulary = new Map(categories.map((tag) => [tag.name, tag]));
   const found = isSearch
     ? rankFiles(
-        kept.filter((file) => insideIds.has(file.id) || matchesWords(file, words)),
+        kept.filter(
+          (file) =>
+            insideIds.has(file.id) ||
+            matchesWords(
+              { ...file, tags: file.categories.map((name) => vocabulary.get(name) ?? { name }) },
+              words,
+            ),
+        ),
         words,
       )
     : kept;
 
-  const [pickedIds, setPickedIds] = usePickedParam(CATEGORY_PARAM);
+  const [pickedIds] = usePickedParam(CATEGORY_PARAM);
   const picked = categories.filter(({ id }) => pickedIds.includes(id));
   const shown = filterByCategories(found, picked);
 
@@ -52,6 +59,7 @@ export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
     await setSearchParams(
       (params) => {
         params.delete(SEARCH_PARAM);
+        params.delete(CATEGORY_PARAM);
 
         return params;
       },
@@ -70,19 +78,8 @@ export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
             ) : (
               <VisuallyHidden component="h1">Files</VisuallyHidden>
             )}
-            <FilterButtons
-              filters={[
-                {
-                  label: "Category",
-                  icon: TagIcon,
-                  options: getCategoryOptions(categories, found),
-                  value: picked.map(({ id }) => id),
-                  onChange: (ids) => void setPickedIds(ids),
-                  isMultiple: true,
-                },
-              ]}
-            />
-            {isSearch ? (
+
+            {isSearch || picked.length ? (
               <Button
                 variant="subtle"
                 color="gray"
@@ -131,7 +128,7 @@ type EmptyTextOptions = {
 
 const getEmptyText = ({ isSearch, isFiltered, canUpload }: EmptyTextOptions) => {
   if (isFiltered) {
-    return isSearch ? "Nothing matches in these categories" : "No files in these categories";
+    return isSearch ? "Nothing matches with these tags" : "No files with these tags";
   }
 
   if (isSearch) {

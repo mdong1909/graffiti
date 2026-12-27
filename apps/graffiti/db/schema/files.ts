@@ -29,6 +29,7 @@ export const categories = pgTable(
       .notNull()
       .references(() => estates.id, { onDelete: "cascade", onUpdate: "cascade" }),
     name: text().notNull(),
+    aliases: text().array().notNull().default([]),
     // Which files belong in it, in a sentence or two.
     description: text().notNull(),
     filingRules: text().array().notNull().default([]),

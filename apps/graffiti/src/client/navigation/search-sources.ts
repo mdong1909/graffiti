@@ -3,10 +3,12 @@ import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import type { SearchResultBase } from "@graffiti/shared/shell/search/source.ts";
 import type { BadgeTone } from "@graffiti/ui/Badge";
 import type { MarkColor } from "@graffiti/ui/Mark";
-import { FilePdfIcon, ImageIcon, StorefrontIcon } from "@phosphor-icons/react";
+import { TagIcon, FilePdfIcon, ImageIcon, StorefrontIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import type { useFateClient } from "react-fate";
+import { z } from "zod";
 
+import { formatSearchPath } from "~/tools/files/paths";
 import { FILE_SEARCH_LIMIT, ZFoundFilesSchema } from "~/tools/files/search-results";
 import { fileSearchRequest, FileSearchView } from "~/tools/files/views";
 import { formatVendorPath } from "~/tools/vendors/paths";
@@ -69,8 +71,25 @@ const searchFiles = async (fate: FateClient, query: string): Promise<Found> => {
     status,
   }));
 
-  return { total, results };
+  const suggestions = data.tags.map((value) => {
+    const { name, count } = ZTagResultSchema.parse(JSON.parse(value));
+    return {
+      id: "tag-" + name,
+      title: name,
+      subtitle: count + (count === 1 ? " file" : " files"),
+      group: "Tags",
+      href: formatSearchPath("#" + name),
+      icon: TagIcon,
+      color: "blue" as const,
+    };
+  });
+  return { total, results: [...suggestions, ...results] };
 };
+
+const ZTagResultSchema = z.object({
+  name: z.string(),
+  count: z.number(),
+});
 
 const searchVendors = async (fate: FateClient, query: string): Promise<Found> => {
   const { vendorSearch } = await fate.request(vendorSearchRequest(query), { mode: "network-only" });

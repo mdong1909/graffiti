@@ -65,8 +65,8 @@ test("[FILES]: an agent saves a filing rule from a document and removes it in es
   await tileOf(page, "Bundle").click();
   const panel = page.getByRole("dialog", { name: "Bundle" });
   await panel.locator("label").filter({ hasText: "Details" }).click();
-  await panel.getByRole("button", { name: "Edit categories" }).click();
-  const editor = page.getByRole("dialog", { name: "Edit categories" });
+  await panel.getByRole("button", { name: "Edit tags" }).click();
+  const editor = page.getByRole("dialog", { name: "Edit tags" });
   await editor.getByRole("checkbox", { name: "Finance" }).check();
   await editor.getByRole("checkbox", { name: "Remember this type of document" }).check();
   await editor.getByLabel("How to recognize similar documents").fill(pattern);
@@ -76,7 +76,7 @@ test("[FILES]: an agent saves a filing rule from a document and removes it in es
   await page.goto("/settings/estate");
   await waitForHydration(page, "main h1");
   await page.getByRole("button", { name: "Edit Finance", exact: true }).click();
-  const settings = page.getByRole("dialog", { name: "Edit category" });
+  const settings = page.getByRole("dialog", { name: "Edit tag" });
   await expect(settings.getByRole("textbox", { name: "Filing rules" })).toHaveValue(pattern);
   await settings.getByRole("textbox", { name: "Filing rules" }).fill("");
   await settings.getByRole("button", { name: "Save" }).click();
@@ -87,7 +87,7 @@ test("[FILES]: an agent saves a filing rule from a document and removes it in es
   await expect(settings.getByRole("textbox", { name: "Filing rules" })).toHaveValue("");
 });
 
-test("[FILES]: an agent adds a category from a file, and renames it in the settings", async ({
+test("[FILES]: an agent adds a tag from a file, and renames it in the settings", async ({
   page,
 }) => {
   const { team } = await seedUser();
@@ -100,14 +100,15 @@ test("[FILES]: an agent adds a category from a file, and renames it in the setti
   const panel = page.getByRole("dialog", { name: "Tender report" });
 
   await panel.locator("label").filter({ hasText: "Details" }).click();
-  await panel.getByRole("button", { name: "Edit categories" }).click();
+  await panel.getByRole("button", { name: "Edit tags" }).click();
 
-  const editor = page.getByRole("dialog", { name: "Edit categories" });
+  const editor = page.getByRole("dialog", { name: "Edit tags" });
 
   await editor.getByRole("checkbox", { name: "Finance" }).check();
-  await editor.getByRole("button", { name: "New category" }).click();
+  await editor.getByLabel("File description").fill("Exterior work proposals");
+  await editor.getByRole("button", { name: "New tag" }).click();
 
-  const creator = page.getByRole("dialog", { name: "New category" });
+  const creator = page.getByRole("dialog", { name: "New tag" });
 
   await creator.getByLabel("Name").fill("Repainting");
   await creator.getByLabel("What belongs in it").fill("The project to repaint the estate");
@@ -124,15 +125,23 @@ test("[FILES]: an agent adds a category from a file, and renames it in the setti
   await waitForHydration(page, "main h1");
   await page.getByRole("button", { name: "Edit Repainting" }).click();
 
-  const renamer = page.getByRole("dialog", { name: "Edit category" });
+  const renamer = page.getByRole("dialog", { name: "Edit tag" });
 
   await renamer.getByLabel("Name").fill("Repaint");
+  await renamer.getByLabel("Search aliases").fill("Paintwork");
   await renamer.getByRole("button", { name: "Save" }).click();
   await expect(renamer).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Edit Repaint", exact: true })).toBeVisible();
 
-  await page.getByRole("link", { name: "Files" }).click();
-  await expect(tileOf(page, "Tender report")).toContainText("Finance, Repaint");
+  await (await openSearch(page)).fill("Paintwork");
+  await page.getByRole("option", { name: /Repaint/ }).click();
+  await expect(page.getByRole("heading", { name: "1 file for “#Repaint”" })).toBeVisible();
+  await expect(tileOf(page, "Tender report")).toContainText("Exterior work proposals");
+  await tileOf(page, "Tender report").click();
+  await panel.locator("label").filter({ hasText: "Details" }).click();
+  await expect(panel.getByRole("definition").filter({ hasText: "Finance" })).toContainText(
+    "Repaint",
+  );
 });
 
 test("[FILES]: a council member uploads a PDF, and anything else is refused", async ({ page }) => {
@@ -291,7 +300,7 @@ test("[FILES]: home opens a linked file that none of its posts is about", async 
 
   await expect(panel).toBeVisible();
   await panel.locator("label").filter({ hasText: "Details" }).click();
-  await expect(panel.getByRole("button", { name: "Edit categories" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Edit tags" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
   await expect(page).toHaveURL("/");

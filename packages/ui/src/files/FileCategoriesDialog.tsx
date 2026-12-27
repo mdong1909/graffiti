@@ -14,6 +14,7 @@ import type { Category, CategoryDraft } from "./CategoryDialog.tsx";
 
 /** Ids of categories, only the ones that changed. */
 export type FileCategoryChanges = {
+  description?: string;
   example?: string | null;
   ruleCategoryId?: string;
   add: ReadonlyArray<string>;
@@ -22,6 +23,7 @@ export type FileCategoryChanges = {
 
 type FileCategoriesDialogProps = {
   fileName: string;
+  description?: string | undefined;
   learning?: { pattern: string | null; example: string | null };
   categories: ReadonlyArray<Category>;
   /** The names of the ones the file is in. */
@@ -34,9 +36,10 @@ type FileCategoriesDialogProps = {
   onClose: () => void;
 };
 
-/** Picks what one file is about, and adds a category when none fits. */
+/** Picks what one file is about, and adds a tag when none fits. */
 export const FileCategoriesDialog = ({
   fileName,
+  description,
   learning,
   categories,
   current,
@@ -46,7 +49,9 @@ export const FileCategoriesDialog = ({
   onClose,
 }: FileCategoriesDialogProps) => {
   // Held from when it opened, so one added to the file since isn't taken off again.
-  const [initial] = useState({ current, unsure });
+  const [initial] = useState({ current, unsure, description });
+  const [summary, setSummary] = useState(description ?? "");
+  const changed = initial.description !== undefined && summary !== initial.description;
   const [picked, setPicked] = useState(current);
   const [isCreating, setIsCreating] = useState(false);
 
@@ -71,8 +76,9 @@ export const FileCategoriesDialog = ({
     );
 
     const message =
-      add.length + remove.length > 0 || Boolean(learning?.example)
+      changed || add.length + remove.length > 0 || Boolean(learning?.example)
         ? await onSave({
+            ...(changed && { description: summary }),
             ...(learning && { example: remember ? pattern.trim() : null }),
             ...(remember &&
               canSaveRule &&
@@ -95,7 +101,7 @@ export const FileCategoriesDialog = ({
         opened
         onClose={onClose}
         icon={TagIcon}
-        title="Edit categories"
+        title="Edit tags"
         description={fileName}
         error={save.error}
         footer={
@@ -119,8 +125,16 @@ export const FileCategoriesDialog = ({
         }}
       >
         <FormSection>
+          {initial.description !== undefined && (
+            <CountedTextarea
+              label="File description"
+              value={summary}
+              onChange={setSummary}
+              max={2000}
+            />
+          )}
           <Checkbox.Group
-            aria-label="Categories"
+            aria-label="Tags"
             value={[...picked]}
             onChange={(names) => {
               setPicked(names);
@@ -157,7 +171,7 @@ export const FileCategoriesDialog = ({
             leftSection={<PlusIcon size={14} />}
             onClick={() => setIsCreating(true)}
           >
-            New category
+            New tag
           </Button>
           {learning && (
             <Stack mt="md" gap="sm">
@@ -168,7 +182,7 @@ export const FileCategoriesDialog = ({
                   setRuleTarget(null);
                 }}
                 label="Remember this type of document"
-                description="Use the categories you confirm or reject as examples for this estate. Leave off to save only this file."
+                description="Use the tags you confirm or reject as examples for this estate. Leave off to save only this file."
               />
               {remember && (
                 <>

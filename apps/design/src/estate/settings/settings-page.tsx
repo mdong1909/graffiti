@@ -38,7 +38,7 @@ const SettingsPageSwitch = ({ scope }: { scope: SettingsScope }) => {
     <SettingsSwitch
       value={scope}
       onChange={(next) => void router.visit(SCOPE_PATHS[next])}
-      note="Only admins can open these, apart from Categories."
+      note="Only admins can open these, apart from Tags."
     />
   );
 };

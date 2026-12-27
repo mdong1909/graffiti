@@ -1,0 +1,72 @@
+export type TagTerm = { name: string; aliases?: ReadonlyArray<string> };
+
+export const tagKey = (name: string) => name.trim().replaceAll(/\s+/g, " ").toLowerCase();
+
+const commonAliases = new Map<string, Array<string>>([
+  ["lifts", ["Lift", "Elevator", "Elevators"]],
+  ["errors & omissions", ["E&O", "Errors and omissions"]],
+  ["r&r", ["Repairs and repainting", "Repair and repainting", "Repairs & repainting"]],
+  ["invoice", ["Invoices"]],
+  ["cleaning", ["Housekeeping", "Janitorial"]],
+  ["landscaping", ["Gardening"]],
+  ["quotation", ["Quote", "Quotes", "Quotations"]],
+]);
+
+export const tagTerms = ({ name, aliases }: TagTerm) => [
+  name,
+  ...(aliases ?? []),
+  ...(commonAliases.get(tagKey(name)) ?? []),
+];
+
+export const resolveTag = <T extends TagTerm>(tags: ReadonlyArray<T>, value: string) => {
+  const key = tagKey(value);
+  const exact = tags.find(({ name }) => tagKey(name) === key);
+  if (exact) {
+    return exact;
+  }
+  const matches = tags.filter((tag) => tagTerms(tag).some((term) => tagKey(term) === key));
+  return matches.length === 1 ? matches[0] : undefined;
+};
+
+// Only reviewed terms may be added automatically to a vocabulary visible across tools.
+export const starterTags = [
+  "Admin",
+  "Finance",
+  "Maintenance",
+  "Insurance",
+  "Security",
+  "Lifts",
+  "Cleaning",
+  "Invoice",
+  "Monthly submission",
+  "Contract",
+  "Policy",
+  "Tender",
+  "Quotation",
+  "Comparison",
+  "Report",
+  "Work completed",
+  "Flooring",
+  "Bylaws",
+  "Errors & omissions",
+  "Public liability",
+  "Fire safety",
+  "Landscaping",
+  "Plumbing",
+  "Electrical",
+  "Waterproofing",
+  "CCTV",
+  "Inspection",
+  "Repairs",
+  "R&R",
+  "Meeting minutes",
+  "Claim",
+  "Audit",
+  "Budget",
+].map((name) => ({ name }));
+
+export const requestedTags = (words: string) =>
+  words.trim().startsWith("#") ? words.split("#").map(tagKey).filter(Boolean) : [];
+
+export const matchesTags = (tags: ReadonlyArray<TagTerm>, keys: ReadonlyArray<string>) =>
+  keys.every((key) => tags.some((tag) => tagTerms(tag).some((term) => tagKey(term) === key)));

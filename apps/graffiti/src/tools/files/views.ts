@@ -72,6 +72,7 @@ export const CategoryView = view<CategoryRecord>()({
   id: true,
   name: true,
   description: true,
+  aliases: true,
   filingRules: true,
   rulesEnabled: true,
 });
@@ -142,6 +143,7 @@ export const FileSearchView = view<FileSearch>()({
   id: true,
   total: true,
   files: true,
+  tags: true,
   fileIds: true,
 });
 

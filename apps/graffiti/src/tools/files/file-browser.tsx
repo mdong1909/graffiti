@@ -1,6 +1,6 @@
 import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { FileTile } from "@graffiti/ui/files/FileTile";
-import { LockSimpleIcon } from "@phosphor-icons/react";
+import { TextAlignLeftIcon, LockSimpleIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { useFateClient } from "react-fate";
@@ -12,7 +12,6 @@ import { EnvelopeScreenRefreshProvider } from "../esignature/documents/envelope-
 import { envelopeRequest } from "../esignature/documents/views";
 import { usePdfViewerWhenIdle } from "../esignature/viewer/use-pdf-viewer-when-idle";
 import { DeleteFilesDialog } from "./delete-files-dialog";
-import { formatCategories } from "./file-categories";
 import { FileTileAbout } from "./file-tile-about";
 import { FileTileMenu } from "./file-tile-menu";
 import { useFilesUploaded } from "./file-upload";
@@ -91,7 +90,8 @@ export const FileBrowser = ({
         )
       }
       about={<FileTileAbout file={file} />}
-      category={formatCategories(file)}
+      category={file.description || undefined}
+      categoryIcon={TextAlignLeftIcon}
       onAboutToOpen={getFilePreparation(file)}
       onOpen={() => setOpenId(file.id)}
       menu={
