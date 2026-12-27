@@ -89,5 +89,8 @@ export const requestedTags = (words: string) => {
   return [...terms, tagKey(term)].filter(Boolean);
 };
 
-export const matchesTags = (tags: ReadonlyArray<TagTerm>, keys: ReadonlyArray<string>) =>
-  keys.every((key) => tags.some((tag) => tagTerms(tag).some((term) => tagKey(term) === key)));
+export const selectTags = (vocabulary: ReadonlyArray<TagTerm>, keys: ReadonlyArray<string>) => {
+  const names = keys.map((key) => resolveTag(vocabulary, key)?.name);
+  return (assigned: ReadonlyArray<string>) =>
+    names.every((name) => name !== undefined && assigned.includes(name));
+};

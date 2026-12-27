@@ -13,7 +13,7 @@ export const describeVocabulary = (
   const terms = entries.slice(0, 80).map((tag) => ({
     names: tagTerms(tag).slice(0, 5),
     meaning: tag.description.slice(0, 100),
-    examples: examples.get(tag.id)?.slice(0, 2),
+    examples: examples.get(tag.id),
   }));
   return JSON.stringify({ terms, defaults: starterTags.map((tag) => tag.name) });
 };

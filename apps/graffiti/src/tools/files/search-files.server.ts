@@ -1,7 +1,8 @@
 import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
-import { tagKey, tagTerms, requestedTags } from "@graffiti/shared/tags/vocabulary.ts";
+import { tagKey, tagTerms, requestedTags, selectTags } from "@graffiti/shared/tags/vocabulary.ts";
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 
+import { findCategories } from "./categories.server";
 import { getShownStatus } from "./file-status";
 import { findFilesWithWords } from "./find-files-with-words.server";
 import { findSearchedFiles } from "./find-searched-files.server";
@@ -43,12 +44,16 @@ export const searchFiles = async ({
       }
     }
   }
-  const inside = requestedTags(words).length
+  const keys = requestedTags(words);
+  const matches = keys.length ? selectTags(await findCategories(estateId), keys) : null;
+  const inside = matches
     ? new Map<string, Set<string>>()
     : await findFilesWithWords(estateId, splitWords(words).slice(0, MAX_WORDS_INSIDE));
   const found = rankFiles(
     files.filter((file) =>
-      matchesWords(file, words, (word) => inside.get(word)?.has(file.id) ?? false),
+      matches
+        ? matches(file.categories)
+        : matchesWords(file, words, (word) => inside.get(word)?.has(file.id) ?? false),
     ),
     words,
   );

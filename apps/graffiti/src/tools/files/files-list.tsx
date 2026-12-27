@@ -1,4 +1,5 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import { requestedTags, selectTags } from "@graffiti/shared/tags/vocabulary.ts";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { FileTiles } from "@graffiti/ui/files/FileTile";
 import { Button, Group, Stack, Text, VisuallyHidden } from "@mantine/core";
@@ -35,21 +36,28 @@ export const FilesList = ({ files, categories, onChanged }: FilesListProps) => {
 
   const hasTrash = files.some(({ deletedOn }) => deletedOn !== null);
   const kept = files.filter(({ deletedOn }) => deletedOn === null);
-  const insideIds = new Set(useFilesFoundInside(words, kept));
+  const keys = requestedTags(words);
+  const matches = selectTags(categories, keys);
+  const insideIds = new Set(useFilesFoundInside(keys.length ? "" : words, kept));
   const vocabulary = new Map(categories.map((tag) => [tag.name, tag]));
-  const found = isSearch
+  const found = keys.length
     ? rankFiles(
-        kept.filter(
-          (file) =>
-            insideIds.has(file.id) ||
-            matchesWords(
-              { ...file, tags: file.categories.map((name) => vocabulary.get(name) ?? { name }) },
-              words,
-            ),
-        ),
+        kept.filter((file) => matches(file.categories)),
         words,
       )
-    : kept;
+    : isSearch
+      ? rankFiles(
+          kept.filter(
+            (file) =>
+              insideIds.has(file.id) ||
+              matchesWords(
+                { ...file, tags: file.categories.map((name) => vocabulary.get(name) ?? { name }) },
+                words,
+              ),
+          ),
+          words,
+        )
+      : kept;
 
   const [pickedIds] = usePickedParam(CATEGORY_PARAM);
   const picked = categories.filter(({ id }) => pickedIds.includes(id));
