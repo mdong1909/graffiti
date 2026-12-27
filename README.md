@@ -6,6 +6,47 @@ Graffiti is a MCST management app. Built using [Void](https://void.cloud) app on
 - [`apps/graffiti/SECURITY.md`](apps/graffiti/SECURITY.md): what the app protects and how
 - [`AGENTS.md`](AGENTS.md): rules for coding agents (and a good summary of the code style for people)
 
+## How the tools connect
+
+Every contract out for signing and every tender is followed as an issue. What happens is posted on home, and the bell tells the people it involves.
+
+```mermaid
+flowchart TD
+  vendors[Vendors]
+  tenders[Tenders]
+  files[Files]
+  signing[Signing]
+  equipment[Equipment]
+  map[Map]
+  issues[Issues]
+  home[Home]
+  bell[Bell]
+
+  vendors -->|are invited to bid| tenders
+  vendors -->|are named on| files
+  vendors -->|look after| equipment
+  vendors -->|are added to| issues
+
+  tenders -->|keep their bids in| files
+  files -->|are sent for| signing
+  signing -->|adds the signed PDF to| files
+  files -->|are linked to| equipment
+  equipment -->|is pinned on| map
+
+  tenders ==>|are followed as| issues
+  signing ==>|is followed as| issues
+  files -->|are added to| issues
+
+  issues -->|updates| home
+  files -->|uploads| home
+  equipment -->|changes| home
+  vendors -->|changes| home
+  issues -->|updates| bell
+  home -->|comments and reactions| bell
+```
+
+A comment on an issue's post on home is a comment on the issue. Signing and tenders also ring the bell themselves, such as when it's someone's turn to sign or a bid comes in.
+
 ## Tech stack
 
 - [Void](https://void.cloud) on [Cloudflare Workers](https://developers.cloudflare.com/workers/): pages, API routes, middleware, Workflows and crons

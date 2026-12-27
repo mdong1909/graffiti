@@ -1,3 +1,4 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
 import { rankBySearch } from "@graffiti/shared/utils/search-match.ts";
 import {
@@ -41,8 +42,8 @@ import { formatSearchPath } from "~/tools/files/paths";
 import { getVisibleTools, isToolLocked } from "~/tools/registry";
 
 import { getSearchedPlaces } from "./app-places";
-import { FILES_SOURCE, PEOPLE_SOURCE, searchFiles, searchPeople } from "./search-sources";
-import type { SearchResult } from "./search-sources";
+import { getSearchSources, searchSource } from "./search-sources";
+import type { SearchResult, SearchSource } from "./search-sources";
 import { useSearchLog } from "./use-search-log";
 
 import classes from "./app-search.module.css";
@@ -56,7 +57,7 @@ export const SEARCH = defineShortcut({
   group: ANYWHERE,
 });
 
-/** The one search, in the bar of every signed-in page: the estate's files and people, and the app's pages. */
+/** The one search, in the bar of every signed-in page: the estate's people, vendors and files, and the app's pages. */
 export const AppSearch = () => {
   const { team } = useSession();
   const access = team?.access ?? null;
@@ -74,27 +75,27 @@ export const AppSearch = () => {
   const remote = useRemoteSearch({
     query: words,
     scope: null,
-    sources: access === null ? [] : [FILES_SOURCE, PEOPLE_SOURCE],
-    search: async ({ id }, asked) => ({
+    sources: getSearchSources(access),
+    search: async (source, asked) => ({
       status: "ok" as const,
-      ...(id === "people"
-        ? { results: await searchPeople(fate, asked) }
-        : await searchFiles(fate, asked)),
+      ...(await searchSource(fate, source, asked)),
     }),
   });
 
   // An answer to what was typed before is no answer: Enter would open a file that doesn't match.
   const answers = remote.loading ? [] : remote.groups;
-  const found = answers.flatMap(({ response }) =>
-    response.status === "ok" ? response.results : [],
-  );
-  const files = answers.flatMap(({ source, response }) =>
-    source.id === "files" && response.status === "ok" ? response.results : [],
-  );
+  const getResults = (id: SearchSource["id"]) =>
+    answers.flatMap(({ source, response }) =>
+      source.id === id && response.status === "ok" ? response.results : [],
+    );
+  const people = getResults("people");
+  const vendors = getResults("vendors");
+  const files = getResults("files");
+  const found = [...people, ...vendors, ...files];
   const places = words === "" ? [] : rankBySearch(getPlaces(team), words, ({ title }) => title);
   const themes = words === "" ? [] : rankBySearch(THEMES, words, ({ title }) => `${title} mode`);
 
-  const foundCount = answers.reduce(
+  const remoteCount = answers.reduce(
     (sum, { response }) =>
       response.status === "ok" ? sum + (response.total ?? response.results.length) : sum,
     0,
@@ -102,7 +103,7 @@ export const AppSearch = () => {
 
   const { onFocus, onBlur, onPick } = useSearchLog({
     words,
-    resultCount: foundCount + places.length + themes.length,
+    resultCount: remoteCount + places.length + themes.length,
     isAnswered: access !== null && !remote.loading && !remote.failed,
   });
 
@@ -115,7 +116,11 @@ export const AppSearch = () => {
       return { kind: "file", id } as const;
     }
 
-    if (found.some((result) => result.id === id)) {
+    if (vendors.some((vendor) => vendor.id === id)) {
+      return { kind: "vendor", id } as const;
+    }
+
+    if (people.some((person) => person.id === id)) {
       return { kind: "person", id } as const;
     }
 
@@ -160,7 +165,11 @@ export const AppSearch = () => {
     <SearchBox
       store={store}
       label="Search"
-      placeholder="Search files, people and settings"
+      placeholder={
+        access !== null && hasPermission(access, "vendors.view")
+          ? "Search files, people, vendors and settings"
+          : "Search files, people and settings"
+      }
       query={query}
       onQueryChange={(next) => {
         setQuery(next);

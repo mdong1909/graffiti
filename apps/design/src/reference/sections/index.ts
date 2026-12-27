@@ -68,6 +68,7 @@ import { Time } from "./Time.tsx";
 import { Tips } from "./Tips.tsx";
 import { TypeSection } from "./Type.tsx";
 import { Uploads } from "./Uploads.tsx";
+import { Vendors } from "./Vendors.tsx";
 import { WhatsNew } from "./WhatsNew.tsx";
 
 /**
@@ -105,6 +106,7 @@ export const SECTION_COMPONENTS: Record<SectionId, ComponentType> = {
   loading: Loading,
   uploads: Uploads,
   equipment: EquipmentTiles,
+  vendors: Vendors,
   "estate-map": EstateMaps,
   signing: Signing,
   files: Files,

@@ -544,6 +544,11 @@ export const SECTION_GROUPS = [
         entries: ["EquipmentBrowser"],
       },
       {
+        id: "vendors",
+        label: "Vendors",
+        entries: ["VendorContactRow", "VendorHistory"],
+      },
+      {
         id: "files",
         label: "Files",
         entries: ["UploadFilesButton", "FileTile", "FileCategoriesDialog", "CategoriesSection"],

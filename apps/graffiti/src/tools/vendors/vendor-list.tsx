@@ -1,4 +1,4 @@
-import { countHistory, findSameVendors, matchesVendor } from "@graffiti/shared/vendors/vendor.ts";
+import { countHistory, findSameVendors } from "@graffiti/shared/vendors/vendor.ts";
 import type { Vendor } from "@graffiti/shared/vendors/vendor.ts";
 import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
@@ -9,11 +9,10 @@ import { Notice } from "@graffiti/ui/Notice";
 import { PageActionButton } from "@graffiti/ui/PageActionButton";
 import { Tile } from "@graffiti/ui/Tile";
 import { Tiles } from "@graffiti/ui/Tiles";
-import { Button, Group, Stack, TextInput, VisuallyHidden } from "@mantine/core";
+import { Button, Group, Stack, VisuallyHidden } from "@mantine/core";
 import {
   ArchiveIcon,
   ArrowLeftIcon,
-  MagnifyingGlassIcon,
   PlusIcon,
   StorefrontIcon,
   TagIcon,
@@ -34,20 +33,16 @@ type VendorListProps = {
   onAdd: (() => void) | undefined;
 };
 
-/** The vendors as tiles, to find by a word or by the kind of work they do. */
+/** The vendors as tiles, to narrow to a kind of work. The header’s search finds one by a word. */
 export const VendorList = ({ vendors, categories, isMissing, onAdd }: VendorListProps) => {
-  const [typed, setTyped] = useState("");
   const [showsArchived, setShowsArchived] = useState(false);
   const [picked, setPicked] = usePickedParam(CATEGORY_PARAM);
 
   const archived = vendors.filter(({ archivedOn }) => archivedOn !== null);
   const isArchive = showsArchived && archived.length > 0;
   const listed = isArchive ? archived : vendors.filter(({ archivedOn }) => archivedOn === null);
-  const words = typed.split(/\s+/).filter(Boolean);
   const shown = listed.filter(
-    (vendor) =>
-      matchesVendor(vendor, words) &&
-      (picked.length === 0 || vendor.categories.some(({ id }) => picked.includes(id))),
+    (vendor) => picked.length === 0 || vendor.categories.some(({ id }) => picked.includes(id)),
   );
 
   return (
@@ -60,16 +55,6 @@ export const VendorList = ({ vendors, categories, isMissing, onAdd }: VendorList
           </Notice>
         )}
         <Group gap="xs">
-          <TextInput
-            type="search"
-            aria-label="Find a vendor"
-            placeholder="Name, UEN or contact"
-            leftSection={<MagnifyingGlassIcon size={16} />}
-            flex={1}
-            miw={160}
-            value={typed}
-            onChange={(event) => setTyped(event.currentTarget.value)}
-          />
           {categories.length > 0 && (
             <FilterButtons
               filters={[
@@ -132,8 +117,8 @@ export const VendorList = ({ vendors, categories, isMissing, onAdd }: VendorList
             ))}
           </Tiles>
         ) : (
-          <EmptyNote icon={listed.length > 0 ? MagnifyingGlassIcon : StorefrontIcon} bordered>
-            {listed.length > 0 ? "Nothing matches" : "No vendors yet"}
+          <EmptyNote icon={listed.length > 0 ? TagIcon : StorefrontIcon} bordered>
+            {listed.length > 0 ? "No vendors in this category" : "No vendors yet"}
           </EmptyNote>
         )}
       </Stack>

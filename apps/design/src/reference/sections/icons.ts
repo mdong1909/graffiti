@@ -143,6 +143,7 @@ export const SECTION_ICONS: Record<SectionId, Icon> = {
   loading: SpinnerIcon,
   uploads: UploadSimpleIcon,
   equipment: ToolboxIcon,
+  vendors: StorefrontIcon,
   "estate-map": MapTrifoldIcon,
   files: FilesIcon,
   issues: ListChecksIcon,

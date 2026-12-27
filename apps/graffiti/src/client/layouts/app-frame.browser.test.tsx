@@ -11,7 +11,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { PageWithoutServer } from "../../tools/esignature/testing/browser-page";
 import { SESSION, TEAM } from "../../tools/esignature/testing/draw-editor";
 import { SessionProvider } from "../auth/session";
-import { createAnsweredFate } from "../fate/answer-fate";
+import { createAnsweredFate, listOf } from "../fate/answer-fate";
 import { FramedPage, skipToolDownloads } from "./testing/framed-page";
 import { UpdatePrompt } from "./update-prompt";
 
@@ -31,6 +31,35 @@ const drawFrame = async (
       fate={createAnsweredFate({
         appVersion: () => ({ id: "app", build: "next" }),
         fileSearch: ({ query }) => ({ id: String(query), total: 0, files: "[]", fileIds: [] }),
+        vendorSearch: ({ query }) => {
+          const vendors =
+            query === "namey"
+              ? [
+                  {
+                    id: "up",
+                    name: "Up Example",
+                    about: "Namey McFakerson, namey@example.com",
+                    isArchived: false,
+                  },
+                ]
+              : [];
+
+          return { id: String(query), total: vendors.length, vendors };
+        },
+        people: () => ({
+          id: "1",
+          people: listOf([
+            {
+              id: "7",
+              name: "Namey McFakerson",
+              email: "namey@example.com",
+              avatarImageId: null,
+              role: "COUNCIL",
+              isAdmin: false,
+              lastEvent: null,
+            },
+          ]),
+        }),
         "search.log": () => ({ id: 1 }),
       })}
     >
@@ -69,6 +98,23 @@ it("changes the theme from the search", async () => {
   await expect
     .poll(() => document.documentElement.getAttribute("data-mantine-color-scheme"))
     .toBe("dark");
+});
+
+it("opens a vendor found by its contact", async () => {
+  await drawFrame(WIDE);
+  await search.fill("namey");
+  await page.getByRole("option", { name: /^Up Example/ }).click();
+
+  await expect.element(address).toHaveTextContent("/vendors?vendor=up");
+});
+
+it("opens a person found by the same words as a vendor", async () => {
+  await drawFrame(WIDE);
+  await search.fill("namey");
+  await expect.element(page.getByRole("option", { name: /^Up Example/ })).toBeVisible();
+  await page.getByRole("option", { name: /Namey McFakerson.*Council/ }).click();
+
+  await expect.element(address).toHaveTextContent("/people/7");
 });
 
 it("gives the search a phone's whole header while it's used", async () => {

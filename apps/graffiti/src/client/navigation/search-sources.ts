@@ -1,3 +1,5 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import { formatMemberAccess } from "@graffiti/shared/constants/teams-translations.ts";
 import { defaultProfileColor } from "@graffiti/shared/people/profile-color.ts";
 import type { SearchResultBase } from "@graffiti/shared/shell/search/source.ts";
@@ -6,7 +8,7 @@ import { matchesSearch } from "@graffiti/shared/utils/search-match.ts";
 import type { BadgeTone } from "@graffiti/ui/Badge";
 import type { MarkColor } from "@graffiti/ui/Mark";
 import type { IdentityPerson } from "@graffiti/ui/people/identity";
-import { FilePdfIcon, ImageIcon, UserIcon } from "@phosphor-icons/react";
+import { FilePdfIcon, ImageIcon, StorefrontIcon, UserIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import type { useFateClient } from "react-fate";
 
@@ -14,6 +16,10 @@ import { FILE_SEARCH_LIMIT, ZFoundFilesSchema } from "~/tools/files/search-resul
 import { fileSearchRequest, FileSearchView } from "~/tools/files/views";
 import { formatPersonPath } from "~/tools/people/paths";
 import { PeoplePageView, peopleRequest, PersonRowView } from "~/tools/people/views";
+import { formatVendorPath } from "~/tools/vendors/paths";
+import { VENDOR_SEARCH_LIMIT } from "~/tools/vendors/search-results";
+import vendorsTool from "~/tools/vendors/tool";
+import { vendorSearchRequest, VendorSearchView } from "~/tools/vendors/views";
 
 export type SearchResult = SearchResultBase & {
   /** The heading it's listed under. */
@@ -27,18 +33,33 @@ export type SearchResult = SearchResultBase & {
 
 type FateClient = ReturnType<typeof useFateClient>;
 
-type SearchSource = {
-  id: "files" | "people";
+type Found = { total: number; results: Array<SearchResult> };
+
+export type SearchSource = {
+  id: "files" | "people" | "vendors";
   filters: ReadonlyArray<string>;
 };
 
-export const FILES_SOURCE: SearchSource = { id: "files", filters: [] };
-export const PEOPLE_SOURCE: SearchSource = { id: "people", filters: [] };
+const FILES_SOURCE: SearchSource = { id: "files", filters: [] };
 
-export const searchFiles = async (
-  fate: FateClient,
-  query: string,
-): Promise<{ total: number; results: Array<SearchResult> }> => {
+const PEOPLE_SOURCE: SearchSource = { id: "people", filters: [] };
+
+const VENDORS_SOURCE: SearchSource = { id: "vendors", filters: [] };
+
+/** People and vendors come first: a few names, over the files that may be about them. */
+export const getSearchSources = (access: MemberAccess | null) =>
+  access === null
+    ? []
+    : [
+        PEOPLE_SOURCE,
+        ...(hasPermission(access, "vendors.view") ? [VENDORS_SOURCE] : []),
+        FILES_SOURCE,
+      ];
+
+export const searchSource = async (fate: FateClient, { id }: SearchSource, query: string) =>
+  await SEARCHES[id](fate, query);
+
+const searchFiles = async (fate: FateClient, query: string): Promise<Found> => {
   // Asked again each time: a file may have been added or signed since the same words were last typed.
   const { fileSearch } = await fate.request(fileSearchRequest(query), { mode: "network-only" });
 
@@ -67,10 +88,7 @@ export const searchFiles = async (
 };
 
 /** The estate has few enough people to match them here. */
-export const searchPeople = async (
-  fate: FateClient,
-  query: string,
-): Promise<Array<SearchResult>> => {
+const searchPeople = async (fate: FateClient, query: string): Promise<Found> => {
   const { people: page } = await fate.request(peopleRequest());
 
   if (!page) {
@@ -82,7 +100,7 @@ export const searchPeople = async (
     data.people.items.map(async ({ node }) => (await fate.readView(PersonRowView, node)).data),
   );
 
-  return people
+  const results: Array<SearchResult> = people
     .filter(({ name, email }) => matchesSearch(query, [name, email]))
     .map((person) => ({
       id: `person-${person.id}`,
@@ -99,4 +117,38 @@ export const searchPeople = async (
         color: defaultProfileColor(String(person.id)),
       },
     }));
+
+  return { total: results.length, results };
+};
+
+const searchVendors = async (fate: FateClient, query: string): Promise<Found> => {
+  const { vendorSearch } = await fate.request(vendorSearchRequest(query), { mode: "network-only" });
+
+  if (!vendorSearch) {
+    throw new Error("The vendor search didn't answer");
+  }
+
+  const { data } = await fate.readView(VendorSearchView, vendorSearch);
+  const { total, vendors } = data;
+  const group =
+    total > vendors.length ? `Vendors (the best ${VENDOR_SEARCH_LIMIT} of ${total})` : "Vendors";
+
+  const results: Array<SearchResult> = vendors.map(({ id, name, about, isArchived }) => ({
+    id,
+    title: name,
+    subtitle: about,
+    href: formatVendorPath(id),
+    group,
+    icon: StorefrontIcon,
+    color: vendorsTool.color,
+    status: isArchived ? { label: "Archived", tone: "neutral" } : null,
+  }));
+
+  return { total, results };
+};
+
+const SEARCHES: Record<SearchSource["id"], (fate: FateClient, query: string) => Promise<Found>> = {
+  files: searchFiles,
+  people: searchPeople,
+  vendors: searchVendors,
 };

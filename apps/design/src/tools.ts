@@ -10,6 +10,7 @@ import {
   ListChecksIcon,
   MapTrifoldIcon,
   SignatureIcon,
+  StorefrontIcon,
   ToolboxIcon,
   UserIcon,
 } from "@phosphor-icons/react";
@@ -97,6 +98,15 @@ export const TOOLS: ReadonlyArray<Tool> = [
     color: "teal",
     description: "Bids from vendors and the council’s votes.",
     isTab: true,
+  },
+  {
+    slug: "vendors",
+    name: "Vendors",
+    href: "/tools/vendors",
+    icon: StorefrontIcon,
+    color: "grape",
+    description: "The companies the estate deals with, and what each has done.",
+    isTab: false,
   },
   {
     slug: "attendance",

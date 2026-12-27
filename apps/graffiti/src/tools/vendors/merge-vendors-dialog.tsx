@@ -9,11 +9,10 @@ import { ListRow } from "@graffiti/ui/ListRow";
 import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
+import { VendorHistoryRow } from "@graffiti/ui/vendors/VendorHistory";
 import { Button, Radio, Select, Stack } from "@mantine/core";
 import { ArrowsMergeIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-
-import { VendorHistoryRow } from "./vendor-history";
 
 type MergeVendorsDialogProps = {
   vendor: Vendor;
