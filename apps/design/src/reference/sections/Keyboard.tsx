@@ -217,7 +217,7 @@ export function Keyboard() {
       <Entry
         name="ShortcutTooltip"
         from="@graffiti/ui/ShortcutTooltip"
-        purpose="A control’s tip with its keys after the label. It wraps the control, so the tip and the key can’t disagree; the label defaults to the shortcut’s own, and null leaves only the keys, for a control with its name on it. While ? is held, every one on the page shows its keys alone, and after the first key of a sequence, the key left to press."
+        purpose="A control’s tip with its keys after the label. It wraps the control, so the tip and the key can’t disagree; the label defaults to the shortcut’s own, and null leaves only the keys, for a control with its name on it. While ? is held, every one on the page shows its keys alone, and after the first key of a sequence, the key left to press. A tip shown that way keeps its keys as it fades out, and goes back to its label if its control is still hovered or focused."
         insteadOf="a Tooltip with KeyCaps in its label"
       >
         <Variant label="hover or focus">
@@ -232,6 +232,13 @@ export function Keyboard() {
             <Button variant="default" onClick={archive}>
               Archive
             </Button>
+          </ShortcutTooltip>
+        </Variant>
+        <Variant label="press G then I, and again while hovering">
+          <ShortcutTooltip shortcut={GO_INBOX} label="Inbox">
+            <ActionIcon variant="subtle" color="gray" aria-label="Inbox">
+              <TrayIcon size={18} />
+            </ActionIcon>
           </ShortcutTooltip>
         </Variant>
       </Entry>
