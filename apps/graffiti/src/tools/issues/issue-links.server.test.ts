@@ -210,7 +210,7 @@ const change = async (userId: number, name: string, input: unknown) => {
 const open = async (userId: number) => await change(userId, "create", { title: "Pick a painter" });
 
 /** What the open issue asks for every 30 seconds. */
-const REFRESHED = ["id", "isUnread", "activity"];
+const REFRESHED = ["id", "updatedAt", "isUnread", "activity"];
 
 const readFields = async (userId: number, id: string, select: Array<string>) =>
   await callFateAs(userId, { kind: "query", name: "issue", args: { id }, select });
@@ -641,7 +641,13 @@ describe("an open issue as it refreshes", () => {
     await change(estate.council.id, "addFile", { id, fileId: contract.fileId });
     await change(estate.council.id, "comment", { id, text: "They can start", fileIds: [] });
 
-    const whole = await readFields(estate.admin.id, id, ["id", "isUnread", "news", "activity"]);
+    const whole = await readFields(estate.admin.id, id, [
+      "id",
+      "updatedAt",
+      "isUnread",
+      "news",
+      "activity",
+    ]);
     const refreshed = await readFields(estate.admin.id, id, REFRESHED);
 
     expect(refreshed).toMatchObject({

@@ -69,13 +69,13 @@ type FindRecordsOptions = {
 };
 
 /** What the open issue asks for as it refreshes. */
-const ACTIVITY_FIELDS: ReadonlySet<string> = new Set(["id", "isUnread", "activity"]);
+const ACTIVITY_FIELDS: ReadonlySet<string> = new Set(["id", "updatedAt", "isUnread", "activity"]);
 
 /** The same activity as `findIssueRecords` finds, without the queries only the rest of an issue needs. */
 const findActivityRecords = async (
   ctx: FateContext,
   ids: ReadonlyArray<string>,
-): Promise<Array<Pick<IssueRecord, "id" | "isUnread" | "activity">>> => {
+): Promise<Array<Pick<IssueRecord, "id" | "updatedAt" | "isUnread" | "activity">>> => {
   const membership = await ctx.getMembership();
 
   if (!ctx.viewer || !membership) {
@@ -90,8 +90,9 @@ const findActivityRecords = async (
   });
 
   return await Promise.all(
-    found.map(async ({ id, isUnread, timeZone }) => ({
+    found.map(async ({ id, updatedAt, isUnread, timeZone }) => ({
       id,
+      updatedAt,
       isUnread,
       activity: await findActivity(membership, { issueId: id, viewerId, timeZone }),
     })),

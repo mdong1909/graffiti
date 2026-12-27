@@ -137,6 +137,7 @@ export const findTeamIssues = async ({ estateId, viewerId, ids }: FindTeamIssues
 
   return rows.map(({ id, timeZone, ...seen }) => ({
     id,
+    updatedAt: seen.lastUpdateAt.getTime(),
     isUnread: isUnread(seen),
     /** The estate's. */
     timeZone: timeZone ?? DEFAULT_DOCUMENT_TIME_ZONE,
