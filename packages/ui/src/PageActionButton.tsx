@@ -33,7 +33,7 @@ export const PageActionButton = ({
 
   return (
     <>
-      <ShortcutTooltip shortcut={shortcut} openDelay={250}>
+      <ShortcutTooltip shortcut={shortcut} label={null} openDelay={250}>
         <Button
           {...shortcutProps}
           visibleFrom="xs"

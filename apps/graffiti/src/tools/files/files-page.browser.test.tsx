@@ -51,6 +51,12 @@ const LIFT = { id: "lift", name: "Lift contract" };
 const GARDEN = { id: "garden", name: "Garden contract" };
 
 describe("the C shortcut", () => {
+  it("shows only the key when hovering over Upload", async () => {
+    await drawFilesPage({ files: [LIFT] });
+    await page.getByRole("button", { name: "Upload" }).hover();
+    await expect.poll(() => page.getByRole("tooltip").element().textContent).toBe("C");
+  });
+
   it.each([
     { screen: "wide", width: 1200 },
     { screen: "narrow", width: 400 },

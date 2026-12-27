@@ -276,7 +276,7 @@ export function Keyboard() {
         from="@graffiti/ui/PageActionButton"
         purpose="What a page is mostly for, like adding to its list, by a click or a key that its tip shows. On a phone it’s only its icon, and the key still works."
       >
-        <Variant label="press N, or hover">
+        <Variant label="press N, or hover to see just the key">
           <PageActionButton
             shortcut={DEMO_ADD}
             icon={PlusIcon}
