@@ -42,6 +42,7 @@ import {
 } from "@graffiti/shell/Sidebar.tsx";
 import { SidebarFoot, SidebarFootSection } from "@graffiti/shell/SidebarFoot.tsx";
 import { TabBar, TabBarLink } from "@graffiti/shell/TabBar.tsx";
+import { ToolStageBadge } from "@graffiti/shell/ToolStageBadge.tsx";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import type { Action } from "@graffiti/ui/actions";
 import { ActionsButton } from "@graffiti/ui/ActionsButton";
@@ -1368,7 +1369,13 @@ export function Pages() {
           >
             <TabBar aria-label="Demo tabs" style={{ display: "grid" }}>
               <TabBarLink href="/" name="Home" icon={HouseIcon} activeMatch="exact" />
-              <TabBarLink href="/ui/pages" name="Widgets" icon={CubeIcon} color="grape" />
+              <TabBarLink
+                href="/ui/pages"
+                name="Widgets"
+                icon={CubeIcon}
+                color="grape"
+                badge={<ToolStageBadge tool={{ name: () => "Widgets", alpha: true }} isShort />}
+              />
               <TabBarLink
                 href="/ui/motion"
                 name="Archived"

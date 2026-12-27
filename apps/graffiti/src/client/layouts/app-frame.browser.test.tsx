@@ -138,6 +138,22 @@ it("gives a phone tabs instead of the sidebar", async () => {
   await expect.element(address).toHaveTextContent("/settings");
 });
 
+it("puts files first in a phone's tabs, and marks the alpha tools", async () => {
+  await drawFrame(PHONE);
+
+  const tabs = page.getByRole("navigation", { name: "Main" });
+
+  await expect.element(tabs.getByRole("link").first()).toHaveTextContent("Files");
+  await expect.element(tabs.getByRole("link", { name: "Alpha Issues" })).toBeVisible();
+
+  const letter = tabs.getByText("a", { exact: true }).first().element();
+  const label = letter.parentElement;
+
+  expect(label?.clientWidth).toBeGreaterThanOrEqual(letter.getBoundingClientRect().width);
+
+  await expect.element(tabs.getByRole("link", { name: "Home", exact: true })).toBeVisible();
+});
+
 it("opens the feedback form on its shortcut, with the errors from before it loaded", async () => {
   await drawFrame(WIDE);
   await expect.element(page.getByRole("button", { name: "Send feedback" })).toBeVisible();

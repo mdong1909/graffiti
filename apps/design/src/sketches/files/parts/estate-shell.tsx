@@ -171,8 +171,8 @@ export const EstateShell = ({
 };
 
 const TOOLS = [
-  { id: "home", name: "Home", href: "/tools/feed", icon: HouseIcon, color: "pink" },
   { id: "files", name: "Files", href: "/tools/files", icon: FolderIcon, color: "orange" },
+  { id: "home", name: "Home", href: "/tools/feed", icon: HouseIcon, color: "pink" },
 ] as const;
 
 const PLACES = [

@@ -218,6 +218,7 @@ export function BadgesSection() {
             "its definition; comingSoon or alpha set the stage, and alpha: true gives no reasons",
           ],
           ["explains", "false for only the word, inside a control that can’t hold a button"],
+          ["isShort", "draws alpha as a lowercase a, for a phone’s tab"],
         ]}
       >
         <Variant label="Coming soon">
@@ -231,6 +232,9 @@ export function BadgesSection() {
         </Variant>
         <Variant label="Alpha, inside an option in Search">
           <ToolStageBadge tool={ALPHA_TOOL} explains={false} />
+        </Variant>
+        <Variant label="Alpha, on a phone’s tab">
+          <ToolStageBadge tool={ALPHA_TOOL} isShort />
         </Variant>
       </Entry>
     </Stack>

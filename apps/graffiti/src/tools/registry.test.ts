@@ -8,9 +8,14 @@ describe("getTools", () => {
   it("finds a tool from its folder, and gives every tool an address of its own", () => {
     const hrefs = getTools().map((tool) => tool.href);
 
-    expect(hrefs[0]).toBe("/");
-    expect(hrefs).toContain("/files");
     expect(new Set(hrefs).size).toBe(hrefs.length);
+  });
+
+  it("lists files, then home, then the rest by name", () => {
+    const [first, second, ...rest] = getTools().map(({ name }) => name);
+
+    expect([first, second]).toEqual(["Files", "Home"]);
+    expect(rest).toEqual(rest.toSorted((a, b) => a.localeCompare(b)));
   });
 });
 

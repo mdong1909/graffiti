@@ -1,5 +1,5 @@
 import { Badge } from "@graffiti/ui/Badge";
-import { List } from "@mantine/core";
+import { List, VisuallyHidden } from "@mantine/core";
 
 import { toolStage } from "./tools.ts";
 import type { BaseTool } from "./tools.ts";
@@ -11,14 +11,17 @@ import type { BaseTool } from "./tools.ts";
  * reasons ends in an info icon and opens them like any info icon (on hover, focus, or tap),
  * without following the link it usually sits in. `explains={false}` leaves that out where the badge is
  * inside a control that can't hold another, like an option in Search, or has no room for it.
+ * `isShort` draws alpha as a lowercase "a", for a tab with no room for the word; it's still read as "Alpha".
  */
 export function ToolStageBadge({
   tool,
   explains = true,
+  isShort = false,
   className,
 }: {
   tool: Pick<BaseTool, "name" | "comingSoon" | "alpha">;
   explains?: boolean | undefined;
+  isShort?: boolean | undefined;
   className?: string | undefined;
 }) {
   const stage = toolStage(tool);
@@ -26,6 +29,14 @@ export function ToolStageBadge({
     return (
       <Badge size="xs" className={className}>
         Soon
+      </Badge>
+    );
+  }
+  if (stage === "alpha" && isShort) {
+    return (
+      <Badge size="xs" className={className}>
+        <span aria-hidden>a</span>
+        <VisuallyHidden>Alpha</VisuallyHidden>
       </Badge>
     );
   }

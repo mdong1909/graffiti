@@ -36,6 +36,15 @@ export type Tool = {
  */
 export const TOOLS: ReadonlyArray<Tool> = [
   {
+    slug: "files",
+    name: "Files",
+    href: "/tools/files",
+    icon: FolderIcon,
+    color: "orange",
+    description: "The estate’s filed records.",
+    isTab: true,
+  },
+  {
     slug: "feed",
     name: "Home",
     href: "/tools/feed",
@@ -78,15 +87,6 @@ export const TOOLS: ReadonlyArray<Tool> = [
     icon: SignatureIcon,
     color: "violet",
     description: "Contracts to send and sign.",
-    isTab: true,
-  },
-  {
-    slug: "files",
-    name: "Files",
-    href: "/tools/files",
-    icon: FolderIcon,
-    color: "orange",
-    description: "The estate’s filed records.",
     isTab: true,
   },
   {

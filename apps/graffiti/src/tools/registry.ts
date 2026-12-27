@@ -3,16 +3,26 @@ import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
 
 import type { Tool } from "./define";
+import { FILES_PATH } from "./files/paths";
+
+/** The tools listed before the rest, in this order. */
+const FIRST_HREFS: ReadonlyArray<Tool["href"]> = [FILES_PATH, "/"];
+
+const getRank = ({ href }: Tool) => {
+  const index = FIRST_HREFS.indexOf(href);
+
+  return index === -1 ? FIRST_HREFS.length : index;
+};
 
 const TOOLS: ReadonlyArray<Tool> = Object.values(
   import.meta.glob<Tool>("./*/tool.ts", {
     eager: true,
     import: "default",
   }),
-).sort((a, b) => Number(b.href === "/") - Number(a.href === "/") || a.name.localeCompare(b.name));
+).sort((a, b) => getRank(a) - getRank(b) || a.name.localeCompare(b.name));
 
 /**
- * Every tool, home first and the rest by name. A folder in `src/tools/` with a `tool.ts` is one; there is no list to add it to.
+ * Every tool: files, home, then the rest by name. A folder in `src/tools/` with a `tool.ts` is one; there is no list to add it to.
  */
 export const getTools = () => TOOLS;
 
