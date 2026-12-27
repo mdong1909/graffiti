@@ -148,6 +148,11 @@ export const categorizeFile = async ({
       evidence?.kind === "monthly_invoice_submission" ||
       hasInvoiceHeading(sample.text) ||
       (scores.get("invoice-cover") ?? 0) >= 0.85;
+    const left = asked.filter((category) => !isCurrent(category)).map(({ id }) => id);
+    // Any changed rule can override Finance. Save the whole monthly decision from one set of rules.
+    if (monthly && left.length > 0) {
+      return { left, found: undefined };
+    }
     const finance = valid.find((category) => category.name.toLowerCase() === "finance");
     const useDefault = monthly && matches.length === 0 && finance?.rulesEnabled;
     const decisions = await tx
@@ -193,8 +198,6 @@ export const categorizeFile = async ({
         status,
       });
     }
-
-    const left = asked.filter((category) => !isCurrent(category)).map(({ id }) => id);
 
     // Not checked until the reworded ones are answered too, which can fail.
     await tx
@@ -244,6 +247,10 @@ export const categorizeFile = async ({
 
   // Asked again here, because the check that rewording starts skips a file this run put in another category.
   if (left.length > 0) {
+    if (!found) {
+      await categorizeFile({ fileId, ask, extract });
+      return;
+    }
     await categorizeFile({ fileId, categoryIds: left, soFar: found, ask });
   }
 };

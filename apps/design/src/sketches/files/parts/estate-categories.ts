@@ -23,6 +23,11 @@ export const ESTATE_CATEGORIES: ReadonlyArray<Category> = [
     description: "Fire alarms, extinguishers and fire safety",
   },
   {
+    id: "insurance",
+    name: "Insurance",
+    description: "The estate’s insurance policies, certificates and claims",
+  },
+  {
     id: "landscaping",
     name: "Landscaping",
     description: "Gardening and landscaping",

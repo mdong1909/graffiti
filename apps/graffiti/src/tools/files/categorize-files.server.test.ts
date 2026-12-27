@@ -373,6 +373,37 @@ describe("categorizeFile", () => {
     expect(await check()).toEqual(["Finance APPLIED AI"]);
   });
 
+  it("waits for a changed rule before choosing a monthly submission’s category", async () => {
+    const { user, team } = await seedUser();
+    const fileId = await upload(user.id);
+    const [target] = await db
+      .select()
+      .from(categories)
+      .where(and(eq(categories.estateId, team.id), eq(categories.name, "Meeting")));
+    const rule = "Monthly invoices for council approval";
+    let changed = false;
+    await categorizeFile({
+      fileId,
+      extract: async () => ({ ...policy, kind: "monthly_invoice_submission" }),
+      ask: async ({ questions }) => {
+        if (!changed) {
+          changed = true;
+          await db
+            .update(categories)
+            .set({
+              filingRules: [rule],
+            })
+            .where(eq(categories.id, target.id));
+        }
+        return new Map([...questions].map(([id, q]) => [id, q.includes(rule) ? 0.99 : 0]));
+      },
+    });
+    expect(await findCategoriesOf(fileId)).toEqual(["Meeting APPLIED AI"]);
+    expect(await readActivity(user.id, fileId)).not.toContainEqual(
+      expect.stringContaining("filed under Finance"),
+    );
+  });
+
   it("links policy roles once across retries, honors a manual removal and clears automatic links on replacement", async () => {
     const { user, team } = await seedUser();
     const fileId = await upload(user.id);

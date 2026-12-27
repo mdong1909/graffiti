@@ -284,7 +284,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
           learning={
             first.photo || first.opensOn
               ? undefined
-              : { pattern: null, example: first.example ?? null }
+              : { pattern: first.filingPattern ?? null, example: first.example ?? null }
           }
           fileName={first.name}
           categories={categories}

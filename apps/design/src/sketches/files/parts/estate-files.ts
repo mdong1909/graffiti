@@ -32,6 +32,9 @@ export type EarlierRequest = {
 
 /** One PDF, from the day it's uploaded. A plain upload has no signing, and empty days. */
 export type EstateFile = FiledContract & {
+  broker?: string;
+  filingNotes?: string;
+  filingPattern?: string;
   example?: string | null;
   /** The ones the AI isn't sure of. */
   unsureCategories: ReadonlyArray<string>;
@@ -313,6 +316,17 @@ const FILES: ReadonlyArray<EstateFile> = [
       status: "draft",
       signers: [],
     },
+  },
+  {
+    ...makeUpload("policy", "Public liability schedule 2027"),
+    categories: ["Insurance"],
+    vendor: "Example Insurance Pte Ltd",
+    broker: "Example Risk Advisors Pte Ltd",
+    filingNotes:
+      "Cover from 2027-01-01 to 2027-12-31 · Premium SGD 850.00 · Linked the issuing insurer · Linked the broker",
+    filingPattern:
+      "Public liability insurance schedule showing an insurer, broker and coverage period",
+    addedBy: AGENT,
   },
   {
     ...makeUpload("lift-report", "Lift inspection report", "lifts"),
