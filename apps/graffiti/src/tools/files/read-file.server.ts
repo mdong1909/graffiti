@@ -1,4 +1,3 @@
-import { openSealedBytes } from "@graffiti/server/crypto/sealed-bytes.ts";
 import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { PDF_TYPE } from "@graffiti/shared/files/file-types.ts";
 import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
@@ -14,6 +13,7 @@ import {
   tenders,
 } from "../../../db/schema/index";
 import { OLDEST_FIRST, ownActiveMembership } from "../../server/team/get-active-team";
+import { readStoredBid } from "../tenders/bid-storage.server";
 import { isClosed } from "../tenders/is-closed.server";
 import { readTilePicture } from "./preview.server";
 import { checkFilesPermission } from "./require-files-team.server";
@@ -25,6 +25,13 @@ import { checkFilesPermission } from "./require-files-team.server";
 export const readFileVersion = async (userId: number, versionId: string) => {
   const file = await findVersion(userId, versionId);
 
+  if (file?.inviteId) {
+    return {
+      name: file.name,
+      contentType: file.contentType,
+      bytes: await readStoredBid(file.storageKey, file.inviteId),
+    };
+  }
   return file && (await readStored(file));
 };
 
@@ -151,11 +158,9 @@ type StoredFile = {
   storageKey: string;
   name: string;
   contentType: string;
-  /** What a bid was encrypted for. */
-  inviteId?: string | null;
 };
 
-const readStored = async ({ storageKey, name, contentType, inviteId }: StoredFile) => {
+const readStored = async ({ storageKey, name, contentType }: StoredFile) => {
   const bytes = await getStorageProvider().getFile(storageKey);
 
   if (!bytes) {
@@ -165,6 +170,6 @@ const readStored = async ({ storageKey, name, contentType, inviteId }: StoredFil
   return {
     name,
     contentType,
-    bytes: inviteId ? await openSealedBytes(bytes, inviteId) : bytes,
+    bytes,
   };
 };

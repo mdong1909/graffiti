@@ -1,5 +1,6 @@
 import type { PDF, PdfDict, PdfObject, PdfRef, PdfStream } from "@libpdf/core";
 
+import { isSignedPdf } from "./is-signed-pdf";
 import { readJpeg } from "./read-jpeg";
 
 /** A smaller one costs next to nothing to keep. */
@@ -71,7 +72,7 @@ const compressBytes = async (
   const pdf = await libpdf.PDF.load(bytes);
 
   // Any change to a signed PDF breaks its signature.
-  if (pdf.isEncrypted || pdf.recoveredViaBruteForce || isSigned(pdf)) {
+  if (pdf.isEncrypted || pdf.recoveredViaBruteForce || isSignedPdf(pdf)) {
     return null;
   }
 
@@ -379,39 +380,4 @@ const isDrawnTrue = (canvas: OffscreenCanvas) => {
   const { data } = context.getImageData(0, 0, 16, 16);
 
   return data.every((value, index) => value === [40, 120, 200, 255][index % 4]);
-};
-
-/** Looks at everything in it, because a signature can be in a form's field or stand for the whole document. */
-const isSigned = (pdf: PDF) => {
-  const seen = new Set<PdfObject>();
-  const left: Array<PdfObject | null> = [pdf.getCatalog()];
-
-  while (left.length > 0) {
-    const next = left.pop();
-    const value = next?.type === "ref" ? pdf.getObject(next) : next;
-
-    if (!value || seen.has(value)) {
-      continue;
-    }
-
-    if (value.type === "array") {
-      seen.add(value);
-      left.push(...value);
-    }
-
-    if (value.type === "dict" || value.type === "stream") {
-      // The bytes a signature covers.
-      if (value.has("ByteRange")) {
-        return true;
-      }
-
-      seen.add(value);
-
-      for (const [, entry] of value) {
-        left.push(entry);
-      }
-    }
-  }
-
-  return false;
 };

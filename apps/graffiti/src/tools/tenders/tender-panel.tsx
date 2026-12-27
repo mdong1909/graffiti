@@ -190,9 +190,8 @@ export const TenderPanel = ({
 };
 
 const TenderFacts = ({ tender, closes }: { tender: TenderRow; closes: string }) => {
-  const { description, isClosed, createdBy, bidCount, vendors, activity } = tender;
+  const { description, isClosed, createdBy, vendors, activity } = tender;
   const badge = getTenderBadge(tender);
-  const declined = vendors.filter(({ hasDeclined }) => hasDeclined).length;
 
   return (
     <Stack gap="lg">
@@ -208,11 +207,7 @@ const TenderFacts = ({ tender, closes }: { tender: TenderRow; closes: string }) 
             { label: isClosed ? "Closed" : "Closes", value: closes },
             { label: "Opened by", value: createdBy },
           ],
-          [
-            { label: "Invited", value: String(vendors.length) },
-            { label: "Bids", value: String(bidCount) },
-            { label: "Declined", value: declined > 0 && String(declined) },
-          ],
+          [{ label: "Invited", value: String(vendors.length) }],
         ]}
       />
       <TenderActivity activity={activity} />

@@ -1,7 +1,4 @@
-import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
 import { hashString } from "@graffiti/server/crypto/hash-string.ts";
-import { openSealedBytes, sealBytes } from "@graffiti/server/crypto/sealed-bytes.ts";
-import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, desc, eq, inArray, isNotNull, not, sql } from "drizzle-orm";
@@ -12,6 +9,8 @@ import { isTenderClosedError } from "../../../db/errors";
 import { teams, tenderBids, tenderInvites, tenders } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { putBidInFiles } from "../files/bid-file.server";
+import { storeBid, readStoredBid, deleteStoredBid } from "./bid-storage.server";
+import type { BidSource } from "./bid-storage.server";
 import type { AcraEntry } from "./company";
 import { isClosed } from "./is-closed.server";
 import { lookUpUen } from "./look-up-uen.server";
@@ -71,7 +70,7 @@ export const findBidPage = async (token: string) => {
  */
 export const submitBid = async (
   token: string,
-  { name, bytes, uen }: { name: string; bytes: Uint8Array; uen: string },
+  { name, uen, ...source }: { name: string; uen: string } & BidSource,
 ) => {
   const page = await findBidPage(token);
 
@@ -84,19 +83,12 @@ export const submitBid = async (
   }
 
   const { inviteId, vendorName, tender } = page;
-  const storage = getStorageProvider();
   const fileName = name.slice(0, 255);
-  const sha256 = hashBytes(bytes);
 
   // Asked while the file is on its way, and only waited for once the bid is in.
   const lookup = lookUpUen(uen);
 
-  // The name and type give away nothing about the vendor or what is in it.
-  const { key } = await storage.uploadFile({
-    name: "bid",
-    type: "application/octet-stream",
-    body: await sealBytes(bytes, inviteId),
-  });
+  const { key, size, sha256 } = await storeBid(inviteId, source);
 
   let stored: { submittedAt: Date; replacedKey: string | undefined };
 
@@ -115,7 +107,7 @@ export const submitBid = async (
       const values = {
         storageKey: key,
         fileName,
-        size: bytes.byteLength,
+        size,
         sha256,
         uen,
         // An earlier bid's answer may be about another company.
@@ -355,13 +347,7 @@ const readStored = async (
   inviteId: string,
   { storageKey, fileName }: { storageKey: string; fileName: string },
 ) => {
-  const sealed = await getStorageProvider().getFile(storageKey);
-
-  if (!sealed) {
-    throw new Error(`${storageKey} is not in storage.`);
-  }
-
-  return { fileName, bytes: await openSealedBytes(sealed, inviteId) };
+  return { fileName, bytes: await readStoredBid(storageKey, inviteId) };
 };
 
 // What was asked for is already done or refused by now, so a failure here only leaves an encrypted object behind.
@@ -372,7 +358,7 @@ const deleteUnused = async (key: string) => {
       return;
     }
 
-    await getStorageProvider().deleteFile(key);
+    await deleteStoredBid(key);
   } catch (error) {
     logger.error({ key, error }, "Couldn't delete a bid's unused file");
   }
