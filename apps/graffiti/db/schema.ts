@@ -6,6 +6,7 @@ export * from "./schema/enums";
 export * from "./schema/documents";
 export * from "./schema/envelopes";
 export * from "./schema/equipment";
+export * from "./schema/equipment-categories";
 export * from "./schema/events";
 export * from "./schema/feed";
 export * from "./schema/feedback";

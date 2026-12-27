@@ -144,6 +144,7 @@ describe("vendor history", () => {
       name: "Lifts",
       icon: "elevator",
       location: "",
+      categoryIds: [],
       vendor: "Up Example",
       model: "",
       notes: "",

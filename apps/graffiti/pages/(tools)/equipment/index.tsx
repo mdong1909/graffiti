@@ -50,6 +50,7 @@ const EquipmentContent = ({ mode }: { mode: FatePageMode }) => {
       equipment={rows}
       files={page.linkableFiles}
       vendors={page.vendorNames}
+      categories={page.categories}
       mapped={page.mapped}
       today={page.today}
       onAdded={async () => {

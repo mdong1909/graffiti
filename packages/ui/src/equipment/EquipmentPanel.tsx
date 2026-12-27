@@ -189,6 +189,16 @@ export const EquipmentPanel = ({
               [
                 ...(extras?.facts?.(found) ?? []),
                 {
+                  label: "Categories",
+                  value: equipment.categories.length > 0 && (
+                    <Group gap={6}>
+                      {equipment.categories.map(({ id, name }) => (
+                        <Badge key={id}>{name}</Badge>
+                      ))}
+                    </Group>
+                  ),
+                },
+                {
                   label: "Vendor",
                   value:
                     equipment.vendorId !== null && getVendorHref ? (

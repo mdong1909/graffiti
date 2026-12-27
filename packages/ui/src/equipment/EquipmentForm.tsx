@@ -1,6 +1,6 @@
 import { settleAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { getOnlyItem } from "@graffiti/shared/equipment/equipment.ts";
-import type { Equipment } from "@graffiti/shared/equipment/equipment.ts";
+import type { Equipment, EquipmentCategory } from "@graffiti/shared/equipment/equipment.ts";
 import {
   changeCount,
   isListed,
@@ -13,7 +13,15 @@ import type { EquipmentFormValues } from "@graffiti/shared/equipment/forms.ts";
 import { MAX_COUNT, MAX_ITEMS_AT_ONCE } from "@graffiti/shared/equipment/inputs.ts";
 import { createFormDraft } from "@graffiti/shared/formDraft.ts";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, NumberInput, Stack, Switch, Textarea, TextInput } from "@mantine/core";
+import {
+  Button,
+  MultiSelect,
+  NumberInput,
+  Stack,
+  Switch,
+  Textarea,
+  TextInput,
+} from "@mantine/core";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
@@ -31,12 +39,20 @@ type EquipmentFormProps = {
   equipment?: Equipment | undefined;
   /** The vendors there are, to pick from. */
   vendors: ReadonlyArray<string>;
+  /** The estate's own list. */
+  categories: ReadonlyArray<EquipmentCategory>;
   actions: Pick<EquipmentActions, "create" | "update">;
   onClose: () => void;
 };
 
 /** What a tile says about itself, for a new one or to change one. */
-export const EquipmentForm = ({ equipment, vendors, actions, onClose }: EquipmentFormProps) => {
+export const EquipmentForm = ({
+  equipment,
+  vendors,
+  categories,
+  actions,
+  onClose,
+}: EquipmentFormProps) => {
   const isNew = equipment === undefined;
   const [draft] = useState(() => (isNew ? NEW_EQUIPMENT.read() : undefined));
   const [before] = useState(() => draft ?? readEquipmentForm(equipment));
@@ -158,6 +174,22 @@ export const EquipmentForm = ({ equipment, vendors, actions, onClose }: Equipmen
                 />
               )}
             />
+            {categories.length > 0 && (
+              <Controller
+                control={control}
+                name="categoryIds"
+                render={({ field }) => (
+                  <MultiSelect
+                    {...field}
+                    label="Categories"
+                    placeholder={field.value.length > 0 ? undefined : "What it’s part of"}
+                    searchable
+                    comboboxProps={{ withinPortal: false }}
+                    data={categories.map(({ id, name }) => ({ value: id, label: name }))}
+                  />
+                )}
+              />
+            )}
             {asksHowMany && (
               <Controller
                 control={control}

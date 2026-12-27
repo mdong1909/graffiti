@@ -3,6 +3,7 @@ export * from "./auth-tables";
 export * from "./documents";
 export * from "./envelopes";
 export * from "./equipment";
+export * from "./equipment-categories";
 export * from "./events";
 export * from "./feed";
 export * from "./feedback";

@@ -250,6 +250,7 @@ const addEquipment = async (userId: number, changes: object = {}) => {
     name: "Lifts",
     icon: "elevator",
     location: "Every block",
+    categoryIds: [],
     vendor: null,
     model: "",
     notes: "",

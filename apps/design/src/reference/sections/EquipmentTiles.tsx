@@ -11,9 +11,13 @@ export function EquipmentTiles() {
       <Entry
         name="EquipmentBrowser"
         from="@graffiti/ui/equipment/EquipmentBrowser"
-        purpose="Everything as tiles, with search, the panel one opens in, and the forms that add, change, replace and retire it. The page saves the changes."
+        purpose="Everything as tiles, with a filter by category, the panel one opens in, and the forms that add, change, replace and retire it. The page saves the changes."
         props={[
           ["equipment", "every tile with its items and files, retired ones too"],
+          [
+            "categories, pickedCategoryIds, onPickCategories",
+            "the estate’s own list, and the ones it’s narrowed to",
+          ],
           ["files", "the files there are to link"],
           ["openId, onOpenChange", "the tile or item that’s open"],
           ["actions", "each saves a change, and resolves to what to say when it didn’t work"],
