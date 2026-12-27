@@ -12,11 +12,11 @@ import { useState } from "react";
 
 import { useSession } from "../../client/auth/session";
 import { getFilePicture } from "../files/file-picture";
-import { readFilePath } from "../files/paths";
 import { getFilePreparation } from "../files/prepare-file";
 import type { BriefFileRow } from "../files/views";
 import { MAX_COMMENT } from "../issues/schema";
 import { findEventLook } from "./event-looks";
+import { findPicturedFiles } from "./pictured-files";
 import { REACTION_EMOJI } from "./schema";
 import { useFeedActions } from "./use-feed-actions";
 import type { FeedPostRow } from "./views";
@@ -249,25 +249,13 @@ const getPictures = (
     onOpenFile,
   }: Pick<FeedPostCardProps, "files" | "isSeenFirst" | "onOpenFile">,
 ) =>
-  events
-    .flatMap(({ href }) => (href && readFilePath(href)) || [])
-    .filter((id, index, ids) => ids.indexOf(id) === index)
-    .flatMap((id) => {
-      const file = files.find((each) => each.id === id && each.deletedOn === null);
-      const picture = file && getFilePicture(file, { isUrgent: isSeenFirst });
-
-      return file && picture
-        ? [
-            {
-              id,
-              label: file.name,
-              picture,
-              onOpen: () => onOpenFile(id),
-              onAboutToOpen: getFilePreparation(file),
-            },
-          ]
-        : [];
-    });
+  findPicturedFiles(events, files).map((file) => ({
+    id: file.id,
+    label: file.name,
+    picture: getFilePicture(file, { isUrgent: isSeenFirst }),
+    onOpen: () => onOpenFile(file.id),
+    onAboutToOpen: getFilePreparation(file),
+  }));
 
 const listTitles = ({ events, count }: FeedPostRow) => {
   const titles = events.map(({ title }) => title).join(", ");

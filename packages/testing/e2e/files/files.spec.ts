@@ -338,3 +338,52 @@ test("[FILES]: home keeps the post of a file that was deleted, and what's said a
   await expect(post.getByText("We have a newer one", { exact: true })).toBeVisible();
   await expect(post.getByRole("button", { name: /👍/ })).toHaveAttribute("aria-pressed", "true");
 });
+
+test("[FILES]: opens with its pictures already loaded, and keeps them for the next visit", async ({
+  page,
+}) => {
+  const { user } = await seedUser();
+  const asked: Array<string> = [];
+
+  await apiSignin({ page, email: user.email, redirectPath: "/files" });
+  await waitForHydration(page, "main h1");
+  await page.locator("input[type=file]").setInputFiles({
+    name: "Notice board.png",
+    mimeType: "image/png",
+    buffer: await page.screenshot(),
+  });
+  await expect(tileOf(page, "Notice board").locator("img")).toBeVisible();
+
+  // Asked for by home, not by the page before it.
+  const loaded = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("?for=tile") &&
+      new URL(response.request().headers().referer ?? "").pathname === "/",
+  );
+
+  await page.goto("/");
+  await (await loaded).finished();
+
+  page.on("request", (request) => {
+    if (request.url().includes("/api/files/preview/")) {
+      asked.push(request.url());
+    }
+  });
+
+  const session = await page.context().newCDPSession(page);
+  const sidebar = page.getByTestId("app-sidebar");
+
+  for (const [name, path] of [
+    ["Files", "/files"],
+    ["Home", "/"],
+    ["Files", "/files"],
+  ]) {
+    // What a browser does to a picture no page shows any more.
+    await session.send("HeapProfiler.collectGarbage");
+    await sidebar.getByRole("link", { name }).click();
+    await expect(page).toHaveURL(path);
+    await expect(page.locator("main article img").first()).toBeVisible();
+  }
+
+  expect(asked).toEqual([]);
+});
