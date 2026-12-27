@@ -70,6 +70,9 @@ const findDecisions = async (fileId: string) =>
     .from(fileCategories)
     .where(eq(fileCategories.fileId, fileId));
 
+const version = async (id: string) =>
+  tagVersion((await db.select().from(categories).where(eq(categories.id, id)))[0]);
+
 const RR = { name: "R&R", description: "The repairs and repainting project" };
 
 describe("a file's categories", () => {
@@ -235,6 +238,24 @@ describe("tag administration", () => {
       { categoryId: to, setBy: "PERSON", status: "REMOVED" },
     ]);
     expect(await db.select().from(categories).where(eq(categories.id, from))).toEqual([]);
+  });
+  it("keeps the destination decision when two people disagree and transfers the monthly default", async () => {
+    const { owner, council, fileId, idOf } = await seedEstate();
+    const from = await idOf("Finance");
+    const to = await idOf("Meeting");
+    await setOnFile(owner.id, fileId, { add: [from] });
+    await setOnFile(council.id, fileId, { remove: [to] });
+    expect(
+      await callFateAs(owner.id, {
+        kind: "mutation",
+        name: "category.merge",
+        input: { from, to, sourceVersion: await version(from), targetVersion: await version(to) },
+        select: ["monthlyInvoiceDefault"],
+      }),
+    ).toMatchObject({ ok: true, data: { monthlyInvoiceDefault: true } });
+    expect(await findDecisions(fileId)).toEqual([
+      { categoryId: to, setBy: "PERSON", status: "REMOVED" },
+    ]);
   });
   it("prevents alias collisions and refuses undo after a newer edit", async () => {
     const { owner, idOf } = await seedEstate();

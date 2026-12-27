@@ -110,7 +110,7 @@ export function Files() {
       <Entry
         name="CategoriesSection"
         from="@graffiti/ui/files/CategoriesSection"
-        purpose="Estate filing rules and tags, to add to or change, as a section of a settings page. Each saves on its own, apart from the page’s bar."
+        purpose="Edit tags, filing rules and monthly invoice defaults for this estate. Each tag saves separately."
       >
         <CategoriesSection
           overview={{

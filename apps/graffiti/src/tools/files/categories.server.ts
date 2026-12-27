@@ -20,6 +20,7 @@ export const findCategories = async (estateId: number, ids?: ReadonlyArray<strin
       aliases: categories.aliases,
       description: categories.description,
       filingRules: categories.filingRules,
+      monthlyInvoiceDefault: categories.monthlyInvoiceDefault,
       rulesEnabled: categories.rulesEnabled,
     })
     .from(categories)
@@ -98,7 +99,15 @@ export const createCategory = async (userId: number, input: CreateCategoryInput)
 
 export const updateCategory = async (
   userId: number,
-  { id, name, aliases, description, filingRules, rulesEnabled }: UpdateCategoryInput,
+  {
+    id,
+    name,
+    aliases,
+    description,
+    filingRules,
+    monthlyInvoiceDefault,
+    rulesEnabled,
+  }: UpdateCategoryInput,
 ) => {
   const estateId = await requireFilesTeam(userId, "files.manage");
 
@@ -121,6 +130,7 @@ export const updateCategory = async (
             aliases,
             description,
             filingRules,
+            monthlyInvoiceDefault,
             rulesEnabled,
           })
           .where(and(eq(categories.id, id), eq(categories.estateId, estateId)))

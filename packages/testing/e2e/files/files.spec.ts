@@ -78,6 +78,9 @@ test("[FILES]: an agent saves a filing rule from a document and removes it in es
   await page.getByRole("button", { name: "Edit Finance", exact: true }).click();
   const settings = page.getByRole("dialog", { name: "Edit tag" });
   await expect(settings.getByRole("textbox", { name: "Filing rules" })).toHaveValue(pattern);
+  const monthly = settings.getByRole("switch", { name: /Monthly invoice submissions/ });
+  await expect(monthly).toBeChecked();
+  await monthly.click();
   await settings.getByRole("textbox", { name: "Filing rules" }).fill("");
   await settings.getByRole("button", { name: "Save" }).click();
   await expect(settings).toHaveCount(0);
@@ -85,6 +88,7 @@ test("[FILES]: an agent saves a filing rule from a document and removes it in es
   await waitForHydration(page, "main h1");
   await page.getByRole("button", { name: "Edit Finance", exact: true }).click();
   await expect(settings.getByRole("textbox", { name: "Filing rules" })).toHaveValue("");
+  await expect(monthly).not.toBeChecked();
 });
 
 test("[FILES]: an agent adds a tag from a file, and renames it in the settings", async ({

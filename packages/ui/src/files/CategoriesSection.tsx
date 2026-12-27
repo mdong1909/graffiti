@@ -106,6 +106,7 @@ export const CategoriesSection = ({
                 summary={[
                   usage.has(category.id) && usageLabel(usage.get(category.id) ?? 0),
                   category.aliases?.length && category.aliases.join(", "),
+                  category.monthlyInvoiceDefault && "Monthly invoice default",
                   category.description,
                   category.rulesEnabled === false
                     ? "Filing rules paused"
@@ -273,8 +274,9 @@ const MergeDialog = ({
             </Text>
             <Text size="sm">
               Keep the description from {target.name} and {plan.filingRules.length} combined filing
-              rules. A manual decision wins over an automatic one. If both are manual, keep the
-              decision for {target.name}.
+              rules. {plan.monthlyInvoiceDefault && "Keep the monthly invoice default. "}A manual
+              decision wins over an automatic one. If both are manual, keep the decision for{" "}
+              {target.name}.
             </Text>
             <Text size="sm">
               Search aliases after merging include{" "}

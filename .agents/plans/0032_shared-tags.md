@@ -55,7 +55,7 @@ Preserve manual links, flag conflicts for review and skip date extraction.
    and up to five relevant tags alongside existing evidence. Reuse names and aliases.
    Allow automatic creation from a reviewed starter vocabulary only. Managers can add
    missing terms. Keep arbitrary document text out of the shared vocabulary.
-3. Preserve monthly Finance and Invoice, human edits, vendor verification and custom rules.
+3. Use each estate’s selected monthly invoice defaults when no written rule matches. Keep the Invoice tag on extracted submissions routed by rules. With no active destination, use ordinary AI suggestions. Preserve human edits and vendor verification.
    Recheck upload version and estate in the transaction. Keep scoring as a fallback if
    extraction fails. Leave photos manual and sealed bids out of AI.
 4. Show descriptions under previews and editable tags in Details. Support ordinary text,

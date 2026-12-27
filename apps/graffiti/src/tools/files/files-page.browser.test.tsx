@@ -201,6 +201,7 @@ describe("the panel of an open file", () => {
           id: "finance",
           name: "Finance",
           description: "Estate accounts",
+          monthlyInvoiceDefault: false,
           rulesEnabled: true,
           aliases: [],
           filingRules: [],
@@ -549,6 +550,7 @@ const CATEGORIZED = {
       description: "",
       aliases: [],
       filingRules: [],
+      monthlyInvoiceDefault: false,
       rulesEnabled: true,
     },
     {
@@ -557,6 +559,7 @@ const CATEGORIZED = {
       description: "",
       aliases: [],
       filingRules: [],
+      monthlyInvoiceDefault: false,
       rulesEnabled: true,
     },
   ],

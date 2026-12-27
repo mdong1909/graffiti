@@ -380,6 +380,50 @@ describe("categorizeFile", () => {
     expect(await check(user.id)).toEqual(["Finance APPLIED AI"]);
   });
 
+  it("uses only this estate's enabled monthly defaults, even after renaming or removing them", async () => {
+    const { team, user } = await seedUser();
+    const other = await seedUser();
+    const rows = await db.select().from(categories).where(eq(categories.estateId, team.id));
+    const change = async (
+      name: string,
+      next: string,
+      monthlyInvoiceDefault: boolean,
+      rulesEnabled = true,
+    ) => {
+      const tag = rows.find((row) => row.name === name);
+      expect(
+        await save(user.id, "category.update", {
+          id: tag?.id,
+          name: next,
+          description: "Payment register",
+          monthlyInvoiceDefault,
+          rulesEnabled,
+        }),
+      ).toMatchObject({ ok: true });
+    };
+    const check = async (userId: number) => {
+      const fileId = await upload(userId);
+      await categorizeFile({
+        fileId,
+        extract: async () => ({ ...policy, kind: "monthly_invoice_submission", tags: ["Finance"] }),
+        ask: answerWith({}),
+      });
+      return findCategoriesOf(fileId);
+    };
+    await change("Finance", "Finance", false);
+    await change("Meeting", "Payables", true);
+    expect(await check(user.id)).toEqual(["Invoice APPLIED AI", "Payables APPLIED AI"]);
+    expect(await check(other.user.id)).toEqual(["Finance APPLIED AI", "Invoice APPLIED AI"]);
+    await change("Meeting", "Approvals", true, false);
+    const fileId = await upload(user.id);
+    await categorizeFile({
+      fileId,
+      extract: async () => ({ ...policy, kind: "monthly_invoice_submission", tags: ["Admin"] }),
+      ask: answerWith({}),
+    });
+    expect(await findCategoriesOf(fileId)).toEqual(["Admin APPLIED AI"]);
+  });
+
   it("applies a remembered content rule to scans ahead of the default and respects a pause", async () => {
     const { team, user } = await seedUser();
     const other = await seedUser();

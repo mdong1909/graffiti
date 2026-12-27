@@ -5,7 +5,6 @@ import {
   FiledValueSetBy,
   FileVersionKind,
 } from "@graffiti/shared/records/enums.ts";
-import { resolveTag } from "@graffiti/shared/tags/vocabulary.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, asc, desc, eq, gt, inArray, isNull, ne, notExists } from "drizzle-orm";
 
@@ -159,14 +158,17 @@ export const categorizeFile = async ({
     if ((monthly || evidence?.tags) && left.length > 0) {
       return { left, found: undefined };
     }
+    const defaults =
+      monthly && matches.length === 0
+        ? valid.filter((tag) => tag.monthlyInvoiceDefault && tag.rulesEnabled)
+        : [];
+    const routed = monthly && (matches.length > 0 || defaults.length > 0);
     const selected = await ensureSuggestedTags(
       tx,
       file.estateId,
       valid,
-      evidence?.tags ? (monthly ? ["Finance", "Invoice"] : evidence.tags) : [],
+      evidence?.tags ? (routed ? ["Invoice"] : evidence.tags) : [],
     );
-    const finance = resolveTag(valid, "Finance");
-    const useDefault = monthly && matches.length === 0 && finance?.rulesEnabled;
     const decisions = await tx
       .select({
         categoryId: fileCategories.categoryId,
@@ -180,24 +182,25 @@ export const categorizeFile = async ({
       .filter((category) => !fixed.has(category.id))
       .map((category) => {
         const applied = { category, status: FileCategoryStatus.APPLIED };
-        if (matches.includes(category) || (useDefault && category === finance)) {
+        if (matches.includes(category) || defaults.includes(category)) {
           return applied;
         }
-        if (selected.has(category.id) && (!monthly || category !== finance)) {
+        if (selected.has(category.id)) {
           return applied;
         }
-        const skipped = monthly && (evidence?.tags || matches.length || useDefault);
         const scored = !evidence?.tags || overflow.has(category.id);
         return {
           category,
-          status: !skipped && scored ? getStatus(scores.get(category.id) ?? 0) : null,
+          status: !routed && scored ? getStatus(scores.get(category.id) ?? 0) : null,
         };
       });
     const notes = matches
       .filter((category) => !fixed.has(category.id))
       .map((category) => "Estate rule matched " + category.name);
-    if (useDefault && finance && !fixed.has(finance.id)) {
-      notes.push("Monthly invoice submission filed under Finance");
+    for (const tag of defaults) {
+      if (!fixed.has(tag.id)) {
+        notes.push("Monthly invoice submission filed under " + tag.name);
+      }
     }
     // The immutable activity log must not contain amounts, policy dates or extracted parties.
     const policyDetails =
@@ -384,7 +387,9 @@ const questionVersion = ({
   description,
   filingRules,
   rulesEnabled,
-}: CategoryDetails) => JSON.stringify([name, aliases, description, filingRules, rulesEnabled]);
+  monthlyInvoiceDefault,
+}: CategoryDetails) =>
+  JSON.stringify([name, aliases, description, filingRules, rulesEnabled, monthlyInvoiceDefault]);
 
 /** What each category would be asked now. Locked, so none is reworded before the answers are saved. */
 const findQuestionsNow = async (tx: Tx, categoryIds: ReadonlyArray<string>) => {
@@ -395,6 +400,7 @@ const findQuestionsNow = async (tx: Tx, categoryIds: ReadonlyArray<string>) => {
       aliases: categories.aliases,
       description: categories.description,
       filingRules: categories.filingRules,
+      monthlyInvoiceDefault: categories.monthlyInvoiceDefault,
       rulesEnabled: categories.rulesEnabled,
     })
     .from(categories)

@@ -33,6 +33,7 @@ export const categories = pgTable(
     // Which files belong in it, in a sentence or two.
     description: text().notNull(),
     filingRules: text().array().notNull().default([]),
+    monthlyInvoiceDefault: boolean().notNull().default(false),
     rulesEnabled: boolean().notNull().default(true),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
   },
