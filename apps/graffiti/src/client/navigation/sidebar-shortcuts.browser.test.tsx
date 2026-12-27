@@ -1,7 +1,9 @@
 import { Sidebar } from "@graffiti/shell/Sidebar.tsx";
+import { mouse } from "@graffiti/testing/mouse";
 import { renderInBrowser } from "@graffiti/ui/browser-testing";
 import { useShortcut, useShortcutKeymap } from "@graffiti/ui/shortcuts";
-import { expect, it } from "vite-plus/test";
+import { MantineThemeProvider } from "@mantine/core";
+import { beforeEach, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { PageWithoutServer } from "~/tools/esignature/testing/browser-page";
@@ -9,6 +11,9 @@ import feed from "~/tools/feed/tool";
 import files from "~/tools/files/tool";
 
 import { ToolLink } from "./tool-link";
+
+// The mouse stays where the last test left it, which can be on a link drawn here.
+beforeEach(() => mouse.move(1100, 700));
 
 it("shows each place's letter in the open sidebar once G is pressed, until the next key", async () => {
   await page.viewport(1200, 800);
@@ -45,6 +50,58 @@ it("shows them beside the icons, without the names, while the sidebar is closed"
 
   await userEvent.keyboard("f");
   await expect.poll(() => page.getByRole("tooltip").elements()).toHaveLength(0);
+});
+
+it("never shows the names while the letters beside the icons fade out", async () => {
+  await page.viewport(1200, 800);
+  renderInBrowser(
+    // The test browser reduces motion, which leaves out the fade.
+    <MantineThemeProvider inherit theme={{ respectReducedMotion: false }}>
+      <Tools isExpanded={false} />
+    </MantineThemeProvider>,
+  );
+
+  await userEvent.keyboard("g");
+  await expect.poll(tips).toEqual(["H", "F"]);
+
+  const seen = new Set<string | null>();
+  const observer = new MutationObserver(() => {
+    for (const text of tips()) {
+      seen.add(text);
+    }
+  });
+  observer.observe(document.body, {
+    attributes: true,
+    characterData: true,
+    childList: true,
+    subtree: true,
+  });
+
+  // Opening the place can keep the page too busy to draw, which holds up the fade.
+  const drawFrame = window.requestAnimationFrame.bind(window);
+  vi.stubGlobal("requestAnimationFrame", (draw: FrameRequestCallback) =>
+    window.setTimeout(() => drawFrame(draw), SLOW_FRAME_MS),
+  );
+
+  await userEvent.keyboard("f");
+  await expect.poll(tips).toEqual([]);
+  observer.disconnect();
+
+  expect([...seen]).toEqual(["H", "F"]);
+});
+
+it("tips a hovered icon with its name again after the letters", async () => {
+  await page.viewport(1200, 800);
+  renderInBrowser(<Tools isExpanded={false} />);
+
+  await userEvent.hover(page.getByRole("link", { name: "Home" }));
+  await expect.poll(tips).toEqual(["HomeG→H"]);
+
+  await userEvent.keyboard("g");
+  await expect.poll(tips).toEqual(["H", "F"]);
+
+  await userEvent.keyboard("x");
+  await expect.poll(tips).toEqual(["HomeG→H"]);
 });
 
 it("tips the open sidebar's links with only their keys, and not at all once the letters are in the rows", async () => {
@@ -103,6 +160,15 @@ it("has no tip in the open sidebar while single-key shortcuts are off", async ()
       .map((tip) => tip.outerHTML),
   ).toEqual([]);
 });
+
+const tips = () =>
+  page
+    .getByRole("tooltip")
+    .elements()
+    .map((tip) => tip.textContent);
+
+// Two of them are longer than a tip takes to fade out.
+const SLOW_FRAME_MS = 300;
 
 // Longer than the open sidebar's tips take to open.
 const TIP_WAIT_MS = 900;
