@@ -6,6 +6,7 @@ import type { SetAvatarImageOptions } from "~/server/profile/set-avatar-image";
 import { setAvatarImage } from "~/server/profile/set-avatar-image";
 
 import { defineAccountHandler } from "../../../src/server/account-route";
+import { readPictureForm } from "../../../src/server/upload/read-picture-form";
 import { AVATAR_MAX_BYTES } from "../../../src/shared/avatar";
 
 const ZAvatarTargetSchema = z.object({
@@ -17,7 +18,7 @@ const ZAvatarTargetSchema = z.object({
  * manage; `setAvatarImage` checks that. Answers the new avatar image id, or null once removed.
  */
 export const POST = defineAccountHandler(async ({ c, viewer, metadata }) => {
-  const body = await readAvatarForm(c.req.raw);
+  const body = await readPictureForm(c.req.raw);
 
   if (!body) {
     throw new AppError(AppErrorCode.INVALID_BODY, {
@@ -67,15 +68,3 @@ export const POST = defineAccountHandler(async ({ c, viewer, metadata }) => {
     avatarImageId,
   });
 });
-
-// A removal of the viewer's own avatar sends no fields, which some clients send as an empty body rather than an
-// empty form. Anything else that fails to parse (a truncated upload) must not fall through to that removal.
-const readAvatarForm = async (request: Request): Promise<FormData | null> => {
-  if (request.headers.get("content-type")?.startsWith("multipart/form-data")) {
-    return await request.formData().catch(() => null);
-  }
-
-  const text = await request.text().catch(() => null);
-
-  return text === "" ? new FormData() : null;
-};

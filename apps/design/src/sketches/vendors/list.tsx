@@ -1,20 +1,19 @@
-import { countHistory, findSameVendors } from "@graffiti/shared/vendors/vendor.ts";
+import { findSameVendors } from "@graffiti/shared/vendors/vendor.ts";
 import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
-import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
-import { Badge } from "@graffiti/ui/Badge";
-import { Tile } from "@graffiti/ui/Tile";
-import { Tiles } from "@graffiti/ui/Tiles";
+import { VendorTiles } from "@graffiti/ui/vendors/VendorTiles";
 import { Stack } from "@mantine/core";
 
 import type { SketchInfo } from "../sketch";
 import { ESTATE_VENDORS, VENDOR_HREF } from "./parts/estate-vendors";
+import { VENDOR_LOGOS } from "./parts/vendor-logos";
 import { useCategoryFilter, VendorsBar } from "./parts/vendors-bar";
 
 export const sketch: SketchInfo = {
   title: "In the app",
   summary:
-    "A tile for each vendor from A to Z, with how many contracts, tenders, issues and documents it has. A filter picks categories. The header’s search finds one by name, UEN or contact.",
-  tradeOff: "Doesn’t say who was used lately, who has something open or how to reach anyone.",
+    "A tile for each vendor from A to Z, with only its logo and its name. One that may be listed twice says “Duplicate?”. A vendor without a logo has its initials. A filter picks categories, and the header’s search finds one by name, UEN or contact.",
+  tradeOff:
+    "What a vendor has done is only on its page, and the mark doesn’t say which other vendor it means.",
   status: "mirror",
   alternativesFor: "The list",
   order: 10,
@@ -27,27 +26,15 @@ export const Sketch = () => {
     <TilesPage>
       <Stack gap="lg">
         <VendorsBar {...filter} />
-        <Tiles columns={3} phoneColumns={1}>
-          {shown.map((vendor) => (
-            <Tile
-              key={vendor.id}
-              href={VENDOR_HREF}
-              mark={<AccountAvatar name={vendor.name} size={28} />}
-              name={vendor.name}
-              meta={countHistory(vendor)
-                .map(({ label }) => label)
-                .join(", ")}
-              metaLines={2}
-              badge={
-                findSameVendors(vendor, ESTATE_VENDORS).length > 0 && (
-                  <Badge tone="warning" size="xs">
-                    Listed twice?
-                  </Badge>
-                )
-              }
-            />
-          ))}
-        </Tiles>
+        <VendorTiles
+          vendors={shown.map((vendor) => ({
+            id: vendor.id,
+            name: vendor.name,
+            href: VENDOR_HREF,
+            logoUrl: VENDOR_LOGOS[vendor.id],
+            isDuplicate: findSameVendors(vendor, ESTATE_VENDORS).length > 0,
+          }))}
+        />
       </Stack>
     </TilesPage>
   );

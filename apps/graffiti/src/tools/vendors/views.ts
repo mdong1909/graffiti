@@ -7,6 +7,7 @@ export const VendorView = view<Vendor>()({
   id: true,
   name: true,
   uen: true,
+  logoImageId: true,
   aliases: true,
   archivedOn: true,
   categories: true,

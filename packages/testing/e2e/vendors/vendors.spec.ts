@@ -41,3 +41,34 @@ test("[VENDORS]: one listed twice is merged, with its contract and contacts, and
   await page.goto("/vendors");
   await expect(page.getByRole("link", { name: /Runwell/ })).toHaveCount(1);
 });
+
+test("[VENDORS]: one made by mistake is archived, put back and deleted from its edit panel", async ({
+  page,
+}) => {
+  const { user } = await seedUser();
+
+  await apiSignin({ page, email: user.email, redirectPath: "/vendors" });
+  await waitForHydration(page, "main h1");
+  await page.getByRole("button", { name: "Add vendor" }).click();
+
+  const form = page.getByRole("dialog", { name: "Add vendor" });
+
+  await form.getByRole("textbox", { name: "Name", exact: true }).fill("Mistake Example");
+  await form.getByRole("button", { name: "Add vendor" }).click();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+
+  const edit = page.getByRole("dialog", { name: "Edit Mistake Example" });
+
+  await edit.getByRole("button", { name: "Archive", exact: true }).click();
+  await edit.getByRole("button", { name: "Put back in the list" }).click();
+  await expect(edit.getByRole("button", { name: "Archive", exact: true })).toBeVisible();
+
+  await edit.getByRole("button", { name: "Delete…" }).click();
+  await page
+    .getByRole("dialog", { name: "Delete Mistake Example?" })
+    .getByRole("button", { name: "Delete", exact: true })
+    .click();
+
+  await expect(page.getByText("No vendors yet")).toBeVisible();
+  await expect(edit).toBeHidden();
+});

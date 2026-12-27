@@ -6,7 +6,9 @@ import type {
   UpdateVendorInput,
 } from "@graffiti/shared/vendors/inputs.ts";
 import { useFateClient } from "react-fate";
+import { z } from "zod";
 
+import { postAccountRoute } from "../../client/account/account-route";
 import { unwrapMutation } from "../../client/fate/unwrap-mutation";
 import { VendorsPageView, VendorView } from "./views";
 
@@ -32,6 +34,20 @@ export const useVendorActions = ({
     update: async (input: UpdateVendorInput) =>
       await save(async () => {
         await unwrapMutation(vendor.update({ input, view: VendorView }));
+      }),
+    /** Without a file, its initials are drawn and no logo is looked for again. */
+    setLogo: async (id: string, file: File | null) =>
+      await save(async () => {
+        const body = new FormData();
+
+        body.set("vendorId", id);
+
+        if (file) {
+          body.set("file", file);
+        }
+
+        await postAccountRoute("/api/vendors/logo", body, ZLogoResponseSchema);
+        await onChanged();
       }),
     setArchived: async (input: SetVendorArchivedInput) =>
       await save(async () => {
@@ -60,6 +76,10 @@ export const useVendorActions = ({
 };
 
 export type VendorActions = ReturnType<typeof useVendorActions>;
+
+const ZLogoResponseSchema = z.object({
+  logoImageId: z.string().nullable(),
+});
 
 const save = async (run: () => Promise<void>) => {
   try {

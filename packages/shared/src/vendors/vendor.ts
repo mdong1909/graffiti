@@ -1,5 +1,3 @@
-import { groupBy } from "remeda";
-
 import type { BadgeTone } from "../badgeTone.ts";
 
 export type VendorContact = {
@@ -31,6 +29,8 @@ export type Vendor = {
   name: string;
   /** Null when it isn't known. */
   uen: string | null;
+  /** Null when it has none, so its initials are drawn. */
+  logoImageId: string | null;
   /** What it was called before it was renamed, and vendors merged into it. */
   aliases: Array<string>;
   archivedOn: string | null;
@@ -42,24 +42,6 @@ export type Vendor = {
   bidUen: { uen: string; acraName: string | null } | null;
   /** Nothing links to it, not even a file in the trash. */
   canDelete: boolean;
-};
-
-export const countHistory = (vendor: Pick<Vendor, "history">) => {
-  const groups = groupBy(vendor.history, ({ kind }) => kind);
-
-  return (["contract", "tender", "issue", "equipment", "document"] as const).flatMap((kind) => {
-    const count = groups[kind]?.length ?? 0;
-
-    return count > 0 ? [{ kind, count, label: formatHistoryCount(kind, count) }] : [];
-  });
-};
-
-const formatHistoryCount = (kind: VendorHistoryKind, count: number) => {
-  if (kind === "equipment") {
-    return `${count} ${count === 1 ? "piece" : "pieces"} of equipment`;
-  }
-
-  return `${count} ${kind}${count === 1 ? "" : "s"}`;
 };
 
 /** Whether every one of `words` is in one of its names, its UEN, a category or a contact. */

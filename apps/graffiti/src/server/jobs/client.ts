@@ -23,6 +23,10 @@ import {
 import { EMPTY_FILES_TRASH_JOB_DEFINITION } from "../../tools/files/empty-files-trash.server";
 import { FOLLOW_CONTRACTS_AND_TENDERS_JOB_DEFINITION } from "../../tools/issues/follow-contracts-and-tenders-job.server";
 import { REPORT_QUIET_ISSUES_JOB_DEFINITION } from "../../tools/issues/report-quiet-job.server";
+import {
+  FIND_VENDOR_LOGO_JOB_DEFINITION,
+  FIND_VENDOR_LOGOS_JOB_DEFINITION,
+} from "../../tools/vendors/find-vendor-logos-job.server";
 import { SEND_TEAM_MEMBER_JOINED_EMAIL_JOB_DEFINITION } from "./definitions/emails/send-team-member-joined-email";
 import { SEND_TEAM_MEMBER_LEFT_EMAIL_JOB_DEFINITION } from "./definitions/emails/send-team-member-left-email";
 import { CLEANUP_RATE_LIMITS_JOB_DEFINITION } from "./definitions/internal/cleanup-rate-limits";
@@ -58,4 +62,6 @@ export const jobs = new JobClient([
   REPORT_QUIET_ISSUES_JOB_DEFINITION,
   FOLLOW_CONTRACTS_AND_TENDERS_JOB_DEFINITION,
   DELETE_OLD_SEARCH_LOGS_JOB_DEFINITION,
+  FIND_VENDOR_LOGO_JOB_DEFINITION,
+  FIND_VENDOR_LOGOS_JOB_DEFINITION,
 ] as const);
