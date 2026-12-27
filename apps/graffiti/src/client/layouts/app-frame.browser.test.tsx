@@ -18,6 +18,7 @@ import { UpdatePrompt } from "./update-prompt";
 const drawFrame = async (
   { width, height }: { width: number; height: number },
   children: ReactNode = "The page",
+  estateSearch?: () => Promise<object>,
 ) => {
   onTestFinished(closeFeedback);
   const before = { width: window.innerWidth, height: window.innerHeight };
@@ -30,7 +31,11 @@ const drawFrame = async (
     <PageWithoutServer
       fate={createAnsweredFate({
         appVersion: () => ({ id: "app", build: "next" }),
-        estateSearch: ({ query }) => {
+        estateSearch: async ({ query }) => {
+          if (estateSearch) {
+            return await estateSearch();
+          }
+
           const vendors =
             query === "namey"
               ? [
@@ -48,6 +53,7 @@ const drawFrame = async (
             total: vendors.length,
             tags: [],
             counts: [],
+            goTo: null,
             hits: vendors.map((v) => ({
               id: v.id,
               title: v.name,
@@ -104,6 +110,97 @@ it("opens a vendor found by its contact", async () => {
 
   await expect.element(address).toHaveTextContent("/vendors?vendor=up");
 });
+
+const ISSUE = {
+  id: "issue_42",
+  title: "Feed pump leaks",
+  subtitle: "Issue 42",
+  href: "/issues?issue=42",
+  group: "Issues",
+};
+
+/** Searches the frame for `words`, and gives what lets the server's answer through. */
+const searchSlowly = async (words: string, goTo: string | null = null) => {
+  const waiting: Array<(answer: object) => void> = [];
+  const answered = new Promise<object>((resolve) => {
+    waiting.push(resolve);
+  });
+
+  await drawFrame(WIDE, "The page", async () => await answered);
+  await search.fill(words);
+
+  return () =>
+    waiting[0]?.({
+      id: words,
+      total: 2,
+      tags: [],
+      counts: [],
+      goTo,
+      hits: [
+        { ...ISSUE, id: "file_1", title: "Feeder plan", href: "/files", group: "Files" },
+        ISSUE,
+      ],
+    });
+};
+
+const options = page.getByRole("option");
+const readOption = (index: number) => options.elements()[index]?.textContent;
+
+it("puts the record a search names first, so Enter opens it", async () => {
+  const answer = await searchSlowly("#42", ISSUE.id);
+  answer();
+
+  await expect.poll(() => readOption(0)).toContain("Feed pump leaks");
+  await expect.poll(() => options.elements().filter(isIssue).length).toBe(1);
+  await userEvent.keyboard("{Enter}");
+  await expect.element(address).toHaveTextContent("/issues?issue=42");
+});
+
+it("opens the first result after an arrow key pressed before anything was listed", async () => {
+  const answer = await searchSlowly("#42", ISSUE.id);
+
+  await userEvent.keyboard("{ArrowDown}");
+  answer();
+  await expect.poll(() => readOption(0)).toContain("Feed pump leaks");
+  await userEvent.keyboard("{Enter}");
+  await expect.element(address).toHaveTextContent("/issues?issue=42");
+});
+
+it("puts late results above the pages while nobody is choosing", async () => {
+  const answer = await searchSlowly("home");
+
+  await expect.poll(() => readOption(0)).toContain("Home");
+  answer();
+  await expect.poll(() => readOption(0)).toContain("Feeder plan");
+});
+
+it("keeps a row still under the pointer when results come late", async () => {
+  const answer = await searchSlowly("home");
+  const place = page.getByRole("option", { name: /^Home/ });
+
+  await expect.element(place).toBeVisible();
+  await place.hover({ position: { x: 20, y: 10 } });
+  await place.hover({ position: { x: 40, y: 12 } });
+  const { top } = place.element().getBoundingClientRect();
+
+  answer();
+  await expect.element(page.getByRole("option", { name: /^Feed pump leaks/ })).toBeVisible();
+  expect(place.element().getBoundingClientRect().top).toBe(top);
+});
+
+it("opens the row chosen with the arrow keys when results come late", async () => {
+  const answer = await searchSlowly("fi");
+
+  await expect.poll(() => readOption(1)).toContain("Profile");
+  await userEvent.keyboard("{ArrowDown}");
+  answer();
+  await expect.element(page.getByRole("option", { name: /^Feed pump leaks/ })).toBeVisible();
+  await expect.poll(() => readOption(1)).toContain("Profile");
+  await userEvent.keyboard("{Enter}");
+  await expect.element(address).toHaveTextContent("/settings");
+});
+
+const isIssue = (option: Element) => option.textContent.includes(ISSUE.title);
 
 it("gives the search a phone's whole header while it's used", async () => {
   await drawFrame(PHONE);

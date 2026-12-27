@@ -1,3 +1,4 @@
+import { useHeldRows } from "@graffiti/client/search/useHeldRows.ts";
 import type { SearchScope } from "@graffiti/shared/shell/search/index.ts";
 import { GoToOptions } from "@graffiti/shell/search/GoToOptions.tsx";
 import type { GoToTarget } from "@graffiti/shell/search/GoToOptions.tsx";
@@ -23,7 +24,7 @@ import {
   TicketIcon,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Entry, SectionHeader, Variant } from "../Reference.tsx";
 
@@ -225,6 +226,77 @@ function DemoGoTo() {
   );
 }
 
+const LATE_MS = 1500;
+
+/** Pages at once and tickets a moment later, ranked above them, as a header's search answers. */
+function DemoLateRows() {
+  const [query, setQuery] = useState("launch");
+  const [answered, setAnswered] = useState("");
+  const typed = query.trim();
+
+  useEffect(() => {
+    const timer = setTimeout(() => setAnswered(typed), LATE_MS);
+    return () => clearTimeout(timer);
+  }, [typed]);
+
+  const { rows, rankedKey, holdForKeys, listProps } = useHeldRows(
+    typed === ""
+      ? []
+      : [
+          ...(answered === typed
+            ? [
+                { key: "RKT-12", title: `Ticket about “${typed}”` },
+                { key: "RKT-15", title: `Another about “${typed}”` },
+              ]
+            : []),
+          { key: "Page 1", title: `Page about “${typed}”` },
+          { key: "Page 2", title: `Another page about “${typed}”` },
+        ],
+    typed,
+  );
+
+  return (
+    <SearchBox
+      layout="inline"
+      label="Search with late rows"
+      placeholder="Type, then press the down arrow"
+      query={query}
+      onQueryChange={setQuery}
+      onScopeChange={() => {}}
+      chips={[]}
+      resultsKey={rankedKey}
+      onOptionSubmit={() => setQuery("")}
+      inputProps={{
+        onKeyDown: ({ key }) => {
+          if (key === "ArrowDown" || key === "ArrowUp") {
+            holdForKeys();
+          }
+        },
+      }}
+    >
+      <div {...listProps}>
+        {rows.map(({ key, title }) => (
+          <SearchOption key={key} value={key}>
+            <ResultRow
+              icon={
+                <Mark color={key.startsWith("Page") ? "gray" : "orange"}>
+                  {key.startsWith("Page") ? (
+                    <BookOpenTextIcon size={16} />
+                  ) : (
+                    <TicketIcon size={16} />
+                  )}
+                </Mark>
+              }
+              title={title}
+              subtitle={key}
+            />
+          </SearchOption>
+        ))}
+      </div>
+    </SearchBox>
+  );
+}
+
 /** The sidebar's Go to anything, as a plain button, opening the dialog around it. */
 function OpenDemoDialog() {
   return (
@@ -252,6 +324,7 @@ export function SearchSection() {
           "ResultRow",
           "searchScopeChips",
           "useRemoteSearch",
+          "useHeldRows",
         ]}
       />
 
@@ -370,6 +443,25 @@ export function SearchSection() {
           ["failed", "in what it returns: a source didn’t answer, so say results may be missing"],
         ]}
       />
+
+      <Entry
+        name="useHeldRows"
+        from="@graffiti/client/search/useHeldRows.ts"
+        purpose="Keeps rows still while someone is about to pick one. While the pointer is in the list, or a row was chosen with the arrow keys, rows that come late go below; otherwise they take their ranked place. SearchBox keeps the chosen row chosen either way. Graffiti’s header search uses it."
+        props={[
+          ["ranked, search", "the rows best first, each with a key, and the words they’re for"],
+          ["rankedKey", "in what it returns: SearchBox’s resultsKey"],
+          ["holdForKeys", "called when an arrow key is pressed in the box"],
+          ["listProps", "for the element around the rows"],
+        ]}
+        insteadOf="rows that jump as answers arrive"
+      >
+        <Variant label="Tickets come 1.5 seconds after typing: press the down arrow before they do, or don’t">
+          <Card withBorder padding={0} radius="lg">
+            <DemoLateRows />
+          </Card>
+        </Variant>
+      </Entry>
 
       <Entry
         name="FindBar"

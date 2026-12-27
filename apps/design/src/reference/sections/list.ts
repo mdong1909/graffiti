@@ -394,6 +394,7 @@ export const SECTION_GROUPS = [
           "ResultRow",
           "searchScopeChips",
           "useRemoteSearch",
+          "useHeldRows",
           "FindBar",
         ],
       },

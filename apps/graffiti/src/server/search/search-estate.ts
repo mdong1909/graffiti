@@ -5,8 +5,16 @@ import { and, eq, sql, inArray, or } from "drizzle-orm";
 import type { SQL, SQLWrapper } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { issues, issueCategories, equipment, equipmentCategories } from "../../../db/schema/index";
-import { pageSize, tools } from "../../shared/estate-search";
+import {
+  issues,
+  issueCategories,
+  equipment,
+  equipmentCategories,
+  equipmentItems,
+  equipmentUnits,
+  vendors,
+} from "../../../db/schema/index";
+import { pageSize, readIssueReference, tools } from "../../shared/estate-search";
 import type { Hit, SearchArgs } from "../../shared/estate-search";
 import { formatEquipmentPath } from "../../tools/equipment/paths";
 import { findCategories } from "../../tools/files/categories.server";
@@ -27,6 +35,8 @@ export const searchEstate = async (membership: Membership, { query, tool, page }
   const selected = keys.map((key) => resolveTag(vocabulary, key)?.id);
   const typed = tagKey(query);
   const parts = splitWords(query);
+  // A tag can be called "42" too, and `#` is how a tag is asked for.
+  const issueNumber = selected.some(Boolean) ? null : readIssueReference(query);
   const matches = (
     text: SQL,
     assignment: SQLWrapper,
@@ -72,12 +82,15 @@ export const searchEstate = async (membership: Membership, { query, tool, page }
             .where(
               and(
                 eq(issues.estateId, estateId),
-                matches(
-                  sql`concat_ws(' ',${issues.title},${issues.description},'Issue',${issues.number})`,
-                  issueCategories,
-                  issueCategories.issueId,
-                  issueCategories.categoryId,
-                  issues.id,
+                or(
+                  issueNumber === null ? undefined : eq(issues.number, issueNumber),
+                  matches(
+                    sql`concat_ws(' ',${issues.title},${issues.description},'Issue',${issues.number})`,
+                    issueCategories,
+                    issueCategories.issueId,
+                    issueCategories.categoryId,
+                    issues.id,
+                  ),
                 ),
               ),
             )
@@ -90,16 +103,20 @@ export const searchEstate = async (membership: Membership, { query, tool, page }
               title: equipment.name,
               location: equipment.location,
               model: equipment.model,
+              vendor: vendors.name,
+              items: sql<Array<string>>`array(${itemsOfEquipment})`,
+              serials: sql<Array<string>>`array(${serialsOfEquipment})`,
               tagIds: sql<
                 Array<string>
               >`array(select ${equipmentCategories.categoryId} from ${equipmentCategories} where ${equipmentCategories.equipmentId}=${equipment.id})`,
             })
             .from(equipment)
+            .leftJoin(vendors, eq(vendors.id, equipment.vendorId))
             .where(
               and(
                 eq(equipment.estateId, estateId),
                 matches(
-                  sql`concat_ws(' ',${equipment.name},${equipment.location},${equipment.model},${equipment.notes})`,
+                  sql`concat_ws(' ',${equipment.name},${equipment.location},${equipment.model},${equipment.notes},${vendors.name},array_to_string(array(${itemsOfEquipment}),' '),array_to_string(array(${serialsOfEquipment}),' '))`,
                   equipmentCategories,
                   equipmentCategories.equipmentId,
                   equipmentCategories.categoryId,
@@ -135,12 +152,18 @@ export const searchEstate = async (membership: Membership, { query, tool, page }
       href: formatIssuePath(number),
       group: "Issues" as const,
     })),
-    ...equipmentRows.map(({ id, title, location, model, tagIds }) => ({
+    ...equipmentRows.map(({ id, title, location, model, tagIds, vendor, items, serials }) => ({
       id,
       title,
       tagIds,
-      identifier: model,
-      subtitle: [location, model].filter(Boolean).join(" · "),
+      identifier: serials.find((serial) => serial.toLowerCase() === typed) ?? model,
+      subtitle: [
+        location,
+        model,
+        ...findUnseenMatches(parts, [title, location, model], [vendor ?? "", ...items, ...serials]),
+      ]
+        .filter(Boolean)
+        .join(" · "),
       href: formatEquipmentPath(id),
       group: "Equipment" as const,
     })),
@@ -167,7 +190,14 @@ export const searchEstate = async (membership: Membership, { query, tool, page }
     .sort((a, b) => b.count - a.count)
     .slice(0, 4);
   const fullTags = new Set(vocabulary.filter((tag) => contains(tag, typed)).map((tag) => tag.id));
+  const goTo =
+    issueNumber === null
+      ? undefined
+      : rows.find((row) => row.group === "Issues" && row.identifier === String(issueNumber));
   const rank = (row: Match) => {
+    if (row === goTo) {
+      return -1;
+    }
     if (tagKey(row.title) === typed || row.identifier?.toLowerCase() === typed) {
       return 0;
     }
@@ -199,7 +229,35 @@ export const searchEstate = async (membership: Membership, { query, tool, page }
   const hits: Array<Hit> = found
     .slice(offset, offset + (page ? pageSize : 12 - tags.length))
     .map(({ row: { tagIds: _, identifier: __, ...hit } }) => hit);
-  return { hits, tags, total: found.length, counts };
+  return { hits, tags, total: found.length, counts, goTo: goTo?.id ?? null };
+};
+
+const itemsOfEquipment = sql`select concat_ws(', ',nullif(${equipmentItems.name},''),nullif(${equipmentItems.location},'')) from ${equipmentItems} where ${equipmentItems.equipmentId}=${equipment.id} order by ${equipmentItems.name}`;
+
+// Replaced ones too, since a serial number is often looked up from an old report.
+const serialsOfEquipment = sql`select ${equipmentUnits.serialNumber} from ${equipmentUnits} inner join ${equipmentItems} on ${equipmentItems.id}=${equipmentUnits.itemId} where ${equipmentItems.equipmentId}=${equipment.id} and ${equipmentUnits.serialNumber}<>'' order by ${equipmentUnits.replacedOn} desc`;
+
+const has = (text: string, word: string) => text.toLowerCase().includes(word);
+
+/** What matched each word that the row doesn't show, so it says why it was found. */
+const findUnseenMatches = (
+  parts: ReadonlyArray<string>,
+  shown: ReadonlyArray<string>,
+  hidden: ReadonlyArray<string>,
+) => {
+  // Words typed together are in one place's name more often than in several: "block b" isn't in "Block A, by the lift".
+  const typed = parts.join(" ");
+  const phrase = hidden.find((text) => has(text, typed));
+
+  if (phrase !== undefined && !shown.some((text) => has(text, typed))) {
+    return [phrase];
+  }
+
+  return new Set(
+    parts
+      .filter((word) => !shown.some((text) => has(text, word)))
+      .flatMap((word) => hidden.find((text) => has(text, word)) ?? []),
+  );
 };
 
 const contains = (tag: Tag, word: string) =>

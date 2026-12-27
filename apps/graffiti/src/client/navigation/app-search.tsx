@@ -1,3 +1,4 @@
+import { useHeldRows } from "@graffiti/client/search/useHeldRows.ts";
 import type { SearchPickKind } from "@graffiti/shared/search/log.ts";
 import { describeSearch } from "@graffiti/shared/tags/vocabulary.ts";
 import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
@@ -32,8 +33,9 @@ import {
 import type { Icon } from "@phosphor-icons/react";
 import { useRouter } from "@void/react";
 import { useState } from "react";
-import type { MouseEvent } from "react";
+import type { KeyboardEvent, MouseEvent } from "react";
 import { useFateClient } from "react-fate";
+import { groupBy, sortBy } from "remeda";
 
 import { useSession } from "~/client/auth/session";
 import { toHref } from "~/client/url/href";
@@ -122,11 +124,17 @@ export const AppSearch = () => {
     return { kind: themes.some((theme) => theme.id === id) ? "theme" : "page", id } as const;
   };
 
-  const sections = [
-    ...groupResults(results),
-    { label: "Go to", items: places },
-    { label: "Theme", items: themes },
-  ].filter(({ items }) => items.length > 0);
+  const { rows, rankedKey, holdForKeys, listProps } = useHeldRows(
+    [
+      ...sortBy(results, ({ isGoTo }) => !isGoTo).map((item) =>
+        toRow(item.isGoTo ? "Exact match" : item.group, item),
+      ),
+      ...places.map((item) => toRow("Go to", item)),
+      ...themes.map((item) => toRow("Theme", item)),
+    ],
+    words,
+  );
+  const sections = groupRows(rows);
 
   const onOptionSubmit = (id: string) => {
     const theme = themes.find((item) => item.id === id);
@@ -155,6 +163,12 @@ export const AppSearch = () => {
     targetRef.current?.blur();
   };
 
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      holdForKeys();
+    }
+  };
+
   useShortcut(SEARCH, () => targetRef.current?.focus(), { inText: true });
 
   const shortcutProps = useShortcutProps(SEARCH);
@@ -173,24 +187,31 @@ export const AppSearch = () => {
       chips={[]}
       rightSection={<ShortcutHint shortcut={SEARCH} />}
       onOptionSubmit={onOptionSubmit}
-      resultsKey={sections.flatMap(({ items }) => items.map(({ id }) => id)).join("|")}
+      resultsKey={rankedKey}
       dropdownHidden={words === ""}
-      inputProps={{ ...shortcutProps, onFocus, onBlur }}
+      inputProps={{ ...shortcutProps, onFocus, onBlur, onKeyDown }}
     >
       <SearchHighlight query={words}>
+        <div {...listProps}>
+          {sections.map(({ label, items }) => (
+            <SearchGroup key={label} label={label}>
+              {items.map((item) => (
+                <ResultOption
+                  key={item.id}
+                  {...item}
+                  onOpenAside={() => onPick(getPick(item.id))}
+                />
+              ))}
+            </SearchGroup>
+          ))}
+        </div>
+
+        {/* Under the rows, so they don't move when it goes. */}
         {remote.loading && (
           <Box p="xs">
             <SkeletonRows columns={1} count={3} avatar={28} lines={[180, 120]} spacing="sm" />
           </Box>
         )}
-
-        {sections.map(({ label, items }) => (
-          <SearchGroup key={label} label={label}>
-            {items.map((item) => (
-              <ResultOption key={item.id} {...item} onOpenAside={() => onPick(getPick(item.id))} />
-            ))}
-          </SearchGroup>
-        ))}
 
         {remoteCount > 0 && (
           <SearchOption value={ALL_RESULTS}>
@@ -305,10 +326,14 @@ const onLinkClick = (event: MouseEvent, onOpenAside: () => void) => {
   event.preventDefault();
 };
 
-const groupResults = (results: ReadonlyArray<SearchResult>) =>
-  [...new Set(results.map(({ group }) => group))].map((label) => ({
+type RowItem = Omit<ResultOptionProps, "onOpenAside">;
+
+const toRow = (section: string, item: RowItem) => ({ key: `${section}:${item.id}`, section, item });
+
+const groupRows = (rows: ReadonlyArray<ReturnType<typeof toRow>>) =>
+  Object.entries(groupBy(rows, ({ section }) => section)).map(([label, grouped]) => ({
     label,
-    items: results.filter(({ group }) => group === label),
+    items: grouped.map(({ item }) => item),
   }));
 
 type Place = {
