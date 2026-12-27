@@ -5,7 +5,6 @@ type Tag = TagTerm & {
   id: string;
   description: string;
   filingRules?: ReadonlyArray<string>;
-  monthlyInvoiceDefault?: boolean;
   rulesEnabled?: boolean;
 };
 
@@ -28,7 +27,6 @@ export const tagVersion = (tag: Tag) =>
     tag.aliases ?? [],
     tag.filingRules ?? [],
     tag.rulesEnabled ?? true,
-    tag.monthlyInvoiceDefault ?? false,
   ]);
 
 export const planTagMerge = (source: Tag, target: Tag, all: ReadonlyArray<Tag>) => {
@@ -53,7 +51,7 @@ export const planTagMerge = (source: Tag, target: Tag, all: ReadonlyArray<Tag>) 
   } else if (filingRules.length > 8) {
     error = "Reduce the combined filing rules to eight or fewer first.";
   } else if (
-    (source.filingRules?.length || source.monthlyInvoiceDefault) &&
+    source.filingRules?.length &&
     (source.rulesEnabled ?? true) !== (target.rulesEnabled ?? true)
   ) {
     error = "Match the filing rule settings on both tags first to avoid changing which rules run.";
@@ -61,7 +59,6 @@ export const planTagMerge = (source: Tag, target: Tag, all: ReadonlyArray<Tag>) 
   return {
     aliases,
     filingRules,
-    monthlyInvoiceDefault: Boolean(source.monthlyInvoiceDefault || target.monthlyInvoiceDefault),
     error,
   };
 };

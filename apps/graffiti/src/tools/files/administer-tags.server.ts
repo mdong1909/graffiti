@@ -65,11 +65,7 @@ export const mergeTags = async (reader: Reader | null, input: MergeTagsInput) =>
       ) {
         throw fail("A tag changed. Reload settings and review the merge again.");
       }
-      const { aliases, filingRules, monthlyInvoiceDefault, error } = planTagMerge(
-        source,
-        target,
-        all,
-      );
+      const { aliases, filingRules, error } = planTagMerge(source, target, all);
       if (error) {
         throw fail(error);
       }
@@ -96,7 +92,6 @@ export const mergeTags = async (reader: Reader | null, input: MergeTagsInput) =>
         .set({
           aliases,
           filingRules,
-          monthlyInvoiceDefault,
         })
         .where(and(eq(categories.estateId, estateId), eq(categories.id, to)));
       await tx

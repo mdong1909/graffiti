@@ -239,7 +239,7 @@ describe("tag administration", () => {
     ]);
     expect(await db.select().from(categories).where(eq(categories.id, from))).toEqual([]);
   });
-  it("keeps the destination decision when two people disagree and transfers the monthly default", async () => {
+  it("keeps the destination decision when two people disagree", async () => {
     const { owner, council, fileId, idOf } = await seedEstate();
     const from = await idOf("Finance");
     const to = await idOf("Meeting");
@@ -250,9 +250,9 @@ describe("tag administration", () => {
         kind: "mutation",
         name: "category.merge",
         input: { from, to, sourceVersion: await version(from), targetVersion: await version(to) },
-        select: ["monthlyInvoiceDefault"],
+        select: ["id"],
       }),
-    ).toMatchObject({ ok: true, data: { monthlyInvoiceDefault: true } });
+    ).toMatchObject({ ok: true, data: { id: to } });
     expect(await findDecisions(fileId)).toEqual([
       { categoryId: to, setBy: "PERSON", status: "REMOVED" },
     ]);

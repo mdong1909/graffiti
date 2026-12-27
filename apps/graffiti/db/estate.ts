@@ -18,7 +18,6 @@ import {
 const STARTING_CATEGORIES = [
   {
     name: "Finance",
-    monthlyInvoiceDefault: true,
     description:
       "The estate's money records: monthly financial statements with any bank statements and ledgers attached, payment listings with their invoices, budgets and audits",
   },

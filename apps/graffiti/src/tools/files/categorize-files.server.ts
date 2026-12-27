@@ -15,12 +15,7 @@ import { recordEvent } from "../../server/events/record-event";
 import { lockVendorNames } from "../vendors/find-or-create-vendor.server";
 import { findCategories } from "./categories.server";
 import type { CategoryDetails } from "./categories.server";
-import {
-  buildQuestions,
-  findExamples,
-  hasInvoiceHeading,
-  ruleMatches,
-} from "./filing-evidence.server";
+import { buildQuestions, findExamples, ruleMatches } from "./filing-evidence.server";
 import type { Evidence } from "./filing-evidence.server";
 import { filePolicy } from "./policy-vendors.server";
 import type { FileSample } from "./sample";
@@ -98,7 +93,7 @@ export const categorizeFile = async ({
   const checks = evidence?.tags
     ? asked.filter((tag) => overflow.has(tag.id) || (tag.rulesEnabled && tag.filingRules.length))
     : asked;
-  const questionsToAsk = buildQuestions(checks, examples, evidence, sample.pictures.length > 0);
+  const questionsToAsk = buildQuestions(checks, examples, evidence);
   const scores =
     questionsToAsk.size === 0
       ? new Map<string, number>()
@@ -149,26 +144,12 @@ export const categorizeFile = async ({
 
     const valid = asked.filter(isCurrent);
     const matches = valid.filter((category) => ruleMatches(category, scores));
-    const monthly =
-      evidence?.kind === "monthly_invoice_submission" ||
-      hasInvoiceHeading(sample.text) ||
-      (scores.get("invoice-cover") ?? 0) >= 0.85;
     const left = asked.filter((category) => !isCurrent(category)).map(({ id }) => id);
-    // A renamed alias or rule can affect the whole selection, including the monthly default.
-    if ((monthly || evidence?.tags) && left.length > 0) {
+    // A renamed alias or rule can affect the entire set of suggested tags.
+    if (evidence?.tags && left.length > 0) {
       return { left, found: undefined };
     }
-    const defaults =
-      monthly && matches.length === 0
-        ? valid.filter((tag) => tag.monthlyInvoiceDefault && tag.rulesEnabled)
-        : [];
-    const routed = monthly && (matches.length > 0 || defaults.length > 0);
-    const selected = await ensureSuggestedTags(
-      tx,
-      file.estateId,
-      valid,
-      evidence?.tags ? (routed ? ["Invoice"] : evidence.tags) : [],
-    );
+    const selected = await ensureSuggestedTags(tx, file.estateId, valid, evidence?.tags ?? []);
     const decisions = await tx
       .select({
         categoryId: fileCategories.categoryId,
@@ -182,26 +163,18 @@ export const categorizeFile = async ({
       .filter((category) => !fixed.has(category.id))
       .map((category) => {
         const applied = { category, status: FileCategoryStatus.APPLIED };
-        if (matches.includes(category) || defaults.includes(category)) {
-          return applied;
-        }
-        if (selected.has(category.id)) {
+        if (matches.includes(category) || selected.has(category.id)) {
           return applied;
         }
         const scored = !evidence?.tags || overflow.has(category.id);
         return {
           category,
-          status: !routed && scored ? getStatus(scores.get(category.id) ?? 0) : null,
+          status: scored ? getStatus(scores.get(category.id) ?? 0) : null,
         };
       });
     const notes = matches
       .filter((category) => !fixed.has(category.id))
       .map((category) => "Estate rule matched " + category.name);
-    for (const tag of defaults) {
-      if (!fixed.has(tag.id)) {
-        notes.push("Monthly invoice submission filed under " + tag.name);
-      }
-    }
     // The immutable activity log must not contain amounts, policy dates or extracted parties.
     const policyDetails =
       evidence?.kind === "issued_policy" ? await filePolicy(tx, current, evidence, scores) : null;
@@ -387,9 +360,7 @@ const questionVersion = ({
   description,
   filingRules,
   rulesEnabled,
-  monthlyInvoiceDefault,
-}: CategoryDetails) =>
-  JSON.stringify([name, aliases, description, filingRules, rulesEnabled, monthlyInvoiceDefault]);
+}: CategoryDetails) => JSON.stringify([name, aliases, description, filingRules, rulesEnabled]);
 
 /** What each category would be asked now. Locked, so none is reworded before the answers are saved. */
 const findQuestionsNow = async (tx: Tx, categoryIds: ReadonlyArray<string>) => {
@@ -400,7 +371,6 @@ const findQuestionsNow = async (tx: Tx, categoryIds: ReadonlyArray<string>) => {
       aliases: categories.aliases,
       description: categories.description,
       filingRules: categories.filingRules,
-      monthlyInvoiceDefault: categories.monthlyInvoiceDefault,
       rulesEnabled: categories.rulesEnabled,
     })
     .from(categories)

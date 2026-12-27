@@ -13,7 +13,6 @@ describe("describeVocabulary", () => {
           aliases: [],
           description: "",
           filingRules: [],
-          monthlyInvoiceDefault: false,
           rulesEnabled: true,
         },
       ],

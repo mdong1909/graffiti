@@ -80,7 +80,6 @@ export const CategoryView = view<CategoryRecord>()({
   description: true,
   aliases: true,
   filingRules: true,
-  monthlyInvoiceDefault: true,
   rulesEnabled: true,
 });
 

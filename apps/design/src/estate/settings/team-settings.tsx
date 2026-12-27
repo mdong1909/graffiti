@@ -133,16 +133,10 @@ const Categories = () => {
         const source = categories.find((tag) => tag.id === from);
         const target = categories.find((tag) => tag.id === to);
         if (source && target) {
-          const { aliases, filingRules, monthlyInvoiceDefault } = planTagMerge(
-            source,
-            target,
-            categories,
-          );
+          const { aliases, filingRules } = planTagMerge(source, target, categories);
           setCategories((every) =>
             every.flatMap((tag) =>
-              tag.id === from
-                ? []
-                : [tag.id === to ? { ...tag, aliases, filingRules, monthlyInvoiceDefault } : tag],
+              tag.id === from ? [] : [tag.id === to ? { ...tag, aliases, filingRules } : tag],
             ),
           );
         }

@@ -5,16 +5,16 @@ import { planTagMerge } from "./administration.ts";
 describe("planTagMerge", () => {
   const source = { id: "s", name: "Payables", description: "Accounts" };
   const target = { id: "t", name: "Records", description: "Documents" };
-  it("preserves the configured monthly destination and its pause state independently of the name", () => {
-    const paused = { ...source, monthlyInvoiceDefault: true, rulesEnabled: false };
+  it("blocks changes to paused rules without making name or alias exceptions", () => {
+    const paused = { ...source, rulesEnabled: false, filingRules: ["Supplier invoices"] };
     expect(planTagMerge(paused, target, []).error).toContain("Match the filing rule settings");
     expect(planTagMerge(paused, { ...target, rulesEnabled: false }, [])).toMatchObject({
       error: null,
-      monthlyInvoiceDefault: true,
+      filingRules: ["Supplier invoices"],
     });
-    expect(planTagMerge({ ...source, name: "Finance" }, target, []).monthlyInvoiceDefault).toBe(
-      false,
-    );
+    for (const tag of [{ name: "Finance" }, { name: "Other", aliases: ["Finance"] }]) {
+      expect(planTagMerge({ ...source, ...tag, rulesEnabled: false }, target, []).error).toBeNull();
+    }
   });
   it("counts distinct aliases and rules before enforcing the merge limits", () => {
     const aliases = Array.from({ length: 11 }, (_, i) => "Alias " + i);

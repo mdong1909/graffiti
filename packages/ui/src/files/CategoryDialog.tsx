@@ -16,7 +16,6 @@ export type Category = {
   description: string;
   aliases?: readonly string[];
   filingRules?: readonly string[];
-  monthlyInvoiceDefault?: boolean;
   rulesEnabled?: boolean;
 };
 
@@ -51,9 +50,6 @@ export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProp
   ];
   const badAliases = aliases.length > 12 || aliases.some((term) => term.length > 60);
   const [rules, setRules] = useState(category?.filingRules?.join("\n") ?? "");
-  const [monthlyInvoiceDefault, setMonthlyInvoiceDefault] = useState(
-    category?.monthlyInvoiceDefault ?? false,
-  );
   const [rulesEnabled, setEnabled] = useState(category?.rulesEnabled ?? true);
   const filingRules = [
     ...new Set(
@@ -69,7 +65,6 @@ export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProp
     name: name.trim(),
     description: description.trim(),
     filingRules,
-    monthlyInvoiceDefault,
     rulesEnabled,
   };
 
@@ -143,7 +138,7 @@ export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProp
           <Textarea
             label="Filing rules"
             description="Describe one kind of document per line. A match adds this tag. Use content and layout only."
-            placeholder="Monthly invoice summaries with a table of suppliers and amounts"
+            placeholder="Inspection reports with a checklist of completed work"
             autosize
             minRows={2}
             maxRows={6}
@@ -152,14 +147,8 @@ export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProp
             error={invalid ? "Use up to 8 rules of 240 characters each." : undefined}
           />
           <Switch
-            label="Monthly invoice submissions"
-            description="Add this tag to consolidated monthly submissions when no written rule matches. Select any number of tags. With none selected, AI suggests tags as usual."
-            checked={monthlyInvoiceDefault}
-            onChange={(event) => setMonthlyInvoiceDefault(event.currentTarget.checked)}
-          />
-          <Switch
             label="Apply filing rules"
-            description="Turn off to pause written rules and the monthly invoice default for this tag."
+            description="Turn off to pause these rules without losing them."
             checked={rulesEnabled}
             onChange={(event) => setEnabled(event.currentTarget.checked)}
           />

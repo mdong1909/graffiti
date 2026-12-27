@@ -110,7 +110,7 @@ export function Files() {
       <Entry
         name="CategoriesSection"
         from="@graffiti/ui/files/CategoriesSection"
-        purpose="Edit tags, filing rules and monthly invoice defaults for this estate. Each tag saves separately."
+        purpose="Edit tags and content-based filing rules for this estate. Each tag saves separately."
       >
         <CategoriesSection
           overview={{

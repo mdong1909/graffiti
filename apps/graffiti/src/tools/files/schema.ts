@@ -17,7 +17,6 @@ export const ZFileIdSchema = z.object({
 export const ZCreateCategoryInputSchema = z.object({
   aliases: z.array(z.string().trim().min(1).max(60)).max(12).optional(),
   filingRules: z.array(z.string().trim().min(1).max(240)).max(8).optional(),
-  monthlyInvoiceDefault: z.boolean().optional(),
   rulesEnabled: z.boolean().optional(),
   name: z.string().trim().min(1).max(60),
   description: z.string().trim().min(1).max(500),
