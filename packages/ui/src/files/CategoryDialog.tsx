@@ -1,6 +1,6 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import type { PendingActionOutcome } from "@graffiti/client/loading/usePendingAction.ts";
-import { Button, Stack, TextInput } from "@mantine/core";
+import { Button, Stack, TextInput, Textarea, Switch } from "@mantine/core";
 import { TagIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
@@ -14,9 +14,11 @@ export type Category = {
   id: string;
   name: string;
   description: string;
+  filingRules?: readonly string[];
+  rulesEnabled?: boolean;
 };
 
-export type CategoryDraft = Omit<Category, "id">;
+export type CategoryDraft = Omit<Category, "id" | "filingRules"> & { filingRules?: string[] };
 
 const MAX_NAME = 60;
 const MAX_DESCRIPTION = 500;
@@ -33,7 +35,18 @@ type CategoryDialogProps = {
 export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProps) => {
   const [name, setName] = useState(category?.name ?? "");
   const [description, setDescription] = useState(category?.description ?? "");
-  const draft = { name: name.trim(), description: description.trim() };
+  const [rules, setRules] = useState(category?.filingRules?.join("\n") ?? "");
+  const [rulesEnabled, setEnabled] = useState(category?.rulesEnabled ?? true);
+  const filingRules = [
+    ...new Set(
+      rules
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean),
+    ),
+  ];
+  const invalid = filingRules.length > 8 || filingRules.some((line) => line.length > 240);
+  const draft = { name: name.trim(), description: description.trim(), filingRules, rulesEnabled };
 
   const save = usePendingAction(async () => {
     const message = await onSave(draft);
@@ -62,6 +75,7 @@ export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProp
             loading={save.pending}
             loadingLabel={category ? "Saving…" : "Creating…"}
             disabled={
+              invalid ||
               draft.name === "" ||
               draft.description === "" ||
               draft.description.length > MAX_DESCRIPTION
@@ -91,6 +105,27 @@ export const CategoryDialog = ({ category, onSave, onClose }: CategoryDialogProp
             max={MAX_DESCRIPTION}
             value={description}
             onChange={setDescription}
+          />
+          <Textarea
+            label="Filing rules"
+            description="Describe one kind of document per line. A match adds this category. Use content and layout only."
+            placeholder="Monthly invoice summaries with a table of suppliers and amounts"
+            autosize
+            minRows={2}
+            maxRows={6}
+            value={rules}
+            onChange={(event) => setRules(event.currentTarget.value)}
+            error={invalid ? "Use up to 8 rules of 240 characters each." : undefined}
+          />
+          <Switch
+            label="Apply filing rules"
+            description={
+              name.trim().toLowerCase() === "finance"
+                ? "Includes the default for monthly invoice submissions unless another category’s rule matches."
+                : "Turn off to pause these rules without losing them."
+            }
+            checked={rulesEnabled}
+            onChange={(event) => setEnabled(event.currentTarget.checked)}
           />
         </Stack>
       </FormSection>

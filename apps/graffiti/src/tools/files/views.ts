@@ -7,6 +7,11 @@ export const FileView = view<FileRecord>()({
   id: true,
   name: true,
   description: true,
+  broker: true,
+  brokerId: true,
+  filingPattern: true,
+  filingNotes: true,
+  example: true,
   vendor: true,
   vendorId: true,
   categories: true,
@@ -67,6 +72,8 @@ export const CategoryView = view<CategoryRecord>()({
   id: true,
   name: true,
   description: true,
+  filingRules: true,
+  rulesEnabled: true,
 });
 
 export const CategoryListView = {

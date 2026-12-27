@@ -114,6 +114,11 @@ export const OpenFile = ({
         <FileCategoriesDialog
           fileName={file.name}
           categories={categories}
+          learning={
+            details.isPhoto || details.tenderId
+              ? undefined
+              : { pattern: details.filingPattern, example: details.example }
+          }
           current={details.categories}
           unsure={details.unsureCategories}
           onSave={async (changes) => await categoryActions.setOnFile(file.id, changes)}

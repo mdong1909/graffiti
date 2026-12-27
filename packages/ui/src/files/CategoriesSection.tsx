@@ -28,7 +28,7 @@ export const CategoriesSection = ({ categories, onCreate, onUpdate }: Categories
         id="categories"
         title="Categories"
         icon={TagIcon}
-        description="What files and issues can be about. Each can have several."
+        description="Edit a category to set filing rules for this estate. Each file or issue can have several categories."
         action={
           <Button
             variant="default"
@@ -50,7 +50,17 @@ export const CategoriesSection = ({ categories, onCreate, onUpdate }: Categories
               <ListRow
                 key={category.id}
                 title={category.name}
-                summary={category.description}
+                summary={[
+                  category.description,
+                  category.rulesEnabled === false
+                    ? "Filing rules paused"
+                    : category.filingRules?.length &&
+                      category.filingRules.length +
+                        " filing rule" +
+                        (category.filingRules.length === 1 ? "" : "s"),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
                 hint={category.description}
                 end={
                   <Button

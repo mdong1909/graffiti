@@ -97,6 +97,7 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   // `esignature.send` to do more than that.
   "envelope.delete": "own",
 
+  "file.recheck": "files.manage",
   "file.update": "files.tag",
   "file.setCategories": "files.manage",
   "category.create": "files.manage",

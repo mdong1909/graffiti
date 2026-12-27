@@ -22,6 +22,12 @@ export const findLinkedVendorIds = async (
       .where(inArray(files.vendorId, [...ids])),
     reader
       .select({
+        id: files.brokerId,
+      })
+      .from(files)
+      .where(inArray(files.brokerId, [...ids])),
+    reader
+      .select({
         id: equipment.vendorId,
       })
       .from(equipment)

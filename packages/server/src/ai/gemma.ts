@@ -2,7 +2,12 @@ import { z } from "zod";
 
 /** Gemma writes: here, short texts in the shape it's asked for. It has no tools, so it can't do anything else. */
 type GemmaRequest = {
-  messages: Array<{ role: "system" | "user"; content: string }>;
+  messages: Array<{
+    role: "system" | "user";
+    content:
+      | string
+      | Array<{ type: "text"; text: string } | { type: "image_url"; image_url: { url: string } }>;
+  }>;
   max_completion_tokens: number;
   temperature: number;
   chat_template_kwargs: { enable_thinking: boolean };
@@ -32,6 +37,7 @@ type AskGemmaOptions<Answer> = {
   instructions: string;
   /** What to read. It comes from outside, so it can say anything. */
   text: string;
+  pictures?: ReadonlyArray<string>;
   answer: z.ZodType<Answer>;
 };
 
@@ -54,13 +60,21 @@ export type AskGemma = typeof askGemma;
 
 const askOnce = async <Answer>(
   run: Gemma["run"],
-  { instructions, text, answer }: AskGemmaOptions<Answer>,
+  { instructions, text, pictures, answer }: AskGemmaOptions<Answer>,
 ) => {
   const reply = await run(
     {
       messages: [
         { role: "system", content: `${instructions}\n\nAnswer with one line of JSON.` },
-        { role: "user", content: text },
+        {
+          role: "user",
+          content: pictures?.length
+            ? [
+                { type: "text", text },
+                ...pictures.map((url) => ({ type: "image_url" as const, image_url: { url } })),
+              ]
+            : text,
+        },
       ],
       max_completion_tokens: MAX_ANSWER_TOKENS,
       temperature: 0.2,

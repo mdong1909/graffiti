@@ -55,6 +55,38 @@ test("[FILES]: search finds a contract", async ({ page }) => {
   await expect(tileOf(page, "Lift contract")).toHaveCount(0);
 });
 
+test("[FILES]: an agent saves a filing rule from a document and removes it in estate settings", async ({
+  page,
+}) => {
+  const { user, team } = await seedUser();
+  const pattern = "Monthly summary table with bills from several suppliers";
+  await seedFile({ estateId: team.id, name: "Bundle" });
+  await openFiles(page, user.email);
+  await tileOf(page, "Bundle").click();
+  const panel = page.getByRole("dialog", { name: "Bundle" });
+  await panel.locator("label").filter({ hasText: "Details" }).click();
+  await panel.getByRole("button", { name: "Edit categories" }).click();
+  const editor = page.getByRole("dialog", { name: "Edit categories" });
+  await editor.getByRole("checkbox", { name: "Finance" }).check();
+  await editor.getByRole("checkbox", { name: "Remember this type of document" }).check();
+  await editor.getByLabel("How to recognize similar documents").fill(pattern);
+  await editor.getByRole("checkbox", { name: "Always file matches under Finance" }).check();
+  await editor.getByRole("button", { name: "Save" }).click();
+  await expect(panel.getByText(pattern, { exact: false })).toBeVisible();
+  await page.goto("/settings/estate");
+  await waitForHydration(page, "main h1");
+  await page.getByRole("button", { name: "Edit Finance", exact: true }).click();
+  const settings = page.getByRole("dialog", { name: "Edit category" });
+  await expect(settings.getByRole("textbox", { name: "Filing rules" })).toHaveValue(pattern);
+  await settings.getByRole("textbox", { name: "Filing rules" }).fill("");
+  await settings.getByRole("button", { name: "Save" }).click();
+  await expect(settings).toHaveCount(0);
+  await page.reload();
+  await waitForHydration(page, "main h1");
+  await page.getByRole("button", { name: "Edit Finance", exact: true }).click();
+  await expect(settings.getByRole("textbox", { name: "Filing rules" })).toHaveValue("");
+});
+
 test("[FILES]: an agent adds a category from a file, and renames it in the settings", async ({
   page,
 }) => {

@@ -11,7 +11,7 @@ import type { UpdateFileInput } from "./schema";
 /** Changes what a person gave a value for. */
 export const updateFile = async (
   userId: number,
-  { id, name, description, vendor }: UpdateFileInput,
+  { id, name, description, vendor, broker }: UpdateFileInput,
 ) => {
   const estateId = await requireFilesTeam(userId, "files.tag");
 
@@ -26,12 +26,21 @@ export const updateFile = async (
           description,
           descriptionSetBy: FiledValueSetBy.PERSON,
         }),
+        ...(broker !== undefined && {
+          brokerId: broker === null ? null : await findOrCreateVendor(tx, estateId, broker),
+          brokerSetBy: FiledValueSetBy.PERSON,
+        }),
         ...(vendor !== undefined && {
           vendorId: vendor === null ? null : await findOrCreateVendor(tx, estateId, vendor),
           vendorSetBy: FiledValueSetBy.PERSON,
         }),
       })
-      .where(isTeamDocument(estateId, id))
+      .where(
+        and(
+          isTeamDocument(estateId, id),
+          vendor !== undefined || broker !== undefined ? isNull(files.bidId) : undefined,
+        ),
+      )
       .returning({
         id: files.id,
       });

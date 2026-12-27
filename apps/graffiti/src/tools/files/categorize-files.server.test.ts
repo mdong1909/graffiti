@@ -1,14 +1,29 @@
 import { setClefFlash } from "@graffiti/server/ai/clef-flash.ts";
 import type { AskClefFlash } from "@graffiti/server/ai/clef-flash.ts";
+import { setGemma } from "@graffiti/server/ai/gemma.ts";
 import { createWorkflowJobIo } from "@graffiti/server/jobs/workflow-io.ts";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { FileCategoryStatus, EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { and, eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vite-plus/test";
+import {
+  onTestFinished,
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from "vite-plus/test";
 import { z } from "zod";
 
 import { db } from "../../../db/client";
-import { categories, fileCategories } from "../../../db/schema/index";
+import {
+  categories,
+  fileCategories,
+  files,
+  vendors,
+  vendorAliases,
+} from "../../../db/schema/index";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
@@ -17,6 +32,7 @@ import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
 import { addUploadedPdf, replaceUploadedFile } from "./add-file.server";
 import { CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION } from "./categorize-files-job.server";
 import { categorizeFile } from "./categorize-files.server";
+import type { Evidence } from "./filing-evidence.server";
 
 let testDb: Awaited<ReturnType<typeof createTestDb>>;
 
@@ -176,7 +192,317 @@ const save = async (userId: number, name: string, input: object) =>
     select: ["id"],
   });
 
+const policy: Evidence = {
+  kind: "issued_policy",
+  pattern: "Issued insurance schedule naming the insurer and broker",
+  issuer: { name: "Evergreen Insurance Pte Ltd", uen: "201912345K" },
+  broker: { name: "Alpine Brokers Pte Ltd", uen: null },
+  starts: "2026-01-01",
+  ends: "2026-12-31",
+  premium: "SGD 250.00",
+};
+
+const policyScores: AskClefFlash = async () =>
+  new Map([
+    ["issuer", 0.97],
+    ["broker", 0.96],
+  ]);
+const inspectFile = async (id: string) =>
+  await db.query.files.findFirst({
+    where: eq(files.id, id),
+  });
+
+const submitPolicy = async (userId: number, name: string) => {
+  const fileId = await upload(userId);
+  await categorizeFile({
+    fileId,
+    ask: policyScores,
+    extract: async () => ({ ...policy, issuer: { name, uen: "201912345K" }, broker: null }),
+  });
+  return (await inspectFile(fileId))?.vendorId;
+};
+
 describe("categorizeFile", () => {
+  it("sends the scanned cover through the upload job without exposing the filename and uses the returned pattern", async () => {
+    const { user } = await seedUser();
+    const image = "data:image/jpeg;base64,AA==";
+    let prompt = "";
+    setGemma({
+      isOn: () => true,
+      run: async ({ messages }) => {
+        prompt = JSON.stringify(messages);
+        return JSON.stringify({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  ...policy,
+                  kind: "monthly_invoice_submission",
+                  pattern: "Monthly summary of invoices by supplier",
+                  issuer: null,
+                  broker: null,
+                }),
+              },
+            },
+          ],
+        });
+      },
+    });
+    onTestFinished(() => setGemma({ isOn: () => false, run: async () => "{}" }));
+    turnOn({ Lifts: 0.89 });
+    const id = await upload(user.id, JSON.stringify({ text: "scan", pictures: [image] }));
+    expect(prompt).toContain(image);
+    expect(prompt).not.toContain("Listing.pdf");
+    expect(await findCategoriesOf(id)).toEqual(["Finance APPLIED AI"]);
+    expect((await inspectFile(id))?.filingPattern).toBe("Monthly summary of invoices by supplier");
+  });
+
+  it("files a monthly submission by the cover despite misleading trade scores and unavailable extraction", async () => {
+    const { user } = await seedUser();
+    const fileId = await upload(
+      user.id,
+      JSON.stringify({
+        text: "[page 1] Council  INVOICE SUBMISSION FOR THE MONTH OF OCTOBER 2026 Supplier Amount",
+        pictures: [],
+      }),
+    );
+    await categorizeFile({
+      fileId,
+      ask: answerWith({ Lifts: 0.98 }),
+      extract: async () => {
+        throw new Error("offline");
+      },
+    });
+    expect(await findCategoriesOf(fileId)).toEqual(["Finance APPLIED AI"]);
+    expect(await readActivity(user.id, fileId)).toContainEqual(
+      expect.stringContaining("Monthly invoice submission"),
+    );
+    await setOnFile(user.id, fileId, "Finance", false);
+    await categorizeFile({ fileId, ask: answerWith({ Finance: 0.99 }) });
+    expect(await findCategoriesOf(fileId)).toEqual(["Finance REMOVED PERSON"]);
+  });
+
+  it("uses a confirmed example and its rejected category only in this estate and forgets on request", async () => {
+    const { user, team } = await seedUser();
+    const other = await seedUser();
+    const id = await upload(user.id);
+    const targets = await db.select().from(categories).where(eq(categories.estateId, team.id));
+    const byName = (name: string) => targets.find((t) => t.name === name)?.id;
+    const example = "Recurring pump inspection with meter readings";
+    expect(
+      await save(user.id, "file.setCategories", {
+        id,
+        add: [byName("Lifts")],
+        remove: [byName("Finance")],
+        example,
+      }),
+    ).toMatchObject({ ok: true });
+    const check = async (userId: number) => {
+      const fileId = await upload(userId);
+      await categorizeFile({
+        fileId,
+        ask: async ({ questions }) =>
+          new Map(
+            [...questions].map(([key, question]) => [
+              key,
+              question.includes("Include") && question.includes(example)
+                ? 0.99
+                : question.includes("Exclude") && question.includes(example)
+                  ? 0
+                  : scoreOf(question, { Finance: 0.95 }),
+            ]),
+          ),
+      });
+      return findCategoriesOf(fileId);
+    };
+    expect(await check(user.id)).toEqual(["Lifts APPLIED AI"]);
+    expect(await check(other.user.id)).toEqual(["Finance APPLIED AI"]);
+    expect(
+      await save(user.id, "file.setCategories", { id, add: [], remove: [], example: null }),
+    ).toMatchObject({ ok: true });
+    expect(await check(user.id)).toEqual(["Finance APPLIED AI"]);
+  });
+
+  it("applies a remembered content rule to scans ahead of the default and respects a pause", async () => {
+    const { team, user } = await seedUser();
+    const other = await seedUser();
+    const [target] = await db
+      .select()
+      .from(categories)
+      .where(and(eq(categories.estateId, team.id), eq(categories.name, "Meeting")));
+    const id = await upload(user.id);
+    const input = {
+      id,
+      add: [target.id],
+      remove: [],
+      example: "Consolidated supplier payments for a council meeting",
+      ruleCategoryId: target.id,
+    };
+    expect(await save(other.user.id, "file.setCategories", input)).toMatchObject({ ok: false });
+    expect(await save(user.id, "file.setCategories", input)).toMatchObject({ ok: true });
+    const check = async () => {
+      const fileId = await upload(
+        user.id,
+        JSON.stringify({ text: "Scan", pictures: ["data:image/jpeg;base64,AA=="] }),
+      );
+      await categorizeFile({
+        fileId,
+        extract: async (sample) => ({
+          ...policy,
+          kind: sample.pictures.length ? "monthly_invoice_submission" : "other",
+        }),
+        ask: async ({ questions }) =>
+          new Map(
+            [...questions].map(([key, q]) => [
+              key,
+              key.startsWith("rule-") && q.includes(input.example) ? 0.97 : 0,
+            ]),
+          ),
+      });
+      return findCategoriesOf(fileId);
+    };
+    expect(await check()).toEqual(["Meeting APPLIED AI"]);
+    expect(
+      await save(user.id, "category.update", {
+        id: target.id,
+        name: target.name,
+        description: target.description,
+        rulesEnabled: false,
+      }),
+    ).toMatchObject({ ok: true });
+    expect(await check()).toEqual(["Finance APPLIED AI"]);
+  });
+
+  it("waits for a changed rule before choosing a monthly submission’s category", async () => {
+    const { user, team } = await seedUser();
+    const fileId = await upload(user.id);
+    const [target] = await db
+      .select()
+      .from(categories)
+      .where(and(eq(categories.estateId, team.id), eq(categories.name, "Meeting")));
+    const rule = "Monthly invoices for council approval";
+    let changed = false;
+    await categorizeFile({
+      fileId,
+      extract: async () => ({ ...policy, kind: "monthly_invoice_submission" }),
+      ask: async ({ questions }) => {
+        if (!changed) {
+          changed = true;
+          await db
+            .update(categories)
+            .set({
+              filingRules: [rule],
+            })
+            .where(eq(categories.id, target.id));
+        }
+        return new Map([...questions].map(([id, q]) => [id, q.includes(rule) ? 0.99 : 0]));
+      },
+    });
+    expect(await findCategoriesOf(fileId)).toEqual(["Meeting APPLIED AI"]);
+    expect(await readActivity(user.id, fileId)).not.toContainEqual(
+      expect.stringContaining("filed under Finance"),
+    );
+  });
+
+  it("links policy roles once across retries, honors a manual removal and clears automatic links on replacement", async () => {
+    const { user, team } = await seedUser();
+    const fileId = await upload(user.id);
+    const check = async () =>
+      await categorizeFile({ fileId, ask: policyScores, extract: async () => policy });
+    await check();
+    await check();
+    const companies = await db.select().from(vendors).where(eq(vendors.estateId, team.id));
+    expect(companies).toHaveLength(2);
+    expect(await inspectFile(fileId)).toMatchObject({
+      vendorId: companies.find((entry) => entry.uen === "201912345K")?.id,
+      brokerId: companies.find((entry) => entry.name === "Alpine Brokers Pte Ltd")?.id,
+      filingNotes: expect.stringContaining("SGD 250.00"),
+    });
+    await save(user.id, "file.update", { id: fileId, vendor: null });
+    await check();
+    expect((await inspectFile(fileId))?.vendorId).toBeNull();
+    await replaceWithoutSample(user.id, fileId);
+    expect(await inspectFile(fileId)).toMatchObject({
+      brokerId: null,
+      filingPattern: null,
+      filingNotes: null,
+    });
+  });
+
+  it("reuses an issuer by UEN in the same estate and keeps another estate’s directory separate", async () => {
+    const first = await seedUser();
+    const second = await seedUser();
+    const initial = await submitPolicy(first.user.id, "Evergreen Insurance Pte Ltd");
+    expect(initial).toEqual(expect.any(String));
+    expect(await submitPolicy(first.user.id, "Evergreen Ins.")).toBe(initial);
+    expect(await submitPolicy(second.user.id, "Evergreen Insurance Pte Ltd")).not.toBe(initial);
+  });
+
+  it("reuses a vendor’s prior name for a policy without a registration number", async () => {
+    const { user, team } = await seedUser();
+    const first = await upload(user.id);
+    await categorizeFile({ fileId: first, ask: policyScores, extract: async () => policy });
+    const [insurer] = await db
+      .select()
+      .from(vendors)
+      .where(and(eq(vendors.estateId, team.id), eq(vendors.uen, "201912345K")));
+    await db.insert(vendorAliases).values({
+      vendorId: insurer.id,
+      estateId: team.id,
+      name: "Earlier Insurance Pte Ltd",
+    });
+    const next = await upload(user.id);
+    await categorizeFile({
+      fileId: next,
+      ask: policyScores,
+      extract: async () => ({
+        ...policy,
+        issuer: { name: "EARLIER INSURANCE PTE LTD", uen: null },
+      }),
+    });
+    expect((await inspectFile(next))?.vendorId).toBe(insurer.id);
+  });
+
+  it("keeps uncertain and competing insurers out of the directory and rejects a different registration number", async () => {
+    const { user, team } = await seedUser();
+    const fileId = await upload(user.id);
+    await categorizeFile({
+      fileId,
+      ask: policyScores,
+      extract: async () => ({ ...policy, kind: "comparison" }),
+    });
+    await categorizeFile({
+      fileId,
+      ask: answerWith({ Insurance: 0.99 }),
+      extract: async () => policy,
+    });
+    const directory = async () =>
+      await db.select().from(vendors).where(eq(vendors.estateId, team.id));
+    expect(await directory()).toHaveLength(0);
+    const first = await upload(user.id);
+    await categorizeFile({ fileId: first, ask: policyScores, extract: async () => policy });
+    await categorizeFile({
+      fileId,
+      ask: policyScores,
+      extract: async () => ({
+        ...policy,
+        issuer: { name: "Evergreen Insurance Pte Ltd", uen: "201912346K" },
+      }),
+    });
+    expect((await inspectFile(fileId))?.vendorId).toBeNull();
+    expect(await directory()).toHaveLength(2);
+  });
+
+  it("accepts a recheck only for the caller's own PDF", async () => {
+    const { user } = await seedUser();
+    const other = await seedUser();
+    const id = await upload(user.id);
+    turnOn({ Insurance: 0.98 });
+    expect(await save(other.user.id, "file.recheck", { id })).toMatchObject({ ok: false });
+    expect(await findCategoriesOf(id)).toEqual([]);
+    expect(await save(user.id, "file.recheck", { id })).toMatchObject({ ok: true });
+    expect(await findCategoriesOf(id)).toEqual(["Insurance APPLIED AI"]);
+  });
   it("puts an upload in every category the AI is sure of, and marks the ones it isn't", async () => {
     const { user } = await seedUser();
 

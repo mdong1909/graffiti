@@ -1,6 +1,7 @@
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   index,
   integer,
@@ -30,6 +31,8 @@ export const categories = pgTable(
     name: text().notNull(),
     // Which files belong in it, in a sentence or two.
     description: text().notNull(),
+    filingRules: text().array().notNull().default([]),
+    rulesEnabled: boolean().notNull().default(true),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("Category_estateId_name_key").on(t.estateId, sql`lower(${t.name})`)],
@@ -57,6 +60,10 @@ export const files = pgTable(
     // Null until it is known.
     vendorId: text().references(() => vendors.id, { onUpdate: "cascade" }),
     vendorSetBy: filedValueSetByEnum(),
+    brokerId: text().references(() => vendors.id, { onUpdate: "cascade" }),
+    brokerSetBy: filedValueSetByEnum(),
+    filingPattern: text(),
+    filingNotes: text(),
     // When the AI last answered which categories its newest upload is in. Null when it hasn't, or couldn't.
     categoriesCheckedAt: timestamp({ precision: 3, mode: "date" }),
     // When the last person signed it here. Null for a file that wasn't.
@@ -76,6 +83,7 @@ export const files = pgTable(
   (t) => [
     index("File_estateId_createdAt_idx").on(t.estateId, t.createdAt),
     uniqueIndex("File_bidId_key").on(t.bidId),
+    index("File_brokerId_idx").on(t.brokerId),
     index("File_vendorId_idx").on(t.vendorId),
     index("File_deletedAt_idx").on(t.deletedAt),
     check("File_deleted_check", sql`(${t.deletedAt} IS NULL) = (${t.deletedById} IS NULL)`),
@@ -96,6 +104,8 @@ export const fileCategories = pgTable(
     // One a person took off keeps its row, so nothing puts it back.
     status: fileCategoryStatusEnum().notNull(),
     setBy: filedValueSetByEnum().notNull(),
+    example: text(),
+    decidedAt: timestamp({ precision: 3, mode: "date" }),
   },
   (t) => [
     primaryKey({ columns: [t.fileId, t.categoryId] }),

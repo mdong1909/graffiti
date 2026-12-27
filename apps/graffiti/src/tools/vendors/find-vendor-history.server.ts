@@ -42,7 +42,12 @@ export const findVendorHistory = async ({ estateId, viewer, timeZone }: FindHist
   const entries = [
     ...files
       .filter(({ deletedOn }) => deletedOn === null)
-      .map((file) => ({ vendorId: file.vendorId, entry: describeFile(file) })),
+      .flatMap((file) =>
+        [...new Set([file.vendorId, file.brokerId])].map((vendorId) => ({
+          vendorId,
+          entry: describeFile(file),
+        })),
+      ),
     ...tenders.map(({ vendorId, isClosed, ...tender }) => ({
       vendorId,
       entry: makeEntry({
