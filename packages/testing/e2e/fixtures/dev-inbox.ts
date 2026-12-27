@@ -138,10 +138,10 @@ export const getDevInboxHtml = async (waitOptions: WaitForDevInboxMessageOptions
   throw new Error(`The email to ${waitOptions.to} has no HTML`);
 };
 
-/** Waits for the email and returns the six- or eight-digit code in it. */
+/** Waits for the email and returns the six-digit code in it. */
 export const getDevInboxCode = async (waitOptions: WaitForDevInboxMessageOptions) => {
   for (const body of await getDevInboxBodies(waitOptions)) {
-    const code = />\s*(\d{6}|\d{8})\s*</.exec(body)?.[1];
+    const code = />\s*(\d{6})\s*</.exec(body)?.[1];
 
     if (code) {
       return code;

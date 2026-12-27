@@ -39,29 +39,38 @@ const setup = async () => {
   const { user: admin, team } = await seedUser();
   const member = await seedTeamMember({ estateId: team.id });
   const email = seedTestEmail().toLowerCase();
-  const code = (address: string) =>
-    emailsTo(address)
-      .at(-1)
-      ?.text.match(/\b\d{8}\b/)?.[0];
   const send = async () => {
     expect(await request(admin.id, member.id, email.toUpperCase())).toMatchObject({
       ok: true,
       data: { email: member.email },
     });
-    const currentCode = code(member.email);
     const token =
       emailsTo(email)
         .at(-1)
         ?.text.match(/emailChange=([a-zA-Z0-9_-]{32})/)?.[1] ?? "";
-    expect(code(email)).toBeUndefined();
-    expect(currentCode).toBeDefined();
     expect(token).toHaveLength(32);
-    return { email, currentCode, token };
+    return { email, token };
   };
   return { admin, member, team, email, send, emailsTo };
 };
 
 describe("adminUser.requestEmailChange", () => {
+  it("sends only to the new inbox and keeps the current address until confirmation", async () => {
+    const { admin, member, email, send, emailsTo } = await setup();
+    const proof = await send();
+    expect(emailsTo(email)).toMatchObject([{ subject: "Verify your new Graffiti email" }]);
+    expect(emailsTo(member.email)).toEqual([]);
+    expect(emailsTo(admin.email)).toEqual([]);
+    await readEmailChange(member.id, proof.token);
+    expect(
+      await db.query.users.findFirst({
+        where: eq(users.id, member.id),
+      }),
+    ).toMatchObject({ email: member.email });
+    expect(await confirm(member.id, proof)).toMatchObject({ ok: true, data: { email } });
+    expect(emailsTo(member.email)).toEqual([]);
+  });
+
   it("refuses another estate, malformed input and addresses in use without sending mail", async () => {
     const { admin, member, emailsTo } = await setup();
     const { user: other } = await seedUser();
@@ -89,19 +98,13 @@ describe("readEmailChange", () => {
 });
 
 describe("viewer.confirmEmailChange", () => {
-  it("binds the link and code to the signed-in member and the proposed address, and spends them once", async () => {
+  it("binds the link to the signed-in member and the proposed address, and spends them once", async () => {
     const { admin, member, send, email } = await setup();
     const proof = await send();
     expect(await confirm(admin.id, { ...proof, userId: member.id })).toMatchObject({ ok: false });
     expect(await confirm(member.id, { ...proof, email: "other@example.com" })).toMatchObject({
       ok: false,
     });
-    expect(
-      await confirm(member.id, {
-        ...proof,
-        currentCode: proof.currentCode === "00000000" ? "11111111" : "00000000",
-      }),
-    ).toMatchObject({ ok: false });
     expect(
       await db.query.users.findFirst({
         where: eq(users.id, member.id),

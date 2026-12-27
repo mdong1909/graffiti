@@ -44,8 +44,7 @@ export default function SettingsPage({
           <TeamInvitations />
           {emailChange === null && (
             <Notice tone="warning" title="This email change link is unavailable">
-              Sign in with the account that requested the change, or ask an admin to send a new
-              link.
+              Sign in with the account the admin selected, or ask an admin to send a new link.
             </Notice>
           )}
 
@@ -60,11 +59,10 @@ export default function SettingsPage({
                   <EmailChangeDialog
                     defaultOpened
                     newEmail={emailChange.email}
-                    currentEmail={user.email}
-                    onConfirm={async (currentCode) => {
+                    onConfirm={async () => {
                       await unwrapMutation(
                         fate.mutations.viewer.confirmEmailChange({
-                          input: { ...emailChange, currentCode },
+                          input: emailChange,
                           view: ViewerProfileView,
                         }),
                       );

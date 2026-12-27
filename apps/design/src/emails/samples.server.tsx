@@ -443,21 +443,10 @@ export const EMAIL_SAMPLES: ReadonlyArray<EmailSample> = [
   {
     slug: "email-change",
     group: "Account",
-    title: "Approve an email change",
-    subject: "Approve your Graffiti email change",
-    to: "Account holder",
-    when: "An admin asks to change their sign-in address.",
-    template: "email-change",
-    sentFrom: "apps/graffiti/src/server/auth/email-change.ts",
-    react: <EmailChangeTemplate code="48291307" newEmail="new@example.com" expiresInMinutes={15} />,
-  },
-  {
-    slug: "email-change-new",
-    group: "Account",
     title: "Verify the new email",
     subject: "Verify your new Graffiti email",
     to: "New address",
-    when: "The member must verify the proposed address as well.",
+    when: "An admin proposes a new sign-in address for the member.",
     template: "email-change",
     sentFrom: "apps/graffiti/src/server/auth/email-change.ts",
     react: (

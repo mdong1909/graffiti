@@ -80,10 +80,7 @@ describe("a viewer's own account", () => {
 
     for (const [name, input] of [
       ["viewer.updateProfile", { name: "Taken Over", signature: "" }],
-      [
-        "viewer.confirmEmailChange",
-        { email: "change@example.com", currentCode: "12345678", token: "a".repeat(32) },
-      ],
+      ["viewer.confirmEmailChange", { email: "change@example.com", token: "a".repeat(32) }],
       ["passkeyProof.createChallenge", {}],
       ["passkeyProof.sendCode", {}],
       ["passkeyProof.confirm", { type: "PASSWORD", password: "password" }],

@@ -39,7 +39,6 @@ export const PersonActions = ({ userId, isMember }: PersonActionsProps) => {
       <PersonRenameDialog user={user} />
       {isMember && !user.banned && user.emailVerified && (
         <EmailChangeDialog
-          currentEmail={user.email}
           onRequest={async (email) => {
             await unwrapMutation(
               fate.mutations.adminUser.requestEmailChange({

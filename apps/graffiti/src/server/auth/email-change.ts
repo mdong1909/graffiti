@@ -1,5 +1,3 @@
-import { randomInt } from "node:crypto";
-
 import { sendMail } from "@graffiti/email/mailer";
 import { EmailChangeTemplate } from "@graffiti/email/templates/email-change";
 import { hashString } from "@graffiti/server/crypto/hash-string.ts";
@@ -39,7 +37,6 @@ import { isInviteForEmail, isPendingInvite } from "../team/pending-invite";
 import { isBlockedEmail } from "../user/is-blocked-email";
 
 const changeKey = (userId: number) => `email-change:${userId}`;
-const createCode = () => String(randomInt(0, 100_000_000)).padStart(8, "0");
 
 export const requestEmailChange = async ({
   adminId,
@@ -60,8 +57,8 @@ export const requestEmailChange = async ({
   if (await isBlockedEmail(email)) {
     throw unavailable();
   }
-  const proof = { email, currentCode: createCode(), token: nanoid(32) };
-  const { currentEmail, requestId } = await db.transaction(async (tx) => {
+  const proof = { email, token: nanoid(32) };
+  const requestId = await db.transaction(async (tx) => {
     const member = await lockMember(tx, id, admin.estateId);
     await checkAddress(tx, email);
     const identifier = changeKey(id);
@@ -78,19 +75,10 @@ export const requestEmailChange = async ({
       .returning({
         id: verifications.id,
       });
-    return { currentEmail: member.email, requestId: request.id };
+    return request.id;
   });
 
   try {
-    await sendMail({
-      to: { address: currentEmail, name: "" },
-      subject: "Approve your Graffiti email change",
-      react: createElement(EmailChangeTemplate, {
-        code: proof.currentCode,
-        newEmail: email,
-        expiresInMinutes: EMAIL_CHANGE_MINUTES,
-      }),
-    });
     await sendMail({
       to: { address: email, name: "" },
       subject: "Verify your new Graffiti email",
@@ -140,7 +128,7 @@ export const confirmEmailChange = async ({
         });
       if (!used) {
         throw new AppError(AppErrorCode.INVALID_REQUEST, {
-          message: "Check the code or ask an admin to send a new link.",
+          message: "This link is no longer valid. Ask an admin for a new link.",
         });
       }
       await checkAddress(tx, proof.email);
@@ -192,7 +180,6 @@ const lockMember = async (tx: Tx, userId: number, estateId?: number) => {
     .select({
       memberId: estateMembers.id,
       estateId: estateMembers.estateId,
-      email: users.email,
       banned: users.banned,
       verified: users.emailVerified,
     })
@@ -213,16 +200,14 @@ const lockMember = async (tx: Tx, userId: number, estateId?: number) => {
 
 const ZStoredChange = ZEmailChangeSchema.extend({
   linkHash: z.string(),
-  proofHash: z.string(),
+  memberId: z.string(),
 });
 
-const verificationValue = (member: { memberId: string; email: string }, proof: EmailChangeProof) =>
+const verificationValue = (member: { memberId: string }, proof: EmailChangeProof) =>
   JSON.stringify({
+    memberId: member.memberId,
     email: proof.email,
     linkHash: hashString(proof.token),
-    proofHash: hashString(
-      JSON.stringify([member.memberId, member.email, proof.email, proof.currentCode, proof.token]),
-    ),
   });
 
 // Opening the email, including a mail scanner's visit, must never consume the request.
