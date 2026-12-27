@@ -92,8 +92,12 @@ test("tender", async ({ page, browser }) => {
   await expect(dialog.getByLabel("Vendor email").nth(2)).toHaveValue(SHAFT.email);
   await shoot(page, "new-tender-filled");
 
-  await dialog.getByRole("button", { name: "Open tender" }).click();
-  await expect(page.getByRole("dialog").getByText("0 of 3 vendors have bid")).toBeVisible();
+  await dialog.getByRole("button", { name: "Review tender" }).click();
+  const review = page.getByRole("dialog", { name: "Review tender" });
+  await expect(review.getByText(SHAFT.email)).toBeVisible();
+  await shoot(page, "review-tender");
+  await review.getByRole("button", { name: "Open tender" }).click();
+  await expect(page.getByRole("dialog").getByText(LEVEL.email)).toBeVisible();
   await expect(dialog).toBeHidden();
   await shoot(page, "tender-opened");
 
@@ -114,7 +118,7 @@ test("tender", async ({ page, browser }) => {
   await inviting.getByLabel("Vendor email").fill(GOING_UP.email);
   await shoot(page, "invite-vendors");
   await inviting.getByRole("button", { name: "Send invites" }).click();
-  await expect(panel.getByText("0 of 4 vendors have bid")).toBeVisible();
+  await expect(panel.getByText(GOING_UP.email)).toBeVisible();
   await expect(inviting).toBeHidden();
 
   const vendorContext = await browser.newContext({ storageState: { cookies: [], origins: [] } });
@@ -150,15 +154,30 @@ test("tender", async ({ page, browser }) => {
     mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     buffer: Buffer.from("not a PDF"),
   });
-  await expect(vendor.getByText("Only PDFs can be sent")).toBeVisible();
+  await expect(vendor.getByText("Only PDFs can be sent", { exact: true })).toBeVisible();
   await shoot(vendor, "bid-refused");
 
   await vendor.reload();
   await waitUntilHydrated(vendor);
   await vendor.getByLabel("UEN").fill("201912345K");
-  await vendor.locator('input[type="file"]').setInputFiles(await pdf("Upward quotation.pdf"));
-  await expect(vendor.getByRole("link", { name: /Upward quotation\.pdf/ })).toBeVisible();
+  await vendor
+    .locator('input[type="file"]')
+    .setInputFiles([await pdf("Upward quotation.pdf"), await pdf("References.pdf")]);
+  await expect(vendor.getByRole("button", { name: "Send bid" })).toBeVisible();
+  await expect(vendor.getByText(/submit this PDF with UEN/)).toBeVisible();
+  await shoot(vendor, "bid-review");
+  await vendor.getByRole("button", { name: "Send bid" }).click();
+  await expect(vendor.getByRole("link", { name: /Combined bid\.pdf/ })).toBeVisible();
+  await expect(vendor.getByText(/Bid received and sealed/)).toBeVisible();
   await shoot(vendor, "bid-sent");
+  const picker = vendor.waitForEvent("filechooser");
+  await vendor.getByRole("button", { name: "Replace bid" }).click();
+  await (await picker).setFiles(await pdf("Revised quotation.pdf"));
+  await expect(vendor.getByLabel("Company UEN")).toHaveValue("201912345K");
+  await expect(vendor.getByText("Registered as UPWARD LIFTS PTE. LTD.")).toBeVisible();
+  await shoot(vendor, "bid-replace", { focus: vendor.getByLabel("Company UEN") });
+  await vendor.getByRole("button", { name: "Remove PDF" }).click();
+  await expect(vendor.getByLabel("Company UEN")).toBeHidden();
 
   await showEmail(
     vendor,
@@ -192,7 +211,7 @@ test("tender", async ({ page, browser }) => {
   });
 
   await page.goto("/tenders");
-  await expect(page.getByText("2 of 4 have bid")).toBeVisible();
+  await expect(page.getByText("4 vendors invited")).toBeVisible();
   await shoot(page, "list-taking-bids");
 
   await page.getByRole("button", { name: "Status" }).click();
@@ -202,6 +221,19 @@ test("tender", async ({ page, browser }) => {
   await page.goto(tenderPath);
   await expect(panel.getByText("2 of 4 vendors have bid")).toBeVisible();
   await shoot(page, "tender-sealed");
+  await panel.getByText(UPWARD.name, { exact: true }).click({ button: "right" });
+  await page.getByText("Restore vendor access", { exact: false }).first().click();
+  const recovery = page.getByRole("dialog", { name: "Restore vendor access?" });
+  await expect(recovery).toBeVisible();
+  await shoot(page, "restore-access");
+  await recovery.getByRole("button", { name: "Cancel" }).click();
+  await expect(recovery).toBeHidden();
+  await panel.getByRole("button", { name: `Resend ${GOING_UP.name} their invite` }).click();
+  const resend = page.getByRole("dialog", { name: "Send a new link?" });
+  await expect(resend).toBeVisible();
+  await shoot(page, "resend");
+  await resend.getByRole("button", { name: "Cancel" }).click();
+  await expect(resend).toBeHidden();
   await panel.getByText("Details", { exact: true }).click();
   await shoot(page, "tender-details");
 
@@ -233,7 +265,7 @@ test("tender", async ({ page, browser }) => {
   await shoot(vendor, "link-ended");
 
   await page.goto(tenderPath);
-  await expect(panel.getByText(/Upward quotation\.pdf/)).toBeVisible();
+  await expect(panel.getByText(/Combined bid\.pdf/)).toBeVisible();
   await shoot(page, "bids-opened");
 
   await panel.getByText(UPWARD.name, { exact: true }).click();

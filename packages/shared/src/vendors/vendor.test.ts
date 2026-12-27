@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { countHistory, findSameVendors, matchesVendor, toPlainName } from "./vendor.ts";
+import { findSameVendors, matchesVendor, toPlainName } from "./vendor.ts";
 import type { Vendor } from "./vendor.ts";
 
 const makeVendor = (id: string, changes: Partial<Vendor> = {}): Vendor => ({
   id,
   name: id,
   uen: null,
+  logoImageId: null,
   aliases: [],
   archivedOn: null,
   categories: [],
@@ -89,21 +90,5 @@ describe("matchesVendor", () => {
 
     expect(matchesVendor(vendor, ["jog", "GYM"])).toBe(true);
     expect(matchesVendor(vendor, ["jog", "lift"])).toBe(false);
-  });
-});
-
-describe("countHistory", () => {
-  it("counts each kind there is, contracts first", () => {
-    const entry = { title: "", day: "2026-01-01", href: "/", status: null, isOpen: false };
-
-    expect(
-      countHistory({
-        history: [
-          { ...entry, id: "1", kind: "equipment" },
-          { ...entry, id: "2", kind: "contract" },
-          { ...entry, id: "3", kind: "contract" },
-        ],
-      }).map(({ label }) => label),
-    ).toEqual(["2 contracts", "1 piece of equipment"]);
   });
 });

@@ -32,6 +32,9 @@ Settled with the owner on 2026-12-27. Don't reopen these without them.
 16. A UEN from a bid is only suggested, and only once the tender has closed.
 17. Home shows vendors added in Vendors, merged and archived. Nobody is notified. One made by an invite or a file isn't posted.
 18. Vendors has no search of its own. The header’s search finds them, by name, UEN, earlier name, category or contact.
+19. The list is tiles with only a logo and a name. One that may be listed twice says “Duplicate?”.
+20. A vendor's page has its contacts in the side column, what's open first, then its history by year. This replaces 10. Edit is its only button: archiving, deleting and merging by hand are at the foot of the edit panel.
+21. A logo comes from the website in a contact's email address, and we keep our own copy. Shared addresses such as Gmail are skipped, and no lookup service is told who the vendors are. Someone can upload another or remove it, and then nothing looks again.
 
 ## How it works
 
@@ -72,7 +75,6 @@ The migration gives every earlier invite its vendor by name, making the ones tha
 - **Dated, signed notes about a vendor.** No star ratings. Never shown to vendors.
 - **Servicing visits**, once steps 3 and 4 of [`0025`](0025_equipment-feature.md) are built: on time, late or missed.
 - **Accounts for contractors.** Someone who works for a vendor, starting from its contacts. [`0018`](0018_estate-app-architecture.md) rules out such accounts today, so that needs its own plan.
-- **A refined list and page.** Their sketches are in `apps/design/src/sketches/vendors`, for the owner to pick from.
 
 ## Assumed, for the owner to check
 

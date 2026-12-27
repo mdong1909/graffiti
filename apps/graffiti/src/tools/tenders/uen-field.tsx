@@ -1,5 +1,6 @@
-import { isUen, normalizeUen } from "@graffiti/shared/vendors/uen.ts";
-import { Text, TextInput } from "@mantine/core";
+import { isUen, normalizeUen, findUenProblem } from "@graffiti/shared/vendors/uen.ts";
+import { Notice } from "@graffiti/ui/Notice";
+import { Box, Text, TextInput } from "@mantine/core";
 import { useEffect, useState } from "react";
 import type { Ref } from "react";
 import { z } from "zod";
@@ -7,6 +8,9 @@ import { z } from "zod";
 import type { AcraEntry } from "./company";
 
 type UenFieldProps = {
+  disabled: boolean;
+  previous: string | null;
+  isReplacement: boolean;
   ref: Ref<HTMLInputElement>;
   /** Answers with what ACRA's register says about `?uen=`. */
   lookupPath: string;
@@ -16,7 +20,17 @@ type UenFieldProps = {
 };
 
 /** A vendor's UEN, with the name ACRA has for it underneath, for them to see that it's theirs. */
-export const UenField = ({ ref, lookupPath, value, problem, onChange }: UenFieldProps) => {
+export const UenField = ({
+  disabled,
+  previous,
+  isReplacement,
+  ref,
+  lookupPath,
+  value,
+  problem,
+  onChange,
+}: UenFieldProps) => {
+  const [hasBlurred, setHasBlurred] = useState(false);
   const uen = isUen(value) ? normalizeUen(value) : null;
   const [found, setFound] = useState<{ uen: string; entry: AcraEntry | null } | null>(null);
 
@@ -43,19 +57,39 @@ export const UenField = ({ ref, lookupPath, value, problem, onChange }: UenField
   return (
     <div>
       <TextInput
+        disabled={disabled}
         ref={ref}
-        label="UEN"
-        description="Your company’s registration number with ACRA, sent with your PDF."
+        label="Company UEN"
+        autoCapitalize="characters"
+        spellCheck={false}
+        description={
+          previous && previous === uen
+            ? isReplacement
+              ? "From your submitted bid. You can correct it before sending the replacement."
+              : "From your last bid to this estate. Check that it’s still correct."
+            : "Enter your Unique Entity Number to check your company with ACRA. It’s saved only when you send your bid."
+        }
         placeholder="201912345K"
         required
         maxLength={20}
         value={value}
-        error={problem}
-        onChange={(event) => onChange(event.currentTarget.value)}
+        error={problem ?? (hasBlurred && value ? findUenProblem(value) : null)}
+        onBlur={() => setHasBlurred(true)}
+        onFocus={() => setHasBlurred(false)}
+        onChange={(event) => onChange(normalizeUen(event.currentTarget.value))}
       />
-      <Text size="sm" mt={4} role="status">
-        {uen && (found?.uen === uen ? describeEntry(found.entry) : "Checking with ACRA…")}
-      </Text>
+      <Box role="status" mt={uen ? "xs" : 0}>
+        {uen &&
+          (found?.uen === uen ? (
+            <Notice tone={found.entry?.acraStatus === "registered" ? "positive" : "warning"}>
+              {describeEntry(found.entry)}
+            </Notice>
+          ) : (
+            <Text size="sm" mt={4}>
+              Checking with ACRA…
+            </Text>
+          ))}
+      </Box>
     </div>
   );
 };

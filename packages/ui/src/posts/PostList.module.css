@@ -18,8 +18,11 @@
 .seen::before,
 .seen::after {
   flex: 1;
-  height: 1px;
+  height: 6px;
   background: currentcolor;
+  /* One wave, repeated a whole number of times so neither end is cut off partway. */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 6'%3E%3Cpath d='M-6 3Q-3 6 0 3T6 3T12 3T18 3' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E")
+    0 0 / 12px 6px round no-repeat;
   content: "";
 }
 

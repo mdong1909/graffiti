@@ -6,7 +6,7 @@ import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { OverlayFooter } from "@graffiti/ui/OverlayFooter";
 import { SidePanel, SidePanelForm } from "@graffiti/ui/SidePanel";
 import { useTimeClock } from "@graffiti/ui/TimeProvider";
-import { Button, Stack, Textarea, TextInput } from "@mantine/core";
+import { Button, Stack, Text, Textarea, TextInput } from "@mantine/core";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
 
@@ -16,7 +16,9 @@ import { newVendorEntry, toVendors, VendorEntries } from "./vendor-entries";
 import type { VendorEntry } from "./vendor-entries";
 import { TenderView } from "./views";
 import type { VendorChoice } from "./views";
-import { readZonedTime } from "./zoned-time";
+import { formatZonedTime, readZonedTime } from "./zoned-time";
+
+import classes from "./tenders.module.css";
 
 type NewTenderPanelProps = {
   /** The vendors there are to pick from. */
@@ -35,6 +37,8 @@ export const NewTenderPanel = ({ vendorChoices, onClose, onCreated }: NewTenderP
   const [description, setDescription] = useState(draft?.description ?? "");
   const [closesAt, setClosesAt] = useState(draft?.closesAt ?? "");
   const [vendors, setVendors] = useState(() => draft?.vendors ?? [newVendorEntry()]);
+
+  const [review, setReview] = useState<Date | null>(null);
 
   const create = usePendingAction(async () => {
     if (title.trim() === "") {
@@ -55,6 +59,11 @@ export const NewTenderPanel = ({ vendorChoices, onClose, onCreated }: NewTenderP
 
     if (problem) {
       return problem;
+    }
+
+    if (!review) {
+      setReview(closes);
+      return;
     }
 
     try {
@@ -98,60 +107,109 @@ export const NewTenderPanel = ({ vendorChoices, onClose, onCreated }: NewTenderP
 
   return (
     <SidePanel
-      title="New tender"
+      title={review ? "Review tender" : "New tender"}
       isModal
       isHeld={hasTyped}
       closesOnEscape={!create.pending}
-      onClose={closeAndKeep}
+      onClose={() => {
+        if (!create.pending) {
+          closeAndKeep();
+        }
+      }}
     >
       <SidePanelForm
+        key={review ? "review" : "edit"}
         onSubmit={() => create.run()}
         isSaving={create.pending}
         footer={
           <OverlayFooter
-            note="Every vendor is emailed a link once it’s open. It can’t be changed after that."
+            note={
+              review
+                ? "Opening emails each vendor a private link. The work and deadline can’t be changed afterwards."
+                : "You’ll check the tender before anyone is emailed."
+            }
             error={create.error}
           >
-            <Button variant="default" onClick={cancel}>
-              Cancel
+            <Button
+              variant="default"
+              disabled={create.pending}
+              onClick={() => {
+                if (review) {
+                  create.clearError();
+                  setReview(null);
+                } else {
+                  cancel();
+                }
+              }}
+            >
+              {review ? "Back to edit" : "Cancel"}
             </Button>
             <LoadingButton type="submit" loading={create.pending} loadingLabel="Opening…">
-              Open tender
+              {review ? "Open tender" : "Review tender"}
             </LoadingButton>
           </OverlayFooter>
         }
       >
-        <FormSection>
-          <Stack gap="md">
-            <TextInput
-              label="Title"
-              data-autofocus
-              required
-              maxLength={255}
-              value={title}
-              onChange={(event) => setTitle(event.currentTarget.value)}
-            />
-            <Textarea
-              label="What the vendor will do"
-              autosize
-              minRows={4}
-              maxLength={5000}
-              value={description}
-              onChange={(event) => setDescription(event.currentTarget.value)}
-            />
-            <TextInput
-              type="datetime-local"
-              label="Deadline"
-              description={`In ${timeZone} time. Bids stay sealed until then, and can’t change after.`}
-              required
-              value={closesAt}
-              onChange={(event) => setClosesAt(event.currentTarget.value)}
-            />
-          </Stack>
-        </FormSection>
-        <FormSection title="Vendors">
-          <VendorEntries entries={vendors} onChange={setVendors} choices={vendorChoices} />
-        </FormSection>
+        {review ? (
+          <>
+            <FormSection title="What vendors will see">
+              <Stack gap="xs" className={classes.description}>
+                <Text fw={600}>{title.trim()}</Text>
+                <Text size="sm">Closes {formatZonedTime(review, timeZone)}</Text>
+                <Text size="sm">{description.trim() || "No description provided"}</Text>
+              </Stack>
+            </FormSection>
+            <FormSection title={`Invitations (${vendors.length})`}>
+              <Stack gap="sm" className={classes.description}>
+                {vendors.map(({ id, name, email }) => (
+                  <div key={id}>
+                    <Text size="sm" fw={500}>
+                      {name.trim()}
+                    </Text>
+                    <Text size="sm" c="dimmed">
+                      {email.trim()}
+                    </Text>
+                  </div>
+                ))}
+              </Stack>
+            </FormSection>
+          </>
+        ) : (
+          <>
+            <FormSection>
+              <Stack gap="md">
+                <TextInput
+                  label="Title"
+                  data-autofocus
+                  required
+                  maxLength={255}
+                  value={title}
+                  onChange={(event) => setTitle(event.currentTarget.value)}
+                />
+                <Textarea
+                  label="What the vendor will do"
+                  placeholder="Describe the scope, schedule, pricing breakdown and what to include in one PDF."
+                  autosize
+                  minRows={4}
+                  maxLength={5000}
+                  value={description}
+                  onChange={(event) => setDescription(event.currentTarget.value)}
+                />
+                <TextInput
+                  type="datetime-local"
+                  label="Deadline"
+                  description={`In ${timeZone} time. Bids stay sealed until then, and can’t change after.`}
+                  required
+                  value={closesAt}
+                  onChange={(event) => setClosesAt(event.currentTarget.value)}
+                />
+              </Stack>
+            </FormSection>
+            <FormSection title="Vendors">
+              <VendorEntries entries={vendors} onChange={setVendors} choices={vendorChoices} />
+            </FormSection>
+          </>
+        )}
       </SidePanelForm>
     </SidePanel>
   );

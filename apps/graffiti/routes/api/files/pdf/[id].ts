@@ -23,16 +23,20 @@ export const GET = defineHandler(rateLimitMiddleware(filePdfRateLimit), async (c
     // The app shows a photo in an <img>, which takes an attachment too. Opened by itself it's saved.
     const isPdf = file.contentType === "application/pdf";
 
-    return c.body(toArrayBufferBytes(file.bytes), 200, {
-      ...PRIVATE_FILE_HEADERS,
-      "Content-Type": file.contentType,
-      "Content-Disposition": contentDisposition(
-        `${removeFileExtension(file.name)}.${getExtension(file.contentType)}`,
-        {
-          type: isPdf && c.req.query("download") !== "1" ? "inline" : "attachment",
-        },
-      ),
-    });
+    return c.body(
+      file.bytes instanceof Uint8Array ? toArrayBufferBytes(file.bytes) : file.bytes,
+      200,
+      {
+        ...PRIVATE_FILE_HEADERS,
+        "Content-Type": file.contentType,
+        "Content-Disposition": contentDisposition(
+          `${removeFileExtension(file.name)}.${getExtension(file.contentType)}`,
+          {
+            type: isPdf && c.req.query("download") !== "1" ? "inline" : "attachment",
+          },
+        ),
+      },
+    );
   } catch (error) {
     return appErrorResponse(c, error);
   }

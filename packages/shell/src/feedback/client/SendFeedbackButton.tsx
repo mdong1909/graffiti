@@ -23,7 +23,7 @@ export function SendFeedbackButton({ host, shortcut }: { host: FeedbackHost; sho
   const anchor = useRef<HTMLButtonElement>(null);
   const { opened } = useFeedbackComposer();
   const composer = useComposer(opened);
-  useShortcut(shortcut, toggleFeedback, { inText: true, inLayers: true });
+  useShortcut(shortcut, toggleFeedback, { inLayers: true });
   const shortcutProps = useShortcutProps(shortcut);
   usePageTrail(host.pageTitle);
   // From the page's start, so feedback carries the errors from before the composer opened.

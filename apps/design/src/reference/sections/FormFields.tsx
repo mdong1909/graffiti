@@ -8,9 +8,10 @@ import type { GivenFile } from "@graffiti/ui/forms/FileRequirements";
 import { MoneyInput } from "@graffiti/ui/forms/MoneyInput";
 import type { MoneyPeriod } from "@graffiti/ui/forms/MoneyInput";
 import { PhoneInput } from "@graffiti/ui/forms/PhoneInput";
+import { SelectedPdf } from "@graffiti/ui/forms/SelectedPdf";
 import { VendorField } from "@graffiti/ui/vendors/VendorField";
 import { VendorsPicker } from "@graffiti/ui/vendors/VendorsPicker";
-import { Box, Stack } from "@mantine/core";
+import { Box, FileInput, Stack } from "@mantine/core";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
@@ -29,6 +30,7 @@ export const FormFields = () => (
         "DurationInput",
         "CountedTextarea",
         "FileRequirements",
+        "SelectedPdf",
         "VendorField",
         "VendorsPicker",
       ]}
@@ -141,6 +143,17 @@ export const FormFields = () => (
       </Variant>
     </Entry>
 
+    <Entry
+      name="SelectedPdf"
+      from="@graffiti/ui/forms/SelectedPdf"
+      purpose="Open a local PDF in a new tab and check its size before uploading."
+      props={[["file", "the PDF selected on this device"]]}
+      insteadOf="uploading a PDF just to preview it"
+    >
+      <Variant label="Preview before uploading">
+        <SelectedPdfDemo />
+      </Variant>
+    </Entry>
     <Entry
       name="VendorField"
       from="@graffiti/ui/vendors/VendorField"
@@ -358,3 +371,19 @@ const Frame = ({ children }: { children: ReactNode }) => (
     {children}
   </Box>
 );
+
+const SelectedPdfDemo = () => {
+  const [file, setFile] = useState<File | null>(null);
+  return (
+    <Stack gap="xs">
+      <FileInput
+        label="Choose a PDF"
+        accept="application/pdf"
+        clearable
+        value={file}
+        onChange={setFile}
+      />
+      {file && <SelectedPdf file={file} />}
+    </Stack>
+  );
+};
