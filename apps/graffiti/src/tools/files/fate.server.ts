@@ -236,6 +236,7 @@ type Overview = Awaited<ReturnType<typeof tagOverview>>;
 const overviewView = dataView<Overview>("TagOverview")({
   id: true,
   usage: true,
+  proposals: true,
   canMerge: true,
   reviewed: true,
   compared: true,

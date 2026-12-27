@@ -1,25 +1,24 @@
 import type { AskClefFlash } from "@graffiti/server/ai/clef-flash.ts";
 import { isPhotoType, PDF_TYPE } from "@graffiti/shared/files/file-types.ts";
-import {
-  FileCategoryStatus,
-  FiledValueSetBy,
-  FileVersionKind,
-} from "@graffiti/shared/records/enums.ts";
+import { FileCategoryStatus, FiledValueSetBy } from "@graffiti/shared/records/enums.ts";
+import { tagStatus } from "@graffiti/shared/tags/learning.ts";
+import { resolveTag, starterTags } from "@graffiti/shared/tags/vocabulary.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { and, asc, desc, eq, gt, inArray, isNull, notExists } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNotNull, isNull, notExists } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
-import { categories, fileCategories, files, fileVersions } from "../../../db/schema/index";
+import { categories, fileCategories, files } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { lockVendorNames } from "../vendors/find-or-create-vendor.server";
 import { findCategories } from "./categories.server";
 import type { CategoryDetails } from "./categories.server";
-import { buildQuestions, findExamples, ruleMatches } from "./filing-evidence.server";
+import { buildQuestions, ruleMatches } from "./filing-evidence.server";
 import type { Evidence } from "./filing-evidence.server";
 import { filePolicy } from "./policy-vendors.server";
 import type { FileSample } from "./sample";
-import { readSample } from "./sample.server";
+import { findNewestUpload, readSample, sampleFingerprint } from "./sample.server";
+import { adjustmentsFor } from "./tag-learning.server";
 import { describeVocabulary, ensureSuggestedTags } from "./tag-vocabulary.server";
 
 type Answers = {
@@ -78,11 +77,11 @@ export const categorizeFile = async ({
     return;
   }
 
-  const examples = await findExamples(file.estateId, fileId, sample.text.slice(0, 600));
+  const fingerprint = sampleFingerprint(sample);
   const overflow = new Set<string>();
   const evidence =
     extract && !categoryIds
-      ? await extract(sample, describeVocabulary(asked, examples, overflow)).catch(() => {
+      ? await extract(sample, describeVocabulary(asked, overflow)).catch(() => {
           logger.warn(
             { fileId },
             "Document details unavailable. Continuing with category scoring.",
@@ -90,10 +89,38 @@ export const categorizeFile = async ({
           return null;
         })
       : null;
+  const candidates = new Set<string>();
+  const starters = new Map<string, CategoryDetails>();
+  for (const name of evidence?.tags ?? []) {
+    const known = resolveTag(asked, name);
+    const starter = resolveTag(starterTags, name);
+    if (known) {
+      candidates.add(known.id);
+    } else if (starter) {
+      starters.set(starter.name, {
+        id: "candidate-" + starter.name,
+        name: starter.name,
+        description: "Documents about " + starter.name,
+        aliases: [],
+        filingRules: [],
+        rulesEnabled: false,
+      });
+    }
+  }
+  // Recover tags missed by Gemma, but only ask Clef about evidence with independent support.
+  const supported = evidence?.tags
+    ? await adjustmentsFor(db, file.estateId, fileId, evidence.pattern, fingerprint)
+    : null;
   const checks = evidence?.tags
-    ? asked.filter((tag) => overflow.has(tag.id) || (tag.rulesEnabled && tag.filingRules.length))
+    ? asked.filter(
+        (tag) =>
+          candidates.has(tag.id) ||
+          (supported?.get(tag.id) ?? 0) > 0 ||
+          overflow.has(tag.id) ||
+          (tag.rulesEnabled && tag.filingRules.length),
+      )
     : asked;
-  const questionsToAsk = buildQuestions(checks, examples, evidence);
+  const questionsToAsk = buildQuestions([...checks, ...starters.values()], evidence);
   const scores =
     questionsToAsk.size === 0
       ? new Map<string, number>()
@@ -149,7 +176,40 @@ export const categorizeFile = async ({
     if (evidence?.tags && left.length > 0) {
       return { left, found: undefined };
     }
-    const selected = await ensureSuggestedTags(tx, file.estateId, valid, evidence?.tags ?? []);
+    const verified = [...starters.values()].filter((tag) => (scores.get(tag.id) ?? 0) >= 0.5);
+    await ensureSuggestedTags(
+      tx,
+      file.estateId,
+      valid,
+      verified.map((t) => t.name),
+    );
+    for (const tag of verified) {
+      const added = valid.find((row) => row.name === tag.name);
+      if (added) {
+        scores.set(added.id, scores.get(tag.id) ?? 0);
+        candidates.add(added.id);
+      }
+    }
+    const pattern = evidence?.pattern ?? current.filingPattern;
+    const adjustments =
+      pattern && (!supported || [...supported.values()].some((score) => score !== 0))
+        ? await adjustmentsFor(tx, file.estateId, fileId, pattern, fingerprint)
+        : new Map<string, number>();
+    if (pattern && !current.filingPattern) {
+      await tx
+        .update(fileCategories)
+        .set({
+          example: pattern,
+        })
+        .where(
+          and(
+            eq(fileCategories.fileId, fileId),
+            eq(fileCategories.setBy, "PERSON"),
+            isNotNull(fileCategories.reviewerId),
+            isNull(fileCategories.example),
+          ),
+        );
+    }
     const decisions = await tx
       .select({
         categoryId: fileCategories.categoryId,
@@ -160,18 +220,25 @@ export const categorizeFile = async ({
       );
     const fixed = new Set(decisions.map((row) => row.categoryId));
     const answers = valid
-      .filter((category) => !fixed.has(category.id))
+      .filter((tag) => !fixed.has(tag.id))
       .map((category) => {
-        const applied = { category, status: FileCategoryStatus.APPLIED };
-        if (matches.includes(category) || selected.has(category.id)) {
-          return applied;
-        }
-        const scored = !evidence?.tags || overflow.has(category.id);
-        return {
-          category,
-          status: scored ? getStatus(scores.get(category.id) ?? 0) : null,
-        };
+        const baseline = scores.get(category.id) ?? 0;
+        const rule = matches.includes(category);
+        const adjustment =
+          rule || !scores.has(category.id) ? 0 : (adjustments.get(category.id) ?? 0);
+        const status = rule ? FileCategoryStatus.APPLIED : tagStatus(baseline + adjustment);
+        return { category, status, baseline, adjustment, rule };
       });
+    const predictions = answers
+      .filter(({ category }) => scores.has(category.id))
+      .map(({ category, status, baseline, adjustment, rule }) => ({
+        id: category.id,
+        candidate: candidates.has(category.id),
+        baseline,
+        adjustment,
+        rule,
+        result: status,
+      }));
     const notes = matches
       .filter((category) => !fixed.has(category.id))
       .map((category) => "Estate rule matched " + category.name);
@@ -181,7 +248,7 @@ export const categorizeFile = async ({
     if (evidence?.kind === "comparison") {
       notes.push("Comparison only. Check vendors before linking.");
     }
-    if (valid.some((category) => examples.has(category.id))) {
+    if (answers.some((answer) => answer.adjustment !== 0)) {
       notes.push("Used this estate’s confirmed examples");
     }
 
@@ -220,9 +287,16 @@ export const categorizeFile = async ({
               description: evidence.description,
               descriptionSetBy: FiledValueSetBy.AI,
             }),
-          filingPattern: evidence?.pattern ?? current.filingPattern,
+          filingPattern: pattern,
+          tagFingerprint: fingerprint,
           filingNotes: [...notes, policyDetails].filter(Boolean).join(" · ") || null,
         }),
+        tagPredictions: [
+          ...(current.tagPredictions ?? []).filter(
+            (p) => fixed.has(p.id) || (only !== undefined && !only.includes(p.id)),
+          ),
+          ...predictions,
+        ],
         categoriesCheckedAt: left.length > 0 ? null : new Date(),
       })
       .where(eq(files.id, fileId));
@@ -340,19 +414,6 @@ export const findFileIdsWithoutAnswer = async ({
   return rows.map(({ id }) => id);
 };
 
-// From four of the estate's files. Their right categories scored about 0.8 or more and the wrong ones up to 0.31, once
-// 0.7 where two descriptions overlapped.
-const APPLIED_FROM = 0.75;
-const UNSURE_FROM = 0.4;
-
-const getStatus = (score: number) => {
-  if (score >= APPLIED_FROM) {
-    return FileCategoryStatus.APPLIED;
-  }
-
-  return score >= UNSURE_FROM ? FileCategoryStatus.UNSURE : null;
-};
-
 const questionVersion = ({
   name,
   aliases,
@@ -378,20 +439,6 @@ const findQuestionsNow = async (tx: Tx, categoryIds: ReadonlyArray<string>) => {
     .for("share");
 
   return new Map(rows.map((category) => [category.id, questionVersion(category)]));
-};
-
-const findNewestUpload = async (tx: Pick<Tx, "select">, fileId: string) => {
-  const [upload] = await tx
-    .select({
-      id: fileVersions.id,
-      sampleKey: fileVersions.sampleKey,
-    })
-    .from(fileVersions)
-    .where(and(eq(fileVersions.fileId, fileId), eq(fileVersions.kind, FileVersionKind.UPLOADED)))
-    .orderBy(desc(fileVersions.createdAt))
-    .limit(1);
-
-  return upload;
 };
 
 const saveAnswer = async (

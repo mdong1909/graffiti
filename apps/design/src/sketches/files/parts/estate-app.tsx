@@ -5,6 +5,7 @@ import { CornerNotice } from "@graffiti/ui/CornerNotice";
 import type { CategoryDraft } from "@graffiti/ui/files/CategoryDialog";
 import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
 import { FileDetailsWaiting } from "@graffiti/ui/files/FileDetailsWaiting";
+import { InlineFileTags } from "@graffiti/ui/files/InlineFileTags";
 import { PageDropZone } from "@graffiti/ui/PageDropZone";
 import { UploadNotice } from "@graffiti/ui/UploadNotice";
 import { Button, Stack } from "@mantine/core";
@@ -45,6 +46,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
     .toSorted((a, b) => b.addedOn.localeCompare(a.addedOn));
   const trashed = all.filter(({ deletedOn }) => deletedOn !== "");
 
+  const [prior, setPrior] = useState<EstateFile>();
   const [categories, setCategories] = useState(ESTATE_CATEGORIES);
 
   const [openId, setOpenId] = useState<string | null>(startsAt ?? null);
@@ -225,6 +227,41 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
               <Stack gap="xl">
                 <FileDetails
                   file={open}
+                  tagEditor={
+                    <InlineFileTags
+                      key={open.id}
+                      current={open.categories}
+                      suggested={open.unsureCategories}
+                      categories={categories}
+                      onCreate={createCategory}
+                      onSave={async ({ add, remove, undoToken }) => {
+                        if (undoToken && prior?.id === open.id) {
+                          onChange([open.id], {
+                            categories: prior.categories,
+                            unsureCategories: prior.unsureCategories,
+                          });
+                          return;
+                        }
+                        setPrior(open);
+                        onChange([open.id], {
+                          categories: categories
+                            .filter(
+                              (c) =>
+                                add.includes(c.id) ||
+                                (open.categories.includes(c.name) && !remove.includes(c.id)),
+                            )
+                            .map((c) => c.name),
+                          unsureCategories: open.unsureCategories.filter(
+                            (name) =>
+                              !categories.some(
+                                (c) =>
+                                  c.name === name && (add.includes(c.id) || remove.includes(c.id)),
+                              ),
+                          ),
+                        });
+                      }}
+                    />
+                  }
                   onEditCategories={() => setDialog({ kind: "file-categories", ids: [open.id] })}
                 />
                 {open.signing && <AppSigning file={open} />}
@@ -273,36 +310,23 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
 
       {first && dialog?.kind === "file-categories" && (
         <FileCategoriesDialog
-          learning={
-            first.photo || first.opensOn
-              ? undefined
-              : { pattern: first.filingPattern ?? null, example: first.example ?? null }
-          }
           fileName={first.name}
           description={first.description}
           categories={categories}
           current={first.categories}
           unsure={first.unsureCategories}
-          onSave={async ({ add, remove, description, example, ruleCategoryId }) => {
-            if (ruleCategoryId && example) {
-              setCategories((items) =>
-                items.map((item) =>
-                  item.id === ruleCategoryId
-                    ? { ...item, filingRules: [...new Set([...(item.filingRules ?? []), example])] }
-                    : item,
-                ),
-              );
-            }
+          onSave={async ({ add, remove, description }) => {
             const kept = categories.filter(
               ({ id, name }) =>
                 add.includes(id) || (first.categories.includes(name) && !remove.includes(id)),
             );
 
             onChange([first.id], {
-              example,
               ...(description !== undefined && { description, hasAiDescription: false }),
               categories: kept.map(({ name }) => name),
-              unsureCategories: [],
+              unsureCategories: first.unsureCategories.filter(
+                (name) => !kept.some((k) => k.name === name),
+              ),
             });
           }}
           onCreate={createCategory}

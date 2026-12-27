@@ -206,6 +206,7 @@ export type BriefFileRow = Pick<
 export const TagOverviewView = view<TagOverview>()({
   id: true,
   usage: true,
+  proposals: true,
   canMerge: true,
   reviewed: true,
   compared: true,
