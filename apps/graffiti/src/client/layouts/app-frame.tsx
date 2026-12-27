@@ -2,6 +2,7 @@ import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
 import { useShownUrl } from "@graffiti/shell/navigation.ts";
 import { Sidebar, SidebarLink, useSidebarExpanded } from "@graffiti/shell/Sidebar.tsx";
 import { TabBar, TabBarLink } from "@graffiti/shell/TabBar.tsx";
+import { ToolStageBadge } from "@graffiti/shell/ToolStageBadge.tsx";
 import { UnreadMark } from "@graffiti/ui/UnreadMark";
 import { useRouter, useShared } from "@void/react";
 import type { ReactNode } from "react";
@@ -103,6 +104,11 @@ export const AppFrame = ({ team, banners, children }: AppFrameProps) => {
             mark={(icon) => (
               <UnreadMark isUnread={hasUnread(toHref(each.href), unread)}>{icon}</UnreadMark>
             )}
+            badge={
+              each.alpha && (
+                <ToolStageBadge tool={{ name: () => each.name, alpha: each.alpha }} isShort />
+              )
+            }
             prefetch
           />
         ))}

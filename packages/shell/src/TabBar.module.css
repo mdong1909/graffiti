@@ -61,6 +61,18 @@
   background: var(--mantine-color-body);
 }
 
+/* Past the icon's top corner, which is the unread dot's. */
+.badge {
+  position: absolute;
+  top: -3px;
+  left: 36px;
+  display: flex;
+  /* It runs past the icon's box, which would otherwise squeeze its letter away. */
+  width: max-content;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-body);
+}
+
 :where(.tab[data-active] .icon) {
   background: var(--tool-tint);
 }

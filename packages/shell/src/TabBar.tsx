@@ -41,6 +41,8 @@ export interface TabBarLinkProps {
   isLocked?: boolean | undefined;
   /** Wraps the icon, to mark it: an unread dot. */
   mark?: ((icon: ReactNode) => ReactNode) | undefined;
+  /** A letter-sized badge on the icon's corner, clear of the unread dot: `ToolStageBadge` with `isShort`. */
+  badge?: ReactNode;
   /** When its page starts loading before it's opened, as `Link` takes it. */
   prefetch?: LinkProps["prefetch"];
 }
@@ -55,6 +57,7 @@ export function TabBarLink({
   soon = false,
   isLocked = false,
   mark,
+  badge,
   prefetch,
 }: TabBarLinkProps) {
   const active = useShownLinkActive(href, { activeMatch });
@@ -73,6 +76,7 @@ export function TabBarLink({
     >
       <span className={classes.icon}>
         {mark ? mark(icon) : icon}
+        {badge && <span className={classes.badge}>{badge}</span>}
         {isLocked && (
           <LockSimpleIcon size={12} weight="fill" aria-label="Locked" className={classes.lock} />
         )}
