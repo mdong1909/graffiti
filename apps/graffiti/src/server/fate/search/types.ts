@@ -15,6 +15,7 @@ export const estateSearchDataView = dataView<RecordData>("EstateSearch")({
   tags: true,
   total: true,
   counts: true,
+  goTo: true,
 });
 export type EstateSearch = Entity<typeof estateSearchDataView, "EstateSearch">;
 export const estateSearchType = fateType<RecordData>({

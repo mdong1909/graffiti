@@ -5,7 +5,8 @@ import { createFateClient } from "../../../.fate/client.generated";
 const ZInput = z.record(z.string(), z.json());
 
 /** What the server would send for a query's arguments or a mutation's input. */
-type Answer = (input: z.infer<typeof ZInput>) => object | null | undefined;
+type Answer = (input: z.infer<typeof ZInput>) => MaybePromise<object | null | undefined>;
+type MaybePromise<Value> = Value | Promise<Value>;
 
 const ZOperations = z.object({
   operations: z.array(
@@ -40,28 +41,32 @@ export const createAnsweredFate = (answers: Record<string, Answer>) =>
 
       return Response.json({
         version: 4,
-        results: operations.map((operation) => {
-          const answer = answers[operation.name];
+        results: await Promise.all(
+          operations.map(async (operation) => {
+            const answer = answers[operation.name];
 
-          if (!answer) {
+            if (!answer) {
+              return {
+                id: operation.id,
+                ok: false,
+                error: {
+                  code: "NOT_FOUND",
+                  message: `The test has no answer for ${operation.name}`,
+                },
+              };
+            }
+
+            const data = await answer(
+              operation.kind === "query" ? operation.args : operation.input,
+            );
+
             return {
               id: operation.id,
-              ok: false,
-              error: {
-                code: "NOT_FOUND",
-                message: `The test has no answer for ${operation.name}`,
-              },
+              ok: true,
+              data: data ? pickFields(data, operation.select) : null,
             };
-          }
-
-          const data = answer(operation.kind === "query" ? operation.args : operation.input);
-
-          return {
-            id: operation.id,
-            ok: true,
-            data: data ? pickFields(data, operation.select) : null,
-          };
-        }),
+          }),
+        ),
       });
     },
   });

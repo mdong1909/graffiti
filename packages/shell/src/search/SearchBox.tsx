@@ -7,7 +7,7 @@ import type { ComboboxProps, ComboboxStore, PopoverProps, TextInputProps } from 
 import { useElementSize } from "@mantine/hooks";
 import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 
 import classes from "./SearchBox.module.css";
@@ -173,6 +173,17 @@ export function SearchBox<Kind extends string>({
   useEffect(() => {
     selectFirstOption();
   }, [query, resultsKey, selectFirstOption]);
+
+  // Mantine keeps the selected option by its place in the list, which options added above it move:
+  // Enter opens the one that shows as selected.
+  useLayoutEffect(() => {
+    const options = [...document.querySelectorAll(`#${store.listId} [data-combobox-option]`)];
+    const at = options.findIndex((option) => option.hasAttribute("data-combobox-selected"));
+
+    if (at !== -1) {
+      store.updateSelectedOptionIndex(at);
+    }
+  });
 
   const widen = () => onScopeChange(chips.at(-1)?.widened ?? null);
 

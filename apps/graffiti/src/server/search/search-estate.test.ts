@@ -2,6 +2,7 @@ import exampleEstate from "@graffiti/shared/estate-map/example-estate.json";
 import { tagVersion } from "@graffiti/shared/tags/administration.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
+import { z } from "zod";
 
 import { db } from "../../../db/client";
 import {
@@ -17,6 +18,8 @@ import {
   issueCategories,
   equipment,
   equipmentCategories,
+  equipmentItems,
+  equipmentUnits,
   vendors,
   vendorCategories,
 } from "../../../db/schema/index";
@@ -38,7 +41,7 @@ const search = async (userId: number | null, query: string, tool?: string, page?
     kind: "query",
     name: "estateSearch",
     args: { query, tool, page },
-    select: ["total", "tags", "counts", "hits"],
+    select: ["total", "tags", "counts", "hits", "goTo"],
   });
 
 describe("estateSearch", () => {
@@ -89,6 +92,53 @@ describe("estateSearch", () => {
     });
     expect(refusalCodeOf(await search(null, "hoist"))).toBe("UNAUTHORIZED");
   });
+  it("goes to the issue a whole search names, and never to another estate's", async () => {
+    const { user, other, estateId, issue } = await seedTaggedRecords();
+    await db.insert(issues).values({
+      estateId,
+      number: 142,
+      title: "Issue 42 again",
+      ownerId: user.id,
+      createdAt: new Date(),
+      lastUpdateAt: new Date(),
+    });
+
+    for (const query of ["#42", "issue 42", "Issue #42"]) {
+      expect(await search(user.id, query)).toMatchObject({
+        data: { goTo: issue.id },
+      });
+      expect(await firstHref(user.id, query)).toBe("/issues?issue=42");
+      expect(await search(other.user.id, query)).toMatchObject({ data: { goTo: null, hits: [] } });
+    }
+
+    for (const query of ["42", "#43", "issue 42 door", "#99999999999"]) {
+      expect(await search(user.id, query)).toMatchObject({ data: { goTo: null } });
+    }
+
+    await db.insert(categories).values({ estateId, name: "42", description: "" });
+    expect(await search(user.id, "#42")).toMatchObject({ data: { goTo: null, total: 0 } });
+  });
+
+  it("finds equipment by its vendor, an item's place and a serial number, and says which matched", async () => {
+    const { user, asset, vendor } = await seedTaggedRecords();
+    const [item] = await db
+      .insert(equipmentItems)
+      .values({ equipmentId: asset.id, name: "Car 2", location: "North lobby" })
+      .returning();
+    await db.insert(equipmentUnits).values({ itemId: item.id, serialNumber: "SN-77" });
+    await db.update(equipment).set({ vendorId: vendor.id }).where(eq(equipment.id, asset.id));
+
+    for (const [query, matched] of [
+      ["sn-77", "SN-77"],
+      ["lobby", "Car 2, North lobby"],
+      ["up example", "Up Example"],
+    ]) {
+      expect(await search(user.id, query, "Equipment")).toMatchObject({
+        data: { total: 1, hits: [{ subtitle: `Block B · XT-1 · ${matched}` }] },
+      });
+    }
+  });
+
   it("merges all six tools, retains the old alias and counts a shared issue once", async () => {
     const { user, estateId, tag, second } = await seedTaggedRecords();
     const tender = await addTender(estateId, user.id);
@@ -191,6 +241,14 @@ describe("estateSearch", () => {
   });
 });
 
+const firstHref = async (userId: number, query: string) => {
+  const answer = z
+    .object({ data: z.object({ hits: z.array(z.object({ href: z.string() })) }) })
+    .parse(await search(userId, query));
+
+  return answer.data.hits[0]?.href;
+};
+
 const overview = async (userId: number | null) =>
   await callFateAs(userId, { kind: "query", name: "tagOverview", select: ["usage", "reviewed"] });
 
@@ -269,5 +327,5 @@ const seedTaggedRecords = async () => {
     vendorId: vendor.id,
     categoryId: tag.id,
   });
-  return { user, other, estateId, tag, second, asset, vendor };
+  return { user, other, estateId, tag, second, asset, vendor, issue };
 };

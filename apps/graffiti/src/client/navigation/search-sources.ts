@@ -21,6 +21,8 @@ export type SearchResult = SearchResultBase & {
   group: Hit["group"] | "Tags";
   icon: Icon;
   color: MarkColor;
+  /** The one record the whole search names, as `#42` does. */
+  isGoTo?: boolean;
   status?: { label: string; tone: BadgeTone } | null | undefined;
 };
 
@@ -30,6 +32,7 @@ export const EstateSearchView = view<EstateSearch>()({
   hits: true,
   tags: true,
   counts: true,
+  goTo: true,
 });
 export const searchRequest = (args: SearchArgs) =>
   ({ estateSearch: { args, view: EstateSearchView } }) as const;
@@ -70,5 +73,11 @@ export const searchSource = async (fate: ReturnType<typeof useFateClient>, query
     icon: TagIcon,
     color: "blue",
   }));
-  return { total: data.total, results: [...tags, ...data.hits.map(displayHit)] };
+  return {
+    total: data.total,
+    results: [
+      ...tags,
+      ...data.hits.map((hit) => ({ ...displayHit(hit), isGoTo: hit.id === data.goTo })),
+    ],
+  };
 };

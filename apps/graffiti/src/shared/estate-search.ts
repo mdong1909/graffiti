@@ -20,5 +20,13 @@ export type Hit = {
   status?: z.infer<typeof ZFoundFilesSchema>[number]["status"];
   isPhoto?: boolean;
 };
+/** The number of the issue a whole search names: `#42`, `issue 42` or `Issue #42`. */
+export const readIssueReference = (query: string) => {
+  // Nine digits at most, so the number always fits the column it's compared with.
+  const digits = /^(?:#|issue\s*#?)\s*(\d{1,9})$/i.exec(query.trim())?.[1];
+
+  return digits === undefined ? null : Number(digits);
+};
+
 export const resultsPath = (query: string) =>
   "/search?" + new URLSearchParams({ q: query }).toString();
