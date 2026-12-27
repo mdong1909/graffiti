@@ -68,26 +68,22 @@ const readWebsite = async (reader: Pick<Tx, "select">, id: string) => {
 
 type FindIcon = (website: string) => Promise<Uint8Array | null>;
 
+type SiteToCheck = {
+  id: string;
+  /** From `findSiteToCheck`. */
+  website: string;
+};
+
 /** Gives a vendor the icon its site has. Throws when the site doesn't answer, to try again. */
-export const findVendorLogo = async (id: string, findIcon: FindIcon) => {
-  const website = await findSiteToCheck(id);
-
-  if (website === null) {
-    return;
-  }
-
+export const findVendorLogo = async ({ id, website }: SiteToCheck, findIcon: FindIcon) => {
   const icon = await findIcon(website);
 
-  await saveFoundLogo(id, website, icon && (await keepPicture(await optimiseLogo(icon))));
+  await saveFoundLogo({ id, website }, icon && (await keepPicture(await optimiseLogo(icon))));
 };
 
 /** After the last try, so the site isn't asked again every day. */
-export const recordNoLogo = async (id: string) => {
-  const website = await findSiteToCheck(id);
-
-  if (website !== null) {
-    await saveFoundLogo(id, website, null);
-  }
+export const recordNoLogo = async ({ id, website }: SiteToCheck) => {
+  await saveFoundLogo({ id, website }, null);
 };
 
 /** Vendors whose site nobody has looked at: ones from before there were logos, or added by an invite. */
@@ -134,12 +130,20 @@ export const deletePicture = async (imageId: string | null) => {
   }
 };
 
-/** While its site was being read, someone may have picked one, deleted the vendor or changed where its site is. */
-const saveFoundLogo = async (id: string, website: string, imageId: string | null) => {
+/**
+ * While its site was being read, someone may have picked one, deleted the vendor or changed where its site is, or
+ * another lookup may have finished.
+ */
+const saveFoundLogo = async ({ id, website }: SiteToCheck, imageId: string | null) => {
   const unusedImageId = await db.transaction(async (tx) => {
     const [vendor] = await tx.select().from(vendors).where(eq(vendors.id, id)).for("update");
 
-    if (!vendor || vendor.isLogoChosen || (await readWebsite(tx, id)) !== website) {
+    if (
+      !vendor ||
+      vendor.isLogoChosen ||
+      vendor.logoWebsite === website ||
+      (await readWebsite(tx, id)) !== website
+    ) {
       return imageId;
     }
 

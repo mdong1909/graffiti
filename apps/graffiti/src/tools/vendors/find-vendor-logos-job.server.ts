@@ -55,12 +55,23 @@ export const FIND_VENDOR_LOGOS_JOB_DEFINITION = {
 
 const findLogo = async (io: JobRunIO, vendorId: string) => {
   const { findSiteIcon } = await import("@graffiti/server/images/find-site-icon.ts");
-  const { findVendorLogo, recordNoLogo } = await import("./vendor-logo.server");
+  const { findSiteToCheck, findVendorLogo, recordNoLogo } = await import("./vendor-logo.server");
+
+  const website = await io.runTask(
+    `find-site-${vendorId}`,
+    async () => await findSiteToCheck(vendorId),
+  );
+
+  if (website === null) {
+    return;
+  }
+
+  const site = { id: vendorId, website };
 
   try {
-    await io.runTask(`find-${vendorId}`, async () => await findVendorLogo(vendorId, findSiteIcon));
+    await io.runTask(`find-${vendorId}`, async () => await findVendorLogo(site, findSiteIcon));
   } catch {
     // Plenty of small companies' sites are down or gone, so that isn't the job failing.
-    await io.runTask(`record-${vendorId}`, async () => await recordNoLogo(vendorId));
+    await io.runTask(`record-${vendorId}`, async () => await recordNoLogo(site));
   }
 };

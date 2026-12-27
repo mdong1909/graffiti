@@ -14,7 +14,12 @@ import { callRouteAs } from "../../server/call-route-as";
 import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
 import { createVendor, deleteVendor, updateVendor } from "./change-vendor.server";
 import { mergeVendors } from "./merge-vendors.server";
-import { findVendorLogo, findVendorsToCheck, recordNoLogo } from "./vendor-logo.server";
+import {
+  findSiteToCheck,
+  findVendorLogo,
+  findVendorsToCheck,
+  recordNoLogo,
+} from "./vendor-logo.server";
 
 const stored = new Map<string, string>();
 
@@ -73,6 +78,15 @@ const add = async (userId: number, email?: string) =>
 
 const icon = (picture: string) => async () => new TextEncoder().encode(picture);
 
+/** As the job does, with the site's answer. */
+const lookUp = async (id: string, findIcon: () => Promise<Uint8Array | null>) => {
+  const website = await findSiteToCheck(id);
+
+  if (website !== null) {
+    await findVendorLogo({ id, website }, findIcon);
+  }
+};
+
 /** The picture a vendor has now, and nothing when it has none. */
 const logoOf = async (id: string) => {
   const [row] = await db
@@ -120,14 +134,14 @@ describe("a vendor's logo from its site", () => {
     expect(startedJobs).toEqual([]);
 
     await updateVendor(user.id, { id, contacts: [contact("casey@lifts.com")] });
-    await findVendorLogo(id, icon("first"));
+    await lookUp(id, icon("first"));
     await updateVendor(user.id, { id, contacts: [contact("robin@lifts.com")] });
 
     expect(startedJobs).toHaveLength(1);
     expect(await logoOf(id)).toBe("first");
 
     await updateVendor(user.id, { id, contacts: [contact("robin@other.com")] });
-    await findVendorLogo(id, icon("second"));
+    await lookUp(id, icon("second"));
 
     expect(startedJobs).toHaveLength(2);
     expect(await logoOf(id)).toBe("second");
@@ -138,7 +152,7 @@ describe("a vendor's logo from its site", () => {
     const { user } = await seedUser();
     const id = await add(user.id, "casey@lifts.com");
 
-    await findVendorLogo(id, async () => {
+    await lookUp(id, async () => {
       expect(await postLogo(user.id, id, "picked")).toBe(200);
 
       return new TextEncoder().encode("found");
@@ -152,15 +166,28 @@ describe("a vendor's logo from its site", () => {
     const { user } = await seedUser();
     const id = await add(user.id, "casey@old-lifts.com");
 
-    await findVendorLogo(id, async () => {
+    await lookUp(id, async () => {
       await updateVendor(user.id, { id, contacts: [contact("casey@new-lifts.com")] });
-      await findVendorLogo(id, icon("new site"));
+      await lookUp(id, icon("new site"));
 
       return new TextEncoder().encode("old site");
     });
 
     expect(await logoOf(id)).toBe("new site");
     expect([...stored.values()]).not.toContain("old site");
+  });
+
+  it("is still looked for on a new site when the old one gave up, and kept when a second try of its own does", async () => {
+    const { user } = await seedUser();
+    const id = await add(user.id, "casey@old-lifts.com");
+
+    await updateVendor(user.id, { id, contacts: [contact("casey@new-lifts.com")] });
+    await recordNoLogo({ id, website: "old-lifts.com" });
+    expect(await findSiteToCheck(id)).toBe("new-lifts.com");
+
+    await lookUp(id, icon("new site"));
+    await recordNoLogo({ id, website: "new-lifts.com" });
+    expect(await logoOf(id)).toBe("new site");
   });
 
   it("is looked for once a day for vendors nobody looked at, until a site has answered or given up", async () => {
@@ -176,8 +203,8 @@ describe("a vendor's logo from its site", () => {
     expect(waiting).toEqual(expect.arrayContaining([found, gone]));
     expect(waiting).not.toContain(shared);
 
-    await findVendorLogo(found, async () => null);
-    await recordNoLogo(gone);
+    await lookUp(found, async () => null);
+    await recordNoLogo({ id: gone, website: "gone.com" });
 
     const left = await findVendorsToCheck(100);
 
@@ -191,10 +218,10 @@ describe("a vendor's logo picked by hand", () => {
     const { user } = await seedUser();
     const id = await add(user.id, "casey@lifts.com");
 
-    await findVendorLogo(id, icon("wrong company"));
+    await lookUp(id, icon("wrong company"));
     expect(await postLogo(user.id, id, null)).toBe(200);
     await updateVendor(user.id, { id, contacts: [contact("casey@other.com")] });
-    await findVendorLogo(id, icon("again"));
+    await lookUp(id, icon("again"));
 
     expect(await logoOf(id)).toBeUndefined();
     expect([...stored.values()]).not.toContain("wrong company");

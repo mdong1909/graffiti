@@ -13,6 +13,7 @@ const GUARDED_PREFIXES = [
   "/api/issues",
   "/api/setup",
   "/api/sign",
+  "/api/vendors",
 ];
 
 const isGuardedPath = (path: string) =>
