@@ -8,7 +8,7 @@ import { envelopeItems } from "../../../db/schema/index";
 import { jobs } from "../../server/jobs/client";
 import {
   CATEGORIZE_FILE_JOB_DEFINITION,
-  CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION,
+  CHECK_FILES_FOR_CATEGORY_JOB_DEFINITION,
 } from "./categorize-files-job.server";
 
 /** Has the AI pick a file's categories in the background. Call it once the upload is committed. */
@@ -37,10 +37,10 @@ export const startCategorizingEnvelope = async (envelopeId: string) => {
   }
 };
 
-/** Has the AI look for files that a new or reworded category fits, among the ones in none. */
-export const startCheckingUncategorized = async (estateId: number, categoryId: string) =>
+/** Has the AI look for files that a new or reworded category fits, among the ones with no answer about it. */
+export const startCheckingFiles = async (estateId: number, categoryId: string) =>
   await start({
-    name: CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION.trigger.name,
+    name: CHECK_FILES_FOR_CATEGORY_JOB_DEFINITION.trigger.name,
     payload: {
       estateId,
       categoryId,

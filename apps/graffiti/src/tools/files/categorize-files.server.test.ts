@@ -30,7 +30,7 @@ import { createTestDb } from "../../../db/testing/test-db";
 import { callFateAs } from "../../server/fate/call-fate-as";
 import { runJobsInProcess } from "../../server/jobs/run-jobs-in-process";
 import { addUploadedPdf, replaceUploadedFile } from "./add-file.server";
-import { CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION } from "./categorize-files-job.server";
+import { CHECK_FILES_FOR_CATEGORY_JOB_DEFINITION } from "./categorize-files-job.server";
 import { categorizeFile } from "./categorize-files.server";
 import type { Evidence } from "./filing-evidence.server";
 
@@ -273,6 +273,31 @@ describe("categorizeFile", () => {
     expect((await inspectFile(fileId))?.description).toBe("Original tiles");
     const vocabulary = await db.select().from(categories).where(eq(categories.estateId, team.id));
     expect(vocabulary.map((tag) => tag.name)).not.toContain("Create an admin");
+  });
+
+  it("uses the tags an estate starts with instead of adding others for the same thing", async () => {
+    const { user, team } = await seedUser();
+    const fileId = await upload(user.id);
+    const findTags = async () =>
+      await db.select().from(categories).where(eq(categories.estateId, team.id));
+    const before = await findTags();
+
+    await categorizeFile({
+      fileId,
+      ask: unexpectedScoring,
+      extract: async () => ({
+        ...policy,
+        kind: "other",
+        tags: ["Plumbing", "Electrical", "Repairs", "Meeting minutes"],
+      }),
+    });
+
+    expect(await findCategoriesOf(fileId)).toEqual([
+      "Building repairs APPLIED AI",
+      "Meeting APPLIED AI",
+      "Plumbing and electrical APPLIED AI",
+    ]);
+    expect(await findTags()).toHaveLength(before.length);
   });
 
   it("sends the scanned cover through the upload job without exposing the filename and uses the returned pattern", async () => {
@@ -806,7 +831,7 @@ describe("a new or reworded category", () => {
     expect(await findCategoriesOf(fileId)).toEqual(["Finance APPLIED AI"]);
   });
 
-  it("is asked of the estate's uncategorized files, and of no other's", async () => {
+  it("is asked of every file of the estate, tagged ones too, and of no other's", async () => {
     const { user } = await seedUser();
     const { user: stranger } = await seedUser();
 
@@ -814,6 +839,7 @@ describe("a new or reworded category", () => {
 
     const filed = await upload(user.id);
 
+    // Finance scores nothing from here on, which must not take it off a file that has it.
     turnOn({ "R&R": 0.9 });
 
     const uncategorized = [];
@@ -830,8 +856,30 @@ describe("a new or reworded category", () => {
       expect(await findCategoriesOf(id)).toEqual(["R&R APPLIED AI"]);
     }
 
-    expect(await findCategoriesOf(filed)).toEqual(["Finance APPLIED AI"]);
+    expect(await findCategoriesOf(filed)).toEqual(["Finance APPLIED AI", "R&R APPLIED AI"]);
     expect(await findCategoriesOf(strangers)).toEqual([]);
+  });
+
+  it("asks when its description changes, but not of a file someone took it off, nor when only its aliases change", async () => {
+    const { user, team } = await seedUser();
+    const kept = await upload(user.id);
+    const refused = await upload(user.id);
+    const lifts = await db.query.categories.findFirst({
+      where: and(eq(categories.estateId, team.id), eq(categories.name, "Lifts")),
+    });
+
+    await setOnFile(user.id, kept, "Finance", true);
+    await setOnFile(user.id, refused, "Lifts", false);
+    turnOn({ Lifts: 0.9 });
+
+    const tag = { id: lifts?.id, name: "Lifts", description: lifts?.description };
+
+    await save(user.id, "category.update", { ...tag, aliases: ["Hoist"] });
+    expect(await findCategoriesOf(kept)).toEqual(["Finance APPLIED PERSON"]);
+
+    await save(user.id, "category.update", { ...tag, description: "Lift servicing" });
+    expect(await findCategoriesOf(kept)).toEqual(["Finance APPLIED PERSON", "Lifts APPLIED AI"]);
+    expect(await findCategoriesOf(refused)).toEqual(["Lifts REMOVED PERSON"]);
   });
 
   it("is in a file's activity once, though another file's check had to be tried again", async () => {
@@ -867,7 +915,7 @@ describe("a new or reworded category", () => {
       },
     });
 
-    await CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION.handler({
+    await CHECK_FILES_FOR_CATEGORY_JOB_DEFINITION.handler({
       payload: { estateId: team.id, categoryId: category.id },
       io: createWorkflowJobIo({
         instanceId: "test-retry",

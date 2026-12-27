@@ -32,6 +32,7 @@ import type { SearchedFile } from "./views";
  */
 export const findSearchedFiles = async (
   estateId: number,
+  /** Set by the estate-wide search, which leaves out every bid, opened or not: bids are read in their tender. */
   candidates?: {
     selected: Array<string | undefined>;
     word: string | undefined;
