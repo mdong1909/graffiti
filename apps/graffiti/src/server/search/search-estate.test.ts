@@ -125,12 +125,17 @@ describe("estateSearch", () => {
       .insert(equipmentItems)
       .values({ equipmentId: asset.id, name: "Car 2", location: "North lobby" })
       .returning();
+    await db.insert(equipmentItems).values({
+      equipmentId: asset.id,
+      name: "Car 1",
+      location: "Near the northern lobby",
+    });
     await db.insert(equipmentUnits).values({ itemId: item.id, serialNumber: "SN-77" });
     await db.update(equipment).set({ vendorId: vendor.id }).where(eq(equipment.id, asset.id));
 
     for (const [query, matched] of [
       ["sn-77", "SN-77"],
-      ["lobby", "Car 2, North lobby"],
+      ["north lobby", "Car 2, North lobby"],
       ["up example", "Up Example"],
     ]) {
       expect(await search(user.id, query, "Equipment")).toMatchObject({

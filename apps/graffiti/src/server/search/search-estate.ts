@@ -245,6 +245,14 @@ const findUnseenMatches = (
   shown: ReadonlyArray<string>,
   hidden: ReadonlyArray<string>,
 ) => {
+  // Words typed together are in one place's name more often than in several: "block b" isn't in "Block A, by the lift".
+  const typed = parts.join(" ");
+  const phrase = hidden.find((text) => has(text, typed));
+
+  if (phrase !== undefined && !shown.some((text) => has(text, typed))) {
+    return [phrase];
+  }
+
   return new Set(
     parts
       .filter((word) => !shown.some((text) => has(text, word)))
