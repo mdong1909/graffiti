@@ -20,6 +20,8 @@ export const linkFile = async (
   { estateId, uploadedById, file }: { estateId: number; uploadedById: number; file: ItemFile },
 ) => {
   if (!("fileId" in file)) {
+    assertPdf(file.contentType);
+
     return await insertUploadedFile(tx, {
       ...file,
       estateId,
@@ -32,6 +34,16 @@ export const linkFile = async (
   return file.fileId;
 };
 
+const assertPdf = (contentType: string = PDF_TYPE) => {
+  if (contentType !== PDF_TYPE) {
+    throw new AppError(AppErrorCode.INVALID_REQUEST, {
+      message: "Only a PDF can be signed",
+      userMessage: "Only PDFs can be signed.",
+      statusCode: 400,
+    });
+  }
+};
+
 const assertFileCanBeSigned = async (tx: Tx, estateId: number, fileId: string) => {
   const [locked] = await lockFiles(tx, estateId, [fileId]);
 
@@ -41,13 +53,7 @@ const assertFileCanBeSigned = async (tx: Tx, estateId: number, fileId: string) =
     });
   }
 
-  if (locked.contentType !== PDF_TYPE) {
-    throw new AppError(AppErrorCode.INVALID_REQUEST, {
-      message: "Only a PDF can be signed",
-      userMessage: "Only PDFs can be signed.",
-      statusCode: 400,
-    });
-  }
+  assertPdf(locked.contentType);
 
   // It is encrypted, and what a request copies of a file isn't opened first.
   if (locked.bidId !== null) {
