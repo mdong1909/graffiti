@@ -138,18 +138,21 @@ it("gives a phone tabs instead of the sidebar", async () => {
   await expect.element(address).toHaveTextContent("/settings");
 });
 
-it("puts files first in a phone's tabs, and marks the alpha tools", async () => {
+it("puts home, then files, first in a phone's tabs and settings last, and marks the alpha tools", async () => {
   await drawFrame(PHONE);
 
   const tabs = page.getByRole("navigation", { name: "Main" });
 
-  await expect.element(tabs.getByRole("link").first()).toHaveTextContent("Files");
+  await expect.element(tabs.getByRole("link").nth(0)).toHaveTextContent("Home");
+  await expect.element(tabs.getByRole("link").nth(1)).toHaveTextContent("Files");
+  await expect.element(tabs.getByRole("link").last()).toHaveTextContent("Settings");
   await expect.element(tabs.getByRole("link", { name: "Alpha Issues" })).toBeVisible();
 
-  const letter = tabs.getByText("a", { exact: true }).first().element();
-  const label = letter.parentElement;
+  const letter = tabs.getByText("α", { exact: true }).first().element();
+  const labelWidth = letter.parentElement?.getBoundingClientRect().width;
 
-  expect(label?.clientWidth).toBeGreaterThanOrEqual(letter.getBoundingClientRect().width);
+  // Half a pixel for rounding: a squeezed badge has no width left for its letter at all.
+  expect(labelWidth).toBeGreaterThan(letter.getBoundingClientRect().width - 0.5);
 
   await expect.element(tabs.getByRole("link", { name: "Home", exact: true })).toBeVisible();
 });

@@ -11,10 +11,10 @@ describe("getTools", () => {
     expect(new Set(hrefs).size).toBe(hrefs.length);
   });
 
-  it("lists files, then home, then the rest by name", () => {
+  it("lists home, then files, then the rest by name", () => {
     const [first, second, ...rest] = getTools().map(({ name }) => name);
 
-    expect([first, second]).toEqual(["Files", "Home"]);
+    expect([first, second]).toEqual(["Home", "Files"]);
     expect(rest).toEqual(rest.toSorted((a, b) => a.localeCompare(b)));
   });
 });

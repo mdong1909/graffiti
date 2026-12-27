@@ -218,7 +218,7 @@ export function BadgesSection() {
             "its definition; comingSoon or alpha set the stage, and alpha: true gives no reasons",
           ],
           ["explains", "false for only the word, inside a control that can’t hold a button"],
-          ["isShort", "draws alpha as a lowercase a, for a phone’s tab"],
+          ["isShort", "draws alpha as the Greek letter α, for a phone’s tab"],
         ]}
       >
         <Variant label="Coming soon">
