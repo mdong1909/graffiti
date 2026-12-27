@@ -233,6 +233,31 @@ const unexpectedScoring: AskClefFlash = async () => {
 };
 
 describe("categorizeFile", () => {
+  it("still scores a custom tag outside the prompt when rechecking a file", async () => {
+    const { user, team } = await seedUser();
+    await db.insert(categories).values(
+      Array.from({ length: 81 }, (_, index) => ({
+        estateId: team.id,
+        name: "Zone " + String(index).padStart(2, "0"),
+        description: "Local work area",
+      })),
+    );
+    const fileId = await upload(user.id);
+    const ask = answerWith({ "Zone 80": 0.95 });
+    await categorizeFile({ fileId, ask });
+    let vocabulary = "";
+    await categorizeFile({
+      fileId,
+      ask,
+      extract: async (_, prompt) => {
+        vocabulary = prompt;
+        return { ...policy, kind: "other", tags: ["Cleaning"] };
+      },
+    });
+    expect(vocabulary).not.toContain("Zone 80");
+    expect(await findCategoriesOf(fileId)).toEqual(["Cleaning APPLIED AI", "Zone 80 APPLIED AI"]);
+  });
+
   it("reuses aliases, limits new tags and preserves a person's description and removal on retry", async () => {
     const { user, team } = await seedUser();
     const fileId = await upload(user.id);

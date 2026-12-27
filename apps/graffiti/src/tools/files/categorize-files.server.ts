@@ -84,9 +84,10 @@ export const categorizeFile = async ({
   }
 
   const examples = await findExamples(file.estateId, fileId, sample.text.slice(0, 600));
+  const overflow = new Set<string>();
   const evidence =
     extract && !categoryIds
-      ? await extract(sample, describeVocabulary(asked, examples)).catch(() => {
+      ? await extract(sample, describeVocabulary(asked, examples, overflow)).catch(() => {
           logger.warn(
             { fileId },
             "Document details unavailable. Continuing with category scoring.",
@@ -95,7 +96,7 @@ export const categorizeFile = async ({
         })
       : null;
   const checks = evidence?.tags
-    ? asked.filter((tag) => tag.rulesEnabled && tag.filingRules.length)
+    ? asked.filter((tag) => overflow.has(tag.id) || (tag.rulesEnabled && tag.filingRules.length))
     : asked;
   const questionsToAsk = buildQuestions(checks, examples, evidence, sample.pictures.length > 0);
   const scores =
@@ -176,19 +177,21 @@ export const categorizeFile = async ({
     const fixed = new Set(decisions.map((row) => row.categoryId));
     const answers = valid
       .filter((category) => !fixed.has(category.id))
-      .map((category) => ({
-        category,
-        status:
-          matches.includes(category) || (useDefault && category === finance)
-            ? FileCategoryStatus.APPLIED
-            : evidence?.tags
-              ? selected.has(category.id) && (!monthly || category !== finance || useDefault)
-                ? FileCategoryStatus.APPLIED
-                : null
-              : monthly && (matches.length || useDefault)
-                ? null
-                : getStatus(scores.get(category.id) ?? 0),
-      }));
+      .map((category) => {
+        const applied = { category, status: FileCategoryStatus.APPLIED };
+        if (matches.includes(category) || (useDefault && category === finance)) {
+          return applied;
+        }
+        if (selected.has(category.id) && (!monthly || category !== finance)) {
+          return applied;
+        }
+        const skipped = monthly && (evidence?.tags || matches.length || useDefault);
+        const scored = !evidence?.tags || overflow.has(category.id);
+        return {
+          category,
+          status: !skipped && scored ? getStatus(scores.get(category.id) ?? 0) : null,
+        };
+      });
     const notes = matches
       .filter((category) => !fixed.has(category.id))
       .map((category) => "Estate rule matched " + category.name);

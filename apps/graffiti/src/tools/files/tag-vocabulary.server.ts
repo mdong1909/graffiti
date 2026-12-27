@@ -8,9 +8,14 @@ import type { CategoryDetails } from "./categories.server";
 export const describeVocabulary = (
   tags: Array<CategoryDetails>,
   examples: Map<string, Array<string>>,
+  overflow?: Set<string>,
 ) => {
   const entries = [...tags].sort((a, b) => Number(examples.has(b.id)) - Number(examples.has(a.id)));
-  const terms = entries.slice(0, 80).map((tag) => ({
+  const included = entries.slice(0, 80);
+  for (const tag of entries.slice(included.length)) {
+    overflow?.add(tag.id);
+  }
+  const terms = included.map((tag) => ({
     names: tagTerms(tag).slice(0, 5),
     meaning: tag.description.slice(0, 100),
     examples: examples.get(tag.id),
