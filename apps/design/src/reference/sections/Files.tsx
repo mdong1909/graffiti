@@ -103,7 +103,7 @@ export function Files() {
       <Entry
         name="FileCategoriesDialog"
         from="@graffiti/ui/files/FileCategoriesDialog"
-        purpose="Picks what one file is about, and adds a tag when none fits. Both it and CategoriesSection open CategoryDialog for one."
+        purpose="Picks what one file is about, and adds a tag when none fits. A remembered document can become a filing rule for one of its tags, unless that tag’s rules are paused. Both it and CategoriesSection open CategoryDialog for one."
       >
         <CategoriesDemo />
       </Entry>
@@ -208,7 +208,7 @@ function PanelDemo() {
 }
 
 function CategoriesDemo() {
-  const [opened, setOpened] = useState<"file" | "one" | null>(null);
+  const [opened, setOpened] = useState<"file" | "several" | "one" | null>(null);
   const onClose = () => setOpened(null);
 
   return (
@@ -216,10 +216,13 @@ function CategoriesDemo() {
       <Button variant="default" onClick={() => setOpened("file")}>
         A file’s tags
       </Button>
+      <Button variant="default" onClick={() => setOpened("several")}>
+        Several tags, one with paused rules
+      </Button>
       <Button variant="default" onClick={() => setOpened("one")}>
         One tag
       </Button>
-      {opened === "file" && (
+      {(opened === "file" || opened === "several") && (
         <FileCategoriesDialog
           learning={{
             pattern: "Monthly supplier invoice summary with supporting bills",
@@ -227,8 +230,14 @@ function CategoriesDemo() {
           }}
           fileName="Lift maintenance"
           description="Annual lift servicing agreement"
-          categories={ESTATE_CATEGORIES}
-          current={["Lifts"]}
+          categories={
+            opened === "several"
+              ? ESTATE_CATEGORIES.map((tag) =>
+                  tag.name === "Insurance" ? { ...tag, rulesEnabled: false } : tag,
+                )
+              : ESTATE_CATEGORIES
+          }
+          current={opened === "several" ? ["Finance", "Insurance", "Lifts"] : ["Lifts"]}
           unsure={["Building repairs"]}
           onSave={saveNothing}
           onCreate={saveNothing}

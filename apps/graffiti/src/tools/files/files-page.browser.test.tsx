@@ -223,6 +223,37 @@ describe("the panel of an open file", () => {
     await expect.element(rule).not.toBeInTheDocument();
   });
 
+  it("lets a reviewer pick which of several tags gets the rule", async () => {
+    const tag = { description: "Its files", rulesEnabled: true, aliases: [], filingRules: [] };
+    await drawFilesPage({
+      files: [{ ...LIFT, filingPattern: "Monthly totals by supplier", categories: ["Finance"] }],
+      categories: [
+        { ...tag, id: "finance", name: "Finance" },
+        { ...tag, id: "invoice", name: "Invoice" },
+        { ...tag, id: "paused", name: "Paused", rulesEnabled: false },
+      ],
+    });
+    const panel = await openDetails(LIFT.name);
+    await panel.getByRole("button", { name: "Edit tags" }).click();
+    const editor = page.getByRole("dialog", { name: "Edit tags" });
+    await editor.getByRole("checkbox", { name: /Invoice/ }).click();
+    await editor.getByRole("checkbox", { name: /Paused/ }).click();
+    await editor.getByText("Remember this type of document").click();
+
+    const rule = editor.getByRole("combobox", { name: "Always file matches under" });
+    await rule.click();
+    await expect.element(page.getByRole("option", { name: "Finance" })).toBeVisible();
+    expect(page.getByRole("option", { name: "Paused" }).query()).toBeNull();
+    await page.getByRole("option", { name: "Invoice" }).click();
+    await expect.element(rule).toHaveValue("Invoice");
+
+    // Taking the tag off the file takes the rule with it.
+    await editor.getByRole("checkbox", { name: /Invoice/ }).click();
+    await expect
+      .element(editor.getByRole("checkbox", { name: /Always file matches under Finance/ }))
+      .not.toBeChecked();
+  });
+
   it("offers download and category editing to council", async () => {
     await drawFilesPage({
       files: [LIFT],

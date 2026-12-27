@@ -1,12 +1,12 @@
 import type { AskClefFlash } from "@graffiti/server/ai/clef-flash.ts";
-import { isPhotoType } from "@graffiti/shared/files/file-types.ts";
+import { isPhotoType, PDF_TYPE } from "@graffiti/shared/files/file-types.ts";
 import {
   FileCategoryStatus,
   FiledValueSetBy,
   FileVersionKind,
 } from "@graffiti/shared/records/enums.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
-import { and, asc, desc, eq, gt, inArray, isNull, ne, notExists } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, notExists } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
@@ -253,7 +253,6 @@ export const categorizeFile = async ({
           title: file.name,
           categories: [...applied],
           isUnsure,
-          ...(notes.length > 0 && { reason: notes.join(" · ") }),
         },
       });
     }
@@ -299,13 +298,15 @@ export const recordCategorizingFailed = async (fileId: string) => {
   });
 };
 
-/** The next files, after `afterId`, that are in no category and wait for nobody to check one. */
-export const findUncategorizedFileIds = async ({
+/** The next PDFs, after `afterId`, with no answer yet about this category, from the AI or a person. */
+export const findFileIdsWithoutAnswer = async ({
   estateId,
+  categoryId,
   afterId,
   limit,
 }: {
   estateId: number;
+  categoryId: string;
   afterId: string;
   limit: number;
 }) => {
@@ -318,6 +319,7 @@ export const findUncategorizedFileIds = async ({
       and(
         eq(files.estateId, estateId),
         gt(files.id, afterId),
+        eq(files.contentType, PDF_TYPE),
         isNull(files.bidId),
         isNull(files.deletedAt),
         notExists(
@@ -327,10 +329,7 @@ export const findUncategorizedFileIds = async ({
             })
             .from(fileCategories)
             .where(
-              and(
-                eq(fileCategories.fileId, files.id),
-                ne(fileCategories.status, FileCategoryStatus.REMOVED),
-              ),
+              and(eq(fileCategories.fileId, files.id), eq(fileCategories.categoryId, categoryId)),
             ),
         ),
       ),

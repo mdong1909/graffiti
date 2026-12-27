@@ -18,7 +18,7 @@ import { DELETE_FEEDBACK_FILES_JOB_DEFINITION } from "../../tools/feedback/delet
 import { SEND_FEEDBACK_EMAIL_JOB_DEFINITION } from "../../tools/feedback/send-feedback-email.server";
 import {
   CATEGORIZE_FILE_JOB_DEFINITION,
-  CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION,
+  CHECK_FILES_FOR_CATEGORY_JOB_DEFINITION,
 } from "../../tools/files/categorize-files-job.server";
 import { EMPTY_FILES_TRASH_JOB_DEFINITION } from "../../tools/files/empty-files-trash.server";
 import { FOLLOW_CONTRACTS_AND_TENDERS_JOB_DEFINITION } from "../../tools/issues/follow-contracts-and-tenders-job.server";
@@ -58,7 +58,7 @@ export const jobs = new JobClient([
   SEND_FEEDBACK_EMAIL_JOB_DEFINITION,
   EMPTY_FILES_TRASH_JOB_DEFINITION,
   CATEGORIZE_FILE_JOB_DEFINITION,
-  CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION,
+  CHECK_FILES_FOR_CATEGORY_JOB_DEFINITION,
   REPORT_QUIET_ISSUES_JOB_DEFINITION,
   FOLLOW_CONTRACTS_AND_TENDERS_JOB_DEFINITION,
   DELETE_OLD_SEARCH_LOGS_JOB_DEFINITION,

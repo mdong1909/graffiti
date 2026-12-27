@@ -104,4 +104,5 @@ This is a consistency baseline. Keep prompts unchanged pending a separate model 
 
 Each Void project uses its own database, storage and jobs. No central examples or training.
 Apply additive migrations per project. Roll back the app without dropping decisions or
-aliases. Recheck older documents only on request. No deployment during local development.
+aliases. Recheck older documents only on request. Adding a tag, or changing its name,
+description or rules, asks about that one tag on PDFs with no answer about it yet. No deployment during local development.

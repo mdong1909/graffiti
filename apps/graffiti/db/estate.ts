@@ -14,7 +14,8 @@ import {
   users,
 } from "./schema/index";
 
-// What every new estate starts with.
+// What every new estate starts with. The aliases are the starter tags (`starterTags`) that one of these already covers,
+// so the AI uses it instead of adding a second tag for the same thing.
 const STARTING_CATEGORIES = [
   {
     name: "Finance",
@@ -23,6 +24,7 @@ const STARTING_CATEGORIES = [
   },
   {
     name: "Meeting",
+    aliases: ["Meeting minutes"],
     description: "The notice, agenda or minutes of a council meeting or general meeting",
   },
   {
@@ -47,6 +49,7 @@ const STARTING_CATEGORIES = [
   },
   {
     name: "Plumbing and electrical",
+    aliases: ["Plumbing", "Electrical"],
     description: "Contracts, quotations, invoices and reports for plumbing and electrical work",
   },
   {
@@ -56,6 +59,7 @@ const STARTING_CATEGORIES = [
   },
   {
     name: "Building repairs",
+    aliases: ["Repairs"],
     description:
       "Contracts, quotations, invoices and reports for small repairs to the building, such as leaks, doors and tiles, but not a project to repair and repaint the whole estate",
   },

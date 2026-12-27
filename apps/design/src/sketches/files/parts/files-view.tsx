@@ -1,7 +1,6 @@
 import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { EstateWordmark } from "@graffiti/ui/EstateWordmark";
-import type { Category } from "@graffiti/ui/files/CategoryDialog";
 import { FileTile, FileTiles } from "@graffiti/ui/files/FileTile";
 import { UploadFilesButton } from "@graffiti/ui/files/UploadFilesButton";
 import { Box, Button, Group, Stack, Text, VisuallyHidden } from "@mantine/core";
@@ -25,12 +24,8 @@ export type Place = "home" | "files";
 type FilesViewProps = {
   /** Home shows only what happened. */
   place: Place;
-  /** The newest first, or only what the search found, in every category. */
+  /** The newest first, or only what the search found. */
   files: ReadonlyArray<EstateFile>;
-  categories: ReadonlyArray<Category>;
-  /** The ones whose files are shown, or none for all. */
-  picked: ReadonlyArray<Category>;
-  onPickedChange: (ids: ReadonlyArray<string>) => void;
   /** What was searched for, or empty for every file. */
   searched: string;
   hasTrash: boolean;
@@ -44,8 +39,7 @@ type FilesViewProps = {
 /** Home: the wordmark, then what happened. Or every file, or the ones a search found. */
 export const FilesView = ({
   place,
-  files: found,
-  picked,
+  files,
   searched,
   hasTrash,
   onOpen,
@@ -54,8 +48,6 @@ export const FilesView = ({
   onOpenTrash,
   onClearSearch,
 }: FilesViewProps) => {
-  const files = place === "home" ? found : filterByCategories(found, picked);
-
   const isSearch = searched !== "";
   const isHome = place === "home";
 
@@ -118,7 +110,9 @@ export const FilesView = ({
               <FileTiles>{files.map((file) => renderTile(file))}</FileTiles>
             ) : (
               <EmptyNote icon={isSearch ? MagnifyingGlassIcon : FolderIcon} bordered>
-                {getEmptyText(isSearch, picked.length > 0)}
+                {isSearch
+                  ? "Nothing matches. Try fewer words"
+                  : "No files yet. Drop a PDF or photo anywhere"}
               </EmptyNote>
             )}
           </Stack>
@@ -126,26 +120,4 @@ export const FilesView = ({
       </Stack>
     </TilesPage>
   );
-};
-
-/** The files a place shows, in its order, for going from one to the next. */
-export const getShownFiles = (
-  files: ReadonlyArray<EstateFile>,
-  place: Place,
-  picked: ReadonlyArray<Category>,
-) => (place === "home" ? [] : filterByCategories(files, picked));
-
-const filterByCategories = (files: ReadonlyArray<EstateFile>, picked: ReadonlyArray<Category>) =>
-  picked.length > 0
-    ? files.filter((file) => picked.some(({ name }) => file.categories.includes(name)))
-    : files;
-
-const getEmptyText = (isSearch: boolean, isFiltered: boolean) => {
-  if (isFiltered) {
-    return isSearch ? "Nothing matches with these tags" : "No files with these tags";
-  }
-
-  return isSearch
-    ? "Nothing matches. Try fewer words"
-    : "No files yet. Drop a PDF or photo anywhere";
 };

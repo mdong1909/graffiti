@@ -4,22 +4,21 @@ import { matchesVendor } from "@graffiti/shared/vendors/vendor.ts";
 import { sortBy } from "remeda";
 
 import { findVendorDetails } from "./find-vendors.server";
-import { VENDOR_SEARCH_LIMIT } from "./search-results";
-import type { FoundVendor } from "./search-results";
 
 type SearchVendorsOptions = {
   estateId: number;
-  /** Every word has to be in one of its names, its UEN, a category or a contact. */
+  /** Every word has to be in one of its names, its UEN, a tag or a contact. */
   words: string;
-  vocabulary?: Array<{ id: string; name: string; aliases: Array<string> }>;
+  /** The estate's tags. */
+  vocabulary: Array<{ id: string; name: string; aliases: Array<string> }>;
 };
 
 /** The team's vendors that match: by name first, archived ones last. */
 export const searchVendors = async ({ estateId, words, vocabulary }: SearchVendorsOptions) => {
   const vendors = await findVendorDetails(estateId);
-  const keys = vocabulary ? requestedTags(words) : [];
-  const selected = keys.map((key) => resolveTag(vocabulary ?? [], key)?.id);
-  const terms = new Map(vocabulary?.map((tag) => [tag.id, tagTerms(tag)]));
+  const keys = requestedTags(words);
+  const selected = keys.map((key) => resolveTag(vocabulary, key)?.id);
+  const terms = new Map(vocabulary.map((tag) => [tag.id, tagTerms(tag)]));
   const found = sortBy(
     vendors.filter((vendor) =>
       selected.length
@@ -42,15 +41,13 @@ export const searchVendors = async ({ estateId, words, vocabulary }: SearchVendo
   return {
     assigned: new Map(found.map((v) => [v.id, v.categories.map((tag) => tag.id)])),
     identifiers: new Map(found.map((v) => [v.id, v.uen])),
-    total: found.length,
-    vendors: found
-      .slice(0, vocabulary ? found.length : VENDOR_SEARCH_LIMIT)
-      .map((vendor): FoundVendor => ({
-        id: vendor.id,
-        name: vendor.name,
-        about: describeMatch(vendor, words),
-        isArchived: vendor.archivedOn !== null,
-      })),
+    vendors: found.map((vendor) => ({
+      id: vendor.id,
+      name: vendor.name,
+      /** What it does, or what matched when its name didn't. */
+      about: describeMatch(vendor, words),
+      isArchived: vendor.archivedOn !== null,
+    })),
   };
 };
 

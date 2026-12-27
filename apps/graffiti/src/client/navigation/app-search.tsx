@@ -1,3 +1,4 @@
+import type { SearchPickKind } from "@graffiti/shared/search/log.ts";
 import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
 import { rankBySearch } from "@graffiti/shared/utils/search-match.ts";
 import {
@@ -87,7 +88,6 @@ export const AppSearch = () => {
     response.status === "ok" ? response.results : [],
   );
   const files = results.filter((r) => r.group === "Files");
-  const vendors = results.filter((r) => r.group === "Vendors");
   const places = words === "" ? [] : rankBySearch(getPlaces(team), words, ({ title }) => title);
   const themes = words === "" ? [] : rankBySearch(THEMES, words, ({ title }) => `${title} mode`);
 
@@ -104,16 +104,18 @@ export const AppSearch = () => {
   });
 
   const getPick = (id: string) => {
+    if (id === ALL_RESULTS) {
+      return { kind: "allResults", id } as const;
+    }
+
     if (id === ALL_FILES) {
       return { kind: "allFiles", id } as const;
     }
 
-    if (files.some((file) => file.id === id)) {
-      return { kind: "file", id } as const;
-    }
+    const result = results.find((item) => item.id === id);
 
-    if (vendors.some((vendor) => vendor.id === id)) {
-      return { kind: "vendor", id } as const;
+    if (result) {
+      return { kind: PICK_KINDS[result.group], id };
     }
 
     return { kind: themes.some((theme) => theme.id === id) ? "theme" : "page", id } as const;
@@ -221,6 +223,16 @@ export const AppSearch = () => {
     </SearchBox>
   );
 };
+
+const PICK_KINDS = {
+  Tags: "tag",
+  Files: "file",
+  Issues: "issue",
+  Equipment: "equipment",
+  Vendors: "vendor",
+  Tenders: "tender",
+  Map: "map",
+} as const satisfies Record<SearchResult["group"], SearchPickKind>;
 
 const ALL_RESULTS = "all-results";
 const ALL_FILES = "all-files";

@@ -1,6 +1,6 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import type { PendingActionOutcome } from "@graffiti/client/loading/usePendingAction.ts";
-import { Button, Checkbox, Group, Stack } from "@mantine/core";
+import { Button, Checkbox, Group, Select, Stack } from "@mantine/core";
 import { PlusIcon, TagIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
@@ -58,9 +58,11 @@ export const FileCategoriesDialog = ({
   const [remember, setRemember] = useState(Boolean(learning?.example));
   const [pattern, setPattern] = useState(learning?.example ?? learning?.pattern ?? "");
   const [ruleTarget, setRuleTarget] = useState<string | null>(null);
-  const target =
-    picked.length === 1 ? categories.find((item) => item.name === picked[0]) : undefined;
-  const canSaveRule = target && target.rulesEnabled !== false;
+  // A tag whose rules are paused can't take another.
+  const targets = categories.filter(
+    ({ name, rulesEnabled }) => picked.includes(name) && rulesEnabled !== false,
+  );
+  const target = targets.find(({ id }) => id === ruleTarget);
   const invalid =
     remember &&
     (pattern.trim().length < 5 ||
@@ -80,9 +82,7 @@ export const FileCategoriesDialog = ({
         ? await onSave({
             ...(changed && { description: summary }),
             ...(learning && { example: remember ? pattern.trim() : null }),
-            ...(remember &&
-              canSaveRule &&
-              ruleTarget === target.id && { ruleCategoryId: target.id }),
+            ...(remember && target && { ruleCategoryId: target.id }),
             add: add.map(({ id }) => id),
             remove: remove.map(({ id }) => id),
           })
@@ -138,7 +138,10 @@ export const FileCategoriesDialog = ({
             value={[...picked]}
             onChange={(names) => {
               setPicked(names);
-              setRuleTarget(null);
+              // Ticking the tag again must not bring its rule back unseen.
+              if (target && !names.includes(target.name)) {
+                setRuleTarget(null);
+              }
             }}
           >
             <Stack gap="sm">
@@ -197,14 +200,25 @@ export const FileCategoriesDialog = ({
                         : undefined
                     }
                   />
-                  {canSaveRule && (
+                  {targets.length === 1 && (
                     <Checkbox
-                      checked={ruleTarget === target.id}
+                      checked={target !== undefined}
                       onChange={(event) =>
-                        setRuleTarget(event.currentTarget.checked ? target.id : null)
+                        setRuleTarget(event.currentTarget.checked ? targets[0].id : null)
                       }
-                      label={"Always file matches under " + target.name}
-                      description="Adds a separate rule in Estate settings. You can edit or remove it there."
+                      label={"Always file matches under " + targets[0].name}
+                      description={RULE_DESCRIPTION}
+                    />
+                  )}
+                  {targets.length > 1 && (
+                    <Select
+                      label="Always file matches under"
+                      description={RULE_DESCRIPTION}
+                      placeholder="No tag"
+                      clearable
+                      data={targets.map(({ id, name }) => ({ value: id, label: name }))}
+                      value={target?.id ?? null}
+                      onChange={setRuleTarget}
                     />
                   )}
                 </>
@@ -231,3 +245,6 @@ export const FileCategoriesDialog = ({
     </>
   );
 };
+
+const RULE_DESCRIPTION =
+  "Adds a separate rule in Estate settings. You can edit or remove it there.";

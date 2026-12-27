@@ -1,9 +1,6 @@
 import { z } from "zod";
 
-/** The most files one search shows, which leaves room under them for pages and people. */
-export const FILE_SEARCH_LIMIT = 8;
-
-/** The files a search found, as `FileSearch` carries them. */
+/** The files a search found. */
 export const ZFoundFilesSchema = z.array(
   z.object({
     id: z.string(),

@@ -129,7 +129,7 @@ const MovingRows = ({
 }) => {
   const details = [
     uen !== null && `UEN ${uen}`,
-    ...categories.map(({ name }) => `The ${name} category`),
+    ...categories.map(({ name }) => `The ${name} tag`),
   ].filter((detail) => detail !== false);
 
   if (contacts.length + history.length + details.length === 0 && canDelete) {
