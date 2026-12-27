@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 import { apiSignin } from "../fixtures/authentication";
-import { getDevInboxCode, getDevInboxLink } from "../fixtures/dev-inbox";
+import { getDevInboxLink } from "../fixtures/dev-inbox";
 import { searchMembers } from "../fixtures/members";
 import { expect, test } from "../fixtures/test";
 
@@ -84,7 +84,7 @@ const isBanned = async (userId: number) =>
     })
   )?.banned;
 
-test("[PEOPLE]: only the member confirms a new sign-in email with the link and current inbox code", async ({
+test("[PEOPLE]: only the member confirms a new sign-in email with the new inbox link", async ({
   page,
 }) => {
   const { token, admin, agent } = await openPeople();
@@ -97,7 +97,6 @@ test("[PEOPLE]: only the member confirms a new sign-in email with the link and c
   await request.getByLabel("New email").fill(email);
   await request.getByRole("button", { name: "Send request" }).click();
   await expect(page.getByText("Request sent", { exact: true })).toBeVisible();
-  const currentCode = await getDevInboxCode({ to: agent.email });
   const link = await getDevInboxLink({ to: email, pathIncludes: "/settings?emailChange=" });
   await page.context().clearCookies();
   await page.goto(link);
@@ -106,7 +105,7 @@ test("[PEOPLE]: only the member confirms a new sign-in email with the link and c
   await page.getByRole("button", { name: "Sign In" }).click();
   const confirm = page.getByRole("dialog", { name: "Confirm email change" });
   await expect(confirm.getByText(email, { exact: true })).toBeVisible();
-  await confirm.getByLabel(`Code sent to ${agent.email}`).fill(currentCode);
+  await expect(confirm.getByRole("textbox")).toHaveCount(0);
   await confirm.getByRole("button", { name: "Change email" }).click();
   await expect(page).toHaveURL("/settings#profile");
   await expect(confirm).toBeHidden();

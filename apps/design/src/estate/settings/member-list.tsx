@@ -180,13 +180,7 @@ export const MemberList = ({ people, changes, onChange }: MemberListProps) => {
             <Button variant="default" fullWidth>
               Change name
             </Button>
-            {person && (
-              <EmailChangeDialog
-                key={person.id}
-                currentEmail={person.email}
-                onRequest={() => Promise.resolve()}
-              />
-            )}
+            {person && <EmailChangeDialog key={person.id} onRequest={() => Promise.resolve()} />}
           </Stack>
         }
         onPrevious={previous && (() => setOpenId(previous.id))}

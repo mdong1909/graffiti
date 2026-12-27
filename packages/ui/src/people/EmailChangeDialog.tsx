@@ -2,7 +2,6 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import {
   EMAIL_CHANGE_MINUTES,
   ZEmailChangeSchema,
-  ZConfirmEmailChangeSchema,
 } from "@graffiti/shared/types/auth/email-change.ts";
 import { Button, Fieldset, Stack, Text, TextInput } from "@mantine/core";
 import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
@@ -13,18 +12,17 @@ import { Dialog } from "../Dialog.tsx";
 import { FormSection } from "../FormSection.tsx";
 import { LoadingButton } from "../LoadingButton.tsx";
 
-type Props = { currentEmail: string } & (
+type Props =
   | { onRequest: (email: string) => Promise<void>; onConfirm?: never; newEmail?: never }
   | {
-      onConfirm: (currentCode: string) => Promise<void>;
+      onConfirm: () => Promise<void>;
       newEmail: string;
       onRequest?: never;
       defaultOpened?: boolean;
-    }
-);
+    };
 
 export const EmailChangeDialog = (props: Props) => {
-  const { currentEmail, onRequest, onConfirm, newEmail } = props;
+  const { onRequest, onConfirm, newEmail } = props;
   const [opened, setOpened] = useState((props.onConfirm && props.defaultOpened) || false);
   const [sentTo, setSentTo] = useState("");
   const form = useForm({ defaultValues: { value: "" } });
@@ -35,24 +33,17 @@ export const EmailChangeDialog = (props: Props) => {
     }
   };
   const submit = form.handleSubmit(async (input) => {
-    const schema = onRequest
-      ? ZEmailChangeSchema.shape.email
-      : ZConfirmEmailChangeSchema.shape.currentCode;
-    const parsed = schema.safeParse(input.value);
-    if (!parsed.success) {
-      form.setError("value", { message: parsed.error.issues[0].message });
-      return;
-    }
     try {
       if (onRequest) {
-        if (parsed.data === currentEmail.toLowerCase()) {
-          form.setError("value", { message: "Enter a different email address." });
+        const parsed = ZEmailChangeSchema.shape.email.safeParse(input.value);
+        if (!parsed.success) {
+          form.setError("value", { message: parsed.error.issues[0].message });
           return;
         }
         await onRequest(parsed.data);
         setSentTo(parsed.data);
       } else {
-        await onConfirm(parsed.data);
+        await onConfirm();
         setOpened(false);
       }
     } catch (cause) {
@@ -69,7 +60,7 @@ export const EmailChangeDialog = (props: Props) => {
             ? "Too many attempts. Try again later."
             : onRequest
               ? "Couldn’t send the request. Check the address and try again."
-              : "Check the code. If the link expired, ask an admin for a new one.",
+              : "This link may have expired. Ask an admin for a new one.",
       });
     }
   });
@@ -116,8 +107,8 @@ export const EmailChangeDialog = (props: Props) => {
       >
         {sentTo ? (
           <Text size="sm">
-            We sent a link to {sentTo} and a code to {currentEmail}. The member has{" "}
-            {EMAIL_CHANGE_MINUTES} minutes to confirm the change.
+            We sent a link to {sentTo}. The member has {EMAIL_CHANGE_MINUTES} minutes to confirm the
+            change.
           </Text>
         ) : (
           <FormSection>
@@ -125,29 +116,30 @@ export const EmailChangeDialog = (props: Props) => {
               <Stack gap="sm">
                 <Text size="sm">
                   {onRequest ? (
-                    `We’ll send a link to the new address and a code to ${currentEmail}. Only the member can confirm. Sending another request replaces the previous one.`
+                    `We’ll send a link only to the new address. The current email stays active until the member confirms. Sending another request replaces the previous link.`
                   ) : (
                     <>
-                      Change your sign-in and recovery email to <strong>{newEmail}</strong>? Enter
-                      the code from your current inbox. Other devices will be signed out.
+                      Change your sign-in and recovery email to <strong>{newEmail}</strong>? Other
+                      devices will be signed out.
                     </>
                   )}
                 </Text>
-                <Controller
-                  control={form.control}
-                  name="value"
-                  render={({ field, fieldState }) => (
-                    <TextInput
-                      {...field}
-                      type={onRequest ? "email" : "text"}
-                      label={onRequest ? "New email" : `Code sent to ${currentEmail}`}
-                      inputMode={onRequest ? "email" : "numeric"}
-                      autoComplete="off"
-                      data-autofocus
-                      error={fieldState.error?.message}
-                    />
-                  )}
-                />
+                {onRequest && (
+                  <Controller
+                    control={form.control}
+                    name="value"
+                    render={({ field, fieldState }) => (
+                      <TextInput
+                        {...field}
+                        type="email"
+                        label="New email"
+                        autoComplete="off"
+                        data-autofocus
+                        error={fieldState.error?.message}
+                      />
+                    )}
+                  />
+                )}
               </Stack>
             </Fieldset>
           </FormSection>
