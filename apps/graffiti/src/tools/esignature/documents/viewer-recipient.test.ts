@@ -5,8 +5,12 @@ import { findViewerRecipient } from "./viewer-recipient";
 
 const HOUR = 60 * 60 * 1000;
 
-const asked = (email: string, changes: { signed?: boolean; expired?: boolean } = {}) => ({
+const asked = (
+  email: string,
+  changes: { userId?: number; signed?: boolean; expired?: boolean } = {},
+) => ({
   email,
+  userId: changes.userId ?? null,
   signingStatus: changes.signed ? SigningStatus.SIGNED : SigningStatus.NOT_SIGNED,
   expiresAt: new Date(Date.now() + (changes.expired ? -HOUR : HOUR)),
 });
@@ -24,6 +28,7 @@ const findFor = (
   const { recipient, canOpenLink } = findViewerRecipient({
     status,
     recipients,
+    userId: 7,
     userEmail: AGENT,
     teamEmail,
   });
@@ -32,6 +37,17 @@ const findFor = (
 };
 
 describe("findViewerRecipient", () => {
+  it("keeps the signing link with the account when the address changes hands", () => {
+    expect(findFor([asked("old@example.test", { userId: 7 })])).toEqual({
+      email: "old@example.test",
+      canOpenLink: true,
+    });
+    expect(findFor([asked(AGENT, { userId: 9 })])).toEqual({
+      email: undefined,
+      canOpenLink: false,
+    });
+  });
+
   it("lets someone sign for the estate's email only when they may", () => {
     expect(findFor([asked(ESTATE)], { teamEmail: ESTATE })).toEqual({
       email: ESTATE,

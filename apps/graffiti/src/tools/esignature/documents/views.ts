@@ -9,6 +9,7 @@ import type {
 } from "../../../server/fate/server";
 
 export const RecipientView = view<Recipient>()({
+  userId: true,
   id: true,
   envelopeId: true,
   email: true,

@@ -53,6 +53,18 @@ const seedRequest = async () => {
 };
 
 describe("findSigningProgress", () => {
+  it("follows a linked account instead of whoever now holds the email", async () => {
+    const { owner, council, find, envelope } = await seedRequest();
+    await db
+      .update(recipients)
+      .set({
+        userId: owner.id,
+      })
+      .where(and(eq(recipients.envelopeId, envelope.id), eq(recipients.email, council.email)));
+    expect((await find(owner.id))?.isYourTurn).toBe(true);
+    expect((await find(council.id))?.isYourTurn).toBe(false);
+  });
+
   it("says it's a signer's turn until they sign, and never anyone else's", async () => {
     const { owner, council, find, answer } = await seedRequest();
 
