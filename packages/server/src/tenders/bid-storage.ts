@@ -1,12 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
 
-import { hashBytes } from "@graffiti/server/crypto/hash-bytes.ts";
-import { openSealedBytes, sealBytes } from "@graffiti/server/crypto/sealed-bytes.ts";
-import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import { BID_PART_BYTES, MAX_BID_BYTES, PDF_MAGIC } from "@graffiti/shared/tenders/bid-limits.ts";
 import { z } from "zod";
 
-import { BID_PART_BYTES, MAX_BID_BYTES, PDF_MAGIC } from "./bid-limits";
+import { hashBytes } from "../crypto/hash-bytes.ts";
+import { openSealedBytes, sealBytes } from "../crypto/sealed-bytes.ts";
+import { getStorageProvider } from "../upload/providers/index.ts";
 
 export type BidSource = { bytes: Uint8Array } | { stream: ReadableStream<unknown>; size: number };
 

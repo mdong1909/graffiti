@@ -1,7 +1,7 @@
 import { toArrayBufferBytes } from "@graffiti/shared/bytes.ts";
+import { MAX_BID_BYTES, MAX_BID_MB, PDF_MAGIC } from "@graffiti/shared/tenders/bid-limits.ts";
 
 import { isSignedPdf } from "../files/is-signed-pdf";
-import { MAX_BID_BYTES, MAX_BID_MB, PDF_MAGIC } from "./bid-limits";
 
 export const prepareBid = async (files: ReadonlyArray<File>): Promise<File | string> => {
   if (files.reduce((total, file) => total + file.size, 0) > MAX_BID_BYTES) {

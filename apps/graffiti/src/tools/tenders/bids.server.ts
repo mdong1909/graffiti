@@ -1,4 +1,6 @@
 import { hashString } from "@graffiti/server/crypto/hash-string.ts";
+import { storeBid, readStoredBid, deleteStoredBid } from "@graffiti/server/tenders/bid-storage.ts";
+import type { BidSource } from "@graffiti/server/tenders/bid-storage.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { and, desc, eq, inArray, isNotNull, not, sql } from "drizzle-orm";
@@ -9,8 +11,6 @@ import { isTenderClosedError } from "../../../db/errors";
 import { teams, tenderBids, tenderInvites, tenders } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
 import { putBidInFiles } from "../files/bid-file.server";
-import { storeBid, readStoredBid, deleteStoredBid } from "./bid-storage.server";
-import type { BidSource } from "./bid-storage.server";
 import type { AcraEntry } from "./company";
 import { isClosed } from "./is-closed.server";
 import { lookUpUen } from "./look-up-uen.server";

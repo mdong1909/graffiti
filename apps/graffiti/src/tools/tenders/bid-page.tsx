@@ -1,6 +1,7 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
 import { numberFormats } from "@graffiti/shared/format/format.js";
+import { BID_PART_BYTES } from "@graffiti/shared/tenders/bid-limits.ts";
 import { xhrTransport } from "@graffiti/shared/upload/fileTransport.ts";
 import { sendFile } from "@graffiti/shared/upload/sendFile.ts";
 import { findUenProblem, normalizeUen, isUen } from "@graffiti/shared/vendors/uen.ts";
@@ -20,7 +21,6 @@ import { FileTextIcon, LinkBreakIcon, LockSimpleIcon, ProhibitIcon } from "@phos
 import { useCallback, useRef, useState } from "react";
 import { z } from "zod";
 
-import { BID_PART_BYTES } from "./bid-limits";
 import { Fingerprint } from "./fingerprint";
 import { prepareBid } from "./prepare-bid";
 import { UenField } from "./uen-field";

@@ -1,3 +1,4 @@
+import { readStoredBid } from "@graffiti/server/tenders/bid-storage.ts";
 import { getStorageProvider } from "@graffiti/server/upload/providers/index.ts";
 import { PDF_TYPE } from "@graffiti/shared/files/file-types.ts";
 import { FileVersionKind } from "@graffiti/shared/records/enums.ts";
@@ -13,7 +14,6 @@ import {
   tenders,
 } from "../../../db/schema/index";
 import { OLDEST_FIRST, ownActiveMembership } from "../../server/team/get-active-team";
-import { readStoredBid } from "../tenders/bid-storage.server";
 import { isClosed } from "../tenders/is-closed.server";
 import { readTilePicture } from "./preview.server";
 import { checkFilesPermission } from "./require-files-team.server";

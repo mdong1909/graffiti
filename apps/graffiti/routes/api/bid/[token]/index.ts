@@ -1,12 +1,17 @@
+import type { BidSource } from "@graffiti/server/tenders/bid-storage.ts";
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
+import {
+  MAX_BID_BYTES,
+  MAX_BID_MB,
+  PDF_MAGIC,
+  BID_PART_BYTES,
+} from "@graffiti/shared/tenders/bid-limits.ts";
 import { megabytesToBytes } from "@graffiti/shared/unit-convertions.ts";
 import { findUenProblem, normalizeUen } from "@graffiti/shared/vendors/uen.ts";
 import { defineHandler } from "void";
 
 import { rateLimitMiddleware } from "~/server/rate-limit";
 import { submitBidRateLimit } from "~/server/rate-limit/rate-limits";
-import { MAX_BID_BYTES, MAX_BID_MB, PDF_MAGIC, BID_PART_BYTES } from "~/tools/tenders/bid-limits";
-import type { BidSource } from "~/tools/tenders/bid-storage.server";
 import { findBidPage, submitBid } from "~/tools/tenders/bids.server";
 
 // What a multipart body holds besides the file.
