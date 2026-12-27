@@ -1,0 +1,201 @@
+import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
+import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
+import { tagKey, tagTerms, requestedTags, resolveTag } from "@graffiti/shared/tags/vocabulary.ts";
+import { and, eq, sql, inArray, or } from "drizzle-orm";
+import type { SQL, SQLWrapper } from "drizzle-orm";
+
+import { db } from "../../../db/client";
+import { issues, issueCategories, equipment, equipmentCategories } from "../../../db/schema/index";
+import { pageSize, tools } from "../../shared/estate-search";
+import type { Hit, SearchArgs } from "../../shared/estate-search";
+import { formatEquipmentPath } from "../../tools/equipment/paths";
+import { findCategories } from "../../tools/files/categories.server";
+import { splitWords } from "../../tools/files/matches-words";
+import { searchFiles } from "../../tools/files/search-files.server";
+import { formatIssuePath } from "../../tools/issues/paths";
+import { formatVendorPath } from "../../tools/vendors/paths";
+import { searchVendors } from "../../tools/vendors/search-vendors.server";
+
+type Membership = MemberAccess & { estateId: number };
+type Tag = { id: string; name: string; aliases: Array<string> };
+type Match = Hit & { tagIds: Array<string>; identifier?: string };
+
+export const searchEstate = async (membership: Membership, { query, tool, page }: SearchArgs) => {
+  const { estateId } = membership;
+  const vocabulary = await findCategories(estateId);
+  const keys = requestedTags(query);
+  const selected = keys.map((key) => resolveTag(vocabulary, key)?.id);
+  const typed = tagKey(query);
+  const parts = splitWords(query);
+  const matches = (
+    text: SQL,
+    assignment: SQLWrapper,
+    owner: SQLWrapper,
+    tagId: SQLWrapper,
+    id: SQLWrapper,
+  ) => {
+    const tagged = (ids: Array<string>): SQL =>
+      ids.length
+        ? sql`exists (select 1 from ${assignment} where ${owner} = ${id} and ${inArray(tagId, ids)})`
+        : sql`false`;
+    return selected.length
+      ? and(...selected.map((key) => tagged(key ? [key] : [])))
+      : and(
+          ...parts.map((word) =>
+            or(
+              sql`strpos(lower(${text}),${word}) > 0`,
+              tagged(vocabulary.filter((tag) => contains(tag, word)).map((tag) => tag.id)),
+            ),
+          ),
+        );
+  };
+  const [fileResults, vendorResults, issueRows, equipmentRows] = await Promise.all([
+    hasPermission(membership, "files.view")
+      ? searchFiles({ membership, words: query, now: new Date(), vocabulary })
+      : null,
+    hasPermission(membership, "vendors.view")
+      ? searchVendors({ estateId, words: query, vocabulary })
+      : null,
+    hasPermission(membership, "issues.view")
+      ? db
+          .select({
+            id: issues.id,
+            title: issues.title,
+            number: issues.number,
+            description: sql<string>`left(${issues.description},96)`,
+            tagIds: sql<
+              Array<string>
+            >`array(select ${issueCategories.categoryId} from ${issueCategories} where ${issueCategories.issueId}=${issues.id})`,
+          })
+          .from(issues)
+          .where(
+            and(
+              eq(issues.estateId, estateId),
+              matches(
+                sql`concat_ws(' ',${issues.title},${issues.description},'Issue',${issues.number})`,
+                issueCategories,
+                issueCategories.issueId,
+                issueCategories.categoryId,
+                issues.id,
+              ),
+            ),
+          )
+          .orderBy(issues.number)
+      : [],
+    hasPermission(membership, "equipment.view")
+      ? db
+          .select({
+            id: equipment.id,
+            title: equipment.name,
+            location: equipment.location,
+            model: equipment.model,
+            tagIds: sql<
+              Array<string>
+            >`array(select ${equipmentCategories.categoryId} from ${equipmentCategories} where ${equipmentCategories.equipmentId}=${equipment.id})`,
+          })
+          .from(equipment)
+          .where(
+            and(
+              eq(equipment.estateId, estateId),
+              matches(
+                sql`concat_ws(' ',${equipment.name},${equipment.location},${equipment.model},${equipment.notes})`,
+                equipmentCategories,
+                equipmentCategories.equipmentId,
+                equipmentCategories.categoryId,
+                equipment.id,
+              ),
+            ),
+          )
+          .orderBy(equipment.name, equipment.id)
+      : [],
+  ]);
+  const byName = new Map(vocabulary.map((tag) => [tag.name, tag.id]));
+  const rows: Array<Match> = [
+    ...(fileResults?.files ?? []).map(({ id, name, about, href, status, isPhoto }) => ({
+      id,
+      title: name,
+      subtitle: about,
+      href,
+      status,
+      isPhoto,
+      group: "Files" as const,
+      tagIds: (fileResults?.assigned.get(id) ?? []).flatMap((name) => byName.get(name) ?? []),
+    })),
+    ...issueRows.map(({ id, title, number, description, tagIds }) => ({
+      id,
+      title,
+      tagIds,
+      identifier: String(number),
+      subtitle: [`Issue ${number}`, description].filter(Boolean).join(" · "),
+      href: formatIssuePath(number),
+      group: "Issues" as const,
+    })),
+    ...equipmentRows.map(({ id, title, location, model, tagIds }) => ({
+      id,
+      title,
+      tagIds,
+      identifier: model,
+      subtitle: [location, model].filter(Boolean).join(" · "),
+      href: formatEquipmentPath(id),
+      group: "Equipment" as const,
+    })),
+    ...(vendorResults?.vendors ?? []).map(({ id, name, about, isArchived }) => ({
+      id,
+      title: name,
+      subtitle: about,
+      tagIds: vendorResults?.assigned.get(id) ?? [],
+      identifier: vendorResults?.identifiers.get(id) ?? "",
+      status: isArchived ? { label: "Archived", tone: "neutral" as const } : null,
+      href: formatVendorPath(id),
+      group: "Vendors" as const,
+    })),
+  ];
+  const counts = tools.map((group) => rows.filter((row) => row.group === group).length);
+  const suggested = vocabulary.filter((tag) => contains(tag, typed.replace(/^#/, "")));
+  const tags = suggested
+    .map(({ id, name }) => ({
+      id,
+      name,
+      count: rows.filter((row) => row.tagIds.includes(id)).length,
+    }))
+    .filter((tag) => tag.count > 0)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 4);
+  const fullTags = new Set(vocabulary.filter((tag) => contains(tag, typed)).map((tag) => tag.id));
+  const rank = (row: Match) => {
+    if (tagKey(row.title) === typed || row.identifier?.toLowerCase() === typed) {
+      return 0;
+    }
+    if (selected.length || row.tagIds.some((id) => fullTags.has(id))) {
+      return 1;
+    }
+    return tagKey(row.title).includes(typed) ? 2 : 3;
+  };
+  const positions = new Map<string, number>();
+  const found = rows
+    .flatMap((row) => {
+      if (tool && row.group !== tool) {
+        return [];
+      }
+      const score = rank(row);
+      const key = row.group + score;
+      const position = positions.get(key) ?? 0;
+      positions.set(key, position + 1);
+      return [{ row, rank: score, position }];
+    })
+    .sort(
+      (a, b) =>
+        a.rank - b.rank ||
+        a.position - b.position ||
+        a.row.group.localeCompare(b.row.group) ||
+        a.row.id.localeCompare(b.row.id),
+    );
+  const offset = page ? (page - 1) * pageSize : 0;
+  const hits: Array<Hit> = found
+    .slice(offset, offset + (page ? pageSize : 12 - tags.length))
+    .map(({ row: { tagIds: _, identifier: __, ...hit } }) => hit);
+  return { hits, tags, total: found.length, counts };
+};
+
+const contains = (tag: Tag, word: string) =>
+  tagTerms(tag).some((term) => tagKey(term).includes(word));

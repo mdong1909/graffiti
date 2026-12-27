@@ -189,7 +189,7 @@ export const EquipmentPanel = ({
               [
                 ...(extras?.facts?.(found) ?? []),
                 {
-                  label: "Categories",
+                  label: "Tags",
                   value: equipment.categories.length > 0 && (
                     <Group gap={6}>
                       {equipment.categories.map(({ id, name }) => (

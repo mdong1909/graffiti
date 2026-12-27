@@ -150,7 +150,7 @@ export const IssueInbox = ({
                       })),
                     },
                     {
-                      title: "Category",
+                      title: "Tag",
                       value: picked,
                       onChange: setPicked,
                       options: categories.map(({ id, name }) => ({

@@ -94,3 +94,33 @@ export const selectTags = (vocabulary: ReadonlyArray<TagTerm>, keys: ReadonlyArr
   return (assigned: ReadonlyArray<string>) =>
     names.every((name) => name !== undefined && assigned.includes(name));
 };
+
+export const suggestTags = <T extends TagTerm & { id: string }>(
+  vocabulary: ReadonlyArray<T>,
+  fields: ReadonlyArray<string>,
+  picked: ReadonlyArray<string>,
+) => {
+  const text = fields.map(tagKey).join("\n");
+  const matches = new Map<string, T>();
+  const occupied = new Set<number>();
+  const terms = [...new Set(vocabulary.flatMap(tagTerms).map(tagKey))]
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
+  for (const term of terms) {
+    const escaped = term.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+    const pattern = new RegExp(String.raw`(?<![\p{L}\p{N}])${escaped}(?![\p{L}\p{N}])`, "gu");
+    for (const match of text.matchAll(pattern)) {
+      if (occupied.has(match.index)) {
+        continue;
+      }
+      for (let i = match.index; i < match.index + term.length; i++) {
+        occupied.add(i);
+      }
+      const tag = resolveTag(vocabulary, term);
+      if (tag && !picked.includes(tag.id)) {
+        matches.set(tag.id, tag);
+      }
+    }
+  }
+  return [...matches.values()].slice(0, 5);
+};

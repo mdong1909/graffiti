@@ -1,12 +1,15 @@
 import { DEFAULT_DOCUMENT_TIME_ZONE } from "@graffiti/shared/constants/time-zones.ts";
 import { isPhotoType } from "@graffiti/shared/files/file-types.ts";
 import type { TagTerm } from "@graffiti/shared/tags/vocabulary.ts";
-import { and, asc, desc, eq, exists, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, exists, isNull, sql, inArray, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import { db } from "../../../db/client";
 import {
   fileVersions,
+  fileCategories,
+  envelopeItems,
+  recipients,
   files,
   estateGlobalSettings,
   estates,
@@ -29,7 +32,35 @@ import type { SearchedFile } from "./views";
  */
 export const findSearchedFiles = async (
   estateId: number,
+  candidates?: {
+    selected: Array<string | undefined>;
+    word: string | undefined;
+    inside: Array<string>;
+    tags: Array<string>;
+  },
 ): Promise<Array<SearchedFile & { id: string; isPhoto: boolean; tags: Array<TagTerm> }>> => {
+  const word = candidates?.word;
+  const filter = candidates?.selected.length
+    ? and(...candidates.selected.map((id) => tagged(id ? [id] : [])))
+    : word && candidates
+      ? or(
+          sql`strpos(lower(concat_ws(' ',${files.name},${files.description},${vendors.name},${uploaders.name})),${word})>0`,
+          tagged(candidates.tags),
+          sql`${files.id} = any(array(select jsonb_array_elements_text(${JSON.stringify(candidates.inside)}::jsonb)))`,
+          inArray(
+            files.id,
+            db
+              .select({
+                id: envelopeItems.fileId,
+              })
+              .from(envelopeItems)
+              .innerJoin(recipients, eq(recipients.envelopeId, envelopeItems.envelopeId))
+              .where(
+                sql`strpos(lower(concat_ws(' ',${recipients.name},${recipients.email})),${word})>0`,
+              ),
+          ),
+        )
+      : undefined;
   const rows = await db
     .select({
       id: files.id,
@@ -54,6 +85,8 @@ export const findSearchedFiles = async (
       and(
         eq(files.estateId, estateId),
         isNull(files.deletedAt),
+        candidates ? isNull(files.bidId) : undefined,
+        filter,
         exists(
           db
             .select({
@@ -66,13 +99,24 @@ export const findSearchedFiles = async (
     )
     .orderBy(desc(files.createdAt), asc(files.id));
 
-  // Asked for as a query, because an estate can have more files than a query takes values.
-  const fileIds = db
-    .select({
-      id: files.id,
-    })
-    .from(files)
-    .where(and(eq(files.estateId, estateId), isNull(files.deletedAt)));
+  if (!rows.length) {
+    return [];
+  }
+  const fileIds =
+    rows.length < 10_000
+      ? rows.map((row) => row.id)
+      : db
+          .select({
+            id: files.id,
+          })
+          .from(files)
+          .where(
+            and(
+              eq(files.estateId, estateId),
+              isNull(files.deletedAt),
+              candidates ? isNull(files.bidId) : undefined,
+            ),
+          );
   const [requests, signers, categoryNames] = await Promise.all([
     findFileEnvelopes(fileIds),
     findFileSigners(fileIds),
@@ -116,3 +160,14 @@ const uploaders = alias(users, "uploaders");
 
 /** Who a file is from: a bid is the vendor's, who has no account. */
 const ADDED_BY = sql<string | null>`coalesce(${tenderInvites.vendorName}, ${uploaders.name})`;
+
+const tagged = (ids: Array<string>) =>
+  inArray(
+    files.id,
+    db
+      .select({
+        id: fileCategories.fileId,
+      })
+      .from(fileCategories)
+      .where(and(eq(fileCategories.status, "APPLIED"), inArray(fileCategories.categoryId, ids))),
+  );

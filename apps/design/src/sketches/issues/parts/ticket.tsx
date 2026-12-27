@@ -88,7 +88,7 @@ export const Ticket = ({ issue, desk, onFoundProblem, header }: TicketProps) => 
           value: !visit && equipment.length > 0 && joinNames(equipment),
         },
         {
-          label: "Categories",
+          label: "Tags",
           isPlain: true,
           value: !visit && (
             <IssueCategoryPicker

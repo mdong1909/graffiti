@@ -48,7 +48,7 @@ export const VendorPage = ({ vendor, vendors, actions, onEdit, onMerge }: Vendor
         [
           { label: "UEN", value: uen ?? <NoValue>Not known</NoValue> },
           {
-            label: "Categories",
+            label: "Tags",
             value: categories.length > 0 && (
               <Group gap={6}>
                 {categories.map((category) => (

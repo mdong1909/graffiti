@@ -69,7 +69,7 @@ export const CHANGE_ISSUE_DUE = defineShortcut({
 export const CHANGE_ISSUE_CATEGORIES = defineShortcut({
   id: "issues.categories",
   keys: "L",
-  does: "Change the categories",
+  does: "Change the tags",
   group: IN_ISSUES,
 });
 

@@ -7,6 +7,7 @@ const isUnder = (path: string, prefix: string) => path === prefix || path.starts
 
 export const getSection = (path: string): Section => {
   if (
+    isUnder(path, "/search") ||
     isUnder(path, "/settings") ||
     // Contracts' old addresses, which only lead a signed-in person to the file.
     isUnder(path, ESIGNATURE_PATH) ||

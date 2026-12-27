@@ -30,8 +30,7 @@ const drawFrame = async (
     <PageWithoutServer
       fate={createAnsweredFate({
         appVersion: () => ({ id: "app", build: "next" }),
-        fileSearch: ({ query }) => ({ id: String(query), total: 0, files: "[]", fileIds: [] }),
-        vendorSearch: ({ query }) => {
+        estateSearch: ({ query }) => {
           const vendors =
             query === "namey"
               ? [
@@ -44,7 +43,19 @@ const drawFrame = async (
                 ]
               : [];
 
-          return { id: String(query), total: vendors.length, vendors };
+          return {
+            id: String(query),
+            total: vendors.length,
+            tags: [],
+            counts: [],
+            hits: vendors.map((v) => ({
+              id: v.id,
+              title: v.name,
+              subtitle: v.about,
+              href: "/vendors?vendor=up",
+              group: "Vendors",
+            })),
+          };
         },
         "search.log": () => ({ id: 1 }),
       })}

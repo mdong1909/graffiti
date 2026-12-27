@@ -136,11 +136,12 @@ export const IssuePane = ({ issue, categories, vendorNames, actions, onBack }: I
           ),
         },
         {
-          label: "Categories",
+          label: "Tags",
           isPlain: true,
           value: (
             <IssueCategoryPicker
               hasShortcut
+              fields={[title, description]}
               picked={issue.categories}
               categories={categories}
               onChange={(categoryIds) =>

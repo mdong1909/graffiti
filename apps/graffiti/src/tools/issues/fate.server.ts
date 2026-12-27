@@ -48,7 +48,7 @@ type IssuesPageRecord = {
   /** Who an issue can be given to. */
   members: Array<IssueMember>;
   /** What an issue can be about, from the estate's own list. */
-  categories: Array<{ id: string; name: string }>;
+  categories: Array<{ id: string; name: string; aliases: Array<string> }>;
   /** The vendors there are to pick from. */
   vendorNames: Array<string>;
 };
@@ -184,7 +184,7 @@ export const findIssuesPageRecord = async (ctx: FateContext): Promise<IssuesPage
     id: String(estateId),
     issues,
     members,
-    categories: categories.map(({ id, name }) => ({ id, name })),
+    categories: categories.map(({ id, name, aliases }) => ({ id, name, aliases })),
     vendorNames: vendorChoices.map(({ name }) => name),
   };
 };
