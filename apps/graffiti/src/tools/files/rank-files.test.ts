@@ -19,6 +19,7 @@ const makeFile = (name: string, details: Partial<FileRow> = {}): FileRow => ({
   deletedBy: null,
   goneOn: null,
   canDelete: false,
+  isPdf: true,
   isPhoto: false,
   pdfId: "file_version_1",
   hasPreview: false,
