@@ -12,8 +12,18 @@ import { db } from "../../../db/client";
 import type { Tx } from "../../../db/client";
 import { categories, fileCategories, files, fileVersions } from "../../../db/schema/index";
 import { recordEvent } from "../../server/events/record-event";
+import { lockVendorNames } from "../vendors/find-or-create-vendor.server";
 import { findCategories } from "./categories.server";
 import type { CategoryDetails } from "./categories.server";
+import {
+  buildQuestions,
+  findExamples,
+  hasInvoiceHeading,
+  ruleMatches,
+} from "./filing-evidence.server";
+import type { Evidence } from "./filing-evidence.server";
+import { filePolicy } from "./policy-vendors.server";
+import type { FileSample } from "./sample";
 import { readSample } from "./sample.server";
 
 type Answers = {
@@ -30,6 +40,7 @@ type CategorizeFileOptions = {
   categoryIds?: ReadonlyArray<string>;
   /** What a run whose answers are saved found, when `categoryIds` are what is left of it. */
   soFar?: Answers;
+  extract?: (sample: FileSample) => Promise<Evidence>;
   ask: AskClefFlash;
 };
 
@@ -39,6 +50,7 @@ export const categorizeFile = async ({
   categoryIds,
   soFar,
   ask,
+  extract,
 }: CategorizeFileOptions) => {
   const [file] = await db
     .select({
@@ -47,9 +59,12 @@ export const categorizeFile = async ({
       checkedAt: files.categoriesCheckedAt,
     })
     .from(files)
-    .where(and(eq(files.id, fileId), isNull(files.deletedAt)));
+    .where(and(eq(files.id, fileId), isNull(files.deletedAt), isNull(files.bidId)));
 
-  const upload = file && (await findNewestUpload(db, fileId));
+  if (!file) {
+    return;
+  }
+  const upload = await findNewestUpload(db, fileId);
   const sample = upload?.sampleKey ? await readSample(upload.sampleKey) : null;
 
   if (!sample) {
@@ -67,9 +82,24 @@ export const categorizeFile = async ({
     return;
   }
 
+  const evidence =
+    extract && !categoryIds
+      ? await extract(sample).catch(() => {
+          logger.warn(
+            { fileId },
+            "Document details unavailable. Continuing with category scoring.",
+          );
+          return null;
+        })
+      : null;
+  const examples = await findExamples(
+    file.estateId,
+    fileId,
+    evidence?.pattern ?? sample.text.slice(0, 600),
+  );
   const scores = await ask({
     ...sample,
-    questions: new Map(asked.map((category) => [category.id, buildQuestion(category)])),
+    questions: buildQuestions(asked, examples, evidence, sample.pictures.length > 0),
   }).catch((error: unknown) => {
     // Nobody is told, and the file looks like one that fits nowhere.
     logger.error({ err: error, fileId }, "The AI failed to categorize a file");
@@ -83,17 +113,25 @@ export const categorizeFile = async ({
   );
 
   const { left, found } = await db.transaction(async (tx) => {
+    if (evidence?.kind === "issued_policy") {
+      await lockVendorNames(tx, file.estateId);
+    }
     // The same lock a person's change takes, so neither writes over what the other hasn't seen.
-    await tx
-      .select({
-        id: files.id,
-      })
+    const [current] = await tx
+      .select()
       .from(files)
-      .where(eq(files.id, fileId))
+      .where(
+        and(
+          eq(files.id, fileId),
+          eq(files.estateId, file.estateId),
+          isNull(files.deletedAt),
+          isNull(files.bidId),
+        ),
+      )
       .for("no key update");
 
     // Replaced while the AI read it: the newer upload has a run of its own.
-    if ((await findNewestUpload(tx, fileId))?.id !== upload.id) {
+    if (!current || (await findNewestUpload(tx, fileId))?.id !== upload.id) {
       return { left: [], found: undefined };
     }
 
@@ -102,12 +140,56 @@ export const categorizeFile = async ({
       asked.map(({ id }) => id),
     );
     const isCurrent = (category: CategoryDetails) =>
-      questions.get(category.id) === buildQuestion(category);
+      questions.get(category.id) === questionVersion(category);
 
-    const answers = asked.filter(isCurrent).map((category) => ({
-      category,
-      status: getStatus(scores.get(category.id) ?? 0),
-    }));
+    const valid = asked.filter(isCurrent);
+    const matches = valid.filter((category) => ruleMatches(category, scores));
+    const monthly =
+      evidence?.kind === "monthly_invoice_submission" ||
+      hasInvoiceHeading(sample.text) ||
+      (scores.get("invoice-cover") ?? 0) >= 0.85;
+    const left = asked.filter((category) => !isCurrent(category)).map(({ id }) => id);
+    // Any changed rule can override Finance. Save the whole monthly decision from one set of rules.
+    if (monthly && left.length > 0) {
+      return { left, found: undefined };
+    }
+    const finance = valid.find((category) => category.name.toLowerCase() === "finance");
+    const useDefault = monthly && matches.length === 0 && finance?.rulesEnabled;
+    const decisions = await tx
+      .select({
+        categoryId: fileCategories.categoryId,
+      })
+      .from(fileCategories)
+      .where(
+        and(eq(fileCategories.fileId, fileId), eq(fileCategories.setBy, FiledValueSetBy.PERSON)),
+      );
+    const fixed = new Set(decisions.map((row) => row.categoryId));
+    const answers = valid
+      .filter((category) => !fixed.has(category.id))
+      .map((category) => ({
+        category,
+        status:
+          matches.includes(category) || (useDefault && category === finance)
+            ? FileCategoryStatus.APPLIED
+            : monthly && (matches.length || useDefault)
+              ? null
+              : getStatus(scores.get(category.id) ?? 0),
+      }));
+    const notes = matches
+      .filter((category) => !fixed.has(category.id))
+      .map((category) => "Estate rule matched " + category.name);
+    if (useDefault && finance && !fixed.has(finance.id)) {
+      notes.push("Monthly invoice submission filed under Finance");
+    }
+    // The immutable activity log must not contain amounts, policy dates or extracted parties.
+    const policyDetails =
+      evidence?.kind === "issued_policy" ? await filePolicy(tx, current, evidence, scores) : null;
+    if (evidence?.kind === "comparison") {
+      notes.push("Comparison only. Check vendors before linking.");
+    }
+    if (valid.some((category) => examples.has(category.id))) {
+      notes.push("Used this estate’s confirmed examples");
+    }
 
     for (const { category, status } of answers) {
       await saveAnswer(tx, {
@@ -117,12 +199,14 @@ export const categorizeFile = async ({
       });
     }
 
-    const left = asked.filter((category) => !isCurrent(category)).map(({ id }) => id);
-
     // Not checked until the reworded ones are answered too, which can fail.
     await tx
       .update(files)
       .set({
+        ...(categoryIds === undefined && {
+          filingPattern: evidence?.pattern ?? current.filingPattern,
+          filingNotes: [...notes, policyDetails].filter(Boolean).join(" · ") || null,
+        }),
         categoriesCheckedAt: left.length > 0 ? null : new Date(),
       })
       .where(eq(files.id, fileId));
@@ -153,6 +237,7 @@ export const categorizeFile = async ({
           title: file.name,
           categories: [...applied],
           isUnsure,
+          ...(notes.length > 0 && { reason: notes.join(" · ") }),
         },
       });
     }
@@ -162,6 +247,10 @@ export const categorizeFile = async ({
 
   // Asked again here, because the check that rewording starts skips a file this run put in another category.
   if (left.length > 0) {
+    if (!found) {
+      await categorizeFile({ fileId, ask, extract });
+      return;
+    }
     await categorizeFile({ fileId, categoryIds: left, soFar: found, ask });
   }
 };
@@ -213,6 +302,7 @@ export const findUncategorizedFileIds = async ({
       and(
         eq(files.estateId, estateId),
         gt(files.id, afterId),
+        isNull(files.bidId),
         isNull(files.deletedAt),
         notExists(
           db
@@ -248,8 +338,8 @@ const getStatus = (score: number) => {
   return score >= UNSURE_FROM ? FileCategoryStatus.UNSURE : null;
 };
 
-const buildQuestion = ({ name, description }: CategoryDetails) =>
-  `Is this file, taken as a whole, a document of this category? ${name}: ${description}. A file that only mentions it among other topics is not one.`;
+const questionVersion = ({ name, description, filingRules, rulesEnabled }: CategoryDetails) =>
+  JSON.stringify([name, description, filingRules, rulesEnabled]);
 
 /** What each category would be asked now. Locked, so none is reworded before the answers are saved. */
 const findQuestionsNow = async (tx: Tx, categoryIds: ReadonlyArray<string>) => {
@@ -258,13 +348,15 @@ const findQuestionsNow = async (tx: Tx, categoryIds: ReadonlyArray<string>) => {
       id: categories.id,
       name: categories.name,
       description: categories.description,
+      filingRules: categories.filingRules,
+      rulesEnabled: categories.rulesEnabled,
     })
     .from(categories)
     .where(inArray(categories.id, [...categoryIds]))
     .orderBy(asc(categories.id))
     .for("share");
 
-  return new Map(rows.map((category) => [category.id, buildQuestion(category)]));
+  return new Map(rows.map((category) => [category.id, questionVersion(category)]));
 };
 
 const findNewestUpload = async (tx: Pick<Tx, "select">, fileId: string) => {

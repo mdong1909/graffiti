@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { Badge } from "../Badge.tsx";
 import { Dialog } from "../Dialog.tsx";
+import { CountedTextarea } from "../forms/CountedTextarea.tsx";
 import { FormSection } from "../FormSection.tsx";
 import { LoadingButton } from "../LoadingButton.tsx";
 import { CategoryDialog } from "./CategoryDialog.tsx";
@@ -13,12 +14,15 @@ import type { Category, CategoryDraft } from "./CategoryDialog.tsx";
 
 /** Ids of categories, only the ones that changed. */
 export type FileCategoryChanges = {
+  example?: string | null;
+  ruleCategoryId?: string;
   add: ReadonlyArray<string>;
   remove: ReadonlyArray<string>;
 };
 
 type FileCategoriesDialogProps = {
   fileName: string;
+  learning?: { pattern: string | null; example: string | null };
   categories: ReadonlyArray<Category>;
   /** The names of the ones the file is in. */
   current: ReadonlyArray<string>;
@@ -33,6 +37,7 @@ type FileCategoriesDialogProps = {
 /** Picks what one file is about, and adds a category when none fits. */
 export const FileCategoriesDialog = ({
   fileName,
+  learning,
   categories,
   current,
   unsure = [],
@@ -45,9 +50,20 @@ export const FileCategoriesDialog = ({
   const [picked, setPicked] = useState(current);
   const [isCreating, setIsCreating] = useState(false);
 
+  const [remember, setRemember] = useState(Boolean(learning?.example));
+  const [pattern, setPattern] = useState(learning?.example ?? learning?.pattern ?? "");
+  const [ruleTarget, setRuleTarget] = useState<string | null>(null);
+  const target =
+    picked.length === 1 ? categories.find((item) => item.name === picked[0]) : undefined;
+  const canSaveRule = target && target.rulesEnabled !== false;
+  const invalid =
+    remember &&
+    (pattern.trim().length < 5 ||
+      pattern.length > 240 ||
+      (!picked.length && !initial.current.length && !initial.unsure.length && !learning?.example));
   const save = usePendingAction(async () => {
     const add = categories.filter(
-      ({ name }) => picked.includes(name) && !initial.current.includes(name),
+      ({ name }) => picked.includes(name) && (remember || !initial.current.includes(name)),
     );
     const remove = categories.filter(
       ({ name }) =>
@@ -55,8 +71,15 @@ export const FileCategoriesDialog = ({
     );
 
     const message =
-      add.length + remove.length > 0
-        ? await onSave({ add: add.map(({ id }) => id), remove: remove.map(({ id }) => id) })
+      add.length + remove.length > 0 || Boolean(learning?.example)
+        ? await onSave({
+            ...(learning && { example: remember ? pattern.trim() : null }),
+            ...(remember &&
+              canSaveRule &&
+              ruleTarget === target.id && { ruleCategoryId: target.id }),
+            add: add.map(({ id }) => id),
+            remove: remove.map(({ id }) => id),
+          })
         : null;
 
     if (!message) {
@@ -80,7 +103,12 @@ export const FileCategoriesDialog = ({
             <Button variant="default" onClick={onClose}>
               Cancel
             </Button>
-            <LoadingButton type="submit" loading={save.pending} loadingLabel="Saving…">
+            <LoadingButton
+              disabled={invalid}
+              type="submit"
+              loading={save.pending}
+              loadingLabel="Saving…"
+            >
               Save
             </LoadingButton>
           </>
@@ -91,7 +119,14 @@ export const FileCategoriesDialog = ({
         }}
       >
         <FormSection>
-          <Checkbox.Group aria-label="Categories" value={[...picked]} onChange={setPicked}>
+          <Checkbox.Group
+            aria-label="Categories"
+            value={[...picked]}
+            onChange={(names) => {
+              setPicked(names);
+              setRuleTarget(null);
+            }}
+          >
             <Stack gap="sm">
               {categories.map(({ id, name, description }) => (
                 <Checkbox
@@ -124,6 +159,44 @@ export const FileCategoriesDialog = ({
           >
             New category
           </Button>
+          {learning && (
+            <Stack mt="md" gap="sm">
+              <Checkbox
+                checked={remember}
+                onChange={(event) => {
+                  setRemember(event.currentTarget.checked);
+                  setRuleTarget(null);
+                }}
+                label="Remember this type of document"
+                description="Use the categories you confirm or reject as examples for this estate. Leave off to save only this file."
+              />
+              {remember && (
+                <>
+                  <CountedTextarea
+                    label="How to recognize similar documents"
+                    max={240}
+                    value={pattern}
+                    onChange={setPattern}
+                    error={
+                      pattern.trim().length < 5
+                        ? "Describe the content or layout without names, dates or amounts."
+                        : undefined
+                    }
+                  />
+                  {canSaveRule && (
+                    <Checkbox
+                      checked={ruleTarget === target.id}
+                      onChange={(event) =>
+                        setRuleTarget(event.currentTarget.checked ? target.id : null)
+                      }
+                      label={"Always file matches under " + target.name}
+                      description="Adds a separate rule in Estate settings. You can edit or remove it there."
+                    />
+                  )}
+                </>
+              )}
+            </Stack>
+          )}
         </FormSection>
       </Dialog>
 

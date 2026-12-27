@@ -1,6 +1,6 @@
 {
-  "id": "fafc2b1e-db8f-45d9-9991-9e510c43ea8a",
-  "prevId": "9269df76-9954-4660-a711-0793a5d9b028",
+  "id": "afcd967b-37fb-45a6-9d43-b7d33a815968",
+  "prevId": "08db1b10-91da-4a82-90ff-644fa584456f",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -2336,6 +2336,20 @@
           "primaryKey": false,
           "notNull": true
         },
+        "filingRules": {
+          "name": "filingRules",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'"
+        },
+        "rulesEnabled": {
+          "name": "rulesEnabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
         "createdAt": {
           "name": "createdAt",
           "type": "timestamp (3)",
@@ -2417,6 +2431,18 @@
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": true
+        },
+        "example": {
+          "name": "example",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "decidedAt": {
+          "name": "decidedAt",
+          "type": "timestamp (3)",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -2670,6 +2696,31 @@
           "primaryKey": false,
           "notNull": false
         },
+        "brokerId": {
+          "name": "brokerId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "brokerSetBy": {
+          "name": "brokerSetBy",
+          "type": "FiledValueSetBy",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "filingPattern": {
+          "name": "filingPattern",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "filingNotes": {
+          "name": "filingNotes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "categoriesCheckedAt": {
           "name": "categoriesCheckedAt",
           "type": "timestamp (3)",
@@ -2741,6 +2792,21 @@
             }
           ],
           "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "File_brokerId_idx": {
+          "name": "File_brokerId_idx",
+          "columns": [
+            {
+              "expression": "brokerId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -2822,6 +2888,19 @@
           "tableTo": "Vendor",
           "columnsFrom": [
             "vendorId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "cascade"
+        },
+        "File_brokerId_Vendor_id_fk": {
+          "name": "File_brokerId_Vendor_id_fk",
+          "tableFrom": "File",
+          "tableTo": "Vendor",
+          "columnsFrom": [
+            "brokerId"
           ],
           "columnsTo": [
             "id"

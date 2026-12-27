@@ -1,4 +1,5 @@
 import { isClefFlashOn } from "@graffiti/server/ai/clef-flash.ts";
+import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { logger } from "@graffiti/shared/utils/logger.ts";
 import { eq } from "drizzle-orm";
 
@@ -11,13 +12,16 @@ import {
 } from "./categorize-files-job.server";
 
 /** Has the AI pick a file's categories in the background. Call it once the upload is committed. */
-export const startCategorizingFile = async (fileId: string) =>
-  await start({
-    name: CATEGORIZE_FILE_JOB_DEFINITION.trigger.name,
-    payload: {
-      fileId,
+export const startCategorizingFile = async (fileId: string, required = false) =>
+  await start(
+    {
+      name: CATEGORIZE_FILE_JOB_DEFINITION.trigger.name,
+      payload: {
+        fileId,
+      },
     },
-  });
+    required,
+  );
 
 /** The same for the files a new envelope brought in. */
 export const startCategorizingEnvelope = async (envelopeId: string) => {
@@ -43,15 +47,24 @@ export const startCheckingUncategorized = async (estateId: number, categoryId: s
     },
   });
 
-/** Never fails: what the person did is saved, and a file without a category is still listed. */
-const start = async (job: Parameters<typeof jobs.triggerJob>[0]) => {
+/** Uploads can still succeed if the queue is down. An explicit recheck must report the failure. */
+const start = async (job: Parameters<typeof jobs.triggerJob>[0], required = false) => {
   if (!isClefFlashOn()) {
+    if (required) {
+      throw new AppError(AppErrorCode.INVALID_REQUEST, {
+        message: "Classification unavailable",
+        userMessage: "File classification is turned off.",
+      });
+    }
     return;
   }
 
   try {
     await jobs.triggerJob(job);
   } catch (error) {
+    if (required) {
+      throw error;
+    }
     logger.warn({ err: error, job: job.name }, "Failed to start categorizing files");
   }
 };

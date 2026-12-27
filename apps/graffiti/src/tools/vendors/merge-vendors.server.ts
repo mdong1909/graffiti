@@ -106,6 +106,12 @@ const lockInvitesOf = async (tx: Tx, vendorIds: ReadonlyArray<string>) => {
 const moveLinks = async (tx: Tx, { id, mergedId }: MergeVendorsInput) => {
   const moved = { vendorId: id };
 
+  await tx
+    .update(files)
+    .set({
+      brokerId: id,
+    })
+    .where(eq(files.brokerId, mergedId));
   await tx.update(files).set(moved).where(eq(files.vendorId, mergedId));
   await tx.update(equipment).set(moved).where(eq(equipment.vendorId, mergedId));
   await tx.update(tenderInvites).set(moved).where(eq(tenderInvites.vendorId, mergedId));

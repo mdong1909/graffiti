@@ -23,6 +23,12 @@ describe("buildSampleText", () => {
     expect(text).toContain("[page 200] 費費費");
   });
 
+  it("preserves policy details below the heading and requests pictures for a scanned cover", () => {
+    const cover = "A".repeat(1800) + " Issuer";
+    expect(buildSampleText([cover], 1)).toContain("Issuer");
+    expect(needsPictures(["", cover])).toBe(true);
+  });
+
   it("says so when no page has text", () => {
     expect(buildSampleText(["", "12"], 2)).toContain("None. The pages are scanned");
   });
