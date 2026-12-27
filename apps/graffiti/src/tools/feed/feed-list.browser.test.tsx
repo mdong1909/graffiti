@@ -138,7 +138,7 @@ describe("FeedList", () => {
       newCount: 1,
     });
 
-    await expect.element(page.getByText(/^Last seen/)).toBeInViewport();
+    await expect.element(page.getByText("New", { exact: true })).toBeInViewport();
     expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(window.innerHeight);
     await expect.poll(() => read).toEqual([NOW]);
     expect(page.getByRole("button", { name: "1 new post" }).query()).toBeNull();
@@ -166,7 +166,7 @@ describe("FeedList", () => {
       readAt: NOW - 44.5 * HOUR,
       newCount: 45,
     });
-    const line = page.getByText(/^Last seen/);
+    const line = page.getByText("New", { exact: true });
 
     await expect.element(page.getByRole("button", { name: "45 new posts" })).toBeVisible();
     expect(line.query()).toBeNull();
@@ -190,7 +190,7 @@ describe("FeedList", () => {
 
     await expect.poll(() => read).toEqual([NOW]);
     expect(page.getByRole("article").elements()).toHaveLength(2);
-    expect(page.getByText(/^Last seen/).query()).toBeNull();
+    expect(page.getByText("New", { exact: true }).query()).toBeNull();
     expect(page.getByRole("button", { name: /new post/ }).query()).toBeNull();
   });
 

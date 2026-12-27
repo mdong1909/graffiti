@@ -5,7 +5,6 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import type { ReactNode, Ref } from "react";
 
 import { LongList } from "../long-list/LongList.tsx";
-import { RelativeTime } from "../RelativeTime.tsx";
 import { useRowPlace } from "../rowPlace.ts";
 import { scrollBehavior } from "../theme/reducedMotion.ts";
 
@@ -36,7 +35,7 @@ type PostListProps<Post extends ListedPost> = {
   children: (post: Post) => ReactNode;
 };
 
-type Row<Post> = { kind: "post"; post: Post } | { kind: "seen"; at: number };
+type Row<Post> = { kind: "post"; post: Post } | { kind: "seen" };
 
 /**
  * A feed of `PostCard`s, with a line where the reader left off. Until they get there, a pill over the top of the page
@@ -158,7 +157,7 @@ export function PostList<Post extends ListedPost>({
       >
         {(row) => (
           <PostRow>
-            {row.kind === "seen" ? <LastSeenLine ref={line} at={row.at} /> : children(row.post)}
+            {row.kind === "seen" ? <LastSeenLine ref={line} /> : children(row.post)}
           </PostRow>
         )}
       </LongList>
@@ -189,11 +188,11 @@ function NewPostsPill({ count, isBusy, onClick }: NewPostsPillProps) {
 }
 
 /** Where the reader left off: what's above it came since. */
-function LastSeenLine({ at, ref }: { at: number; ref: Ref<HTMLDivElement> }) {
+function LastSeenLine({ ref }: { ref: Ref<HTMLDivElement> }) {
   return (
     <div ref={ref} className={classes.seen}>
       <Text span size="xs" fw={600}>
-        Last seen <RelativeTime sentence at={at} />
+        New
       </Text>
     </div>
   );
@@ -235,7 +234,7 @@ const toRows = <Post extends ListedPost>(
   // Until an older post has loaded, more new ones may still come.
   return !hasNew || (newer === once.length && !isWhole)
     ? rows
-    : rows.toSpliced(newer, 0, { kind: "seen", at: seenAt });
+    : rows.toSpliced(newer, 0, { kind: "seen" });
 };
 
 const SEEN_ID = "last-seen";
