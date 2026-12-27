@@ -12,6 +12,7 @@ export default defineTool({
   color: "teal",
   description: "Sealed bids from vendors.",
   permission: "tenders.view",
+  alpha: true,
   shortcut: defineGoToShortcut({ id: "tenders", name: "Tenders", icon: GavelIcon, key: "T" }),
   pageShortcuts: [NEW_TENDER],
 });
