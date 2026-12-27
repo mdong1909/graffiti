@@ -18,7 +18,6 @@ const ZFileCategorizedSchema = ZFileEventSchema.extend({
   categories: z.array(z.string()),
   /** It may be in more, which only those who can say are shown. */
   isUnsure: z.boolean(),
-  reason: z.string().optional(),
 });
 
 export const filesEvents = defineToolEvents({

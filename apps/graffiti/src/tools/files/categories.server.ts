@@ -9,7 +9,7 @@ import { categories, fileCategories, files } from "../../../db/schema/index";
 import { lockedTags, checkTerms } from "./administer-tags.server";
 import { requireFilesTeam } from "./require-files-team.server";
 import type { CreateCategoryInput, SetFileCategoriesInput, UpdateCategoryInput } from "./schema";
-import { startCheckingUncategorized } from "./start-categorizing.server";
+import { startCheckingFiles } from "./start-categorizing.server";
 
 /** The team's categories by name. Every one, when `ids` is left out. */
 export const findCategories = async (estateId: number, ids?: ReadonlyArray<string>) =>
@@ -91,7 +91,7 @@ export const createCategory = async (userId: number, input: CreateCategoryInput)
       }),
   );
 
-  await startCheckingUncategorized(estateId, category.id);
+  await startCheckingFiles(estateId, category.id);
 
   return category.id;
 };
@@ -102,7 +102,7 @@ export const updateCategory = async (
 ) => {
   const estateId = await requireFilesTeam(userId, "files.manage");
 
-  const [updated] = await refuseTakenName(
+  const hasNewQuestion = await refuseTakenName(
     async () =>
       await db.transaction(async (tx) => {
         const tags = await lockedTags(tx, estateId);
@@ -114,7 +114,7 @@ export const updateCategory = async (
           { name, aliases: aliases ?? old.aliases },
           tags.filter((tag) => tag.id !== id),
         );
-        return await tx
+        const [updated] = await tx
           .update(categories)
           .set({
             name,
@@ -124,17 +124,15 @@ export const updateCategory = async (
             rulesEnabled,
           })
           .where(and(eq(categories.id, id), eq(categories.estateId, estateId)))
-          .returning({
-            id: categories.id,
-          });
+          .returning();
+
+        return getQuestion(updated) !== getQuestion(old);
       }),
   );
 
-  if (!updated) {
-    throw notFound("Category not found");
+  if (hasNewQuestion) {
+    await startCheckingFiles(estateId, id);
   }
-
-  await startCheckingUncategorized(estateId, id);
 };
 
 /** Puts a file in some categories and takes it out of others. The rest stay as they are, and as whoever set them left them. */
@@ -249,6 +247,15 @@ export const setFileCategories = async (
     }
   });
 };
+
+/** What the AI is asked about a tag. Its aliases aren't in it, and asking every file again is slow. */
+const getQuestion = ({
+  name,
+  description,
+  filingRules,
+  rulesEnabled,
+}: Pick<CategoryDetails, "name" | "description" | "filingRules" | "rulesEnabled">) =>
+  JSON.stringify([name, description, filingRules, rulesEnabled]);
 
 const refuseTakenName = async <Result>(write: () => Promise<Result>) => {
   try {

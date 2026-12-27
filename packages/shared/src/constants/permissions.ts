@@ -12,9 +12,9 @@ export type Permission =
   | "files.view"
   /** Upload files. */
   | "files.upload"
-  /** Fix a file's name, description, vendor or area of work. */
+  /** Fix a file's name, description or vendor. */
   | "files.tag"
-  /** Change the categories, on a file or in the list. */
+  /** Change the tags, on a file or in the list. */
   | "files.manage"
   /** See every tender, and open its bids once it has closed. */
   | "tenders.view"

@@ -13,26 +13,18 @@ const ZFileSearchArgsSchema = z.object({
 
 type FileSearchRecord = {
   id: string;
-  /** How many files match, with the ones past the limit. */
-  total: number;
-  /** JSON text of `ZFoundFilesSchema`. As `File` records they would overwrite the ones the page holds. */
-  files: string;
   /** Every file that matches, for a page that has their details. */
   fileIds: Array<string>;
-  tags: Array<string>;
 };
 
 export const fileSearchDataView = dataView<FileSearchRecord>("FileSearch")({
   id: true,
-  total: true,
-  files: true,
-  tags: true,
   fileIds: true,
 });
 
 export type FileSearch = Entity<typeof fileSearchDataView, "FileSearch">;
 
-/** The header's search of the viewer's own estate. An id holds only what was typed, never whose files to look in. */
+/** The Files page's search of the viewer's own estate. An id holds only what was typed, never whose files to look in. */
 export const fileSearchType = fateType<FileSearchRecord>({
   view: fileSearchDataView,
   byIds: async ({ ctx, ids }) => {
@@ -48,12 +40,7 @@ export const fileSearchType = fateType<FileSearchRecord>({
           return null;
         }
 
-        const {
-          total,
-          files,
-          tags,
-          ids: fileIds,
-        } = await searchFiles({
+        const { ids: fileIds } = await searchFiles({
           membership,
           words: args.query,
           now: new Date(),
@@ -61,9 +48,6 @@ export const fileSearchType = fateType<FileSearchRecord>({
 
         return {
           id,
-          total,
-          tags,
-          files: JSON.stringify(files),
           fileIds,
         };
       }),

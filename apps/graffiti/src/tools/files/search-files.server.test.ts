@@ -63,11 +63,11 @@ const searchAs = async (userId: number | null) =>
     kind: "query",
     name: "fileSearch",
     args: { query: "lease" },
-    select: ["total"],
+    select: ["fileIds"],
   });
 
 describe("searchFiles", () => {
-  it("combines applied tags, respects local aliases and keeps other estates out of suggestions", async () => {
+  it("combines applied tags, respects local aliases and keeps other estates out", async () => {
     const { user, team } = await seedUser();
     const other = await seedUser();
     const first = await seedFile({ estateId: team.id, name: "001" });
@@ -101,10 +101,8 @@ describe("searchFiles", () => {
       });
     }
     expect(await searchNames(user.id, "#Floor tiles #Replacement")).toEqual(["001"]);
-    expect((await search(user.id, "tiles")).tags).toEqual([
-      JSON.stringify({ name: "Flooring", count: 2 }),
-    ]);
-    expect((await search(other.user.id, "tiles")).tags).toEqual([]);
+    expect(await searchNames(user.id, "tiles")).toEqual(["001", "002"]);
+    expect(await searchNames(other.user.id, "tiles")).toEqual([]);
   });
 
   it("finds a file for every role by its vendor, status, date and signer", async () => {
@@ -375,7 +373,7 @@ describe("searchFiles", () => {
     expect(found[0].name).toBe("Lift");
   });
 
-  it("shows 8, the newest first when they match equally, and counts the rest", async () => {
+  it("puts the newest first when they match equally", async () => {
     const { user, team } = await seedUser();
 
     for (let day = 1; day <= 9; day += 1) {
@@ -386,10 +384,9 @@ describe("searchFiles", () => {
       });
     }
 
-    const { total, files: found } = await search(user.id, "minutes");
+    const { files: found } = await search(user.id, "minutes");
 
-    expect(total).toBe(9);
-    expect(found).toHaveLength(8);
+    expect(found).toHaveLength(9);
     expect(found[0].name).toBe("Minutes 9");
   });
 
@@ -397,6 +394,6 @@ describe("searchFiles", () => {
     const { user } = await seedUser();
     await expect(search(0, "lease")).rejects.toThrow("Not authorized");
     expect(refusalCodeOf(await searchAs(null))).toBe("UNAUTHORIZED");
-    expect(await searchAs(user.id)).toMatchObject({ ok: true, data: { total: 0 } });
+    expect(await searchAs(user.id)).toMatchObject({ ok: true, data: { fileIds: [] } });
   });
 });

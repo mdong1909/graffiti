@@ -20,7 +20,7 @@ import type { FileAction } from "./file-actions";
 import { FileActivity } from "./file-activity";
 import { FileDetails } from "./file-details";
 import { FILED_CONTRACTS, TODAY } from "./filed-contracts";
-import { FilesView, getShownFiles } from "./files-view";
+import { FilesView } from "./files-view";
 import type { Place } from "./files-view";
 import { ReadingPanel } from "./reading-panel";
 import { sendNowhere } from "./send-nowhere";
@@ -47,9 +47,6 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
 
   const [categories, setCategories] = useState(ESTATE_CATEGORIES);
 
-  const [pickedIds, setPickedIds] = useState<ReadonlyArray<string>>([]);
-  const picked = categories.filter(({ id }) => pickedIds.includes(id));
-
   const [openId, setOpenId] = useState<string | null>(startsAt ?? null);
   const [words, setWords] = useState("");
   /** The search whose results are shown, which is the address's `?q=` in the app. */
@@ -63,7 +60,7 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
     files.filter((file) => matchesFile(file, pdfText.get(file.sample) ?? "", typed.trim()));
 
   const found = searched === "" ? files : find(searched);
-  const shown = getShownFiles(found, place, picked);
+  const shown = place === "home" ? [] : found;
   const openIndex = shown.findIndex(({ id }) => id === openId);
   // Not behind a dialog, where the arrow keys would change which file it is about.
   const canStep = dialog === null && openIndex !== -1;
@@ -105,7 +102,6 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
   };
 
   const goTo = (next: Place) => {
-    setPickedIds([]);
     setPlace(next);
     setOpenId(null);
     setWords("");
@@ -113,7 +109,6 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
   };
 
   const onSearch = (typed: string) => {
-    setPickedIds([]);
     setPlace("files");
     setOpenId(null);
     setWords(typed);
@@ -208,9 +203,6 @@ export const EstateApp = ({ startsOn, startsAt }: EstateAppProps) => {
         key={`${place} ${searched}`}
         place={place}
         files={found}
-        categories={categories}
-        picked={picked}
-        onPickedChange={setPickedIds}
         searched={searched}
         hasTrash={trashed.length > 0}
         onOpen={setOpenId}

@@ -38,27 +38,28 @@ export const CATEGORIZE_FILE_JOB_DEFINITION = {
   z.infer<typeof ZCategorizeFileSchema>
 >;
 
-const CHECK_UNCATEGORIZED_FILES_JOB_ID = "internal.check-uncategorized-files";
+// The id is older than files having several tags. Runs already queued are found by it.
+const CHECK_FILES_FOR_CATEGORY_JOB_ID = "internal.check-uncategorized-files";
 
-const ZCheckUncategorizedFilesSchema = z.object({
+const ZCheckFilesForCategorySchema = z.object({
   estateId: z.number(),
   categoryId: z.string(),
 });
 
 const BATCH_SIZE = 10;
 
-/** Asks about one category, new or reworded, for every file of the estate that is in none. */
-export const CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION = {
-  id: CHECK_UNCATEGORIZED_FILES_JOB_ID,
-  name: "Check Uncategorized Files",
+/** Asks about one category, new or reworded, for every file of the estate with no answer about it yet. */
+export const CHECK_FILES_FOR_CATEGORY_JOB_DEFINITION = {
+  id: CHECK_FILES_FOR_CATEGORY_JOB_ID,
+  name: "Check Files For Category",
   version: "1.0.0",
   trigger: {
-    name: CHECK_UNCATEGORIZED_FILES_JOB_ID,
-    schema: ZCheckUncategorizedFilesSchema,
+    name: CHECK_FILES_FOR_CATEGORY_JOB_ID,
+    schema: ZCheckFilesForCategorySchema,
   },
   handler: async ({ payload: { estateId, categoryId }, io }) => {
     const { askClefFlash } = await import("@graffiti/server/ai/clef-flash.ts");
-    const { categorizeFile, findUncategorizedFileIds } = await import("./categorize-files.server");
+    const { categorizeFile, findFileIdsWithoutAnswer } = await import("./categorize-files.server");
 
     let afterId = "";
     let batch = 0;
@@ -71,7 +72,13 @@ export const CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION = {
 
       fileIds = await io.runTask(
         `find-batch-${batch}`,
-        async () => await findUncategorizedFileIds({ estateId, afterId: from, limit: BATCH_SIZE }),
+        async () =>
+          await findFileIdsWithoutAnswer({
+            estateId,
+            categoryId,
+            afterId: from,
+            limit: BATCH_SIZE,
+          }),
       );
 
       // A task each, so one that fails is tried again without the others, whose logs would say it twice.
@@ -90,6 +97,6 @@ export const CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION = {
     } while (fileIds.length >= BATCH_SIZE);
   },
 } as const satisfies JobDefinition<
-  typeof CHECK_UNCATEGORIZED_FILES_JOB_ID,
-  z.infer<typeof ZCheckUncategorizedFilesSchema>
+  typeof CHECK_FILES_FOR_CATEGORY_JOB_ID,
+  z.infer<typeof ZCheckFilesForCategorySchema>
 >;

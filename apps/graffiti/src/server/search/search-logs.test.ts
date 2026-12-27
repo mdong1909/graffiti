@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../db/client";
-import { searchLogs } from "../../../db/schema/index";
+import { categories, searchLogs } from "../../../db/schema/index";
 import { seedFile } from "../../../db/seed/files";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
@@ -39,6 +39,12 @@ const findLogs = async (estateId: number) =>
     orderBy: searchLogs.id,
   });
 
+const findTag = async (estateId: number) => {
+  const [tag] = await db.select().from(categories).where(eq(categories.estateId, estateId));
+
+  return { kind: "tag", id: tag.id };
+};
+
 describe("search.log", () => {
   it("keeps the words, the count and what was opened, and nothing about who searched", async () => {
     const { user, team } = await seedUser();
@@ -71,6 +77,19 @@ describe("search.log", () => {
       "NOT_FOUND",
     );
     expect(await findLogs(team.id)).toMatchObject([{ pickedKind: "vendor", pickedId: mine }]);
+  });
+
+  it("keeps a tag that was opened, and refuses another estate's", async () => {
+    const { user, team } = await seedUser();
+    const { team: otherTeam } = await seedUser();
+    const mine = await findTag(team.id);
+
+    await log(user.id, { picked: mine });
+
+    expect(refusalCodeOf(await log(user.id, { picked: await findTag(otherTeam.id) }))).toBe(
+      "NOT_FOUND",
+    );
+    expect(await findLogs(team.id)).toMatchObject([{ pickedKind: "tag", pickedId: mine.id }]);
   });
 
   it("refuses another estate's file, and someone signed out", async () => {

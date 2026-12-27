@@ -18,7 +18,7 @@ import tenders from "~/tools/tenders/tool";
 import vendors from "~/tools/vendors/tool";
 
 export type SearchResult = SearchResultBase & {
-  group: string;
+  group: Hit["group"] | "Tags";
   icon: Icon;
   color: MarkColor;
   status?: { label: string; tone: BadgeTone } | null | undefined;
