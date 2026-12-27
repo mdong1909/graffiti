@@ -1,5 +1,5 @@
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { DocumentStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
@@ -12,9 +12,9 @@ import {
   feedPosts,
   issues,
   issueTenders,
-  teamGlobalSettings,
-  teamMembers,
-  teams,
+  estateGlobalSettings,
+  estateMembers,
+  estates,
   tenderBids,
   tenderInvites,
   tenders,
@@ -62,18 +62,18 @@ const SELECT = Object.keys(ZIssue.shape);
 const seedEstate = async () => {
   const { user: admin, team } = await seedUser({ name: "Admin Example" });
   const council = await seedTeamMember({
-    teamId: team.id,
+    estateId: team.id,
     name: "Council Example",
-    role: TeamMemberRole.COUNCIL,
+    role: EstateMemberRole.COUNCIL,
   });
 
-  return { admin, council, teamId: team.id };
+  return { admin, council, estateId: team.id };
 };
 
 type Estate = Awaited<ReturnType<typeof seedEstate>>;
 
-const seedContract = async ({ admin, teamId }: Estate, title: string) => {
-  const { id, recipients } = await seedPendingDocument(admin, teamId, ["signer@example.com"], {
+const seedContract = async ({ admin, estateId }: Estate, title: string) => {
+  const { id, recipients } = await seedPendingDocument(admin, estateId, ["signer@example.com"], {
     createDocumentOptions: { title },
   });
   const { fileId } = assertFound(
@@ -83,7 +83,7 @@ const seedContract = async ({ admin, teamId }: Estate, title: string) => {
     "envelope item",
   );
 
-  return { id, fileId, title, teamId, token: recipients[0].token };
+  return { id, fileId, title, estateId, token: recipients[0].token };
 };
 
 type Contract = Awaited<ReturnType<typeof seedContract>>;
@@ -117,11 +117,11 @@ const setEnvelopeStatus = async (
 };
 
 /** Reports what sending a contract does. */
-const send = async (senderId: number, { id, title, teamId }: Contract) => {
+const send = async (senderId: number, { id, title, estateId }: Contract) => {
   await db.transaction(async (tx) => {
     await recordEvent(tx, {
       kind: "esignature.sent",
-      teamId,
+      estateId,
       actor: { userId: senderId },
       thingId: id,
       data: { title, signerCount: 1 },
@@ -129,20 +129,20 @@ const send = async (senderId: number, { id, title, teamId }: Contract) => {
   });
 };
 
-const findTeamIssues = async (teamId: number) =>
+const findTeamIssues = async (estateId: number) =>
   await db.query.issues.findMany({
-    where: eq(issues.teamId, teamId),
+    where: eq(issues.estateId, estateId),
     orderBy: (issue, { asc }) => asc(issue.number),
   });
 
 const seedTender = async (
-  { admin, teamId }: Estate,
+  { admin, estateId }: Estate,
   closesAt = new Date(Date.now() + 24 * 60 * 60 * 1000),
 ) => {
   const [tender] = await db
     .insert(tenders)
     .values({
-      teamId,
+      estateId,
       createdById: admin.id,
       title: "Lobby painting",
       description: "",
@@ -182,11 +182,11 @@ const seedInvites = async (
   }
 };
 
-const reportBid = async (teamId: number, tenderId: string) => {
+const reportBid = async (estateId: number, tenderId: string) => {
   await db.transaction(async (tx) => {
     await recordEvent(tx, {
       kind: "tenders.bid",
-      teamId,
+      estateId,
       actor: null,
       thingId: tenderId,
       data: { title: "Lobby painting" },
@@ -298,12 +298,12 @@ describe("a contract on an issue", () => {
     const estate = await seedEstate();
     const contract = await seedContract(estate, "Painting contract");
     await send(estate.admin.id, contract);
-    const [{ id }] = await findTeamIssues(estate.teamId);
+    const [{ id }] = await findTeamIssues(estate.estateId);
 
     await callFateAs(estate.admin.id, {
       kind: "mutation",
       name: "envelope.cancel",
-      input: { teamId: estate.teamId, envelopeId: contract.id },
+      input: { estateId: estate.estateId, envelopeId: contract.id },
       select: ["id"],
     });
 
@@ -370,15 +370,15 @@ describe("a contract that goes out for signing", () => {
   it("opens an issue in progress for whoever sent it, which the signatures close", async () => {
     const estate = await seedEstate();
     const agent = await seedTeamMember({
-      teamId: estate.teamId,
+      estateId: estate.estateId,
       name: "Agent Example",
-      role: TeamMemberRole.AGENT,
+      role: EstateMemberRole.AGENT,
     });
     const contract = await seedContract(estate, "Painting contract");
 
     await send(agent.id, contract);
 
-    const [{ id }] = await findTeamIssues(estate.teamId);
+    const [{ id }] = await findTeamIssues(estate.estateId);
     const result = await callFateAs(agent.id, {
       kind: "query",
       name: "issue",
@@ -415,7 +415,7 @@ describe("a contract that goes out for signing", () => {
     await complete(contract);
 
     const posts = await db.query.feedPosts.findMany({
-      where: eq(feedPosts.teamId, estate.teamId),
+      where: eq(feedPosts.estateId, estate.estateId),
     });
 
     // The upload of its file is no longer news of its own.
@@ -424,18 +424,18 @@ describe("a contract that goes out for signing", () => {
 
   it("goes to whoever gets new ones when the sender has just left", async () => {
     const estate = await seedEstate();
-    const agent = await seedTeamMember({ teamId: estate.teamId, role: TeamMemberRole.AGENT });
+    const agent = await seedTeamMember({ estateId: estate.estateId, role: EstateMemberRole.AGENT });
     const contract = await seedContract(estate, "Painting contract");
 
     await db
-      .update(teamMembers)
+      .update(estateMembers)
       .set({
         endedAt: new Date(),
       })
-      .where(eq(teamMembers.userId, agent.id));
+      .where(eq(estateMembers.userId, agent.id));
     await send(agent.id, contract);
 
-    expect(await findTeamIssues(estate.teamId)).toMatchObject([{ ownerId: estate.admin.id }]);
+    expect(await findTeamIssues(estate.estateId)).toMatchObject([{ ownerId: estate.admin.id }]);
   });
 
   it("opens none when an unfinished issue has it already", async () => {
@@ -446,7 +446,7 @@ describe("a contract that goes out for signing", () => {
     await change(estate.council.id, "addFile", { id, fileId: contract.fileId });
     await send(estate.admin.id, contract);
 
-    expect(await findTeamIssues(estate.teamId)).toHaveLength(1);
+    expect(await findTeamIssues(estate.estateId)).toHaveLength(1);
     expect((await read(estate.council.id, id)).news).toBe(
       "Admin Example sent Painting contract to 1 signer",
     );
@@ -462,7 +462,7 @@ describe("a contract that goes out for signing", () => {
     await makeLastUpdateOld(id);
     await send(estate.admin.id, contract);
 
-    const [done, opened] = await findTeamIssues(estate.teamId);
+    const [done, opened] = await findTeamIssues(estate.estateId);
 
     expect(done.status).toBe("DONE");
     expect(done.lastUpdateAt.getTime()).toBeGreaterThan(LONG_AGO.getTime());
@@ -475,7 +475,7 @@ describe("a contract that goes out for signing", () => {
 
     await send(estate.admin.id, contract);
 
-    const [{ title }] = await findTeamIssues(estate.teamId);
+    const [{ title }] = await findTeamIssues(estate.estateId);
 
     expect(title).toHaveLength(255);
     expect(title).toMatch(/^Get x+… signed$/);
@@ -488,7 +488,7 @@ describe("a tender on an issue", () => {
     const tender = await seedTender(estate);
     const { id } = await open(estate.council.id);
 
-    await reportBid(estate.teamId, tender.id);
+    await reportBid(estate.estateId, tender.id);
 
     const linked = await change(estate.council.id, "addTender", { id, tenderId: tender.id });
 
@@ -496,7 +496,7 @@ describe("a tender on an issue", () => {
     expect(linked.activity.entries.map(({ kind }) => kind)).not.toContain("tenders.bid");
 
     await makeLastUpdateOld(id);
-    await reportBid(estate.teamId, tender.id);
+    await reportBid(estate.estateId, tender.id);
 
     const issue = await read(estate.council.id, id);
 
@@ -556,7 +556,7 @@ describe("a tender on an issue", () => {
       });
       await recordEvent(tx, {
         kind: "tenders.bid",
-        teamId: estate.teamId,
+        estateId: estate.estateId,
         actor: null,
         thingId: tender.id,
         data: { title: "Lobby painting" },
@@ -574,7 +574,7 @@ describe("a tender on an issue", () => {
     const { id } = await open(estate.council.id);
 
     await change(estate.council.id, "addTender", { id, tenderId: tender.id });
-    await reportBid(estate.teamId, tender.id);
+    await reportBid(estate.estateId, tender.id);
 
     const { updatedAt } = await read(estate.council.id, id);
     const result = await callFateAs(estate.council.id, {
@@ -621,19 +621,19 @@ describe("an open issue as it refreshes", () => {
     // The 1st in the default time zone, and the 2nd in Auckland.
     const tender = await seedTender(estate, new Date("2099-03-01T13:00:00Z"));
     const contract = await seedContract(estate, "Painting contract");
-    const { teamGlobalSettingsId } = assertFound(
-      await db.query.teams.findFirst({
-        where: eq(teams.id, estate.teamId),
+    const { estateGlobalSettingsId } = assertFound(
+      await db.query.estates.findFirst({
+        where: eq(estates.id, estate.estateId),
       }),
       "team",
     );
 
     await db
-      .update(teamGlobalSettings)
+      .update(estateGlobalSettings)
       .set({
         documentTimezone: "Pacific/Auckland",
       })
-      .where(eq(teamGlobalSettings.id, teamGlobalSettingsId));
+      .where(eq(estateGlobalSettings.id, estateGlobalSettingsId));
 
     const { id } = await open(estate.council.id);
 
@@ -706,7 +706,7 @@ const seedEndedTender = async (estate: Estate) => {
   await db.transaction(async (tx) => {
     await recordEvent(tx, {
       kind: "tenders.opened",
-      teamId: estate.teamId,
+      estateId: estate.estateId,
       actor: { userId: estate.admin.id },
       thingId: tender.id,
       data: { title: tender.title },
@@ -721,9 +721,9 @@ describe("a tender", () => {
     const estate = await seedEstate();
     const tender = await seedEndedTender(estate);
 
-    await reportBid(estate.teamId, tender.id);
+    await reportBid(estate.estateId, tender.id);
 
-    const [{ id, ...issue }, ...others] = await findTeamIssues(estate.teamId);
+    const [{ id, ...issue }, ...others] = await findTeamIssues(estate.estateId);
 
     expect(others).toEqual([]);
     expect(issue).toMatchObject({
@@ -738,14 +738,14 @@ describe("a tender", () => {
       news: "Closed it because bidding for Lobby painting ended",
     });
     expect(
-      await db.query.feedPosts.findMany({ where: eq(feedPosts.teamId, estate.teamId) }),
+      await db.query.feedPosts.findMany({ where: eq(feedPosts.estateId, estate.estateId) }),
     ).toMatchObject([{ thingType: "issue", thingId: id }]);
   });
 
   it("stays open once reopened when two tenders on it had ended", async () => {
     const estate = await seedEstate();
     const tender = await seedEndedTender(estate);
-    const [{ id }] = await findTeamIssues(estate.teamId);
+    const [{ id }] = await findTeamIssues(estate.estateId);
     const other = await seedTender(estate, new Date(Date.now() - HOUR));
 
     await change(estate.council.id, "addTender", { id, tenderId: other.id });
@@ -766,7 +766,7 @@ describe("a tender", () => {
   it("closes each issue it's on, except one with something else under way", async () => {
     const estate = await seedEstate();
     const tender = await seedEndedTender(estate);
-    const [first] = await findTeamIssues(estate.teamId);
+    const [first] = await findTeamIssues(estate.estateId);
     const { id: second } = await open(estate.council.id);
 
     await change(estate.council.id, "addTender", { id: second, tenderId: tender.id });
@@ -792,7 +792,7 @@ describe("a tender", () => {
     await seedEndedTender(estate);
     await followContractsAndTenders();
 
-    const [{ id }] = await findTeamIssues(estate.teamId);
+    const [{ id }] = await findTeamIssues(estate.estateId);
 
     await change(estate.council.id, "update", { id, status: "DOING" });
     await followContractsAndTenders();
@@ -821,7 +821,7 @@ describe("what's under way without an issue", () => {
     await followContractsAndTenders();
     await followContractsAndTenders();
 
-    expect(await findTeamIssues(estate.teamId)).toMatchObject([
+    expect(await findTeamIssues(estate.estateId)).toMatchObject([
       { title: "Get bids for Lobby painting", status: "DOING" },
       { title: "Get Painting contract signed", status: "DOING" },
     ]);

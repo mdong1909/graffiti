@@ -19,7 +19,7 @@ import { assertEnvelopeIsDraft, lockDraftEnvelope } from "./lock-draft-envelope.
 
 export interface CreateEnvelopeRecipientsOptions {
   userId: number;
-  teamId: number;
+  estateId: number;
   id: EnvelopeIdOptions;
   recipients: Array<{
     email: string;
@@ -33,7 +33,7 @@ export interface CreateEnvelopeRecipientsOptions {
 
 export const createEnvelopeRecipients = async ({
   userId,
-  teamId,
+  estateId,
   id,
   recipients: recipientsToCreate,
   requestMetadata,
@@ -41,7 +41,7 @@ export const createEnvelopeRecipients = async ({
   const { envelopeWhere } = await getEnvelopeWhere({
     id,
     userId,
-    teamId,
+    estateId,
     permission: "esignature.send",
   });
 

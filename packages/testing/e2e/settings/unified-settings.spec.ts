@@ -1,8 +1,8 @@
 import { db } from "@db/client";
-import { teams } from "@db/schema/index";
+import { estates } from "@db/schema/index";
 import { seedTeam, seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
@@ -187,7 +187,7 @@ test.describe("Settings", () => {
   test("a council member can manage categories but cannot manage members", async ({ page }) => {
     const { team } = await seedTeam();
 
-    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const member = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 
     await apiSignin({ page, email: member.email, redirectPath: "/settings" });
 
@@ -205,7 +205,7 @@ test.describe("Settings", () => {
     await apiSignin({ page, email: user.email, redirectPath: null });
 
     // Only a member can sign in, so the team goes afterwards.
-    await db.delete(teams).where(eq(teams.ownerUserId, user.id));
+    await db.delete(estates).where(eq(estates.ownerUserId, user.id));
 
     await page.goto("/settings");
 

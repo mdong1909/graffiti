@@ -1,7 +1,7 @@
 import { and, desc } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamMemberInvites } from "../../../db/schema/index";
+import { estateMemberInvites } from "../../../db/schema/index";
 import { jobs } from "../jobs/client";
 import { notifyMemberJoined } from "./notify-member-joined";
 import { isInviteForEmail, isPendingInvite, takeUpInvite } from "./pending-invite";
@@ -10,7 +10,7 @@ import { isInviteForEmail, isPendingInvite, takeUpInvite } from "./pending-invit
  * Whether an account may be created for this email: someone invited exactly it, and the invite can still be used.
  */
 export const hasPendingInvite = async ({ email }: { email: string }) => {
-  const invite = await db.query.teamMemberInvites.findFirst({
+  const invite = await db.query.estateMemberInvites.findFirst({
     where: and(isInviteForEmail(email), isPendingInvite()),
     columns: {
       id: true,
@@ -39,9 +39,9 @@ export const joinByPendingInvite = async ({
   const joined = await db.transaction(async (tx) => {
     const [invite] = await tx
       .select()
-      .from(teamMemberInvites)
+      .from(estateMemberInvites)
       .where(and(isInviteForEmail(verifiedEmail), isPendingInvite()))
-      .orderBy(desc(teamMemberInvites.createdAt))
+      .orderBy(desc(estateMemberInvites.createdAt))
       .limit(1)
       .for("update");
 
@@ -55,7 +55,7 @@ export const joinByPendingInvite = async ({
     });
 
     return {
-      teamId: invite.teamId,
+      estateId: invite.estateId,
       hasJoined,
     };
   });
@@ -66,7 +66,7 @@ export const joinByPendingInvite = async ({
 
   if (joined.hasJoined) {
     await notifyMemberJoined({
-      teamId: joined.teamId,
+      estateId: joined.estateId,
       memberUserId: userId,
       jobs,
     });

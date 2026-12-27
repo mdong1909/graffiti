@@ -1,4 +1,4 @@
-import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { z } from "zod";
 
 const ZPageSchema = z.number().int().min(1).optional();
@@ -10,15 +10,15 @@ const ZQuerySchema = z
   .transform((query) => query || undefined);
 
 export const ZTeamMembersFiltersSchema = z.object({
-  teamId: z.number().int(),
+  estateId: z.number().int(),
   query: ZQuerySchema,
   page: ZPageSchema,
   perPage: ZPerPageSchema,
 });
 
 export const ZTeamMemberInvitesFiltersSchema = z.object({
-  teamId: z.number().int(),
-  status: z.nativeEnum(TeamMemberInviteStatus).optional(),
+  estateId: z.number().int(),
+  status: z.nativeEnum(EstateMemberInviteStatus).optional(),
   query: ZQuerySchema,
   page: ZPageSchema,
   perPage: ZPerPageSchema,
@@ -28,5 +28,5 @@ export const ZTeamMemberInvitesFiltersSchema = z.object({
  * The invites sent to the viewer's own email.
  */
 export const ZTeamInvitationsFiltersSchema = z.object({
-  status: z.nativeEnum(TeamMemberInviteStatus).optional(),
+  status: z.nativeEnum(EstateMemberInviteStatus).optional(),
 });

@@ -1,5 +1,5 @@
 import { db } from "@db/client";
-import { documentAuditLogs, envelopes, teamGlobalSettings, teams } from "@db/schema/index";
+import { documentAuditLogs, envelopes, estateGlobalSettings, estates } from "@db/schema/index";
 import { seedPendingDocumentWithFullFields } from "@db/seed/documents";
 import { seedTeam } from "@db/seed/teams";
 import { assertFound } from "@db/seed/utils";
@@ -28,25 +28,25 @@ test.describe("Signing Certificate Tests", () => {
       owner,
       recipients: ["signer@example.com"],
       fields: [FieldType.SIGNATURE],
-      teamId: team.id,
+      estateId: team.id,
     });
 
     const teamWithSettings = assertFound(
-      await db.query.teams.findFirst({
-        where: eq(teams.id, team.id),
+      await db.query.estates.findFirst({
+        where: eq(estates.id, team.id),
         with: {
-          teamGlobalSettings: true,
+          estateGlobalSettings: true,
         },
       }),
       "team",
     );
 
     await db
-      .update(teamGlobalSettings)
+      .update(estateGlobalSettings)
       .set({
         includeSigningCertificate: true,
       })
-      .where(eq(teamGlobalSettings.id, teamWithSettings.teamGlobalSettings.id));
+      .where(eq(estateGlobalSettings.id, teamWithSettings.estateGlobalSettings.id));
 
     const recipient = recipients[0];
 

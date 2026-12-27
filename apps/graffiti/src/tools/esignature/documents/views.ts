@@ -53,7 +53,7 @@ export const DocumentPageEnvelopeView = view<Envelope>()({
   id: true,
   envelopeId: true,
   fileId: true,
-  teamId: true,
+  estateId: true,
   title: true,
   status: true,
   userId: true,

@@ -23,8 +23,8 @@ export const estateMapDataView = dataView<EstateMapRecord>("EstateMap")({
 export type EstateMap = Entity<typeof estateMapDataView, "EstateMap">;
 
 /** The map with the equipment its pins name. */
-export const findMapRecord = async (teamId: number): Promise<EstateMapRecord | null> => {
-  const [map, equipment] = await Promise.all([findMap(teamId), findEquipmentForMap(teamId)]);
+export const findMapRecord = async (estateId: number): Promise<EstateMapRecord | null> => {
+  const [map, equipment] = await Promise.all([findMap(estateId), findEquipmentForMap(estateId)]);
 
   return map && { ...map, equipment };
 };
@@ -33,7 +33,7 @@ export const estateMapType = fateType<EstateMapRecord>({
   view: estateMapDataView,
   byIds: async ({ ctx, ids }) => {
     const membership = await ctx.getMembership();
-    const map = membership && (await findMapRecord(membership.teamId));
+    const map = membership && (await findMapRecord(membership.estateId));
 
     return map && ids.includes(map.id) ? [map] : [];
   },
@@ -41,7 +41,7 @@ export const estateMapType = fateType<EstateMapRecord>({
     name: "estateMap",
     id: async (ctx) => {
       const membership = await ctx.getMembership();
-      const map = membership && (await findMapId(membership.teamId));
+      const map = membership && (await findMapId(membership.estateId));
 
       return map ?? null;
     },

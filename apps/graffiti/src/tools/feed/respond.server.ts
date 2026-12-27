@@ -211,12 +211,12 @@ export const readFeed = async (userId: number, upTo: number) => {
   await db
     .insert(feedReads)
     .values({
-      teamId: membership.teamId,
+      estateId: membership.estateId,
       userId,
       readAt,
     })
     .onConflictDoUpdate({
-      target: [feedReads.teamId, feedReads.userId],
+      target: [feedReads.estateId, feedReads.userId],
       set: {
         readAt: sql`greatest(${feedReads.readAt}, excluded."readAt")`,
       },

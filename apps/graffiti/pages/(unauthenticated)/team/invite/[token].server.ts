@@ -1,12 +1,12 @@
 import { db } from "@db/client";
-import { teamMemberInvites } from "@db/schema/index";
+import { estateMemberInvites } from "@db/schema/index";
 import {
   getOidcProviderLabel,
   isGoogleSsoEnabled,
   isMicrosoftSsoEnabled,
   isOidcSsoEnabled,
 } from "@graffiti/shared/constants/auth.ts";
-import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import type { InferProps } from "void";
 import { defineHandler, defineHead } from "void";
@@ -26,8 +26,8 @@ export const loader = defineHandler(async (c) => {
     return { state: "InvalidLink" } as const;
   }
 
-  const teamMemberInvite = await db.query.teamMemberInvites.findFirst({
-    where: eq(teamMemberInvites.token, token),
+  const teamMemberInvite = await db.query.estateMemberInvites.findFirst({
+    where: eq(estateMemberInvites.token, token),
     with: {
       team: {
         columns: {
@@ -43,11 +43,11 @@ export const loader = defineHandler(async (c) => {
 
   const teamName = teamMemberInvite.team.name;
 
-  if (teamMemberInvite.status === TeamMemberInviteStatus.ACCEPTED) {
+  if (teamMemberInvite.status === EstateMemberInviteStatus.ACCEPTED) {
     return { state: "AlreadyAccepted", teamName } as const;
   }
 
-  if (teamMemberInvite.status === TeamMemberInviteStatus.DECLINED) {
+  if (teamMemberInvite.status === EstateMemberInviteStatus.DECLINED) {
     return { state: "AlreadyDeclined", teamName } as const;
   }
 

@@ -23,7 +23,7 @@ import { lockDraftEnvelope } from "../documents/lock-draft-envelope.server";
 
 export interface SetFieldsForDocumentOptions {
   userId: number;
-  teamId: number;
+  estateId: number;
   id: EnvelopeIdOptions;
   fields: Array<FieldData>;
   requestMetadata: ApiRequestMetadata;
@@ -31,7 +31,7 @@ export interface SetFieldsForDocumentOptions {
 
 export const setFieldsForDocument = async ({
   userId,
-  teamId,
+  estateId,
   id,
   fields,
   requestMetadata,
@@ -41,7 +41,7 @@ export const setFieldsForDocument = async ({
   const { envelopeWhere } = await getEnvelopeWhere({
     id,
     userId,
-    teamId,
+    estateId,
     permission: "esignature.send",
   });
 

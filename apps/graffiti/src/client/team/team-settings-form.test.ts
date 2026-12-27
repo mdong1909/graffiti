@@ -1,4 +1,4 @@
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { ZUpdateTeamSettingsRequestSchema } from "@graffiti/shared/types/team/update-team-settings.types.ts";
 import { generateDefaultTeamSettings } from "@graffiti/shared/utils/teams.ts";
 import { describe, expect, it } from "vite-plus/test";
@@ -65,7 +65,7 @@ describe("getTeamSettingsChanges", () => {
       ...saved,
       name: "Harbour Court",
       memberChanges: {
-        agent: { role: TeamMemberRole.AGENT, isAdmin: true },
+        agent: { role: EstateMemberRole.AGENT, isAdmin: true },
         leaver: null,
       },
     });
@@ -95,16 +95,16 @@ describe("getTeamSettingsChanges", () => {
 describe("pruneMemberChanges", () => {
   it("drops changes someone else already made, and keeps the rest", () => {
     const members = [
-      { id: "promoted", role: TeamMemberRole.COUNCIL, isAdmin: true },
-      { id: "agent", role: TeamMemberRole.AGENT, isAdmin: false },
-      { id: "leaver", role: TeamMemberRole.COUNCIL, isAdmin: false },
+      { id: "promoted", role: EstateMemberRole.COUNCIL, isAdmin: true },
+      { id: "agent", role: EstateMemberRole.AGENT, isAdmin: false },
+      { id: "leaver", role: EstateMemberRole.COUNCIL, isAdmin: false },
     ];
 
     expect(
       pruneMemberChanges(
         {
-          promoted: { role: TeamMemberRole.COUNCIL, isAdmin: true },
-          agent: { role: TeamMemberRole.AGENT, isAdmin: true },
+          promoted: { role: EstateMemberRole.COUNCIL, isAdmin: true },
+          agent: { role: EstateMemberRole.AGENT, isAdmin: true },
           leaver: null,
           gone: null,
         },

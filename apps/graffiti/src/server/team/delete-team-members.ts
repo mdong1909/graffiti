@@ -3,7 +3,7 @@ import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metada
 import type { TDeleteTeamMembersRequest } from "@graffiti/shared/types/team/delete-team-members.types.ts";
 
 import { db } from "../../../db/client";
-import { teamMembers } from "../../../db/schema/index";
+import { estateMembers } from "../../../db/schema/index";
 import { isActiveMember } from "./active-member";
 import { endMemberships } from "./end-memberships";
 import { buildTeamAccessCondition } from "./team-access";
@@ -19,14 +19,14 @@ export type DeleteTeamMembersOptions = TDeleteTeamMembersRequest & {
  */
 export const deleteTeamMembers = async ({
   userId,
-  teamId,
+  estateId,
   memberIds,
   requestMetadata,
 }: DeleteTeamMembersOptions) => {
-  const team = await db.query.teams.findFirst({
+  const team = await db.query.estates.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
-        teamId,
+        estateId,
         userId,
         permission: "people.manage",
       }),
@@ -36,7 +36,7 @@ export const deleteTeamMembers = async ({
     },
     with: {
       members: {
-        where: isActiveMember(teamMembers),
+        where: isActiveMember(estateMembers),
       },
     },
   });

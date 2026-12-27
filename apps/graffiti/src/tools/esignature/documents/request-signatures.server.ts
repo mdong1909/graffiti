@@ -6,7 +6,7 @@ import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metada
 import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
-import { teams } from "../../../../db/schema/index";
+import { estates } from "../../../../db/schema/index";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
 import { readUploadedPdf } from "../../files/read-file.server";
 import { createEnvelope } from "./create-envelope.server";
@@ -15,7 +15,7 @@ import { discardWorkingCopies } from "./working-copies.server";
 
 type RequestSignaturesOptions = {
   userId: number;
-  teamId: number;
+  estateId: number;
   fileId: string;
   requestMetadata: ApiRequestMetadata;
 };
@@ -23,18 +23,18 @@ type RequestSignaturesOptions = {
 /** Starts a draft request for signatures on a file, from signing's own prepared copy of its upload. */
 export const requestSignatures = async ({
   userId,
-  teamId,
+  estateId,
   fileId,
   requestMetadata,
 }: RequestSignaturesOptions) => {
   // `createEnvelope` asks again. This keeps anyone else from having the PDF read and stored.
-  const team = await db.query.teams.findFirst({
-    where: and(eq(teams.id, teamId), canSendInTeam(userId)),
+  const team = await db.query.estates.findFirst({
+    where: and(eq(estates.id, estateId), canSendInTeam(userId)),
     columns: {
       id: true,
     },
   });
-  const upload = team && (await readUploadedPdf(teamId, fileId));
+  const upload = team && (await readUploadedPdf(estateId, fileId));
 
   if (!upload) {
     throw new AppError(AppErrorCode.NOT_FOUND, {
@@ -52,7 +52,7 @@ export const requestSignatures = async ({
 
   return await createEnvelope({
     userId,
-    teamId,
+    estateId,
     data: {
       title: upload.name,
       pdf: {

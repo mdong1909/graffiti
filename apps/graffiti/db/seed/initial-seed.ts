@@ -7,9 +7,9 @@ import {
   ReadStatus,
   SendStatus,
   SigningStatus,
-  TeamMemberRole,
+  EstateMemberRole,
 } from "@graffiti/shared/records/enums.ts";
-import type { Team, User } from "@graffiti/shared/records/rows.ts";
+import type { Estate, User } from "@graffiti/shared/records/rows.ts";
 import { SignatureLevel } from "@graffiti/shared/types/signature-level.ts";
 import { ALIGNMENT_TEST_FIELDS } from "@graffiti/testing/constants/field-alignment-pdf";
 import { OVERFLOW_TEST_FIELDS } from "@graffiti/testing/constants/field-overflow-pdf";
@@ -73,14 +73,14 @@ const createSeedEnvelope = async ({
   title,
   status,
   userId,
-  teamId,
+  estateId,
   item,
   recipient,
 }: {
   title: string;
   status: DocumentStatus;
   userId: number;
-  teamId: number;
+  estateId: number;
   item: { title: string; documentData: { id: string; initialData: string } };
   recipient: { name: string; email: string };
 }) => {
@@ -95,7 +95,7 @@ const createSeedEnvelope = async ({
       title,
       status,
       userId,
-      teamId,
+      estateId,
     })
     .returning();
 
@@ -107,7 +107,7 @@ const createSeedEnvelope = async ({
       title: item.title,
       documentDataId: item.documentData.id,
       fileId: await seedItemFile({
-        teamId,
+        estateId,
         uploadedById: userId,
         name: item.title,
         storageKey: item.documentData.initialData,
@@ -195,7 +195,7 @@ const findEnvelopeWith = async (
 
 type SeedPerson = {
   user: User;
-  team: Pick<Team, "id">;
+  team: Pick<Estate, "id">;
 };
 
 const insertExampleEnvelope = async ({
@@ -221,7 +221,7 @@ const insertExampleEnvelope = async ({
       title,
       documentMetaId: documentMeta.id,
       userId: owner.user.id,
-      teamId: owner.team.id,
+      estateId: owner.team.id,
     })
     .returning();
 
@@ -231,7 +231,7 @@ const insertExampleEnvelope = async ({
     title,
     documentDataId: documentData.id,
     fileId: await seedItemFile({
-      teamId: owner.team.id,
+      estateId: owner.team.id,
       uploadedById: owner.user.id,
       name: title,
       storageKey: documentData.initialData,
@@ -285,17 +285,17 @@ export const seedDatabase = async () => {
   await seedVendors(owner.id, estate.id);
 
   const [agent] = await seedTeamMembers({
-    teamId: estate.id,
+    estateId: estate.id,
     members: [
       {
         name: "Example User",
         email: "example@graffiti.test",
-        role: TeamMemberRole.AGENT,
+        role: EstateMemberRole.AGENT,
       },
       {
         name: "Council User",
         email: "council@graffiti.test",
-        role: TeamMemberRole.COUNCIL,
+        role: EstateMemberRole.COUNCIL,
       },
     ],
   });
@@ -345,7 +345,7 @@ export const seedDatabase = async () => {
   await Promise.all([
     seedOverflowTestDocument({
       userId: exampleUser.user.id,
-      teamId: exampleUser.team.id,
+      estateId: exampleUser.team.id,
       recipientName: exampleUser.user.name || "",
       recipientEmail: exampleUser.user.email,
       insertFields: false,
@@ -353,7 +353,7 @@ export const seedDatabase = async () => {
     }),
     seedOverflowTestDocument({
       userId: adminUser.user.id,
-      teamId: adminUser.team.id,
+      estateId: adminUser.team.id,
       recipientName: adminUser.user.name || "",
       recipientEmail: adminUser.user.email,
       insertFields: false,
@@ -361,7 +361,7 @@ export const seedDatabase = async () => {
     }),
     seedAlignmentTestDocument({
       userId: exampleUser.user.id,
-      teamId: exampleUser.team.id,
+      estateId: exampleUser.team.id,
       recipientName: exampleUser.user.name || "",
       recipientEmail: exampleUser.user.email,
       insertFields: false,
@@ -369,7 +369,7 @@ export const seedDatabase = async () => {
     }),
     seedAlignmentTestDocument({
       userId: exampleUser.user.id,
-      teamId: exampleUser.team.id,
+      estateId: exampleUser.team.id,
       recipientName: exampleUser.user.name || "",
       recipientEmail: exampleUser.user.email,
       insertFields: true,
@@ -377,7 +377,7 @@ export const seedDatabase = async () => {
     }),
     seedAlignmentTestDocument({
       userId: adminUser.user.id,
-      teamId: adminUser.team.id,
+      estateId: adminUser.team.id,
       recipientName: adminUser.user.name || "",
       recipientEmail: adminUser.user.email,
       insertFields: false,
@@ -385,7 +385,7 @@ export const seedDatabase = async () => {
     }),
     seedAlignmentTestDocument({
       userId: adminUser.user.id,
-      teamId: adminUser.team.id,
+      estateId: adminUser.team.id,
       recipientName: adminUser.user.name || "",
       recipientEmail: adminUser.user.email,
       insertFields: true,
@@ -396,7 +396,7 @@ export const seedDatabase = async () => {
 
 const seedAlignmentTestDocument = async ({
   userId,
-  teamId,
+  estateId,
   title = "Envelope Full Field Test",
   recipientName,
   recipientEmail,
@@ -404,7 +404,7 @@ const seedAlignmentTestDocument = async ({
   status,
 }: {
   userId: number;
-  teamId: number;
+  estateId: number;
   title?: string;
   recipientName: string;
   recipientEmail: string;
@@ -419,7 +419,7 @@ const seedAlignmentTestDocument = async ({
     title,
     status,
     userId,
-    teamId,
+    estateId,
     item: { title: "alignment-pdf", documentData },
     recipient: { name: recipientName, email: recipientEmail },
   });
@@ -443,14 +443,14 @@ const seedAlignmentTestDocument = async ({
 
 const seedOverflowTestDocument = async ({
   userId,
-  teamId,
+  estateId,
   recipientName,
   recipientEmail,
   insertFields,
   status,
 }: {
   userId: number;
-  teamId: number;
+  estateId: number;
   recipientName: string;
   recipientEmail: string;
   insertFields: boolean;
@@ -464,7 +464,7 @@ const seedOverflowTestDocument = async ({
     title: "Overflow Test",
     status,
     userId,
-    teamId,
+    estateId,
     item: { title: "field-overflow", documentData: overflowDocumentData },
     recipient: { name: recipientName, email: recipientEmail },
   });

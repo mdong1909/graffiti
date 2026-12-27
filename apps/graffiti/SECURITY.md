@@ -59,7 +59,7 @@ An account exists only for someone an admin of the estate invited, and ends by b
 
 ### Roles
 
-Everyone in the estate is an agent or a council member, kept on their membership (`TeamMember.role`), and either can also be an admin (`TeamMember.isAdmin`). Agents and council members currently share the same permissions. Admins have every permission regardless of role. Code never asks for a role: it asks for one of the permissions in `packages/shared/src/constants/permissions.ts`.
+Everyone in the estate is an agent or a council member, kept on their membership (`EstateMember.role`), and either can also be an admin (`EstateMember.isAdmin`). Agents and council members currently share the same permissions. Admins have every permission regardless of role. Code never asks for a role: it asks for one of the permissions in `packages/shared/src/constants/permissions.ts`.
 
 | Permission         | What it allows                                                                                           | Agent | Council | Admin |
 | ------------------ | -------------------------------------------------------------------------------------------------------- | ----- | ------- | ----- |

@@ -1,4 +1,4 @@
-import { TeamMemberRole } from "../records/enums.ts";
+import { EstateMemberRole } from "../records/enums.ts";
 
 /**
  * What a member of the estate can be allowed to do. Code asks for one of these, never for a role.
@@ -61,7 +61,7 @@ export type Permission =
 
 /** What a member is in the estate. An admin may do everything, whatever their role. */
 export type MemberAccess = {
-  role: TeamMemberRole;
+  role: EstateMemberRole;
   isAdmin: boolean;
 };
 
@@ -88,9 +88,9 @@ const MEMBER_PERMISSIONS: Array<Permission> = [
 ];
 
 const ROLE_PERMISSIONS = {
-  [TeamMemberRole.AGENT]: MEMBER_PERMISSIONS,
-  [TeamMemberRole.COUNCIL]: MEMBER_PERMISSIONS,
-} satisfies Record<TeamMemberRole, Array<Permission>>;
+  [EstateMemberRole.AGENT]: MEMBER_PERMISSIONS,
+  [EstateMemberRole.COUNCIL]: MEMBER_PERMISSIONS,
+} satisfies Record<EstateMemberRole, Array<Permission>>;
 
 /** An admin holds every permission, whatever their role. */
 export const hasPermission = ({ role, isAdmin }: MemberAccess, permission: Permission) =>
@@ -98,11 +98,11 @@ export const hasPermission = ({ role, isAdmin }: MemberAccess, permission: Permi
 
 /** The roles that hold a permission without being an admin. None, for what only admins may do. */
 export const getRolesWithPermission = (permission: Permission) =>
-  Object.values(TeamMemberRole).filter((role) => roleHasPermission(role, permission));
+  Object.values(EstateMemberRole).filter((role) => roleHasPermission(role, permission));
 
-const roleHasPermission = (role: TeamMemberRole, permission: Permission) => {
+const roleHasPermission = (role: EstateMemberRole, permission: Permission) => {
   // One added by a newer version than this one holds nothing here.
-  const permissions: Partial<Record<TeamMemberRole, Array<Permission>>> = ROLE_PERMISSIONS;
+  const permissions: Partial<Record<EstateMemberRole, Array<Permission>>> = ROLE_PERMISSIONS;
 
   return permissions[role]?.includes(permission) ?? false;
 };

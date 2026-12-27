@@ -43,7 +43,7 @@ export const vendorSearchType = fateType<VendorSearchRecord>({
         return (
           args && {
             id,
-            ...(await searchVendors({ teamId: membership.teamId, words: args.query })),
+            ...(await searchVendors({ estateId: membership.estateId, words: args.query })),
           }
         );
       }),

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import { teamEmails } from "../../../../db/schema/index";
+import { estateEmails } from "../../../../db/schema/index";
 import { seedTeamEmailVerification, seedTeamMember } from "../../../../db/seed/teams";
 import { seedTestEmail, seedUser } from "../../../../db/seed/users";
 import { createTestDb } from "../../../../db/testing/test-db";
@@ -23,9 +23,9 @@ afterAll(async () => {
   await testDb.dispose();
 });
 
-const findTeamEmail = async (teamId: number) =>
-  await db.query.teamEmails.findFirst({
-    where: eq(teamEmails.teamId, teamId),
+const findTeamEmail = async (estateId: number) =>
+  await db.query.estateEmails.findFirst({
+    where: eq(estateEmails.estateId, estateId),
   });
 
 const verify = async (token: unknown) =>
@@ -51,7 +51,7 @@ describe("the link that verifies a team's email", () => {
     const { team } = await seedUser();
     const { email, token } = await seedTeamEmailVerification({
       email: seedTestEmail(),
-      teamId: team.id,
+      estateId: team.id,
     });
 
     expect((await verify(42)).status).toBe(400);
@@ -67,12 +67,12 @@ describe("the link that verifies a team's email", () => {
   });
 });
 
-const remove = async (userId: number, teamId: number) =>
+const remove = async (userId: number, estateId: number) =>
   await callFateAs(userId, {
     kind: "mutation",
     name: "teamEmail.delete",
     input: {
-      teamId,
+      estateId,
     },
     select: ["id"],
   });
@@ -93,7 +93,7 @@ describe("teamEmail.delete", () => {
 
   it("refuses an agent and someone from another estate", async () => {
     const { team } = await seedUser({ teamEmail: seedTestEmail() });
-    const agent = await seedTeamMember({ teamId: team.id });
+    const agent = await seedTeamMember({ estateId: team.id });
     const { user: outsider } = await seedUser();
 
     for (const { id } of [agent, outsider]) {

@@ -21,7 +21,7 @@ import { findPostComments } from "./find-post-comments.server";
 import { nameAlbum } from "./name-album";
 
 export type FeedReader = MemberAccess & {
-  teamId: number;
+  estateId: number;
   userId: number;
 };
 
@@ -104,7 +104,7 @@ export const findPostTalk = async (reader: FeedReader, id: string): Promise<Post
 
 /** How far the person has read, and how many posts someone else has made active since. */
 export const findReading = async (reader: FeedReader) => {
-  const { teamId, userId } = reader;
+  const { estateId, userId } = reader;
   const [reading] = await db
     .select({
       loadedAt: sql<string>`floor(extract(epoch from least(statement_timestamp(), ${EARLIEST_WRITE})) * 1000)::text`,
@@ -119,7 +119,7 @@ export const findReading = async (reader: FeedReader) => {
       ),
     })
     .from(users)
-    .leftJoin(feedReads, and(eq(feedReads.userId, users.id), eq(feedReads.teamId, teamId)))
+    .leftJoin(feedReads, and(eq(feedReads.userId, users.id), eq(feedReads.estateId, estateId)))
     .where(eq(users.id, userId));
 
   return {
@@ -140,9 +140,9 @@ const EARLIEST_WRITE = sql`(
   where datname = current_database() and backend_xid is not null and pid <> pg_backend_pid()
 )`;
 
-const isReadable = ({ teamId, ...access }: FeedReader) =>
+const isReadable = ({ estateId, ...access }: FeedReader) =>
   and(
-    eq(feedPosts.teamId, teamId),
+    eq(feedPosts.estateId, estateId),
     inArray(
       feedPosts.thingType,
       REPORTING_TOOLS.filter((tool) => hasPermission(access, TOOL_EVENTS[tool].permission)).map(
@@ -166,7 +166,7 @@ const readPosts = async (reader: FeedReader, posts: ReadonlyArray<PostRow>) => {
   const issueIds = posts.flatMap(({ thingType, thingId }) =>
     thingType === issuesEvents.thingType && thingId !== null ? thingId : [],
   );
-  const things = await findThings(reader.teamId, (tool) => [
+  const things = await findThings(reader.estateId, (tool) => [
     ...new Set([
       ...happened.flatMap((event) => (event.tool === tool ? event.thingId : [])),
       ...(tool === "issues" ? issueIds : []),

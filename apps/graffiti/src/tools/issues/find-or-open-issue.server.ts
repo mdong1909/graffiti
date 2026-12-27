@@ -8,7 +8,7 @@ import {
   issueFiles,
   issues,
   issueTenders,
-  teamMembers,
+  estateMembers,
   tenders,
 } from "../../../db/schema/index";
 import { RECORDING_TIME } from "../../server/events/recording-time";
@@ -25,7 +25,7 @@ export const isFollowed = (thingType: string): thingType is FollowedType =>
   thingType === esignatureEvents.thingType || thingType === tendersEvents.thingType;
 
 type FollowedThing = {
-  teamId: number;
+  estateId: number;
   thingType: FollowedType;
   /** The tender's id, or the envelope's. */
   thingId: string;
@@ -38,7 +38,7 @@ type FollowedThing = {
  * one when there's none, and answers with it as `opened` for `recordEvent` to report.
  */
 export const findOrOpenIssue = async (tx: Tx, thing: FollowedThing) => {
-  const { teamId, senderId } = thing;
+  const { estateId, senderId } = thing;
   const isGoingOut = senderId !== undefined;
 
   if (!isGoingOut) {
@@ -50,7 +50,7 @@ export const findOrOpenIssue = async (tx: Tx, thing: FollowedThing) => {
   }
 
   // Linking a file and finishing an issue take it too, so neither can happen between the check and the new issue.
-  await lockTeam(tx, teamId);
+  await lockTeam(tx, estateId);
 
   const found = await findIssueOf(tx, thing, { isUnfinished: isGoingOut });
 
@@ -66,21 +66,21 @@ export const findOrOpenIssue = async (tx: Tx, thing: FollowedThing) => {
   // They could have left since, and an open issue needs somebody.
   const [opener] = await tx
     .select({
-      userId: teamMembers.userId,
+      userId: estateMembers.userId,
     })
-    .from(teamMembers)
+    .from(estateMembers)
     .where(
       and(
-        eq(teamMembers.teamId, teamId),
-        eq(teamMembers.userId, openedById),
-        isActiveMember(teamMembers),
+        eq(estateMembers.estateId, estateId),
+        eq(estateMembers.userId, openedById),
+        isActiveMember(estateMembers),
       ),
     );
   const issueTitle = isTender
     ? fitTitle("Get bids for ", title)
     : fitTitle("Get ", title, " signed");
   const id = await insertIssue(tx, {
-    teamId,
+    estateId,
     createdById: openedById,
     ownerId: opener?.userId,
     title: issueTitle,
@@ -114,11 +114,11 @@ export const findOrOpenIssue = async (tx: Tx, thing: FollowedThing) => {
 /** Null when no issue links it. */
 const findIssueOf = async (
   tx: Tx,
-  { teamId, thingType, thingId }: FollowedThing,
+  { estateId, thingType, thingId }: FollowedThing,
   { isUnfinished = false }: { isUnfinished?: boolean } = {},
 ) => {
   const isEligible = and(
-    eq(issues.teamId, teamId),
+    eq(issues.estateId, estateId),
     isUnfinished ? ne(issues.status, IssueStatus.DONE) : undefined,
   );
   const isDone = sql`(${issues.status} = ${IssueStatus.DONE})`;

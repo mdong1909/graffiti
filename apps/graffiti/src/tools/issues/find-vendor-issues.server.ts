@@ -4,7 +4,7 @@ import { db } from "../../../db/client";
 import { issues, issueVendors } from "../../../db/schema/index";
 
 /** Each vendor on each of the team's issues. */
-export const findVendorIssues = async (teamId: number) =>
+export const findVendorIssues = async (estateId: number) =>
   await db
     .select({
       vendorId: issueVendors.vendorId,
@@ -16,4 +16,4 @@ export const findVendorIssues = async (teamId: number) =>
     })
     .from(issueVendors)
     .innerJoin(issues, eq(issues.id, issueVendors.issueId))
-    .where(eq(issues.teamId, teamId));
+    .where(eq(issues.estateId, estateId));

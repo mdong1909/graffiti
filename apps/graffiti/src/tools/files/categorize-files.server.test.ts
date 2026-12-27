@@ -2,7 +2,7 @@ import { setClefFlash } from "@graffiti/server/ai/clef-flash.ts";
 import type { AskClefFlash } from "@graffiti/server/ai/clef-flash.ts";
 import { createWorkflowJobIo } from "@graffiti/server/jobs/workflow-io.ts";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
-import { FileCategoryStatus, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { FileCategoryStatus, EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
@@ -157,7 +157,7 @@ const setOnFile = async (userId: number, fileId: string, name: string, isIn: boo
   const rows = await db
     .select()
     .from(categories)
-    .where(eq(categories.teamId, team?.teamId ?? 0));
+    .where(eq(categories.estateId, team?.estateId ?? 0));
   const ids = rows.filter((row) => row.name === name).map(({ id }) => id);
 
   await callFateAs(userId, {
@@ -191,7 +191,7 @@ describe("categorizeFile", () => {
 
   it("shows uncertain categories to council and admins", async () => {
     const { user, team } = await seedUser();
-    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 
     turnOn({ Finance: 0.9, Lifts: 0.6 });
 
@@ -276,7 +276,7 @@ describe("categorizeFile", () => {
           .set({
             description: "Only the yearly lift inspection",
           })
-          .where(and(eq(categories.teamId, team.id), eq(categories.name, "Lifts")));
+          .where(and(eq(categories.estateId, team.id), eq(categories.name, "Lifts")));
 
         return await answerWith({ Finance: 0.9, Lifts: 0.9 })(request);
       },
@@ -373,7 +373,7 @@ describe("a category reworded while the AI read", () => {
           .set({
             description: "Only the yearly lift inspection",
           })
-          .where(and(eq(categories.teamId, team.id), eq(categories.name, "Lifts")));
+          .where(and(eq(categories.estateId, team.id), eq(categories.name, "Lifts")));
 
         return await answerWith({})(request);
       },
@@ -403,7 +403,7 @@ describe("a category reworded while the AI read", () => {
           .set({
             description: "Only the yearly lift inspection",
           })
-          .where(and(eq(categories.teamId, team.id), eq(categories.name, "Lifts")));
+          .where(and(eq(categories.estateId, team.id), eq(categories.name, "Lifts")));
 
         return await answerWith({})(request);
       },
@@ -463,7 +463,7 @@ describe("a new or reworded category", () => {
     const [category] = await db
       .insert(categories)
       .values({
-        teamId: team.id,
+        estateId: team.id,
         name: "R&R",
         description: "Repairs and repainting",
       })
@@ -491,7 +491,7 @@ describe("a new or reworded category", () => {
     });
 
     await CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION.handler({
-      payload: { teamId: team.id, categoryId: category.id },
+      payload: { estateId: team.id, categoryId: category.id },
       io: createWorkflowJobIo({
         instanceId: "test-retry",
         step: {
@@ -523,7 +523,7 @@ describe("a new or reworded category", () => {
 
     await save(user.id, "category.create", { name: "Parking", description: "Season parking" });
 
-    const saved = await db.select().from(categories).where(eq(categories.teamId, team.id));
+    const saved = await db.select().from(categories).where(eq(categories.estateId, team.id));
 
     expect(saved.map(({ name }) => name)).toContain("Parking");
   });

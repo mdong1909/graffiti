@@ -6,7 +6,7 @@ import {
   RecipientRole,
   SendStatus,
   SigningStatus,
-  TeamMemberRole,
+  EstateMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { DOCUMENT_AUDIT_LOG_TYPE } from "@graffiti/shared/types/document-audit-logs.ts";
 import { asc, eq } from "drizzle-orm";
@@ -84,8 +84,8 @@ const seedContract = async (
     [signatureAt(50)],
   ]);
   const { team, envelopeId, signers } = document;
-  const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+  const agent = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.AGENT });
+  const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 
   await db
     .update(recipients)
@@ -151,7 +151,7 @@ const replace = async (
     kind: "mutation",
     name: "envelope.replaceSigner",
     input: {
-      teamId: contract.team.id,
+      estateId: contract.team.id,
       envelopeId: contract.envelopeId,
       recipientId: contract.signers[signer].id,
       name: "New Signer",
@@ -236,7 +236,7 @@ describe("envelope.replaceSigner", () => {
 
   it("refuses someone already on the contract, and someone who also left", async () => {
     const contract = await seedStuckContract();
-    const alsoLeft = await seedTeamMember({ teamId: contract.team.id });
+    const alsoLeft = await seedTeamMember({ estateId: contract.team.id });
 
     await switchOff(contract, alsoLeft.id);
 
@@ -259,7 +259,7 @@ describe("envelope.replaceSigner", () => {
         kind: "mutation",
         name: "envelope.cancel",
         input: {
-          teamId: contract.team.id,
+          estateId: contract.team.id,
           envelopeId: contract.envelopeId,
         },
         select: ["id"],
@@ -326,7 +326,7 @@ describe("envelope.replaceSigner", () => {
 
   it("requires the replacement member to sign in without asking for extra proof", async () => {
     const contract = await seedStuckContract();
-    const member = await seedTeamMember({ teamId: contract.team.id });
+    const member = await seedTeamMember({ estateId: contract.team.id });
 
     assertAccepted(await replace(contract, { email: member.email }));
 
@@ -353,7 +353,7 @@ describe("envelope.replaceSigner", () => {
 
   it("doesn't email someone whose turn comes later", async () => {
     const contract = await seedContract();
-    const later = await seedTeamMember({ teamId: contract.team.id });
+    const later = await seedTeamMember({ estateId: contract.team.id });
 
     await db
       .update(recipients)
@@ -514,7 +514,7 @@ describe("Envelope.leftRecipientIds", () => {
         kind: "query",
         name: "envelope",
         args: {
-          teamId: contract.team.id,
+          estateId: contract.team.id,
           id: contract.envelopeId,
         },
         select: ["leftRecipientIds"],

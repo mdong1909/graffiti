@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { customAlphabet } from "nanoid";
 
 import { db } from "../client";
-import { teamEmails, teams, users } from "../schema/index";
+import { estateEmails, estates, users } from "../schema/index";
 import { insertSeedTeam } from "./insert-team";
 import { insertSeedUser } from "./insert-user";
 import { assertFound } from "./utils";
@@ -44,26 +44,26 @@ export const seedUser = async ({
   });
 
   if (setTeamEmailAsOwner) {
-    await db.insert(teamEmails).values({
+    await db.insert(estateEmails).values({
       name: "",
-      teamId: insertedTeam.id,
+      estateId: insertedTeam.id,
       email: user.email,
     });
   }
 
   if (teamEmail) {
-    await db.insert(teamEmails).values({
+    await db.insert(estateEmails).values({
       name: "",
-      teamId: insertedTeam.id,
+      estateId: insertedTeam.id,
       email: teamEmail,
     });
   }
 
   const team = assertFound(
-    await db.query.teams.findFirst({
-      where: eq(teams.id, insertedTeam.id),
+    await db.query.estates.findFirst({
+      where: eq(estates.id, insertedTeam.id),
       with: {
-        teamGlobalSettings: true,
+        estateGlobalSettings: true,
       },
     }),
     "team",
@@ -76,7 +76,7 @@ export const seedUser = async ({
 };
 
 export const unseedUser = async (userId: number) => {
-  await db.delete(teams).where(eq(teams.ownerUserId, userId));
+  await db.delete(estates).where(eq(estates.ownerUserId, userId));
   await db.delete(users).where(eq(users.id, userId));
 };
 

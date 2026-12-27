@@ -5,7 +5,7 @@ import { seedTeamMember } from "@db/seed/teams";
 import { seedTestEmail, seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
 import { SIGNATURE_DISCLOSURE_VERSION } from "@graffiti/shared/constants/signature-disclosure.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq, sql } from "drizzle-orm";
 
 import { newAnonymousApi } from "../fixtures/api-contexts";
@@ -21,14 +21,14 @@ test("[ISSUES]: a council member opens one and updates it with a photo, and it's
 }) => {
   const { user: admin, team } = await seedUser({ name: "Admin Example" });
   const agent = await seedTeamMember({
-    teamId: team.id,
+    estateId: team.id,
     name: "Agent Example",
-    role: TeamMemberRole.AGENT,
+    role: EstateMemberRole.AGENT,
   });
   const council = await seedTeamMember({
-    teamId: team.id,
+    estateId: team.id,
     name: "Council Example",
-    role: TeamMemberRole.COUNCIL,
+    role: EstateMemberRole.COUNCIL,
   });
 
   await apiSignin({ page, email: council.email, redirectPath: "/issues" });
@@ -91,7 +91,7 @@ test("[ISSUES]: a tender and a contract from the estate's own are linked, and sh
     },
   });
   await db.insert(tenders).values({
-    teamId: team.id,
+    estateId: team.id,
     createdById: admin.id,
     title: "Lobby painting",
     description: "Three lobbies",
@@ -166,7 +166,7 @@ test("[ISSUES]: a contract refused as it's taken off an issue is no news to the 
   const { user: owner, team } = await seedUser();
   const { document, recipients } = await seedPendingDocumentWithFullFields({
     owner,
-    teamId: team.id,
+    estateId: team.id,
     recipients: [seedTestEmail()],
     fields: [],
   });
@@ -180,7 +180,7 @@ test("[ISSUES]: a contract refused as it's taken off an issue is no news to the 
   const [issue] = await db
     .insert(issues)
     .values({
-      teamId: team.id,
+      estateId: team.id,
       number: 1,
       title: "Choose a painter",
       createdById: owner.id,

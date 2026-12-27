@@ -45,7 +45,7 @@ export const run = async ({
     return;
   }
 
-  const { emailsDisabled } = await getEmailContext({ teamId: envelope.teamId });
+  const { emailsDisabled } = await getEmailContext({ estateId: envelope.estateId });
 
   // Don't send any emails if the team has email sending disabled.
   if (emailsDisabled) {

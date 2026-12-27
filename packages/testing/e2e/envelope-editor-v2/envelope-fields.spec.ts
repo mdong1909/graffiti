@@ -61,7 +61,7 @@ const assertAllFieldTypesPersistedInDatabase = async ({
       where: and(
         eq(envelopes.id, surface.envelopeId),
         eq(envelopes.userId, surface.userId),
-        eq(envelopes.teamId, surface.teamId),
+        eq(envelopes.estateId, surface.estateId),
       ),
       orderBy: desc(envelopes.createdAt),
       with: {

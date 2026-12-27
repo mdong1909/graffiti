@@ -54,7 +54,7 @@ export const EnvelopeCancelDialog = ({
       await unwrapMutation(
         fate.mutations.envelope.cancel({
           input: {
-            teamId: team.id,
+            estateId: team.id,
             envelopeId: id,
             reason: reason || undefined,
           },

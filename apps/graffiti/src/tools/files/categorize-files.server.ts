@@ -42,7 +42,7 @@ export const categorizeFile = async ({
 }: CategorizeFileOptions) => {
   const [file] = await db
     .select({
-      teamId: files.teamId,
+      estateId: files.estateId,
       name: files.name,
       checkedAt: files.categoriesCheckedAt,
     })
@@ -61,7 +61,7 @@ export const categorizeFile = async ({
   }
 
   const only = file.checkedAt || soFar ? categoryIds : undefined;
-  const asked = await findCategories(file.teamId, only);
+  const asked = await findCategories(file.estateId, only);
 
   if (asked.length === 0) {
     return;
@@ -146,7 +146,7 @@ export const categorizeFile = async ({
     if (left.length === 0 && (applied.length > 0 || isUnsure || asksAll)) {
       await recordEvent(tx, {
         kind: "files.categorized",
-        teamId: file.teamId,
+        estateId: file.estateId,
         actor: null,
         thingId: fileId,
         data: {
@@ -171,7 +171,7 @@ export const recordCategorizingFailed = async (fileId: string) => {
   await db.transaction(async (tx) => {
     const [file] = await tx
       .select({
-        teamId: files.teamId,
+        estateId: files.estateId,
         name: files.name,
         contentType: files.contentType,
       })
@@ -184,7 +184,7 @@ export const recordCategorizingFailed = async (fileId: string) => {
 
     await recordEvent(tx, {
       kind: "files.categorizingFailed",
-      teamId: file.teamId,
+      estateId: file.estateId,
       actor: null,
       thingId: fileId,
       data: {
@@ -196,11 +196,11 @@ export const recordCategorizingFailed = async (fileId: string) => {
 
 /** The next files, after `afterId`, that are in no category and wait for nobody to check one. */
 export const findUncategorizedFileIds = async ({
-  teamId,
+  estateId,
   afterId,
   limit,
 }: {
-  teamId: number;
+  estateId: number;
   afterId: string;
   limit: number;
 }) => {
@@ -211,7 +211,7 @@ export const findUncategorizedFileIds = async ({
     .from(files)
     .where(
       and(
-        eq(files.teamId, teamId),
+        eq(files.estateId, estateId),
         gt(files.id, afterId),
         isNull(files.deletedAt),
         notExists(

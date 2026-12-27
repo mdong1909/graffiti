@@ -4,7 +4,7 @@ import { z } from "zod";
 import { argsRecordId, parseArgsRecordId } from "./args-record-id";
 
 const ZFiltersSchema = z.object({
-  teamId: z.number().int(),
+  estateId: z.number().int(),
   query: z.string().optional(),
   page: z.number().int().min(1).default(1),
   roles: z
@@ -15,22 +15,22 @@ const ZFiltersSchema = z.object({
 
 describe("argsRecordId", () => {
   it("gives the same id for the same arguments in any order, with defaults filled in", () => {
-    expect(argsRecordId(ZFiltersSchema, { page: 1, teamId: 4, roles: ["b", "a", "b"] })).toBe(
-      argsRecordId(ZFiltersSchema, { roles: ["a", "b"], teamId: 4 }),
+    expect(argsRecordId(ZFiltersSchema, { page: 1, estateId: 4, roles: ["b", "a", "b"] })).toBe(
+      argsRecordId(ZFiltersSchema, { roles: ["a", "b"], estateId: 4 }),
     );
   });
 
   it("answers null for arguments the schema refuses", () => {
-    expect(argsRecordId(ZFiltersSchema, { teamId: "four" })).toBeNull();
+    expect(argsRecordId(ZFiltersSchema, { estateId: "four" })).toBeNull();
   });
 });
 
 describe("parseArgsRecordId", () => {
   it("reads back the arguments an id was made from", () => {
-    const id = argsRecordId(ZFiltersSchema, { teamId: 4, query: "acme", roles: ["b", "a"] });
+    const id = argsRecordId(ZFiltersSchema, { estateId: 4, query: "acme", roles: ["b", "a"] });
 
     expect(parseArgsRecordId(ZFiltersSchema, id ?? "")).toEqual({
-      teamId: 4,
+      estateId: 4,
       query: "acme",
       page: 1,
       roles: ["a", "b"],
@@ -39,6 +39,6 @@ describe("parseArgsRecordId", () => {
 
   it("answers null for an id that is not JSON or not valid arguments", () => {
     expect(parseArgsRecordId(ZFiltersSchema, "not json")).toBeNull();
-    expect(parseArgsRecordId(ZFiltersSchema, JSON.stringify({ teamId: 4, page: 0 }))).toBeNull();
+    expect(parseArgsRecordId(ZFiltersSchema, JSON.stringify({ estateId: 4, page: 0 }))).toBeNull();
   });
 });

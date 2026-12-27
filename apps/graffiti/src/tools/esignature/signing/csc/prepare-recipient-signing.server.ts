@@ -284,7 +284,7 @@ export const prepareCscRecipientSigning = async (
 
     const { confirmedWith } = await confirmSigner(tx, {
       recipient: lockedRecipient,
-      teamId: envelope.teamId,
+      estateId: envelope.estateId,
       isCodeRequired: extractDocumentAuthMethods({
         documentAuth: lockedEnvelope.authOptions,
         recipientAuth: lockedRecipient.authOptions,

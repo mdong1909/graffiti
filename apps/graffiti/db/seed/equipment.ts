@@ -5,7 +5,7 @@ import { linkFile } from "../../src/tools/equipment/link-files.server";
 import { seedFile } from "./files";
 
 /** Some made-up equipment for Kestrel Gardens, added the way an admin would, with a contract for its lifts. */
-export const seedEquipment = async (adminId: number, teamId: number) => {
+export const seedEquipment = async (adminId: number, estateId: number) => {
   for (const input of EQUIPMENT) {
     await createEquipment(adminId, { ...BLANK, ...input });
   }
@@ -25,7 +25,7 @@ export const seedEquipment = async (adminId: number, teamId: number) => {
   });
 
   const { id: fileId } = await seedFile({
-    teamId,
+    estateId,
     name: "Lift maintenance contract",
     vendor: "Up and Down Lifts Example",
   });

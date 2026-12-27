@@ -3,7 +3,7 @@ import type { Entity } from "@nkzw/fate/server";
 import { and, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
-import { teamEmails } from "../../../../db/schema/index";
+import { estateEmails } from "../../../../db/schema/index";
 import { requireViewer } from "../context";
 import { fateType } from "../define";
 
@@ -35,8 +35,11 @@ export const teamEmailType = fateType<TeamEmailRecord>({
   byIds: async ({ ctx, ids }) => {
     const viewer = requireViewer(ctx);
 
-    const rows = await db.query.teamEmails.findMany({
-      where: and(eq(teamEmails.email, viewer.email), inArray(teamEmails.teamId, ids.map(Number))),
+    const rows = await db.query.estateEmails.findMany({
+      where: and(
+        eq(estateEmails.email, viewer.email),
+        inArray(estateEmails.estateId, ids.map(Number)),
+      ),
       with: {
         team: {
           columns: {
@@ -48,7 +51,7 @@ export const teamEmailType = fateType<TeamEmailRecord>({
     });
 
     return rows.map((row) => ({
-      id: row.teamId,
+      id: row.estateId,
       email: row.email,
       name: row.name,
       teamName: row.team.name,
@@ -57,14 +60,14 @@ export const teamEmailType = fateType<TeamEmailRecord>({
   root: {
     name: "viewerTeamEmail",
     id: async (ctx) => {
-      const teamEmail = await db.query.teamEmails.findFirst({
-        where: eq(teamEmails.email, requireViewer(ctx).email),
+      const teamEmail = await db.query.estateEmails.findFirst({
+        where: eq(estateEmails.email, requireViewer(ctx).email),
         columns: {
-          teamId: true,
+          estateId: true,
         },
       });
 
-      return teamEmail ? String(teamEmail.teamId) : null;
+      return teamEmail ? String(teamEmail.estateId) : null;
     },
   },
 });

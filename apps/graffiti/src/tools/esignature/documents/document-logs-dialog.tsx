@@ -29,7 +29,7 @@ export const DocumentLogsDialog = ({
     size="lg"
     footer={
       <DocumentCertificateDownloadButton
-        teamId={envelope.teamId}
+        estateId={envelope.estateId}
         envelopeId={envelope.id}
         documentStatus={envelope.status}
       />

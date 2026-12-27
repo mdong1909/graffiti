@@ -1,4 +1,4 @@
-import { DocumentStatus, RecipientRole, TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { DocumentStatus, RecipientRole, EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
@@ -35,7 +35,7 @@ const seedSentDocument = async () => {
 
   assertAccepted(await sendDocument(document));
 
-  const agent = await seedTeamMember({ teamId: document.team.id, role: TeamMemberRole.AGENT });
+  const agent = await seedTeamMember({ estateId: document.team.id, role: EstateMemberRole.AGENT });
 
   return { ...document, agent };
 };
@@ -162,7 +162,7 @@ describe("a sent document", () => {
         kind: "mutation",
         name: mutation,
         input: {
-          teamId: document.team.id,
+          estateId: document.team.id,
           envelopeId: document.envelopeId,
           ...(await input(document)),
         },
@@ -182,7 +182,7 @@ describe("a sent document", () => {
     await expect(
       createEnvelopeRecipients({
         userId: document.owner.id,
-        teamId: document.team.id,
+        estateId: document.team.id,
         id: {
           type: "envelopeId",
           id: document.envelopeId,
@@ -201,7 +201,7 @@ const deleteOne = async (userId: number, { team, envelopeId }: SentDocument) =>
     kind: "mutation",
     name: "envelope.delete",
     input: {
-      teamId: team.id,
+      estateId: team.id,
       id: `${team.id}:${envelopeId}`,
     },
     select: ["id"],

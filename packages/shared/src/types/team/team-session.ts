@@ -1,12 +1,12 @@
 import { z } from "zod";
 
-import { TeamEmailSchema, TeamSchema } from "../../records/rows.ts";
+import { EstateEmailSchema, EstateSchema } from "../../records/rows.ts";
 import { ZMemberAccessSchema } from "./member-access.ts";
 
 /**
  * The team a person works in, as the session holds it in the browser.
  */
-export const ZTeamSessionSchema = TeamSchema.pick({
+export const ZTeamSessionSchema = EstateSchema.pick({
   id: true,
   name: true,
   createdAt: true,
@@ -16,7 +16,7 @@ export const ZTeamSessionSchema = TeamSchema.pick({
 }).extend({
   /** What the person is in it. */
   access: ZMemberAccessSchema,
-  teamEmail: TeamEmailSchema.pick({
+  teamEmail: EstateEmailSchema.pick({
     email: true,
   }).nullable(),
   /** The estate's map has been added, which opens the Map tool. */

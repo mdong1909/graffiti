@@ -19,7 +19,7 @@ type RowsProps = {
   control: Control<TTeamSettingsFormInput, unknown, TTeamSettingsForm>;
 };
 
-export const DocumentRows = ({ control, teamId }: RowsProps & { teamId: number }) => (
+export const DocumentRows = ({ control, estateId }: RowsProps & { estateId: number }) => (
   <>
     <Controller
       control={control}
@@ -83,7 +83,7 @@ export const DocumentRows = ({ control, teamId }: RowsProps & { teamId: number }
               <DefaultRecipientsMultiSelectCombobox
                 listValues={field.value}
                 onChange={field.onChange}
-                teamId={teamId}
+                estateId={estateId}
               />
               {field.value.map((recipient) => (
                 <Paper

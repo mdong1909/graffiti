@@ -39,11 +39,11 @@ export const pdfFile = (asset: string) =>
 
 export const postEnvelope = async (
   userId: number | null,
-  { teamId, payload, file }: { teamId: number; payload: TCreateEnvelopePayload; file: File },
+  { estateId, payload, file }: { estateId: number; payload: TCreateEnvelopePayload; file: File },
 ) => {
   const body = new FormData();
 
-  body.append("teamId", String(teamId));
+  body.append("estateId", String(estateId));
   body.append("payload", JSON.stringify(payload));
   body.append("file", file);
 
@@ -63,12 +63,12 @@ export const postEnvelope = async (
 
 /** Uploads `asset` through the app's own route as a document of the team, and answers with its id. */
 export const uploadDocument = async (
-  { userId, teamId }: { userId: number; teamId: number },
+  { userId, estateId }: { userId: number; estateId: number },
   asset: string,
   payload: Partial<TCreateEnvelopePayload> = {},
 ) => {
   const response = await postEnvelope(userId, {
-    teamId,
+    estateId,
     payload: {
       title: asset,
       ...payload,

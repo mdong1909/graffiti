@@ -13,7 +13,7 @@ export const updateFile = async (
   userId: number,
   { id, name, description, vendor }: UpdateFileInput,
 ) => {
-  const teamId = await requireFilesTeam(userId, "files.tag");
+  const estateId = await requireFilesTeam(userId, "files.tag");
 
   await db.transaction(async (tx) => {
     const [updated] = await tx
@@ -27,11 +27,11 @@ export const updateFile = async (
           descriptionSetBy: FiledValueSetBy.PERSON,
         }),
         ...(vendor !== undefined && {
-          vendorId: vendor === null ? null : await findOrCreateVendor(tx, teamId, vendor),
+          vendorId: vendor === null ? null : await findOrCreateVendor(tx, estateId, vendor),
           vendorSetBy: FiledValueSetBy.PERSON,
         }),
       })
-      .where(isTeamDocument(teamId, id))
+      .where(isTeamDocument(estateId, id))
       .returning({
         id: files.id,
       });
@@ -42,8 +42,8 @@ export const updateFile = async (
   });
 };
 
-const isTeamDocument = (teamId: number, id: string) =>
-  and(eq(files.id, id), eq(files.teamId, teamId), isNull(files.deletedAt));
+const isTeamDocument = (estateId: number, id: string) =>
+  and(eq(files.id, id), eq(files.estateId, estateId), isNull(files.deletedAt));
 
 const notFound = () =>
   new AppError(AppErrorCode.NOT_FOUND, {

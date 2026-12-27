@@ -35,17 +35,17 @@ const uniqueIds = (message: string) =>
     });
 
 export const ZDeleteTeamMembersInputSchema = z.object({
-  teamId: z.number(),
+  estateId: z.number(),
   memberIds: uniqueIds("Member ids must be unique, no duplicate values allowed"),
 });
 
 export const ZDeleteTeamInvitesInputSchema = z.object({
-  teamId: z.number(),
+  estateId: z.number(),
   invitationIds: uniqueIds("Invitation ids must be unique, no duplicate values allowed"),
 });
 
 export const ZResendTeamInviteInputSchema = z.object({
-  teamId: z.number(),
+  estateId: z.number(),
   invitationId: z.string(),
 });
 
@@ -57,18 +57,18 @@ export const teamMutations = {
     type: "Team",
     input: ZUpdateTeamRequestSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, data } = input;
+      const { estateId, data } = input;
       const { name } = data;
 
       if (name) {
         await updateTeam({
           userId: viewer.id,
-          teamId,
+          estateId,
           name,
         });
       }
 
-      return await readTeamId(ctx, teamId, selection);
+      return await readTeamId(ctx, estateId, selection);
     },
   }),
 
@@ -76,17 +76,17 @@ export const teamMutations = {
     type: "Team",
     input: ZUpdateTeamSettingsRequestSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, data } = input;
+      const { estateId, data } = input;
 
       await updateTeamSettings({
         userId: viewer.id,
-        teamId,
+        estateId,
         data,
       });
 
       const team = await getTeamById({
         userId: viewer.id,
-        teamId,
+        estateId,
       });
 
       return await readRecord(ctx, teamDataView, toTeamRecord(team), selection);
@@ -97,16 +97,16 @@ export const teamMutations = {
     type: "Team",
     input: ZCreateTeamMemberInvitesRequestSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, invitations } = input;
+      const { estateId, invitations } = input;
 
       await createTeamMemberInvites({
         userId: viewer.id,
         userName: viewer.name || "",
-        teamId,
+        estateId,
         invitations,
       });
 
-      return await readTeamId(ctx, teamId, selection);
+      return await readTeamId(ctx, estateId, selection);
     },
   }),
 
@@ -114,16 +114,16 @@ export const teamMutations = {
     type: "Team",
     input: ZUpdateTeamMemberRequestSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, memberId, data } = input;
+      const { estateId, memberId, data } = input;
 
       await updateTeamMember({
         userId: viewer.id,
-        teamId,
+        estateId,
         memberId,
         data,
       });
 
-      return await readTeamId(ctx, teamId, selection);
+      return await readTeamId(ctx, estateId, selection);
     },
   }),
 
@@ -131,16 +131,16 @@ export const teamMutations = {
     type: "Team",
     input: ZDeleteTeamMembersInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, memberIds } = input;
+      const { estateId, memberIds } = input;
 
       await deleteTeamMembers({
         userId: viewer.id,
-        teamId,
+        estateId,
         memberIds,
         requestMetadata: ctx.metadata,
       });
 
-      return await readTeamId(ctx, teamId, selection);
+      return await readTeamId(ctx, estateId, selection);
     },
   }),
 
@@ -148,15 +148,15 @@ export const teamMutations = {
     type: "Team",
     input: ZDeleteTeamInvitesInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, invitationIds } = input;
+      const { estateId, invitationIds } = input;
 
       await deleteTeamMemberInvites({
         userId: viewer.id,
-        teamId,
+        estateId,
         invitationIds,
       });
 
-      return await readTeamId(ctx, teamId, selection);
+      return await readTeamId(ctx, estateId, selection);
     },
   }),
 
@@ -164,19 +164,19 @@ export const teamMutations = {
     type: "Team",
     input: ZResendTeamInviteInputSchema,
     resolve: async ({ ctx, viewer, input, selection }) => {
-      const { teamId, invitationId } = input;
+      const { estateId, invitationId } = input;
 
       await resendTeamMemberInvite({
         userId: viewer.id,
         userName: viewer.name || "",
-        teamId,
+        estateId,
         invitationId,
       });
 
-      return await readTeamId(ctx, teamId, selection);
+      return await readTeamId(ctx, estateId, selection);
     },
   }),
 };
 
-export const readTeamId = async (ctx: FateContext, teamId: number, selection: FateSelection) =>
-  await readRecord(ctx, teamIdDataView, { id: teamId }, selection);
+export const readTeamId = async (ctx: FateContext, estateId: number, selection: FateSelection) =>
+  await readRecord(ctx, teamIdDataView, { id: estateId }, selection);

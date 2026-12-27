@@ -4,12 +4,12 @@ import type { SQL } from "drizzle-orm";
 import { and, eq, gte, isNull, lt, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { documentAuditLogs, envelopes, teamMembers, users } from "../../../db/schema/index";
+import { documentAuditLogs, envelopes, estateMembers, users } from "../../../db/schema/index";
 import { isActiveMember } from "./active-member";
 import { buildTeamAccessCondition } from "./team-access";
 
 export type GetTeamAnalyticsScopeOptions = {
-  teamId: number;
+  estateId: number;
   userId: number;
   userEmail: string;
 };
@@ -18,14 +18,14 @@ export type GetTeamAnalyticsScopeOptions = {
  * Checks the caller may read the team's analytics and builds the envelope scope every report uses.
  */
 export const getTeamAnalyticsScope = async ({
-  teamId,
+  estateId,
   userId,
   userEmail,
 }: GetTeamAnalyticsScopeOptions) => {
-  const team = await db.query.teams.findFirst({
+  const team = await db.query.estates.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
-        teamId,
+        estateId,
         userId,
         permission: "estate.analytics",
       }),
@@ -43,10 +43,10 @@ export const getTeamAnalyticsScope = async ({
   /**
    * Condition on the `envelopes` table selecting the team's documents that are not deleted.
    */
-  const envelopeScope = and(eq(envelopes.teamId, team.id), isNull(envelopes.deletedAt));
+  const envelopeScope = and(eq(envelopes.estateId, team.id), isNull(envelopes.deletedAt));
 
   return {
-    teamId: team.id,
+    estateId: team.id,
     userId,
     userEmail,
     envelopeScope,
@@ -64,7 +64,7 @@ export type TeamAnalyticsMember = {
  * The users who are current members of the team.
  */
 export const getTeamAnalyticsMembers = async (
-  teamId: number,
+  estateId: number,
 ): Promise<Array<TeamAnalyticsMember>> => {
   const members = await db
     .select({
@@ -73,9 +73,9 @@ export const getTeamAnalyticsMembers = async (
       email: users.email,
       avatarImageId: users.avatarImageId,
     })
-    .from(teamMembers)
-    .innerJoin(users, eq(users.id, teamMembers.userId))
-    .where(and(eq(teamMembers.teamId, teamId), isActiveMember(teamMembers)));
+    .from(estateMembers)
+    .innerJoin(users, eq(users.id, estateMembers.userId))
+    .where(and(eq(estateMembers.estateId, estateId), isActiveMember(estateMembers)));
 
   return members;
 };
@@ -145,7 +145,7 @@ export const buildFirstSentCtes = ({
         id: envelopes.id,
         status: envelopes.status,
         userId: envelopes.userId,
-        teamId: envelopes.teamId,
+        estateId: envelopes.estateId,
       })
       .from(envelopes)
       .where(envelopeScope),

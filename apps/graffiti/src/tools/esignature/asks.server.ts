@@ -10,7 +10,7 @@ import { defineAsks } from "../define-asks";
 /** The contracts someone can sign now. */
 export const signatureAsks = defineAsks({
   kind: "esignature.yourTurn",
-  find: async ({ teamId, userId }) => {
+  find: async ({ estateId, userId }) => {
     const contracts = await db.query.envelopes.findMany({
       columns: {
         id: true,
@@ -28,7 +28,7 @@ export const signatureAsks = defineAsks({
       },
       where: (envelope) =>
         and(
-          eq(envelope.teamId, teamId),
+          eq(envelope.estateId, estateId),
           eq(envelope.status, DocumentStatus.PENDING),
           isNull(envelope.deletedAt),
           exists(

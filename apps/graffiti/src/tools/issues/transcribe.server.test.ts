@@ -1,7 +1,7 @@
 import { setWhisper } from "@graffiti/server/ai/whisper.ts";
 import type { AskWhisper } from "@graffiti/server/ai/whisper.ts";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vite-plus/test";
 
@@ -38,7 +38,7 @@ afterAll(async () => {
 const seedCouncil = async () => {
   const { team } = await seedUser();
 
-  return await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+  return await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 };
 
 const hear =
@@ -133,7 +133,7 @@ describe("writing down a recording", () => {
   it("refuses someone signed out, someone who left the estate, and another site", async () => {
     const council = await seedCouncil();
     const { user: admin, team } = await seedUser();
-    const former = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const former = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 
     await endMemberships({
       userIds: [former.id],

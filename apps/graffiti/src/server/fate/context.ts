@@ -11,7 +11,7 @@ import { assertUserNotDisabled } from "../user/assert-user-not-disabled";
 import { toFateError } from "./errors";
 
 type ActiveMembership = MemberAccess & {
-  teamId: number;
+  estateId: number;
 };
 
 type ContextSession = {

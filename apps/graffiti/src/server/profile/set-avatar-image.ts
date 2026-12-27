@@ -5,7 +5,7 @@ import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metada
 import { and, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { avatarImages, teamMembers, teams, users } from "../../../db/schema/index";
+import { avatarImages, estateMembers, estates, users } from "../../../db/schema/index";
 import { isActiveMember } from "../team/active-member";
 import { memberHasPermission } from "../team/member-permission";
 
@@ -17,7 +17,7 @@ export type SetAvatarImageOptions = {
       }
     | {
         type: "team";
-        teamId: number;
+        estateId: number;
       };
   bytes?: string | null;
   requestMetadata: ApiRequestMetadata;
@@ -37,16 +37,16 @@ export const setAvatarImage = async ({
   if (target.type === "team") {
     const [team] = await db
       .select({
-        avatarImageId: teams.avatarImageId,
+        avatarImageId: estates.avatarImageId,
       })
-      .from(teams)
-      .innerJoin(teamMembers, eq(teamMembers.teamId, teams.id))
+      .from(estates)
+      .innerJoin(estateMembers, eq(estateMembers.estateId, estates.id))
       .where(
         and(
-          eq(teams.id, target.teamId),
-          eq(teamMembers.userId, userId),
-          isActiveMember(teamMembers),
-          memberHasPermission(teamMembers, "estate.manage"),
+          eq(estates.id, target.estateId),
+          eq(estateMembers.userId, userId),
+          isActiveMember(estateMembers),
+          memberHasPermission(estateMembers, "estate.manage"),
         ),
       )
       .limit(1);
@@ -108,11 +108,11 @@ export const setAvatarImage = async ({
 
   if (target.type === "team") {
     await db
-      .update(teams)
+      .update(estates)
       .set({
         avatarImageId: newAvatarImageId,
       })
-      .where(eq(teams.id, target.teamId));
+      .where(eq(estates.id, target.estateId));
   } else {
     await db
       .update(users)

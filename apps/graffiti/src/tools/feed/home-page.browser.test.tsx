@@ -1,4 +1,4 @@
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { renderPageInBrowser } from "@graffiti/ui/browser-testing";
 import { Box } from "@mantine/core";
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -57,7 +57,7 @@ const drawHome = async ({ posted, readFile, address = "/", hasFiles = true }: Dr
     "file.setCategories": () => ({ ...posted[0], categories: ["Lifts"] }),
     "feed.read": () => ({ id: "1", readAt: NOW, newCount: 0 }),
   });
-  const team = { ...TEAM, access: { role: TeamMemberRole.AGENT, isAdmin: false } };
+  const team = { ...TEAM, access: { role: EstateMemberRole.AGENT, isAdmin: false } };
   const session = { ...SESSION, team };
   const pdf = await loadExamplePdf();
 

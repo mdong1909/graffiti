@@ -28,7 +28,7 @@ const seedSteps = async (steps: Array<{ signingOrder: number; signingStatus?: Si
   const { user: owner, team } = await seedUser();
   const { document } = await seedPendingDocumentWithFullFields({
     owner,
-    teamId: team.id,
+    estateId: team.id,
     recipients: steps.map(() => seedTestEmail()),
     recipientsCreateOptions: steps.map((step) => ({
       sendStatus: step.signingOrder === 1 ? SendStatus.SENT : SendStatus.NOT_SENT,

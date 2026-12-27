@@ -1,5 +1,5 @@
 import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { describe, expect, it } from "vite-plus/test";
 
 import { getPlaceForPath, getSearchedPlaces } from "./app-places";
@@ -8,15 +8,15 @@ const namesFor = (access: MemberAccess | null) => getSearchedPlaces(access).map(
 
 describe("getSearchedPlaces", () => {
   it("finds the estate's settings only for those who may change some of them", () => {
-    expect(namesFor({ role: TeamMemberRole.COUNCIL, isAdmin: true })).toEqual([
+    expect(namesFor({ role: EstateMemberRole.COUNCIL, isAdmin: true })).toEqual([
       "Settings",
       "Estate settings",
     ]);
-    expect(namesFor({ role: TeamMemberRole.AGENT, isAdmin: false })).toEqual([
+    expect(namesFor({ role: EstateMemberRole.AGENT, isAdmin: false })).toEqual([
       "Settings",
       "Estate settings",
     ]);
-    expect(namesFor({ role: TeamMemberRole.COUNCIL, isAdmin: false })).toEqual([
+    expect(namesFor({ role: EstateMemberRole.COUNCIL, isAdmin: false })).toEqual([
       "Settings",
       "Estate settings",
     ]);

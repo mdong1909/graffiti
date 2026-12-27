@@ -61,7 +61,7 @@ export const loader = defineHandler(async (c) => {
         id: document.id,
       },
       userId: user.id,
-      teamId: document.teamId ?? undefined,
+      estateId: document.estateId ?? undefined,
       permission: "esignature.view",
     })
       .then(({ envelopeItems }) => formatFilePath(envelopeItems[0].fileId))

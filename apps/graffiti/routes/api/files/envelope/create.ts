@@ -17,14 +17,14 @@ import {
 import { readUploadParts } from "~/tools/files/preview.server";
 
 /**
- * Creates a document from a multipart upload: `teamId`, the JSON `payload` and the PDF as `file`. Answers
+ * Creates a document from a multipart upload: `estateId`, the JSON `payload` and the PDF as `file`. Answers
  * `{ id }`, or `{ appError }`.
  */
 export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (c) => {
   try {
     const { user, metadata } = requireRouteSession();
     const form = await readUploadForm(c.req);
-    const teamId = parseUploadTeamId(form);
+    const estateId = parseUploadTeamId(form);
     const file = parseUploadFile(
       form,
       megabytesToBytes(getDocumentUploadSizeLimit()),
@@ -34,7 +34,7 @@ export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (
 
     const envelope = await createEnvelopeFromUpload({
       userId: user.id,
-      teamId,
+      estateId,
       payload,
       file,
       parts: readUploadParts((name) => form.get(name)),

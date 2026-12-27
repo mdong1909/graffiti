@@ -2,7 +2,7 @@ import {
   FileCategoryStatus,
   FiledValueSetBy,
   SigningStatus,
-  TeamMemberRole,
+  EstateMemberRole,
 } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
@@ -36,12 +36,12 @@ const NOW = new Date("2026-12-25T04:00:00Z");
 
 const NO_PARTS = { previewKey: null, sampleKey: null };
 
-const addFile = async (teamId: number, userId: number, name: string, text: string | null) => {
+const addFile = async (estateId: number, userId: number, name: string, text: string | null) => {
   const id = await db.transaction(
     async (tx) =>
       await insertUploadedFile(tx, {
         ...NO_PARTS,
-        teamId,
+        estateId,
         uploadedById: userId,
         name,
         storageKey: `${name}.pdf`,
@@ -72,7 +72,7 @@ describe("searchFiles", () => {
     const { user: signer } = await seedUser();
 
     await seedFile({
-      teamId: team.id,
+      estateId: team.id,
       name: "Lifts",
       vendor: "Up Example",
       signedAt: new Date("2099-12-31"),
@@ -81,8 +81,8 @@ describe("searchFiles", () => {
       createDocumentOptions: { title: "Repainting" },
     });
 
-    for (const role of [TeamMemberRole.AGENT, TeamMemberRole.COUNCIL]) {
-      const { id } = await seedTeamMember({ teamId: team.id, role });
+    for (const role of [EstateMemberRole.AGENT, EstateMemberRole.COUNCIL]) {
+      const { id } = await seedTeamMember({ estateId: team.id, role });
 
       expect(await searchNames(id, "up example")).toEqual(["Lifts"]);
       expect(await searchNames(id, "signed 2099")).toEqual(["Lifts"]);
@@ -95,9 +95,9 @@ describe("searchFiles", () => {
   it("matches and ranks files as the page does by their details, for a manager and for others", async () => {
     const { user: owner, team } = await seedUser({ name: "Uploader Placeholder" });
     const { user: signer } = await seedUser({ name: "Signer Placeholder" });
-    const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const member = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
     const garden = await seedFile({
-      teamId: team.id,
+      estateId: team.id,
       name: "Garden",
       signedAt: new Date("2099-12-31"),
     });
@@ -113,12 +113,12 @@ describe("searchFiles", () => {
       .insert(categories)
       .values([
         {
-          teamId: team.id,
+          estateId: team.id,
           name: "Ponds",
           description: "",
         },
         {
-          teamId: team.id,
+          estateId: team.id,
           name: "Barriers",
           description: "",
         },
@@ -139,7 +139,7 @@ describe("searchFiles", () => {
         setBy: FiledValueSetBy.AI,
       },
     ]);
-    await seedFile({ teamId: team.id, name: "Placeholder", vendor: "Hedge Example" });
+    await seedFile({ estateId: team.id, name: "Placeholder", vendor: "Hedge Example" });
 
     // Everyone has signed, and the signed PDF is still being made.
     const walls = await seedPendingDocument(owner, team.id, [signer], {
@@ -157,7 +157,7 @@ describe("searchFiles", () => {
     });
 
     const shown = await findFiles({
-      teamId: team.id,
+      estateId: team.id,
       viewer: {
         id: owner.id,
         canManage: true,
@@ -194,10 +194,10 @@ describe("searchFiles", () => {
     const { user, team } = await seedUser();
     const { team: otherTeam } = await seedUser();
 
-    await seedFile({ teamId: team.id, name: "Garden kept" });
-    await seedFile({ teamId: otherTeam.id, name: "Garden elsewhere" });
+    await seedFile({ estateId: team.id, name: "Garden kept" });
+    await seedFile({ estateId: otherTeam.id, name: "Garden elsewhere" });
 
-    const trashed = await seedFile({ teamId: team.id, name: "Garden trashed", signedAt: null });
+    const trashed = await seedFile({ estateId: team.id, name: "Garden trashed", signedAt: null });
 
     await db
       .update(files)
@@ -213,7 +213,7 @@ describe("searchFiles", () => {
   it("opens the file, whatever its request came to", async () => {
     const { user: owner, team } = await seedUser();
     const file = await seedFile({
-      teamId: team.id,
+      estateId: team.id,
       name: "Lease signed",
       createdAt: new Date("2026-01-01"),
     });
@@ -323,7 +323,7 @@ describe("searchFiles", () => {
   it("puts a file named for the words above newer ones that only mention them", async () => {
     const { user, team } = await seedUser();
 
-    await seedFile({ teamId: team.id, name: "Lift", createdAt: new Date("2026-01-01") });
+    await seedFile({ estateId: team.id, name: "Lift", createdAt: new Date("2026-01-01") });
 
     for (let copy = 1; copy <= 9; copy += 1) {
       await addFile(team.id, user.id, `Minutes ${copy}`, "The lift was serviced.");
@@ -340,7 +340,7 @@ describe("searchFiles", () => {
 
     for (let day = 1; day <= 9; day += 1) {
       await seedFile({
-        teamId: team.id,
+        estateId: team.id,
         name: `Minutes ${day}`,
         createdAt: new Date(Date.UTC(2026, 0, day)),
       });

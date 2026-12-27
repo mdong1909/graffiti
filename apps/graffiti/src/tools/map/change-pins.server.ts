@@ -22,9 +22,9 @@ export const addMapPin = async (userId: number, pin: MapPinInput) => {
 
     checkMarkers(map, [...markers, pin]);
 
-    const pinned = await findPinnedEquipment(tx, map.teamId, [pin]);
+    const pinned = await findPinnedEquipment(tx, map.estateId, [pin]);
 
-    await checkCanPlace(tx, map.teamId, pin.equipmentId);
+    await checkCanPlace(tx, map.estateId, pin.equipmentId);
 
     const added = await tx
       .insert(mapPins)
@@ -57,11 +57,11 @@ export const updateMapPin = async (userId: number, pin: MapPinInput) => {
       markers.map((marker) => (marker.id === pin.id ? pin : marker)),
     );
 
-    const pinned = await findPinnedEquipment(tx, map.teamId, [pin]);
+    const pinned = await findPinnedEquipment(tx, map.estateId, [pin]);
 
     // What's there can be moved, even once it's retired.
     if (pin.equipmentId !== current.equipmentId) {
-      await checkCanPlace(tx, map.teamId, pin.equipmentId);
+      await checkCanPlace(tx, map.estateId, pin.equipmentId);
     }
 
     await tx
@@ -88,13 +88,13 @@ const changePins = async (
   userId: number,
   change: (tx: Tx, map: SavedMap, markers: ReadonlyArray<Marker>) => Promise<void>,
 ) => {
-  const teamId = await requireMapTeam(userId, "map.annotate");
+  const estateId = await requireMapTeam(userId, "map.annotate");
 
   await db.transaction(async (tx) => {
     const [map] = await tx
       .select()
       .from(estateMaps)
-      .where(eq(estateMaps.teamId, teamId))
+      .where(eq(estateMaps.estateId, estateId))
       .for("update");
 
     if (!map) {

@@ -1,16 +1,16 @@
 import { index, integer, jsonb, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
 
 import { users } from "./auth-tables";
-import { teams } from "./teams";
+import { estates } from "./estates";
 
 /** What the bell tells one person: something that happened to what they're involved in. */
 export const notifications = pgTable(
   "Notification",
   {
     id: serial().primaryKey(),
-    teamId: integer()
+    estateId: integer()
       .notNull()
-      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => estates.id, { onDelete: "cascade", onUpdate: "cascade" }),
     // Who is told.
     userId: integer()
       .notNull()

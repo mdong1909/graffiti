@@ -24,7 +24,7 @@ export const RequestSignaturesButton = ({ fileId }: { fileId: string }) => {
       await unwrapMutation(
         fate.mutations.envelope.requestSignatures({
           input: {
-            teamId: team.id,
+            estateId: team.id,
             fileId,
           },
           view: EnvelopeIdView,

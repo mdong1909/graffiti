@@ -1,9 +1,9 @@
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../db/client";
-import { accounts, envelopeItems, teamMembers, users } from "../../db/schema/index";
+import { accounts, envelopeItems, estateMembers, users } from "../../db/schema/index";
 import {
   seedBlankDocument,
   seedCompletedDocument,
@@ -136,8 +136,8 @@ describe("opening a page", () => {
     const { team, oldPath, path, editor } = await seedEstateDocument();
     const movedPages = [oldPath, `${oldPath}/logs`];
 
-    const openAs = async (role: TeamMemberRole, isAdmin = false) => {
-      const member = await seedTeamMember({ teamId: team.id, role, isAdmin });
+    const openAs = async (role: EstateMemberRole, isAdmin = false) => {
+      const member = await seedTeamMember({ estateId: team.id, role, isAdmin });
 
       return await openEach(member.id, [
         "/",
@@ -159,7 +159,7 @@ describe("opening a page", () => {
       ...allLandOn(movedPages, path),
     };
 
-    for (const role of [TeamMemberRole.AGENT, TeamMemberRole.COUNCIL]) {
+    for (const role of [EstateMemberRole.AGENT, EstateMemberRole.COUNCIL]) {
       for (const isAdmin of [true, false]) {
         expect(await openAs(role, isAdmin)).toEqual({
           ...everyone,
@@ -175,7 +175,7 @@ describe("opening a page", () => {
     "leaves a person whose membership was %s their account and nothing else",
     async (change) => {
       const { team, oldPath, path, editor } = await seedEstateDocument();
-      const member = await seedTeamMember({ teamId: team.id, isAdmin: true });
+      const member = await seedTeamMember({ estateId: team.id, isAdmin: true });
       const closed = [
         "/",
         "/esignature",
@@ -191,14 +191,14 @@ describe("opening a page", () => {
       expect(await readPage(member.id, "/")).toContain(TITLE);
 
       if (change === "removed") {
-        await db.delete(teamMembers).where(eq(teamMembers.userId, member.id));
+        await db.delete(estateMembers).where(eq(estateMembers.userId, member.id));
       } else {
         await db
-          .update(teamMembers)
+          .update(estateMembers)
           .set({
             endedAt: new Date(),
           })
-          .where(eq(teamMembers.userId, member.id));
+          .where(eq(estateMembers.userId, member.id));
       }
 
       expect(await openEach(member.id, [...closed, ...ACCOUNT_SETTINGS])).toEqual({
@@ -243,7 +243,7 @@ describe("opening a page", () => {
 
   it("gives an agent the categories in the estate's settings, and nothing about its people", async () => {
     const { owner, team } = await seedEstateDocument();
-    const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
+    const agent = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.AGENT });
 
     expect(await readPage(owner.id, "/settings/estate")).toContain(owner.email);
 

@@ -10,7 +10,7 @@ import { formatTenderPath } from "./paths";
 import { getTenderBadge } from "./tender-status";
 
 /** The team's tenders, or those of `ids` that are theirs, the last to close first. */
-export const findTenders = async (teamId: number, ids?: ReadonlyArray<string>) => {
+export const findTenders = async (estateId: number, ids?: ReadonlyArray<string>) => {
   const rows = await db
     .select({
       id: tenders.id,
@@ -22,7 +22,7 @@ export const findTenders = async (teamId: number, ids?: ReadonlyArray<string>) =
     })
     .from(tenders)
     .innerJoin(users, eq(users.id, tenders.createdById))
-    .where(and(eq(tenders.teamId, teamId), ids && inArray(tenders.id, [...ids])))
+    .where(and(eq(tenders.estateId, estateId), ids && inArray(tenders.id, [...ids])))
     .orderBy(desc(tenders.closesAt), desc(tenders.id));
 
   const tenderIds = rows.map(({ id }) => id);
@@ -30,7 +30,7 @@ export const findTenders = async (teamId: number, ids?: ReadonlyArray<string>) =
     findInvites(tenderIds),
     findOpenedBids(tenderIds),
     findActivity({
-      teamId,
+      estateId,
       thingType: tendersEvents.thingType,
       thingIds: tenderIds,
       without: FOR_TENDER,
@@ -60,7 +60,7 @@ export const findTenders = async (teamId: number, ids?: ReadonlyArray<string>) =
 export type TenderRecord = Awaited<ReturnType<typeof findTenders>>[number];
 
 /** How the team's tenders among `ids` stand. Of a sealed one's bids, it says only how many there are. */
-export const findTenderSummaries = async (teamId: number, ids: ReadonlyArray<string>) =>
+export const findTenderSummaries = async (estateId: number, ids: ReadonlyArray<string>) =>
   await db
     .select({
       id: tenders.id,
@@ -72,16 +72,16 @@ export const findTenderSummaries = async (teamId: number, ids: ReadonlyArray<str
     .from(tenders)
     .leftJoin(tenderInvites, eq(tenderInvites.tenderId, tenders.id))
     .leftJoin(tenderBids, eq(tenderBids.inviteId, tenderInvites.id))
-    .where(and(eq(tenders.teamId, teamId), inArray(tenders.id, [...ids])))
+    .where(and(eq(tenders.estateId, estateId), inArray(tenders.id, [...ids])))
     .groupBy(tenders.id);
 
 /** Where each tender opens and how it stands, by id. */
-export const findTenderThings = async (teamId: number, ids: ReadonlyArray<string>) => {
+export const findTenderThings = async (estateId: number, ids: ReadonlyArray<string>) => {
   if (ids.length === 0) {
     return new Map<string, Thing>();
   }
 
-  const summaries = await findTenderSummaries(teamId, ids);
+  const summaries = await findTenderSummaries(estateId, ids);
 
   return new Map(
     summaries.map((tender): [string, Thing] => [

@@ -5,7 +5,7 @@ import { and, eq, sql } from "drizzle-orm";
 
 import { db } from "../../../db/client";
 import { isUniqueViolation } from "../../../db/errors";
-import { accounts, teamMemberInvites, users } from "../../../db/schema/index";
+import { accounts, estateMemberInvites, users } from "../../../db/schema/index";
 import { jobs } from "../jobs/client";
 import { getEmailBlocklistDomains } from "../site-settings/get-email-blocklist-domains";
 import { notifyMemberJoined } from "./notify-member-joined";
@@ -34,12 +34,12 @@ export const registerFromInvite = async ({
   // Read before the transaction, which would otherwise hold a connection while this waits for another.
   const blockedDomains = await getEmailBlocklistDomains();
 
-  const { user, teamId } = await db
+  const { user, estateId } = await db
     .transaction(async (tx) => {
       const [invite] = await tx
         .select()
-        .from(teamMemberInvites)
-        .where(and(eq(teamMemberInvites.token, token), isPendingInvite()))
+        .from(estateMemberInvites)
+        .where(and(eq(estateMemberInvites.token, token), isPendingInvite()))
         .for("update");
 
       if (!invite) {
@@ -102,7 +102,7 @@ export const registerFromInvite = async ({
 
       return {
         user: createdUser,
-        teamId: invite.teamId,
+        estateId: invite.estateId,
       };
     })
     .catch((error: unknown) => {
@@ -116,7 +116,7 @@ export const registerFromInvite = async ({
     });
 
   await notifyMemberJoined({
-    teamId,
+    estateId,
     memberUserId: user.id,
     jobs,
   });

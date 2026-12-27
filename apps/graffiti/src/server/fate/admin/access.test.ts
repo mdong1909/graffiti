@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../../db/client";
-import { envelopes, teamMembers, users } from "../../../../db/schema/index";
+import { envelopes, estateMembers, users } from "../../../../db/schema/index";
 import { seedPendingDocument } from "../../../../db/seed/documents";
 import { seedNonAdmin } from "../../../../db/seed/teams";
 import { seedUser } from "../../../../db/seed/users";
@@ -26,8 +26,8 @@ const seedTarget = async () => {
   const { user, team } = await seedNonAdmin();
   const document = await seedPendingDocument(user, team.id, ["recipient@test.graffiti.test"]);
   const member = assertFound(
-    await db.query.teamMembers.findFirst({
-      where: and(eq(teamMembers.teamId, team.id), eq(teamMembers.userId, user.id)),
+    await db.query.estateMembers.findFirst({
+      where: and(eq(estateMembers.estateId, team.id), eq(estateMembers.userId, user.id)),
     }),
     "team member",
   );
@@ -57,8 +57,8 @@ const readTarget = async ({ user, member, document }: Target) => ({
   user: await db.query.users.findFirst({
     where: eq(users.id, user.id),
   }),
-  member: await db.query.teamMembers.findFirst({
-    where: eq(teamMembers.id, member.id),
+  member: await db.query.estateMembers.findFirst({
+    where: eq(estateMembers.id, member.id),
   }),
   document: await db.query.envelopes.findFirst({
     where: eq(envelopes.id, document.id),

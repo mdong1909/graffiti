@@ -1,25 +1,25 @@
 import { and, desc, eq, ilike, ne, or } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
-import { envelopes, recipients, teamMembers, users } from "../../../../db/schema/index";
+import { envelopes, recipients, estateMembers, users } from "../../../../db/schema/index";
 import { isActiveMember } from "../../../server/team/active-member";
 import { buildTeamAccessCondition } from "../../../server/team/team-access";
 
 export type GetRecipientSuggestionsOptions = {
   userId: number;
-  teamId: number;
+  estateId: number;
   query: string;
 };
 
 export const getRecipientSuggestions = async ({
   userId,
-  teamId,
+  estateId,
   query,
 }: GetRecipientSuggestionsOptions) => {
-  const team = await db.query.teams.findFirst({
+  const team = await db.query.estates.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
-        teamId,
+        estateId,
         userId,
         permission: "esignature.send",
       }),
@@ -50,7 +50,7 @@ export const getRecipientSuggestions = async ({
     })
     .from(recipients)
     .innerJoin(envelopes, eq(envelopes.id, recipients.envelopeId))
-    .where(and(eq(envelopes.teamId, teamId), recipientNameEmailFilter))
+    .where(and(eq(envelopes.estateId, estateId), recipientNameEmailFilter))
     .orderBy(recipients.email, desc(envelopes.createdAt), desc(recipients.id))
     .as("latest_per_email");
 
@@ -68,12 +68,12 @@ export const getRecipientSuggestions = async ({
       email: users.email,
       name: users.name,
     })
-    .from(teamMembers)
-    .innerJoin(users, eq(users.id, teamMembers.userId))
+    .from(estateMembers)
+    .innerJoin(users, eq(users.id, estateMembers.userId))
     .where(
       and(
-        eq(teamMembers.teamId, teamId),
-        isActiveMember(teamMembers),
+        eq(estateMembers.estateId, estateId),
+        isActiveMember(estateMembers),
         userNameEmailFilter,
         ne(users.id, userId),
       ),

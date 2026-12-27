@@ -3,7 +3,7 @@ import { notifications, recipients } from "@db/schema/index";
 import { seedCompletedDocument, seedPendingDocument } from "@db/seed/documents";
 import { seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 
 import { apiSignin } from "../fixtures/authentication";
@@ -17,9 +17,9 @@ test("[NOTIFICATIONS]: a new issue rings its owner's bell, which opens it and st
 }) => {
   const { user: admin, team } = await seedUser({ name: "Admin Example" });
   const council = await seedTeamMember({
-    teamId: team.id,
+    estateId: team.id,
     name: "Council Example",
-    role: TeamMemberRole.COUNCIL,
+    role: EstateMemberRole.COUNCIL,
   });
   const theirs = await browser.newContext();
   const theirPage = await theirs.newPage();
@@ -102,7 +102,7 @@ test("[NOTIFICATIONS]: opening a contract from its signing link reads that it's 
 
   await db.update(recipients).set({ userId: user.id }).where(eq(recipients.envelopeId, id));
   await db.insert(notifications).values({
-    teamId: team.id,
+    estateId: team.id,
     userId: user.id,
     kind: "esignature.yourTurn",
     thingId: id,

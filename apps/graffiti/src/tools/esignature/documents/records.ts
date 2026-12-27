@@ -103,7 +103,7 @@ const ZDocumentMetaSchema = z.object({
 export type TDocumentPageEnvelope = {
   id: string;
   fileId: string;
-  teamId: number;
+  estateId: number;
   title: string;
   status: DocumentStatus;
   userId: number;
@@ -134,7 +134,7 @@ export type TDocumentPageEnvelope = {
 type DocumentPageEnvelopeData = {
   envelopeId: string;
   fileId: string;
-  teamId: number;
+  estateId: number;
   title: string;
   status: DocumentStatus;
   userId: number;
@@ -155,7 +155,7 @@ export const toDocumentPageEnvelope = (
 ): TDocumentPageEnvelope => ({
   id: envelope.envelopeId,
   fileId: envelope.fileId,
-  teamId: envelope.teamId,
+  estateId: envelope.estateId,
   title: envelope.title,
   status: envelope.status,
   userId: envelope.userId,
@@ -169,7 +169,7 @@ export const toDocumentPageEnvelope = (
     email: envelope.ownerEmail,
   },
   team: {
-    id: envelope.teamId,
+    id: envelope.estateId,
   },
   recipients: recipients.map(toRecipientLite),
   leftRecipientIds: ZJsonTextSchema.pipe(z.array(z.number()))

@@ -13,12 +13,12 @@ export const linkFile = async (
   userId: number,
   { id, itemId, isOnlyThisUnit, fileId }: LinkFileInput,
 ) => {
-  const teamId = await requireEquipmentTeam(userId);
+  const estateId = await requireEquipmentTeam(userId);
 
   await db.transaction(async (tx) => {
-    const locked = await lockEquipment(tx, teamId, id);
+    const locked = await lockEquipment(tx, estateId, id);
     const item = itemId === null ? null : getItem(locked, itemId);
-    const [file] = await lockFiles(tx, teamId, [fileId]);
+    const [file] = await lockFiles(tx, estateId, [fileId]);
 
     if (!file) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
@@ -51,10 +51,10 @@ export const linkFile = async (
 
 /** Takes a file off the equipment. The file itself stays in Files. */
 export const unlinkFile = async (userId: number, { id, linkId }: UnlinkFileInput) => {
-  const teamId = await requireEquipmentTeam(userId);
+  const estateId = await requireEquipmentTeam(userId);
 
   await db.transaction(async (tx) => {
-    await lockEquipment(tx, teamId, id);
+    await lockEquipment(tx, estateId, id);
     await tx
       .delete(equipmentFiles)
       .where(and(eq(equipmentFiles.id, linkId), eq(equipmentFiles.equipmentId, id)));

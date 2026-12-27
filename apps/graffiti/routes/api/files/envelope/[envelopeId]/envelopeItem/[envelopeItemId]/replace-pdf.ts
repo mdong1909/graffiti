@@ -20,14 +20,14 @@ import {
 import { readUploadParts } from "~/tools/files/preview.server";
 
 /**
- * Replaces an envelope item's PDF from a multipart upload: `teamId`, the PDF as `file` and an optional new `title`.
+ * Replaces an envelope item's PDF from a multipart upload: `estateId`, the PDF as `file` and an optional new `title`.
  * Answers `{ data, fields }` (`fields` only when the replacement changed them), or `{ appError }`.
  */
 export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (c) => {
   try {
     const { user, metadata } = requireRouteSession();
     const form = await readUploadForm(c.req);
-    const teamId = parseUploadTeamId(form);
+    const estateId = parseUploadTeamId(form);
     const file = parseUploadFile(
       form,
       megabytesToBytes(getDocumentUploadSizeLimit()),
@@ -44,7 +44,7 @@ export const POST = defineHandler(rateLimitMiddleware(apiFateRateLimit), async (
         id: envelopeId,
       },
       userId: user.id,
-      teamId,
+      estateId,
       permission: "esignature.send",
     });
 

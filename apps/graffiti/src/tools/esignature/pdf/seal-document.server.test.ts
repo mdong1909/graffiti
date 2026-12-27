@@ -18,8 +18,8 @@ import {
   files,
   fileVersions,
   recipients,
-  teamGlobalSettings,
-  teams,
+  estateGlobalSettings,
+  estates,
 } from "../../../../db/schema/index";
 import { seedPendingDocument } from "../../../../db/seed/documents";
 import { seedTestEmail, seedUser } from "../../../../db/seed/users";
@@ -62,21 +62,21 @@ const pageSizesOf = async (envelopeId: string) => {
 /** Uploads `asset` for one person to sign, who does, and answers with the size of each page before and after. */
 const signAndSeal = async (asset: string, { hasCertificate = true } = {}) => {
   const { user: owner, team } = await seedUser();
-  const { teamGlobalSettingsId } = assertFound(
-    await db.query.teams.findFirst({
-      where: eq(teams.id, team.id),
+  const { estateGlobalSettingsId } = assertFound(
+    await db.query.estates.findFirst({
+      where: eq(estates.id, team.id),
     }),
     "team",
   );
 
   await db
-    .update(teamGlobalSettings)
+    .update(estateGlobalSettings)
     .set({
       includeSigningCertificate: hasCertificate,
     })
-    .where(eq(teamGlobalSettings.id, teamGlobalSettingsId));
+    .where(eq(estateGlobalSettings.id, estateGlobalSettingsId));
 
-  const envelopeId = await uploadDocument({ userId: owner.id, teamId: team.id }, asset, {
+  const envelopeId = await uploadDocument({ userId: owner.id, estateId: team.id }, asset, {
     recipients: [
       {
         email: seedTestEmail(),

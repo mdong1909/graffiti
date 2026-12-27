@@ -1,6 +1,6 @@
 import { setImagesBinding } from "@graffiti/server/images/images.ts";
 import { setStorageProvider } from "@graffiti/server/upload/providers/index.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -272,7 +272,7 @@ describe("a vendor's logo picked by hand", () => {
   it("is refused from another estate, from someone signed out, and when it isn't a picture", async () => {
     const { user, team } = await seedUser();
     const { user: outsider } = await seedUser();
-    const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+    const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
     const id = await add(user.id);
 
     expect(await postLogo(council.id, id, "kept")).toBe(200);

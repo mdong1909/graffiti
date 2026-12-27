@@ -53,7 +53,7 @@ test.describe("document editor", () => {
     // The duplicate should have neither recipients nor fields.
     const duplicate = assertFound(
       await db.query.envelopes.findFirst({
-        where: and(eq(envelopes.teamId, team.id), ne(envelopes.id, document.id)),
+        where: and(eq(envelopes.estateId, team.id), ne(envelopes.id, document.id)),
         orderBy: desc(envelopes.createdAt),
         with: { recipients: true, fields: true },
       }),

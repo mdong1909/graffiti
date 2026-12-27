@@ -1,6 +1,6 @@
 import { findEquipment as findShown, listFiles } from "@graffiti/shared/equipment/equipment.ts";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
@@ -33,7 +33,7 @@ const change = async (userId: number, name: string, input: unknown) =>
 
 const seedEstate = async () => {
   const { user: admin, team } = await seedUser();
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+  const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 
   return { admin, team, council };
 };
@@ -73,8 +73,8 @@ const addEquipment = async ({ council, team }: Estate, changes: object = {}) => 
   return added;
 };
 
-const read = async (teamId: number, id: string) => {
-  const [found] = await findEquipment(teamId, [id]);
+const read = async (estateId: number, id: string) => {
+  const [found] = await findEquipment(estateId, [id]);
 
   return found;
 };
@@ -90,7 +90,7 @@ describe("adding equipment", () => {
       ["Treadmill 2", "SN-2"],
     ]);
 
-    const reported = await db.select().from(events).where(eq(events.teamId, estate.team.id));
+    const reported = await db.select().from(events).where(eq(events.estateId, estate.team.id));
 
     expect(reported.map(({ kind, data, thingId }) => ({ kind, data, thingId }))).toEqual([
       { kind: "equipment.added", data: { title: "Treadmills" }, thingId: added.id },
@@ -150,8 +150,8 @@ describe("replacing one", () => {
     const estate = await seedEstate();
     const added = await addEquipment(estate);
     const [first] = added.items;
-    const { id: warranty } = await seedFile({ teamId: estate.team.id, name: "Warranty" });
-    const { id: manual } = await seedFile({ teamId: estate.team.id, name: "Manual" });
+    const { id: warranty } = await seedFile({ estateId: estate.team.id, name: "Warranty" });
+    const { id: manual } = await seedFile({ estateId: estate.team.id, name: "Manual" });
     const ids = { id: added.id, itemId: first.id };
 
     await change(estate.council.id, "linkFile", { ...ids, isOnlyThisUnit: true, fileId: warranty });
@@ -199,11 +199,11 @@ describe("files about equipment", () => {
     const added = await addEquipment(estate);
     const [first, second] = added.items;
     const { id: contract } = await seedFile({
-      teamId: estate.team.id,
+      estateId: estate.team.id,
       name: "Contract",
       signedAt: null,
     });
-    const { id: report } = await seedFile({ teamId: estate.team.id, name: "Report" });
+    const { id: report } = await seedFile({ estateId: estate.team.id, name: "Report" });
     const link = async (itemId: string | null, fileId: string) =>
       await change(estate.council.id, "linkFile", {
         id: added.id,
@@ -240,7 +240,7 @@ describe("files about equipment", () => {
   it("can be taken off, and the file stays", async () => {
     const estate = await seedEstate();
     const added = await addEquipment(estate);
-    const { id: fileId } = await seedFile({ teamId: estate.team.id, name: "Contract" });
+    const { id: fileId } = await seedFile({ estateId: estate.team.id, name: "Contract" });
 
     await change(estate.council.id, "linkFile", {
       id: added.id,
@@ -272,7 +272,7 @@ describe("retiring", () => {
     await change(estate.council.id, "setRetired", { ...ids, isRetired: false });
     expect(await isRetired()).toBe(false);
 
-    const reported = await db.select().from(events).where(eq(events.teamId, estate.team.id));
+    const reported = await db.select().from(events).where(eq(events.estateId, estate.team.id));
 
     expect(reported.map(({ kind }) => kind)).toEqual([
       "equipment.added",
@@ -291,8 +291,8 @@ describe("another estate", () => {
     const theirs = await addEquipment(other);
     const before = await read(estate.team.id, added.id);
     const ids = { id: added.id, itemId: added.items[0].id };
-    const { id: ownFile } = await seedFile({ teamId: estate.team.id, name: "Contract" });
-    const { id: theirFile } = await seedFile({ teamId: other.team.id, name: "Contract" });
+    const { id: ownFile } = await seedFile({ estateId: estate.team.id, name: "Contract" });
+    const { id: theirFile } = await seedFile({ estateId: other.team.id, name: "Contract" });
 
     const attempts: Array<[string, object]> = [
       ["update", { ...details, id: added.id, name: "Taken" }],
@@ -330,7 +330,7 @@ describe("another estate", () => {
       id: added.id,
       itemId: null,
       isOnlyThisUnit: false,
-      fileId: (await seedFile({ teamId: estate.team.id, name: "Contract" })).id,
+      fileId: (await seedFile({ estateId: estate.team.id, name: "Contract" })).id,
     });
 
     const [{ id: linkId }] = (await read(estate.team.id, added.id)).files;

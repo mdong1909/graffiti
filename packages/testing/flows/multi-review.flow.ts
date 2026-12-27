@@ -6,7 +6,7 @@ import { fields, recipients, documentAuditLogs } from "@db/schema/index";
 import { seedTeamMembers } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { PDF, rgb } from "@libpdf/core";
 import { eq } from "drizzle-orm";
 
@@ -46,8 +46,8 @@ test("a member and two guests sign the same contract", async ({ page, browser })
     email: makeEmail(name.toLowerCase().replace(" ", ".")),
   }));
   await seedTeamMembers({
-    teamId: team.id,
-    members: [{ ...people[0], role: TeamMemberRole.COUNCIL }],
+    estateId: team.id,
+    members: [{ ...people[0], role: EstateMemberRole.COUNCIL }],
   });
   const title = "Garden service agreement";
   const pdf = PDF.create(),

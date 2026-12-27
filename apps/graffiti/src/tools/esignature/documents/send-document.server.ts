@@ -58,7 +58,7 @@ import { discardWorkingCopies } from "./working-copies.server";
 export type SendDocumentOptions = {
   id: EnvelopeIdOptions;
   userId: number;
-  teamId: number;
+  estateId: number;
   sendEmail?: boolean;
   requestMetadata: ApiRequestMetadata;
 };
@@ -66,7 +66,7 @@ export type SendDocumentOptions = {
 export const sendDocument = async ({
   id,
   userId,
-  teamId,
+  estateId,
   sendEmail,
   requestMetadata,
 }: SendDocumentOptions) => {
@@ -91,7 +91,7 @@ export const sendDocument = async ({
   const { envelopeWhere } = await getEnvelopeWhere({
     id,
     userId,
-    teamId,
+    estateId,
     permission: "esignature.send",
   });
 
@@ -350,7 +350,7 @@ export const sendDocument = async ({
 
     await recordEvent(tx, {
       kind: "esignature.sent",
-      teamId: sentEnvelope.teamId,
+      estateId: sentEnvelope.estateId,
       actor: {
         userId,
       },

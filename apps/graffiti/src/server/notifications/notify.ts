@@ -10,7 +10,7 @@ export const DATABASE_NOW = sql<Date>`(clock_timestamp() at time zone 'UTC')`;
 
 type NotifyOptions<Kind extends NotificationKind> = {
   kind: Kind;
-  teamId: number;
+  estateId: number;
   /** Who to tell. The one who did it is left out. */
   userIds: ReadonlyArray<number>;
   /** Null for the app itself. */
@@ -29,7 +29,7 @@ type NotifyOptions<Kind extends NotificationKind> = {
 /** Puts something in people's bells, in the transaction that made it happen. */
 export const notify = async <Kind extends NotificationKind>(
   tx: Tx,
-  { kind, teamId, userIds, actor, thingId, data, sourceId, at }: NotifyOptions<Kind>,
+  { kind, estateId, userIds, actor, thingId, data, sourceId, at }: NotifyOptions<Kind>,
 ) => {
   const told = [...new Set(userIds)].filter((userId) => userId !== actor?.id);
 
@@ -40,7 +40,7 @@ export const notify = async <Kind extends NotificationKind>(
   await tx.insert(notifications).values(
     told.map((userId) => ({
       kind,
-      teamId,
+      estateId,
       userId,
       actorId: actor?.id,
       actorName: actor?.name,

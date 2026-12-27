@@ -322,7 +322,7 @@ const renderSealedPdf = async ({
 
   const settings = await getTeamSettings({
     userId: envelope.userId,
-    teamId: envelope.teamId,
+    estateId: envelope.estateId,
   });
 
   // If we're resealing we want to use the initial data for the document so we aren't placing fields

@@ -8,7 +8,7 @@ import { ZMcstNumberSchema } from "./mcst-number.ts";
  * Undefined leaves a setting as it is.
  */
 export const ZUpdateTeamSettingsRequestSchema = z.object({
-  teamId: z.number(),
+  estateId: z.number(),
   data: z.object({
     // Null or empty clears it.
     mcstNumber: ZMcstNumberSchema.nullish(),

@@ -1,5 +1,5 @@
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
@@ -24,14 +24,14 @@ afterAll(async () => {
 
 const seedEstate = async () => {
   const { user: owner, team } = await seedUser();
-  const agent = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.AGENT });
-  const council = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
-  const { id: fileId } = await seedFile({ teamId: team.id });
+  const agent = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.AGENT });
+  const council = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
+  const { id: fileId } = await seedFile({ estateId: team.id });
 
   const idOf = async (name: string) =>
     assertFound(
       await db.query.categories.findFirst({
-        where: and(eq(categories.teamId, team.id), eq(categories.name, name)),
+        where: and(eq(categories.estateId, team.id), eq(categories.name, name)),
       }),
       name,
     ).id;

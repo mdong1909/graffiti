@@ -30,7 +30,7 @@ export const tellOfComment = async (
 
   await notify(tx, {
     kind: "feed.commented",
-    teamId: post.teamId,
+    estateId: post.estateId,
     userIds: [...toList(actorId), ...authors.map((author) => author.userId)],
     actor: await findActor(tx, userId),
     thingId: post.id,
@@ -50,7 +50,7 @@ export const tellOfReaction = async (
 
   await notify(tx, {
     kind: "feed.reacted",
-    teamId: post.teamId,
+    estateId: post.estateId,
     userIds: toList(actorId),
     actor: await findActor(tx, userId),
     thingId: post.id,
@@ -77,7 +77,7 @@ export const tellOfCommentReaction = async (
 
   await notify(tx, {
     kind: "feed.commentReacted",
-    teamId: post.teamId,
+    estateId: post.estateId,
     userIds: [authorId],
     actor: await findActor(tx, userId),
     thingId: post.id,

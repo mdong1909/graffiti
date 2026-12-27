@@ -137,13 +137,13 @@ export const apiSignInAs = async (
  * The team a context signed in with, which the upload routes and fate take explicitly.
  */
 const apiTeamId = (api: APIRequestContext): number => {
-  const teamId = API_TEAM_IDS.get(api);
+  const estateId = API_TEAM_IDS.get(api);
 
-  if (teamId === undefined) {
+  if (estateId === undefined) {
     throw new Error("This request context was not signed in with a team.");
   }
 
-  return teamId;
+  return estateId;
 };
 
 const API_TEAM_IDS = new WeakMap<APIRequestContext, number>();
@@ -271,10 +271,10 @@ const apiUploadEnvelopeRaw = async (
   api: APIRequestContext,
   payload: unknown,
   file: { name: string; data: Buffer; type?: string },
-  teamId = apiTeamId(api),
+  estateId = apiTeamId(api),
 ): Promise<APIResponse> => {
   const formData = new FormData();
-  formData.append("teamId", String(teamId));
+  formData.append("estateId", String(estateId));
   formData.append("payload", JSON.stringify(payload));
 
   formData.append(
@@ -324,7 +324,7 @@ const apiCreateRecipientsRaw = async (
   const existing = (await apiGetEnvelope(api, envelopeId)).recipients;
 
   return await fateSetRecipients(api, {
-    teamId: apiTeamId(api),
+    estateId: apiTeamId(api),
     envelopeId,
     recipients: [
       ...existing.map((r) => ({
@@ -395,7 +395,7 @@ const apiSetFieldsRaw = async (
   }));
 
   return await fateSetFields(api, {
-    teamId: apiTeamId(api),
+    estateId: apiTeamId(api),
     envelopeId,
     fields: edit(existing),
   });
@@ -440,7 +440,7 @@ const apiDistributeEnvelopeRaw = async (
     kind: "mutation",
     name: "envelope.distribute",
     input: {
-      teamId: apiTeamId(api),
+      estateId: apiTeamId(api),
       envelopeId,
       ...(meta !== undefined && { meta }),
     },

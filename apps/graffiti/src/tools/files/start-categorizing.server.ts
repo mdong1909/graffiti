@@ -34,11 +34,11 @@ export const startCategorizingEnvelope = async (envelopeId: string) => {
 };
 
 /** Has the AI look for files that a new or reworded category fits, among the ones in none. */
-export const startCheckingUncategorized = async (teamId: number, categoryId: string) =>
+export const startCheckingUncategorized = async (estateId: number, categoryId: string) =>
   await start({
     name: CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION.trigger.name,
     payload: {
-      teamId,
+      estateId,
       categoryId,
     },
   });

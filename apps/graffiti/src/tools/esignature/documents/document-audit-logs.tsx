@@ -51,7 +51,7 @@ export const DocumentAuditLogsSection = ({ envelope, userId }: DocumentAuditLogs
     title="Audit Logs"
     action={
       <DocumentCertificateDownloadButton
-        teamId={envelope.teamId}
+        estateId={envelope.estateId}
         envelopeId={envelope.id}
         documentStatus={envelope.status}
       />

@@ -5,7 +5,7 @@ import type { TeamSession } from "@graffiti/shared/types/team/team-session.ts";
 import { and, asc, eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamMembers } from "../../../db/schema/index";
+import { estateMembers } from "../../../db/schema/index";
 import { isActiveMember } from "./active-member";
 
 /**
@@ -17,12 +17,12 @@ import { isActiveMember } from "./active-member";
  */
 export const getActiveMembership = async (
   userId: number,
-): Promise<({ teamId: number } & MemberAccess) | null> => {
-  const member = await db.query.teamMembers.findFirst({
+): Promise<({ estateId: number } & MemberAccess) | null> => {
+  const member = await db.query.estateMembers.findFirst({
     where: ownActiveMembership(userId),
     orderBy: OLDEST_FIRST,
     columns: {
-      teamId: true,
+      estateId: true,
       role: true,
       isAdmin: true,
     },
@@ -35,7 +35,7 @@ export const getActiveMembership = async (
  * The same team with its settings, in the shape `getTeam` answers with.
  */
 export const getActiveTeam = async (userId: number) => {
-  const member = await db.query.teamMembers.findFirst({
+  const member = await db.query.estateMembers.findFirst({
     where: ownActiveMembership(userId),
     orderBy: OLDEST_FIRST,
     columns: {
@@ -46,7 +46,7 @@ export const getActiveTeam = async (userId: number) => {
       team: {
         with: {
           teamEmail: true,
-          teamGlobalSettings: true,
+          estateGlobalSettings: true,
           estateMap: {
             columns: {
               id: true,
@@ -61,7 +61,7 @@ export const getActiveTeam = async (userId: number) => {
     return null;
   }
 
-  const { teamGlobalSettings, estateMap, ...team } = member.team;
+  const { estateGlobalSettings, estateMap, ...team } = member.team;
 
   return {
     ...team,
@@ -69,7 +69,7 @@ export const getActiveTeam = async (userId: number) => {
       role: member.role,
       isAdmin: member.isAdmin,
     },
-    teamSettings: teamGlobalSettings,
+    teamSettings: estateGlobalSettings,
     hasMap: estateMap !== null,
   };
 };
@@ -92,6 +92,6 @@ export const hasActivePermission = async (userId: number, permission: Permission
 };
 
 export const ownActiveMembership = (userId: number) =>
-  and(eq(teamMembers.userId, userId), isActiveMember(teamMembers));
+  and(eq(estateMembers.userId, userId), isActiveMember(estateMembers));
 
-export const OLDEST_FIRST = [asc(teamMembers.createdAt), asc(teamMembers.id)];
+export const OLDEST_FIRST = [asc(estateMembers.createdAt), asc(estateMembers.id)];

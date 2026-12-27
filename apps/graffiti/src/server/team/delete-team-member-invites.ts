@@ -2,12 +2,12 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { and, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamMemberInvites } from "../../../db/schema/index";
+import { estateMemberInvites } from "../../../db/schema/index";
 import { buildTeamAccessCondition } from "./team-access";
 
 type DeleteTeamMemberInvitesOptions = {
   userId: number;
-  teamId: number;
+  estateId: number;
   invitationIds: Array<string>;
 };
 
@@ -16,13 +16,13 @@ type DeleteTeamMemberInvitesOptions = {
  */
 export const deleteTeamMemberInvites = async ({
   userId,
-  teamId,
+  estateId,
   invitationIds,
 }: DeleteTeamMemberInvitesOptions) => {
-  const team = await db.query.teams.findFirst({
+  const team = await db.query.estates.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
-        teamId,
+        estateId,
         userId,
         permission: "people.manage",
       }),
@@ -36,8 +36,11 @@ export const deleteTeamMemberInvites = async ({
   }
 
   await db
-    .delete(teamMemberInvites)
+    .delete(estateMemberInvites)
     .where(
-      and(inArray(teamMemberInvites.id, invitationIds), eq(teamMemberInvites.teamId, team.id)),
+      and(
+        inArray(estateMemberInvites.id, invitationIds),
+        eq(estateMemberInvites.estateId, team.id),
+      ),
     );
 };

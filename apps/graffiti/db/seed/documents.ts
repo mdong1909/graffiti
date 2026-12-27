@@ -9,7 +9,7 @@ import {
   SendStatus,
   SigningStatus,
 } from "@graffiti/shared/records/enums.ts";
-import type { Team, User } from "@graffiti/shared/records/rows.ts";
+import type { Estate, User } from "@graffiti/shared/records/rows.ts";
 import {
   FIELD_CHECKBOX_META_DEFAULT_VALUES,
   FIELD_DATE_META_DEFAULT_VALUES,
@@ -34,7 +34,7 @@ import {
   fields,
   files,
   recipients as recipientsTable,
-  teams,
+  estates,
 } from "../schema/index";
 import { seedItemFile } from "./files";
 import { repoPath } from "./repo-path";
@@ -47,7 +47,7 @@ const examplePdf = fs.readFileSync(repoPath("assets/example.pdf")).toString("bas
 
 type DocumentToSeed = {
   sender: User;
-  teamId: number;
+  estateId: number;
   recipients: Array<User | string>;
   type: DocumentStatus;
   documentOptions?: Partial<typeof envelopes.$inferInsert>;
@@ -94,14 +94,14 @@ const insertDocumentData = async () => {
 
 const insertEnvelopeWithItem = async ({
   ownerId,
-  teamId,
+  estateId,
   title,
   status,
   completedAt,
   overrides = {},
 }: {
   ownerId: number;
-  teamId: number;
+  estateId: number;
   title: string;
   status: DocumentStatus;
   completedAt?: Date;
@@ -117,7 +117,7 @@ const insertEnvelopeWithItem = async ({
       id: prefixedId("envelope"),
       signatureLevel: SignatureLevel.SES,
       documentMetaId: documentMeta.id,
-      teamId,
+      estateId,
       title,
       status,
       completedAt,
@@ -127,7 +127,7 @@ const insertEnvelopeWithItem = async ({
     .returning();
 
   const fileId = await seedItemFile({
-    teamId,
+    estateId,
     uploadedById: envelope.userId,
     name: envelope.title,
     storageKey: documentData.initialData,
@@ -267,19 +267,19 @@ export const seedDocuments = async (documents: Array<DocumentToSeed>) => {
     documents.map(async (document, i) =>
       match(document.type)
         .with(DocumentStatus.DRAFT, async () =>
-          seedDraftDocument(document.sender, document.teamId, document.recipients, {
+          seedDraftDocument(document.sender, document.estateId, document.recipients, {
             key: i,
             createDocumentOptions: document.documentOptions,
           }),
         )
         .with(DocumentStatus.PENDING, async () =>
-          seedPendingDocument(document.sender, document.teamId, document.recipients, {
+          seedPendingDocument(document.sender, document.estateId, document.recipients, {
             key: i,
             createDocumentOptions: document.documentOptions,
           }),
         )
         .with(DocumentStatus.COMPLETED, async () =>
-          seedCompletedDocument(document.sender, document.teamId, document.recipients, {
+          seedCompletedDocument(document.sender, document.estateId, document.recipients, {
             key: i,
             createDocumentOptions: document.documentOptions,
           }),
@@ -296,14 +296,14 @@ export const seedDocuments = async (documents: Array<DocumentToSeed>) => {
 
 export const seedBlankDocument = async (
   owner: User,
-  teamId: number,
+  estateId: number,
   options: CreateDocumentOptions = {},
 ) => {
   const { key, createDocumentOptions = {} } = options;
 
   const { envelope } = await insertEnvelopeWithItem({
     ownerId: owner.id,
-    teamId,
+    estateId,
     title: `[TEST] Document ${key} - Draft`,
     status: DocumentStatus.DRAFT,
     overrides: createDocumentOptions,
@@ -312,12 +312,12 @@ export const seedBlankDocument = async (
   return envelope;
 };
 
-export const seedTeamDocumentWithMeta = async (team: Team) => {
+export const seedTeamDocumentWithMeta = async (team: Estate) => {
   const documentData = await insertDocumentData();
 
   const teamWithOwner = assertFound(
-    await db.query.teams.findFirst({
-      where: eq(teams.id, team.id),
+    await db.query.estates.findFirst({
+      where: eq(estates.id, team.id),
       with: {
         owner: true,
       },
@@ -337,7 +337,7 @@ export const seedTeamDocumentWithMeta = async (team: Team) => {
 
   const envelope = await createEnvelope({
     userId: ownerUser.id,
-    teamId: team.id,
+    estateId: team.id,
     data: {
       title,
       pdf: {
@@ -373,7 +373,7 @@ export const seedTeamDocumentWithMeta = async (team: Team) => {
 
 export const seedDraftDocument = async (
   sender: User,
-  teamId: number,
+  estateId: number,
   recipients: Array<User | string>,
   options: CreateDocumentOptions = {},
 ) => {
@@ -386,7 +386,7 @@ export const seedDraftDocument = async (
 
   const { envelope, envelopeItem, documentData } = await insertEnvelopeWithItem({
     ownerId: sender.id,
-    teamId,
+    estateId,
     title: envelopeTitle,
     status: DocumentStatus.DRAFT,
     overrides: createDocumentOptions,
@@ -410,7 +410,7 @@ export const seedDraftDocument = async (
 
 export const seedPendingDocument = async (
   sender: User,
-  teamId: number,
+  estateId: number,
   recipients: Array<User | string>,
   options: CreateDocumentOptions = {},
 ) => {
@@ -418,7 +418,7 @@ export const seedPendingDocument = async (
 
   const { envelope, envelopeItem } = await insertEnvelopeWithItem({
     ownerId: sender.id,
-    teamId,
+    estateId,
     title: `[TEST] Document ${key} - Pending`,
     status: DocumentStatus.PENDING,
     overrides: createDocumentOptions,
@@ -459,15 +459,15 @@ export const seedPendingDocument = async (
 export const seedPendingDocumentNoFields = async ({
   owner,
   recipients,
-  teamId,
+  estateId,
   updateDocumentOptions,
 }: {
   owner: User;
   recipients: Array<User | string>;
-  teamId: number;
+  estateId: number;
   updateDocumentOptions?: Partial<typeof envelopes.$inferInsert>;
 }) => {
-  const document = await seedBlankDocument(owner, teamId);
+  const document = await seedBlankDocument(owner, estateId);
 
   for (const [recipientIndex, recipient] of recipients.entries()) {
     await insertSeedRecipient({
@@ -516,16 +516,16 @@ export const seedPendingDocumentWithFullFields = async ({
     FieldType.SIGNATURE,
     FieldType.TEXT,
   ],
-  teamId,
+  estateId,
 }: {
   owner: User;
   recipients: Array<User | string>;
   recipientsCreateOptions?: Array<Partial<typeof recipientsTable.$inferInsert>>;
   updateDocumentOptions?: Partial<typeof envelopes.$inferInsert>;
   fields?: Array<FieldType>;
-  teamId: number;
+  estateId: number;
 }) => {
-  const document = await seedBlankDocument(owner, teamId);
+  const document = await seedBlankDocument(owner, estateId);
 
   const firstItem = assertFound(
     await db.query.envelopeItems.findFirst({
@@ -614,7 +614,7 @@ export const seedPendingDocumentWithFullFields = async ({
 
 const seedFinishedDocument = async ({
   sender,
-  teamId,
+  estateId,
   recipients,
   options,
   label,
@@ -625,7 +625,7 @@ const seedFinishedDocument = async ({
   signedAt,
 }: {
   sender: User;
-  teamId: number;
+  estateId: number;
   recipients: Array<User | string>;
   options: CreateDocumentOptions;
   label: string;
@@ -639,7 +639,7 @@ const seedFinishedDocument = async ({
 
   const { envelope, envelopeItem } = await insertEnvelopeWithItem({
     ownerId: sender.id,
-    teamId,
+    estateId,
     title: `[TEST] Document ${key} - ${label}`,
     status,
     completedAt,
@@ -670,13 +670,13 @@ const seedFinishedDocument = async ({
 
 export const seedCompletedDocument = async (
   sender: User,
-  teamId: number,
+  estateId: number,
   recipients: Array<User | string>,
   options: CreateDocumentOptions = {},
 ) =>
   seedFinishedDocument({
     sender,
-    teamId,
+    estateId,
     recipients,
     options,
     label: "Completed",
@@ -688,13 +688,13 @@ export const seedCompletedDocument = async (
 
 export const seedCancelledDocument = async (
   sender: User,
-  teamId: number,
+  estateId: number,
   recipients: Array<User | string>,
   options: CreateDocumentOptions = {},
 ) =>
   seedFinishedDocument({
     sender,
-    teamId,
+    estateId,
     recipients,
     options,
     label: "Cancelled",
@@ -728,7 +728,7 @@ export const seedTeamDocuments = async () => {
   });
 
   const documentOptions = {
-    teamId: team.id,
+    estateId: team.id,
   };
 
   const teamMember1 = members[0];
@@ -749,35 +749,35 @@ export const seedTeamDocuments = async () => {
      */
     {
       sender: teamMember1,
-      teamId: team.id,
+      estateId: team.id,
       recipients: [testUser1, testUser2],
       type: DocumentStatus.COMPLETED,
       documentOptions,
     },
     {
       sender: teamMember2,
-      teamId: team.id,
+      estateId: team.id,
       recipients: [testUser1],
       type: DocumentStatus.PENDING,
       documentOptions,
     },
     {
       sender: teamMember2,
-      teamId: team.id,
+      estateId: team.id,
       recipients: [testUser1, testUser2, testUser3, testUser4],
       type: DocumentStatus.PENDING,
       documentOptions,
     },
     {
       sender: teamMember2,
-      teamId: team.id,
+      estateId: team.id,
       recipients: [testUser1, testUser2, teamMember1],
       type: DocumentStatus.DRAFT,
       documentOptions,
     },
     {
       sender: owner,
-      teamId: team.id,
+      estateId: team.id,
       recipients: [testUser1, testUser2],
       type: DocumentStatus.DRAFT,
       documentOptions,
@@ -787,19 +787,19 @@ export const seedTeamDocuments = async () => {
      */
     {
       sender: teamMember1,
-      teamId: testUser3Team.id, // Not sure.
+      estateId: testUser3Team.id, // Not sure.
       recipients: [testUser1, testUser2],
       type: DocumentStatus.COMPLETED,
     },
     {
       sender: teamMember2,
-      teamId: testUser3Team.id, // Not sure.
+      estateId: testUser3Team.id, // Not sure.
       recipients: [testUser1],
       type: DocumentStatus.PENDING,
     },
     {
       sender: teamMember3,
-      teamId: testUser3Team.id, // Not sure.
+      estateId: testUser3Team.id, // Not sure.
       recipients: [testUser1, testUser2],
       type: DocumentStatus.DRAFT,
     },
@@ -808,19 +808,19 @@ export const seedTeamDocuments = async () => {
      */
     {
       sender: testUser1,
-      teamId: testUser1Team.id,
+      estateId: testUser1Team.id,
       recipients: [teamMember1, teamMember2],
       type: DocumentStatus.COMPLETED,
     },
     {
       sender: testUser2,
-      teamId: testUser2Team.id,
+      estateId: testUser2Team.id,
       recipients: [teamMember1],
       type: DocumentStatus.PENDING,
     },
     {
       sender: testUser3,
-      teamId: testUser3Team.id,
+      estateId: testUser3Team.id,
       recipients: [teamMember1, teamMember2],
       type: DocumentStatus.DRAFT,
     },

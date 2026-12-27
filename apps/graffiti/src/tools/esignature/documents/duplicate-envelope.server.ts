@@ -35,7 +35,7 @@ import { lockEnvelope } from "./lock-envelope.server";
 type DuplicateEnvelopeOptions = {
   envelopeId: string;
   userId: number;
-  teamId: number;
+  estateId: number;
   requestMetadata: ApiRequestMetadata;
   includeRecipients: boolean;
   includeFields: boolean;
@@ -45,7 +45,7 @@ type DuplicateEnvelopeOptions = {
 export const duplicateEnvelope = async ({
   envelopeId,
   userId,
-  teamId,
+  estateId,
   requestMetadata,
   includeRecipients,
   includeFields,
@@ -56,7 +56,7 @@ export const duplicateEnvelope = async ({
       id: envelopeId,
     },
     userId,
-    teamId,
+    estateId,
     permission: "esignature.send",
   });
 
@@ -99,7 +99,7 @@ export const duplicateEnvelope = async ({
         formValues: source.formValues,
         documentMetaId: documentMeta.id,
         userId,
-        teamId,
+        estateId,
       })
       .returning();
 
@@ -110,7 +110,7 @@ export const duplicateEnvelope = async ({
       item: source.envelopeItems[0],
       envelopeId: envelope.id,
       userId,
-      teamId,
+      estateId,
     });
 
     const auditLogs: Array<CreateDocumentAuditLogDataResponse> = [
@@ -190,7 +190,7 @@ export const duplicateEnvelope = async ({
   await startCategorizingEnvelope(duplicatedId);
 
   await recordTeamUsage({
-    teamId: team.id,
+    estateId: team.id,
     type: "document",
     count: 1,
   });
@@ -228,11 +228,11 @@ type CopyItemOptions = {
   item: Awaited<ReturnType<typeof findSource>>["envelopeItems"][number];
   envelopeId: string;
   userId: number;
-  teamId: number;
+  estateId: number;
 };
 
 /** Copies the PDF as it was before anyone signed, and gives the new item's id and the hash of its upload. */
-const copyItem = async (tx: Tx, { item, envelopeId, userId, teamId }: CopyItemOptions) => {
+const copyItem = async (tx: Tx, { item, envelopeId, userId, estateId }: CopyItemOptions) => {
   const [upload] = await tx
     .select({
       storageKey: fileVersions.storageKey,
@@ -248,7 +248,7 @@ const copyItem = async (tx: Tx, { item, envelopeId, userId, teamId }: CopyItemOp
     .limit(1);
 
   const fileId = await linkFile(tx, {
-    teamId,
+    estateId,
     uploadedById: userId,
     file: {
       name: `${item.title} (copy)`,

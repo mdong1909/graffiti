@@ -4,7 +4,7 @@ import { index, integer, pgTable, text, timestamp, uniqueIndex } from "drizzle-o
 
 import type { AcraStatus } from "../../src/tools/tenders/company";
 import { users } from "./auth-tables";
-import { teams } from "./teams";
+import { estates } from "./estates";
 import { vendors } from "./vendors";
 
 /**
@@ -17,9 +17,9 @@ export const tenders = pgTable(
     id: text()
       .primaryKey()
       .$defaultFn(() => generateDatabaseId("tender")),
-    teamId: integer()
+    estateId: integer()
       .notNull()
-      .references(() => teams.id, { onDelete: "cascade", onUpdate: "cascade" }),
+      .references(() => estates.id, { onDelete: "cascade", onUpdate: "cascade" }),
     createdById: integer()
       .notNull()
       .references(() => users.id, { onDelete: "restrict", onUpdate: "cascade" }),
@@ -29,7 +29,7 @@ export const tenders = pgTable(
     closesAt: timestamp({ precision: 3, mode: "date", withTimezone: true }).notNull(),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
   },
-  (t) => [index("Tender_teamId_closesAt_idx").on(t.teamId, t.closesAt)],
+  (t) => [index("Tender_estateId_closesAt_idx").on(t.estateId, t.closesAt)],
 );
 
 /** One vendor asked to bid. Its email never changes, or a new link could hand a sealed bid to someone else. */

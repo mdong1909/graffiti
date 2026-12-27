@@ -1,4 +1,4 @@
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { dataView, list } from "@nkzw/fate/server";
 import type { Entity } from "@nkzw/fate/server";
 import { eq } from "drizzle-orm";
@@ -22,7 +22,7 @@ export type AdminUserRecord = {
   /**
    * Null once the membership has ended.
    */
-  role: TeamMemberRole | null;
+  role: EstateMemberRole | null;
   isAdmin: boolean;
   banned: boolean | null;
   twoFactorEnabled: boolean | null;
@@ -55,7 +55,7 @@ export type AdminUserRowRecord = {
   id: number;
   name: string;
   email: string;
-  role: TeamMemberRole | null;
+  role: EstateMemberRole | null;
   isAdmin: boolean;
   documentCount: number;
   /**
@@ -110,7 +110,7 @@ export type AdminUsersPage = Entity<
 const usersPageId = createPageId(
   z.object({
     query: z.string().max(200).optional().catch(undefined),
-    role: z.enum(TeamMemberRole).optional().catch(undefined),
+    role: z.enum(EstateMemberRole).optional().catch(undefined),
     isAdmin: z.boolean().optional().catch(undefined),
     page: z.number().int().min(1).catch(1),
     perPage: z.number().int().min(1).max(100).catch(10),

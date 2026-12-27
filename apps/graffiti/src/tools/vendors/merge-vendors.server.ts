@@ -23,18 +23,18 @@ import { deletePicture } from "./vendor-logo.server";
 
 /** Gives everything one vendor has to another, for good. Its name still finds the one that stays. */
 export const mergeVendors = async (userId: number, { id, mergedId }: MergeVendorsInput) => {
-  const teamId = await requireVendorsTeam(userId, "vendors.merge");
+  const estateId = await requireVendorsTeam(userId, "vendors.merge");
 
   if (id === mergedId) {
     throw refuse("Pick another vendor to merge.");
   }
 
   const unusedLogoId = await db.transaction(async (tx) => {
-    await lockVendorNames(tx, teamId);
+    await lockVendorNames(tx, estateId);
     await lockInvitesOf(tx, [id, mergedId]);
 
-    const kept = await lockVendor(tx, teamId, id);
-    const merged = await lockVendor(tx, teamId, mergedId);
+    const kept = await lockVendor(tx, estateId, id);
+    const merged = await lockVendor(tx, estateId, mergedId);
 
     if (haveDifferentUens(kept, merged)) {
       throw refuse("They have different UENs, so they’re different companies.");
@@ -43,7 +43,7 @@ export const mergeVendors = async (userId: number, { id, mergedId }: MergeVendor
     await moveLinks(tx, { id, mergedId });
     await tx.delete(vendors).where(eq(vendors.id, mergedId));
     await tx.insert(vendorAliases).values({
-      teamId,
+      estateId,
       vendorId: id,
       name: merged.name,
     });
@@ -73,7 +73,7 @@ export const mergeVendors = async (userId: number, { id, mergedId }: MergeVendor
 
     await recordEvent(tx, {
       kind: "vendors.merged",
-      teamId,
+      estateId,
       actor: {
         userId,
       },

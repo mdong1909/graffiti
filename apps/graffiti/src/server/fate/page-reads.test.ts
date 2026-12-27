@@ -62,7 +62,7 @@ describe("loadFatePage", () => {
     const name = `</script><!-- "Lift" \\ & \u2028\u2029 合同`;
     const { user, team } = await seedUser();
 
-    await seedFile({ teamId: team.id, name });
+    await seedFile({ estateId: team.id, name });
 
     const read: Array<unknown> = [];
 
@@ -82,7 +82,7 @@ describe("loadFatePage", () => {
       .insert(files)
       .values(
         Array.from({ length: 4000 }, (_, index) => ({
-          teamId: team.id,
+          estateId: team.id,
           uploadedById: user.id,
           contentType: "application/pdf",
           name: `Minutes ${index}`,

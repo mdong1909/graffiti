@@ -16,7 +16,7 @@ test("[ENVELOPE_EXPIRATION]: a recipient can open the document until their deadl
   const { recipients } = await seedPendingDocumentWithFullFields({
     owner: user,
     recipients: ["expired-recipient@test.graffiti.test"],
-    teamId: team.id,
+    estateId: team.id,
   });
 
   const recipient = recipients[0];

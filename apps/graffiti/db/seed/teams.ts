@@ -1,17 +1,17 @@
 import { generateDatabaseId } from "@graffiti/shared/id.ts";
-import type { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import type { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import type { User } from "@graffiti/shared/records/rows.ts";
 import { eq } from "drizzle-orm";
 import { customAlphabet, nanoid as generateToken } from "nanoid";
 
 import { db } from "../client";
 import {
-  teamEmails,
-  teamEmailVerifications,
-  teamMemberInvites,
-  teamMembers,
-  teams,
+  estateEmails,
+  estateEmailVerifications,
+  estateMemberInvites,
+  estateMembers,
+  estates,
   users,
 } from "../schema/index";
 import { insertSeedTeam } from "./insert-team";
@@ -43,20 +43,20 @@ export const seedTeam = async ({
   const teamUrl = seededTeam.url;
 
   const members = await seedTeamMembers({
-    teamId: seededTeam.id,
+    estateId: seededTeam.id,
     members: Array.from({ length: createTeamMembers }).map((_, i) => ({
       name: `${teamUrl}-member-${i + 1}`,
       email: `${teamUrl}-member-${i + 1}@${EMAIL_DOMAIN}`,
-      role: TeamMemberRole.AGENT,
+      role: EstateMemberRole.AGENT,
     })),
   });
 
   const team = assertFound(
-    await db.query.teams.findFirst({
-      where: eq(teams.id, seededTeam.id),
+    await db.query.estates.findFirst({
+      where: eq(estates.id, seededTeam.id),
       with: {
         teamEmail: true,
-        teamGlobalSettings: true,
+        estateGlobalSettings: true,
         members: {
           with: {
             user: true,
@@ -94,15 +94,15 @@ export const seedTeamForOwner = async ({ ownerUserId, name, url }: SeedTeamForOw
 };
 
 export const unseedTeam = async (teamUrl: string) => {
-  await db.delete(teams).where(eq(teams.url, teamUrl));
+  await db.delete(estates).where(eq(estates.url, teamUrl));
 };
 
 type SeedTeamMembersOptions = {
-  teamId: number;
+  estateId: number;
   members: Array<{
     email?: string;
     name?: string;
-    role: TeamMemberRole;
+    role: EstateMemberRole;
     isAdmin?: boolean;
   }>;
 };
@@ -111,7 +111,7 @@ type SeedTeamMembersOptions = {
  * Adds users to a team, making each one (without a team of their own) unless a user with that
  * email already exists.
  */
-export const seedTeamMembers = async ({ teamId, members }: SeedTeamMembersOptions) => {
+export const seedTeamMembers = async ({ estateId, members }: SeedTeamMembersOptions) => {
   const createdMembers: Array<User> = [];
 
   for (const member of members) {
@@ -130,13 +130,13 @@ export const seedTeamMembers = async ({ teamId, members }: SeedTeamMembersOption
       }));
 
     await db
-      .insert(teamMembers)
+      .insert(estateMembers)
       .values({
         id: generateDatabaseId("member"),
         role: member.role,
         isAdmin: member.isAdmin,
         userId: user.id,
-        teamId,
+        estateId,
       })
       .onConflictDoNothing();
 
@@ -147,23 +147,23 @@ export const seedTeamMembers = async ({ teamId, members }: SeedTeamMembersOption
 };
 
 type SeedTeamMemberOptions = {
-  teamId: number;
-  role?: TeamMemberRole;
+  estateId: number;
+  role?: EstateMemberRole;
   isAdmin?: boolean;
   name?: string;
 };
 
 /**
- * A new user who is a member of `teamId` and owns no team.
+ * A new user who is a member of `estateId` and owns no team.
  */
 export const seedTeamMember = async ({
-  teamId,
+  estateId,
   name = nanoid(),
-  role = TeamMemberRole.AGENT,
+  role = EstateMemberRole.AGENT,
   isAdmin,
 }: SeedTeamMemberOptions) => {
   const [user] = await seedTeamMembers({
-    teamId,
+    estateId,
     members: [
       {
         name,
@@ -178,10 +178,10 @@ export const seedTeamMember = async ({
 
 type SeedInviteOptions = {
   email: string;
-  teamId: number;
-  role?: TeamMemberRole;
+  estateId: number;
+  role?: EstateMemberRole;
   isAdmin?: boolean;
-  status?: TeamMemberInviteStatus;
+  status?: EstateMemberInviteStatus;
   expiresAt?: Date;
 };
 
@@ -190,19 +190,19 @@ type SeedInviteOptions = {
  */
 export const seedInvite = async ({
   email,
-  teamId,
-  role = TeamMemberRole.COUNCIL,
+  estateId,
+  role = EstateMemberRole.COUNCIL,
   isAdmin,
   status,
   expiresAt = new Date(Date.now() + 60 * 60 * 1000),
 }: SeedInviteOptions) => {
   const [invite] = await db
-    .insert(teamMemberInvites)
+    .insert(estateMemberInvites)
     .values({
       id: generateDatabaseId("member_invite"),
       token: generateToken(32),
       email,
-      teamId,
+      estateId,
       role,
       isAdmin,
       status,
@@ -213,36 +213,39 @@ export const seedInvite = async ({
   return invite;
 };
 
-export const seedTeamEmail = async ({ email, teamId }: { email: string; teamId: number }) => {
+export const seedTeamEmail = async ({ email, estateId }: { email: string; estateId: number }) => {
   const [teamEmail] = await db
-    .insert(teamEmails)
+    .insert(estateEmails)
     .values({
       name: email,
       email,
-      teamId,
+      estateId,
     })
     .returning();
 
   return teamEmail;
 };
 
-export const unseedTeamEmail = async ({ teamId }: { teamId: number }) => {
-  const [teamEmail] = await db.delete(teamEmails).where(eq(teamEmails.teamId, teamId)).returning();
+export const unseedTeamEmail = async ({ estateId }: { estateId: number }) => {
+  const [teamEmail] = await db
+    .delete(estateEmails)
+    .where(eq(estateEmails.estateId, estateId))
+    .returning();
 
   return assertFound(teamEmail, "team email");
 };
 
 export const seedTeamEmailVerification = async ({
   email,
-  teamId,
+  estateId,
 }: {
   email: string;
-  teamId: number;
+  estateId: number;
 }) => {
   const [verification] = await db
-    .insert(teamEmailVerifications)
+    .insert(estateEmailVerifications)
     .values({
-      teamId,
+      estateId,
       email,
       name: email,
       expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24),
@@ -253,10 +256,10 @@ export const seedTeamEmailVerification = async ({
   return verification;
 };
 
-export const unseedTeamEmailVerification = async ({ teamId }: { teamId: number }) => {
+export const unseedTeamEmailVerification = async ({ estateId }: { estateId: number }) => {
   const [verification] = await db
-    .delete(teamEmailVerifications)
-    .where(eq(teamEmailVerifications.teamId, teamId))
+    .delete(estateEmailVerifications)
+    .where(eq(estateEmailVerifications.estateId, estateId))
     .returning();
 
   return assertFound(verification, "team email verification");
@@ -266,9 +269,9 @@ export const unseedTeamEmailVerification = async ({ teamId }: { teamId: number }
  * A new user who runs nothing: a member of someone else's team. `seedUser` makes the owner of a team, who is an
  * admin.
  */
-export const seedNonAdmin = async (role: TeamMemberRole = TeamMemberRole.AGENT) => {
+export const seedNonAdmin = async (role: EstateMemberRole = EstateMemberRole.AGENT) => {
   const { team } = await seedUser();
-  const user = await seedTeamMember({ teamId: team.id, role });
+  const user = await seedTeamMember({ estateId: team.id, role });
 
   return {
     user,

@@ -216,7 +216,7 @@ export const EnvelopeDownloadDialog = ({
             <div className={classes.certificate}>
               <Text size="sm">Latest signing history and file hash</Text>
               <DocumentCertificateDownloadButton
-                teamId={certificateTeamId}
+                estateId={certificateTeamId}
                 envelopeId={envelopeId}
                 documentStatus={envelopeStatus}
               />

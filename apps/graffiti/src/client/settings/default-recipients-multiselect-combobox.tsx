@@ -19,31 +19,35 @@ import type { RecipientOption } from "./recipient-pills-input";
 type DefaultRecipientsMultiSelectComboboxProps = {
   listValues: Array<TDefaultRecipient>;
   onChange: (_values: Array<TDefaultRecipient>) => void;
-  teamId: number;
+  estateId: number;
 };
 
 export const DefaultRecipientsMultiSelectCombobox = ({
   listValues,
   onChange,
-  teamId,
+  estateId,
 }: DefaultRecipientsMultiSelectComboboxProps) => (
   <Suspense
     fallback={
       <DefaultRecipientsMultiSelect listValues={listValues} onChange={onChange} isLoading />
     }
   >
-    <TeamDefaultRecipientsMultiSelect listValues={listValues} onChange={onChange} teamId={teamId} />
+    <TeamDefaultRecipientsMultiSelect
+      listValues={listValues}
+      onChange={onChange}
+      estateId={estateId}
+    />
   </Suspense>
 );
 
 const TeamDefaultRecipientsMultiSelect = ({
   listValues,
   onChange,
-  teamId,
+  estateId,
 }: DefaultRecipientsMultiSelectComboboxProps) => {
-  const { teamMembers: pageRef } = useRequest(
+  const { estateMembers: pageRef } = useRequest(
     teamMembersRequest({
-      teamId,
+      estateId,
       query: "",
       page: 1,
       perPage: 100,

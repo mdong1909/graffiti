@@ -2,22 +2,22 @@ import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
 import { eq } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamEmailVerifications } from "../../../db/schema/index";
+import { estateEmailVerifications } from "../../../db/schema/index";
 import { buildTeamAccessCondition } from "./team-access";
 
 export type DeleteTeamEmailVerificationOptions = {
   userId: number;
-  teamId: number;
+  estateId: number;
 };
 
 export const deleteTeamEmailVerification = async ({
   userId,
-  teamId,
+  estateId,
 }: DeleteTeamEmailVerificationOptions) => {
-  const team = await db.query.teams.findFirst({
+  const team = await db.query.estates.findFirst({
     where: (team) =>
       buildTeamAccessCondition(team, {
-        teamId,
+        estateId,
         userId,
         permission: "estate.manage",
       }),
@@ -32,5 +32,5 @@ export const deleteTeamEmailVerification = async ({
     });
   }
 
-  await db.delete(teamEmailVerifications).where(eq(teamEmailVerifications.teamId, teamId));
+  await db.delete(estateEmailVerifications).where(eq(estateEmailVerifications.estateId, estateId));
 };

@@ -40,7 +40,7 @@ export const CATEGORIZE_FILE_JOB_DEFINITION = {
 const CHECK_UNCATEGORIZED_FILES_JOB_ID = "internal.check-uncategorized-files";
 
 const ZCheckUncategorizedFilesSchema = z.object({
-  teamId: z.number(),
+  estateId: z.number(),
   categoryId: z.string(),
 });
 
@@ -55,7 +55,7 @@ export const CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION = {
     name: CHECK_UNCATEGORIZED_FILES_JOB_ID,
     schema: ZCheckUncategorizedFilesSchema,
   },
-  handler: async ({ payload: { teamId, categoryId }, io }) => {
+  handler: async ({ payload: { estateId, categoryId }, io }) => {
     const { askClefFlash } = await import("@graffiti/server/ai/clef-flash.ts");
     const { categorizeFile, findUncategorizedFileIds } = await import("./categorize-files.server");
 
@@ -70,7 +70,7 @@ export const CHECK_UNCATEGORIZED_FILES_JOB_DEFINITION = {
 
       fileIds = await io.runTask(
         `find-batch-${batch}`,
-        async () => await findUncategorizedFileIds({ teamId, afterId: from, limit: BATCH_SIZE }),
+        async () => await findUncategorizedFileIds({ estateId, afterId: from, limit: BATCH_SIZE }),
       );
 
       // A task each, so one that fails is tried again without the others, whose logs would say it twice.

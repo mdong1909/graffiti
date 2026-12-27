@@ -24,19 +24,19 @@ export type GetEditorEnvelopeByIdOptions = {
   /**
    * The unvalidated team ID.
    */
-  teamId: number;
+  estateId: number;
 };
 
 export const getEditorEnvelopeById = async ({
   id,
   userId,
   userEmail,
-  teamId,
+  estateId,
 }: GetEditorEnvelopeByIdOptions) => {
   const { envelopeWhere, team } = await getEnvelopeWhere({
     id,
     userId,
-    teamId,
+    estateId,
     permission: "esignature.view",
   });
 
@@ -64,7 +64,7 @@ export const getEditorEnvelopeById = async ({
         columns: {
           id: true,
           url: true,
-          teamId: true,
+          estateId: true,
         },
       },
     },

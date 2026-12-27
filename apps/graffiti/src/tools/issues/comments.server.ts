@@ -28,13 +28,13 @@ import { tellOfEdit } from "./tell.server";
 
 /** Adds an update to an issue: words, files the estate already has, or both. */
 export const commentOnIssue = async (userId: number, { id, text, fileIds }: CommentIssueInput) => {
-  const teamId = await requireIssuesTeam(userId, "issues.update");
+  const estateId = await requireIssuesTeam(userId, "issues.update");
   const now = new Date();
 
   await db.transaction(async (tx) => {
-    const issue = await lockIssue(tx, teamId, id);
+    const issue = await lockIssue(tx, estateId, id);
 
-    await assertFilesExist(tx, teamId, fileIds);
+    await assertFilesExist(tx, estateId, fileIds);
 
     const [comment] = await tx
       .insert(issueComments)
@@ -88,7 +88,7 @@ export const commentOnIssue = async (userId: number, { id, text, fileIds }: Comm
 
     await recordEvent(tx, {
       kind: "issues.commented",
-      teamId,
+      estateId,
       actor: {
         userId,
       },
@@ -198,7 +198,7 @@ const changeComment = async (
   change: (tx: Tx, found: FoundComment) => Promise<void>,
 ) => {
   const membership = await requireIssuesMembership(userId, "issues.update");
-  const { teamId } = membership;
+  const { estateId } = membership;
   const canErase = hasPermission(membership, "issues.erase");
 
   return await db.transaction(async (tx) => {
@@ -213,7 +213,7 @@ const changeComment = async (
       throw notFound();
     }
 
-    const issue = await lockIssue(tx, teamId, found.issueId);
+    const issue = await lockIssue(tx, estateId, found.issueId);
 
     // Read again under the lock, for what someone else did to it meanwhile.
     const [comment] = await tx.select().from(issueComments).where(eq(issueComments.id, commentId));
@@ -244,13 +244,13 @@ const resetLastUpdate = async (tx: Tx, issueId: string) => {
     .limit(1);
   const [issue] = await tx
     .select({
-      teamId: issues.teamId,
+      estateId: issues.estateId,
       createdAt: issues.createdAt,
     })
     .from(issues)
     .where(eq(issues.id, issueId));
 
-  const linked = await findLinkedEvents(tx, issue.teamId, [issueId]);
+  const linked = await findLinkedEvents(tx, issue.estateId, [issueId]);
 
   const last = [comment?.at, progress?.at, linked.at(-1)?.event.createdAt, issue.createdAt]
     .filter((at) => at !== undefined)
@@ -264,7 +264,7 @@ const resetLastUpdate = async (tx: Tx, issueId: string) => {
     .where(eq(issues.id, issueId));
 };
 
-const assertFilesExist = async (tx: Tx, teamId: number, fileIds: ReadonlyArray<string>) => {
+const assertFilesExist = async (tx: Tx, estateId: number, fileIds: ReadonlyArray<string>) => {
   if (fileIds.length === 0) {
     return;
   }
@@ -274,7 +274,9 @@ const assertFilesExist = async (tx: Tx, teamId: number, fileIds: ReadonlyArray<s
       id: files.id,
     })
     .from(files)
-    .where(and(eq(files.teamId, teamId), inArray(files.id, [...fileIds]), isNull(files.deletedAt)));
+    .where(
+      and(eq(files.estateId, estateId), inArray(files.id, [...fileIds]), isNull(files.deletedAt)),
+    );
 
   if (found.length !== new Set(fileIds).size) {
     throw new AppError(AppErrorCode.NOT_FOUND, {

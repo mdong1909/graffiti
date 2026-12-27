@@ -26,7 +26,7 @@ const invalidBody = expect.objectContaining({
 describe("parseUploadTeamId", () => {
   it("refuses a body without a team", () => {
     expect(() => parseUploadTeamId(formOf({}))).toThrow(invalidBody);
-    expect(() => parseUploadTeamId(formOf({ teamId: "abc" }))).toThrow(invalidBody);
+    expect(() => parseUploadTeamId(formOf({ estateId: "abc" }))).toThrow(invalidBody);
   });
 });
 
@@ -76,7 +76,7 @@ describe("readUploadForm", () => {
   it("refuses a body that is not multipart form data", async () => {
     const request = new Request("http://localhost/upload", {
       method: "POST",
-      body: '{"teamId":1}',
+      body: '{"estateId":1}',
       headers: {
         "content-type": "application/json",
       },

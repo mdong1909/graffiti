@@ -3,7 +3,7 @@ import type { ApiRequestMetadata } from "@graffiti/shared/extract-request-metada
 import { and, inArray, or } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { sessions, teamMembers, teams, users } from "../../../db/schema/index";
+import { sessions, estateMembers, estates, users } from "../../../db/schema/index";
 import { moveOpenIssues } from "../../tools/issues/default-owner.server";
 import { jobs } from "../jobs/client";
 import { isActiveMember } from "./active-member";
@@ -35,23 +35,23 @@ export const endMemberships = async ({
     // The lock keeps ownership from moving to one of these people while their membership ends.
     const affectedTeams = await tx
       .select({
-        id: teams.id,
-        ownerUserId: teams.ownerUserId,
+        id: estates.id,
+        ownerUserId: estates.ownerUserId,
       })
-      .from(teams)
+      .from(estates)
       .where(
         or(
-          inArray(teams.ownerUserId, userIds),
+          inArray(estates.ownerUserId, userIds),
           inArray(
-            teams.id,
+            estates.id,
             tx
-              .select({ id: teamMembers.teamId })
-              .from(teamMembers)
-              .where(inArray(teamMembers.userId, userIds)),
+              .select({ id: estateMembers.estateId })
+              .from(estateMembers)
+              .where(inArray(estateMembers.userId, userIds)),
           ),
         ),
       )
-      .orderBy(teams.id)
+      .orderBy(estates.id)
       .for("update");
 
     if (affectedTeams.some((team) => userIds.includes(team.ownerUserId))) {
@@ -62,25 +62,25 @@ export const endMemberships = async ({
 
     for (const team of affectedTeams) {
       await moveOpenEnvelopes(tx, {
-        teamId: team.id,
+        estateId: team.id,
         userIds,
         requestMetadata,
       });
       await moveOpenIssues(tx, {
-        teamId: team.id,
+        estateId: team.id,
         userIds,
       });
     }
 
     const ended = await tx
-      .update(teamMembers)
+      .update(estateMembers)
       .set({
         endedAt: new Date(),
       })
-      .where(and(inArray(teamMembers.userId, userIds), isActiveMember(teamMembers)))
+      .where(and(inArray(estateMembers.userId, userIds), isActiveMember(estateMembers)))
       .returning({
-        teamId: teamMembers.teamId,
-        userId: teamMembers.userId,
+        estateId: estateMembers.estateId,
+        userId: estateMembers.userId,
       });
 
     await tx
@@ -90,9 +90,9 @@ export const endMemberships = async ({
       })
       .where(inArray(users.id, userIds));
 
-    for (const { teamId, userId } of ended) {
+    for (const { estateId, userId } of ended) {
       await tellOfLeaving(tx, {
-        teamId,
+        estateId,
         userId,
         endedById,
       });
@@ -103,11 +103,11 @@ export const endMemberships = async ({
     return ended;
   });
 
-  for (const { teamId, userId } of endedMembers) {
+  for (const { estateId, userId } of endedMembers) {
     await jobs.triggerJob({
       name: "send.team-member-left.email",
       payload: {
-        teamId,
+        estateId,
         memberUserId: userId,
       },
     });

@@ -20,9 +20,9 @@ import {
  * The editor's loads and saves through fate, in the team the editor runs in. No save is optimistic: the editor's
  * own store already shows the change.
  */
-export const useEnvelopeEditorTransport = (teamId: number): EnvelopeEditorTransport => {
+export const useEnvelopeEditorTransport = (estateId: number): EnvelopeEditorTransport => {
   const fate = useFateClient();
-  const saveEnvelope = useSaveEnvelope(teamId);
+  const saveEnvelope = useSaveEnvelope(estateId);
 
   return {
     saveEnvelope,
@@ -31,7 +31,7 @@ export const useEnvelopeEditorTransport = (teamId: number): EnvelopeEditorTransp
         fate.mutations.envelope.setRecipients({
           input: {
             ...request,
-            teamId,
+            estateId,
           },
           view: RecipientsSaveView,
         }),
@@ -44,7 +44,7 @@ export const useEnvelopeEditorTransport = (teamId: number): EnvelopeEditorTransp
         fate.mutations.envelope.setFields({
           input: {
             ...request,
-            teamId,
+            estateId,
           },
           view: FieldsSaveView,
         }),
@@ -57,7 +57,7 @@ export const useEnvelopeEditorTransport = (teamId: number): EnvelopeEditorTransp
         fate.mutations.envelope.renameItem({
           input: {
             ...request,
-            teamId,
+            estateId,
           },
           view: EnvelopeIdView,
         }),

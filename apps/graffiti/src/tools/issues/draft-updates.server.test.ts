@@ -1,7 +1,7 @@
 import { setGemma } from "@graffiti/server/ai/gemma.ts";
 import type { AskGemma } from "@graffiti/server/ai/gemma.ts";
 import { AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import { count, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
@@ -28,7 +28,7 @@ afterAll(async () => {
 const seedCouncil = async () => {
   const { team } = await seedUser();
 
-  return await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+  return await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
 };
 
 /** Stands in for the AI, and keeps what it was sent. */

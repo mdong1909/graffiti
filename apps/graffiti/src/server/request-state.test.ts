@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../db/client";
-import { teamMembers } from "../../db/schema/index";
+import { estateMembers } from "../../db/schema/index";
 import { seedUser } from "../../db/seed/users";
 import { createTestDb } from "../../db/testing/test-db";
 import { runSignedInAs } from "./fate/call-fate-as";
@@ -25,7 +25,7 @@ describe("getPageTeam", () => {
     await runSignedInAs(user.id, async () => {
       expect(await getPageTeam(user.id)).toMatchObject({ id: team.id });
 
-      await db.delete(teamMembers).where(eq(teamMembers.userId, user.id));
+      await db.delete(estateMembers).where(eq(estateMembers.userId, user.id));
 
       expect(await getPageTeam(user.id)).toMatchObject({ id: team.id });
     });

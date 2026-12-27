@@ -7,7 +7,7 @@ import type { Thing, ThingState } from "../../define-thing";
 import { formatFilePath } from "../../files/paths";
 
 /** Where each contract opens and how signing stands, by id. It opens on its file. A deleted one has nowhere. */
-export const findContractThings = async (teamId: number, ids: ReadonlyArray<string>) => {
+export const findContractThings = async (estateId: number, ids: ReadonlyArray<string>) => {
   if (ids.length === 0) {
     return new Map<string, Thing>();
   }
@@ -23,7 +23,7 @@ export const findContractThings = async (teamId: number, ids: ReadonlyArray<stri
     .innerJoin(envelopeItems, eq(envelopeItems.envelopeId, envelopes.id))
     .where(
       and(
-        eq(envelopes.teamId, teamId),
+        eq(envelopes.estateId, estateId),
         inArray(envelopes.id, [...ids]),
         isNull(envelopes.deletedAt),
       ),

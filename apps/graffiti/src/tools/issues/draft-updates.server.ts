@@ -27,7 +27,7 @@ export const draftUpdates = async ({
   text,
   ask,
 }: DraftUpdatesOptions): Promise<Array<IssueDraft>> => {
-  const teamId = await requireIssuesTeam(userId, "issues.update");
+  const estateId = await requireIssuesTeam(userId, "issues.update");
 
   if (!isGemmaOn()) {
     throw new AppError(AppErrorCode.NOT_SETUP, {
@@ -48,7 +48,7 @@ export const draftUpdates = async ({
     });
   }
 
-  const issues = await findIssues({ teamId, viewerId: userId, now: new Date() });
+  const issues = await findIssues({ estateId, viewerId: userId, now: new Date() });
   const open = issues.filter(({ status }) => status !== IssueStatus.DONE);
 
   const { drafts } = await ask({

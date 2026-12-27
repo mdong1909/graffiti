@@ -5,11 +5,11 @@ import type { Tx } from "../../../db/client";
 import { equipment, equipmentItems } from "../../../db/schema/index";
 
 /** One of the team's tiles with its items, which nobody else can change until the transaction ends. */
-export const lockEquipment = async (tx: Tx, teamId: number, id: string) => {
+export const lockEquipment = async (tx: Tx, estateId: number, id: string) => {
   const [tile] = await tx
     .select()
     .from(equipment)
-    .where(and(eq(equipment.id, id), eq(equipment.teamId, teamId)))
+    .where(and(eq(equipment.id, id), eq(equipment.estateId, estateId)))
     .for("update");
 
   if (!tile) {

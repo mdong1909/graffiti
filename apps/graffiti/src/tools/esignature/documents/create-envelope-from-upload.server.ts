@@ -9,7 +9,7 @@ import { and, eq } from "drizzle-orm";
 import type { z } from "zod";
 
 import { db } from "../../../../db/client";
-import { teams } from "../../../../db/schema/index";
+import { estates } from "../../../../db/schema/index";
 import { putPdfFileServerSide } from "../../../server/upload/put-file";
 import { deleteUnusedObjects, getStoredKeys, storeUpload } from "../../files/add-file.server";
 import type { UploadParts } from "../../files/add-file.server";
@@ -27,7 +27,7 @@ type CreateEnvelopeFromUploadOptions = {
   /**
    * Unverified team ID.
    */
-  teamId: number;
+  estateId: number;
 
   payload: z.infer<typeof ZCreateEnvelopePayloadSchema>;
   file: File;
@@ -41,7 +41,7 @@ type CreateEnvelopeFromUploadOptions = {
  */
 export const createEnvelopeFromUpload = async ({
   userId,
-  teamId,
+  estateId,
   payload,
   file,
   parts,
@@ -49,8 +49,8 @@ export const createEnvelopeFromUpload = async ({
 }: CreateEnvelopeFromUploadOptions) => {
   const { title, globalAccessAuth, formValues, recipients, meta, delegatedDocumentOwner } = payload;
 
-  const team = await db.query.teams.findFirst({
-    where: and(eq(teams.id, teamId), canSendInTeam(userId)),
+  const team = await db.query.estates.findFirst({
+    where: and(eq(estates.id, estateId), canSendInTeam(userId)),
     columns: {
       id: true,
     },
@@ -87,7 +87,7 @@ export const createEnvelopeFromUpload = async ({
 
   const envelope = await createEnvelope({
     userId,
-    teamId,
+    estateId,
     data: {
       title,
       formValues,

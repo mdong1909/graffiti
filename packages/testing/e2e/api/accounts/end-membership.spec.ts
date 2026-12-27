@@ -1,9 +1,9 @@
 import { db } from "@db/client";
-import { teamMembers } from "@db/schema/index";
+import { estateMembers } from "@db/schema/index";
 import { seedInvite, seedTeamMember } from "@db/seed/teams";
 import { seedUser } from "@db/seed/users";
 import { assertFound } from "@db/seed/utils";
-import { TeamMemberRole } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberRole } from "@graffiti/shared/records/enums.ts";
 import type { APIRequestContext } from "@playwright/test";
 import { eq } from "drizzle-orm";
 
@@ -19,7 +19,7 @@ test.describe.configure({ mode: "parallel" });
 
 test("[END_MEMBERSHIP]: someone switched off cannot get back in with a password, a provider or a new invite", async () => {
   const { team } = await seedUser();
-  const member = await seedTeamMember({ teamId: team.id, role: TeamMemberRole.COUNCIL });
+  const member = await seedTeamMember({ estateId: team.id, role: EstateMemberRole.COUNCIL });
   const openSession = await apiSignInAs(member);
   const admin = await newAdminApi();
 
@@ -34,7 +34,7 @@ test("[END_MEMBERSHIP]: someone switched off cannot get back in with a password,
 
   const invite = await seedInvite({
     email: member.email,
-    teamId: team.id,
+    estateId: team.id,
   });
 
   expect((await signInWithOidc(api, { email: member.email })).error).toBe("BANNED_USER");
@@ -64,8 +64,8 @@ const signInWithPassword = async (api: APIRequestContext, email: string) =>
 
 const getMember = async (userId: number) =>
   assertFound(
-    await db.query.teamMembers.findFirst({
-      where: eq(teamMembers.userId, userId),
+    await db.query.estateMembers.findFirst({
+      where: eq(estateMembers.userId, userId),
     }),
     "team member",
   );

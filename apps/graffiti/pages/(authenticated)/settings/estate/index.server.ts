@@ -1,6 +1,6 @@
 import { db } from "@db/client";
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
-import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { defineHandler, defineHead } from "void";
 import type { InferProps } from "void";
 
@@ -36,7 +36,7 @@ export const loader = defineHandler(async (c) => {
   if (!hasPermission(team.access, "estate.manage")) {
     return {
       ...(await loadFatePage(c, (fate) => fate.request(categoriesRequest()))),
-      teamId: team.id,
+      estateId: team.id,
       canManageEstate: false,
       canManageCategories,
       teamEmail: null,
@@ -55,7 +55,7 @@ export const loader = defineHandler(async (c) => {
         // The default recipients picker.
         fate.request(
           teamMembersRequest({
-            teamId: team.id,
+            estateId: team.id,
             query: "",
             page: 1,
             perPage: 100,
@@ -63,15 +63,15 @@ export const loader = defineHandler(async (c) => {
         ),
         fate.request(
           teamMemberInvitesRequest({
-            teamId: team.id,
+            estateId: team.id,
             ...parseTeamTableSearchParams(c.req.query()),
-            status: TeamMemberInviteStatus.PENDING,
+            status: EstateMemberInviteStatus.PENDING,
           }),
         ),
       ]),
     ),
-    db.query.teams.findFirst({
-      where: (teams, { eq }) => eq(teams.id, team.id),
+    db.query.estates.findFirst({
+      where: (estates, { eq }) => eq(estates.id, team.id),
       with: {
         teamEmail: {
           columns: {
@@ -92,7 +92,7 @@ export const loader = defineHandler(async (c) => {
 
   return {
     ...page,
-    teamId: team.id,
+    estateId: team.id,
     canManageEstate: true,
     canManageCategories,
     teamEmail: teamWithEmail?.teamEmail ?? null,

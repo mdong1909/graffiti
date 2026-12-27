@@ -1,9 +1,9 @@
-import { TeamMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
+import { EstateMemberInviteStatus } from "@graffiti/shared/records/enums.ts";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vite-plus/test";
 
 import { db } from "../../../db/client";
-import { teamMemberInvites, users } from "../../../db/schema/index";
+import { estateMemberInvites, users } from "../../../db/schema/index";
 import { seedInvite } from "../../../db/seed/teams";
 import { seedTestEmail, seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
@@ -59,17 +59,17 @@ const answerInvite = async (
 
 const seedInviteTo = async (
   email: string,
-  values: { status?: TeamMemberInviteStatus; expiresAt?: Date } = {},
+  values: { status?: EstateMemberInviteStatus; expiresAt?: Date } = {},
 ) => {
   const { team } = await seedUser();
 
-  return await seedInvite({ email, teamId: team.id, ...values });
+  return await seedInvite({ email, estateId: team.id, ...values });
 };
 
 const statusOf = async (token: string) =>
   (
-    await db.query.teamMemberInvites.findFirst({
-      where: eq(teamMemberInvites.token, token),
+    await db.query.estateMemberInvites.findFirst({
+      where: eq(estateMemberInvites.token, token),
     })
   )?.status;
 
@@ -86,10 +86,10 @@ describe("accepting or declining an invite", () => {
     const declined = await seedInviteTo(email);
 
     expect((await answerInvite("accept", accepted.token)).status).toBe(200);
-    expect(await statusOf(accepted.token)).toBe(TeamMemberInviteStatus.ACCEPTED);
+    expect(await statusOf(accepted.token)).toBe(EstateMemberInviteStatus.ACCEPTED);
 
     expect((await answerInvite("decline", declined.token)).status).toBe(200);
-    expect(await statusOf(declined.token)).toBe(TeamMemberInviteStatus.DECLINED);
+    expect(await statusOf(declined.token)).toBe(EstateMemberInviteStatus.DECLINED);
     expect(await findUser(email)).toBeUndefined();
   });
 
@@ -105,7 +105,7 @@ describe("accepting or declining an invite", () => {
       expect(unknown.status).toBe(404);
       expect(unknown.headers.get("x-ratelimit-limit")).toBe("10");
       expect(crossSite.status).toBe(403);
-      expect(await statusOf(token)).toBe(TeamMemberInviteStatus.PENDING);
+      expect(await statusOf(token)).toBe(EstateMemberInviteStatus.PENDING);
     },
   );
 });
@@ -124,7 +124,7 @@ describe("registering from an invite", () => {
       whatsappNumber: "+6500000001",
     });
 
-    expect(await statusOf(token)).toBe(TeamMemberInviteStatus.ACCEPTED);
+    expect(await statusOf(token)).toBe(EstateMemberInviteStatus.ACCEPTED);
 
     const signIn = await callAuth("/sign-in/email", {
       body: { email, password: PASSWORD },
@@ -145,7 +145,7 @@ describe("registering from an invite", () => {
     });
 
     expect(await response.json()).toMatchObject({ code: "INVALID_BODY" });
-    expect(await statusOf(token)).toBe(TeamMemberInviteStatus.PENDING);
+    expect(await statusOf(token)).toBe(EstateMemberInviteStatus.PENDING);
     expect(await findUser(email)).toBeUndefined();
   });
 
@@ -157,8 +157,8 @@ describe("registering from an invite", () => {
   });
 
   it.each([
-    { name: "declined", values: { status: TeamMemberInviteStatus.DECLINED } },
-    { name: "used", values: { status: TeamMemberInviteStatus.ACCEPTED } },
+    { name: "declined", values: { status: EstateMemberInviteStatus.DECLINED } },
+    { name: "used", values: { status: EstateMemberInviteStatus.ACCEPTED } },
     { name: "expired", values: { expiresAt: new Date("2020-01-01") } },
   ])("refuses a $name invite", async ({ values }) => {
     const email = seedTestEmail();

@@ -1,7 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../../db/client";
-import { teamMembers, teams } from "../../../../db/schema/index";
+import { estateMembers, estates } from "../../../../db/schema/index";
 import { isActiveMember } from "../../../server/team/active-member";
 import { memberHasPermission } from "../../../server/team/member-permission";
 
@@ -12,15 +12,15 @@ import { memberHasPermission } from "../../../server/team/member-permission";
  */
 export const canSendInTeam = (userId: number) =>
   inArray(
-    teams.id,
+    estates.id,
     db
-      .select({ teamId: teamMembers.teamId })
-      .from(teamMembers)
+      .select({ estateId: estateMembers.estateId })
+      .from(estateMembers)
       .where(
         and(
-          eq(teamMembers.userId, userId),
-          isActiveMember(teamMembers),
-          memberHasPermission(teamMembers, "esignature.send"),
+          eq(estateMembers.userId, userId),
+          isActiveMember(estateMembers),
+          memberHasPermission(estateMembers, "esignature.send"),
         ),
       ),
   );

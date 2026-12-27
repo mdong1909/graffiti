@@ -12,8 +12,8 @@ export const seedMap = async (adminId: number) => {
 };
 
 /** Some of the seeded equipment, where it is. */
-export const seedMapEquipment = async (adminId: number, teamId: number) => {
-  const equipment = await findEquipmentForMap(teamId);
+export const seedMapEquipment = async (adminId: number, estateId: number) => {
+  const equipment = await findEquipmentForMap(estateId);
 
   for (const { name, ...spot } of SPOTS) {
     const item = equipment.find((each) => each.name === name && !each.isPast);

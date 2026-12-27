@@ -1,24 +1,24 @@
 import { and, eq, inArray } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
-import { teamMembers, users } from "../../../db/schema/index";
+import { estateMembers, users } from "../../../db/schema/index";
 import { notify } from "../notifications/notify";
 import { isActiveMember } from "./active-member";
 
 type Member = {
-  teamId: number;
+  estateId: number;
   userId: number;
 };
 
 /** Tells the admins that someone took up their invite. */
-export const tellOfJoining = async (tx: Tx, { teamId, userId }: Member) => {
+export const tellOfJoining = async (tx: Tx, { estateId, userId }: Member) => {
   const names = await findNames(tx, [userId]);
   const name = names.get(userId) ?? "";
 
   await notify(tx, {
     kind: "people.joined",
-    teamId,
-    userIds: await findAdmins(tx, teamId),
+    estateId,
+    userIds: await findAdmins(tx, estateId),
     actor: {
       id: userId,
       name,
@@ -33,14 +33,14 @@ export const tellOfJoining = async (tx: Tx, { teamId, userId }: Member) => {
 /** Tells the admins who stay that someone's membership ended. */
 export const tellOfLeaving = async (
   tx: Tx,
-  { teamId, userId, endedById }: Member & { endedById: number },
+  { estateId, userId, endedById }: Member & { endedById: number },
 ) => {
   const names = await findNames(tx, [userId, endedById]);
 
   await notify(tx, {
     kind: "people.left",
-    teamId,
-    userIds: await findAdmins(tx, teamId),
+    estateId,
+    userIds: await findAdmins(tx, estateId),
     actor: {
       id: endedById,
       name: names.get(endedById) ?? "",
@@ -52,17 +52,17 @@ export const tellOfLeaving = async (
   });
 };
 
-const findAdmins = async (tx: Tx, teamId: number) => {
+const findAdmins = async (tx: Tx, estateId: number) => {
   const admins = await tx
     .select({
-      userId: teamMembers.userId,
+      userId: estateMembers.userId,
     })
-    .from(teamMembers)
+    .from(estateMembers)
     .where(
       and(
-        eq(teamMembers.teamId, teamId),
-        eq(teamMembers.isAdmin, true),
-        isActiveMember(teamMembers),
+        eq(estateMembers.estateId, estateId),
+        eq(estateMembers.isAdmin, true),
+        isActiveMember(estateMembers),
       ),
     );
 

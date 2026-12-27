@@ -63,7 +63,7 @@ export const run = async ({
     throw new AppError(AppErrorCode.NOT_FOUND, { message: "Envelope not found" });
   }
 
-  const { teamId, emailsDisabled } = await getEmailContext({ teamId: envelope.teamId });
+  const { estateId, emailsDisabled } = await getEmailContext({ estateId: envelope.estateId });
 
   const { documentMeta, user: documentOwner } = envelope;
 
@@ -92,7 +92,7 @@ export const run = async ({
     await Promise.all(
       recipientsToNotify.map(async (recipient) => {
         await recordTeamUsage({
-          teamId,
+          estateId,
           type: "email",
           count: 1,
         });

@@ -137,7 +137,7 @@ export const handleSessionEnvelopeItemFile = async (
 
   const hasAccess = await checkEnvelopeFileAccess({
     userId: session.user.id,
-    teamId: envelope.teamId,
+    estateId: envelope.estateId,
   });
 
   if (!hasAccess) {
@@ -299,7 +299,7 @@ export const handleSessionEnvelopeItemPdf = async (
         columns: {
           id: true,
           type: true,
-          teamId: true,
+          estateId: true,
         },
       },
     },
@@ -311,7 +311,7 @@ export const handleSessionEnvelopeItemPdf = async (
 
   const hasAccess = await checkEnvelopeFileAccess({
     userId: session.user.id,
-    teamId: envelopeItem.envelope.teamId,
+    estateId: envelopeItem.envelope.estateId,
   });
 
   if (!hasAccess) {

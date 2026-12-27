@@ -3,12 +3,12 @@ import type { AnyColumn } from "drizzle-orm";
 import { and, eq, inArray } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { teamMembers } from "../../../db/schema/index";
+import { estateMembers } from "../../../db/schema/index";
 import { isActiveMember } from "./active-member";
 import { memberHasPermission } from "./member-permission";
 
 type TeamAccessOptions = {
-  teamId: number | undefined;
+  estateId: number | undefined;
   userId: number;
   permission?: Permission;
 };
@@ -21,20 +21,20 @@ type TeamAccessOptions = {
  */
 export const buildTeamAccessCondition = (
   team: { id: AnyColumn },
-  { teamId, userId, permission }: TeamAccessOptions,
+  { estateId, userId, permission }: TeamAccessOptions,
 ) => {
   return and(
-    teamId === undefined ? undefined : eq(team.id, teamId),
+    estateId === undefined ? undefined : eq(team.id, estateId),
     inArray(
       team.id,
       db
-        .select({ id: teamMembers.teamId })
-        .from(teamMembers)
+        .select({ id: estateMembers.estateId })
+        .from(estateMembers)
         .where(
           and(
-            eq(teamMembers.userId, userId),
-            isActiveMember(teamMembers),
-            permission ? memberHasPermission(teamMembers, permission) : undefined,
+            eq(estateMembers.userId, userId),
+            isActiveMember(estateMembers),
+            permission ? memberHasPermission(estateMembers, permission) : undefined,
           ),
         ),
     ),

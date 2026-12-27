@@ -24,14 +24,14 @@ const ZSavedEnvelopeSchema = z.object({
 /**
  * The editor's save through fate's `envelope.update`, in the team the editor runs in.
  */
-export const useSaveEnvelope = (teamId: number): SaveEnvelope => {
+export const useSaveEnvelope = (estateId: number): SaveEnvelope => {
   const fate = useFateClient();
 
   return async (request) => {
     const saved = await unwrapMutation(
       fate.mutations.envelope.update({
         input: {
-          teamId,
+          estateId,
           envelopeId: request.envelopeId,
           data: request.data,
           meta: request.meta,

@@ -84,7 +84,7 @@ const findActivityRecords = async (
 
   const viewerId = ctx.viewer.id;
   const found = await findTeamIssues({
-    teamId: membership.teamId,
+    estateId: membership.estateId,
     viewerId,
     ids,
   });
@@ -110,7 +110,7 @@ export const findIssueRecords = async (
 
   const viewerId = ctx.viewer.id;
   const found = await findIssues({
-    teamId: membership.teamId,
+    estateId: membership.estateId,
     viewerId,
     ids,
     now: new Date(),
@@ -133,7 +133,7 @@ const findActivity = async (
   { issueId, viewerId, timeZone }: { issueId: string; viewerId: number; timeZone: string },
 ) =>
   await findIssueActivity({
-    teamId: membership.teamId,
+    estateId: membership.estateId,
     issueId,
     timeZone,
     canErase: hasPermission(membership, "issues.erase"),
@@ -171,16 +171,16 @@ export const findIssuesPageRecord = async (ctx: FateContext): Promise<IssuesPage
     return null;
   }
 
-  const { teamId } = membership;
+  const { estateId } = membership;
   const [issues, members, categories, vendorChoices] = await Promise.all([
     findIssueRecords(ctx, { withActivity: false }),
-    findIssueMembers(teamId),
-    findCategories(teamId),
-    findVendorChoices(teamId),
+    findIssueMembers(estateId),
+    findCategories(estateId),
+    findVendorChoices(estateId),
   ]);
 
   return {
-    id: String(teamId),
+    id: String(estateId),
     issues,
     members,
     categories: categories.map(({ id, name }) => ({ id, name })),
@@ -201,7 +201,7 @@ export const issuesPageType = fateType<IssuesPageRecord>({
     id: async (ctx) => {
       const membership = await ctx.getMembership();
 
-      return membership ? String(membership.teamId) : null;
+      return membership ? String(membership.estateId) : null;
     },
   },
 });

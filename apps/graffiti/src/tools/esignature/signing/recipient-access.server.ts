@@ -37,7 +37,7 @@ export const findRecipientAccess = async ({
     with: {
       envelope: {
         columns: {
-          teamId: true,
+          estateId: true,
           authOptions: true,
         },
       },
@@ -50,7 +50,7 @@ export const findRecipientAccess = async ({
 
   const signer = await findSigner(db, {
     recipient,
-    teamId: recipient.envelope.teamId,
+    estateId: recipient.envelope.estateId,
   });
 
   const { derivedRecipientAccessAuth } = extractDocumentAuthMethods({
@@ -72,7 +72,7 @@ export const findRecipientAccess = async ({
 
 type IsAccessCodeValidOptions = {
   recipient: Pick<Recipient, "email" | "envelopeId" | "userId" | "role" | "signingStatus">;
-  envelope: Pick<Envelope, "teamId">;
+  envelope: Pick<Envelope, "estateId">;
   viewerId: number | undefined;
   accessAuthOptions: TDocumentAccessAuth;
 };
@@ -100,7 +100,7 @@ export const isAccessCodeValid = async ({
     });
   }
 
-  const signer = await findSigner(db, { recipient, teamId: envelope.teamId });
+  const signer = await findSigner(db, { recipient, estateId: envelope.estateId });
 
   const access =
     signer.type === "LINK"

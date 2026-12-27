@@ -104,21 +104,21 @@ export const FieldType = {
 
 export type FieldType = (typeof FieldType)[keyof typeof FieldType];
 
-export const TeamMemberRole = {
+export const EstateMemberRole = {
   AGENT: "AGENT",
   COUNCIL: "COUNCIL",
 } as const;
 
-export type TeamMemberRole = (typeof TeamMemberRole)[keyof typeof TeamMemberRole];
+export type EstateMemberRole = (typeof EstateMemberRole)[keyof typeof EstateMemberRole];
 
-export const TeamMemberInviteStatus = {
+export const EstateMemberInviteStatus = {
   ACCEPTED: "ACCEPTED",
   PENDING: "PENDING",
   DECLINED: "DECLINED",
 } as const;
 
-export type TeamMemberInviteStatus =
-  (typeof TeamMemberInviteStatus)[keyof typeof TeamMemberInviteStatus];
+export type EstateMemberInviteStatus =
+  (typeof EstateMemberInviteStatus)[keyof typeof EstateMemberInviteStatus];
 
 /** A vendor the app came up with stays SUGGESTED until an agent approves it. */
 export const SuggestionStatus = {

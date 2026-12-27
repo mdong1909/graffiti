@@ -29,7 +29,7 @@ import {
   envelopes,
   fields,
   recipients,
-  teams,
+  estates,
 } from "../../../../db/schema/index";
 import { getTeamSettings } from "../../../server/team/get-team-settings";
 import { recordTeamUsage } from "../../../server/team/record-team-usage";
@@ -59,7 +59,7 @@ type CreateEnvelopeRecipientOptions = {
 
 export type CreateEnvelopeOptions = {
   userId: number;
-  teamId: number;
+  estateId: number;
   data: {
     title: string;
     pdf: {
@@ -85,7 +85,7 @@ export type CreateEnvelopeOptions = {
 
 export const createEnvelope = async ({
   userId,
-  teamId,
+  estateId,
   data,
   meta,
   requestMetadata,
@@ -109,8 +109,8 @@ export const createEnvelope = async ({
     strict: true,
   });
 
-  const team = await db.query.teams.findFirst({
-    where: and(eq(teams.id, teamId), canSendInTeam(userId)),
+  const team = await db.query.estates.findFirst({
+    where: and(eq(estates.id, estateId), canSendInTeam(userId)),
   });
 
   if (!team) {
@@ -120,14 +120,14 @@ export const createEnvelope = async ({
   }
 
   await recordTeamUsage({
-    teamId: team.id,
+    estateId: team.id,
     type: "document",
     count: 1,
   });
 
   const settings = await getTeamSettings({
     userId,
-    teamId,
+    estateId,
   });
 
   const authOptions = createDocumentAuthOptions({
@@ -180,8 +180,8 @@ export const createEnvelope = async ({
       });
     }
 
-    const isTeamMember = await db.query.teams.findFirst({
-      where: and(eq(teams.id, teamId), canSendInTeam(delegatedOwner.id)),
+    const isTeamMember = await db.query.estates.findFirst({
+      where: and(eq(estates.id, estateId), canSendInTeam(delegatedOwner.id)),
     });
 
     if (!isTeamMember) {
@@ -221,7 +221,7 @@ export const createEnvelope = async ({
         signatureLevel,
         qrToken: prefixedId("qr"),
         userId: envelopeOwnerId,
-        teamId,
+        estateId,
         authOptions,
         formValues,
         documentMetaId: documentMeta.id,
@@ -240,7 +240,7 @@ export const createEnvelope = async ({
         title: pdf.title || title,
         documentDataId: pdf.documentDataId,
         fileId: await linkFile(tx, {
-          teamId,
+          estateId,
           uploadedById: userId,
           file: pdf.file,
         }),

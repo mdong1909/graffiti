@@ -50,7 +50,7 @@ const saveRecipients = async (
     kind: "mutation",
     name: "envelope.setRecipients",
     input: {
-      teamId: team.id,
+      estateId: team.id,
       envelopeId,
       recipients: inputs,
     },

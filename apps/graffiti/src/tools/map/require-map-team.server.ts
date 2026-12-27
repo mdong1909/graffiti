@@ -16,5 +16,5 @@ export const requireMapTeam = async (userId: number, permission: MapPermission) 
     });
   }
 
-  return membership.teamId;
+  return membership.estateId;
 };

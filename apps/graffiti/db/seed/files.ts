@@ -5,12 +5,12 @@ import { nanoid } from "nanoid";
 import { insertUploadedFile } from "../../src/tools/files/add-file.server";
 import { findOrCreateVendor } from "../../src/tools/vendors/find-or-create-vendor.server";
 import { db } from "../client";
-import { files, fileVersions, teams } from "../schema/index";
+import { files, fileVersions, estates } from "../schema/index";
 import { assertFound } from "./utils";
 
 /** The file an envelope item is about, for one whose signing copy was seeded with `storageKey`. */
 export const seedItemFile = async (upload: {
-  teamId: number;
+  estateId: number;
   uploadedById: number;
   name: string;
   storageKey: string;
@@ -20,7 +20,7 @@ export const seedItemFile = async (upload: {
   );
 
 type SeedFileOptions = {
-  teamId: number;
+  estateId: number;
   name?: string;
   vendor?: string;
   /** Null for a plain upload. */
@@ -30,27 +30,27 @@ type SeedFileOptions = {
 
 /** A signed contract. Its PDF has a key, but nothing is stored there. */
 export const seedFile = async ({
-  teamId,
+  estateId,
   name = "Lift contract",
   vendor,
   signedAt = new Date("2026-12-10T04:00:00Z"),
   createdAt,
 }: SeedFileOptions) => {
   const team = assertFound(
-    await db.query.teams.findFirst({
-      where: eq(teams.id, teamId),
+    await db.query.estates.findFirst({
+      where: eq(estates.id, estateId),
     }),
     "team",
   );
 
   const vendorId = vendor
-    ? await db.transaction(async (tx) => await findOrCreateVendor(tx, teamId, vendor))
+    ? await db.transaction(async (tx) => await findOrCreateVendor(tx, estateId, vendor))
     : null;
 
   const [file] = await db
     .insert(files)
     .values({
-      teamId,
+      estateId,
       uploadedById: team.ownerUserId,
       contentType: "application/pdf",
       name,

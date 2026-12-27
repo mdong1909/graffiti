@@ -2,11 +2,11 @@ import { splitMentions } from "@graffiti/shared/people/textMentions.ts";
 import { and, eq } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
-import { teamMembers, users } from "../../../db/schema/index";
+import { estateMembers, users } from "../../../db/schema/index";
 import { isActiveMember } from "../../server/team/active-member";
 
 /** The ids of the estate's members that an update tags. */
-export const findTagged = async (tx: Tx, teamId: number, text: string) => {
+export const findTagged = async (tx: Tx, estateId: number, text: string) => {
   if (!text.includes("@")) {
     return [];
   }
@@ -17,9 +17,9 @@ export const findTagged = async (tx: Tx, teamId: number, text: string) => {
       name: users.name,
       email: users.email,
     })
-    .from(teamMembers)
-    .innerJoin(users, eq(users.id, teamMembers.userId))
-    .where(and(eq(teamMembers.teamId, teamId), isActiveMember(teamMembers)));
+    .from(estateMembers)
+    .innerJoin(users, eq(users.id, estateMembers.userId))
+    .where(and(eq(estateMembers.estateId, estateId), isActiveMember(estateMembers)));
 
   // By the name `findIssueMembers` gives them, which is what the composer writes.
   const people = members.map(({ userId, name, email }) => ({ userId, name: name || email }));

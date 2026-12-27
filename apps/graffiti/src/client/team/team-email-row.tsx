@@ -28,7 +28,7 @@ export const TeamEmailRow = ({ teamEmail, emailVerification }: TeamEmailRowProps
   const [isResendingEmailVerification, setIsResendingEmailVerification] = useState(false);
   const [resendResult, setResendResult] = useState<"sent" | "failed" | null>(null);
 
-  const resendEmailVerification = async ({ teamId }: { teamId: number }) => {
+  const resendEmailVerification = async ({ estateId }: { estateId: number }) => {
     setIsResendingEmailVerification(true);
     setResendResult(null);
 
@@ -36,7 +36,7 @@ export const TeamEmailRow = ({ teamEmail, emailVerification }: TeamEmailRowProps
       await unwrapMutation(
         fate.mutations.teamEmail.resendVerification({
           input: {
-            teamId,
+            estateId,
           },
           view: TeamIdView,
         }),
@@ -93,7 +93,7 @@ export const TeamEmailRow = ({ teamEmail, emailVerification }: TeamEmailRowProps
                         <EnvelopeIcon size={14} />
                       )
                     }
-                    onClick={() => void resendEmailVerification({ teamId: team.id })}
+                    onClick={() => void resendEmailVerification({ estateId: team.id })}
                   >
                     Resend verification
                   </Menu.Item>
@@ -121,13 +121,13 @@ export const TeamEmailRow = ({ teamEmail, emailVerification }: TeamEmailRowProps
           label="Estate email"
           description={DESCRIPTION}
           value="No email yet"
-          actions={<TeamEmailAddDialog teamId={team.id} />}
+          actions={<TeamEmailAddDialog estateId={team.id} />}
         />
       )}
 
       {teamEmail && (
         <TeamEmailUpdateDialog
-          teamId={team.id}
+          estateId={team.id}
           teamEmail={teamEmail}
           open={isEmailUpdateOpen}
           onOpenChange={setIsEmailUpdateOpen}

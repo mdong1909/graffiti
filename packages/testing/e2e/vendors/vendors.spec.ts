@@ -10,7 +10,7 @@ test("[VENDORS]: one listed twice is merged, with its contract and contacts, and
 }) => {
   const { user, team } = await seedUser();
 
-  await seedFile({ teamId: team.id, name: "Treadmill contract", vendor: "Runwell Pte Ltd" });
+  await seedFile({ estateId: team.id, name: "Treadmill contract", vendor: "Runwell Pte Ltd" });
   await apiSignin({ page, email: user.email, redirectPath: "/vendors" });
   await waitForHydration(page, "main h1");
 
