@@ -18,7 +18,7 @@ export const searchLogs = pgTable(
     resultCount: integer().notNull(),
     // What was opened from the results. Null when nothing was.
     pickedKind: text().$type<SearchPickKind>(),
-    // A file's id, a page's address or a theme's id. Not a foreign key: the row outlives a deleted file.
+    // A record's id, a page's address or a theme's id. Not a foreign key: the row outlives a deleted record.
     pickedId: text(),
     createdAt: timestamp({ precision: 3, mode: "date" }).notNull().defaultNow(),
   },

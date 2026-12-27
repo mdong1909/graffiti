@@ -1,9 +1,17 @@
 import { AppError, AppErrorCode } from "@graffiti/shared/errors/app-error.ts";
-import type { TLogSearchInput } from "@graffiti/shared/search/log.ts";
+import type { SearchPickKind, TLogSearchInput } from "@graffiti/shared/search/log.ts";
 import { and, asc, eq, inArray, lt } from "drizzle-orm";
 
 import { db } from "../../../db/client";
-import { files, searchLogs, vendors } from "../../../db/schema/index";
+import {
+  categories,
+  equipment,
+  files,
+  issues,
+  searchLogs,
+  tenders,
+  vendors,
+} from "../../../db/schema/index";
 import { requireFilesTeam } from "../../tools/files/require-files-team.server";
 
 /** Keeps a search for the person's estate, without who made it. */
@@ -13,32 +21,19 @@ export const logSearch = async (
 ) => {
   const estateId = await requireFilesTeam(userId, "files.view");
 
-  if (picked?.kind === "file") {
-    const file = await db.query.files.findFirst({
-      where: and(eq(files.id, picked.id), eq(files.estateId, estateId)),
-      columns: {
-        id: true,
-      },
-    });
+  const table = picked && RECORD_TABLES.get(picked.kind);
 
-    if (!file) {
+  if (table) {
+    const [record] = await db
+      .select({
+        id: table.id,
+      })
+      .from(table)
+      .where(and(eq(table.id, picked.id), eq(table.estateId, estateId)));
+
+    if (!record) {
       throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: "File not found",
-      });
-    }
-  }
-
-  if (picked?.kind === "vendor") {
-    const vendor = await db.query.vendors.findFirst({
-      where: and(eq(vendors.id, picked.id), eq(vendors.estateId, estateId)),
-      columns: {
-        id: true,
-      },
-    });
-
-    if (!vendor) {
-      throw new AppError(AppErrorCode.NOT_FOUND, {
-        message: "Vendor not found",
+        message: "Search result not found",
       });
     }
   }
@@ -78,3 +73,21 @@ export const deleteOldSearchLogs = async (now: Date, limit: number) => {
 };
 
 const KEPT_MS = 90 * 24 * 60 * 60 * 1000;
+
+/** Where a picked record is looked up, so another estate's is refused. A place on the map has no one table. */
+const RECORD_TABLES = new Map<
+  SearchPickKind,
+  | typeof categories
+  | typeof equipment
+  | typeof files
+  | typeof issues
+  | typeof tenders
+  | typeof vendors
+>([
+  ["tag", categories],
+  ["file", files],
+  ["issue", issues],
+  ["equipment", equipment],
+  ["vendor", vendors],
+  ["tender", tenders],
+]);

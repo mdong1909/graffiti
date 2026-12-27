@@ -147,9 +147,6 @@ export const openFileRequest = (id: string) =>
 
 export const FileSearchView = view<FileSearch>()({
   id: true,
-  total: true,
-  files: true,
-  tags: true,
   fileIds: true,
 });
 

@@ -8,7 +8,6 @@ import { FolderIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
-import { ESTATE_CATEGORIES } from "./estate-categories";
 import { ESTATE_FILES } from "./estate-files";
 import { FilesView } from "./files-view";
 import { sendNowhere } from "./send-nowhere";
@@ -71,9 +70,6 @@ export const DropWindow = ({ renderOver }: DropWindowProps) => {
             <FilesView
               place="files"
               files={ESTATE_FILES}
-              categories={ESTATE_CATEGORIES}
-              picked={[]}
-              onPickedChange={doNothing}
               searched=""
               hasTrash={false}
               onOpen={doNothing}

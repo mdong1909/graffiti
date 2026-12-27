@@ -411,8 +411,8 @@ const describeCategories = ({ categories, unsureCategories }: EstateFile) => {
   }
 
   return unsureCategories.length > 0
-    ? "The AI wasn’t sure of its category"
-    : "The AI found no category that fits";
+    ? "The AI wasn’t sure of its tag"
+    : "The AI found no matching tags";
 };
 
 const makeActivity = (file: EstateFile): Array<FileEvent> => [

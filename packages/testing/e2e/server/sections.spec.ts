@@ -14,7 +14,7 @@ test("[SECTIONS]: a signed-out visitor to a guarded page is sent to sign in", as
   }
 });
 
-test("[SECTIONS]: an agent gets only the categories of the estate's settings", async ({ page }) => {
+test("[SECTIONS]: an agent gets only the tags of the estate's settings", async ({ page }) => {
   const { user } = await seedNonAdmin();
 
   await apiSignin({ page, email: user.email, redirectPath: null });
