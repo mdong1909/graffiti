@@ -104,7 +104,7 @@ export function Files() {
       <Entry
         name="FileCategoriesDialog"
         from="@graffiti/ui/files/FileCategoriesDialog"
-        purpose="Picks what one file is about, and adds a tag when none fits. Only explicit corrections become feedback. Both it and CategoriesSection open CategoryDialog for one."
+        purpose="Picks what one file is about, and adds a tag when none fits. Only explicit corrections become feedback. Escape dismisses the picker before the file panel. Both it and CategoriesSection open CategoryDialog for one."
       >
         <CategoriesDemo />
       </Entry>

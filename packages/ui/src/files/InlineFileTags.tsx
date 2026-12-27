@@ -119,7 +119,16 @@ export const InlineFileTags = ({ categories, current, suggested, onSave, onCreat
         />
       )}
       {replace !== undefined && (
-        <Stack gap={6}>
+        <Stack
+          gap={6}
+          data-handles-escape
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+              event.stopPropagation();
+              open(undefined);
+            }
+          }}
+        >
           <TextInput
             autoFocus
             label={replace ? "Replace " + replace.name : "Add tag"}
@@ -127,10 +136,6 @@ export const InlineFileTags = ({ categories, current, suggested, onSave, onCreat
             value={query}
             onChange={(e) => setQuery(e.currentTarget.value)}
             onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                e.stopPropagation();
-                open(undefined);
-              }
               if (e.key === "Enter" && options[0]) {
                 e.preventDefault();
                 pick(options[0]);

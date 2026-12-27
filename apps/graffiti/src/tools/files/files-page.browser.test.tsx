@@ -192,6 +192,19 @@ describe("the panel of an open file", () => {
     await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("closes only the inline tag picker on the first Escape", async () => {
+    await drawFilesPage({ files: [LIFT] });
+    const panel = await openDetails(LIFT.name);
+    await panel.getByRole("button", { name: "Add tag" }).click();
+    const input = panel.getByPlaceholder("Type a tag or alias");
+    await input.fill("Lift");
+    await userEvent.keyboard("{Escape}");
+    await expect.element(input).not.toBeInTheDocument();
+    await expect.element(panel).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(panel).not.toBeInTheDocument();
+  });
+
   it("offers inline acceptance and dismissal without training controls", async () => {
     const pattern = "Monthly totals by supplier with supporting invoices";
     await drawFilesPage({
