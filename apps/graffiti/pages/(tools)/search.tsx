@@ -3,7 +3,7 @@ import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { Mark } from "@graffiti/ui/Mark";
 import { ResultRow } from "@graffiti/ui/ResultRow";
 import { SearchHighlight } from "@graffiti/ui/SearchHighlight";
-import { Stack, Title, Tabs, Pagination, Text } from "@mantine/core";
+import { Box, Pagination, SegmentedControl, Stack, Text, Title } from "@mantine/core";
 import { useHead } from "@void/react";
 import { useView } from "react-fate";
 import { usePageRequest } from "void-fate/react";
@@ -18,6 +18,8 @@ import {
 import { useSearchParams } from "../../src/client/url/use-search-params";
 import { pageSize, tools } from "../../src/shared/estate-search";
 import type { Props } from "./search.server";
+
+import classes from "../../src/client/navigation/search-page.module.css";
 
 export default function SearchPage(props: Props) {
   useHead({ title: "Search results" });
@@ -56,23 +58,22 @@ const Results = ({ mode, query }: { mode: FatePageMode; query: string }) => {
         <Title order={1} size="h3">
           {data.total} {data.total === 1 ? "result" : "results"} for “{describeSearch(query)}”
         </Title>
-        <Tabs
-          value={tool ?? "All"}
-          onChange={(value) =>
-            void setParams({ q: query, ...(value && value !== "All" ? { tool: value } : null) })
-          }
-        >
-          <Tabs.List>
-            <Tabs.Tab value="All">All ({total})</Tabs.Tab>
-            {counts
-              .filter((t) => t.count || t.group === tool)
-              .map(({ group, count }) => (
-                <Tabs.Tab key={group} value={group}>
-                  {group} ({count})
-                </Tabs.Tab>
-              ))}
-          </Tabs.List>
-        </Tabs>
+        <Box ref={showPicked} className={classes.switch}>
+          <SegmentedControl
+            aria-label="Show results from"
+            w="max-content"
+            value={tool ?? "All"}
+            onChange={(value) =>
+              void setParams({ q: query, ...(value === "All" ? null : { tool: value }) })
+            }
+            data={[
+              { value: "All", label: `All (${total})` },
+              ...counts
+                .filter(({ group, count }) => count > 0 || group === tool)
+                .map(({ group, count }) => ({ value: group, label: `${group} (${count})` })),
+            ]}
+          />
+        </Box>
         <SearchHighlight query={query}>
           <Stack gap={4}>
             {data.hits.map(displayHit).map(({ id, title, subtitle, href, group, color, icon }) => (
@@ -100,3 +101,9 @@ const Results = ({ mode, query }: { mode: FatePageMode; query: string }) => {
     </TilesPage>
   );
 };
+
+/** The switch scrolls sideways where it doesn't fit, as on a phone, so it opens on what's picked. */
+const showPicked = (row: HTMLDivElement | null) =>
+  row
+    ?.querySelector("[data-active]")
+    ?.scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" });
