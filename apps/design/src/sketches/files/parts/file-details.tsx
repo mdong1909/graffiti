@@ -3,17 +3,19 @@ import { FactGrid } from "@graffiti/ui/FactGrid";
 import { NoValue } from "@graffiti/ui/tables/NoValue";
 import { Anchor, Button, Group, Stack, Text } from "@mantine/core";
 import { DownloadSimpleIcon, SparkleIcon, TagIcon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
 
 import type { EstateFile } from "./estate-files";
 import { formatDay } from "./filed-contracts";
 
 type FileDetailsProps = {
   file: EstateFile;
+  tagEditor?: ReactNode;
   onEditCategories: () => void;
 };
 
 /** What's known about one file, with its PDF to keep. */
-export const FileDetails = ({ file, onEditCategories }: FileDetailsProps) => (
+export const FileDetails = ({ file, tagEditor, onEditCategories }: FileDetailsProps) => (
   <Stack gap="lg">
     {file.description !== "" && (
       <Group gap={6} wrap="nowrap" align="flex-start">
@@ -25,8 +27,8 @@ export const FileDetails = ({ file, onEditCategories }: FileDetailsProps) => (
         <Text size="sm">{file.description}</Text>
       </Group>
     )}
-    <FactGrid groups={getFacts(file)} />
-    {file.example && <Text size="sm">Remembered for this estate · {file.example}</Text>}
+    <FactGrid groups={getFacts(file, tagEditor)} />
+
     <Group grow gap="sm">
       {file.opensOn === undefined && (
         <Button variant="default" leftSection={<DownloadSimpleIcon size={16} />}>
@@ -50,7 +52,7 @@ export const FileDetails = ({ file, onEditCategories }: FileDetailsProps) => (
   </Stack>
 );
 
-const getFacts = (file: EstateFile) => [
+const getFacts = (file: EstateFile, tagEditor: ReactNode) => [
   [
     {
       label: "Vendor",
@@ -76,7 +78,8 @@ const getFacts = (file: EstateFile) => [
     {
       label: "Tags",
       value:
-        file.categories.length + file.unsureCategories.length > 0 ? (
+        tagEditor ??
+        (file.categories.length + file.unsureCategories.length > 0 ? (
           <Group gap={6}>
             {file.categories.map((name) => (
               <Badge key={name}>{name}</Badge>
@@ -93,7 +96,7 @@ const getFacts = (file: EstateFile) => [
           </Group>
         ) : (
           <NoValue>{file.areCategoriesChecked ? "None fit" : "None"}</NoValue>
-        ),
+        )),
     },
     file.opensOn === undefined
       ? { label: "Added", value: `${formatDay(file.addedOn)} by ${file.addedBy}` }

@@ -95,6 +95,7 @@
     "./fate/PagePrefetcher": "./src/fate/PagePrefetcher.tsx",
     "./FileDropZone": "./src/FileDropZone.tsx",
     "./files/CategoriesSection": "./src/files/CategoriesSection.tsx",
+    "./files/InlineFileTags": "./src/files/InlineFileTags.tsx",
     "./files/CategoryDialog": "./src/files/CategoryDialog.tsx",
     "./files/FileCategoriesDialog": "./src/files/FileCategoriesDialog.tsx",
     "./files/FileDetailsWaiting": "./src/files/FileDetailsWaiting.tsx",

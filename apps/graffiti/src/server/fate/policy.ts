@@ -103,6 +103,7 @@ export const MUTATION_POLICY: Readonly<Record<string, PolicyRule>> = {
   "file.update": "files.tag",
   "file.setCategories": "files.manage",
   "category.restoreAliases": "files.manage",
+  "category.reviewRule": "estate.manage",
   "category.merge": "estate.manage",
   "category.create": "files.manage",
   "category.update": "files.manage",

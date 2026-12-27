@@ -241,6 +241,9 @@ export const replaceUploadedFile = async (
     .update(fileCategories)
     .set({
       example: null,
+      reviewerId: null,
+      baseline: null,
+      adjustment: null,
     })
     .where(eq(fileCategories.fileId, fileId));
 
@@ -257,6 +260,9 @@ export const replaceUploadedFile = async (
         descriptionSetBy: null,
       }),
       filingPattern: null,
+      tagUndo: null,
+      tagFingerprint: null,
+      tagPredictions: null,
       filingNotes: null,
       ...(file.vendorSetBy === FiledValueSetBy.AI && { vendorId: null, vendorSetBy: null }),
       ...(file.brokerSetBy === FiledValueSetBy.AI && { brokerId: null, brokerSetBy: null }),

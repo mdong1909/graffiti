@@ -25,6 +25,19 @@ type CategoriesSectionProps = {
         agreed: number;
       }
     | undefined;
+  proposals?: ReadonlyArray<{
+    categoryId: string;
+    name: string;
+    pattern: string;
+    count: number;
+    total: number;
+    reviewers: number;
+    files: ReadonlyArray<string>;
+    token: string;
+  }>;
+  onReview?:
+    | ((input: { id: string; token: string; approve: boolean }) => Promise<PendingActionOutcome>)
+    | undefined;
   onMerge?: ((input: Merge) => Promise<PendingActionOutcome>) | undefined;
   onRestore?: (input: Restore) => Promise<PendingActionOutcome>;
   categories: ReadonlyArray<Category>;
@@ -39,9 +52,14 @@ export const CategoriesSection = ({
   onCreate,
   onUpdate,
   overview,
+  proposals = [],
+  onReview,
   onMerge,
   onRestore,
 }: CategoriesSectionProps) => {
+  const review = usePendingAction(
+    async (id: string, token: string, approve: boolean) => await onReview?.({ id, token, approve }),
+  );
   const [merging, setMerging] = useState<Category | null>(null);
   const [undo, setUndo] = useState<Restore | null>(null);
   const restore = usePendingAction(async () => {
@@ -75,6 +93,45 @@ export const CategoriesSection = ({
           </Button>
         }
       >
+        {onReview && proposals.length > 0 && (
+          <Stack gap="md">
+            <Text fw={500}>Suggested filing rules</Text>
+            {proposals.map((item) => (
+              <Stack key={item.token} gap={4}>
+                <Text size="sm" fw={500}>
+                  Apply {item.name} to similar uploads
+                </Text>
+                <Text size="sm">{item.pattern}</Text>
+                <Text size="xs" c="dimmed">
+                  {item.count} of {item.total} similar files · {item.reviewers} reviewers
+                </Text>
+                <Text size="xs">Examples · {item.files.join(", ")}</Text>
+                <Group>
+                  <Button
+                    size="xs"
+                    disabled={review.pending}
+                    onClick={() => review.run(item.categoryId, item.token, true)}
+                  >
+                    Approve rule
+                  </Button>
+                  <Button
+                    variant="default"
+                    size="xs"
+                    disabled={review.pending}
+                    onClick={() => review.run(item.categoryId, item.token, false)}
+                  >
+                    Dismiss
+                  </Button>
+                </Group>
+              </Stack>
+            ))}
+            {review.error && (
+              <Text role="alert" size="sm" c="red">
+                {review.error}
+              </Text>
+            )}
+          </Stack>
+        )}
         {undo && onRestore && (
           <Group gap="xs">
             <Text size="sm">Search aliases changed.</Text>
@@ -163,9 +220,16 @@ export const CategoriesSection = ({
         />
       )}
 
-      {editing === "new" && <CategoryDialog onSave={onCreate} onClose={onCloseEditor} />}
+      {editing === "new" && (
+        <CategoryDialog
+          canManageRules={Boolean(onMerge)}
+          onSave={onCreate}
+          onClose={onCloseEditor}
+        />
+      )}
       {editing !== null && editing !== "new" && (
         <CategoryDialog
+          canManageRules={Boolean(onMerge)}
           category={editing}
           onSave={async (draft) => {
             const result = await onUpdate(editing.id, draft);

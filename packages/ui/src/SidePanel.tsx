@@ -79,10 +79,11 @@ export const SidePanel = ({
   // Heard before anything else, while whatever else Esc is about to close is still there to be found.
   useWindowEvent(
     "keydown",
-    ({ key, isComposing }) => {
+    ({ key, isComposing, target }) => {
       if (
         key === "Escape" &&
         !isComposing &&
+        !(target instanceof Element && target.closest("[data-handles-escape]")) &&
         (canDismiss || (closesOnEscape && !isBehindDialog)) &&
         !hasDialogOver() &&
         !hasMenuOpen()

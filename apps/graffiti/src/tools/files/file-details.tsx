@@ -8,6 +8,7 @@ import { NoValue } from "@graffiti/ui/tables/NoValue";
 import { Anchor, Button, Group, Stack, Text } from "@mantine/core";
 import { DownloadSimpleIcon, SparkleIcon, TagIcon } from "@phosphor-icons/react";
 import { Link } from "@void/react";
+import type { ReactNode } from "react";
 import { useState } from "react";
 import { useFateClient } from "react-fate";
 
@@ -22,12 +23,18 @@ import type { FileRow } from "./views";
 
 type FileDetailsProps = {
   file: FileRow;
+  tagEditor?: ReactNode;
   onEditCategories: () => void;
   onEditVendor: () => void;
 };
 
 /** What's known about one file, with the file to keep. */
-export const FileDetails = ({ file, onEditCategories, onEditVendor }: FileDetailsProps) => {
+export const FileDetails = ({
+  file,
+  tagEditor,
+  onEditCategories,
+  onEditVendor,
+}: FileDetailsProps) => {
   const team = useCurrentTeam();
   const canManage = hasPermission(team.access, "files.manage");
   const canTag = hasPermission(team.access, "files.tag");
@@ -44,8 +51,8 @@ export const FileDetails = ({ file, onEditCategories, onEditVendor }: FileDetail
           <Text size="sm">{file.description}</Text>
         </Group>
       )}
-      <FactGrid groups={getFacts(file, canTag ? onEditVendor : undefined)} />
-      {file.example && <Text size="sm">Remembered for this estate · {file.example}</Text>}
+      <FactGrid groups={getFacts(file, tagEditor, canTag ? onEditVendor : undefined)} />
+
       <Group grow gap="sm">
         {file.lockedUntil === null && file.envelopeStatus !== "COMPLETED" && (
           <Button
@@ -103,7 +110,7 @@ const CheckFiling = ({ id }: { id: string }) => {
   );
 };
 
-const getFacts = (file: FileRow, onEditVendor: (() => void) | undefined) => [
+const getFacts = (file: FileRow, tagEditor: ReactNode, onEditVendor: (() => void) | undefined) => [
   [
     {
       label: "Vendor",
@@ -142,7 +149,8 @@ const getFacts = (file: FileRow, onEditVendor: (() => void) | undefined) => [
     {
       label: "Tags",
       value:
-        file.categories.length + file.unsureCategories.length > 0 ? (
+        tagEditor ??
+        (file.categories.length + file.unsureCategories.length > 0 ? (
           <Group gap={6}>
             {file.categories.map((name) => (
               <Badge key={name}>{name}</Badge>
@@ -159,7 +167,7 @@ const getFacts = (file: FileRow, onEditVendor: (() => void) | undefined) => [
           </Group>
         ) : (
           <NoValue>{file.areCategoriesChecked ? "None fit" : "None"}</NoValue>
-        ),
+        )),
     },
     {
       label: file.issues.length === 1 ? "Issue" : "Issues",

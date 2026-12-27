@@ -17,12 +17,14 @@ import {
   ZCreateCategoryInputSchema,
   ZFileIdSchema,
   ZMergeTagsInputSchema,
+  ZReviewRuleInputSchema,
   ZRestoreAliasesInputSchema,
   ZSetFileCategoriesInputSchema,
   ZUpdateCategoryInputSchema,
   ZUpdateFileSchema,
 } from "./schema";
 import { startCategorizingFile } from "./start-categorizing.server";
+import { reviewRule } from "./tag-learning.server";
 import { restoreFile, trashFile } from "./trash.server";
 
 export const filesMutations = {
@@ -64,6 +66,14 @@ export const filesMutations = {
     input: ZRestoreAliasesInputSchema,
     resolve: async ({ ctx, input, selection }) => {
       await restoreAliases(await ctx.getMembership(), input);
+      return await readCategoryRecord(ctx, input.id, selection);
+    },
+  }),
+  "category.reviewRule": viewerMutation({
+    type: "Category",
+    input: ZReviewRuleInputSchema,
+    resolve: async ({ ctx, viewer, input, selection }) => {
+      await reviewRule(await ctx.getMembership(), viewer.id, input);
       return await readCategoryRecord(ctx, input.id, selection);
     },
   }),

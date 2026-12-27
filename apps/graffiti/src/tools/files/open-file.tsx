@@ -1,5 +1,6 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import { FileCategoriesDialog } from "@graffiti/ui/files/FileCategoriesDialog";
+import { InlineFileTags } from "@graffiti/ui/files/InlineFileTags";
 import { useState } from "react";
 import type { ReactNode } from "react";
 
@@ -95,6 +96,18 @@ export const OpenFile = ({
               </>
             )
           }
+          tagEditor={
+            details && !details.deletedOn && hasPermission(team.access, "files.manage") ? (
+              <InlineFileTags
+                key={file.id}
+                categories={categories}
+                current={details.categories}
+                suggested={details.unsureCategories}
+                onSave={async (change) => await categoryActions.setOnFile(file.id, change)}
+                onCreate={categoryActions.create}
+              />
+            ) : null
+          }
           onEditCategories={() => setIsEditingCategories(true)}
           onEditVendor={() => setIsEditingVendor(true)}
           onPrevious={canStep ? onPrevious : undefined}
@@ -119,11 +132,6 @@ export const OpenFile = ({
               : undefined
           }
           categories={categories}
-          learning={
-            details.isPhoto || details.tenderId
-              ? undefined
-              : { pattern: details.filingPattern, example: details.example }
-          }
           current={details.categories}
           unsure={details.unsureCategories}
           onSave={async (changes) => await categoryActions.setOnFile(file.id, changes)}
