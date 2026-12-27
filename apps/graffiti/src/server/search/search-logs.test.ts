@@ -6,6 +6,7 @@ import { searchLogs } from "../../../db/schema/index";
 import { seedFile } from "../../../db/seed/files";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
+import { findOrCreateVendor } from "../../tools/vendors/find-or-create-vendor.server";
 import { callFateAs, refusalCodeOf } from "../fate/call-fate-as";
 import { deleteOldSearchLogs } from "./search-logs";
 
@@ -52,6 +53,24 @@ describe("search.log", () => {
       { ...kept, query: "lease", resultCount: 2, pickedKind: "file", pickedId: file.id },
       { ...kept, query: "orchids", resultCount: 0, pickedKind: null, pickedId: null },
     ]);
+  });
+
+  it("keeps a vendor that was opened, and refuses another estate's", async () => {
+    const { user, team } = await seedUser();
+    const { team: otherTeam } = await seedUser();
+    const [mine, theirs] = await db.transaction(
+      async (tx) =>
+        await Promise.all(
+          [team, otherTeam].map(async ({ id }) => await findOrCreateVendor(tx, id, "Up Example")),
+        ),
+    );
+
+    await log(user.id, { picked: { kind: "vendor", id: mine } });
+
+    expect(refusalCodeOf(await log(user.id, { picked: { kind: "vendor", id: theirs } }))).toBe(
+      "NOT_FOUND",
+    );
+    expect(await findLogs(team.id)).toMatchObject([{ pickedKind: "vendor", pickedId: mine }]);
   });
 
   it("refuses another estate's file, and someone signed out", async () => {

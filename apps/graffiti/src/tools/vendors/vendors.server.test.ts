@@ -322,6 +322,80 @@ describe("changing a vendor", () => {
   });
 });
 
+const search = async (userId: number | null, query: string) =>
+  await callFateAs(userId, {
+    kind: "query",
+    name: "vendorSearch",
+    args: {
+      query,
+    },
+    select: ["total", "vendors"],
+  });
+
+describe("the header's search for vendors", () => {
+  it("finds one by its name, UEN, earlier name and contact, and says what matched", async () => {
+    const { agent, admin } = await seedEstate();
+    const id = await add(admin.id, "Upward Example", {
+      uen: "201912345K",
+      contacts: [contact("ring@example.com", "Namey McFakerson")],
+    });
+
+    await updateVendor(admin.id, { id, name: "Skyward Example" });
+
+    const found = async (words: string) => {
+      const result = await search(agent.id, words);
+
+      return result.ok ? result.data : result;
+    };
+    const vendor = { id, name: "Skyward Example", isArchived: false };
+
+    expect(await found("example sky")).toMatchObject({ vendors: [{ ...vendor, about: "" }] });
+    expect(await found("201912345k")).toMatchObject({
+      vendors: [{ ...vendor, about: "UEN 201912345K" }],
+    });
+    expect(await found("upward")).toMatchObject({
+      vendors: [{ ...vendor, about: "Also called Upward Example" }],
+    });
+    expect(await found("namey")).toMatchObject({
+      vendors: [{ ...vendor, about: "Namey McFakerson, ring@example.com" }],
+    });
+    expect(await found("orchids")).toMatchObject({ total: 0, vendors: [] });
+  });
+
+  it("puts names before contacts and archived ones last, and counts those past the limit", async () => {
+    const { admin } = await seedEstate();
+    const archived = await add(admin.id, "Lift A Example");
+
+    await setVendorArchived(admin.id, { id: archived, isArchived: true });
+    await add(admin.id, "Aardvark Example", { contacts: [contact("lift@example.com")] });
+
+    for (const name of ["Lift B Example", "Lift C Example"]) {
+      await add(admin.id, name);
+    }
+
+    const names = ["Lift B Example", "Lift C Example", "Aardvark Example", "Lift A Example"];
+
+    expect(await search(admin.id, "lift")).toMatchObject({
+      data: { total: 4, vendors: names.map((name) => ({ name })) },
+    });
+
+    await add(admin.id, "Lift D Example");
+
+    expect(await search(admin.id, "lift")).toMatchObject({
+      data: { total: 5, vendors: { length: 4 } },
+    });
+  });
+
+  it("finds nothing of another estate's, and nothing for someone signed out", async () => {
+    const [mine, theirs] = [await seedEstate(), await seedEstate()];
+
+    await add(theirs.admin.id, "Their Example");
+
+    expect(await search(mine.admin.id, "their")).toMatchObject({ data: { total: 0 } });
+    expect(await search(null, "their")).not.toMatchObject({ data: { total: 1 } });
+  });
+});
+
 describe("inviting a vendor to a tender", () => {
   it("links the invite to the vendor and keeps its email as a contact", async () => {
     const { admin, teamId } = await seedEstate();

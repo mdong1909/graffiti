@@ -1,19 +1,20 @@
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { formatDay } from "@graffiti/shared/utils/format-day.ts";
 import { findSameVendors } from "@graffiti/shared/vendors/vendor.ts";
-import type { Vendor, VendorContact } from "@graffiti/shared/vendors/vendor.ts";
+import type { Vendor } from "@graffiti/shared/vendors/vendor.ts";
 import { EntityPage } from "@graffiti/shell/layouts/EntityPage.tsx";
 import type { EntityPageAction } from "@graffiti/shell/layouts/EntityPageActions.tsx";
 import { AccountAvatar } from "@graffiti/ui/AccountAvatar";
 import { AppLink } from "@graffiti/ui/AppLink";
 import { Badge } from "@graffiti/ui/Badge";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
-import { ListRow } from "@graffiti/ui/ListRow";
 import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
 import { Section } from "@graffiti/ui/Section";
 import { NoValue } from "@graffiti/ui/tables/NoValue";
+import { VendorContactRow } from "@graffiti/ui/vendors/VendorContactRow";
+import { VendorHistory, VendorHistoryRow } from "@graffiti/ui/vendors/VendorHistory";
 import { Anchor, Button, Group, Stack } from "@mantine/core";
 import {
   AddressBookIcon,
@@ -26,7 +27,6 @@ import {
 
 import { formatVendorPath } from "./paths";
 import type { VendorActions } from "./use-vendor-actions";
-import { VendorHistory, VendorHistoryRow } from "./vendor-history";
 
 type VendorPageProps = {
   vendor: Vendor;
@@ -101,7 +101,7 @@ export const VendorPage = ({ vendor, vendors, actions, onEdit, onMerge }: Vendor
         {contacts.length > 0 ? (
           <RowList bordered>
             {contacts.map((contact) => (
-              <ContactRow key={contact.id} contact={contact} />
+              <VendorContactRow key={contact.id} contact={contact} />
             ))}
           </RowList>
         ) : (
@@ -210,32 +210,6 @@ const VendorNotices = ({
         </Notice>
       )}
     </Stack>
-  );
-};
-
-const ContactRow = ({ contact: { name, role, email, phone } }: { contact: VendorContact }) => {
-  const title = name || email || phone;
-
-  return (
-    <ListRow
-      mark={<AccountAvatar name={title} size={28} />}
-      title={title}
-      summary={role || undefined}
-      end={
-        <Stack gap={0} align="flex-end">
-          {email !== "" && (
-            <Anchor href={`mailto:${email}`} size="sm">
-              {email}
-            </Anchor>
-          )}
-          {phone !== "" && (
-            <Anchor href={`tel:${phone.replaceAll(/[^\d+]/g, "")}`} size="sm">
-              {phone}
-            </Anchor>
-          )}
-        </Stack>
-      }
-    />
   );
 };
 

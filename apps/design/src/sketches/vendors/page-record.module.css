@@ -1,0 +1,10 @@
+@layer app {
+  .card {
+    text-align: start;
+
+    &[data-picked] {
+      border-color: var(--mantine-primary-color-filled);
+      background: var(--mantine-primary-color-light);
+    }
+  }
+}

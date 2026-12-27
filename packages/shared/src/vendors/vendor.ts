@@ -63,7 +63,10 @@ const formatHistoryCount = (kind: VendorHistoryKind, count: number) => {
 };
 
 /** Whether every one of `words` is in one of its names, its UEN, a category or a contact. */
-export const matchesVendor = (vendor: Vendor, words: ReadonlyArray<string>) => {
+export const matchesVendor = (
+  vendor: Pick<Vendor, "name" | "uen" | "aliases" | "categories" | "contacts">,
+  words: ReadonlyArray<string>,
+) => {
   const text = [
     vendor.name,
     vendor.uen,
