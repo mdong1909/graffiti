@@ -150,10 +150,7 @@ export const searchEstate = async (membership: Membership, { query, tool, page }
       group: "Vendors" as const,
     })),
   ];
-  const counts = tools.map((group) => ({
-    group,
-    count: rows.filter((row) => row.group === group).length,
-  }));
+  const counts = tools.map((group) => rows.filter((row) => row.group === group).length);
   const suggested = vocabulary.filter((tag) => contains(tag, typed.replace(/^#/, "")));
   const tags = suggested
     .map(({ id, name }) => ({

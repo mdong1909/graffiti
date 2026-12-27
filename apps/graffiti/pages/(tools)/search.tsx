@@ -46,7 +46,8 @@ const Results = ({ mode, query }: { mode: FatePageMode; query: string }) => {
   if (!data) {
     return null;
   }
-  const total = data.counts.reduce((sum, t) => sum + t.count, 0);
+  const counts = tools.map((group, index) => ({ group, count: data.counts[index] ?? 0 }));
+  const total = data.counts.reduce((sum, count) => sum + count, 0);
   const pages = Math.ceil(data.total / pageSize);
   return (
     <TilesPage>
@@ -62,7 +63,7 @@ const Results = ({ mode, query }: { mode: FatePageMode; query: string }) => {
         >
           <Tabs.List>
             <Tabs.Tab value="All">All ({total})</Tabs.Tab>
-            {data.counts
+            {counts
               .filter((t) => t.count || t.group === tool)
               .map(({ group, count }) => (
                 <Tabs.Tab key={group} value={group}>

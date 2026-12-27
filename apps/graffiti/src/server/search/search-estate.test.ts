@@ -123,7 +123,7 @@ describe("estateSearch", () => {
     });
     expect(await search(user.id, "hoist")).toMatchObject({
       ok: true,
-      data: { total: 4, tags: [{ name: tag.name, count: 4 }] },
+      data: { total: 4, counts: [1, 1, 1, 1], tags: [{ name: tag.name, count: 4 }] },
     });
     expect(await search(user.id, "#hoist", "Equipment")).toMatchObject({
       ok: true,
@@ -135,7 +135,7 @@ describe("estateSearch", () => {
     });
     expect(await search(other.user.id, "hoist")).toMatchObject({
       ok: true,
-      data: { total: 0, tags: [], hits: [] },
+      data: { total: 0, counts: [0, 0, 0, 0], tags: [], hits: [] },
     });
     expect(refusalCodeOf(await search(null, "hoist"))).toBe("UNAUTHORIZED");
   });
