@@ -1,3 +1,4 @@
+import { describeSearch } from "@graffiti/shared/tags/vocabulary.ts";
 import { TilesPage } from "@graffiti/shell/layouts/TilesPage.tsx";
 import { Mark } from "@graffiti/ui/Mark";
 import { ResultRow } from "@graffiti/ui/ResultRow";
@@ -53,7 +54,7 @@ const Results = ({ mode, query }: { mode: FatePageMode; query: string }) => {
     <TilesPage>
       <Stack>
         <Title order={1} size="h3">
-          {data.total} {data.total === 1 ? "result" : "results"} for “{query}”
+          {data.total} {data.total === 1 ? "result" : "results"} for “{describeSearch(query)}”
         </Title>
         <Tabs
           value={tool ?? "All"}

@@ -129,7 +129,7 @@ test("[FILES]: an agent adds a tag from a file, and renames it in the settings",
 
   await (await openSearch(page)).fill("Paintwork");
   await page.getByRole("option", { name: /Repaint/ }).click();
-  await expect(page.getByRole("heading", { name: "1 result for “#Repaint”" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "1 result for “Repaint”" })).toBeVisible();
   const hit = page.getByRole("link", { name: /Tender report/ });
   await expect(hit).toContainText("Exterior work proposals");
   await hit.click();
