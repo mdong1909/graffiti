@@ -1,0 +1,43 @@
+name: Deploy an estate
+description: Builds the app, deploys it to one estate's Void project with its pending migrations, and checks that it answers.
+
+inputs:
+  slug:
+    description: The estate's Void project
+    required: true
+  url:
+    description: The estate's address, with no slash at the end
+    required: true
+  token:
+    description: A deploy token for that project
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # Sets up Node, pnpm and Vite+ at the versions this repo pins, then installs.
+    - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+      with:
+        node-version: 24
+        cache: true
+        run-install: |
+          - args: ['--frozen-lockfile']
+    - run: pnpm run typegen
+      shell: bash
+    - run: pnpm --filter graffiti exec void connect "$VOID_API_URL" --no-login
+      shell: bash
+      env:
+        VOID_API_URL: https://api.mdong.fyi
+        VOID_TOKEN: ${{ inputs.token }}
+    # Applies pending database migrations too. `VOID_PROJECT` wins over the project the repo is linked to.
+    - run: pnpm --filter graffiti exec void deploy --platform void
+      shell: bash
+      env:
+        VOID_API_URL: https://api.mdong.fyi
+        VOID_PROJECT: ${{ inputs.slug }}
+        VOID_TOKEN: ${{ inputs.token }}
+    # Answers 500 when the app can't reach its database.
+    - run: curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors --max-time 30 "$ESTATE_URL/api/health"
+      shell: bash
+      env:
+        ESTATE_URL: ${{ inputs.url }}

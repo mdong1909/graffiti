@@ -33,7 +33,7 @@ const config: KnipConfig = {
         "db/setup-{estate,worktree}.ts",
         "db/testing/test-db-snapshot.ts",
         "db/*.check.ts",
-        "db/*.test.ts",
+        "{db,deploy}/*.test.ts",
         "src/**/*.test.{ts,tsx}",
         // `vitest: false` below turns the vitest plugin off, so nothing else reaches this file.
         "vitest.config.ts",
@@ -44,7 +44,10 @@ const config: KnipConfig = {
       // knip still reads the file's imports.
       vite: false,
       vitest: false,
-      project: ["{src,pages,routes,middleware,crons,workflows,db}/**/*.{ts,tsx,css}", "*.ts"],
+      project: [
+        "{src,pages,routes,middleware,crons,workflows,db,deploy}/**/*.{ts,tsx,css}",
+        "*.ts",
+      ],
       // @vitejs/plugin-react imports it at run time once `compiler: true` turns React Compiler on.
       ignoreDependencies: ["oxc-transform-react"],
     },

@@ -138,32 +138,59 @@ jobs:
           name: playwright-report-${{ matrix.shard }}
           path: packages/testing/playwright-report
 
-  deploy:
-    name: Deploy to production
+  estates:
+    name: List the estates
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    # Only main may use this environment, so a pull request's code never sees the deploy token.
-    environment:
-      name: production
-      url: https://graffiti.mdong.fyi
-    env:
-      VOID_API_URL: https://api.mdong.fyi
-      VOID_PROJECT: graffiti
+    timeout-minutes: 5
+    outputs:
+      test: ${{ steps.list.outputs.test }}
+      others: ${{ steps.list.outputs.others }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # Sets up Node, pnpm and Vite+ at the versions this repo pins, then installs.
-      - uses: voidzero-dev/setup-vp@18364cd6654b7cbd8e66ce9e864c858e19681f28 # v1.23.1
+      - id: list
+        run: |
+          test=$(jq -ce '.[] | select(.isTest)' apps/graffiti/deploy/estates.json)
+          others=$(jq -c 'map(select((.isTest or .isOnHold) | not))' apps/graffiti/deploy/estates.json)
+          echo "test=$test" >> "$GITHUB_OUTPUT"
+          echo "others=$others" >> "$GITHUB_OUTPUT"
+
+  deploy-test-estate:
+    name: Deploy the test estate
+    needs: estates
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Only main may use an estate's environment, so a pull request's code never sees its deploy token.
+    environment:
+      name: ${{ fromJSON(needs.estates.outputs.test).environment }}
+      url: ${{ fromJSON(needs.estates.outputs.test).url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/deploy-estate
         with:
-          node-version: 24
-          cache: true
-          run-install: |
-            - args: ['--frozen-lockfile']
-      - run: pnpm run typegen
-      - run: pnpm --filter graffiti exec void connect "$VOID_API_URL" --no-login
-        env:
-          VOID_TOKEN: ${{ secrets.VOID_TOKEN }}
-      # Applies pending database migrations too.
-      - run: pnpm --filter graffiti exec void deploy --platform void
-        env:
-          VOID_TOKEN: ${{ secrets.VOID_TOKEN }}
+          slug: ${{ fromJSON(needs.estates.outputs.test).slug }}
+          url: ${{ fromJSON(needs.estates.outputs.test).url }}
+          token: ${{ secrets.VOID_TOKEN }}
+
+  deploy-estates:
+    name: Deploy ${{ matrix.estate.slug }}
+    needs: [estates, deploy-test-estate]
+    # GitHub fails a matrix with nothing in it.
+    if: needs.estates.outputs.others != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # One estate's failure leaves the others to finish.
+      fail-fast: false
+      matrix:
+        estate: ${{ fromJSON(needs.estates.outputs.others) }}
+    environment:
+      name: ${{ matrix.estate.environment }}
+      url: ${{ matrix.estate.url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/deploy-estate
+        with:
+          slug: ${{ matrix.estate.slug }}
+          url: ${{ matrix.estate.url }}
+          token: ${{ secrets.VOID_TOKEN }}

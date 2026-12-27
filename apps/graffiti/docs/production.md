@@ -1,6 +1,6 @@
 # Production
 
-Where graffiti runs, what is set up, and how to look at it without changing anything. When something is broken, see [recovery.md](recovery.md). The state on this page was last checked on 2026-12-24 (UTC).
+Where the test estate, `graffiti`, runs, what is set up, and how to look at it without changing anything. [estates.md](estates.md) covers the other estates and how to add one. When something is broken, see [recovery.md](recovery.md). The state on this page was last checked on 2026-12-24 (UTC).
 
 ## Where it runs
 
@@ -16,7 +16,7 @@ Where graffiti runs, what is set up, and how to look at it without changing anyt
 | Images        | The Cloudflare Images binding                                                  |
 | Email         | The platform's shared sender                                                   |
 
-Every merge to `main` deploys straight away, with its pending migrations; the checks run only on pull requests. The [root README](../../../README.md#deployment) describes that job and how to renew its deploy token. The current token expires on 2027-03-24, and deploys fail from then until it is renewed.
+Every merge to `main` deploys straight away, with its pending migrations; the checks run only on pull requests. [estates.md](estates.md) describes that and how to renew its deploy token. The current token expires on 2027-03-24, and deploys fail from then until it is renewed.
 
 ### Schedules
 

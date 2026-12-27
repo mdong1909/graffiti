@@ -23,6 +23,7 @@ The Void app that is Graffiti. The [root AGENTS.md](../../AGENTS.md) applies too
 | Code and types used on both sides       | A tool's in `src/tools/<tool>/`, without `.server` in the name; the rest in `src/shared/`                                                                                                                    |
 | A background job                        | A definition and handler: a tool's beside its code (`src/tools/esignature/emails/`), the rest in `src/server/jobs/definitions/`. Register it in `src/server/jobs/client.ts`; start it with `jobs.triggerJob` |
 | A schedule                              | `crons/<job>.ts`                                                                                                                                                                                             |
+| An estate to deploy to                  | `deploy/estates.json`, after the steps in [`docs/estates.md`](docs/estates.md)                                                                                                                               |
 | An environment key                      | `env.ts`, one comment per key                                                                                                                                                                                |
 
 ## Tools (`src/tools`)

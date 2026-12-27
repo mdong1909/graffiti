@@ -1,0 +1,9 @@
+[
+  {
+    "slug": "graffiti",
+    "url": "https://graffiti.mdong.fyi",
+    "environment": "production",
+    "isTest": true,
+    "isOnHold": false
+  }
+]

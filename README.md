@@ -150,13 +150,9 @@ That admin has no password yet and asks for a link at `/forgot-password` to choo
 
 ## Deployment
 
-Every merge to `main` deploys to https://graffiti.mdong.fyi straight away, applying pending database migrations; the checks run only on pull requests (the `deploy` job in `.github/workflows/ci.yml`). Any other deploy, secrets and other cloud resources need the owner's go-ahead.
+Every merge to `main` deploys to every estate in [`apps/graffiti/deploy/estates.json`](apps/graffiti/deploy/estates.json) straight away, applying pending database migrations: first to the test estate, https://graffiti.mdong.fyi, and then to the others if that worked. The checks run only on pull requests. Any other deploy, secrets and other cloud resources need the owner's go-ahead.
 
-The job uses a deploy token that works for this project only, kept as `VOID_TOKEN` in GitHub's `production` environment. It lasts at most 90 days. To replace it, run these in `apps/graffiti`:
-
-1. `pnpm exec void project token list` shows its id.
-2. `pnpm exec void project token renew <id> --expires-in 90` prints a new one and stops the old one.
-3. `gh secret set VOID_TOKEN --env production` saves it.
+Each estate has a deploy token that works for its project only and lasts at most 90 days. [`estates.md`](apps/graffiti/docs/estates.md) says how to renew one and how to add an estate.
 
 [`production.md`](apps/graffiti/docs/production.md) says what runs where and what isn't set up yet, and [`recovery.md`](apps/graffiti/docs/recovery.md) says how to roll back or restore.
 
