@@ -1,10 +1,11 @@
-import { FiledValueSetBy, SuggestionStatus } from "@graffiti/shared/records/enums.ts";
-import { isUen, normalizeUen } from "@graffiti/shared/vendors/uen.ts";
+import { FiledValueSetBy } from "@graffiti/shared/records/enums.ts";
+import { normalizeUen } from "@graffiti/shared/vendors/uen.ts";
 import { toPlainName } from "@graffiti/shared/vendors/vendor.ts";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import type { Tx } from "../../../db/client";
-import { files, vendors, vendorAliases } from "../../../db/schema/index";
+import { files } from "../../../db/schema/index";
+import { findOrCreateExtractedVendor } from "../vendors/find-or-create-vendor.server";
 import type { Evidence } from "./filing-evidence.server";
 
 type CurrentFile = Pick<
@@ -38,7 +39,7 @@ export const filePolicy = async (
   }
   let insurerId = file.vendorId;
   if (!file.vendorId && file.vendorSetBy !== FiledValueSetBy.PERSON) {
-    const id = await resolveParty(tx, file.estateId, issuer);
+    const id = await findOrCreateExtractedVendor(tx, file.estateId, issuer);
     if (id && id !== file.brokerId) {
       await tx
         .update(files)
@@ -55,7 +56,9 @@ export const filePolicy = async (
   }
   if (broker && !file.brokerId && file.brokerSetBy !== FiledValueSetBy.PERSON) {
     const id =
-      (scores.get("broker") ?? 0) >= 0.9 ? await resolveParty(tx, file.estateId, broker) : null;
+      (scores.get("broker") ?? 0) >= 0.9
+        ? await findOrCreateExtractedVendor(tx, file.estateId, broker)
+        : null;
     if (id && id !== insurerId) {
       await tx
         .update(files)
@@ -70,62 +73,4 @@ export const filePolicy = async (
     }
   }
   return notes.join(" · ");
-};
-
-const resolveParty = async (tx: Tx, estateId: number, party: NonNullable<Evidence["issuer"]>) => {
-  const name = party.name.trim();
-  const uen = party.uen ? normalizeUen(party.uen) : null;
-  const plain = toPlainName(name);
-  if (!plain || (uen && !isUen(uen))) {
-    return null;
-  }
-  const directory = await tx
-    .select({
-      id: vendors.id,
-      name: vendors.name,
-      alias: vendorAliases.name,
-      uen: vendors.uen,
-      archived: vendors.archivedAt,
-    })
-    .from(vendors)
-    .leftJoin(
-      vendorAliases,
-      and(eq(vendorAliases.vendorId, vendors.id), eq(vendorAliases.estateId, estateId)),
-    )
-    .where(eq(vendors.estateId, estateId));
-  const matches = directory.filter(
-    (row) =>
-      (uen && row.uen === uen) ||
-      [row.name, row.alias].some((value) => value && toPlainName(value) === plain),
-  );
-  if (matches.length) {
-    const [first] = matches;
-    if (
-      first.archived ||
-      matches.some((row) => row.id !== first.id) ||
-      (uen && first.uen && first.uen !== uen)
-    ) {
-      return null;
-    }
-    const exact = matches.some((row) =>
-      [row.name, row.alias].some((value) => value?.toLowerCase() === name.toLowerCase()),
-    );
-    return exact || (uen && first.uen === uen) ? first.id : null;
-  }
-  if (!uen && !/\b(?:limited|ltd|llp|inc)\.?$/i.test(name)) {
-    return null;
-  }
-  const [added] = await tx
-    .insert(vendors)
-    .values({
-      name,
-      uen,
-      estateId,
-      status: SuggestionStatus.APPROVED,
-    })
-    .onConflictDoNothing()
-    .returning({
-      id: vendors.id,
-    });
-  return added?.id ?? null;
 };

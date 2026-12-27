@@ -17,7 +17,13 @@ import {
 import { z } from "zod";
 
 import { db } from "../../../db/client";
-import { categories, fileCategories, files, vendors } from "../../../db/schema/index";
+import {
+  categories,
+  fileCategories,
+  files,
+  vendors,
+  vendorAliases,
+} from "../../../db/schema/index";
 import { seedTeamMember } from "../../../db/seed/teams";
 import { seedUser } from "../../../db/seed/users";
 import { createTestDb } from "../../../db/testing/test-db";
@@ -399,6 +405,31 @@ describe("categorizeFile", () => {
     expect(initial).toEqual(expect.any(String));
     expect(await submitPolicy(first.user.id, "Evergreen Ins.")).toBe(initial);
     expect(await submitPolicy(second.user.id, "Evergreen Insurance Pte Ltd")).not.toBe(initial);
+  });
+
+  it("reuses a vendor’s prior name for a policy without a registration number", async () => {
+    const { user, team } = await seedUser();
+    const first = await upload(user.id);
+    await categorizeFile({ fileId: first, ask: policyScores, extract: async () => policy });
+    const [insurer] = await db
+      .select()
+      .from(vendors)
+      .where(and(eq(vendors.estateId, team.id), eq(vendors.uen, "201912345K")));
+    await db.insert(vendorAliases).values({
+      vendorId: insurer.id,
+      estateId: team.id,
+      name: "Earlier Insurance Pte Ltd",
+    });
+    const next = await upload(user.id);
+    await categorizeFile({
+      fileId: next,
+      ask: policyScores,
+      extract: async () => ({
+        ...policy,
+        issuer: { name: "EARLIER INSURANCE PTE LTD", uen: null },
+      }),
+    });
+    expect((await inspectFile(next))?.vendorId).toBe(insurer.id);
   });
 
   it("keeps uncertain and competing insurers out of the directory and rejects a different registration number", async () => {
