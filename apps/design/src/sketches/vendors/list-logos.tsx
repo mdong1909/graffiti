@@ -12,7 +12,7 @@ export const sketch: SketchInfo = {
     "Each tile is a logo and a name. One that may be listed twice says “Duplicate?” at the tile’s end. A vendor without a logo keeps its initials.",
   tradeOff:
     "What a vendor has done is only on its page, and the mark doesn’t say which other vendor it means.",
-  status: "proposed",
+  status: "approved",
   alternativesFor: "The list",
   order: 20,
 };

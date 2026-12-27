@@ -9,13 +9,15 @@ import { Fragment } from "react";
 import type { SketchInfo } from "../sketch";
 import { findVendor, LIFTS_ID } from "./parts/estate-vendors";
 import { SketchedVendor } from "./parts/sketched-vendor";
+import { VENDOR_LOGOS } from "./parts/vendor-logos";
 
 export const sketch: SketchInfo = {
   title: "Contacts beside, history by year",
   summary:
-    "Who to call stays in view in the side column. Beside it, what’s open now, then what’s finished under the year it happened. Nothing is listed twice.",
-  tradeOff: "To see only the contracts you read down the years, as there is no filter.",
-  status: "proposed",
+    "Who to call stays in view in the side column. Beside it, what’s open now, then what’s finished under the year it happened. Nothing is listed twice. Edit is the only button.",
+  tradeOff:
+    "To see only the contracts you read down the years, as there is no filter. Archiving, deleting and merging by hand move into Edit.",
+  status: "approved",
   alternativesFor: "A vendor’s page",
   order: 20,
 };
@@ -23,6 +25,8 @@ export const sketch: SketchInfo = {
 export const Sketch = () => (
   <SketchedVendor
     vendor={VENDOR}
+    logo={VENDOR_LOGOS[VENDOR.id]}
+    hasOnlyEdit
     moreFacts={[
       [
         {

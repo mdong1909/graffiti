@@ -16,16 +16,25 @@ type SketchedVendorProps = {
   vendor: Vendor;
   /** Under what the app's side column says. */
   moreFacts?: ReadonlyArray<FactGroup>;
+  logo?: string;
+  /** Leaves out Archive and the ⋯ menu. */
+  hasOnlyEdit?: boolean;
   children: ReactNode;
 };
 
 /** A vendor's page around its sections, as the app's admin sees it. Its actions do nothing here. */
-export const SketchedVendor = ({ vendor, moreFacts = [], children }: SketchedVendorProps) => {
+export const SketchedVendor = ({
+  vendor,
+  moreFacts = [],
+  logo,
+  hasOnlyEdit = false,
+  children,
+}: SketchedVendorProps) => {
   const { name, uen, aliases, categories } = vendor;
 
   return (
     <EntityPage
-      mark={<AccountAvatar name={name} size={56} />}
+      mark={<AccountAvatar name={name} src={logo} size={56} />}
       title={name}
       facts={[
         [
@@ -46,8 +55,8 @@ export const SketchedVendor = ({ vendor, moreFacts = [], children }: SketchedVen
       ]}
       actions={[
         { label: "Edit", icon: PencilSimpleIcon, group: "primary", onSelect: () => {} },
-        { label: "Archive", icon: ArchiveIcon, group: "other", onSelect: () => {} },
-        {
+        !hasOnlyEdit && { label: "Archive", icon: ArchiveIcon, group: "other", onSelect: () => {} },
+        !hasOnlyEdit && {
           label: "Merge with another…",
           icon: ArrowsMergeIcon,
           group: "other",
