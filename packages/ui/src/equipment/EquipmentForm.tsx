@@ -18,9 +18,8 @@ import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { FormSection } from "../FormSection.tsx";
-import { LoadingButton } from "../LoadingButton.tsx";
 import { OverlayFooter } from "../OverlayFooter.tsx";
-import { SidePanel, SidePanelForm } from "../SidePanel.tsx";
+import { SidePanel, SidePanelForm, SidePanelSubmit } from "../SidePanel.tsx";
 import { VendorField } from "../vendors/VendorField.tsx";
 import { SAVE_FAILURE } from "./equipmentActions.ts";
 import type { EquipmentActions } from "./equipmentActions.ts";
@@ -118,13 +117,9 @@ export const EquipmentForm = ({ equipment, vendors, actions, onClose }: Equipmen
             <Button variant="default" onClick={cancel}>
               Cancel
             </Button>
-            <LoadingButton
-              type="submit"
-              loading={isSubmitting}
-              loadingLabel={isNew ? "Adding…" : "Saving…"}
-            >
+            <SidePanelSubmit loading={isSubmitting} loadingLabel={isNew ? "Adding…" : "Saving…"}>
               {isNew ? "Add equipment" : "Save"}
-            </LoadingButton>
+            </SidePanelSubmit>
           </OverlayFooter>
         }
       >

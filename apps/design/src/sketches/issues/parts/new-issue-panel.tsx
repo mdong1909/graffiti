@@ -2,7 +2,7 @@ import { AttachmentChip } from "@graffiti/ui/AttachmentChip";
 import { Disclosure } from "@graffiti/ui/Disclosure";
 import { FormSection } from "@graffiti/ui/FormSection";
 import { OverlayFooter } from "@graffiti/ui/OverlayFooter";
-import { SidePanel, SidePanelForm } from "@graffiti/ui/SidePanel";
+import { SidePanel, SidePanelForm, SidePanelSubmit } from "@graffiti/ui/SidePanel";
 import {
   Button,
   FileButton,
@@ -50,9 +50,7 @@ export const NewIssuePanel = ({ equipment = [], onCreate, onClose }: NewIssuePan
             <Button variant="default" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" disabled={draft.title.trim() === ""}>
-              Create issue
-            </Button>
+            <SidePanelSubmit disabled={draft.title.trim() === ""}>Create issue</SidePanelSubmit>
           </OverlayFooter>
         }
       >

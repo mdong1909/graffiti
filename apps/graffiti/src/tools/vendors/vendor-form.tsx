@@ -5,9 +5,8 @@ import type { ContactEntry, VendorFormValues } from "@graffiti/shared/vendors/in
 import type { Vendor } from "@graffiti/shared/vendors/vendor.ts";
 import { EntryList } from "@graffiti/ui/forms/EntryList";
 import { FormSection } from "@graffiti/ui/FormSection";
-import { LoadingButton } from "@graffiti/ui/LoadingButton";
 import { OverlayFooter } from "@graffiti/ui/OverlayFooter";
-import { SidePanel, SidePanelForm } from "@graffiti/ui/SidePanel";
+import { SidePanel, SidePanelForm, SidePanelSubmit } from "@graffiti/ui/SidePanel";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, MultiSelect, Stack, TextInput } from "@mantine/core";
 import { useState } from "react";
@@ -93,13 +92,9 @@ export const VendorForm = ({ vendor, categories, actions, onMerge, onClose }: Ve
             <Button variant="default" onClick={cancel}>
               Cancel
             </Button>
-            <LoadingButton
-              type="submit"
-              loading={isSubmitting}
-              loadingLabel={isNew ? "Adding…" : "Saving…"}
-            >
+            <SidePanelSubmit loading={isSubmitting} loadingLabel={isNew ? "Adding…" : "Saving…"}>
               {isNew ? "Add vendor" : "Save"}
-            </LoadingButton>
+            </SidePanelSubmit>
           </OverlayFooter>
         }
       >
