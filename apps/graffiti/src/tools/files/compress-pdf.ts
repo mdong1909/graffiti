@@ -1,6 +1,6 @@
+import { isSignedPdf } from "@graffiti/client/files/is-signed-pdf.ts";
 import type { PDF, PdfDict, PdfObject, PdfRef, PdfStream } from "@libpdf/core";
 
-import { isSignedPdf } from "./is-signed-pdf";
 import { readJpeg } from "./read-jpeg";
 
 /** A smaller one costs next to nothing to keep. */

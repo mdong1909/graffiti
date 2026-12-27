@@ -1,6 +1,6 @@
+import { prepareBid } from "@graffiti/client/files/prepare-bid.ts";
 import { usePendingAction } from "@graffiti/client/loading/usePendingAction.ts";
 import { useFileUploads } from "@graffiti/client/upload/useFileUploads.ts";
-import { numberFormats } from "@graffiti/shared/format/format.js";
 import { BID_PART_BYTES } from "@graffiti/shared/tenders/bid-limits.ts";
 import { xhrTransport } from "@graffiti/shared/upload/fileTransport.ts";
 import { sendFile } from "@graffiti/shared/upload/sendFile.ts";
@@ -9,20 +9,19 @@ import { StatusPage } from "@graffiti/shell/layouts/StatusPage.tsx";
 import { ConfirmModal } from "@graffiti/ui/ConfirmModal";
 import { EmptyNote } from "@graffiti/ui/EmptyNote";
 import { FileDropZone } from "@graffiti/ui/FileDropZone";
+import { SelectedPdf } from "@graffiti/ui/forms/SelectedPdf";
 import { ListRow } from "@graffiti/ui/ListRow";
 import { Mark } from "@graffiti/ui/Mark";
 import { Notice } from "@graffiti/ui/Notice";
 import { RowList } from "@graffiti/ui/RowList";
 import { Section } from "@graffiti/ui/Section";
 import { Sections } from "@graffiti/ui/Sections";
-import { useTimeClock } from "@graffiti/ui/TimeProvider";
 import { Anchor, Button, Container, FileButton, Group, Stack, Text, Title } from "@mantine/core";
 import { FileTextIcon, LinkBreakIcon, LockSimpleIcon, ProhibitIcon } from "@phosphor-icons/react";
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { z } from "zod";
 
 import { Fingerprint } from "./fingerprint";
-import { prepareBid } from "./prepare-bid";
 import { UenField } from "./uen-field";
 
 import classes from "./tenders.module.css";
@@ -354,38 +353,6 @@ export const BidPage = ({
         {teamName} will see that you declined. You can still send a bid until the tender closes.
       </ConfirmModal>
     </Container>
-  );
-};
-
-const SelectedPdf = ({ file }: { file: File }) => {
-  const numbers = numberFormats(useTimeClock().region);
-  const preview = useCallback(
-    (link: HTMLAnchorElement | null) => {
-      if (!link) {
-        return;
-      }
-      const url = URL.createObjectURL(file.slice(0, file.size, "application/pdf"));
-      link.href = url;
-      return () => URL.revokeObjectURL(url);
-    },
-    [file],
-  );
-
-  return (
-    <Group gap="xs">
-      <Anchor
-        ref={preview}
-        target="_blank"
-        rel="noopener noreferrer"
-        size="sm"
-        className={classes.description}
-      >
-        Preview {file.name}
-      </Anchor>
-      <Text size="sm" c="dimmed">
-        {numbers.fileSize(file.size)}
-      </Text>
-    </Group>
   );
 };
 
