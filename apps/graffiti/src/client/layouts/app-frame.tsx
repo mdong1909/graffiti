@@ -9,10 +9,12 @@ import type { ReactNode } from "react";
 
 import { getActiveMatch, toHref } from "~/client/url/href";
 import { SIDEBAR_COOKIE } from "~/shared/sidebar-cookie";
+import { FILES_PATH } from "~/tools/files/paths";
 import { getVisibleTools, isToolLocked } from "~/tools/registry";
 
 import { APP_PLACES } from "../navigation/app-places";
 import { ToolLink } from "../navigation/tool-link";
+import { useLoadPictures } from "../navigation/use-load-pictures";
 import { useLoadTools } from "../navigation/use-load-tools";
 import { hasUnread } from "../notifications/notification-tool";
 import { useNotifications } from "../notifications/notifications-provider";
@@ -42,6 +44,10 @@ export const AppFrame = ({ team, banners, children }: AppFrameProps) => {
   const tools = getVisibleTools(team?.access ?? null);
 
   useLoadTools(tools);
+  useLoadPictures({
+    hasFiles: tools.some(({ href }) => href === FILES_PATH),
+    hasHome: tools.some(({ href }) => href === "/"),
+  });
 
   // It names the page on its way as soon as a link is clicked, as the sidebar does. One without this header, such as the
   // editor, leaves it as it was until that page takes over.
