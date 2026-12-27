@@ -12,9 +12,11 @@ export const ZEmailChangeSchema = z.object({
   email: z.email().max(254).toLowerCase(),
 });
 
+export const ZEmailChangeToken = z.string().regex(/^[a-zA-Z0-9_-]{32}$/);
+
 export const ZConfirmEmailChangeSchema = ZEmailChangeSchema.extend({
   currentCode: code,
-  newCode: code,
+  token: ZEmailChangeToken,
 });
 
 export type EmailChangeProof = z.infer<typeof ZConfirmEmailChangeSchema>;

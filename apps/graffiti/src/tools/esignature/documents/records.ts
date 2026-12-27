@@ -13,9 +13,8 @@ import type { TDocumentAuditLog } from "@graffiti/shared/types/document-audit-lo
 import { ZDocumentAuditLogSchema } from "@graffiti/shared/types/document-audit-logs.ts";
 import { ZRecipientAuthOptionsSchema } from "@graffiti/shared/types/document-auth.ts";
 import type { TRecipientLite } from "@graffiti/shared/types/recipient.ts";
+import { ZJsonTextSchema } from "@graffiti/shared/utils/json-text.ts";
 import { z } from "zod";
-
-import { ZJsonTextSchema } from "./json-text";
 
 /**
  * A recipient as fate sends it: dates as ISO text and `authOptions` as JSON text.

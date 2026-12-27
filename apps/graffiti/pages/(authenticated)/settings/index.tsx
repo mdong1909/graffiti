@@ -1,3 +1,4 @@
+import { Notice } from "@graffiti/ui/Notice";
 import { EmailChangeDialog } from "@graffiti/ui/people/EmailChangeDialog";
 import { Section } from "@graffiti/ui/Section";
 import { SettingsRow } from "@graffiti/ui/SettingsRow";
@@ -26,8 +27,14 @@ import type { Props } from "./index.server";
 
 export const prefetch = ownSettingsPageRequests.prefetch();
 
-export default function SettingsPage({ userId, hasPassword, passwordChangedAt, ...page }: Props) {
-  const { user, refreshSession } = useSession();
+export default function SettingsPage({
+  userId,
+  hasPassword,
+  passwordChangedAt,
+  emailChange,
+  ...page
+}: Props) {
+  const { user } = useSession();
   const fate = useFateClient();
 
   return (
@@ -35,23 +42,36 @@ export default function SettingsPage({ userId, hasPassword, passwordChangedAt, .
       {(mode) => (
         <YourSettingsPage>
           <TeamInvitations />
+          {emailChange === null && (
+            <Notice tone="warning" title="This email change link is unavailable">
+              Sign in with the account that requested the change, or ask an admin to send a new
+              link.
+            </Notice>
+          )}
 
           <Section id="profile" title="Profile" icon={UserIcon} card>
             <AvatarRow />
             <NameRow />
             <SettingsRow
               label="Email"
-              description="Ask an admin to start a change, then enter the codes from both inboxes."
+              description="To change your sign-in email, ask an admin to send a link to the new address."
               actions={
-                <EmailChangeDialog
-                  currentEmail={user.email}
-                  onConfirm={async (input) => {
-                    await unwrapMutation(
-                      fate.mutations.viewer.confirmEmailChange({ input, view: ViewerProfileView }),
-                    );
-                    await refreshSession();
-                  }}
-                />
+                emailChange && (
+                  <EmailChangeDialog
+                    defaultOpened
+                    newEmail={emailChange.email}
+                    currentEmail={user.email}
+                    onConfirm={async (currentCode) => {
+                      await unwrapMutation(
+                        fate.mutations.viewer.confirmEmailChange({
+                          input: { ...emailChange, currentCode },
+                          view: ViewerProfileView,
+                        }),
+                      );
+                      window.location.replace("/settings#profile");
+                    }}
+                  />
+                )
               }
               value={user.email}
             />

@@ -401,17 +401,21 @@ export function PeopleAndTeams() {
       <Entry
         name="EmailChangeDialog"
         from="@graffiti/ui/people/EmailChangeDialog"
-        purpose="Request a change of sign-in email or confirm it with the codes from both inboxes."
+        purpose="Request a change of sign-in email or confirm it with a link and a code."
         props={[
           ["currentEmail", "The member’s sign-in address"],
-          ["onRequest or onConfirm", "Send codes or check both codes and save the change"],
+          ["onRequest or onConfirm", "Send a request or confirm the code from the current address"],
         ]}
       >
         <Variant label="Admin request">
           <EmailChangeDialog currentEmail="ada@example.com" onRequest={() => Promise.resolve()} />
         </Variant>
         <Variant label="Member confirmation">
-          <EmailChangeDialog currentEmail="ada@example.com" onConfirm={() => Promise.resolve()} />
+          <EmailChangeDialog
+            currentEmail="ada@example.com"
+            newEmail="ada.new@example.com"
+            onConfirm={() => Promise.resolve()}
+          />
         </Variant>
       </Entry>
       <Entry
