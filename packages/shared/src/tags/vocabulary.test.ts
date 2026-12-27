@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { matchesTags, requestedTags, resolveTag, starterTags } from "./vocabulary.ts";
+import {
+  formatTagQuery,
+  matchesTags,
+  requestedTags,
+  resolveTag,
+  starterTags,
+} from "./vocabulary.ts";
 
 describe("resolveTag", () => {
   it("uses the same project term for generation and a multi-tag shell query", () => {
@@ -17,5 +23,16 @@ describe("resolveTag", () => {
     ];
     expect(resolveTag(terms, "works")).toBeUndefined();
     expect(resolveTag([...terms, { name: "Works" }], "works")?.name).toBe("Works");
+  });
+});
+
+describe("requestedTags", () => {
+  it("keeps literal hashes and backslashes in a selected tag alongside another tag", () => {
+    const keys = requestedTags(formatTagQuery("Block #1") + " " + formatTagQuery(String.raw`A\#B`));
+    expect(keys).toEqual(["block #1", String.raw`a\#b`]);
+    expect(matchesTags([{ name: "Block #1" }, { name: String.raw`A\#B` }], keys)).toBe(true);
+    expect(matchesTags([{ name: "Block" }, { name: "1" }, { name: String.raw`A\#B` }], keys)).toBe(
+      false,
+    );
   });
 });

@@ -1,6 +1,7 @@
 import { hasPermission } from "@graffiti/shared/constants/permissions.ts";
 import type { MemberAccess } from "@graffiti/shared/constants/permissions.ts";
 import type { SearchResultBase } from "@graffiti/shared/shell/search/source.ts";
+import { formatTagQuery } from "@graffiti/shared/tags/vocabulary.ts";
 import type { BadgeTone } from "@graffiti/ui/Badge";
 import type { MarkColor } from "@graffiti/ui/Mark";
 import { TagIcon, FilePdfIcon, ImageIcon, StorefrontIcon } from "@phosphor-icons/react";
@@ -78,7 +79,7 @@ const searchFiles = async (fate: FateClient, query: string): Promise<Found> => {
       title: name,
       subtitle: count + (count === 1 ? " file" : " files"),
       group: "Tags",
-      href: formatSearchPath("#" + name),
+      href: formatSearchPath(formatTagQuery(name)),
       icon: TagIcon,
       color: "blue" as const,
     };

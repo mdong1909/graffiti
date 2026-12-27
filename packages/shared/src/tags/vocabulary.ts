@@ -65,8 +65,29 @@ export const starterTags = [
   "Budget",
 ].map((name) => ({ name }));
 
-export const requestedTags = (words: string) =>
-  words.trim().startsWith("#") ? words.split("#").map(tagKey).filter(Boolean) : [];
+export const formatTagQuery = (name: string) => "#" + name.replaceAll(/[\\#]/g, String.raw`\$&`);
+
+export const requestedTags = (words: string) => {
+  const query = words.trim();
+  if (!query.startsWith("#")) {
+    return [];
+  }
+  const terms = [];
+  let term = "";
+  for (let i = 1; i < query.length; i++) {
+    const char = query[i];
+    if (char === "#") {
+      terms.push(tagKey(term));
+      term = "";
+    } else if (char === "\\" && (query[i + 1] === "#" || query[i + 1] === "\\")) {
+      i++;
+      term += query[i];
+    } else {
+      term += char;
+    }
+  }
+  return [...terms, tagKey(term)].filter(Boolean);
+};
 
 export const matchesTags = (tags: ReadonlyArray<TagTerm>, keys: ReadonlyArray<string>) =>
   keys.every((key) => tags.some((tag) => tagTerms(tag).some((term) => tagKey(term) === key)));
