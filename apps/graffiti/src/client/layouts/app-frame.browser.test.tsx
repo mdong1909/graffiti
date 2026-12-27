@@ -147,12 +147,28 @@ it("opens the feedback form on its shortcut, with the errors from before it load
   await userEvent.keyboard("f");
 
   const form = page.getByRole("dialog", { name: "Send feedback" });
-  await expect.element(form).not.toBeInTheDocument();
-  await userEvent.keyboard("{ControlOrMeta>}f{/ControlOrMeta}");
 
   await expect.element(form.getByRole("textbox")).toHaveFocus();
   await form.getByRole("button", { name: "What’s sent with it" }).click();
   await expect.element(page.getByText(/console error/)).toBeVisible();
+});
+
+it("leaves Ctrl or ⌘ and F to the browser's find", async () => {
+  await drawFrame(WIDE);
+  await expect.element(page.getByRole("button", { name: "Send feedback" })).toBeVisible();
+
+  const wasTaken: Array<boolean> = [];
+  const note = (event: KeyboardEvent) => {
+    if (event.key === "f") {
+      wasTaken.push(event.defaultPrevented);
+    }
+  };
+  window.addEventListener("keydown", note);
+  onTestFinished(() => window.removeEventListener("keydown", note));
+  await userEvent.keyboard("{ControlOrMeta>}f{/ControlOrMeta}");
+
+  expect(wasTaken).toEqual([false]);
+  await expect.element(page.getByRole("dialog", { name: "Send feedback" })).not.toBeInTheDocument();
 });
 
 const CreationDrawer = () => {
@@ -164,19 +180,25 @@ const CreationDrawer = () => {
   ) : null;
 };
 
-it("opens feedback over a creation drawer and returns to the field when toggled closed", async () => {
+it("types an F in a creation drawer's field, and opens and closes feedback from its buttons", async () => {
   await drawFrame(WIDE, <CreationDrawer />);
   const title = page.getByRole("textbox", { name: "Title" });
   await title.fill("Draft");
-  await userEvent.keyboard("{ControlOrMeta>}f{/ControlOrMeta}");
+  await userEvent.keyboard("f");
+  await expect.element(title).toHaveValue("Draftf");
   const form = page.getByRole("dialog", { name: "Send feedback" });
-  const message = form.getByRole("textbox");
-  await expect.element(message).toHaveFocus();
-  await message.click();
-  await userEvent.keyboard("{ControlOrMeta>}f{/ControlOrMeta}");
   await expect.element(form).not.toBeInTheDocument();
-  await expect.element(title).toHaveFocus();
-  await expect.element(title).toHaveValue("Draft");
+
+  const close = page
+    .getByRole("dialog", { name: "Create" })
+    .getByRole("button", { name: "Close", exact: true });
+  close.element().focus();
+  await userEvent.keyboard("f");
+  await expect.element(form.getByRole("textbox")).toHaveFocus();
+  form.getByRole("button", { name: "What’s sent with it" }).element().focus();
+  await userEvent.keyboard("f");
+  await expect.element(form).not.toBeInTheDocument();
+  await expect.element(close).toHaveFocus();
 });
 
 it("lets someone dismiss a new version above a creation drawer", async () => {
@@ -211,12 +233,16 @@ it("dismisses feedback on Escape without closing the dialog underneath", async (
   await drawFrame(WIDE, <CreationDialog />);
   const email = page.getByRole("textbox", { name: "Email" });
   await email.fill("draft@example.com");
-  await userEvent.keyboard("{ControlOrMeta>}f{/ControlOrMeta}");
+  const close = page
+    .getByRole("dialog", { name: "Add email" })
+    .getByRole("button", { name: "Close", exact: true });
+  close.element().focus();
+  await userEvent.keyboard("f");
   const form = page.getByRole("dialog", { name: "Send feedback" });
   await expect.element(form.getByRole("textbox")).toHaveFocus();
   await userEvent.keyboard("{Escape}");
   await expect.element(form).not.toBeInTheDocument();
-  await expect.element(email).toHaveFocus();
+  await expect.element(close).toHaveFocus();
   await expect.element(email).toHaveValue("draft@example.com");
   await userEvent.keyboard("{Escape}");
   await expect.element(email).not.toBeInTheDocument();
@@ -234,5 +260,5 @@ it("shows the feedback keys in a tooltip instead of on the header button", async
         .elements()
         .map((tip) => tip.textContent),
     )
-    .toEqual([expect.stringMatching(/^(⌘|Ctrl)F$/)]);
+    .toEqual(["F"]);
 });
